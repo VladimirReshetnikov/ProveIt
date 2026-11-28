@@ -415,17 +415,14 @@ lemma RealPlace.exists_isTriangularBasis {i : ℕ} {Z : 𝔰.FrameMatrix} (hi_le
   have h_left :
       (inclMatrix ℂ (subframeIndex hi_le))ᴴ * (𝔰.frameColsᴴ * 𝔰.J₁ * y.val.val) * W = 1 := by
     simp [← inclMatrix_mul_dualProducts hi_le hδ, ← h_products, W, Matrix.mul_assoc]
-  have h_inj : Function.Injective W.mulVec := HasLeftInv.injective_mulVec ⟨_, h_left⟩
-  obtain ⟨L, h_triangular, hL⟩ : ∃ L : Matrix (Fin (i + 1)) (Fin (i + 1)) ℂ,
-      (∀ a b : Fin (i + 1), a < b → L a b = 0) ∧ Lᴴ * (Wᴴ * W) * L = 1 :=
-    exists_lowerTriangular_conjTranspose_mul_mul_eq_one (PosDef.conjTranspose_mul_self W h_inj)
-  refine ⟨ω₀ * L, L,
-    { J₁_mul := ?_, gram_eq_neg_one := ?_, frame_eq := rfl, triangular := h_triangular,
-      det_ne_zero := fun h_zero ↦ ?_ }⟩
+  obtain ⟨L, htri, hL⟩ := exists_blockTriangular_orthonormalizer OrderDual.toDual
+    (PosDef.conjTranspose_mul_self W (HasLeftInv.injective_mulVec ⟨_, h_left⟩))
+  refine ⟨ω₀ * L.val, L.val,
+    { J₁_mul := ?_, gram_eq_neg_one := ?_, frame_eq := rfl, triangular := fun _ _ h ↦ htri h,
+      det_ne_zero := GeneralLinearGroup.det_ne_zero L }⟩
   · rw [← Matrix.mul_assoc y⁻¹.val.val, ← Matrix.mul_assoc, hW, Matrix.neg_mul]
   · rw [← hL, ← Matrix.neg_mul, ← Matrix.mul_neg, ← h_gram]
     simp only [conjTranspose_mul, Matrix.mul_assoc]
-  · simpa [h_zero] using congrArg det hL
 
 section TriangularBasis
 

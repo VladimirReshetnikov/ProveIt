@@ -35,7 +35,7 @@ Notions from other files:
 
 section GramSchmidt
 
-open Matrix InnerProductSpace
+open Matrix ComplexOrder
 
 /-- Gram–Schmidt: if the complex n × k matrix X has a left inverse and wt is a weight on its
 columns with values in a linear order, then there is an invertible matrix b, block upper triangular
@@ -43,35 +43,9 @@ for wt, such that the columns of X b are orthonormal. -/
 lemma New.exists_orthonormal_mul {n k α : Type*} [Fintype n] [Fintype k] [DecidableEq k]
     [LinearOrder α] (wt : k → α) {X : Matrix n k ℂ} (hX : HasLeftInv X) :
     ∃ b : GL k ℂ, b.val.BlockTriangular wt ∧ (X * b.val)ᴴ * (X * b.val) = 1 := by
-  -- Run Gram–Schmidt on the standard basis of `ℂ^k` for the inner product `⟪X u, X v⟫`, with the
-  -- basis vectors ordered by increasing weight. The resulting vectors are the columns of `b`.
-  obtain ⟨L, hL⟩ : ∃ L : Matrix k n ℂ, L * X = 1 := hX
-  let B : Module.Basis k ℂ (EuclideanSpace ℂ k) := PiLp.basisFun 2 ℂ k
-  -- A linear order on `k` refining `wt`: ties are broken by a fixed embedding into the cardinals.
-  let order : LinearOrder k :=
-    .lift' (fun i : k ↦ toLex (wt i, embeddingToCardinal i)) (fun _ _ _ ↦ by simp_all)
-  let finiteOrder : LocallyFiniteOrderBot k := (monoEquivOfFin k rfl).symm.locallyFiniteOrderBot
-  -- `X` is injective as it has a left inverse, so the norm and inner product pull back along it.
-  have hX_inj : Function.Injective X.toEuclideanLin := Function.LeftInverse.injective
-    (g := fun v : EuclideanSpace ℂ n ↦ WithLp.toLp 2 (L *ᵥ v.ofLp)) fun v ↦ by simp [hL]
-  let pulledNorm : NormedAddCommGroup (EuclideanSpace ℂ k) := .induced _ _ X.toEuclideanLin hX_inj
-  -- No type is written: it would refer to the standard norm instead of `pulledNorm`.
-  let pulledInner := induced X.toEuclideanLin
-  let G : Matrix k k ℂ := of fun i j ↦ gramSchmidtNormed ℂ B j i
-  -- Both entries pair a column of `X * G` with a conjugated column; only the order differs.
-  have h_gram : (X * G)ᴴ * (X * G) = gram ℂ (gramSchmidtNormed ℂ B) :=
-    Matrix.ext fun _ _ ↦ dotProduct_comm _ _
-  have h_orth : (X * G)ᴴ * (X * G) = 1 :=
-    h_gram.trans (gram_eq_one_iff_orthonormal.2 (gramSchmidtNormed_orthonormal B.linearIndependent))
-  -- If `wt j < wt i` then `j < i` in the refined order, so coordinate `i` of vector `j` vanishes.
-  have h_tri : G.BlockTriangular wt := by
-    intro i j hij
-    have h_lt : j < i := Prod.Lex.toLex_lt_toLex.2 (Or.inl hij)
-    have h_zero : gramSchmidt ℂ B j i = 0 := gramSchmidt_triangular h_lt B
-    simp [G, gramSchmidtNormed, h_zero]
-  -- `(X * G)ᴴ * X` is a left inverse of the square matrix `G`, so `G` is invertible.
-  have h_inv : (X * G)ᴴ * X * G = 1 := by rw [Matrix.mul_assoc, h_orth]
-  exact ⟨(Units.mkOfMulEqOne _ G h_inv)⁻¹, h_tri, h_orth⟩
+  obtain ⟨b, htri, hb⟩ := New.exists_blockTriangular_orthonormalizer wt
+    (Matrix.PosDef.conjTranspose_mul_self X (HasLeftInv.injective_mulVec hX))
+  exact ⟨b, htri, by simpa only [conjTranspose_mul, Matrix.mul_assoc] using hb⟩
 
 end GramSchmidt
 

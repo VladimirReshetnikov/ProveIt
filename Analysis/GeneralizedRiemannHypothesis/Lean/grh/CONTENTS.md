@@ -209,7 +209,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/RemainingTerms/BorderedDeterminant` (417): Links, lifts and gauges of a term
 - `New/Spanning/RemainingTerms/FrameCount` (496): Frames of near terms: short shared vectors and moves between frames
 - `New/Spanning/RemainingTerms/ColumnLattice` (186): The covolume of the lattice of columns
-- `New/Spanning/RemainingTerms/OneRealPlace` (651): The weight of Schur's test at one real place
+- `New/Spanning/RemainingTerms/OneRealPlace` (648): The weight of Schur's test at one real place
 - `New/Spanning/RemainingTerms/SchurTest` (212): Schur's test: Cauchy–Schwarz and integration in stages
 - `New/Spanning/RemainingTerms/Discriminants` (520): Discriminants of lattices and sums over sublattices
 - `New/Spanning/RemainingTerms/OrbitSize` (272): Near terms in the filling theorem: the bound for an orbit, the tail and the open-cell term
@@ -893,7 +893,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `Lib/General/LinearAlgebra/TensorChains` (173): Chains of linear maps, tensor products of their data, and separation by forms
 - `Lib/General/LinearAlgebra/Eigenvalues` (491): Eigenvalues: traces of powers, common eigenvectors, Amitsur's theorem, Sylvester's law
-- `Lib/General/LinearAlgebra/HermitianMatrices` (216): Determinants of positive semidefinite matrices, principal minors and hermitian involutions
+- `Lib/General/LinearAlgebra/HermitianMatrices` (217): Determinants of positive semidefinite matrices, principal minors and hermitian involutions
 - `Lib/General/LinearAlgebra/IntegralLattices` (460): Integral matrices over subrings: Smith normal form, Gelfand's condition and lattices
 - `Lib/General/LinearAlgebra/MatricesNearIdentity` (260): Matrices near the identity: Jacobi's formula and norm estimates
 - `Lib/General/LinearAlgebra/MinorProducts` (296): Products of principal minors, Fischer's inequality and the Cauchy–Binet formula
@@ -903,7 +903,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/General/LinearAlgebra/HermiteForm` (139): Hermite forms over valuation pairs and integral matrices over valued fields
 - `Lib/General/LinearAlgebra/MatrixNormBounds` (80): Auerbach's lemma, ultrametric matrix bounds and Gram norms
 - `Lib/General/LinearAlgebra/PartnerAlgebra` (223): Rows and columns of integral matrices, primitive matrices and the law of partners
-- `Lib/General/LinearAlgebra/PolarDecomposition` (122): Gram–Schmidt, tight frames, polar decomposition in U(p,q), forms representing one
+- `Lib/General/LinearAlgebra/PolarDecomposition` (104): Gram–Schmidt, tight frames, polar decomposition in U(p,q), forms representing one
 - `Lib/General/LinearAlgebra/BlockEmbeddings` (241): Extending columns, block matrices and block embeddings
 
 **Measure**: Measure theory, Haar measures and integration

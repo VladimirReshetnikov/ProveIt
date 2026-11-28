@@ -68,35 +68,38 @@ lemma New.norm_det_sq_le_of_posSemidef {A B : Matrix ι ι ℂ} (h : (fromBlocks
   have h_left : ‖(A * Q⁻¹ * Aᴴ).det‖ = ‖A.det‖ ^ 2 / ‖Q.det‖ := by simp [field]
   rwa [h_left, div_le_iff₀ (norm_pos_iff.2 hQ)] at h_det
 
+open InnerProductSpace in
+/-- Orthonormalize the coordinate basis for a positive definite Hermitian form, respecting a
+given weight filtration. Ties between weights can be resolved in any order. -/
+lemma New.exists_blockTriangular_orthonormalizer {k α : Type*} [Fintype k] [DecidableEq k]
+    [LinearOrder α] (wt : k → α) {G : Matrix k k ℂ} (hG : G.PosDef) :
+    ∃ b : GL k ℂ, b.val.BlockTriangular wt ∧ b.valᴴ * G * b.val = 1 := by
+  let order : LinearOrder k :=
+    .lift' (fun i : k ↦ toLex (wt i, embeddingToCardinal i)) (fun _ _ _ ↦ by simp_all)
+  let finiteOrder : LocallyFiniteOrderBot k := (monoEquivOfFin k rfl).symm.locallyFiniteOrderBot
+  let norm := G.toNormedAddCommGroup hG
+  let inner := G.toInnerProductSpace hG.posSemidef
+  let B := Pi.basisFun ℂ k
+  let b : Matrix k k ℂ := of fun i j ↦ gramSchmidtNormed ℂ B j i
+  have hg : bᴴ * G * b = Matrix.gram ℂ (gramSchmidtNormed ℂ B) := by
+    rw [Matrix.mul_assoc]
+    exact Matrix.ext fun i j ↦ dotProduct_comm _ _
+  have hb : bᴴ * G * b = 1 := hg.trans (Matrix.gram_eq_one_iff_orthonormal.2
+      (gramSchmidtNormed_orthonormal B.linearIndependent))
+  refine ⟨(Units.mkOfMulEqOne _ b hb)⁻¹, ?_, hb⟩
+  intro i j hij
+  have hlt : j < i := Prod.Lex.toLex_lt_toLex.2 (Or.inl hij)
+  have hz : gramSchmidt ℂ B j i = 0 := gramSchmidt_triangular hlt B
+  change gramSchmidtNormed ℂ B j i = 0
+  simp [gramSchmidtNormed, hz]
+
 /-- Gram–Schmidt for a positive definite matrix `G`: there is a lower triangular matrix `Γ` whose
 columns are orthonormal for `G`. -/
 lemma New.exists_lowerTriangular_conjTranspose_mul_mul_eq_one {m : ℕ}
     {G : Matrix (Fin m) (Fin m) ℂ} (hG : G.PosDef) :
     ∃ Γ : Matrix (Fin m) (Fin m) ℂ, (∀ a b : Fin m, a < b → Γ a b = 0) ∧ Γᴴ * G * Γ = 1 := by
-  -- Orthogonalise the standard basis from the last vector to the first, then normalise.
-  let H : Matrix (Fin m) (Fin m) ℂ := G.submatrix Fin.revPerm Fin.revPerm
-  have hH : H.PosDef := hG.submatrix Fin.revPerm.injective
-  let L : Matrix (Fin m) (Fin m) ℂ := LDL.lowerInv hH
-  let d : Fin m → ℂ := LDL.diagEntries hH
-  have h_diag : diagonal d = L * H * Lᴴ := by simpa [LDL.diag] using LDL.diag_eq_lowerInv_conj hH
-  have hd_pos (a : Fin m) : 0 < d a := by
-    have h_pos : (diagonal d).PosDef := by
-      simpa [h_diag] using hH.mul_mul_conjTranspose_same
-        (vecMul_injective_of_isUnit (isUnit_of_invertible (LDL.lowerInv hH)))
-    exact posDef_diagonal_iff.1 h_pos a
-  let r (a : Fin m) : ℂ := (√(d a).re : ℝ)⁻¹
-  have h_scale (a : Fin m) : star (r a) * d a * r a = 1 := by
-    obtain ⟨h_re, h_im⟩ := Complex.pos_iff.1 (hd_pos a)
-    simp [r, Complex.ext_iff, ← h_im, field, Real.sq_sqrt h_re.le]
-  refine ⟨(Lᴴ * diagonal r).submatrix Fin.revPerm Fin.revPerm, fun a b hab ↦ ?_, ?_⟩
-  · have hL_lower : L b.rev a.rev = 0 := LDL.isLowerTriangular_lowerInv hH (Fin.rev_lt_rev.2 hab)
-    simp [mul_diagonal, hL_lower]
-  · have h_rev : (Lᴴ * diagonal r)ᴴ * H * (Lᴴ * diagonal r) = 1 :=
-      calc
-        _ = (diagonal r)ᴴ * (L * H * Lᴴ) * diagonal r := by simp [Matrix.mul_assoc]
-        _ = 1 := by simpa [← h_diag, funext_iff] using h_scale
-    have hG_eq : G = H.submatrix Fin.revPerm Fin.revPerm := by simp [H, ← Matrix.ext_iff]
-    simp only [hG_eq, conjTranspose_submatrix, submatrix_mul_equiv, h_rev, submatrix_one_equiv]
+  obtain ⟨b, htri, hb⟩ := New.exists_blockTriangular_orthonormalizer OrderDual.toDual hG
+  exact ⟨b.val, fun a b hab ↦ htri hab, hb⟩
 
 end PosSemidefDet
 
