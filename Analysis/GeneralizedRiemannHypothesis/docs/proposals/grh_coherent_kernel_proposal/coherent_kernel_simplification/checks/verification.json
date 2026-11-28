@@ -1,0 +1,39 @@
+{
+  "python": "3.12.14",
+  "sympy": "1.14.0",
+  "numpy": "2.3.5",
+  "exact": {
+    "status": "passed",
+    "counts": {
+      "unitary_matrices": 7,
+      "block_identities": 35,
+      "gaussian_moment_monomials": 130,
+      "harmonic_coefficients": 986,
+      "lie_operator_basis_cases": 1120
+    },
+    "negative_control": {
+      "actual": "-21/125",
+      "invalid_without_harmonicity": "27/125"
+    },
+    "scope": "Finite exact algebraic identities and convention tests; not a Lean or GRH verification."
+  },
+  "quadrature": {
+    "status": "passed",
+    "polynomials": 6,
+    "errors": [
+      {
+        "hermite_order_per_real_coordinate": 8,
+        "max_absolute_error": 7.216449660063518e-16
+      },
+      {
+        "hermite_order_per_real_coordinate": 12,
+        "max_absolute_error": 1.1226435567921847e-15
+      },
+      {
+        "hermite_order_per_real_coordinate": 18,
+        "max_absolute_error": 4.002966042486721e-16
+      }
+    ],
+    "scope": "Floating-point sanity check of the original integral; no certified error bound."
+  }
+}

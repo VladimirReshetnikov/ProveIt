@@ -1,0 +1,865 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,enumitem,microtype,xcolor}
+\usepackage{fancyhdr}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={One Gaussian formula for the real Weil representation},
+ pdfauthor={ChatGPT},pdfsubject={A source-specific simplification proposal for the ProveIt RH and Dirichlet-GRH development}}
+\usepackage{listings}
+\definecolor{ink}{HTML}{173B52}
+\definecolor{light}{HTML}{F2F5F7}
+\lstset{basicstyle=\small\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,
+  backgroundcolor=\color{light},frame=single,rulecolor=\color{black!15},xleftmargin=5pt,xrightmargin=5pt}
+\setlist{itemsep=3pt,topsep=5pt,leftmargin=*}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}A common Gaussian formula for the real Weil layer}
+\fancyhead[R]{\small Technical proposal}
+\fancyfoot[L]{\small ProveIt source review \textbar\ 28 November 2026}
+\fancyfoot[R]{\small\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\dd}{\,d}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\degree}{\operatorname{deg}}
+\newcommand{\Src}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/9728890ff07679e97537b5c8ff90a9c948f867b7/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1}{#2}}
+\newcommand{\Prop}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/9728890ff07679e97537b5c8ff90a9c948f867b7/Analysis/GeneralizedRiemannHypothesis/docs/proposals/#1}{#2}}
+\newcommand{\Code}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\pin}{\texttt{9728890ff07679e97537b5c8ff90a9c948f867b7}}
+\newcommand{\freshpin}{\texttt{11c18117e4851f82a2d3c8475994d61c2491f96f}}
+\newcommand{\finalpin}{\texttt{9e26daab18c61da7fd9c994d667c4195d574f2c2}}
+
+\begin{document}
+\thispagestyle{empty}
+{\color{ink}\Large Proof simplification study}\par
+\vspace{0.2in}
+{\huge\bfseries One Gaussian formula\\[3pt]for the real Weil representation\par}
+\vspace{0.12in}
+{\Large A concrete additional simplification of the ProveIt\\RH / Dirichlet-GRH development\par}
+\vspace{0.2in}
+\textbf{Prepared 28 November 2026.}\quad Source baseline: \pin.
+
+\begin{abstract}
+The recommended change is to compute the existing real Weil operator once on an
+exponential generating vector, then recover its polynomial action, infinitesimal
+action and harmonic matrix coefficients by finite coefficient extraction.
+An elementary triangular factorization of the Gaussian quadratic form makes this
+calculation short and fixes the source's determinant phase and conjugation conventions.
+It replaces three separate identification arguments: differentiated
+creation--annihilation recurrences, vanishing of a sesquilinear error form, and
+harmonic polynomial induction.
+
+For a conservative first Lean port, retain the existing theorem that the Weil
+orbit of a polynomial vector is differentiable. Identify its derivative by
+continuous point evaluation using the explicit formula. This avoids a second
+Banach-space differentiation proof. The corresponding replacement regions contain
+\textbf{478 physical source lines, 336 nonblank code lines and 17 declarations}.
+These are measured old regions, \emph{not} a claim of 478 net deleted lines.
+The new kernel, Gaussian-moment adapter and interface proofs must be subtracted.
+
+This report supplies a mathematical proof, an implementation blueprint, a source
+dependency audit, an exclusion comparison with the proposal collection, and
+reproducible exact and numerical checks. It does not supply a compiled Lean patch
+or an independent replay of the complete RH/GRH development.
+\end{abstract}
+
+\vspace{0.12in}
+\begin{tabular}{@{}p{0.23\linewidth}p{0.71\linewidth}@{}}
+\toprule
+\textbf{Recommendation} & Consolidate the real Fock polynomial layer around the general block Gaussian kernel.\\[4pt]
+\textbf{Novelty boundary} & An additional repository refactor; the oscillator mathematics is classical. Existing density, finite Weyl adjoints, cutoff and determinant proposals remain excluded.\\[4pt]
+\textbf{Confidence} & Paper-level derivation and exact convention tests; Lean integration cost remains to be measured.\\[4pt]
+\textbf{Practical scale} & Substantial simplification of one shared analytic layer; no claimed order-of-magnitude reduction of the complete arithmetic proof.\\
+\bottomrule
+\end{tabular}
+\vfill
+The archive includes the complete \LaTeX\ source, this PDF, verification programs,
+results, source-region accounting and the proposal exclusion table.
+\newpage
+
+\tableofcontents
+\newpage
+
+\section{What the proof needs, and where to simplify}
+\label{sec:architecture}
+
+\subsection{The arithmetic and analytic interfaces}
+The public propositions in \Src{Statements.lean}{\Code{Statements.lean}} concern
+the Riemann zeta function and Dirichlet $L$-functions. ``GRH'' in this report has
+that scope. The reviewed dependency chain is much more specific than a direct
+argument about the zeros of $\zeta$.
+
+The decisive arithmetic comparison is
+\Src{New/Reduction/MainInequality.lean}{\Code{New.star_inequality}}.
+Writing $d_T$ for the target dimension, $M$ for the main amount,
+$\mathcal R$ for the prime remainder and $L=fa(\log b)^4$, the source combines:
+\begin{enumerate}
+\item short integral columns, whose lifted squared norms have logarithm at most
+      $M-m\mathcal R+L$;
+\item enough translates to obtain $n$ independent target vectors with
+      $16d_T\le17n$;
+\item a lower bound for the same squared covolume corrected by twice its index.
+\end{enumerate}
+The doubled index costs at most $12d_TL$, and the lower-bound loss is $3d_TL$.
+Thus
+\[
+ d_T(M-3L)\le n(M-m\mathcal R+L)+12d_TL.
+\]
+Since $n\le d_T$ and $M\ge0$, this gives
+\[
+ nm\mathcal R\le16d_TL,\qquad
+ \boxed{m\mathcal R\le17fa(\log b)^4.}
+\]
+The source constants are used here; an exposition may weaken this estimate by
+absorbing constants into an additional logarithm.
+
+The scale selection and two-cutoff decomposition turn this comparison into the
+one-sided estimate $R_{d,Q}(x)\le x^{-1/2+\epsilon}$, eventually for each fixed
+admissible $d,Q,\epsilon$. Here the centered remainder is
+\[
+ R_{d,Q}(x)=\sum_{n\le x}\mathbf1_{n\equiv1\ (Q)}\Lambda(n)(1-\chi_d(n))
+          \left(\frac1n-\frac1x\right)-\frac{\log x}{\varphi(Q)}-c_Q.
+\]
+Let $E_\psi=L(\cdot,\psi)$ for a nonprincipal character and let $E_\psi$ be the
+entire continuation of $(s-1)L(s,\psi)$ for a principal character. Set
+\[
+ G_Q(s)=\frac1{\varphi(Q)}\left[
+   \sum_{\psi\bmod Q}\left(\frac{E'_{\psi\chi_d}}{E_{\psi\chi_d}}(s)
+                         -\frac{E'_\psi}{E_\psi}(s)\right)-1\right],
+ \qquad c_Q=\Re G_Q(1)=G_Q(1).
+\]
+The last equality uses the reality of this character average.
+The transform calculation in
+\Src{New/Reduction/Zeros/PrimeError.lean}{\Code{PrimeError.lean}} has the form
+\begin{equation}
+ \mathcal F_{d,Q}(s)
+ =\int_0^\infty R_{d,Q}(e^v)e^{(1-s)v}\dd v
+ =\frac{G_Q(s)/s-c_Q}{s-1}.
+\end{equation}
+The integral identity is initially in its right half-plane of absolute
+convergence and the displayed quotient supplies its meromorphic continuation.
+Its residue away from $1$ in the relevant region is
+\begin{equation}
+ \frac{\displaystyle\sum_{\psi\bmod Q}\ord_\rho E_\psi
+       -\displaystyle\sum_{\psi\bmod Q}\ord_\rho E_{\psi\chi_d}}
+      {\varphi(Q)\rho(1-\rho)}.
+\end{equation}
+Quadratic-twist selection removes the twisted zeros in a fixed rectangle
+containing a proposed off-line zero. The signs of the real residues then conflict
+with the first singularity of a positive-measure Laplace transform, by Landau's
+argument; see \Src{New/Reduction/Zeros/Criterion.lean}{\Code{Criterion.lean}}.
+The functional equation finishes the passage from half-plane nonvanishing to
+zeros on the line in \Src{New/Main.lean}{\Code{New/Main.lean}}.
+
+This explains why preserving exact normalizations in the theta/oscillator layer
+matters. It supplies the archimedean identities used by the larger arithmetic
+comparison. An arbitrary scalar error there cannot simply be hidden in a
+constant at the end.
+
+\subsection{The selected local bottleneck}
+The current real Fock layer proves two important facts by different indirect routes.
+\begin{itemize}
+\item In \Src{Lib/Weil/Fock/PolynomialVectors.lean}{\Code{PolynomialVectors.lean}},
+it first differentiates Heisenberg intertwining identities to move creation and
+annihilation operators across matrix coefficients. For the Weil derivative it
+constructs an unspecified derivative, studies its pairings, proves a
+sesquilinear error form vanishes, and finally uses polynomial density.
+\item In \Src{Lib/Weil/Fock/OscillatorPair.lean}{\Code{OscillatorPair.lean}},
+it solves those coefficient recurrences for multiplication by a variable and
+uses an Euler-identity induction on harmonic polynomials, first against the
+vacuum and then for a general harmonic pair.
+\end{itemize}
+Both calculate finite pieces of the same Gaussian integral. A formula for that
+integral exposes their common content directly. The surviving public contracts
+are the Fischer pairing, the derivative on polynomial vectors, and the harmonic
+coefficient formula. Their statements and their arithmetic consumers can remain
+unchanged.
+
+\section{Conventions that determine the answer}
+\label{sec:conventions}
+Partition the finite index set into $I_+$ and $I_-$, of cardinalities $p,q$,
+according to the signs $\epsilon_i=+1,-1$. Write
+\[
+ J=\diag(I_p,-I_q),\qquad
+ g=\begin{pmatrix}A&B\\C&D\end{pmatrix},\qquad g^*Jg=J.
+\]
+Here $*$ is conjugate transpose and $\mathsf T$ is ordinary transpose. Every
+bilinear expression below in the formal variables $z,w$ uses ordinary transpose.
+This distinction is essential.
+
+The source uses
+\[
+ \zeta(x)=(\overline{x_+},x_-),\qquad
+ G(x)=e^{-\|x\|_2^2/2},\qquad
+ d\mu(x)=\pi^{-(p+q)}\dd x,
+\]
+where $\dd x$ is real Lebesgue measure on $\C^{p+q}$. Its polynomial vector is
+\[
+ v_P(x)=G(x)P(\zeta(x)).
+\]
+The ambient Fock model has an $L^1$ norm. Its bounded sesquilinear form is
+conjugate-linear in the first argument. The definitions are in
+\Src{Lib/Weil/Fock/Basic.lean}{\Code{Basic.lean}} and
+\Src{Lib/Weil/Construction/WeilOperators.lean}{\Code{WeilOperators.lean}}.
+
+The multiplier is \emph{exactly}
+\[
+ \Delta(g)=\overline{\det D},
+\]
+and the already constructed action has the integral expression
+\begin{equation}\label{eq:original-action}
+ (\omega(g)v)(x)
+  =\overline{\det D}\int v(y)\bigl(\rho(gy)G\bigr)(x)\dd\mu(y).
+\end{equation}
+The elementary identity \Code{beta_mul_realVac} reads
+\begin{equation}\label{eq:heis-vac}
+ \bigl(\rho(y)G\bigr)(x)
+ =G(x)G(y)\exp\bigl(\overline{\zeta(y)}^{\mathsf T}\zeta(x)\bigr).
+\end{equation}
+
+For an independent complex generating parameter $w=(w_+,w_-)$, put
+\[
+ E_w(x)=G(x)e^{w^{\mathsf T}\zeta(x)}.
+\]
+The parameter $w$ is not the raw Heisenberg translation point. Indeed, with
+$y=\zeta(\overline w)$,
+\[
+ E_w=e^{\|w\|^2/2}\rho(y)G.
+\]
+Thus $E_w$ belongs to the existing Fock model without constructing another model.
+For $x\mapsto G(x)F(\zeta(x))$ in the existing Fock model, reproducing evaluation
+has the convention
+\[
+ \ip{E_{\overline z}}{G F\circ\zeta}=F(z).
+\]
+In particular the first coherent argument is $E_{\overline z}$, not $E_z$,
+when the output is to be holomorphic in the independent parameter $z$.
+
+\section{The common Gaussian kernel}
+\label{sec:kernel}
+
+\begin{theorem}[Coherent action in the source conventions]\label{thm:kernel}
+For $g$ as above, $D$ is invertible. Define
+\[
+ R=BD^{-1},\qquad T=D^{-1}C,\qquad S=A-BD^{-1}C.
+\]
+Then, for $z=\zeta(x)$,
+\begin{align}
+ (\omega(g)E_w)(x)&=G(x)K_g(z,w),\label{eq:kernel-action}\\
+ K_g(z,w)&=\frac{1}{\det D}\exp\Bigl(
+ z_+^{\mathsf T}Rz_-+z_+^{\mathsf T}Sw_+
+ +w_-^{\mathsf T}D^{-1}z_--w_-^{\mathsf T}Tw_+\Bigr).
+ \label{eq:kernel}
+\end{align}
+Equivalently, $K_g(z,w)=\ip{E_{\overline z}}{\omega(g)E_w}$.
+Empty blocks are allowed, with empty determinant equal to $1$.
+\end{theorem}
+
+\subsection{The only Gaussian adapter needed}
+The source already has \Code{New.Fock.integral_gauss} in
+\Src{Lib/General/Analysis/GaussianIntegral.lean}{\Code{GaussianIntegral.lean}}:
+for strictly accretive $H$,
+\[
+ \int e^{-y^*H(y-v)}\dd\mu(y)=(\det H)^{-1}.
+\]
+The following linear-source version is a translation of that theorem.
+
+\begin{lemma}\label{lem:sources}
+For strictly accretive $H$ and complex column vectors $a,b$,
+\begin{equation}\label{eq:gaussian}
+ \int e^{-y^*Hy+a^{\mathsf T}y+y^*b}\dd\mu(y)
+ =\frac{1}{\det H}\exp(a^{\mathsf T}H^{-1}b).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take $s=H^{-*}\overline a$, so $s^*H=a^{\mathsf T}$, and write $y=t+s$.
+Direct expansion gives
+\[
+ -y^*Hy+a^{\mathsf T}y+y^*b
+ =a^{\mathsf T}H^{-1}b-t^*H\bigl(t-(H^{-1}b-s)\bigr).
+\]
+Translation invariance and the existing Gaussian theorem prove the assertion.
+This is an ordinary translation in $\C^n$ viewed as $\R^{2n}$; no contour shift
+is being assumed. Accretivity gives absolute integrability, including all fixed
+polynomial factors used later.
+\end{proof}
+
+\subsection{A triangular factorization does the calculation}
+\begin{proof}[Proof of Theorem~\ref{thm:kernel}]
+Apply \eqref{eq:heis-vac} to \eqref{eq:original-action}. After removing $G(x)$,
+the integral has exponent $-y^*Hy+a^{\mathsf T}y+y^*b$, with
+\begin{equation}\label{eq:Hab}
+ H=\frac{I+g^*g}{2},\qquad
+ a=\binom{A^{\mathsf T}z_+}{w_-+B^{\mathsf T}z_+},\qquad
+ b=\binom{w_++C^*z_-}{D^*z_-}.
+\end{equation}
+$H$ is positive definite. The block identities from $g^*Jg=J$ are
+\[
+ A^*A=I+C^*C,\qquad A^*B=C^*D,\qquad D^*D=I+B^*B.
+\]
+The last identity proves $D$ is invertible. Set
+\[
+ U=\begin{pmatrix}I&0\\C&D\end{pmatrix}.
+\]
+Then all the matrix algebra needed for the integral is
+\begin{equation}\label{eq:triangular}
+ \boxed{H=U^*U},\qquad
+ \det H=\overline{\det D}\det D,\qquad
+ U^{-*}b=\binom{w_+}{z_-}.
+\end{equation}
+Since
+\[
+ U^{-1}=\begin{pmatrix}I&0\\-D^{-1}C&D^{-1}\end{pmatrix},
+\]
+we have
+\[
+ a^{\mathsf T}U^{-1}
+ =\bigl(z_+^{\mathsf T}S-w_-^{\mathsf T}T,\;
+             (w_-^{\mathsf T}+z_+^{\mathsf T}B)D^{-1}\bigr).
+\]
+Multiplication by $U^{-*}b$ yields precisely the four terms in
+\eqref{eq:kernel}. Finally
+\[
+ \frac{\overline{\det D}}{\det H}=\frac{1}{\det D}.
+\]
+Lemma~\ref{lem:sources} completes the proof. Reproducing evaluation gives the
+matrix-coefficient form.
+\end{proof}
+
+\subsection{Checks that catch normalization errors}
+At the identity, $K_1(z,w)=e^{z^{\mathsf T}w}$. For a compact block diagonal
+$g=\diag(A,D)$, the formula becomes
+\[
+ \omega(g)v_P(x)=\frac{G(x)}{\det D}
+              P(A^{\mathsf T}z_+,D^{-1}z_-).
+\]
+For the vacuum, $K_g(0,0)=(\det D)^{-1}$, agreeing with the existing
+\Code{realWeil_vacVector_apply_zero}. Replacing this phase by
+$|\det D|^{-1}$ would fail on a negative compact phase, even though real boost
+examples would not detect the error. The general numerical and exact checks in
+the archive therefore include complex phases and nonsymmetric blocks.
+
+The underlying Gaussian oscillator formulas are classical; Davidson's global
+Fock realization and harmonic coefficient computation provide the natural
+literature context \cite{davidson}. The proof above is written in the
+repository's own $\zeta$, measure and multiplier conventions rather than importing
+a formula with different conjugations or a different Gaussian scale.
+
+\section{Finite polynomial action instead of operator recurrences}
+\label{sec:normal}
+Define the constant-coefficient differential operator
+\[
+ \Delta_T=\sum_{i\in I_-,\ j\in I_+}
+                 T_{ij}\partial_{-i}\partial_{+j}.
+\]
+It lowers polynomial degree by two. Consequently
+\begin{equation}\label{eq:contract}
+ \mathcal C_TP
+ =\sum_{r=0}^{\lfloor\degree(P)/2\rfloor}
+                     \frac{(-1)^r}{r!}\Delta_T^rP
+\end{equation}
+is a finite polynomial expression. For the zero polynomial, set
+$\mathcal C_T0=0$.
+
+\begin{corollary}[Normal-ordered action]\label{cor:normal}
+For every polynomial $P$,
+\begin{equation}\label{eq:normal}
+ \boxed{
+ (\omega(g)v_P)(x)=\frac{G(x)}{\det D}
+       e^{z_+^{\mathsf T}Rz_-}
+       (\mathcal C_TP)(S^{\mathsf T}z_+,D^{-1}z_-),
+       \quad z=\zeta(x).}
+\end{equation}
+\end{corollary}
+\begin{proof}
+Apply $P(\partial_w)$ to \eqref{eq:kernel} at $w=0$. The input quadratic
+factor is $e^{-w_-^{\mathsf T}Tw_+}$. Multiplication by its monomials before
+coefficient extraction is the same as applying the corresponding derivatives to
+$P$. Expanding it therefore gives \eqref{eq:contract}. The two linear factors
+in $w$ evaluate the resulting polynomial at
+$(S^{\mathsf T}z_+,D^{-1}z_-)$. The output quadratic factor is independent of $w$.
+
+To justify this as an identity of the original integrals, one can differentiate
+the scalar Gaussian integral in its finitely many source parameters. On each
+compact parameter set, derivatives through the required finite order are bounded
+by
+\[
+ C(1+\|y\|)^m\exp(-c\|y\|^2+C\|y\|),\qquad c>0,
+\]
+which is integrable. Dominated differentiation gives exactly the input polynomial
+in \eqref{eq:original-action}. Alternatively, $w\mapsto E_w$ is entire in the
+Fock $L^1$ norm by the same majorant; each fixed bounded operator $\omega(g)$
+commutes with these finite parameter derivatives.
+\end{proof}
+
+This is a finite differential formula on $P$. It requires neither an exponential
+of an unbounded operator nor a new infinite-dimensional power-series theory.
+It also does not assert that a general Weil translate of a polynomial vector
+is again a polynomial vector: the squeezed Gaussian factor usually remains.
+
+\subsection{A finite-jet interface for Lean}
+Write $F_g(Z,W)$ for the quadratic polynomial in the exponent of
+\eqref{eq:kernel}. Handle a zero input or probe separately, and otherwise set
+$N=\degree P+\degree Q$. Define
+\[
+ \operatorname{ExpJet}_N(F)=\sum_{r=0}^{N}\frac{F^r}{r!}.
+\]
+This safe cutoff is more than sufficient because $F_g$ has no constant term.
+The matrix coefficient is a finite polynomial pairing:
+\begin{equation}\label{eq:finitejet}
+ \ip{v_Q}{\omega(g)v_P}
+ =\frac{1}{\det D}
+ \left.
+   \overline Q(\partial_Z)P(\partial_W)
+           \operatorname{ExpJet}_N(F_g)(Z,W)
+ \right|_{Z=W=0}.
+\end{equation}
+Target extraction follows from coherent reproducing evaluation and scalar
+dominated differentiation. The identity $I-R^*R=D^{-*}D^{-1}>0$ gives
+$\|R\|<1$, providing an integrable Gaussian majorant for the squeezed output
+and its finitely many parameter derivatives. No polynomial-density argument is
+hidden in this extraction. All coefficient manipulations can therefore take place in ordinary
+\Code{MvPolynomial} on a disjoint union of two finite index sets.
+
+The existing \Src{Lib/GLn/SchurModule/Basic.lean}{Schur-module polynomial library}
+already has \Code{fockPairing_mul_X}, \Code{fockPairing_linSubst},
+\Code{fockPairing_eq_sum} and \Code{fockPairing_comm}. The analytic input should
+stop at \eqref{eq:finitejet} or \eqref{eq:normal}; subsequent cancellation and
+substitution arguments can reuse that finite algebra.
+
+\section{The two principal consumers become short corollaries}
+\label{sec:consumers}
+
+\subsection{The infinitesimal action, including the scalar term}
+Let $g(t)=I+tY+o(t)$, where
+$Y=\left(\begin{smallmatrix}\alpha&\beta\\\gamma&\delta\end{smallmatrix}\right)$.
+At zero,
+\[
+ R'=\beta,\quad T'=\gamma,\quad S'=\alpha,\quad
+ (D^{-1})'=-\delta,\quad ((\det D)^{-1})'=-\tr\delta.
+\]
+Differentiating \eqref{eq:normal} gives the polynomial
+\begin{align}\label{eq:derivative}
+ \mathcal D_YP={}&
+ \sum_{i,j\in I_+}\alpha_{ij}z_i\partial_jP
+ +\sum_{i\in I_+,j\in I_-}\beta_{ij}z_i z_jP\notag\\
+ &-\sum_{i\in I_-,j\in I_+}\gamma_{ij}\partial_i\partial_jP
+ -\sum_{i,j\in I_-}\delta_{ij}\partial_i(z_jP).
+\end{align}
+The last summand includes $-(\tr\delta)P$. In the kernel calculation it comes
+from the determinant phase; in the source's ordered-generator formula it is
+the same scalar term produced by differentiating $z_jP$.
+
+The source defines
+\[
+ \mathsf A_i=\begin{cases}z_i&i\in I_+,\\-\partial_i&i\in I_-,\end{cases}
+ \qquad
+ \mathsf B_i=\begin{cases}\partial_i&i\in I_+,\\z_i&i\in I_-,\end{cases}
+ \qquad
+ \operatorname{weilDeriv}(Y)=\sum_{i,j}Y_{ij}\mathsf A_i\mathsf B_j.
+\]
+Splitting this sum into its four sign blocks gives exactly
+\eqref{eq:derivative}. Thus the existing public theorem
+\Code{hasDerivAt_realWeil} retains its current statement.
+
+\paragraph{Recommended Lean route: retain existence and identify pointwise.}
+The current private \Code{differentiableAt_realWeil_polyVector} already proves
+Fock-norm differentiability for an arbitrary curve differentiable at zero.
+Retain that lemma and its determinant-derivative helper. If $v$ is the derivative
+it supplies, continuity of the evaluation functional \Code{valueAt x} gives
+\[
+ \frac{d}{dt}\bigg|_{0}(\omega(g(t))v_P)(x)=v(x).
+\]
+The explicit scalar formula gives the same derivative as
+$v_{\mathcal D_YP}(x)$. Scalar derivative uniqueness and extensionality imply
+$v=v_{\mathcal D_YP}$.
+
+This pattern already appears in \Code{Basic.lean} in the identification of the
+Heisenberg derivative. The proposed replacement needs no density theorem,
+sesquilinear error form or differentiated raising/lowering coefficient relation.
+It also avoids claiming that pointwise differentiation alone proves a
+Banach-space derivative.
+
+\paragraph{An optional later route.}
+A direct norm-level proof is available from
+\[
+ I-R^*R=D^{-*}D^{-1}>0.
+\]
+Near the identity, $\|R\|\le r<1$ and the polynomial formula and its parameter
+derivatives are dominated by
+$C(1+\|x\|)^m e^{-(1-r)\|x\|^2/2}$.
+This can replace the retained existence lemma eventually, but it is not needed
+for the first port and is not charged as an achieved saving.
+
+\subsection{Harmonic coefficients by an ideal-annihilation argument}
+Let $d_i$ be the labels in the source theorem, and suppose
+$g_{ij}=0$ if $d_i\ne d_j$. Assume the \emph{termwise} harmonicity conditions
+\begin{equation}\label{eq:harmonic}
+ \partial_i\partial_jP=\partial_i\partial_jQ=0
+ \quad\text{whenever }d_i=d_j\text{ and }\epsilon_i\ne\epsilon_j.
+\end{equation}
+These are precisely the hypotheses of the existing theorem. They are stronger
+than merely vanishing of a sum of mixed derivatives, and must not be weakened
+without another argument.
+
+Block inversion preserves the labels, so $R=BD^{-1}$ and $T=D^{-1}C$ have the
+same label support. Therefore $\Delta_TP=0$ and $\mathcal C_TP=P$.
+For the output factor, every nonconstant term of
+$e^{z_+^{\mathsf T}Rz_-}-1$ lies in the ideal generated by the monomials
+$z_i z_j$ allowed in \eqref{eq:harmonic}. Fischer adjunction transfers each such
+factor to $\partial_i\partial_j\overline Q=0$.
+One can carry this out inside the finite jet \eqref{eq:finitejet}; there is no
+infinite summation to justify in the polynomial proof.
+
+Only the bilinear exponential remains. The unitary identities give
+$S=A^{-*}$. Set
+\[
+ L=\diag(A,\overline D)=\operatorname{complexLinearPart}(g),\qquad
+ M=\diag(S,D^{-\mathsf T})=L^{-*}.
+\]
+The surviving exponent is $z^{\mathsf T}Mw$.
+The source convention for substitution is
+\[
+ \operatorname{linSubst}(N)Q(z)=Q(N^{\mathsf T}z).
+\]
+Fischer adjunction for this linear substitution yields
+\begin{equation}\label{eq:harmonic-coeff}
+ \boxed{
+ \ip{v_Q}{\omega(g)v_P}
+   =\frac{1}{\det D}
+       \ip{v_{\operatorname{linSubst}(L^{-1})Q}}{v_P}.}
+\end{equation}
+This is the exact public statement
+\Code{fockMatrixCoeff_eq_fockInner}. The existing Euler/harmonic induction and
+the intermediate solved recurrence are no longer needed.
+
+\paragraph{Why both harmonic assumptions matter.}
+For $p=q=1$, take
+$g=\left(\begin{smallmatrix}c&s\\s&c\end{smallmatrix}\right)$ with
+$c=5/3$, $s=4/3$, and $P=Q=z_+z_-$. These polynomials fail
+\eqref{eq:harmonic}. The full kernel gives
+\[
+ \ip{v_Q}{\omega(g)v_P}=\frac{1-s^2}{c^3}=-\frac{21}{125},
+\]
+whereas improperly discarding the two quadratic factors gives
+$c^{-3}=27/125$. This negative control is included in the executable checks.
+
+\subsection{The Fischer pairing at the identity}
+At $g=1$ the same finite extraction from $e^{z^{\mathsf T}w}$ gives
+\begin{equation}\label{eq:fischer}
+ \ip{v_Q}{v_P}=\sum_\alpha\alpha!\,\overline{q_\alpha}p_\alpha.
+\end{equation}
+Hence multiplication by $z_i$ is adjoint to $\partial_i$ and the monomial squared
+norm is $\alpha!$. Preserve the public Fischer/adjointness statements as wrappers
+around this computation. The old raising/lowering coefficient lemmas have no
+lexical references outside the proposed replacement regions; if API stability
+requires their names, derive them as kernel-PDE compatibility lemmas and include
+that cost in the final accounting.
+
+\section{Source accounting and a concrete Lean implementation plan}
+\label{sec:implementation}
+
+\subsection{Measured old regions}
+The following are inclusive line ranges in the pinned source. ``Code'' counts
+nonblank lines after removing nested Lean comments, not syntax-tree nodes.
+The archive's script reproduces both counts and searches comment-stripped source
+for token references.
+
+\begin{center}
+\begin{tabular}{@{}p{0.29\linewidth}p{0.36\linewidth}rr@{}}
+\toprule
+\textbf{File and range}&\textbf{Role}&\textbf{Lines}&\textbf{Code}\\
+\midrule
+PolynomialVectors 34--54 & Sesquilinear uniqueness &21&17\\
+PolynomialVectors 83--181 & Coefficient recurrences and Fischer proof &99&58\\
+PolynomialVectors 250--265 & Velocity skew-adjointness helper &16&13\\
+PolynomialVectors 304--463 & Derivative identification &160&110\\
+OscillatorPair 112--293 & Harmonic induction and coefficients &182&138\\
+\midrule
+\textbf{First-port target} &\textbf{17 declarations}&\textbf{478}&\textbf{336}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Retain \Code{PolynomialVectors.lean} 239--248 and 267--302: 46 physical lines,
+33 code lines, supplying determinant differentiation and existence of the
+Fock derivative. Replacing the entire derivative section would enlarge the
+gross target to 527 physical and 369 code lines; that is the less conservative
+second-stage variant. The difference also includes three interstitial blank lines.
+
+The 478-line target is not a net saving. The new scalar Gaussian-source lemma,
+kernel evaluation, finite polynomial extraction, inverse label-support argument
+and public wrappers must all be counted. A completed implementation should be
+accepted as a line-shortening change only after that comparison. The structural
+gain is already identifiable: the separate recurrence/uniqueness/induction
+routes become computations from one formula.
+
+\subsection{Public contracts and consumers}
+\begin{center}
+\begin{tabular}{@{}p{0.42\linewidth}p{0.51\linewidth}@{}}
+\toprule
+\textbf{Retained theorem}&\textbf{Uses outside replacement regions}\\
+\midrule
+\Code{hasDerivAt_realWeil}&\Code{OscillatorPair.lean}: derived determinant-twisted action.\\[4pt]
+\Code{fockMatrixCoeff_eq_fockInner}&\Code{Lib/SiegelWeil/Reproduction.lean}; oscillator positivity.\\[4pt]
+\Code{fockInner_polyVector}&\Code{New/OneLift/HeckeValues/CharacterLiftNorm.lean}; retained monomial formula; oscillator positivity.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The scan finds respectively one, two and three external code-reference sites.
+It is a lexical audit, not an extraction from Lean's elaborated environment.
+It is sufficient to identify the intended seam, but the build must establish
+that no hidden dependency or elaboration issue was missed.
+
+\subsection{Implementation sequence}
+\begin{enumerate}
+\item Add a scalar linear-source Gaussian lemma beside the existing
+      \Code{integral_gauss}. Use translation, not a new spectral or integration theory.
+\item Add a small Fock kernel module above \Code{Basic.lean}'s existing action.
+      Reindex by the positive/negative subtypes once, or package the blocks with
+      projections. Prove invertibility of $D$, $H=U^*U$ and the exact phase cancellation.
+\item Prove the kernel and a finite polynomial-extraction theorem. Prefer the
+      scalar Gaussian-moment bridge if it is shorter than a new Banach-valued
+      entire-family API. Use existing Gaussian bounds for compact parameter sets.
+\item Derive the Fischer pairing. Retain the existing polynomial density theorem
+      and the independently proposed Fej\'er replacement for it.
+\item Keep the derivative-existence lemma and identify the derivative pointwise
+      by the normal-order formula. Match the four blocks against the existing
+      \Code{weilDeriv}, preserving its theorem statement.
+\item Prove label support for inverse blocks, cancel the two harmonic quadratic
+      factors using finite polynomial pairing, and restore the exact existing
+      harmonic coefficient theorem.
+\item Remove helpers only after checking their actual elaborated consumers.
+      Rebuild the two public consumer files, then the public main theorem module.
+      Compare axiom reports with the unchanged baseline and inspect for new
+      assumptions or admitted proofs.
+\item Record added and removed code, transitive dependency changes and
+      elaboration time on the same Lean/Mathlib versions. If the analytic bridge
+      costs more than the removed proofs, retain the structural result but do
+      not advertise a measured line reduction.
+\end{enumerate}
+
+The pseudocode in \Code{lean_blueprint.md} is intentionally a blueprint, not a
+typechecked patch. The source specifies Lean 4.35.0 and a pinned Mathlib revision
+in its build files. No Lean executable was available in this analysis environment;
+no compilation result for the proposed change is claimed.
+
+\subsection{What is deliberately not counted}
+\begin{itemize}
+\item The multiplier cocycle in \Code{Basic.lean}. The kernel is proved for an
+already constructed action; using that action to justify its own construction
+would be circular. A separate raw-operator construction would be another project.
+\item Polynomial density and weighted approximation, covered by the existing
+Fej\'er proposal.
+\item The Heisenberg derivative and current polynomial-vector membership proof
+in \Code{Basic.lean}, which have independent uses.
+\item Casimir identities, finite-place Weil calculations, theta divisibility,
+Galois/Selmer congruence bounds, determinant heights and the final zero criterion.
+The kernel does not delete any of these by itself.
+\end{itemize}
+
+\section{Why this does not repeat the existing proposals}
+\label{sec:novelty}
+At the baseline pin, all 13 current proposal directories were inventoried through
+76 primary TeX/Markdown texts and accompanying audit tables. An existing
+46-folder historical mechanism inventory was also used conservatively: its
+mechanisms remain excluded even when their files have been retired.
+The combined exclusion table has 50 distinct folder names, including one
+proposal added during the final freshness check.
+
+For the nearest historical overlaps, relevant primary texts were read directly.
+The archive distinguishes these from the historical entries inspected only
+through secondary mechanism summaries. It would be inaccurate to claim an
+independent complete reading of all historical primary reports.
+
+{\small
+\begin{longtable}{@{}p{0.26\linewidth}p{0.33\linewidth}p{0.34\linewidth}@{}}
+\toprule
+\textbf{Prior proposal}&\textbf{Occupied mechanism}&\textbf{Additional work here}\\
+\midrule
+\endhead
+\Code{grh-parahoric-fock}&Signed-circle Fej\'er averaging, polynomial approximation and weighted density.&General noncompact block action, polynomial contractions and derivative/coefficient identification. Density remains excluded.\\[7pt]
+Historical Gram-adjoint report&Finite Weyl polynomial pairing, integral gluing adjoints and conjugate norm bounds.&An analytic real Weil generating transform. Finite Fischer algebra is reused, not claimed as new.\\[7pt]
+Historical two-precision / single-peak report&Compact diagonal eigenline action and peak selection.&The full off-diagonal Gaussian kernel. Its compact specialization is only a check.\\[7pt]
+Historical archimedean report&Gaussian negative moments for a common-kernel projector.&Linear-source Gaussian evaluation with an operator identity as output. Gaussian integration itself is existing infrastructure.\\[7pt]
+Direct convolution report&Scalar Schur/autocorrelation estimates and quotient norm transfer.&No replacement of that convolution argument; the consumers here are polynomial oscillator derivatives and coefficients.\\[7pt]
+Bessel dual completion&Stationary Bessel Gram frames and first-jet bounds.&A different derivative, of the real Weil action on Fock polynomials. The Bessel mechanism remains excluded.\\
+\bottomrule
+\end{longtable}
+}
+
+The closest current text is
+\Prop{grh-parahoric-fock/fock.tex}{\Code{grh-parahoric-fock/fock.tex}},
+especially its approximation construction and source-boundary table.
+Its integration note explicitly leaves the density theorem as an input to the
+old derivative-identification proof. The change here removes that use of density;
+it does not claim the density theorem's own shortening a second time.
+
+The dated immutable historical locators, exact comparison passages and
+review-depth qualifications are in \Code{audit/novelty.md} and
+\Code{audit/exclusions.csv}. The supported conclusion is bounded:
+\emph{no equivalent general coherent-kernel replacement for these consumers was
+found in the inspected proposal corpus}. This is not a mathematical-priority
+claim for a classical Fock-space formula.
+
+\subsection{Freshness during the review}
+The repository changed during the analysis. A later fetch found the revision
+\begin{center}\freshpin.\end{center}
+Between the two pins, the proposal collection only removed
+\Code{bessel_dual_completion}; no proposal text was added or edited. There are
+12 directories at that later revision. The selected Fock source files are
+unchanged, and the removed Bessel proposal remains in the exclusion set.
+
+A final check found the revision
+\begin{center}\finalpin.\end{center}
+It additionally removed the Green-socle, Green-character and
+\Code{proof_simplifications} packages and added \Code{grh_quadric_density},
+leaving 10 current directories. The new report and README were read in full.
+That proposal computes finite-place Hermitian norm densities by conditioning
+compact Haar measure on half the coordinates and averaging content ideals.
+It does not supply a real oscillator generating kernel. Its mechanism is now
+excluded too, and all removed mechanisms remain excluded. The two selected
+Fock files are still unchanged.
+
+The guide was substantially reorganized at the later revision. Its new
+conditional reconstruction chapters are separate from the Dirichlet Lean
+development; they are not treated here as additional proof hypotheses or as
+formal results. The report's line accounting refers throughout to the initial
+pinned Lean source. Freshness evidence is recorded in
+\Code{audit/freshness.json}.
+
+\section{Validation, limitations and alternatives rejected}
+\label{sec:validation}
+
+\subsection{What the executable checks establish}
+The script \Code{checks/verify_kernel.py} uses exact rational complex arithmetic
+for the algebraic tests. It includes noncompact examples in $U(1,1)$, $U(2,1)$
+and $U(2,2)$, genuinely complex phases, mixed nonsymmetric blocks, and the empty
+positive/negative block cases. Results are in \Code{checks/verification.json}.
+
+\begin{center}
+\begin{tabular}{@{}p{0.62\linewidth}r@{}}
+\toprule
+\textbf{Check}&\textbf{Cases}\\
+\midrule
+Exact $J$-unitarity of sample matrices&7\\
+Triangular factor, determinant, Schur, contraction and exponent identities&35\\
+Polynomial action versus Gaussian moments from the original $H^{-1}$&130\\
+Harmonic coefficients versus the source's adjoint substitution&986\\
+Kernel derivative versus ordered $\mathsf A_i\mathsf B_j$ on monomials&1,120\\
+Nonharmonic negative control&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The polynomial-action comparison uses a separate finite Wick recursion with
+means and covariance calculated from the \emph{original} quadratic form $H$,
+rather than substituting the claimed contraction matrix into both sides.
+The harmonic tests exercise both a single label with nontrivial block mixing and
+two labels allowing cross-label monomials. The derivative tests use every matrix
+unit and every monomial through total degree four in four variables. They check
+the algebraic ordered-operator identity for arbitrary matrix velocities;
+real tangent velocities are a subset.
+
+A separate floating-point check evaluates the original integral for six
+polynomials in a phased $U(1,1)$ example, with Hermite orders 8, 12 and 18 in
+each of four real coordinates. At the last order the largest observed absolute
+discrepancy is about $4.1\times10^{-16}$. This is a numerical convention check,
+not a certified quadrature bound or a proof of the integral identity.
+
+Finite tests do not prove the analytic theorem, uniform parameter domination,
+the soundness of the proposed Lean port, or RH. Those roles are separate:
+Sections~\ref{sec:kernel}--\ref{sec:consumers} give the mathematical argument;
+a successful formal integration still has to be performed.
+
+\subsection{Tempting larger shortcuts that did not survive examination}
+The analysis also tested ways to remove substantially larger arithmetic blocks.
+They are documented to distinguish a finished proposal from an attractive but
+unproved reduction.
+\begin{itemize}
+\item \textbf{Make every auxiliary rank odd.} Changing an increment to preserve
+oddness conflicts with the source's opposite-parity lift setting and integral
+character weights. Rank-one critical-value lifts also independently target even
+ranks. This does not eliminate the even-rank Galois construction.
+\item \textbf{Choose one good finite-field label instead of a dense set.} The
+available small-complement estimate does not imply a relative compression
+$P^*eP=\mu I+E$ with $\|E\|\le\epsilon\mu$. Moreover the colength cost is charged
+against the full source dimension. A loss of rank fraction $\mu$ can magnify the
+error by $1/\mu$. A new quantitative input is required.
+\item \textbf{Use one sharp theta coefficient in place of a projection
+denominator.} A nonzero coefficient does not control the $p$-adic valuation of a
+squared norm because cancellations remain possible. The existing congruence
+machinery addresses that missing control.
+\end{itemize}
+None of these is offered as an established simplification. The Gaussian proposal
+has a narrower scope, but its replacement identity and consumer deductions can
+be written down and checked now.
+
+\clearpage
+\appendix
+\section{Artifact map and reproduction}
+\begin{longtable}{@{}p{0.43\linewidth}p{0.50\linewidth}@{}}
+\toprule
+\textbf{Artifact}&\textbf{Purpose}\\
+\midrule
+\endhead
+\Code{report.tex}, \Code{report.pdf}&Complete mathematical and implementation proposal.\\[4pt]
+\Code{lean_blueprint.md}&Proposed interfaces, port order and derivative-identification pseudocode.\\[4pt]
+\Code{checks/verify_kernel.py}&Exact convention tests and independent integral quadrature.\\[4pt]
+\Code{checks/verification.json}&Recorded verification results and software versions.\\[4pt]
+\Code{checks/audit_source.py}&Reproduce pinned source ranges, line counts and lexical consumer scan.\\[4pt]
+\Code{audit/source_regions.json}&Gross first-port/full-region counts and source hashes.\\[4pt]
+\Code{audit/novelty.md}, \Code{audit/exclusions.csv}&Proposal comparison with explicit review-depth distinctions.\\[4pt]
+\Code{audit/freshness.json}&Later-revision comparison without changing the analysis baseline.\\[4pt]
+\Code{audit/independent_review.md}&Independent check of conventions, harmonicity and analytic obligations.\\[4pt]
+\Code{README.md}, \Code{MANIFEST.sha256}&Build instructions, status and package integrity.\\
+\bottomrule
+\end{longtable}
+
+Run from the extracted directory:
+\begin{lstlisting}
+python3 checks/verify_kernel.py --output checks/verification.json
+python3 checks/audit_source.py --repo /path/to/ProveIt \
+  --output audit/source_regions.json
+pdflatex -interaction=nonstopmode -halt-on-error report.tex
+pdflatex -interaction=nonstopmode -halt-on-error report.tex
+\end{lstlisting}
+The source audit requires the stated baseline commit to be present in the
+repository; it reads that commit independently of the working-tree revision.
+The exact convention
+checks require Python, SymPy and NumPy but do not require a checkout or Lean.
+The PDF requires a standard \LaTeX\ installation with the packages listed in
+\Code{report.tex}. The archive contains no modified upstream proof source.
+
+\begin{thebibliography}{9}
+\bibitem{repo}
+V. Reshetnikov, \emph{ProveIt: GeneralizedRiemannHypothesis}, Lean source and
+proposal collection, revision \pin.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/9728890ff07679e97537b5c8ff90a9c948f867b7/Analysis/GeneralizedRiemannHypothesis}{Immutable repository snapshot}.
+Specific source links are placed with the claims they support throughout this report.
+
+\bibitem{davidson}
+M. G. Davidson, \emph{The harmonic representation of $U(p,q)$ and its connection
+with the generalized unit disk}, Pacific Journal of Mathematics \textbf{129}
+(1987), 33--55, especially \S1 and Proposition 2.2.
+\href{https://msp.org/pjm/1987/129-1/pjm-v129-n1-p02-s.pdf}{Publisher PDF}.
+The classical framework is cited for context; the repository-normalized
+calculation is derived explicitly in this report.
+\end{thebibliography}
+\end{document}
