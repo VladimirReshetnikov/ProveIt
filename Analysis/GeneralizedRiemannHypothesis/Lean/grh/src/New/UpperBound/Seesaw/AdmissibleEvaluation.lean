@@ -351,11 +351,11 @@ lemma zeroTermLattice_splitting_eq (hP : IsSplitLevel P N)
     (hπ : IsSplitSquarefree P (N : E) π) (hκ : IsScalingAtM N β δ κ) {u' : unitary (𝔸f E)}
     (hL : Y'.SpansLattice a π u') (h_lift : D.LiftsNeighbours π u κ δ) :
     zeroTermLattice D.splitting = neighbourLattice (X' ⊕ Unit) hπ hκ := by
-  -- The neighbour lattice lies in the image of `L ∩ I^⊥`, and both lattices are their own duals.
-  have h_le : neighbourLattice (X' ⊕ Unit) hπ hκ ≤ zeroTermLattice D.splitting :=
-    map_stdLattice_le_zeroTermLattice (D.latticeLift_eq_latticeUnitary_add_isotropic hP hπ hκ)
-      (D.isIntMatrix_latticeLift hP hπ hκ hL h_lift)
-  exact zeroTermLattice_eq_map_of_le D.splitting h_le
+  let g := latticeUnitary (X' ⊕ Unit) hπ hκ
+  have hB := D.latticeLift_eq_latticeUnitary_add_isotropic (u := u) hP hπ hκ
+  have hint := D.isIntMatrix_latticeLift hP hπ hκ hL h_lift
+  exact le_antisymm (fun w hw ↦ ⟨g⁻¹ • w, (mem_zeroTermLattice_iff hB hint).1 hw,
+    smul_inv_smul g w⟩) (map_stdLattice_le_zeroTermLattice hB hint)
 
 section
 
@@ -569,11 +569,21 @@ lemma exists_zeroTermFin_splitting_vacElem_eq_sum (hP : IsSplitLevel P N)
       c • ∑ r : (X' ⊕ Unit → P → ZMod N) × AwayLatticeQuotient (X' ⊕ Unit) hπ hκ,
         (stdPairSpace E X (X' ⊕ Unit) X'').finHeisenbergOp (neighbourCosetRep r)
           (stdPairSpace E X (X' ⊕ Unit) X'').vacElem := by
-  have h_lattice : zeroTermLattice D.splitting = neighbourLattice (X' ⊕ Unit) hπ hκ :=
-    D.zeroTermLattice_splitting_eq hP hπ hκ hL h_lift
-  exact exists_zeroTermFin_vacElem_eq_sum D.splitting
-    (fun r ↦ h_lattice.ge (neighbourCosetRep_mem_neighbourLattice hP hπ hκ r))
-    fun z hz ↦ existsUnique_sub_neighbourCosetRep_mem hP hπ hκ (h_lattice.le hz)
+  let g := latticeUnitary (X' ⊕ Unit) hπ hκ
+  let Z := stdPairSpace E X (X' ⊕ Unit) X''
+  let W := V'.hom (flipSum V V'')
+  have h_le : neighbourLattice (X' ⊕ Unit) hπ hκ ≤ zeroTermLattice D.splitting :=
+    map_stdLattice_le_zeroTermLattice (D.latticeLift_eq_latticeUnitary_add_isotropic hP hπ hκ)
+      (D.isIntMatrix_latticeLift hP hπ hκ hL h_lift)
+  obtain ⟨C, hC⟩ : ∃ C : ℂ, zeroTermFin D.splitting W.vacElem = C • Z.ω (1, g) Z.vacElem :=
+    exists_eq_smul_omega_vacElem (zeroTermFin_mem_finitePart D.splitting vacElem_mem_finitePart)
+      fun x hx ↦ finHeisenbergOp_zeroTermFin_vacElem D.splitting (h_le ⟨x, hx, rfl⟩)
+  have hC_ne : C ≠ 0 := fun h ↦ zeroTermFin_vacElem_ne_zero D.splitting
+    (by rw [hC, h, zero_smul])
+  obtain ⟨c, hc, hsum⟩ := exists_omega_vacElem_eq_sum Z (g := g)
+    (fun r ↦ neighbourCosetRep_mem_neighbourLattice hP hπ hκ r)
+    (fun _ hz ↦ existsUnique_sub_neighbourCosetRep_mem hP hπ hκ hz)
+  exact ⟨C * c, mul_ne_zero hC_ne hc, by rw [hC, hsum, mul_smul]⟩
 
 end DoubleLiftData
 

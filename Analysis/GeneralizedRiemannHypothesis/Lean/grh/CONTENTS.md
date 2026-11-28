@@ -107,12 +107,12 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/UpperBound/Seesaw/StandardLines` (370): The standard lattice of a graded space, line by line
 - `New/UpperBound/Seesaw/GluedLevel` (88): Congruence levels inside the stabilizer of a glued lattice
 - `New/UpperBound/Seesaw/Sandwich` (163): Bounds for the lattices of points on graded spaces
-- `New/UpperBound/Seesaw/EdgePairEvaluation` (739): Finite zero terms and the evaluation of pairs of edges in the tower of spaces `Y_k`
+- `New/UpperBound/Seesaw/EdgePairEvaluation` (679): Finite zero terms and the evaluation of pairs of edges in the tower of spaces `Y_k`
 - `New/UpperBound/Seesaw/Frequency` (211): The shift at a nonzero constant term maps lattices into lattices
 - `New/UpperBound/Seesaw/LevelIdeles` (76): Valuations of the chosen ideles, and lattices and levels at the chosen places
 - `New/UpperBound/Seesaw/NeighbourLattice` (665): The neighbour lattice of a pair of edges
 - `New/UpperBound/Seesaw/NeighbourVacuum` (227): The vacuum of the neighbour lattice
-- `New/UpperBound/Seesaw/AdmissibleEvaluation` (479): Finite evaluation of edge pairs takes translates of the vacuum to admissible combinations
+- `New/UpperBound/Seesaw/AdmissibleEvaluation` (490): Finite evaluation of edge pairs takes translates of the vacuum to admissible combinations
 - `New/UpperBound/Seesaw/GoodDatum` (373): Evaluated data as admissible combinations of glued translates of the vacuum
 - `New/UpperBound/Seesaw/UnfoldingStages` (779): Unfolding the chain of lifts: double lifts and the functions of the unfolding
 - `New/UpperBound/Seesaw/Cut` (226): The outer variables: finitely many classes, with weights
@@ -1185,7 +1185,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Weil/DualPair/FiniteAction` (297): Weil representation of unitary pairs: finite action, sums, negation and change of point
 - `Lib/Weil/DualPair/MixedModel` (274): Mixed models and zero terms of a pair with one split space: Levi and radical laws
 - `Lib/Weil/DualPair/ThetaLiftConvergence` (334): Growth of theta kernels and convergence of theta lifts
-- `Lib/Weil/DualPair/GaloisLaw` (245): Semilinear maps intertwining the Weil action up to σΔ/Δ
+- `Lib/Weil/DualPair/GaloisLaw` (242): Semilinear maps intertwining the Weil action up to σΔ/Δ
 - `Lib/Weil/DualPair/KernelDecay` (403): Rapid decay of theta kernels of unitary dual pairs under support conditions
 - `Lib/Weil/DualPair/KernelLaws` (355): Theta kernels of unitary pairs modulo an ideal: formal laws and seesaw identities
 - `Lib/Weil/DualPair/Flip` (362): Flipping a dual pair by adjoints: Weil actions and theta kernels modulo ideals

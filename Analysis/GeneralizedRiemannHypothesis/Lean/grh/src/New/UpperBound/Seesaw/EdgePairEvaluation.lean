@@ -67,10 +67,8 @@ namespace New.Seesaw
   `zeroTermFin D` preserves the finite parts and computes `D.zeroTerm` on pure tensors.
 * `New.Seesaw.exists_zeroTermFin_finHeisenbergOp_add`: its values on the finite translates of the
   vacuum.
-* `New.Seesaw.mem_zeroTermLattice_iff_selfDualAddChar`,
-  `New.Seesaw.exists_zeroTermFin_vacElem_eq_sum`: the lattice `New.Seesaw.zeroTermLattice D` is
-  unimodular, and the value at the vacuum is a multiple of a sum of translates of the vacuum by
-  vectors of this lattice.
+* `New.Seesaw.mem_zeroTermLattice_iff`: an integral lift identifies the zero-term lattice
+  with the image of the standard lattice under its unitary matrix.
 
 `V.integrated v f` is the tensor of a real Fock vector `v` with `f`, `V.finHeisenbergOp x` the
 Heisenberg operator of a finite adelic vector `x`, `V.finitePart` the span of the
@@ -456,75 +454,6 @@ lemma mem_zeroTermLattice_iff {D : V.Splitting V₀ p} {g : Gf E n₀} {c : Matr
 
 end
 
-/-- Let `D` be a splitting of `V` over `V₀`, with finite parts `i = D.iFin` of the embedding of `V₀`
-and `k = D.isotropicBasisFin` of the isotropic frame, whose columns are indexed by `p`. There are a
-finite point `g` of the unitary group of `V₀` and a matrix `c` such that `i g + k c` has entries in
-`Ô`. -/
-lemma exists_isIntMatrix_iFin_mul_add_isotropicBasisFin_mul (D : V.Splitting V₀ p) :
-    ∃ (g : Gf E n₀) (c : Matrix p n₀ (𝔸f E)),
-      IsIntMatrix (Ô E) (D.iFin * (g : Matrix n₀ n₀ (𝔸f E)) + D.isotropicBasisFin * c) := by
-  -- Take `h` adapted to the splitting with `h⁻¹` a radical element times a Levi element. The lift
-  -- is the finite part of `h⁻¹ i`, a block of the adapted frame.
-  obtain ⟨c, b, a, g, h, h_adapted, h_one⟩ : ∃ (c : Matrix n₀ p (𝔸 E)) (b : Matrix p p (𝔸 E))
-      (a : GL p (𝔸 E)) (g : G E s₀) (h : G E s),
-      D.IsAdapted h 1 ∧ 1 = D.radicalElement c b * D.levi (a, g) * h :=
-    D.exists_eq_radicalElement_mul_levi_mul_isAdapted 1
-  have h_inv : D.radicalElement c b * D.levi (a, g) = h⁻¹ := eq_inv_of_mul_eq_one_left h_one.symm
-  set c' : Matrix p n₀ (𝔸 E) := cᴴ * stdForm E s₀ * g.adeleMatrix with hc'
-  have h_col : h⁻¹.adeleMatrix * D.iAdelic = D.iAdelic * g.adeleMatrix + D.kAdelic * c' := by
-    rw [← h_inv, G.adeleMatrix_mul, Matrix.mul_assoc, levi_mul_iAdelic,
-      ← Matrix.mul_assoc, radicalElement_mul_iAdelic, Matrix.add_mul, hc',
-        Matrix.mul_assoc D.kAdelic]
-  refine ⟨g.2, c'.map snd, fun i j ↦ ?_⟩
-  have h_entry : (D.iFin * (g.2 : Matrix n₀ n₀ (𝔸f E)) + D.isotropicBasisFin * c'.map snd) i j =
-      ((h⁻¹.adeleMatrix * D.iAdelic) i j).2 := by
-    rw [h_col]
-    simp [Matrix.mul_apply, Prod.snd_sum]
-  simpa [h_entry, frameAt, Matrix.mul_fromCols] using h_adapted.2 i (Sum.inr j)
-
-/-- The lattice `L' = zeroTermLattice D` is the image of the standard lattice of `V₀` under a finite
-point of the unitary group. -/
-lemma exists_zeroTermLattice_eq_map (D : V.Splitting V₀ p) :
-    ∃ g : Gf E n₀,
-      zeroTermLattice D = (stdLattice E n₀).map (DistribSMul.toAddMonoidHom (n₀ → 𝔸f E) g) := by
-  obtain ⟨g, c, hB⟩ := exists_isIntMatrix_iFin_mul_add_isotropicBasisFin_mul D
-  exact ⟨g, le_antisymm (fun w hw ↦ ⟨g⁻¹ • w, (mem_zeroTermLattice_iff rfl hB).1 hw,
-    smul_inv_smul g w⟩) (map_stdLattice_le_zeroTermLattice rfl hB)⟩
-
-/-- For a finite point `g` of the unitary group, the image `g Ô ^ n` of the standard lattice is its
-own dual: it consists of the `w` with `selfDualAddChar E (x* w) = 1` for all `x` in it. Here
-`selfDualAddChar E` is the character of the finite adeles for which `Ô` is self-dual. -/
-lemma mem_map_stdLattice_iff_selfDualAddChar (g : Gf E n) {w : n → 𝔸f E} :
-    w ∈ (stdLattice E n).map (DistribSMul.toAddMonoidHom (n → 𝔸f E) g) ↔
-      ∀ x ∈ (stdLattice E n).map (DistribSMul.toAddMonoidHom (n → 𝔸f E) g),
-        selfDualAddChar E (star x ⬝ᵥ w) = 1 := by
-  -- The standard lattice is its own dual, and `g` keeps the pairing.
-  obtain ⟨v, rfl⟩ : ∃ v : n → 𝔸f E, g • v = w := MulAction.surjective g w
-  have h_dot (y : n → 𝔸f E) : star (g • y) ⬝ᵥ g • v = star y ⬝ᵥ v := by
-    change star ((g : Matrix n n (𝔸f E)) *ᵥ y) ⬝ᵥ (g : Matrix n n (𝔸f E)) *ᵥ v = star y ⬝ᵥ v
-    simp [star_mulVec, ← dotProduct_mulVec, ← U.inv_val_eq_conjTranspose]
-  have h_mem : g • v ∈ (stdLattice E n).map (DistribSMul.toAddMonoidHom (n → 𝔸f E) g) ↔
-      v ∈ stdLattice E n :=
-    AddSubgroup.mem_map_iff_mem (MulAction.injective g)
-  rw [h_mem, mem_stdLattice_iff_selfDualAddChar]
-  simp [h_dot]
-
-/-- The lattice `L' = zeroTermLattice D` is unimodular: it consists of the `w` with
-`selfDualAddChar E (x* w) = 1` for all `x` in `L'`. -/
-lemma mem_zeroTermLattice_iff_selfDualAddChar (D : V.Splitting V₀ p) {w : n₀ → 𝔸f E} :
-    w ∈ zeroTermLattice D ↔ ∀ x ∈ zeroTermLattice D, selfDualAddChar E (star x ⬝ᵥ w) = 1 := by
-  obtain ⟨g, hg⟩ := exists_zeroTermLattice_eq_map D
-  simpa only [hg] using mem_map_stdLattice_iff_selfDualAddChar g
-
-/-- If `L' = zeroTermLattice D` contains the image of the standard lattice under a unitary element,
-the two lattices are equal, because each is its own dual. -/
-lemma zeroTermLattice_eq_map_of_le (D : V.Splitting V₀ p) {g : Gf E n₀}
-    (h_le : (stdLattice E n₀).map (DistribSMul.toAddMonoidHom (n₀ → 𝔸f E) g) ≤
-      zeroTermLattice D) :
-    zeroTermLattice D = (stdLattice E n₀).map (DistribSMul.toAddMonoidHom (n₀ → 𝔸f E) g) :=
-  le_antisymm (fun _ hw ↦ (mem_map_stdLattice_iff_selfDualAddChar g).2 fun x hx ↦
-    (mem_zeroTermLattice_iff_selfDualAddChar D).1 hw x (h_le hx)) h_le
-
 /-- For `g` unitary and `Λ` the standard lattice, `g Λ ∩ Λ` has finite index in `g Λ`. -/
 lemma relIndex_map_stdLattice_ne_zero (g : Gf E n) :
     (stdLattice E n).relIndex
@@ -536,25 +465,6 @@ lemma relIndex_map_stdLattice_ne_zero (g : Gf E n) :
     rw [norm_finMultiplier_sq, AddSubgroup.relIndex_comap]
     rfl
   simp [h_zero, finMultiplier_ne_zero] at h_norm
-
-/-- Let `D` be a splitting of `V` over `V₀`, with embedding `i = D.iFin` and isotropic frame
-`k = D.isotropicBasisFin`. Let `L' = zeroTermLattice D` be the lattice of the `w` with
-`i w + k b ∈ Ô ^ n` for some `b`, and let the `r a` be representatives of `L'` modulo `L' ∩ Ô ^ n₀`.
-Then `zeroTermFin D` sends the vacuum of `V` to a nonzero multiple of the sum of the finite
-Heisenberg translates of the vacuum of `V₀` by the `r a`. -/
-lemma exists_zeroTermFin_vacElem_eq_sum (D : V.Splitting V₀ p) {R : Type*} [Fintype R]
-    {r : R → n₀ → 𝔸f E} (hr_mem : ∀ a : R, r a ∈ zeroTermLattice D)
-    (hr_rep : ∀ z ∈ zeroTermLattice D, ∃! a : R, z - r a ∈ stdLattice E n₀) :
-    ∃ c ≠ (0 : ℂ), zeroTermFin D V.vacElem = c • ∑ a : R, V₀.finHeisenbergOp (r a) V₀.vacElem := by
-  obtain ⟨g, hg⟩ := exists_zeroTermLattice_eq_map D
-  -- A vector fixed by the translations by `L' = g L°` is a multiple of `ω g` of the vacuum.
-  obtain ⟨C, hC⟩ : ∃ C : ℂ, zeroTermFin D V.vacElem = C • V₀.ω (1, g) V₀.vacElem :=
-    exists_eq_smul_omega_vacElem (zeroTermFin_mem_finitePart D vacElem_mem_finitePart) fun x hx ↦
-      finHeisenbergOp_zeroTermFin_vacElem D (hg.ge ⟨x, hx, rfl⟩)
-  have hC_ne : C ≠ 0 := fun hC_zero ↦ zeroTermFin_vacElem_ne_zero D (by rw [hC, hC_zero, zero_smul])
-  rw [hg] at hr_mem hr_rep
-  obtain ⟨c, hc_ne, hc⟩ := exists_omega_vacElem_eq_sum V₀ hr_mem hr_rep
-  exact ⟨C * c, mul_ne_zero hC_ne hc_ne, by rw [hC, hc, mul_smul]⟩
 
 /-- Let `D : V.Splitting V₀ p` be a splitting: `i = D.iFin` embeds `V₀` in `V` and the columns of
 `k = D.isotropicBasisFin`, indexed by `p`, are an isotropic frame orthogonal to it. Let

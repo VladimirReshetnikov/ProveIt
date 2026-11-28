@@ -213,20 +213,26 @@ lemma omega_inv_comp {u : unitary (𝔸f E)} {a : 𝔸f E} (hL : V.ScalesTransla
     rw [hL.map_rho hf, omega_rho, mulVec_finVec, ← h_scalar]
     rfl
 
-/-- If `L` scales finite translations by a unit of the ring `Ô` of integral finite adeles, it sends
-the vacuum vector `vacElem` to a multiple of itself. -/
+/-- A map scaling finite translations by an integral unit preserves each translated vacuum line. -/
+private lemma exists_map_omega_vacElem_smul_of_unit {a : (Ô E)ˣ}
+    (hL : V.ScalesTranslations σ a.val.val L) (g : Gf E n) :
+    ∃ c : ℂ, L (V.ω (1, g) V.vacElem) = c • V.ω (1, g) V.vacElem := by
+  apply exists_eq_smul_omega_vacElem (hL.map_mem (omega_mem_finitePart g vacElem_mem_finitePart))
+  have hfix (y : n → 𝔸f E) (hy : y ∈ stdLattice E n) :
+      V.finHeisenbergOp (g.val.val *ᵥ y) (L (V.ω (1, g) V.vacElem)) = L (V.ω (1, g) V.vacElem) := by
+    let w := a⁻¹.val.val • y
+    have hw : w ∈ stdLattice E n := smul_mem_stdLattice a⁻¹.val.2 hy
+    have hw' : a.val.val • (g.val.val *ᵥ w) = g.val.val *ᵥ y := by
+      simp [w, mulVec_smul, smul_smul, ← Subring.coe_mul]
+    rw [← hw', ← hL.map_finHeisenbergOp (omega_mem_finitePart g vacElem_mem_finitePart)]
+    change L (V.finHeisenbergOp (((1, g) : G E s).snd *ᵥ w) (V.ω (1, g) V.vacElem)) = _
+    rw [← V.omega_finHeisenbergOp, finHeisenbergOp_vacElem hw]
+  exact hfix
+
+/-- A map scaling finite translations by an integral unit preserves the vacuum line. -/
 lemma exists_map_vacElem_of_unit {a : (Ô E)ˣ} (hL : V.ScalesTranslations σ a.val.val L) :
     ∃ c : ℂ, L V.vacElem = c • V.vacElem := by
-  -- The translations by the lattice fix the vacuum, hence its image.
-  have h_fix (y : n → 𝔸f E) (hy : y ∈ stdLattice E n) :
-      V.finHeisenbergOp y (L V.vacElem) = L V.vacElem :=
-    calc _ = V.finHeisenbergOp (a.val.val • a⁻¹.val.val • y) (L V.vacElem) := by
-          simp [smul_smul, ← Subring.coe_mul]
-      _ = L (V.finHeisenbergOp (a⁻¹.val.val • y) V.vacElem) :=
-        (hL.map_finHeisenbergOp vacElem_mem_finitePart _).symm
-      _ = L V.vacElem := by rw [finHeisenbergOp_vacElem (smul_mem_stdLattice a⁻¹.val.2 hy)]
-  simpa [Prod.mk_one_one] using exists_eq_smul_omega_vacElem (g := 1)
-    (hL.map_mem vacElem_mem_finitePart) (by simpa using h_fix)
+  simpa [Prod.mk_one_one] using hL.exists_map_omega_vacElem_smul_of_unit 1
 
 /-- If `L` scales finite translations by a unit of `Ô`, then `L ω(g) = (σ (Δ g) / Δ g) ω(g) L` on
 the finite part, the span of the translates of the vacuum. Here `Δ = finMultiplier` is the
@@ -258,15 +264,6 @@ lemma map_omega_of_unit {a : (Ô E)ˣ} (hL : V.ScalesTranslations σ a.val.val L
     | zero => simp
     | add u v _ _ hu hv => simp [hu, hv, mul_add]
     | smul r u _ hu => simp [hu, mul_left_comm]
-  have hfix (y : n → 𝔸f E) (hy : y ∈ stdLattice E n) :
-      V.finHeisenbergOp (g.val.val *ᵥ y) (L z) = L z := by
-    let w := a⁻¹.val.val • y
-    have hw : w ∈ stdLattice E n := smul_mem_stdLattice a⁻¹.val.2 hy
-    have hw' : a.val.val • (g.val.val *ᵥ w) = g.val.val *ᵥ y := by
-      simp [w, mulVec_smul, smul_smul, ← Subring.coe_mul]
-    rw [← hw', ← hL.map_finHeisenbergOp hz]
-    change L (V.finHeisenbergOp (((1, g) : G E s).snd *ᵥ w) (V.ω (1, g) V.vacElem)) = _
-    rw [← V.omega_finHeisenbergOp, finHeisenbergOp_vacElem hw]
   have hval : coordinate z = (conj (finMultiplier g))⁻¹ := by
     change V.dataInner V.vacElem (V.ω (1, g) V.vacElem) = _
     rw [V.dataInner_vacElem_omega_vacElem]
@@ -280,7 +277,7 @@ lemma map_omega_of_unit {a : (Ô E)ˣ} (hL : V.ScalesTranslations σ a.val.val L
     linear_combination -(map_finMultiplier_mul_conj σ g)
   have h_vac : L (V.ω (1, g) V.vacElem) = multiplierRatio σ g • V.ω (1, g) (L V.vacElem) := by
     change L z = _
-    obtain ⟨b, hb⟩ := exists_eq_smul_omega_vacElem (hL.map_mem hz) hfix
+    obtain ⟨b, hb⟩ := hL.exists_map_omega_vacElem_smul_of_unit g
     have he := hcoord z hz
     change L z = b • z at hb
     rw [hb, map_smul, hratio] at he
