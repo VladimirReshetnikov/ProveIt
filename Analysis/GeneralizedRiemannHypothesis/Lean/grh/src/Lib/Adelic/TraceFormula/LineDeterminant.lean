@@ -302,17 +302,6 @@ namespace LineRelation
 variable [Module.Finite ℂ B] [Module.Finite ℂ B']
   {A Tp Tm e : End ℂ B} {A' Tp' Tm' e' : End ℂ B'}
 
-/-- Let `A, T⁺, T⁻, e` and `A', T⁺', T⁻', e'` satisfy the line relations (`T⁺`, `T⁻` adjoint,
-`T⁺ T⁻ = d (1 + c e)`, `A` commuting with both) for the same `c, d > 0`. If the traces of
-`A ^ (l + 1) * T⁺ ^ (i + 1)` and `A' ^ (l + 1) * T⁺' ^ (i + 1)` agree for all `l, i`, then so do
-the traces of `A * e` and `A' * e'`, which are those of `A` and `A'` on the ranges of `e` and
-`e'`. -/
-theorem trace_mul_mean_eq (h : LineRelation d c A Tp Tm e) (h' : LineRelation d c A' Tp' Tm' e')
-    (h_trace : ∀ l i : ℕ,
-      trace ℂ B (A ^ (l + 1) * Tp ^ (i + 1)) = trace ℂ B' (A' ^ (l + 1) * Tp' ^ (i + 1))) :
-    trace ℂ B (A * e) = trace ℂ B' (A' * e') := by
-  exact h.trace_mul_mean_eq_of_positive_moments h' fun k _ ↦ by simpa using h_trace 0 k
-
 end LineRelation
 
 end New

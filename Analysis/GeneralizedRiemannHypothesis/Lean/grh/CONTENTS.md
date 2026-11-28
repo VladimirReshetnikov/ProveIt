@@ -482,7 +482,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **QuotientMeasure**: Measures on quotients and unfolding
 
-- `Lib/Adelic/QuotientMeasure/Basic` (482): Quotient measures via cutoffs: unfolding, covolume, unimodularity, periodic means
+- `Lib/Adelic/QuotientMeasure/Basic` (472): Quotient measures via cutoffs: unfolding, covolume, unimodularity, periodic means
 - `Lib/Adelic/QuotientMeasure/IwasawaUnfolding` (462): Unfolding over orbits and integration in Iwasawa coordinates
 - `Lib/Adelic/QuotientMeasure/MovingTheQuotient` (58): Moving a quotient from one variable to another
 - `Lib/Adelic/QuotientMeasure/UnfoldingInStages` (255): Pushing forward quotient measures, unfolding in stages and vanishing criteria
@@ -496,7 +496,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **TraceFormula**: Trace formula for unitary groups of hermitian spaces
 
-- `Lib/Adelic/TraceFormula/LineDeterminant` (221): Traces on the range of an idempotent from traces of a raising operator
+- `Lib/Adelic/TraceFormula/LineDeterminant` (216): Traces on the range of an idempotent from traces of a raising operator
 - `Lib/Adelic/TraceFormula/LevelAlgebra` (60): The elements of a group algebra that keep a level
 - `Lib/Adelic/TraceFormula/LineCount` (193): Lines and hyperplanes over a field
 - `Lib/Adelic/TraceFormula/TestFunction` (150): Test functions and the two local conditions of the comparison of traces
@@ -587,7 +587,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **GaloisCohomology**: Continuous Galois cohomology
 
 - `Lib/ClassField/GaloisCohomology/ContinuousCocycles` (340): Continuous cohomology of discrete modules: cocycles, H², cyclic classes, local Artin map
-- `Lib/ClassField/GaloisCohomology/ShapiroCorestriction` (230): Shapiro's lemma, corestriction and reduction of H² statements to steps of prime index
+- `Lib/ClassField/GaloisCohomology/ShapiroCorestriction` (227): Shapiro's lemma, corestriction and reduction of H² statements to steps of prime index
 - `Lib/ClassField/GaloisCohomology/TateIndexFormula` (311): Coker/ker indices and Tate's index formula for cyclic actions of prime order
 - `Lib/ClassField/GaloisCohomology/KummerCyclicClasses` (437): Cup products, Hilbert 90, Kummer cocycles and cyclic symbols in Galois cohomology
 - `Lib/ClassField/GaloisCohomology/TameSelmerCocycles` (170): Selmer groups unramified outside a set and cocycles of tamely ramified actions
@@ -869,7 +869,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **Geometry**: Schemes through points, line bundles and charts
 
-- `Lib/General/Geometry/LineBundles` (618): Line bundles on schemes via ring-valued points: descent and the Picard group
+- `Lib/General/Geometry/LineBundles` (612): Line bundles on schemes via ring-valued points: descent and the Picard group
 - `Lib/General/Geometry/ProjectiveSpace` (529): Projective space, linear systems and projective embeddings, with Segre and Veronese
 - `Lib/General/Geometry/DenseComplexPoints` (280): Dense families of complex points: reduced closures, separation of maps, and arcs
 - `Lib/General/Geometry/GeometricPoints` (287): Geometric points, specialisation, separating products and integral abelian varieties
