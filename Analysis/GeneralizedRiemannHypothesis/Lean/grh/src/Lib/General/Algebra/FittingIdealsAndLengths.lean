@@ -629,16 +629,6 @@ lemma mem_of_forall_form_eq_zero [Fintype n] (hp : p ≠ 0) (hN : ∀ v : n → 
     simpa [Ψ, funext_iff, Fintype.linearCombination_apply] using (hS u).1 hu w hw
   exact congrFun (h_kill Ψ hΨ) ()
 
-omit [DVR O] in
-/-- If `Φ (p • O^n) ⊆ N`, `p` is associated to `ϖ ^ m` and `Φ v ∉ N`, then for some `k` the vector
-`Φ (ϖ ^ k • v)` is outside `N` and `Φ (ϖ ^ (k + 1) • v)` is inside. -/
-lemma exists_pow_smul_notMem_and_succ_mem {ϖ : O} {m : ℕ} {v : n → O}
-    (hp_pow : Associated p (ϖ ^ m)) (hN : ∀ v : n → O, Φ (p • v) ∈ N) (hvN : Φ v ∉ N) :
-    ∃ k : ℕ, Φ (ϖ ^ k • v) ∉ N ∧ Φ (ϖ ^ (k + 1) • v) ∈ N := by
-  obtain ⟨u, hu⟩ := hp_pow
-  have h_pow : Φ (ϖ ^ m • v) ∈ N := by simpa [← hu, mul_smul] using hN ((u : O) • v)
-  exact Nat.exists_not_and_succ_of_not_zero_of_exists (by simpa using hvN) ⟨m, h_pow⟩
-
 /-- Let `O` be a discrete valuation ring, `R` an `O`-algebra, `Φ : O^n → R^ι` an `O`-linear map
 with `n` finite, and `z` a family of vectors of `O^n` indexed by `G`. For `p : O` and a submodule
 `N` of `R^ι`, `formsMod Φ z N p` is the module of the functions `Ψ ∘ z` on `G`, where `Ψ` runs over
@@ -676,9 +666,9 @@ that vanish on `Φ⁻¹ N`; (b) `K` contains `Φ v` whenever every linear `Ψ` w
 `fittingIdeal N`.
 
 This is a relative, dual form of the bound of a Fitting ideal by length over a discrete valuation
-ring, for Noetherian `R`. -/
+ring. -/
 lemma fittingIdeal.exists_addVal_le_relLength [Fintype n] (hp : p ≠ 0)
-    (hN : ∀ v : n → O, Φ (p • v) ∈ N) [IsNoetherianRing R] [Fintype ι] [DecidableEq ι]
+    (hN : ∀ v : n → O, Φ (p • v) ∈ N) [Fintype ι] [DecidableEq ι]
     (V : Submodule O (G → Unit → QuotSpan p)) :
     ∃ (c : O) (K : Submodule R (ι → R)), N ≤ K ∧
       -- (a)
@@ -687,10 +677,11 @@ lemma fittingIdeal.exists_addVal_le_relLength [Fintype n] (hp : p ≠ 0)
       (∀ ⦃v : n → O⦄, (∀ Ψ : (n → O) →ₗ[O] Unit → QuotSpan p, Ψ ∘ z ∈ V → Ψ v = 0) → Φ v ∈ K) ∧
       -- (c)
       ∀ d ∈ fittingIdeal K, c • d ∈ fittingIdeal N := by
-  -- Noetherian induction on `N`. If `K = N` fails (b), enlarge `N` by one vector `x` with
+  -- Induct on the preimage of `N` in the finite free `O`-module. If `K = N` fails (b), enlarge `N` by one vector `x` with
   -- `ϖ • x ∈ N`, `ϖ` a uniformiser: `ϖ` takes the new Fitting ideal into the old one, and the
   -- length of `formsMod` modulo `V` drops.
-  induction N using IsNoetherian.induction with | _ N ih => ?_
+  let L (K : Submodule R (ι → R)) := (K.restrictScalars O).comap Φ
+  induction N using (InvImage.wf L wellFounded_gt).induction with | _ N ih => ?_
   by_cases! h_base : ∀ v : n → O,
     (∀ Ψ : (n → O) →ₗ[O] Unit → QuotSpan p, Ψ ∘ z ∈ V → Ψ v = 0) → Φ v ∈ N
   · exact ⟨1, N, le_rfl, by simp, h_base, by simp⟩
@@ -698,11 +689,14 @@ lemma fittingIdeal.exists_addVal_le_relLength [Fintype n] (hp : p ≠ 0)
   obtain ⟨ϖ, hϖ⟩ := exists_irreducible O
   -- `p` is a power of `ϖ` up to a unit and `Φ (p • O^n) ⊆ N`, so some `Φ (ϖ ^ k • v)` is outside
   -- `N` with `Φ (ϖ ^ (k + 1) • v)` in `N`.
-  obtain ⟨m, hm⟩ := associated_pow_irreducible hp hϖ
-  obtain ⟨k, hk, hk_succ⟩ := exists_pow_smul_notMem_and_succ_mem hm hN hvN
+  obtain ⟨m, u, hu⟩ := associated_pow_irreducible hp hϖ
+  obtain ⟨k, hk, hk_succ⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists
+    (p := fun k ↦ Φ (ϖ ^ k • v) ∈ N) (by simpa using hvN)
+    ⟨m, by simpa [← hu, mul_smul] using hN ((u : O) • v)⟩
   let N' : Submodule R (ι → R) := N ⊔ R ∙ Φ (ϖ ^ k • v)
   obtain ⟨c, K, hK, h_len, h_mem, h_fitting⟩ :=
-    ih N' (lt_sup_iff_notMem.2 hk) fun w ↦ mem_sup_left (hN w)
+    ih N' (lt_of_le_not_ge (fun _ hx ↦ mem_sup_left hx) fun h ↦ hk (h (show ϖ ^ k • v ∈ L N' from
+      mem_sup_right (mem_span_singleton_self _)))) fun w ↦ mem_sup_left (hN w)
   refine ⟨c * ϖ, K, le_sup_left.trans hK, ?_, h_mem, fun d hd ↦ ?_⟩
   · -- The image of `formsMod` modulo `V` is strictly smaller for `N'` than for `N`, so the length
     -- for `N` exceeds that for `N'` by at least 1, the valuation of `ϖ`.

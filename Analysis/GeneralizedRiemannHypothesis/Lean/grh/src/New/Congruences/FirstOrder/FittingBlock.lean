@@ -62,7 +62,7 @@ omit [LinearOrder J] in
 ideal of `R^s / T` contains an element whose constant coefficient has valuation at most
 `#s * addVal O C` plus the length, modulo `C`-torsion, of the module `formsMod Φ z T₀ p` of the
 functions `Ψ ∘ z` for linear `Ψ : O^n → O / p` vanishing on `Φ⁻¹ T₀`. -/
-lemma exists_mem_fittingIdeal_addVal_constantCoeff_le [DecidableEq G] [Finite J] {z : G → n → O}
+lemma exists_mem_fittingIdeal_addVal_constantCoeff_le [DecidableEq G] {z : G → n → O}
     {T : Submodule (MvPolynomial J O) (s → MvPolynomial J O)} {p : O} (C : O) (hp : p ≠ 0)
     (hT_smul_p : ∀ v : n → O, Φ (p • v) ∈ T)
     (h_basis : ∀ g : s, Φ (z g) - Pi.single g (1 : MvPolynomial J O) ∈ T) :
@@ -134,7 +134,7 @@ its `C`-torsion is at most `b`, for every submodule `Z₁ ≤ Z₀` whose member
 `τ' j` and have `c (φ j) = c (φ' j)` for `j ∈ I`. Then the Fitting ideal of `R^s / N` contains
 `F * ∏ j ∈ I, X j` for some polynomial `F` whose constant coefficient has valuation at most
 `b + (#I + #s) * addVal O C`. -/
-lemma exists_mul_prod_X_mem_fittingIdeal [DecidableEq G] [Finite J] {z : G → n → O}
+lemma exists_mul_prod_X_mem_fittingIdeal [DecidableEq G] {z : G → n → O}
     {N : Submodule (MvPolynomial J O) (s → MvPolynomial J O)} {p : O} {τ τ' φ φ' : J → G}
     {C : O} {I : Finset J} {b : ℕ∞} (hp : p ≠ 0)
     (h_cost : HasTriangleCost (formsMod Φ z N p) τ τ' φ φ' I C b)
