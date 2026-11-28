@@ -108,6 +108,14 @@ theorem mul_eq_zero_of_left {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ zero) : Γ �
 theorem mul_eq_zero_of_right {a b : PTm n} (h : Γ ⊢[PRAAx] b ≐ zero) : Γ ⊢[PRAAx] a * b ≐ zero :=
   (congrMul (.eqRefl a) h).eqTrans (mul_zero a)
 
+/-- A sum is its left summand when the right one is zero. -/
+theorem add_eq_of_right_zero {a b : PTm n} (h : Γ ⊢[PRAAx] b ≐ zero) : Γ ⊢[PRAAx] a + b ≐ a :=
+  (congrAdd (.eqRefl a) h).eqTrans (add_zero a)
+
+/-- A sum is its right summand when the left one is zero. -/
+theorem add_eq_of_left_zero {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ zero) : Γ ⊢[PRAAx] a + b ≐ b :=
+  (congrAdd h (.eqRefl b)).eqTrans (zero_add b)
+
 private theorem mul_succ₀ :
     ([] : List (Fm PTm 2)) ⊢[PRAAx] var 0 * succ (var 1) ≐ var 0 * var 1 + var 0 := by
   refine ind _ trivial ?_ ?_
@@ -177,6 +185,10 @@ theorem mul_assoc (a b c : PTm n) : Γ ⊢[PRAAx] a * b * c ≐ a * (b * c) := b
 
 theorem one_mul (a : PTm n) : Γ ⊢[PRAAx] succ zero * a ≐ a :=
   (succ_mul _ _).eqTrans <| (congrAdd (zero_mul _) (.eqRefl _)).eqTrans (zero_add _)
+
+/-- A product is its right factor when the left one is one. -/
+theorem mul_eq_of_left_one {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ succ zero) : Γ ⊢[PRAAx] a * b ≐ b :=
+  (congrMul h (.eqRefl b)).eqTrans (one_mul b)
 
 theorem succ_eq_add_one (a : PTm n) : Γ ⊢[PRAAx] succ a ≐ a + succ zero :=
   (congrSucc (add_zero a)).eqSymm.eqTrans (add_succ _ _).eqSymm

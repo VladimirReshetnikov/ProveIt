@@ -86,6 +86,18 @@ private theorem monus_self₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] mselfF := by
 theorem monus_self (a : PTm n) : Γ ⊢[PRAAx] monus a a ≐ zero := by
   simpa using inst (Γ := Γ) monus_self₀ ![a]
 
+/-- Subtracting zero changes nothing. -/
+theorem monus_eq_of_right_zero {a b : PTm n} (h : Γ ⊢[PRAAx] b ≐ zero) : Γ ⊢[PRAAx] monus a b ≐ a :=
+  (congrMonus (.eqRefl a) h).eqTrans (monus_zero a)
+
+/-- `a ∸ b = 0` when `b = a`. -/
+theorem monus_eq_zero_of_eq {a b : PTm n} (h : Γ ⊢[PRAAx] b ≐ a) : Γ ⊢[PRAAx] monus a b ≐ zero :=
+  (congrMonus (.eqRefl a) h).eqTrans (monus_self a)
+
+/-- `a ∸ b = 0` when `a = 0`. -/
+theorem monus_eq_zero_of_left_zero {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ zero) : Γ ⊢[PRAAx] monus a b ≐ zero :=
+  (congrMonus h (.eqRefl b)).eqTrans (zero_monus b)
+
 /-- Variables: `0 = b` (induction), `1 = a`. -/
 private abbrev amF : Fm PTm 2 := monus (var 1 + var 0) (var 0) ≐ var 1
 
