@@ -61,35 +61,17 @@ lemma New.Patching.adjoint_aeval_map_starRingEnd {U U' : End ℂ ρ} (S : Set ρ
   | MX G _ ih => simp_all [mul_comm]
 
 omit [NeZero N] [IsSmoothRep ρ.ρ] in
-/-- Let `x` be fixed by `GL_N(O_w)` and `ϖ` a uniformiser. Then `x` is the translate by
-`diag(ϖ⁻¹, …, ϖ⁻¹)` of the top partial Hecke sum `partialHecke ρ 0 N x`. -/
-private lemma New.Patching.eq_apply_partialHecke_zero_top
+/-- At the top index `N - m`, partial Hecke duality identifies the sum with a diagonal translate
+of the spherical vector. -/
+private lemma New.Patching.eq_apply_partialHecke_top
     (hx : x ∈ levelSpace ρ.ρ (localIntGL (Fin N) w)) {ϖ : (LocField w)ˣ}
-    (hϖ : v ϖ.val = WithZero.exp (-1)) :
-    x = ρ.ρ (diagGL fun _ : Fin N ↦ ϖ⁻¹) (partialHecke ρ.ρ 0 N x) := by
-  let ρ' : Representation ℂ (GL (Fin N) (LocField w)) ρ := ρ.ρ.comp invTransposeGL.toMonoidHom
-  have hx' : x ∈ levelSpace ρ' (localIntGL (Fin N) w) := by simp_all [ρ']
-  have h_sum : 0 + (N + 0) = N := by simp
-  have h_dual :
-      partialHecke ρ' 0 0 x = ρ.ρ (diagGL fun _ : Fin N ↦ ϖ⁻¹) (partialHecke ρ.ρ 0 N x) := by
-    simpa [ρ'] using partialHecke_dual hϖ hx N h_sum
-  rw [← h_dual, partialHecke_zero_right hx']
-
-omit [IsSmoothRep ρ.ρ] in
-/-- Let `x` be fixed by `GL_N(O_w)` and `ϖ` a uniformiser. Then `x` is the translate by
-`diag(1, ϖ⁻¹, …, ϖ⁻¹)` of the top partial Hecke sum `partialHecke ρ 1 (N - 1) x`. -/
-private lemma New.Patching.eq_apply_partialHecke_one_top
-    (hx : x ∈ levelSpace ρ.ρ (localIntGL (Fin N) w)) {ϖ : (LocField w)ˣ}
-    (hϖ : v ϖ.val = WithZero.exp (-1)) :
-    x = ρ.ρ (diagGL fun i : Fin N ↦ if i = 0 then 1 else ϖ⁻¹)
-      (partialHecke ρ.ρ 1 (N - 1) x) := by
-  let ρ' : Representation ℂ (GL (Fin N) (LocField w)) ρ := ρ.ρ.comp invTransposeGL.toMonoidHom
-  have hx' : x ∈ levelSpace ρ' (localIntGL (Fin N) w) := by simp_all [ρ']
-  have h_sum : 1 + (N - 1 + 0) = N := by grind [NeZero.ne N]
-  have h_dual : partialHecke ρ' 1 0 x =
-      ρ.ρ (diagGL fun i : Fin N ↦ if i = 0 then 1 else ϖ⁻¹) (partialHecke ρ.ρ 1 (N - 1) x) := by
-    simpa [ρ', Nat.lt_one_iff, Fin.val_eq_zero_iff] using partialHecke_dual hϖ hx (N - 1) h_sum
-  rw [← h_dual, partialHecke_zero_right hx']
+    (hϖ : v ϖ.val = WithZero.exp (-1)) (m : ℕ) (hm : m ≤ N) :
+    x = ρ.ρ (diagGL fun a : Fin N ↦ if a.val < m then 1 else ϖ⁻¹)
+      (partialHecke ρ.ρ m (N - m) x) := by
+  have hx' : x ∈ levelSpace (ρ.ρ.comp invTransposeGL.toMonoidHom) (localIntGL (Fin N) w) :=
+    fun k ↦ hx ⟨invTransposeGL k.val, (invTransposeGL_mem_intGL k.val).2 k.2⟩
+  simpa only [partialHecke_zero_right hx'] using
+    partialHecke_dual hϖ hx (N - m) (by omega : m + (N - m + 0) = N)
 
 /-- Let `x` be fixed by `GL_N(O_w)`, let `ϖ` be a uniformiser (valuation `exp (-1)`), and let `a` be
 the inverse of `ρ(diag(ϖ, 1, …, 1))`. Write `M(y)` for the mean of `ρ` over `proIwahori` applied to
@@ -111,12 +93,6 @@ lemma New.Patching.compactMean_apply_inv_partialHecke_one_succ
   let c₀ (_ : Fin N) : (LocField w)ˣ := ϖ⁻¹
   let c₁ (i : Fin N) : (LocField w)ˣ := if i = 0 then 1 else ϖ⁻¹
   have single_eq : mulSingle 0 ϖ = c₀⁻¹ * c₁ := by aesop
-  have dual₀ (i : ℕ) {j : ℕ} (h_sum : 0 + (i + j) = N) :
-      partialHecke ρ' 0 j x = ρ.ρ (diagGL c₀) (partialHecke ρ.ρ 0 i x) := by
-    simpa [ρ', c₀] using partialHecke_dual hϖ hx i h_sum
-  have dual₁ (i : ℕ) {j : ℕ} (h_sum : 1 + (i + j) = N) :
-      partialHecke ρ' 1 j x = ρ.ρ (diagGL c₁) (partialHecke ρ.ρ 1 i x) := by
-    simpa [ρ', c₁, Nat.lt_one_iff, Fin.val_eq_zero_iff] using partialHecke_dual hϖ hx i h_sum
   -- the map `φ` is admissible because `diagGL c₁` conjugates `invTransposeGL k⁻¹` into
   -- `proIwahori`
   let φ : End ℂ ρ := compactMean ρ.ρ proIwahori * ρ.ρ (diagGL c₁⁻¹)
@@ -137,13 +113,10 @@ lemma New.Patching.compactMean_apply_inv_partialHecke_one_succ
           apply_ite fun u : (LocField w)ˣ ↦ WithZero.log (v u.val), hϖ] using h_log
       grind
     simpa [φ, ρ'] using compactMean_apply (ρ := ρ.ρ) conj_mem (ρ.ρ (diagGL c₁⁻¹) z)
-  have h_count : (w.q : ℂ) ^ (Fin.rev (0 : Fin N)).val •
-        φ (ρ' (diagGL (mulSingle 0 ϖ)) (partialHecke ρ' ((0 : Fin N).val + 1) j x)) =
-      φ ((w.q : ℂ) ^ j • (partialHecke ρ' (0 : Fin N).val (j + 1) x -
-        partialHecke ρ' ((0 : Fin N).val + 1) (j + 1) x)) :=
-    partialHecke_hyperplane_count hϖ hx' 0 hφ j
-  rw [Fin.val_zero, dual₁ _ h_sum, dual₀ (i + 1) (by lia : 0 + (i + 1 + (j + 1)) = N),
-    dual₁ i (by lia : 1 + (i + (j + 1)) = N)] at h_count
+  have h_count := partialHecke_hyperplane_count hϖ hx' 0 hφ j
+  rw [Fin.val_zero, partialHecke_dual hϖ hx _ h_sum,
+    partialHecke_dual hϖ hx (i + 1) (by lia : 0 + (i + 1 + (j + 1)) = N),
+    partialHecke_dual hϖ hx i (by lia : 1 + (i + (j + 1)) = N)] at h_count
   have inv_diag (t : Fin N → (LocField w)ˣ) :
       invTransposeGL (diagGL t) = diagGL (t⁻¹ : Fin N → (LocField w)ˣ) :=
     Units.ext (Matrix.diagonal_transpose _)
@@ -151,7 +124,7 @@ lemma New.Patching.compactMean_apply_inv_partialHecke_one_succ
   have h_fixed : compactMean ρ.ρ proIwahori (partialHecke ρ.ρ 1 i x) = partialHecke ρ.ρ 1 i x :=
     compactMean_eq_self _ (levelSpace_anti (proIwahori_le_blockParahoric fun _ _ h ↦ by omega)
       (partialHecke_mem_levelSpace hx))
-  simpa [φ, ρ', single_eq, inv_diag, h_fixed] using h_count
+  simpa [φ, ρ', single_eq, inv_diag, h_fixed, c₀, c₁, Nat.lt_one_iff, Fin.val_eq_zero_iff] using h_count
 
 omit [IsSmoothRep ρ.ρ] in
 /-- Let `x` be fixed by `GL_N(O_w)` and `ϖ` a uniformiser. The inverse of `ρ(diag(ϖ, 1, …, 1))`
@@ -165,8 +138,10 @@ lemma New.Patching.apply_inv_partialHecke_zero_top
   let c₁ (i : Fin N) : (LocField w)ˣ := if i = 0 then 1 else ϖ⁻¹
   have single_eq : mulSingle 0 ϖ = c₀⁻¹ * c₁ := by aesop
   have h_top : ρ.ρ (diagGL c₀) (partialHecke ρ.ρ 0 N x) =
-      ρ.ρ (diagGL c₁) (partialHecke ρ.ρ 1 (N - 1) x) :=
-    (eq_apply_partialHecke_zero_top hx hϖ).symm.trans (eq_apply_partialHecke_one_top hx hϖ)
+      ρ.ρ (diagGL c₁) (partialHecke ρ.ρ 1 (N - 1) x) := by
+    simpa [c₀, c₁, Nat.lt_one_iff, Fin.val_eq_zero_iff] using
+      (eq_apply_partialHecke_top hx hϖ 0 (Nat.zero_le N)).symm.trans
+        (eq_apply_partialHecke_top hx hϖ 1 (NeZero.pos N))
   simpa [single_eq, ρ.ρ.inv_apply_eq_iff] using h_top
 
 omit [NeZero N] [IsSmoothRep ρ.ρ] in
@@ -176,7 +151,7 @@ lemma New.Patching.eq_zero_of_partialHecke_zero_top
     (hx : x ∈ levelSpace ρ.ρ (localIntGL (Fin N) w)) {ϖ : (LocField w)ˣ}
     (hϖ : v ϖ.val = WithZero.exp (-1))
     (h_top : partialHecke ρ.ρ 0 N x = 0) : x = 0 := by
-  rw [eq_apply_partialHecke_zero_top hx hϖ, h_top, map_zero]
+  simpa [h_top] using eq_apply_partialHecke_top hx hϖ 0 (Nat.zero_le N)
 
 variable (hx : x ∈ levelSpace ρ.ρ (localIntGL (Fin N) w)) in
 include hx in

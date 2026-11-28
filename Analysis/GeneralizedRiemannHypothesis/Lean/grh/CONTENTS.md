@@ -931,7 +931,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 ### LocalGL: GL(n) over finite and local fields
 
-- `Lib/LocalGL/SphericalChainLemma` (446): Chains of roots of the Hecke polynomial of a spherical vector
+- `Lib/LocalGL/SphericalChainLemma` (424): Chains of roots of the Hecke polynomial of a spherical vector
 
 **Green**: Green's characters of general linear groups over finite fields
 
