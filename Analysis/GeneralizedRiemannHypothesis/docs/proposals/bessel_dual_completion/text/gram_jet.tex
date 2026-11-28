@@ -1,0 +1,68 @@
+\section{A pointwise derivative bound for the Bessel Gram section}
+\label{sec:gramjet}
+
+At an infinite place, the second-moment argument estimates a Bessel integral
+on the orbit of a chosen section $Z\mapsto\gamma_Z$. A Sobolev estimate
+needs its real derivative. The source applies Schwarz's estimate to a two-variable holomorphic extension on a ball. Differentiating the same section at $Z$ gives a shorter local argument and preserves the columns used by the measure calculation.
+
+\paragraph{Statement.}
+Use the Euclidean operator norms on all complex matrices, and the induced real operator norm on differentials. Let $e$ be the last
+standard vector, $P=ee^*$, $A=Z^{-1}$, $\xi=e^*Ae$, and
+$\nu=(1-|\xi|^2)^{1/2}$. On the open set $\Omega$ of invertible $Z$ with
+$|\xi|<1$, suppose
+\[
+ T\ge4,\qquad \max\{\|Z\|,\|A\|,\nu^{-1}\}\le T.
+\]
+For the explicit matrix $\gamma$ of \texttt{GramSection.lean}, one has
+\[
+       \|\gamma_Z\|\le T^{15},\qquad
+       \|D_{\mathbb R}\gamma_Z\|\le T^{19}.
+\]
+The current interface asks for $T^{18}$ and $T^{25}$, respectively.
+
+\paragraph{Proof.}
+Fix $Z$ and put $h=T^{-4}$. For each real-differentiable matrix or scalar
+expression $U$ set $J(U)=\|U(Z)\|+h\|D U(Z)\|$. This is subadditive,
+is invariant under adjoints, and obeys $J(UV)\le J(U)J(V)$. Indeed,
+the product rule in direction $H$ gives
+$D(UV)[H]=DU[H]V+U DV[H]$. The difference between the product of the two
+majorants and the resulting bound is $h^2\|DU\|\|DV\|\ge0$.
+Constant contractions have $J\le1$.
+
+From $DA[H]=-AHA$ we have $J(A),J(A^*),J(Z)\le2T$. Corner extraction
+is a contraction, so $\|D\xi\|\le T^2$. Since $|\xi|<1$,
+\[
+ D\nu[H]=-\nu^{-1}\Re(\overline\xi D\xi[H]),\quad
+ \|D\nu\|\le T^3,\quad \|D(\nu^{-1})\|\le T^5.
+\]
+In particular $J(\nu)\le2$ and $J(\nu^{-1})\le2T$. All these
+expressions are real differentiable on $\Omega$. The existing
+complex square root restricted to $W=Z^*$ equals this positive real root
+throughout $\Omega$, so their real derivatives there agree.
+
+Write $D(x)=I-P+xP$. Let $F,F'$ be the source's two coordinate frames,
+each of operator norm one. In the following formulas put $W=Z^*$ throughout:
+\begin{align*}
+ B(Z,W)&=D(0)-I-D(0)W^{-1}\bigl(I-D(1/2)\bigr)Z^{-1}D(2),\\
+ S&=(F B(Z,W)+F'D(\nu))Z,\\
+ L&=(F W^{-1}-S B(W,Z))D(\nu^{-1}),\\
+ \gamma_Z&=I+(S-F)F^*+(L-F')F'^* .
+\end{align*}
+These are the definitions of \texttt{sectionCoeff}, \texttt{sectionFrame}
+and \texttt{sectionMatrix}. The constant $D(0)$ is an orthogonal projection. The bound $J(D(x))\le1+J(x)$ follows by
+writing $D(x)=(I-P)+xP$. Consequently $J(D(0)-I)\le2$,
+$J(I-D(1/2))\le5/2$, and $J(D(2))\le3$. The product rule gives
+\[
+\begin{array}{rcl}
+ \max\{J(B(Z,W)),J(B(W,Z))\}&\le&2+8(2T)^2\le T^5,\\
+ J(S)&\le&(T^5+3)2T\le T^7,\\
+ J(L)&\le&(2T+T^7T^5)(1+2T)\le T^{14},\\
+ J(\gamma)&\le&3+T^7+T^{14}\le T^{15}.
+\end{array}
+\]
+The four powers follow by substituting $T=4+s$ and expanding the
+difference in nonnegative powers of $s$. Dividing the final bound by
+$h$ bounds the derivative by $T^{19}$.
+
+\paragraph{Source change.}
+Replace the estimates at \src{New/Spanning/Bessel/GramSection}{166}{GramSection, 166--330} (13 declarations, 165 physical lines) and the bound assembled at \src{New/Spanning/Bessel/GramSection}{453}{453--467}. Retain the real differentiability statement used in measurability and \src{New/Spanning/Bessel/SobolevBound}{200}{SobolevBound}. The perturbation estimates at 337--445 also serve the separate open-cell argument. \texttt{GramJetProduct.lean} verifies the weighted derivative inequality for rectangular operator composition, and \texttt{GramJetBudget.lean} checks the scalar exponents. The inverse, square-root and concrete section estimates are proved here on paper.

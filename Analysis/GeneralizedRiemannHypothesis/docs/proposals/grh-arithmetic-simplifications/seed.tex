@@ -1,0 +1,195 @@
+\section{One fractional generator for the integral tight frame}
+\label{sec:single-seed}
+
+The auxiliary arithmetic in \texttt{New/Derivatives/Vacuum/ShortVectors.lean}
+constructs an integral tight frame of prescribed length. The length is the
+scalar in its frame operator, whereas the number of vectors, with
+multiplicity, can be much larger. The last theorem of that file,
+\texttt{New.Data.exists\_isTightFrame}, also requires large multiplicities
+and a unit test simultaneously at all embeddings of the chosen CM type over
+each coefficient prime. The present replacement preserves its full statement.
+It replaces the trace-dual basis to a cyclotomic power basis by one element
+of the inverse different and a two-variable polynomial identity. An integer
+correction of exactly one makes the final choice of multiplicities elementary.
+
+\paragraph{The lattice and its seed.}
+Write $q=q_1$, $f=\varphi(q)$, $K=\mathbb Q(\sqrt{-d})$,
+$E=K(\zeta)$ for the field of the construction, and
+$P(X)=\Phi_q(X)=\sum_{r=0}^{f} a_r X^r$. Set
+$D=P'(\zeta)$, $j=\lceil\log_2 q\rceil$ and
+$\beta=(1+\sqrt{-d})/2$. Throughout this section $D$ denotes this field
+element. The CM type consists of the $f$ extensions of a single embedding
+of $K$. At a finite place $w$ the source lattice $L$ requires $Dy$ integral
+if $w\mid\beta$, and $y$ integral otherwise. The source proves
+$D\mid q$ and $q\mid (\beta\bar\beta)^j$ in the appropriate integer rings.
+Define
+\[
+ A=\sum_{e=0}^{j-1}\binom{2j-1}{e}\beta^e\bar\beta^{\,2j-1-e},
+ \qquad v=A/D.
+\]
+The two halves of $(\beta+\bar\beta)^{2j-1}$ give $A+\bar A=1$.
+Moreover $\bar\beta^j\mid A$ and $\beta^j\mid(1-A)$. At $w\mid\beta$,
+$Dv=A$ is integral and is congruent to $1$ modulo $w$.
+At $w\nmid\beta$, the divisibilities above give $D\mid\beta^j A$, with
+$\beta$ a local unit. Thus $v\in L$. The explicit formula gives the
+archimedean bound $|A|\le(2d)^{2j}\le d^{4j}$.
+
+\paragraph{A divided difference gives the whole Gram matrix.}
+Let $u(y)$ denote the column $(\sigma y)_\sigma$ for the chosen type. Write
+$P[X,Y]=\sum_{r=1}^{f}a_r\sum_{i=0}^{r-1}X^{r-1-i}Y^i$.
+For $x=\sigma\zeta$ and $y=\tau\zeta$, the identity
+$(X-Y)P[X,Y]=P(X)-P(Y)$ gives $P[x,y]=0$ if $\sigma\ne\tau$.
+For $\sigma=\tau$ the value is $P'(x)$. Hence
+\[
+ \sum_{r=1}^{f}a_r\sum_{i=0}^{r-1}
+ u(v\zeta^{r-1-i})\,u(\zeta^{-i})^*
+   = A I_f .
+\]
+Here $A$ on the right means its common image under all type embeddings.
+Conjugation on the second factor turns $\zeta^{-i}$ into $\zeta^i$.
+Adding the adjoint now gives $I_f$. This calculation supplies every
+off-diagonal vanishing and every diagonal entry without choosing a dual
+basis or comparing the products of two square matrices.
+
+For example, at $q=6$ the polynomial is $X^2-X+1$ and the kernel is just
+$X+Y-1$. Its two different roots sum to $1$, so the off-diagonal entry
+vanishes. At either root $x$ the diagonal is $2x-1$.
+Multiplication by $A/(2x-1)$ gives $A$ on that diagonal. The negative
+constant accounts for one signed pair below. The construction uses three
+pairs in this example, two from $X^2$ and one from $-X$.
+
+\paragraph{Realizing the signed sum by vectors with positive multiplicities.}
+Set $B=\sum_r r|a_r|$ and
+$\nu=\sum_\sigma |\sigma v|^2\in\mathbb N$, using
+\texttt{exists\_natCast\_eq\_sum\_norm\_sq}.
+The ordinary packet $(\zeta^k)_{0\le k<q}$ has frame operator $qI$.
+The packet $(\zeta^k\rho v)_{k,\rho}$, for $\rho\in\operatorname{Gal}(E/K)$,
+has frame operator $q\nu I$ by \texttt{isTightFrame\_orbit}.
+The sum over $k$ kills off-diagonal entries and the sum over $\rho$ makes
+all diagonal entries equal. This last average is necessary when the
+conjugates of $D$ have different magnitudes.
+
+Take $B+1$ copies of the union of the two packets. Assign a fresh copy to
+each triple $(r,i,s)$ with $0\le i<r$ and $1\le s\le|a_r|$.
+Use the root $l=\zeta^{-i}$ and the orbit member
+$w=v\zeta^{r-1-i}$ with $\rho=1$ in that copy.
+Sign the latter member by $\operatorname{sgn}(a_r)$, which preserves its
+rank-one operator and its lattice membership, and replace the selected pair
+by $l+\operatorname{sgn}(a_r)w$. The difference of the frame operators is
+just the signed cross term and its adjoint. All pairs have disjoint
+\emph{indices}, even if some vectors coincide. The unused copy contains both
+$1$ and $v$. The new integral frame has scalar
+\[
+                 h=q(B+1)(1+\nu)+1.
+\]
+In particular $h\equiv1\pmod q$. This packing favors a short proof over the
+smallest frame cardinality. The downstream theorem imposes no upper bound on
+that cardinality independent of the scalar and multiplicity constraints.
+
+\paragraph{Archimedean budget and unit condition.}
+The source bounds every $|\sigma D|$ below by $1$ for admissible data,
+$d^j\le b^{1/100}$, and $|a_r|\le2^{q_0}$.
+Since $f\le q\le2^j\le d^j$ and $q_0\log 2\le(\log b)/100$ by
+\texttt{scale\_inequalities}, we obtain
+\[
+ B\le q^2 2^{q_0}\le b^{3/100},\qquad
+ \nu\le f d^{8j}\le b^{9/100},\qquad
+ h\le1+4 b^{13/100}\le b.
+\]
+The final inequality already holds at $b\ge16$, well inside the admissible range.
+
+Fix a coefficient prime $p$ and a choice of $p$-adic identification $\iota$.
+For each type embedding $\tau$, put $\phi_\tau(y)=\iota(\overline{\tau y})$.
+Because the type restricts to one embedding of $K$, membership of $\beta$ in
+the prime of $\phi_\tau$ is independent of $\tau$.
+If that membership fails, the source period has norm $1$ and $y=1$ works.
+If it holds, the period has norm $|\phi_\tau(D)|_p$ and
+$|\phi_\tau(v)|_p=|\phi_\tau(D)|_p^{-1}$ because $A\equiv1\pmod w$.
+Thus one of the two unmodified vectors $1,v$ works at every $\tau$ for
+the selected $p,\iota$.
+
+\paragraph{Prescribing the level.}
+Let $R=\lceil6fb\rceil$. For $M=p_0p_1$ the source gives $M\ge b^{20}$.
+Choose $t\in[R,R+q)$ with $t\equiv M\pmod q$, and put $s=(M-th)/q$.
+The congruence on $h$ gives integrality. Since $R\le7b^2$, $q,h\le b$
+and $b\ge16$, we have $th+Rq\le 15b^3\le M$, whence $s\ge R$.
+Use the corrected packet with multiplicity $t$ and the ordinary packet with
+multiplicity $s$. This gives frame scalar $M$, multiplicity at least $R$
+on every index, and both unit witnesses. One can alternatively reuse the
+existing coprime-length lemma with the new $h$.
+
+\paragraph{Source boundary and size.}
+In the pinned \texttt{ShortVectors.lean}, the main candidates for removal are
+the quotient-polynomial and trace-duality chain (lines 263--354), the
+coprimality and dual-family assembly (399--527), and the quotient-coefficient
+and dual-vector bounds (623--644 and 656--670). The local-unit and size
+arguments (528--580 and 720--778) require replacement as above.
+Keep the prime-power divisibility (355--368), adapt the integral-at-every-place
+argument (369--398), and reuse the existing tight-orbit and pair-replacement
+lemmas (93, 237). Keep the bound on the coefficients of $P$ (606), the
+derivative lower bound (697), and the estimate on $d^j$ (708).
+This is a replacement of a self-contained arithmetic construction on the
+vacuum side of the proof. The number of newly required Lean lines still
+depends on the finite-index bookkeeping for the disjoint pair replacements.
+The single seed and the integer correction are absent from the proposal
+texts; the nearby CM-norm and finite-Frobenius proposals concern local
+derivative coefficients and the formal-group jet, respectively.
+The script \texttt{check\_seed.py} checks the polynomial identities and the
+resulting frame corrections in exact arithmetic on several smaller fields.
+
+\paragraph{Both consumers and the retired Fourier construction.}
+There are two call sites. The proof through the formula for $h$, including
+integrality, the congruence and both spare vectors, applies to every tower
+exponent before admissible data are chosen. At
+\texttt{StandardDataProducts.lean:226} the existing consumer requests only
+the coprime scalar and a frame in the case $p\mid q$. Change its single
+destructuring of the witness, obtain $p\nmid h$ from $h\equiv1\pmod q$,
+and repeat every vector $h$ times exactly as in its existing proof. The
+other case retains the ordinary frame. No lower bound for $|\sigma D|$
+and no parameter $b$ enters that call. At
+\texttt{Sharpness/BoundAttained.lean:395}, the full level-$M$ output above
+has the existing type. The helper on conjugation-fixed quadratic integers
+at \texttt{ShortVectors.lean:149}, with an independent caller in
+\texttt{JetConjugatesAndBounds.lean:336}, is retained.
+
+Commit \texttt{64afb32c} retired a proposal on this same target after
+charging its integration cost. That proposal used a separate punctured
+Fourier packet for each maximal prime power dividing $q$, proved a local
+formula for the valuation of $P'(\zeta)$, and combined their bounds to a
+unit modulo all primes dividing $q$. Here the ordinary Fourier packet and
+the existing Galois orbit lemma remain in service. The additional mechanism
+is the signed divided difference and the integral trace-one numerator $A$.
+Its local proof uses just $D\mid q$, $A\equiv1\bmod\beta^j$ and
+$\bar\beta^j\mid A$; the same two indices witness all coefficient primes.
+A retired integral-field proposal at \texttt{faec048b} used
+Lagrange interpolation to identify a codifferent; the present construction
+takes that different as input and realizes a Gram correction using one
+generator. Neither earlier replacement furnishes this finite family.
+
+The cost on the replacement side includes a binomial split, local
+integrality of $v$, a signed finite-index packing, the Gram computation,
+a simultaneous unit argument, the size bound and both connections above.
+For a Lean implementation the packing may use the finite index
+$(r,i,s)$, with $s<|a_r|$, to identify each modified pair in a unique
+copy. The sign can be installed by changing one orbit member by $-1$
+before using the existing \texttt{IsTightFrame.replace\_pairs}; a pointwise
+sign preserves the Gram sum and the lattice. The arithmetic section makes
+no numerical claim about the net saving in elaborated Lean lines.
+
+The companion \texttt{SeedKernel.lean} proves the divided-difference
+identity for every finite polynomial monomial list over a commutative
+ring, identifies the diagonal with the formal derivative, and proves
+vanishing at distinct roots over a field. Its \texttt{normalized\_kernel}
+gives the scalar matrix for any family of distinct roots with
+$v_i P'(x_i)=A$. Lean~4.35.0 checked these declarations using only
+\texttt{Std}; the axiom outputs list \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. The two further
+theorems \texttt{signed\_gram\_expansion} and
+\texttt{positive\_packet\_unit\_increment} enumerate the signed monomial
+pairs and compute the old and new Gram entries directly. For separated
+roots, derivative normalizations and $A+\bar A=1$, the latter proves that
+the replacement adds the identity, with arbitrary contributions from unused
+indices. Both have the same three axiom dependencies. The instantiation
+in the source CM lattice, the identification of the enumerated indices
+inside its Galois packets, the size estimates and the two call-site
+integrations remain at the mathematical-proof stage.

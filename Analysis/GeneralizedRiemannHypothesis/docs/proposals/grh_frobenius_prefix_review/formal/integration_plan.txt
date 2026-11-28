@@ -1,0 +1,85 @@
+UNRAMIFIED FROBENIUS PREFIX: INTEGRATION PLAN
+
+All source paths below are relative to Lean/grh/src/New/Congruences/.
+Pinned revision: 90cbcfd64f275b6e53d7bbf773391cbf0b127809.
+
+1. Extract the height step already inside Lifting/CupProductBound.lean,
+   exists_z_pow_mem_liftIdeal. Its unramified specialization is:
+
+     z^n in liftIdeal(p^(K+1),0,F i), jumps(F i)<=w
+       ==> z^floor((n+w+K)/p) in liftIdeal(p^(K+1),0,i).
+
+   Reuse mul_E_pow_mem_liftIdeal_one,
+   mul_add_pow_mem_of_mul_pow_mem,
+   mem_liftIdeal_zero_of_mem_liftIdeal_one_letterFrob,
+   and padicValNat_mul_div_factorial. This is a localization of an existing
+   source argument; do not describe the binomial identity as newly discovered.
+
+2. Factor the final monomial/Nakayama proof from killsCokernel_of_isUnramified.
+   Inputs: E=z+p, z^n in liftIdeal(p^(s+t+1),0,i), n+v_p(n!)<=s+t.
+   Output: KillsCokernel i s t.
+
+   The proof first produces all p^((s+t-m)_+)z^m. In particular it produces
+   p^(s+t), so liftIdeal_le_of_p_pow_mem removes the modulus. Then expand
+   p^s(z+p)^t. Finite generation of the WHOLE cokernel is not required.
+
+3. Prove finite-prefix iteration. The included candidate uses an existential
+   exponent n with
+
+     (p-1)p^J n <= omega+(p^J-1)omega' + K p^J.
+
+   State the natural-number budget without subtracting potentially large terms:
+
+     p[omega+(p^J-1)omega' + K p^J] <= (p-1)^2 K p^J.
+
+   This makes the factorial-cost absorption straightforward. The more precise
+   named floor certificate, nonconstant prefix, and cyclic variant are optional
+   later interfaces; the included candidate does not formalize them.
+
+4. Keep killsCokernel_of_isUnramified as a public wrapper, with its current
+   hypotheses, but recover it from the zero-prefix result. For p>=5:
+
+     omega <= (p-3)K ==> p omega <= (p^2-3p+1)K.
+
+   Preserving this wrapper avoids changing unrelated unramified consumers.
+
+5. In Lifting/CutExponentBounds.lean, route the unramified branch of
+   killsCokernel_zero_of_next_le through the stronger prefix theorem. At p>=7,
+   global omega=2b and local omega'=G need only
+
+     K >= 2G/(p-1)+4b/p^(J+1) <= 2X+2delta
+
+   under the existing CutSizes assumptions. Keep the existing general theorem
+   for the ramified branch. For p=3,5 use the exact closed criterion or a
+   correctly adjusted convenient constant, not the p>=7 constant 2 blindly.
+
+6. Preserve long-gap construction, SafeMoves, and FewLowJumps. Uniform killers
+   within them can use the wrapper, but their depth information and
+   multiplicity-sensitive defect estimate are additional obligations.
+
+WHAT MAY BE BYPASSED, BUT IS NOT GLOBALLY DEAD
+
+  mem_liftIdeal_of_mul_E_pow
+  p_pow_mul_z_pow_div_mem_liftIdeal
+  exists_p_pow_mul_z_pow_mem_liftIdeal_and_le
+  add_add_padicValNat_factorial_le
+
+These remain needed by the ramified route. A textual single-caller chain does
+not establish that it can be deleted after only some cases of the caller change.
+
+LATER BUDGET REFACTOR: NOT COMPLETED HERE
+
+The initial killer K0 can be separated from the exponent spent preparing
+standard points and the Tate-dual safety exponent K1. SafeMoves already takes
+separate e,e',kappa and concludes for N>=e+e'+kappa. However, depth-raising costs
+v_p(m)+differentBound+3a still accumulate over levels a<2J+2. The improved initial
+killer alone does not remove order-J^2 W preparation costs or improve the final
+exported cup exponent when CutSizes is unchanged.
+
+ACCEPTANCE AND MEASUREMENT
+
+The candidate is an uncompiled proposal, not a completed patch. Before claiming
+source savings, compile it under the pinned environment, migrate consumers,
+rebuild exported theorem dependencies, and inspect the actual removal of
+declarations/imports. Measure final physical/nonblank/source lines consistently.
+Do not count the 4,491 lines of inspected lifting modules as deletable code.

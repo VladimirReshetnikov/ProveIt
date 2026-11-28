@@ -1,0 +1,35 @@
+ANALYTIC ROUTE AUDIT
+Pinned input: a4a5474ef487d8c8e0bcb317ca10bdb3161f9ef3.
+Read SHA-verified snapshot at research/source/Analysis/GeneralizedRiemannHypothesis.
+
+Finding: a direct Abel-summation replacement for the Hadamard-three-lines growth lemma is mathematically valid and absent from the inspected current proposals. It is a secondary simplification, not a justified major whole-proof compression. No new Lean implementation or measured savings.
+
+Exact target: Lean/grh/src/Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth.lean.
+Current route: bounded character discrepancy (120-148), holomorphic Mellin transform (36-88), global linear growth (213-275), regularization conversion (280-292), three-lines growth in a thin strip (297-363), Cauchy derivative bound (367-386). ZeroFreeRegion.lean consumes the thin-strip and derivative bounds. Primes.lean consumes the UNIFORM zero-free bound for growing levels M^k. Do not replace everything by a fixed-character eventual estimate: that loses a real data-construction dependency.
+
+THEOREM (uniform truncated discrepancy estimate).
+Let a(n) be periodic of period N>=1, |a(n)|<=1, mean kappa, and B(t)=sum_{1<=n<=t}a(n)-kappa*t, with |B(t)|<=2N. Let delta in {0,1}, kappa=0 if delta=0, and let F(s)=(s-delta)L(s)/s, with the removable value at s=1 when delta=1. (For the actual characters, delta=1 exactly for the principal character and F=regularL.)
+For any integer M>=1, sigma=Re(s)>0, the truncated Abel identity is
+F(s) = (s-delta)/s * sum_{n=1}^M a(n)n^{-s}
+       -(s-delta)/s * B(M)M^{-s}
+       +(s-delta) * integral_M^infinity B(t)t^{-s-1}dt
+       +kappa*M^{1-s}/s.
+The identity holds first for sigma>1 by ordinary Abel summation. The bounded discrepancy makes the tail holomorphic on sigma>0, so identity continuation extends it there; at s=1 take the removable value. No strip interpolation is needed.
+
+Assume l>=2, N<=exp(l), sigma>=1-1/l, and |s|<=3exp(l). Choose M=ceil(3N exp(l)). Then M>=N max(1,|s|) and M<=4exp(2l)<=exp(3l). Let E=max(1,M^{1-sigma}); E<=e^3. As sigma>=1/2, |s-delta|<=|s|, |s|>=1/2, |kappa|<=1. The four terms above are bounded by
+ E(1+log M), 2NE/M, 2N|s|E/(sigma M), 2E,
+respectively. Their sum is <=E(9+log M)<=e^3(9+3l)<=12e^3 l<324l.
+Consequently l>=10^10 implies |regularL chi s|<=l^2, EXACTLY the existing norm_regularL_le_sq interface, uniformly in N and chi. The current Cauchy argument then yields norm_deriv_regularL_le unchanged. Every existing downstream zero-free/PNT/prime-window theorem remains applicable unchanged.
+
+This provides a simpler paper proof and removes the unbounded-strip auxiliary function g(z)=F(z)/(z-(s-2)) and Hadamard interpolation. It can replace both the broad linear-growth detour and the interpolation block, but the finite-cutoff identity itself needs formalization; it is not justified to count the whole 388-line file as deletable. Rough targeted old blocks: 213-275 and 297-363 (130 lines), plus unused bridge lemmas after a reachability check. New lines and build-time reduction unknown.
+
+NON-DUPLICATION:
+- proof_simplifications/perron.tex concerns inversion of the prime remainder at its FAR CUTOFF; this concerns uniform growth of the underlying L-functions used BEFORE the classical zero-free region. The two are independent.
+- proof_simplifications/fourier.tex; rh-simplifications/sieve.tex; shorter-theta-lift-proof concern nonvanishing of quadratic twists via mean-value estimates and finite polynomials, not this periodic-discrepancy growth estimate.
+- Current proposal corpus includes inventory references to prior nearest-pole endpoint proposal, so do not call a nearest-pole Landau replacement new without history audit.
+
+LIMITS / IDEAS NOT ESTABLISHED:
+1. Qualitative PNT alone cannot replace the quantitative far-cutoff estimate with the present data budget log(b)<=x^epsilon: an arbitrary rate of convergence at exp(x^epsilon) need not beat x^{-delta}.
+2. Removing the fixed-modulus PNT through a recursive use of the one-sided comparison is unproved; the coefficient #Phi_a/#Phi_b and sign of R_1 obstruct a naive bootstrap.
+3. Passing from prime levels to prime powers might avoid prime windows but changes the finite field/type and splitting structure, so cannot claim it as a valid refactor.
+4. Full compact zero-free twist selection already has several pending replacements; weakening it to finitely many relevant poles would likely save little and does not by itself remove the quantitative selection estimate.

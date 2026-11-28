@@ -1,0 +1,109 @@
+CHARACTERISTIC-POLYNOMIAL FILTERS FOR TWISTED TRACE TRANSFER
+Reference commit a4a5474ef487d8c8e0bcb317ca10bdb3161f9ef3.
+This is the final mathematical route after independent audit. It supersedes the primary-block / CRT alternative in algebraic_route_initial_alternative.txt.
+
+STATUS AND SCOPE
+A complete paper-level alternate proof of the exact existing linear algebra theorem is below. It is distinct from the current proposal corpus according to the independent proposal audit. It is not an integrated Lean replacement or a measured line reduction. The principal review envelope is 329 lines; retained helper declarations and the new filter library prevent interpreting that number as a deletion claim. The conceptual reduction is substantial: the auxiliary subspace of End(V) x End(W), its enlarged family of operators, and generalized eigenvector extraction there are replaced by products of explicit one-variable polynomials. No CRT, simultaneous primary decomposition, semisimplicity, generic coefficient selection, or estimates on eigenvalues are needed. One existing common-eigenvector theorem is reused at the end.
+
+SOURCE CONTRACT AND CONSUMERS
+File src/Lib/General/LinearAlgebra/Eigenvalues.lean:
+- EigensystemTransfer section 287--615.
+- exists_eigenvector_of_trace_mul_eq, statement 489--502, proof 503--575.
+- exists_eigenvector_of_trace_identity, restriction wrapper 587--611, retained unchanged.
+- trace_restrict_ne_zero 298--308 must stay: external consumers Main/OddRank.lean:289 and BaseChange/IwahoriEigenforms.lean:817.
+- apply_mem_inf_iInf_maxGenEigenspace_of_commute_restrict 376--385 must stay: external consumer PrimeDegreeTransfer.lean:814--816.
+- trace_mul_mul_eq_of_mul_eq_mul 319--321 is useful in the new cyclic-trace argument and should stay.
+- exists_eigenvector_mem_range_of_commute 353--363 is directly reusable at the final step.
+- exists_pow_sub_smul_mul_eq_zero_of_commute, including doc comment 323--349, has no external textual caller and is a candidate for removal.
+- traceIdentityMultipliers and its stability lemmas, including docs/section wrappers 412--464, have no external textual callers and are candidates for removal.
+- exists_eigenvector_and_forall_eigenvalue_eq 470--479 can either be retained for final extraction or pruned after the new proof. No external textual caller.
+The sole external call of the exported transfer theorem is src/Lib/GaloisRep/BaseChange/PrimeDegreeTransfer.lean:826--828 (a comment mentions it at 734).
+
+Secondary reuse in the same file:
+- exists_eigenvector_of_functional 203--225 can use the same filters.
+- Variety.exists_words_comb_eq_zero 233--260 can use an explicit product filter, with additional degree/support bounds described below.
+Their external consumers are src/Lib/LocalGL/Iwahori/SortedExponents.lean:509,620 and src/Lib/Shimura/Eigenspace.lean:328, respectively.
+The stronger exists_eigenvector_of_commute 169ff should remain: several other files use its assertion that some whole generalized block is not contained in an arbitrary subspace. The proposal does not delete that theorem or the Lie-theoretic infrastructure it currently uses.
+
+PRELIMINARY LEMMA: A NORMALIZED PRIMARY FILTER
+For a finite-dimensional vector space E over any field k, T in End(E), and lambda in k, factor the characteristic polynomial as
+  chi_T(X)=(X-lambda)^m q(X),  q(lambda)!=0.
+The exponent m is the multiplicity of lambda as a root; m may be zero. Define
+  p_{T,lambda}(X)=q(X)/q(lambda),    F_{T,lambda}=p_{T,lambda}(T).
+Then:
+(a) p(lambda)=1;
+(b) (T-lambda)^m F=0, by Cayley--Hamilton;
+(c) image F is contained in the full generalized lambda-eigenspace;
+(d) p(X)-1 is divisible by X-lambda;
+(e) on every invariant finite-dimensional subspace U of that generalized eigenspace, F|U-I is nilpotent;
+(f) F commutes with every operator commuting with T.
+For (e), write p-1=(X-lambda)r. Then F|U-I=(T|U-lambda)r(T|U), a product of commuting operators with a nilpotent first factor. If lambda is absent, m=0 and F=0; normalization p(lambda)=1 still holds because q=chi_T. No exceptional-case hypothesis that lambda occur is needed.
+These are filters, not necessarily projections: for T=J_2(2) direct-sum 0 and lambda=2, p(X)=X/2, so F restricts to I+N/2 on J_2(2) and F^2!=F.
+
+FINITE INTERSECTION LEMMA (INFINITE FAMILIES ALLOWED)
+Let U_i be any family of subspaces of finite-dimensional E, dimension d. There is a finite subset F of the index set, with |F|<=d-dim(intersection_i U_i), for which intersection_{i in F} U_i=intersection_i U_i.
+Proof: start at E. If the current finite intersection is not contained in every U_i, choose an index that reduces its dimension. Each new index reduces dimension by at least one, so after at most d steps the process stops. At stopping it is contained in every U_i and therefore equals the full intersection. This is finite-dimensional lattice descent, not compactness or an assumption that the original index set is finite.
+For a commuting family T_i and desired lambda_i, apply this to U_i=gen_{lambda_i}(T_i). The product of normalized filters for the selected indices has image in the full intersection: the factors commute, so the product factors through each individual filter in either order. No assertion that a single filter has image equal to its generalized eigenspace is needed.
+
+EXACT TRANSFER THEOREM
+Let k be algebraically closed (the application uses C). Let A_a (a in J) act on finite-dimensional V and B_b (b in J') act on finite-dimensional W, with each family commuting internally. Let i:I->J and j:I->J'. Fix C=A_a0, D=B_b0, theta:I->k, S in End(W), c in k*, and a set Q of pairs in End(V)xEnd(W), satisfying:
+(1) (C,D) is in Q;
+(2) (X,Y) in Q implies (A_i(t) X, B_j(t) Y) in Q, for every t in I;
+(3) tr(Y S)=c tr(X) for every (X,Y) in Q;
+(4) tr(C|U_theta)!=0, with U_theta=intersection_t gen_{theta(t)}(A_i(t)).
+Then there exist a joint eigencharacter Theta:J'->k and w,v in W with
+  w=Dv != 0,   B_b w=Theta(b)w for every b,
+  Theta o j=theta,
+  Theta(b)=Theta(b') whenever S B_b=B_b' S.
+This is the exact existing theorem. In particular S need not be invertible, normal, or commuting with B. D need not have any nonzero eigenvalue. Q need not be closed under addition or scalar multiplication.
+
+PROOF
+1. Isolate the source character in both spaces with the same polynomial.
+On V direct-sum W take T_t=A_i(t) direct-sum B_j(t), and apply finite intersection to its generalized theta(t)-eigenspaces. For each selected t use the normalized primary filter p_t(T_t). Their product splits as P_V direct-sum P_W. The ranges are contained in U_theta on V and the corresponding common theta-primary subspace on W. Every factor commutes with C on V and with the full B-family on W.
+
+We have the exact identity
+  tr_V(C P_V)=tr_{U_theta}(C|U_theta).
+First, C P_V has image in U_theta, so its whole-space trace equals the trace of its restriction. On U_theta, each p_t(A_i(t)) differs from I by a nilpotent N_t that commutes with C and every other filter. Remove the factors one at a time: for H=C times the remaining factors, H N_t is nilpotent, hence tr(H(I+N_t))=tr(H). This avoids any extra lemma about sums of commuting nilpotents. It also covers the empty product.
+
+By (1),(2), every common operator word multiplied by (C,D) belongs to Q. By trace linearity, (3) extends to any finite linear combination of those words, even though that linear combination need not belong to Q. Apply it to the product of filters to obtain
+  tr_W(P_W D S)=c tr_V(P_V C)=c tr_{U_theta}(C)!=0.        (A)
+This is the only use of the matching trace identity.
+
+2. Enforce all twist equalities while preserving that nonzero trace.
+Let R be the set of pairs (b,b') with S B_b=B_b' S, and write Delta_r=B_b-B_b'. All Delta_r commute with all B and with one another. Define ell(X)=tr_W(X D S) on operators X commuting with the B-family. For every r and every such X, cyclic trace gives
+  ell(Delta_r X)=0:
+  tr(B_b X D S)=tr(X D S B_b)=tr(X D B_b' S)=tr(B_b' X D S).
+
+For each r let e_r=p_{Delta_r,0}(Delta_r). Since p_{Delta_r,0}(0)=1, its difference from 1 is divisible by X. Therefore
+  ell(e_r X)=ell(X)                                     (B)
+for every X in the commutative algebra generated by B. Indeed e_r-I=Delta_r h_r(Delta_r), and h_r(Delta_r)X commutes with all B.
+
+By finite intersection on W, choose finitely many r whose generalized-zero spaces have the same intersection as the whole family. Let E be the product of their filters e_r. Its image lies in gen_0(Delta_r) for every relation r. By repeatedly applying (B) to X equal to P_W times the previously chosen filters,
+  tr_W(E P_W D S)=tr_W(P_W D S)!=0.                     (C)
+Put f=E P_W D. Then f!=0, f commutes with every B_b, and
+  image f subset intersection_t gen_{theta(t)}(B_j(t))
+               intersect intersection_r gen_0(Delta_r).
+Also image f subset image D because E,P_W commute with D.
+
+3. Extract one ordinary joint eigenvector in image f.
+The nonzero subspace image f is stable under the commuting B-family. The existing common-eigenvector theorem yields 0!=w in image f with B_b w=Theta(b)w. A nonzero eigenvector lying in gen_lambda(T) has eigenvalue lambda: applying a sufficiently high power of T-lambda to w gives (mu-lambda)^n w=0. Thus Theta(j(t))=theta(t), and Delta_r w=(Theta(b)-Theta(b'))w plus membership in gen_0(Delta_r) gives Theta(b)=Theta(b') for every r. Finally write w=fz=D(E P_W z), giving the required image(D) witness.
+This completes the proof without any semisimplicity hypothesis.
+
+SECONDARY APPLICATION A: EIGENVECTOR FROM AN EIGENFUNCTIONAL
+Suppose l is a nonzero linear functional on a finite-dimensional invariant space U, and l(T_i x)=eta_i l(x), with the T_i commuting. Choose finite filters whose product P maps into the full joint generalized eta-space. Since l(p_i(T_i)x)=p_i(eta_i)l(x)=l(x), we have l P=l, so image P is nonzero. Take a common eigenvector in that image. Its eigenvalues are eta by generalized-eigenspace membership. This replaces exists_eigenvector_of_functional without selecting a generalized eigenspace outside the kernel of l. The resulting eigenvector need not have l(w)!=0, and the statement does not require it.
+
+SECONDARY APPLICATION B: EXPLICIT FINITE WORD CERTIFICATE
+Suppose commuting operators T_i on a d-dimensional space over an algebraically closed field have no nonzero common eigenvector with prescribed eigenvalues eta_i. Then the joint generalized eta-space is zero: if it were nonzero, it would contain a common eigenvector, whose eigenvalues must be eta.
+Choose at most d indices whose generalized eta-spaces intersect in zero. The product P(X_i)=product p_{T_i,eta_i}(X_i) has:
+  P(T_i)=0,  P(eta_i)=1,
+uses at most d distinct indices, and has total degree at most d^2 because each normalized filter has degree at most d. Expand it into monomials and turn each monomial into a word (the operators commute). For the exact source API, Phi([]) is NOT assumed to be the identity. Its recurrence gives Phi(L)=(product of T_i along L) Phi([]), so multiply the operator identity P(T)=0 on the right by Phi([]) before expanding. This is the exact word relation in Variety.exists_words_comb_eq_zero, with an additional explicit bound of d^2 on word length. At d=0 the empty word gives the certificate since the identity endomorphism of the zero space is zero.
+The dimension/support bound is a mathematical strengthening; no existing consumer needs it. Do not claim it as a new theorem in the mathematical literature.
+
+FORMALIZATION STRATEGY
+Use the existing characteristic-polynomial API and root-multiplicity factorization; no analysis, spectral measure, matrix diagonalization, determinant estimate or integral division enters. Since this replacement is in complex linear algebra before the integral Hecke-polynomial phase, the normalization by q(lambda) creates no charged arithmetic denominator in the final estimate.
+Keep exported theorem signatures and the restriction wrapper. First prove the normalized primary filter lemma, finite-intersection realization, and weighted trace preservation. Reuse trace_mul_mul_eq_of_mul_eq_mul for the cyclic trace annihilator, and exists_eigenvector_mem_range_of_commute for the endpoint. Replace the central proof, build PrimeDegreeTransfer and public endpoints, then prune only now-unused helpers. The exact maximal deletion depends on elaborated declaration dependencies; textual callers are an audit aid, not a kernel dependency proof.
+The filter framework adds reusable code, so neither the 329-line envelope nor the candidate-removal regions may be presented as measured net savings. The clear gain already proved on paper is elimination of the auxiliary multiplier-space construction. A line-saving claim requires implementing and building the replacement.
+
+TESTS AND LIMITS
+check_primary_filters.py runs exact rational checks with SymPy. The main family is simultaneously nonsemisimple; S does not commute with a common operator; it exchanges two undesired character blocks; the desired D is nilpotent on the surviving block. Every common polynomial trace identity is checked on a computed algebra basis stable under the generators, so the finite models test all words in that algebra. Tests check every intertwining relation among the displayed operators, not just the designed relation, and each successive zero filter preserves the trace. Separate models use nonzero nilpotent differences and a twist that kills the resulting eigenvector. Absent eigenvalues and zero-dimensional intersections are tested by the primary-filter tests. Negative controls show why word closure and target commutativity matter. A third proof-strategy control satisfies all polynomial trace identities but shows why the initial finite index selection must occur on V direct-sum W, not on V alone: take A=0 on V=k, B=diag(0,1) on W=k^2, C=D=I, S=diag(1,0), theta=0. The empty selected family already gives the full desired primary space in V, but its identity filter on W retains the wrong eigenvalue1. Selecting on V direct-sum W retains the index and removes that block.
+No Lean executable or mathlib checkout was found in the available environment; no Lean compilation is claimed. The exact source-map file is primary_filter_source_map.json. Tests do not replace the universal proof above.

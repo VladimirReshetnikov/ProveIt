@@ -1,0 +1,140 @@
+{
+  "status": "all arithmetic checks passed",
+  "source_commit": "90cbcfd64f275b6e53d7bbf773391cbf0b127809",
+  "scope": "finite integer arithmetic checks only; no A_inf membership verification or Lean build",
+  "tests": {
+    "factorial_valuation_crosschecks": {
+      "count": 4008,
+      "grid": "p in [2,3,5,7,11,13,17,19], n=0..500; direct factorial valuation"
+    },
+    "unramified_exact_boundary_grid": {
+      "count": 3306744,
+      "grid": "p in [3,5,7,11,13,17,19], J=0..7, omega=0..80, omega_prime=0..80, kappa=ceil(exact_bound)+0..8"
+    },
+    "large_random_cases": {
+      "count": 100000,
+      "grid": "seed=903; 10 primes 3..1009; J=0..30; weights<10^18; kappa=ceil(exact_bound)+offset<10^15"
+    },
+    "nonconstant_prefix_grid": {
+      "count": 234360,
+      "grid": "p in [3,5,7,11]; all lists length 0..5, entries 0..4; omega=max(list)+0..2; threshold+0..4"
+    },
+    "simple_p_ge_7_bound": {
+      "count": 262440,
+      "grid": "p in [7,11,13,17,19], J=0..7, omega=0..80, omega_prime=0..80"
+    },
+    "positive_D_e_ramified_extension": {
+      "count": 351918,
+      "grid": "p in [3,5,7,11,13,17,19], e=2..9 satisfying (p-1)^2>pe, J=0..6, weights=0..20, threshold+0..2"
+    },
+    "ramification_and_p_two_obstruction": {
+      "count": 7878,
+      "grid": "p in [2,3,5,7,11,13], e=p-1, J=0..12, kappa=0..100, omega=omega_prime=1"
+    }
+  },
+  "zero_endpoint": "omega=omega_prime=kappa=0 and empty prefixes J=0 are included",
+  "false_ramified_extension_counterexample": {
+    "p": 7,
+    "e": 6,
+    "J": 1,
+    "omega": 1,
+    "omega_prime": 1,
+    "kappa": 2,
+    "initial_exponent": 3,
+    "descended_exponent": 3,
+    "clearing_cost": 3
+  },
+  "examples": [
+    {
+      "p": 7,
+      "J": 5,
+      "omega": 1000000000000,
+      "omega_prime": 1000,
+      "old_bound": "24000823543000/352947",
+      "new_bound": "1000016806000/69629",
+      "bound_ratio_old_over_new": "696023882747/147002470482",
+      "old_kappa": 68001212,
+      "new_kappa": 14362074,
+      "integer_ratio_old_over_new": "34000606/7181037"
+    },
+    {
+      "p": 7,
+      "J": 10,
+      "omega": 1000000000000,
+      "omega_prime": 1000,
+      "old_bound": "15909306972000/1977326743",
+      "new_bound": "1282475248000/1170254603",
+      "bound_ratio_old_over_new": "115342475547/15710321788",
+      "old_kappa": 8046,
+      "new_kappa": 1096,
+      "integer_ratio_old_over_new": "4023/548"
+    },
+    {
+      "p": 11,
+      "J": 10,
+      "omega": 1000000000,
+      "omega_prime": 10000,
+      "old_bound": "6847488094664000/285311670611",
+      "new_bound": "259375246000000/209857344499",
+      "bound_ratio_old_over_new": "76178305053137/3923050595750",
+      "old_kappa": 24001,
+      "new_kappa": 1236,
+      "integer_ratio_old_over_new": "24001/1236"
+    },
+    {
+      "p": 101,
+      "J": 10,
+      "omega": 1000000000000,
+      "omega_prime": 1000000,
+      "old_bound": "2677604031996767732264240000/11156683466653165551101",
+      "new_bound": "110462212541121451000000000/10826390514302488558999",
+      "bound_ratio_old_over_new": "331320028909200047271046397/14085312876649749020637500",
+      "old_kappa": 240001,
+      "new_kappa": 10204,
+      "integer_ratio_old_over_new": "240001/10204"
+    }
+  ],
+  "coefficient_comparisons": [
+    {
+      "p": 7,
+      "J": 1,
+      "old_thin": "1",
+      "new_thin": "6/29",
+      "thin_ratio": "29/6",
+      "tail_ratio": "232/49"
+    },
+    {
+      "p": 7,
+      "J": 10,
+      "old_thin": "4",
+      "new_thin": "282475248/1170254603",
+      "thin_ratio": "1170254603/70618812",
+      "tail_ratio": "232/49"
+    },
+    {
+      "p": 7,
+      "J": 100,
+      "old_thin": "34",
+      "new_thin": "3234476509624757991344647769100216810857203198904625400933895331391691459636928060000/13399974111302568821284969329129469644979841824033448089583280658622721761352987677147",
+      "thin_ratio": "227799559892143669961844478595200983964657311008568617522915771196586269943000790511499/1617238254812378995672323884550108405428601599452312700466947665695845729818464030000",
+      "tail_ratio": "232/49"
+    },
+    {
+      "p": 11,
+      "J": 10,
+      "old_thin": "12/5",
+      "new_thin": "25937424600/209857344499",
+      "thin_ratio": "209857344499/10807260250",
+      "tail_ratio": "712/121"
+    },
+    {
+      "p": 101,
+      "J": 10,
+      "old_thin": "6/25",
+      "new_thin": "110462212541120451000/10826390514302488558999",
+      "thin_ratio": "10826390514302488558999/460259218921335212500",
+      "tail_ratio": "79192/10201"
+    }
+  ],
+  "interpretation": "Linear improvement in J concerns the thin-weight coefficient. Tail-dominated ratios stay bounded. Neither check counts nor ratios imply a shorter complete GRH proof."
+}

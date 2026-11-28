@@ -1,0 +1,100 @@
+# Novelty and consumer audit: final-precision Frobenius descent
+
+## Scope and conclusion
+
+The audit is against ProveIt commit `90cbcfd64f275b6e53d7bbf773391cbf0b127809`, under `Analysis/GeneralizedRiemannHypothesis`. The proposal corpus at this commit consists of 18 directories, 33 LaTeX files, and 32 Markdown files. The byte-level manifest is `novelty_prose_manifest.json`. The semantic inventory of all 18 proposal bundles is `proposal_audit.txt`.
+
+**Conclusion:** the proposed unramified Kummer-chart argument is not a repetition of any mechanism or stated future direction in the current proposal corpus. Its mathematical object is the local crystalline lift ideal `PairingSide.liftIdeal`, its precision is the *final* modulus `p^(K+1)`, and its output is a cokernel annihilator `p^s E^t` with `s+t=K`. No existing proposal targets this ideal, the local crystalline cokernel, or the `CutExponentBounds` interface. This establishes separation from this repository's proposals; it is not a claim of historical priority for the elementary algebra.
+
+The source itself already contains the one-step unpaid binomial/Frobenius mechanism in the proof of `exists_z_pow_mem_liftIdeal`. The proposal extends that mechanism to a nonconstant finite sequence of jump bounds, postpones coordinate clearing to the end, and factors the final monomial-clearing argument so that a single profile certificate treats both unramified endpoint contracts. This source precedent should be acknowledged explicitly rather than presenting the binomial observation as a new identity.
+
+## Precise proposed change
+
+For an unramified chart, `E=z+p`. Fix total clearing budget `K=s+t` and let `I_i = S.liftIdeal(p^(K+1),0,i)`. If `z^n` belongs to the ideal at the next Frobenius letter and its jumps are at most `w`, the existing height shift followed by the binomial ideal argument gives `z^(n+w+K)` at level one. The existing Frobenius descent gives
+
+`z^floor((n+w+K)/p) ∈ I_i`
+
+with no extra power of `p`. Only after the finite descent is complete does one use the existing coordinate-clearing operator. The exact terminal requirement is `N+v_p(N!) ≤ K`. The monomial argument already used in `killsCokernel_of_isUnramified` then gives every `p^s E^t` with `s+t=K`, and Nakayama removes the modulus.
+
+With global jump bound `omega`, a bound `omega'` on the next `J` jumps, and `p≥3`, the proposed sufficient condition is
+
+`p (omega + (p^J-1) omega') ≤ (p^2-3p+1) K p^J`.
+
+For the actual variable-sign consumers, `p≥7`, the weaker convenient condition
+
+`K ≥ 2 omega'/(p-1) + 2 omega/p^(J+1)`
+
+suffices. The old general theorem, specialized to an unramified chart, asks for
+
+`K ≥ (2J+4) omega'/(p-1) + 8 omega/p^(J+1)`
+
+and `8≤p^(J+1)`. The new terminal criterion removes the linear `J` factor in the thin-window contribution **at this cokernel interface**. It does not by itself remove the later depth-preparation costs.
+
+For `J=0`, the new closed condition is `p omega ≤ (p^2-3p+1)K`. The existing uniform hypothesis `omega≤(p-3)K` implies it. Therefore the existing mixed annihilator theorem is a corollary of the same certificate, not a separate proof route.
+
+## Closest existing proposals: why they are different
+
+| Existing bundle | Its actual Frobenius, precision, or factorial mechanism | Why the proposed local crystalline descent survives its implementation |
+|---|---|---|
+| `grh_frobenius_jet_simplification` | In a finite theta-jet algebra of characteristic `p`, invert a formal-parameter equation by a nilpotent Frobenius resolvent; use null-moment orthogonality for integrality and a first-gradient signature for sharpness. | It treats the theta exponent and coupling moments, not Kummer-chart lift ideals. Its report explicitly retains the chain-rule cost, Legendre factorial estimate and global valuation error (lines 454–477), and retains generic recurrence/factorial/least-valuation bookkeeping for sharpness (lines 593–603). It never replaces crystalline cokernel descent or computes a `z` exponent modulo the final `p^(K+1)`. |
+| `grh_finite_grids` | Specialize shallow coefficients, identify a residue Frobenius orbit with a Cartesian finite grid, and apply multiplicity interpolation to deep forms. It also supplies finite-place height counting and a complex block-matrix ODE estimate. | Its lowest coefficient is a coefficient of a translated *polynomial* and serves a weighted-monomial inequality for the residue Hecke lattice. It is not a least coordinate exponent in a Kisin lift ideal. Its comparison section explicitly distinguishes its residue depth theorem from theta jets (lines 361–369). |
+| `discrete_hecke_simplification` | Keep Frobenius power packing while replacing cone volumes by signed lattice enumeration; saturate bad Smith directions. | The preserved Frobenius maps act on residue polynomial representations. The future directions about finite-scale packing and full Smith profiles do not concern local crystalline lift ideals or a final-precision Nakayama argument. |
+| `edge_hecke_simplification` | Integral orbit traces and tensor symmetrization replace invariant-average constructions; threshold rank gives truncated colength. | Its possible sharper multinomial carries are denominators of the residue representation construction. They do not replace repeated `E`-to-`z` clearing in `CupProductBound`. |
+| `newton_torsion_simplification` | Cheap prefixes of primitive torsion shells, Newton divided differences, and a minimal weighted coefficient produce a common torsion specialization. | The word "prefix" there means a prefix of interpolation nodes. The proposed prefix is a sequence of Frobenius letters of a crystalline extension. The former changes `RootsOfUnity`; the latter changes local cokernel annihilators. |
+| `cm_norm_theta_simplification` | Balanced CM-norm theta products improve cancellation and reduce copies for local sharpness. | Its report retains formal-group and factorial losses. The only references to Kummer charts or crystalline source files in the entire current corpus are in this bundle's attribution table; they are library attribution entries, not proposed changes. |
+| `grh_simplification` | Direct height certificates, determinant-first chains, exact scalar-height homogeneity, and a highest-vector branching proof. | Its warning about clearing Newton factorials concerns the coefficient of the final Ribet determinant. The proposed method does not add a scalar denominator to that determinant; it improves a previously charged local annihilator estimate. |
+
+The other eleven current bundles address translate selection, orbital exchange, finite-field labels, analytic prime selection, sparse cutoffs, projective incidence, or signed determinant gains. None proposes a local crystalline descent. The complete 18-row exclusion matrix is supplied separately.
+
+The comparison covers stated future directions as well as the headline theorems. Relevant already-reserved directions include rank-weighted colength, exterior-power budgets, full Smith profiles, finite coefficient/Ehrhart replacements for Frobenius packing, root-by-root multi-block shifts, paired-only twist uniformity, and positive-excess torsion budgets. The new argument does not rely on presenting one of these as an original proposal.
+
+## Reproducible keyword cross-check
+
+A case-insensitive search of all 65 TEX/Markdown sources finds zero occurrences of `killsCokernel`, `CokernelHeight`, `CutExponentBounds`, `HasCupExponent`, `FewLowJumps`, or `liftIdeal`. `KummerChart` occurs once, in `cm_norm_theta_simplification/lean/ATTRIBUTION.md:100`; `crystalline` occurs once in the adjacent attribution entry at line 99. The table also mentions `CupOrthogonalityBounds.lean` at line 123, to attribute a Mathlib lemma concerning scalar-restriction lengths. These are not simplification proposals. Semantic comparison remains the main test; keyword absence is only an independently reproducible check.
+
+## Pinned source integration map
+
+All paths below are under `Lean/grh/src/New/Congruences/Lifting/`.
+
+| File and declaration | Pinned source location | Treatment |
+|---|---:|---|
+| `CupProductBound.lean`, `exists_z_pow_mem_liftIdeal` | 1072–1099 | Retain; explicitly acknowledge that its proof already uses the unpaid descent step for a uniform minimal exponent. The finite profile can reuse this initialization, or be proved directly with letterwise minimal exponents. |
+| `CupProductBound.lean`, `killsCokernel_of_isUnramified` | 1122–1161 | Factor its terminal argument after `val_le` into a shared lemma: any `z^N` in the final-precision ideal with `N+v_p(N!)≤s+t` yields `KillsCokernel i s t`. Recover this public theorem as the zero-length/global-bound specialization. |
+| `CupProductBound.lean`, `exists_p_pow_mul_z_pow_mem_liftIdeal_and_le` | 1168–1189 | Bypass on the unramified branch. Retain for the ramified branch unless a separate dependency and numerical audit proves otherwise. |
+| `CupProductBound.lean`, `killsCokernel_zero_of_jumps_le` | 1197–1219 | Keep as general ramified interface, or split its proof into a ramified branch and the stronger unramified profile theorem. Do not count the whole declaration as removed merely because some callers switch. |
+| `CutExponentBounds.lean`, `killsCokernel_zero_of_next_le` | 249–278 | Its unramified branch can use the finite profile theorem with global bound `2b`, next-letter bound `G`, total budget `K=κ`, and `t=0`. Its ramified branch remains. |
+| `CutExponentBounds.lean`, `killsCokernel_of_isKillingCut` | 285–296 | The two unramified cut cases can share the profile certificate: thin cuts use the finite window; shifted cuts use the uniform specialization at `K=κ+s_i`. |
+| `CutExponentBounds.lean`, `pointsOver_longGapDepth_nonempty` | 381–434 | The pivot's `KillsCokernel 0 s0` comes from the same uniform specialization. The long-gap construction itself still supplies genuinely different depth information. |
+| `SafeMoves.lean`, `isScaledCupCoboundary_of_stops` | 582–639 | Preserve. It already accepts independent standard-point exponents `e,e'` and safety exponent `κ`, with final exponent `N≥e+e'+κ`; it is the right endpoint if budgets are later separated. |
+| `FewLowJumps.lean`, `exists_relLength_le_and_isScaledCupCoboundary` | 945–1026 | Preserve the construction and multiplicity-sensitive bound. Its calls to the uniform unramified killer may use the common corollary. |
+| `CupOrthogonalityBounds.lean`, `dualDefect_le_of_few_low_weights` | 287–343 | Preserve. It turns the preceding multiplicity-sensitive submodule construction into the local defect estimate; the profile theorem is not a substitute. |
+
+Source files were audited at the pinned bytes. Their SHA-256 hashes are:
+
+- `CupProductBound.lean`: `24450c8c97ab707065ed3d6a822df0e3cf0f859d659307d727dc7e14ed7f867d`
+- `CutExponentBounds.lean`: `04f795b2dc9fd1e4bb7c01aabf3e997df32fbaa3a85f463aec15a4684a40d9e8`
+- `CupOrthogonalityBounds.lean`: `9ebb7a1a783088c73931c76be1ec5f73c6d6e43edaa9229b541df2235d4f038e`
+- `FewLowJumps.lean`: `c35b18429bb0469d593ccdb3c35e4258ebdb915bfe271a9909799e608d76a1be`
+- `SafeMoves.lean`: `dbb6ac6d9f431c0882b3529ec8a6498d4f570d79227ea7617bedf8e58fc5db09`
+
+## What the stronger killer does and does not buy downstream
+
+The improvement is genuine at the local cokernel interface: the near-letter contribution no longer accumulates a factorial clearing charge `J` times. It also gives a single proof contract for pure `p` annihilators and mixed `p^s E^t` annihilators in the unramified case. This can shorten the conceptual proof and isolate its ramified part.
+
+It does **not** justify claiming a `J`-independent final cup exponent. `CutSizes.le_cost` at lines 151–153 includes `(J+1+differentBound)W`; `CutSizes.cost_lt` at lines 154–155 forces `κ > 12((J+1)X+δ)`. More concretely, `sum_cost_windowSteps_le` at line 200 sums the real depth-raising costs
+
+`cost(a,m) = v_p(m) + differentBound + 3a`
+
+over levels `a<2J+2`. Even unramified, the `3a` term remains, yielding a cost of order `J²W` in the current coarse bound. This is independent of the repeated coordinate-clearing charge that the proposal removes. Replacing the killer and leaving `CutSizes` unchanged therefore preserves the exported exponent `10^3(δ+(J+1)M)` in `hasCupExponent_sparse_thick`.
+
+A defensible later optimization is to separate three quantities: the exponent used to obtain a lift at a cut; the exponent spent preparing standard points and stops; and the Tate-dual safety exponent. The existing stops theorem already has that separation. A refactor would return standard points at `e0 = kappa0 + 4δ + C_window` (or the relevant exact smaller preparation cost), retain a separately justified `kappa1` for the Tate dual, and finish at `2e0+kappa1` in the symmetric case. All long-gap and shifted-cut hypotheses must be propagated. This is a concrete interface improvement, but without completing that refactor one should claim only the cokernel improvement and endpoint unification, not a reduced global error exponent.
+
+Finally, the few-low-jumps theorem charges the potentially large pole parameter `a` only to the number `m` of low jumps:
+
+`dualDefect ≤ 11 f [m(a+1) + rank(L)(W+1)] length(O/p)`.
+
+Replacing that theorem by a rank-uniform annihilator estimate would charge `a` to the full rank and lose the intended `m/rank(L)` advantage. The new profile lemma does not authorize that replacement. `FewLowJumps`, its negative-window depth construction, and the bound above remain part of the proof.
+
+## Conservative reporting recommendation
+
+State that the proposal removes repeated factorial payment from the **unramified local cokernel proof**, supplies a strictly stronger finite certificate, and unifies its two endpoint contracts. State separately which source lemmas remain for ramified charts and for depth/safety. Do not present affected physical lines as net deleted lines, and do not claim that the 1052-line cuts file or the 1030-line few-low-jumps file can be deleted. Any quantified global saving should follow a completed consumer migration, not only a smaller local inequality.
