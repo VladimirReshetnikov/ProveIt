@@ -508,7 +508,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Adelic/TraceFormula/LineStabiliser` (547): The stabiliser of a line at a finite place
 - `Lib/Adelic/TraceFormula/OffPlace` (81): Test functions with a deeper level at an auxiliary place
 - `Lib/Adelic/TraceFormula/Stretch` (61): Rational points that pair short lattice vectors non-trivially
-- `Lib/Adelic/TraceFormula/CoprimeFactors` (367): Coprime factors
+- `Lib/Adelic/TraceFormula/CoprimeFactors` (364): Coprime factors
 - `Lib/Adelic/TraceFormula/LevelCut` (244): Passage to the stabiliser of a line at an auxiliary place
 - `Lib/Adelic/TraceFormula/ChangingSigns` (279): Types of frames with a similitude, and the permutation of orbits that changes signs
 - `Lib/Adelic/TraceFormula/KernelBound` (242): The sum of a majorant over the rational points
@@ -893,7 +893,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `Lib/General/LinearAlgebra/TensorChains` (173): Chains of linear maps, tensor products of their data, and separation by forms
 - `Lib/General/LinearAlgebra/Eigenvalues` (491): Eigenvalues: traces of powers, common eigenvectors, Amitsur's theorem, Sylvester's law
-- `Lib/General/LinearAlgebra/HermitianMatrices` (217): Determinants of positive semidefinite matrices, principal minors and hermitian involutions
+- `Lib/General/LinearAlgebra/HermitianMatrices` (212): Determinants of positive semidefinite matrices, principal minors and hermitian involutions
 - `Lib/General/LinearAlgebra/IntegralLattices` (460): Integral matrices over subrings: Smith normal form, Gelfand's condition and lattices
 - `Lib/General/LinearAlgebra/MatricesNearIdentity` (260): Matrices near the identity: Jacobi's formula and norm estimates
 - `Lib/General/LinearAlgebra/MinorProducts` (296): Products of principal minors, Fischer's inequality and the Cauchy–Binet formula
@@ -923,7 +923,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/General/NumberTheory/SUnitsAndClassNumber` (157): Principal ideal powers, S-units and a class number bound
 - `Lib/General/NumberTheory/CMFields` (115): Criteria for CM fields
 - `Lib/General/NumberTheory/CoefficientRings` (119): Coefficient rings of ℓ-adic lattices, and length versus cardinality of modules
-- `Lib/General/NumberTheory/LatticeCovolumes` (650): Lattice indices, primitive matrices, Jacobi's identity and covolumes of fundamental domains
+- `Lib/General/NumberTheory/LatticeCovolumes` (646): Lattice indices, primitive matrices, Jacobi's identity and covolumes of fundamental domains
 - `Lib/General/NumberTheory/PadicLimitsValuation` (202): Algebraicity from ℓ-adic bounds, roots of unity as limits, and the ℓ-adic valuation
 - `Lib/General/NumberTheory/GaussValuation` (325): The Gauss valuation of a polynomial over the ring of integers of ℚ̄_ℓ
 - `Lib/General/NumberTheory/LargeResidueField` (33): Coefficient rings with a large residue field

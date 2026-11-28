@@ -111,10 +111,6 @@ lemma exists_columnSpace_eq_smul_coordProjector {O : Subring F} (hO : IsValuatio
     _ = (a * permGL σ) • columnSpace (coordProjector T) := by
         rw [columnSpace_coordProjector_map, mul_smul]
 
-lemma rank_coordProjector (T : Finset n) : (coordProjector T : Matrix n n F).rank = T.card := by
-  classical
-  simp [coordProjector, rank_diagonal]
-
 variable {A B u v : F[X]} {y : Matrix n n F}
 
 /-- If `u A + v B = 1` and `y` has characteristic polynomial `A B`, then `(v B)(y)` is
