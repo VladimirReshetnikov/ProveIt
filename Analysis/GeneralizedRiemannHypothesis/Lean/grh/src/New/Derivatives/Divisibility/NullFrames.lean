@@ -125,18 +125,6 @@ of marked places: `h = 1`, and either `σ` is marked or `h' = 1` and `σ'` is ma
 def New.IsExemptPair {Φ : Type*} (ev : Finset Φ) (σ σ' : Φ) (h h' : ℕ) : Prop :=
   h = 1 ∧ (σ ∈ ev ∨ h' = 1 ∧ σ' ∈ ev)
 
-/-- A choice of congruences for a place (the source) and its partner: for each height `h`, which
-of four kinds of congruence are imposed on the rows of height `h`. -/
-structure New.CongruenceChoice where
-  /-- Congruences on all `h` entries of each row at the source. -/
-  sourceEntries : ℕ → Bool
-  /-- One congruence on the pairing of each row at the source with direction `0` at the partner. -/
-  sourcePairing : ℕ → Bool
-  /-- Congruences on all `h` entries of each row at the partner. -/
-  partnerEntries : ℕ → Bool
-  /-- One congruence on the pairing of each row at the partner with direction `0` at the source. -/
-  partnerPairing : ℕ → Bool
-
 /-- The two sides of a pairing from a place to its partner. -/
 inductive New.PairingSide
   /-- The side of the place itself. -/
@@ -170,47 +158,43 @@ lemma sum_univ {M : Type*} [AddCommMonoid M] (f : PairingSide → M) :
 
 end New.PairingSide
 
+/-- For a place and its partner, specify which heights on each side impose one congruence on
+the pairing with the opposite singleton and which impose congruences on all row entries. -/
+structure New.CongruenceChoice where
+  /-- Impose congruences on each of the `h` row entries. -/
+  entries : PairingSide → ℕ → Bool
+  /-- Impose one congruence on the pairing with direction zero on the opposite side. -/
+  pairing : PairingSide → ℕ → Bool
+
 namespace New.CongruenceChoice
 
-/-- The number of congruences on a row of height `h` at the source. -/
-def sourceCount (c : CongruenceChoice) (h : ℕ) : ℕ :=
-  (if c.sourcePairing h then 1 else 0) + h * if c.sourceEntries h then 1 else 0
-
-/-- The number of congruences on a row of height `h` at the partner. -/
-def partnerCount (c : CongruenceChoice) (h : ℕ) : ℕ :=
-  (if c.partnerPairing h then 1 else 0) + h * if c.partnerEntries h then 1 else 0
+/-- Number of congruences per row of the given height and side. -/
+def count (c : CongruenceChoice) (side : PairingSide) (h : ℕ) : ℕ :=
+  (if c.pairing side h then 1 else 0) + h * if c.entries side h then 1 else 0
 
 /-- The number of congruences on the heights `h < N`, counted once for each of the `κ h` columns
 at the source, with weight `1 / p ^ e`, and once for each of the `κ' h` columns at the partner. -/
 noncomputable def cost (c : CongruenceChoice) (p e N : ℕ) (κ κ' : ℕ → ℕ) : ℝ :=
-  ∑ h ∈ range N, (c.sourceCount h * κ h / p ^ e + c.partnerCount h * κ' h : ℝ)
+  ∑ h ∈ range N, (c.count .source h * κ h / p ^ e + c.count .partner h * κ' h : ℝ)
 
 /-- The pair of heights `h` at the source and `h'` at the partner is covered by one of the four
 kinds of congruence. A congruence on a pairing counts only if the height on the other side is
 one. -/
 def Covers (c : CongruenceChoice) (h h' : ℕ) : Prop :=
-  c.partnerPairing h' ∧ h = 1 ∨ c.partnerEntries h' ∨
-    c.sourcePairing h ∧ h' = 1 ∨ c.sourceEntries h
+  c.pairing .partner h' ∧ h = 1 ∨ c.entries .partner h' ∨
+    c.pairing .source h ∧ h' = 1 ∨ c.entries .source h
 
 /-- Whether a congruence is imposed on the rows of height `h` on the given side, on the pairing
 (`none`) or on the entry `k` (`some k`). -/
-def imposes (c : CongruenceChoice) (h : ℕ) : PairingSide → Option (Fin h) → Bool
-  | .source, none => c.sourcePairing h
-  | .source, some _ => c.sourceEntries h
-  | .partner, none => c.partnerPairing h
-  | .partner, some _ => c.partnerEntries h
+def imposes (c : CongruenceChoice) (h : ℕ) (side : PairingSide) : Option (Fin h) → Bool
+  | none => c.pairing side h
+  | some _ => c.entries side h
 
-lemma sum_imposes_source (c : CongruenceChoice) (h : ℕ) :
-    ∑ form : Option (Fin h), (if c.imposes h .source form then 1 else 0) = c.sourceCount h :=
-  calc _ = (if c.sourcePairing h then 1 else 0) +
-        ∑ _k : Fin h, if c.sourceEntries h then 1 else 0 := Fintype.sum_option _
-    _ = c.sourceCount h := by rw [sourceCount, Fin.sum_const, smul_eq_mul]
-
-lemma sum_imposes_partner (c : CongruenceChoice) (h : ℕ) :
-    ∑ form : Option (Fin h), (if c.imposes h .partner form then 1 else 0) = c.partnerCount h :=
-  calc _ = (if c.partnerPairing h then 1 else 0) +
-        ∑ _k : Fin h, if c.partnerEntries h then 1 else 0 := Fintype.sum_option _
-    _ = c.partnerCount h := by rw [partnerCount, Fin.sum_const, smul_eq_mul]
+lemma sum_imposes (c : CongruenceChoice) (h : ℕ) (side : PairingSide) :
+    ∑ form : Option (Fin h), (if c.imposes h side form then 1 else 0) = c.count side h :=
+  calc _ = (if c.pairing side h then 1 else 0) +
+        ∑ _ : Fin h, if c.entries side h then 1 else 0 := Fintype.sum_option _
+    _ = _ := by rw [count, Fin.sum_const, smul_eq_mul]
 
 end New.CongruenceChoice
 
@@ -239,28 +223,30 @@ lemma New.exists_congruenceChoice_cost_eq_and_covers {Φ : Type*} [DecidableEq �
   let oneAtSource : Prop := (oneCols σ / p ^ e : ℝ) ≤ neOneCols σ' + oneCols σ'
   let neOneAtSource : Prop := (neOneBoxes σ / p ^ e : ℝ) ≤ neOneBoxes σ'
   let c : CongruenceChoice :=
-    { sourceEntries h := decide (if h = 1 then σ ∉ marked ∧ oneAtSource else neOneAtSource)
-      sourcePairing h := decide (h ≠ 1)
-      partnerEntries h := decide (h ≠ 1 ∧ ¬neOneAtSource)
-      partnerPairing h := decide (¬oneAtSource ∧ (h = 1 → σ' ∉ marked)) }
+    { entries
+        | .source, h => decide (if h = 1 then σ ∉ marked ∧ oneAtSource else neOneAtSource)
+        | .partner, h => decide (h ≠ 1 ∧ ¬neOneAtSource)
+      pairing
+        | .source, h => decide (h ≠ 1)
+        | .partner, h => decide (¬oneAtSource ∧ (h = 1 → σ' ∉ marked)) }
   -- The number of congruences on all columns at `σ` and at `σ'`, computed height by height.
-  have source_sum : ∑ h ∈ range N, c.sourceCount h * κ σ h =
+  have source_sum : ∑ h ∈ range N, c.count .source h * κ σ h =
       (if oneAtSource then oneCols σ else 0) + neOneCols σ +
         if neOneAtSource then neOneBoxes σ else 0 := by
     simp only [oneCols, neOneCols, neOneBoxes, ite_sum_zero, ← sum_add_distrib]
     refine sum_congr rfl fun h _ ↦ ?_
     by_cases h_one : h = 1 <;> by_cases hσ : σ ∈ marked <;>
-      simp [c, CongruenceChoice.sourceCount, h_one, hσ, add_mul]
-  have partner_sum : ∑ h ∈ range N, c.partnerCount h * κ σ' h =
+      simp [c, CongruenceChoice.count, h_one, hσ, add_mul]
+  have partner_sum : ∑ h ∈ range N, c.count .partner h * κ σ' h =
       (if oneAtSource then 0 else neOneCols σ' + oneCols σ') +
         if neOneAtSource then 0 else neOneBoxes σ' := by
     simp only [oneCols, neOneCols, neOneBoxes, ite_zero_sum, ← sum_add_distrib]
     refine sum_congr rfl fun h _ ↦ ?_
-    by_cases h_one : h = 1 <;> simp [c, CongruenceChoice.partnerCount, h_one, ite_and, add_mul]
+    by_cases h_one : h = 1 <;> simp [c, CongruenceChoice.count, h_one, ite_and, add_mul]
   refine ⟨c, ?_, fun (h h' : ℕ) not_exempt ↦ ?_⟩
   · have h_cost : c.cost p e N (κ σ) (κ σ') =
-        (∑ h ∈ range N, c.sourceCount h * κ σ h : ℕ) / p ^ e +
-          (∑ h ∈ range N, c.partnerCount h * κ σ' h : ℕ) := by
+        (∑ h ∈ range N, c.count .source h * κ σ h : ℕ) / p ^ e +
+          (∑ h ∈ range N, c.count .partner h * κ σ' h : ℕ) := by
       simp [CongruenceChoice.cost, sum_add_distrib, Finset.sum_div]
     rw [h_cost, source_sum, partner_sum, h_deduction, min_def, min_def]
     push_cast
@@ -304,45 +290,32 @@ lemma New.norm_rpow_sum_cost_eq_prod_congruenceModulus {p : ℕ} [Fact p.Prime] 
   have norm_root (e : ℕ) : ‖root e‖ = ‖π‖ ^ (p ^ e : ℝ)⁻¹ := by
     rw [← h_root e, norm_pow, ← Nat.cast_pow,
       Real.pow_rpow_inv_natCast (norm_nonneg _) (pow_ne_zero e (Fact.out : p.Prime).ne_zero)]
-  -- The number of congruences on a row of height `h` on one side of the pairing from `σ`.
-  let count (e : ℕ) (σ : Φ) (side : PairingSide) (h : ℕ) : ℕ :=
-    ∑ form : Option (Fin h), if (c e σ).imposes h side form then 1 else 0
-  -- The exponent of `‖π‖` in the product of their moduli, if `τ` is the place of that side.
-  let weight (τ : Φ) (h e : ℕ) (σ : Φ) (side : PairingSide) : ℝ :=
-    if side.place σ (pr e σ) = τ then count e σ side h / p ^ side.rootExponent e else 0
-  have norm_side (τ : Φ) (h : ℕ) (e : S) (σ : Φ) (side : PairingSide) :
-      ∏ form : Option (Fin h), ‖congruenceModulus pr S root c τ h (e, σ, side, form)‖ =
-        ‖π‖ ^ weight τ h e σ side := by
-    by_cases hτ : side.place σ (pr e σ) = τ
-    · calc _ = ‖root (side.rootExponent e)‖ ^ count e σ side h := by
-            simp only [congruenceModulus, hτ, true_and, ← pow_boole, norm_pow, prod_pow_eq_pow_sum,
-              count]
-        _ = ‖π‖ ^ weight τ h e σ side := by
-            simp only [norm_root, ← Real.rpow_mul_natCast (norm_nonneg π), weight, hτ, ite_true,
-              div_eq_inv_mul]
-    · simp [congruenceModulus, weight, hτ]
-  have weight_sum (τ : Φ) (h e : ℕ) (σ : Φ) : ∑ side : PairingSide, weight τ h e σ side =
-      (if σ = τ then ((c e σ).sourceCount h / p ^ e : ℝ) else 0) +
-        if pr e σ = τ then ((c e σ).partnerCount h / p ^ 0 : ℝ) else 0 := by
-    rw [← CongruenceChoice.sum_imposes_source, ← CongruenceChoice.sum_imposes_partner]
-    exact PairingSide.sum_univ (weight τ h e σ)
-  -- The exponent of `‖π‖` in the product of all moduli at `τ` and height `h`.
-  let exponent (τ : Φ) (h : ℕ) : ℝ := ∑ e : S, ∑ σ : Φ, ∑ side : PairingSide, weight τ h e σ side
-  have norm_moduli (τ : Φ) (h : ℕ) :
-      ‖∏ i, congruenceModulus pr S root c τ h i‖ = ‖π‖ ^ exponent τ h := by
-    simp only [norm_prod, Fintype.prod_prod_type, norm_side]
-    simp (disch := exact fun _ _ ↦ by positivity) only [exponent, weight,
-      Real.rpow_sum_of_nonneg (norm_nonneg π)]
-  have total_cost : ∑ e ∈ S, ∑ σ : Φ, (c e σ).cost p e N (κ σ) (κ (pr e σ)) =
-      ∑ τ : Φ, ∑ h : Fin N, exponent τ h * κ τ h := by
+  let weight (τ : Φ) (h : ℕ) (e : S) (σ : Φ) (side : PairingSide) (f : Option (Fin h)) : ℝ :=
+    if side.place σ (pr e σ) = τ ∧ (c e σ).imposes h side f then (p ^ side.rootExponent e : ℝ)⁻¹
+    else 0
+  have modulus (τ : Φ) (h : ℕ) (e : S) (σ : Φ) (side : PairingSide) (f : Option (Fin h)) :
+      ‖congruenceModulus pr S root c τ h (e, σ, side, f)‖ = ‖π‖ ^ weight τ h e σ side f := by
+    simp only [congruenceModulus, weight]
+    split_ifs <;> simp [norm_root]
+  have side_sum (τ : Φ) (h : ℕ) (e : S) (σ : Φ) (side : PairingSide) :
+      ∑ f, weight τ h e σ side f = if side.place σ (pr e σ) = τ then
+        (∑ f : Option (Fin h), if (c e σ).imposes h side f then 1 else 0 : ℕ) /
+          (p ^ side.rootExponent e : ℝ) else 0 := by
+    by_cases he : side.place σ (pr e σ) = τ
+    · simp only [weight, he, true_and, ite_true, Nat.cast_sum, sum_div]
+      exact sum_congr rfl fun f _ ↦ by split_ifs <;> simp
+    · simp [weight, he]
+  have cost : ∑ e ∈ S, ∑ σ : Φ, (c e σ).cost p e N (κ σ) (κ (pr e σ)) =
+      ∑ τ : Φ, ∑ h : Fin N, (∑ e : S, ∑ σ : Φ, ∑ side, ∑ f, weight τ h e σ side f) * κ τ h := by
     rw [← Fintype.sum_prod_type']
-    simp only [exponent, weight_sum, ← S.sum_coe_sort, sum_mul,
-      sum_comm (s := (univ : Finset (Φ × Fin N)))]
+    simp only [side_sum, PairingSide.sum_univ, CongruenceChoice.sum_imposes, PairingSide.place, PairingSide.rootExponent,
+      ← S.sum_coe_sort, sum_mul, sum_comm (s := (univ : Finset (Φ × Fin N)))]
     congr! with e _ σ
     simp [CongruenceChoice.cost, Fintype.sum_prod_type, sum_range, sum_add_distrib, add_mul,
       div_mul_eq_mul_div]
-  simp (disch := exact fun _ _ ↦ by positivity) only [total_cost, norm_moduli,
-    ← Real.rpow_mul_natCast (norm_nonneg π), Real.rpow_sum_of_nonneg (norm_nonneg π)]
+  rw [cost]
+  simp (disch := intros; positivity) only [norm_prod, Fintype.prod_prod_type, modulus, weight,
+    ← Real.rpow_sum_of_nonneg (norm_nonneg π), ← Real.rpow_mul_natCast (norm_nonneg π)]
 
 /-- Coordinate `a` of the new direction `k` for the place `τ` and the height `h`: the combination
 `∑ k' : Fin h, g τ h k k' * y τ a k'` of the given directions `y τ · k'`. -/
