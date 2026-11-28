@@ -567,7 +567,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/CM/Integrality/Doubling` (218): Doubling formulas for θ and σ and the quartic forms of doubling
 - `Lib/CM/Integrality/TorsionValues` (261): Integrality of values of sections at torsion points
 - `Lib/CM/Integrality/IntegralSections` (342): The integrality principle in one variable
-- `Lib/CM/Integrality/IsogenyIntegrality` (81): Isogenies and translates act integrally on expansions
+- `Lib/CM/Integrality/IsogenyIntegrality` (75): Isogenies and translates act integrally on expansions
 - `Lib/CM/Integrality/LogTheta` (445): The logarithm of the theta function of a CM lattice and the integral group law
 
 **Sigma**: Sigma, theta and Weierstrass functions of lattices
@@ -667,9 +667,9 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **Hodge**: Hodge cohomology, symbols and the fixed point formula
 
 - `Lib/Cohomology/Hodge/CupProduct` (342): Pointwise tensor product of functors, total Ext with Yoneda composition, external products
-- `Lib/Cohomology/Hodge/Site` (224): Hodge cohomology on algebras with free modules; universal points of charts
+- `Lib/Cohomology/Hodge/Site` (222): Hodge cohomology on algebras with free modules; universal points of charts
 - `Lib/Cohomology/Hodge/DepthVanishing` (216): Vanishing of Hodge cohomology with supports below the depth, and Zariski descent
-- `Lib/Cohomology/Hodge/GrothendieckSymbol` (679): Grothendieck's symbol [dT/T], cut-out loci and Hodge classes of points
+- `Lib/Cohomology/Hodge/GrothendieckSymbol` (671): Grothendieck's symbol [dT/T], cut-out loci and Hodge classes of points
 - `Lib/Cohomology/Hodge/Kunneth` (250): Künneth formula: Hodge classes on X × X are sums of external products
 - `Lib/Cohomology/Hodge/DiagonalClass` (181): The Hodge class of the diagonal of a variety with an atlas, with its local description
 - `Lib/Cohomology/Hodge/FixedPointFormula` (694): Reduced coincidences and the fixed point formula in Hodge cohomology
@@ -677,13 +677,13 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **PointClass**: Hodge–Tate images of classes of points
 
 - `Lib/Cohomology/PointClass/NoetherNormalization` (529): Projective Noether normalisation and homogeneous coordinates of embedded points
-- `Lib/Cohomology/PointClass/ProjectiveSpace` (409): Projective space as a functor, and injective pull-back along Noether normalisation
+- `Lib/Cohomology/PointClass/ProjectiveSpace` (400): Projective space as a functor, and injective pull-back along Noether normalisation
 - `Lib/Cohomology/PointClass/ProjectiveNonvanishing` (641): The Hodge–Tate map does not kill point classes of the projective line and space
 - `Lib/Cohomology/PointClass/LinearIndependence` (449): The Hodge–Tate map keeps classes of points on a projective variety linearly independent
 
 **ProjectiveLine**: The projective line formula and Chern class of O(1)
 
-- `Lib/Cohomology/ProjectiveLine/ChernClass` (678): Tate module, Kummer sequence and the first Chern class of O(1) on the projective line
+- `Lib/Cohomology/ProjectiveLine/ChernClass` (676): Tate module, Kummer sequence and the first Chern class of O(1) on the projective line
 - `Lib/Cohomology/ProjectiveLine/PerfectLine` (318): The perfect projective line glued from two perfect discs has the cohomology of a point
 - `Lib/Cohomology/ProjectiveLine/TiltedLineFormula` (721): Leray–Hirsch bases and the projective line formula for the tilted theory
 - `Lib/Cohomology/ProjectiveLine/ConstantLineFormula` (315): The projective line formula for locally constant ℤ/ℓ coefficients
@@ -692,7 +692,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `Lib/Cohomology/ProperBaseChange/LineCharts` (459): Mayer–Vietoris for two charts of a line modulo an ideal
 - `Lib/Cohomology/ProperBaseChange/PlaceSpace` (344): The space of places of residue fields and its properness over the base
-- `Lib/Cohomology/ProperBaseChange/SubringSplitting` (349): Splitting absolutely integrally closed subrings with a Mayer–Vietoris sequence
+- `Lib/Cohomology/ProperBaseChange/SubringSplitting` (341): Splitting absolutely integrally closed subrings with a Mayer–Vietoris sequence
 - `Lib/Cohomology/ProperBaseChange/Theorem` (791): Proper base change over AIC valuation rings and its consequences for ℤ/ℓ-cohomology
 
 ### Cyclotomic: Cyclotomic fields
@@ -775,7 +775,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 ### GLn: Polynomial representations of GL(n)
 
-- `Lib/GLn/Branching/NormBound` (322): Branching from GL(n+1) to GL(n) × GL(1): the branching vector and the norm bound
+- `Lib/GLn/Branching/NormBound` (317): Branching from GL(n+1) to GL(n) × GL(1): the branching vector and the norm bound
 - `Lib/GLn/Branching/IntegralMap` (328): Branching from GL(n+1) to GL(n) × GL(1): integral equivariant branching maps
 - `Lib/GLn/Dual` (726): Duality of integral GL(n) representations, mixed weights and the Cartan product
 
@@ -784,9 +784,9 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/GLn/SchurModule/Basic` (407): Schur modules: semi-invariants, minors, Fock pairing, Schur and Gram matrices
 - `Lib/GLn/SchurModule/MinorBasis` (554): A basis of minor products for Borel semi-invariants over any ring, by induction on rows
 - `Lib/GLn/SchurModule/SchurMatrix` (602): Schur matrices, the standard basis of ∇, its weights and the highest vector
-- `Lib/GLn/SchurModule/TensorModel` (195): The Weyl module inside the tensors of its diagram
+- `Lib/GLn/SchurModule/TensorModel` (192): The Weyl module inside the tensors of its diagram
 - `Lib/GLn/SchurModule/WeylKernel` (408): The Weyl kernel and its Gram matrix: the hook number bound, positivity, Schur's lemma
-- `Lib/GLn/SchurModule/GramMatrix` (438): Fock pairing, Hermitian norm and Cartan products for the Gram matrix of the Weyl kernel
+- `Lib/GLn/SchurModule/GramMatrix` (433): Fock pairing, Hermitian norm and Cartan products for the Gram matrix of the Weyl kernel
 - `Lib/GLn/SchurModule/LeadingRows` (320): Fillings whose columns begin with the leading rows
 - `Lib/GLn/SchurModule/SchurOrthogonality` (183): Algebraic representations of GL(n) on unitary groups: Schur orthogonality
 - `Lib/GLn/SchurModule/Polarisation` (197): Irreducibility under U(n)^Φ, polarisation and averaging of determinant polynomials
@@ -822,7 +822,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **Main**: Galois representations for definite unitary eigenforms
 
-- `Lib/GaloisRep/Main/SelmerModules` (138): Selmer modules, Tate twists, components of cocycles and places above a prime
+- `Lib/GaloisRep/Main/SelmerModules` (134): Selmer modules, Tate twists, components of cocycles and places above a prime
 - `Lib/GaloisRep/Main/DivisibleSelmerModules` (90): Selmer modules with divisible coefficients
 - `Lib/GaloisRep/Main/Defs` (156): Weights, Hecke polynomials, eigenforms and the filter of most Frobenii
 - `Lib/GaloisRep/Main/LocalConditions` (279): Local conditions on ℓ-adic Galois representations and their passage to retracts
@@ -849,7 +849,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/General/Algebra/LongExactSequences` (328): Long exact sequences, four and five lemmas, and Ext with disjoint unions and products
 - `Lib/General/Algebra/MultivariatePolynomials` (286): Multivariate polynomials: cost of vanishing, homogenization, Nullstellensatz, Hensel
 - `Lib/General/Algebra/ResidueSums` (58): Sums of residues at simple real poles
-- `Lib/General/Algebra/CohomologyBaseChange` (158): Flat base change in functor cohomology, and the base change adjunction for algebras
+- `Lib/General/Algebra/CohomologyBaseChange` (155): Flat base change in functor cohomology, and the base change adjunction for algebras
 - `Lib/General/Algebra/IntegralPowerSeries` (169): Integral power series over ℂ_p: jets, the chain rule and the exponential
 - `Lib/General/Algebra/PerfectAlgebras` (350): Perfect algebras, étale algebras over perfect rings, and constant Laurent polynomials
 - `Lib/General/Algebra/FittingIdealsAndLengths` (421): Relations, relative lengths and Fitting ideals for Selmer group estimates
@@ -885,7 +885,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/General/Groups/IndexOfProduct` (9): The index of a product of subgroups is the product of the indices
 - `Lib/General/Groups/BesselGroups` (138): Block triangular groups, unipotent Bessel groups, Levi and parahoric subgroups
 - `Lib/General/Groups/ProfiniteCharacters` (234): ℚ/ℤ, characters of profinite groups, and extension of homomorphisms
-- `Lib/General/Groups/CharacterTheory` (495): Characters of finite groups: averages, virtual characters and central projections
+- `Lib/General/Groups/CharacterTheory` (493): Characters of finite groups: averages, virtual characters and central projections
 
 **LinearAlgebra**: Linear algebra and matrix analysis
 
@@ -921,7 +921,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/General/NumberTheory/SUnitsAndClassNumber` (157): Principal ideal powers, S-units and a class number bound
 - `Lib/General/NumberTheory/CMFields` (115): Criteria for CM fields
 - `Lib/General/NumberTheory/CoefficientRings` (119): Coefficient rings of ℓ-adic lattices, and length versus cardinality of modules
-- `Lib/General/NumberTheory/LatticeCovolumes` (532): Lattice indices, primitive matrices, Jacobi's identity and covolumes of fundamental domains
+- `Lib/General/NumberTheory/LatticeCovolumes` (528): Lattice indices, primitive matrices, Jacobi's identity and covolumes of fundamental domains
 - `Lib/General/NumberTheory/PadicLimitsValuation` (202): Algebraicity from ℓ-adic bounds, roots of unity as limits, and the ℓ-adic valuation
 - `Lib/General/NumberTheory/GaussValuation` (325): The Gauss valuation of a polynomial over the ring of integers of ℚ̄_ℓ
 - `Lib/General/NumberTheory/LargeResidueField` (33): Coefficient rings with a large residue field
@@ -991,14 +991,14 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 ### PadicHodge: p-adic Hodge theory
 
 - `Lib/PadicHodge/TateSen` (356): Tate's vanishing theorem, Hodge–Tate elimination and the filtration of B_dR
-- `Lib/PadicHodge/ArtinSchreierSequence` (300): W(𝔪^♭), the diagonal tensor module W(C^♭) ⊗ T and the Artin–Schreier sequence
+- `Lib/PadicHodge/ArtinSchreierSequence` (286): W(𝔪^♭), the diagonal tensor module W(C^♭) ⊗ T and the Artin–Schreier sequence
 - `Lib/PadicHodge/BlochKato` (567): Bloch–Kato crystalline cocycles: reduction modulo p^m, rank and vanishing
 - `Lib/PadicHodge/RadiusLemma` (367): The radius lemma: after Frobenius a frame is a constant basis times a unit over A
 - `Lib/PadicHodge/Characters` (650): p-adic avatars of Hecke characters and local conditions for twists and characters
 
 **Crystalline**: Crystalline representations and Hodge–Tate jumps
 
-- `Lib/PadicHodge/Crystalline/Basic` (330): Crystalline and potentially crystalline representations and admissibility
+- `Lib/PadicHodge/Crystalline/Basic` (327): Crystalline and potentially crystalline representations and admissibility
 - `Lib/PadicHodge/Crystalline/HodgeTateForms` (103): Semilinear forms of given weight: independence, finiteness, and jumps read off a basis
 - `Lib/PadicHodge/Crystalline/HodgeTateJumps` (552): Hodge frames and Hodge–Tate jumps under operations on representations
 - `Lib/PadicHodge/Crystalline/FixedRatios` (258): Bounded poles, φ-fixed elements of B_max, and ratios of periods fixed near 1
@@ -1006,14 +1006,14 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **Kisin**: Charts, period matrices and Kisin modules
 
-- `Lib/PadicHodge/Kisin/Charts` (477): Power series charts Λ⟦z⟧ in A_inf: Weierstrass division and fixed elements
+- `Lib/PadicHodge/Kisin/Charts` (474): Power series charts Λ⟦z⟧ in A_inf: Weierstrass division and fixed elements
 - `Lib/PadicHodge/Kisin/Bicommutant` (360): The ring S_B of a chart and extension of S-linear maps of A_inf to B^+
 - `Lib/PadicHodge/Kisin/KummerChartExistence` (260): Witt coefficients, the Frobenius group action and existence of Kummer charts
 - `Lib/PadicHodge/Kisin/PeriodMatrixBasis` (704): Period matrices over a chart: lattice bases and existence for crystalline lattices
 - `Lib/PadicHodge/Kisin/KummerChartDeRham` (293): Kummer charts: the different, the primes φ^a E of A_inf and their images in B_dR
 - `Lib/PadicHodge/Kisin/PeriodMatrixFrame` (335): The frame theorem for a period matrix, with Frobenius and Galois action on the frame
 - `Lib/PadicHodge/Kisin/Modules` (368): Kisin modules of Kummer charts: lattices with jump sets, letter projectors, invariant forms
-- `Lib/PadicHodge/Kisin/FrameTheorem` (666): The frame theorem for Kisin modules and stability under normalising Galois elements. Its head has an overview of the theory.
+- `Lib/PadicHodge/Kisin/FrameTheorem` (662): The frame theorem for Kisin modules and stability under normalising Galois elements. Its head has an overview of the theory.
 
 **Limit**: Limits of crystalline and Galois representations
 
@@ -1024,8 +1024,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `Lib/PadicHodge/PeriodRings/AxTheorem` (309): Tilting, Fontaine's θ, the ring O_C and Ax's theorem on Galois invariants in ℂ_p
 - `Lib/PadicHodge/PeriodRings/Ainf` (605): The ring A_inf, the elements ε, μ, τ, ξ, the kernel of θ and adic completeness
-- `Lib/PadicHodge/PeriodRings/CrystallineRings` (689): The period rings A, B⁺, B and B_dR⁺: θ, Frobenius, domains and contraction
-- `Lib/PadicHodge/PeriodRings/DeRhamPeriods` (242): The cyclotomic action on μ, the period t, and the de Rham field B_dR
+- `Lib/PadicHodge/PeriodRings/CrystallineRings` (687): The period rings A, B⁺, B and B_dR⁺: θ, Frobenius, domains and contraction
+- `Lib/PadicHodge/PeriodRings/DeRhamPeriods` (239): The cyclotomic action on μ, the period t, and the de Rham field B_dR
 
 ### Shimura: Moduli of abelian varieties
 
