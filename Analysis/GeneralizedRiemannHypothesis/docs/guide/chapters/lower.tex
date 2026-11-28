@@ -1,0 +1,166 @@
+\section{Recovering the full cost of the ordinary directions}
+\label{sec:lower-volume}
+Let $V$ be the space of good forms on $Y_0$, let $d_T=\dim_{\mathbb C}V$, and keep the same admissible datum throughout this section. Let $D_{\rm ord}$ denote the cost of one ordinary direction,
+\[
+ D_{\rm ord}=\sum_\tau\left(\log(\kappa_\tau!)+
+ \kappa_\tau\log(M/\Omega)-s_{\rm fin}(\kappa_\tau,\tau)\right),
+ \qquad H=mkD_{\rm ord},\qquad L=fa(\log b)^4.
+\]
+Here $\Omega$ is the period at the chosen level of the CM tower and $s_{\rm fin}$ is the prime sum in the jet estimate. Each twisted theta chain $\Theta_\xi$ starts at $V$. It gives a hermitian form there by pulling back the inner product at the far end of the chain. Write
+\[
+                        Z(\xi)=\det(\Theta_\xi^*\Theta_\xi).
+\]
+The arithmetic question is how small the volume of a system of nearly integral vectors can be in the untwisted form. In the source, an index bound $\delta$ measures the determinant cost of clearing the vectors at every prime, for all twists allowed there. A covolume bound $c$ measures the logarithm of their \emph{squared} volume, uniformly over conjugates of the untwisted lifted vectors.
+
+\paragraph{Theorem C.}
+Suppose $y_1,\ldots,y_n$ are independent in $V$ and satisfy these two bounds. The current version of \texttt{integral\_forms\_long} proves
+\begin{equation}
+ n\ge \left(1-\frac{1}{2x_1^2 b+1}\right)d_T
+ \quad\Longrightarrow\quad
+              c+2\delta\ge d_T(H-3L).
+ \label{eq:newC}
+\end{equation}
+The allowed codimension is exactly the number of missing directions the final completion estimate can pay for. This explains the weaker rank requirement in the current declaration compared with the guide's sufficient $n\ge(1-4/b^2)d_T$ at the chosen scales. We derive \eqref{eq:newC} in four steps.\footnote{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Determinant/Twist/LongForms.lean\#L138}{Exact rank hypothesis}.}
+
+\subsection{Computing a chain determinant by exchanges}
+The spaces $Y_i$ have ranks $r+it$, with $t=5r$. The version of the Rallis inner-product formula used here applies to a map from rank $s$ to rank $s'$ under $2s<s'$. For a chain arrow this inequality reads $r+it<t$, which already fails at $i=1$. There is a second difficulty even for finite matrices. In a composite $BA$, the form that intervenes in the determinant is the restriction of $B^*B$ to the image of $A$. A product of determinants for arbitrary rectangular maps loses this information.
+
+The replacement is a comparison between two intermediate groups. Write $U(V_1)$ and $U(V_2)$ for the unitary groups of complementary spaces with common theta target $U(W)$. Their ranks sum to $\dim W$, their signatures add to its signature, and suppose $\dim V_1-\dim V_2=2e\ge0$. If the weight at a place is $\mu$ and $W$ has $q_-$ negative signs there, the range is $2q_-+2\le\dim W\le2\mu+2q_-$. With compatible splitting characters, the theorem matches Schwartz data on the two sides. Integration of the corresponding theta series as functions on $U(W)$ agrees up to a scalar $c_\nu\ne0$ whose squared magnitude is
+\[
+ |c_\nu|^2=C\left(\prod_{w\in S}q_w\right)^{e^2}
+                           \prod_{z=1}^e |L^S(z,\nu)|^2 .
+\]
+$S$ is the split ramification support, with the corresponding conjugate factors also omitted from the partial $L$-function. The positive constant $C$ depends on the fixed data. The archimedean partner can be fixed before varying the modulus and tame character. At the finite places the identity applies to matched sums of test functions. Using the same identity on a direct sum translates it into a square of lifts and transposed lifts.
+
+To see why a triangle of such squares appears, label each intermediate space by the consecutive blocks it contains. A forward map adjoins a block at the right, and a descent deletes the block at the left. Commute a descent back across all the later forward maps until it reaches the first block. Repeat on the shorter interval. For three blocks this gives the crossings $(1,2),(1,3),(2,3)$. Powers of the original twist are attached to block labels, hence a crossing $(i,j)$ contributes a quotient character involving $\xi^{j-i}$. At the stem of each row the groups have ranks $r$ and $r+t$, so the Rallis calculation is valid. In the doubling proof, the relevant isotropic graphs identify two copies of the rank-$r$ space. Unfolding along those graphs gives a Hecke operator on the smaller space. Equality of multiplicities transfers its determinant between the good forms of equal rank used in the different rows. The triangle induction simultaneously establishes the adjoint identities and injectivity. Consequently the full Gram determinant and all single-lift Gram determinants are positive.
+
+Let $Z_j(\eta)=\det(u_{j,\eta}^*u_{j,\eta})$, where $u_{j,\eta}$ is the single lift at the stem of row $j$. The assembled identity gives a function $C(\xi)$ such that
+\[
+ Z(\xi)=|C(\xi)|^{d_T}\prod_{j=1}^m Z_j(\xi^j).
+\]
+The scalar is raised to $d_T$ because its Gram action is on $V$. All $m$ powers of an admissible twist have the same ramification support. Their common level factor cancels in the formula. In $|C(1)/C(\xi)|$ the remaining variable factors are a rational power of the conductor norm and at most $m^2$ groups of $t$ ramified Hecke-value ratios. The regular twists constructed below make the family height of this scalar at most $m^2tx_1\le b$.\footnote{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Determinant/Exchange/TheoremForPartners.lean\#L1051}{Exchange identity}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Determinant/Chain/NormOfChain.lean\#L260}{chain determinant}.}
+
+\subsection{The compression identity and the critical-value count}
+Fix $j$ and a twist $\eta$. Write $u=u_{j,\eta}$, $Z=\mathrm{im}(u)$ and $P$ for orthogonal projection onto $Z$. For every ambient endomorphism $U$,
+\[
+       \det(u^*u)\det(PU|_Z)=\det(u^*Uu).
+\]
+Indeed $u$ identifies its source with $Z$ and $u^*=u^*P$. Conjugating $PU|_Z$ back to the source and multiplying by $u^*u$ proves the identity.
+
+The special $U_\eta$ is $n_A h_j^2 g_\eta g_\eta^*$. The map $g_\eta$ glues forms on a smaller definite unitary group. Its adjoint takes periods, $n_A$ clears the finite stabilizer orders in the sums, and $h_j$ is the hook product of the relevant weight diagram. Three exchanges compare the maps $g_\eta^*u_{j,\eta}$ for different twists. After scalar normalization they give a fixed injective map. In particular there is a positive definite $U_0^\circ$ on the domain with
+\[
+ u^*U_\eta u=\rho_\eta U_0^\circ,
+ \qquad \rho_\eta=\frac{\text{Hecke-value product at }\eta}
+                           {\text{Hecke-value product at }1}.
+\]
+Put $\Delta_\eta=\det(PU_\eta|_Z)$. Cancellation of the fixed determinant gives
+\begin{equation}
+ \frac{Z_j(1)}{Z_j(\eta)}=
+           \frac{\Delta_\eta}{\Delta_1}\rho_\eta^{-d_T}.
+ \label{eq:compression-ratio-new}
+\end{equation}
+Two properties permit arithmetic estimates on $\Delta_\eta$. The operator preserves integral forms away from the conductor. Its values on $Z$ pair to zero with the false lifts. These are the forms of the designated good local type in $Z^\perp$ killed by a test Hecke polynomial at a split place off the level. First-descent and hyperplane-sum vanishing propagate up an auxiliary tower. Reading a Fourier coefficient there gives vanishing of the block periods entering $g_\eta^*$. This is the precise orthogonality used when clearing $P$ below.\footnote{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/OneLift/LiftVolumeHeight.lean\#L172}{Comparison operator and its four properties}.}
+
+The comparisons use a height for a family $(v_\iota)$, indexed by the pairs $\iota=(\ell,\mathbb C\simeq\overline{\mathbb Q}_\ell)$. Write $h(v)\le A$ to mean that a single $B\ne0$ and numbers $\alpha,e_\ell$, with $e_\ell\ge0$, satisfy
+\[
+ |\sigma B|\le e^\alpha,\qquad
+ |\iota(Bv_\iota)|_\ell\le \ell^{e_\ell},\qquad
+ \alpha+\sum_{\ell\in F}e_\ell\log\ell\le A
+\]
+for every complex field automorphism $\sigma$ and finite set of primes $F$. Different primes may use different twists. A negative bound is meaningful. For instance take $v_\iota=2$ at $\ell=2$ and $v_\iota=1$ elsewhere. Then $B=1/2$ and all $e_\ell=0$ give $A=-\log2$. For the constant family $1$ the product formula forces $A\ge0$. The multipliers multiply, so upper bounds on family heights add.\footnote{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Reduction/Lattices/Heights.lean\#L41}{Family height}.}
+
+For a regular family $\eta=\xi_\iota^j$ there are local allowances $\beta_\ell$ with every finite subsum at most
+\[
+                        B_{\rm den}=\frac{fa(\log b)^3}{mk}.
+\]
+A linear operator $\Lambda$ clears $P$ on integral forms orthogonal to false lifts, with $|\iota(\det\Lambda)|_\ell\ge e^{-d_T r\beta_\ell}$. Thus $\Lambda PU_\eta|_Z$ preserves the integral gauge. Its determinant has $\ell$-adic norm at most one, as is seen by taking eigenvectors scaled to unit gauge. It follows that $|\iota(\Delta_\eta)|_\ell\le e^{d_T r\beta_\ell}$. Meanwhile every conjugate of $\Delta_1$ is bounded by $\exp(3d_Tfmb(\log b)^2)$. Taking $B=\Delta_1$ in the height definition controls the first factor in \eqref{eq:compression-ratio-new}.\footnote{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/OneLift/LiftVolumeHeight.lean\#L526}{Compression determinant bound}.}
+
+For the second factor, each of the three exchanges contributes values at consecutive positive integers. Their upper endpoints are $(7m+k)/2$, $m$, and $m/2$. In the first list the last $k/2$ values form the main pairs. The remaining $5m$ entries carry a coarser height estimate $x_1$ for their inverse ratios. For a pair $p=(\nu,z)$ let $r_p(\eta)$ be the absolute twisted partial Hecke value divided by its untwisted counterpart, with the local factors omitted as prescribed. Up to a power of the conductor, $\rho_\eta$ is the \emph{square} of the product of these ratios, with $\eta$ or $\eta^{-1}$ as appropriate. A rational power of the conductor costs zero at $\ell$ because the chosen conductor is prime to $\ell$.
+
+Here is where the lower bound retrieves the ordinary-direction cost. For each main pair, lift its character from $U(1)$ to a definite group of rank $2z$. The Rallis calculation relates the inverse ratio to the norm of the resulting normalized form $\phi_\eta$ by
+\[
+ r_p(\eta)^{-1}=(\mathrm{N}Q(\eta))^{2z-1}
+             \frac{\|\phi_1\|^2}{\|\phi_\eta\|^2}.
+\]
+Comparison with an empty weight row cancels the unknown infinite-place normalization. The factorials and CM periods in $\|\phi_1\|^2$ contribute the negative of the sum of the archimedean jet costs, with error $B_{\rm den}$. For the reciprocal twisted norm choose integral test forms $v,v'$ and write $P_\phi$ for projection onto its line. Then
+\[
+ \langle P_\phi v,P_\phi v'\rangle
+   =\frac{A_\eta}{\|\phi_\eta\|^2},\qquad
+ A_\eta=\langle v,\phi_\eta\rangle\langle\phi_\eta,v'\rangle .
+\]
+The regularity theorem bounds the projected pairing. Division requires a lower bound for the absolute value of $A_\eta$ at $\ell$.
+
+On a single CM formal group let $M_n$ be the largest $p$-adic norm of the $n$th derivative, in the additive coordinate, of any integral series in the group parameter at zero. A finite list of monomials attains this maximum. The integral addition law gives $M_{n+h}\le M_nM_h$. At $N=q_p^a$ the rescaled formal parameter has an explicit unit coefficient, giving $M_N\ge p^{-(N-1)\gamma_p}$, where
+\[
+ \gamma_p=\frac1{p-1}-\frac1{e_p(q_p-1)} .
+\]
+Here $q_p$ and $e_p$ are the residue-field size and ramification index of the quadratic field. If $M_np^{n\gamma_p}<1$ for some $n>0$, decomposing $N=un+r$ would force $M_Np^{N\gamma_p}$ to tend to zero as $a$ grows. This contradicts the explicit coefficient. Hence every order admits a test derivative of valuation at most $n\gamma_p$. In particular at an inert prime this gives $\gamma_p=p/(p^2-1)$. The multivariable construction separates interfering embeddings by putting them in disjoint groups of variables, takes products on twelve copies, and uses finite Fourier inversion to select an indicator test function. It produces a nonzero global clearing scalar and, for each embedding and prime, a coefficient that nearly attains the finite jet cost. Point test forms realize that coefficient as a pairing. Applying the result at $\iota$ and at $\iota\circ\mathrm{conj}$ to the same twist bounds the two factors of $A_\eta$.\footnote{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Derivatives/Sharpness/OneCurve.lean\#L330}{Sharpness on one curve}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/OneLift/HeckeValues/TwistedValueHeights.lean\#L700}{a test pairing}.}
+
+More explicitly, let $r_0$ be the ratio of an auxiliary ramified empty-row pair. Removing the conductor unit, the four factors are
+\[
+ \|\phi_1\|^2,\quad \langle P_\phi v,P_\phi v'\rangle,\quad
+ r_0^{-2},\quad r_0^2/A_\eta .
+\]
+Their respective height bounds are $B_{\rm den}$ minus the archimedean cost, $B_{\rm den}$, $2x_1$, and $2B_{\rm den}$ plus the finite prime sum. As $x_1\le B_{\rm den}$, their sum is at most $6B_{\rm den}-D_{\rm ord}$. There are $k/2$ main pairs and the product is squared, giving exactly $-kD_{\rm ord}$. The remaining contribution is at most $10mx_1$. The scale inequalities absorb these errors and the compression determinant into
+\[
+ h\!\left(\frac{Z_j(1)}{Z_j(\xi_\iota^j)}\right)
+             \le d_T\left(\frac{L}{m}-kD_{\rm ord}\right).
+\]
+
+\subsection{Clearing a projection at all stages of one twist}
+The obstruction to integrality is visible in rank two. Let $M=\mathbb Z_\ell^2$, with its standard inner product, and project onto the line of $(1,a)$. The projection sends $(1,0)$ to $(1,a)/(1+a^2)$. If $\ell\mid1+a^2$ it misses the integral lattice on the line. The spectral gap is nonzero over the coefficient field, yet at this prime the lines approach one another arithmetically.
+
+\emph{JustRH}, Section 17, translates this into an exact invariant. Over a splitting discrete valuation ring $O$ take a lattice $M$, the desired eigenspace $V_G$, and its complementary spectral space $V_B$. The defect is the length of $Q=\pi_G M/(M\cap V_G)$. Suppose an integral endomorphism $P$ has kernel $V_G$ and image $V_B$ over the fraction field. Set $d_B=\dim V_B$ and let $I_{d_B}(P)$ be the ideal of its $d_B$-rowed minors. Then
+\[
+ \mathrm{length}_O Q=v(\det(P|_{V_B}))-v(I_{d_B}(P)).
+\]
+Indeed both projections identify the defect with $M/((M\cap V_G)+(M\cap V_B))$. Applying $P$ identifies the bad-side quotient with $PM/P(M\cap V_B)$. Taking lengths inside $M\cap V_B$, the outer index is the determinant valuation and the inner index is the valuation of the minors by Smith normal form. For $a=1$, $\ell=2$ in the example, projection has index $2$ and the defect has length one. The reconstruction uses this calculation after trimming eigensystems. Its uniform bounds on the remaining mixed components and on the two generator-prime Selmer sums, and its identification of the actual period lattices, are explicit hypotheses. The Gram proof needs the following different quantitative statement on its own chosen data.\footnote{\href{https://github.com/jimjamzola/RH-Alpoge-Reconstruction/blob/c062bca17a28940ea2d203b3c629f784158457ed/JustRH/sec17_twisted_defect.tex\#L430}{Projection and Smith normal form}, \href{https://github.com/jimjamzola/RH-Alpoge-Reconstruction/blob/c062bca17a28940ea2d203b3c629f784158457ed/JustRH/sec17_twisted_defect.tex\#L458}{uniform residual bound}.}
+
+A true lifted Hecke system has, in the normalization relevant to the descent pair, attached Galois trace
+\[
+         \mathrm{tr}\,N(g)=\psi(g)\mathrm{tr}\,R(g)
+                         +\sum_{a=0}^{t-1}\chi_{\rm cyc}(g)^{-a}.
+\]
+The representation $R$ for the main block can be selected before the auxiliary twist $\psi$. The string includes the trivial character, hence the characteristic polynomial gives $\det(1-N(g))=0$ for every $g$. This vanishing defines a weak lift. A weak system can still contribute a vector perpendicular to the genuine lifts. The local Hecke-string analysis and orthogonality to false lifts take care of this distinction. For a nonweak system $y$ choose $g_y$ with $d_y=\det(1-N_y(g_y))\ne0$. The product of the functions $d_y-\det(1-N_x(g_y))$ in the variable system $x$ vanishes on every such $y$ and equals $\prod_y d_y$ on weak systems. Direct division would charge the valuation of the entire product.
+
+The first-order argument extracts a better multiplier. Introduce variables $X_v$ at auxiliary split primes $v$ and impose ties of the form
+\[
+       (\tau_v-1)-X_v H_v(F_v)(F_v-1)
+\]
+on tame inertia and Frobenius. Trace relations and finite-precision terms generate a module of relations in the Hecke-polynomial algebra. Rows among the matrices $N(g)-1$ induce relations on cocycles. Determinants of matrices of tied rows supply a common Ribet multiplier taking the test determinants into that module. At the lift, the coefficients on proper squarefree divisors of $\prod_v X_v$ vanish. After multiplication by the first-order level norms, the coefficient of the full squarefree monomial survives. Its valuation is bounded using the minors presenting the main-block and character-block cocycle relations. Over a discrete valuation ring those minors measure lengths of cokernels. The ordered auxiliary primes give triangular relations on the even character blocks. The number of auxiliary variables can be bounded before raising the working precision. This allows the auxiliary factor $\prod_y d_y$ to be absorbed by a sufficiently high precision without charging it to the final local bound.
+
+This first gives operators good on individual generating eigenvectors. Write $a_{ij}$ for the eigenvalue of the $i$th candidate on the $j$th basis vector. Normalize each column by an entry of largest $\ell$-adic norm. Each resulting column defines a nonzero linear form over the residue field. That field is infinite, so some integral linear combination avoids the zero hyperplane for every column at once. Its eigenvalue in each direction has the maximum available norm and it still clears the projection. Multiplying the eigenvalues gives the determinant bound for a single $\Lambda$.\footnote{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Congruences/FirstOrder/RibetLemma.lean\#L551}{Common Ribet multiplier}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Congruences/FirstOrder/DenominatorBound.lean\#L1208}{projection-clearing operator}.}
+
+It remains to select the twists. For \emph{each} $\iota$ we need \emph{one} $\xi_\iota$ for the whole chain, all its powers $1\le j\le m$, all the main-block and rank-one representations, and all the indicated Hecke values. A Selmer group consists here of cocycles satisfying specified local restrictions, modulo coboundaries. Auxiliary primes impose linear conditions on the inertia and Frobenius values. A global duality count compares the lengths on a system and its dual. If the sum of the lengths at the finite levels concerned still exceeds the bound, one can impose another such condition at a split prime with suitable Frobenius, reducing that sum. A local discrepancy remains between finite-level cocycles and reductions of crystalline cocycles at primes over $\ell$. Duality and the spacing of the Hodge weights bound it. Including the tame losses at the level, the logarithmically weighted sum of the combined local defects is at most
+\[
+                 4\cdot10^6 e^{180} f\frac{m}{k} b\log b.
+\]
+Its ratio to $B_{\rm den}$ is $4\cdot10^6 e^{180}m^2/(x(\log b)^2)$ since $a=xb$. The chain length $m\le2\sqrt{x}$ and large $\log b$ allow this cost.
+
+To make all the choices simultaneously, class field theory produces characters parametrized by roots of unity $\zeta_v$ of $\ell$-power order. The coordinates are $X_v=\zeta_v-1$. Integral polynomials obtained from cocycle minors and group-ring elements encode the relevant Selmer lengths and critical values. Each polynomial $P_i$ has its own reference point $x_i$ of controlled valuation. A simultaneous specialization theorem gives the \emph{same} roots $\zeta_v$ with
+\[
+ v_\ell\!\left(P_i((\zeta_v^j-1)_v)\right)
+          \le v_\ell(P_i(x_i))+\varepsilon
+          \qquad(\text{all }i,\ 1\le j\le m).
+\]
+The ceiling on the orders of the roots depends on the valuation bounds and number of variables, independently of polynomial degrees. In one variable the proof uses $w_s(P)=\min_i(v(c_i)+is)$ for $P=\sum c_i X^i$. At radius $s=1/\varphi(\ell^h)$ only roots of $P$ of that same valuation can contribute excess above $w_s(P)$. The reference value controls their total weighted count across the radii. Averaging truncated distances over the primitive roots at a suitable radius gives an evaluation within the allotted error. Applying this estimate to a product controls each factor's nonnegative excess. Updating one coordinate at a time treats several variables, and adjoining the polynomials with $X\mapsto(1+X)^j-1$ treats all powers. The selected conductor avoids $\ell$ and the powers keep the required support. This yields the regular family used above. Its auxiliary CM characters vary with the coefficient place. The Dirichlet character in the final statement has a different role and remains unrestricted in its prescribed range.\footnote{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Congruences/Selmer/GeneralTheorem.lean\#L325}{Simultaneous specialization}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Congruences/FitTwistsExist.lean\#L517}{existence of regular twists}.}
+
+\subsection{Closing the volume inequality}
+Multiply the $m$ bounds for the single lifts and add the scalar cost from the exchange triangle. This gives
+\[
+               h\!\left(\frac{Z(1)}{Z(\xi_\iota)}\right)
+                       \le d_T(b+L-H).
+\]
+The left side concerns the full space. To exploit it for $y_1,\ldots,y_n$, complete them by $n'=d_T-n$ auxiliary vectors $z_i$. For this purpose one obtains a spanning family of $z$ and common scalars $\gamma_\xi\ne0$, $\gamma_1=1$, such that $\gamma_\xi\Theta_\xi z$ is integral away from the conductor, all conjugate squared norms of $\Theta_1 z$ are at most $\exp(2x_1^2 b^2)$, and $h(|\gamma_{\xi_\iota}|^{-2})\le b$. A rectangular grid of lifts produces these vectors. Start with restrictions of short forms from deeper level, pair with a point test form, and move the period across $m^2$ turns. Off-diagonal turns use exchange, while diagonal turns insert a line factor and a seesaw identity. On the final definite path a finite sum bounds the conjugates and denominators. Surjectivity of the restriction and adjoint constructions gives spanning.\footnote{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Determinant/AuxiliaryForms/SpanningForms.lean\#L773}{Spanning forms on the grid}.}
+
+Write $G_\xi$ for the Gram determinant of the image of the completed basis. A change of basis gives $G_1/G_\xi=Z(1)/Z(\xi)$. For each $\iota$ the fixed nonzero number $G_1$ can therefore be written as
+\[
+     \bigl(|\gamma_{\xi_\iota}|^{2n'}G_{\xi_\iota}\bigr)
+            |\gamma_{\xi_\iota}|^{-2n'}
+                         \frac{Z(1)}{Z(\xi_\iota)} .
+\]
+In the first factor the auxiliary columns have been cleared. Clearing the original columns in the two arguments of the hermitian pairing costs $2\delta$. One uses $\iota$ for one side and $\iota\circ\mathrm{conj}$ for the other, always with the same twist. The index hypothesis is uniform over twists allowed at their common prime. At infinity the original columns cost $c$ and each added column costs $2x_1^2b^2$. These are estimates for conjugated coordinates in the rational metric, so no field automorphism is assumed to commute with complex conjugation. The product formula gives
+\[
+ 0\le c+2\delta+n'(2x_1^2b^2+b)+d_T(b+L-H).
+\]
+The hypothesis on $n$ gives $n'\le d_T/(2x_1^2b+1)$, hence the entire auxiliary term is at most $d_T b$. As $b\le L$, rearranging proves \eqref{eq:newC}. The result explains why the argument can discard a small part of the target in its rank estimate and still recover the coefficient $mk$ on the ordinary-direction cost.\footnote{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Reduction/Lattices/TwistedLattice.lean\#L477}{Covolume and index inequality}.}
