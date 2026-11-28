@@ -196,7 +196,7 @@ lemma New.RealPlace.exists_hasDerivAt_gramSection_mul_norm_le {𝔰 : Shape} {P 
   have hΩ : p t ∈ 𝔰.openCell := h_cell.mem_openCell
   let D : 𝔰.FrameMatrix →L[ℝ] Matrix 𝔰.BesselIndex 𝔰.BesselIndex ℂ :=
     fderiv ℝ (fun Z ↦ sectionMatrix Z Zᴴ) (p t)
-  obtain ⟨sec_le, D_le⟩ : ‖sectionMatrix (p t) (p t)ᴴ‖ ≤ P ^ 18 ∧ ‖D‖ ≤ P ^ 25 :=
+  obtain ⟨sec_le, D_le⟩ : ‖sectionMatrix (p t) (p t)ᴴ‖ ≤ P ^ 7 ∧ ‖D‖ ≤ P ^ 17 :=
     h_cell.norm_sectionMatrix_le (by linarith)
   have fderiv_sec : HasFDerivAt (fun Z ↦ ↑(gramSection Z)) D (p t) :=
     (differentiableAt_sectionMatrix hΩ).hasFDerivAt.congr_of_eventuallyEq
@@ -205,13 +205,15 @@ lemma New.RealPlace.exists_hasDerivAt_gramSection_mul_norm_le {𝔰 : Shape} {P 
   let g' : Matrix 𝔰.BesselIndex 𝔰.BesselIndex ℂ := D p' * k
   have deriv_g : HasDerivAt (fun s ↦ ↑(gramSection (p s) * k)) g' t :=
     (fderiv_sec.comp_hasDerivAt t hp).mul_const _
-  have norm_inv_g : ‖((g⁻¹ : 𝔰.G₁) : Matrix 𝔰.BesselIndex 𝔰.BesselIndex ℂ)‖ ≤ P ^ 18 * P ^ 20 := by
+  have norm_inv_g : ‖((g⁻¹ : 𝔰.G₁) : Matrix 𝔰.BesselIndex 𝔰.BesselIndex ℂ)‖ ≤ P ^ 7 * P ^ 20 := by
     grw [U.norm_inv, coe_mul, Units.val_mul, norm_mul_le, coe_gramSection hΩ, sec_le, hk]
   have speed_le : ‖p'‖ ≤ P ^ 2 := by linarith [norm_nonneg p']
-  have norm_g' : ‖g'‖ ≤ P ^ 25 * P ^ 2 * P ^ 20 := by
+  have norm_g' : ‖g'‖ ≤ P ^ 17 * P ^ 2 * P ^ 20 := by
     grw [norm_mul_le, hk, D.le_opNorm, D_le, speed_le]
   refine ⟨(g⁻¹ : 𝔰.G₁) * g', deriv_g.congr_deriv (Units.mul_inv_cancel_left _ _).symm, ?_⟩
-  exact (norm_mul_le_of_le norm_inv_g norm_g').trans_eq (by ring)
+  calc _ ≤ _ := norm_mul_le_of_le norm_inv_g norm_g'
+    _ = P ^ 66 := by ring
+    _ ≤ P ^ 85 := pow_le_pow_right₀ (by linarith) (by decide)
 
 /-- Let `s` lie in the unipotent group `𝖴 = besselU`. If `realFrameGram y` and
 `realFrameGram (s * y)` are invertible matrices `Z` with |ξ| < 1 and with ‖Z‖, ‖Z⁻¹‖ and

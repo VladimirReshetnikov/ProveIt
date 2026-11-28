@@ -168,10 +168,10 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **Measures and Bessel functions**
 
 - `New/Spanning/Bessel/Basic` (610): Bessel systems at a real place: length and norm bounds, lattice basis, discriminant
-- `New/Spanning/Bessel/GramSection` (437): The Gram section γ_Z of the frame Gram matrix map on the unitary group G₁
+- `New/Spanning/Bessel/GramSection` (425): The Gram section γ_Z of the frame Gram matrix map on the unitary group G₁
 - `New/Spanning/Bessel/Orthonormality` (142): Normalisation of a Bessel function and of its cut
 - `New/Spanning/Bessel/MeanValue` (391): The mean value inequality over the Gram matrix of two frames
-- `New/Spanning/Bessel/SobolevBound` (454): Unfolding bounds over G₁ and the L² bound at the section γ_Z via Sobolev
+- `New/Spanning/Bessel/SobolevBound` (456): Unfolding bounds over G₁ and the L² bound at the section γ_Z via Sobolev
 - `New/Spanning/Bessel/Average` (89): The group of the Bessel period at a real place
 - `New/Spanning/Bessel/OpenCellBound` (459): Bounds near a point of Ω and the open cell bound for a Bessel system
 - `New/Spanning/Bessel/OpenCellPairing` (170): One pairing on the open cell, at all places together
