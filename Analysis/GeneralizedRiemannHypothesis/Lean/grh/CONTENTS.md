@@ -1183,7 +1183,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Weil/DualPair/FiniteAction` (297): Weil representation of unitary pairs: finite action, sums, negation and change of point
 - `Lib/Weil/DualPair/MixedModel` (274): Mixed models and zero terms of a pair with one split space: Levi and radical laws
 - `Lib/Weil/DualPair/ThetaLiftConvergence` (334): Growth of theta kernels and convergence of theta lifts
-- `Lib/Weil/DualPair/GaloisLaw` (243): Semilinear maps intertwining the Weil action up to σΔ/Δ
+- `Lib/Weil/DualPair/GaloisLaw` (245): Semilinear maps intertwining the Weil action up to σΔ/Δ
 - `Lib/Weil/DualPair/KernelDecay` (403): Rapid decay of theta kernels of unitary dual pairs under support conditions
 - `Lib/Weil/DualPair/KernelLaws` (355): Theta kernels of unitary pairs modulo an ideal: formal laws and seesaw identities
 - `Lib/Weil/DualPair/Flip` (362): Flipping a dual pair by adjoints: Weil actions and theta kernels modulo ideals

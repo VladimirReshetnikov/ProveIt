@@ -85,16 +85,6 @@ lemma multiplierRatio_sq :
     linear_combination h_fixed
   rwa [multiplierRatio, div_pow, div_eq_div_iff (pow_ne_zero 2 (finMultiplier_ne_zero g)) (by simp)]
 
-/-- As `σ` fixes the natural number `‖Δ g‖ ^ 2`, it takes `Δ g / ‖Δ g‖ ^ 2`, the constant in the
-expansion of `ω(g) vacElem` into translates, to `σ (Δ g) / Δ g` (`multiplierRatio`) times itself.
-Here `Δ = finMultiplier` is the multiplier of the Weil action at finite points. -/
-lemma map_finMultiplier_div_norm_sq :
-    σ (finMultiplier g / ‖finMultiplier g‖ ^ 2) =
-      multiplierRatio σ g * (finMultiplier g / ‖finMultiplier g‖ ^ 2) := by
-  have h_index : σ ((‖finMultiplier g‖ : ℂ) ^ 2) = (‖finMultiplier g‖ : ℂ) ^ 2 := by
-    rw [← ofReal_pow, norm_finMultiplier_sq, ofReal_natCast, map_natCast]
-  rw [map_div₀, h_index, multiplierRatio, div_mul_div_cancel₀ (finMultiplier_ne_zero g)]
-
 /-! ### The scale is a unitary adele times a unit -/
 
 variable {σ}
@@ -172,41 +162,6 @@ lemma scalarFin_mulVec (u : unitary (𝔸f E)) (x : n → 𝔸f E) :
     (scalarFin n u).val.val *ᵥ x = u.val • x := by
   simp [scalarFin]
 
-/-- Let `Λ = stdLattice E n`. A unit `a` of the ring `Ô` of integral finite adeles permutes the
-cosets of `Λ ∩ g⁻¹ Λ` in `Λ`. Hence it does not change the sum of the translates of the vacuum by
-`g q` (`finHeisenbergOp` is the normalised finite Heisenberg operator), `q` running over these
-cosets; this sum is `ω(g) vacElem` up to a scalar (`New.Space.omega_vacElem_sum`). -/
-lemma Space.finsum_finHeisenbergOp_unit_smul (a : (Ô E)ˣ) (g : Gf E n) :
-    ∑ᶠ q : stdLattice E n ⧸
-        ((stdLattice E n).comap g.val.val.mulVecLin).addSubgroupOf (stdLattice E n),
-      V.finHeisenbergOp (a.val.val • g.val.val *ᵥ q.out.val) V.vacElem =
-    ∑ᶠ q : stdLattice E n ⧸
-        ((stdLattice E n).comap g.val.val.mulVecLin).addSubgroupOf (stdLattice E n),
-      V.finHeisenbergOp (g.val.val *ᵥ q.out.val) V.vacElem := by
-  let Λ : AddSubgroup (n → 𝔸f E) := stdLattice E n
-  let Λ' : AddSubgroup Λ := (Λ.comap g.val.val.mulVecLin).addSubgroupOf Λ
-  -- Multiplication by `a` is an automorphism `mulUnit` of `Λ` that preserves `Λ' = Λ ∩ g⁻¹ Λ`.
-  let mulUnit : Λ ≃+ Λ :=
-    { toFun x := ⟨a.val.val • x.val, smul_mem_stdLattice a.val.2 x.2⟩
-      invFun x := ⟨a⁻¹.val.val • x.val, smul_mem_stdLattice a⁻¹.val.2 x.2⟩
-      left_inv x := Subtype.ext (inv_smul_smul a x.val)
-      right_inv x := Subtype.ext (smul_inv_smul a x.val)
-      map_add' x y := Subtype.ext (smul_add a.val.val x.val y.val) }
-  have h_map : Λ'.map mulUnit = Λ' := AddSubgroup.ext fun x ↦ by
-    rw [AddSubgroup.map_equiv_eq_comap_symm]
-    change g.val.val *ᵥ a⁻¹.val.val • x.val ∈ Λ ↔ g.val.val *ᵥ x.val ∈ Λ
-    rw [mulVec_smul]
-    exact ⟨fun h ↦ by simpa [smul_smul, ← Subring.coe_mul] using smul_mem_stdLattice a.val.2 h,
-      smul_mem_stdLattice a⁻¹.val.2⟩
-  -- The term at a coset times `a` is the term at the coset moved by `mulUnit`.
-  let perm : Λ ⧸ Λ' ≃+ Λ ⧸ Λ' := QuotientAddGroup.congr Λ' Λ' mulUnit h_map
-  have h_term (q : Λ ⧸ Λ') : V.finHeisenbergOp (a.val.val • g.val.val *ᵥ q.out.val) V.vacElem =
-      V.finHeisenbergOp (g.val.val *ᵥ (perm q).out.val) V.vacElem := by
-    have h_rep : QuotientAddGroup.mk (mulUnit q.out) = perm q := congrArg perm q.out_eq'
-    rw [← mulVec_smul]
-    exact (V.finHeisenbergOp_mulVec_out_vacElem h_rep).symm
-  exact finsum_eq_of_bijective perm perm.bijective h_term
-
 /-- The `σ`-semilinear map `L` on the data of `V` scales finite translations by the finite adele
 `b`: it keeps the finite part, spanned by the translates of the vacuum, and turns the translation by
 `x` into that by `b x` there, and `σ` acts on the additive character `selfDualAddChar` as
@@ -279,25 +234,58 @@ multiplier of the Weil representation `ω`, and `multiplierRatio σ g` is this f
 lemma map_omega_of_unit {a : (Ô E)ˣ} (hL : V.ScalesTranslations σ a.val.val L) (g : Gf E n)
     (hf : f ∈ V.finitePart) :
     L (V.ω (1, g) f) = multiplierRatio σ g • V.ω (1, g) (L f) := by
+  classical
   obtain ⟨c, hc⟩ := hL.exists_map_vacElem_of_unit
-  -- For the vacuum, expand `ω(g) vacElem` into translates over the finitely many cosets of `Λ'`;
-  -- `L` multiplies their sum by `c`, as `a` permutes the cosets.
-  let Λ : AddSubgroup (n → 𝔸f E) := stdLattice E n
-  let Λ' : AddSubgroup Λ := (Λ.comap g.val.val.mulVecLin).addSubgroupOf Λ
-  have h_finite : Finite (Λ ⧸ Λ') :=
-    Nat.finite_of_card_ne_zero (isCompact_stdLattice.relIndex_ne_zero_add
-      (isOpen_stdLattice.preimage (f := g.val.val.mulVec) (by fun_prop)))
-  have h_term (y : n → 𝔸f E) :
-      L (V.finHeisenbergOp y V.vacElem) = c • V.finHeisenbergOp (a.val.val • y) V.vacElem := by
-    rw [hL.map_finHeisenbergOp vacElem_mem_finitePart, hc, map_smul]
-  have h_sum : L (∑ᶠ q : Λ ⧸ Λ', V.finHeisenbergOp (g.val.val *ᵥ q.out.val) V.vacElem) =
-      c • ∑ᶠ q : Λ ⧸ Λ', V.finHeisenbergOp (g.val.val *ᵥ q.out.val) V.vacElem := by
-    simp only [map_finsum L (Set.toFinite _), h_term]
-    rw [← smul_finsum, finsum_finHeisenbergOp_unit_smul]
+  let coordinate := (V.dataInner V.vacElem).toLinearMap
+  let z := V.ω (1, g) V.vacElem
+  have hz : z ∈ V.finitePart := omega_mem_finitePart g vacElem_mem_finitePart
+  have h_translate (x : n → 𝔸f E) : coordinate (V.finHeisenbergOp x V.vacElem) =
+      if x ∈ stdLattice E n then 1 else 0 := by
+    change V.dataInner V.vacElem _ = _
+    rw [← show conj (V.dataInner (V.finHeisenbergOp x V.vacElem) V.vacElem) =
+              V.dataInner V.vacElem (V.finHeisenbergOp x V.vacElem) from Heisenberg.IsVacuum.conj_modelInner ..,
+      V.dataInner_finHeisenbergOp_vacElem_vacElem]
+    split <;> simp
+  have hcoord (w : 𝒮 V) (hw : w ∈ V.finitePart) : coordinate (L w) = c * σ (coordinate w) := by
+    induction hw using span_induction with
+    | mem y hy =>
+      obtain ⟨x, rfl⟩ := hy
+      have ha : a.val.val • x ∈ stdLattice E n ↔ x ∈ stdLattice E n := by
+        refine ⟨fun h ↦ ?_, smul_mem_stdLattice a.val.2⟩
+        simpa [smul_smul, ← Subring.coe_mul] using smul_mem_stdLattice a⁻¹.val.2 h
+      rw [hL.map_finHeisenbergOp vacElem_mem_finitePart, hc, map_smul, map_smul, h_translate, h_translate, ha]
+      split <;> simp
+    | zero => simp
+    | add u v _ _ hu hv => simp [hu, hv, mul_add]
+    | smul r u _ hu => simp [hu, mul_left_comm]
+  have hfix (y : n → 𝔸f E) (hy : y ∈ stdLattice E n) :
+      V.finHeisenbergOp (g.val.val *ᵥ y) (L z) = L z := by
+    let w := a⁻¹.val.val • y
+    have hw : w ∈ stdLattice E n := smul_mem_stdLattice a⁻¹.val.2 hy
+    have hw' : a.val.val • (g.val.val *ᵥ w) = g.val.val *ᵥ y := by
+      simp [w, mulVec_smul, smul_smul, ← Subring.coe_mul]
+    rw [← hw', ← hL.map_finHeisenbergOp hz]
+    change L (V.finHeisenbergOp (((1, g) : G E s).snd *ᵥ w) (V.ω (1, g) V.vacElem)) = _
+    rw [← V.omega_finHeisenbergOp, finHeisenbergOp_vacElem hw]
+  have hval : coordinate z = (conj (finMultiplier g))⁻¹ := by
+    change V.dataInner V.vacElem (V.ω (1, g) V.vacElem) = _
+    rw [V.dataInner_vacElem_omega_vacElem]
+    simp [weilMultiplier, Fock.realMultiplier, ← map_inv₀]
+  have hDelta : finMultiplier g ≠ 0 := finMultiplier_ne_zero g
+  have hConj : conj (finMultiplier g) ≠ 0 := (map_ne_zero (starRingEnd ℂ)).2 hDelta
+  have hn : coordinate z ≠ 0 := by rw [hval]; exact inv_ne_zero hConj
+  have hratio : σ (coordinate z) = multiplierRatio σ g * coordinate z := by
+    rw [hval, map_inv₀, multiplierRatio]
+    field_simp [hDelta, hConj, (map_ne_zero σ).2 hConj]
+    linear_combination -(map_finMultiplier_mul_conj σ g)
   have h_vac : L (V.ω (1, g) V.vacElem) = multiplierRatio σ g • V.ω (1, g) (L V.vacElem) := by
-    rw [hc, map_smul, omega_vacElem_sum, map_smulₛₗ, h_sum, map_finMultiplier_div_norm_sq, mul_smul,
-      smul_comm c]
-  -- Both sides turn the translation by `x` into that by `a g x`, and the translates span.
+    change L z = _
+    obtain ⟨b, hb⟩ := exists_eq_smul_omega_vacElem (hL.map_mem hz) hfix
+    have he := hcoord z hz
+    change L z = b • z at hb
+    rw [hb, map_smul, hratio] at he
+    have hb' : b = c * multiplierRatio σ g := mul_right_cancel₀ hn (by simpa [mul_assoc] using he)
+    rw [hb, hb', hc, map_smul, smul_smul, mul_comm c]
   induction hf using span_induction with
   | mem _ h_gen =>
     obtain ⟨x, rfl⟩ := h_gen
