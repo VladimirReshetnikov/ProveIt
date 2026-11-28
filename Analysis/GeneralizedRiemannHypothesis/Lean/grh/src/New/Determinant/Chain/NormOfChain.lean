@@ -74,13 +74,6 @@ theorem normDet_goodLift_sq_pos (ϑ : D.TameChar) (j : D.LiftIndex) :
   rw [sq_pos_iff, Ne, normDet_eq_zero_iff_ker_ne_bot, not_not, ker_eq_bot]
   exact (D.singleLift_injective ϑ).comp (Submodule.injective_subtype _)
 
-open scoped ComplexOrder in
-/-- For `1 ≤ j ≤ m` the volume of the lift from `W_j` for the twist `ϑ ^ j`, restricted to the good
-forms, is a positive real number. -/
-theorem liftDeterminant_pos (ϑ : D.MFoldTwist) (j : D.LiftIndex) : 0 < D.liftDeterminant ϑ j := by
-  rw [liftDeterminant]
-  exact_mod_cast D.normDet_goodLift_sq_pos (ϑ.pow j) j
-
 /-- The map ι_ϑ (`New.Data.lowerChainAtLevel`) restricted to the target forms, that is to the good
 forms on Y₀. It takes values in the algebraic forms on Y_m whose weight has `columnsY` columns of
 each height and last entry `lastEntry m`, and whose level is given by `lastResidueLevel` (trivial at
@@ -95,15 +88,6 @@ abbrev Θ (ϑ : D.MFoldTwist) :
 from forms of principal level on Y₀ to forms on Y_m, restricted to the target forms (the good forms
 on Y₀). -/
 def chainDeterminant (ϑ : D.MFoldTwist) : ℂ := ((D.Θ ϑ).normDet : ℂ) ^ 2
-
-open scoped ComplexOrder in
-/-- For every m-fold twist `ϑ : D.MFoldTwist`, `D.chainDeterminant ϑ` is a positive real number.
-This is the volume det(u* u) of the map u = ι_ϑ from forms on Y₀ to forms on Y_m, restricted to the
-target forms. So this map is injective. -/
-theorem chainDeterminant_pos (ϑ : D.MFoldTwist) : 0 < D.chainDeterminant ϑ := by
-  rw [chainDeterminant, ← Complex.ofReal_pow, Complex.zero_lt_real, sq_pos_iff, Ne,
-    normDet_eq_zero_iff_ker_ne_bot, not_not, ker_eq_bot]
-  exact (D.lowerChainAtLevel_injective ϑ).comp D.targetForms.injective_subtype
 
 /-- For `j : D.LiftIndex`, so `1 ≤ j ≤ m`, there is a constant `A ≠ 0` with the following property.
 For every tame character `ϑ`, let `u = D.goodLift ϑ j` be the lift `singleLift` restricted to the

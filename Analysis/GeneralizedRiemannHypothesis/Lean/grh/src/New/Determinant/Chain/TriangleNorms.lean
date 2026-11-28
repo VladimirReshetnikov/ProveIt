@@ -234,19 +234,6 @@ lemma IsTriangle.ne_zero_of_chainCommutes [∀ (t : I) (n : ℕ), NeZero (w t n)
   have hx_zero : x = 0 := h_tri.eq_zero_of_weightedChain_eq_zero n (i + 1) (by lia) x h_next
   exact hy (h_tri.eq_zero_of_first i (by lia) t y (by rw [← hx, hx_zero, map_zero]))
 
-/-- Take a triangle of size `m` with nonzero weights and `V ≠ 0` (`IsTriangle`): arrows `a` along
-the rows and maps `d` down a row whose squares commute up to scalars, with `d ∘ a` mapping each copy
-`j i` of `V` injectively to the next. If for `i + n + 2 ≤ m` the square at `(i, n)` satisfies
-`w n • a ∘ d = (w (n + 2) / conj β') • d ∘ a` on `F i (n + 1)`, then `β'` has no zero, so both sides
-differ by a nonzero factor. -/
-lemma IsTriangle.ne_zero_of_squareCommutes [∀ (t : I) (n : ℕ), NeZero (w t n)] [Nontrivial V]
-    (h_tri : IsTriangle m w a d j) {i n : ℕ} (hi : i + (n + 1) < m) {β' : I → ℂ}
-    (h_square : SquareCommutes w a d i n β') (t : I) :
-    β' t ≠ 0 := by
-  obtain ⟨β, h_chain⟩ := h_tri.exists_chainCommutes i n (by lia)
-  have h_prod : β t * β' t ≠ 0 := h_tri.ne_zero_of_chainCommutes hi (h_chain.succ h_square) t
-  exact right_ne_zero_of_mul h_prod
-
 /-- For a parameter `t : I`, the Gram form of the `(n + 1)`-chain of row `i` is expressed through
 the `n`-chain of row `i + 1`. This holds for `i + n < m` in a triangle of size `m` with nonzero
 weights. Let `X i n` be the weighted composite of the first `n` arrows of row `i`. Suppose `X
