@@ -5,8 +5,8 @@ import Lib.Analytic.EntireLFunction
 
 Let `χ` be a character modulo `N`, and let `𝖿_χ(s)` (`regularL χ s`) be `L(s, χ)`, times
 `(s - 1) / s` if `χ` is principal. Partial summation gives `|𝖿_χ(s)| ≤ 1 + 4 N |s|` in
-`re s ≥ 1 / 2`, and the three-lines theorem improves this to `|𝖿_χ(s)| ≤ l²` for `re s ≥ 1 - 1 / l`
-and `|s| ≤ 3 e^l`, whenever `l ≥ 10¹⁰` and `N ≤ e^l`.
+`re s ≥ 1 / 2`, and the three-lines theorem gives `|𝖿_χ(s)| ≤ 2 exp(12) (1 + l)` for `re s ≥ 1 - 1 / l`
+and `|s| ≤ 3 e^l`, whenever `l ≥ 10` and `N ≤ e^l`.
 
 Notions from other files:
 * `entireL χ`: the entire function equal to `L(s, χ)` if `χ` is not principal, and to the
@@ -15,7 +15,7 @@ Notions from other files:
 ## Relation to the literature
 
 Known result: the bound `L(s, χ) ≪ log (N |s|)` near `re s = 1` and away from the pole. It is proved
-here for `𝖿_χ` and with a square in place of the first power. Source: Montgomery and Vaughan,
+here for `𝖿_χ` with an explicit constant. Source: Montgomery and Vaughan,
 Multiplicative Number Theory I, 2007, Lemma 10.15.
 -/
 
@@ -291,75 +291,67 @@ lemma norm_LSeries_le_mul_norm_regularL (hs : 1 < s.re) (hl : 1 ≤ l)
     _ ≤ ‖LSeries (χ ·) s‖ / ‖s‖ * (2 * l * ‖s - if χ = 1 then 1 else 0‖) := by gcongr
     _ = 2 * l * ‖regularL χ s‖ := by simp [regularL_eq χ hs]; ring
 
+/-- The regularized L-function is bounded by `2 exp(12) (1 + l)` on the strip of width `1 / l`.
+The right edge has the elementary Dirichlet-series bound. The left edge has weight `4 / l`. -/
+lemma norm_regularL_le_strip (hl : 10 ≤ l) (hN : N ≤ rexp l) (h_re : 1 - 1 / l ≤ s.re)
+    (h_norm : ‖s‖ ≤ 3 * rexp l) : ‖regularL χ s‖ ≤ 2 * rexp 12 * (1 + l) := by
+  have hl₀ : 0 < l := by linarith
+  have h_inv := one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 10) hl
+  have h_inv_pos := one_div_pos.2 hl₀
+  have he := add_one_le_exp l
+  let a := s.re + 2 * (1 / l) - 1 / 2
+  let g (z : ℂ) := regularL χ z / (z - (s - 2))
+  have denom (z : ℂ) (hz : a ≤ z.re) : 1 ≤ ‖z - (s - 2)‖ :=
+    le_trans (by dsimp [a] at hz; simp; linarith) (re_le_norm _)
+  have growth (z : ℂ) (hz : a ≤ z.re) : ‖g z‖ ≤ rexp l ^ 3 := by
+    have hd := denom z hz
+    have hz_norm : ‖z‖ ≤ 4 * rexp l * ‖z - (s - 2)‖ := by
+      nlinarith [norm_le_norm_sub_add z (s - 2), norm_sub_le s 2, Complex.norm_two]
+    rw [norm_div, div_le_iff₀ (by linarith)]
+    calc ‖regularL χ z‖ ≤ 1 + 4 * N * ‖z‖ :=
+           norm_regularL_le_linear χ (by dsimp [a] at hz; linarith)
+         _ ≤ (1 + 16 * rexp l ^ 2) * ‖z - (s - 2)‖ := by
+           grw [hN, hz_norm]; nlinarith
+         _ ≤ _ := by
+           gcongr
+           nlinarith [mul_nonneg (sq_nonneg (rexp l)) (show 0 ≤ rexp l - 17 by
+             linarith [Real.quadratic_le_exp_of_nonneg hl₀.le, sq_nonneg (l-10)])]
+  have right (z : ℂ) (hz : z.re = a + 1 / 2) : ‖g z‖ ≤ 1 + l := by
+    have hσ : 1 + 1 / l ≤ z.re := by dsimp [a] at hz; linarith
+    have hσ₁ : 1 < z.re := by linarith [one_div_pos.2 hl₀]
+    calc ‖g z‖ ≤ ‖regularL χ z‖ := (norm_div _ _).trans_le (div_le_self (norm_nonneg _) (denom _ (by linarith)))
+         _ ≤ ‖LSeries (χ ·) z‖ := by
+           rw [regularL_eq χ hσ₁, norm_mul, norm_div]
+           have hz₀ := norm_ne_zero_iff.mpr (ne_zero_of_re_pos (show 0 < z.re by linarith))
+           grw [norm_sub_ite_le (by linarith : 1 / 2 ≤ z.re), div_mul_cancel₀ _ hz₀]
+         _ ≤ _ := norm_LSeries_char_le χ hl₀ hσ
+  have diff : DiffContOnCl ℂ g (verticalStrip a (a + 1 / 2)) := by
+    refine DifferentiableOn.diffContOnCl fun z hz ↦ ?_
+    rw [verticalStrip, closure_preimage_re, closure_Ioo (by linarith)] at hz
+    have ha : a ≤ z.re := hz.1
+    exact ((differentiableAt_regularL χ (s := z) (by dsimp [a] at ha; linarith)).fun_div
+      (by fun_prop) (norm_pos_iff.1 (one_pos.trans_le (denom z ha)))).differentiableWithinAt
+  have hs_strip : s ∈ verticalClosedStrip a (a + 1 / 2) := by
+    constructor <;> dsimp [a] <;> linarith [one_div_pos.2 hl₀]
+  have hi := norm_le_interp_of_mem_verticalClosedStrip' (by linarith) hs_strip diff
+    ⟨_, forall_mem_image.2 fun z hz ↦ growth z hz.1⟩ (fun z hz ↦ growth z hz.ge) right
+  have hw : (s.re - a) / (a + 1 / 2 - a) = 1 - 4 / l := by dsimp [a]; ring
+  rw [hw, sub_sub_cancel, ← Real.exp_nat_mul, ← Real.exp_mul,
+    show ((3 : ℕ) * l : ℝ) * (4 / l) = 12 by field] at hi
+  have hr := rpow_le_self_of_one_le (by linarith : 1 ≤ 1 + l) (sub_le_self 1 (by positivity : 0 ≤ 4 / l))
+  calc ‖regularL χ s‖ = 2 * ‖g s‖ := by simp [g, mul_div_cancel₀]
+       _ ≤ _ := by grw [hi, hr, mul_assoc]
+
 /-- If `l ≥ 10¹⁰` and the modulus `N` is at most `e^l`, then `|𝖿_χ(s)| ≤ l²` for
 `re s ≥ 1 - 1 / l` and `|s| ≤ 3 e^l`. Here `𝖿_χ` (`regularL χ`) is `L(s, χ)`, times
 `(s - 1) / s` if `χ` is principal. -/
 lemma norm_regularL_le_sq (hl : 10 ^ 10 ≤ l) (hN : N ≤ rexp l) (h_re : 1 - 1 / l ≤ s.re)
     (h_norm : ‖s‖ ≤ 3 * rexp l) : ‖regularL χ s‖ ≤ l ^ 2 := by
-  -- Apply the three-lines theorem to `g(z) = 𝖿_χ(z) / (z - s + 2)` on the strip
-  -- `a ≤ re z ≤ a + 1 / 3` whose right edge lies at `re s + 2 / l ≥ 1 + 1 / l`. The left edge,
-  -- where `|g| ≤ e^(3 l)`, has the weight `6 / l` at `s`. The denominator makes `g` bounded; it
-  -- has modulus at least `1` on the strip and is `2` at `s`.
-  have inv_pos : 0 < 1 / l := by positivity
-  have inv_le : 1 / l ≤ 1 / 6 := one_div_le_one_div_of_le (by norm_num) (by linarith)
-  have exp_ge : l + 1 ≤ rexp l := add_one_le_exp l
-  set a : ℝ := s.re + 2 * (1 / l) - 1 / 3 with ha
-  let g (z : ℂ) : ℂ := regularL χ z / (z - (s - 2))
-  have denom_ge (z : ℂ) (hz : a ≤ z.re) : 1 ≤ ‖z - (s - 2)‖ :=
-    le_trans (by simp; linarith) (re_le_norm _)
-  have g_le_exp_cube (z : ℂ) (hz : a ≤ z.re) : ‖g z‖ ≤ rexp l ^ 3 := by
-    have h_denom : 1 ≤ ‖z - (s - 2)‖ := denom_ge z hz
-    have hz_norm : ‖z‖ ≤ 4 * rexp l * ‖z - (s - 2)‖ := by
-      nlinarith [norm_le_norm_sub_add z (s - 2), norm_sub_le s 2, Complex.norm_two]
-    rw [norm_div, div_le_iff₀ (by linarith)]
-    calc
-      ‖regularL χ z‖ ≤ 1 + 4 * N * ‖z‖ := norm_regularL_le_linear χ (by linarith)
-      _ ≤ 1 * ‖z - (s - 2)‖ + 4 * rexp l * (4 * rexp l * ‖z - (s - 2)‖) := by
-        gcongr
-        linarith
-      _ = (1 + 16 * rexp l ^ 2) * ‖z - (s - 2)‖ := by ring
-      _ ≤ rexp l ^ 3 * ‖z - (s - 2)‖ := by
-        gcongr
-        nlinarith [sq_nonneg (rexp l), mul_le_mul exp_ge exp_ge]
-  have right_edge (z : ℂ) (hz : z.re = a + 1 / 3) : ‖g z‖ ≤ 1 + l := by
-    have hz_norm : 0 < ‖z‖ := by linarith [re_le_norm z]
-    calc
-      ‖g z‖ ≤ ‖regularL χ z‖ :=
-        (norm_div _ _).trans_le (div_le_self (norm_nonneg _) (denom_ge z (by linarith)))
-      _ ≤ ‖LSeries (χ ·) z‖ / ‖z‖ * ‖z‖ := by
-        rw [regularL_eq χ (by linarith), norm_mul, norm_div]
-        gcongr
-        exact norm_sub_ite_le (by linarith)
-      _ = ‖LSeries (χ ·) z‖ := div_mul_cancel₀ _ hz_norm.ne'
-      _ ≤ 1 + l := by
-        have h_re_right : 1 + 1 / l ≤ z.re := by linarith
-        exact norm_LSeries_char_le χ (by linarith) h_re_right
-  have g_diff : DiffContOnCl ℂ g (verticalStrip a (a + 1 / 3)) := by
-    refine DifferentiableOn.diffContOnCl fun z hz ↦ ?_
-    rw [verticalStrip, closure_preimage_re, closure_Ioo (by linarith)] at hz
-    obtain ⟨hz_left, -⟩ : a ≤ z.re ∧ z.re ≤ a + 1 / 3 := hz
-    have hz_pos : 0 < z.re := by linarith
-    have h_denom : z - (s - 2) ≠ 0 := norm_pos_iff.1 (one_pos.trans_le (denom_ge z hz_left))
-    exact ((differentiableAt_regularL χ hz_pos).fun_div (by fun_prop)
-      h_denom).differentiableWithinAt
-  have weight : (s.re - a) / (a + 1 / 3 - a) = 1 - 6 / l := by rw [ha]; ring
-  have three_lines : ‖g s‖ ≤ (rexp l ^ 3) ^ (1 - (1 - 6 / l)) * (1 + l) ^ (1 - 6 / l) := by
-    have hs_strip : s ∈ verticalClosedStrip a (a + 1 / 3) := ⟨by linarith, by linarith⟩
-    have g_bdd : BddAbove ((norm ∘ g) '' verticalClosedStrip a (a + 1 / 3)) :=
-      ⟨rexp l ^ 3, forall_mem_image.2 fun z ⟨hz, _⟩ ↦ g_le_exp_cube z hz⟩
-    rw [← weight]
-    exact norm_le_interp_of_mem_verticalClosedStrip' (by linarith) hs_strip g_diff g_bdd
-      (fun z hz ↦ g_le_exp_cube z hz.ge) right_edge
-  have left_factor : (rexp l ^ 3) ^ (1 - (1 - 6 / l)) ≤ 3 ^ 18 := by
-    have h_exp : ((3 : ℕ) * l) * (1 - (1 - 6 / l)) = (18 : ℕ) * 1 := by field
-    rw [← Real.exp_nat_mul, ← Real.exp_mul, h_exp, Real.exp_nat_mul]
-    exact pow_le_pow_left₀ (exp_nonneg 1) exp_one_lt_three.le 18
-  have right_factor : (1 + l) ^ (1 - 6 / l) ≤ 1 + l :=
-    rpow_le_self_of_one_le (by linarith) (sub_le_self 1 (by positivity))
-  calc
-    ‖regularL χ s‖ = 2 * ‖g s‖ := by simp [g, mul_div_cancel₀]
-    _ ≤ 2 * (3 ^ 18 * (1 + l)) := by grw [three_lines, left_factor, right_factor]
-    _ ≤ l ^ 2 := by nlinarith
+  have h_exp : rexp 12 ≤ (3 : ℝ) ^ 12 := by
+    simpa [Real.exp_one_pow] using pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_three.le 12
+  calc ‖regularL χ s‖ ≤ 2 * rexp 12 * (1 + l) := norm_regularL_le_strip χ (by linarith) hN h_re h_norm
+       _ ≤ 2 * 3 ^ 12 * (1 + l) := by gcongr
+       _ ≤ l ^ 2 := by nlinarith [sq_nonneg (l - 10 ^ 10)]
 
 /-- Cauchy's estimate: if `l ≥ 10¹⁰` and the modulus `N` is at most `e^l`, then `|𝖿_χ'(s)| ≤ 2 l³`
 for `re s ≥ 1 - 1 / (2 l)` and `|s| ≤ 2 e^l`. Here `𝖿_χ` (`regularL χ`) is `L(s, χ)`, times
