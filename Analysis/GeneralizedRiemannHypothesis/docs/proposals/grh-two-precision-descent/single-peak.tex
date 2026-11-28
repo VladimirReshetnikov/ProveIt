@@ -1,0 +1,102 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,xcolor}
+\usepackage[margin=0.9in,top=.8in,bottom=.85in]{geometry}
+\usepackage[colorlinks=true,urlcolor=teal!62!black,linkcolor=teal!62!black]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}\lhead{Theta products and Dirichlet GRH}\rhead{Research note}\rfoot{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.5pt}
+\newcommand{\src}[3]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e1b236f34f7840c014fac93343746acfa69223b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1.lean\#L#2}{#3}}
+\newcommand{\note}[1]{\textcolor{teal!65!black}{\textbf{#1}}}
+\newcommand{\rowd}{New/OneLift/ComparisonOperator/ExchangeData}
+\newcommand{\prodsp}{New/OneLift/ComparisonOperator/ProductsSpan}
+\newcommand{\est}{New/OneLift/ComparisonOperator/ThetaKernelEstimates}
+\newcommand{\modf}{Lib/DiscreteSeries/Holomorphic/ModelFunction}
+\begin{document}
+{\sffamily\color{teal!65!black}\small ARCHIMEDEAN THETA LIFTS}\par
+{\LARGE\bfseries A single peak suffices for theta-product separation}\par
+In the readable proof of Dirichlet GRH, the comparison operator uses the fact that certain products of theta forms span. Its isolation argument chooses an approximating kernel at every point of a circle of peaks. The particular reference kernel in this construction has a compact conjugation symmetry. We use it to work with one kernel at one peak, preserve the constant, and remove a joint-integrability argument.
+
+\section*{1. The symmetry of the reference kernel}
+Fix a lift index $j$. Write $H$ for the product of the real unitary groups of $W_j$ over the infinite places of the auxiliary CM field. Let $k=k_\theta$ be the diagonal matrix with entries $\theta^{o(i)}$ at every place, where $|\theta|=1$ and $o$ is the source's ordering. The padded embedding $\iota$ extends the matrix by the identity on the extra coordinates. The reference used at this index is
+\[
+ K_0(h)=\int_{H_1}\phi(g_1h')\,c_P(h',\iota h)\,m_1(h')\,dh',
+ \qquad
+ c_P(h',h'')=\langle v,\Omega_1(h')\Omega_2(h'')v\rangle.
+\]
+Here $H_1$ acts on the carrier form $\phi$, $g_1$ is a fixed peak of that form, $m_1$ is its fixed integration weight, and $v$ is the Fock vector of the polynomial $P$ defined below. The Weil representations $\Omega_1,\Omega_2$ of the two factors commute and act unitarily. The source proves $K_0$ is bounded and $K_0(1)\ne0$. \src{\prodsp}{599}{Reference and estimates}, \src{\prodsp}{626}{explicit formula}, \src{Lib/Weil/DualPair/HolomorphicData}{84}{matrix coefficient}.
+
+\note{Lemma.} For every $\theta$ and $h$ one has $K_0(khk^{-1})=K_0(h)$.
+
+\emph{Proof.} The polynomial $P$ is a product of powers of minors of the matrix of Fock variables. In each minor every selected row and every selected column have the same sign. For a compact diagonal element in the second member of the dual pair, the Weil substitution therefore multiplies the variable in row $a$ by its diagonal entry $d_a$, independently of the column. This includes the padded rows where $d_a=1$. Each term of a determinant uses every selected row once. The substitution multiplies a minor on rows $I$ by $\prod_{a\in I}d_a$ and $P$ by the product of these scalars with their respective exponents. The scalar contributed by the vacuum also has absolute value one. Thus $U=\Omega_2(\iota k)$ satisfies $Uv=\lambda v$ for some $|\lambda|=1$. \src{\rowd}{257}{Definition of $P$}, \src{\prodsp}{174}{sign support}, \src{Lib/Weil/DualPair/WeilAction}{525}{compact Weil action}.
+
+For $A=\Omega_1(h')\Omega_2(\iota h)$, conjugating $h$ changes $A$ to $UAU^{-1}$ by commutativity. Unitarity gives $\langle v,UAU^{-1}v\rangle=\langle U^{-1}v,AU^{-1}v\rangle=\langle v,Av\rangle$. Integration in $h'$ proves the lemma.\hfill$\square$
+
+\newpage
+\section*{2. Project one holomorphic approximant}
+Put $m=m_u$, $m'=m_{u'}$ for the source's products of quotients of principal minors of weights $u,u'$. Their values at $1$ are one. Set
+\[
+ M(h)=\max_\tau\lVert h_\tau\rVert_{\mathrm{op}},\qquad
+ a=6n_*,\qquad L=b^{n_*},\qquad I=\int_H|m(h)|^2\,dh .
+\]
+Here $b$ is the weight parameter, $n_*=2ft^3$ for $f$ infinite places and rank bound $t$. The weights occurring in this application satisfy the dominance and gap conditions of the source. We use its inequalities $I>0$, $M\ge1$, and
+\[
+ \int_H M(h)^a |m'(h)|\,dh\le L I .
+\]
+We also use integrability of $m$. \src{\est}{805}{Weighted integral bound}, \src{\est}{884}{integrability of $m$}.
+
+Choose a peak $z$ of the complex conjugate of the putative nonzero good form, and denote its holomorphic translate by $f(h)$. Then $f$ has weight $u$, $f(1)\ne0$ and $|f(h)|\le2|f(1)|$. The lower bound on the first minimum at $z$ gives a linear combination $K$ of translated choice functions with weight $u-u'$ and
+\begin{equation}
+ |K(h)-K_0(h)|\le \delta M(h)^a,\qquad
+ \delta=2b^{-19n_*}|K_0(1)|. \label{eq:approx}
+\end{equation}
+Set $G=K m'$. The orthogonality hypothesis on the good form gives $\int_H\overline f G=0$ at this $z$. Boundedness of $f$ and $K_0$ and the weighted integral estimate give absolute integrability. \src{\prodsp}{778}{Orthogonality}, \src{\prodsp}{879}{peak and first minimum}.
+
+The holomorphic function $G$ has weight $u$. Let $\chi_u(k)=\prod_{\tau,i}(\theta^{o(i)})^{u_\tau(i)}$. Right translation satisfies $G(hk)=\chi_u(k)G(h)$. Consequently
+\[
+ \chi_u(k)^{-1}G(kh)=G(khk^{-1}).
+\]
+Every principal minor is invariant under diagonal conjugation. Hence $m'(khk^{-1})=m'(h)$. Also $M(khk^{-1})=M(h)$ by unitary invariance of the operator norm. Apply \eqref{eq:approx} at $khk^{-1}$ and at $h$ and cancel the common reference value using the lemma. This gives
+\[
+ \left|\chi_u(k)^{-1}G(kh)-G(h)\right|\le 2\delta M(h)^a|m'(h)|.
+\]
+The source's circle-mean formula sends $G$ to $G(1)m$ by averaging the first term on the left before subtraction. The circle has probability measure. For each fixed $h$,
+\begin{equation}
+  |G(1)m(h)-G(h)|\le 2\delta M(h)^a|m'(h)|.\label{eq:project}
+\end{equation}
+Both statements use the displayed character with exactly the indicated inverse. \src{Lib/DiscreteSeries/Holomorphic/HighestVectorExtension}{264}{Right character}, \src{\modf}{190}{circle mean}.
+
+\newpage
+\section*{3. Recovering the original contradiction}
+The reproducing formula for $f$ gives $\int_H\overline f m=I\overline{f(1)}$ by conjugation. Its integrability condition follows from boundedness of $f$ and integrability of $m$. Multiply \eqref{eq:project} by $|f(h)|$, integrate, and use $\int_H\overline f G=0$. We obtain
+\begin{align*}
+ |G(1)|\, |f(1)| I
+ &=\left|\int_H\overline{f(h)}\bigl(G(1)m(h)-G(h)\bigr)\,dh\right|\\
+ &\le 4\delta |f(1)|\int_H M(h)^a|m'(h)|\,dh
+ \le 4\delta |f(1)| L I .
+\end{align*}
+Cancellation and $G(1)=K(1)$ give $|K(1)|\le4L\delta$. Applying \eqref{eq:approx} at the identity yields $|K_0(1)|\le(4L+1)\delta$. Combining the source's $L>10$ with \eqref{eq:approx}, this asserts
+\[
+ 1\le 2(4L+1)L^{-19}<1,
+\]
+where the strict inequality follows from $2(4L+1)<L^2\le L^{19}$. Thus the initial nonzero good form cannot satisfy the orthogonality hypothesis. The source's spanning conclusion follows with its original constants.
+\src{\modf}{239}{Reproducing formula}, \src{\prodsp}{903}{source's numerical contradiction}.
+
+\section*{4. Integration and scope}
+Record the lemma from page 1 alongside the existing approximation theorem. With this additional property of its witness, the caller can use the argument on pages 2--3 at its first selected peak. The source currently makes three further constructions in this part of the proof.
+\begin{center}
+\begin{tabular}{@{}p{.19\linewidth}p{.74\linewidth}@{}}
+\toprule
+Declaration & Role in the existing isolation argument \\
+\midrule
+\src{\est}{900}{Line 900} & Compare two approximate kernels under an integral.\\
+\src{\est}{939}{Line 939} & Use joint integrability and exchange the circle and group integrals.\\
+\src{\est}{981}{Line 981} & Choose approximants along the circle of peaks and apply both estimates.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Together these three blocks occupy lines 894--1050 of \texttt{ThetaKernelEstimates.lean}, or 157 physical lines including comments and blank lines. The first two lemmas have one source-level client each, the last lemma. The last has one client, in \src{\prodsp}{887}{the theta-product separation proof}. The proposed route retains the earlier integral bounds and uses the existing discrete-series projection directly. Its specialized hypothesis explains why the old isolation theorem remains of separate interest for other bounded references.
+
+The paper proves the replacement mathematically. All source links refer to the same immutable ProveIt revision. The proposed torus-eigenline and isolation lemmas have yet to be elaborated in Lean. The 157-line figure measures the old blocks only; a net reduction requires an integrated build. The closest archived comparison-operator proposal changes the integral Gram adjoint for gluing, a different dependency.
+\end{document}

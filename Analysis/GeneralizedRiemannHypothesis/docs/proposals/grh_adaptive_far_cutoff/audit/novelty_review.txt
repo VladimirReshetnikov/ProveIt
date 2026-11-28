@@ -1,0 +1,72 @@
+# Targeted novelty audit: a favorable distant cutoff
+
+Pin: `6e1b236f34f7840c014fac93343746acfa69223b`.
+Corpus: all 32 current directories, with 54 TeX sources (1,111,858 bytes), and relevant README/plan/future-direction sections.
+
+## Candidate being tested
+
+Keep the exact signed expression
+
+`R_Q(x_1) - r R_1(x_1)`, with `r = |A|/|B|`,
+
+instead of replacing it by absolute values. Fix the arithmetic ratio before choosing `x_1`. Use the positive Gamma density
+
+`k_(n,a)(v) = a^(n+1) v^n exp(-a v)/n!`,
+
+with one fixed small rate a>0 and degree `n=floor(3aV/2)`. The normalized average equals a Taylor coefficient of the Laplace transform at a. Local holomorphy around zero supplies a disk centered at a of radius 2a, so Cauchy's estimate makes this average exponentially small in n. Elementary exponential tilts show that the Gamma mass and its polynomially weighted tails outside `[V,2V]` are exponentially small. Positivity then supplies one favorable logarithmic cutoff in `[V,2V]`. This replaces a pointwise, quantitative prime-remainder estimate at every distant cutoff by an existential signed estimate at one usable cutoff.
+
+The source's quantitative Tauberian argument already uses Gamma moments. **The Gamma kernel and Taylor-moment identity are not new.** The new application fixes the rate, varies the degree, keeps a wide admissible window, and uses its average to choose x1. It does not localize the average tightly enough to estimate the remainder at a predetermined point. The latter requirement is what forces the existing growing quantitative zero-free-region input.
+
+**Novelty verdict:** no equivalent proposal found. This is a different interface from every current analytic proposal. The nearest reports are compared below. The conclusion is relative to the specified corpus, not a historical-priority claim for positive Fourier smoothing, boundary-value arguments, or one-sided Tauberian reasoning.
+
+## Closest reports: direct comparisons
+
+### 1. `proof_simplifications/perron.tex`, complete file (66 lines)
+
+This report targets the same distant-cutoff region, but retains the quantitative zero-free-region lemma `eventually_norm_logDerivMean_div_le`. It proves a pointwise bound at every sufficiently large x by a contour shift to Re(s)=1-(log x)^(-26/27), with height exponential in (log x)^(1/27). The explicit target is an absolute-value bound `|R_q(x)| << exp(-(log x)^(1/27)/3)`.
+
+The candidate instead uses only one fixed holomorphic neighborhood of s=1, never asks for a quantitative region growing with x, keeps the signed Q/1 combination, and chooses a favorable x1. Its fixed-rate Gamma/Taylor average and positivity-based selection are absent from the Perron report. It must not claim Gamma moments, Cauchy coefficient bounds, or smoothing themselves as new.
+
+### 2. `rh_sparse_theta_proof/sparse_theta_proof.tex`, sections at lines 45–163, 270–328
+
+The report rewrites the exact two-cutoff identity at lines 73–85, then immediately replaces the distant terms by absolute values. Lines 87–91 invoke fixed-modulus prime bounds at every distant cutoff.
+
+Its main change concerns the *near* cutoff x: reciprocal-variable convexity permits fourth-power/dyadic meshes. Its local-average variant at lines 151–163 uses a short reciprocal-space window, Jensen's inequality, and the arithmetic determinant estimate itself. The future averaged-volume question likewise concerns constructing A/B/C estimates averaged over near cutoffs, with matching data and normalization. It does not use the fixed-rate Gamma/Taylor argument, select x1, or weaken distant PNT.
+
+The candidate can coexist with its near-cutoff mesh. Claiming only 'average instead of pointwise' would be insufficiently distinct; the report should stress the exact signed distant expression, positivity of the kernel, and the change in analytic hypotheses.
+
+### 3. `shorter-theta-lift-proof/shorter_theta_proof.tex`, lines 261–282
+
+The two classical PNT uses are stated explicitly. The distant-cutoff paragraph invokes Siegel–Walfisz/fixed-modulus power-saving errors, expresses R as a tail integral, and obtains every inverse power of log x pointwise. A second application chooses auxiliary level primes in a logarithmic window. Neither selects a favorable distant cutoff by signed averaging. The candidate does not remove the independent auxiliary-prime existence problem, so no deletion of all prime-distribution infrastructure follows.
+
+### 4. `grh_real_samples_and_nearest_poles/report.tex`, lines 141–177 and final questions
+
+This changes the *last* analytic zero-exclusion step: real transform samples imply nonnegative Taylor coefficients, nearest-pole majorization excludes an offending pole, and a weaker targeted quadratic-twist criterion suffices. Its question about a finite positive average of twist transforms is an average over auxiliary twists to eliminate negative real residues, not an average over x1. The far-cutoff PNT and the arithmetic data interface are not replaced.
+
+### 5. `centered_theta_lift_simplification/centered_theta_lifts.tex`, lines 246–263
+
+The improved rank/completion estimate is inserted into the same absolute-value far-cutoff inequality. Both distant remainders are bounded by x^-2 using a classical prime number theorem. 'Adaptive completion' has no relation to adaptive choice of x1. The joint rank-height/exterior-power future questions alter different arithmetic contracts.
+
+### 6. `signed_theta_gain_simplification/signed_theta_gain.tex`, lines 289–299
+
+The word 'signed' refers to finite-place divisibility gain versus colength, followed by a product formula for one determinant. At its analytic endpoint it again uses `|R_Q(x_1)| + (log b)|R_1(x_1)|` and quantitative PNT. It does not preserve the signed far-cutoff combination. Thus the new signed tail is not a restatement of this proposal.
+
+### 7. Other endpoint accounts
+
+`rh-simplifications/endpoint.tex` lines 22–35 and `cyclotomic-interpolation-and-theta-lifts/theta_simplifications.tex` lines 214–241 retain absolute far remainders and pointwise fixed-modulus PNT. The companion large-sieve, elementary Fourier, and Gaussian arguments in those bundles average over the *auxiliary prime d*, selected before x tends to infinity. They do not average in the far-cutoff variable.
+
+## Full-corpus screening and limitations
+
+The mechanism inventory accounts for all 32 packages. In addition, all text files were searched for adaptive/favorable cutoff, averaged distant/far tail/remainder, convolution, Gamma/Laplace smoothing, fixed-rate moments, local regularity, Fourier/Mellin smoothing, and the actual source endpoint names. Matches were inspected in context. The term 'convolution' in Fitting/Ribet reviews refers to squarefree polynomial coefficients, while finite orbital averaging and Reynolds operators act on algebraic or representation-theoretic data. Gaussian means in `rh_sparse_theta_proof` average over auxiliary twist characters and estimate theta tails; Gaussian matrix integrals in the canonical-frame papers are Hua integrals. No such match supplied the candidate's theorem. Earlier compact-frequency and Gaussian versions were also screened and furnish alternative proofs of the same existential interface. The Gamma version is preferred because its basic moment identity is already present in the source. All versions have the same substantive novelty claim.
+
+This screening is a discovery aid. The positive conclusion relies on the direct semantic comparisons above, the main-report inventory, and the complete future-question review. It does not mean every auxiliary proof in the corpus was independently reverified.
+
+## Gates before promoting this to the flagship result
+
+1. Prove the logarithmic remainder has polynomial growth without importing the quantitative PNT theorem being removed. A trivial Chebyshev or elementary coefficient bound is enough.
+2. Extend the source transform identity from Re(s)>2 to Re(s)>1 using polynomial growth and analytic continuation, or rederive it there directly. The old moment-derivative theorem also has a Re(s)>2 threshold; use an exponential-tilt adapter or a polynomial-growth generalization. Neither step may import the PNT conclusion being bypassed.
+3. Fix `r` before selection and track its possible growth explicitly. A uniform bound `O((1+r)V^p exp(-cV))` tolerates the polynomial growth furnished by the arithmetic data.
+4. Choose a>0 with the closed disk centered at a of radius 2a lying inside the holomorphic domain. Keep this a and its Cauchy bound fixed as V grows.
+5. Control the weighted Gamma tails outside `[V,2V]`; normalization and a small signed full average alone do not imply a good point inside the admissible window. The explicit tilts -a/2 and +a/4 give the required exponential tail bounds.
+6. Check the actual arithmetic interval constraints and integer/rounding interface for x1. Existence of one far cutoff without those constraints is insufficient.
+7. Describe savings as bypassing the quantitative PNT consumer, not deleting all quantitative zero-free or prime-distribution libraries, since level-prime selection and other arguments can retain them.

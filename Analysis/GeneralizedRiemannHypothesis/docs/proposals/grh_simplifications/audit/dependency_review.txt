@@ -1,0 +1,245 @@
+# Independent review: determinant discrepancy and removal of the prescribed Frobenius scalar
+
+## Status and verdict
+
+Reviewed against ProveIt commit `692a43ef4e7941ecea85df9c591ce2532eea1b97`. The mathematical replacement below is valid. It is a proposed refactor, not a Lean-checked patch. The strongest result is more useful than a rank-factor improvement: **the prescribed-cyclotomic scalar witness can be removed from the definition of `IsMainSummandLike` and its entire consumer path.** The separate inertial scalar remains necessary.
+
+A potential contrary impression comes from `FirstOrder/RibetElement.lean`: line 178 calls the combined span-and-scalar lemma, but line 184 uses only its first projection, namely the full-span conclusion. This is not a genuine second consumer of the scalar. A search over all `Lean/grh/src` finds no other consumers of the prescribed-cyclotomic scalar field or combined lemma.
+
+This does not establish a net line-count reduction. The new generic intertwiner theorem, finite-character-dual adapter, and determinant identity must first be formalized and compiled. Their size may exceed the immediately deleted lines. The supported benefit is a weaker main-summand contract, removal of an entire special witness and its root-closure obligation, and a sharper global loss.
+
+All source paths below are relative to `Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/`.
+
+## 1. General theorem and proof
+
+Let `O` be a DVR with uniformizer `pi`, residue field `k`, and normalized discrete valuation `v(pi)=1`, with `v(0)=infinity`. Let `rho,sigma : G -> GL_n(O)` be representations of the same positive rank. Assume the reduction of `rho` is absolutely simple; the source hypothesis
+
+```
+Submodule.span O (Set.range rho) = top
+```
+
+is stronger and supplies everything required. For an integer `e >= 1`, set
+
+```
+A_e = O/(pi^e),   H_e = Hom_{A_e[G]}(A_e^n(rho), A_e^n(sigma)).
+```
+
+Then, for every `g in G`,
+
+\[
+ \operatorname{length}_O H_e
+ \le \min\{e,\;v(\det\rho(g)-\det\sigma(g))\}.
+\]
+
+It suffices that the source residual module is simple and its endomorphism ring is `k`. A separate absolute-simplicity hypothesis on the target is unnecessary: its residual dimension is the same, so any nonzero residual intertwiner is automatically an isomorphism.
+
+### 1.1 Socle proof of cyclicity
+
+The `pi`-torsion of `H_e` identifies with
+
+\[
+ \operatorname{Hom}_{k[G]}(\bar V,\bar W).
+\]
+
+Indeed, a map killed by `pi` lands in `W[pi]` and factors through `V/pi V`; both identify with the respective residual modules. This Hom space has dimension at most one. If it contains a nonzero map, simplicity and equal dimension make that map an isomorphism; composition with its inverse identifies the Hom space with `End_{k[G]}(bar V)=k`.
+
+A finite-length module over a DVR with socle dimension at most one is cyclic. One may use elementary divisors, or avoid them by the filtration argument: if `pi^h` kills `H_e`, each layer
+
+\[
+ H_e[\pi^i]/H_e[\pi^{i-1}]
+ \hookrightarrow H_e[\pi],\qquad [x]\mapsto \pi^{i-1}x,
+\]
+
+has dimension at most one, giving `length H_e <= h`. This filtration statement is enough for the determinant bound; full cyclicity need not be packaged separately.
+
+If `H_e` is nonzero, choose the least matrix-entry valuation `j` attained by one of its elements, so `0 <= j < e`. Every element of `H_e` is divisible by `pi^j`, and hence `pi^(e-j) H_e=0`. Choose `f=pi^j U` attaining this valuation, with `U` a matrix over `A_(e-j)` having a nonzero reduction. Dividing the intertwining equation shows
+
+\[
+ U\rho(g)=\sigma(g)U \pmod{\pi^{e-j}}
+ \quad\text{for every }g.
+\]
+
+The residual `U` is a nonzero residual intertwiner, hence invertible; therefore `U` is invertible over the local Artinian ring `A_(e-j)`. Determinants give
+
+\[
+ \det\rho(g)\equiv\det\sigma(g)\pmod{\pi^{e-j}}.
+\]
+
+The filtration bound now yields
+
+\[
+ \operatorname{length}H_e\le e-j
+ \le v(\det\rho(g)-\det\sigma(g)).
+\]
+
+### 1.2 More direct proof under the source's full-span hypothesis
+
+With full integral span one can avoid socles and the DVR module structure theorem. Use the same least `j`, primitive invertible `U`, and put `h=e-j`. Divide any `f' in H_e` by `pi^j` to get `V` over `A_h`. Then `U^{-1}V` commutes with all matrices `rho(g)` modulo `pi^h`. Full span implies it commutes with every matrix over `A_h`, and so it is scalar. Thus every `f'` is a scalar multiple of `f`, and
+
+\[
+ H_e=A_e f\simeq O/(\pi^h).
+\]
+
+This proves exact length `h` as well as the determinant bound. The source already has the requisite centralizer lemma, currently private in `Lib/GaloisRep/Pseudocharacter/Pseudorepresentations.lean:101–109`. It can be moved to a generic algebra module and reused. If it is reused, its nine source lines must not also be counted as deleted.
+
+### 1.3 Edge cases
+
+* `H_e=0`: immediate.
+* `e=0`: the quotient is zero and so is the Hom module.
+* A general nonzero modulus `a` is a unit times `pi^e`; quotient modules and their lengths identify with those above. A unit modulus is the preceding case.
+* Equal determinants give the harmless bound by `v(0)=infinity`; this is not a finiteness proof by itself.
+* Rank zero also has zero Hom and determinant difference zero. The main-summand application has positive rank explicitly.
+* No condition `ell > n` is needed. No factorial is inverted in a residue ring.
+* Absolute simplicity is substantive. A residual representation with multiplicities can have a larger socle of intertwiners, and the coefficient-free length conclusion can fail.
+
+## 2. The source's additive-character dual is a free quotient module
+
+`SelmerData.lean:59–68` defines `conjDualHom` with target `CharacterModule ((O/a)^n)`, i.e. the additive character module with values in `Q/Z`. One must not silently replace this by an integral lattice dual using an unspecified perfect integral polarization.
+
+For the coefficient rings used here, `A=O/(pi^e)` is a finite principal local ring. Its additive-character module is a free `A`-module of rank one, noncanonically. Here is a direct proof. Choose an additive character `chi` nonzero on some element of the socle `pi^(e-1) A` (characters separate points). The `A`-linear map
+
+\[
+ A\longrightarrow\operatorname{Char}(A),\qquad
+ a\longmapsto (x\mapsto\chi(ax))
+\]
+
+is injective. Its kernel is an ideal; any nonzero ideal contains the socle, which would force `chi` to vanish on the socle. The two finite groups have the same cardinality, so the map is an isomorphism. Consequently `Char(A^n)` is free of rank `n`.
+
+With such a basis, the target action in `conjDualHom` has matrix
+
+\[
+ \sigma(g)=\chi_\ell(g^c)\,\rho((g^c)^{-1})^{\mathsf T}.
+\]
+
+Changing the chosen rank-one character generator changes coordinates, not the determinant. The determinant argument therefore applies uniformly to every `a`, with no different, discriminant, or polarization loss. A self-duality of `rho` as an integral lattice is not required.
+
+The existing code has `card_hom_QZ` and character-quotient adapters in `SelmerData.lean:654–670`; these may be useful in formalizing this adapter, although the old torsion-length estimate itself becomes dispensable.
+
+## 3. The determinant identity has the claimed exponent
+
+Let `tau = (t - 1) + 1`, with subtraction in the natural numbers, so `tau=max(t,1)`. Let `c(g)` denote the cyclotomic character in `O`. The exact trace relation is `MainSummands.lean:60–66`:
+
+\[
+ \operatorname{tr}\rho(g^c)
+ = c(g)^{-(t-1)}\operatorname{tr}\rho(g^{-1}).
+\]
+
+Apply it to `g^{-m}` for every nonnegative integer `m`. It gives
+
+\[
+ \operatorname{tr}\bigl(\rho((g^c)^{-1})^m\bigr)
+ = \operatorname{tr}\bigl((c(g)^{t-1}\rho(g))^m\bigr).
+\]
+
+Over the characteristic-zero field `PadicAlgCl ell`, equality of all power traces gives equality of characteristic polynomials. Existing `Lib/General/LinearAlgebra/Eigenvalues.lean:77–97`, `charpoly_eq_mul_of_trace_pow_add`, applies with the finite extra set empty. Transport the resulting determinant equality back to `O` by its injective embedding. This is exact characteristic-zero reasoning, not division by `n!` modulo `pi^e`.
+
+The cyclotomic character is invariant under conjugation (`Lib/ClassField/Global/CMSplittingCharacters.lean:775–776`). Therefore
+
+\[
+ \begin{aligned}
+ \det\sigma(g)
+ &=c(g)^n\det\rho((g^c)^{-1})\\
+ &=c(g)^{n((t-1)+1)}\det\rho(g).
+ \end{aligned}
+\]
+
+Writing `d=n tau`, the determinant discrepancy is
+
+\[
+ \det\rho(g)-\det\sigma(g)
+ =(1-c(g)^d)\det\rho(g).
+\]
+
+Since `rho(g)` is invertible, its determinant is a unit. Thus the generic theorem gives
+
+\[
+ \operatorname{length}\operatorname{conjDualHom}(a)
+ \le v(1-c(g)^d),
+\]
+
+uniformly in nonzero `a`, and hence the same bound for the supremum `congruenceTerm`.
+
+This also explains why determinant, rather than trace, is the right invariant here: the trace of an ordinary Frobenius matrix may vanish, whereas its determinant is always a unit.
+
+## 4. An ordinary Frobenius replaces the specially scalar Frobenius power
+
+Use `AttachedRepresentations.lean:242` (`exists_chosen_notMem_placesDividing`) to obtain a chosen degree-one place `v` above a level prime `p_l`, away from `ell`. Choose any arithmetic Frobenius lift `g` at `v`. Then `c(g)=p_l`.
+
+The exact construction is already present in `FirstOrder/DenominatorBound.lean:102–108`: it obtains `v`, `IsFrob`, then applies `hphi.cyclotomicChar_eq`. Thus this step introduces no new global prime-existence theorem. It does not require `rho` to be unramified at `v`; the determinant identity holds for every `g`, and only the cyclotomic character is evaluated at the Frobenius lift.
+
+The current proof has `c(g)=p_l^n` and insists that `rho(g)` be scalar. The new proof takes `c(g)=p_l` and places the rank inside the determinant exponent. In both proofs the final integer is exactly
+
+\[
+ d=n((t-1)+1),\qquad 1\le d\le D.r\,D.t.
+\]
+
+The existing rank/exponent argument `MainSummands.lean:164–167` and divisibility bound `AttachedRepresentations.lean:196–216` are unchanged. We obtain
+
+\[
+ O.\operatorname{normLength}(\operatorname{congruenceTerm}(\ell,\rho))
+ \le v_\ell(D.\operatorname{chosenGroupOrder}).
+\]
+
+The old conclusion has an extra factor `n`. With the current local-term estimate retained, the Selmer-datum bound improves from
+
+\[
+ (4f+3)n\,v_\ell(G)
+ \quad\text{to}\quad
+ ((4f+2)n+1)\,v_\ell(G),\qquad G=D.\operatorname{chosenGroupOrder}.
+\]
+
+The existing larger downstream `twistError` can be retained by monotonicity, avoiding a broad constants refactor. If one elects to propagate the improved constant through direct sums, the added `1` is per main summand, not automatically one per whole direct sum. No stronger aggregate improvement is claimed here.
+
+## 5. Exact dependency cone
+
+The counts in this table are inclusive physical line counts at the pinned commit, including documentation/comments where specified. They identify reviewed source regions; they are not net savings estimates. Most rows require shorter replacement statements or new generic lemmas.
+
+| Source file | Lines / physical count | Effect |
+|---|---:|---|
+| `New/Congruences/Selmer/SelmerData.lean` | 630–715 / 86 | Replace the old scalar evaluation and torsion-length global-bound path. Five helper/theorem blocks in this range have no other direct consumers; variable declarations at 672–674 remain relevant. New intertwiner and character-dual lemmas replace this material. |
+| `New/Congruences/Selmer/MainSummands.lean` | 146–176 / 31 | Replace the scalar-witness global bound by the determinant/Frobenius bound. |
+| same | 95–100 / 6 | `isUnit_of_eq_smul_one` has no remaining consumer after replacing the global bound; ordinary invertible-matrix determinant is a unit directly. |
+| same | 302–307 / 6 | Use `hrow.span_eq_top`; do not unpack `g,l,alpha,h_cyc,hg`. This is a local rewrite, not six lines of guaranteed savings. |
+| `New/Congruences/GaloisRepresentations/SelmerHypotheses.lean` | 451–456 / 6 | Remove the `exists_scalar_cyclotomicChar` field and its documentation. |
+| same | 465–475 / 11 | Remove the combined `eventually_span_eq_top_and_exists_eq_smul_one` lemma. Both callers can use the existing span field directly. |
+| `New/Congruences/FirstOrder/RibetElement.lean` | 178, 184 / 2 touched lines | Replace the combined lemma by `span_eq_top` and remove `.1`. This caller never used the scalar witness. |
+| `New/Congruences/GaloisRepresentations/RowsAndColumnsFromLabels.lean` | 502–532 / 31 | Simplify `eventually_span_eq_top_and_exists_scalar_of_tame_pair` to the span conclusion; drop `h_fix`, the level-prime label used only to report the cyclotomic value, and the scalar/cyclotomic tail. The tame Frobenius conjugation relation stays. |
+| same | 571–575 / 5 | Delete `h_fix`; its only role is the scalar tail of the preceding wrapper. |
+| same | 581–582, 606–607 / 4 touched lines | Adjust wrapper call and span field; remove scalar field assignment. |
+| `Lib/GaloisRep/Pseudocharacter/Pseudorepresentations.lean` | 185–194 / 10 | Delete the scalar-commutation tail. The full-span proof is complete at 183; replace line 184 by the corresponding single conclusion. |
+| same | 79–86 / 8 | The private `commute_map_pow_mul_pow_map_inv_pow` helper becomes unused and can be removed. |
+| same | 101–109 / 9 | The private full-matrix centralizer helper is unused by the old tame-pair path. It can instead be moved/reused for the direct cyclicity proof; do not count it as deleted if reused. |
+| same | 111–128 / 18 touched lines | Simplify theorem documentation/signature to full span; drop `h_fix` and scalar output. Most of this region remains. |
+| `New/Congruences/GaloisRepresentations/RowsAndColumnsFromLabels.lean` | 335–337 / 3 | Remove `IsCommonRootPower.pow_q_pow_card_eq`, whose sole consumption is the now-dead `h_fix`. |
+| same | 385, 388–389, 428, 431 / 5 | Remove the two constructor assignments/proofs for that root-closure field. The other three fields remain. |
+
+### 5.1 Why the last root-closure field is dispensable
+
+The span proof in `Pseudorepresentations.lean` obtains a residual eigenvector, applies powers of the Frobenius matrix to it, and uses the `n` pairwise distinct residual eigenvalues plus a Vandermonde argument. It does not use `R(gamma^(q^n))=R(gamma)` anywhere before the full-span conclusion. That hypothesis enters only to prove the Frobenius `n`-th power commutes with the entire spanning family, hence is scalar. Once the latter conclusion is unnecessary, the exact orbit-closure obligation can disappear while the distinctness obligation remains.
+
+The order-tests proposal explicitly preserves all four `IsCommonRootPower` fields, including `pow_q_pow_card_eq` (`docs/proposals/grh_order_tests_2026-11-27/grh_order_tests/order_tests.tex:628–645`). The present change removes the need for that field at its consumer, so it is additional to, and compatible with, the proposed norm/order-test replacement. Do not claim deletion of the norm/order-test infrastructure: residual eigenvalue distinctness and the high-order inertial scalar still need it.
+
+### 5.2 What definitely remains
+
+1. **Full matrix span / residual absolute simplicity.** This is essential to the new rank-one intertwiner bound as well as other parts of the proof. The Vandermonde/Nakayama proof remains.
+2. **The separate inertial scalar.** `IsMainSummandLike.exists_scalar_inertia` at `SelmerHypotheses.lean:457–461` remains. It supplies `gamma,zeta` with `rho(gamma)=zeta I` and `zeta^2-1` a unit; `MainSummands.lean:308–309` and the `SelmerDatum` fields at 339–347 still use it.
+3. **Scalar conjugate-duality lemma.** `MainSummands.lean:73–93`, `conjGal_inv_eq_smul_one`, remains needed at line 322 to transfer that inertial scalar to its conjugate inverse. Removing the prescribed Frobenius scalar does not remove all scalar arguments.
+4. **Common-root power and order obligations.** `IsCommonRootPower.pow_eq`, `injOn_pow`, and `dvd_of_pow_eq_one` remain: they give the inertial scalar, residual distinctness, and its large order respectively.
+5. **Tame local conditions and local determinant estimates.** The bounds on `det(rho(gamma)-1)` and its conjugate, crystalline local conditions, and all local-term estimates remain.
+6. **Trace conjugate self-duality.** The exact trace relation now also supplies the determinant identity. The existing lattice relation need not be strengthened to an integral perfect pairing.
+7. **Degree-one chosen places, their ordinary Frobenius, and `p_l^d-1` divisibility.** All are existing ingredients and are still used.
+8. **The main-summand structure itself.** It loses one field; this does not remove `IsMainSummandLike`, the entire tame-pair argument, or the large type-selection construction.
+
+## 6. Suggested integration order
+
+1. Prove a generic equal-rank intertwiner determinant-gap lemma over a DVR, preferably with the source's full-span assumption first. Keep the more general socle formulation optional.
+2. Prove the finite-character-dual rank-one adapter and identify the conjugate dual's determinant. Check this uniformly in all nonzero moduli, including unit moduli.
+3. Add the exact determinant identity derived from characteristic-zero power traces; retain the natural-number convention `tau=(t-1)+1` explicitly.
+4. Prove the new global bound using an ordinary Frobenius at an existing chosen place. Preserve the old downstream upper bound initially if desired.
+5. Remove the prescribed-cyclotomic scalar field and simplify both combined-lemma callers. Only then remove the now-dead scalar tail and root-closure field/proofs. A full rebuild and a repeat consumer search should gate any deletion claim.
+
+## 7. Novelty screen
+
+The 32 supplied proposal bundles have been audited separately in `proposal_overlap.md`. No supplied proposal gives the determinant-discrepancy bound for finite intertwiners, removes the `exists_scalar_cyclotomicChar` field, or removes `pow_q_pow_card_eq` by changing the Selmer consumer. Existing uses of “Schur” concern archimedean branching/Gram norms; the polynomial-ring socle discussion concerns a different algebra. Existing root-order proposals preserve the output contract that this change weakens.
+
+This is a novelty statement relative to the supplied proposal corpus, not a literature-priority claim. The algebraic ingredients are standard; the new contribution here is their application to this proof's exact interfaces and the verified dependency cut.

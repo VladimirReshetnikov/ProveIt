@@ -1,0 +1,143 @@
+\section{Recommendation and reading of the proof}\label{sec:overview}
+
+The strongest new simplification found in this review is a change to the
+\emph{global congruence term}. The current proof constructs a Galois element
+whose action on a main summand is scalar and whose cyclotomic character is
+prescribed. The only substantive consumer of this extra property is the
+global congruence estimate. A determinant comparison supplies that estimate
+from an ordinary Frobenius element, using the full matrix-span hypothesis that
+the proof already establishes.
+
+This is more useful than merely replacing one length inequality by a sharper
+one: it removes a field from \code{IsMainSummandLike}, weakens a tame-pair
+criterion, and removes one finite-label certification obligation. The
+residual irreducibility proof and the separate scalar \emph{inertia} element
+remain necessary. Section~\ref{sec:arithmetic} proves the replacement;
+Section~\ref{sec:integration} identifies the exact source edits.
+
+A second, independent change simplifies the analytic support for the classical
+zero-free region. Finite Abel summation of a periodic coefficient sequence
+gives the required growth bound directly. Combined with the already proposed
+short-polynomial quadratic-twist selector, this removes the last explicit
+three-lines argument in the project's proof. The relevant truncation theorem
+and all endpoint details are proved in Section~\ref{sec:analytic}.
+
+\subsection{Scope of the source analysis}
+
+All source claims in this report refer to the fixed revision printed on the
+title page. The supplied guide is useful for the architecture, but its own
+source map is pinned to the older revision
+\nolinkurl{7a5bb1e051e4bad127bafe90abbea19764778e32}. The declaration locations
+and dependency claims here were checked against the newer checkout, not
+copied from the guide's older map.\cite{guide,main,statements}
+
+Here GRH has the scope of the supplied public statements: the hypothesis
+for Dirichlet \(L\)-functions, including imprimitive characters. It is not a
+claim about every conjecture called GRH for more general \(L\)-functions.
+The public half-plane theorem is the essential output; reflection for the
+inverse character gives the critical-line form, and the level-one case gives
+the zeta statement.\cite{statements,main}
+
+This review follows the proof's decisive interfaces, inspects the affected
+analytic and arithmetic arguments, and proves replacement lemmas under the
+actual source hypotheses. It does not independently replay all exported
+proof terms. Consequently the results below are proposed simplifications of
+the supplied proof, with mathematical proofs and a reproducible source audit,
+not a certificate of a new completed Lean build.
+
+\subsection{Where the half power comes from}
+
+The central argument compares two estimates for the \emph{same} covolume,
+corrected by an index. There are three inputs:
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{.15\linewidth}Y@{}}
+\toprule
+Input & Role in the comparison\\
+\midrule
+A: short forms &
+A spanning supply of integral source forms whose normalized lifts are short,
+together with a controlled denominator/index cost.\\
+B: enough forms &
+A small collection of translates fills nearly all of the target dimension,
+so one can select a large independent family of short images.\\
+C: long forms &
+Every independent family that large has a lower bound for its corrected
+logarithmic covolume. Congruence and Selmer estimates contribute to its
+denominator budget.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Write \(D_{\mathrm{tar}}\) for the target dimension, \(q\) for the number of
+selected independent columns, \(H\) for the common main amount, and
+\(\mathcal R\) for the total prime remainder. Let
+\[
+ E_4=fa(\log b)^4,\qquad
+ I=10\log(1+2b^2)\,fa(\log b)^3.
+\]
+The source proves \(q\le D_{\mathrm{tar}}\), \(q\ge D_{\mathrm{tar}}/2\),
+\(H\ge0\), and
+\[
+ D_{\mathrm{tar}}(H-3E_4)
+ \le q(H-m\mathcal R+E_4)+2D_{\mathrm{tar}}I.
+\]
+The common \(H\) cancels using \(qH\le D_{\mathrm{tar}}H\), giving
+\[
+ q\,m\mathcal R\le D_{\mathrm{tar}}(4E_4+2I),
+ \qquad
+ m\mathcal R\le fa(\log b)^5.
+\]
+These are the quantities and comparison in \code{New.star_inequality},
+in \path{New/Reduction/MainInequality.lean}.\cite{inequality}
+
+The exact two-cutoff identity then turns this into a one-sided estimate for
+the centered prime remainder. The chain length is chosen comparable to
+\(\sqrt{x}\); after dividing by \(m\), its inverse supplies the half power.
+Classical estimates at the distant cutoff dispose of the remaining terms.
+A quadratic twist is chosen to prevent cancellation of the pole associated
+with a putative off-line zero. Positivity and the sign of real residues then
+contradict that pole, and the functional equation completes the deduction.
+\cite{guide,criterion,one_sided}
+
+This architecture explains why a loose replacement of the main amount, a
+loss of the nearly full rank, or a characteristic-zero splitting substituted
+for an integral congruence estimate would be dangerous. The proposals here
+preserve those interfaces. The first decreases a component of the existing
+denominator cost; the second strengthens an auxiliary growth estimate while
+retaining its public contract.
+
+\subsection{The two changes at a glance}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}P{.22\linewidth}Y Y@{}}
+\toprule
+ & Current route & Proposed route\\
+\midrule
+Global congruence term &
+Construct a scalar action with a prescribed cyclotomic value; evaluate a
+congruence map at a cyclic vector and pay for \(n\) target coordinates. &
+The entire intertwiner module is cyclic. Its length is bounded by a
+determinant discrepancy at an ordinary Frobenius.\\
+Numerical consequence &
+\(n\,v_\ell(G_D)\). &
+\(v_\ell(G_D)\).\\
+Near-one growth &
+Global linear growth, a moving denominator, an infinite strip, and
+three-lines interpolation. &
+Finite Dirichlet sum at \(X=e^{2l}\), a boundary term, and an absolutely
+convergent bounded-remainder tail.\\
+Numerical consequence &
+\(|\mathrm{regularL}_\chi(s)|\le l^2\) for \(l\ge10^{10}\). &
+\(|\mathrm{regularL}_\chi(s)|\le40l\) already for \(l\ge10\).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The strongest defensible claim of significance is a reduction in
+\emph{hypotheses and proof stages}: an unnecessary Galois certification chain
+and an analytic interpolation stage disappear. A dramatic percentage
+reduction of the whole repository has not been demonstrated. New generic
+finite-module lemmas and cutoff bookkeeping must be counted when measuring
+the resulting formal text.

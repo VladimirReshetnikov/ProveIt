@@ -1,0 +1,135 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[left=.94in,right=.94in,top=.89in,bottom=.86in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,xcolor,fancyhdr,enumitem}
+\usepackage[colorlinks=true,linkcolor=teal!65!black,urlcolor=teal!65!black]{hyperref}
+\definecolor{ink}{HTML}{173641}
+\definecolor{accent}{HTML}{176A66}
+\definecolor{soft}{HTML}{EDF5F3}
+\definecolor{dim}{HTML}{516366}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{dim}Dirichlet GRH \enspace/\enspace Spanning sieve}
+\fancyhead[R]{\small\sffamily\color{dim}Compact-quotient sampling}
+\fancyfoot[R]{\small\sffamily\color{dim}\thepage}
+\setlength{\headsep}{.25in}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{2em}\raggedbottom
+\setlist{nosep,leftmargin=1.35em}
+\newcommand{\head}[1]{\vspace{4pt}{\large\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\subh}[1]{\vspace{2pt}{\sffamily\bfseries\color{accent}#1}\par}
+\newcommand{\base}{https://github.com/VladimirReshetnikov/ProveIt/blob/6e1b236f34f7840c014fac93343746acfa69223b/Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\leaf}[3]{\href{\base/Lean/grh/src/#1.lean\#L#2}{#3}}
+\newcommand{\gs}[2]{\leaf{New/Spanning/MainTerm/GlobalSieve}{#1}{#2}}
+\newcommand{\sa}[2]{\leaf{Lib/Adelic/Adeles/StrongApproximation}{#1}{#2}}
+\newcommand{\srcpath}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\ord}{\mathcal O}
+\newcommand{\A}{\mathbb A}
+\newcommand{\vol}{\operatorname{vol}}
+\hypersetup{pdftitle={One-sided Poisson sampling on the compact quotient},pdfsubject={A proof simplification for the spanning sieve in Dirichlet GRH}}
+\begin{document}
+{\small\sffamily\bfseries\color{accent} COMPANION NOTE}\par
+{\LARGE\sffamily\bfseries\color{ink}One-sided Poisson sampling\\[2pt]on the compact quotient}\par
+The spanning argument bounds a nonnegative density at finitely many rational points by the absolute values of its Fourier coefficients. The Lean source proves a sampling inequality on the adeles and then extends each test function from a product of completions to use it. The following theorem applies directly to that product. Its proof reconstructs one finite measure on a compact quotient.\par
+\head{1. Sampling from an absolutely convergent Fourier series}
+Let $G$ be a second-countable locally compact Hausdorff abelian group with Haar measure $dx$, $\Gamma$ a discrete cocompact subgroup, $q:G\to K=G/\Gamma$ the quotient map and $dk$ Haar probability on $K$. Normalize the covolume $V$ by
+\[
+ \int_G f\,dx=V\int_K\sum_{\gamma\in\Gamma} f(u+\gamma)\,dk(qu)
+ \qquad(f\ge0).
+\]
+Let $F\ge0$ be integrable and lower semicontinuous at $x_0+t$ for each $t$ in a finite subset $T_0\subset\Gamma$. Suppose $\mathcal X$ is a point-separating group of distinct continuous characters of $K$ such that
+\[
+ a_\chi=\int_G\overline{\chi(qx)}F(x)\,dx,\qquad
+ \sum_{\chi\in\mathcal X}|a_\chi|<\infty .
+\]
+\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{2pt}
+\[
+ V\sum_{t\in T_0}F(x_0+t)
+ \ \le\ \sum_{\chi\in\mathcal X}a_\chi\chi(qx_0)
+ \ \le\ \sum_{\chi\in\mathcal X}|a_\chi|.
+\]
+\vspace{-5pt}}}
+\subh{Proof}
+The finite measure $\mu=q_*(F\,dx)$ has coefficients $a_\chi$. Their absolute sum gives uniform convergence of $g(k)=\sum_\chi a_\chi\chi(k)$. Orthogonality gives $g\,dk$ and $\mu$ the same Fourier coefficients. The linear span of the characters is a conjugation-stable algebra dense in $C(K)$ by Stone--Weierstrass. Equality of integrals on that span extends to all of $C(K)$, hence $\mu=g\,dk$. Positivity and full support of Haar measure make $g$ real and nonnegative everywhere. The source already proves the required \leaf{Lib/General/Analysis/FourierTransforms}{68}{character-density lemma}.
+
+Fix $m<\sum_{t\in T_0}F(x_0+t)$ and $\eta>0$. Choose a relatively compact open neighborhood $U$ of zero on which $q$ is injective, where $\sum_t F(x_0+t+u)>m$ and $g(q(x_0+u))<g(qx_0)+\eta$. Discreteness, lower semicontinuity at the finitely many sample points and continuity of $g$ give these properties. The preimage of $q(x_0+U)$ contains the disjoint sets $x_0+t+U$. Unfolding $1_{x_0+U}$ gives $dk(q(x_0+U))=\vol(U)/V$. Consequently
+\[
+ m\vol(U)\le \mu(q(x_0+U))\le (g(qx_0)+\eta)\vol(U)/V.
+\]
+Cancel $0<\vol(U)<\infty$, let $m$ increase to the finite sum and $\eta$ decrease to zero. The upper bound on $g(qx_0)$ follows by the triangle inequality.\hfill$\square$
+\newpage
+\head{2. The quotient and its Haar normalization}
+Fix the CM field $E$, its complex embeddings $\Phi_v$ (one per infinite place), a finite set $T$ of finite places, and positive scales $r_v$. The source's test function lives on
+\[
+        G=E_\infty\times\prod_{w\in T} E_w,\qquad
+        E_\infty=\prod_{v\mid\infty}\mathbb C.
+\]
+In the adeles $\A_E$ let $B$ be the open additive subgroup of elements integral at every finite $w\notin T$. Define $p_r:B\to G$ by multiplying the infinite components by $r_v$ and retaining the finite components in $T$. It is an open surjection. Its compact kernel $H$ has zero coordinates at infinity and in $T$, and coordinate set $\ord_w$ at each remaining place. Write
+\[
+ L=E\cap B=\ord_{E,T},\qquad
+ \Gamma_r=p_r(L)=
+ \left\{\big((r_v\Phi_v(t))_v,(t)_w\big): t\in\ord_{E,T}\right\}.
+\]
+The field embeds injectively at infinity, so $p_r|_L$ is injective. The subgroup $\Gamma_r$ is discrete. Take a neighborhood of zero with integral components in $T$ and with rescaled infinite coordinates of modulus less than one, i.e. $|x_v/r_v|<1$ for all $v$. A lattice point there comes from an algebraic integer; if it were nonzero its absolute field norm would be a positive integer less than one.
+
+Every finite adele differs from a field element by an integral finite adele. Thus $E+B=\A_E$, and the open quotient maps identify
+\[
+                 B/L\simeq \A_E/E,\qquad
+                 K=G/\Gamma_r\simeq \A_E/(E+H).
+\]
+In particular $K$ is compact. The two inputs appear in the source as \leaf{Lib/Adelic/Adeles/Basic}{784}{additive approximation} and the \leaf{Lib/Adelic/Adeles/AdditiveCharacter}{433}{covolume-one adelic lattice}.
+
+\subh{Computing the constant}
+Write $da$ for the source's covolume-one measure on $\A_E$, and $dg$ for its product measure on $G$. The \gs{202}{existing scaling calculation} gives
+\[
+       (p_r)_*(da|_B)=c\,dg,\qquad
+       c=\frac{\vol(\widehat{\ord}_E)}{\prod_{v\mid\infty}r_v^2}.
+\]
+The exponent two is the real dimension of each complex component. Give $K_0=\A_E/E$ Haar probability $dk_0$. Let $f$ be nonnegative and measurable on $G$. Extend $f\circ p_r$ by zero from $B$ for this normalization calculation. Unfold over $E$ using $\A_E/E$ and choose a representative $a\in B$ of each coset. The surviving translates are exactly $a+L$. Therefore
+\[
+ c\int_G f\,dg=\int_{B/L}\sum_{l\in L}f(p_r(a+l))\,dk_0(a+L).
+\]
+The integrand descends through the compact group $H$, whose image in $B/L$ is isomorphic to $H$ because $H\cap L=0$. Haar probability on $B/L$ pushes to Haar probability on $K$. The sum becomes the sum over $\Gamma_r$. Comparison with the definition on page~1 gives $V=c^{-1}$ for the lattice $\Gamma_r$ in $dg$.
+\newpage
+\head{3. Matching the Fourier bound in the sieve}
+Let $\delta$ be the filling's generator of the different. The \sa{375}{adelic dual family} consists of the characters $[a]\mapsto\psi((y/\delta)a)$ indexed by $y\in E$, for the standard global additive character $\psi$. Those that descend to $K$ are exactly the ones trivial on $H$. At an off-$T$ place the local character with the different removed has conductor $\ord_w$. Requiring triviality on $H$ is therefore precisely $y\in\ord_{E,T}$. This uses the \leaf{New/Spanning/Unfolding/BesselLevelStructure}{572}{self-duality of the integral subgroup} and \leaf{Lib/Adelic/Adeles/SemilocalProducts}{221}{the description of the off-$T$ component}.
+
+These surviving characters span a dense subspace of $C(K)$. Pull a continuous function back to $K_0$, approximate it uniformly by trigonometric polynomials there, and average the approximation over $H$ with Haar probability. Averaging fixes the function. Each character nontrivial on $H$ has zero average, and a character trivial there is fixed. Uniform approximation is preserved, as required for the sampling lemma.
+
+Define the frequency with the source's transform sign by
+\[
+   \xi_y=\left(
+   \left(\frac{2\pi i\,\Phi_v(y)}{\Phi_v(\delta)r_v}\right)_{v\mid\infty},
+                    (y)_ {w\in T}\right).
+\]
+For $x=p_r(a)$ and $y\in\ord_{E,T}$, the \gs{242}{source's character calculation} identifies $\psi(-(y/\delta)a)$ with its function \texttt{globalChar} at $\xi_y x$. Here the minus sign supplies the conjugation in the coefficient definition on page~1. All components of $\xi_y$ are units if $y\ne0$. The coefficient at $y=0$ is $\int_G F\,dg$.
+
+The sieve supplies $M\ge0$, $|a_y|\le M\beta(\xi_y)$ for $y\ne0$, and $\sum_{y\in Y}\beta(\xi_y)\le\varepsilon$ for every finite set of nonzero $T$-integers. Hence the sum of absolute coefficients is at most $\int_G F\,dg+M\varepsilon$. Apply the lemma with $x_0=0$ to any finite set $P\subset\ord_{E,T}$ at whose images the density is lower semicontinuous. It gives
+\[
+ \sum_{t\in P} F(p_r(t))\le
+    \frac{\vol(\widehat{\ord}_E)}{\prod_{v\mid\infty}r_v^2}
+            \left(\int_G F\,dg+M\varepsilon\right).
+\]
+This is precisely the \gs{416}{local sampling inequality}. In the \gs{620}{density recursion} its input $F$ is the real part of the entry density. The source proves its positivity and integrability, obtains the coefficient bound from the local sieve system, and verifies lower semicontinuity at each sample. Its \gs{641}{application of the inequality} can use the displayed estimate with the existing values of $M$, $\beta$ and $\varepsilon$.
+
+\subh{Why the pointwise inequality is sharp}
+On $\mathbb R/\mathbb Z$, start with $F(x)=(1-|x|)_+$ on $\mathbb R$ and change its value at zero to zero. The resulting function is lower semicontinuous. Every integer sample vanishes, yet its Fourier coefficients at the integers are $a_0=1$, $a_n=0$ for $n\ne0$. Indeed, the triangular hat is the autocorrelation of a unit interval, and changing a single value preserves its integrals. The reconstructed density is identically one. This exhibits strict inequality at the sampled point. Raising $F(0)$ to two instead shows why an assumption on the chosen representative at the sample points is necessary.
+\newpage
+\head{4. Source changes and verification}
+All links below use ProveIt revision
+\href{https://github.com/VladimirReshetnikov/ProveIt/commit/6e1b236f34f7840c014fac93343746acfa69223b}{\texttt{6e1b236f34f7840c014fac93343746acfa69223b}}. The first change works on its own. The second uses the quotient computation on pages~2--3 to apply the new lemma directly at the place where the sieve needs it.
+
+\begin{tabularx}{\linewidth}{@{}p{.24\linewidth}Xr@{}}\toprule
+\textbf{Source interval} & \textbf{Content replaced} & \textbf{Lines}\\\midrule
+\shortstack[l]{\sa{536}{StrongApproximation}\\[-1pt]\small 536--695} & Four declarations for the full-adele sampling proof, including its smoothing identity and two bounds involving the auxiliary bump. & 160\\[3pt]
+\shortstack[l]{\gs{265}{GlobalSieve}\\[-1pt]\small 265--481} & Support of the transformed extension, the test-function extension and its lemmas, and the specialized sampling proof. & 217\\\midrule
+Total & Physical source lines in the two disjoint intervals. & 377\\\bottomrule
+\end{tabularx}
+
+The counts include comments, statements and whitespace. The public theorem at \sa{661}{line~661} can be kept as the case $G=\A_E$, $V=1$, and the specialized \gs{416}{theorem at line~416} can retain its signature. Across the 803 Lean source files in the inspected snapshot, the latter has one direct use in a proof, at \gs{641}{line~641}. The new formalization needs the reconstruction of a finite measure on a compact quotient, the Haar calculation on an injective open chart, and the semilocal lattice and character identifications. These are paper proofs. The 377 lines quantify the existing implementation touched by the proposal; the net reduction and elaboration cost require a Lean implementation and rebuild.
+
+\subh{Relation to existing proposals}
+Two existing proposals shorten the separate count of the Fourier frequencies in the same file. That count supplies the bound on $\sum\beta$ used on page~3. Either implementation is compatible with this replacement. Other uses of Poisson summation in the existing collection concern Dirichlet polynomials in the quadratic-twist selector. The proposal here changes the compact-quotient sampling inequality used in the spanning sieve. See the \href{\base/docs/proposals/grh_finite_grids/report.tex}{finite-grid proposal}, the \href{\base/docs/proposals/grh-fourier-frames/fourier-frames.tex}{Fourier-frame proposal}, and the \href{\base/docs/proposals/proof_simplifications/fourier.tex}{twist-completion argument}.
+
+\subh{Exact checks}
+The companion script \texttt{check\_sampling.py} uses rational arithmetic and characters valued in $\{1,-1\}$. It constructs finite vector spaces over $\mathbb F_2$ with subspaces $E+B=A$ and $H\subseteq B$, $H\cap E=0$. It tests the quotient $G=B/H$ with $\Gamma$ the image of $E\cap B$. Scaling the counting measure on $G$ checks the direction of the covolume factor, including the scales $2/3$ and $7/5$. The script checks reconstruction on every coset, upper bounds for partial sampling, and exact cancellation of characters nontrivial on $H$. All 729 cases pass. In 486 cases the signed estimate improves strictly on the triangle-inequality bound in some coset. These group computations check normalizations; the locally compact result follows from the proof on pages~1--3.
+\end{document}

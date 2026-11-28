@@ -1,0 +1,81 @@
+\section{Comparison with the existing proposals}\label{sec:audit}
+
+The exclusion corpus is the supplied \path{docs/proposals} directory at
+the audited revision: 32 top-level proposal bundles. The text manifest
+contains 54 TeX files, 70 Markdown files and 56 text files, totaling
+1,788,451 bytes. It records each path, size, SHA-256 and Git blob hash.
+The audit used the directory inventory, principal reports and their
+section structure, README descriptions, source-target searches, and
+focused full-text comparisons of candidate mechanisms. It does not
+claim line-by-line verification of every existing proposal or a
+literature-wide priority search.\cite{proposals}
+
+The two proposed replacements were checked both by theorem name and by
+mechanism. A matching word alone is insufficient: for example, the
+existing Schur argument for an archimedean branching map is different
+from the cyclicity of a finite congruence-Hom module. Conversely, a
+different name does not make a proposal new if it supplies the same
+mathematical replacement.
+
+\subsection{Closest overlaps and the remaining difference}
+
+{\small
+\begin{longtable}{@{}P{.32\linewidth}P{.62\linewidth}@{}}
+\toprule
+Existing proposal family & Why the present change is additional\\
+\midrule
+\endfirsthead
+\toprule Existing proposal family & Why the present change is additional\\ \midrule
+\endhead
+\bottomrule
+\endfoot
+Primitive-label order tests &
+Explicitly preserves all four common-root-power output fields. The
+determinant estimate makes the exact root-closure field unnecessary
+at its only consumer. The other label conditions remain.\\[4pt]
+Ribet module duality, lattice duality and relative Fitting bounds &
+Concern finite relation/evaluation modules in the first-order
+denominator argument. They do not bound the Selmer global
+conjugate-dual Hom by a determinant discrepancy or remove the
+prescribed-cyclotomic scalar field.\\[4pt]
+Schur/Gram-adjoint branching estimates &
+Concern complex representation-theoretic branching and normalization.
+They do not give the integral cyclicity statement or the global
+congruence estimate used here.\\[4pt]
+Short-polynomial and character-sum twist selectors &
+Replace the auxiliary quadratic-twist zero selector. The Abel estimate
+here replaces a different near-one growth input, with different
+quantifiers, truncation scale and consumer.\\[4pt]
+Perron replacement for the distant cutoff &
+Retains the classical narrow zero-free-region input. The present
+analytic change simplifies the growth estimate used for that input.\\[4pt]
+Real samples and nearest poles &
+Replaces the final positivity/Landau step. It does not replace the
+growth bound in \path{LFunctionGrowth.lean}.\\
+\end{longtable}
+}
+
+\subsection{Complete bundle inventory}
+
+The following table records the mechanisms excluded from the search for a
+new proposal. The more detailed comparisons and candidate search results
+are included in the archive's audit directory. These are summaries of
+the supplied proposals, not additional recommendations by this report.
+
+\input{sections/proposal_inventory}
+
+\subsection{Scope of the originality statement}
+
+No inspected proposal supplies either the determinant-discrepancy
+replacement of \path{congruenceTerm} and its hypothesis removal, or the
+direct bounded-periodic-remainder replacement of
+\path{norm_regularL_le_sq}. That is the novelty claim made here.
+Integral Schur arguments, finite character duality and Abel summation
+are classical ingredients; no claim of mathematical priority for those
+ingredients is intended.
+
+Some tempting broader suggestions were excluded because they are already
+present, including exterior-power height methods, determinant-first
+assembly, deterministic exchange sweeps, sparse/cofinal cutoff selection,
+and more targeted quadratic-twist selectors. The recommendations in this
+report remain distinct even if those suggestions are implemented.

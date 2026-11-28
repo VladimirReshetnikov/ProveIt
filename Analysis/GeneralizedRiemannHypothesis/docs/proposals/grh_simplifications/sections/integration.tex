@@ -1,0 +1,185 @@
+\section{How to integrate the changes and realize the simplification}
+\label{sec:integration}
+
+\subsection{First remove the need for the special witness}
+
+The recommended arithmetic implementation order is important. Prove the
+replacement estimate first, then weaken the structure and remove the
+unconsumed certification branch. Removing a witness from its definition
+before replacing its consumer would obscure the mathematical reason for
+the change.
+
+\begin{enumerate}
+\item Put Theorem~\ref{thm:integral-intertwiners} in a general finite-module
+or matrix-algebra module. Under the existing full integral-span assumption,
+the minimum-entry-valuation proof avoids introducing a module
+classification theorem. Reuse the existing scalar-centralizer lemma after
+moving it out of its private, application-specific location.
+\item Prove Lemma~\ref{lem:arith-character-dual} for the finite quotients of
+the coefficient rings, and identify the conjugate-dual action in those
+coordinates. Treat unit moduli separately. This step must be explicit;
+residual dimension alone is not freeness of the full quotient module.
+\item Derive the determinant relation from the existing trace relation
+over the characteristic-zero coefficient field. Preserve the natural-number
+exponent \(d=n((t-1)+1)\).
+\item Replace \path{normLength_congruenceTerm_le} by the ordinary-Frobenius
+argument. Its inputs become the main-summand hypotheses, a lattice, and
+full matrix span. It no longer needs \(g,\alpha\), scalar action, or a
+prescribed cyclotomic value.
+\item Initially retain the old numerical bound for \(\beta_T\) by
+monotonicity. This separates elimination of the witness from optional
+changes to constants in downstream twisting and direct-sum budgets.
+\item Remove the now-unnecessary field and follow the dependency chain in
+Table~\ref{tab:arith-migration}. Rebuild the affected modules and their
+consumers before reporting measured source or timing savings.
+\end{enumerate}
+
+There is no need to assume an integral perfect self-duality pairing. The
+trace relation and finite additive-character dual are the exact inputs
+present in the source. Likewise, the ordinary Frobenius used to evaluate
+the cyclotomic character does not require the representation itself to be
+unramified at that place.
+
+\subsection{The checked arithmetic dependency chain}
+
+Table~\ref{tab:arith-migration} uses abbreviated filenames; the bibliography
+and \path{audit/source_map.tsv} give complete paths and immutable links.
+All line ranges are for the pinned revision. The longer text audit in
+\path{audit/dependency_review.txt} records additional surrounding declarations.
+
+{\small
+\begin{longtable}{@{}P{.28\linewidth}P{.13\linewidth}P{.53\linewidth}@{}}
+\caption{Arithmetic migration: what becomes unnecessary and why}
+\label{tab:arith-migration}\\
+\toprule
+Source & Lines & Action and reason\\
+\midrule
+\endfirsthead
+\toprule Source & Lines & Action and reason\\ \midrule
+\endhead
+\bottomrule
+\endfoot
+\path{SelmerData.lean} & 630--715 &
+Replace the old scalar-evaluation length argument with the finite-intertwiner
+bound and character-dual adapter. New generic lemmas replace this material;
+the region is not a net-saving count.\\[4pt]
+\path{MainSummands.lean} & 146--176 &
+Replace the global estimate by the determinant discrepancy at ordinary
+Frobenius. The scalar-unit helper at 95--100 loses its only consumer.\\[4pt]
+\path{MainSummands.lean} & 302--307 &
+Use \path{hrow.span_eq_top} and stop unpacking the prescribed scalar
+witness. The local terms and inertial scalar construction continue.\\[4pt]
+\path{SelmerHypotheses.lean} & 451--456 &
+Remove \path{exists_scalar_cyclotomicChar} from
+\path{IsMainSummandLike}.\\[4pt]
+\path{SelmerHypotheses.lean} & 465--475 &
+Remove the combined span-and-scalar theorem; its two callers need only
+the span field after the global estimate changes.\\[4pt]
+\path{RibetElement.lean} & 178, 184 &
+Replace the combined theorem by \path{span_eq_top} and remove the
+first-projection suffix. This argument already consumes only span.\\[4pt]
+\path{RowsAndColumnsFromLabels.lean} & 502--532 &
+Return only span from the tame-pair wrapper. Drop the exact root-closure
+input \path{h_fix} and the scalar/cyclotomic conclusion. Keep the
+tame Frobenius conjugation relation.\\[4pt]
+\path{RowsAndColumnsFromLabels.lean} & 571--575 &
+Delete the proof of \path{h_fix}; its only purpose is the scalar tail of
+the wrapper. Update the wrapper call and structure construction nearby.\\[4pt]
+\path{Pseudorepresentations.lean} & 117--194 &
+The full-span proof is already complete at line 183. Drop
+\path{h_fix} from the signature and the scalar conclusion at 185--194.
+The eigenvector, Vandermonde and integral-span argument remains.\\[4pt]
+\path{Pseudorepresentations.lean} & 79--86; 101--109 &
+The scalar-only commutation helper becomes unused. Move and reuse the
+general centralizer lemma for the new proof; do not count that lemma
+as a deletion.\\[4pt]
+\path{RowsAndColumnsFromLabels.lean} & 335--337 &
+Remove \path{IsCommonRootPower.pow_q_pow_card_eq}; its only consumer is
+the removed \path{h_fix}. Remove its constructor assignments and proofs
+at 385, 388--389, 428 and 431.\\
+\end{longtable}
+}
+
+The distinction between the two scalar elements is essential.
+The field \path{exists_scalar_inertia} remains. It supplies the element
+\(\gamma\) and scalar \(\zeta\) with \(\zeta^2-1\) a unit used by the Selmer
+datum. The lemma \path{conjGal_inv_eq_smul_one} also remains, because it
+transfers that inertial action to the conjugate inverse at
+\path{MainSummands.lean:322}. The proposed deletion concerns only the
+separate scalar element with a \emph{prescribed cyclotomic value}.
+\cite{hypotheses,main_summands}
+
+Similarly, three fields of \path{IsCommonRootPower} remain:
+\path{pow_eq}, \path{injOn_pow}, and \path{dvd_of_pow_eq_one}. They provide
+the high-order inertial scalar, residual eigenvalue distinctness, and the
+required order divisibility. Only the exact root-closure field is discarded.
+The full type-selection and congruence construction is not eliminated.
+\cite{rows,pseudorep}
+
+\subsection{Why this is additional to the current label proposals}
+
+The existing order-tests proposal replaces primitive-polynomial tests while
+explicitly preserving all four output fields of
+\path{IsCommonRootPower}. Its integration table includes a proof of
+\path{pow_q_pow_card_eq}. The present change removes the \emph{consumer's
+need} for that field, rather than giving another way to prove it.
+Consequently it remains useful after the order-tests proposal is
+implemented. It does not duplicate that proposal's finite-field density or
+norm/order arguments.\cite{order_tests}
+
+The same distinction applies to the earlier Ribet/Fitting proposals.
+Those improve the handling of first-order relation modules and their
+determinants. The module here is the global conjugate-dual equivariant Hom
+module inside the Selmer loss; changing it removes a hypothesis from the
+main-summand interface upstream of those constructions. The exact
+declaration and mathematical mechanism are both different.
+\cite{proposals,selmer}
+
+\subsection{Integrating the analytic change}
+
+Start by exposing the identity that the current proof of
+\path{norm_regularL_le_linear} proves internally. Split its bounded-remainder
+integral at a real \(X\ge1\), prove the finite Abel identity once, and then
+specialize to \(X=e^{2l}\). The finite cutoff is real, so the proof must use
+\(\lfloor X\rfloor\) in the sum; rounding \(X\) silently would introduce
+unnecessary endpoint work.
+
+Prove a new \(40l\) value theorem, then prove the existing
+\path{norm_regularL_le_sq} statement as its immediate weaker corollary.
+Keep the current derivative theorem and Cauchy argument initially. This
+preserves all zero-free-region consumers while removing the moving
+denominator and strip interpolation. The two target ranges, 211--276
+and 294--362, total 135 inclusive physical lines, counting documentation
+and a separating blank line; the new truncation proof must be included
+in any eventual net count.\cite{growth,zfr}
+
+The existing twist-selector proposal and this change can be integrated
+independently. Only after both are present is it correct to say that neither
+of the two explicit three-lines calls remains. This does not assert that
+three-lines is absent transitively from Mathlib, or that broad imports have
+been pruned.
+
+\subsection{Acceptance criteria for a formal implementation}
+
+The supplied \path{LEAN_IMPLEMENTATION_PLAN.txt} distinguishes new proposed
+lemma names from existing declarations. It is an implementation specification,
+not an uncompiled file containing placeholder proofs. A completed patch
+should establish the following concrete outcomes:
+
+\begin{itemize}
+\item The new global bound uses no prescribed-cyclotomic scalar witness,
+and the old public Selmer budget still follows.
+\item The main-summand structure loses that field; both combined-theorem
+callers and the unique root-closure consumer have been updated.
+\item The separate inertial scalar and all local terms remain valid.
+\item The old analytic value and derivative contracts elaborate with the
+replacement proofs; finite cutoff and \(s=1\) are handled explicitly.
+\item The package's normal build and exported-theorem/axiom checks pass.
+Report net lines and timing only from that completed integration, including
+every new generic helper.
+\end{itemize}
+
+If the immediate priority is the smallest isolated implementation, the
+analytic replacement or the scalar-annihilator corollary can be done first.
+If the priority is reducing assumptions and certification obligations, the
+determinant version is the main recommendation.

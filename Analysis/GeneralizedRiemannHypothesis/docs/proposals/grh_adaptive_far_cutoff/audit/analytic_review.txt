@@ -1,0 +1,165 @@
+# Adversarial review: fixed-rate Gamma selection of the distant cutoff
+
+## Verdict and novelty boundary
+
+The fixed-rate Gamma argument is correct and is a cleaner flagship proof than the independent Gaussian route. Its substantive new proposal is the **existential signed far-cutoff interface**, not the Gamma kernel itself. The current source Tauberian theorem explicitly already represents a Taylor coefficient as a Gamma mean. The new argument fixes a small rate, increases the shape, and accepts any good point in the wide admissible window; this eliminates the demand for a universal pointwise PNT error bound and hence its growing zero-free-region input at this consumer.
+
+No report or future section among the 32 audited current bundles supplies this application. Existing Gaussian moments average over auxiliary twists, existing near-cutoff averages use reciprocal convexity and the arithmetic determinant, and existing distant Perron proves an absolute pointwise bound from a quantitative zero-free region.
+
+## Exact lemma
+
+Let f be continuous and real on `[0,infinity)`, with
+
+`|f(v)| <= C(1+v)`.
+
+Let its Laplace transform `F(z)=integral_0^infinity f(v)exp(-zv)dv` for Re z>0 extend holomorphically to a neighborhood of 0. Then there are constants A>0, c>0, V0 such that for every V>=V0 some w in `[V,2V]` satisfies
+
+`f(w) <= A(1+V)exp(-cV)`.
+
+For two fixed functions f_Q,f_1 satisfying the hypotheses, there is a uniform version for `f=f_Q-rf_1`, r>=0:
+
+`f_Q(w)-r f_1(w) <= A(1+r)(1+V)exp(-cV)`.
+
+The constants a,c,V0 can be chosen independently of r. The parameter r must be fixed while w is selected; it may depend on V.
+
+## 1. Cauchy estimate for the normalized mean
+
+Choose a>0 so that F is holomorphic on a neighborhood of the closed disk centered at a of radius 2a. This is possible from local holomorphy at 0: if the available disk is `|z|<R`, take `3a<R`. Let B bound |F| on the disk.
+
+For every nonnegative integer n, define
+
+`k_(n,a)(v)=a^(n+1) v^n exp(-av)/n!`.
+
+Its integral is one. Differentiating the Laplace transform under the integral gives the exact sign and normalization
+
+`integral f(v)k_(n,a)(v)dv = (-1)^n a^(n+1) F^(n)(a)/n!`.
+
+Cauchy's derivative bound is `|F^(n)(a)|<=n! B/(2a)^n`, so
+
+`|integral f k_(n,a)| <= a B 2^(-n)`.
+
+No approximation to f at the mean is used. The positivity of the density is preserved independently of the sign of f.
+
+## 2. Shape selection and exact tilted tail bounds
+
+Set `n=floor(3aV/2)` and `N=n+1`. Then
+
+`3aV/2 < N <= 3aV/2+1`.
+
+For the left tail v<=V, use
+
+`exp(-av) <= exp(aV/2) exp(-(3a/2)v)`.
+
+The elementary Gamma integral and first moment give the weighted bound
+
+`integral_0^V (1+v) k_(n,a)(v)dv`
+
+`<= exp(aV/2)(2/3)^N [1+2N/(3a)]`
+
+`<= [1+V+2/(3a)] exp(-alpha*aV)`,
+
+where
+
+`alpha=(3/2)log(3/2)-1/2 > 0`.
+
+For the right tail v>=2V, use
+
+`exp(-av) <= exp(-aV/2) exp(-(3a/4)v)`.
+
+It follows that
+
+`integral_(2V)^infinity (1+v) k_(n,a)(v)dv`
+
+`<= exp(-aV/2)(4/3)^N [1+4N/(3a)]`
+
+`<= (4/3)[1+2V+4/(3a)] exp(-beta*aV)`,
+
+where
+
+`beta=1/2-(3/2)log(4/3) > 0`.
+
+The positivity follows from the strict elementary inequalities `log(3/2)>1/3` and `log(4/3)<1/3`; the first is the integral of 1/t on [1,3/2], and the second is log(1+x)<x at x=1/3. Numerically alpha is approximately 0.10819766 and beta approximately 0.06847689, but no numerical approximation is needed in the proof.
+
+Thus both weighted tails are at most `D_a(1+V)exp(-a min(alpha,beta)V)`.
+
+The unweighted tails have the same bounds without the bracketed first-moment factors. Hence the mass m of the density on `[V,2V]` tends to 1, and eventually m>=1/2. An explicit sufficient lower threshold is
+
+`V >= log(14/3)/(a min(alpha,beta))`,
+
+because the sum of the unweighted tails is at most `(7/3)exp(-a min(alpha,beta)V)`.
+
+The normalized mean also decays exponentially in V:
+
+`aB 2^(-n) <= 2aB exp(-(3/2)a(log 2)V)`.
+
+A final rate can therefore be taken to be
+
+`c=a min(alpha,beta,(3/2)log2)>0`.
+
+## 3. Select the point without losing the sign
+
+Let w be a minimizer of f on the compact interval `[V,2V]`. By positivity,
+
+`m f(w) <= integral_[V,2V] f k`
+
+`<= |integral_[0,infinity) f k| + integral_outside |f| k`.
+
+Insert the mean bound, the polynomial-growth constant C, the weighted tail bounds, and m>=1/2. This proves the claimed upper bound. The same proof works with a minimizer replaced by an elementary positive-measure contradiction if the Lean interface avoids a chosen argmin.
+
+For the signed combination, choose a common local disk and constants for f_Q and f_1. Growth and Cauchy constants become at most `(1+r)` times the maximum of the two fixed constants. No selection parameter or local radius needs to depend on r.
+
+The exact arithmetic sign is the one required:
+
+`rem/a_arith = |B|[R_Q(x)-R_Q(x1)] + |A|R_1(x1)`
+
+implies
+
+`R_Q(x) = rem/(a_arith|B|) + R_Q(x1) - rR_1(x1)`.
+
+Thus the selected upper bound applies directly. It is not legitimate to replace the negative term by an upper bound for R_1 alone.
+
+## 4. Source reuse: two necessary adapters
+
+The existing file `src/Lib/Analytic/PrimeNumberTheorem/Tauberian.lean` contains:
+
+* `iteratedDeriv_transform`, around lines 36–81, under the growth assumption `|R(v)|<=C exp(v)` and the domain Re(s)>2.
+* `integrableOn_and_integral_pow_mul_exp_neg_mul`, around lines 83–93, valid at every positive rate H.
+* Subsequent Gamma quadratic localization and pointwise Tauberian machinery.
+
+The moment integral can be reused unchanged. **The derivative theorem cannot be applied literally at s=1+a for small a**, because its stated domain is too narrow. A short exponential-tilt wrapper repairs this without changing its proof:
+
+Set b=a/2,
+
+`g(v)=exp((1-b)v)f(v)`, `Psi(s)=F(s-2+b)`.
+
+Linear growth implies `|g(v)|<=C_b exp(v)`, since `(1+v)exp(-bv)` is bounded. For Re(s)>2 the transform identity for Psi has the source's exact form. Apply `iteratedDeriv_transform` at `s0=2+b`. Then
+
+`Psi^(n)(s0)=F^(n)(a)`
+
+by translation invariance of iterated derivatives, and the integrand becomes `(-v)^n f(v)exp(-av)`. This is the required identity. An alternative is a direct polynomial-growth generalization of the source lemma, changing the half-plane to Re(s)>1.
+
+A separate adapter concerns `integral_primeRemainder`: the current source states this identity only for Re(s)>2. The local-rate argument needs its continuation to Re(s)>1. Polynomial/linear growth makes the Laplace integral analytic there; the regularized L-expression is also holomorphic there by ordinary Euler-product nonvanishing. The identity theorem extends the existing equality. A direct termwise proof on Re(s)>1 is another option. Neither route uses the quantitative PNT conclusion.
+
+These adapters are routine, but should be explicitly included in any implementation plan and net size measurement.
+
+## 5. Growth and source accounting
+
+The source's `New/Reduction/Zeros/PrimeNumberTheorem.lean` contains elementary count-error and local Lipschitz lemmas before its quantitative PNT conclusion. The logarithmic Lipschitz estimate is
+
+`|R(exp v)-R(exp u)| <= 26(v-u)` for `0<=u<=v<=u+1`.
+
+Telescoping gives linear growth on the whole half-line. Retaining or extracting this elementary portion is legitimate; citing the eventual PNT bound for growth would be circular.
+
+Alternatively, a direct elementary quadratic-growth bound suffices if one uses the same argument with second Gamma moments. More generally, degree-p polynomial growth changes the prefactor to `(1+V)^p` and uses the finitely many explicit moments of orders n through n+p; no new analytic idea is needed.
+
+Consequently the gross 239-line fixed-modulus PNT module and 378-line Tauberian module are not automatically 617 deleted lines. Gamma moment/derivative helpers, elementary growth, and any other retained callers need to be counted. The candidate removes the pointwise localization and growing-region consumer, and replaces them by fixed-rate tail selection plus the stated adapters.
+
+## 6. Counterchecks and limitations
+
+* `f(v)=1` gives F(z)=1/z, which fails local holomorphy. Its normalized Gamma mean is exactly 1. This is a negative control for centering/removability.
+* `f(v)=exp(-mu v)`, mu>0, gives the exact mean `(a/(a+mu))^(n+1)`, consistent with the estimate when the Cauchy disk fits.
+* `f(v)=cos(t v)` gives the exact mean `Re((a/(a-it))^(n+1))`; its magnitude decreases geometrically although f itself does not tend to zero. This confirms that the result is existential, not a pointwise error theorem.
+* The local radius and constants may depend on the fixed modulus and fixed auxiliary quadratic prime. This is compatible with choosing that prime before the near cutoff tends to infinity.
+* The new lemma does not make a numerically effective threshold available unless the local analytic data are quantified; the arithmetic theorem needs only eventual existence.
+* The ratio r cannot vary with the candidate point w within the average. The arithmetic construction must choose r first. The arithmetic agent reports that its constructor tail permits the necessary W choice.
+* The independent Gaussian proof remains a useful verification route, but need not appear in the principal report or source port.

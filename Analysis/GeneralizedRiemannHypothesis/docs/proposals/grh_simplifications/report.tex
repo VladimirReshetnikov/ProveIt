@@ -1,0 +1,117 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage{microtype}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,
+  urlcolor=blue!45!black,pdfborder={0 0 0}]{hyperref}
+\usepackage{bookmark}
+\hypersetup{
+  pdftitle={A determinant obstruction and a direct Abel estimate},
+  pdfauthor={ChatGPT},
+  pdfsubject={Source-specific simplifications of the supplied Dirichlet-GRH proof}}
+\definecolor{ink}{HTML}{172A3A}
+\definecolor{accent}{HTML}{245B78}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\len}{\operatorname{length}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\cyc}{\operatorname{cyc}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\commit}{692a43ef4e7941ecea85df9c591ce2532eea1b97}
+\newcommand{\sourcebase}{https://github.com/VladimirReshetnikov/ProveIt/blob/692a43ef4e7941ecea85df9c591ce2532eea1b97/Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\src}[2]{\href{\sourcebase/Lean/grh/src/#1}{#2}}
+\newcommand{\docsrc}[2]{\href{\sourcebase/docs/#1}{#2}}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\setlist{itemsep=3pt,topsep=5pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\color{accent}Two simplifications of the supplied GRH proof}
+\rhead{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{\fancyhf{}\cfoot{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\begin{document}
+\begin{titlepage}
+\vspace*{11mm}
+{\color{accent}\large SOURCE ANALYSIS AND SIMPLIFICATION PROPOSAL\par}
+\vspace{9mm}
+{\color{ink}\Huge\bfseries A determinant obstruction\\[3pt]
+and a direct Abel estimate\par}
+\vspace{8mm}
+{\LARGE Two complementary simplifications of\\
+the supplied Dirichlet-GRH proof\par}
+\vspace{13mm}
+{\large Source review and implementation proposal\par}
+{\large 27 November 2026\par}
+\vspace{10mm}
+\begin{minipage}{0.94\linewidth}
+\textbf{Recommendation.}
+Use integral Schur rigidity to bound a congruence-Hom module by a determinant
+discrepancy. This removes the requirement for a scalar Galois element with
+prescribed cyclotomic character from the main-summand interface and its
+certification chain. Independently, truncate the existing bounded-remainder
+Mellin formula to replace the near-one three-lines estimate by direct Abel
+summation.
+\medskip
+
+\textbf{What is established here.}
+Complete mathematical proofs of both replacements, a source-level dependency
+audit, a comparison with all 32 current proposal bundles, and exact executable
+checks. The arithmetic bound improves from \(n\,v_\ell(G_D)\) to \(v_\ell(G_D)\).
+The analytic value bound improves from \(l^2\) to \(40l\) in the relevant region.
+\medskip
+
+\textbf{What has not been measured.}
+No Lean implementation or full kernel rebuild is claimed. Net source-line
+savings and build-time changes require integration. The simplifications concern
+two specific parts of the supplied proof, not a replacement of its entire
+arithmetic construction.
+\end{minipage}
+\vfill
+{\small Audited ProveIt revision:\par
+\nolinkurl{692a43ef4e7941ecea85df9c591ce2532eea1b97}\par
+Lean toolchain specified by the source: v4.35.0.\par
+Mathlib revision: \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}.}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+\input{sections/overview}
+\input{sections/arithmetic}
+\input{sections/analytic}
+\input{sections/integration}
+\appendix
+\input{sections/audit}
+\input{sections/verification}
+\input{sections/references}
+\end{document}

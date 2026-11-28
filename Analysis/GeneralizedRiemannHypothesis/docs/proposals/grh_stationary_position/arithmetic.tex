@@ -1,0 +1,83 @@
+\section{A scalar witness for the odd Selmer bound}
+\label{sec:scalar-witness}
+
+The bound for the odd part of the Selmer calculation uses one integer at every coefficient prime. Its construction is in \src{Lib/Cyclotomic/Voronoi}{393}{the Voronoi module}. The caller in \src{Lib/Cyclotomic/OddSha}{645}{the odd-component estimate} passes this integer into the length bound used by
+\src{New/Congruences/FirstOrder/TraceRelations}{75}{the first-order trace relations}.
+Two substitutions give the same public theorem
+\texttt{exists\_isStickelbergerBound}. The resulting integer is an explicit divisor of the one in the source. 
+
+Write $N\ge1$, $e\ge1$, $d=e+1$, $G=(\mathbb Z/N\mathbb Z)^\times$, $n=|G|$, and take $a$ in $[0,N-1]$ as the representative of a residue. A character is extended by zero off the units. First put
+\[
+ \beta_a=(d+1)!N^d B_d(a/N),\qquad M=(d+1)!N^d d!.
+\]
+The first replacement supplies both integrality of $\beta_a$ and the precise divisibility required by the next theorem.
+
+\paragraph{One interpolation lemma.}
+If $F\in\mathbb Q[U]$ has degree at most $D$ and $F(0),\ldots,F(D)$ are integers, then $D!F\in\mathbb Z[U]$. In the Lagrange formula the denominator of the $j$th basis polynomial is
+$(-1)^{D-j}j!(D-j)!$, which divides $D!$. Apply this to
+\[
+ F_a(U)=\frac{N^d}{d+1}\bigl(B_{d+1}(a/N+U)-B_{d+1}(a/N)\bigr).
+\]
+The Bernoulli difference equation telescopes to $F_a(u)=\sum_{i<u}(a+Ni)^d$ for every $u\ge0$. Hence $Q_a=(d+1)!F_a$ belongs to $\mathbb Z[U]$. Its constant coefficient is zero and its linear coefficient is $\beta_a$. The identity $Q_a(U)=U\beta_a+U^2 R_a(U)$ for some integral $R_a$ proves, including $u=0$,
+\[
+ u^2\;\bigm|\; (d+1)!\sum_{i<u}(a+Ni)^d-u\beta_a .
+\]
+This replaces the specialized Bernoulli-number denominator induction and the integer step-$N$ antiderivative at lines 44--132. The congruence
+\texttt{voronoi\_congruence\_bernoulli} at line 250 still applies with its original normalization.
+
+\paragraph{The correct-parity polynomial.}
+Let $H$ consist of the complex characters $\chi$ of $G$ with $\chi(-1)=(-1)^d$. Form
+\[
+ \mu_\chi=\sum_{a\in G}\chi(a)\beta_a,\quad
+ P(T)=\prod_{\chi\in H}(T-\mu_\chi),\quad C=P(0).
+\]
+All coefficients of $P$ are algebraic integers in $\mathbb Q(\zeta_{\exp G})$. Its Galois group permutes $H$ and fixes each $\beta_a$, so $P\in\mathbb Z[T]$. The source's nonvanishing theorem at lines 195--205 gives $C\ne0$. If $H$ is empty, the formula gives $P=1$, $C=1$.
+
+The public statement allows a character $\psi$ valued in \emph{any} characteristic-zero domain $O$. Its values on $G$ generate a finite subgroup of $\operatorname{Frac}(O)^\times$, hence a cyclic group with a generator $\omega$ of some order $r$. The ring $\mathbb Z[\omega]$ embeds in $\mathbb C$ by sending $\omega$ to a primitive complex $r$th root. Indeed the minimal polynomial over $\mathbb Q$ of $\omega$ is $\Phi_r$ by cyclotomic irreducibility. This argument only embeds the ring of values. For a $\psi$ of the specified parity it carries $\mu=\sum_a\psi(a)\beta_a$ to a root of $P$. Thus $P(\mu)=0$ already in $O$. The fixed integer polynomial
+\[
+        R(T)=-\frac{P(T)-P(0)}{T}
+\]
+gives the integral identity $\mu R(\mu)=C$.
+
+\newpage\subsection*{Divisibility for every coefficient prime}
+Put
+\[
+ A=\prod_{c\in\{1+N,1+2N\}}(c^e-1)(c^d-1),\qquad X=A|C|.
+\]
+For each prime $\ell$, at least one choice of $c$ in the product is prime to $\ell$, since the two choices are coprime. Both are $1\pmod N$. Both ordinary factors divide $X$. This proves the first clause of \texttt{IsStickelbergerBound}. For the second, take any $c\equiv1\pmod N$ and a correct-parity $\psi$. As $1+2N$ is odd, both $((1+2N)^e-1)$ and $((1+2N)^d-1)$ are even. Set $u=(A/2)\operatorname{sgn}(C)R(\mu)$, so $2u\mu=X$. The retained Voronoi congruence implies for every $m\ge1$ coprime to $c$ that
+\[
+ (c^d-1)X\equiv
+  2w\sum_{a=0}^{Nm-1}
+       \left\lfloor\frac{ca}{Nm}\right\rfloor a^e\psi(a)\pmod{mO},
+ \qquad
+ w=u(d+1)!\,dNc^e .
+\]
+The same $w$ works at every $m$.
+
+For the height, $|B_j(x)|\le j!$ on $[0,1]$. For $j\ge1$, the integral of $B_j$ there is zero, so it has a zero on the interval. Integrate $B'_j=jB_{j-1}$ from that zero and induct, starting at $B_0=1$. It follows that $|\mu_\chi|\le nM$. Using
+$n^n\le (2n)!/n!=\binom{2n}{n}n!\le 4^n n!$ gives
+\[
+ |C|\le(nM)^{|H|}\le n!(4M)^n .
+\]
+The bound in the existing size wrapper at lines 370--382 permits $n!(64M)^n$. We obtain the original $X\le2^{(N+e+3)^6}$ directly. Furthermore the matrix $T$ in the original construction has eigenvalue $2\mu_\chi$ on $H$ and eigenvalue $2(-1)^e$ on its complement, using the parity vanishing at lines 153--165. Multiplying the eigenvalues in the complete character basis gives
+\[ \boxed{\ |\det T|=2^{n}|C|,\qquad X_{\mathrm{old}}=2^{\varphi(N)}X.\ }\] With the same elementary factor $A$, the new integer is exactly $2^{-\varphi(N)}$ times the old one. One can further replace $A$ by the least common multiple of its two factors $(c^e-1)(c^d-1)$. This least common multiple remains even and meets both divisibility requirements.
+
+\paragraph{What the factor measures.}
+The ratio above compares the particular integer witnesses at fixed $N,e$. The public theorem asks only for the existence of a sufficiently small common multiple. Its later use in the odd Selmer bound may therefore keep the same coarse numerical ceiling. The gain that matters for the proof is the removal of the wrong-parity eigenvalues before forming the product. At $N=1,2$ it still gives the same factor of $2$ and allows $P=1$ when the character set is empty.
+
+\paragraph{A numerical witness.}
+For $N=5$ and $e=1$ the four unit residues give
+$(\beta_1,\beta_2,\beta_3,\beta_4)=(1,-11,-11,1)$. The trivial and quadratic characters are the even ones, and their sums are $-20$ and $24$. Thus $P(T)=(T+20)(T-24)$ and $|C|=480$. The original determinant has absolute value $2^4\cdot480=7{,}680$. With $A=210{,}000$, the new witness is $100{,}800{,}000$.
+
+\newpage\subsection*{An integral matrix for the implementation}
+In a Lean port one can instead define $P$ over $\mathbb Z$ from the start. Put $s=(-1)^d$ and, for $N>2$, choose representatives for the pairs $\{a,-a\}$ in $G$. Over any commutative ring $R$ these representatives give free coordinates on $V_s(R)=\{v:G\to R\mid v(-a)=sv(a)\}$. Consider the integral operator
+\[
+ (Bv)(a)=\sum_{b\in G}\beta_{b/a}v(b).
+\]
+It preserves $V_s$ by the substitution $b\mapsto-b$. Its matrix on the chosen representatives has entries $\beta_{b/a}+s\beta_{-b/a}$. These integer entries act after scalar extension to every $O$. A character of the specified parity is an eigenvector of $B$ with eigenvalue $\mu$. Over $\mathbb C$ the correct-parity characters form a basis of $V_s(\mathbb C)$ by finite character orthogonality. Thus the characteristic polynomial of this integer matrix is exactly $P$. Over $O$, Cayley--Hamilton applied to the eigenvector $\psi$ and evaluated at $1\in G$ gives $P(\mu)=0$, since $\psi(1)=1$. Mathlib's \texttt{Polynomial.IsRoot.dvd\_coeff\_zero} immediately yields $\mu\mid C$ in $O$. If $N=1,2$, the unit group is trivial. Use its one-dimensional representation for $s=1$ and the empty product for $s=-1$, when no admissible character exists in characteristic zero. This version avoids extending scalars to cyclotomic fields in the formal proof.
+
+\paragraph{Scope and checks.}
+The scalar proof replaces the custom convolution matrix, adjugate argument, parity correction and Fourier bound at lines 285--350 and inside 393--459. The signed-matrix implementation keeps a smaller convolution matrix and uses its characteristic polynomial. The companion \texttt{ArithmeticIntegers.lean} checks the factorial interpolation theorem, including the exact integer denominators at all equally spaced nodes, and the characteristic-polynomial divisibility for an eigenvector with a coordinate equal to one over any commutative ring. The latter proof invokes Mathlib's determinant-vanishing criterion. Connecting the interpolant to the Bernoulli sums, constructing $P$ and its nonvanishing in either model, and verifying the global size wrapper remain formalization work. The general interpolation lemma itself has a nontrivial Lean implementation, so net source savings require an integrated build. The supplied script independently tests the integer polynomial, character product, exact old determinant ratio, and the final congruence with one explicit $w$ at several moduli.
+
+\paragraph{Relation to earlier packages.}
+The Newton and torsion-specialization proposals vary a twisting character to obtain small Selmer groups. In this appendix $N,e$ are already fixed, and the integer has to work for every coefficient prime and every character of the specified parity. The coefficient-contraction proposal simplifies a finite expansion on the last path. The change here supplies an input to the odd-component theorem before the traces of the first-order argument are estimated.
