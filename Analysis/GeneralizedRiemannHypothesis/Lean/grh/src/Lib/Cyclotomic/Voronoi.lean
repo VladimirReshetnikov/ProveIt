@@ -350,20 +350,6 @@ lemma abs_bernoulliFun_lt (he_ne : e ≠ 0) {x : ℝ} (hx : x ∈ Set.Icc 0 1) :
       nlinarith [pi_le_four, pi_pos]
 
 omit [NeZero N] in
-/-- For a prime `l`, one of `c = 1 + N` and `c = 1 + 2 N` is prime to `l`. This `c` is `≡ 1 mod N`,
-and `(c ^ e - 1) (c ^ (e + 1) - 1)` divides, for every `Y`,
-`((1 + N) ^ e - 1) ((1 + N) ^ (e + 1) - 1) ((1 + 2 N) ^ e - 1) ((1 + 2 N) ^ (e + 1) - 1) Y`. -/
-lemma exists_modEq_one_coprime_dvd_of_prime {l : ℕ} (hl : l.Prime) (Y : ℕ) :
-    ∃ c : ℕ, c ≡ 1 [MOD N] ∧ l.Coprime c ∧ (c ^ e - 1) * (c ^ (e + 1) - 1) ∣
-      ((1 + N) ^ e - 1) * ((1 + N) ^ (e + 1) - 1) *
-        (((1 + N + N) ^ e - 1) * ((1 + N + N) ^ (e + 1) - 1) * Y) := by
-  -- `l` does not divide both `1 + N` and `1 + 2 N`.
-  obtain hl_cop | hl_dvd := coprime_or_dvd_of_prime hl (1 + N)
-  · exact ⟨1 + N, add_modEq_right, hl_cop, dvd_mul_right _ _⟩
-  · have h_cop : l.Coprime (1 + N + N) := .of_dvd_left hl_dvd (by simp)
-    exact ⟨1 + N + N, by simp, h_cop, .mul_left (dvd_mul_right _ _) _⟩
-
-omit [NeZero N] in
 /-- The size bound for `X`. If `d ≤ (φ N)! (64 M) ^ φ N`, where
 `M = (e + 2)! Nᵉ⁺¹ (e + 1)!`, then
 `((1 + N)ᵉ - 1) ((1 + N)ᵉ⁺¹ - 1) ((1 + 2 N)ᵉ - 1) ((1 + 2 N)ᵉ⁺¹ - 1) d ≤ 2 ^ (N + e + 3) ^ 6`. -/
@@ -392,9 +378,9 @@ at negative integers; no ℓ-adic L-function appears, and the interpolation form
 asserted. -/
 lemma exists_isStickelbergerBound (he : e ≠ 0) :
     ∃ X ≠ (0 : ℕ), X ≤ 2 ^ (N + e + 3) ^ 6 ∧ IsStickelbergerBound N e X := by
-  -- Let `b t = (e + 2)! N ^ (e + 1) B_{e+1}(t / N)`, an integer. `X` is the product of the two
+  -- Let `b t = (e + 2)! N ^ (e + 1) B_{e+1}(t / N)`, an integer. `X` is the least common multiple of the two
   -- possible factors of the first clause and of `|det T|`, where the integer matrix `T` has one
-  -- eigenvalue `∑ ψ t * g t = 2 ∑ ψ t * b t + (-1) ^ e + ψ (-1)` for each character `ψ` mod `N`.
+  -- eigenvalue `∑ ψ t * g t = ∑ ψ t * b t + (-1) ^ e + ψ (-1)` for each character `ψ` mod `N`.
   have hN : N ≠ 0 := ne N
   obtain ⟨b, hb_rat⟩ : ∃ b : ℕ → ℤ, ∀ t : ℕ,
       (b t : ℚ) = (e + 2)! * N ^ (e + 1) * (Polynomial.bernoulli (e + 1)).eval ((t : ℚ) / N) := by
@@ -408,54 +394,67 @@ lemma exists_isStickelbergerBound (he : e ≠ 0) :
     rw [map_mul, ← aeval_algebraMap_apply_eq_algebraMap_eval] at h_cast
     simpa using h_cast
   let g (t : ZMod N) : ℤ :=
-    2 * b t.val + (if t = 1 then (-1) ^ e else 0) + if t = -1 then 1 else 0
+    b t.val + (if t = 1 then (-1) ^ e else 0) + if t = -1 then 1 else 0
   let T : Matrix (ZMod N)ˣ (ZMod N)ˣ ℤ := of fun s t ↦ g (t / s).val
   -- No complex eigenvalue is zero: the sum `∑ χ t * b t`, a nonzero multiple of `L(χ, -e)`,
   -- vanishes exactly when `χ (-1) = (-1) ^ e`, that is, when `(-1) ^ e + χ (-1)` is `±2`, not `0`.
   have h_eigen_ne (χ : DirichletCharacter ℂ N) : ∑ t, χ t * g t ≠ 0 := by
-    have h_value : ∑ t, χ t * g t = 2 * ∑ t : ZMod N, χ t * b t.val + ((-1) ^ e + χ (-1)) := by
-      simp [g, mul_add, sum_add_distrib, mul_sum, mul_left_comm, add_assoc]
+    have h_value : ∑ t, χ t * g t = ∑ t : ZMod N, χ t * b t.val + ((-1) ^ e + χ (-1)) := by
+      simp [g, mul_add, sum_add_distrib, add_assoc]
     obtain hχ | hχ : χ (-1) = -(-1) ^ e ∨ χ (-1) = (-1) ^ e := by
       grind [even_or_odd χ, neg_one_pow_eq_ite, Even.eval_neg, Odd.eval_neg]
     · simpa [h_value, hχ] using sum_mul_bernoulli_ne_zero N e χ he hχ b hb_rat
     · have h_zero : χ.LFunction (-e) = 0 := (LFunction_neg_nat_eq_zero_iff N e χ he).mpr hχ
       simp [h_value, sum_mul_bernoulli_eq_neg_mul_LFunction N e χ he b hb_rat, h_zero, hχ,
         ← two_mul]
-  let X : ℕ := ((1 + N) ^ e - 1) * ((1 + N) ^ (e + 1) - 1) *
-    (((1 + N + N) ^ e - 1) * ((1 + N + N) ^ (e + 1) - 1) * T.det.natAbs)
-  refine ⟨X, ?_, ?_, fun {l} hl ↦ ?_, fun {c} hc_mod O _ _ _ χ hχ ↦ ?_⟩
-  · simpa [X, tsub_eq_zero_iff_le, add_assoc, hN, he] using det_ne_zero_of_forall_sum_mul_ne_zero N
-      g h_eigen_ne
+  let A (c : ℕ) := (c ^ e - 1) * (c ^ (e + 1) - 1)
+  let X := (A (1 + N)).lcm ((A (1 + N + N)).lcm T.det.natAbs)
+  have h_det : T.det.natAbs ≠ 0 := by simpa using det_ne_zero_of_forall_sum_mul_ne_zero N g h_eigen_ne
+  have h₁ : A (1 + N) ≠ 0 := by simp [A, tsub_eq_zero_iff_le, hN, he]
+  have h₂ : A (1 + N + N) ≠ 0 := by simp [A, tsub_eq_zero_iff_le, add_assoc, hN, he]
+  refine ⟨X, Nat.lcm_ne_zero h₁ (Nat.lcm_ne_zero h₂ h_det), ?_, fun {l} hl ↦ ?_,
+    fun {c} hc_mod O _ _ _ χ hχ ↦ ?_⟩
   · have hb_lt (t : ℕ) (ht : t ≤ N) : |b t| < M * 17 := by
       have h_bound : |bernoulliFun (e + 1) (t / N)| < (e + 1)! * 17 :=
         abs_bernoulliFun_lt e he ⟨by positivity, div_le_one_of_le₀ (mod_cast ht) (by positivity)⟩
       simpa [← Int.cast_lt (R := ℝ), M, hb ℝ, abs_mul, mul_assoc, bernoulliFun] using
         mul_lt_mul_of_pos_left h_bound (by positivity : (0 : ℝ) < (e + 2)! * N ^ (e + 1))
-    -- The entries of `T` are at most `34 M + 2 ≤ 64 M`.
+    -- The entries of `T` are at most `17 M + 2 ≤ 64 M`.
     have h_entry (s t : (ZMod N)ˣ) : |T s t| ≤ M * 2 ^ 6 := by
       simp only [T, of_apply]
       grind [val_le, neg_one_pow_eq_ite]
+    apply (Nat.lcm_le_mul h₁.bot_lt (Nat.lcm_ne_zero h₂ h_det).bot_lt).trans
+    apply (Nat.mul_le_mul_left _ (Nat.lcm_le_mul h₂.bot_lt h_det.bot_lt)).trans
     refine mul_sub_one_mul_le_two_pow_of_le N e ?_
     simpa [← Int.ofNat_le, M] using T.det_le (abv := .abs) h_entry
-  · exact exists_modEq_one_coprime_dvd_of_prime N e hl T.det.natAbs
+  · obtain hc | hl_dvd := coprime_or_dvd_of_prime hl (1 + N)
+    · exact ⟨1 + N, add_modEq_right, hc, Nat.dvd_lcm_left _ _⟩
+    · exact ⟨1 + N + N, by simp, .of_dvd_left hl_dvd (by simp),
+        (Nat.dvd_lcm_left _ _).trans (Nat.dvd_lcm_right _ _)⟩
   -- The eigenvalue divides `det T` (apply the adjugate), hence `X`.
   have h_eigen : T.map (↑) *ᵥ (fun t ↦ χ t.val) = (∑ t, χ t * g t) • fun t ↦ χ t.val :=
     mulVec_mulChar_eq_sum_smul N g O χ
   have h_adj := congr_arg (adjugate (T.map (↑)) *ᵥ ·) h_eigen
   have h_dvd : ∑ t, χ t * g t ∣ (T.det : O) := ⟨_, by
     simpa [adjugate_mul, mulVec_smul, ← Int.cast_det, smul_mulVec] using congr_fun h_adj 1⟩
-  obtain ⟨u, hu⟩ : ∑ t, χ t * g t ∣ (X : O) :=
-    h_dvd.trans (by simp [X, ← mul_assoc, ← sign_mul_self])
-  -- By the parity `hχ` the eigenvalue is `2 ∑ χ t * b t`; apply Voronoi's congruence.
-  have h_parity : ∑ t, χ t * g t = 2 * ∑ t : ZMod N, χ t * b t.val := by
-    simp [g, mul_add, sum_add_distrib, hχ, mul_sum, mul_left_comm]
-  refine ⟨u * ((e + 2)! * (e + 1) * N * c ^ e), fun m _ hm ↦ ?_⟩
+  obtain ⟨u, hu⟩ : ∑ t, χ t * g t ∣ (X : O) := by
+    have hdvd : T.det.natAbs ∣ X := (Nat.dvd_lcm_right _ _).trans (Nat.dvd_lcm_right _ _)
+    have h : (T.det : ℤ) ∣ (T.det.natAbs : ℤ) := Int.dvd_natAbs.mpr dvd_rfl
+    refine h_dvd.trans ((map_dvd (Int.castRingHom O) h).trans ?_)
+    simpa using map_dvd (Nat.castRingHom O) hdvd
+  -- By the parity `hχ` the eigenvalue is `∑ χ t * b t`; apply Voronoi's congruence.
+  have h_parity : ∑ t, χ t * g t = ∑ t : ZMod N, χ t * b t.val := by
+    simp [g, mul_add, sum_add_distrib, hχ]
+  -- The factorial supplies the factor of two required by the Stickelberger congruence.
+  obtain ⟨k, hk⟩ : 2 ∣ (e + 2)! := Nat.dvd_factorial (by decide) (by omega)
+  refine ⟨u * (k * (e + 1) * N * c ^ e), fun m _ hm ↦ ?_⟩
   obtain ⟨v, hv⟩ : (m : O) ∣
       (e + 2)! * (e + 1) * N * c ^ e * ∑ a ∈ range (N * m), ↑(c * a / (N * m)) * (a ^ e * χ a) -
         (c ^ (e + 1) - 1) * ∑ a : ZMod N, χ a * b a.val :=
     voronoi_congruence_bernoulli N e χ hm hc_mod b hb_rat
-  refine ⟨-2 * u * v, ?_⟩
+  refine ⟨-u * v, ?_⟩
   rw [hu, h_parity]
-  linear_combination -2 * u * hv
+  rw [hk, Nat.cast_mul, Nat.cast_ofNat] at hv
+  linear_combination -u * hv
 
 end New.OddPart

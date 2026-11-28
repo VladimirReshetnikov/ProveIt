@@ -697,7 +697,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 ### Cyclotomic: Cyclotomic fields
 
-- `Lib/Cyclotomic/Voronoi` (324): A small nonzero integer in all Stickelberger ideals via Voronoi's congruence
+- `Lib/Cyclotomic/Voronoi` (327): A small nonzero integer in all Stickelberger ideals via Voronoi's congruence
 - `Lib/Cyclotomic/Stickelberger` (261): A weak form of Stickelberger's theorem for Gauss sums, and a family of Jacobi-type quotients
 - `Lib/Cyclotomic/OddSha` (427): Detecting unramified cocycles and a uniform bound for a model of the odd part of Ш. Its head has an overview of the theory.
 
