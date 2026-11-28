@@ -214,8 +214,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/RemainingTerms/Discriminants` (520): Discriminants of lattices and sums over sublattices
 - `New/Spanning/RemainingTerms/OrbitSize` (272): Near terms in the filling theorem: the bound for an orbit, the tail and the open-cell term
 - `New/Spanning/RemainingTerms/Data` (61): The data of a term and of a pair of terms
-- `New/Spanning/RemainingTerms/OrthogonalLifts` (354): Orthogonal lifts and the two isotropic lists of a link
-- `New/Spanning/RemainingTerms/LinkLattice` (626): The lattice of a link
+- `New/Spanning/RemainingTerms/OrthogonalLifts` (319): Orthogonal lifts and the two isotropic lists of a link
+- `New/Spanning/RemainingTerms/LinkLattice` (518): The lattice of a link
 - `New/Spanning/RemainingTerms/FrameParts` (464): The part in `X₀` of a frame, moves, and lifts of a lattice
 - `New/Spanning/RemainingTerms/FramesOverLattice` (424): Counting frames over a lattice of small discriminant
 - `New/Spanning/RemainingTerms/LatticesOfCorank` (573): Sums over lattices of given corank and small discriminant
@@ -923,7 +923,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/General/NumberTheory/SUnitsAndClassNumber` (157): Principal ideal powers, S-units and a class number bound
 - `Lib/General/NumberTheory/CMFields` (115): Criteria for CM fields
 - `Lib/General/NumberTheory/CoefficientRings` (119): Coefficient rings of ℓ-adic lattices, and length versus cardinality of modules
-- `Lib/General/NumberTheory/LatticeCovolumes` (528): Lattice indices, primitive matrices, Jacobi's identity and covolumes of fundamental domains
+- `Lib/General/NumberTheory/LatticeCovolumes` (650): Lattice indices, primitive matrices, Jacobi's identity and covolumes of fundamental domains
 - `Lib/General/NumberTheory/PadicLimitsValuation` (202): Algebraicity from ℓ-adic bounds, roots of unity as limits, and the ℓ-adic valuation
 - `Lib/General/NumberTheory/GaussValuation` (325): The Gauss valuation of a polynomial over the ring of integers of ℚ̄_ℓ
 - `Lib/General/NumberTheory/LargeResidueField` (33): Coefficient rings with a large residue field

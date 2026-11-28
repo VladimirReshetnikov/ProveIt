@@ -10,8 +10,8 @@ over the columns of `(0 | v)`, whose first columns form a basis of `I`. It prove
 exist and that they are isometric to `v` for `S.linkMetric` after a correction by their products
 with `z` and `γ z`. It then adjoins two vectors `z'`, `z''` of norm `N` and computes the
 discriminant of the isotropic lists `(e_a, z + z')` and `(γ e_a, γ z + z'')`, `a < j`. It also
-shows that `torsionIndex k` divides the index of the classes of the `e_a` and `k e_a` in the
-integral vectors of their span, for finite-adelic `k`.
+shows that both isotropic row indices and the torsion index divide the index attached to the
+projected columns for finite-adelic `k`.
 
 Notions from other files:
 * `framePair γ` has the columns `e₁, …, e_ϱ, z` and their images under `γ`;
@@ -30,8 +30,8 @@ Notions from other files:
 * `New.Filling.IsOrthogonalLift`, `New.Filling.exists_orthogonal_lift`: orthogonal lifts of a basis
   of the link, and their existence for `γ` of cell rank `j`.
 * `New.Filling.abs_norm_det_gram_eq_abs_norm_subframeMinor_sq`,
-  `New.Filling.isotropicRowsIndex_mul_dvd_submoduleIndex`: the discriminant of the two lists, and
-  a divisor of the index attached to the classes of the `e_a` and `k e_a`, `a < j`.
+  `New.Filling.isotropicRowsIndex_mul_dvd_retracted`: the discriminant of the two lists, and
+  a divisor of the index attached to the projections of the `e_a` and `k e_a`, `a < j`.
 -/
 
 namespace New.Filling
@@ -320,9 +320,7 @@ lemma abs_norm_det_gram_eq_abs_norm_subframeMinor_sq :
 
 section Index
 
-variable {k : S.GFin} {σ μ : Type} [Fintype σ] [Fintype μ] [DecidableEq μ]
-  {ι : Matrix 𝔰.BesselIndex σ (𝔸f E)} {B : Matrix 𝔰.BesselIndex μ (𝔸f E)}
-  {q : Matrix μ 𝔰.BesselIndex (𝔸f E)}
+variable {k : S.GFin} {σ : Type} [Fintype σ] {ι : Matrix 𝔰.BesselIndex σ (𝔸f E)}
 
 /-- Let `M` and `P` be matrices over the finite adeles `𝔸f E`, and call a vector integral if its
 entries lie in the ring `Ô E` of integral finite adeles. Suppose that the columns of `P` lie in the
@@ -373,90 +371,40 @@ lemma toRows₁_gram_framePair_isotropicFramePair (k : S.GFin) :
   · rw [frameGram_inv]
     simp [frameGram, Matrix.mul_apply, Matrix.one_apply, apply_ite star]
 
-/-- Let `(ι, B, q)` be a basis of `(Λ ∩ I^⊥)/(Λ ∩ I)`, with `B` indexed by `μ`. Suppose `Λ ∩ I` lies
-in the lattice of the columns `e_a`, `k e_a` of `isotropicFramePair k` and is orthogonal to them.
-Then the torsion index `S.torsionIndex k` divides the index of the classes `q e_a`, `q k e_a` in
-the integral vectors of their span. Here `Λ` is the standard lattice of integral vectors, `I` is the
-span of the columns of `ι`, and the vectors `k e_a` are assumed integral. -/
-lemma torsionIndex_dvd_submoduleIndex
-    (hq : IsQuotientBasis (Ô E) (S.latticeMiddle (𝔸f E)).splitGram ι B q)
-    (hk : IsIntMatrix (Ô E) (isotropicFramePair k))
-    (h_orth : ιᴴ * (S.latticeMiddle (𝔸f E)).splitGram * isotropicFramePair k = 0)
-    (hι : ∀ x : σ, ι.col x ∈ colLattice (Ô E) (isotropicFramePair k)) :
-    S.torsionIndex k ∣ submoduleIndex (colLattice (Ô E) (q * isotropicFramePair k))
-      (intVectors (Ô E) μ ⊓ (colSpan (q * isotropicFramePair k)).restrictScalars (Ô E)) := by
-  classical
-  obtain ⟨l, hl_int, hl⟩ := hq.exists_eq_add
-  let P : Matrix μ (Fin 𝔰.ϱ ⊕ Fin 𝔰.ϱ) (𝔸f E) := q * isotropicFramePair k
-  -- A vector in the span of the `e_a` and `k e_a` differs from the representative of its class by
-  -- a vector of `I`.
-  have h_class (y : Fin 𝔰.ϱ ⊕ Fin 𝔰.ϱ → 𝔸f E) : isotropicFramePair k *ᵥ y =
-      ι *ᵥ l *ᵥ isotropicFramePair k *ᵥ y + B *ᵥ P *ᵥ y := by
-    simp only [mulVec_mulVec, ← add_mulVec]
-    rw [← hl h_orth]
-  -- For `y` with `isotropicFramePair k *ᵥ y` integral, the correction in `I` is in the lattice of
-  -- the `e_a` and `k e_a`.
-  have h_correction {y : Fin 𝔰.ϱ ⊕ Fin 𝔰.ϱ → 𝔸f E}
-      (hy : isotropicFramePair k *ᵥ y ∈ intVectors (Ô E) 𝔰.BesselIndex) :
-      ι *ᵥ l *ᵥ isotropicFramePair k *ᵥ y ∈ colLattice (Ô E) (isotropicFramePair k) :=
-    colLattice_le hι ⟨_, hl_int.mulVec hy, rfl⟩
-  -- `B` maps the classes to representatives, which are congruent to the vectors modulo `ι`.
-  refine submoduleIndex_dvd_of_le (B.mulVecLin.restrictScalars (Ô E)) ?_ ?_
-  · rintro _ ⟨y, hy, rfl⟩
-    change B *ᵥ P *ᵥ y ∈ colLattice (Ô E) (isotropicFramePair k)
-    rw [eq_sub_of_add_eq' (h_class y).symm]
-    exact sub_mem ⟨y, hy, rfl⟩ (h_correction (hk.mulVec hy))
-  · rintro _ ⟨hx, y, rfl⟩
-    rw [mulVecLin_apply, h_class y]
-    refine add_mem (mem_sup_right (h_correction hx))
-      (mem_sup_left ⟨P *ᵥ y, ⟨?_, y, rfl⟩, rfl⟩)
-    rw [← mulVec_mulVec]
-    exact hq.isIntMatrix_coord.mulVec hx
-
-/-- Let `k` be a finite-adelic element such that the frame `e₁, …, e_ϱ, z` and its image under `k`
-(`framePair k`) are integral. Let `Λ` be the standard lattice of integral vectors and `I` the span
-of the columns of `ι`. Let these columns be a basis of `Λ ∩ I`, orthogonal to the frame and its
-image under `k` and in the lattice of the `e_a` and `k e_a`, and let `q` give the classes in
-`(Λ ∩ I^⊥)/(Λ ∩ I)`. Suppose that the classes of the `e_a` and `k e_a` with `a < j` span those of
-all `e_a` and `k e_a`. Consider the module `preimageLattice` of the coefficient vectors `y` for
-which the combination `(q * listPair j k) y` of the classes with `a < j` is integral. Then the index
-of the integral coefficient vectors in it (`0` if infinite) is a multiple of the product of
-`S.isotropicRowsIndex j k`, `S.isotropicRowsIndex j k⁻¹` and the torsion index
-`S.torsionIndex k`. -/
-lemma isotropicRowsIndex_mul_dvd_submoduleIndex
-    (hq : IsQuotientBasis (Ô E) (S.latticeMiddle (𝔸f E)).splitGram ι B q)
+/-- The indices of the two isotropic row lists and the torsion index divide the coefficient
+index of the projected frame. The successive lattices first add the missing columns on
+each side and then saturate their span. -/
+lemma isotropicRowsIndex_mul_dvd_retracted
+    (R : Matrix σ 𝔰.BesselIndex (𝔸f E)) (hR : IsIntMatrix (Ô E) R) (hι_int : IsIntMatrix (Ô E) ι)
     (hk : IsIntMatrix (Ô E) (framePair k))
     (h_orth : ιᴴ * (S.latticeMiddle (𝔸f E)).splitGram * framePair k = 0)
     (hι : ∀ x : σ, ι.col x ∈ colLattice (Ô E) (isotropicFramePair k))
     (h_span : ∀ x : Fin 𝔰.ϱ ⊕ Fin 𝔰.ϱ,
-      (q * isotropicFramePair k).col x ∈ colSpan (q * listPair j k)) :
+      ((1 - ι * R) * isotropicFramePair k).col x ∈ colSpan ((1 - ι * R) * listPair j k)) :
     S.isotropicRowsIndex j k * S.isotropicRowsIndex j k⁻¹ * S.torsionIndex k ∣
       submoduleIndex (intVectors (Ô E) (IndexBelow j ⊕ IndexBelow j))
-        (preimageLattice (Ô E) (q * listPair j k)) := by
+        (preimageLattice (Ô E) ((1 - ι * R) * listPair j k)) := by
   -- The chain `L₁ ⊆ L₂ ⊆ L₃ ⊆ L₄` adds in turn the classes of the `e_a`, those of the `k e_a`, and
   -- the integral vectors of their span. Each step has an index divisible by one of the factors.
   classical
   set J : Matrix 𝔰.BesselIndex 𝔰.BesselIndex (𝔸f E) := (S.latticeMiddle (𝔸f E)).splitGram
-  let P : Matrix μ (Fin 𝔰.ϱ ⊕ Fin 𝔰.ϱ) (𝔸f E) := q * isotropicFramePair k
-  let L₁ : Submodule (Ô E) (μ → 𝔸f E) := colLattice (Ô E) (q * listPair j k)
-  let L₂ : Submodule (Ô E) (μ → 𝔸f E) :=
+  let q := 1 - ι * R
+  have hq_int : IsIntMatrix (Ô E) q := IsIntMatrix.one.sub (hι_int.mul hR)
+  let P : Matrix 𝔰.BesselIndex (Fin 𝔰.ϱ ⊕ Fin 𝔰.ϱ) (𝔸f E) := q * isotropicFramePair k
+  let L₁ : Submodule (Ô E) (𝔰.BesselIndex → 𝔸f E) := colLattice (Ô E) ((1 - ι * R) * listPair j k)
+  let L₂ : Submodule (Ô E) (𝔰.BesselIndex → 𝔸f E) :=
     colLattice (Ô E) (P.submatrix id (.map id (Subtype.val : IndexBelow j → Fin 𝔰.ϱ)))
-  let L₃ : Submodule (Ô E) (μ → 𝔸f E) := colLattice (Ô E) P
-  let L₄ : Submodule (Ô E) (μ → 𝔸f E) :=
-    intVectors (Ô E) μ ⊓ (colSpan P).restrictScalars (Ô E)
+  let L₃ : Submodule (Ô E) (𝔰.BesselIndex → 𝔸f E) := colLattice (Ô E) P
+  let L₄ : Submodule (Ô E) (𝔰.BesselIndex → 𝔸f E) :=
+    intVectors (Ô E) 𝔰.BesselIndex ⊓ (colSpan P).restrictScalars (Ô E)
   have h_herm : Jᴴ = J := (S.isUnimodular_latticeMiddle.splitGram (R := Ô E)).1
-  have h_pair : ιᴴ * J * isotropicFramePair k = 0 :=
-    congrArg (fun M ↦ M.submatrix id (Sum.map castSucc castSucc)) h_orth
-  -- The products with the two frames are defined on classes.
-  have h_products : (framePair k)ᴴ * J * B * P = (framePair k)ᴴ * J * isotropicFramePair k :=
-    hq.mul_basis_mul_coord (orthogonal_symm h_herm h_orth) h_pair
+  have h_products : (framePair k)ᴴ * J * P = (framePair k)ᴴ * J * isotropicFramePair k :=
+    mul_retract_of_mul_zero R (orthogonal_symm h_herm h_orth) _
   have h_first : S.isotropicRowsIndex j k ∣ submoduleIndex L₁ L₂ := by
-    let φ : Matrix (Fin (𝔰.ϱ + 1)) μ (𝔸f E) := ((framePair k)ᴴ * J * B).toRows₂
+    let φ : Matrix (Fin (𝔰.ϱ + 1)) 𝔰.BesselIndex (𝔸f E) := ((framePair k)ᴴ * J).toRows₂
     have h_image : φ * P = fromCols (isotropicRows ((S.latticeMiddle (𝔸f E)).frameGram k))ᴴ 0 :=
       (congrArg toRows₂ h_products).trans (toRows₂_gram_framePair_isotropicFramePair k)
-    have h_col (x : Fin 𝔰.ϱ ⊕ Fin 𝔰.ϱ) : φ *ᵥ P.col x =
-        (fromCols (isotropicRows ((S.latticeMiddle (𝔸f E)).frameGram k))ᴴ 0).col x :=
-      congrArg (Matrix.col · x) h_image
+    have h_col (x : Fin 𝔰.ϱ ⊕ Fin 𝔰.ϱ) : φ *ᵥ P.col x = _ := congrArg (Matrix.col · x) h_image
     refine submoduleIndex_dvd_of_le (mulVecBilin ℕ _ φ) (colLattice_le ?_)
       (colLattice_le fun a ↦ mem_sup_left ⟨_, col_mem_colLattice (inl a), h_col (inl a)⟩)
     rintro (a | a)
@@ -467,13 +415,11 @@ lemma isotropicRowsIndex_mul_dvd_submoduleIndex
       rw [h_col]
       exact zero_mem _
   have h_second : S.isotropicRowsIndex j k⁻¹ ∣ submoduleIndex L₂ L₃ := by
-    let φ : Matrix (Fin (𝔰.ϱ + 1)) μ (𝔸f E) := ((framePair k)ᴴ * J * B).toRows₁
+    let φ : Matrix (Fin (𝔰.ϱ + 1)) 𝔰.BesselIndex (𝔸f E) := ((framePair k)ᴴ * J).toRows₁
     have h_frame : φ * P =
         fromCols 0 (isotropicRows ((S.latticeMiddle (𝔸f E)).frameGram k⁻¹.val.val))ᴴ :=
       (congrArg toRows₁ h_products).trans (toRows₁_gram_framePair_isotropicFramePair k)
-    have h_col (x : Fin 𝔰.ϱ ⊕ Fin 𝔰.ϱ) : φ *ᵥ P.col x =
-        (fromCols 0 (isotropicRows ((S.latticeMiddle (𝔸f E)).frameGram k⁻¹.val.val))ᴴ).col x :=
-      congrArg (Matrix.col · x) h_frame
+    have h_col (x : Fin 𝔰.ϱ ⊕ Fin 𝔰.ϱ) : φ *ᵥ P.col x = _ := congrArg (Matrix.col · x) h_frame
     refine submoduleIndex_dvd_of_le (mulVecBilin ℕ _ φ) (colLattice_le ?_)
       (colLattice_le fun a ↦ mem_sup_left ⟨_, col_mem_colLattice (inr a), h_col (inr a)⟩)
     rintro (a | a)
@@ -485,14 +431,14 @@ lemma isotropicRowsIndex_mul_dvd_submoduleIndex
       exact col_mem_colLattice a
   have hk' : IsIntMatrix (Ô E) (isotropicFramePair k) := fun a b ↦ hk a _
   have h_torsion : S.torsionIndex k ∣ submoduleIndex L₃ L₄ :=
-    torsionIndex_dvd_submoduleIndex hq hk' h_pair hι
+    saturation_index_dvd_retracted _ ι R hk' hι hR hq_int
   have h₁₂ : L₁ ≤ L₂ := colLattice_le fun x ↦ by
     rcases x with a | a
     · exact col_mem_colLattice (inl a.1)
     · exact col_mem_colLattice (inr a)
   have h₂₃ : L₂ ≤ L₃ := colLattice_le fun x ↦ col_mem_colLattice _
   have h₃₄ : L₃ ≤ L₄ :=
-    le_inf (colLattice_le fun x a ↦ hq.isIntMatrix_coord.mul hk' a x) LinearMap.map_le_range
+    le_inf (colLattice_le fun x a ↦ hq_int.mul hk' a x) LinearMap.map_le_range
   have h_chain : submoduleIndex L₁ L₂ * submoduleIndex L₂ L₃ * submoduleIndex L₃ L₄ =
       submoduleIndex L₁ L₄ := by
     rw [AddSubgroup.relIndex_mul_relIndex _ _ _ h₁₂ h₂₃,

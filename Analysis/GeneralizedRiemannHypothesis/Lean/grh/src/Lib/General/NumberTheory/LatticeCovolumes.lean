@@ -22,6 +22,8 @@ group.
   lies in the span of `F`.
 * `New.genIndex_det_orthogonal_mul_submoduleIndex_sq`: Jacobi's identity between a lattice and its
   orthogonal complement; `New.Filling.jacobi_perp_discriminant` joins it with the previous result.
+* `New.Filling.jacobi_retracted`: the bordered discriminant and spanning identity in the ambient
+  lattice after projecting off a primitive isotropic frame.
 * `New.exists_fundamental_domain_classLattice`: the covolume of a lattice in `(E ⊗ ℝ)ⁿ` cut out by a
   finite adelic matrix and rescaled at the infinite places.
 * `New.Filling.existsUnique_mul_mem_box`: suppose a group `Γ` shifts the coordinates of `G` in a
@@ -338,154 +340,279 @@ lemma Filling.jacobi_perp_discriminant [DecidableEq ρ] {J : Matrix π π A} {F 
 
 end LatticeComplement
 
-/-! ## The quotient of a unimodular lattice by an isotropic sublattice -/
+/-! ## Stabilization along a primitive isotropic frame -/
 
-section Quotient
+section Stabilization
 
-open Matrix Fintype Sum
+open Matrix Fintype Equiv Sum Submodule
+open scoped Classical
 
-variable {A : Type*} {π σ μ : Type} [CommRing A] [StarRing A] {R : Subring A} [Fintype π]
-  [Fintype σ] [Fintype μ] [DecidableEq π] [DecidableEq σ] [DecidableEq μ]
-
-omit [DecidableEq π] in
 /-- Orthogonality for a hermitian form `J` is symmetric. -/
-lemma orthogonal_symm {J : Matrix π π A} (hJ : Jᴴ = J) {ρ ρ' : Type} {x : Matrix π ρ A}
+lemma orthogonal_symm {A π : Type*} [CommRing A] [StarRing A] [Fintype π]
+    {J : Matrix π π A} (hJ : Jᴴ = J) {ρ ρ' : Type} {x : Matrix π ρ A}
     {y : Matrix π ρ' A} (h : xᴴ * J * y = 0) : yᴴ * J * x = 0 := by
   rw [← conjTranspose_eq_zero, conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose,
     hJ, ← Matrix.mul_assoc, h]
 
-variable (R) in
-/-- Let `Λ = R ^ π` carry the form `J`, and let the columns of `ι` be a basis of `Λ ∩ I` for an
-isotropic space `I`. The columns of `B` represent a basis of the lattice `(Λ ∩ I^⊥)/(Λ ∩ I)`, and
-`q` gives the coordinates of the class of a vector of `I^⊥` in this basis. -/
-structure IsQuotientBasis (J : Matrix π π A) (ι : Matrix π σ A) (B : Matrix π μ A)
-    (q : Matrix μ π A) : Prop where
-  /-- The representatives lie in `Λ`. -/
-  isIntMatrix_basis : IsIntMatrix R B
-  /-- A vector of `Λ` has integral coordinates. -/
-  isIntMatrix_coord : IsIntMatrix R q
-  /-- The vectors of `I` have the class zero. -/
-  coord_mul_isotropic : q * ι = 0
-  /-- The coordinates of the columns of `B` are the unit vectors. -/
-  coord_mul_basis : q * B = 1
-  /-- The representatives lie in `I^⊥`. -/
-  basis_orthogonal : ιᴴ * J * B = 0
-  /-- A vector of `I^⊥` differs from the representative of its class by a vector of `I`, with
-  coefficients that depend integrally on the vector. -/
-  exists_eq_add : ∃ l : Matrix σ π A, IsIntMatrix R l ∧
-    ∀ {ρ : Type} {x : Matrix π ρ A}, ιᴴ * J * x = 0 → x = ι * (l * x) + B * (q * x)
+namespace Filling
 
-namespace IsQuotientBasis
+/-- Retraction along the columns of `U` preserves every functional vanishing on them. -/
+lemma mul_retract_of_mul_zero {A : Type*} [CommRing A] {π r k t : Type}
+    [Fintype π] [DecidableEq π] [Fintype r] {U : Matrix π r A} (R : Matrix r π A)
+    {y : Matrix k π A} (h : y * U = 0) (x : Matrix π t A) :
+    y * ((1 - U * R) * x) = y * x := by
+  rw [← Matrix.mul_assoc, Matrix.mul_sub, Matrix.mul_one, ← Matrix.mul_assoc,
+    h, Matrix.zero_mul, sub_zero]
 
-variable {J : Matrix π π A} {ι : Matrix π σ A} {B : Matrix π μ A} {q : Matrix μ π A}
-  {ρ ρ' : Type} {x : Matrix π ρ A} {y : Matrix π ρ' A}
+/-- The hyperbolic pair contributes only the sign of the swap. -/
+lemma det_swapped_hyperbolic_border {A r k : Type*} [CommRing A] [Fintype r] [DecidableEq r]
+    [Fintype k] [DecidableEq k] (H : Matrix r r A) (Y : Matrix r k A)
+    (Z : Matrix k r A) (G : Matrix k k A) :
+    ∃ a : ℤˣ, (a : ℤ) * (fromBlocks (0 : Matrix r r A) (fromCols 1 0) (fromRows 1 0)
+      (fromBlocks H Y Z G)).det = G.det := by
+  let e : Equiv.Perm (r ⊕ r ⊕ k) :=
+    (sumAssoc r r k).symm.trans (((sumComm r r).sumCongr (.refl k)).trans (sumAssoc r r k))
+  let M := fromBlocks (0 : Matrix r r A) (fromCols 1 0) (fromRows 1 0) (fromBlocks H Y Z G)
+  have hs : M.submatrix e id =
+      fromBlocks 1 (fromCols H Y) 0 (fromBlocks (1 : Matrix r r A) 0 Z G) := by
+    ext (i | (i | i)) (j | (j | j)) <;> rfl
+  refine ⟨Perm.sign e, ?_⟩
+  change (Perm.sign e : ℤ) * M.det = G.det
+  rw [← det_permute, hs, det_fromBlocks_zero₂₁, det_fromBlocks_zero₁₂, det_one, one_mul, one_mul]
 
-omit [DecidableEq π] [DecidableEq σ] in
-/-- The product of two vectors of `I^⊥` depends only on the class of the second. -/
-lemma mul_basis_mul_coord (h : IsQuotientBasis R J ι B q) (hx : xᴴ * J * ι = 0)
-    (hy : ιᴴ * J * y = 0) : xᴴ * J * B * (q * y) = xᴴ * J * y := by
-  obtain ⟨l, -, hl⟩ := h.exists_eq_add
-  conv_rhs => rw [hl hy]
-  rw [Matrix.mul_add, ← Matrix.mul_assoc _ ι, hx, Matrix.zero_mul, zero_add, Matrix.mul_assoc _ B]
+/-- The retraction preserves the Hermitian pairing on the isotropic perpendicular. -/
+lemma gram_retract {A : Type*} {π r p q : Type} [CommRing A] [StarRing A] [Fintype π] [DecidableEq π]
+    [Fintype r] (J : Matrix π π A) (U : Matrix π r A) (R : Matrix r π A)
+    (hJ : Jᴴ = J) (hiso : Uᴴ * J * U = 0)
+    {x : Matrix π p A} {y : Matrix π q A} (hx : Uᴴ * J * x = 0) (hy : Uᴴ * J * y = 0) :
+    ((1 - U * R) * x)ᴴ * J * ((1 - U * R) * y) = xᴴ * J * y := by
+  have hzero : Uᴴ * (J * ((1 - U * R) * y)) = 0 := by
+    rw [← Matrix.mul_assoc, mul_retract_of_mul_zero R hiso y, hy]
+  calc _ = xᴴ * J * ((1 - U * R) * y) := by
+           generalize (1 - U * R) * y = z at hzero ⊢
+           simp [Matrix.sub_mul, Matrix.mul_assoc, hzero]
+       _ = _ := mul_retract_of_mul_zero R (orthogonal_symm hJ hx) y
 
-omit [DecidableEq π] [DecidableEq σ] in
-/-- The form `Bᴴ J B` on the quotient is induced by `J`: on the coordinates of the classes of two
-vectors of `I^⊥` it takes the value of `J` on the vectors themselves, for hermitian `J`. -/
-lemma gram_coord (h : IsQuotientBasis R J ι B q) (hJ : Jᴴ = J) (hx : ιᴴ * J * x = 0)
-    (hy : ιᴴ * J * y = 0) : (q * x)ᴴ * (Bᴴ * J * B) * (q * y) = xᴴ * J * y := by
-  have h_swap {τ τ' : Type} (s : Matrix π τ A) (t : Matrix π τ' A) :
-      (sᴴ * J * t)ᴴ = tᴴ * J * s := by
-    rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, hJ, Matrix.mul_assoc]
-  have hy' : yᴴ * J * ι = 0 := orthogonal_symm hJ hy
-  have hB : Bᴴ * J * ι = 0 := orthogonal_symm hJ h.basis_orthogonal
-  -- Replace the class of `y` by `y`, transpose, and then replace the class of `x` by `x`.
-  calc (q * x)ᴴ * (Bᴴ * J * B) * (q * y)
-    _ = (q * x)ᴴ * (Bᴴ * J * y) := by rw [Matrix.mul_assoc, h.mul_basis_mul_coord hB hy]
-    _ = (yᴴ * J * B * (q * x))ᴴ := by
-      rw [conjTranspose_mul (yᴴ * J * B), h_swap y B]
-    _ = (yᴴ * J * x)ᴴ := by rw [h.mul_basis_mul_coord hy' hx]
-    _ = xᴴ * J * y := h_swap y x
+section Border
+
+variable {A : Type*} [CommRing A] [StarRing A] {π r t b : Type} [Fintype π] [DecidableEq π]
+  [Fintype r] [Fintype b]
+
+/-- Gram matrices of projected lifts acquire the prescribed border from their unprojected pairings. -/
+lemma gram_retract_border {J : Matrix π π A} (hJ : Jᴴ = J)
+    {U : Matrix π r A} (R : Matrix r π A) {x : Matrix π t A} {p : Matrix π b A}
+    (a : Aˣ) (hU : Uᴴ * J * U = 0) (hx : Uᴴ * J * x = 0) (hp : Uᴴ * J * p = 0) :
+    let T := (1 - U * R) * x
+    Tᴴ * (J + a • (J * p * pᴴ * J)) * T =
+      xᴴ * J * x + a • ((pᴴ * J * x)ᴴ * (pᴴ * J * x)) := by
+  intro T
+  have hpt : pᴴ * J * T = pᴴ * J * x := mul_retract_of_mul_zero R (orthogonal_symm hJ hp) x
+  have htp : Tᴴ * J * p = (pᴴ * J * x)ᴴ := by
+    simpa only [conjTranspose_mul, conjTranspose_conjTranspose, hJ, Matrix.mul_assoc] using
+      congrArg conjTranspose hpt
+  rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, gram_retract J U R hJ hU hx hx]
+  congr 2
+  calc _ = (Tᴴ * J * p) * (pᴴ * J * T) := by simp only [Matrix.mul_assoc]
+       _ = _ := by rw [hpt, htp]
+
+end Border
+
+section Determinant
+
+variable {A : Type*} {π r k q : Type} [CommRing A] [StarRing A] [Fintype π]
+  [Fintype r] [DecidableEq r] [Fintype k] [DecidableEq k] [Fintype q] [DecidableEq q]
+
+/-- Stabilizing the bordered Gram matrix by a dual pair changes its determinant by a sign. -/
+lemma det_wide_gram_border (J : Matrix π π A) (U D : Matrix π r A)
+    (F : Matrix π k A) (p : Matrix π q A) (C : Matrix q q A)
+    (hJ : Jᴴ = J) (hU : Uᴴ * J * U = 0) (hD : Uᴴ * J * D = 1)
+    (hZ : Uᴴ * J * fromCols F p = 0) :
+    let W := fromCols (fromCols (fromCols U D) F) p
+    let Z := fromCols F p
+    ∃ a : ℤˣ, ((a : ℤ) : A) * (Wᴴ * J * W + fromBlocks 0 0 0 C).det =
+      (Zᴴ * J * Z + fromBlocks 0 0 0 C).det := by
+  intro W Z
+  change Uᴴ * J * Z = 0 at hZ
+  let e : r ⊕ r ⊕ k ⊕ q ≃ ((r ⊕ r) ⊕ k) ⊕ q :=
+    (sumAssoc r r (k ⊕ q)).symm.trans (sumAssoc (r ⊕ r) k q).symm
+  have hg : (Wᴴ * J * W).submatrix e e = (W.submatrix id e)ᴴ * J * W.submatrix id e := by
+    ext i j; rfl
+  have he : W.submatrix id e = fromCols U (fromCols D Z) := by ext i (j | j | j | j) <;> rfl
+  have hDU : Dᴴ * J * U = 1 := by
+    simpa only [conjTranspose_mul, conjTranspose_one, conjTranspose_conjTranspose, hJ,
+      Matrix.mul_assoc] using congrArg conjTranspose hD
+  have hZU : Zᴴ * J * U = 0 := orthogonal_symm hJ hZ
+  let G := Zᴴ * J * Z + fromBlocks 0 0 0 C
+  have pattern : (Wᴴ * J * W + fromBlocks 0 0 0 C).submatrix e e =
+      fromBlocks (0 : Matrix r r A) (fromCols 1 0) (fromRows 1 0)
+        (fromBlocks (Dᴴ * J * D) (Dᴴ * J * Z) (Zᴴ * J * D) G) := by
+    rw [Matrix.submatrix_add, Pi.add_apply, Pi.add_apply, hg, he]
+    simp only [conjTranspose_fromCols_eq_fromRows_conjTranspose, fromRows_mul, mul_fromCols,
+      hD, hU, hZ, hDU, hZU]
+    ext (i | i | i | i) (j | j | j | j) <;> simp [e, G]
+  obtain ⟨a, ha⟩ := det_swapped_hyperbolic_border (Dᴴ * J * D) (Dᴴ * J * Z) (Zᴴ * J * D) G
+  refine ⟨a, ?_⟩
+  rw [← det_submatrix_equiv_self e _, pattern]
+  exact ha
+
+end Determinant
+
+section Dual
+
+variable {A : Type*} [CommRing A] [StarRing A] {O : Subring A} [IsStarStable O]
+  {π r : Type} [Fintype π] [DecidableEq π] [DecidableEq r]
+
+/-- Unimodularity represents an integral left inverse by integral dual columns. -/
+lemma exists_integral_dual_retraction {J : Matrix π π A} (hJ : IsUnimodular O J)
+    {U : Matrix π r A} {R : Matrix r π A} (hR : IsIntMatrix O R) (hRU : R * U = 1) :
+    ∃ D : Matrix π r A, IsIntMatrix O D ∧ Uᴴ * J * D = 1 ∧ Dᴴ * J = R := by
+  obtain ⟨hHerm, V, hV, rfl⟩ := hJ
+  let D := V⁻¹.val * Rᴴ
+  have hD : V.val * D = Rᴴ := by simp [D]
+  refine ⟨D, IsIntMatrix.mul (mem_intGL.1 hV).2 hR.conjTranspose, ?_, ?_⟩
+  · rw [Matrix.mul_assoc, hD, ← conjTranspose_mul, hRU, conjTranspose_one]
+  · simpa only [conjTranspose_mul, hHerm, conjTranspose_conjTranspose] using congrArg conjTranspose hD
+
+end Dual
+
+section Index
+
+variable {A : Type*} [CommRing A] {O : Subring A} {π σ κ : Type}
+  [Fintype π] [DecidableEq π] [Fintype σ] [DecidableEq σ] [Fintype κ] [DecidableEq κ]
 
 omit [DecidableEq σ] in
-/-- Let `Λ = R^π` carry the form `J`, let the columns of `ι` be a basis of `Λ ∩ I` for an isotropic
-space `I`, and let `B` represent a basis of `(Λ ∩ I^⊥)/(Λ ∩ I)` (`IsQuotientBasis`). If `R` is
-stable under `star` and `J` is unimodular over `R` (hermitian and in GL(R)), then so is the Gram
-matrix `Bᴴ J B`. -/
-lemma isUnimodular [IsStarStable R] (h : IsQuotientBasis R J ι B q) (hJ : IsUnimodular R J) :
-    IsUnimodular R (Bᴴ * J * B) := by
-  -- The columns of `D = J⁻¹ qᴴ` are integral, orthogonal to `I` and dual to those of `B`.
-  have hJ_int : IsIntMatrix R J := hJ.isIntMatrix
-  obtain ⟨h_herm, U, hU, rfl⟩ := hJ
-  let D := U⁻¹.val * qᴴ
-  have h_products {τ : Type} (s : Matrix π τ A) : sᴴ * U.val * D = (q * s)ᴴ := by
-    simp [D, Matrix.mul_assoc]
-  have h_dual : ιᴴ * U.val * D = 0 := by rw [h_products, h.coord_mul_isotropic, conjTranspose_zero]
-  have h_inv : Bᴴ * U.val * B * (q * D) = 1 := by
-    rw [h.mul_basis_mul_coord (orthogonal_symm h_herm h.basis_orthogonal) h_dual, h_products,
-      h.coord_mul_basis, conjTranspose_one]
-  refine ⟨by simp [h_herm, Matrix.mul_assoc], isPrimitiveMatrix_iff.1 ⟨?_, q * D, ?_, ?_⟩⟩
-  · exact (h.isIntMatrix_basis.conjTranspose.mul hJ_int).mul h.isIntMatrix_basis
-  · exact h.isIntMatrix_coord.mul
-      (IsIntMatrix.mul (mem_intGL.1 hU).2 h.isIntMatrix_coord.conjTranspose)
-  · exact mul_eq_one_comm.1 h_inv
+/-- Use the last coordinates of the stabilized coefficient space and correct their lift by U R F. -/
+lemma preimage_index_dvd_stabilized (U D : Matrix π σ A) (R : Matrix σ π A) (F : Matrix π κ A) :
+    submoduleIndex (intVectors O κ) (preimageLattice O ((1 - U * R) * F)) ∣
+      submoduleIndex (intVectors O ((σ ⊕ σ) ⊕ κ)) (preimageLattice O (fromCols (fromCols U D) F)) := by
+  let s := fromRows (fromRows (-(R * F)) (0 : Matrix σ κ A)) (1 : Matrix κ κ A)
+  have hs : fromCols (fromCols U D) F * s = (1 - U * R) * F := by
+    rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_assoc]
+    simp [s, fromCols_mul_fromRows, sub_eq_neg_add]
+  refine submoduleIndex_dvd_of_le (LinearMap.funLeft O A inr) (fun _ hx i ↦ hx (inr i)) ?_
+  intro y hy
+  refine mem_sup_left ⟨s *ᵥ y, ?_, ?_⟩
+  · change fromCols (fromCols U D) F *ᵥ s *ᵥ y ∈ intVectors O π
+    rwa [mulVec_mulVec, hs]
+  · exact funext fun i ↦ congrFun (one_mulVec y) i
 
-end IsQuotientBasis
+omit [DecidableEq σ] [DecidableEq κ] in
+/-- Subtracting `U R` preserves the torsion divisor when the U columns belong to the original lattice. -/
+lemma saturation_index_dvd_retracted (X : Matrix π κ A) (U : Matrix π σ A) (R : Matrix σ π A)
+    (hX : IsIntMatrix O X) (hU : ∀ i, U.col i ∈ colLattice O X) (hR : IsIntMatrix O R)
+    (hproj : IsIntMatrix O (1 - U * R)) :
+    submoduleIndex (colLattice O X) (intVectors O π ⊓ (colSpan X).restrictScalars O) ∣
+      submoduleIndex (colLattice O ((1 - U * R) * X))
+        (intVectors O π ⊓ (colSpan ((1 - U * R) * X)).restrictScalars O) := by
+  let P := (1 - U * R) * X
+  have hsub (y : κ → A) : P *ᵥ y = X *ᵥ y - U *ᵥ R *ᵥ X *ᵥ y := by
+    simp [P, Matrix.sub_mul, Matrix.sub_mulVec, mulVec_mulVec, Matrix.mul_assoc]
+  have hcor {y : κ → A} (hx : X *ᵥ y ∈ intVectors O π) :
+      U *ᵥ R *ᵥ X *ᵥ y ∈ colLattice O X := colLattice_le hU ⟨_, hR.mulVec hx, rfl⟩
+  refine submoduleIndex_dvd_of_le LinearMap.id ?_ ?_
+  · rintro _ ⟨y, hy, rfl⟩
+    change P *ᵥ y ∈ colLattice O X
+    rw [hsub]
+    exact sub_mem ⟨y, hy, rfl⟩ (hcor (hX.mulVec hy))
+  · rintro _ ⟨hx, y, rfl⟩
+    change X *ᵥ y ∈ _
+    rw [← sub_add_cancel (X *ᵥ y) (U *ᵥ R *ᵥ X *ᵥ y), ← hsub]
+    apply add_mem _ (mem_sup_right (hcor hx))
+    refine mem_sup_left ⟨P *ᵥ y, ⟨?_, y, rfl⟩, rfl⟩
+    simpa [P, mulVec_mulVec] using hproj.mulVec hx
 
-/-- Let `R` be an adelic ring and `Λ = R ^ π` unimodular for `J`. Let the columns of `ι₀` span an
-isotropic space `I`, and let those of `(ι₀ | y)` be a basis of `I^⊥`: they have a left inverse, are
-orthogonal to `I` and are as many as the rank of `I^⊥`. Then for some invertible `a` the columns of
-`ι₀ a` lie in `Λ`, and the quotient `(Λ ∩ I^⊥)/(Λ ∩ I)` has a basis `B` with coordinates `q`. -/
-lemma exists_isQuotientBasis [TopologicalSpace A] [IsTopologicalRing A] [LocallyCompactSpace A]
-    [PolishSpace A] [IsAdelic R] {J : Matrix π π A} (hJ : IsUnimodular R J) {ι₀ : Matrix π σ A}
-    {y : Matrix π μ A} (h_inv : HasLeftInv (fromCols ι₀ y)) (h_orth : ι₀ᴴ * J * fromCols ι₀ y = 0)
-    (h_card : card π = card (σ ⊕ μ) + card σ) :
-    ∃ (a : GL σ A) (B : Matrix π μ A) (q : Matrix μ π A),
-      IsIntMatrix R (ι₀ * a.val) ∧ IsQuotientBasis R J (ι₀ * a.val) B q := by
-  -- A block triangular change of basis makes `(ι₀ | y)` a basis `(ι | B)` of `Λ ∩ I^⊥`.
-  obtain ⟨a, e, z, h_int, l, hl_int, hl⟩ :=
-    exists_isPrimitiveMatrix_mul_fromBlocks (R := R) _ h_inv
-  have h_orth' : (ι₀ * a.val)ᴴ * J * (fromCols ι₀ y * fromBlocks a.val z 0 e.val) = 0 := by
-    rw [conjTranspose_mul, ← Matrix.mul_assoc, Matrix.mul_assoc a.valᴴ, Matrix.mul_assoc a.valᴴ,
-      h_orth, Matrix.mul_zero, Matrix.zero_mul]
-  rw [fromCols_mul_fromBlocks, Matrix.mul_zero, add_zero] at h_int hl h_orth'
-  have hι_int : IsIntMatrix R (ι₀ * a.val) := fun i k ↦ h_int i (inl k)
-  have hB_int : IsIntMatrix R (ι₀ * z + y * e.val) := fun i k ↦ h_int i (inr k)
-  refine ⟨a, ι₀ * z + y * e.val, l.toRows₂, hι_int, ?_⟩
-  generalize ι₀ * a.val = ι, ι₀ * z + y * e.val = B at hB_int hl h_orth' ⊢
-  -- The row blocks of the left inverse `l` give the coordinates with respect to `ι` and `B`.
-  have h_blocks : fromBlocks (l.toRows₁ * ι) (l.toRows₁ * B) (l.toRows₂ * ι) (l.toRows₂ * B) =
-      fromBlocks 1 0 0 1 := by
-    rw [← fromRows_mul_fromCols, fromRows_toRows, hl, fromBlocks_one]
-  obtain ⟨h_left, -, h_zero, h_one⟩ := fromBlocks_inj.1 h_blocks
-  rw [mul_fromCols, ← fromCols_zero, fromCols_ext_iff] at h_orth'
-  obtain ⟨h_isotropic, hB_orth⟩ : ιᴴ * J * ι = 0 ∧ ιᴴ * J * B = 0 := h_orth'
-  -- The columns of `(ι | B)` span all of `I^⊥`, as they are orthogonal to `ι` and left invertible.
-  have h_decomp {ρ : Type} {x : Matrix π ρ A} (hx : ιᴴ * J * x = 0) :
-      x = ι * (l.toRows₁ * x) + B * (l.toRows₂ * x) := by
-    obtain ⟨h_herm, U, -, rfl⟩ := hJ
-    have h_cols : (fromCols ι B)ᴴ * U.val * ι = 0 :=
-      orthogonal_symm h_herm (by rw [mul_fromCols, h_isotropic, hB_orth, fromCols_zero])
-    have h_col (k : ρ) : ιᴴ *ᵥ U.val *ᵥ x.col k = 0 := by
-      rw [mulVec_mulVec]
-      exact funext fun i : σ ↦ congrFun₂ hx i k
-    have h_span (k : ρ) : ∃ w : σ ⊕ μ → A, fromCols ι B *ᵥ w = x.col k :=
-      exists_mulVec_eq_of_orthogonal h_herm ⟨l, hl⟩ ⟨l.toRows₁, h_left⟩ h_cols h_card (h_col k)
-    choose w hw using h_span
-    have h_eq : fromCols ι B * (of w)ᵀ = x := ext_col hw
-    -- As `l` is a left inverse of `(ι | B)`, the coefficients `w` of `x` are given by `l * x`.
-    have h_coeff : (of w)ᵀ = l * x := by rw [← h_eq, ← Matrix.mul_assoc, hl, Matrix.one_mul]
-    calc x = fromCols ι B * (l * x) := by rw [← h_coeff, h_eq]
-      _ = ι * (l.toRows₁ * x) + B * (l.toRows₂ * x) := by
-        rw [← fromCols_mul_fromRows, ← fromRows_mul, fromRows_toRows]
-  exact {
-    isIntMatrix_basis := hB_int
-    isIntMatrix_coord := fun i k ↦ hl_int (inr i) k
-    coord_mul_isotropic := h_zero
-    coord_mul_basis := h_one
-    basis_orthogonal := hB_orth
-    exists_eq_add := ⟨l.toRows₁, fun i k ↦ hl_int (inl i) k, h_decomp⟩ }
+end Index
 
-end Quotient
+section Span
+
+variable {A : Type*} [CommRing A] {π r k t : Type} [Fintype π] [DecidableEq π]
+  [Fintype r] [DecidableEq r] [Fintype k]
+
+/-- The middle hyperbolic coefficient vanishes on the perpendicular to U; retracting kills the first. -/
+lemma span_retracted_of_span_wide {U D : Matrix π r A} {F : Matrix π k A} {X : Matrix π t A}
+    {S R : Matrix r π A} (hSU : S * U = 0) (hSD : S * D = 1) (hSF : S * F = 0)
+    (hSX : S * X = 0) (hRU : R * U = 1)
+    (hX : ∀ i, X.col i ∈ colSpan (fromCols (fromCols U D) F)) :
+    ∀ i, ((1 - U * R) * X).col i ∈ colSpan ((1 - U * R) * F) := by
+  choose w hw using hX
+  let W := (of w)ᵀ
+  have hW : fromCols (fromCols U D) F * W = X := ext_col hw
+  have h_expand : U * W.toRows₁.toRows₁ + D * W.toRows₁.toRows₂ + F * W.toRows₂ = X := by
+    simpa only [← fromCols_mul_fromRows, fromRows_toRows] using hW
+  have hzero : W.toRows₁.toRows₂ = 0 := by
+    have := congrArg (S * ·) h_expand
+    simpa only [Matrix.mul_add, ← Matrix.mul_assoc, hSU, hSD, hSF, hSX, Matrix.zero_mul,
+      Matrix.one_mul, zero_add, add_zero] using this
+  let P := 1 - U * R
+  have hPU : P * U = 0 := by simp [P, Matrix.sub_mul, Matrix.mul_assoc, hRU]
+  have hres : P * F * W.toRows₂ = P * X := by
+    rw [← h_expand, hzero, Matrix.mul_zero, add_zero, Matrix.mul_add, ← Matrix.mul_assoc P U,
+      hPU, Matrix.zero_mul, zero_add, Matrix.mul_assoc]
+  exact fun i ↦ ⟨W.toRows₂.col i, congrArg (Matrix.col · i) hres⟩
+
+end Span
+
+section StabilizedJacobi
+
+variable {A : Type*} [CommRing A] [StarRing A] [TopologicalSpace A] [IsTopologicalRing A]
+  [LocallyCompactSpace A] {O : Subring A} [IsAdelic O]
+  {π r k q t b : Type} [Fintype π] [DecidableEq π] [Fintype r] [DecidableEq r]
+  [Fintype k] [DecidableEq k] [Fintype q] [DecidableEq q] [Fintype t] [DecidableEq t]
+
+omit [StarRing A] in
+private lemma genIndex_int_unit (a : ℤˣ) : genIndex (((a : ℤ) : A)) = 1 := by
+  let z := Units.map (Int.castRingHom A).toMonoidHom a
+  have hp : 0 < genIndex (((a : ℤ) : A)) := genIndex_pos z
+  have hsq : (((a : ℤ) : A)) ^ 2 = 1 := by rcases Int.units_eq_one_or a with h | h <;> simp [h]
+  have h := congrArg (genIndex : A → ℝ) hsq
+  rw [map_pow, map_one] at h
+  nlinarith
+
+/-- Jacobi's identity with a primitive isotropic summand. Adjoin integral dual columns to `U`
+and apply the ambient identity to the enlarged frame. Projecting off `U` gives the stated
+divisor of the coefficient index and preserves the span of the perpendicular columns. -/
+lemma jacobi_retracted [PolishSpace A] {J : Matrix π π A} (hJ : IsUnimodular O J) {U : Matrix π r A}
+    {R : Matrix r π A} (hU : IsIntMatrix O U) (hR : IsIntMatrix O R) (hRU : R * U = 1)
+    (hUU : Uᴴ * J * U = 0) {F : Matrix π k A} (hF : IsIntMatrix O F) (hUF : Uᴴ * J * F = 0)
+    (p : Matrix π q A) (c : Aˣ) (hUp : Uᴴ * J * p = 0)
+    {n : Matrix π t A} (hn : IsPrimitiveMatrix O n) (hUn : Uᴴ * J * n = 0)
+    (hRn : R * n = 0) (hFn : Fᴴ * J * n = 0)
+    {X : Matrix π b A} (hnX : nᴴ * J * X = 0) (hUX : Uᴴ * J * X = 0)
+    (hπ : card π = card ((r ⊕ r) ⊕ k) + card t)
+    (G : Matrix (k ⊕ q) (k ⊕ q) A)
+    (hG : G = (fromCols F p)ᴴ * J * fromCols F p + fromBlocks 0 0 0 (c • 1))
+    (hG₀ : genIndex G.det ≠ 0) :
+    ∃ i : ℕ, submoduleIndex (intVectors O k) (preimageLattice O ((1 - U * R) * F)) ∣ i ∧
+      (∀ a, ((1 - U * R) * X).col a ∈ colSpan ((1 - U * R) * F)) ∧
+      genIndex (nᴴ * (J + c⁻¹ • (J * p * pᴴ * J)) * n).det *
+        (i : ℝ) ^ 2 * genIndex c.val ^ card q = genIndex G.det := by
+  obtain ⟨D, hD, hUD, hDR⟩ := exists_integral_dual_retraction hJ hR hRU
+  let W := fromCols (fromCols U D) F
+  let Z := fromCols W p
+  let G' := Zᴴ * J * Z + fromBlocks 0 0 0 (c • (1 : Matrix q q A))
+  have hW : IsIntMatrix O W := by
+    intro i j
+    rcases j with (j | j) | j
+    exacts [hU i j, hD i j, hF i j]
+  have hWn : Wᴴ * J * n = 0 := by
+    simp only [W, conjTranspose_fromCols_eq_fromRows_conjTranspose, fromRows_mul,
+      hUn, hDR, hRn, hFn, fromRows_zero]
+  have hZ : Uᴴ * J * fromCols F p = 0 := by rw [mul_fromCols, hUF, hUp, fromCols_zero]
+  obtain ⟨a, ha⟩ := det_wide_gram_border J U D F p (c • 1) hJ.1 hUU hUD hZ
+  have hval : genIndex G'.det = genIndex G.det := by
+    rw [hG, ← ha, map_mul, genIndex_int_unit, one_mul]
+  obtain ⟨span, val⟩ := jacobi_perp_discriminant hJ hW hn hWn hπ p c (rfl : G' = _)
+    (.inr (hval.trans_ne hG₀))
+  refine ⟨_, preimage_index_dvd_stabilized U D R F, ?_, val.trans hval⟩
+  apply span_retracted_of_span_wide hUU hUD hUF hUX hRU
+  intro i
+  exact span _ (by rw [mulVec_mulVec]; exact funext fun j ↦ congrFun₂ hnX j i)
+
+end StabilizedJacobi
+
+end Filling
+
+end Stabilization
 
 /-!
 ## Covolumes of scaled lattices and boxes of fundamental domains
@@ -649,6 +776,13 @@ noncomputable def Filling.imSkewLattice (t : InfinitePlace E → ℝ) :
   (skewAdjoint (𝓞 E)).map
     (AddMonoidHom.mk' (fun (s : 𝓞 E) (v : InfinitePlace E) ↦ t v * (Φ v s.val).im)
       (by simp [funext_iff, mul_add]))
+
+/-- A vector lies in `imSkewLattice t` iff it is `(t v * Im Φ_v(s))_v` for an integer `s` of `E`
+with `star s = -s`. -/
+lemma Filling.mem_imSkewLattice {t l : InfinitePlace E → ℝ} :
+    l ∈ imSkewLattice t ↔
+      ∃ s : 𝓞 E, star s = -s ∧ (fun v : InfinitePlace E ↦ t v * (Φ v s.val).im) = l :=
+  Iff.rfl
 
 /-- If `ι² = -1`, `star ι = -ι` and all `Φ_v(ι)` are imaginary, the group `imSkewLattice t`
 consists of the vectors `(t v * Im Φ_v(ι) * Re Φ_v(a))_v`, `a` an integer of the maximal real
