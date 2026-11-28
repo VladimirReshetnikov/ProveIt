@@ -561,19 +561,13 @@ theorem exists_norm_modKernel_sub_fockInner_le [Nonempty n] [Nonempty n']
     simp [term_eq, x, χ, finCoord, ← ZeroMemClass.zero_def, realCoord.eq_unfold, ← Pi.zero_def]
   rw [modKernel_expect_traceChar T ha hb g h Q hv u u', ← h_zero]
   -- Sum the bounds of the terms, use `dim ≤ q`, and collect the constants: `100 = 4 * 5 ^ 2`.
-  calc ‖mean - term 0‖
-      ≤ normσ ^ (dim + 2 * q) * (fockInner v v).re * (4 * ((d + dim : ℕ) + q)) ^ q *
-          ∑' y : L, (len y)⁻¹ ^ (2 * q) :=
-        h_rest.norm_le_of_bounded (h_summable.hasSum.mul_left _) term_le
-    _ ≤ (maxOpNorm u * maxOpNorm u') ^ (q + 2 * q) * ‖fockInner v v‖ * (4 * ((d + q : ℕ) + q)) ^ q *
-        (5 / m) ^ (2 * q) := by
-      have one_le : 1 ≤ normσ := U.one_le_norm σ
-      have normσ_le : normσ ≤ maxOpNorm u * maxOpNorm u' := norm_pairHomInf_le_mul u u'
-      grw [re_le_norm, h_tsum, hq, hq, normσ_le]
-    _ = _ := by
-      rw [mul_assoc _ _ ((5 / m) ^ _), pow_mul (5 / m), ← mul_pow]
-      push_cast
-      ring
+  have one_le : 1 ≤ normσ := U.one_le_norm σ
+  have normσ_le : normσ ≤ maxOpNorm u * maxOpNorm u' := norm_pairHomInf_le_mul u u'
+  grw [h_rest.norm_le_of_bounded (h_summable.hasSum.mul_left _) term_le, re_le_norm,
+    h_tsum, hq, hq, normσ_le]
+  rw [mul_assoc _ _ ((5 / m) ^ _), pow_mul (5 / m), ← mul_pow]
+  push_cast
+  exact le_of_eq (by ring)
 
 end New.Rows
 
