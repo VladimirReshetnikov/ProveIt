@@ -713,7 +713,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **Bessel**: Bessel models of the real unitary group
 
 - `Lib/DiscreteSeries/Bessel/Basic` (344): The real unitary group G₁, unipotent coordinates and Bessel functions
-- `Lib/DiscreteSeries/Bessel/SchurBound` (444): Traces and L² bounds for Bessel functions
+- `Lib/DiscreteSeries/Bessel/SchurBound` (409): Traces and L² bounds for Bessel functions
 - `Lib/DiscreteSeries/Bessel/UnipotentHaarMeasure` (627): Haar measures on the Bessel unipotent groups 𝖴⁰ ⊆ 𝖴 and σ-finiteness on G₁
 - `Lib/DiscreteSeries/Bessel/FrameFibre` (199): Haar measure of G₁ and the fibre measure on frames
 
