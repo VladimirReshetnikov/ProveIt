@@ -1,0 +1,26 @@
+The genus appendix refers to 9728890ff07679e97537b5c8ff90a9c948f867b7
+of VladimirReshetnikov/ProveIt. The eight listed source files were also
+checked at 327cb09cfd6f1d98bfeb7969d1feae261d164469. Both Git objects
+must be locally available to repeat the two-revision comparison.
+
+Run from the root of the unpacked archive with Python 3.10 or later.
+
+  python3 checks/check_genus.py
+  python3 audit/audit_genus.py /absolute/path/to/ProveIt
+
+Expected output is saved in audit/genus_checks.json and audit/genus_audit.json.
+The second command reads Git objects without checking out either revision.
+It compares the project-local import closure with and without the Box import;
+it does not elaborate an integrated replacement.
+
+For the independent Lean verification put Lean 4.35.0 lake on the PATH.
+Use a configured checkout of Mathlib at
+56a005855ea17e0b0958f73ec801ae140b0a1679, or the configured Lean/grh
+project with that Mathlib dependency and its compiled dependencies.
+
+  bash lean/replay_genus.sh /absolute/path/to/configured/mathlib-or-grh
+
+The script compiles lean/GenusResidues.lean into a temporary directory,
+reports axioms and runs leanchecker. Its expected output is recorded in
+audit/genus_lean_log.txt. No Python packages beyond the standard library
+are required.
