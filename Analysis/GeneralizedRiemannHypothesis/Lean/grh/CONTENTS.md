@@ -47,7 +47,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **The field and its characters**
 
-- `New/Derivatives/Field/PrimeDecomposition` (533): Different and prime decomposition of the CM field E = K(ζ)
+- `New/Derivatives/Field/PrimeDecomposition` (520): Different and prime decomposition of the CM field E = K(ζ)
 - `New/Derivatives/Field/WeilData` (332): Weil data of the CM field E = K(ζ) and the number s₀
 - `New/Derivatives/Field/ChosenPlaces` (236): Chosen places, characters of given weight, finiteness of pairs and sizes of the different
 
@@ -60,7 +60,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **The integral vacuum**
 
-- `New/Derivatives/Vacuum/TightFrames` (558): Scale of theta Taylor series, tight frames, jet series along lines
+- `New/Derivatives/Vacuum/TightFrames` (553): Scale of theta Taylor series, tight frames, jet series along lines
 - `New/Derivatives/Vacuum/IntegralVacuum` (357): The integral vacuum θ°: integrality and bounds of its values, standard data at p
 - `New/Derivatives/Vacuum/JetIntegrality` (191): Integrality of jets of theta products and stability of standard data
 - `New/Derivatives/Vacuum/Scale` (77): The scale of the Taylor series of a vector

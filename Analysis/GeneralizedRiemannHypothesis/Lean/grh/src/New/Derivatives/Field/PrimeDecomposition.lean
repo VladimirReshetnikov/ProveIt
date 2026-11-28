@@ -801,42 +801,31 @@ lemma natCast_eq_neg_one_of_star_eq (hp_mem : (p : 𝓞 (P.E s)) ∈ w.asIdeal) 
   have h_one : (1 : P.Φ s) • w = star w := by
     simp [HeightOneSpectrum.ext_iff, Ideal.ext_iff, h_star, galOfPlaceInt]
   have hp_not_dvd_q₁ : ¬p ∣ P.q₁ s := not_dvd_q₁_of_star_eq hp_mem h_star
-  rcases chiK_cases P.d p with ⟨rfl, -⟩ | ⟨hp_ne_d, h_split | h_inert⟩
-  · -- For `p = d` conjugation is a power of Frobenius on `ζ`, so some `-d ^ n` is `1` modulo `q₀`.
-    let π : 𝓞 (P.E s) →+* 𝓞 (P.E s) ⧸ w.asIdeal := Ideal.Quotient.mk w.asIdeal
-    obtain ⟨n, h_frob⟩ :
-        ∃ n : ℕ, ∀ x : 𝓞 (P.E s), π (galOfPlaceInt 1 x) = π (starRingAut x) ^ P.d ^ n :=
-      exists_mk_galOfPlaceInt_eq_pow_of_smul_eq hp_mem h_one
-    have h_zeta : π (galOfPlaceInt 1 (P.zetaInt s)) =
-        π (galOfPlaceInt (P.placeOfInt s (-1 * P.d ^ n)) (P.zetaInt s)) :=
-      ((forall_map_galOfPlaceInt_eq_pow_iff hp_not_dvd_q₁ π n isIdOrConjWithSign_star).1
-        h_frob).1
-    have h_place : 1 = P.placeOfInt s (-P.d ^ n) := by
-      simpa using (map_galOfPlaceInt_zetaInt_inj π hp_not_dvd_q₁ _).1 h_zeta
-    have h_class : ((-P.d ^ n : ℤ) : ZMod P.q₀) = 1 := by
+  -- Conjugation acts on the residue field by a power of Frobenius. Evaluating at ζ gives
+  -- p ^ n = -1 modulo every divisor of its order, including 4 and 2 ^ (s + 1).
+  let π := Ideal.Quotient.mk w.asIdeal
+  obtain ⟨n, hf⟩ := exists_mk_galOfPlaceInt_eq_pow_of_smul_eq (v := 1) (c := starRingAut) hp_mem h_one
+  have hζ := ((forall_map_galOfPlaceInt_eq_pow_iff hp_not_dvd_q₁ π n
+    isIdOrConjWithSign_star).1 hf).1
+  have h_place : (1 : P.Φ s) = P.placeOfInt s (-p ^ n) := by
+    simpa using (map_galOfPlaceInt_zetaInt_inj π hp_not_dvd_q₁ _).1 hζ
+  have h_pow {k : ℕ} (hk : k ∣ P.q₁ s) : (p : ZMod k) ^ n = -1 := by
+    have h_class : ((-p ^ n : ℤ) : ZMod k) = 1 := by
       rw [← placeClass_placeOfInt (isCoprime_q₀_of_not_dvd hp_not_dvd_q₁).pow_left.neg_left
-        (h_dvd := P.q₀.dvd_mul_right (towerDeg s)), ← h_place, map_one, Units.val_one]
-    have h_pow : (P.d : ZMod P.q₀) ^ n = -1 := by simpa [neg_eq_iff_eq_neg] using h_class
-    exact absurd h_pow (P.d_pow_ne_neg_one n)
-  · -- For split `p` the Frobenius element has sign `1`.
-    have h_not_dvd : ¬p ∣ P.q₁ s * P.d :=
-      hp.out.not_dvd_mul hp_not_dvd_q₁ (by rwa [Nat.prime_dvd_prime_iff_eq hp.out P.d_prime])
-    obtain ⟨n, hn⟩ : ∃ n : ℕ, ((1 : P.Φ s), (-1 : ℤ)) = P.frobElem s p ^ n :=
-      (smul_eq_star_iff_exists_frobElem_pow hp_mem h_not_dvd).1 h_one
-    have h_sign : (-1 : ℤ) = chiK P.d p ^ n := congrArg Prod.snd hn
-    simp [h_split] at h_sign
-  · -- For inert `p` an odd power of `-p` is `1`, and `(ℤ / 2 ^ (s + 1))ˣ` has order `2 ^ s`.
-    obtain ⟨n, hn, h_odd⟩ : ∃ n : ℕ, 1 = P.placeOfInt s (-p) ^ n ∧ Odd n :=
-      (smul_eq_star_iff_of_inert hp_mem h_inert).1 h_one
-    set u : (ZMod (2 ^ (s + 1)))ˣ := P.placeClass two_pow_dvd_q₁ (P.placeOfInt s (-p)) with hu
-    have h_pow : u ^ n = 1 := by rw [hu, ← map_pow, ← hn, map_one]
-    have h_card : u ^ 2 ^ s = 1 := by
-      simpa [Nat.totient_prime_pow_succ Nat.prime_two] using ZMod.pow_totient u
-    have h_unit : u = 1 :=
-      (pow_eq_one_iff_of_coprime (h_odd.coprime_two_right.pow_right s)).1 ⟨h_pow, h_card⟩
-    have h_val : (u : ZMod (2 ^ (s + 1))) = (-p : ℤ) :=
-      placeClass_placeOfInt (isCoprime_q₀_of_not_dvd hp_not_dvd_q₁).neg_left
-    simpa [h_unit, eq_neg_iff_add_eq_zero, add_comm] using h_val
+        (h_dvd := hk), ← h_place, map_one, Units.val_one]
+    simpa [neg_eq_iff_eq_neg] using h_class
+  have hn : Odd n := by
+    refine Nat.not_even_iff_odd.1 fun ⟨m, hm⟩ ↦ ?_
+    have h₄ := h_pow ((show 4 ∣ 18480 by norm_num).trans (P.dvd_q₀.mul_right (towerDeg s)))
+    exact (show ∀ u : ZMod 4, u * u ≠ -1 by decide) _ (by simpa [hm, pow_add] using h₄)
+  let u := P.placeClass two_pow_dvd_q₁ (P.placeOfInt s (-p))
+  have hu : (u : ZMod (2 ^ (s + 1))) = (-p : ℤ) :=
+    placeClass_placeOfInt (isCoprime_q₀_of_not_dvd hp_not_dvd_q₁).neg_left
+  have h_unit : u = 1 := by
+    refine (pow_eq_one_iff_of_coprime (hn.coprime_two_right.pow_right s)).1 ⟨Units.ext ?_, ?_⟩
+    · simp [hu, hn.neg_pow, h_pow two_pow_dvd_q₁]
+    · simpa [Nat.totient_prime_pow_succ Nat.prime_two] using ZMod.pow_totient u
+  simpa [h_unit, eq_neg_iff_add_eq_zero, add_comm] using hu
 
 /-- Let `p` be a prime with Legendre symbol `(p/d) = -1` and `w` a place of `E` above `p`. Then the
 norm `w.q` of `w` is `p ^ lcm o 2`, where `o` is the order of the infinite place named by `-p`, that

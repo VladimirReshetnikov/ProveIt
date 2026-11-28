@@ -203,18 +203,12 @@ then the trace of `z` from `E` to `K` is an integer of `K`. -/
 lemma exists_coe_eq_trace_of_isIntegral {z : P.E s}
     (hz : IsIntegral ℤ (z * (P.relDifferentGen s).val)) :
     ∃ c : 𝓞 P.K, (c : P.K) = Algebra.trace P.K (P.E s) z := by
-  obtain ⟨-, h_span, -⟩ := relDifferent_spec (isPrimitiveRoot_zetaInt (P := P) (s := s))
-  have h_le : differentIdeal (𝓞 P.K) (𝓞 (P.E s)) ≤ Ideal.span {P.relDifferentGen s} := h_span.ge
-  have h_bot : Ideal.span {P.relDifferentGen s} ≠ ⊥ :=
-    Ideal.span_singleton_eq_bot.not.2 (mod_cast P.relDifferentGen_ne_zero s)
-  have h_mem : z ∈ ((Ideal.span {P.relDifferentGen s} : Ideal (𝓞 (P.E s))) :
-      FractionalIdeal (nonZeroDivisors (𝓞 (P.E s))) (P.E s))⁻¹ := by
-    rw [FractionalIdeal.coeIdeal_span_singleton, FractionalIdeal.spanSingleton_inv,
-      FractionalIdeal.mem_spanSingleton]
-    exact ⟨⟨_, hz⟩, mul_inv_cancel_right₀ (P.relDifferentGen_ne_zero s) z⟩
-  -- The trace maps the inverse different into `𝓞 K`.
-  exact Submodule.mem_one.1
-    ((differentialIdeal_le_iff (K := P.K) (L := P.E s) h_bot).1 h_le ⟨z, h_mem, rfl⟩)
+  refine Submodule.mem_one.1 (((differentialIdeal_le_iff (K := P.K) (L := P.E s)
+    (differentIdeal_ne_bot (A := 𝓞 P.K) (B := 𝓞 (P.E s)))).1 le_rfl) ⟨z, ?_, rfl⟩)
+  rw [differentIdeal_eq_span_relDifferentGen, FractionalIdeal.coeIdeal_span_singleton,
+    FractionalIdeal.spanSingleton_inv]
+  exact (FractionalIdeal.mem_spanSingleton (nonZeroDivisors (𝓞 (P.E s)))).2
+    ⟨⟨_, hz⟩, mul_inv_cancel_right₀ (P.relDifferentGen_ne_zero s) z⟩
 
 /-- Let `x`, `y` in the CM field `E = P.E s` lie in `𝔞₀ = E ∩ α Ô`: the finite adeles
 `finiteImage id x = α⁻¹ x` and `finiteImage id y = α⁻¹ y`, with `α = P.α s`, lie in the ring `Ô E`
