@@ -450,24 +450,20 @@ lemma _root_.New.exists_eval_eq_dotProduct_of_mem_span {σ I Y L : Type*} [Finty
       (∀ α ∈ g.support, weight (fun v : σ ↦ (o v : ℝ))⁻¹ α < 1) ∧
       ∀ y : Y, eval (z y) g = u ⬝ᵥ a y := by
   classical
-  induction hu using Submodule.span_induction with
-  | mem u hu =>
-    obtain ⟨v, e, h_lt, h_eval⟩ := hS u hu
-    refine ⟨X v ^ e, fun α hα ↦ ?_, fun y ↦ by rw [h_eval, map_pow, eval_X]⟩
-    obtain rfl : Finsupp.single v e = α := by simpa [X_pow_eq_monomial] using hα
-    have h_cast : (e : ℝ) < o v := Nat.cast_lt.2 h_lt
-    calc weight (fun v : σ ↦ (o v : ℝ))⁻¹ (Finsupp.single v e) = e / o v := by
-          simp [weight_single, div_eq_mul_inv]
-      _ < 1 := (div_lt_one (h_cast.trans_le' e.cast_nonneg)).2 h_cast
-  | zero => exact ⟨0, by simp, by simp⟩
-  | add u u' _ _ ih ih' =>
-    obtain ⟨g, hg_cost, hg_eval⟩ := ih
-    obtain ⟨g', hg'_cost, hg'_eval⟩ := ih'
-    refine ⟨g + g', fun α hα ↦ ?_, fun y ↦ by simp [hg_eval, hg'_eval]⟩
-    exact (mem_union.1 (MvPolynomial.support_add hα)).elim (hg_cost α) (hg'_cost α)
-  | smul s u _ ih =>
-    obtain ⟨g, hg_cost, hg_eval⟩ := ih
-    exact ⟨s • g, fun α hα ↦ hg_cost α (MvPolynomial.support_smul hα), fun y ↦ by simp [hg_eval]⟩
+  let P := MvPolynomial.restrictSupport L {α : σ →₀ ℕ | weight (fun v : σ ↦ (o v : ℝ))⁻¹ α < 1}
+  let E : MvPolynomial σ L →ₗ[L] (Y → L) := LinearMap.pi fun y ↦ (aeval (z y)).toLinearMap
+  let D : (I → L) →ₗ[L] (Y → L) := LinearMap.pi fun y ↦ (dotProductBilin L L).flip (a y)
+  have hle : Submodule.span L S ≤ (P.map E).comap D := by
+    refine Submodule.span_le.mpr fun w hw ↦ ?_
+    obtain ⟨v, j, hj, he⟩ := hS w hw
+    refine ⟨X v ^ j, ?_, funext fun y ↦ by simpa [E, D] using (he y).symm⟩
+    intro α hα
+    obtain rfl : Finsupp.single v j = α := by simpa [X_pow_eq_monomial] using hα
+    have hjo : (j : ℝ) < o v := Nat.cast_lt.mpr hj
+    simpa [P, weight_single, ← div_eq_mul_inv] using
+      (div_lt_one (hjo.trans_le' j.cast_nonneg)).mpr hjo
+  obtain ⟨g, hg, h⟩ := hle hu
+  exact ⟨g, hg, fun y ↦ congrFun h y⟩
 
 /-- Let `x` embed the polynomials over `K` in a field `L`, both fields of characteristic `p`. Each
 linear form `∑ t, u t * x (C (ι_i (y t).out))` is the value at the point `z` of a polynomial that
