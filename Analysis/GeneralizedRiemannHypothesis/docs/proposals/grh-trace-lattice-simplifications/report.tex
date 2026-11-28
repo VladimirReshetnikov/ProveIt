@@ -1,0 +1,47 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,booktabs,tabularx,enumitem,microtype}
+\usepackage[letterpaper,margin=.85in,top=.77in,bottom=.76in]{geometry}
+\usepackage{xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal!65!black,urlcolor=teal!65!black]{hyperref}
+\usepackage{url}
+\definecolor{deep}{HTML}{153644}\definecolor{accent}{HTML}{006D71}
+\hypersetup{pdftitle={A Euclidean lattice proof for the off-diagonal theta estimate},pdfauthor={Research note for Vladimir Reshetnikov},pdfkeywords={Dirichlet GRH, theta lifts, trace lattice, subspace heights, Cayley transform}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\color{deep}Dirichlet GRH\enspace /\enspace Proof simplification}\fancyhead[R]{\small\sffamily\color{deep}Research note}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\baseurl}{https://github.com/VladimirReshetnikov/ProveIt/blob/e091e5131af582af7dcc6f0ed4c9367f0569c6cc/Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\src}[3]{\href{\baseurl/Lean/grh/src/#1.lean\#L#2}{#3}}
+\newcommand{\guide}[2]{\href{\baseurl/docs/guide/#1.tex}{#2}}
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\small\bfseries\color{accent} MATHEMATICAL RESEARCH NOTE\hfill 28 NOVEMBER 2026}\par
+\vspace{8pt}
+{\huge\bfseries\color{deep} A Euclidean lattice proof for the\\[2pt] off-diagonal theta estimate}\par
+\vspace{4pt}
+{\large Shorter arguments in the Alp\"oge--Claude proof of Dirichlet GRH}\par
+\vspace{8pt}
+\textbf{Recommendation.} Replace the adelic proof of the subspace-height estimate by packing a single rectangular box in the trace lattice. The replacement produces the short integral vectors required by the current Siegel lemma. It also gives an exact symmetry between complementary dimensions. If the ambient rank is $k$, the codimension is $s$, the CM degree is $2f$ and the root discriminant is $R$, the effect on the sum used by the off-diagonal count is
+\[
+ \underbrace{(200fkR)^{f(k+1)s}}_{\text{current upper bound}}
+ \qquad\longrightarrow\qquad
+ \underbrace{(25hR)^{f(k+1)h}}_{\text{Euclidean upper bound}},
+ \qquad h=\min(s,k-s)>0 .
+\]
+At either endpoint the sum is exactly one. Keeping track of how many ordered bases describe the same subspace gives a further explicit factor in \eqref{eq:orbit-saving}.
+
+\paragraph{Where it enters GRH.}
+The target is nonvanishing for Dirichlet $L$-functions in $\Re z>1/2$, with the source's convention at the trivial-character pole. Reflection gives the zeros-on-the-line statements. To contradict a putative zero, the proof requires an eventual one-sided upper bound for a smoothed prime remainder at an enlarged modulus. It obtains this from upper and lower estimates for a determinant of theta lifts. The upper estimate needs many short columns. Unfolding the second moment of the map producing them yields pairs of rational elements whose frames satisfy the same level congruences. The discriminant of a common lattice bounds each pair's contribution. Summing first over finite-index sublattices of a fixed saturated span, and then over the rational spans, produces two distinct factors. Our main result bounds the second one. \src{New/Reduction/OneSidedBound}{200}{Arithmetic endpoint}, \guide{bridge}{guide to the second moment}, \src{New/Spanning/RemainingTerms/LatticesOfCorank}{597}{two factors in the source}.
+
+\paragraph{A second, independent shortening.}
+Section~\ref{sec:cayley-mass} evaluates the compact unitary Haar normalization in the coordinates that define it. A single classical integral supplies the value. We also give an elementary recurrence for a Lean implementation and identify seven auxiliary declarations that the present normalization proof uses.
+
+\paragraph{What has been checked.}
+The mathematical replacements are proved here. The archive includes Lean proofs of component identities, exact examples, and audits against pinned source and proposal trees. The two replacements have yet to be elaborated through the GRH entry point. Source-region counts below include comments and retained declarations.
+\newpage
+\input{lattices}
+\input{lattice-port}
+\input{cayley}
+\input{record}
+\end{document}
