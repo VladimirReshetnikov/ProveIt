@@ -1195,8 +1195,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `Lib/Weil/Fock/Basic` (548): The Fock model of the Weil representation of U(ε) at a real place
 - `Lib/Weil/Fock/WeightedNorms` (406): Moments on Fock space, approximation by polynomial vectors, bounds for functionals
-- `Lib/Weil/Fock/PolynomialVectors` (280): Polynomial vectors in Fock space: inner product, density and Weil derivative
-- `Lib/Weil/Fock/OscillatorPair` (363): Harmonic matrix coefficients of the Weil representation and oscillator pairs on matrices
+- `Lib/Weil/Fock/PolynomialVectors` (273): Polynomial vectors in Fock space: inner product, density and Weil derivative
+- `Lib/Weil/Fock/OscillatorPair` (358): Harmonic matrix coefficients of the Weil representation and oscillator pairs on matrices
 
 **MixedModel**: Mixed Schrödinger models, zero terms and named data
 

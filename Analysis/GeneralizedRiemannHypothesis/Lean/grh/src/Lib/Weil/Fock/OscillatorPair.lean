@@ -157,12 +157,7 @@ lemma fockMatrixCoeff_pderiv (hd : ∀ i j : ι, d i ≠ d j → (u : Matrix ι 
     by_cases h_label : d k = d i
     · simp [hQ k h_label hk]
     · simp [hd k i h_label]
-  have h_raise : fockMatrixCoeff u Q (raiseOp ε i P) =
-      ∑ k : ι, (u : Matrix ι ι ℂ) k i * ε k * fockMatrixCoeff u (lowerOp ε k Q) P :=
-    fockMatrixCoeff_raiseOp u P Q i
-  have h_lower : ε i * fockMatrixCoeff u Q (lowerOp ε i P) =
-      ∑ k : ι, star ((u : Matrix ι ι ℂ) k i) * fockMatrixCoeff u (raiseOp ε k Q) P :=
-    fockMatrixCoeff_lowerOp u P Q i
+  obtain ⟨h_raise, h_lower⟩ := fockMatrixCoeff_raiseOp_lowerOp u P Q i
   obtain hi | hi := units_eq_one_or (ε i)
   · have h_left : fockMatrixCoeff u Q (pderiv i P) = ε i * fockMatrixCoeff u Q (lowerOp ε i P) := by
       simp [lowerOp, hi]
