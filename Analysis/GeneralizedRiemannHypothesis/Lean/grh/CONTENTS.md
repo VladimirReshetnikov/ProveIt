@@ -529,7 +529,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `Lib/Adelic/Witt/WittTheorem` (461): Witt's theorem over fields and over Ô; quasi-reflections, Eichler maps, frames
 - `Lib/Adelic/Witt/SmoothWitt` (73): Smooth families of isometries that carry an isotropic vector to its neighbours
-- `Lib/Adelic/Witt/IwasawaDecomposition` (374): Maximal compact subgroup, splittings of isotropic frames and the Iwasawa decomposition
+- `Lib/Adelic/Witt/IwasawaDecomposition` (342): Maximal compact subgroup, splittings of isotropic frames and the Iwasawa decomposition
 
 ### Analytic: Analytic number theory
 
@@ -613,7 +613,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **HeckeCharacter**: Hecke characters and characters of U(1)
 
-- `Lib/ClassField/HeckeCharacter/Basic` (486): Characters of U(1) of a CM field: existence, weights and conjugates
+- `Lib/ClassField/HeckeCharacter/Basic` (476): Characters of U(1) of a CM field: existence, weights and conjugates
 - `Lib/ClassField/HeckeCharacter/AlgebraicValues` (287): Values of algebraic Hecke characters
 - `Lib/ClassField/HeckeCharacter/SplitTameCharacters` (230): Splitting character on U(1), characters tamely ramified at split places, theta integrals
 - `Lib/ClassField/HeckeCharacter/SplittingCharacters` (92): Splitting characters
@@ -786,7 +786,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/GLn/SchurModule/SchurMatrix` (602): Schur matrices, the standard basis of ∇, its weights and the highest vector
 - `Lib/GLn/SchurModule/TensorModel` (192): The Weyl module inside the tensors of its diagram
 - `Lib/GLn/SchurModule/WeylKernel` (408): The Weyl kernel and its Gram matrix: the hook number bound, positivity, Schur's lemma
-- `Lib/GLn/SchurModule/GramMatrix` (433): Fock pairing, Hermitian norm and Cartan products for the Gram matrix of the Weyl kernel
+- `Lib/GLn/SchurModule/GramMatrix` (404): Fock pairing, Hermitian norm and Cartan products for the Gram matrix of the Weyl kernel
 - `Lib/GLn/SchurModule/LeadingRows` (320): Fillings whose columns begin with the leading rows
 - `Lib/GLn/SchurModule/SchurOrthogonality` (183): Algebraic representations of GL(n) on unitary groups: Schur orthogonality
 - `Lib/GLn/SchurModule/Polarisation` (197): Irreducibility under U(n)^Φ, polarisation and averaging of determinant polynomials
@@ -1164,7 +1164,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Weil/Construction/HeisenbergModel` (425): Heisenberg cocycles, vacua, the reproducing model and Schur's lemma
 - `Lib/Weil/Construction/WeilOperators` (541): Weil operators, orthogonal sums and transport of the reproducing model
 - `Lib/Weil/Construction/WeilData` (66): Splitting characters, Weil data, and the adelic Heisenberg cocycle and vacuum
-- `Lib/Weil/Construction/FiniteMultiplier` (600): Finite Heisenberg datum, its lattice vacuum and the finite multiplier
+- `Lib/Weil/Construction/FiniteMultiplier` (581): Finite Heisenberg datum, its lattice vacuum and the finite multiplier
 - `Lib/Weil/Construction/FiniteCocycle` (300): The finite cocycle as a finite Gauss sum, and its triviality
 - `Lib/Weil/Construction/AdelicRepresentation` (564): The adelic Weil representation on 𝒮(V) and its theta functional
 - `Lib/Weil/Construction/VacuumProjections` (594): Vacuum projections and the finite part of the Weil representation
@@ -1179,7 +1179,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Weil/DualPair/Kronecker` (25): The action x ↦ hxg⁻¹ on matrices as a map of unitary groups
 - `Lib/Weil/DualPair/Defs` (362): Hom(S,T), the Weil representation and theta kernel of a pair, and data modulo an ideal
 - `Lib/Weil/DualPair/ShortIsotropicVectors` (406): Short isotropic vectors and means of theta functionals over isotropic subspaces
-- `Lib/Weil/DualPair/WeilAction` (439): Laws of the Weil action of a pair: translations, real points, levels, rational maps
+- `Lib/Weil/DualPair/WeilAction` (421): Laws of the Weil action of a pair: translations, real points, levels, rational maps
 - `Lib/Weil/DualPair/FiniteAction` (297): Weil representation of unitary pairs: finite action, sums, negation and change of point
 - `Lib/Weil/DualPair/MixedModel` (274): Mixed models and zero terms of a pair with one split space: Levi and radical laws
 - `Lib/Weil/DualPair/ThetaLiftConvergence` (334): Growth of theta kernels and convergence of theta lifts
@@ -1217,7 +1217,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Weil/Periods/PointLattice` (286): The lattice of a finite point of a graded space
 - `Lib/Weil/Periods/GradedLattice` (220): Iwasawa decomposition for the flag of the grades
 - `Lib/Weil/Periods/LatticeBounds` (130): Finitely many orbits of lattices satisfy the bounds
-- `Lib/Weil/Periods/StringPowers` (179): The string of a graded space as the powers `𝔢 ^ i`
+- `Lib/Weil/Periods/StringPowers` (174): The string of a graded space as the powers `𝔢 ^ i`
 - `Lib/Weil/Periods/BesselIntegral` (557): Integrals over the Bessel subgroup and the orbits surviving unipotent twists
 - `Lib/Weil/Periods/Equivariant` (252): The character `ψ_U` and the function `𝒲_φ`
 - `Lib/Weil/Periods/ConstantTerm` (565): Constant terms of Weil functions along maps of positive degree

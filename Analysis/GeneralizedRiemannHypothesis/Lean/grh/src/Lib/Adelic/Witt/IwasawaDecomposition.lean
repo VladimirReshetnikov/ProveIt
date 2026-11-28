@@ -207,46 +207,6 @@ lemma New.Space.exists_splitting {E : Type} [Field E] [CMType E] [WeilData E] {n
 variable {E : Type*} [Field E] [CMType E] {n n₀ p : Type*} [Fintype n] [DecidableEq n]
   [Fintype n₀] [DecidableEq n₀] [Fintype p] [DecidableEq p] {s : n → ℤˣ} {s₀ : n₀ → ℤˣ}
 
-/-- Let `k`, `l` be dual isotropic frames of `V`, whose Gram matrix is `J`, and let `i` be an
-isometric embedding of a space `V₀` into `V` that is orthogonal to both. If every vector orthogonal
-to the columns of `k` has the form `k a + i b`, then the rank of `V` is the rank of `V₀` plus twice
-the number of columns of `k`. -/
-lemma New.Space.card_eq_of_perp_subset (V : Space E n s) (V₀ : Space E n₀ s₀)
-    {k l : Matrix n p E} {i : Matrix n n₀ E} (h_kk : kᴴ * V.J * k = 0) (h_ll : lᴴ * V.J * l = 0)
-    (h_lk : lᴴ * V.J * k = 1) (h_ii : iᴴ * V.J * i = V₀.J) (h_ik : iᴴ * V.J * k = 0)
-    (h_il : iᴴ * V.J * l = 0)
-    (h_perp : ∀ y : n → E,
-      (kᴴ * V.J) *ᵥ y = 0 → ∃ (a : p → E) (b : n₀ → E), y = k *ᵥ a + i *ᵥ b) :
-    card n = card n₀ + 2 * card p := by
-  -- Every vector is `k a + i b + l c`, so the projections to the three summands add up to the
-  -- identity. Their traces count the dimensions.
-  have h_kl : kᴴ * V.J * l = 1 := by rw [V.conjTranspose_mul_J_mul_swap, h_lk, conjTranspose_one]
-  have h_ki : kᴴ * V.J * i = 0 := by rw [V.conjTranspose_mul_J_mul_swap, h_ik, conjTranspose_zero]
-  have h_li : lᴴ * V.J * i = 0 := by rw [V.conjTranspose_mul_J_mul_swap, h_il, conjTranspose_zero]
-  have h_J₀ : V₀.J⁻¹ * V₀.J = 1 := nonsing_inv_mul _ ((isUnit_iff_isUnit_det _).1 V₀.isUnit_J)
-  let P : Matrix n n E := k * (lᴴ * V.J) + i * (V₀.J⁻¹ * (iᴴ * V.J)) + l * (kᴴ * V.J)
-  -- By the Gram relations, `P` fixes the columns of `k`, `i` and `l`.
-  obtain ⟨h_Pk, h_Pi, h_Pl⟩ : P * k = k ∧ P * i = i ∧ P * l = l := by
-    simp [P, Matrix.add_mul, Matrix.mul_assoc k, Matrix.mul_assoc i, Matrix.mul_assoc l,
-      Matrix.mul_assoc V₀.J⁻¹, h_kk, h_ik, h_lk, h_ki, h_ii, h_li, h_J₀, h_kl, h_il, h_ll]
-  have h_one : P = 1 := by
-    refine ext_iff_mulVec.mpr fun y : n → E ↦ ?_
-    have h_perp_part : (kᴴ * V.J) *ᵥ (y - l *ᵥ ((kᴴ * V.J) *ᵥ y)) = 0 := by
-      rw [mulVec_sub, mulVec_mulVec, h_kl, one_mulVec, sub_self]
-    obtain ⟨a, b, h_ab⟩ := h_perp _ h_perp_part
-    generalize (kᴴ * V.J) *ᵥ y = c at h_ab
-    have hy : y = k *ᵥ a + i *ᵥ b + l *ᵥ c := eq_add_of_sub_eq h_ab
-    simp [hy, mulVec_add, h_Pk, h_Pi, h_Pl]
-  have h_trace : (card p : E) + card n₀ + card p = card n :=
-    calc (card p : E) + card n₀ + card p
-        = trace (lᴴ * V.J * k) + trace (V₀.J⁻¹ * (iᴴ * V.J * i)) + trace (kᴴ * V.J * l) := by
-          simp [h_lk, h_ii, h_J₀, h_kl]
-      _ = trace P := by simp [P, trace_mul_comm k, trace_mul_comm i, trace_mul_comm l,
-          Matrix.mul_assoc]
-      _ = card n := by rw [h_one, trace_one]
-  norm_cast at h_trace
-  omega
-
 end SplittingExists
 
 /-!

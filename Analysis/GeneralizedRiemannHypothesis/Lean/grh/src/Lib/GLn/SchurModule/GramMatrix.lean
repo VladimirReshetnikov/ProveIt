@@ -314,44 +314,6 @@ lemma exists_toPoly_eq_sum_multinomialMonomial (h_card : ∀ τ : Φ, 1 < rankAt
           ring
   simp [h_expand, h_coeff, multinomialMonomial, smul_monomial]
 
-/-- Over a field `R` of characteristic zero, assume every row type `n τ` has more than one element
-(`1 < rankAt n τ`) and `κ τ h = 0` for `1 < h < rankAt n τ`, so the weight is one row of length
-`κ τ 1` at each place. Let `A` be a subring of `R`. A vector ξ has all coordinates `ξ i` in `A` if
-and only if its polynomial `toPoly n κ ξ = Σ_i (Gξ)_i b_i` (G the Gram matrix, b_i the basis minor
-products) lies in the `A`-span of the `multinomialMonomial R α` with `∑ b, α τ b = κ τ 1` for all τ.
-Here `multinomialMonomial R α = ∏_τ (|α_τ|!/α_τ!) z_τ^{α_τ}` in the first columns `z_τ` of the
-variables. -/
-lemma toPoly_mem_span_multinomialMonomial_iff (h_card : ∀ τ : Φ, 1 < rankAt n τ)
-    (hκ : ∀ (τ : Φ) (h : ℕ), 1 < h → h < rankAt n τ → κ τ h = 0) (A : Subring R)
-    (ξ : WeylIndexFamily n κ → R) :
-    toPoly n κ ξ ∈ Submodule.span A
-        (multinomialMonomial R '' {α | ∀ τ : Φ, ∑ b : n τ, α τ b = κ τ 1}) ↔
-      ∀ i : WeylIndexFamily n κ, ξ i ∈ A := by
-  obtain ⟨α, h_inj, h_sum, h_eq⟩ := exists_toPoly_eq_sum_multinomialMonomial (R := R) h_card hκ
-  rw [h_eq]
-  refine ⟨fun h_mem i ↦ ?_, fun h_int ↦ Submodule.sum_mem _ fun i _ ↦
-    Submodule.smul_mem _ (⟨ξ i, h_int i⟩ : A) (Submodule.subset_span ⟨α i, h_sum i, rfl⟩)⟩
-  let w : R := (∏ τ : Φ, multinomial univ (α i τ) : ℕ)
-  have hw_ne : w ≠ 0 := cast_ne_zero.2 (prod_ne_zero_iff.2 fun τ _ ↦ (multinomial_pos _ _).ne')
-  -- On the span, the coefficient at the exponent `α i` lies in `A * w`.
-  have h_coeff {f : MatrixPoly ((τ : Φ) × n τ) R} (hf : f ∈ Submodule.span A
-      (multinomialMonomial R '' {α | ∀ τ : Φ, ∑ b : n τ, α τ b = κ τ 1})) :
-      f.coeff (firstColumnExponent (α i)) / w ∈ A := by
-    induction hf using Submodule.span_induction with
-    | mem f hf =>
-      obtain ⟨β, -, rfl⟩ := hf
-      rw [multinomialMonomial, coeff_monomial]
-      split_ifs with hβ
-      · simp only [firstColumnExponent_injective hβ, w, div_self hw_ne, A.one_mem]
-      · simp
-    | zero => simp
-    | add f g _ _ hf hg => simpa [add_div] using A.add_mem hf hg
-    | smul a f _ hf => simpa [mul_div_assoc, Subring.smul_def] using A.mul_mem a.prop hf
-  have h_value : (∑ j : WeylIndexFamily n κ, ξ j • multinomialMonomial R (α j)).coeff
-      (firstColumnExponent (α i)) = ξ i * w := by
-    simp [multinomialMonomial, firstColumnExponent_injective.eq_iff, h_inj.eq_iff, w]
-  simpa only [h_value, mul_div_cancel_right₀ _ hw_ne] using h_coeff h_mem
-
 end New
 
 end OneRow

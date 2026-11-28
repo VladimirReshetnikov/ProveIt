@@ -300,18 +300,6 @@ lemma divStar_principalIdele_mem_sup (x : Eˣ) :
     simp [toAdele, div_eq_mul_inv, ← map_mul]
   exact mem_sup.2 ⟨_, h_rat, _, mem_integralU1_of_snd_eq_one _ h_snd, mul_div_cancel _ _⟩
 
-variable {E : Type*} [Field E] [NumberField E] [IsCMField E] in
-/-- If a finite idele `y` is a unit at every place, then `y / ȳ` has integral finite part. -/
-lemma divStar_mem_integralU1_empty {y : (𝔸f E)ˣ} (hy : y ∈ idelesUnitOff ∅) :
-    divStar (finIdeleIncl y) ∈ integralU1 (∅ : Finset (FinPlace E)) := by
-  obtain ⟨hy_int, hy_inv_int⟩ : (y : 𝔸f E) ∈ Ô E ∧ ((y⁻¹ : (𝔸f E)ˣ) : 𝔸f E) ∈ Ô E :=
-    (Submonoid.mem_units_iff _ y).1 (idelesUnitOff_empty.le hy)
-  have h_snd : ((divStar (finIdeleIncl y) : unitary (𝔸 E)) : 𝔸 E).2 =
-      (y : 𝔸f E) * star ((y⁻¹ : (𝔸f E)ˣ) : 𝔸f E) := rfl
-  refine ⟨?_, nofun⟩
-  rw [h_snd]
-  exact mul_mem hy_int (star_mem_Ô hy_inv_int)
-
 /-- The class group of `U(1)` of tame level `S`: the quotient of U(1)(𝔸) by the subgroup generated
 by the rational points and the points with integral finite part that are 1 modulo every place of
 the finite set `S`. -/
