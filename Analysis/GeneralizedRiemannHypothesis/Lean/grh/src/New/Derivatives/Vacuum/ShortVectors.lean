@@ -266,9 +266,8 @@ noncomputable def cyclotomicQuotient (P : Parameters) (s : ℕ) : (𝓞 (P.E s))
 
 /-- The vector `e i`: the `i`-th coefficient of `cyclotomicQuotient`, divided by the value
 `relDifferentGen` at `ζ` of the derivative of the cyclotomic polynomial and multiplied by
-`conj β ^ j`, where `β = betaKInE = (1 + √-d) / 2` and `j = ceilLogQ₁`. Without `conj β ^ j`
-these are, for `i < φ(q₁)`, the basis of `E/K` dual to the powers of `ζ` under the trace
-(`trace_coeff_cyclotomicQuotient_div_mul_pow`). -/
+`conj β ^ j`, where `β = betaKInE = (1 + √-d) / 2` and `j = ceilLogQ₁`. The normalized coefficients form the trace-dual
+basis to the powers of `ζ`; evaluating their polynomial gives the Gram matrix on the CM type. -/
 noncomputable def dualVector (P : Parameters) (s i : ℕ) : P.E s :=
   star (P.betaKInE s : P.E s) ^ P.ceilLogQ₁ s * (P.cyclotomicQuotient s).coeff i /
     P.relDifferentGen s
@@ -287,62 +286,40 @@ lemma monic_cyclotomicQuotient : (P.cyclotomicQuotient s).Monic := by
   refine (monic_X_sub_C (P.zetaInt s)).of_mul_monic_left ?_
   simpa [X_sub_C_mul_cyclotomicQuotient] using cyclotomic.monic (P.q₁ s) (𝓞 (P.E s))
 
-/-- Euler's formula. Let `b i` for `i < φ(q₁)` be the coefficients of `cyclotomicQuotient`, the
-quotient over `𝓞 E` of the cyclotomic polynomial of order `q₁` by `X - ζ`, and let
-`P'(ζ) = relDifferentGen` be the value at `ζ` of the derivative of the cyclotomic polynomial. The
-elements `b i / P'(ζ)` are the basis of `E/K` dual to the powers `ζ ^ k` for the trace form. -/
-lemma trace_coeff_cyclotomicQuotient_div_mul_pow (i k : Fin (P.q₁ s).totient) :
-    Algebra.trace P.K (P.E s)
-        ((P.cyclotomicQuotient s).coeff i / P.relDifferentGen s * P.ζ s ^ k.val) =
-      if k = i then 1 else 0 := by
-  -- The cyclotomic polynomial of order `q₁` is the minimal polynomial of `ζ` over `K`.
-  let pb : PowerBasis P.K (P.E s) := isPrimitiveRoot_zeta.powerBasis P.K
-  have h_gen : pb.gen = P.ζ s := isPrimitiveRoot_zeta.powerBasis_gen P.K
-  have h_minpoly : minpoly P.K pb.gen = cyclotomic (P.q₁ s) P.K := by
-    rw [h_gen, ← isPrimitiveRoot_zeta.minpoly_eq_cyclotomic_of_irreducible
-      (P.irreducible_cyclotomic s)]
-  have h_dim : (P.q₁ s).totient = pb.dim := by
-    rw [← pb.natDegree_minpoly, h_minpoly, natDegree_cyclotomic]
-  have h_quotient : minpolyDiv P.K pb.gen =
-      (P.cyclotomicQuotient s).map (algebraMap (𝓞 (P.E s)) (P.E s)) := by
-    rw [minpolyDiv, h_minpoly, cyclotomicQuotient, map_divByMonic _ (monic_X_sub_C _)]
-    simp [h_gen]
-  have h_deriv : aeval pb.gen (derivative (minpoly P.K pb.gen)) = P.relDifferentGen s := by
-    rw [h_minpoly, aeval_def, eval₂_eq_eval_map, ← derivative_map]
-    simp [h_gen, relDifferentGen, ← eval_map_apply, ← derivative_map]
-  have h_dual : pb.basis.traceDual (i.cast h_dim) =
-      (P.cyclotomicQuotient s).coeff i / P.relDifferentGen s := by
-    simp [Module.Basis.traceDual_powerBasis_eq, h_quotient, h_deriv]
-  simpa [h_dual, h_gen] using pb.basis.trace_traceDual_mul (i.cast h_dim) (k.cast h_dim)
-
 /-- The vectors `e i = dualVector i` are `conj β ^ j` times the basis of `E/K` dual to the powers of
 `ζ` under the trace. For `σ`, `τ` in `P.Φ s`, the infinite places of `E`, the sum of
 `σ(e i) * conj τ(ζ ^ (-i))` over `i < φ(q₁)` is `conj β ^ j` for `σ = τ` and `0` otherwise. -/
 lemma sum_dualVector_mul_conj (σ τ : P.Φ s) :
     ∑ i : Fin (P.q₁ s).totient, Φ σ (P.dualVector s i) * conj (Φ τ ((P.ζ s)⁻¹ ^ i.val)) =
       if σ = τ then conj (quadGen P.d) ^ P.ceilLogQ₁ s else 0 := by
-  -- By Euler's formula the square matrices of the conjugates of the two dual bases have
-  -- product `1` in one order, hence also in the other.
-  let A : Matrix (Fin (P.q₁ s).totient) (P.Φ s) ℂ :=
-    .of fun i ρ ↦ Φ ρ ((P.cyclotomicQuotient s).coeff i / P.relDifferentGen s : P.E s)
-  let B : Matrix (P.Φ s) (Fin (P.q₁ s).totient) ℂ := .of fun ρ k ↦ Φ ρ (P.ζ s ^ k.val)
-  have h_dual : A * B = 1 := by
-    ext i k
-    simp only [A, B, Matrix.mul_apply, Matrix.of_apply, ← map_mul, ← coe_trace_eq_sum,
-      trace_coeff_cyclotomicQuotient_div_mul_pow, Matrix.one_apply, eq_comm (a := i)]
-    split_ifs <;> simp
-  have h_card : Fintype.card (Fin (P.q₁ s).totient) = Fintype.card (P.Φ s) := by
-    rw [Fintype.card_fin, ← IsCyclotomicExtension.finrank (P.E s) (P.irreducible_cyclotomic s),
-      ← IsGalois.card_aut_eq_finrank, ← Nat.card_congr (P.galOfPlace s).toEquiv,
-      Nat.card_eq_fintype_card]
-  have h_swap : B * A = 1 := (Matrix.mul_eq_one_comm_of_card_eq _ _ ℂ h_card).1 h_dual
-  calc ∑ i : Fin (P.q₁ s).totient, Φ σ (P.dualVector s i) * conj (Φ τ ((P.ζ s)⁻¹ ^ i.val))
-      = conj (quadGen P.d) ^ P.ceilLogQ₁ s * (B * A) τ σ := by
-        simp only [A, B, Matrix.mul_apply, mul_sum, Matrix.of_apply, dualVector, ← star_zeta,
-          map_mul,
-          map_div₀, map_pow, map_star_complex, phi_betaKInE, starRingEnd_apply, star_star]
-        exact sum_congr rfl fun i _ ↦ by ring
-    _ = _ := by simp [h_swap, Matrix.one_apply, eq_comm]
+  let φ : 𝓞 (P.E s) →+* ℂ := (Φ σ).comp (algebraMap _ _)
+  let Q := (P.cyclotomicQuotient s).map φ
+  have hQ : (X - C (Φ σ (P.ζ s))) * Q = cyclotomic (P.q₁ s) ℂ := by
+    simpa [Q, φ] using congrArg (Polynomial.map φ)
+      (X_sub_C_mul_cyclotomicQuotient (P := P) (s := s))
+  have hd : Q.natDegree < (P.q₁ s).totient := (natDegree_map_le.trans_eq
+    natDegree_cyclotomicQuotient).trans_lt (Nat.sub_one_lt (Nat.totient_pos.2 (NeZero.pos _)).ne')
+  -- The coefficient sum evaluates the quotient at the other embedding of ζ.
+  calc _ = conj (quadGen P.d) ^ P.ceilLogQ₁ s / (φ (P.relDifferentGen s)) *
+          Q.eval (Φ τ (P.ζ s)) := by
+        rw [eval_eq_sum_range' hd, ← Fin.sum_univ_eq_sum_range, mul_sum]
+        simp only [Q, coeff_map, dualVector, ← star_zeta, map_div₀, map_mul, map_pow,
+          map_star_complex, phi_betaKInE, starRingEnd_apply, star_star]
+        exact sum_congr rfl fun i _ ↦ by dsimp [φ]; ring
+    _ = _ := by
+      split_ifs with h
+      · subst τ
+        have hder := congrArg (fun f : ℂ[X] ↦ f.derivative.eval (Φ σ (P.ζ s))) hQ
+        have heval : Q.eval (Φ σ (P.ζ s)) = φ (P.relDifferentGen s) := by
+          simpa [derivative_mul, relDifferentGen, ← eval_map_apply, ← derivative_map, φ] using hder
+        have hne : φ (P.relDifferentGen s) ≠ 0 :=
+          (map_ne_zero (Φ σ)).mpr (P.relDifferentGen_ne_zero s)
+        rw [heval, div_mul_cancel₀ _ hne]
+      · have hne := mt (eq_of_phi_eq_of_isPrimitiveRoot isPrimitiveRoot_zeta) h
+        have hzero :=
+          (isPrimitiveRoot_zeta.map_of_injective (Φ τ).injective).isRoot_cyclotomic (NeZero.pos _)
+        rw [← hQ, IsRoot, eval_mul, eval_sub, eval_X, eval_C] at hzero
+        simp [(mul_eq_zero.mp hzero).resolve_left (sub_ne_zero.mpr (Ne.symm hne))]
 
 /-- The conjugate transpose of `sum_dualVector_mul_conj`. For the vectors `e i = dualVector i`, the
 sum of `σ(ζ ^ (-i)) * conj τ(e i)` over `i < φ(q₁)` is `β ^ j` for `σ = τ` and `0` otherwise. -/
