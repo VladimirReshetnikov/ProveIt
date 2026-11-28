@@ -880,18 +880,10 @@ lemma averagePart_monomial_eq_zero_of_lt {k : ℕ} {W O : Type} [CommRing W] [Is
     averagePart τ ι hW ρ t η (monomial α 1) = 0 := by
   let U : Submodule O ((Fin d → Fin k) → O) := largeWeightSubmodule O τ ρ t d
   have : Free O U := free_largeWeightSubmodule τ ρ t
-  have h_mem (v : (Fin d → Fin k) → O) : (dualOperator τ η d (monomial α 1)).toLin' v ∈ U :=
-    range_dualOperator_monomial_le τ ρ t η hα (LinearMap.mem_range_self _ v)
-  let f : ((Fin d → Fin k) → O) →ₗ[O] U :=
-    (dualOperator τ η d (monomial α 1)).toLin'.codRestrict U h_mem
-  have h_restrict : largeWeightRep τ ι hW ρ t (scaledCoeff η d (monomial α 1)) = f ∘ₗ U.subtype :=
-    LinearMap.ext fun v ↦ Subtype.ext (coe_largeWeightRep_apply τ ι hW ρ t _ v)
-  rw [averagePart_apply, sub_eq_zero, eq_comm]
-  calc largeWeightTrace τ ι hW ρ t η (monomial α 1) = trace O U (f ∘ₗ U.subtype) := by
-        rw [largeWeightTrace_apply, h_restrict]
-    _ = trace O ((Fin d → Fin k) → O) (U.subtype ∘ₗ f) := trace_comp_comm' U.subtype f
-    _ = (dualOperator τ η d (monomial α 1)).trace := by
-        rw [subtype_comp_codRestrict, trace_toLin'_eq]
+  let B := (dualOperator τ η d (monomial α 1)).toLin'
+  let f := B.codRestrict U fun v ↦ range_dualOperator_monomial_le τ ρ t η hα ⟨v, rfl⟩
+  rw [averagePart_apply, sub_eq_zero, ← trace_toLin'_eq, largeWeightTrace_apply]
+  exact trace_comp_comm' f U.subtype
 
 /-- Let `ψ♯` be the matrix on `U = (O ^ k)^{⊗ d}` whose entry at `(i, j)` is `η α` times the
 coefficient in `ψ` of `α = ∏ l, X (j l, i l)` if `τ (i l) = τ (j l)` for all `l`, and `0` otherwise.

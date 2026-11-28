@@ -143,7 +143,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `New/UpperBound/ElementaryDivisors/TwistingData` (238): Frobenius cycles, the twisted action of GL_k(W), depth and defect
 - `New/UpperBound/ElementaryDivisors/RootLemma` (655): Gauss filtrations, Stepanov's count and the root lemma
-- `New/UpperBound/ElementaryDivisors/InvariantAverage` (614): An average on polynomials in the entries of a matrix
+- `New/UpperBound/ElementaryDivisors/InvariantAverage` (606): An average on polynomials in the entries of a matrix
 - `New/UpperBound/ElementaryDivisors/Edges` (492): Edges, halfway lattices and duality
 - `New/UpperBound/ElementaryDivisors/Depth` (485): Few forms have only deep translates
 - `New/UpperBound/ElementaryDivisors/FrobeniusFactors` (516): The substitution by Frobenius powers of generic matrices; weight and defect
