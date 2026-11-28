@@ -215,12 +215,6 @@ lemma prod_firstColumnExponent {M : Type} [CommMonoid M] (α : ∀ τ : Φ, n τ
     Fintype.prod_sigma]
   rfl
 
-/-- The polynomial `∏_τ (|α_τ|! / α_τ!) z_τ ^ α_τ` in the first columns `z_τ` of variables, where
-`|α_τ|` is the sum of the exponents at `τ` and `α_τ!` the product of their factorials. -/
-noncomputable def multinomialMonomial (R : Type) [CommRing R] (α : ∀ τ : Φ, n τ → ℕ) :
-    MatrixPoly ((τ : Φ) × n τ) R :=
-  monomial (firstColumnExponent α) (∏ τ : Φ, multinomial univ (α τ) : ℕ)
-
 variable [∀ τ : Φ, DecidableEq (n τ)]
 
 /-- Suppose only columns of height at most one occur (`κ τ h = 0` for 1 < h < `N τ`). Then the

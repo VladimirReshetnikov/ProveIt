@@ -373,14 +373,6 @@ variable {Φ : Type} [Fintype Φ] {n N : Φ → Type} [∀ τ : Φ, Fintype (n �
   [∀ τ : Φ, DecidableEq (n τ)] [∀ τ : Φ, Fintype (N τ)] [∀ τ : Φ, DecidableEq (N τ)]
   (ι : ∀ τ : Φ, n τ ⊕ Unit ≃ N τ) {κ₀ γ κ' : Φ → ℕ → ℕ} {R : Type} [CommRing R]
 
-/-- The tableau of `branchVector` at `τ`. Of the columns of height `h`, the first `γ τ h` hold the
-first `h` rows in the numbering with the new row first, and the other `κ' τ h` hold the first `h`
-rows in the numbering with the new row last. -/
-def branchRows (γ κ' : Φ → ℕ → ℕ) (τ : Φ) : Tableau (N τ) (rankAt N τ) ((γ + κ') τ) :=
-  fun h : Fin (rankAt N τ) ↦ Fin.addCases
-    (fun _ : Fin (γ τ h) ↦ (newRowOrder ι 0 τ).symm ∘ Fin.castLE h.is_le')
-    (fun _ : Fin (κ' τ h) ↦ (newRowOrder ι ⊤ τ).symm ∘ Fin.castLE h.is_le')
-
 variable [DecidableEq Φ]
 
 /-- Let `B` be an integral matrix.
