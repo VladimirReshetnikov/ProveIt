@@ -1,0 +1,89 @@
+INDEPENDENT HOSTILE CHECK: MODULAR HAAR FACTORIZATION
+Source pin: 9728890ff07679e97537b5c8ff90a9c948f867b7
+Review type: mathematical source review, not a Lean build or kernel check.
+
+VERDICT
+No mathematical counterexample or unresolved sign/normalization defect found in
+the proposed replacement of the continuous FlagDensities endpoints. The proof
+needs the hypotheses and implementation obligations recorded below.
+
+RESOLVED RISKS
+
+1. Product Haar and the inverse map.
+   phi(h,b)=h b^{-1} obeys
+   phi(h0 h,b0 b)=h0 phi(h,b) b0^{-1}.
+   Thus two-sided Haar_G restricted to HB pulls back to a LEFT Haar of H x B,
+   hence c_H dh db_L. Ordinary multiplication hb instead uses c_H dh db_R.
+   Using the inverse map is essential; claiming hb directly gives db_L would
+   reverse the modular factor.
+
+2. Modular sign.
+   For positive diagonal d_i in upper triangular B,
+   chi(b)=product_{i<j}(d_j/d_i)^2 and db_R=chi^{-1}db_L.
+   Check: complex ax+b has chi=a^{-2}, db_L=da d^2z/a^3, db_R=da d^2z/a.
+   Source twoRho o has exactly this sign. In the Levi endpoint o=-l, so its
+   character is -twoRho(l,same-sign), as required by the source contract.
+
+3. Cutoff and integrability.
+   Choose alpha>=0 continuous compactly supported on B with integral_L alpha=1.
+   Under global QR g=k b, eta(g)=alpha(b) is compactly supported since K is
+   compact. Also integral_B eta(gb) db_L=1 by LEFT invariance. The indicator
+   of xHB is right B invariant. In both disintegrations the chi factor of F
+   cancels db_R/db_L. Prove the norm identity first by Tonelli; compact support
+   on G proves finiteness, and only then apply complex-valued Fubini.
+
+4. Torus invariance.
+   No additional right-T invariance is needed for the B+ argument. The source
+   orbit uses full triangular B, but B=T B+ and T is contained in H and K,
+   so HB=HB+. Positive diagonal removes the factorization ambiguity.
+
+5. Global topology.
+   B+ is closed relative to GL_n(C). H intersect B+ is trivial. The derivative
+   of multiplication is an isomorphism at the identity, so the inverse function
+   theorem gives a local homeomorphism; equivariance transports it everywhere.
+   Thus H x B+ -> HB+ is a homeomorphism onto an open subset. Global K x B+ QR
+   is the usual positive-diagonal Gram-Schmidt factorization.
+
+6. Compact-dual normalization.
+   CayleyChart.lean 315-376 defines derivative Y |-> J skewOfReal(Y) at 0 and
+   density 1/volU(n) at 0 for every diagonal-sign J. The product derivative is
+   (Y,Z) |-> J skewOfReal(Y)-Z. Modulo b+, coordinates are lower complex entries
+   and imaginary diagonal entries. Changing J multiplies these by signs only;
+   along b+, the Z map is unchanged. Therefore the absolute determinants agree
+   with J=1 and c_H=c_K. No extra volU(p)volU(q)/volU(n) factor appears. Replacing
+   the source noncompact Haar by a different normalization would invalidate this.
+
+7. Levi QR.
+   theta(g)=JgJ preserves K and B+. Uniqueness of QR implies each factor of a
+   theta-fixed g is theta-fixed. Hence L=K_J B_J+, and K_J equals maxCompactU.
+   The B_J+ character contains only same-sign pairs. This avoids signBlocks.
+
+8. Levi unimodularity (a real obligation, with an elementary proof).
+   Fixed subgroups of unimodular groups are not automatically unimodular.
+   For A=blockDiagAlg, Tr(XY) is nondegenerate because same-sign matrix units
+   occur in transposed pairs. Left and right multiplication by x are adjoint
+   for this pairing, so their determinants agree. The measure
+   |det_C L_x|^{-2} dx on A^units is consequently left and right invariant.
+   This proves the needed bi-Haar property without explicit block assembly.
+
+REMAINING LIMITS / IMPLEMENTATION RISKS
+
+A. The current internal lintegral helpers quantify over arbitrary real functions
+   without measurability assumptions. The proposed theorem naturally handles
+   Borel functions, and in particular the continuous public endpoints. Retire
+   the unused arbitrary-function helpers; do not claim a stronger internal API
+   unless a separate argument handles nonmeasurable functions.
+
+B. Haar uniqueness requires actual locally compact topological groups, the
+   factorization homeomorphisms, and the appropriate measure pullbacks. These
+   are standard mathematical obligations, but the positive triangular subgroup
+   and its Lean APIs still have to be implemented and compiled.
+
+C. Net Lean shortening is not certified by the human proof. New subgroup, Haar,
+   and coordinate infrastructure may consume part of the deleted proof. Count
+   only declarations proven unused after the replacement; preserve public
+   continuous theorem signatures and any imported live helpers.
+
+D. No numerical test proves the Haar theorem or verifies Lean compilation.
+   Any small-matrix determinant checks are regression checks for formulas only.
+   This review is not a full audit of the claimed RH/GRH proof.

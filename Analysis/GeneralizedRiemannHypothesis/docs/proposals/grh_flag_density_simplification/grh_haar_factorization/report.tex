@@ -1,0 +1,912 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=25mm,headheight=15pt]{geometry}
+\usepackage{microtype,booktabs,tabularx,longtable,array,enumitem}
+\usepackage{xcolor,xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!50!black,citecolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr,listings}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small A shorter flag-density argument}
+\fancyhead[R]{\small ProveIt source review}
+\fancyfoot[C]{\thepage}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=3pt,topsep=5pt}
+\emergencystretch=2em
+\hypersetup{pdftitle={A shorter flag-density argument in the ProveIt Dirichlet GRH proof},
+pdfauthor={ChatGPT},pdfsubject={Source-specific simplification with exact Haar normalization}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\U}{\mathrm U}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\dd}{\,d}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\source}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/9728890ff07679e97537b5c8ff90a9c948f867b7/Analysis/GeneralizedRiemannHypothesis/#1}{#2}}
+\newcommand{\lsrc}[2]{\source{Lean/grh/src/#1}{#2}}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,
+frame=single,rulecolor=\color{black!20},showstringspaces=false}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\vspace*{12mm}
+{\large Mathematical and source review\par}
+\vspace{8mm}
+{\LARGE\bfseries A shorter flag-density argument\\[3pt]
+in the ProveIt Dirichlet GRH proof\par}
+\vspace{7mm}
+{\large Quotient determinants, complementary Haar factors,\\
+and fixed-point QR\par}
+\vspace{13mm}
+\textbf{Recommendation.} Replace the signature-dependent coordinate Jacobian by a determinant
+on a quotient. Then use one Haar-factorization argument for both open-orbit integration and
+invariance under the complexified compact group. Unique positive QR gives the latter group's
+factorization without explicit positive and negative index blocks.
+
+\vspace{5mm}
+\textbf{What is established here.} A mathematical derivation with the exact source Haar
+normalization; a concrete migration boundary; comparison with the existing proposal corpus;
+and reproducible algebraic and numerical diagnostics.
+
+\textbf{What remains to be done.} Integration and compilation of the replacement in Lean,
+including the new measure interfaces. No net Lean line reduction or build-time improvement
+has been measured. This report is not an independent kernel certification of the full GRH development.
+
+\vfill
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+Reviewed repository & \url{https://github.com/VladimirReshetnikov/ProveIt}\\
+Pinned revision & \code{9728890ff07679e97537b5c8ff90a9c948f867b7}\\
+Review date & 28 November 2026\\
+Main target & \code{Lib/DiscreteSeries/FlenstedJensen/FlagDensities.lean}\\
+Scope & Dirichlet GRH and RH as exported by \code{src/Main.lean}\\
+\end{tabularx}
+\vspace{8mm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{Conclusion and its scope}
+
+The strongest fully worked out simplification I found outside the inspected proposal mechanisms
+is in the flag-density chapter of the archimedean representation theory. Its current proof
+does two substantial pieces of coordinate work:
+\begin{enumerate}
+\item It calculates the real determinant of a projected conjugation map in skew-Hermitian
+coordinates, differentiates the unitary factor at general points, and proves a lower-integral
+inequality twice to obtain equality.
+\item It constructs the positive and negative matrix blocks explicitly, transports their
+product Haar measure to the maximal compact subgroup, and repeats the compact integral argument
+in the two blocks.
+\end{enumerate}
+Both calculations arise from one structural fact: a complementary triangular subgroup accounts
+for the entire density. The quotient determinant is the inverse determinant on the triangular
+Lie algebra. At the group level, ambient Haar measure splits into unitary Haar measure times
+right triangular Haar measure. A normalized test function in the triangular factor removes that
+factor exactly.
+
+There are two useful implementation stages. The first replaces only the projected-conjugation
+determinant proof and retains all existing measure theory. The second replaces the larger
+integration and block adapter by one common Haar argument. The first is valuable even if the
+generic measure infrastructure proves more expensive in Lean than expected.
+
+The concrete source footprint is a 794-line module with 48 declarations. The coordinate determinant
+region is 142 physical lines; the arbitrary-point logarithmic Jacobian and first integral
+comparison occupy another 102 lines. The explicit sign-block helper region and final blockwise
+proof body occupy 208 lines together. These are \emph{gross replacement regions}, including comments,
+not a claim of 452 net lines saved. Local factorization, normalization, modular-character
+calculations and new generic lemmas must be counted in the replacement. The proposed benefit is
+a substantially simpler chapter and reusable measure argument; it is not a demonstrated
+order-of-magnitude shortening of the entire GRH development.
+\cite{flag}
+
+\paragraph{Novelty relative to the request.}
+The current source itself already mentions the classical Iwasawa/Haar argument in the comment
+before its last theorem. This report credits that observation. The proposal is to make the
+argument serve \emph{both} the two-signature open-orbit comparison and the compact Levi theorem,
+calibrate its exact source constant, and obtain the Levi decomposition by QR uniqueness.
+No matching proposal was found in the 13 current proposal packages and their detailed historical
+exclusion inventories. This is a source-specific simplification using classical mathematics,
+not a claim to have discovered Haar disintegration or Iwasawa decomposition.
+\cite{flag,proposals}
+
+\section{Where this sits in the proof}
+
+\subsection{The mechanism that must survive}
+
+The guide organizes the arithmetic argument around three inputs: short integral forms,
+enough independent images, and a matching lower bound for their corrected covolume.
+The current Lean comparison writes, schematically,
+\[
+ H \ \leq\ \frac{V+2\delta}{D}
+ \ \leq\ H-\frac{r}{D}m\mathcal R+\text{errors}.
+\]
+Here $D$ is the target dimension, $r$ the selected rank, $V$ the log squared covolume,
+$\delta$ the index allowance, and $H$ the main amount. Cancelling the same $H$ on both sides
+leaves a one-sided bound for the prime remainder $\mathcal R$.
+\cite{guide,mainineq}
+
+At the pinned revision, \code{star_inequality} states exactly
+\[
+                 m\,\mathcal R\leq 17\,f a(\log b)^4 .
+\]
+Its input rank fraction is
+\[
+      1-\frac{1}{2x_1^2b+1},
+\]
+and its translate budget is at most $3D\log b$ after multiplication by the source dimension.
+These are the current source contracts. Some explanatory portions of the guide still use the
+earlier fraction $1-4/b^2$; this report does not substitute that older quantitative contract.
+The scale $m$ is comparable to $\sqrt{x}$, and the final one-sided analytic criterion and
+quadratic-twist choice turn the estimate into right-half-plane nonvanishing. Reflection then
+gives the exported critical-line statements.
+\cite{mainineq,guide,main}
+
+This explains why several tempting large shortcuts are unsafe. An uncalibrated multiplicative
+constant in an archimedean formula can change the large background term. Replacing near-full
+rank by a vaguely large subspace can change the determinant loss. Bounds on different
+eigenlines at incompatible twists do not automatically assemble into one integral lattice.
+The present proposal changes none of those contracts; it proves the same archimedean integral
+identities with the same Haar measures.
+
+\subsection{The two actual consumers}
+
+The flag-density identities feed two downstream arguments.
+\begin{itemize}
+\item \code{Character/OpenOrbitIntegral.lean} uses the equality between the indefinite-unitary
+integral and a compact integral minus its off-orbit contribution. It also uses openness of
+the orbit to obtain compactness of its complement.
+\item \code{FlenstedJensen/CasimirEigenfunction.lean} uses the maximal-compact integral's
+invariance under its complexified group.
+\end{itemize}
+These consumers survive the existing proposal families. The proposal leaves their statements
+and the definition of the open orbit intact.
+\cite{orbit,casimir}
+
+The source exports RH and GRH for Dirichlet $L$-functions, including imprimitive characters.
+That is the meaning of GRH used here. I inspected those statements, the current comparison,
+the relevant guide, the proposed changes, and the target's local dependencies. I did not
+rebuild the entire development or independently check every upstream theorem.
+\cite{main,guide}
+
+\section{The common linear algebra}
+\label{sec:linear}
+
+Choose an injective ordering of the finite index set and relabel it $1,\dots,n$ for exposition.
+Let
+\[
+ V=M_n(\C)_{\R},\qquad
+ W=\{T:T_{ij}=0\ (i>j),\ T_{ii}\in\R\}.
+\]
+Thus $W$ is a real algebra of dimension $n^2$. Its positive-diagonal unit subgroup is
+\[
+ B_+=\{b\in W:b_{ii}>0\text{ for every }i\}.
+\]
+For $J=\operatorname{diag}(\varepsilon_i)$, $\varepsilon_i\in\{1,-1\}$, put
+\[
+ H_J=\U(J),\qquad
+ \mathfrak h_J=\{X:X^*J+JX=0\}=J\,\mathfrak u(n).
+\]
+Then
+\begin{equation}
+                         V=\mathfrak h_J\oplus W.
+\end{equation}
+Indeed, a matrix in the intersection is triangular and $J$-skew-Hermitian; comparison of opposite
+entries kills its strict upper entries, and its real diagonal must also be imaginary.
+The dimensions then give the direct sum. The source's \code{lowerLiePart} is precisely the
+projection onto $\mathfrak h_J$ along $W$.
+\cite{flag}
+
+\subsection{One signature-independent change of coordinates}
+
+Let $S(v)$ denote the source's \code{skewOfReal} map in its fixed real coordinates, and define
+\[
+ A_J(v,T)=J S(v)+T .
+\]
+Left multiplication $L_J$ preserves both $V$ and $W$, and squares to the identity. Consequently
+\begin{equation}
+         A_J=L_J\circ A_1\circ(\id\times L_J|_W),
+ \qquad |\det_{\R}A_J|=|\det_{\R}A_1|.
+\end{equation}
+This identity avoids evaluating the common determinant. In particular it avoids depending on
+the off-diagonal $\sqrt2$ convention: that convention is the same on the two sides and cancels.
+The argument applies equally to $(v,T)\mapsto JS(v)-T$.
+
+\subsection{The modular factor from ordinary multiplication}
+
+Write $a_i=b_{ii}>0$. On the algebra $W$, left and right multiplication have determinants
+\begin{align}
+ D_L(b)&=\det_{\R}(L_b|_W)=\prod_{i=1}^n a_i^{\,1+2(n-i)},\label{eq:DL}\\
+ D_R(b)&=\det_{\R}(R_b|_W)=\prod_{i=1}^n a_i^{\,1+2(i-1)}.\label{eq:DR}
+\end{align}
+For a diagonal $b$, these formulas count one real diagonal coordinate and two real coordinates
+for each allowed complex upper entry. The general triangular case has the same determinants:
+the multiplication maps are triangular in an entry ordering, or one separates the positive
+diagonal and unitriangular factors and observes that the latter act unipotently.
+
+Define
+\begin{equation}
+ \boxed{\quad
+ \chi(b)=\frac{D_R(b)}{D_L(b)}
+        =\prod_{i<j}\left(\frac{a_j}{a_i}\right)^2
+        =\prod_i a_i^{\,2(2i-n-1)} .
+ \quad}
+\end{equation}
+In the source's arbitrary ordering this is
+\[
+                  \chi(b)=
+      \norm{\operatorname{diagChar}(\operatorname{twoRho}(o,\top),b)}^2.
+\]
+The source explicitly defines \code{twoRho} with this sign for an upper triangular group.
+\cite{flag}
+
+\section{First implementation stage: a quotient determinant}
+\label{sec:quotient}
+
+This stage can be implemented before introducing a triangular Haar measure.
+It replaces the proof of \code{abs_det_lowerLiePart} while retaining its exact statement.
+
+\begin{proposition}[Projected conjugation]
+For $b\in B_+$, signatures $J,J'$, and projection $p_J:V\to\mathfrak h_J$ along $W$, the
+map in source skew coordinates
+\[
+  S(v)\longmapsto J\,p_J\!\left(b\,J'S(v)\,b^{-1}\right)
+\]
+has absolute real determinant $\chi(b)$.
+\end{proposition}
+\begin{proof}
+The map $\Ad_b:V\to V$ preserves $W$. Its determinant on all of $V$ has absolute value one:
+left multiplication contributes $|\det_{\C}b|^{2n}$ and right multiplication by $b^{-1}$
+contributes the reciprocal. On $W$ it has determinant
+\[
+   \det_{\R}(\Ad_b|_W)=D_L(b)/D_R(b)=\chi(b)^{-1}.
+\]
+The determinant on a stable subspace times the determinant on its quotient is the ambient
+determinant. Hence the induced map on $V/W$ has absolute determinant $\chi(b)$.
+
+Each direct sum (3.1) identifies $\mathfrak h_J$ with $V/W$; the map induced by $\Ad_b$
+in the two identifications is exactly $p_J\Ad_b|_{\mathfrak h_{J'}}$.
+The input and output coordinate identifications have equal absolute volume factors by (3.2).
+Thus the same determinant $\chi(b)$ is obtained in the source's real coordinates.
+\end{proof}
+
+Equivalently, express $\Ad_b$ using $A_{J'}$ in the domain and $A_J$ in the codomain.
+Because $\Ad_b W\subseteq W$, the resulting matrix has a zero off-diagonal block and diagonal
+blocks consisting of the desired projected map and $\Ad_b|_W$. Multiplying their determinants,
+then using (3.2), gives the same result. This block proof may be easier to formalize than
+quotient-space volume coordinates.
+
+An even more direct formal route fixes $p_1$ and uses
+$p_J=L_Jp_1L_J$. The old coordinate map is the quotient action of
+$L_J\Ad_bL_{J'}$ on $V/W$. The signed left multiplications preserve $W$ and have determinant
+of absolute value one on both $V$ and $W$. Thus only the triangular conjugation determinant
+remains. Mathlib's \code{LinearMap.det_eq_det_mul_det} gives precisely the stable-subspace
+and quotient factorization; it is already used elsewhere in this repository.
+\cite{detlemma}
+
+The existing proof orders \emph{pairs of indices by distance from the diagonal}, expands skew
+coordinates, and checks a large triangular matrix entry by entry. The quotient proof replaces
+that signature-dependent matrix by two ordinary multiplication determinants on $W$. This is
+a precise first refactoring with a smaller mathematical proof burden. It still requires the
+concrete stable-subspace adapters and formulas \eqref{eq:DL}--\eqref{eq:DR}; their costs must be included.
+For the smallest patch, retain the existing clean \code{twoRho} product-regrouping lemma
+inside that region instead of rewriting it.
+\cite{flag}
+
+\section{Second stage: Haar measure on complementary factors}
+\label{sec:haar}
+
+\subsection{Positive QR and the open cell}
+
+For $J=1$, ordinary positive-diagonal QR gives
+\[
+                         G=\GL_n(\C)=K B_+,\qquad K=\U(n).
+\]
+For general $J$, put $\Omega_J=H_JB_+$. Multiplication
+\[
+           m_J:H_J\times B_+\longrightarrow\Omega_J,\qquad (h,b)\mapsto hb
+\]
+is a homeomorphism onto an open subset of $G$.
+
+The required ingredients already occur in the target source. Uniqueness follows from
+$H_J\cap B_+=\{1\}$. The derivative of multiplication at the identity is $(X,T)\mapsto X+T$,
+which is invertible by (3.1). The inverse function theorem, translated to other points,
+gives local continuous factors and openness; uniqueness makes them agree. There is no need
+for a new global indefinite Gram--Schmidt algorithm.
+\cite{flag}
+
+The source defines the orbit using the full complex upper triangular group $B$. There is no
+discrepancy: $B=T B_+$, where $T$ is the diagonal unitary torus and $T\subset H_J$. Therefore
+$H_JB=H_JB_+$. Using $B_+$ removes the torus ambiguity from the factorization, without changing
+the orbit or adding a torus-volume factor.
+
+\subsection{Haar measures and the direction of the character}
+
+With ordinary Lebesgue measure in the coordinates of $W$, set
+\[
+ db_L=D_L(b)^{-1}\dd b,\qquad db_R=D_R(b)^{-1}\dd b.
+\]
+Linear change of variables and multiplicativity of $D_L,D_R$ show that these are left and
+right Haar measures on $B_+$, respectively. Inversion takes the first to the second: both
+have identity density one and inversion has derivative $-\id$ there. In particular,
+\begin{equation}
+                            \boxed{\ \chi\,db_R=db_L.\ }
+\end{equation}
+This equation fixes the convention. If a modular function is instead defined as
+$|\det\Ad_b|$, it is $\chi^{-1}$ here.
+
+On $G$ use the bi-invariant Haar measure
+\begin{equation}
+                      dg=|\det_{\C}g|^{-2n}\dd g.
+\end{equation}
+The real Jacobian of left or right multiplication by $a$ is $|\det_{\C}a|^{2n}$, which
+cancels the change in the density. Thus both invariances follow directly.
+
+\begin{lemma}[Complementary Haar factors]
+Let $G$ be a second-countable locally compact Hausdorff group with bi-invariant Haar measure,
+and let closed subgroups $H,B$ have multiplication
+$H\times B\to HB$ a homeomorphism onto an open set. For left Haar measures $dh,db_L$ and
+$db_R=(\operatorname{inv})_*db_L$, there is a finite positive constant $c_H$ such that
+\begin{equation}
+                  dg|_{HB}=c_H\,m_*(dh\times db_R).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Pull $dg|_{HB}$ back by the homeomorphism $\nu(h,b)=hb^{-1}$. Under left translation
+by $(h_0,b_0)$ in the product group,
+\[
+       \nu(h_0h,b_0b)=h_0h b^{-1}b_0^{-1}=h_0\nu(h,b)b_0^{-1}.
+\]
+The latter action preserves $HB$ and its ambient measure. The pullback is therefore a
+nonzero left-invariant Radon measure on $H\times B$, finite on compact sets. Haar uniqueness
+identifies it with $c_H(dh\times db_L)$. Invert the $B$ coordinate to obtain (5.3).
+\end{proof}
+
+The inverse in $\nu$ is essential: direct multiplication is naturally equivariant for
+$H\times B^{\mathrm{op}}$, not for $H\times B$ with its usual product law. Either formulation
+gives right Haar measure in the multiplication coordinates.
+
+\subsection{Calibrating the constant at one point}
+\label{sec:normalization}
+
+Haar uniqueness by itself is insufficient: the constants for $H_J$ and $K$ must agree
+in the exact measures used by the source.
+
+The source defines its Haar measure using the Cayley chart
+\[
+ C_J(v)=2\left(1-\tfrac12 J^{-1}S(v)\right)^{-1}-1
+\]
+and density
+\[
+ \frac{1}{\vol U(n)}
+ \left(|\det J|\left|\det\left(1-\tfrac12J^{-1}S(v)\right)\right|^2\right)^{-n}.
+\]
+For a sign matrix $J$,
+\begin{equation}
+ C_J(0)=1,\qquad DC_J(0)v=JS(v),\qquad
+ \text{density at }0=\frac{1}{\vol U(n)}.
+\end{equation}
+These formulas, and the established Haar invariance of the measure, are existing inputs.
+\cite{cayley}
+
+Ambient measure (5.2) has identity density one. The triangular measures have the same identity
+density for every signature. The multiplication chart has differential $A_J$, whose absolute
+determinant is independent of $J$ by (3.2). Comparing the smooth positive local densities in
+(5.3) at the identity therefore gives
+\begin{equation}
+                               c_J=c_1.
+\end{equation}
+One can justify the pointwise comparison by local change of variables: equality of the two
+measures makes their continuous densities equal almost everywhere, hence everywhere on the
+chart. Their value at the identity determines the scalar. We never need to compute that scalar.
+
+There is no replacement of $\vol U(n)$ by $\vol U(p)\vol U(q)$ in this comparison.
+In particular, the indefinite unitary Haar measure is not being renormalized by the volume
+of its maximal compact subgroup.
+
+\section{A single cutoff proves the integral identities}
+\label{sec:cutoff}
+
+\begin{theorem}[Open-orbit flag-density formula]
+Let $F:G\to\C$ be continuous and satisfy
+\[
+                         F(gb)=\chi(b)F(g)\qquad(b\in B_+).
+\]
+For $x\in G$, the function $h\mapsto F(xh)$ is integrable for the source Haar measure on
+$H_J$, and
+\begin{equation}
+ \boxed{\quad
+       \int_{H_J}F(xh)\dd h_J
+        =\int_{\{k\in K:x^{-1}k\in\Omega_J\}}F(k)\dd k .
+       \quad}
+\end{equation}
+The same equality holds for nonnegative Borel functions, with extended integrals.
+\end{theorem}
+\begin{proof}
+Choose $\alpha\in C_c(B_+)$, $\alpha\geq0$, with $\int\alpha\,db_L=1$.
+Let $g=k(g)b(g)$ be global positive QR and define
+\[
+                              \eta(g)=\alpha(b(g)).
+\]
+Uniqueness gives $b(gb')=b(g)b'$. Left invariance of $db_L$ yields
+\begin{equation}
+                     \int_{B_+}\eta(gb)\,db_L(b)=1
+                     \quad\hbox{for every }g\in G.
+\end{equation}
+
+First assume $F\geq0$ is Borel. Compute the same nonnegative ambient integral in two ways:
+\[
+                      I=\int_{x\Omega_J}F(g)\eta(g)\dd g.
+\]
+Using $G=KB_+$ and right-$B_+$ invariance of the set $x\Omega_J$ gives
+\begin{align*}
+ I&=c_1\int_{\{k:x^{-1}k\in\Omega_J\}}
+               \int_{B_+}F(kb)\eta(kb)\,db_R(b)\dd k\\
+  &=c_1\int_{\{k:x^{-1}k\in\Omega_J\}}
+                   F(k)\left(\int_{B_+}\alpha(b)\,db_L(b)\right)\dd k .
+\end{align*}
+Using left invariance of $dg$ and $x\Omega_J=xH_JB_+$ instead gives
+\begin{align*}
+ I&=c_J\int_{H_J}\int_{B_+}F(xhb)\eta(xhb)\,db_R(b)\dd h_J\\
+  &=c_J\int_{H_J}F(xh)
+                   \left(\int_{B_+}\eta(xhb)\,db_L(b)\right)\dd h_J .
+\end{align*}
+Equation (5.1) accounts for the character in both computations. Tonelli and (6.2) are
+applicable, including when the resulting integrals are infinite. Cancel $c_J=c_1>0$.
+
+For continuous complex $F$, apply the nonnegative identity to $|F|$ first. Its restriction
+to compact $K$ is integrable, so the other side is finite. The desired complex integral
+then follows by applying the identity to positive and negative parts of the real and
+imaginary components. Equivalently, the ambient lift is supported in the compact set
+$K\,\operatorname{supp}\alpha$ and one may use Fubini after establishing absolute integrability.
+\end{proof}
+
+This proves equality directly. It does not compute the derivative of the unitary factor
+at a general point and does not first prove an inequality and repeat it with the signatures
+swapped. Setting $x=1$ gives the compact integral minus its complementary-orbit integral.
+Setting $J=1$ makes $\Omega_J=G$ and gives
+\begin{equation}
+                            \int_KF(xk)\dd k=\int_KF(k)\dd k.
+\end{equation}
+These are exactly the needed compact and noncompact contracts.
+\cite{flag,orbit}
+
+\subsection{The full two-signature formula}
+
+The same lemma also compares arbitrary signatures $J_1,J_2$. Define $\eta$ on
+$\Omega_{J_1}$ using its continuous $B_+$ factor and extend by zero outside it.
+For each $g\in\Omega_{J_1}$, (6.2) still holds. Applying the two factorizations to
+$\Omega_{J_1}\cap x\Omega_{J_2}$ gives, for nonnegative Borel $F$,
+\begin{equation}
+ \int_{\{h_2:xh_2\in\Omega_{J_1}\}}F(xh_2)\dd h_2
+  =
+ \int_{\{h_1:x^{-1}h_1\in\Omega_{J_2}\}}F(h_1)\dd h_1.
+\end{equation}
+There is no compactness assumption here, since Tonelli allows infinite integrals.
+
+\subsection{An important measurability boundary}
+
+The existing internal lower-integral helpers accept an arbitrary real function satisfying
+the density rule, without a measurability hypothesis. The cutoff proof cannot apply Tonelli
+to such a function without additional work. Two valid integration choices are available:
+\begin{enumerate}
+\item Keep the continuous public contracts and retire the unused arbitrary-function helpers.
+All observed external consumers fit this choice.
+\item Preserve the stronger helper contracts by first proving a measure-transport identity.
+For $xh_2=h_1b$, define $\phi(h_2)=h_1$ on the open sets in (6.4).
+Write $\Omega_2'=\{h_2:xh_2\in\Omega_{J_1}\}$ and
+$\Omega_1'=\{h_1:x^{-1}h_1\in\Omega_{J_2}\}$.
+The map is a homeomorphism. Testing (6.4) on equivariant extensions of Borel indicators gives
+\[
+       \phi_*\bigl(\chi(b(h_2))\,dh_2|_{\Omega_2'}\bigr)
+                  =dh_1|_{\Omega_1'} .
+\]
+Lower integrals of arbitrary nonnegative functions then transform through this measurable
+equivalence and its positive continuous weight. This recovers the original hypothesis
+strength without applying Tonelli to a nonmeasurable function.
+\end{enumerate}
+For maximum shortening, I recommend the first choice unless an elaborated dependency check
+finds a consumer absent from the textual scan.
+
+\section{The compact Levi follows from uniqueness}
+\label{sec:levi}
+
+Let $\theta(g)=JgJ$ and
+\[
+ L=G^\theta,\qquad K_J=K^\theta,\qquad B_{J,+}=B_+^\theta.
+\]
+Here $L$ is the invertible part of the source's \code{blockDiagAlg}, and $K_J$ is its
+\code{maxCompactU}. The equal-sign condition on entries is $\varepsilon_i=\varepsilon_j$.
+
+\begin{lemma}[QR inherits fixed points]
+Every $g\in L$ has a unique factorization $g=kb$ with $k\in K_J$, $b\in B_{J,+}$.
+The factors depend continuously on $g$.
+\end{lemma}
+\begin{proof}
+Ordinary positive QR gives $g=kb$ in $G$. The automorphism $\theta$ preserves $K$, upper
+triangularity, and positive real diagonal. Thus
+\[
+                            g=\theta(g)=\theta(k)\theta(b)
+\]
+is another positive QR factorization. Uniqueness gives $\theta(k)=k$ and $\theta(b)=b$.
+Continuity is the restriction of the global QR factor maps.
+\end{proof}
+
+This removes the need to introduce separate positive and negative index types or construct
+a product-to-block-matrix homomorphism. Empty sign classes cause no exception. The accompanying
+\code{lean/FixedFactors.lean} records the abstract uniqueness step; it is explicitly an
+uncompiled illustrative lemma, not a completed GRH patch.
+
+\subsection{Bi-invariant ambient measure on the Levi}
+
+Being a fixed subgroup of a unimodular group does \emph{not} by itself imply unimodularity.
+Here it has a short direct proof. Put
+\[
+ A=\{X\in M_n(\C):X_{ij}=0\text{ if }\varepsilon_i\ne\varepsilon_j\}.
+\]
+This algebra is stable under conjugate transpose. The complex bilinear form
+$\beta(X,Y)=\Tr(XY)$ is nondegenerate: if $X\ne0$, take $Y=X^*$ and use
+$\Tr(XX^*)>0$. Left multiplication by $a$ is adjoint, for $\beta$, to right multiplication
+by $a$, since $\Tr(aXY)=\Tr(XYa)$. Hence
+\[
+                          \det_{\C}L_a=\det_{\C}R_a,
+\]
+and the same equality holds for real determinants. On its open unit group $L=A^\times$,
+\[
+                              d\ell=|\det_{\R}L_\ell|^{-1}\dd\ell
+\]
+is therefore both left and right invariant. This avoids an explicit isomorphism with
+$\GL_p(\C)\times\GL_q(\C)$.
+
+\subsection{The character and final invariant integral}
+
+The determinant calculation on the triangular real subalgebra now counts only the allowed
+same-sign entries:
+\begin{equation}
+            \chi_J(b)=
+               \prod_{\substack{i<j\\\varepsilon_i=\varepsilon_j}}
+                            \left(\frac{a_j}{a_i}\right)^2 .
+\end{equation}
+For the order $o=-l$ used by the final source theorem, this is
+\[
+       \norm{\operatorname{diagChar}
+          (-\operatorname{twoRho}(l,\text{equal signs}),b)}^2 .
+\]
+The reversal of the order accounts for the minus sign. No transport of \code{twoRho}
+to an index subtype is needed.
+\cite{flag}
+
+Apply the complementary Haar lemma and compact cutoff argument inside $L=K_JB_{J,+}$.
+For continuous $F:L\to\C$ with $F(yb)=\chi_J(b)F(y)$ and $x\in L$,
+\begin{equation}
+                         \boxed{\ \int_{K_J}F(xk)\dd k
+                                  =\int_{K_J}F(k)\dd k.\ }
+\end{equation}
+Use the existing \code{haarK} for $dk$. The same compact measure occurs on both sides,
+so the ambient product constant cancels; no absolute normalization of $d\ell$ is required.
+Equation (7.2) recovers \code{integral_haarK_mul_left_of_density} with the source's exact
+weight and continuity domain.
+\cite{flag,casimir}
+
+\section{Concrete integration and deletion plan}
+\label{sec:integration}
+
+\subsection{Preserve the public boundary}
+
+The audit finds four declared names with external textual occurrences, after masking nested
+Lean comments and strings. The listed theorem calls are actual code occurrences.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.45\linewidth}X@{}}
+\toprule
+Retained name & External use\\
+\midrule
+\code{openOrbit} & Definitions and estimates in \code{Character/OpenOrbitIntegral.lean}\\
+\code{isOpen_openOrbit} & The same file, line 500\\
+\code{integral_eq_sub_setIntegral_compl_openOrbit} & The same file, line 417\\
+\code{integral_haarK_mul_left_of_density} & \code{FlenstedJensen/CasimirEigenfunction.lean}, line 319\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Keep \code{IsFlagDensity} as well: lack of an explicit external spelling does not make a
+predicate exposed through theorem types dispensable. Retaining the existing useful continuous
+integral wrappers as short corollaries is also reasonable. A lexical audit is not a substitute
+for elaboration, typeclass, simplifier and full-build checks.
+
+\subsection{Target regions, counted without double counting}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.17\linewidth}rX@{}}
+\toprule
+Current lines & Count & Replacement\\
+\midrule
+91--232 & 142 & Quotient/block determinant argument of Section \ref{sec:quotient}\\
+332--433 & 102 & Haar-factorization and cutoff theorem; no general-point unitary Jacobian\\
+564--716 & 153 & Fixed-point QR and direct same-sign root count\\
+736--790 & 55 & One compact factorization application inside $L$\\
+\midrule
+Disjoint total & 452 & Gross targeted source, not net savings\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The final theorem's statement is retained. The local existence/uniqueness and openness
+arguments around lines 234--328 remain useful. The derivative-of-factor lemma around
+290--319 can be reduced to continuity for the full Haar route, but its entire region has not
+been added to the claimed replacement count. The continuous integral wrappers around
+474--548 can be shortened, but likewise are not counted as wholesale deletions.
+\cite{flag}
+
+\subsection{Recommended sequence and acceptance conditions}
+
+\begin{enumerate}
+\item \textbf{Land the quotient determinant first.} Preserve the existing theorem statement
+and downstream proof. Factor out the multiplication determinants only if that actually
+reduces the combined local code. Compile the target and its consumers.
+\item \textbf{Introduce the complementary Haar theorem.} Its hypotheses must explicitly
+include bi-invariance, an open product homeomorphism, and nonzero Radon Haar measures.
+Do not hide a nonlinear Jacobian calculation inside a new assumption.
+\item \textbf{Supply the concrete triangular and ambient measures.} Use one finite-dimensional
+algebra template for the left/right multiplication density when practical. Prove the ratio
+$\chi\,db_R=db_L$ with the source convention.
+\item \textbf{Normalize once.} Compare the identity densities using (3.2) and (5.4).
+Preserve the original indefinite Haar scale.
+\item \textbf{Replace the open-orbit integration proof.} Begin with nonnegative measurable
+functions, then deduce integrability and the complex equality. Make the choice about unused
+arbitrary-function helpers explicit.
+\item \textbf{Replace the sign-block adapter.} Restrict global positive QR to fixed points,
+prove bi-invariance of $L$ by the trace pairing, and apply the same integration theorem.
+\item \textbf{Measure the result.} Count all newly added reusable helpers, import changes,
+and supporting instances. Require a material net reduction and unchanged consumer contracts
+before claiming a successful shortening. Run the repository's normal axiom and full-build
+checks on the implemented patch.
+\end{enumerate}
+
+A sensible stopping point is after step 1 if the infrastructure for steps 2--6 costs more
+than it removes. The mathematical argument is shorter; Lean's concrete measure and subtype
+interfaces determine the final implementation economics. This report does not supply a
+speculative numerical net saving.
+
+\section{Comparison with existing proposals}
+
+The audit read substantive text from all 13 live packages, not merely their titles. Its
+historical comparison uses the packages' detailed cumulative inventories, including the
+46-entry exclusion census. It does not claim to have reconstructed every retired package
+from every historical commit. File inventories and hashes are supplied in \code{audit/}.
+\cite{proposals}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.30\linewidth}>{\raggedright\arraybackslash}p{.31\linewidth}>{\raggedright\arraybackslash}p{.31\linewidth}@{}}
+\toprule
+Existing family & Already proposed & Distinction here\\
+\midrule
+\endfirsthead
+\toprule
+Existing family & Already proposed & Distinction here\\
+\midrule
+\endhead
+Trace lattice / Cayley mass &
+Evaluate compact Cayley total mass; improve lattice-height witnesses &
+Retain that normalization and compare open-cell product measures\\
+\addlinespace
+Green character / Bessel Haar &
+Kill a unipotent Haar multiplier by a commutator &
+Compute the positive Borel's left/right ratio for flag densities\\
+\addlinespace
+Archimedean Gram / Hua &
+Common-kernel projector, negative moments, bordered Gram integral &
+Replace flag-density transport; no new Gram integral estimate\\
+\addlinespace
+Fock and semilocal sampling &
+Fej\'er or Poisson approximations with weighted convergence &
+Use one exact compactly supported triangular-fiber function\\
+\addlinespace
+Direct convolution &
+Minimal-idempotent autocorrelation and scalar energy &
+Disintegrate ambient Haar on a complementary open cell\\
+\addlinespace
+Arithmetic, rank and theta proposals &
+Moment recurrence, local divisibility, norm cancellation, determinant filters &
+Preserve those arithmetic contracts and simplify a remaining archimedean input\\
+\addlinespace
+Analytic cutoff and real-jet proposals &
+One-sided finite jets, twist selection, adaptive far cutoff &
+Do not replace the zero criterion or prime-remainder argument\\
+\bottomrule
+\end{longtable}
+
+The exact live packages are:
+\begin{quote}\small\raggedright
+\code{bessel_dual_completion};
+\code{grh-characteristic-polynomial-filters};
+\code{grh-green-socle-simplifications};
+\code{grh-parahoric-fock};
+\code{grh-trace-lattice-simplifications};
+\code{grh_adaptive_far_cutoff};
+\code{grh_direct_convolution_2026-11-28};
+\code{grh_finite_jet};
+\code{grh_green_character_simplification};
+\code{grh_simplifications};
+\code{proof_simplifications};
+\code{shorter-theta-lift-proof};
+\code{signed_theta_gain_simplification}.
+\end{quote}
+The proposed first-stage quotient determinant and the full positive-triangular Haar/fixed-QR
+replacement have no matching mechanism in this inspected corpus. The explicit source comment
+about the classical compact argument remains the closest prior pointer and is acknowledged.
+
+\paragraph{Bounded freshness check.}
+A final comparison with revision
+\code{14a6a5c3bfcba64efa6957ab9b6b3abe73ecfc64} found all 17 recorded key source and
+configuration files unchanged, including the target, normalization inputs, both consumers,
+and the main comparison. At that endpoint two proposal directories had been retired and
+\code{grh_quadric_density} had been added, leaving 12 live directories. The new manuscript
+was read in full: it concerns finite-place Hermitian-quadric density via conditioning and a
+content-index first moment, so it does not duplicate this archimedean flag argument.
+The guide was also reorganized; the source pin and guide references in this report remain
+the original snapshot. Exact endpoint differences and the additional review are recorded in
+\code{audit/freshness_note.txt}. The retired mechanisms remain excluded.
+\cite{freshquadric}
+
+\section{Validation and limits}
+
+\subsection{Exact diagnostics}
+
+The accompanying Python script checks finite-dimensional identities with exact Gaussian-rational
+entries using SymPy. It compares left and right multiplication determinants on the full triangular
+algebra and on same-sign triangular subalgebras; it checks signature independence of $A_J$;
+and it checks the projected-conjugation determinant. Chosen examples include nonzero
+strict upper entries, so the tests do not only exercise diagonal matrices.
+
+All checks passed: nine triangular algebra cases, all 30 signatures in ranks one through four
+for tangent-volume independence, and 33 projected-conjugation cases. These are sign and
+normalization diagnostics, not a proof for arbitrary rank; the arguments in
+Sections \ref{sec:linear}--\ref{sec:levi} are the mathematical proof. Exact case details
+are recorded in \code{checks/results.json}.
+
+\subsection{A diagnostic that detects the reciprocal error}
+
+Take $n=2$, $x=\operatorname{diag}(2,1)$, and the continuous flag density
+$F(g)=\chi(b(g))$, where $g=k(g)b(g)$ is positive QR.
+Then $F(k)=1$ on $\U(2)$. If $u=|k_{11}|^2$, direct QR of $xk$ gives
+\[
+                       F(xk)=\frac{4}{(1+3u)^2}.
+\]
+For normalized Haar measure on $\U(2)$, $u$ is uniform on $[0,1]$: the first column is
+uniform on the complex unit sphere, and the ratio of two independent squared complex Gaussian
+moduli has that distribution. Thus the required invariant integral is exactly
+\[
+                        \int_0^1\frac{4}{(1+3u)^2}\dd u=1.
+\]
+Using the reciprocal character would instead give
+\[
+                        \int_0^1\frac{(1+3u)^2}{4}\dd u=\frac74,
+\]
+contradicting invariance. The check script evaluates both rational integrals exactly.
+
+\subsection{Numerical and source diagnostics}
+
+Seven deterministically seeded positive-QR tests in ranks two through eight use matrices
+commuting with interleaved sign matrices and check that both factors commute with the same
+sign matrix. Reconstruction, unitarity, equivariance and positive diagonals were checked
+with tolerance $2\cdot10^{-12}$. The largest recorded error was about $5.9\cdot10^{-16}$.
+These numerical tests support the implementation plan; they do not replace the uniqueness proof.
+
+The source audit pins the checkout, records hashes, inventories current proposals, and
+lists external identifier uses after masking nested comments and strings. It finds 803
+Lean source modules and 474,522 physical source lines. It distinguishes source footprints
+from net reductions. The clean audit was independently regenerated with byte-identical outputs.
+
+\subsection{What has not been certified}
+
+No Lean compiler or Lake executable was available in the review runtime. The full repository
+was not rebuilt; the proposed measure-theory layer was not elaborated; and the illustrative
+\code{FixedFactors.lean} was not compiled. No timing or full-proof-size claim is made.
+The report's mathematical derivation, source evidence, and diagnostic results should be
+reviewed separately from a future kernel-checked implementation.
+
+\appendix
+\section{Artifact guide and reproduction}
+
+\begin{tabularx}{\linewidth}{@{}p{.39\linewidth}X@{}}
+\toprule
+File or directory & Purpose\\
+\midrule
+\code{report.tex}, \code{report.pdf} & Complete mathematical proposal and compiled reading copy\\
+\code{README.txt} & Reproduction commands and validation status\\
+\code{audit/} & Source and proposal inventories, hashes, use scan and nonduplication analysis\\
+\code{checks/} & Executable exact/numerical diagnostics, result JSON and independent review\\
+\code{lean/FixedFactors.lean} & Small uncompiled, axiom-free abstract uniqueness lemma\\
+\code{lean/INTEGRATION.txt} & Proposed theorem contracts and source migration plan\\
+\code{MANIFEST.sha256} & Hashes of packaged files\\
+\bottomrule
+\end{tabularx}
+
+From the unpacked directory:
+\begin{lstlisting}
+python3 checks/check_haar_factorization.py
+python3 audit/audit_sources.py --repo /path/to/ProveIt --out /tmp/grh-audit
+pdflatex -interaction=nonstopmode -halt-on-error report.tex
+pdflatex -interaction=nonstopmode -halt-on-error report.tex
+\end{lstlisting}
+Python diagnostics need NumPy and SymPy. The source audit uses only the Python standard library
+and Git. The \LaTeX{} document uses standard packages; no network bibliography fetch is required.
+The audit requires the pinned revision.
+
+{\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+\bibitem{flag}
+ProveIt, \lsrc{Lib/DiscreteSeries/FlenstedJensen/FlagDensities.lean}{\emph{FlagDensities.lean}}.
+Pinned revision above. Definitions at lines 61--71; coordinate Jacobian at 91--232;
+local factors at 234--328; integration at 332--548; block adapter at 564--790;
+classical Iwasawa/Haar comment at 726--728.
+
+\bibitem{cayley}
+ProveIt, \lsrc{Lib/DiscreteSeries/Haar/CayleyChart.lean}{\emph{CayleyChart.lean}}.
+The chart, density and Haar definition at 315--379; the derivative and chart integration
+identities later in the file. The existing compact mass theorem is in
+\lsrc{Lib/DiscreteSeries/Haar/TotalMass.lean}{\emph{TotalMass.lean}}.
+
+\bibitem{orbit}
+ProveIt, \lsrc{Lib/DiscreteSeries/Character/OpenOrbitIntegral.lean}{\emph{OpenOrbitIntegral.lean}}.
+Use of the compact-minus-off-orbit formula at line 417 and orbit openness at line 500.
+
+\bibitem{casimir}
+ProveIt, \lsrc{Lib/DiscreteSeries/FlenstedJensen/CasimirEigenfunction.lean}{\emph{CasimirEigenfunction.lean}}.
+Use of compact-Levi density invariance at line 319.
+
+\bibitem{mainineq}
+ProveIt, \lsrc{New/Reduction/MainInequality.lean}{\emph{MainInequality.lean}}.
+Current main inequality, selected rank, translate cost and exact error budget.
+
+\bibitem{main}
+ProveIt, \lsrc{Main.lean}{\emph{Main.lean}} and
+\lsrc{New/Main.lean}{\emph{New/Main.lean}}.
+Exported RH and Dirichlet-GRH statements and critical-line reflection.
+
+\bibitem{guide}
+ProveIt, \source{docs/guide/opening.tex}{\emph{Human-readable guide: opening}},
+\source{docs/guide/outline.tex}{\emph{outline}}, and
+\source{docs/guide/dirichlet_zeros.tex}{\emph{main document}}.
+The source contracts at the pinned revision take precedence where numerical summaries lag.
+
+\bibitem{proposals}
+ProveIt,
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/9728890ff07679e97537b5c8ff90a9c948f867b7/Analysis/GeneralizedRiemannHypothesis/docs/proposals}{\emph{Current proposal directory}}.
+Detailed current inventory and historical-comparison provenance are supplied in this archive's
+\code{audit/} directory.
+
+\bibitem{detlemma}
+Mathlib, \href{https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Determinant.lean}{\emph{LinearAlgebra/Determinant.lean}},
+\code{LinearMap.det_eq_det_mul_det}, at the repository's pinned Mathlib revision.
+The theorem factors an endomorphism determinant into its stable-subspace and quotient
+determinants. See the accompanying first-patch note for local source uses.
+
+\bibitem{freshquadric}
+ProveIt,
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/14a6a5c3bfcba64efa6957ab9b6b3abe73ecfc64/Analysis/GeneralizedRiemannHypothesis/docs/proposals/grh_quadric_density/quadric_density.tex}{\emph{Quadric density proposal}},
+at the additional freshness endpoint. This later finite-place proposal is separately
+accounted for; it is not silently added to the original snapshot inventory.
+\end{thebibliography}
+}
+
+\end{document}
+
