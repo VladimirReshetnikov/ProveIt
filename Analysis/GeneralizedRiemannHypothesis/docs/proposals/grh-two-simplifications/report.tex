@@ -1,0 +1,213 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.87in,top=0.83in,bottom=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,microtype,xcolor,fancyhdr}
+\usepackage[breaklinks,colorlinks,linkcolor=teal!60!black,urlcolor=teal!60!black]{hyperref}
+\hypersetup{pdftitle={Two simplifications in the theta-lift proof of Dirichlet GRH},pdfauthor={Research note}}
+\definecolor{ink}{HTML}{19334C}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{0.65em}{}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Finite counting in the theta-lift proof}
+\fancyhead[R]{\small Research note}\fancyfoot[R]{\small\thepage}
+\setlength{\headheight}{15pt}\setlength{\parindent}{0pt}\setlength{\parskip}{4.3pt plus 0.6pt}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\FF}{\mathbb F_q}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\uu}{\mathfrak u}
+\newcommand{\pp}{\mathfrak p}
+\newcommand{\spanof}{\operatorname{span}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\pbase}{https://github.com/VladimirReshetnikov/ProveIt/blob/9728890ff07679e97537b5c8ff90a9c948f867b7/Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\src}[3]{\href{\pbase/Lean/grh/src/#1.lean\#L#2}{#3}}
+\newcommand{\mom}[2]{\src{New/Spanning/Unfolding/Moments}{#1}{#2}}
+\newcommand{\setup}[2]{\src{New/Spanning/Unfolding/Setup}{#1}{#2}}
+\newcommand{\lev}[2]{\src{New/Spanning/Unfolding/BesselLevelStructure}{#1}{#2}}
+\newcommand{\snap}{\code{9728890}}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\begin{document}
+\thispagestyle{plain}
+{\small\bfseries\color{teal!60!black} MATHEMATICAL RESEARCH NOTE}\par
+{\fontsize{25}{29}\selectfont\bfseries\color{ink} Two simplifications in the theta-lift proof of Dirichlet GRH\par}
+\vspace{4pt}
+{\large A finite Fourier calculation for the Bessel trace, and a residue count for definite genus classes}\par
+\vspace{3pt}
+{\small 28 November 2026 \quad Source revision \snap}\par
+\section{Where the proof can be shortened}
+The first proposal concerns the passage from the regular representation of a residue group to the automorphic spaces used in the theta lift. The proof constructs a central projector selecting good local types. The regular representation shows that the discarded types have small relative rank. To control their trace on the model for the automorphic source, the proof needs a bound of $2$ for the squared norm of a conjugacy-averaged finite character. It proves this by lifting to a product of local fields and invoking a Haar-integral mass estimate. We give a finite proof with an explicit answer within a small factor of $1$.
+
+For an endomorphism $A$ over a residue field, count the vectors $v$ whose first $2h+1$ iterates $v,Av,\dots,A^{2h}v$ are independent. The normalized count is exactly the additive Fourier transform of the averaged character. Its mean follows by counting ordered independent vectors. Its maximum is at most the number of nonzero vectors. Those two facts suffice for the second moment. The new estimate also bounds the trace of the discarded local projector by $b^{-8}D_X$ in place of $b^{-4}D_X$.
+
+A second, independent proposal concerns the number of definite unitary lattice classes. For a short rational frame with Gram matrix $G$, its inverse at the finite adeles determines an ordered tuple in the finite discriminant group of $G$. That tuple distinguishes classes with the same Gram matrix. The resulting argument avoids an adelic approximation and improves a coarse exponent from $4fr^2$ to $3fr^2$.
+
+\paragraph{Position in the larger argument.}
+The guide uses the second moment and bounds for discarded types to make a lifting map nearly isometric on most of the source. This supplies independent lifts for an arithmetic determinant comparison. A separate analytic argument converts a one-sided prime estimate into nonvanishing to the right of the critical line. The two replacements address inputs on the arithmetic side. The full theorem declarations, including the Dirichlet-character scope of GRH and the zeta specialization, are in \src{Main}{1}{Main}. See also the guide's \href{\pbase/docs/guide/bridge.tex}{arithmetic bridge} and \href{\pbase/docs/guide/analytic.tex}{analytic deduction}.
+
+\paragraph{Evidence.}
+Sections 2--5 give a paper proof and the Lean interfaces it would replace. Section 6 gives the class count. The archive includes independently checkable Lean components, source references and exact finite computations. Integrating both proofs and measuring the compiled change are open implementation steps.
+
+\newpage
+\section{The finite Fourier identity}
+Let $h,m\ge1$, $r=2h+m$, $V=\FF^r$, $G=\GL(V)$ and $\mathcal M=\End(V)$. Order the blocks of $V$ as
+\[
+ \langle e_1\rangle,\ldots,\langle e_h\rangle,\quad H,\quad
+ \langle f_h\rangle,\ldots,\langle f_1\rangle,\qquad \dim H=m.
+\]
+Write $H=\FF z\oplus H_0$. Let $\uu$ be the strictly block upper triangular matrices, $U=I+\uu$, and $\pp$ the block upper triangular matrices including their diagonal blocks. Let $J$ take each vector of the following sequence to its successor, kill the last one and vanish on $H_0$:
+\[
+ e_1,\dots,e_h,z,f_h,\dots,f_1 .
+\]
+Thus $J$ has Jordan type $(2h+1,1^{m-1})$. For a nontrivial additive character $\chi$ of $\FF$, put $\eta(I+X)=\chi(\tr(JX))$ for $X\in\uu$, and extend by zero to $G$. This is a character on $U$ since $\tr(J\uu^2)=0$. Let $\eta^\natural$ denote its average over $G$-conjugation, with the averaging factor $1/|G|$. Put $d=2h$, $L=d+1$ and
+\[
+ C_L(A)=\#\{v\in V: v,Av,\dots,A^dv\text{ are linearly independent}\}.
+\]
+\begin{thm}\label{thm:main}
+With $A$ uniform on all of $\mathcal M$ and $p=\prod_{j=1}^{d}(1-q^{j-r})$,
+\begin{align}
+  \EE C_L(A)&=(q^r-1)p,\label{eq:mean}\\
+  \sum_{s\in G}|\eta^\natural(s)|^2
+    &=\frac{\EE_A[C_L(A)^2]}{(\EE_A C_L(A))^2}
+      \ \le\ \frac1p.\label{eq:mass}
+\end{align}
+More precisely, the individual Fourier coefficient at $A$ equals $C_L(A)/\EE C_L(A)$.
+\end{thm}
+Shift the origin from $I$ to $0$. On $\mathcal M$ take the class average $F$ of $X\mapsto\mathbf1_{\uu}(X)\chi(\tr(JX))$. Then $F(X)=\eta^\natural(I+X)$ when $I+X$ is invertible. Otherwise $F(X)=0$, since every element of $\uu$ is nilpotent. In particular $F(0)=1$. Use the counting transform
+\[
+ \widehat F(A)=\sum_{X\in\mathcal M} F(X)\,\overline{\chi(\tr(AX))}.
+\]
+The trace pairing is perfect. The orthogonal complement of $\uu$ is $\pp$, as seen by testing individual matrix units in strictly upper blocks. The sum of the character of $X\mapsto \tr((J-g^{-1}Ag)X)$ on $\uu$ is $|U|$ when the character is trivial and zero otherwise. A nonzero field-linear functional onto $\FF$ has nontrivial composite with $\chi$. Consequently
+\begin{equation}
+ \widehat F(A)=\frac{|U|}{|G|}\,
+   \#\{g\in G:g^{-1}Ag\in J+\pp\}. \label{eq:affine}
+\end{equation}
+This Fourier-to-incidence step is classical in the theory of generalized Gelfand--Graev characters. See \href{https://www.cambridge.org/core/journals/nagoya-mathematical-journal/article/generalized-gelfandgraev-representations-in-small-characteristics/30CF82303FBF8837A0535A2A93074C71}{Jay Taylor, \emph{Generalized Gelfand--Graev representations in small characteristics}}, \S6.10 and Proposition 6.11 (Lusztig). The elementary evaluation of \eqref{eq:affine} for this particular hook is what connects it to the proof.
+
+\newpage
+\section{Counting the compatible bases}
+Call a basis $g$ compatible with $A$ when $g^{-1}Ag\in J+\pp$. Let $f_1^*$ denote the last coordinate functional. Associate to $g$ the ordered pair
+\[
+             v=ge_1,\qquad \lambda=f_1^*g^{-1}.
+\]
+A compatible matrix advances an input by at most one block level. To get from the first to the last level in $d$ steps it must use every prescribed adjacent map. Their composite is $1$. It follows that
+\begin{equation}
+      \lambda A^j v=0\ (0\le j<d),\qquad \lambda A^d v=1.\label{eq:moments}
+\end{equation}
+Conversely these equations force independence of the $L$ vectors: in any relation with last nonzero coefficient at $i$, apply $\lambda A^{d-i}$. The same reasoning gives independence of the $L$ covectors $\lambda A^j$. In fact their pairing matrix with the $L$ vectors is antitriangular with antidiagonal $1$. Thus with
+\[
+ C=\spanof\{v,Av,\dots,A^dv\},\qquad
+ D=\bigcap_{j=0}^{d}\ker(\lambda A^j)
+\]
+we have $V=C\oplus D$ and $\dim D=m-1$. Choose any basis of $D$. A compatible basis is obtained by listing
+\[
+ v,Av,\dots,A^{h-1}v,\quad (A^hv,\ \text{basis of }D),\quad
+ A^{h+1}v,\dots,A^d v .
+\]
+Indeed the chain advances as specified, its last column is unrestricted, and $AD\subset\bigcap_{j=0}^{h-1}\ker(\lambda A^j)$. This intersection is the span of the first $h$ blocks and the middle block, by the antitriangular pairing. Hence $AD$ has no late-block components. The last coordinate functional of this basis is exactly $\lambda$.
+
+\paragraph{Multiplicity of this construction.}
+For a fixed pair satisfying \eqref{eq:moments}, every compatible basis has the same flag. Its early spaces and late kernels are respectively
+\[
+ V_i=\spanof(v,\dots,A^{i-1}v),\qquad
+ W_i=\bigcap_{j=0}^{i-1}\ker(\lambda A^j),\qquad 1\le i\le h .
+\]
+For the early spaces, the $i$ displayed independent vectors all belong to the first $i$ blocks. Dually the last $i$ coordinate forms span the same space as $\lambda,\dots,\lambda A^{i-1}$. On each early one-dimensional quotient the basis vector is prescribed by $A^{i-1}v$. On each late quotient the basis vector is fixed by requiring its value under $\lambda A^{i-1}$ to be $1$. On $W_h/V_h$ the marked vector is $[A^hv]$ and the marked covector is induced by $\lambda A^h$. Their pairing is $1$.
+
+A change between two such bases consequently lies in the block upper parabolic. Its graded maps are the identity on the lines and preserve both marks on the middle. The latter group is $\GL_{m-1}(q)$ using the marked line and the kernel of the marked covector. Conversely all these changes preserve compatibility: their diagonal blocks commute with $J$, and conjugating $J$ by a block unitriangular changes it by an element of $\pp$ (multiply a strictly upper block matrix by a one-step lower matrix on either side). They fix the first vector and last covector. Thus the fibre over an \emph{ordered} pair has exactly $|U|\,|\GL_{m-1}(q)|$ bases, including $m=1$ with $|\GL_0|=1$.
+
+\newpage
+\section{The second moment and the actual local character}
+For each independent Krylov list the $L$ prescribed scalar values leave $q^{r-L}$ covectors. For a dependent list there are none by \eqref{eq:moments}. The count on the right of \eqref{eq:affine} is therefore
+\begin{equation}
+        |U|\,|\GL_{m-1}(q)|\ q^{r-L} C_L(A).\label{eq:count}
+\end{equation}
+In particular $\widehat F(A)$ is a positive constant times $C_L(A)$. Fourier inversion at $0$ gives $\EE_A\widehat F(A)=F(0)=1$, fixing the constant without orders of general linear groups. Count independent lists $v_0,\ldots,v_d$. There are $\prod_{j=0}^d(q^r-q^j)$ choices. Once chosen, $Av_j=v_{j+1}$ for $j<d$ specifies a map on a $d$-space. There are $q^{r(r-d)}$ extensions. Division by $q^{r^2}$ proves \eqref{eq:mean}. Additive Plancherel for the counting transform gives
+\[
+ \sum_{s\in G}|\eta^\natural(s)|^2
+ =\sum_X|F(X)|^2
+ =\EE_A|\widehat F(A)|^2
+ =1+\frac{\operatorname{Var}(C_L)}{(\EE C_L)^2}.
+\]
+Since $0\le C_L\le q^r-1$, its second moment is at most $(q^r-1)\EE C_L$. This proves Theorem~\ref{thm:main}.
+
+\subsection{Recovering the two arms at a split place}
+The shape in the source has $h=\varrho$, $m=k+1$ and $r=2h+k+1$. Each chosen residue field has prime order $q=p_i$. The \src{New/Spanning/Unfolding/ReducedGroups}{295}{image theorem} identifies the support with the product of the groups $U$. The \src{New/Spanning/Unfolding/Climbing}{119}{simultaneous residue lifts} prescribe arbitrary scalar residues at all chosen places and their mates. Together with the \lev{572}{self-dual pairing} and the \lev{597}{level divisibility criterion}, they imply that $x\mapsto\psi(M^{-1}x)$ descends to the residue product and is nontrivial on every field factor. Indeed if the character were identically one on a factor, its coordinate idempotent would annihilate the entire product under the pairing, contrary to perfectness. Relative to a fixed nontrivial $\chi$ on $\mathbb F_{p_i}$, the chosen and mate phases therefore have weights $a,a'\ne0$.
+
+Scalar residues are independent. The two \emph{matrix} residues of a unitary element at a pair are tied: for $u=I+X$ at the chosen place the mate is $G_0^{-1}u^{-T}G_0$, with $G_0$ the split Gram matrix in the lattice basis. The frame formula sums the adjacent entries of $(e_1,\dots,e_h,z)$. On the chosen side these are the $h-1$ left line entries and $X_{e_h,z}$. On the mate side the analogous sum, expressed back at the chosen place, is
+\[
+       -\sum_{i=1}^{h-1} X_{f_{i+1},f_i}
+       +X_{x_{k_0},f_h}+N X_{z,f_h}.
+\]
+Indeed $X^j$ for $j\ge2$ skips at least two levels, the split Gram pairs $e_i$ with $f_i$, and the middle Gram $T$ has $Tz=-x_{k_0}-Nz$ in these coordinates. See the \setup{737}{character definition}, \src{Lib/DiscreteSeries/Bruhat/FloorGroups}{907}{frame sum}, \lev{494}{inverse adjoint}, and \src{New/Spanning/Bessel/Basic}{599}{middle Gram}.
+
+Thus the lower-block matrix representing the phase has all line arrows nonzero; its two middle marks are proportional to $z$ and $-z^tT$. Their contraction is proportional to $N$, nonzero since \setup{90}{$p_i\ne N$}. Split the middle into the marked line and the kernel of the marked covector. Choose the successive chain vectors by applying the arrows. They are nonzero at every step and normalize the adjacent maps to those of $J$; all changes respect the blocks. This identifies the source character with the one of Theorem~\ref{thm:main} up to conjugation. The numerical contraction matters: with blocks $(1,2,1)$ and orthogonal marks the lower matrix $J'$ can have $(J')^2=0$. Then $C_3(J')=0$ although $J'$ itself belongs to $J'+\pp$.
+
+\newpage
+\section{The global finite bound and its Lean interface}
+There are $f$ chosen places at each of two level primes. The character, conjugacy average and counting-measure mass factor over the $2f$ chosen places. The mate has already been incorporated into the character at its chosen place. Put
+\[
+ \delta=\sum_{w}
+        \frac{q_w^{-k}(1-q_w^{-2h})}{q_w-1}.
+\]
+This is exactly $\sum_w\sum_{j=1}^{2h}q_w^{j-r}$. The elementary inequality $\prod(1-x)\ge1-\sum x$ for $0\le x\le1$ gives
+\begin{equation}
+ \sum_{s\in\bar G}|\psi^\natural(s)|^2\le(1-\delta)^{-1},
+ \qquad
+ \sum_{s\ne1}|\psi^\natural(s)|^2\le\frac{\delta}{1-\delta},\label{eq:product}
+\end{equation}
+using $\psi^\natural(1)=1$. From $q_w\ge b^{10}$, $f\le b/1000$ and $b\ge1000$ we obtain
+\[
+ 0\le\delta\le\frac{2f}{b^{10}-1}\le\frac4{1000}b^{-9}
+ \le b^{-8}/4.
+\]
+In particular $(1-\delta)^{-1}\le2$. These inequalities use only a fraction of the available slack in the actual parameters. See \setup{92}{level-prime size}, \setup{107}{place counts} and \setup{128}{bounds in $b$}.
+
+\paragraph{A sharper trace at one prime.}
+Let $x$ be a central self-adjoint idempotent of the one-prime group algebra, with coefficients $x(s)$ and $\alpha=\Re x(1)=\sum_s|x(s)|^2$. Let $D_X$ be the source dimension. The existing \mom{749}{trace formula} applies to group elements supported at just one prime. Centrality permits replacement of $\psi$ by $\psi^\natural$. Write $T(x)=\sum_s x(s)\tr r_\psi(s)$ with the one-prime inclusion understood. Subtract the identity term before applying Cauchy--Schwarz. Equations \eqref{eq:product} and the \mom{680}{projector identity} give
+\[
+  |T(x)-D_X x(1)|\le D_X\sqrt{\alpha\,\delta/(1-\delta)}.
+\]
+If $\alpha\le b^{-8}/2$, then $\delta/(1-\delta)\le2\delta\le b^{-8}/2$. Hence $\Re T(x)\le b^{-8}D_X$. The original \mom{1031}{one-prime trace lemma} gives $b^{-4}D_X$. Separate errors enter for the actual automorphic map, especially its \mom{605}{amplitude remainder}.
+
+\paragraph{A shorter port for the inequality alone.}
+Only the upper bound on the number of compatible bases is needed. Every compatible basis determines a nonzero $v$, an admissible $\lambda$ (at most $q^{r-L}$ choices), and the fixed-flag fibre of Section 3 has size at most $|U||\GL_{m-1}|$. Equations \eqref{eq:affine} and the group orders give
+\[
+ 0\le\widehat F(A)\le
+ \frac{|U|^2|\GL_{m-1}(q)|q^{r-L}(q^r-1)}{|\GL_r(q)|}
+ =\prod_{j=m}^{r-1}(1-q^{-j})^{-1}=p^{-1}.
+\]
+Use $|U|^2=q^{r^2-m^2-2h}$ and $|\GL_n|=q^{n^2}\prod_{j=1}^n(1-q^{-j})$. Plancherel and $\EE\widehat F=1$ give $\EE\widehat F^2\le p^{-1}$ immediately. This port can omit the converse construction of a basis from a pair and the mean in \eqref{eq:mean}. The source already counts the \src{New/Spanning/Unfolding/ReducedGroups}{91}{strictly upper block entries} and uses \code{Matrix.card_GL_field}.
+
+\paragraph{Source change.}
+Factor the \mom{726}{reduced character} as in Section 4 and apply the finite product at \mom{989}{\code{sum_norm_reducedCharMean_sq_le}}. The proof at \mom{789}{Moments.lean 789--1020} spans 232 lines of character transport, compact conjugacy integration, coset volumes and idele integrality. Its trace consumer is at \mom{1054}{line 1054}. The local-field mass theorem also serves \src{New/Spanning/Frames/FixedLines}{355}{FixedLines} and \src{New/Spanning/MainTerm/FiniteSieveSystem}{78}{FiniteSieveSystem}. Net savings require an integrated build.
+
+\newpage
+\input{genus}
+\clearpage
+\section{Verification, prior proposals and reproduction}
+\paragraph{Exact comparisons.}
+For three small groups the calculation starts from the phase on the strictly upper blocks, averages it over invertible changes of basis, and evaluates its additive Fourier transform on every matrix. The check compares each frequency with an independently computed Krylov count. It uses integer arithmetic, including coefficients in the basis $1,\zeta_3$ when $q=3$.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule $q$ & $r$ & $h$ & Frequencies & Actual squared norm & Upper bound $1/p$\\
+\midrule
+2 & 3 & 1 & 512 & $32/21$ & $8/3$\\
+3 & 3 & 1 & 19,683 & $243/208$ & $27/16$\\
+2 & 4 & 1 & 65,536 & $352/315$ & $32/21$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first row illustrates why the product estimate uses the size of the level primes. The universal upper bound at $q=2$ can exceed $2$. Further tests examine longer arms: at $r=6$, $h=2$, over $\mathbb F_2$, enumeration of all 205,065 partial flags for each of ten operators checks the predicted multiplicities. The independently coded mate-place calculation tests the actual non-diagonal lattice Gram matrix. Section 6 describes the arithmetic examples for the genus count.
+
+\paragraph{Lean components.}
+\code{HookFourier.lean} proves the zero-extension Fourier formula, its average over changes of coordinates, and detection of a linear functional by a scalar additive character. \code{KrylovMoments.lean} proves independence from the final nonzero moment, a general exact extension count for linear maps, and the normalized square bound. \code{KrylovFibers.lean} gives a second proof of the scalar extension count via rank--nullity. \code{GenusResidues.lean} supplies the residue-code lemmas described in Section 6. The compatible-basis count, the source-specific character identification, and the complete integration into both project files are the remaining formalization work. The proofs above give the required mathematical statements and their interfaces.
+
+\paragraph{Overlap with earlier proposals.}
+We compared all thirteen proposal directories at \snap{} and the closest subjects in their historical inventories. A later check at \code{14a6a5c3} also covers the newly listed proposal on local Hermitian quadric density, which averages the content ideal under a conditional Haar law. The two censuses and their exact Git revisions are in \code{audit/}. The Green-character proposals determine the regular-representation mass of a projector. Our Bessel estimate takes a projector with that mass as input and bounds its trace on a different space. The stationary-frame proposal uses a real Krylov flag to control a conjugating isometry. Here a count over all starting vectors of each residue endomorphism computes a finite character transform. The class-count proposal uses a fixed-Gram discriminant group to distinguish definite unitary classes. Earlier trace-lattice and residue-row estimates count other objects with different class-recognition conditions.
+
+\paragraph{Source and checking scope.}
+All principal source links refer to \href{https://github.com/VladimirReshetnikov/ProveIt/commit/9728890ff07679e97537b5c8ff90a9c948f867b7}{ProveIt at \snap}. The guide credits Levent Alp\"oge with Claude for the proof. Andrew Sutherland's \href{https://math.mit.edu/~drew/shortgrh/}{independent verification record} covers the upstream readable and compact editions at \code{lsernau/grh-lean@72fead10}. The included replay concerns the new standalone components, using Lean 4.35.0 and Mathlib \code{56a00585}. See \code{README.md} for reproduction commands and the audit folder for recorded results.
+\end{document}
