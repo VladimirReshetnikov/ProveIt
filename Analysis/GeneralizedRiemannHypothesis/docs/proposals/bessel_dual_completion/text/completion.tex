@@ -1,0 +1,95 @@
+\section{An explicit Bessel point from the lower interpolation coefficients}
+\label{sec:bessel-completion}
+
+Let $a_0>\cdots>a_{L-1}$ be the left nodes and $\beta\ge0$ the sole right node. All $a_i<\beta$, with successive left gaps and the gap to $\beta$ at least one. Write $n=d+1$, $L=2n$, $N=2d=L-2$, $p(t)=\prod_i(t-a_i)$ and $q(t)=t-\beta$. Define
+\[
+ U(F)_i=\frac{F(a_i)}{\sqrt{|p'(a_i)q(a_i)|}},\qquad
+ w_h=U(t^h q)\ \ (0\le h\le N),\qquad
+ e_0=\sqrt{p(\beta)},\quad I=U(e_0).
+\]
+The prior stationary construction gives $[I,I]=1$. Suppress the identity on the common positive coordinates. On the active left coordinates put $[u,v]=u^*J_\varepsilon v$, $J_\varepsilon=\operatorname{diag}((-1)^i)$. All displayed columns are real. The sign of $p'(a_i)q(a_i)$ gives
+\begin{equation}
+ [U(F),U(G)]=-\sum_{i=0}^{L-1}
+     \frac{F(a_i)G(a_i)}{p'(a_i)q(a_i)}                 \label{eq:bessel-signed}
+\end{equation}
+for real polynomials $F,G$.
+In particular $[I,w_h]=0$ for $h\leq N$. Indeed $e_0$ is constant and
+$\sum_i a_i^h/p'(a_i)=0$ for $h<L-1$. Likewise $[w_h,w_k]=0$ for
+$h+k<N$ and $[w_h,w_k]=-1$ for $h+k=N$, by the top coefficient of
+$t^{h+k}q(t)$ on the $L$ left nodes. These formulas cover powers beyond
+the first $d+1$ columns of the stationary flag.
+
+\paragraph{Dual columns from Lagrange coefficients.}
+Write $p(t)=\sum_{\ell=0}^{L}p_\ell t^\ell$. For $0\leq j<d$ define
+\[
+ P_j(t)=\sum_{\ell=j+1}^L p_\ell t^{\ell-j-1},\qquad
+ H_j(t)=\frac{P_j(t)-P_j(\beta)}{t-\beta},\qquad
+ z_j=-U(q H_j).
+\]
+The quotient defining $H_j$ is a polynomial, of degree $N-j$.
+Synthetic division gives
+$P_j(a_i)=[T^j]\big(p(T)/(T-a_i)\big)$.
+Taking coefficient $j$ in the Lagrange interpolation of $T^h$ at the
+$a_i$ yields
+\[
+ \sum_i\frac{a_i^h P_j(a_i)}{p'(a_i)}=\delta_{hj}
+       \qquad(0\leq h<L).
+\]
+For $h\leq N$, subtracting $P_j(\beta)$ inside the numerator leaves the
+sum unchanged. Equation~\eqref{eq:bessel-signed} therefore gives
+$[w_h,z_j]=\delta_{hj}$. The expansion $z_j=-\sum_k H_{jk}w_k$, with
+$H_{jk}=[t^k]H_j$ and out-of-range coefficients zero, gives
+$[I,z_j]=0$ and $[z_j,z_k]=-H_{kj}$. The last matrix is symmetric.
+Put
+\begin{equation}
+ y_j=z_j-\tfrac12\sum_{k<d}[z_j,z_k]w_k
+     =z_j+\tfrac12\sum_{k<d}H_{jk} w_k.                    \label{eq:bessel-halving}
+\end{equation}
+Bilinearity on these real columns gives $[y_j,y_k]=0$, because the two
+cross terms each subtract half of $[z_j,z_k]$ and the $w_k$, $k<d$, pair
+to zero. Also $[w_i,y_j]=\delta_{ij}$ for $0\leq i\leq d$ and
+$[I,y_j]=0$. Thus the columns consisting of $w_0,\ldots,w_{d-1}$, $I$,
+$w_d$ and $y_0,\ldots,y_{d-1}$ have the Gram matrix of $d$ hyperbolic
+planes, one positive line, and one negative line. The construction
+includes $d=0$, when both families of isotropic vectors are empty.
+
+\clearpage
+\subsection*{The operator norm of the completed frame}
+Take $D=3B+\beta$ as in the Bessel application, so
+$D\geq1$, $|a_i|\leq D$, $|a_i-\beta|\leq D$, and $\beta\leq D$.
+Unit separation gives $|p'(a_i)|\ge1$. From the definition,
+$|(w_h)_i|\leq D^{h+1/2}/\sqrt{|p'(a_i)|}$. The coefficients of $H_j$ are
+\[
+ H_{jk}=\sum_{\ell\geq j+k+2}p_\ell\,\beta^{\ell-j-k-2},
+ \qquad
+ |H_{jk}|\leq 2^L D^{N-j-k}\quad (0\leq k\leq N-j).
+\]
+Indeed $|p_\ell|\leq {L\choose \ell} D^{L-\ell}$, whose powers of $D$
+combine with those of $\beta$ to give the indicated exponent. In
+\eqref{eq:bessel-halving} each coefficient with $k<d$ is halved and
+all others retain their original size. Consequently
+\[
+ |(y_j)_i|\leq
+   \frac{(2n-1)4^n}{\sqrt{|p'(a_i)|}}D^{N-j+1/2}.
+\]
+The same upper bound with $j=0$ covers every column. Indeed,
+$|I_i|^2=\prod_{h\ne i}|\beta-a_h|/|p'(a_i)|\leq D^{L-1}/|p'(a_i)|$, and $L-1\le 2N+1$ for $n\ge1$. Identity columns on the common positive space have size at most one. Let $W$ denote the resulting square matrix in standard Bessel order and let $K$ be an upper bound on its entries.
+Its Gram identity $W^*J_{\varepsilon}W=J_1$ implies $W^{-1}=J_1W^*J_{\varepsilon}$. The fixed Euclidean-unitary sign frame $P$ has $P^*J_1P=J_{\varepsilon}$. Hence $PW\in U(J_1)$. Set $x=(PW)^{-1}$. Then $xP=W^{-1}$ takes the prescribed columns to the standard columns. Since $J_1$ is a Hermitian involution,
+\[
+ \|x\|=\|J_1(PW)^*J_1\|=\|W\|\le rK,
+\]
+where $r$ is the total dimension and the last inequality uses the Frobenius norm. The identity element in the defining infimum gives $\operatorname{besselLength}(x)\le1+\|x\|$.
+
+\paragraph{Shortest estimate for the existing theorem.}
+Use $K=(2n-1)4^n D^{2n-3/2}$. The source gives $D\le b^2$, $8nr\le b$, so $b\ge8$ and $(2n-1)r\le b/4$. It follows at once that
+\[
+ \|x\|\le4^{n-1}b^{4n-2}\le b^{5n-3},\qquad 1+\|x\|\le b^{5n}.
+\]
+A port whose goal is the current period bound can stop here.
+
+\paragraph{Stronger ordinary norm with the same columns.}
+Unit spacing also gives $|p'(a_i)|\ge i!\,(2n-1-i)!\ge(n-1)!n!$. Transferring a unit between the arguments toward the center decreases their factorial product. In the entry bound replace $4^n/\sqrt{|p'(a_i)|}$ by $4^n/(n-1)!\le44$. The ratio of consecutive terms is $4/n$ and their maximum is $4^4/3!=4^5/4!$. Thus $K=44(2n-1)D^{2n-3/2}$ suffices, and
+\[
+ 1+\|x\|\le 1+11b^{4n-2}\le b^{4n}.
+\]
+For comparison, using only $|(w_h)_i|\le D^{2n-3/2}$ in the \bsrc{228}{old abstract helper} already yields $8n\sqrt r\,D^{2n-3/2}\le b^{4n-2}$ for the \emph{quotient} length. The new conclusion controls the ordinary norm of the specified matrix.
