@@ -17,9 +17,8 @@ stated with `New.HeightLe c y`: the family y, indexed by the ι : ℂ ≅ ℚ̄_
   value of a function of the twist up to a constant and a power of the norm of Q.
 * `New.Data.HasAbsUpToNormPower.heightLe_norm_div` bounds the height of the normalized scalar norm
   at families of twists with small ratios. Each ramified factor contributes at most `t x₁`.
-* `New.Data.CriticalPair.isTameFor_mul_and_lValueProd_eq`: for a ramified pair with character ν and
-  a twist ξ, the character νξ and its inverse are tame, and their products of `L`-values are
-  expressed by the ratios of Hecke values.
+* `New.Data.CriticalPair.isTameFor_inv_mul_pow`: the inverse of a ramified character times a
+  power of a twist is tame for the twist modulus.
 
 Notions from other files:
 * `New.Data.MFoldTwist`: a twist ϑ whose tame part has ψ_wⁿ non-trivial for all w in Q and
@@ -366,43 +365,6 @@ lemma CriticalPair.isTameFor_mul_inv (p : D.CriticalPair) (hp : p.IsRamified) (�
       (charOfTamePart (D.twistModulus ξ.toTameChar e) (p.tamePart * ξ.tamePart))⁻¹ := by
   simpa [Pi.neg_def] using (p.isTameFor_mul hp ξ e).inv
 
-/-- For a critical pair `(ν, z)`, a twist `ξ` of modulus `Q`, `e ≠ 0` and a sign, the number
-`lValueProd` up to `z` for `(ν ξ) ^ sign` and the places of `𝔪 = ϖᵉ Q` equals the number for `ν` and
-the chosen places, times `N(Q) ^ z ^ 2` and the square of the product of the ratios of Hecke
-values. -/
-lemma CriticalPair.lValueProd_mul_zpow_eq (p : D.CriticalPair) (ξ : D.Twist) (e : ℕ) [NeZero e]
-    (sign : ℤˣ) :
-    lValueProd (D.twistModulus ξ.toTameChar e).places ((p.character * ξ.toAutChar) ^ sign.val) p.z =
-      lValueProd {w : FinPlace D.E | D.IsChosen w} p.character p.z *
-        (ξ.normQ : ℝ) ^ p.z ^ 2 * D.lRatioProd p.character p.z ξ.toTameChar ^ 2 := by
-  rw [places_twistModulus, ← p.lValueProd_mul_inv_eq]
-  obtain rfl | rfl := Int.units_eq_one_or sign
-  · simp only [Units.val_one, zpow_one, lValueProd, p.L_mul_inv]
-  · simp
-
-/-- Let `p = (ν, z)` be a ramified critical pair of `D` of weight `-negWeight`, so the tame part of
-`ν` is non-trivial exactly at the chosen places. Let `ξ` be a twist, a tame character whose tame
-part is non-trivial at each place of its modulus `Q`. Let `𝔪 = ϖᵉ Q` with `e ≠ 0`, where `ϖ` is the
-product of the chosen places. Then `ν ξ` and its inverse are tame for `𝔪`: they have weights
-`-negWeight` and `negWeight`, tame part non-trivial exactly at the places of `𝔪`, and character
-`charOfTamePart` (or its inverse). For both of them, `lValueProd` equals that for `ν` and the chosen
-places, times `ξ.normQ ^ z ^ 2` and the square of `lRatioProd`, the product of the ratios of Hecke
-values. -/
-theorem CriticalPair.isTameFor_mul_and_lValueProd_eq (p : D.CriticalPair) (hp : p.IsRamified)
-    (ξ : D.Twist) (e : ℕ) [NeZero e] :
-    IsTameFor (D.twistModulus ξ.toTameChar e) (p.character * ξ.toAutChar)
-      (fun τ : NumberField.InfinitePlace D.E ↦ -p.negWeight τ)
-      (charOfTamePart (D.twistModulus ξ.toTameChar e) (p.tamePart * ξ.tamePart)) ∧
-    IsTameFor (D.twistModulus ξ.toTameChar e) (p.character * ξ.toAutChar)⁻¹
-      (fun τ : NumberField.InfinitePlace D.E ↦ p.negWeight τ)
-      (charOfTamePart (D.twistModulus ξ.toTameChar e) (p.tamePart * ξ.tamePart))⁻¹ ∧
-    ∀ sign : ℤˣ,
-      lValueProd (D.twistModulus ξ.toTameChar e).places ((p.character * ξ.toAutChar) ^ sign.val) p.z
-        =
-        lValueProd {w : FinPlace D.E | D.IsChosen w} p.character p.z *
-          (ξ.normQ : ℝ) ^ p.z ^ 2 * D.lRatioProd p.character p.z ξ.toTameChar ^ 2 :=
-  ⟨p.isTameFor_mul hp ξ e, p.isTameFor_mul_inv hp ξ e, p.lValueProd_mul_zpow_eq ξ e⟩
-
 /-- For a ramified critical pair `(ν, z)`, `1 ≤ n ≤ m` and `e ≠ 0`, the character `(ν ϑⁿ)⁻¹` is tame
 for the modulus `twistModulus ϑ e = ϖᵉ Q` ((ϖ) the product of the chosen places, Q the modulus of
 ϑ), with weight `negWeight`. -/
@@ -410,9 +372,8 @@ lemma CriticalPair.isTameFor_inv_mul_pow (p : D.CriticalPair) (hp : p.IsRamified
     (n : D.LiftIndex) (ϑ : D.MFoldTwist) :
     IsTameFor (D.twistModulus ϑ e) (p.character * ϑ.toAutChar ^ n.val)⁻¹
       (fun τ : NumberField.InfinitePlace D.E ↦ p.negWeight τ)
-      (charOfTamePart (D.twistModulus ϑ e) (p.tamePart * ϑ.tamePart ^ n.val))⁻¹ := by
-  obtain ⟨-, h_inv, -⟩ := p.isTameFor_mul_and_lValueProd_eq hp (ϑ.powTwist n) e
-  exact h_inv
+      (charOfTamePart (D.twistModulus ϑ e) (p.tamePart * ϑ.tamePart ^ n.val))⁻¹ :=
+  p.isTameFor_mul_inv hp (ϑ.powTwist n) e
 
 end New.Data
 
