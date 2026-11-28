@@ -644,12 +644,6 @@ lemma IsTopIndex.ne_zero_or_ne_zero (h_top : IsTopIndex x y j) (hx : x ≠ 0) :
   | succ i =>
     exact i.castSucc_lt_succ.not_ge (h_top.2 fun b hb ↦ h_from b (castSucc_lt_iff_succ_le.1 hb))
 
-/-- An index `j` above which the coordinates `x`, `y` vanish, and at which they are not both `0`, is
-the top index. -/
-lemma isTopIndex_of_ne_zero (h_above : ∀ b > j, x b = 0 ∧ y b = 0) (h_ne : x j ≠ 0 ∨ y j ≠ 0) :
-    IsTopIndex x y j :=
-  ⟨h_above, fun _ ha ↦ not_lt.1 fun h_lt ↦ not_and_or.2 h_ne (ha j h_lt)⟩
-
 /-- Suppose that whenever `μ`, `μ'` are the coefficients at an index of a common vector of the flags
 of `P` and `P'`, they are so at the next index. Then coefficients at `j` are coefficients at every
 `l ≥ j`. -/

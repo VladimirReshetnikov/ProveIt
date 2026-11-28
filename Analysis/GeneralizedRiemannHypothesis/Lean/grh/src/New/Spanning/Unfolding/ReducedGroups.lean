@@ -45,15 +45,6 @@ def mulEquivOfKerEq (hf : Function.Surjective f) (hg : Function.Surjective g)
     ((QuotientGroup.quotientMulEquivOfEq h_ker).trans
       (QuotientGroup.quotientKerEquivOfSurjective g hg))
 
-/-- For surjective homomorphisms `f` and `g` with the same kernel, the isomorphism
-`mulEquivOfKerEq hf hg h_ker` sends `f a` to `g a` for every `a : G`. -/
-lemma mulEquivOfKerEq_apply (hf : Function.Surjective f) (hg : Function.Surjective g)
-    (h_ker : f.ker = g.ker) (a : G) : mulEquivOfKerEq hf hg h_ker (f a) = g a := by
-  have h_symm : (QuotientGroup.quotientKerEquivOfSurjective f hf).symm (f a) = (a : G ⧸ f.ker) :=
-    (MulEquiv.symm_apply_eq _).2 rfl
-  rw [mulEquivOfKerEq, MulEquiv.trans_apply, h_symm]
-  rfl
-
 end KerEq
 
 section Unitriangular

@@ -173,19 +173,6 @@ structure Gauge extends Size T where
 @[simp]
 lemma Gauge.one_le_loss (Γ : Gauge F) : 1 ≤ Γ.loss := one_le_two.trans Γ.two_le_loss
 
-/-- Let `y` and `γ⁻¹ y` be near at `l`: elements of `partialUnitriangularGroup l` move them into the
-compact set `F.boxSet` of the place datum `F`. Then the leading minors of order `j ≤ l` of the
-matrix `T.frameGram γ` of the products `h(e_a, γ e_b)` of the frame vectors, for the form `h` with
-Gram matrix `T.splitGram`, lie in step `9 * 𝔰.n` of the filtration by size of every gauge `Γ`. -/
-theorem Gauge.leadingMinor_mem_ofSize_of_isNear {F : PlaceData ι T m} (Γ : Gauge F) {l : ℕ}
-    {γ y : T.G} (hy : F.IsNear l y) (hγy : F.IsNear l (γ⁻¹ * y))
-    {j : Fin (𝔰.n + 1)} (hj : j.val ≤ l) :
-    leadingMinor (T.frameGram γ.val.val) j ∈ Γ.ofSize (9 * 𝔰.n) := by
-  obtain ⟨ξ, hξ, hξ_box⟩ : ∃ ξ ∈ partialUnitriangularGroup l, ξ * y ∈ F.boxSet := hy
-  obtain ⟨ξ', hξ', hξ'_box⟩ : ∃ ξ' ∈ partialUnitriangularGroup l, ξ' * (γ⁻¹ * y) ∈ F.boxSet := hγy
-  exact Size.leadingMinor_mem_ofSize hξ hξ' (Γ.hasMatrixSize_boxSet hξ_box)
-    (Γ.hasMatrixSize_boxSet hξ'_box) hj
-
 /-- The close positions of a gauge Γ for the place datum F: the positions z ∈ `F.positions` for
 which the matrix (z - 1) / M has size 1, where M = `F.levelUnit` is the level. -/
 def Gauge.positionsOfSize (Γ : Gauge F) : Set T.G :=

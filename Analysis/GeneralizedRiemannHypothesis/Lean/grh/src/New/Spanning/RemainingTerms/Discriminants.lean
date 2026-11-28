@@ -186,15 +186,6 @@ lemma submoduleZeta_pi_le_prod (h_principal : ∀ I : Ideal R, I.cardQuot ≠ 0 
         submoduleZeta_prod_le h_principal _
       _ ≤ _ := by rw [Finset.prod_range_succ_comm]; exact mul_le_mul' le_rfl ih
 
-/-- If the ideals of finite index of `R` are principal, then the sum of `[R ^ r : M] ^ (-(r + μ))`
-over the submodules `M` of finite index is at most the `r`th power of the sum of `[R : I] ^ (-μ)`
-over the ideals `I` of finite index. -/
-lemma submoduleZeta_pi_le (h_principal : ∀ I : Ideal R, I.cardQuot ≠ 0 → I.IsPrincipal)
-    (r μ : ℕ) : submoduleZeta R (Fin r → R) (r + μ) ≤ submoduleZeta R R μ ^ r := by
-  refine (submoduleZeta_pi_le_prod h_principal r μ).trans ?_
-  simpa using Finset.prod_le_prod (s := Finset.range r)
-    (fun j _ ↦ submoduleZeta_anti (R := R) (N := R) (show μ ≤ j + μ + 1 by omega))
-
 end SubmoduleZeta
 
 section Columns

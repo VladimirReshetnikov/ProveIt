@@ -83,17 +83,6 @@ lemma liftKernel_omega_scaling {z : unitary (𝔸f D.E)} (hz : D.IsScalingAt w z
       (D.scalarFin_mem_maxCompactAt_of_isScalingAt w m hz)
   simp [liftKernel_ω, Seesaw.pairWeilFinite_scalarFin, Prod.mk_one_one, h_det]
 
-/-- Each lift of the chain commutes with the scalings at a prime `w` dividing `π`: for a scaling `z`
-at `w`, a datum `Φ` of the lift from stage `j` to stage `j + 1` and a form `φ` of stage `j`, the
-lift of the translate of `φ` by `z` is the translate by `z` of the lift of `φ`. -/
-theorem liftKernel_lift_scaling {z : unitary (𝔸f D.E)} (hz : D.IsScalingAt w z)
-    (Φ : (D.homX j).finitePart) (φ : D.FormX j) :
-    (D.liftKernel ϑ j).lift Φ (algFormRep D.columnCount (D.lastEntry j) (scalarFin (D.X j) z) φ) =
-      algFormRep D.columnCount (D.lastEntry (j + 1)) (scalarFin (D.X (j + 1)) z)
-        ((D.liftKernel ϑ j).lift Φ φ) := by
-  rw [← (D.liftKernel ϑ j).lift_equivariant (scalarFin (D.X j) z),
-    D.liftKernel_omega_scaling ϑ j w hz, Module.End.one_apply]
-
 /-- Let `t` be a tensor of data of the first `m` lifts, so that `TensorChain.lift` is the composite
 of these lifts, extended linearly in `t`. Let `z` be a scaling at a prime `w` dividing `π = D.piN`,
 the integer of `E` with `π π̄ = N` for the level `N = D.N`, and let `j < m`. If `ω(1, z)`, acting on
