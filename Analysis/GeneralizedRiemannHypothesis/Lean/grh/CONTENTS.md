@@ -714,7 +714,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `Lib/DiscreteSeries/Bessel/Basic` (344): The real unitary group G₁, unipotent coordinates and Bessel functions
 - `Lib/DiscreteSeries/Bessel/SchurBound` (409): Traces and L² bounds for Bessel functions
-- `Lib/DiscreteSeries/Bessel/UnipotentHaarMeasure` (627): Haar measures on the Bessel unipotent groups 𝖴⁰ ⊆ 𝖴 and σ-finiteness on G₁
+- `Lib/DiscreteSeries/Bessel/UnipotentHaarMeasure` (620): Haar measures on the Bessel unipotent groups 𝖴⁰ ⊆ 𝖴 and σ-finiteness on G₁
 - `Lib/DiscreteSeries/Bessel/FrameFibre` (199): Haar measure of G₁ and the fibre measure on frames
 
 **Bruhat**: Floors and Bruhat decomposition of unitary groups
@@ -740,9 +740,9 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/DiscreteSeries/FlenstedJensen/Defs` (172): Harish-Chandra parameters, c_λ, deg_λ, e_λ and holomorphic discrete series
 - `Lib/DiscreteSeries/FlenstedJensen/RightDerivatives` (308): Right derivatives and bump convolution for smooth functions on U(p,q)
 - `Lib/DiscreteSeries/FlenstedJensen/FlagDensities` (528): Integrals of densities over unitary groups and over the flag variety of `K_ℂ`
-- `Lib/DiscreteSeries/FlenstedJensen/CasimirEigenfunction` (513): Flensted-Jensen's integral, analyticity of c_λ and its Casimir eigenvalue
+- `Lib/DiscreteSeries/FlenstedJensen/CasimirEigenfunction` (501): Flensted-Jensen's integral, analyticity of c_λ and its Casimir eigenvalue
 - `Lib/DiscreteSeries/FlenstedJensen/PsiKTypes` (310): First properties of c_λ and its K-types
-- `Lib/DiscreteSeries/FlenstedJensen/SquareIntegrability` (560): Decay, tail bounds and the L² model of the discrete series coefficient c_λ
+- `Lib/DiscreteSeries/FlenstedJensen/SquareIntegrability` (555): Decay, tail bounds and the L² model of the discrete series coefficient c_λ
 
 **Haar**: Haar measure on unitary groups
 
@@ -767,7 +767,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **Theta**: Local theta correspondence for unitary dual pairs
 
-- `Lib/DiscreteSeries/Theta/FockDualPair` (398): Fock space oscillator actions, joint harmonics and Fischer decomposition
+- `Lib/DiscreteSeries/Theta/FockDualPair` (395): Fock space oscillator actions, joint harmonics and Fischer decomposition
 - `Lib/DiscreteSeries/Theta/BlockRule` (298): The block rule for corresponding parameters
 - `Lib/DiscreteSeries/Theta/FockJointHarmonics` (442): Weights of matched pairs and uniqueness of joint harmonics in Fock space
 - `Lib/DiscreteSeries/Theta/CasimirComparison` (289): The Casimir elements of an oscillator pair
@@ -1040,12 +1040,12 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Shimura/AbelianScheme/Basic` (267): Abelian schemes: base change, finite kernels and constant functions
 - `Lib/Shimura/AbelianScheme/Pairings` (238): Pairings of line bundle classes on abelian schemes and their fpqc descent
 - `Lib/Shimura/AbelianScheme/IsogenyFlatness` (187): Isogenies: factorisation of homomorphisms, finiteness and flatness
-- `Lib/Shimura/AbelianScheme/TangentCoordinates` (351): Étale coordinates at zero, infinitesimal points and unramified torsion
+- `Lib/Shimura/AbelianScheme/TangentCoordinates` (343): Étale coordinates at zero, infinitesimal points and unramified torsion
 
 **CongruenceRelation**: The congruence relation at split places
 
 - `Lib/Shimura/CongruenceRelation/KernelReduction` (580): Reduction of isogeny kernels: Cartier density, the tangent line and torsion sections
-- `Lib/Shimura/CongruenceRelation/EichlerShimura` (125): The congruence relation and the trivial action of inertia on ℓ-adic cohomology
+- `Lib/Shimura/CongruenceRelation/EichlerShimura` (121): The congruence relation and the trivial action of inertia on ℓ-adic cohomology
 - `Lib/Shimura/CongruenceRelation/HeckeNeighbours` (741): Hecke elements on adelic torsion and reductions of Frobenius twists of Hecke neighbours
 
 **Deformation**: First-order deformations and the tangent space bound
@@ -1061,7 +1061,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **HeckeTower**: Hecke operators on a tower of Kuga–Sato varieties
 
-- `Lib/Shimura/HeckeTower/HeckeData` (576): Hecke elements in group rings, marked triples, local terms and neat levels
+- `Lib/Shimura/HeckeTower/HeckeData` (555): Hecke elements in group rings, marked triples, local terms and neat levels
 - `Lib/Shimura/HeckeTower/Model` (562): Properties of a Kuga–Sato tower, Hecke operators at split places, torsion counts and levels
 
 **IntegralModel**: Construction of the integral model of the moduli tower
@@ -1082,7 +1082,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **ThetaNormality**: Integral theta functions and their good reduction
 
 - `Lib/Shimura/ThetaNormality/NormalGeneration` (444): Orthogonality of theta translates and balls of integral theta functions
-- `Lib/Shimura/ThetaNormality/RiemannRelation` (494): Riemann's theta relation and the reduction of theta functions at a valuation
+- `Lib/Shimura/ThetaNormality/RiemannRelation` (488): Riemann's theta relation and the reduction of theta functions at a valuation
 
 **TraceFormula**: Trace formula on the definite side and its comparison
 
@@ -1113,7 +1113,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/SiegelWeil/UnramifiedSeries/VacuumCoefficients` (447): Vacuum coefficients, coset representatives and the weight of steps through neighbours
 - `Lib/SiegelWeil/UnramifiedSeries/RallisSeries` (429): The series of translates weighted by the coefficients of the vacuum
 - `Lib/SiegelWeil/RallisInner/Doubling` (435): Doubling: clean data, the doubling identity and the inner product formula
-- `Lib/SiegelWeil/RallisInner/SharpData` (641): Rallis' inner product formula for sharp data and injectivity of the theta lift
+- `Lib/SiegelWeil/RallisInner/SharpData` (592): Rallis' inner product formula for sharp data and injectivity of the theta lift
 - `Lib/SiegelWeil/Reproduction` (288): Holomorphic Fock vectors and a reproducing formula by theta lifts
 
 **Formula**: The Siegel–Weil formula for split hermitian spaces
@@ -1151,8 +1151,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 ### Weil: The Weil representation and theta lifts
 
 - `Lib/Weil/TameGaussSum` (165): Tame local characters, integral frames and the local Gauss sum
-- `Lib/Weil/Lift` (609): Theta lifts of forms: products of minors, edges, arrows between spaces of forms
-- `Lib/Weil/Seesaw` (446): Theta lifts for families of characters over a real edge and the seesaw of periods
+- `Lib/Weil/Lift` (607): Theta lifts of forms: products of minors, edges, arrows between spaces of forms
+- `Lib/Weil/Seesaw` (438): Theta lifts for families of characters over a real edge and the seesaw of periods
 
 **CompactLift**: Theta lifts between definite unitary groups
 
@@ -1163,10 +1163,10 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `Lib/Weil/Construction/HeisenbergModel` (425): Heisenberg cocycles, vacua, the reproducing model and Schur's lemma
 - `Lib/Weil/Construction/WeilOperators` (541): Weil operators, orthogonal sums and transport of the reproducing model
-- `Lib/Weil/Construction/WeilData` (87): Splitting characters, Weil data, and the adelic Heisenberg cocycle and vacuum
+- `Lib/Weil/Construction/WeilData` (66): Splitting characters, Weil data, and the adelic Heisenberg cocycle and vacuum
 - `Lib/Weil/Construction/FiniteMultiplier` (600): Finite Heisenberg datum, its lattice vacuum and the finite multiplier
 - `Lib/Weil/Construction/FiniteCocycle` (300): The finite cocycle as a finite Gauss sum, and its triviality
-- `Lib/Weil/Construction/AdelicRepresentation` (565): The adelic Weil representation on 𝒮(V) and its theta functional
+- `Lib/Weil/Construction/AdelicRepresentation` (564): The adelic Weil representation on 𝒮(V) and its theta functional
 - `Lib/Weil/Construction/VacuumProjections` (594): Vacuum projections and the finite part of the Weil representation
 - `Lib/Weil/Construction/ProductsAndTransport` (206): Products of data along a splitting of coordinates, and changes of coordinates
 - `Lib/Weil/Construction/ThetaJets` (149): Jet series of theta functions and translation by rational vectors
@@ -1179,10 +1179,10 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Weil/DualPair/Kronecker` (25): The action x ↦ hxg⁻¹ on matrices as a map of unitary groups
 - `Lib/Weil/DualPair/Defs` (362): Hom(S,T), the Weil representation and theta kernel of a pair, and data modulo an ideal
 - `Lib/Weil/DualPair/ShortIsotropicVectors` (406): Short isotropic vectors and means of theta functionals over isotropic subspaces
-- `Lib/Weil/DualPair/WeilAction` (470): Laws of the Weil action of a pair: translations, real points, levels, rational maps
+- `Lib/Weil/DualPair/WeilAction` (439): Laws of the Weil action of a pair: translations, real points, levels, rational maps
 - `Lib/Weil/DualPair/FiniteAction` (297): Weil representation of unitary pairs: finite action, sums, negation and change of point
 - `Lib/Weil/DualPair/MixedModel` (274): Mixed models and zero terms of a pair with one split space: Levi and radical laws
-- `Lib/Weil/DualPair/ThetaLiftConvergence` (352): Growth of theta kernels and convergence of theta lifts
+- `Lib/Weil/DualPair/ThetaLiftConvergence` (334): Growth of theta kernels and convergence of theta lifts
 - `Lib/Weil/DualPair/GaloisLaw` (243): Semilinear maps intertwining the Weil action up to σΔ/Δ
 - `Lib/Weil/DualPair/KernelDecay` (403): Rapid decay of theta kernels of unitary dual pairs under support conditions
 - `Lib/Weil/DualPair/KernelLaws` (355): Theta kernels of unitary pairs modulo an ideal: formal laws and seesaw identities
@@ -1203,9 +1203,9 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Weil/MixedModel/FockSections` (269): Mixed Schrödinger–Fock models and rapid sections with prescribed values
 - `Lib/Weil/MixedModel/SchwartzBruhat` (438): Schwartz–Bruhat functions on a set of places and the Schrödinger model there
 - `Lib/Weil/MixedModel/IsotropicSplitting` (719): Hyperbolic space and splittings of a hermitian space along isotropic subspaces
-- `Lib/Weil/MixedModel/NamedData` (353): Data named by Schwartz–Bruhat functions: Heisenberg laws, transport, Weil action
+- `Lib/Weil/MixedModel/NamedData` (340): Data named by Schwartz–Bruhat functions: Heisenberg laws, transport, Weil action
 - `Lib/Weil/MixedModel/RealTheta` (355): Real data, the entire theta function, and the real vacuum in the mixed model
-- `Lib/Weil/MixedModel/ZeroTerm` (502): Zero term and mixed model of the Weil representation: slices and θ as a sum of slices
+- `Lib/Weil/MixedModel/ZeroTerm` (477): Zero term and mixed model of the Weil representation: slices and θ as a sum of slices
 - `Lib/Weil/MixedModel/ThetaInvariance` (407): Mixed model of the Weil representation: Levi intertwining and invariance of θ
 - `Lib/Weil/MixedModel/AdaptedSplitting` (177): Adapted splittings: hyperbolic polarisation, Hom spaces, composition and stages
 - `Lib/Weil/MixedModel/Slices` (404): Real, named and finite slices of data in the mixed model of an adapted splitting
@@ -1217,9 +1217,9 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Weil/Periods/PointLattice` (286): The lattice of a finite point of a graded space
 - `Lib/Weil/Periods/GradedLattice` (220): Iwasawa decomposition for the flag of the grades
 - `Lib/Weil/Periods/LatticeBounds` (130): Finitely many orbits of lattices satisfy the bounds
-- `Lib/Weil/Periods/StringPowers` (186): The string of a graded space as the powers `𝔢 ^ i`
+- `Lib/Weil/Periods/StringPowers` (179): The string of a graded space as the powers `𝔢 ^ i`
 - `Lib/Weil/Periods/BesselIntegral` (557): Integrals over the Bessel subgroup and the orbits surviving unipotent twists
-- `Lib/Weil/Periods/Equivariant` (261): The character `ψ_U` and the function `𝒲_φ`
+- `Lib/Weil/Periods/Equivariant` (252): The character `ψ_U` and the function `𝒲_φ`
 - `Lib/Weil/Periods/ConstantTerm` (565): Constant terms of Weil functions along maps of positive degree
 - `Lib/Weil/Periods/RealAndFinitePoints` (118): Real and finite points of the Bessel group
 - `Lib/Weil/Periods/DescentVanishing` (653): Vanishing theta descents for unitary groups: Fourier coefficients and periods
