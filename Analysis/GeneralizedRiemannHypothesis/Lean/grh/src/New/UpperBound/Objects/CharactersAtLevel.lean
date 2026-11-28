@@ -106,21 +106,6 @@ theorem liftKernel_lift_sub_scaling {z : unitary (𝔸f D.E)} (hz : D.IsScalingA
           ((D.liftKernel ϑ j).lift Φ ψ) := by
   rw [map_sub, D.liftKernel_lift_scaling ϑ j w hz]
 
-/-- Let `z` be a scaling at a prime `w` dividing `π`, and let `Φ` be a datum fixed by `ω(1, z)`.
-Then the lift from stage `j` to stage `j + 1` with datum `Φ` sends `ψ - z ψ` to `0` for every form
-`ψ` of stage `j`, where `z ψ` is the right translate of `ψ` by `z`. -/
-theorem liftKernel_lift_sub_scaling_eq_zero {z : unitary (𝔸f D.E)} (hz : D.IsScalingAt w z)
-    {Φ : (D.homX j).finitePart}
-    (h_fix : (D.liftKernel ϑ j).ω (1, scalarFin (D.X (j + 1)) z) Φ = Φ) (ψ : D.FormX j) :
-    (D.liftKernel ϑ j).lift Φ (ψ - algFormRep D.columnCount (D.lastEntry j) (scalarFin (D.X j) z) ψ)
-      =
-      0 := by
-  -- `ω(1, z)` on the datum translates the lift by `z`; as it fixes `Φ`, `z` fixes the lift of `ψ`.
-  have h_lift_fixed : (D.liftKernel ϑ j).lift Φ ψ = algFormRep D.columnCount (D.lastEntry (j + 1))
-      (scalarFin (D.X (j + 1)) z) ((D.liftKernel ϑ j).lift Φ ψ) := by
-    simpa [h_fix] using (D.liftKernel ϑ j).lift_equivariant 1 (scalarFin (D.X (j + 1)) z) Φ ψ
-  rw [D.liftKernel_lift_sub_scaling ϑ j w hz, ← h_lift_fixed, sub_self]
-
 /-- Let `t` be a tensor of data of the first `m` lifts, so that `TensorChain.lift` is the composite
 of these lifts, extended linearly in `t`. Let `z` be a scaling at a prime `w` dividing `π = D.piN`,
 the integer of `E` with `π π̄ = N` for the level `N = D.N`, and let `j < m`. If `ω(1, z)`, acting on
