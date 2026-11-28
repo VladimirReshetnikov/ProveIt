@@ -1,43 +1,44 @@
-# Theta lifts and the zeros of Dirichlet L-functions
+# Theta lifts, prime sums, and the critical line
 
-This archive contains an English mathematical exposition of the proof of Levent Alpöge with Claude. It combines the explanatory guide in ProveIt with Ye Yu's natural-language account and ties the argument to a fixed revision of the readable Lean package.
+Open **riemann.pdf** for the complete merged exposition. It follows the public Dirichlet half-plane theorem through its arithmetic construction and its analytic conclusion. Adriazola’s zeta-specific calculations are interleaved where they address the corresponding mathematical question. Sections J2–J18 preserve the numbers of the underlying JustRH chapters and the conditional status of the geometric inputs. The other sections follow the pinned ProveIt development, introduce the common normalization and compare the two routes.
 
-## Read or rebuild
+## Rebuild the PDF
 
-Open **dirichlet_zeros.pdf**. The PDF has a linked contents page, links between equations and sections, and links to the cited source modules. Section 8 combines the three arithmetic theorems. Sections 9–11 give the analytic deduction.
+The main file is **riemann.tex**. Keep it next to **chapters/**, **references.bib**, and **riemann.bbl**. In this directory, with a standard TeX Live distribution including pdfLaTeX, mathpazo, Latin Modern, PGF/TikZ, natbib, and latexmk, run
 
-The master file is **dirichlet_zeros.tex**. The eight other TeX files are the editable chapters and appendices. Keep them in the same directory and run a standard TeX Live installation with
+    latexmk -pdf -interaction=nonstopmode -halt-on-error riemann.tex
 
-    latexmk -pdf -interaction=nonstopmode -halt-on-error dirichlet_zeros.tex
+The generated bibliography is included. Two or three runs of pdfLaTeX can therefore rebuild the PDF without BibTeX. After editing the bibliography use pdfLaTeX, BibTeX, pdfLaTeX, pdfLaTeX, or use latexmk.
 
-Three runs of pdflatex also suffice. The diagram is drawn directly by the TeX source.
+## Consult the sources and reproduce the checks
 
-## Reproduce the checks
+- **notes/source-map.tsv** indexes 245 Lean declaration locations in 98 files from the ProveIt snapshot. Each entry gives its role, declaration name, file, line, Git blob hash, and immutable link.
+- **notes/upstream-comparison.tsv** lists all 803 Lean paths under **src/** in the ProveIt snapshot and the independently checked upstream readable edition at **72fead102f663d5c7a407964a13dc0cf9d977207**. Git blob IDs match for 722 files and differ for 81. The statement and conclusion files (**Statements.lean** and **Main.lean**), toolchain, dependency manifest and challenge file match exactly.
+- **notes/reconstruction-map.tsv** gives 186 labeled statements, equations, sections, and other LaTeX anchors across all 18 chapters of the JustRH source. **notes/zeta-concordance.txt** gives a chapter-by-chapter mathematical comparison and the source's own qualifications.
+- **notes/check_examples.py** checks the residue fibre, finite Fourier path, elliptic derivatives, rank-one projection, and exceptional-prime exponent. **notes/check_comparison.py** checks the prime-sum centering coefficients, an admissible prime progression, the numerical rank budget and a congruence-depth example. These scripts need only Python 3.9 or later.
+- **notes/check_sources.py** and **notes/check_reconstruction.py** check declaration and LaTeX anchors against unaltered source files in the two repositories. Each can be run from any directory.
 
-**check_examples.py** checks the progression selector, finite Fourier path count, elliptic-curve derivatives, rational projector, and exceptional-prime exponent with exact arithmetic. It needs only Python 3.
+    python3 notes/check_examples.py
+    python3 notes/check_comparison.py
+    python3 notes/check_sources.py /path/to/ProveIt/Analysis/GeneralizedRiemannHypothesis/Lean/grh
+    python3 notes/check_reconstruction.py /path/to/RH-Alpoge-Reconstruction/JustRH
 
-    python3 check_examples.py
+The expected commits are ProveIt **2e2be247561b157e0c6fe9d2ac061a444865c54b** and RH-Alpoge-Reconstruction **c062bca17a28940ea2d203b3c629f784158457ed**. To obtain only the relevant subdirectories:
 
-**source-map.tsv** lists 225 declaration locations in 97 Lean files. Each row has a mathematical role, declaration name, source-relative path, line number, Git blob hash and immutable URL. The script below verifies the actual bytes and the declaration lines against a local checkout.
+    git clone --filter=blob:none --sparse https://github.com/VladimirReshetnikov/ProveIt.git
+    git -C ProveIt sparse-checkout set Analysis/GeneralizedRiemannHypothesis/Lean/grh Analysis/GeneralizedRiemannHypothesis/docs/guide
+    git -C ProveIt checkout --detach 2e2be247561b157e0c6fe9d2ac061a444865c54b
 
-    git clone --filter=blob:none --no-checkout https://github.com/VladimirReshetnikov/ProveIt.git ProveIt
-    git -C ProveIt sparse-checkout init --cone
-    git -C ProveIt sparse-checkout set Analysis/GeneralizedRiemannHypothesis/Lean/grh
-    git -C ProveIt checkout --detach 7a5bb1e051e4bad127bafe90abbea19764778e32
-    python3 check_sources.py ProveIt/Analysis/GeneralizedRiemannHypothesis/Lean/grh
+    git clone --filter=blob:none --sparse https://github.com/jimjamzola/RH-Alpoge-Reconstruction.git
+    git -C RH-Alpoge-Reconstruction sparse-checkout set JustRH
+    git -C RH-Alpoge-Reconstruction checkout --detach c062bca17a28940ea2d203b3c629f784158457ed
 
-**changes-from-checked-tree.tsv** lists the 20 paths whose contents differ between the independently checked upstream readable package at 72fead10 and the current ProveIt package used here. Column one is Git's modification flag. Column two is the path from the package root. The local source-map and arithmetic checks have a different purpose from building Lean and replaying exported proofs.
+The LaTeX was compiled and its links and examples were checked. The manuscript discusses independent kernel checks of the upstream readable edition at its own revision. A fresh build or kernel replay of the current ProveIt checkout was not part of the checks performed here. The package README in the pinned checkout gives the commands to run it with Lean 4.35.0.
 
-To build that pinned ProveIt Lean package in an environment with the Lean v4.35.0 toolchain and dependencies available, run the following in its grh directory.
+## Sources and credits
 
-    lake exe cache get
-    lake build
-    lake env lean scripts/PrintAxioms.lean
-    lake env leanchecker Main
+The underlying mathematical proof is by Levent Alpöge with Claude. The readable Lean text and documentation credit Claude. Vladimir Reshetnikov’s ProveIt guide, *Theta lifts and the zeros of Dirichlet L-functions*, combines a mathematical guide with Ye Yu’s English account. Jimmie Adriazola’s *On Alpöge’s Proof of the Riemann Hypothesis* supplies the zeta-specific development.
 
-## Sources and attribution
+This edition adapts the guide’s explanations of the setup, upper bound, moments, transform, and worked examples. It interleaves the mathematical chapters J2–J18 of Adriazola’s manuscript, revises the framing of the open inputs, clarifies the spacing exponent, and adds a source-based account of the current determinant and zero arguments. The centering identity, matched error calculation, admissible-prime example, and comparison of hypotheses explain the relation between the accounts. Adriazola’s material is licensed under Creative Commons Attribution 4.0. Notices for the ProveIt, Ye Yu, and readable Lean sources, the CC BY 4.0 license and Adriazola’s acknowledgments are included in **attribution/**.
 
-- ProveIt guide and Lean package at commit **7a5bb1e051e4bad127bafe90abbea19764778e32**. The package tree is **9603e445408c4ff6915133cafd89102bcfd2d991**.
-- Ye Yu's English outline and correspondence at **5edf43ce39c068fec64e0cc122e9cbdcec343b24** in sdyy1990/riemann-hypothesis. The outline credits Gemini assistance. Its license notice is included.
-- Sutherland's public build and independent checking record concerns lsernau/grh-lean at **72fead102f663d5c7a407964a13dc0cf9d977207**, whose grh subtree is **2e133df63d7f4da6b3059c4195324f8e9187ba73**. See <https://math.mit.edu/~drew/shortgrh/>.
-- The original mathematical proof is credited to Levent Alpöge with Claude. The readable edition credits Claude with its Lean text and documentation. The PDF gives full source links. Original project notices are in attribution/.
+[ProveIt guide](https://github.com/VladimirReshetnikov/ProveIt/tree/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/docs/guide) · [Readable Lean](https://github.com/VladimirReshetnikov/ProveIt/tree/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh) · [JustRH](https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/c062bca17a28940ea2d203b3c629f784158457ed/JustRH) · [Independent upstream verification record](https://math.mit.edu/~drew/shortgrh/).

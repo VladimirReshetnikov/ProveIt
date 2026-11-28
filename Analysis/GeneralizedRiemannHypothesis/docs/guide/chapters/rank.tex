@@ -1,0 +1,66 @@
+\section{Theorem B. How many short images are independent?}\label{sec:bridge-enough-section}
+
+The size bound for a family of vectors is compatible with every vector lying on one line, even with every vector being zero. What rules that out here is a pair of moment calculations. One keeps track of the norm surviving the projection to the target. The other measures how much of the same norm can keep appearing in overlapping translates. The normalization coefficients of their automorphic inputs are essential because a fixed multiplicative error in the second moment could leave a fixed fraction of all the target dimensions unaccounted for.
+
+\subsection{The finite projector and a common mass}
+
+The group \(G\) acting at the chosen places above \(p_0,p_1\) is a product of finite general linear groups of rank \(r\). At a place with residue field \(\mathbb F_q\), a monic squarefree polynomial of degree \(r\) with nonzero constant term labels a Green character and hence a central projector. The good projector \(e_0\) sums the tensor projectors for the families of labels satisfying both of the following tests. At every chosen place the polynomial has no root in \(\mathbb F_q\) of order dividing \(q_2\). Above each of \(p_0,p_1\), at least one polynomial has as a root a generator of \(\mathbb F_{q^r}^\times\). This last polynomial is irreducible. Its local test function is cuspidal, meaning that its integrals along the unipotent radicals of proper parabolics vanish. It supplies a place for a trace comparison. The root exclusion has a different purpose: a weighted average over the subgroup fixing a specified hyperplane acts as zero on the retained types whenever its character parameter is a forbidden root. This vanishing will also be used for the periods of false lifts. Requiring a primitive place above both level primes permits the subsequent Galois argument to choose a witness away from a given coefficient prime.
+
+The price of the tests can be computed in the regular representation. For \(A=\sum_g a_g g\), the trace of left multiplication is \(|G|a_1\). Thus the identity coefficient of a projector gives its relative rank, and a label of degree \(d_\lambda\) has mass \(d_\lambda^2/|G|\). In each residue field a prescribed forbidden linear factor leaves at most \(q^{r-1}\) monic polynomials; a union over possible repeated factors gives another loss bounded by \(rq^{r-1}\). Meanwhile \(\varphi(q^r-1)/r\) labels are primitive, by counting generators in Frobenius orbits. The lower bound \((1-r/q)q^{-r}\) for the mass of a label turns these counts into a bound for tuples of labels. The cost of one forbidden label is estimated by summing over places, while the chance of missing a primitive label in all \(f\) factors has an exponentially decaying upper bound. At each of the two level primes the identity coefficient of the discarded projector is at most \(1/(2b^8)\). The automorphic moment calculation is still needed to transfer a regular-representation count to the actual forms. \src{src/New/UpperBound/Objects/LabelsAndIndexTypes.lean}{polynomial labels and good families}, \src{src/New/Spanning/MainTerm/BadTypes.lean}{weighted count of the excluded types}.
+
+Let \(d_T=\dim V\). Matching traces of spherical Hecke operators on these good subspaces compares multiplicities on \(Y_0\) with those on a definite rank-\(r\) space. The comparison is made for each selected type and added over the good types. On the definite side the free principal level gives a dimension bound by class counting. If \(D_\infty\) is the product of the Bessel formal degrees at infinity and \(\mu_r\) is the mass of the genus of the standard rank-\(r\) lattice, the bound reads
+\[
+                      d_T\le |G|D_\infty\mu_r .
+\]
+Here the mass is the sum of the inverse orders of lattice automorphism groups. Exactly the same product \(D_\infty\mu_r\) occurs in the denominator in the second moment. The match is why a dimension estimate involving these particular local types is required. \src{src/New/Spanning/Multiplicities/EqualMultiplicities.lean}{comparison of Hecke multiplicities}, \src{src/New/Spanning/SecondMoment/SpanningTheorem.lean}{the target dimension}.
+
+\subsection{The two moment estimates}
+
+For this calculation let \(P\) be the normalized Poincar\'e map on the full source of dimension \(h\), taking values in the entire principal-level space. Its scalar normalization is determined by the Haar volume and the covolume of the unipotent quotient. The scalar and coordinates differ from those used for \(\mathcal P_s\); the ranges after projection and restriction agree up to nonzero scalar. For any source subspace \(U\), let \(\pi_U\) denote orthogonal projection. The two estimates are
+\begin{align}
+ \|e_0 P\pi_U\|_{\rm HS}^2&\ge \dim U-5b^{-4}h,\label{eq:bridge-isom}\\
+ \frac{d_T}{|G|}\sum_{s\in G}\|P^*sP\|_{\rm HS}^2
+                 &\le (1+9b^{-4})h^2.\label{eq:bridge-moment}
+\end{align}
+The Hilbert--Schmidt norm squared is the sum of the squared absolute values of matrix entries in orthonormal bases.
+
+One can see exactly which matrix entries are being counted. Label a source coordinate by a definite lattice class \(c\) and an index \(i\) of the Bessel function at infinity. In the block \((c,s,c')\), unfolding gives a sum of matrices indexed by rational \(\gamma\) for which \(h_c^{-1}\gamma h_{c'}\) is integral and reduces to \(s\). An entry is an integral pairing two Bessel components at \(y\) and \(\gamma^{-1}y\) against the class cutoffs. The block is obtained with the factor \(1/\nu\) for the unipotent covolume (and conjugation according to the matrix-entry convention). Its squared Frobenius norm therefore sums over pairs \(\gamma,\gamma'\) in the same block.
+
+At the identity, the contributions in the Bessel subgroup give the identity operator. The squared error is \(\|P^*P-I\|_{\rm HS}^2\le b^{-12}h\). Controlling the same pairings after applying the two complementary type projectors bounds the portion discarded by \(e_0\), which proves \eqref{eq:bridge-isom} for every \(U\). For the full-group average, the infinite-place test functions can be cut off with very small tail error because the discrete-series weights have a large gap. Integral bounds for the cut Bessel kernels control each orbit. Squaring the class sums leads to two different arithmetic counts.
+\begin{itemize}
+ \item Two rational elements in one block give lattice frames congruent at the level. For frames with different link subspaces, or with a degenerate discriminant, the common lattice and its discriminant supply a saving. Congruence at the primes of \(M\) forces a divisibility of discriminants. Bounding the number of lattices of a given corank and using a weighted Schur estimate makes the combined contribution of these terms at most \(b^{-kf}\) times the identity second moment.
+ \item For pairs with the same link in the open cell, unfolding gives local orbital integrals. At finite places these give generalized Kloosterman sums. The real and finite positive kernel estimates combine into a global sieve via Poisson summation. Fixing a nonzero frame vector at each of \(j\) selected places saves a factor \(b^{-6kj}\) in the normalized main term. On the other reductions one controls the failure of a leading minor to be nonzero by finite-field averaging. Together with the degenerate-pair bounds and the terms on the scalar cosets, this yields
+ \[
+       \sum_{s\in G}\|P^*sP\|_{\rm HS}^2
+          \le (1+9b^{-4})\frac{h^2}{D_\infty\mu_r}.
+ \]
+\end{itemize}
+Multiplying by the dimension bound gives \eqref{eq:bridge-moment}. The coefficient approaching one, and the independence from the unknown mass, both matter to the application. \src{src/New/Spanning/Unfolding/Moments.lean}{the operator and amplitude identities}, \src{src/New/Spanning/RemainingTerms/Sum.lean}{pairs of lattice frames}, \src{src/New/Spanning/MainTerm/EnergyEstimate.lean}{the open-cell sieve}, \src{src/New/Spanning/Unfolding/MomentBounds.lean}{the whole-group estimate}.
+
+\subsection{Restriction followed by greedy selection}
+
+There is a short argument from these two estimates to rank. Put \(\eta=1/(8b^2)\), which bounds both \(5b^{-4}\) and \(9b^{-4}\). Inside the target let \(F\) have dimension \(\alpha d_T\), and set \(K_G=|G|^{-1}\sum_{s\in G}sPP^*s^{-1}\). Cyclicity of trace gives \(\operatorname{tr}(K_G^2)=|G|^{-1}\sum_s\|P^*sP\|_{\rm HS}^2\). Thus Cauchy--Schwarz for the matrices \(\pi_F,K_G\) shows that the average of \(\|\pi_F sP\|_{\rm HS}^2\) is at most \(h\sqrt{\alpha(1+\eta)}\). Choose an \(s\) at or below this average. On the inverse image of \(F\) under \(e_0sP\), the maps \(e_0sP\) and \(\pi_FsP\) agree. Since \(e_0\) commutes with translation and the action is unitary, \eqref{eq:bridge-isom} applies to the first map on that subspace. Using \(\sqrt{\alpha(1+\eta)}\le (1+\alpha+\eta)/2\), we obtain
+\[
+   \dim (e_0sP)^{-1}F
+     \le \bigl((1+\alpha)/2+3\eta/2\bigr)h.
+\]
+For every current span \(F\) one translate has a preimage this small. That is the spreading property used in the source.
+
+The admissible scales now specify the stopping time of the greedy argument. Put
+\[
+             K=2x_1^2 b+1,\qquad \epsilon_*=(16K)^{-1}.
+\]
+The construction gives $h'\ge(1-\eta)h$, with $h'=\dim S_{\rm ram}$ and $\eta=(8b^2)^{-1}$. Since $2\eta\le\epsilon_*$, the estimate for the dimension of the preimage of $F$, restricted to $S_{\rm ram}$, is at most $((1+\alpha)/2+3\epsilon_*/2)h'$. Indeed the restricted preimage lies in the original one. To change the dimension in its upper bound from $h$ to $h'$, the largest loss is at $(1+\alpha)/2=1$, where $(1+3\eta/2)\le(1+3\eta)(1-\eta)$ by the smallness of $\eta$.
+
+If the uncovered target fraction $u=1-\alpha$ exceeds $16\epsilon_*$, adjoining this translate gains at least $(u/2-3\epsilon_*/2)h'\ge 2u h'/5$ dimensions. Thus the missing fraction contracts geometrically while it exceeds $1/K$. Starting with zero span and choosing a finite set $J$ of translates, the greedy lemma gives
+\[
+  |J|h'\le \tfrac52 (1+\log K)d_T,\qquad
+  \dim\sum_{s\in J}\mathcal P_s S_{\rm ram}\ge(1-K^{-1})d_T .
+\]
+The data satisfy $K\le x_1^3 b$ and $10^6\log x_1\le\log b$. Absorbing the constant term yields the current \textbf{Theorem B}
+\begin{equation}\label{eq:bridge-enough}
+   |J|h'\le 3d_T\log b,\qquad
+   \dim\sum_{s\in J}\mathcal P_s S_{\rm ram}\ge (1-(2x_1^2b+1)^{-1})d_T>0 .
+\end{equation}
+The parameter $K$ is determined by the next step. Each missing dimension later costs at most $2x_1^2 b^2+b=bK$ in the scalar completion allowance. Missing at most $d_T/K$ therefore costs at most $b d_T$. Spending extra translates to reach a different stopping threshold would alter the finite index on the upper side. The two inequalities in \eqref{eq:bridge-enough} have to be used together.
+\sources{\src{src/New/Spanning/SecondMoment/FewTranslates.lean}{greedy codimension bound}, \src{src/New/Reduction/ShortAndEnough.lean}{current Theorem B}, \src{src/New/Determinant/Twist/LongForms.lean}{cost of completing a basis}.}

@@ -1,0 +1,43 @@
+\section{The determinant inequality and the square-root exponent}\label{sec:bridge-closure}
+Choose the translates in Theorem B. By A the images of the short source vectors span the same space as all the images of the ramified source. Choose a basis $y_1,\ldots,y_n$ from this spanning family. The change from a spanning set to an independent subfamily preserves the bounds on each column, and the index estimate of A applies to this very tuple. Write $d_T$ for the target dimension, $H$ for the main amount, $\mathcal R$ for the long-row excess, and $L=fa(\log b)^4$. Hadamard applied at each coefficient conjugation gives a log squared-covolume allowance $V$. The number of translates gives a global denominator allowance $\delta$. Their usable values are
+\[
+      V=n(H-m\mathcal R+L),\qquad
+      \delta\le 2|J|h' fa(\log b)^3\le 6d_T L .
+\]
+Theorem C applies because $n\ge(1-1/K)d_T$ with $K=2x_1^2b+1$. It yields
+\[
+       d_T(H-3L)\le V+2\delta
+                  \le n(H-m\mathcal R+L)+12d_T L .
+\]
+Both occurrences of $H$ count the $mk$ ordinary derivative directions with the same local and archimedean normalization. Since $n\le d_T$ and $H\ge0$, the term $(n-d_T)H$ left after subtraction helps the upper estimate. Hence
+\[
+        nm\mathcal R\le (n-d_T)H+(n+15d_T)L\le16d_T L .
+\]
+In the admissible range $K\ge17$, one has $17n\ge16d_T$ and $n>0$. Division gives the current form of the comparison theorem,
+\begin{equation}\label{eq:bridge-star}
+           \boxed{\displaystyle m\mathcal R\le 17fa(\log b)^4.}
+\end{equation}
+This short computation combines three quite different errors. In units of $d_TL$ the individual columns cost at most $1$, the doubled finite index costs $12$, and the lower bound costs $3$. Passing from $n$ to $d_T$ costs a factor of at most $17/16$. The sign of $\mathcal R$ was unrestricted throughout.
+\sources{\src{src/New/Reduction/MainInequality.lean}{the comparison and the three errors}.}
+
+\subsection{Extracting the near cutoff}
+The fibre identity \eqref{eq:bridge-remainder} is exact. Write $N_a=|\Phi_a|$ and $N_b=|\Phi_b|$. Substitute the upper bound, use $f=\varphi(Q)N_a$ and $N_a/N_b\le\log b$, and take absolute values only at the distant cutoff. This gives
+\begin{equation}\label{eq:bridge-distant}
+ R_Q(x)\le \frac{17\varphi(Q)(\log b)^5}{m}
+               +|R_Q(x_1)|+(\log b)|R_1(x_1)|.
+\end{equation}
+The fifth logarithm pays for the density of the marked places. The two remainders on the right concern fixed characters and very large $x_1$. For each integer $B>0$ the classical zero-free region adjoining $\Re s=1$ gives $|R_u(y)|\le (\log y)^{-B}$ eventually for $u=1,Q$. Section~\ref{sec:transform} gives the transform estimate behind this use of the prime number theorem. A threshold depending on $Q,d,B$ suffices.
+
+Fix $0<\eta<1/100$. For each sufficiently large integer $x$ we may choose the data so that $m\ge\sqrt x$, $\log b\le2x^\eta$, and $\log x_1\ge x^{\eta/12}$. Choose $B\ge24/\eta$ to bound both distant remainders by $x^{-2}$. Consequently
+\begin{equation}\label{eq:bridge-integer}
+        R_Q(x)\le (544\varphi(Q)+3)x^{-1/2+5\eta}
+        \qquad\text{for all sufficiently large integers }x .
+\end{equation}
+Here $544=17\cdot 2^5$. At $y\ge2$, Chebyshev's bound for the unsmoothed weights and partial summation give $R_Q(y)-R_Q(\lfloor y\rfloor)\le26/y$. Choose $6\eta\le\varepsilon$, with $\eta$ small as above. For $t=-1/2+5\eta$ one has $\lfloor y\rfloor^t\le2y^t$; one spare power $y^\eta$ absorbs the constant and the floor error. This proves
+\begin{equation}\label{eq:bridge-onesided}
+                 R_{d,Q}(y)\le y^{-1/2+\varepsilon}
+             \qquad (y\text{ sufficiently large for }d,Q,\varepsilon).
+\end{equation}
+There are three different quantifiers here. The character modulus is fixed, the auxiliary prime may then be any prime in the indicated progression, and the data of the theta construction may be rebuilt for each large integer. The analytic argument can therefore select a prime in response to a putative zero, and only afterwards let $y$ tend to infinity.
+\sources{\src{src/New/Reduction/PrimeSums.lean}{the exact two-cutoff identity},
+\src{src/New/Reduction/OneSidedBound.lean}{the near-cutoff bound and integer-to-real passage}.}

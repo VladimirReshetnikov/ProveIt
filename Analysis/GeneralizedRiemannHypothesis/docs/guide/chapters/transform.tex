@@ -1,0 +1,48 @@
+\section{The transform of the remainder}\label{sec:transform}
+We now have a bound on \(R_Q(y)\) for every fixed admissible pair \(Q,d\). The zero to be excluded belongs to a particular \(L\)-function and can have any ordinate. To connect these statements we must recover complex information from a bound on one real-valued function. We first calculate exactly which zeros its transform records.
+
+Write \(V(v)=R_q(e^v)\) for \(v\ge0\), with \(q=1\) or \(Q\). If \(n\le e^v\), its contribution to the uncentered sum is \(\lambda_{d,q}(n)(1/n-e^{-v})\). For \(\Re s>2\) one may integrate term by term. A single term has transform
+\[
+ \int_{\log n}^{\infty}(n^{-1}-e^{-v})e^{(1-s)v}\,dv
+ =n^{-s}\left(\frac1{s-1}-\frac1s\right)
+ =\frac{n^{-s}}{s(s-1)}.
+\]
+The terms \(-v/\varphi(q)\) and \(-c_q\) have transforms \(-1/[\varphi(q)(s-1)^2]\) and \(-c_q/(s-1)\). Substitution of the Dirichlet series computed in Section~\ref{sec:observable} cancels the double pole. With continuation understood, the result is
+\begin{equation}\label{eq:transform}
+ \mathcal F_{d,q}(s)
+   =\int_0^\infty V(v)e^{(1-s)v}\,dv
+   =\frac{G_q(s)/s-c_q}{s-1}.
+\end{equation}
+The integral initially defines the function on the right half-plane of absolute convergence. The right-hand expression supplies its meromorphic continuation. At \(s=1\) its numerator vanishes, by the reality of \(G_q(1)\) and the choice of \(c_q\). This point is removable.
+
+For a zero of an entire function \(E\) of order \(j\), writing \(E(s)=(s-\rho)^j u(s)\) with \(u(\rho)\ne0\) shows that \(E'/E\) has residue \(j\). Consequently for \(\Re\rho>0,\ \rho\ne1\), the only possible singularities of \eqref{eq:transform} are simple poles, and the residue at \(\rho\) is
+\begin{equation}\label{eq:residues}
+ r_d(\rho)=
+ \frac{\displaystyle\sum_{\psi\bmod q}\ord_\rho E_\psi-
+       \displaystyle\sum_{\psi\bmod q}\ord_\rho E_{\psi\chi_d}}
+      {\varphi(q)\rho(1-\rho)}.
+\end{equation}
+The denominator has the sign shown because the order of an \emph{untwisted} zero enters \(G_q\) with a minus sign while the transform divides by \(s-1\). For a real zero \(0<\rho<1\) that sign will be decisive. A zero of a twisted factor could cancel the residue of an untwisted one. The quadratic character \(d\) is still available to rule this out.
+\sources{\src{src/New/Reduction/Zeros/PrimeError.lean}{Dirichlet series, transform, and residues}, \src{src/Lib/Analytic/EntireLFunction.lean}{pole removal and the meromorphic transform}.}
+
+\subsection{Why the distant cutoff needs only a classical zero-free region}
+The arithmetic comparison used two very different estimates for \(R\). At \(x\) it needed a power of \(x\). At \(x_1\) it used \(|R_q(y)|\le(\log y)^{-B}\), eventually for each fixed \(q,d,B\). For clarity we give the analytic reason for the latter input here. Write
+\[
+  B_q(t)=\sum_{n\le t}\lambda_{d,q}(n)-t/\varphi(q).
+\]
+Partial summation gives \(R_q(y)=\int_1^y B_q(t)\,dt/t^2-c_q\) for \(y\ge1\). Chebyshev's upper bound on \(\sum_{n\le t}\Lambda(n)\) gives \(|B_q(t)|\le13t\). It follows that \(R_q(e^v)\) is Lipschitz for \(v\ge0\). The weights vanish at the entering endpoint \(n=y\), so this remains true through jumps in the unsmoothed count.
+
+For the finite list of characters entering \(G_q\), classical zero-free estimates near \(\Re s=1\) give the following convenient weak form. For all sufficiently large \(l\), \(G_q(s)/s\) is holomorphic and bounded by \(l^{26}\) on \(\Re s\ge 1-l^{-26}\), \(|s|\le e^l\). At heights near zero, nonvanishing at \(1\) supplies a neighborhood for the finitely many characters. At large heights the zero-free region follows from Euler product positivity, including \(3+4\cos t+\cos 2t\ge0\), and bounds for the functions and their derivatives. The width shrinks with \(l\); it suffices here because the test scale \(x_1\) is large.
+
+One can see the strength of this input by estimating the same derivative of \(\mathcal F\) in two ways. Take \(v_0=\log y\), let \(j=\lfloor v_0^{2B+4}\rfloor\), and put \(h=(j+1)/v_0\). For large \(y\), \(1+h>2\). Differentiation under the integral gives
+\[
+ C_j=\frac{(-1)^jh^{j+1}}{j!}\mathcal F^{(j)}(1+h)
+     =\int_0^\infty V(v)\frac{h^{j+1}v^j e^{-hv}}{j!}\,dv .
+\]
+The density on the right has mean \(v_0\) and variance \(v_0^2/(j+1)\). The Lipschitz estimate implies \(C_j=V(v_0)+O(v_0/\sqrt{j+1})\). For the other estimate use Cauchy's inequality on the circle of radius \(h+w\) about \(1+h\), with \(l=(2B+5)\log v_0\), \(w=l^{-26}\). The circle and its interior lie in the stated region. The singularity at \(1\) is removable, and the boundary stays at distance at least \(w\) from \(1\). Thus
+\[
+ |C_j|\ \ll\ h\,l^{26}w^{-1}
+      \left(\frac h{h+w}\right)^j .
+\]
+Since \(j/h\) is comparable to \(v_0\), the final factor is at most \(\exp(-c v_0/(\log v_0)^{26})\) for a constant \(c>0\) depending only on \(B\). It absorbs the prefactor and every fixed inverse power of \(v_0\). The two estimates prove the claimed decay. This explains how the distant scale can be disposed of without assuming nonvanishing throughout \(\Re s>1/2\).
+\sources{\src{src/Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion.lean}{Classical region}, \src{src/Lib/Analytic/PrimeNumberTheorem/Tauberian.lean}{Taylor-coefficient argument}, \src{src/New/Reduction/Zeros/PrimeNumberTheorem.lean}{application to the remainder}.}

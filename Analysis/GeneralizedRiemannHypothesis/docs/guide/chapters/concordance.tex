@@ -1,0 +1,56 @@
+\section{Comparing the hypotheses and the source revisions}\label{sec:concordance}
+\subsection{Which objects can be identified?}
+
+There is a literal identity between the two normalized observables at level one, \eqref{eq:justbridge}. There is also a precise analogy between their two second-moment estimates. In either construction, the trace of a positive sum of rank-one operators measures total mass, and the trace of its square measures concentration. For a positive matrix $A$,
+\[
+        (\operatorname{tr}A)^2\le \operatorname{rank}(A)\operatorname{tr}(A^2).
+\]
+This follows immediately by Cauchy--Schwarz on the nonzero eigenvalues. J13--J14 use estimates for restricted period rows to bound slope deficits. In Sections~\ref{sec:bridge-enough-section} and~\ref{sec:lower-volume}, the source first spreads the ranges of translates and then completes a basis for a Gram determinant. The elementary inequality explains why a second moment is relevant on both sides. Identifying specific operators would require equality of their domains, coefficient lattices and test data.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.17}
+\begin{tabularx}{\linewidth}{@{}p{.18\linewidth}XX@{}}
+\toprule
+Datum & ProveIt Lean & Adriazola's zeta reconstruction \\ \midrule
+Field and choice of places & $\mathbb Q(\sqrt{-d},\zeta_{q_1})$; one full residue fibre and one sparse marked subset; $i\in E$. & Two quadratic factors over a real $2$-power cyclotomic field; a CM type of size $2n$ and thick places set by a shift; $i\notin E$.\\
+Prime sum identity & Exact weighted identity \eqref{eq:bridge-remainder} with two cutoffs. & Exact Fourier projection \eqref{eq:field-projection}; realization by a chosen shift has an $o(1)$ error after normalization.\\
+Arithmetic inputs & A short family on a fixed ramified source, the size and cost of its translates, and a height bound on twisted determinant ratios. & Maps $B_u:N_u\to R^\vee$ of one common family. Uniform height, realization, coverage and finite correction at each selected shift.\\
+Rank and loss & $n\ge(1-K^{-1})d_T$ and $|J|h'\le3d_T\log b$; missing columns are supplied by auxiliary forms. & Mean source slopes are compared to a target slope by integrating a deficit in the rank of restricted period rows.\\
+Varying parameters & The tower, levels and weights can depend on each large integer. One quadratic Dirichlet twist can be fixed after choosing a putative zero. & The quadratic primes persist through a window. A new shift and weights may be chosen at a mesh point, but all words at that point must use them.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{The hypotheses in the current zeta manuscript}
+In J18 the displayed Theorem A invokes ten geometric and arithmetic hypotheses, together with the simultaneous mesh and error budget. The hypotheses below follow the theorem statement at the pinned revision. The earlier status note in the same repository describes a previous revision. In particular J11.4 and J16.4 are propositions and J16.1 is a definition in the text reproduced here.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}X@{}}
+\toprule
+Where & What the implication uses \\ \midrule
+J8.3, J10.6, J11.3, J12.3 & An integrally normalized actual kernel, the endpoint lattice inclusions, a shared coefficient model for the true lifts, and control of the lengths in the Hecke filtration.\\
+J13.1, J14.2, J14.5 & Period maps in the specified lattices and metrics, a seesaw transfer to the tested rows, and moment estimates for these rows.\\
+J15.1, J15.3, J15.5 & Bounds for norms and the target slope, hypotheses for the dimension calculation and level choice, and the asserted base-lattice model. The prime choice also invokes the cited ray-class result (C9).\\
+J18.3 & Simultaneous choice on unbounded windows with a uniform margin in the explicit error budget. For a single $\varepsilon$, all constants must work on an unbounded sequence of windows.\\
+\bottomrule
+\end{tabularx}\end{center}
+J17 gives a conditional route into one part of J15.1. Its Corollary J17.19 uses J17.2, J17.3, J17.5, J17.9, J17.16 and J17.18, a rank condition and a common integral multiplier $a_\#$. It achieves a target loss of at most $e_{\rm geo}+C_\varepsilon x^\varepsilon\mathcal B$. A quantitative estimate for the geometric remainder is still needed if this is to supply the whole target allowance. An integral frame can have a nontrivial projection index even at a place outside the selected twisted set; J17 gives a two-dimensional example at $2$.
+
+
+A finite example makes the uniformity issue concrete. At the coefficient prime $3$ compare the trivial character and the $k$th power of the cyclotomic character, with $k=2\cdot3^{h-1}$ for an integer $h\ge1$. At any prime $p\ne3$ their two values $1,p^k$ agree modulo $3^h$. This follows from Euler's theorem on the units modulo $3^h$. The two columns $(1,2^k)$ and $(1,17^k)$ separate the characters over $\mathbb Q_3$, but their determinant has valuation exactly $h$. Indeed $v_3(4-1)=1$, $v_3(17^2-1)=2$, and cubing raises each valuation by one. Their difference consequently has the smaller valuation, $h$. Thus the existence of test primes distinguishing two characters leaves the integral cost arbitrarily large as $h$ varies. This example from the reconstruction's supplementary notes explains why the denominator theorem asks for a numerical length bound uniform in its parameters. \justsrc{docs/Non_Generator_Hecke_Congruences.md}{Non-generator Hecke congruences}.
+
+A second test uses the nodes. The readable code puts $\Delta=2r^8$ in its own admissible datum. J7 discusses the separate spacing condition $4\lceil x^{377}\rceil^2+2t_r\le2\lceil x^{c_h}\rceil$ in the \emph{original} source record. The choice $c_h=402$ fails. If $t_r\le x^{401}$, any fixed real $c_h>754$ meets this one inequality eventually, and no $c_h\le754$ does. Thus $755$ is the first usable integer exponent. Changing the nodes changes the kernel, its endpoints and the period map. The unsupplied step is the uniform simultaneous realization for the new data. The proof of the Dirichlet statement in the readable edition supplies its own compatible family.
+\sources{\justsrc{sec18_assembly.tex}{current conditional theorem}, \justsrc{sec17_twisted_defect.tex}{projection defects and target remainder}, \justsrc{docs/Landmine_Triage.tex}{author's hypothesis inventory}, \src{src/New/Reduction/Data/AdmissibleData.lean}{readable gap and ranks}.}
+
+\subsection{What changed in the determinant comparison}
+The guide used ProveIt at \texttt{7a5bb1e0}. Its near-full rank threshold and its costs suffice to obtain $m\mathcal R\le fa(\log b)^5$. In the current source Theorem B stops when the missing dimension fits the precise auxiliary completion budget, and C accepts that same threshold. This improves the translate cost used in A. Equations~\eqref{eq:bridge-enough}--\eqref{eq:bridge-integer} give the resulting fourth logarithmic power with constant $17$ and the fifth power after isolating the near cutoff. The half exponent is unchanged because it arises from $m$. This revision is reflected in the proof above and in the accompanying declaration index.
+
+\subsection{Source record and attribution}
+\begin{itemize}
+\item The ProveIt Lean tree is \texttt{70b3b0a6\allowbreak{}3ede65b3\allowbreak{}3ddde2bd\allowbreak{}b73fbad6\allowbreak{}7784b494} at revision \texttt{2e2be247\allowbreak{}561b157e\allowbreak{}0c6fe9d2\allowbreak{}ac061a44\allowbreak{}4865c54b}. It contains 803 Lean sources under \texttt{src}. The main theorem statements and the determinant, rank, local-divisibility and zero-criterion interfaces were read at this revision. The guide pins an earlier readable tree. Comparing its package with this one gives changes in 67 Lean files and five documentation files.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/docs/guide}{Guide used for this edition};
+\src{src/Statements.lean}{formal statements}; \src{src/Main.lean}{formal conclusions}.
+\item Jimmie Adriazola, \emph{On Alpöge's Proof of the Riemann Hypothesis}, revision \texttt{c062bca1\allowbreak{}7a28940e\allowbreak{}a2d203b3\allowbreak{}c629f784\allowbreak{}158457ed}, is the source of J2--J18. These chapters are adapted under CC BY 4.0, interleaved by mathematical subject, with the hypothesis markers restyled, the node exponent clarified and the surrounding comparisons added. The source credits Timothy Wesley Stone, Brandon Wang, contributors to the discussions and multiple AI tools. Its acknowledgments and license are included. \justsrc{README.md}{Original manuscript and revision note}; \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\item The ProveIt exposition incorporates Ye Yu's earlier outline. Parts of the setup, the upper bound, the moment calculation, the transform and the worked examples have been adapted from the ProveIt guide. The current comparison, the bridge of normalized observables, and the correspondence of the two constructions were prepared for this edition. The original Lean proof is credited to Levent Alpöge with Claude. The upstream readable text and documentation are credited to Claude. Original notices and the applicable licenses accompany the source. \href{https://alpo.ge/remark.pdf}{Alpöge's account}; \href{https://github.com/sdyy1990/riemann-hypothesis/tree/5edf43ce39c068fec64e0cc122e9cbdcec343b24}{Ye Yu's account}; \src{ATTRIBUTION.md}{readable-edition attribution}.
+\item Andrew Sutherland's record reports successful kernel replays, independent checker acceptance and challenge comparisons for the upstream readable and compact editions at \texttt{72fead10}. That record lists propositional extensionality, classical choice and quotient soundness for the five public theorems. Comparing Git blobs across the two source trees gives the same 803 Lean paths under \texttt{src}. Of these, 722 files are byte-identical and 81 differ. The two files exporting the statements and conclusions, \texttt{Statements.lean} and \texttt{Main.lean}, are identical, as are the toolchain, dependency manifest and challenge file. The accompanying table records the two hashes for every source. For this edition the source index matched 245 formal declarations in 98 ProveIt files, and a second index matched 186 LaTeX anchors in the 18 chapters of the zeta reconstruction. We checked the finite calculations and compiled the exposition. We did not perform a new Lean build or kernel replay of the ProveIt revision. \href{https://math.mit.edu/~drew/shortgrh/}{Sutherland's verification record}; \src{README.md}{toolchain and build instructions}.
+\end{itemize}
