@@ -22,6 +22,7 @@ orthonormal and do not depend on the chosen root.
 * `New.charName`: for `T` faithful, the isomorphism χ ↦ x_χ from the multiplicative characters of
   the finite field k onto k^×; its inverse sends a unit a to the restriction of θ_a to k.
 * `New.rankInner_greenTau`: the `τ_P` are orthonormal.
+* `New.labelChar_degree` gives the exact degree at the identity using the irreducible factor degrees.
 * `New.labelChar_degree_bounds`: let `q = |k|`. Let `c` be a label of degree `r`
   (`New.IsLabel r c`), with `r = card n`. Let `Ξ = New.labelChar T c` on `GL n k`. Then the real
   part of `Ξ(1)` is non-negative. Also `Ξ(1) conj Ξ(1) / |GL n k|` is at least
@@ -44,7 +45,7 @@ Notions from other files:
 Known result: Green's characters of GL_n(F_q) and the parabolic-induction ring. Only cuspidal
 characters and their products over squarefree polynomials are treated, named through a fixed
 character of the algebraic closure, with cuspidality, orthonormality, independence of the chosen
-root and a degree bound. Hall polynomials are not covered. Source: J. A. Green, The characters of
+root and the exact degree. Hall polynomials are not covered. Source: J. A. Green, The characters of
 the finite general linear groups, Trans. AMS 80 (1955), Thms 2, 9, 12-14; for the ring on all
 matrices, Z. Chen, arXiv 2408.06191, Prop. 3.2.
 -/
@@ -605,11 +606,11 @@ lemma rankInner_greenTau (hP : Irreducible P) (h0 : P.coeff 0 ≠ 0) (hm : P.Mon
 end GreenTau
 
 /-!
-## Lower bound for the degrees of Green's characters
+## Exact degrees of Green's characters
 
 Idea: pair with the indicator function of the identity maps times `moebius`. Each factor
 `New.greenTau T P` multiplies the pairing by `(-1) ^ d / (q ^ d - 1)`, with `d = deg P` and
-`q = |k|`, by `mulMoebius_greenCuspidal_one_mul`.
+`q = |k|`, by `rankInner_greenTau_identity`.
 -/
 
 section LabelDegree
@@ -680,66 +681,86 @@ open Classical in
 `c.out.2` is a chosen endomorphism in it. -/
 private def identityIndicator : Hall k := fun c : SimClass k ↦ if ∀ x, c.out.2 x = x then 1 else 0
 
-/-- The pointwise product `mulMoebius` with `moebius` of Green's cuspidal function
-`greenCuspidal k η` at the identity of `Fin d → k`, times `q ^ d - 1` with `q = |k|`, is `η 1` times
-the order of `GL_d(k)`. This is `mulMoebius_greenCuspidal_lsmul` at the generator `1`. -/
-private lemma mulMoebius_greenCuspidal_one_mul (d : ℕ) [NeZero d] (η : K → ℂ) :
-    (greenCuspidal k η).mulMoebius (simClassOf (1 : End k (Fin d → k))) * (Nat.card k ^ d - 1) =
-      η 1 * Nat.card (End k (Fin d → k))ˣ := by
-  have h := mulMoebius_greenCuspidal_lsmul (V := Fin d → k) (powerBasisOne k) η
-  simp [minpoly.eq_X_sub_C'] at h
-  simpa [powerBasisOne, Nat.card_fun, ← Nat.card_congr (generalLinearEquiv ..).1] using h
+/-- Evaluation against the identity weighted by the Hall Möbius function multiplies
+under parabolic induction of a homogeneous factor. The Hall adjunction accounts for the
+number of subspaces of the chosen dimension. -/
+private lemma rankInner_mul_identity {a b : ℕ} (A B : Hall k)
+    (ha : ∀ x : SimClass k, x.dim ≠ a → A x = 0) :
+    rankInner (a + b) (A * B) (identityIndicator k).mulMoebius =
+      rankInner a A (identityIndicator k).mulMoebius *
+        rankInner b B (identityIndicator k).mulMoebius := by
+  classical
+  rw [rankInner_mul_eq_rankInner_skew ha, ← star_inj]
+  simp [identityIndicator, skew, field, ite_div, ite_and, forall_and,
+    LinearMap.ext_iff (M := _ × _), rankInner, finMean, finsum_eq_sum_of_fintype,
+    simClassOf_out_eq_one_iff]
 
 omit [IsFaithfulMulChar K T] in
-/-- Let `δ` be the indicator function of the identity classes and `q = |k|`. Pairing with
-`δ.mulMoebius`, a factor `τ_P` of degree `d = deg P` in front of `F` multiplies the pairing by
-`(-1) ^ d / (q ^ d - 1)`. -/
-private lemma rankInner_greenTau_mul_mulMoebius (P : Polynomial k) (hP : Irreducible P) (m : ℕ)
-    (F : Hall k) :
-    rankInner (P.natDegree + m) (greenTau T P * F) (identityIndicator k).mulMoebius *
-        (Nat.card k ^ P.natDegree - 1 : ℕ) =
-      (-1) ^ P.natDegree * rankInner m F (identityIndicator k).mulMoebius := by
+private lemma rankInner_greenTau_identity (P : Polynomial k) (hP : Irreducible P) :
+    rankInner P.natDegree (greenTau T P) (identityIndicator k).mulMoebius *
+      (Nat.card k ^ P.natDegree - 1 : ℕ) = (-1)^P.natDegree := by
   classical
-  have h_deg_ne : NeZero P.natDegree := .of_pos hP.natDegree_pos
-  have h_mulMu_one (η : K → ℂ) :
-      (greenCuspidal k η).mulMoebius (simClassOf (1 : End k (Fin P.natDegree → k))) *
-          (Nat.card k ^ P.natDegree - 1) =
-        η 1 * Nat.card (End k (Fin P.natDegree → k))ˣ :=
-    mulMoebius_greenCuspidal_one_mul K P.natDegree η
-  -- Move `τ_P` to the other side of the pairing by adjunction. Conjugating turns the conjugates in
-  -- `rankInner` into plain values; on both sides only the identity classes contribute.
-  rw [rankInner_mul_eq_rankInner_skew greenTau_eq_zero_of_dim_ne, ← star_inj]
-  simp [identityIndicator, skew, greenTau, field, ite_div, ite_and, forall_and,
-    LinearMap.ext_iff (M := _ × _), rankInner, finMean, finsum_eq_sum_of_fintype,
-    simClassOf_out_eq_one_iff] at h_mulMu_one ⊢
-  -- The goal now reads `F(1) C(1) μ(1) μ'(1) (q ^ d - 1) = F(1) μ'(1) |GL_d|`, where `C` is
-  -- `greenCuspidal k θ_x` and `μ`, `μ'` are `moebius` at the identities of rank `d`, `m`.
-  -- This is `h_mulMu_one` at `η = θ_x`, where `θ_x 1 = 1`, multiplied by `F(1) μ'(1)`.
-  set one : SimClass k := simClassOf (1 : End k (Fin P.natDegree → k))
-  set one_m : SimClass k := simClassOf (1 : End k (Fin m → k))
-  have h_theta_one :
-      greenCuspidal k (thetaChar T (Nat.card k ^ P.natDegree) (chosenRoot K P)) one *
-          moebius one * ((Nat.card k : ℂ) ^ P.natDegree - 1) =
-        Fintype.card (End k (Fin P.natDegree → k))ˣ := by
-    rw [h_mulMu_one, map_one, one_mul]
-  linear_combination (F one_m * moebius one_m) * h_theta_one
+  have hd : NeZero P.natDegree := .of_pos hP.natDegree_pos
+  let η := thetaChar T (Nat.card k ^ P.natDegree) (chosenRoot K P)
+  have h := mulMoebius_greenCuspidal_lsmul (V := Fin P.natDegree → k) (powerBasisOne k) η
+  simp [minpoly.eq_X_sub_C'] at h
+  simp only [powerBasisOne, Nat.card_fun, ← Nat.card_congr (generalLinearEquiv ..).1] at h
+  rw [← star_inj]
+  simp [identityIndicator, greenTau, rankInner, finMean, field, finsum_eq_sum_of_fintype,
+    simClassOf_out_eq_one_iff, η, mulMoebius] at h ⊢
+  exact h
 
-/-- Let `c` be a label of degree `r`, `q = |k|` and `δ` the indicator function of the identity
-classes. There is a natural number `B ≤ q ^ r` such that the pairing of `labelChar T c` with
-`δ.mulMoebius` in rank `r`, times `B`, is `(-1) ^ r`. -/
-private lemma exists_le_rankInner_labelChar_mul_eq (hc : IsLabel r c) :
-    ∃ B ≤ Nat.card k ^ r,
-      rankInner r (labelChar T c) (identityIndicator k).mulMoebius * B = (-1) ^ r := by
+open scoped Classical in
+/-- The product `∏ (q^deg P - 1)` over the irreducible factors of a label. -/
+noncomputable def labelDegreeDenominator (c : Polynomial k) : ℕ :=
+  ((UniqueFactorizationMonoid.normalizedFactors c).map (fun P ↦ Nat.card k ^ P.natDegree - 1)).prod
+
+private lemma rankInner_labelChar_identity (hc : IsLabel r c) :
+    labelDegreeDenominator c ≤ Nat.card k ^ r ∧
+      rankInner r (labelChar T c) (identityIndicator k).mulMoebius *
+        labelDegreeDenominator c = (-1)^r := by
   classical
-  -- Induction over the irreducible factors, each contributing `q ^ deg P - 1` to `B`.
-  refine hc.induction_irreducible_mul K ⟨1, ?_⟩ fun P m c' _ξ hm hP _hP_coeff _hξ ih ↦ ?_
-  · simp [identityIndicator, mulMoebius, moebius_eq_one_of_dim_eq_zero, rankInner, finMean,
-      finsum_eq_sum_of_fintype, simClassOf_out_eq_one_iff, eq_iff_true_of_subsingleton]
-  obtain ⟨B, hB, h_pair⟩ := ih
-  refine ⟨(Nat.card k ^ P.natDegree - 1) * B, ?_, ?_⟩
-  · grw [pow_add, hB, Nat.sub_le]
-  · rw [map_mul, labelChar_eq_greenTau T hP hm, Nat.cast_mul, ← mul_assoc,
-      rankInner_greenTau_mul_mulMoebius K P hP, mul_assoc, h_pair, pow_add]
+  suffices c ≠ 0 ∧ _ from this.2
+  refine hc.induction_irreducible_mul K ⟨one_ne_zero, ?_, ?_⟩
+    fun P m c' _ξ hm hP _ _ ⟨hc', hB, hpair⟩ ↦ ?_
+  · simp [labelDegreeDenominator]
+  · simp [labelDegreeDenominator, identityIndicator, mulMoebius, moebius_eq_one_of_dim_eq_zero,
+      rankInner, finMean, finsum_eq_sum_of_fintype, simClassOf_out_eq_one_iff,
+      eq_iff_true_of_subsingleton]
+  have hB' : labelDegreeDenominator (P * c') =
+      (Nat.card k ^ P.natDegree - 1) * labelDegreeDenominator c' := by
+    simp [labelDegreeDenominator, UniqueFactorizationMonoid.normalizedFactors_mul hP.ne_zero hc',
+      UniqueFactorizationMonoid.normalizedFactors_irreducible hP, hm.normalize_eq_self]
+  refine ⟨mul_ne_zero hP.ne_zero hc', ?_, ?_⟩
+  · rw [hB', pow_add]; gcongr; exact Nat.sub_le _ _
+  · rw [map_mul, labelChar_eq_greenTau T hP hm, rankInner_mul_identity _ _ greenTau_eq_zero_of_dim_ne,
+      hB', Nat.cast_mul, mul_mul_mul_comm, rankInner_greenTau_identity K P hP, hpair, pow_add]
+
+/-- The exact Green label degree, with the finite general linear group order left factored
+as in the projector mass bound. Each irreducible factor `P` contributes `q^deg P - 1` to the
+denominator, including the empty product for a rank-zero label. -/
+lemma labelChar_degree [DecidableEq n] (hc : IsLabel (Fintype.card n) c) :
+    labelDegreeDenominator c ≤ Nat.card k ^ card n ∧ labelDegreeDenominator c ≠ 0 ∧
+      (labelChar T c).evalGL (1 : GL n k) =
+        ((Nat.card (GL n k) / labelDegreeDenominator c /
+          ∏ i ∈ range (card n), (Nat.card k : ℝ) ^ i : ℝ) : ℂ) := by
+  classical
+  obtain ⟨hB, h_pair⟩ := rankInner_labelChar_identity (T := T) K hc
+  set B := labelDegreeDenominator c
+  have hB₀ : B ≠ 0 := fun h0 ↦ by simp [h0, eq_comm (a := (0 : ℂ))] at h_pair
+  refine ⟨hB, hB₀, ?_⟩
+  have μ_one :
+      moebius (simClassOf (1 : End k (n → k))) = ∏ i ∈ range (card n), -(Nat.card k : ℂ) ^ i := by
+    simpa [powerBasisOne, Lagrange.eval_nodal] using
+      moebius_simClassOf_lsmul (V := n → k) (powerBasisOne k)
+  rw [← finrank_pi k, rankInner_eq_classInner_simClassOf, classInner, ← star_inj] at h_pair
+  -- The pairing identity now reads `Ξ(1) * ∏_(i<r) q ^ i * B = |GL|`.
+  have h_value : labelChar T c (simClassOf (1 : End k (n → k))) *
+      (∏ i ∈ range (card n), (Nat.card k : ℂ) ^ i) * B = Nat.card (GL n k) := by
+    -- `↓`: the count of `GL n k` is rewritten before simp turns it into a count of units.
+    simpa [identityIndicator, μ_one, prod_neg, field, ↓← Nat.card_congr toLin.toEquiv, finMean,
+      finsum_eq_sum_of_fintype, simClassOf_out_eq_one_iff, NeZero.ne] using h_pair
+  simp_all [← eq_div_iff, evalGL, End.one_eq_id, prod_eq_zero_iff, NeZero.ne]
 
 /-- Let `T` be a faithful multiplicative character of the algebraically closed field `K ⊇ k`
 (`IsFaithfulMulChar`), and let `c` be a label of degree `r = card n`, i.e. a monic squarefree
@@ -747,42 +768,17 @@ polynomial over `k` of degree `r` with nonzero constant term. Let `q = |k|`, and
 `Ξ = labelChar T c` be the class function on `GL n k` obtained by parabolic induction from the
 product of Green's functions `τ_P` over the monic irreducible factors `P` of `c`. (a) The real part
 of `Ξ(1)` is non-negative. (b) `Ξ(1) conj Ξ(1) / |GL n k|` is at least `(1 - r / q) / q ^ r` in the
-order of `ℂ`, so it is a real number. These bounds are consequences of the degree formula of Green
-and Deligne–Lusztig for the characters attached to labels; the exact degree is not stated here. -/
+order of `ℂ`, so it is a real number. These bounds follow from `labelChar_degree`. -/
 lemma labelChar_degree_bounds [DecidableEq n] (hc : IsLabel (Fintype.card n) c) :
     let d := (labelChar T c).evalGL (n := n) 1
     0 ≤ d.re ∧
     ((1 - Fintype.card n / Nat.card k) / Nat.card k ^ Fintype.card n : ℝ) ≤
       d / Nat.card (GL n k) * star d := by
   classical
-  -- With `q = |k|`, `r = |n|`: the value at `1` is `|GL| / (B ∏_(i<r) q ^ i)` for a natural number
-  -- `B ≤ q ^ r`. To find it, pair with `(identityIndicator k).mulMoebius`, the indicator function
-  -- of the identity maps times `moebius`.
   have hq : 1 < Nat.card k := Finite.one_lt_card
-  obtain ⟨B, hB, h_pair⟩ :
-      ∃ B ≤ Nat.card k ^ card n,
-        rankInner (card n) (labelChar T c) (identityIndicator k).mulMoebius * B = (-1) ^ card n :=
-    exists_le_rankInner_labelChar_mul_eq K hc
-  -- `B = 0` would make the left side of `h_pair` vanish.
-  have hB₀ : B ≠ 0 := by
-    rintro rfl
-    simp [eq_comm (a := (0 : ℂ))] at h_pair
-  -- Only `1` contributes to the pairing, and `moebius 1 = ∏_(i<r) (-q ^ i)` by
-  -- `moebius_simClassOf_lsmul`.
-  let v : ℝ := Nat.card (GL n k) / B / ∏ i ∈ range (card n), (Nat.card k : ℝ) ^ i
-  have value : (labelChar T c).evalGL (1 : GL n k) = v := by
-    have μ_one :
-        moebius (simClassOf (1 : End k (n → k))) = ∏ i ∈ range (card n), -(Nat.card k : ℂ) ^ i := by
-      simpa [powerBasisOne, Lagrange.eval_nodal] using
-        moebius_simClassOf_lsmul (V := n → k) (powerBasisOne k)
-    rw [← finrank_pi k, rankInner_eq_classInner_simClassOf, classInner, ← star_inj] at h_pair
-    -- The pairing identity now reads `Ξ(1) * ∏_(i<r) q ^ i * B = |GL|`.
-    have h_value : labelChar T c (simClassOf (1 : End k (n → k))) *
-        (∏ i ∈ range (card n), (Nat.card k : ℂ) ^ i) * B = Nat.card (GL n k) := by
-      -- `↓`: the count of `GL n k` is rewritten before simp turns it into a count of units.
-      simpa [identityIndicator, μ_one, prod_neg, field, ↓← Nat.card_congr toLin.toEquiv, finMean,
-        finsum_eq_sum_of_fintype, simClassOf_out_eq_one_iff, NeZero.ne] using h_pair
-    simp_all [v, ← eq_div_iff, evalGL, End.one_eq_id, prod_eq_zero_iff, NeZero.ne]
+  obtain ⟨hB, hB₀, value⟩ := labelChar_degree (T := T) K hc
+  set B := labelDegreeDenominator c
+  set v : ℝ := Nat.card (GL n k) / B / ∏ i ∈ range (card n), (Nat.card k : ℝ) ^ i
   suffices h : 0 ≤ v ∧
       (1 - card n / Nat.card k : ℝ) / Nat.card k ^ card n ≤ v / Nat.card (GL n k) * v by
     simp only [value, star_def, conj_ofReal]
