@@ -401,39 +401,26 @@ theorem enough_forms :
   have : Nontrivial D.SourceForm := D.sourceFormCoords.nontrivial
   have : Nontrivial D.ramifiedSourceForms := Module.nontrivial_of_finrank_pos (R := ℂ) <| by
     have hV : 0 < finrank ℂ D.SourceForm := finrank_pos
-    have hU : finrank ℂ D.SourceForm ≤ 2 * finrank ℂ D.ramifiedSourceForms :=
-      D.finrank_sourceForm_le_two_mul
+    have hU := D.finrank_sourceForm_le_two_mul
     omega
   let ε : ℝ := (8 * D.b ^ 2)⁻¹
   let K : ℝ := 2 * D.x₁ ^ 2 * D.b + 1
-  have hK : 1 < K := by dsimp [K]; linarith [show 0 < 2 * D.x₁ ^ 2 * D.b by positivity]
-  have hε : 0 < ε := HasLogBound.pos D
-  have h_small : 2 * ε ≤ (16 * K)⁻¹ := D.le_of_hasLogBound
   have h_loss : D.f / (D.N - 1 : ℝ) ≤ ε := D.f_div_N_sub_one_le.trans D.le_of_hasLogBound
-  have h_rank : (1 - ε) * finrank ℂ D.SourceForm ≤ finrank ℂ D.ramifiedSourceForms := by
-    grw [← h_loss, D.le_finrank_ramifiedSourceForms]
   have h_scale : (1 + 3 / 2 * ε) * finrank ℂ D.SourceForm ≤
       (1 + 3 / 2 * (16 * K)⁻¹) * finrank ℂ D.ramifiedSourceForms := by
-    have hε_lt : ε < 1 / 16 := D.lt_of_hasLogBound
-    have h_coeff : 1 + 3 / 2 * ε ≤ (1 + 3 / 2 * (2 * ε)) * (1 - ε) := by
-      nlinarith [mul_nonneg hε.le (by linarith : 0 ≤ 1 / 16 - ε)]
-    grw [h_coeff, mul_assoc, h_rank, h_small]
-  have hKpos : 0 < K := zero_lt_one.trans hK
+    have h_small : 3 / 2 * ε + (1 + 3 / 2 * (16 * K)⁻¹) * ε ≤ 3 / 2 * (16 * K)⁻¹ :=
+      D.le_of_hasLogBound
+    have h_coeff : 1 + 3 / 2 * ε ≤ (1 + 3 / 2 * (16 * K)⁻¹) * (1 - ε) := by linarith
+    grw [h_coeff, mul_assoc, ← h_loss, D.le_finrank_ramifiedSourceForms]
+  have hKpos : 0 < K := HasLogBound.pos D
   have h_eq : 16 * (16 * K)⁻¹ = K⁻¹ := by field
   obtain ⟨t, h_count, h_span⟩ := (D.isSpread_goodPoincare.domRestrict D.ramifiedSourceForms
-    h_scale).exists_few_le_finrank_iSup_range D.targetDim_pos (by positivity)
-      (by rw [one_div, inv_lt_inv₀ (by positivity) (by norm_num)]; linarith)
-  rw [h_eq, inv_inv] at h_count
-  rw [h_eq] at h_span
+    h_scale).exists_few_le_finrank_iSup_range D.targetDim_pos (by positivity) D.lt_of_hasLogBound
+  simp only [h_eq, inv_inv] at h_count h_span
   refine ⟨D.targetDim_pos, t, ?_, ?_⟩
-  · have hK_le : K ≤ D.x₁ ^ 3 * D.b := D.le_of_hasLogBound
-    have h_log := log_le_log hKpos hK_le
-    rw [log_mul (by positivity) (by positivity), log_pow, x₁, b, log_exp, log_exp] at h_log
-    have hB : 100 ≤ D.logB := D.le_of_hasLogBound
-    have h_coeff : 5 / 2 * (1 + log K) ≤ 3 * D.logB := by
-      have h_scale := D.logX₁_le_logB
-      norm_num at h_log h_scale
-      linarith only [h_scale, h_log, hB]
+  · have h_log : log K ≤ 6 / 5 * D.logB - 1 :=
+      (log_le_iff_le_exp hKpos).2 D.le_of_hasLogBound
+    have h_coeff : 5 / 2 * (1 + log K) ≤ 3 * D.logB := by linarith
     grw [h_count, h_coeff, mul_right_comm]
   · have h_ranges (s : D.chosenGL) : ((D.goodPoincare s).domRestrict D.ramifiedSourceForms).range =
         (D.normalizedPoincare s).range :=

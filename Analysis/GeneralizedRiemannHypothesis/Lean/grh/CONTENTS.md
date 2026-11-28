@@ -33,7 +33,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `New/Reduction/PrimeSums` (185): Prime sums: main amount, expected value and total remainder
 - `New/Reduction/IntegralTargetForms` (51): The target forms as a twisted lattice
-- `New/Reduction/ShortAndEnough` (275): Theorem A (short forms) and Theorem B (enough forms)
+- `New/Reduction/ShortAndEnough` (262): Theorem A (short forms) and Theorem B (enough forms)
 - `New/Reduction/MainInequality` (57): The main inequality
 - `New/Reduction/OneSidedBound` (199): The one-sided bound, and the theorem in half-plane form
 
