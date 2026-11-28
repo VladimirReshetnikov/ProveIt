@@ -12,7 +12,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `New/Reduction/Zeros/PrimeError` (293): A weighted prime-counting error term and its poles at zeros of L-functions
 - `New/Reduction/Zeros/Criterion` (53): The one-sided criterion for a zero-free half-plane
-- `New/Reduction/Zeros/PrimeNumberTheorem` (168): The prime number theorem for the remainders `R_q`
+- `New/Reduction/Zeros/PrimeNumberTheorem` (142): The prime number theorem for the remainders `R_q`
 
 **Lattices, colength and heights**
 
