@@ -498,7 +498,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `Lib/Adelic/TraceFormula/LineDeterminant` (221): Traces on the range of an idempotent from traces of a raising operator
 - `Lib/Adelic/TraceFormula/LevelAlgebra` (60): The elements of a group algebra that keep a level
-- `Lib/Adelic/TraceFormula/LineCount` (209): Lines and hyperplanes over a field
+- `Lib/Adelic/TraceFormula/LineCount` (193): Lines and hyperplanes over a field
 - `Lib/Adelic/TraceFormula/TestFunction` (150): Test functions and the two local conditions of the comparison of traces
 - `Lib/Adelic/TraceFormula/CuspidalType` (177): An irreducible label in a tuple gives a cuspidal test function
 - `Lib/Adelic/TraceFormula/FibreIntegral` (375): Integration over the fibres of a conjugation map

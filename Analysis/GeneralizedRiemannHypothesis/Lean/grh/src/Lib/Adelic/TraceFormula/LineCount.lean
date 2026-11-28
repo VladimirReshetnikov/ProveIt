@@ -154,15 +154,6 @@ lemma card_forms_taking_one_at_two_vectors_mul_sq {z : n → F} {j : n} (hj : j 
   simpa only [hφ_apply, Prod.mk.injEq, Fintype.card_prod, Fintype.card_fun, ← sq] using
     card_fiber_mul_card φ hφ (1, 1)
 
-/-- Over a field of `q` elements, the line of `e_i` has `q` elements. -/
-lemma card_line (i : n) : #{z : n → F | ∀ j ≠ i, z j = 0} = Fintype.card F := by
-  have h_line : ({z : n → F | ∀ j ≠ i, z j = 0} : Finset (n → F)) =
-      univ.image fun c : F ↦ c • Pi.single i 1 := by
-    ext z
-    simpa [eq_comm] using (exists_eq_smul_single_iff (i := i) (z := z)).symm
-  rw [h_line, card_image_of_injective _
-    (smul_left_injective F (Pi.single_ne_zero_iff.2 one_ne_zero)), card_univ]
-
 /-- For a vector `z` let `N z` be the number of forms `ξ` with `ξ e_i = 1` and `ξ z = 1`. The sum
 of `f z` over the pairs `(ξ, z)` with `ξ e_i = 1` and `ξ z = 1` is the sum of `N z • f z` over all
 vectors `z`. -/
@@ -170,34 +161,6 @@ lemma sum_forms_sum_eq_sum_card_smul {W : Type} [AddCommMonoid W] (i : n) (f : (
     ∑ ξ : n → F with ξ i = 1, ∑ z : n → F with ξ ⬝ᵥ z = 1, f z =
       ∑ z : n → F, #{ξ : n → F | ξ i = 1 ∧ ξ ⬝ᵥ z = 1} • f z := by
   simp [sum_comm' (t' := univ) (s' := fun z ↦ {ξ : n → F | ξ i = 1 ∧ ξ ⬝ᵥ z = 1})]
-
-/-- A multiple `z ≠ e_i` of `e_i` has value `1` under no form `ξ` with `ξ e_i = 1`. -/
-lemma card_forms_eq_zero_of_ne_single {z : n → F} (hz : ∀ j ≠ i, z j = 0)
-    (h_ne : z ≠ Pi.single i 1) : #{ξ : n → F | ξ i = 1 ∧ ξ ⬝ᵥ z = 1} = 0 := by
-  obtain ⟨c, rfl⟩ := exists_eq_smul_single_iff.2 hz
-  refine card_eq_zero.2 (filter_eq_empty_iff.2 fun ξ _ ⟨h_one, h_dot⟩ ↦ ?_)
-  exact h_ne (by simp_all)
-
-/-- If `f` has the value `y` at the non-zero multiples of `e_i`, then its sum over the non-zero
-vectors is `(q - 1) • y` plus its sum off the line of `e_i`, over a field of `q` elements. -/
-lemma sum_ne_zero_eq_smul_add_sum_compl_line {W : Type} [AddCommGroup W] [Module ℂ W]
-    {f : (n → F) → W} {y : W} (hf : ∀ z : n → F, z ≠ 0 → (∀ j ≠ i, z j = 0) → f z = y) :
-    ∑ z : n → F with z ≠ 0, f z =
-      ((Fintype.card F : ℂ) - 1) • y +
-        ∑ z ∈ ({z : n → F | ∀ j ≠ i, z j = 0} : Finset (n → F))ᶜ, f z := by
-  let L : Finset (n → F) := {z : n → F | ∀ j ≠ i, z j = 0}
-  have h_zero : (0 : n → F) ∈ L := by simp [L]
-  have h_line : ∑ z ∈ L.erase 0, f z = ((Fintype.card F : ℂ) - 1) • y := by
-    rw [sum_eq_card_nsmul fun z hz ↦
-        hf z (ne_of_mem_erase hz) (by simpa [L] using mem_of_mem_erase hz),
-      card_erase_of_mem h_zero, card_line, ← Nat.cast_smul_eq_nsmul ℂ,
-      Nat.cast_pred Fintype.card_pos]
-  refine add_right_cancel (b := f 0) ?_
-  calc ∑ z : n → F with z ≠ 0, f z + f 0
-    _ = ∑ z ∈ L, f z + ∑ z ∈ Lᶜ, f z := by
-      rw [filter_ne', sum_erase_add _ _ (mem_univ _), sum_add_sum_compl L]
-    _ = ((Fintype.card F : ℂ) - 1) • y + ∑ z ∈ Lᶜ, f z + f 0 := by
-      rw [← sum_erase_add L f h_zero, h_line, add_right_comm]
 
 /-- Over a field of `q` elements and in dimension `n`, let `f` have the value `y` at the non-zero
 multiples of `e_i`. Then the sum of `f z` over all forms `ξ` with `ξ e_i = 1` and all vectors `z`
@@ -207,42 +170,56 @@ lemma sum_sum_dotProduct_eq_one_eq_smul {W : Type} [AddCommGroup W] [Module ℂ 
     {y : W} (hf : ∀ z : n → F, z ≠ 0 → (∀ j ≠ i, z j = 0) → f z = y) :
     ∑ ξ : n → F with ξ i = 1, ∑ z : n → F with ξ ⬝ᵥ z = 1, f z =
       (Fintype.card F : ℂ) ^ (Fintype.card n - 2 : ℤ) • (y + ∑ z : n → F with z ≠ 0, f z) := by
-  -- Exchange the sums: a vector `z` occurs `N z` times. This is `q ^ (n - 1)` for `z = e_i`,
-  -- zero for its other multiples and `q ^ (n - 2)` off the line `L` of `e_i`.
-  set q : ℂ := ((Fintype.card F : ℕ) : ℂ) with hq_def
+  classical
+  -- There are `count` first moves. Each chosen form also takes the value one at `count` vectors.
+  let q : ℂ := Fintype.card F
+  let d : ℂ := q ^ (Fintype.card n - 2 : ℤ)
+  let count := #{ξ : n → F | ξ i = 1}
   have hq : q ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
-  set d : ℂ := q ^ (Fintype.card n - 2 : ℤ)
   have hd : d * q ^ 2 = q ^ Fintype.card n := by simp [d, zpow_sub₀ hq, hq]
-  let L : Finset (n → F) := {z : n → F | ∀ j ≠ i, z j = 0}
-  let N (z : n → F) : ℕ := #{ξ : n → F | ξ i = 1 ∧ ξ ⬝ᵥ z = 1}
-  let e : n → F := Pi.single i 1
-  have h_on : ∑ z ∈ L, N z • f z = (d * q) • y := by
-    have he : ∀ j ≠ i, e j = 0 := fun j hj ↦ Pi.single_eq_of_ne hj 1
-    have h_count : (N e : ℂ) = d * q := by
-      refine mul_right_cancel₀ hq ?_
-      rw [mul_assoc, ← sq, hd, show N e = #{ξ : n → F | ξ i = 1} by simp [N, e], hq_def]
-      exact_mod_cast card_forms_missing_line (F := F) i
-    have h_others : ∀ z ∈ L, z ≠ e → N z • f z = 0 := fun z hz h_ne ↦ by
-      simp [N, card_forms_eq_zero_of_ne_single (by simpa [L] using hz) h_ne]
-    rw [sum_eq_single_of_mem e (by simpa [L] using he) h_others,
-      hf e (Pi.single_ne_zero_iff.2 one_ne_zero) he, ← Nat.cast_smul_eq_nsmul ℂ, h_count]
-  have h_off : ∑ z ∈ Lᶜ, N z • f z = d • ∑ z ∈ Lᶜ, f z := by
-    rw [smul_sum]
-    refine sum_congr rfl fun z hz ↦ ?_
-    obtain ⟨j, hj, hzj⟩ : ∃ j ≠ i, z j ≠ 0 := by simpa [L] using hz
-    have h_count : (N z : ℂ) = d := by
-      refine mul_right_cancel₀ (pow_ne_zero 2 hq) ?_
-      rw [hd, hq_def]
-      exact_mod_cast card_forms_taking_one_at_two_vectors_mul_sq hj hzj
-    rw [← Nat.cast_smul_eq_nsmul ℂ, h_count]
-  have h_all : ∑ z : n → F with z ≠ 0, f z = (q - 1) • y + ∑ z ∈ Lᶜ, f z :=
-    sum_ne_zero_eq_smul_add_sum_compl_line hf
-  calc ∑ ξ : n → F with ξ i = 1, ∑ z : n → F with ξ ⬝ᵥ z = 1, f z
-    _ = ∑ z : n → F, N z • f z := sum_forms_sum_eq_sum_card_smul i f
-    _ = (d * q) • y + d • ∑ z ∈ Lᶜ, f z := by rw [← sum_add_sum_compl L, h_on, h_off]
-    _ = d • (y + ∑ z : n → F with z ≠ 0, f z) := by
-      rw [h_all]
-      module
+  have hcount : (count : ℂ) * q = q ^ Fintype.card n := by
+    dsimp [count, q]
+    exact_mod_cast card_forms_missing_line (F := F) i
+  have h_mass : (count : ℂ) * count = d * q ^ Fintype.card n := by
+    apply mul_right_cancel₀ (pow_ne_zero 2 hq)
+    linear_combination (count * q + q ^ Fintype.card n) * hcount - q ^ Fintype.card n * hd
+  have h_fibre (ξ : n → F) (hξ : ξ i = 1) : #{z : n → F | ξ ⬝ᵥ z = 1} = count := by
+    apply Nat.mul_right_cancel (Fintype.card_pos (α := F))
+    rw [card_forms_missing_line (F := F) i, ← Fintype.card_fun]
+    apply card_fiber_mul_card (AddMonoidHom.mk' (ξ ⬝ᵥ ·) (dotProduct_add ξ)) _ 1
+    exact fun a ↦ ⟨Pi.single i a, by simp [hξ]⟩
+  have h_constant : (∑ ξ : n → F with ξ i = 1, ∑ z : n → F with ξ ⬝ᵥ z = 1, y) =
+      (d * q ^ Fintype.card n) • y := by
+    calc
+      _ = ∑ ξ : n → F with ξ i = 1, count • y := sum_congr rfl fun ξ hξ ↦ by
+        rw [sum_const, h_fibre ξ (mem_filter.mp hξ).2]
+      _ = _ := by
+        rw [sum_const, ← Nat.cast_smul_eq_nsmul ℂ, ← Nat.cast_smul_eq_nsmul ℂ count, smul_smul, ← h_mass]
+  have h_centered := sum_forms_sum_eq_sum_card_smul i (fun z : n → F ↦ f z - y)
+  -- Subtract the value on the nonzero multiples of `e_i`. Only vectors off this line contribute.
+  have h_term (z : n → F) : #{ξ : n → F | ξ i = 1 ∧ ξ ⬝ᵥ z = 1} • (f z - y) =
+      if z ≠ 0 then d • (f z - y) else 0 := by
+    by_cases hz : z = 0
+    · simp [hz]
+    by_cases hline : ∀ j ≠ i, z j = 0
+    · simp [hf z hz hline]
+    obtain ⟨j, hj, hzj⟩ : ∃ j ≠ i, z j ≠ 0 := by grind
+    have h_count : (#{ξ : n → F | ξ i = 1 ∧ ξ ⬝ᵥ z = 1} : ℂ) = d := by
+      apply mul_right_cancel₀ (pow_ne_zero 2 hq)
+      rw [hd]
+      dsimp [q]
+      exact_mod_cast card_forms_taking_one_at_two_vectors_mul_sq (F := F) hj hzj
+    simp [hz, ← Nat.cast_smul_eq_nsmul ℂ, h_count]
+  simp_rw [h_term] at h_centered
+  rw [← sum_filter, ← smul_sum] at h_centered
+  have h_nonzero : (#{z : n → F | z ≠ 0} : ℂ) = q ^ Fintype.card n - 1 := by
+    rw [filter_ne', card_erase_of_mem (mem_univ _), card_univ, Nat.cast_pred Fintype.card_pos,
+      Fintype.card_fun, Nat.cast_pow]
+  simp only [sum_sub_distrib] at h_centered
+  rw [h_constant, sum_const, ← Nat.cast_smul_eq_nsmul ℂ, h_nonzero, smul_sub, smul_smul] at h_centered
+  change _ = d • _
+  rw [sub_eq_iff_eq_add.mp h_centered, smul_add]
+  module
 
 end Field
 
