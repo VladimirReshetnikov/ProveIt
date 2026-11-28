@@ -77,14 +77,6 @@ def TestFunction.partialApply (Ψ : TestFunction (Y × Z)) (y : Y) : TestFunctio
   ⟨fun z : Z ↦ Ψ.1 (y, z),
     schwartzBruhat.comp Ψ.2 Prod.snd (fun _ ↦ rfl) (mapsTo_univ _ _) (by fun_prop) continuous_snd⟩
 
-/-- For a test function `Ψ` on `Y × Z`, the function `y ↦ Ψ (y, z)` is integrable for every measure
-that is finite on compact sets. -/
-lemma TestFunction.integrable_prodMk_left [MeasurableSpace Y] [OpensMeasurableSpace Y]
-    (Ψ : TestFunction (Y × Z)) (μ : Measure Y) [IsFiniteMeasureOnCompacts μ] (z : Z) :
-    Integrable (fun y : Y ↦ Ψ.1 (y, z)) μ :=
-  TestFunction.integrable ⟨fun y : Y ↦ Ψ.1 (y, z),
-    schwartzBruhat.comp Ψ.2 Prod.fst (fun _ ↦ rfl) (mapsTo_univ _ _) (by fun_prop) continuous_fst⟩ μ
-
 /-- The characteristic function of a compact open set. -/
 noncomputable def TestFunction.setIndicator {V : Set Y} (hV_open : IsOpen V)
     (hV_compact : IsCompact V) : TestFunction Y :=
