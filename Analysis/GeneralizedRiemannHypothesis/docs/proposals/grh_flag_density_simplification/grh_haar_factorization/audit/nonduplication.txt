@@ -1,0 +1,97 @@
+# Flag density quotient determinants and Haar factorization: scope and novelty audit
+
+Pinned source: `9728890ff07679e97537b5c8ff90a9c948f867b7`.
+
+## Scope conclusion
+
+The low-infrastructure first stage replaces only `abs_det_lowerLiePart` by a quotient-determinant argument, preserving its exact statement and every existing measure definition. Write V=M_n(C) as a real vector space and let W be the real Lie algebra of positive-diagonal upper triangular matrices. Conjugation by b preserves W. The determinant on V is one; the determinant on W is the Borel modulus Delta_B(b); hence the determinant on V/W is Delta_B(b)^(-1), the character already used by the source. The different signature complements identify with V/W with equal absolute determinant. This removes the bespoke n-by-n real-coordinate triangularity proof without requiring a new quotient-measure library.
+
+A larger second stage is also mathematically available: a single open-cell Haar-product theorem plus a compactly supported Borel-fiber cutoff can replace the nonlinear unitary-factor Jacobian proof in `Lib/DiscreteSeries/FlenstedJensen/FlagDensities.lean`. Applying the same theorem to the fixed Levi of `theta(g)=JgJ`, with positive-diagonal QR equivariance established by uniqueness, can also replace the entire explicit two-block/Fubini adapter. This combination has no matching proposal in the 13 current packages or in their cumulative historical exclusion inventories.
+
+This is a source-specific implementation simplification using classical measure theory, not an original Iwasawa theorem. The source itself says at lines 726–728 that classical invariance follows from Iwasawa decomposition and the Haar form `dk d_r b`; it then chooses to implement blockwise Fubini instead. The new work must make the common theorem concrete, preserve the exact existing Haar normalization, and replace both downstream contracts.
+
+## Actual external interface
+
+A code-only textual name-use scan across all `src/**/*.lean`, excluding the defining file and masking nested comments and strings, finds 48 declarations in the 794-line file and only four names with external references:
+
+| Name | Defining line | External source use |
+|---|---:|---|
+| `openOrbit` | 61 | `Character/OpenOrbitIntegral.lean`, definition of `offOrbitIntegral` and its estimates |
+| `isOpen_openOrbit` | 322 | `Character/OpenOrbitIntegral.lean:500`, compactness of the complement |
+| `integral_eq_sub_setIntegral_compl_openOrbit` | 527 | `Character/OpenOrbitIntegral.lean:417`, orbital integral = compact character integral − off-orbit error |
+| `integral_haarK_mul_left_of_density` | 729 | `FlenstedJensen/CasimirEigenfunction.lean:319`, left invariance under the complexified compact group |
+
+The scan excludes comment and string occurrences and is not a Lean elaborator dependency graph. `IsFlagDensity` remains a useful predicate in the replacement despite lacking an explicit occurrence outside the file: its definition is exposed through theorem types and elaboration. A replacement should retain the public interface rather than delete it merely because a lexical scan finds no use.
+
+Exact collected occurrences are in `flag_density_symbol_uses.json`.
+
+All the following helpers are internal to this file and have no other source callers:
+
+`PosIndex`, `NegIndex`, `signBlocks`, `signBlocks_mul`, `det_signBlocks`, `signBlocks_one`, `conjTranspose_signBlocks`, `signBlocks_apply`, `signBlocks_mem_blockDiagAlg`, `signBlocks_eq_one_iff`, `signBlocks_preserves_form`, `isBorelMatrix_signBlocks`, `diagChar_signBlocks`, `exists_eq_signBlocks`, `continuous_signBlocks`, `signBlocksHom`, `coe_signBlocksHom`, `continuous_signBlocksHom`, `signBlocksHom_surjective`, `measurePreserving_signBlocksHom`, `integral_haarK_eq_integral_signBlocksHom`, `twoRho_subtype`.
+
+Their section occupies lines 564–716 inclusive (153 physical lines); the final blockwise proof slice occupies lines 736–790 inclusive (55 physical lines). Together these slices contain 208 physical lines. The final theorem statement `integral_haarK_mul_left_of_density` remains: only its proof is replaced. Both externally used integral contracts remain, and this accounting does not remove the entire module. These are legitimate gross replacement targets if the fixed-Levi adapter is supplied, not a claim that the net Lean implementation has already shortened by this many lines.
+
+## Nonduplication boundary
+
+| Existing proposal or historical family | Existing mechanism | Why this factorization proposal differs |
+|---|---|---|
+| `grh-trace-lattice-simplifications` | Evaluates the defining compact Cayley integral to prove total mass one; complementary lattice height bounds | The present proposal assumes the existing compact normalization and compares Haar products on open cells. It does not evaluate `TotalMass` again. |
+| `grh_green_character_simplification` | Explicit Bessel unipotent commutator proves Haar conjugation invariance | A unipotent floor and its multiplier differ from positive Borel right Haar measure and flag densities on `GL_n(C)`. |
+| Historical `grh_archimedean_simplification` | Common-kernel projector/Gaussian negative moments; balanced-set depth; optional dual-coordinate floor Haar normalization | Those replace a singular Gram integral or a Bessel-floor coordinate normalization. They do not prove the flag-density integral through `H × B_+^op` Haar uniqueness and a common cutoff. |
+| `grh-parahoric-fock` | Signed circle Fejér approximation in all weighted L1 moments; finite parahoric projective walk | The present cutoff is a fixed compactly supported fiber test function used for exact Haar integration, not an approximating sequence in a Fock model. |
+| Historical `grh-two-precision-descent` | Semilocal compact quotient Poisson sampling; a circle peak approximation; two-precision Selmer descent | These are arithmetic quotient sampling/analytic approximation, not Borel modular densities or an open QR cell. |
+| Historical `gram_adjoint_simplification` | Weyl–Fock Gram adjoints and calibrated branching | Does not replace `FlagDensities` or prove the present density invariance. |
+| Historical `grh_trace_hua_simplification_2026-11-27` | Canonical negative Gram frame/bordered Hua integral; finite spectral traces | Concerns Gram denominators and spectral reconstruction, not `U(p,q) B_+` integration. |
+| Historical `orbital_theta_exchange` | Canonical Schwartz/Bruhat orbital sections, primitive frames, twisted coinvariants, complementary frames | The occurrence of “orbital” is shared vocabulary; its source contracts differ from the open orbit on a full complex flag variety. |
+| Historical `discrete_hecke_simplification` | Integral lattice/monomial-orbit counts replace a p-adic flag-density/volume bridge | The historical “flag-density” phrase refers to elementary-divisor counts, not the archimedean flag-density file. |
+| `grh_direct_convolution_2026-11-28` | Minimal-idempotent autocorrelation and scalar adjoint energy | Its quotient Fubini theorem concerns Schur bounds for discrete-series convolution, not the modular Borel cutoff argument. |
+
+The audit inspected substantive live reports and their mathematical integration notes, not just directory names. Historical exclusions were obtained from their cumulative audits and inventories; not every retired package was independently reconstructed from git. Therefore the appropriate claim is “no duplicate found in the inspected live proposals and their detailed historical inventories,” not a universal claim about every unrecorded historical discussion.
+
+## Independent mathematical checks
+
+Let `B_+` be the invertible upper triangular matrices with positive real diagonal, `K=U(n)`, `H=U(J)` and `Omega_H=H B_+`. Positive-diagonal factorization is unique because `H ∩ B_+={1}`. The current local factorization argument can supply the homeomorphism `H × B_+ -> Omega_H` and openness; no global indefinite Gram–Schmidt algorithm is required.
+
+### Product-Haar proof
+
+View the parameter space as the product group `H × B_+^op`. Its left action transports to `(h,b): g -> h g b` on `Omega_H`. The restriction of bi-invariant Haar measure of `GL_n(C)` to `Omega_H`, pulled back by multiplication, is consequently left Haar measure of this product group. Haar uniqueness gives the product formula up to one constant.
+
+The constant has to be compared for `H` and `K`. It cannot be suppressed as an irrelevant proportionality: the source uses the same normalized indefinite Haar measure in later character/formal-degree calculations. At the identity the derivative of multiplication is `(X,Y) -> X+Y`, with `X=J skewOfReal(x)` and `Y` upper triangular with real diagonal. Only the signature-independence of its absolute real determinant is needed. The strict-lower entries and imaginary diagonal identify the quotient V/W; changing the signature multiplies their real coordinate blocks by signs. The upper-triangular W coordinates may change by a shear, which has determinant one. Consequently the absolute determinant is the same for every diagonal signature J. This audit does not assert that a particular choice of auxiliary coordinate volumes gives the absolute value one, and the proposed argument does not need that assertion. Since every `haarU` has identity tangent density `1/volU(n)`, the same product-formula constant applies to all signatures.
+
+This argument retains `CayleyChart` and existing normalization lemmas as inputs. It does not justify deleting them globally.
+
+### Modular convention
+
+For positive diagonal `a_i` in increasing triangular order, put
+
+`Delta_B(b)=product_{i<j}(a_i/a_j)^2` and `chi(b)=Delta_B(b)^(-1)`.
+
+The source density transforms as `F(gb)=chi(b) F(g)`. If `db_R` is right Haar measure, then `mu_R(bE)=Delta_B(b) mu_R(E)` and
+
+`integral phi(b0 b) db_R = chi(b0) integral phi(b) db_R`.
+
+This is the precise inverse needed by the cutoff argument. For `n=2`, right Haar measure has coordinate density `a_1^(-1) a_2^(-3) da_1 da_2 dRe(z) dIm(z)`, which gives the stated scaling directly.
+
+### The cutoff
+
+Choose a nonnegative compactly supported `psi` on `B_+` with integral one for right Haar measure. Let `g=k(g)b(g)` be global positive QR and set `P(g)=F(k(g)) psi(b(g))`. If `xk=u b0`, then
+
+`integral_{B_+} P(x k b) db_R = F(u) chi(b0) = F(xk)`.
+
+For continuous `F`, compactness of `K` and support of `psi` gives an integrable ambient lift. Ambient left Haar invariance therefore proves compact flag-density invariance. Restricting the same lift to the right-`B_+`-stable open cell `Omega_H` and using its product formula gives the compact/noncompact open-orbit equality. Nonnegative measurable functions should be proved first if the full original lower-integral theorem is retained, so no integrability assumption is silently added.
+
+### Fixed Levi
+
+For `theta(g)=JgJ`, the automorphism preserves `K`, `B_+`, and positive diagonal. Unique QR therefore satisfies `k(theta g)=theta(k(g))` and `b(theta g)=theta(b(g))`. If `g` commutes with `J`, both factors commute with `J`. This proves `L=K_J B_{J,+}` directly for the fixed Levi `L`, avoiding an explicit pair of matrix-index subtypes. Its modular character only counts roots with `epsilon_i=epsilon_j`, giving the exact `twoRho` character in `integral_haarK_mul_left_of_density`.
+
+## Residual risks and realistic savings
+
+The source already contains the local factorization and triangular-unitary uniqueness. Reuse those. Formalizing the new abstract Haar-product theorem and the Borel modular character costs code; it is not honest to equate 794 affected lines with 794 net lines saved. The clearest deletion is the private 200-plus-line sign-block adapter, combined with the coordinate-heavy nonlinear factor Jacobian and repeated change-of-variable adapters. The final result should report gross replacement scope separately from a measured or explicitly projected net reduction.
+
+No Lean build of this proposed replacement has been performed by this audit agent. The JSON name-use scan is source evidence only.
+
+## First-stage overlap and acceptance boundary
+
+The quotient determinant stage has the same novelty boundary as the full factorization proposal. The existing characteristic-polynomial filters use polynomial functional calculus and twisted eigensystem transfer; they do not compute the Borel modulus on V/W. The existing Cayley/Hua work computes a compact-group total mass; it does not replace `abs_det_lowerLiePart`. Generic determinant-of-restriction/quotient algebra is classical, so the contribution is its verified use at this exact source contract.
+
+A successful first-stage Lean patch should preserve the theorem's types, all signatures, arbitrary injective order o, and arbitrary positive-diagonal Borel b. It should prove the modulus on W and compare the quotient coordinate volumes, then recompile both unchanged external consumers. It should not claim the whole 794-line file has been removed. The larger Haar-factorization extension requires the additional measure and normalization obligations listed above.
