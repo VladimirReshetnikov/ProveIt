@@ -1,0 +1,138 @@
+# Safe-walk audit and quotient cochain transport
+
+Pinned source: `065d677592940df3a48762d427d3efa6bd3acdef`.
+All source paths below are relative to `Analysis/GeneralizedRiemannHypothesis/Lean/grh/`.
+This is primarily a mathematical/source audit, not a build report for ProveIt. Subsequently, the standalone finite-path algebra in `lean_work/PathTransport.lean` was kernel-checked with Lean 4.35.0; the source-specific adapters remain unimplemented and unverified.
+
+## Verdict
+
+The quotient/Frobenius transgression proposal does extend beyond the three central CupProductBound declarations: it can replace the fixed four-slot `IsSafePath` interface with transport of one cochain modulo a coboundary. Any finite sequence of safe single-coordinate moves suffices. No path topology, homotopy invariance in a topological space, or central-extension group infrastructure is required.
+
+However the current fixed-slot infrastructure is small. The extra touched declarations outside the three central CupProductBound lemmas total only about 100 physical lines, and most of their arithmetic/order proof must remain. I cannot defend a large net source-line reduction for this extension without an implemented replacement. Its reliable gain is mathematical modularity and a shorter reusable explanation; counts of touched lines must not be represented as net deletions.
+
+## Exact algebra and signs
+
+Let `G` be a group, `M,N,Q` additive G-modules, `b : M × N → Q` a G-equivariant biadditive pairing. Let `A : G → M` and `B : G → N` be cocycles (in the source these include the factors `p^e₁,p^e₂`). A choice of extension points is recorded by first components `u∈M`, `v∈N`. Write
+
+    D_u(g) = g u - u + A(g),
+    D_v(g) = g v - v + B(g),
+    F_(u,v)(g) = b(A(g), g v) - b(u,D_v(g)).
+
+Use the standard inhomogeneous differential
+
+    (δf)(g,h) = g f(h) - f(gh) + f(g),
+    (δt)(g) = g t - t.
+
+The exact cochain identity is
+
+    δF_(u,v)(g,h) = b(A(g), g B(h)) - b(D_u(g), g D_v(h)).
+
+This equals the source identity `h_cup` in `Pairing.nsmul_modPairing_eq_coboundary` after rearranging. The source’s uncorrected cochain, written using the ambient extension representation, reduces to the formula above by `wittFst_smul` and equivariance of the pairing. The actual `f` in the source is `F + δy`.
+
+For a first-coordinate move `u → u+d` with the same projection to the parameter lattice:
+
+    F_(u+d,v)(g) - F_(u,v)(g) = -b(d,D_v(g)).
+
+For a second-coordinate move `v → v+d'` with the same parameter projection:
+
+    F_(u,v+d')(g) - F_(u,v)(g)
+      = b(D_u(g),g d') - δ[b(u,d')](g).
+
+The equal-projection hypothesis is essential: it makes `d` or `d'` a vector in the honest kernel representation and leaves `A,B` unchanged.
+
+Now pass to `Q = W(C^flat)⊗ Z/p^m(1) / smallPart(m)`, and include `p^κ` in the pairing `b`. Source safety means the first terms on the right vanish. Therefore:
+
+* safe first move: `F_new = F_old`;
+* safe second move: `F_new - F_old = -δ[b(u,new_v-old_v)]`.
+
+For a finite safe path from `(u₀,v₀)` to `(u_n,v_n)`, let
+
+    R = Σ(second-coordinate edges j) b(u_j,v_j-v_(j+1)).
+
+Then
+
+    F_end - F_start = δR.
+
+The formula follows by finite telescoping and δ-additivity; no geometric topology is involved. The simplest Lean abstraction is an equivalence relation `CupHomotopic z z' := ∃ R, F_z' - F_z = δR`, with two safe-edge constructors and transitivity. An inductive list/path type is optional and may be an unnecessary additional API for current consumers.
+
+If the path starts at `(φu,φv)` and ends at `(u,v)`, and φ commutes with G and fixes `A,B`, then `F_start = φF_end`. Hence
+
+    (φ-1)F = -δR.
+
+Choose `y` with `(φ-1)y=R`. The corrected cochain `F+δy` is φ-fixed, and its coboundary is the same as that of F. This gives the parent proposal’s exact transgression sign.
+
+### Check against the current four-slot path
+
+The source path is
+
+    (φu,φv) → (w,φv) → (w,w') → (u,w') → (u,v).
+
+Its potential is exactly
+
+    R = b(w,φv-w') + b(u,w'-v),
+
+the right side of the source equation for `y`. Before taking the quotient, the full residual identity is
+
+    (φ-1)(F+δy)
+      = second_start - first_start - first_end + second_end,
+
+which matches `Pairing.phi_smul_sub_mem_smallPart` line 335 onward. This independently verifies the orientation of all four terms.
+
+## Required assumptions not supplied by safe transport
+
+1. The endpoint cocycle-pairing error must vanish: `b(D_u(g),g D_v(h))=0` in Q. This is exactly `h_cocycles`; a safe path from φ(x,x') to (x,x') does not imply it.
+2. φ must commute with G, act compatibly with the pairing, and fix the scaled crystalline cocycles embedded as constants.
+3. `φ-1` must be surjective on Q, and the constants map must identify `Z/p^m(1)` with its kernel. Existing ArtinSchreierSequence lemmas establish the needed representative statements.
+4. The eventual-near-identity argument is still needed to obtain a continuous primitive. Purely algebraic transport does not discharge it.
+5. Equal parameter projections are needed at every edge; on a letter component those projections are letterwise constants, not the global sum constant.
+6. `smallPart` is an `A_inf`-submodule, not in general a `W(C^flat)`-submodule. The quotient and induced pairing must be treated as additive groups or `Z_p`-modules. φ is semilinear over `A_inf`; `φ-1` is not `A_inf`-linear.
+
+## Letterwise assembly
+
+`SidePoints.wittPairing_wittFst_eq_zero_of_ne` (337–347) proves distinct letters are exactly orthogonal. `SidePoints.isSafe_sum` (354–369) already extracts its bilinear consequence. Keep this infrastructure.
+
+Given one cochain-transport potential `R_i` per letter, the global transport identity is obtained by summing the local cochain identities and using exact cross-letter orthogonality. This avoids summing four separate move hypotheses and avoids choosing globally synchronized intermediate points `w_i,w'_i`.
+
+At a cut the existing proof has three meaningful moves. If the first side stops, the second-coordinate path sum has one term `b(q,old_v-new_v)`. If the second side stops, it has two terms `b(old_u,old_v-q') + b(new_u,q'-new_v)`. The differing number/orientation of edges no longer requires padding into the same four slots.
+
+The actual stop/order work remains: `ruleBound_le_inf_add_shiftedOrders`, `ruleBound_zero_le_inf_add_standardDepth`, the two applications of `isSafeMove*_of_killsCokernel`, and the middle safe-rest hypothesis.
+
+The cut recursion and Frobenius reindexing also remain. `d(i)=0` on a cut and `l(i)` otherwise, and `l(i)=d(i.stepBack 1)+1`, still prove that φ of the global endpoint is the sum of the local starting points. This is quantitative input, not an artifact of `IsSafePath`.
+
+## Source disposition: conservative table
+
+| Source span/declaration | Current physical lines | Disposition under the quotient transport design |
+| --- | ---: | --- |
+| CupProductBound 168–177, `Pairing.IsSafePath` | 10 | Delete or retain only as compatibility wrapper; replace with cochain transport relation. |
+| CupProductBound 299–472, three core lemmas with documentation | 174 (152 in the three declaration spans) | Parent proposal target. Replace explicit representative algebra with generic cup/transgression lemma plus specialization. No net-line claim before implementation. |
+| SafeMoves 413–452, `exists_isSafePath_of_stop` | 40 | Replace conclusion by existence of a cochain potential. Retain both cases and their substantive order/safety proofs. Only slot witnesses/padding disappear. |
+| SafeMoves 461–477, `isSafeMoveSnd_cocycle` | 17 | Retain unchanged in substance. It proves an independent necessary hypothesis. |
+| SafeMoves 480–482, `isSafePath_refl` | 3 | Delete; use reflexivity of transport with potential 0. |
+| SafeMoves 484–486, `smul_sub_mem_letterPart` | 3 | Retain; needed in endpoint-cocycle summation. |
+| SafeMoves 490–498, `isSafeMoveFst_sum` | 9 | Can delete if no compatibility wrapper remains. Search finds only the four-slot letter assembly as consumer. |
+| SafeMoves 504–513, `isSafeMoveSnd_sum` | 10 | Retain or replace with equivalent endpoint-cocycle summation; its use at 540 survives conceptually. |
+| SafeMoves 525–559, `isScaledCupCoboundary_of_isSafePath` | 35 | Replace with cochain/potential sum theorem. Endpoint-cocycle summation and projection-sum hypotheses remain; four-stage assembly disappears. |
+| SafeMoves 582–639, `isScaledCupCoboundary_of_stops` | 58 | Preserve public statement. Replace local padded-path witness and final adapter by local transgression potentials and sum. Retain cut recursion/reindexing and endpoint-cocycle safety. |
+| SafeMoves 650–663, all-letters wrapper | 14 | Retain public statement, likely unchanged body. |
+| SidePoints 337–369, orthogonality and safe sum | 33 | Retain, or factor one exact bilinear sum lemma without claiming deletion. |
+| DeepPoints / FewLowJumps / CutExponentBounds geometric consumers | n/a | Retain. They call `...of_stops` or its all-letters specialization, not the four-slot interface. |
+
+These line counts are physical source ranges, not counts excluding comments, not compiled dependency sizes, and not net reductions. In particular no basis exists to call this a removal of hundreds or thousands of lines of local crystalline theory.
+
+## Consumer audit
+
+A repository search finds `IsSafePath` and its adapters only in `CupProductBound.lean` and `SafeMoves.lean`.
+
+Public `...of_stops[_at_all_letters]` is consumed by:
+
+* DeepPoints: gap, nonpositive-jump, and combined cokernel cases.
+* FewLowJumps: the small-colength submodule with zero scaled cup exponent.
+* CutExponentBounds: cut-window, sparse-thick, and arbitrary-pattern bounds.
+
+These feed CupOrthogonalityBounds and the local Selmer denominator estimates. None of their arithmetic inequalities or numerical losses can be claimed as removed by this cochain refactoring.
+
+I also searched other cup-coboundary proofs. `Lib/ClassField/LocalDuality/CrystallineDuality.cup_mem_B2_of_jump_pos` already has a short direct primitive. `Lib/ClassField/GaloisCohomology/KummerCyclicClasses.cupProduct_flip` proves anticommutativity in roughly 25 lines. Neither supplies an additional large deletion under this proposal. The geometric Hodge/Ext cup product API is a different construction and should not be counted.
+
+## Checked standalone artifact
+
+`/workspace/scratch/71d5997915b2/lean_work/PathTransport.lean` imports only Lean. It proves `transports_refl`, `transports_symm`, `transports_trans`, the arbitrary finite-list theorem `chain_sum`, and the bounded natural-index theorem `telescope`. The module uses `Lean.Grind.IntModule`, whose integer action is available on any abelian group, and assumes only pointwise additivity of the action family. Group axioms on G are unnecessary for this finite telescoping result. `PathTransport.log` records successful axiom reports: all five results depend only on `propext`, `Classical.choice`, and `Quot.sound`, with no `sorryAx`. This validates the reusable algebra, not the original repository or its Kisin/period-ring adapters.
