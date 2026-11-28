@@ -804,10 +804,11 @@ lemma RealPlaceSizes.closedBall_subset_image_commonVectors (hF : RealPlaceSizes 
     {D : Type} [Fintype D] [DecidableEq D] {x y : 𝔰.G₁}
     {v : Matrix (Fin 𝔰.ϱ) hF.complexData.FreeIndex ℂ}
     {O : Matrix hF.complexData.FreeIndex D ℂ}
-    (hO : Oᴴ * O = 1) (hv : v * O = 0)
-    (h_fix : ∀ g ∈ ({x⁻¹, (x * y)⁻¹} : Set 𝔰.G₁), ∀ t : D → ℂ,
-      𝔰.J₁ *ᵥ g.val.val *ᵥ hF.complexData.orthonormalPart *ᵥ O *ᵥ t =
-        g.val.val *ᵥ hF.complexData.orthonormalPart *ᵥ O *ᵥ t)
+    (hO : Oᴴ * O = 1)
+    (h_common : ∀ t : D → ℂ, v *ᵥ O *ᵥ t = 0 ∧
+      ∀ g ∈ ({x⁻¹, (x * y)⁻¹} : Set 𝔰.G₁),
+        𝔰.J₁ *ᵥ g.val.val *ᵥ hF.complexData.orthonormalPart *ᵥ O *ᵥ t =
+          g.val.val *ᵥ hF.complexData.orthonormalPart *ᵥ O *ᵥ t)
     {u : hF.complexData.FreeIndex → ℂ} {r : ℂ} (hr : star (Oᴴ *ᵥ u) ⬝ᵥ Oᴴ *ᵥ u = r)
     (hr_ne : r ≠ 0) :
     closedBall 0 (|√‖r‖| / 2) ⊆ (fun w : hF.complexData.FreeIndex → ℂ ↦ star u ⬝ᵥ w) ''
@@ -835,10 +836,11 @@ lemma RealPlaceSizes.closedBall_subset_image_commonVectors (hF : RealPlaceSizes 
       _ = 4⁻¹ := by
           rw [div_pow, sq_abs, sq_sqrt hr_pos.le]
           field
-  refine ⟨w, ⟨by simp [w, hv], ?_⟩, h_prod⟩
+  obtain ⟨h_ker, h_fix⟩ := h_common ((t / r) • Oᴴ *ᵥ u)
+  refine ⟨w, ⟨h_ker, ?_⟩, h_prod⟩
   change ‖toLp 2 (x⁻¹.val.val *ᵥ e *ᵥ w)‖ ^ 2 + ‖toLp 2 ((x * y)⁻¹.val.val *ᵥ e *ᵥ w)‖ ^ 2 < 1
-  rw [hF.norm_sq_mulVec_of_fixed _ w (h_fix _ (.inl rfl) _),
-    hF.norm_sq_mulVec_of_fixed _ w (h_fix _ (.inr rfl) _)]
+  rw [hF.norm_sq_mulVec_of_fixed _ w (h_fix _ (.inl rfl)),
+    hF.norm_sq_mulVec_of_fixed _ w (h_fix _ (.inr rfl))]
   linarith
 
 /-- A closed disc of radius `R ≥ 0` in `ℂ` has area `π R²`. -/
@@ -953,36 +955,20 @@ lemma RealPlaceSizes.exists_isCommonBound (hF : RealPlaceSizes 𝔰 ρ s b) (hρ
   -- At most `3 n` linear conditions on `w` give `v w = 0` and put `x⁻¹ w` and `(x y)⁻¹ w` into the
   -- space on which `J₁` is the identity; the columns of `O` are orthonormal solutions, and
   -- `φ u = 36 / |Oᴴ u|²`.
-  let e : Matrix 𝔰.BesselIndex hF.complexData.FreeIndex ℂ := hF.complexData.orthonormalPart
-  obtain ⟨C, rank_le, hC⟩ :
-      ∃ C : Matrix (Fin 𝔰.ϱ ⊕ (Fin 𝔰.ϱ ⊕ Unit) ⊕ Fin 𝔰.ϱ ⊕ Unit) hF.complexData.FreeIndex ℂ,
-        C.rank ≤ 3 * 𝔰.n ∧ ∀ w : hF.complexData.FreeIndex → ℂ, C *ᵥ w = 0 →
-          v *ᵥ w = 0 ∧ ∀ g ∈ ({x⁻¹, (x * y)⁻¹} : Set 𝔰.G₁),
-            𝔰.J₁ *ᵥ g.val.val *ᵥ e *ᵥ w = g.val.val *ᵥ e *ᵥ w :=
-    hF.exists_rank_le_and_fixed_of_mulVec_eq_zero x y v (by simp)
+  obtain ⟨C, rank_le, hC⟩ := hF.exists_rank_le_and_fixed_of_mulVec_eq_zero x y v (by simp)
   have exponent_eq : hF.complexData.volumeExponent = s := by
     rw [PlaceData.volumeExponent, hF.card_freeIndex_complexData]
     lia
-  obtain ⟨D, O, hCO, hO, h_int⟩ :
-      ∃ (D : Finset hF.complexData.FreeIndex) (O : Matrix hF.complexData.FreeIndex D ℂ),
-        C * O = 0 ∧ Oᴴ * O = 1 ∧ ∀ j : ℕ,
-          ∫⁻ u in {u | ∀ i, ‖u i‖ ≤ L ^ j},
-              (ENNReal.ofReal (‖star (Oᴴ *ᵥ u) ⬝ᵥ Oᴴ *ᵥ u‖ / 36))⁻¹ ^ s ≤
-            (ENNReal.ofReal L ^ 2) ^ (99 * 𝔰.n * (j + 1)) :=
+  obtain ⟨D, O, hCO, hO, h_int⟩ :=
     exists_orthonormal_ker_lintegral_le C hF.card_freeIndex_complexData (hF.four_le.trans hρ)
       rank_le (hF.card_freeIndex_complexData_le.trans hρ)
   have h_ker (t : D → ℂ) : C *ᵥ O *ᵥ t = 0 := by rw [mulVec_mulVec, hCO, zero_mulVec]
-  have hv : v * O = 0 := by
-    refine Matrix.ext_iff_mulVec.2 fun t ↦ ?_
-    rw [← mulVec_mulVec, (hC _ (h_ker t)).1, zero_mulVec]
-  have h_fix (g : 𝔰.G₁) (hg : g ∈ ({x⁻¹, (x * y)⁻¹} : Set 𝔰.G₁)) (t : D → ℂ) :
-      𝔰.J₁ *ᵥ g.val.val *ᵥ e *ᵥ O *ᵥ t = g.val.val *ᵥ e *ᵥ O *ᵥ t :=
-    (hC _ (h_ker t)).2 g hg
   let q (u : hF.complexData.FreeIndex → ℂ) : ℝ := ‖star (Oᴴ *ᵥ u) ⬝ᵥ Oᴴ *ᵥ u‖
   have h_disc (u : hF.complexData.FreeIndex → ℂ) (hu : 0 < q u) : closedBall 0 (√(q u) / 2) ⊆
       (fun w ↦ star u ⬝ᵥ w) '' hF.complexData.commonVectors x y v := by
     rw [← abs_of_nonneg (sqrt_nonneg (q u))]
-    exact hF.closedBall_subset_image_commonVectors hO hv h_fix rfl (norm_pos_iff.1 hu)
+    exact hF.closedBall_subset_image_commonVectors hO (fun t ↦ hC _ (h_ker t)) rfl
+      (norm_pos_iff.1 hu)
   refine ⟨fun u ↦ (ENNReal.ofReal (q u / 36))⁻¹,
     { measurable := by fun_prop
       inv_volume_le u := ?_
