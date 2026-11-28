@@ -269,30 +269,26 @@ theorem splittingIntegrand_mul_borel {h : ℕ} (hl : l.HasGap h) {g p r y b : Ma
   have hb'_mem : bᴴ ∈ blockDiagAlg ε := conjTranspose_mem_blockDiagAlg hb_mem
   have hb_adj : IsBorelMatrix (- -l) bᴴ := isBorelMatrix_conjTranspose (by rwa [neg_neg])
   have h_adj (w : n → ℤ) : diagChar w bᴴ = conj (diagChar w b) := by simp [diagChar]
-  -- The rule `m_w(b' z b) = b'^w b^w m_w(z)` for `b'` lower and `b` upper triangular, applied to
-  -- each of the three factors.
-  have h_p_factor : weightMinors l.lowestKType (p * (y * b)) =
-      weightMinors l.lowestKType (p * y) * diagChar l.lowestKType b := by
-    rw [← mul_assoc, h_low.weightMinors_mul_borel h_inj (by simp [hp, hy]) hb_mem hb]
-  have h_r_factor : weightMinors l.lowestKType ((y * b)ᴴ * r) =
-      conj (diagChar l.lowestKType b) * weightMinors l.lowestKType (yᴴ * r) := by
-    rw [conjTranspose_mul, mul_assoc,
-      h_low.weightMinors_oppBorel_mul h_inj (by simp [hr, hy]) hb'_mem hb_adj, h_adj]
-  have h_denom : weightMinors (paramAddRho l) ((y * b)ᴴ * (r * g⁻¹ * p) * (y * b)) =
-      conj (diagChar (paramAddRho l) b) * (weightMinors (paramAddRho l) (yᴴ * (r * g⁻¹ * p) * y) *
-        diagChar (paramAddRho l) b) := by
-    rw [← h_rho.weightMinors_mul_borel h_inj hz hb_mem hb, ← h_adj,
-      ← h_rho.weightMinors_oppBorel_mul h_inj hzb hb'_mem hb_adj]
-    simp only [conjTranspose_mul, mul_assoc]
   -- The characters combine because `Λ = (λ + ρ) - 2 ρ_c` with `λ + ρ = paramAddRho l`.
   have h_char : diagChar l.lowestKType b =
       diagChar (paramAddRho l) b * diagChar (-twoRho l fun i j ↦ ε i = ε j) b := by
     simp [lowestKType, zpow_sub₀, hb.diag_ne_zero h_inj, div_eq_mul_inv, prod_mul_distrib, diagChar]
   have h_ne : diagChar (paramAddRho l) b ≠ 0 :=
     prod_ne_zero_iff.2 fun i _ ↦ zpow_ne_zero _ (hb.diag_ne_zero h_inj i)
-  simp only [HCParam.splittingIntegrand, h_p_factor, h_r_factor, h_denom, h_char, map_mul,
-    ← Complex.mul_conj']
+  rw [HCParam.splittingIntegrand, HCParam.splittingIntegrand, conjTranspose_mul, ← mul_assoc p,
+    mul_assoc _ _ r,
+    show bᴴ * yᴴ * (r * g⁻¹ * p) * (y * b) = bᴴ * ((yᴴ * (r * g⁻¹ * p) * y) * b) by
+      simp only [mul_assoc],
+    h_low.weightMinors_mul_borel h_inj (by simp [hp, hy]) hb_mem hb,
+    h_low.weightMinors_oppBorel_mul h_inj (by simp [hr, hy]) hb'_mem hb_adj,
+    h_rho.weightMinors_oppBorel_mul h_inj hzb hb'_mem hb_adj,
+    h_rho.weightMinors_mul_borel h_inj hz hb_mem hb]
+  simp only [h_adj, h_char, map_mul, ← Complex.mul_conj']
   field_simp [h_ne, (map_ne_zero conj).2 h_ne]
+
+@[local fun_prop] private lemma continuousAt_weightMinors_of_det_ne_zero {w : n → ℤ}
+    {x : Matrix n n ℂ} (hx : x.det ≠ 0) : ContinuousAt (weightMinors w) x :=
+  (analyticAt_weightMinors hx).continuousAt
 
 /-- Invariance: for a parameter `l` of gap `h`, a matrix `r g⁻¹ p` that is accretive and an
 invertible block diagonal `x`, one has `I(p x, xᴴ r) = I(p, r)`, where
@@ -304,18 +300,12 @@ theorem splittingIntegral_mul_conjTranspose_mul {h : ℕ} (hl : l.HasGap h) {g p
   have h_cont : ContinuousOn (l.splittingIntegrand g p r) {y | y ∈ blockDiagAlg ε ∧ y.det ≠ 0} := by
     rintro y ⟨-, hy⟩
     have hz : (yᴴ * (r * g⁻¹ * p) * y).IsAccretive := h_acc.conjTranspose_mul_mul hy
-    have h_minors (w : n → ℤ) {u : Matrix n n ℂ → Matrix n n ℂ} (hu : Continuous u)
-        (hu_det : (u y).det ≠ 0) : ContinuousAt (fun y ↦ weightMinors w (u y)) y :=
-      (analyticAt_weightMinors hu_det).continuousAt.comp hu.continuousAt
-    exact ContinuousAt.continuousWithinAt (.div
-      (.mul (h_minors _ (u := (p * ·)) (by fun_prop) (by simp [hp, hy]))
-        (h_minors _ (u := (·ᴴ * r)) (by fun_prop) (by simp [hr, hy])))
-      (h_minors _ (by fun_prop) hz.det_ne_zero) (hz.weightMinors_ne_zero _))
-  -- Replacing `(p, r)` by `(p x, xᴴ r)` replaces `F(y)` by `F(x y)`.
-  have h_shift (y : Matrix n n ℂ) :
-      l.splittingIntegrand g (p * x) (xᴴ * r) y = l.splittingIntegrand g p r (x * y) := by
-    simp only [HCParam.splittingIntegrand, conjTranspose_mul, mul_assoc]
-  simpa only [HCParam.splittingIntegral, h_shift] using
+    apply ContinuousAt.continuousWithinAt
+    unfold HCParam.splittingIntegrand
+    fun_prop (disch := first | exact hz.weightMinors_ne_zero _ | exact hz.det_ne_zero |
+      simp [hp, hr, hy])
+  simpa only [HCParam.splittingIntegral, HCParam.splittingIntegrand, conjTranspose_mul,
+    mul_assoc] using
     integral_haarK_mul_left_of_density hl.injective h_cont
       (fun y _ hy b hb_mem hb ↦ splittingIntegrand_mul_borel hl h_acc hy hb_mem hb) hx_mem hx_det
 
@@ -494,6 +484,13 @@ theorem eventually_isAccretive_inv_mul {a g : Matrix n n ℂ} (h_acc : (a⁻¹ *
     ∀ᶠ x : Matrix n n ℂ in nhds g, (a⁻¹ * x).IsAccretive :=
   (continuous_const_mul a⁻¹).continuousAt.eventually h_acc.setOf_mem_nhds
 
+/-- The set `splittable ε` is open in `Matrix n n ℂ`. This is the set of complex matrices `g` with
+`a⁻¹ g` accretive (`z + zᴴ > 0`) for some block diagonal `a`, that is, the products `p z qᴴ` with
+`p`, `q` invertible block diagonal and `z` accretive. -/
+theorem isOpen_splittable : IsOpen (splittable ε) :=
+  isOpen_iff_eventually.2 fun _ ⟨a, ha, ha_acc⟩ ↦
+    (eventually_isAccretive_inv_mul ha_acc).mono fun _ hx ↦ ⟨a, ha, hx⟩
+
 open scoped Classical in
 /-- The coefficient on the set `New.splittable ε` of products: Flensted-Jensen's integral at
 `(a, a⁻¹ g)` for a chosen block diagonal `a` with `a⁻¹ g` accretive, and `0` off this set. -/
@@ -559,6 +556,23 @@ theorem dsCoeff_eq_integral_of_eq_mul_mul_conjTranspose {m : ℕ} (hl : l.HasGap
     simpa [h_split, hz.det_ne_zero] using GeneralLinearGroup.det_ne_zero (g : GL n ℂ)
   rw [← splitCoeff_eq_dsCoeff hl, h_split]
   exact splitCoeff_mul_mul_conjTranspose hl hp hq hp_det hq_det hz
+
+/-- For a parameter `l` of gap `h`, the coefficient `l.splitCoeff` is holomorphic on the open set
+`New.splittable ε` of the products `p z qᴴ` with `p`, `q` invertible and block diagonal and `z`
+accretive (`z + zᴴ > 0`). On this set, `l.splitCoeff g` is Flensted-Jensen's integral at
+`(a, a⁻¹ g)` for a block diagonal `a` with `a⁻¹ g` accretive. This is a corollary of the
+independence of the splitting; on the group itself the later proofs use
+`New.HCParam.analyticAt_dsCoeff`. -/
+theorem analyticOnNhd_splitCoeff {h : ℕ} (hl : l.HasGap h) :
+    AnalyticOnNhd ℂ l.splitCoeff (splittable ε) := by
+  -- Near `g` one factor `a` serves for all points, and for fixed `a` the integral is analytic.
+  rintro g ⟨a, ha, ha_acc⟩
+  refine AnalyticAt.congr (f := fun x : Matrix n n ℂ ↦ l.flenstedJensen a (a⁻¹ * x)) ?_
+    ((eventually_isAccretive_inv_mul ha_acc).mono fun x hx ↦
+      (splitCoeff_eq_flenstedJensen hl ha hx).symm)
+  unfold HCParam.flenstedJensen
+  exact ((isAnalyticFamily_flenstedJensen l (a := fun _ ↦ a) analyticAt_const
+    ha_acc).analyticAt_integral (haarK ε)).div_const
 
 end New
 

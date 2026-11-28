@@ -623,12 +623,9 @@ theorem signBlocks_preserves_form (ha : aᴴ * a = 1) (hb : bᴴ * b = 1) :
 /-- A block diagonal matrix is invertible and triangular for the order `o` if both blocks are. -/
 theorem isBorelMatrix_signBlocks {o : n → ℤ} (ha : IsBorelMatrix (fun i : PosIndex ε ↦ o i) a)
     (hb : IsBorelMatrix (fun i : NegIndex ε ↦ o i) b) : IsBorelMatrix o (signBlocks ε a b) := by
-  obtain ⟨ha_tri, ha_det⟩ := ha
-  obtain ⟨hb_tri, hb_det⟩ := hb
-  refine ⟨fun i j h_lt ↦ ?_, by simp [det_signBlocks, ha_det, hb_det]⟩
+  refine ⟨fun i j hij ↦ ?_, by simp [det_signBlocks, ha.2, hb.2]⟩
   rw [signBlocks_apply]
-  split_ifs
-  exacts [ha_tri h_lt, rfl, rfl, hb_tri h_lt]
+  split_ifs <;> first | exact ha.1 hij | exact hb.1 hij | rfl
 
 omit [DecidableEq n] in
 /-- The product `diagChar w m = ∏ i, m i i ^ w i` of a block diagonal matrix splits over the two
@@ -677,10 +674,9 @@ theorem signBlocksHom_surjective : Function.Surjective (signBlocksHom ε) := by
   intro k
   obtain ⟨a, b, hk : (k : Matrix n n ℂ) = signBlocks ε a b⟩ :=
     exists_eq_signBlocks (mem_maxCompactU.1 k.prop)
-  have h_unitary : signBlocks ε (aᴴ * a) (bᴴ * b) = 1 := by
-    rw [← signBlocks_mul, ← conjTranspose_signBlocks, ← hk, ← maxCompactU.coe_inv,
-      nonsing_inv_mul _ (by simp [GeneralLinearGroup.det_ne_zero])]
-  obtain ⟨ha, hb⟩ := signBlocks_eq_one_iff.1 h_unitary
+  have h_unitary : (k : Matrix n n ℂ)ᴴ * k = 1 := by simpa using mem_U.1 k.prop
+  obtain ⟨ha, hb⟩ := signBlocks_eq_one_iff.1 (by
+    simpa [hk, conjTranspose_signBlocks, signBlocks_mul] using h_unitary)
   refine ⟨(U.of IsHermitianInvolution.isUnit a (by simpa using ha),
     U.of IsHermitianInvolution.isUnit b (by simpa using hb)), ?_⟩
   ext : 3
@@ -691,13 +687,6 @@ the Haar measures of mass one to the Haar measure `haarK ε` of mass one. -/
 theorem measurePreserving_signBlocksHom :
     MeasurePreserving (signBlocksHom ε) (volume.prod volume) (haarK ε) :=
   MonoidHom.measurePreserving continuous_signBlocksHom signBlocksHom_surjective (by simp)
-
-/-- Fubini's theorem on `K = maxCompactU ε ≃ U(p) × U(q)`: the integral of a continuous function
-over `K` is the double integral over the unitary blocks. -/
-theorem integral_haarK_eq_integral_signBlocksHom {φ : maxCompactU ε → ℂ} (hφ : Continuous φ) :
-    ∫ k : maxCompactU ε, φ k ∂haarK ε = ∫ u : USign (1 : PosIndex ε → ℤˣ),
-      ∫ v : USign (1 : NegIndex ε → ℤˣ), φ (signBlocksHom ε (u, v)) :=
-  (measurePreserving_signBlocksHom.fubini (DiscreteSeries.integrable_of_compactSpace hφ)).right.symm
 
 omit [DecidableEq n] in
 /-- Let `p` select the indices of one sign. On these indices `-2 ρ_c`, minus the sum of the compact
@@ -760,16 +749,14 @@ theorem integral_haarK_mul_left_of_density {l : n → ℤ} (hl : l.Injective) {F
       (isBorelMatrix_signBlocks hs ht)
   have h_pos (y : GL (PosIndex ε) ℂ) (z : GL (NegIndex ε) ℂ) :
       ∫ u : Up, f (y * u) z = ∫ u : Up, f u z := by
-    have density : IsFlagDensity op fun s ↦ F (signBlocks ε s z) := fun y' s hs ↦ by
-      simpa [diagChar] using h_rule y' z hs ⟨blockTriangular_one, by simp⟩
-    exact integral_unitary_mul_left_of_density (h_inj.comp Subtype.val_injective) density
-      (hf_cont.uncurry_right z) y
+    apply integral_unitary_mul_left_of_density (o := op) (h_inj.comp Subtype.val_injective)
+      (F := fun s ↦ F (signBlocks ε s z)) _ (hf_cont.uncurry_right z)
+    exact fun y' s hs ↦ by simpa [diagChar] using h_rule y' z hs ⟨blockTriangular_one, by simp⟩
   have h_neg (y : GL (PosIndex ε) ℂ) (z : GL (NegIndex ε) ℂ) :
       ∫ v : Uq, f y (z * v) = ∫ v : Uq, f y v := by
-    have density : IsFlagDensity oq fun t ↦ F (signBlocks ε y t) := fun z' t ht ↦ by
-      simpa [diagChar] using h_rule y z' ⟨blockTriangular_one, by simp⟩ ht
-    exact integral_unitary_mul_left_of_density (h_inj.comp Subtype.val_injective) density
-      (hf_cont.uncurry_left y) z
+    apply integral_unitary_mul_left_of_density (o := oq) (h_inj.comp Subtype.val_injective)
+      (F := fun t ↦ F (signBlocks ε y t)) _ (hf_cont.uncurry_left y)
+    exact fun z' t ht ↦ by simpa [diagChar] using h_rule y z' ⟨blockTriangular_one, by simp⟩ ht
   have h_fubini (y : GL (PosIndex ε) ℂ) (z : GL (NegIndex ε) ℂ) :
       ∫ k : maxCompactU ε, F (signBlocks ε y z * k) ∂haarK ε =
         ∫ u : Up, ∫ v : Uq, f (y * u) (z * v) := by
@@ -777,8 +764,9 @@ theorem integral_haarK_mul_left_of_density {l : n → ℤ} (hl : l.Injective) {F
       refine hF_cont.comp_continuous (by fun_prop) fun k ↦ ⟨?_, ?_⟩
       · exact mul_mem signBlocks_mem_blockDiagAlg (mem_maxCompactU.1 k.prop)
       · simp [h_det, GeneralLinearGroup.det_ne_zero]
-    simp [integral_haarK_eq_integral_signBlocksHom h_cont, coe_signBlocksHom, signBlocks_mul, f, Up,
-      Uq]
+    simpa [coe_signBlocksHom, signBlocks_mul, f, Up, Uq] using
+      (measurePreserving_signBlocksHom.integral_integral_comp
+        (DiscreteSeries.integrable_of_compactSpace h_cont)).symm
   have h_swap (y : GL (PosIndex ε) ℂ) :
       ∫ u : Up, ∫ v : Uq, f (y * u) v = ∫ v : Uq, ∫ u : Up, f (y * u) v :=
     integral_integral_swap (DiscreteSeries.integrable_of_compactSpace (by fun_prop))
