@@ -248,13 +248,6 @@ lemma mem_fixer {places : Finset (S.chosenPlaces 0)}
     s ∈ S.fixer places vectors ↔ ∀ w ∈ places, s ∈ S.vectorFixer w (vectors w) := by
   simp [fixer, Subgroup.mem_iInf]
 
-/-- The group that fixes given vectors of the span of the frame modulo some places contains the
-reduction of `besselH`, the unitary group of `X₀`. -/
-theorem reducedImage_besselH_le_fixer (places : Finset (S.chosenPlaces 0))
-    (vectors : ∀ w : S.chosenPlaces 0, S.FrameVector w) :
-    S.reducedImage besselH ≤ S.fixer places vectors :=
-  fun _ hs ↦ mem_fixer.2 fun w _ ↦ reducedImage_besselH_le_vectorFixer w (vectors w) hs
-
 open scoped Classical in
 /-- For `w` not in `places`, `s` lies in `S.fixer` for `insert w places` and `update vectors w d`
 iff `s` lies in `S.fixer places vectors` and in `S.vectorFixer w d`, the subgroup fixing the vector
@@ -832,24 +825,6 @@ lemma CharsAgree.exists_isTopIndex_apply_eq (h_agree : S.CharsAgree γ) {x y : F
     rw [hx', hy']
     exact h_top.ne_zero_or_ne_zero hx
   exact ⟨x', y', hxy', isTopIndex_of_ne_zero h_above h_not_both, hx', hy'⟩
-
-/-- Let `γ` satisfy `S.CharsAgree γ`. Let `x ≠ 0` and `y` be the coordinates of one vector in the
-frames `frameImage 1` and `frameImage γ`, with top index `j`. Then
-`x j * star (x j) = y j * star (y j) ≠ 0`. For every `l ≥ j`, some such pair `x'`, `y'` has top
-index `l` with `x' l = x j` and `y' l = y j`. -/
-lemma mul_star_eq_and_ne_zero_and_exists_isTopIndex (h_agree : S.CharsAgree γ)
-    {x y : Fin (𝔰.ϱ + 1) → E} {j : Fin (𝔰.ϱ + 1)}
-    (hxy : frameImage 1 *ᵥ x = frameImage γ *ᵥ y) (hx : x ≠ 0) (h_top : IsTopIndex x y j) :
-    x j * star (x j) = y j * star (y j) ∧
-    x j * star (x j) ≠ 0 ∧
-    ∀ l ≥ j, ∃ x' y' : Fin (𝔰.ϱ + 1) → E,
-      frameImage 1 *ᵥ x' = frameImage γ *ᵥ y' ∧
-      IsTopIndex x' y' l ∧
-      x' l = x j ∧
-      y' l = y j :=
-  ⟨h_agree.mul_star_eq_of_isTopIndex hxy h_top,
-    h_agree.mul_star_ne_zero_of_isTopIndex hxy hx h_top,
-    fun _ hl ↦ h_agree.exists_isTopIndex_apply_eq hxy hx h_top hl⟩
 
 end New.Filling
 

@@ -724,19 +724,6 @@ lemma tsum_submoduleIndex_colLattice_inv_pow_le (B : Matrix κ (Fin r) (𝔸f E)
     (submoduleZeta_pi_le isPrincipal_of_cardQuot_ne_zero r μ)
 
 omit [DecidableEq κ] in
-/-- For a lattice `L` of rank `r`, the sum of `[L : M] ^ (-(r + μ))` over the sublattices `M` of
-finite index is at most `ζ(μ) ^ r`, where `ζ(μ) = idealZeta (Ô E) μ` is the sum of
-`[Ô : I] ^ (-μ)` over the ideals `I` of finite index in `Ô`. (Hey's formula would give the sum
-exactly, as a product of zeta values; only this bound is used, and it is proved without the
-formula.) -/
-theorem IsLatticeOfRank.tsum_submoduleIndex_inv_pow_le {L : Submodule (Ô E) (κ → 𝔸f E)}
-    (hL : IsLatticeOfRank r L) (μ : ℕ) :
-    ∑' M : {M : Submodule (Ô E) (κ → 𝔸f E) // M ≤ L ∧ submoduleIndex M L ≠ 0},
-      (submoduleIndex M.1 L : ℝ≥0∞)⁻¹ ^ (r + μ) ≤ idealZeta (Ô E) μ ^ r := by
-  obtain ⟨x, a, -, rfl⟩ := hL
-  exact tsum_submoduleIndex_colLattice_inv_pow_le _ μ
-
-omit [DecidableEq κ] in
 /-- At exponent `r + μ` with `μ ≥ 1`, the sublattice index sum is bounded independently
 of the rank. Summing the logarithms of the consecutive ideal zeta bounds costs at most
 four times the degree of the number field. -/
