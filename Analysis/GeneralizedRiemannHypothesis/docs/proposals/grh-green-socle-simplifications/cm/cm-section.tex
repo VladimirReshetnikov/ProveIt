@@ -1,0 +1,162 @@
+\section{A finite test for integral elliptic theta sections}
+
+There is a separate simplification early in the theta-derivative argument.
+For a section of degree $m$, its coefficient norm at any chosen $p$-adic
+embedding can be read off from its values at the $m+1$ points
+$t/2,t/2^2,\ldots,t/2^{m+1}$. One evaluation at each point suffices,
+including at $p=2$. The existing proof separates the coefficients of $1$
+and $y$ by subtracting evaluations at opposite points, proves that $x'$ is a
+unit there, and interpolates the two resulting polynomials. A norm on the
+Weierstrass cubic permits a single root count.
+
+\paragraph{Finite norm formula.}
+Let $K$ be a nonarchimedean valued field, $\mathcal O$ its valuation ring,
+$k$ its residue field, and $c\in\mathcal O$. Take $m+1$ points
+$(x_i,y_i)\in\mathcal O^2$ of
+\[
+                 Y^2+cXY=X^3+X
+\]
+whose abscissas have distinct residues. For $A,B\in K[X]$ with
+$2\deg A\le m$ and $3+2\deg B\le m$, omitting the degree condition on
+a zero polynomial, one has
+\[
+  \max\bigl(\|A\|_{\rm G},\|B\|_{\rm G}\bigr)
+       =\max_{1\le i\le m+1}|A(x_i)+y_i B(x_i)| .
+\]
+The Gauss norm $\|P\|_{\rm G}$ is the largest absolute value of a
+coefficient of $P$, with $\|0\|_{\rm G}=0$.
+
+\emph{Proof.}
+The inequality from right to left follows by the ultrametric inequality.
+If either polynomial is nonzero, divide both by a coefficient of largest
+absolute value. Both are then integral and their reductions $a,b$ are
+not both zero. The norm of $a+Yb$ on the special fibre is
+\[
+ F(X)=a^2-\bar c Xab-(X^3+X)b^2
+     =(a+Yb)\bigl(a+(-\bar c X-Y)b\bigr).
+\]
+The product formula on the right holds in the coordinate ring of the cubic.
+If $a,b$ are both nonzero, put $u=\deg a$ and $v=\deg b$. The two possible
+leading degrees $2u$ and $3+2v$ have different parity.
+The cross term has degree at most $1+u+v$, strictly below the larger of
+the two. If just one polynomial survives, the sole leading term is again
+nonzero. Hence $F\ne 0$ and $\deg F\le m$. If all normalized evaluations
+were in the maximal ideal, each $\bar x_i$ would be a root of $F$, which
+has degree at most $m$. Some sample therefore has absolute value one.
+Multiplication by the chosen coefficient proves the formula.
+This argument also treats inseparable fibres of the projection to the
+$x$-line.\hfill$\square$
+
+\paragraph{Application to the checked source.}
+For the CM lattice in the repository, outside the poles the normalized
+degree-$m$ section is
+\[
+ f(z)/\theta(z)^m=A(x(z))+y(z)B(x(z)).
+\]
+The pole-order bounds are the two degree bounds above.
+The file \texttt{Lib/CM/Sigma/ThetaSections.lean} supplies the cubic equation
+in \texttt{weierstrass\_equation}.
+With $u_i=t/2^i$, $i\ge 1$, lines 288, 326--360 of
+\texttt{Lib/CM/Integrality/IntegralSections.lean} supply
+$|\theta[u_i]|_p=1$, integral $x_i=x(u_i),y_i=y(u_i)$, and
+$|x_i-x_j|_p=1$ for $i\ne j$, after the fixed embedding.
+Here brackets denote the repository's torsion-normalized evaluation.
+The exponential factors in $f[u_i]/\theta[u_i]^m$ cancel, so its norm
+equals $|f[u_i]|_p$. The finite norm formula gives
+\[
+             \max(\|A\|_{\rm G},\|B\|_{\rm G})
+                 =\max_{1\le i\le m+1}|f[u_i]|_p .
+\]
+The reverse implication from integral coefficients to integrality at
+\emph{all} torsion points uses
+\texttt{hasIntegralValues\_monomialSection}, together with the expansion
+in integral monomials. Thus the existing integrality condition on a
+section can itself be tested at this finite list.
+
+The choice of nodes has a short dynamical explanation. Reduce
+the Kummer coordinates $[\theta[u]^2:\sigma[u]^2]$ and apply the map
+on the projective line induced by doubling. The repository proves that
+the coordinates have maximum norm one at torsion and that the quartics
+defining the map have no common nonzero root after reduction.
+The reductions of $t$ and of $0$ are $[0:1]$ and $[1:0]$, respectively.
+The latter is fixed. The first time that the forward orbit of $u_i$ visits
+this fixed point is $i+1$, since at time $i$ it is still the point for $t$.
+Distinct hitting times give distinct residual abscissas, and for $i\ge1$
+the first coordinate is a unit. The cited source already proves these node
+properties, so they can be reused directly.
+
+\paragraph{Exactly $m$ samples on the smooth CM fibre.}
+For $m\ge1$ the same norm is attained among $u_1,\ldots,u_m$.
+Here the CM equation has unit discriminant $a_1^4-64$ by
+\texttt{CMLattice.norm\_disc\_eq\_one} (\texttt{Lib/CM/GoodReduction.lean},
+line 792). Write $Q(v)$ for the group uniformization with $Q(0)=O$, the
+point at infinity. In the repository's shifted coordinates,
+$(x(u_i),y(u_i))=Q(u_i+t)$. The point $Q(t)=(0,0)$ is affine and has
+order two after reduction: it equals its negative and differs from $O$,
+also in characteristic two. The integral Weierstrass model with unit
+discriminant is an elliptic curve over the valuation ring, hence its
+reduction map preserves the group law. Consequently $H=\overline{Q(u_m)}$
+has exact order $2^{m+1}$, since $2^mH=\overline{Q(t)}$.
+The $m$ sample points are distinct by their orders $2^{i+1}$, and their sum is
+\[
+  \sum_{i=1}^m \overline{Q(u_i+t)}
+       = (2^m-1 + m\,2^m)H \ne O .
+\]
+The coefficient is odd. A nonzero reduced $a+Yb$ has only a pole at $O$,
+of order at most $m$ (allowing a constant). If it vanished at all $m$
+samples, its divisor would be their sum as points minus $m[O]$.
+The elliptic divisor-class criterion says a degree-zero principal divisor
+has weighted group sum $O$. The displayed calculation excludes this.
+Scaling by the largest coefficient now proves the $m$-sample norm formula
+just as above. The admissible monomials $1,X,\ldots$ and $Y,XY,\ldots$
+of pole order at most $m$ give $m$ linearly independent functions,
+so fewer scalar evaluations cannot detect them all. For $m=1$ only
+constants occur, and one evaluation suffices. For the divisor-class
+criterion see A.~Sutherland, \emph{18.783 Elliptic Curves}, Spring 2017,
+Lecture~24, Theorem~24.17. This refinement is a paper proof. The reduction argument also shows directly that the $m$ sampled points are
+in the affine integral chart. At these points
+$\sigma[u]^2=\theta[u]^2 x(u)$ in torsion-normalized coordinates and
+$\max(|\sigma[u]|,|\theta[u]|)=1$, so $|\theta[u]|=1$. With a reduction
+group-law adapter, this would give a second way to dispense with the explicit
+projective-determinant computation for the halving sequence.
+The $m+1$ test avoids any formalization of the reduction group law and the
+divisor-class criterion.
+
+\paragraph{Integration and size.}
+At the snapshot used in this report, the public coefficient lemma at line
+395 is stated for an arbitrary pair $A,B$ and does not postulate degree
+bounds in terms of $m$. Preserve that signature by using
+$D=\max(2\deg A,3+2\deg B)$, taking only contributions from nonzero
+polynomials and taking $D=0$ when both vanish. All torsion values are
+available to this public lemma, so $D+1$ of them can be tested. Its
+degree-$m$ callers obtain the explicit $m+1$ bound from their stronger
+information. The main consumers are \texttt{mem\_span\_monomialSection}
+(line 435), \texttt{exists\_polynomial\_of\_even} (471), and
+\texttt{exists\_taylorVia\_eq\_theta\_pow\_mul} (529). The latter two feed
+isogeny integrality and the inert-prime Frobenius calculation.
+
+The univariate interpolation proof (lines 47--68), the unit value of
+$\sigma$ on the halving sequence (lines 304--322), and the derivative-unit,
+interpolation and coefficient-extraction block (lines 362--426) cover
+106 source lines including comments and spaces. This is the size of the
+blocks being replaced. Their net change depends on the Lean adapter.
+The companion \texttt{SectionCertificate.lean} kernel-checks the finite
+root test over an arbitrary field, its transfer across a residue map,
+and the full valued-field norm formula for $m+1$ samples, expressed as
+equivalence of the sample and coefficient bounds for every real radius
+$s\ge0$. It includes the largest-coefficient normalization. It uses
+Mathlib's general Weierstrass formula
+\texttt{CoordinateRing.degree\_norm\_smul\_basis}.
+The adapter to the repository's analytic torsion evaluations and the
+optimal $m$-point refinement are given on paper. A build with the old proofs removed would
+measure the actual reduction.
+
+\paragraph{Relation to the other proposals.}
+The cyclotomic-grid and Newton-torsion proposals sample auxiliary
+characters to control valuations of Selmer polynomials.
+The CM-norm and finite Frobenius-jet proposals change a theta exponential
+or its truncated algebra. The arithmetic simplifications construct
+positive or null frames. The norm used in this section is the quadratic
+coordinate-ring norm of the elliptic double cover in the
+\emph{input} integrality principle. These constructions can be used
+together.
