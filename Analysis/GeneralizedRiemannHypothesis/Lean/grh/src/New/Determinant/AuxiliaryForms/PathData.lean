@@ -414,57 +414,51 @@ namespace New
 
 open Fintype Finset Function
 
-/-- `z` is a sum of at most `N` roots of unity. -/
+section
+
+open scoped Pointwise
+
+/-- A sum of at most `N` roots of unity, padded with zeros to length `N`. -/
 def IsSumOfRootsOfUnity (N : ℕ) (z : ℂ) : Prop :=
-  ∃ s : Multiset ℂ, s.card ≤ N ∧ (∀ c ∈ s, IsOfFinOrder c) ∧ s.sum = z
+  z ∈ N • insert 0 {c : ℂ | IsOfFinOrder c}
 
 namespace IsSumOfRootsOfUnity
 
 variable {N N' : ℕ} {z u : ℂ}
 
-lemma zero : IsSumOfRootsOfUnity N 0 := ⟨0, by simp, by simp, rfl⟩
+lemma zero : IsSumOfRootsOfUnity N 0 := Set.zero_mem_nsmul (Set.mem_insert _ _)
 
-lemma of_isOfFinOrder (hu : IsOfFinOrder u) : IsSumOfRootsOfUnity 1 u :=
-  ⟨{u}, by simp, by simpa using hu, by simp⟩
+lemma of_isOfFinOrder (hu : IsOfFinOrder u) : IsSumOfRootsOfUnity 1 u := by
+  simpa [IsSumOfRootsOfUnity] using Or.inr (a := u = 0) hu
 
 lemma mono (hz : IsSumOfRootsOfUnity N z) (hN : N ≤ N') : IsSumOfRootsOfUnity N' z :=
-  hz.imp fun _ hs ↦ ⟨hs.1.trans hN, hs.2⟩
+  Set.nsmul_subset_nsmul_right (Set.mem_insert _ _) hN hz
+
+/-- Multiplying a sum of roots by `a` gives a sum of `N` elements of any set containing zero
+and all root-of-unity multiples of `a`. -/
+lemma mul_mem_nsmul (hz : IsSumOfRootsOfUnity N z) {a : ℂ} {A : Set ℂ} (h_zero : 0 ∈ A)
+    (ha : ∀ c : ℂ, IsOfFinOrder c → c * a ∈ A) : z * a ∈ N • A := by
+  obtain ⟨c, hc, rfl⟩ := Set.mem_nsmul_iff_sum.1 hz
+  rw [sum_mul]
+  refine Set.mem_nsmul_iff_sum.2 ⟨_, fun i ↦ ?_, rfl⟩
+  obtain h | h := hc i
+  · simpa [h] using h_zero
+  · exact ha _ h
 
 lemma mul_left (hz : IsSumOfRootsOfUnity N z) (hu : IsOfFinOrder u) :
     IsSumOfRootsOfUnity N (u * z) := by
-  obtain ⟨s, h_card, h_root, rfl⟩ := hz
-  refine ⟨s.map (u * ·), by simpa using h_card, ?_, by
-    rw [Multiset.sum_map_mul_left, Multiset.map_id']⟩
-  simpa using fun d hd ↦ hu.mul (h_root d hd)
+  rw [mul_comm]
+  exact hz.mul_mem_nsmul (Set.mem_insert _ _) fun c hc ↦ Or.inr (hc.mul hu)
 
-/-- A sum over a finite type `X` of numbers that are sums of at most `N` roots of unity is a sum of
-at most `card X * N` roots of unity. -/
+/-- Sums of at most `N` roots indexed by `X` contribute at most `card X * N` roots together. -/
 lemma sum {X : Type*} [Fintype X] {f : X → ℂ} (hf : ∀ x : X, IsSumOfRootsOfUnity N (f x)) :
     IsSumOfRootsOfUnity (card X * N) (∑ x : X, f x) := by
-  have h_exists : ∀ x : X,
-      ∃ s : Multiset ℂ, s.card ≤ N ∧ (∀ c ∈ s, IsOfFinOrder c) ∧ s.sum = f x := hf
-  choose s h_card h_root h_sum using h_exists
-  refine ⟨∑ x : X, s x, ?_, fun c hc ↦ ?_, by simp [Multiset.sum_sum, h_sum]⟩
-  · simpa [Multiset.card_sum] using sum_le_card_nsmul univ _ N fun x _ ↦ h_card x
-  · obtain ⟨x, -, hx⟩ := Multiset.mem_sum.1 hc
-    exact h_root x c hx
-
-open Pointwise in
-/-- Let `z` be a sum of at most `N` roots of unity. If a set contains `0` and all multiples of `a`
-by roots of unity, then `z * a` is a sum of `N` of its elements. -/
-lemma mul_mem_nsmul (hz : IsSumOfRootsOfUnity N z) {a : ℂ} {A : Set ℂ} (h_zero : 0 ∈ A)
-    (ha : ∀ c : ℂ, IsOfFinOrder c → c * a ∈ A) : z * a ∈ N • A := by
-  obtain ⟨s, h_card, h_root, rfl⟩ := hz
-  have h_mem (t : Multiset ℂ) (ht : ∀ c ∈ t, IsOfFinOrder c) : t.sum * a ∈ t.card • A := by
-    induction t using Multiset.induction_on with
-    | empty => simp
-    | cons c t ih =>
-      obtain ⟨hc, ht'⟩ := Multiset.forall_mem_cons.1 ht
-      rw [Multiset.sum_cons, add_mul, Multiset.card_cons, succ_nsmul']
-      exact Set.add_mem_add (ha c hc) (ih ht')
-  exact Set.nsmul_subset_nsmul_right h_zero h_card (h_mem s h_root)
+  rw [IsSumOfRootsOfUnity, Nat.mul_comm, mul_nsmul, ← card_univ, ← sum_const]
+  exact Set.finsetSum_mem_finsetSum _ _ _ fun x _ ↦ hf x
 
 end IsSumOfRootsOfUnity
+
+end
 
 namespace Data
 

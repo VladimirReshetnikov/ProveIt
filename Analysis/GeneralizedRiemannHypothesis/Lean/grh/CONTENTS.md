@@ -307,7 +307,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Determinant/AuxiliaryForms/GridPaths` (90): A diagonal sweep of two monotone grid paths
 - `New/Determinant/AuxiliaryForms/RegularParameters` (98): Weights of regular parameters and bounds on boxes
 - `New/Determinant/AuxiliaryForms/DeepLevelPoincarePeriod` (537): Steep parameters of Y₀ and Ỹ^0_0; periods of Poincaré series of deep level
-- `New/Determinant/AuxiliaryForms/PathData` (427): Moduli, spaces, moves, path data and periods on the two grids
+- `New/Determinant/AuxiliaryForms/PathData` (419): Moduli, spaces, moves, path data and periods on the two grids
 - `New/Determinant/AuxiliaryForms/DeepLevelVanishing` (529): Vanishing of forms on Y₀ orthogonal to the deep level on Ỹ^0_0
 - `New/Determinant/AuxiliaryForms/GridFirstColumns` (521): Periods on the diagonal and path data on the first path
 - `New/Determinant/AuxiliaryForms/Turns` (638): Turning path data, and turns off the diagonal
