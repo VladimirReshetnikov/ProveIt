@@ -157,10 +157,9 @@ def boxTests (N B F : PTm n) : Fm PTm n :=
 
 @[simp] theorem subst_boxTests {m : ℕ} (σ : Fin n → PTm m) (N B F : PTm n) :
     (boxTests N B F).subst σ = boxTests (Syn.subst σ N) (Syn.subst σ B) (Syn.subst σ F) := by
-  simp only [boxTests,Fm.subst_all,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_length,
-    MinkowskiSlabInterval.subst_check,subst_doubledFacets,MinkowskiRationalBoxes.subst_lowerRow,
-    MinkowskiRationalBoxes.subst_upperRow,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,
-    Syn.subst_var,Syn.up_zero,Syn.up_succ,Syn.subst_shift,Syn.shift_subst]
+  ipra_ind_simp [boxTests, Fm.subst_all, subst_lt, subst_length, MinkowskiSlabInterval.subst_check, subst_doubledFacets,
+    MinkowskiRationalBoxes.subst_lowerRow, MinkowskiRationalBoxes.subst_upperRow, Syn.up_zero, Syn.up_succ,
+    Syn.subst_shift, Syn.shift_subst]
 
 theorem box_test_at (N B F j : PTm n) (h : Γ ⊢[PRAAx] boxTests N B F)
     (hj : Γ ⊢[PRAAx] lt j (length B)) : Γ ⊢[PRAAx]
@@ -214,8 +213,7 @@ theorem certificate_formula (N B F : PTm n) :
 
 @[simp] theorem subst_certificateInput {m : ℕ} (σ : Fin n → PTm m) (N B F : PTm n) :
     (certificateInput N B F).subst σ = certificateInput (Syn.subst σ N) (Syn.subst σ B) (Syn.subst σ F) := by
-  simp only [certificateInput,Fm.subst_and,Fm.subst_eq,MinkowskiBoxChecker.check,subst_ap2,subst_boxTests,
-    ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ]
+  ipra_ind_simp [certificateInput, MinkowskiBoxChecker.check, subst_ap2, subst_boxTests]
 
 def checkerF : PR 3 := BoundedSyntax.bitF (certificateSyntax (var 0) (var 1) (var 2) : BoundedSyntax.BFm 3)
 def check (N B F : PTm n) : PTm n := ap3 checkerF N B F

@@ -106,9 +106,8 @@ def coordinateBox (N l u q : PTm n) : Fm PTm n :=
 @[simp] theorem subst_coordinateBox {k : ℕ} (σ : Fin n → PTm k) (N l u q : PTm n) :
     (coordinateBox N l u q).subst σ = coordinateBox (Syn.subst σ N) (Syn.subst σ l)
       (Syn.subst σ u) (Syn.subst σ q) := by
-  simp only [coordinateBox,Fm.subst_all,Fm.subst_imp,Fm.subst_and,subst_lt,
-    Analysis.RationalArgmin.subst_rationalLE,subst_entry,Syn.subst_var,Syn.up_zero,Syn.up_succ,
-    Syn.subst_shift,Syn.shift_subst]
+  ipra_ind_simp [coordinateBox, Fm.subst_all, subst_lt, Analysis.RationalArgmin.subst_rationalLE, subst_entry,
+    Syn.up_zero, Syn.up_succ, Syn.subst_shift, Syn.shift_subst]
 
 theorem coordinate_at (N l u q i : PTm n) (h : Γ ⊢[PRAAx] coordinateBox N l u q)
     (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx]

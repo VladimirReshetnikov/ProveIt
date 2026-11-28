@@ -133,11 +133,9 @@ theorem row_succ (G Eta v : PTm n) : Γ ⊢[PRAAx]
 
 theorem row_length (G Eta r : PTm n) : Γ ⊢[PRAAx] length (row G Eta r) ≐ r := by
   have all : Γ ⊢[PRAAx] .all (length (row (Syn.shift G) (Syn.shift Eta) (var 0)) ≐ var 0) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · simp only [Fm.subst_eq,SequenceComposition.subst_length,subst_row,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-      exact (congrFst (row_zero G Eta)).eqTrans SequenceComposition.empty_length
-    · simp only [Fm.subst_eq,SequenceComposition.subst_length,subst_row,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-      exact (congrFst (row_succ (Syn.shift G) (Syn.shift Eta) (var 0))).eqTrans
+    ipra_qfind (trivial) [SequenceComposition.subst_length, subst_row]
+    · exact (congrFst (row_zero G Eta)).eqTrans SequenceComposition.empty_length
+    · exact (congrFst (row_succ (Syn.shift G) (Syn.shift Eta) (var 0))).eqTrans
         ((append_length _ _).eqTrans ((congrAdd Prf.hyp0 (singleton_length _)).eqTrans (succ_eq_add_one _).eqSymm))
   ipra_simpa_inst [Fm.subst_eq,SequenceComposition.subst_length,subst_row] using all.allE r
 
@@ -171,11 +169,9 @@ ipra_subst lookupLaw
 theorem row_lookup (G Eta r w : PTm n) (hw : Γ ⊢[PRAAx] lt w r) : Γ ⊢[PRAAx]
     entry (row G Eta r) w ≐ node G Eta w := by
   have all : Γ ⊢[PRAAx] .all (lookupLaw (Syn.shift G) (Syn.shift Eta) (Syn.shift w) (var 0)) := by
-    refine PRA.qfInd _ ⟨lt_QF _ _,trivial⟩ ?_ ?_
-    · simp only [subst_lookupLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-      exact .impI (.botE _ (succ_ne_zero' _ ((monus_zero _).eqSymm.eqTrans Prf.hyp0)))
-    · simp only [subst_lookupLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-      refine .impI ?_
+    ipra_qfind (⟨lt_QF _ _,trivial⟩) [subst_lookupLaw]
+    · exact .impI (.botE _ (succ_ne_zero' _ ((monus_zero _).eqSymm.eqTrans Prf.hyp0)))
+    · refine .impI ?_
       refine .orE (Order.lt_succ_cases Prf.hyp0) ?_ ?_
       · exact (row_old (Syn.shift G) (Syn.shift Eta) (var 0) (Syn.shift w) Prf.hyp0).eqTrans
           (.impE Prf.hyp1.wk Prf.hyp0)
@@ -300,12 +296,10 @@ theorem sum_nonnegative (A : PTm 2) (N x : PTm n) (h : Γ ⊢[PRAAx] nonnegative
   have hs : Γ.map Fm.shift ⊢[PRAAx] nonnegativeTerms A (Syn.shift N) (Syn.shift x) := by
     simpa only [Fm.shift,subst_nonnegativeTerms,Syn.shift] using h.shift
   have all : Γ ⊢[PRAAx] .all (sumNonnegativeLaw A (Syn.shift N) (Syn.shift x) (var 0)) := by
-    refine PRA.qfInd _ ⟨le_QF _ _,le_QF _ _⟩ ?_ ?_
-    · simp only [subst_sumNonnegativeLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-      exact .impI (Analysis.RationalArgmin.rationalLE_congr (.eqRefl _) (sum_zero_code A x).eqSymm
+    ipra_qfind (⟨le_QF _ _,le_QF _ _⟩) [subst_sumNonnegativeLaw]
+    · exact .impI (Analysis.RationalArgmin.rationalLE_congr (.eqRefl _) (sum_zero_code A x).eqSymm
         (Analysis.RationalArgmin.reflexive _))
-    · simp only [subst_sumNonnegativeLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-      refine .impI ?_
+    · refine .impI ?_
       let Δ := le (succ (var 0)) (Syn.shift N) ::
         sumNonnegativeLaw A (Syn.shift N) (Syn.shift x) (var 0) :: Γ.map Fm.shift
       have previous : Δ ⊢[PRAAx] rationalLE zeroCode (sum A (var 0) (Syn.shift x)) :=
@@ -391,11 +385,9 @@ theorem rows_nonnegative_step (G Eta r : PTm n) (hRows : Γ ⊢[PRAAx] rowsNonne
 budget nonnegativity; it is never supplied as an incoming invariant. -/
 theorem rows_nonnegative (G Eta r : PTm n) : Γ ⊢[PRAAx] rowsNonnegative r (row G Eta r) := by
   have all : Γ ⊢[PRAAx] .all (rowsNonnegative (var 0) (row (Syn.shift G) (Syn.shift Eta) (var 0))) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · simp only [subst_rowsNonnegative,subst_row,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-      exact BoundedReflection.allB_zero nonnegativeBody _
-    · simp only [subst_rowsNonnegative,subst_row,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-      exact rows_nonnegative_step _ _ _ Prf.hyp0
+    ipra_qfind (trivial) [subst_rowsNonnegative, subst_row]
+    · exact BoundedReflection.allB_zero nonnegativeBody _
+    · exact rows_nonnegative_step _ _ _ Prf.hyp0
   ipra_simpa_inst [subst_rowsNonnegative,subst_row] using all.allE r
 
 theorem zero_fst : Γ ⊢[PRAAx] fstT (zero : PTm n) ≐ zero :=
