@@ -69,6 +69,10 @@ abbrev invLastRows : Matrix a n R := k⁻¹.val.submatrix (e ∘ Sum.inr) id
 block `b`. -/
 abbrev firstCols : Matrix n b R := k.val.submatrix id (e ∘ Sum.inl)
 
+/-- Multiplying the columns `b` of `k` on the left by `g` gives the columns `b` of `g * k`. -/
+lemma mul_firstCols (e : b ⊕ a ≃ n) (g k : GL n R) :
+    g.val * firstCols e k = firstCols e (g * k) := rfl
+
 /-- The functions `Φ` on `a × n` matrices and `Ψ` on `n × b` matrices are partners for the
 multiplicative character `χ` over `O` if `Φ` vanishes off the matrices `invLastRows e k` and `Ψ` off
 the matrices `firstCols e k`, for `k` in `GL_n(O)`, and
@@ -183,6 +187,23 @@ lemma firstCols_mul_invFirstRows_mul (h_kill : invLastRows e k * y = 0) :
   simpa [Matrix.add_mul, Matrix.mul_assoc, h_kill] using congrArg (· * y) h_sum
 
 variable [DecidableEq a] [DecidableEq b]
+
+/-- If the rows `a` of `γ⁻¹` and `γ'⁻¹` agree, then the columns `b` of `γ'` are those of `γ`
+multiplied on the right by an invertible `h` with `det γ' = det γ * det h`. -/
+lemma Exchange.exists_firstCols_eq_mul_of_invLastRows_eq {e : b ⊕ a ≃ n} {γ γ' : GL n R}
+    (h_eq : invLastRows e γ = invLastRows e γ') :
+    ∃ h : GL b R, firstCols e γ' = firstCols e γ * h.val ∧ γ'.val.det = γ.val.det * h.val.det := by
+  let M := invFirstRows e γ * firstCols e γ'
+  have h_cols : firstCols e γ * M = firstCols e γ' :=
+    firstCols_mul_invFirstRows_mul e γ (by rw [h_eq, invLastRows_mul_firstCols])
+  let d : R := ((fromRows (invFirstRows e γ) (invLastRows e γ)).submatrix e.symm id).det
+  have h_one : d * γ.val.det = 1 := by
+    rw [det_fromRows_invLastRows, invFirstRows_mul_firstCols, det_one]
+  have h_mixed : d * γ'.val.det = M.det := by simp only [d, M, h_eq, det_fromRows_invLastRows]
+  have h_det : γ'.val.det = γ.val.det * M.det := by
+    linear_combination γ.val.det * h_mixed - γ'.val.det * h_one
+  have h_unit : IsUnit M.det := isUnit_of_mul_isUnit_right (by rw [← h_det]; exact γ'.det.isUnit)
+  exact ⟨GeneralLinearGroup.mk'' M h_unit, h_cols.symm, h_det⟩
 
 /-- For `g ∈ GL b O`, `f ∈ GL a O` and `k ∈ GL n O`, the matrices `firstCols e k * g` and
 `f * invLastRows e k` come from one `j ∈ GL n O`, with `det j * det f = det k * det g`. -/

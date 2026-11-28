@@ -281,9 +281,9 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **The exchange identity**
 
 - `New/Determinant/Exchange/NegativeIndices` (357): Theta coefficients vanish off negative forms
-- `New/Determinant/Exchange/MatchingPartners` (401): Matched functions, sections over GL cosets and same-section pairs of matrix functions
+- `New/Determinant/Exchange/MatchingPartners` (382): Matched functions, sections over GL cosets and same-section pairs of matrix functions
 - `New/Determinant/Exchange/EquivariantDifference` (223): The difference in the exchange identity as an equivariant lift
-- `New/Determinant/Exchange/StableSpacesStandardData` (563): Criteria for a function with a matched function to lie in a stable space; vanishing of lifts
+- `New/Determinant/Exchange/StableSpacesStandardData` (565): Criteria for a function with a matched function to lie in a stable space; vanishing of lifts
 - `New/Determinant/Exchange/ConeImage` (319): The image of the cone integral
 - `New/Determinant/Exchange/LargeTriple` (763): Parabolic theta terms, equal ranks, and the exchange identity for the large triple
 - `New/Determinant/Exchange/RealVectors` (539): Smooth local Witt theorem and the exchange identity for `V' ⊕ W₁` and `V'`
@@ -295,7 +295,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **The norm of a chain of lifts**
 
-- `New/Determinant/Chain/SquareLaw` (310): The finite square law for theta lifts: special data, matched functions and Fourier form
+- `New/Determinant/Chain/SquareLaw` (291): The finite square law for theta lifts: special data, matched functions and Fourier form
 - `New/Determinant/Chain/TriangleNorms` (186): Gram forms of chains in triangles
 - `New/Determinant/Chain/Moduli` (242): Ratios of Hecke values and heights of functions of the twist
 - `New/Determinant/Chain/TriangleLifts` (387): Theta lifts as a triangle of arrows: spaces, lifts, descents and the first lift
@@ -900,7 +900,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/General/LinearAlgebra/IdempotentRadical` (123): The unipotent radical attached to an idempotent matrix
 - `Lib/General/LinearAlgebra/HermiteForm` (139): Hermite forms over valuation pairs and integral matrices over valued fields
 - `Lib/General/LinearAlgebra/MatrixNormBounds` (80): Auerbach's lemma, ultrametric matrix bounds and Gram norms
-- `Lib/General/LinearAlgebra/PartnerAlgebra` (207): Rows and columns of integral matrices, primitive matrices and the law of partners
+- `Lib/General/LinearAlgebra/PartnerAlgebra` (223): Rows and columns of integral matrices, primitive matrices and the law of partners
 - `Lib/General/LinearAlgebra/PolarDecomposition` (122): Gram–Schmidt, tight frames, polar decomposition in U(p,q), forms representing one
 - `Lib/General/LinearAlgebra/BlockEmbeddings` (241): Extending columns, block matrices and block embeddings
 

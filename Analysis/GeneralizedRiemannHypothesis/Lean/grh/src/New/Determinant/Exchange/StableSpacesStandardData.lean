@@ -1,4 +1,4 @@
-import New.Determinant.Exchange.MatchingPartners
+import Lib.SiegelWeil.Tower.LineGaussSums
 
 /-!
 # Criteria for a function with a matched function to lie in a stable space; vanishing of lifts
@@ -77,7 +77,8 @@ lemma IntegralFrame.exists_stdRowDatum_eq_stdDatum (A : IntegralFrame F n m b) (
     rw [invOnUnits_eq_mul_of_unit h_unit]
     simp [P, hL'K, hL'I, hL'L, ↓fromRows_mul_fromCols, ← det_mul, ← submatrix_mul]
 
-/-- Let χ be tame (χ⁻¹ on the units of O is a primitive character of the finite ring O/ϖO) and let Ψ
+omit hχ in
+/-- Let Ψ
 be locally constant with a matched function Φ for χ over O (`AreMatched`: for k in GL_n(O), Φ at the
 rows a of k⁻¹ is χ(det k) times Ψ at the columns b of k, in the order e, and both vanish
 elsewhere). Then for some c, the function Ψ is invariant under translation by ϖ ^ c times integral
@@ -88,7 +89,8 @@ lemma exists_pow_smul_add_eq (hΨ : IsLocallyConstant Ψ) (hΦΨ : AreMatched V.
   classical
   -- `Ψ` is locally constant with compact support, so the `t` that fix it form an open set. It
   -- contains `0`; the integral matrices are compact and `ϖ ^ c` tends to `0`.
-  obtain ⟨-, hΨ_mem, -⟩ := mem_sameSectionPairs_iff.1 (hΦΨ.mem_sameSectionPairs hχ hΨ)
+  have hΨ_mem := mem_of_support_isPrimitiveMatrix hΨ fun y hy ↦
+    (isValuationPair.exists_firstCols_iff e).1 (hΦΨ.supp_right y hy)
   have h_translate : IsLocallyConstant fun t y : Matrix n b F ↦ Ψ (t + y) :=
     isLocallyConstant_curry hΨ_mem (· + ·) (-· + ·) neg_add_cancel_left
   have h_maps : ∀ᶠ c : ℕ in .atTop, Set.MapsTo (V.ϖ.1 ^ c • ContinuousMap.id (Matrix n b F))
