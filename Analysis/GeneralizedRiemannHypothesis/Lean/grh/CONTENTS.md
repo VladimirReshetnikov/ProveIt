@@ -254,8 +254,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/Frames/OneFrame` (552): One frame
 - `New/Spanning/Frames/Gains` (777): Two frames: separation and the gains at one position
 - `New/Spanning/Frames/Shells` (192): The sum over the shells
-- `New/Spanning/Frames/RealPlaceGauge` (989): Floor measures at the complex place: Haar measure, place datum and gauge
-- `New/Spanning/Frames/RealShells` (523): Cut Bessel functions at ℂ: integration of the local estimates over shells
+- `New/Spanning/Frames/RealPlaceGauge` (860): Floor measures at the complex place: Haar measure, place datum and gauge
+- `New/Spanning/Frames/RealShells` (534): Cut Bessel functions at ℂ: integration of the local estimates over shells
 - `New/Spanning/Frames/RealBandLimits` (540): The normalized cell integral Ξ and the local bounds at ℂ for cut Bessel functions
 - `New/Spanning/Frames/StandardLevel` (717): Place data and gauges at a finite place from the lattice of integral vectors
 - `New/Spanning/Frames/BesselVector` (463): The Bessel vector at the finite places

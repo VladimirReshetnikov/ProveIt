@@ -302,22 +302,15 @@ lemma floorForm_eq_zero_of_lt (hF : IsCutBessel F rep ρ s b F₀ f) (hj : j ≤
 
 /-! ### Deep vectors and dyadic shells -/
 
-/-- Let `F` be a cut Bessel function, `p`, `q` heads of length `j ≤ ϱ` for the gauge of size
-`L ≥ ρ`, and `x` not in the position ball at a scale `T ≥ L ^ (11 n)`. Suppose `⟪F y, F (y x)⟫ ≠ 0`
-and that `w_p⁻¹ y` and `w_q⁻¹ y x` are near at `j`, for the Weyl elements `weylElem j`. Then some
-e_a, `a ≥ j`, has `realDepth` at least `T ^ 2`: the infimum of the sum of the squared lengths at `y`
-and at `y x`, modulo the e_b with `b < a`, of the vectors ζ orthogonal to these e_b with h(e_a,
-ζ) = 1. -/
-lemma exists_sq_le_realDepth (hF : IsCutBessel F rep ρ s b F₀ f) (hj : j ≤ 𝔰.ϱ) {hL : ρ ≤ L}
+/-- At an active pair of points outside the position ball, some later floor omits the scalar
+`T⁻¹` from its stable products. -/
+lemma exists_inv_notMem_stableProducts (hF : IsCutBessel F rep ρ s b F₀ f) (hj : j ≤ 𝔰.ϱ) {hL : ρ ≤ L}
     (hp : (hF.gauge hL).IsHead j p) (hq : (hF.gauge hL).IsHead j q) {T : ℝ}
     (hT : L ^ (11 * 𝔰.n) ≤ T) {x y : 𝔰.G₁} (hx : x ∉ positionBall 𝔰 T)
     (hy : inner ℂ (F y) (F (y * x)) ≠ 0)
     (near_p : hF.complexData.IsNear j ((FloorGroups.weylElem j p)⁻¹ * y))
     (near_q : hF.complexData.IsNear j ((FloorGroups.weylElem j q)⁻¹ * (y * x))) :
-    ∃ a : Fin 𝔰.ϱ, j ≤ a ∧ T ^ 2 ≤ realDepth a y (y * x) := by
-  -- Otherwise `T⁻¹` lies in each of the discs 𝔡_a = `stableProducts a y x`, `a ≥ j`, and
-  -- `hasMatrixSize_sub_one_of_stableProducts`, in the gauge of size `T`, puts `x` in the position
-  -- ball.
+    ∃ a : Fin 𝔰.ϱ, j ≤ a ∧ (T : ℂ)⁻¹ ∉ hF.complexData.stableProducts a y x := by
   have h_cut : hF.complexData.IsCut F := hF.isCut_complexData
   have one_le_L : 1 ≤ L := by linarith [hF.four_le]
   have pow_le (a : ℕ) (ha : a ≤ 11 * 𝔰.n) : L ^ a ≤ T := (pow_le_pow_right₀ one_le_L ha).trans hT
@@ -339,7 +332,7 @@ lemma exists_sq_le_realDepth (hF : IsCutBessel F rep ρ s b F₀ f) (hj : j ≤ 
       ∃ c : ℂˣ, ↑c ∈ hF.complexData.stableProducts a y x ∧ ↑c⁻¹ ∈ Γ.ofSize 1 := by
     refine ⟨(Units.mk0 (T : ℂ) (by simpa using T_pos.ne'))⁻¹, ?_,
       by simp [Γ, hF.mem_ofSize_gauge, abs_of_pos T_pos]⟩
-    simpa [hF.stableProducts_eq, inv_mul_lt_one₀ (pow_pos T_pos 2)] using h_shallow a ha
+    exact h_shallow a ha
   have h_size : Γ.HasMatrixSize (99 * 𝔰.n) (hF.complexData.levelUnit⁻¹.val • (x.val.val - 1)) :=
     Γ.hasMatrixSize_sub_one_of_stableProducts (hF.gauge hL) hj hp hq (fun _ ↦ h_level)
       (fun _ ↦ h_subset) ⟨u, hu, v, hv, u_box, v_box, h_diff⟩ near_p near_q h_disc
@@ -355,18 +348,29 @@ lemma hasDeepVector_of_notMem (hF : IsCutBessel F rep ρ s b F₀ f) (hj : j ≤
     (hT : L ^ (11 * 𝔰.n) ≤ T) (hτ : T⁻¹ ≤ τ / 2) {x : 𝔰.G₁} (hx : x ∉ positionBall 𝔰 T) :
     hF.complexData.HasDeepVector j p q F x (.ofReal τ ^ 2)⁻¹ := by
   rintro y ⟨hy, near_p, near_q⟩
-  obtain ⟨a, ha, h_depth⟩ : ∃ a : Fin 𝔰.ϱ, j ≤ a ∧ T ^ 2 ≤ realDepth a y (y * x) :=
-    hF.exists_sq_le_realDepth hj hp hq hT hx hy near_p near_q
+  obtain ⟨a, ha, h_omit⟩ := hF.exists_inv_notMem_stableProducts hj hp hq hT hx hy near_p near_q
   have T_pos : 0 < T := (pow_pos (by linarith [hF.four_le]) _).trans_le hT
-  have τ_pos : 0 < τ := by linarith [inv_pos.2 T_pos]
-  have h_le : (τ ^ 2)⁻¹ ≤ realDepth a y (y * x) / π :=
-    calc (τ ^ 2)⁻¹ ≤ ((2 * T⁻¹) ^ 2)⁻¹ := by
-          gcongr
-          linarith
-      _ = T ^ 2 / 4 := by field
-      _ ≤ realDepth a y (y * x) / π := div_le_div₀ realDepth_nonneg h_depth pi_pos pi_le_four
-  refine ⟨a, ha, ?_⟩
-  grw [hF.depth_eq, ← h_le, ← ofReal_pow τ_pos.le, ofReal_inv_of_pos (by positivity)]
+  have hτ' : 0 ≤ τ := by linarith [inv_pos.mpr T_pos]
+  have h_disc : hF.complexData.stableProducts a y x ⊆ Metric.closedBall 0 T⁻¹ := by
+    intro z hz
+    rw [mem_closedBall_zero_iff]
+    by_contra! hnorm
+    apply h_omit
+    have hrad : ‖(T : ℂ)⁻¹‖ ≤ ‖z‖ := by simpa [abs_of_pos T_pos] using hnorm.le
+    simpa using (hF.stableProducts_balanced a y x).smul_mem_mono (x := (1 : ℂ))
+      (a := z) (by simpa using hz) hrad
+  refine ⟨a, ha, ENNReal.inv_le_inv.mpr ?_⟩
+  calc volume (hF.complexData.stableProducts a y x)
+      ≤ ENNReal.ofReal (π * (T⁻¹) ^ 2) :=
+        (measure_mono h_disc).trans_eq (volume_closedBall_eq_ofReal_pi_mul_sq (by positivity))
+    _ ≤ ENNReal.ofReal ((2 * T⁻¹) ^ 2) := by
+      apply ofReal_le_ofReal
+      calc π * (T⁻¹) ^ 2 ≤ 4 * (T⁻¹) ^ 2 := mul_le_mul_of_nonneg_right pi_le_four (sq_nonneg _)
+        _ = (2 * T⁻¹) ^ 2 := by ring
+    _ ≤ ENNReal.ofReal τ ^ 2 := by
+      rw [← ofReal_pow hτ']
+      gcongr
+      linarith
 
 /-- Let `F` be a cut Bessel function of box radius `ρ` and `j ≤ ϱ`. For every `g`, the set of `σ`
 with `σ g` near at `j + 1` (`New.Floors.PlaceData.IsNear`) has measure at most

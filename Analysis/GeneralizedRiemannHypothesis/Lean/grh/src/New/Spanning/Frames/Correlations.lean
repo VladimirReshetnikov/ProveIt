@@ -118,7 +118,7 @@ end PlaceData
 /-- The data through which a gauge is used at either kind of place, for the data F: sizes of numbers
 for one scale element, together with a number Λ = `loss` whose powers bound moduli and volumes, also
 those of the products with close pairs. It is not the length itself: lengths at a point are bounded
-by `New.Floors.Size.LengthLeAt`, and at a real place the length is `lengthAt`. The last two fields
+by `New.Floors.Size.LengthLeAt`, which at a real place bounds the entries of g⁻¹ y. The last two fields
 are the facts that are proved separately at a real place and at the finite places. -/
 structure Gauge extends Size T where
   /-- The constant Λ of the scale: losses are its powers. -/

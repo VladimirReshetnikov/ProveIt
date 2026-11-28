@@ -33,14 +33,10 @@ and the docstrings call it a real place.
   The bound (`New.Floors.RealPlaceSizes.inv_groupMeasure_le`) compares two descriptions of the fibre
   measure of the Gram map on tuples `(y_0, y*_0, …, y_(ϱ-1), y*_(ϱ-1), y_ϱ)`: by Haar measure, and
   by choosing the vectors in turn.
-* `New.Floors.RealPlaceSizes.exists_orthonormal_mul_eq_zero_and_fixed`: common subspaces of two
-  points at `ℂ`, orthogonal to `n` given vectors, of each rank up to the free rank less `3 n`.
-* `New.Floors.lengthAt`, `New.Floors.inducedLength`, `New.Floors.realDepth`: the Euclidean length at
-  a point of `G₁`, the induced length on a quotient along the frame, and the depth of a frame vector
-  as the infimum of |ζ|_g² + |ζ|_g'² over its duals ζ.
-* `New.Floors.RealPlaceSizes.stableProducts_eq`, `New.Floors.RealPlaceSizes.depth_eq`: the set 𝔡_a
-  (`New.Floors.PlaceData.stableProducts`) is a disc, and its inverse area
-  `New.Floors.PlaceData.depth` is `New.Floors.realDepth` divided by π.
+* `New.Floors.RealPlaceSizes.exists_isCommonBound` bounds common vectors in the free orthonormal
+  subspace at two points.
+* `New.Floors.RealPlaceSizes.stableProducts_balanced`: the products at a floor form a balanced
+  subset of ℂ, so omission of a scalar bounds the area by the area of the corresponding disc.
 
 Notions from other files:
 * `New.Floors.complexPlace`: The place `ℂ`: `τ = 1/2`, `δ = i/2`, `ν` the image of Lebesgue measure
@@ -943,47 +939,6 @@ lemma RealPlaceSizes.exists_rank_le_and_fixed_of_mulVec_eq_zero (hF : RealPlaceS
     rintro g (rfl | rfl)
     exacts [hN _ hx, hN _ hxy]
 
-/-- Let `e = orthonormalPart` embed the span `X'` of the free orthonormal basis vectors of the place
-datum at `ℂ` into the space, let `x` and `y` be in `G₁`, and let `v` be a matrix with at most `n`
-rows. For every `d` up to the rank of `X'` less `3 n` there are `d` orthonormal vectors of `X'`, the
-columns of `O`, that are killed by `v` and carried by `x⁻¹ e` and by `(x y)⁻¹ e` into the space on
-which `J₁` is the identity. -/
-theorem RealPlaceSizes.exists_orthonormal_mul_eq_zero_and_fixed (hF : RealPlaceSizes 𝔰 ρ s b)
-    (x y : 𝔰.G₁) {m : Type} [Fintype m] (v : Matrix m hF.complexData.FreeIndex ℂ)
-    (hm : card m ≤ 𝔰.n) {d : ℕ} (hd : d + 3 * 𝔰.n ≤ card hF.complexData.FreeIndex) :
-    ∃ O : Matrix hF.complexData.FreeIndex (Fin d) ℂ,
-      Oᴴ * O = 1 ∧
-      v * O = 0 ∧
-      ∀ g ∈ ({x⁻¹, (x * y)⁻¹} : Set 𝔰.G₁),
-        𝔰.J₁ * (g.val.val * hF.complexData.orthonormalPart * O) =
-          g.val.val * hF.complexData.orthonormalPart * O := by
-  -- Take `d` columns of a unitary matrix in the kernel of the matrix `C` of the conditions.
-  set e : Matrix 𝔰.BesselIndex hF.complexData.FreeIndex ℂ := hF.complexData.orthonormalPart
-  obtain ⟨C, rank_le, hC⟩ :
-      ∃ C : Matrix (m ⊕ (Fin 𝔰.ϱ ⊕ Unit) ⊕ Fin 𝔰.ϱ ⊕ Unit) hF.complexData.FreeIndex ℂ,
-        C.rank ≤ 3 * 𝔰.n ∧ ∀ w : hF.complexData.FreeIndex → ℂ, C *ᵥ w = 0 →
-          v *ᵥ w = 0 ∧ ∀ g ∈ ({x⁻¹, (x * y)⁻¹} : Set 𝔰.G₁),
-            𝔰.J₁ *ᵥ g.val.val *ᵥ e *ᵥ w = g.val.val *ᵥ e *ᵥ w :=
-    hF.exists_rank_le_and_fixed_of_mulVec_eq_zero x y v hm
-  obtain ⟨Q, D, D_card, hCQ⟩ :
-      ∃ (Q : unitaryGroup hF.complexData.FreeIndex ℂ) (D : Finset hF.complexData.FreeIndex),
-        D.card = d ∧ C * Q.val.submatrix id ((↑) : D → hF.complexData.FreeIndex) = 0 :=
-    exists_unitary_mul_submatrix_eq_zero C (by lia)
-  let σ : Fin d ≃ D := (D.equivFinOfCardEq D_card).symm
-  let O : Matrix hF.complexData.FreeIndex (Fin d) ℂ := Q.val.submatrix id fun j ↦ σ j
-  have hCO : C * O = 0 := by
-    ext i j
-    exact congrFun₂ hCQ i (σ j)
-  have h_ker (t : Fin d → ℂ) : C *ᵥ O *ᵥ t = 0 := by rw [mulVec_mulVec, hCO, zero_mulVec]
-  refine ⟨O, ?_, ?_, fun g hg ↦ ?_⟩
-  · have hQ : Q.valᴴ * Q.val = 1 := Unitary.star_mul_self_of_mem Q.2
-    rw [conjTranspose_submatrix, ← submatrix_mul _ _ _ _ _ Function.bijective_id, hQ]
-    exact submatrix_one _ (Subtype.val_injective.comp σ.injective)
-  · refine Matrix.ext_iff_mulVec.2 fun t ↦ ?_
-    rw [← mulVec_mulVec, (hC _ (h_ker t)).1, zero_mulVec]
-  · refine Matrix.ext_iff_mulVec.2 fun t ↦ ?_
-    simpa only [← mulVec_mulVec] using (hC _ (h_ker t)).2 g hg
-
 /-- Let `L ≥ ρ`, and let `S` be the size in which size `j` means modulus at most `L ^ j`. Let
 `W = commonVectors x y v` be the set of the `w` with `v w = 0` and `|x⁻¹ w|² + |(x y)⁻¹ w|² < 1`.
 Then some measurable `φ` is a common bound for `W` with constant `L²`: `φ u` bounds the inverse area
@@ -1183,155 +1138,20 @@ theorem RealPlaceSizes.norm_leadingMinor_le_of_isNear (hF : RealPlaceSizes 𝔰 
   (hF.mem_gauge_ofSize_iff le_rfl).1
     ((hF.gauge le_rfl).leadingMinor_mem_ofSize_of_isNear hy hγy hj)
 
-/-! ### Lengths and the depth at the complex place -/
-
-/-- The length of the vector y at the point g: the Euclidean length of g⁻¹ y. -/
-def lengthAt (g : 𝔰.G₁) (y : 𝔰.BesselIndex → ℂ) : ℝ := ‖toLp 2 (g⁻¹.val.val *ᵥ y)‖
-
-/-- The length at the point g of the class of y modulo the e_b, b < l: the infimum of the lengths
-at g of its lifts. -/
-def inducedLength (g : 𝔰.G₁) (l : ℕ) (y : 𝔰.BesselIndex → ℂ) : ℝ :=
-  ⨅ y' : {y' : 𝔰.BesselIndex → ℂ // CongrBelow l y y'}, lengthAt g y'
-
-/-- The depth of e_a at the points g and g': the infimum of |ζ|_g² + |ζ|_g'², for the lengths
-`inducedLength` modulo the e_b, b < a, over the ζ orthogonal to these e_b with ⟨e_a, ζ⟩ = 1. The
-product ⟨e_a, ζ⟩ is the coordinate of ζ at e*_a. -/
-def realDepth (a : Fin 𝔰.ϱ) (g g' : 𝔰.G₁) : ℝ :=
-  ⨅ ζ : {ζ : 𝔰.BesselIndex → ℂ // IsOrthogonalBelow a ζ ∧ ζ (eStar a) = 1},
-    inducedLength g a ζ ^ 2 + inducedLength g' a ζ ^ 2
-
-section Depth
-
-variable {a : Fin 𝔰.ϱ} {g g' : 𝔰.G₁} {l : ℕ} {y : 𝔰.BesselIndex → ℂ} {t : ℝ}
-
-lemma lengthAt_nonneg : 0 ≤ lengthAt g y := norm_nonneg _
-
-lemma lengthAt_smul (c : ℂ) : lengthAt g (c • y) = ‖c‖ * lengthAt g y := by
-  simp [lengthAt, norm_smul, mulVec_smul]
-
-lemma inducedLength_nonneg : 0 ≤ inducedLength g l y := Real.iInf_nonneg fun _ ↦ lengthAt_nonneg
-
-lemma realDepth_nonneg : 0 ≤ realDepth a g g' := Real.iInf_nonneg fun _ ↦ by positivity
-
-/-- The squared induced length of y at g is below t exactly if some lift y' of its class modulo the
-e_b, b < l, has squared length below t at g. -/
-lemma inducedLength_sq_lt_iff :
-    inducedLength g l y ^ 2 < t ↔
-      ∃ y' : 𝔰.BesselIndex → ℂ, CongrBelow l y y' ∧ lengthAt g y' ^ 2 < t := by
-  have : Nonempty {y' : 𝔰.BesselIndex → ℂ // CongrBelow l y y'} := ⟨y, .refl l y⟩
-  rw [← lt_sqrt inducedLength_nonneg, inducedLength,
-    ciInf_lt_iff ⟨0, forall_mem_range.2 fun _ ↦ lengthAt_nonneg⟩]
-  simp [lt_sqrt lengthAt_nonneg]
-
-/-- The depth of the basis vector e_a at the points g and g' is below t exactly if there are a
-vector ζ orthogonal to the e_b, b < a, with ⟨e_a, ζ⟩ = 1 and a vector ζ' congruent to ζ modulo these
-e_b such that |g⁻¹ ζ|² + |g'⁻¹ ζ'|² < t in the Euclidean length. -/
-lemma realDepth_lt_iff {a : Fin 𝔰.ϱ} {g g' : 𝔰.G₁} {t : ℝ} :
-    realDepth a g g' < t ↔
-      ∃ ζ ζ' : 𝔰.BesselIndex → ℂ, IsOrthogonalBelow a ζ ∧ ζ (eStar a) = 1 ∧ CongrBelow a ζ ζ' ∧
-        lengthAt g ζ ^ 2 + lengthAt g' ζ' ^ 2 < t := by
-  have : Nonempty {ζ : 𝔰.BesselIndex → ℂ // IsOrthogonalBelow a ζ ∧ ζ (eStar a) = 1} :=
-    ⟨Pi.single (eStar a) 1, fun b hb ↦ by simp [Fin.ne_of_lt hb], by simp⟩
-  have h_bdd : BddBelow (range
-      fun ζ : {ζ : 𝔰.BesselIndex → ℂ // IsOrthogonalBelow a ζ ∧ ζ (eStar a) = 1} ↦
-        inducedLength g a ζ ^ 2 + inducedLength g' a ζ ^ 2) :=
-    ⟨0, forall_mem_range.2 fun _ ↦ by positivity⟩
-  rw [realDepth, ciInf_lt_iff h_bdd]
-  constructor
-  · -- Choose a lift `ζ₁` at `g`, then a lift `ζ₂` at `g'`.
-    rintro ⟨⟨ζ, h_orth, h_one⟩, h_lt⟩
-    obtain ⟨ζ₁, h₁, h_lt₁⟩ : ∃ ζ₁ : 𝔰.BesselIndex → ℂ, CongrBelow a ζ ζ₁ ∧
-        lengthAt g ζ₁ ^ 2 < t - inducedLength g' a ζ ^ 2 :=
-      inducedLength_sq_lt_iff.1 (lt_sub_iff_add_lt.2 h_lt)
-    obtain ⟨ζ₂, h₂, h_lt₂⟩ : ∃ ζ₂ : 𝔰.BesselIndex → ℂ, CongrBelow a ζ ζ₂ ∧
-        lengthAt g' ζ₂ ^ 2 < t - lengthAt g ζ₁ ^ 2 :=
-      inducedLength_sq_lt_iff.1 (lt_sub_comm.1 h_lt₁)
-    have h_orth₁ : IsOrthogonalBelow a ζ₁ := h_orth.of_congrBelow h₁ a.isLt.le
-    have h_one₁ : ζ₁ (eStar a) = 1 := (h₁.apply_eStar a.isLt.le a).trans h_one
-    exact ⟨ζ₁, ζ₂, h_orth₁, h_one₁, h₁.symm.trans h₂, lt_sub_iff_add_lt'.1 h_lt₂⟩
-  · rintro ⟨ζ, ζ', h_orth, h_one, h_congr, h_lt⟩
-    have h_lt₂ : inducedLength g' a ζ ^ 2 < t - lengthAt g ζ ^ 2 :=
-      inducedLength_sq_lt_iff.2 ⟨ζ', h_congr, lt_sub_iff_add_lt'.2 h_lt⟩
-    have h_lt₁ : inducedLength g a ζ ^ 2 < t - inducedLength g' a ζ ^ 2 :=
-      inducedLength_sq_lt_iff.2 ⟨ζ, .refl a ζ, lt_sub_comm.1 h_lt₂⟩
-    exact ⟨⟨ζ, h_orth, h_one⟩, lt_sub_iff_add_lt.1 h_lt₁⟩
-
-/-- At ℂ a number c lies in `stableProducts a x y` exactly if c = ⟨e_a, ω⟩ for a vector ω orthogonal
-to the e_b, b < a, whose class modulo these e_b has a lift ω' with |ω|_x² + |ω'|_{x y}² < 1. -/
-lemma RealPlaceSizes.mem_stableProducts_iff (hF : RealPlaceSizes 𝔰 ρ s b) {a : Fin 𝔰.ϱ} {x y : 𝔰.G₁}
-    {c : ℂ} :
-    c ∈ hF.complexData.stableProducts a x y ↔
-      ∃ ω ω' : 𝔰.BesselIndex → ℂ, IsOrthogonalBelow a ω ∧ ω (eStar a) = c ∧ CongrBelow a ω ω' ∧
-        lengthAt x ω ^ 2 + lengthAt (x * y) ω' ^ 2 < 1 := by
-  simp only [PlaceData.stableProducts, PlaceData.IsStable, complexData_closePairs, lengthAt,
-    mem_image,
-    mem_ofPred_eq]
-  tauto
-
-/-- Assume the numerical hypotheses `hF`. For the place datum `complexData` at ℂ, the set
-`stableProducts a x y` of products with e_a (see `mem_stableProducts_iff`) is the disc of the c ∈ ℂ
-with ‖c‖² d < 1. Here d = `realDepth a x (x * y)` is the depth of e_a at the points x and x y. -/
-lemma RealPlaceSizes.stableProducts_eq (hF : RealPlaceSizes 𝔰 ρ s b) (a : Fin 𝔰.ϱ) (x y : 𝔰.G₁) :
-    hF.complexData.stableProducts a x y = {c : ℂ | ‖c‖ ^ 2 * realDepth a x (x * y) < 1} := by
-  -- For c ≠ 0 write ω = c ζ with ⟨e_a, ζ⟩ = 1; the bound 1 on the squared lengths becomes 1 / |c|².
-  ext c
-  rw [hF.mem_stableProducts_iff, mem_ofPred_eq]
-  obtain rfl | hc := eq_or_ne c 0
-  · exact iff_of_true ⟨0, 0, fun _ _ ↦ rfl, rfl, .refl a 0, by simp [lengthAt]⟩ (by simp)
-  have hc_pos : 0 < ‖c‖ ^ 2 := by positivity
-  rw [← lt_div_iff₀' hc_pos, realDepth_lt_iff]
-  constructor
-  · rintro ⟨ω, ω', h_orth, h_val, h_congr, h_lt⟩
-    refine ⟨c⁻¹ • ω, c⁻¹ • ω', h_orth.smul _, by simp [h_val, hc], h_congr.smul _, ?_⟩
-    rw [lengthAt_smul, lengthAt_smul, lt_div_iff₀' hc_pos, norm_inv]
-    field_simp
-    exact h_lt
-  · rintro ⟨ζ, ζ', h_orth, h_val, h_congr, h_lt⟩
-    refine ⟨c • ζ, c • ζ', h_orth.smul _, by simp [h_val], h_congr.smul _, ?_⟩
-    rwa [lengthAt_smul, lengthAt_smul, mul_pow, mul_pow, ← mul_add, ← lt_div_iff₀' hc_pos]
-
-/-- At ℂ the depth `PlaceData.depth a x y`, the inverse area of the set `stableProducts a x y`, is
-the depth `realDepth` of e_a at the points x and x y, divided by π. -/
-lemma RealPlaceSizes.depth_eq (hF : RealPlaceSizes 𝔰 ρ s b) (a : Fin 𝔰.ϱ) (x y : 𝔰.G₁) :
-    hF.complexData.depth a x y = ENNReal.ofReal (realDepth a x (x * y) / π) := by
-  rw [PlaceData.depth, hF.stableProducts_eq]
-  set d : ℝ := realDepth a x (x * y)
-  obtain h_zero | h_pos : 0 = d ∨ 0 < d :=
-    (realDepth_nonneg (a := a) (g := x) (g' := x * y)).eq_or_lt
-  · simp [← h_zero]
-  have h_ball : {c : ℂ | ‖c‖ ^ 2 * d < 1} = ball 0 √(1 / d) := by
-    ext c
-    rw [mem_ball_zero_iff, lt_sqrt (norm_nonneg c), lt_div_iff₀ h_pos, mem_ofPred_eq]
-  have h_area : volume (ball (0 : ℂ) √(1 / d)) = ENNReal.ofReal (π / d) := by
-    rw [← addHaar_closedBall_eq_addHaar_ball, volume_closedBall_eq_ofReal_pi_mul_sq (sqrt_nonneg _),
-      sq_sqrt (by positivity), mul_one_div]
-  rw [h_ball, h_area, ← ofReal_inv_of_pos (by positivity), inv_div]
-
-/-- If y has length at most L^i at g, then y has size i at g in the gauge of scale L: the entries of
-g⁻¹ y have modulus at most L^i. -/
-lemma RealPlaceSizes.lengthLeAt_of_lengthAt_le (hF : RealPlaceSizes 𝔰 ρ s b) {g : 𝔰.G₁} {i : ℕ}
-    {y : 𝔰.BesselIndex → ℂ} (hρ : ρ ≤ L) (h : lengthAt g y ≤ L ^ i) :
-    (hF.gauge hρ).LengthLeAt g i y := by
-  intro k
-  rw [hF.mem_gauge_ofSize_iff hρ]
-  exact (PiLp.norm_apply_le (toLp 2 (g⁻¹.val.val *ᵥ y)) k).trans h
-
-/-- Let y have size i at g in the gauge of scale L: the entries of g⁻¹ y have modulus at most L^i.
-Then y has length at most √r L^i at g, where r is the rank. -/
-lemma RealPlaceSizes.lengthAt_le_of_lengthLeAt (hF : RealPlaceSizes 𝔰 ρ s b) {g : 𝔰.G₁} {i : ℕ}
-    {y : 𝔰.BesselIndex → ℂ} (hρ : ρ ≤ L) (h : (hF.gauge hρ).LengthLeAt g i y) :
-    lengthAt g y ≤ √𝔰.r * L ^ i := by
-  have hL : 0 ≤ L ^ i := pow_nonneg (by linarith [hF.four_le]) i
-  have h_entry (k : 𝔰.BesselIndex) : ‖(g⁻¹.val.val *ᵥ y) k‖ ≤ L ^ i :=
-    (hF.mem_gauge_ofSize_iff hρ).1 (h k)
-  calc lengthAt g y = ‖toLp 2 (g⁻¹.val.val *ᵥ y)‖ := rfl
-    _ ≤ √(𝔰.r * (L ^ i) ^ 2) := le_sqrt_of_sq_le (norm_toLp_sq_le h_entry)
-    _ = √𝔰.r * L ^ i := by rw [sqrt_mul (by positivity), sqrt_sq hL]
-
-end Depth
+/-- The products with a frame vector form a balanced set: a contraction of both lifts
+preserves their congruence and the bound on the sum of their squared lengths. -/
+lemma RealPlaceSizes.stableProducts_balanced (hF : RealPlaceSizes 𝔰 ρ s b)
+    (a : Fin 𝔰.ϱ) (x y : 𝔰.G₁) : Balanced ℂ (hF.complexData.stableProducts a x y) := by
+  rw [balanced_iff_smul_mem]
+  intro c hc z hz
+  simp only [PlaceData.stableProducts, PlaceData.IsStable, complexData_closePairs,
+    mem_image, mem_ofPred_eq] at hz ⊢
+  obtain ⟨ω, ⟨hw, ω', hcongr, hclose⟩, rfl⟩ := hz
+  refine ⟨c • ω, ⟨hw.smul c, c • ω', hcongr.smul c, ?_⟩, rfl⟩
+  simp only [mulVec_smul, WithLp.toLp_smul, norm_smul, mul_pow, ← mul_add]
+  have hc_sq : ‖c‖ ^ 2 ≤ 1 := by simpa only [one_pow] using pow_le_pow_left₀ (norm_nonneg c) hc 2
+  exact (mul_le_of_le_one_left (by positivity) hc_sq).trans_lt hclose
 
 end New.Floors
 
 end RealPlaceGauge
-
-end
