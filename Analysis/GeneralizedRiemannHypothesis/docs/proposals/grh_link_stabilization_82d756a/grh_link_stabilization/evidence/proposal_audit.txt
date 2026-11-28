@@ -1,0 +1,71 @@
+# Proposal exclusion audit for the current GRH simplification review
+
+PIN: VladimirReshetnikov/ProveIt @ 82d756a44de7a44a0a1a14ce974856bad9a1a835.
+ROOT: Analysis/GeneralizedRiemannHypothesis/docs/proposals.
+
+Scope: 12 current immediate proposal directories. I fetched all 56 current .tex/.md prose files, excluding the duplicated third-party attribution file, through the GitHub connector and saved exact text under review_sources/docs/proposals. The inspection read recommendation/scope, mathematical replacement and integration sections of current reports and their historical exclusion inventories. This is a mechanism-exclusion review, not independent correctness verification of every predecessor theorem or a kernel replay. Historical mechanisms are excluded on the evidence of current reports; most historical full reports were NOT fetched afresh in this turn.
+
+CURRENT MATRIX
+
+1. grh-characteristic-polynomial-filters
+   Normalized characteristic-polynomial cofactors isolate generalized eigenspaces; direct twisted eigensystem transfer uses original spaces instead of End(V) x End(W). Cyclic-trace enforcement of twists, finite constraint intersection, finite-word certificates, eigenfunctional-to-eigenvector extraction and an optional positive-Hermitian ordinary eigenspace replacement are all occupied. Independent truncated Abel/Mellin bound replaces three-lines near s=1. Main source: grh_simplification_report.tex.
+
+2. grh-parahoric-fock
+   A finite projective-space walk/return probability determines the parahoric raise-lower Hecke product and adjoint on fixed vectors. Local source: Lib/Adelic/TraceFormula/LineStabiliser.lean (lineRaise, lineLower, sphericalMean). A positive Fejer circle average yields finite-degree Gaussian-polynomial vectors converging simultaneously in weighted L1 and Fock norm, replacing higher-moment product-space approximation and translates-of-vacuum density. Main sources: report.tex, parahoric.tex, fock.tex, integration.tex.
+
+3. grh-trace-lattice-simplifications
+   Trace-lattice covolume + complementary section gives codimension symmetry; elementary successive-minima box/Siegel witness, packing and tuple-orbit multiplicity shorten off-diagonal theta subspace counts. Companions integrate the finite-index row count. Independent direct Cayley/Hua integral evaluates compact unitary Haar normalization. Main sources: lattices.tex, lattice-port.tex, cayley.tex.
+
+4. grh-two-simplifications
+   Additive Fourier transform of the extended finite Bessel character is a count of vectors with independent Krylov chains. Compatible-basis count and Plancherel replace the compact-Haar lift for the finite residue-character norm. Main consumer: New/Spanning/Unfolding/Moments.lean. Second result: fixed-Gram discriminant-group code distinguishes definite genus classes by inverse-frame residues, avoiding bounded rational approximation and improving exponent. Consumer: New/UpperBound/Size/ClassCount.lean. Main sources: report.tex and genus.tex.
+
+5. grh_adaptive_far_cutoff
+   Keep R_Q(W)-rho R_1(W) signed. Freeze field/ranks/sparse places/rho first, then select remote W in [U,2U] by positive fixed-rate Gamma averaging (Gaussian alternative also discussed), local Laplace continuation and concentration; retain separate auxiliary-prime estimates. Quantifier-order change, rounding control and qualitative-vs-pointwise-PNT distinction are occupied. Main source: report.tex.
+
+6. grh_direct_convolution_2026-11-28
+   Retain scalar correlation identity, derive sharp Bessel convolution bound by adjointness/Fubini/Cauchy-Schwarz and an adjoint-cubic energy calculation, then transfer norm exactly to the original quotient. Avoid abstract orbit-family span induction, closure and Lp embedding. Gross old region 257 lines, explicitly not net savings. Main source: report.tex, especially §§2-6.
+
+7. grh_finite_jet
+   Incremental simplification INSIDE adaptive cutoff: W ranges in [A,A^2], A=x^(epsilon/12); positive fixed-order kernel p_(N,t)=N t exp(-tv)(1-exp(-tv))^(N-1), t=A^(-3/2). Finite difference of real Laplace samples plus fixed Taylor jet and tail bounds selects signed cutoff with x^-2 error; N>14+48/epsilon. Removes growing-order Gamma/Cauchy obligations; explicitly credits historic real-sample finite differences. Main source: report.tex, notes/mathematical_details.md. 46-folder current/historical union inventory: artifacts/proposal_exclusions.tsv.
+
+8. grh_quadric_density
+   Hyperbolically pair coordinates of standard Hermitian norm; condition on half-vector, so remaining linear form pushes Haar probability to content ideal. Average ideal index via ideal-zeta/contentIndex bound. Scalar change of variables + continuity of known disintegration upgrade a.e. bound to every fiber, including odd rank and all scaled boxes. Consumer: New.Floors.IntegralPlace.exists_kernel_isDisintegration_le; old StandardQuadrics tail and content dependency. Main source: quadric_density.tex.
+
+9. grh_simplification_proposal_2e2be247
+   Two recommendations. (A) Explicit finite-Hecke symmetrizer reconstruction, source-normalized minuscule Satake formula and parahoric UU* Gram identity jointly replace spherical Iwahori visibility, spherical eigenform and root-chain recurrence interfaces (SphericalExponents, HeckeDegrees, SphericalChainLemma). Distinct from generic spectral filters but already occupied now. (B) One exactly lifted residual projector P, Q=I-P, D=P+pi Q, B=pi P+Q gives BD=pi I, kernel[s;pi I], mutual row factorizations and column allowance. Square-zero graph gauge Y=2I-v supplies gluing existence/uniqueness/converse; preserves dependent Fourier labels and adelic realization. Consumer: New/OneLift/ComparisonOperator/GluedLattices.lean. Main sources: sections/02_hecke.tex, 02a_adapter.tex, 02b_chain.tex, 03_gluing.tex. These are 1027/289 gross old lines, not a huge whole-project reduction.
+
+10. grh_simplifications
+   Full matrix span makes finite congruence-Hom/intertwiner module cyclic over DVR. Determinant discrepancy annihilates it; ordinary Frobenius replaces prescribed-cyclotomic scalar witness and removes associated root-closure burden. Socle character supplies rank-one character module for integral conjugate-dual adapter. Scalar inertia remains. Independent direct Abel bounds regularL <= 40 ell and derivative <= 80 ell^2 are occupied. Main sources: sections/arithmetic.tex and analytic.tex.
+
+11. shorter-theta-lift-proof
+   Short quadratic character sums/Jacobi Gram, smooth Fourier/Poisson blocks and area cost of a zero select auxiliary twist; alternative quadratic large sieve; direct ramified-source centered trace/spanning recurrence; prime window and far cutoff classical PNT distinction. Endpoint Landau positivity is already explained. Main source: shorter_theta_proof.tex.
+
+12. signed_theta_gain_simplification
+   Signed local valuation gains separated from colength, compare a fixed determinant by product formula without globally rounded rational normalization. Improved colength costs and O(f a log(b)^4) comparison. Exterior-power determinant gauge, rank-weighted colength, paired-only twist uniformity and sharper lift heights are already stated future directions. Main source: signed_theta_gain.tex and FORMALIZATION.md.
+
+HISTORICAL EXCLUSIONS RECORDED INSIDE CURRENT PROSE
+
+The current finite-jet package has a detailed 46-row TSV combining current and historical folders. The newest 2e2be247 package adds an independently useful 28-mechanism historical matrix and rejected-shortcut explanations. Do not conflate historical folder count with 12 current folders. Read its audit/proposal_exclusions.md as the nearest detailed exclusion map. Especially relevant exclusions:
+
+* Ribet/finite modules: evaluation-module duality, elementary-divisor finite-dual certificates, relative Fitting/annihilator identities, specialized relation-lattice determinant, direct Cayley-Hamilton denominators, row/Morita packing. Future unified finite-torsion and determinant/length-only interfaces already mentioned.
+* Selmer: two-precision top/current-killing-exponent descent, fixed residue field q>2r min(2,e)+1, lexicographic termination, prime-to-ell root. Frobenius lift ideals at final p^(K+1) precision, n->floor((n+w+K)/p), clear factorial once, nonconstant finite and full cyclic jump profiles, split initial/depth/Tate-dual budgets.
+* CM/elliptic/theta jets: inverse-different single-seed correction; one linear form per edge and whole-block scaling for null directions; CM-norm-balanced four-copy theta; finite nilpotent/null-moment theta jet algebra; inert coefficient via finite polynomial substitution; integral two-generator field presentation, different and orbit/Frobenius data.
+* Representation/Fock/local counting: Green characters via stable subspaces or primary socles; free level-map fibres for ramified dimension/short forms; discrete Pieri-cone/lattice counts; integral orbit trace/symmetric tensors; Smith-direction saturation; order tests replacing primitive labels; projective point-hyperplane incidence and corank tails.
+* Real periods/frames: combined-node quadrature, resolvent/Krylov stationary chain, explicit Lagrange-tail dual completion and half-Gram correction; direct actual-period-group Laplace method; canonical negative frames/bordered Hua and trace/Hua; common-kernel projector/Gaussian negative moments; balanced-set omitted-point area; dual-coordinate floor Haar; one torus-invariant peak.
+* Determinants/exchange/spanning: centered orbit covariance/direct source recurrence, independent contraction products, adaptive completion; exact power homogeneity/scalar cost; Weyl-Fock GH=hI scaled adjoint; orbital sections and twisted coinvariants; diagonal/canonical grid sweeps, unweighted pairings and one scalar telescoping; coefficient contraction was rejected for incorrect dependent transporters, so not safely revivable without fixing that exact issue.
+* Analytic: two short Dirichlet polynomials + quadratic large sieve (or elementary Fourier completion), smooth Perron, sparse reciprocal cutoff meshes/averages, Gaussian moment twist selector, real finite differences/nearest poles/Pringsheim. Historic real-sample report explicitly proposes fixed-point mollifier/real-axis selection and positive weighted averages avoiding bad real residues collectively. A merely localized twist-selector idea therefore repeats a prior stated direction.
+* Torsion/finite grids: mixed-radius shells, Newton minimal weighted coefficient/common primitive shell, simultaneous powers, finite grids from Frobenius/Vandermonde, exact weighted depth; future coefficient/denominator optimization and analytic power-series variants already mentioned.
+
+CAUTIONS USEFUL FOR THE CURRENT REVIEW
+
+1. Assume previous proposals are implemented: count incremental remaining deletions, not previously targeted modules. Hundreds of gross physical lines in a roughly 475k-line development are not a substantial overall percentage.
+2. Full determinant lower bound does not control an almost-full minor; explicit diag(eps,...,eps,eps^(-(D-1))) obstruction. Missing directions still cost.
+3. Complex spanning does not control integral index or projection denominators. Generic semisimple trace identities cannot replace integral algebra membership for free.
+4. Kernel equality over O/pi^2 does not identify primitive Fourier labels; even scalar 0 versus 2 mod 4 has same residual kernel and opposite primitive orbit sums.
+5. General ramified Frobenius descent is not covered by the unramified prefix; explicit recurrence countermodel exists at e=p-1.
+6. A prior candidate universal floor rho^2 estimate was explored but not propagated; current finite-jet historical note explicitly states this open direction, so do not present it as wholly unmentioned.
+7. The reports distinguish mathematical proofs, standalone Lean cores, and integrated end-to-end verification. Do not inherit claims of compiled savings from a prototype without actual integrated diff/build.
+
+REPRODUCIBILITY
+
+Exact current file manifest and hash census are in proposal_prose_manifest.json (created alongside this note). All source claims should cite immutable repository URLs at the PIN. The file review_sources/docs/proposals/... copies are only review material, not new authored reports.
