@@ -264,56 +264,6 @@ lemma hookNumber_one_row [DecidableEq Φ] {N : Φ → ℕ} (hN : ∀ τ : Φ, 1 
 
 variable [DecidableEq Φ] [Field R] [CharZero R]
 
-/-- Over a field `R` of characteristic zero, assume every row type `n τ` has more than one element
-(`1 < rankAt n τ`) and `κ τ h = 0` for `1 < h < rankAt n τ`, so the weight is one row of length
-`κ τ 1` at each place. Then there is an injective assignment `α` from basis indices
-`i : WeylIndexFamily n κ` to exponent families, with `∑ b, α i τ b = κ τ 1` for every τ. For every
-vector ξ, its polynomial `toPoly n κ ξ = Σ_i (Gξ)_i b_i` (G the Gram matrix, b_i the basis minor
-products) equals `∑ i, ξ i • multinomialMonomial R (α i)`, where `multinomialMonomial R α = ∏_τ
-(|α_τ|!/α_τ!) z_τ^{α_τ}` in the first columns `z_τ` of the variables. -/
-lemma exists_toPoly_eq_sum_multinomialMonomial (h_card : ∀ τ : Φ, 1 < rankAt n τ)
-    (hκ : ∀ (τ : Φ) (h : ℕ), 1 < h → h < rankAt n τ → κ τ h = 0) :
-    ∃ α : WeylIndexFamily n κ → ∀ τ : Φ, n τ → ℕ,
-      Function.Injective α ∧
-      (∀ (i : WeylIndexFamily n κ) (τ : Φ), ∑ b : n τ, α i τ b = κ τ 1) ∧
-      ∀ ξ : WeylIndexFamily n κ → R,
-        toPoly n κ ξ = ∑ i : WeylIndexFamily n κ, ξ i • multinomialMonomial R (α i) := by
-  -- The basis products are distinct monomials. The Fock pairing with them gives the coefficients
-  -- of `toPoly n κ ξ`.
-  let α (i : WeylIndexFamily n κ) (τ : Φ) (b : n τ) : ℕ :=
-    #{j | (i τ).1 ⟨1, h_card τ⟩ j (0 : Fin 1) = b}
-  have h_basis (i : WeylIndexFamily n κ) :
-      nablaBasis R n κ i = monomial (firstColumnExponent (α i)) 1 :=
-    prod_tableauPoly_one_row h_card hκ fun τ ↦ (i τ).1
-  have h_inj : Function.Injective α := fun i j hij ↦
-    (linearIndependent_nablaBasis (R := R)).injective (by rw [h_basis, h_basis, hij])
-  have h_sum (i : WeylIndexFamily n κ) (τ : Φ) : ∑ b : n τ, α i τ b = κ τ 1 := by
-    rw [← card_eq_sum_card_fiberwise fun _ _ ↦ mem_coe.2 (mem_univ _), Finset.card_fin]
-  refine ⟨α, h_inj, h_sum, fun ξ ↦ ?_⟩
-  obtain ⟨c, h_expand⟩ : ∃ c : WeylIndexFamily n κ → R, toPoly n κ ξ =
-      ∑ i : WeylIndexFamily n κ, c i • monomial (firstColumnExponent (α i)) (1 : R) :=
-    ⟨weylGramOver *ᵥ ξ, by simp [toPoly, Fintype.linearCombination_apply, h_basis]⟩
-  -- Pairing with a basis monomial gives `α! * c i = (∏ (κ τ 1)!) * ξ i`.
-  have h_coeff (i : WeylIndexFamily n κ) :
-      c i = ξ i * (∏ τ : Φ, multinomial univ (α i τ) : ℕ) := by
-    let d : R := ∏ τ : Φ, ∏ b : n τ, ((α i τ b)! : R)
-    have h_value : (toPoly n κ ξ).coeff (firstColumnExponent (α i)) = c i := by
-      simp [h_expand, firstColumnExponent_injective.eq_iff, h_inj.eq_iff]
-    have h_factorial : (∏ τ : Φ, (κ τ 1)!) =
-        (∏ τ : Φ, ∏ b : n τ, (α i τ b)!) * ∏ τ : Φ, multinomial univ (α i τ) := by
-      simp only [← prod_mul_distrib, multinomial_spec, h_sum]
-    refine mul_left_cancel₀ (a := d) (by simp [d, prod_ne_zero_iff, factorial_ne_zero]) ?_
-    calc d * c i = fockPairing R (toPoly n κ ξ) (nablaBasis R n κ i) := by
-          rw [fockPairing_comm, h_basis, fockPairing_monomial,
-            prod_firstColumnExponent _ _ fun _ ↦ by simp]
-          simp [d, h_value]
-      _ = (∏ τ : Φ, (κ τ 1)! : ℕ) * ξ i := by
-          rw [fockPairing_toPoly_nablaBasis, hookNumber_one_row h_card hκ, Int.cast_natCast]
-      _ = d * (ξ i * (∏ τ : Φ, multinomial univ (α i τ) : ℕ)) := by
-          simp only [h_factorial, d, cast_mul, cast_prod]
-          ring
-  simp [h_expand, h_coeff, multinomialMonomial, smul_monomial]
-
 end New
 
 end OneRow

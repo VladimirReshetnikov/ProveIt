@@ -98,7 +98,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/UpperBound/Objects/Rows` (541): Spaces Y_j and W_j, the forms on them, and the target parameter
 - `New/UpperBound/Objects/RowChain` (290): The chain of theta lifts ι_μ along the spaces Y_j: level, character and 𝖦-equivariance
 - `New/UpperBound/Objects/PoincareMap` (157): The Poincaré map
-- `New/UpperBound/Objects/CharactersAtLevel` (84): Characters of the lifts of the chain above the level N
+- `New/UpperBound/Objects/CharactersAtLevel` (77): Characters of the lifts of the chain above the level N
 
 **The seesaw identity**
 
@@ -190,9 +190,9 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/Unfolding/Packing` (367): Class cutoffs and counting frames in boxes
 - `New/Spanning/Unfolding/CutoffIntegral` (480): The Bessel kernel and the integral of a class cutoff over the real unipotent group
 - `New/Spanning/Unfolding/AmplitudeSums` (631): Sums of amplitudes over blocks
-- `New/Spanning/Unfolding/Climbing` (746): Residue lifts, lattice charts and common flag vectors: which filling terms contribute
-- `New/Spanning/Unfolding/ReducedGroups` (397): The finite groups `Ū`, `H̄` and `R̄`
-- `New/Spanning/Unfolding/TermStructure` (533): The structure of a term
+- `New/Spanning/Unfolding/Climbing` (743): Residue lifts, lattice charts and common flag vectors: which filling terms contribute
+- `New/Spanning/Unfolding/ReducedGroups` (391): The finite groups `Ū`, `H̄` and `R̄`
+- `New/Spanning/Unfolding/TermStructure` (526): The structure of a term
 - `New/Spanning/Unfolding/SquareExpansion` (474): The expansion of the squares and the second moment near the Bessel subgroup
 - `New/Spanning/Unfolding/MomentBounds` (376): The second moment over the whole group
 - `New/Spanning/Unfolding/Moments` (725): The second moments of the operators `P* s P`, and good forms
@@ -211,7 +211,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/RemainingTerms/ColumnLattice` (186): The covolume of the lattice of columns
 - `New/Spanning/RemainingTerms/OneRealPlace` (651): The weight of Schur's test at one real place
 - `New/Spanning/RemainingTerms/SchurTest` (212): Schur's test: Cauchy–Schwarz and integration in stages
-- `New/Spanning/RemainingTerms/Discriminants` (528): Discriminants of lattices and sums over sublattices
+- `New/Spanning/RemainingTerms/Discriminants` (523): Discriminants of lattices and sums over sublattices
 - `New/Spanning/RemainingTerms/OrbitSize` (272): Near terms in the filling theorem: the bound for an orbit, the tail and the open-cell term
 - `New/Spanning/RemainingTerms/Data` (61): The data of a term and of a pair of terms
 - `New/Spanning/RemainingTerms/OrthogonalLifts` (354): Orthogonal lifts and the two isotropic lists of a link
@@ -246,7 +246,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/Frames/Lengths` (338): Sizes, lengths and balanced frames
 - `New/Spanning/Frames/TwoGauges` (307): Comparing the lengths at two points; minors and heads
 - `New/Spanning/Frames/Levels` (540): Place data, floor measures and depth
-- `New/Spanning/Frames/Correlations` (335): The scale, near points and partial correlations
+- `New/Spanning/Frames/Correlations` (327): The scale, near points and partial correlations
 - `New/Spanning/Frames/QuadricVolumes` (392): Volumes on quadrics and on sections
 - `New/Spanning/Frames/QuadricPlancherel` (295): Plancherel's formula on quadrics
 - `New/Spanning/Frames/Depth` (644): Depth
@@ -786,7 +786,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/GLn/SchurModule/SchurMatrix` (602): Schur matrices, the standard basis of ∇, its weights and the highest vector
 - `Lib/GLn/SchurModule/TensorModel` (192): The Weyl module inside the tensors of its diagram
 - `Lib/GLn/SchurModule/WeylKernel` (408): The Weyl kernel and its Gram matrix: the hook number bound, positivity, Schur's lemma
-- `Lib/GLn/SchurModule/GramMatrix` (404): Fock pairing, Hermitian norm and Cartan products for the Gram matrix of the Weyl kernel
+- `Lib/GLn/SchurModule/GramMatrix` (365): Fock pairing, Hermitian norm and Cartan products for the Gram matrix of the Weyl kernel
 - `Lib/GLn/SchurModule/LeadingRows` (320): Fillings whose columns begin with the leading rows
 - `Lib/GLn/SchurModule/SchurOrthogonality` (183): Algebraic representations of GL(n) on unitary groups: Schur orthogonality
 - `Lib/GLn/SchurModule/Polarisation` (197): Irreducibility under U(n)^Φ, polarisation and averaging of determinant polynomials
@@ -1164,7 +1164,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Weil/Construction/HeisenbergModel` (425): Heisenberg cocycles, vacua, the reproducing model and Schur's lemma
 - `Lib/Weil/Construction/WeilOperators` (541): Weil operators, orthogonal sums and transport of the reproducing model
 - `Lib/Weil/Construction/WeilData` (66): Splitting characters, Weil data, and the adelic Heisenberg cocycle and vacuum
-- `Lib/Weil/Construction/FiniteMultiplier` (581): Finite Heisenberg datum, its lattice vacuum and the finite multiplier
+- `Lib/Weil/Construction/FiniteMultiplier` (570): Finite Heisenberg datum, its lattice vacuum and the finite multiplier
 - `Lib/Weil/Construction/FiniteCocycle` (300): The finite cocycle as a finite Gauss sum, and its triviality
 - `Lib/Weil/Construction/AdelicRepresentation` (564): The adelic Weil representation on 𝒮(V) and its theta functional
 - `Lib/Weil/Construction/VacuumProjections` (594): Vacuum projections and the finite part of the Weil representation

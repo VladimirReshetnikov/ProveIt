@@ -222,17 +222,6 @@ theorem range_framePerpToX₀ (γ : S.G E) : (framePerpToX₀ γ).range = linked
   · obtain ⟨y, hy_perp, hy_X₀, hγy_z, h_link⟩ := exists_mem_isotropicPerp_comp_eq γ v
     exact ⟨⟨y, mem_framePerp.2 ⟨hy_perp, h_link.symm.trans hv, hγy_z⟩⟩, hy_X₀⟩
 
-/-- The map `y ↦ y₀` from `(A⁺_γ)^⊥` to `X₀` sends the form `S.ratGram` of the whole space to the
-standard hermitian product of `X₀`. -/
-theorem form_framePerpToX₀ (y y' : framePerp γ) :
-    star (framePerpToX₀ γ y) ⬝ᵥ framePerpToX₀ γ y' = star y.val ⬝ᵥ S.ratGram *ᵥ y'.val := by
-  obtain ⟨hy_perp, hy_z, -⟩ := mem_framePerp.1 y.2
-  obtain ⟨hy_dual, -⟩ := mem_isotropicPerp.1 hy_perp
-  obtain ⟨hy'_dual, -⟩ := mem_isotropicPerp.1 (mem_framePerp.1 y'.2).1
-  -- The product of `y` and `y'` is that of their middle blocks, and the `z_N`-part of `y` vanishes.
-  rw [ratGram_form_of_eStar_eq_zero hy_dual hy'_dual, dotProduct_ratMiddle_mulVec_eq_sum_sub, hy_z]
-  simp [framePerpToX₀_apply, dotProduct]
-
 /-- The space `I_γ = A ∩ γ A` is orthogonal to both frames. -/
 lemma commonIsotropic_le_framePerp (γ : S.G E) : commonIsotropic γ ≤ framePerp γ := by
   intro y hy
