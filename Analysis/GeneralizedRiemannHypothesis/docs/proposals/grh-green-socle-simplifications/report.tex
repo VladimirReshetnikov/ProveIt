@@ -1,0 +1,47 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\usepackage[margin=0.93in,top=0.93in,bottom=0.88in]{geometry}
+\usepackage{enumitem,fancyhdr,xcolor,titlesec,hyperref}
+\definecolor{ink}{HTML}{172B40}\definecolor{teal}{HTML}{116666}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={A shorter finite-field calculation in the theta-lift proof of Dirichlet GRH}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{ink}Dirichlet GRH\enspace /\enspace Proof simplifications}
+\fancyhead[R]{\small\sffamily\color{ink}28 November 2026}\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{15pt}
+\titleformat{\section}{\large\bfseries\sffamily\color{ink}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\sffamily\color{ink}}{\thesubsection}{.6em}{}
+\setlist{nosep,topsep=3pt}\setlength{\parskip}{3.5pt}\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2.5em}\raggedbottom
+\newcommand{\F}{\mathbb F}\newcommand{\C}{\mathbb C}\newcommand{\soc}{\operatorname{soc}}
+\newcommand{\GL}{\operatorname{GL}}\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\shasrc}{f05a07be3bda29ddd100931fdb4bb28aeeaaa52b}
+\newcommand{\source}[3]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/\shasrc/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1.lean\#L#2}{#3}}
+\newcommand{\propdir}{\href{https://github.com/VladimirReshetnikov/ProveIt/tree/\shasrc/Analysis/GeneralizedRiemannHypothesis/docs/proposals}{proposal directory}}
+\newcommand{\tight}[1]{{\small\ttfamily\detokenize{#1}}}
+\newtheorem{theorem}{Theorem}\newtheorem{corollary}[theorem]{Corollary}
+\begin{document}
+{\Large\sffamily\bfseries\color{ink}A shorter finite-field calculation in the\\[2pt]theta-lift proof of Dirichlet GRH\par}
+\vspace{5pt}
+{\large Green class functions from a single polynomial}\par
+\vspace{7pt}
+\textbf{Recommendation.} Replace the support and value calculations for Green's cuspidal class function by a weighted M\"obius sum on the simple submodules of a finite-field endomorphism. The sum factors. Its first derivative gives the class function on every similarity class, including non-semisimple classes. Evaluating on a single scalar class and counting flags then gives the exact degree of every squarefree label used in the proof. The current degree proof recovers a bound through an extra pairing with the identity indicator.
+
+Two independent substitutions address other parts of the argument. On the source side, a basis of arrays on the fibres of a level map gives the exact dimension of the ramified forms and saves a factor $4^f$ in their pointwise squared-size bound. In the theta calculus, the norm on a Weierstrass cubic replaces two interpolations by a single polynomial root count. It gives a finite test for the original integrality condition.
+
+\section{Where the replacements enter}
+The development credits Levent Alp\"oge with Claude. The five theorems in \source{Main}{1}{Main} use the half-plane nonvanishing statement \tight{New.grh}. Its arithmetic input bounds a smoothed prime remainder by comparing the size and the index of the same family of theta lifts. Theorem A supplies short integral source forms and bounds the cost of their images. Theorem B finds translates that span nearly all of the target. Theorem C bounds the corrected covolume from below, using a separate twist at each prime. Writing $m$ for the chain length, the source obtains
+\[
+      m\,\mathcal R\le 17 f a (\log b)^4 .
+\]
+The setup takes $m$ of order $\sqrt{x}$, and the analytic reduction uses the resulting bound to exclude zeros in the right half of the critical strip. See the \source{New/Reduction/MainInequality}{90}{covolume comparison} and the \href{https://github.com/VladimirReshetnikov/ProveIt/tree/\shasrc/Analysis/GeneralizedRiemannHypothesis/docs/guide}{mathematical guide}.
+
+The principal change concerns Theorem B. To bound the contribution of the discarded local types, the proof needs a lower bound on the coefficient at the identity of a projector. For a label with character $\Xi$ this coefficient is $|\Xi(1)|^2/|\GL_n(\F_q)|$. The exact degree formula below gives that lower bound. The linked \source{New/Spanning/MainTerm/BadTypes}{204}{local estimate} feeds the \source{New/Spanning/SecondMoment/SpanningTheorem}{244}{bad-type and near-isometry estimates}. Both signs and the normalization by the group order matter at this step.
+
+\textbf{Evidence.} The report proves the proposed replacements mathematically. The archive includes independently compilable Lean components, exact finite checks, and a source map. The source analysis is pinned to \href{https://github.com/VladimirReshetnikov/ProveIt/commit/\shasrc}{\texttt{f05a07be}}. Net source reduction and the full refactored GRH build remain unmeasured.
+
+\clearpage
+\input{green/green}
+\input{fibres/fibres}
+\input{cm/cm-section}
+\input{verification}
+\end{document}
