@@ -345,33 +345,6 @@ instance finite_u1_classGroup : Finite (unitary (𝔸 E) ⧸ rationalU1 ⊔ inte
   obtain ⟨y, hy⟩ := exists_mk_divStar_eq S q
   exact ⟨y, hy⟩
 
-/-- The class group of `U(1)` of tame level `∅`, the quotient of U(1)(𝔸) by its rational points and
-its points with integral finite part, has order dividing the class number of `E`. -/
-lemma card_u1_classGroup_dvd_classNumber :
-    Nat.card (unitary (𝔸 E) ⧸ rationalU1 ⊔ integralU1 (∅ : Finset (FinPlace E))) ∣
-      classNumber E := by
-  -- The map `g` induced by `y ↦ y / ȳ` from the finite ideles onto this quotient kills the
-  -- principal ideles and the ideles that are units at every place. These generate the kernel of
-  -- a map `c` to the ideal class group.
-  let N : Subgroup (unitary (𝔸 E)) := rationalU1 ⊔ integralU1 (∅ : Finset (FinPlace E))
-  let g : (𝔸f E)ˣ →* unitary (𝔸 E) ⧸ N := (mk' N).comp (divStar.1.comp finIdeleIncl)
-  have hg_surj : Function.Surjective g := exists_mk_divStar_eq ∅
-  obtain ⟨c, hc⟩ : ∃ c : (𝔸f E)ˣ →* ClassGroup (𝓞 E),
-      c.ker = principalIdele.range ⊔ idelesUnitOff ∅ := exists_idele_classGroup_hom
-  have h_ker : c.ker ≤ g.ker := by
-    rw [hc, sup_le_iff]
-    constructor
-    · rintro _ ⟨x, rfl⟩
-      exact (eq_one_iff _).2 (divStar_principalIdele_mem_sup ∅ x)
-    · intro y hy
-      exact (eq_one_iff _).2 (mem_sup_right (divStar_mem_integralU1_empty hy))
-  calc Nat.card (unitary (𝔸 E) ⧸ N)
-      = g.ker.index := (Nat.card_congr (quotientKerEquivOfSurjective g hg_surj).toEquiv).symm
-    _ ∣ c.ker.index := index_dvd_of_le h_ker
-    _ = Nat.card c.range := index_ker c
-    _ ∣ Nat.card (ClassGroup (𝓞 E)) := card_subgroup_dvd_card c.range
-    _ = classNumber E := Nat.card_eq_fintype_card
-
 end New
 
 end CharacterLevels
@@ -722,15 +695,6 @@ lemma finite_setOf_hasWeight (e : InfinitePlace E → ℤ)
   refine Finite.of_injective quot fun μ μ' h_eq ↦ ?_
   have h_mul : μ.val * ν⁻¹ = μ'.val * ν⁻¹ := congrArg (fun χ ↦ χ.val.fst) h_eq
   exact Subtype.ext (mul_right_cancel h_mul)
-
-/-- The values of a character of `U(1)(𝔸)` of weight 0 are roots of unity. -/
-lemma HasWeight.isOfFinOrder_apply (h : μ.HasWeight 0 ψ) (u : unitary (𝔸 E)) :
-    IsOfFinOrder (μ.val u : ℂ) := by
-  -- `μ` comes from a character of the finite class group of its level.
-  let S : Finset (FinPlace E) := h.finite_ramification.toFinset
-  obtain ⟨χ, hχ⟩ := exists_classGroup_char_eq_of_hasWeight_zero h (S := S) (by simp [S])
-  rw [← hχ u]
-  exact coeHom.isOfFinOrder (χ.isOfFinOrder (isOfFinOrder_of_finite _))
 
 /-- Let `μ` have weight `e` and tame part `ψ`, and let `u` in `U(1)(𝔸)` have archimedean part 1.
 There are `n > 0` and `γ` in `E` with `γ γ̄ = 1` such that (a) `uⁿ γ` is a unit at every finite

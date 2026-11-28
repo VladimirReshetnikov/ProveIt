@@ -461,7 +461,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Adelic/Adeles/StrongApproximation` (437): Standard character, self-duality, strong approximation and one-sided Poisson summation
 - `Lib/Adelic/Adeles/IdeleModulus` (311): The module of an idele, Haar measure scaling and the norm map on finite adeles
 - `Lib/Adelic/Adeles/LocalFactors` (254): Idelic generators of ideals, semilocal fields and tame local characters
-- `Lib/Adelic/Adeles/SemilocalProducts` (282): Products of completions at finite sets of places and approximation of adeles by elements of E
+- `Lib/Adelic/Adeles/SemilocalProducts` (280): Products of completions at finite sets of places and approximation of adeles by elements of E
 
 **AutomorphicForms**: Automorphic, cuspidal and algebraic forms
 
@@ -470,8 +470,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Adelic/AutomorphicForms/UnipotentRadical` (302): The mean along a unipotent radical vanishes; reduction in the radical
 - `Lib/Adelic/AutomorphicForms/Cuspidality` (613): Cuspidality bounds, unipotent reduction, rapid decay and finite dimension of forms
 - `Lib/Adelic/AutomorphicForms/SmoothAlgebraicForms` (278): Algebraic forms on definite unitary groups, their pairing and Harish-Chandra parameters
-- `Lib/Adelic/AutomorphicForms/AutomorphicAsAlgebraic` (248): Automorphic forms on standard definite spaces as algebraic forms
-- `Lib/Adelic/AutomorphicForms/HeckeEigenforms` (278): Algebraic modular forms: delta forms, unitary translation and spanning by Hecke eigenforms
+- `Lib/Adelic/AutomorphicForms/AutomorphicAsAlgebraic` (244): Automorphic forms on standard definite spaces as algebraic forms
+- `Lib/Adelic/AutomorphicForms/HeckeEigenforms` (261): Algebraic modular forms: delta forms, unitary translation and spanning by Hecke eigenforms
 - `Lib/Adelic/AutomorphicForms/BlockPeriods` (126): Periods of algebraic forms over a block subgroup as class sums via branching
 - `Lib/Adelic/AutomorphicForms/PAdicGauge` (505): The p-adic gauge of algebraic forms, class sums, and integral forms of a level
 
@@ -518,7 +518,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **Unitary**: Adelic unitary groups and hermitian spaces
 
-- `Lib/Adelic/Unitary/Defs` (291): Adelic unitary groups over a CM field: levels, hermitian spaces, lattices and mass
+- `Lib/Adelic/Unitary/Defs` (290): Adelic unitary groups over a CM field: levels, hermitian spaces, lattices and mass
 - `Lib/Adelic/Unitary/ComponentsAndBlockSums` (297): Components of unitary adelic points at places; sums and moves of hermitian spaces
 - `Lib/Adelic/Unitary/CongruenceLevels` (295): Principal levels and levels defined by reductions in the finite adelic unitary group
 - `Lib/Adelic/Unitary/GramMatrix` (71): The Gram matrix of a space is invertible and hermitian; group elements from isometries
@@ -529,7 +529,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `Lib/Adelic/Witt/WittTheorem` (461): Witt's theorem over fields and over Ô; quasi-reflections, Eichler maps, frames
 - `Lib/Adelic/Witt/SmoothWitt` (73): Smooth families of isometries that carry an isotropic vector to its neighbours
-- `Lib/Adelic/Witt/IwasawaDecomposition` (439): Maximal compact subgroup, splittings of isotropic frames and the Iwasawa decomposition
+- `Lib/Adelic/Witt/IwasawaDecomposition` (374): Maximal compact subgroup, splittings of isotropic frames and the Iwasawa decomposition
 
 ### Analytic: Analytic number theory
 
@@ -581,7 +581,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **Avatar**: ℓ-adic avatars of algebraic Hecke characters
 
-- `Lib/ClassField/Avatar/HeckeBaseChange` (263): Base change of U(1) and Hecke characters, their L-functions and parallel twists
+- `Lib/ClassField/Avatar/HeckeBaseChange` (258): Base change of U(1) and Hecke characters, their L-functions and parallel twists
 - `Lib/ClassField/Avatar/LocalGlobalCompatibility` (136): Local-global compatibility for the ℓ-adic avatar of an algebraic Hecke character
 
 **GaloisCohomology**: Continuous Galois cohomology
@@ -598,7 +598,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/ClassField/Global/AlbertBrauerHasseNoether` (472): Real place symbols, the second inequality and Albert–Brauer–Hasse–Noether
 - `Lib/ClassField/Global/ArtinReciprocity` (366): Artin's reciprocity law and the sign law. Its head has an overview of the theory.
 - `Lib/ClassField/Global/NormTheorems` (143): Surjectivity of the Artin map, Hasse's norm theorem and norm groups of cyclic extensions
-- `Lib/ClassField/Global/CMSplittingCharacters` (593): CM fields: complex conjugation, invariant ideles and splitting characters
+- `Lib/ClassField/Global/CMSplittingCharacters` (584): CM fields: complex conjugation, invariant ideles and splitting characters
 - `Lib/ClassField/Global/Chebotarev` (64): Chebotarev: Frobenii at primes of degree one in every nonempty open set
 - `Lib/ClassField/Global/ExistenceTheorem` (706): Kummer characters, power indices and the existence theorem for totally complex fields
 
@@ -606,17 +606,17 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `Lib/ClassField/GreenbergWiles/SelmerLevels` (403): Selmer cocycles, N-units, split places and the equivariant S-unit theorem
 - `Lib/ClassField/GreenbergWiles/SplitPrimeReciprocity` (670): Trivialised cocycles and power residue relations at split primes
-- `Lib/ClassField/GreenbergWiles/CocycleCounts` (539): Counts of trivialised Galois cocycles for projective modules and central scalars
+- `Lib/ClassField/GreenbergWiles/CocycleCounts` (528): Counts of trivialised Galois cocycles for projective modules and central scalars
 - `Lib/ClassField/GreenbergWiles/SelmerRelations` (343): Relations at split primes and their number (Greenberg–Wiles)
 - `Lib/ClassField/GreenbergWiles/Relations` (414): Relations at split primes
 - `Lib/ClassField/GreenbergWiles/RelationsModL` (319): Relations modulo ℓ
 
 **HeckeCharacter**: Hecke characters and characters of U(1)
 
-- `Lib/ClassField/HeckeCharacter/Basic` (513): Characters of U(1) of a CM field: existence, weights and conjugates
-- `Lib/ClassField/HeckeCharacter/AlgebraicValues` (291): Values of algebraic Hecke characters
+- `Lib/ClassField/HeckeCharacter/Basic` (486): Characters of U(1) of a CM field: existence, weights and conjugates
+- `Lib/ClassField/HeckeCharacter/AlgebraicValues` (287): Values of algebraic Hecke characters
 - `Lib/ClassField/HeckeCharacter/SplitTameCharacters` (230): Splitting character on U(1), characters tamely ramified at split places, theta integrals
-- `Lib/ClassField/HeckeCharacter/SplittingCharacters` (102): Splitting characters
+- `Lib/ClassField/HeckeCharacter/SplittingCharacters` (92): Splitting characters
 - `Lib/ClassField/HeckeCharacter/TameModulus` (222): Characters on determinants, local values and characters tame for a modulus
 
 **HeckeL**: Hecke L-functions
@@ -641,9 +641,9 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/ClassField/Places/GaloisDefs` (126): Vocabulary of Galois theory: places, decomposition, Frobenius elements and inertia
 - `Lib/ClassField/Places/ProfiniteGalois` (135): Profinite Galois groups: continuity, restriction maps and the Galois correspondence
 - `Lib/ClassField/Places/DecompositionCyclotomic` (199): Decomposition and inertia groups, and cyclotomic characters at Frobenii and inertia
-- `Lib/ClassField/Places/ValuationSubrings` (341): Valuation subrings over primes, primes from p-adic embeddings, and the efg formula
+- `Lib/ClassField/Places/ValuationSubrings` (337): Valuation subrings over primes, primes from p-adic embeddings, and the efg formula
 - `Lib/ClassField/Places/LocalFields` (445): Local fields: Frobenius, uniformisers, normalised valuation, extensions, unramified characters
-- `Lib/ClassField/Places/DecompositionCompletion` (497): Decomposition groups of places above p as Galois groups of local fields in ℚ̄_p
+- `Lib/ClassField/Places/DecompositionCompletion` (484): Decomposition groups of places above p as Galois groups of local fields in ℚ̄_p
 - `Lib/ClassField/Places/Ideles` (237): Finite ideles, principal ideles and the class group; finite index of open subgroups
 - `Lib/ClassField/Places/TameInertia` (269): Tame inertia, Frobenius on roots of unity over ℚ_p, the cyclotomic character, Weil pairs
 
