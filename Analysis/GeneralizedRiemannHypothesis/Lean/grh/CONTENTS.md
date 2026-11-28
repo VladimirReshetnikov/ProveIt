@@ -54,7 +54,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **The formal group and the exponential factor**
 
 - `New/Derivatives/FormalGroup/FrobeniusCongruence` (294): Frobenius congruence for `θ` and the coefficient of `z ^ (p - 1)` in `x`
-- `New/Derivatives/FormalGroup/Exponent` (517): The exponent on one curve
+- `New/Derivatives/FormalGroup/Exponent` (514): The exponent on one curve
 - `New/Derivatives/FormalGroup/Resolution` (127): Resolutions of the identity and power series in the compositions `y(μ_i z)`
 - `New/Derivatives/FormalGroup/ThetaProducts` (300): The normal form of theta products at non-split primes
 

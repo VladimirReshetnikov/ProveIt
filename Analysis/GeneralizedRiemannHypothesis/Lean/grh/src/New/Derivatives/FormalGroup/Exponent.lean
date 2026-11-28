@@ -643,15 +643,12 @@ lemma CMLattice.exists_eq_exponentSeries_dvd_sub_tsum_of_inert {ϖ : ℂ_[p]} {Y
     dvd_sub_smul_of_dvd_sub hΞ_congr hY_pow_congr
   refine ⟨Ξ, l, hΞ, ?_, ?_⟩
   · rwa [(hasSum_primePowerSeries_odd_mul_even hp_ne_two l).tsum_eq]
-  · -- The number `λ` is congruent to the coefficient of `z ^ (p + 1)` in `Ξ`.
-    have h_coeff : coeff (p + 1) P = 1 := by
-      simpa using coeff_primePowerSeries_odd_mul_even (R := valRingCp p) hp_ne_two odd_one 0
-    have h_unit : IsUnit (coeff (p + 1) Ξ) := by
+  · have h_unit : IsUnit (coeff (p + 1) Ξ) := by
       rw [isUnit_integer_iff_norm_eq_one, ← coeff_seriesToCp, hΞ]
       exact C.norm_coeff_exponentSeries_eq_one h_inert (ne_zero_of_norm_eq_rpow hϖ)
-    refine isUnit_of_piPrimeInt_dvd_sub (d := d) h_unit ?_
-    simpa only [map_sub, coeff_smul, h_coeff, smul_eq_mul, mul_one]
-      using C_dvd_iff_dvd_coeff.1 h_dvd (p + 1)
+    apply isUnit_of_mul_isUnit_left (y := coeff (p + 1) (Y ^ (p + 1)))
+    apply isUnit_of_piPrimeInt_dvd_sub (d := d) h_unit
+    simpa only [map_sub, coeff_smul, smul_eq_mul] using C_dvd_iff_dvd_coeff.1 hΞ_congr (p + 1)
 
 open scoped Classical in
 /-- The exponent modulo `π_p` at the ramified prime. Let `p = d`, so that `π_p = piPrimeInt d` is
