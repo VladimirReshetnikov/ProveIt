@@ -93,14 +93,6 @@ lemma New.exists_blockTriangular_orthonormalizer {k α : Type*} [Fintype k] [Dec
   change gramSchmidtNormed ℂ B j i = 0
   simp [gramSchmidtNormed, hz]
 
-/-- Gram–Schmidt for a positive definite matrix `G`: there is a lower triangular matrix `Γ` whose
-columns are orthonormal for `G`. -/
-lemma New.exists_lowerTriangular_conjTranspose_mul_mul_eq_one {m : ℕ}
-    {G : Matrix (Fin m) (Fin m) ℂ} (hG : G.PosDef) :
-    ∃ Γ : Matrix (Fin m) (Fin m) ℂ, (∀ a b : Fin m, a < b → Γ a b = 0) ∧ Γᴴ * G * Γ = 1 := by
-  obtain ⟨b, htri, hb⟩ := New.exists_blockTriangular_orthonormalizer OrderDual.toDual hG
-  exact ⟨b.val, fun a b hab ↦ htri hab, hb⟩
-
 end PosSemidefDet
 
 /-!
