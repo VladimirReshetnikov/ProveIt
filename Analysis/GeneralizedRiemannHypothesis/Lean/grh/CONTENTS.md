@@ -98,7 +98,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/UpperBound/Objects/Rows` (541): Spaces Y_j and W_j, the forms on them, and the target parameter
 - `New/UpperBound/Objects/RowChain` (290): The chain of theta lifts ι_μ along the spaces Y_j: level, character and 𝖦-equivariance
 - `New/UpperBound/Objects/PoincareMap` (157): The Poincaré map
-- `New/UpperBound/Objects/CharactersAtLevel` (92): Characters of the lifts of the chain above the level N
+- `New/UpperBound/Objects/CharactersAtLevel` (84): Characters of the lifts of the chain above the level N
 
 **The seesaw identity**
 
@@ -144,7 +144,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/UpperBound/ElementaryDivisors/TwistingData` (238): Frobenius cycles, the twisted action of GL_k(W), depth and defect
 - `New/UpperBound/ElementaryDivisors/RootLemma` (655): Gauss filtrations, Stepanov's count and the root lemma
 - `New/UpperBound/ElementaryDivisors/InvariantAverage` (606): An average on polynomials in the entries of a matrix
-- `New/UpperBound/ElementaryDivisors/Edges` (445): Edges, halfway lattices and duality
+- `New/UpperBound/ElementaryDivisors/Edges` (412): Edges, halfway lattices and duality
 - `New/UpperBound/ElementaryDivisors/Depth` (481): Few forms have only deep translates
 - `New/UpperBound/ElementaryDivisors/FrobeniusFactors` (516): The substitution by Frobenius powers of generic matrices; weight and defect
 - `New/UpperBound/ElementaryDivisors/AveragingMap` (365): Averaging: removing the terms of large defect in all Levi translates at once
@@ -190,15 +190,15 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/Unfolding/Packing` (367): Class cutoffs and counting frames in boxes
 - `New/Spanning/Unfolding/CutoffIntegral` (480): The Bessel kernel and the integral of a class cutoff over the real unipotent group
 - `New/Spanning/Unfolding/AmplitudeSums` (631): Sums of amplitudes over blocks
-- `New/Spanning/Unfolding/Climbing` (772): Residue lifts, lattice charts and common flag vectors: which filling terms contribute
-- `New/Spanning/Unfolding/ReducedGroups` (404): The finite groups `Ū`, `H̄` and `R̄`
-- `New/Spanning/Unfolding/TermStructure` (555): The structure of a term
+- `New/Spanning/Unfolding/Climbing` (746): Residue lifts, lattice charts and common flag vectors: which filling terms contribute
+- `New/Spanning/Unfolding/ReducedGroups` (397): The finite groups `Ū`, `H̄` and `R̄`
+- `New/Spanning/Unfolding/TermStructure` (533): The structure of a term
 - `New/Spanning/Unfolding/SquareExpansion` (474): The expansion of the squares and the second moment near the Bessel subgroup
 - `New/Spanning/Unfolding/MomentBounds` (376): The second moment over the whole group
 - `New/Spanning/Unfolding/Moments` (725): The second moments of the operators `P* s P`, and good forms
-- `New/Spanning/Unfolding/PoincareSeries` (643): Poincaré series of fitting spaces, unfolding, Petersson products and source form coordinates
+- `New/Spanning/Unfolding/PoincareSeries` (633): Poincaré series of fitting spaces, unfolding, Petersson products and source form coordinates
 - `New/Spanning/Unfolding/BesselFormula` (249): The Bessel function as an integral over `R(F_∞)`
-- `New/Spanning/Unfolding/FrameMass` (192): Masses of spheres and of frames
+- `New/Spanning/Unfolding/FrameMass` (175): Masses of spheres and of frames
 - `New/Spanning/Unfolding/FillingAdmissible` (520): Filling data for admissible data: fit to Y₀, Bessel bounds, standing hypotheses
 - `New/Spanning/Unfolding/SeriesPeriod` (503): The Poincaré map as a Poincaré series of the Bessel function
 
@@ -211,7 +211,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/RemainingTerms/ColumnLattice` (186): The covolume of the lattice of columns
 - `New/Spanning/RemainingTerms/OneRealPlace` (651): The weight of Schur's test at one real place
 - `New/Spanning/RemainingTerms/SchurTest` (212): Schur's test: Cauchy–Schwarz and integration in stages
-- `New/Spanning/RemainingTerms/Discriminants` (537): Discriminants of lattices and sums over sublattices
+- `New/Spanning/RemainingTerms/Discriminants` (528): Discriminants of lattices and sums over sublattices
 - `New/Spanning/RemainingTerms/OrbitSize` (272): Near terms in the filling theorem: the bound for an orbit, the tail and the open-cell term
 - `New/Spanning/RemainingTerms/Data` (61): The data of a term and of a pair of terms
 - `New/Spanning/RemainingTerms/OrthogonalLifts` (354): Orthogonal lifts and the two isotropic lists of a link
@@ -250,11 +250,11 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/Frames/QuadricVolumes` (392): Volumes on quadrics and on sections
 - `New/Spanning/Frames/QuadricPlancherel` (295): Plancherel's formula on quadrics
 - `New/Spanning/Frames/Depth` (644): Depth
-- `New/Spanning/Frames/Densities` (458): The densities as integrals over pairs of frames
+- `New/Spanning/Frames/Densities` (445): The densities as integrals over pairs of frames
 - `New/Spanning/Frames/OneFrame` (552): One frame
 - `New/Spanning/Frames/Gains` (777): Two frames: separation and the gains at one position
 - `New/Spanning/Frames/Shells` (192): The sum over the shells
-- `New/Spanning/Frames/RealPlaceGauge` (840): Floor measures at the complex place: Haar measure, place datum and gauge
+- `New/Spanning/Frames/RealPlaceGauge` (837): Floor measures at the complex place: Haar measure, place datum and gauge
 - `New/Spanning/Frames/RealShells` (528): Cut Bessel functions at ℂ: integration of the local estimates over shells
 - `New/Spanning/Frames/RealBandLimits` (540): The normalized cell integral Ξ and the local bounds at ℂ for cut Bessel functions
 - `New/Spanning/Frames/StandardLevel` (712): Place data and gauges at a finite place from the lattice of integral vectors
@@ -297,10 +297,10 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `New/Determinant/Chain/SquareLaw` (291): The finite square law for theta lifts: special data, matched functions and Fourier form
 - `New/Determinant/Chain/TriangleNorms` (179): Gram forms of chains in triangles
-- `New/Determinant/Chain/Moduli` (236): Ratios of Hecke values and heights of functions of the twist
+- `New/Determinant/Chain/Moduli` (231): Ratios of Hecke values and heights of functions of the twist
 - `New/Determinant/Chain/TriangleLifts` (387): Theta lifts as a triangle of arrows: spaces, lifts, descents and the first lift
 - `New/Determinant/Chain/ChainNorms` (587): Norms along the chain of theta lifts and injectivity of ι_ϑ
-- `New/Determinant/Chain/NormOfChain` (201): The volume of ι on the target forms as a product of volumes of theta lifts
+- `New/Determinant/Chain/NormOfChain` (197): The volume of ι on the target forms as a product of volumes of theta lifts
 
 **Auxiliary forms**
 
@@ -529,7 +529,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `Lib/Adelic/Witt/WittTheorem` (461): Witt's theorem over fields and over Ô; quasi-reflections, Eichler maps, frames
 - `Lib/Adelic/Witt/SmoothWitt` (73): Smooth families of isometries that carry an isotropic vector to its neighbours
-- `Lib/Adelic/Witt/IwasawaDecomposition` (374): Maximal compact subgroup, splittings of isotropic frames and the Iwasawa decomposition
+- `Lib/Adelic/Witt/IwasawaDecomposition` (342): Maximal compact subgroup, splittings of isotropic frames and the Iwasawa decomposition
 
 ### Analytic: Analytic number theory
 
@@ -613,7 +613,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **HeckeCharacter**: Hecke characters and characters of U(1)
 
-- `Lib/ClassField/HeckeCharacter/Basic` (486): Characters of U(1) of a CM field: existence, weights and conjugates
+- `Lib/ClassField/HeckeCharacter/Basic` (476): Characters of U(1) of a CM field: existence, weights and conjugates
 - `Lib/ClassField/HeckeCharacter/AlgebraicValues` (287): Values of algebraic Hecke characters
 - `Lib/ClassField/HeckeCharacter/SplitTameCharacters` (230): Splitting character on U(1), characters tamely ramified at split places, theta integrals
 - `Lib/ClassField/HeckeCharacter/SplittingCharacters` (92): Splitting characters
@@ -786,7 +786,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/GLn/SchurModule/SchurMatrix` (602): Schur matrices, the standard basis of ∇, its weights and the highest vector
 - `Lib/GLn/SchurModule/TensorModel` (192): The Weyl module inside the tensors of its diagram
 - `Lib/GLn/SchurModule/WeylKernel` (408): The Weyl kernel and its Gram matrix: the hook number bound, positivity, Schur's lemma
-- `Lib/GLn/SchurModule/GramMatrix` (433): Fock pairing, Hermitian norm and Cartan products for the Gram matrix of the Weyl kernel
+- `Lib/GLn/SchurModule/GramMatrix` (404): Fock pairing, Hermitian norm and Cartan products for the Gram matrix of the Weyl kernel
 - `Lib/GLn/SchurModule/LeadingRows` (320): Fillings whose columns begin with the leading rows
 - `Lib/GLn/SchurModule/SchurOrthogonality` (183): Algebraic representations of GL(n) on unitary groups: Schur orthogonality
 - `Lib/GLn/SchurModule/Polarisation` (197): Irreducibility under U(n)^Φ, polarisation and averaging of determinant polynomials
@@ -1164,7 +1164,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Weil/Construction/HeisenbergModel` (425): Heisenberg cocycles, vacua, the reproducing model and Schur's lemma
 - `Lib/Weil/Construction/WeilOperators` (541): Weil operators, orthogonal sums and transport of the reproducing model
 - `Lib/Weil/Construction/WeilData` (66): Splitting characters, Weil data, and the adelic Heisenberg cocycle and vacuum
-- `Lib/Weil/Construction/FiniteMultiplier` (600): Finite Heisenberg datum, its lattice vacuum and the finite multiplier
+- `Lib/Weil/Construction/FiniteMultiplier` (581): Finite Heisenberg datum, its lattice vacuum and the finite multiplier
 - `Lib/Weil/Construction/FiniteCocycle` (300): The finite cocycle as a finite Gauss sum, and its triviality
 - `Lib/Weil/Construction/AdelicRepresentation` (564): The adelic Weil representation on 𝒮(V) and its theta functional
 - `Lib/Weil/Construction/VacuumProjections` (594): Vacuum projections and the finite part of the Weil representation
@@ -1179,7 +1179,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Weil/DualPair/Kronecker` (25): The action x ↦ hxg⁻¹ on matrices as a map of unitary groups
 - `Lib/Weil/DualPair/Defs` (362): Hom(S,T), the Weil representation and theta kernel of a pair, and data modulo an ideal
 - `Lib/Weil/DualPair/ShortIsotropicVectors` (406): Short isotropic vectors and means of theta functionals over isotropic subspaces
-- `Lib/Weil/DualPair/WeilAction` (439): Laws of the Weil action of a pair: translations, real points, levels, rational maps
+- `Lib/Weil/DualPair/WeilAction` (421): Laws of the Weil action of a pair: translations, real points, levels, rational maps
 - `Lib/Weil/DualPair/FiniteAction` (297): Weil representation of unitary pairs: finite action, sums, negation and change of point
 - `Lib/Weil/DualPair/MixedModel` (274): Mixed models and zero terms of a pair with one split space: Levi and radical laws
 - `Lib/Weil/DualPair/ThetaLiftConvergence` (334): Growth of theta kernels and convergence of theta lifts
@@ -1217,7 +1217,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Weil/Periods/PointLattice` (286): The lattice of a finite point of a graded space
 - `Lib/Weil/Periods/GradedLattice` (220): Iwasawa decomposition for the flag of the grades
 - `Lib/Weil/Periods/LatticeBounds` (130): Finitely many orbits of lattices satisfy the bounds
-- `Lib/Weil/Periods/StringPowers` (179): The string of a graded space as the powers `𝔢 ^ i`
+- `Lib/Weil/Periods/StringPowers` (174): The string of a graded space as the powers `𝔢 ^ i`
 - `Lib/Weil/Periods/BesselIntegral` (557): Integrals over the Bessel subgroup and the orbits surviving unipotent twists
 - `Lib/Weil/Periods/Equivariant` (252): The character `ψ_U` and the function `𝒲_φ`
 - `Lib/Weil/Periods/ConstantTerm` (565): Constant terms of Weil functions along maps of positive degree

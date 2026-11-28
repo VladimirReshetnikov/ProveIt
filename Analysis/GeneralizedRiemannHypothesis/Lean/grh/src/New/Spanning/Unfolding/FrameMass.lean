@@ -108,28 +108,6 @@ lemma unitSphereMass_pos (l : ℕ) (v : D.Φ) : 0 < D.unitSphereMass l v := by
 lemma frameMass_pos (v : D.Φ) : 0 < D.frameMass v :=
   mul_pos (pow_pos (mod_cast D.N_prime.pos) _) (prod_pos fun _ _ ↦ D.unitSphereMass_pos _ v)
 
-/-- For `l ≤ r` and every infinite place `v`, the number `sph_l` satisfies `sph_l⁻¹ ≤ x ^ (18 l)`.
-For `l ≥ 1` it is the mass of the unit sphere of `ℂ ^ l`; for `l = 0` the formula that defines it
-gives `|ϖ|_v ^ (1 / 2)`, with `ϖ` the generator of the different. -/
-lemma inv_unitSphereMass_le_pow {l : ℕ} (hl_le : l ≤ D.r) (v : D.Φ) :
-    (D.unitSphereMass l v)⁻¹ ≤ D.x ^ (18 * l) := by
-  -- With `w = |ϖ|_v` we have `w ^ (l - 1 / 2) ≤ w ^ l`, `(l - 1)! ≤ r ^ l` and `w r ≤ x ^ 18`.
-  have hw_one : 1 ≤ v (P.deltaE D.towerExp).val := D.le_of_hasLogBound
-  have hw_upper : v (P.deltaE D.towerExp).val * D.r ≤ D.x ^ 18 := D.le_of_hasLogBound
-  rw [unitSphereMass, inv_div]
-  set w : ℝ := v (P.deltaE D.towerExp).val
-  have h_rpow : w ^ (l - 1 / 2 : ℝ) ≤ w ^ l :=
-    (rpow_le_rpow_of_exponent_le hw_one (by linarith)).trans_eq (rpow_natCast w l)
-  have h_factorial : ((l - 1).factorial : ℝ) ≤ D.r ^ l := mod_cast
-    (Nat.factorial_le (l.sub_le 1)).trans (l.factorial_le_pow.trans (Nat.pow_le_pow_left hl_le l))
-  calc w ^ (l - 1 / 2 : ℝ) * (l - 1).factorial / (2 * π) ^ l
-      ≤ w ^ (l - 1 / 2 : ℝ) * (l - 1).factorial :=
-        div_le_self (by positivity) (one_le_pow₀ (by linarith [two_le_pi]))
-    _ ≤ w ^ l * D.r ^ l := by gcongr
-    _ = (w * D.r) ^ l := (mul_pow w D.r l).symm
-    _ ≤ (D.x ^ 18) ^ l := by gcongr
-    _ = D.x ^ (18 * l) := (pow_mul D.x 18 l).symm
-
 /-- The rank `r` of the data equals `k + (2 ϱ + 1)`, where `k` is the smaller rank of the data and
 `ϱ` the number of hyperbolic planes. -/
 lemma r_eq_k_add_two_mul_varrho_add_one : D.r = D.k + (2 * D.ϱ + 1) := by

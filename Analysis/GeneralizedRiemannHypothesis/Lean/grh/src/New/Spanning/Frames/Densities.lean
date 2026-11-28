@@ -225,24 +225,6 @@ theorem PlaceData.IsCut.isNear_of_ne_zero (hk : F.IsCut W) (h : W x ≠ 0) : F.I
   obtain ⟨u, hu, hu_box⟩ : ∃ u ∈ T.besselU, u * x ∈ F.boxSet := hk.exists_mul_mem_box h
   exact ⟨u, mem_partialUnitriangularGroup_of_mem_besselU hu, hu_box⟩
 
-/-- Let `W` be a cut Bessel function for the place datum `F`. If the orbital integral J(γ) = ∫
-W(y) ⊗ W(γ⁻¹y)^* dμ(y) is not zero, then all leading minors of the matrix of the products h(f_a, γ
-f_b) of the frame vectors (`T.frameGram γ`) have size `9 * 𝔰.n`, that is lie in the set
-`Γ.ofSize (9 * 𝔰.n)`, in every gauge `Γ` for `F`. -/
-theorem Gauge.leadingMinor_mem_ofSize_of_besselOrbitalIntegral_ne_zero (Γ : Gauge F)
-    {W : T.G → EuclideanSpace ℂ I} (hW : F.IsCut W) {μ : Measure T.G} {γ : T.G}
-    (hγ : besselOrbitalIntegral μ W γ ≠ 0) (j : Fin (𝔰.n + 1)) :
-    leadingMinor (T.frameGram (γ : Matrix 𝔰.BesselIndex 𝔰.BesselIndex A)) j ∈
-      Γ.ofSize (9 * 𝔰.n) := by
-  obtain ⟨y, hy, hγy⟩ : ∃ y : T.G, W y ≠ 0 ∧ W (γ⁻¹ * y) ≠ 0 := by
-    by_contra! h_zero
-    refine hγ (PiLp.ext fun i ↦ integral_eq_zero_of_ae (.of_forall fun y ↦ ?_))
-    by_cases hy : W y = 0
-    · simp only [hy, PiLp.zero_apply, zero_mul, Pi.zero_apply]
-    · simp only [h_zero y hy, PiLp.zero_apply, map_zero, mul_zero, Pi.zero_apply]
-  exact Γ.leadingMinor_mem_ofSize_of_isNear (hW.isNear_of_ne_zero hy) (hW.isNear_of_ne_zero hγy)
-    le_rfl
-
 /-- Let W be a cut Bessel function and |ω| ≤ 1 everywhere. For every floor `j : ℕ`, all sequences of
 units `p q : ℕ → Aˣ` and every point x of the group, the L¹ norm 𝖥_j(x; ω) of the form integrand at
 x is at most the majorant `F.formMajorant j p q W x`. -/

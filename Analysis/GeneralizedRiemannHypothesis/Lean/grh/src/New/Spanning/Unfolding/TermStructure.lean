@@ -256,20 +256,6 @@ theorem ker_framePerpToX₀ (γ : S.G E) :
     _ ↔ (⟨y, hy⟩ : framePerp γ) ∈ (commonIsotropic γ).submoduleOf (framePerp γ) := by
       simp [h_ker, Submodule.submoduleOf]
 
-/-- A vector `y` of `framePerp γ = (A⁺_γ)^⊥` is isotropic for the form `S.ratGram` if and only if it
-lies in `commonIsotropic γ = A ∩ γ A`, where `A = ⟨e_1, …, e_ϱ⟩`. -/
-lemma form_self_eq_zero_iff_mem_commonIsotropic (hy : y ∈ framePerp γ) :
-    star y ⬝ᵥ S.ratGram *ᵥ y = 0 ↔ y ∈ commonIsotropic γ := by
-  have h_ker : framePerpToX₀ γ ⟨y, hy⟩ = 0 ↔ y ∈ commonIsotropic γ := by
-    simp [← LinearMap.mem_ker, ker_framePerpToX₀, Submodule.submoduleOf]
-  rw [← h_ker, ← form_framePerpToX₀ ⟨y, hy⟩ ⟨y, hy⟩]
-  refine ⟨fun h_norm ↦ ?_, fun h ↦ by rw [h, dotProduct_zero]⟩
-  -- The form of `X₀ ⊥ E z⁺` has no nonzero isotropic vector, hence neither has that of `X₀`.
-  have h_zero : (framePerpToX₀ γ ⟨y, hy⟩ ⊕ᵥ 0 : 𝔰.MiddleIndex → E) = 0 :=
-    eq_zero_of_positiveGram_form_eq_zero (S := S)
-      (by rw [dotProduct_positiveGram_mulVec_eq_sum_add]; simpa [dotProduct] using h_norm)
-  exact funext fun i ↦ congrFun h_zero (inl i)
-
 omit [CMType E] in
 /-- The space `M A`, spanned by `M e_1, …, M e_ϱ`, lies in `M A⁺`, the span of the columns of
 `frameImage M`, which are the images under `M` of the frame `e_1, …, e_ϱ, z`. -/
@@ -619,26 +605,6 @@ lemma HasCellRank.isLeast_normOnePairOccursFrom {j : Fin (𝔰.ϱ + 2)} (h_rank 
   have hx'_above (b : Fin (𝔰.ϱ + 1)) (hb : j.val ≤ b.val) : x' b = 0 :=
     (h_above b (Fin.lt_def.2 (hij.trans_le hb))).right
   exact h_minor (leadingMinor_eq_zero_of_mulVec_eq_zero hx'_ne h_products hx'_above)
-
-/-- Let `E` contain a primitive root of unity of order `5040`. Let `S.CharsAgree γ` hold: the
-character `unipotentChar` takes the same value at `u` and at `γ⁻¹ u γ` for every rational `u` in
-`U₀ ∩ γ U₀ γ⁻¹`. Let `j` be least with `NormOnePairOccursFrom j γ`: for one `ζ` with `ζ ζ̄ = 1`, at
-every index from `j` on, the flags of the frame `e_1, …, e_ϱ, z_N` and of its image under `γ` share
-a vector with leading coefficients `ζ` and `1`. Then `flagSpan 1 j`, the span of the first `j` frame
-vectors, meets `colSpan (frameImage γ)`, the span of the image of the frame under `γ`, only in
-`0`. -/
-lemma CharsAgree.disjoint_flagSpan_one {j : Fin (𝔰.ϱ + 2)} [HasPrimitiveRoot5040 E]
-    (h_agree : S.CharsAgree γ) (h_least : IsLeast {i : ℕ | NormOnePairOccursFrom i γ} j.val) :
-    Disjoint (flagSpan 1 j)
-      (colSpan (frameImage (γ : Matrix 𝔰.BesselIndex 𝔰.BesselIndex E))) := by
-  refine Submodule.disjoint_def.2 fun w hw hw' ↦ ?_
-  obtain ⟨x, hx, rfl⟩ := mem_flagSpan.1 hw
-  obtain ⟨x', hx' : frameImage γ *ᵥ x' = frameImage 1 *ᵥ x⟩ := hw'
-  by_contra h_ne
-  have hx_ne : x ≠ 0 := fun h ↦ h_ne (by rw [h, mulVec_zero])
-  obtain ⟨l, hl, hxl : x l ≠ 0, -⟩ := h_agree.exists_coords_ne_zero_of_common_vector h_least
-    hx'.symm hx_ne
-  exact hxl (hx l hl)
 
 /-- Let `E` contain a primitive root of unity of order `5040`. Let `γ` satisfy `S.CharsAgree γ`: the
 character `unipotentChar` takes the same value at `u` and at `γ⁻¹uγ` for every rational `u` in

@@ -66,14 +66,6 @@ lemma _root_.New.normDet_sq_eq_pow_mul_det [Module.Finite ℂ U] (u : U →ₗ[�
 `j` for the twist ϑ^j, restricted to the good forms on U(W_j) (`New.Data.goodLift`). -/
 def liftDeterminant (ϑ : D.MFoldTwist) (j : ℕ) : ℂ := ((D.goodLift (ϑ.pow j) j).normDet : ℂ) ^ 2
 
-/-- For `1 ≤ j ≤ m` and every tame character `ϑ`, the volume `det(u* u) = u.normDet ^ 2` is
-positive, where `u` is the lift from `W_j` for `ϑ`, restricted to the good forms: the lift is
-injective. -/
-theorem normDet_goodLift_sq_pos (ϑ : D.TameChar) (j : D.LiftIndex) :
-    0 < (D.goodLift ϑ j).normDet ^ 2 := by
-  rw [sq_pos_iff, Ne, normDet_eq_zero_iff_ker_ne_bot, not_not, ker_eq_bot]
-  exact (D.singleLift_injective ϑ).comp (Submodule.injective_subtype _)
-
 /-- The map ι_ϑ (`New.Data.lowerChainAtLevel`) restricted to the target forms, that is to the good
 forms on Y₀. It takes values in the algebraic forms on Y_m whose weight has `columnsY` columns of
 each height and last entry `lastEntry m`, and whose level is given by `lastResidueLevel` (trivial at

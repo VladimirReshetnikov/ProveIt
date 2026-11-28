@@ -164,14 +164,6 @@ lemma form_stringPower (i l : Fin s) :
 of grade `0`. -/
 def middlePower : ι → E := Y.stringPower (s / 2)
 
-/-- For a string of odd length `s = 2 * n + 1`, the vector `z_N` is the string vector with number
-`n`. -/
-lemma middlePower_eq_single (n : Fin s) (hn : 2 * n.val + 1 = s) :
-    Y.middlePower = Pi.single (Y.indexEquiv (.inr n)) 1 := by
-  have h_coeff : Y.powerCoeff n = Y.genericConst.val ^ (0 : ℤ) :=
-    Y.powerCoeff_of_lt (by omega) (by omega)
-  rw [middlePower, show s / 2 = n by omega, stringPower_eq_single, h_coeff, zpow_zero]
-
 /-- For a grading `Y` of `V` as `X ⊕ J_s` whose string has odd length `s = 2 * n + 1`, the vector
 `z_N = 𝔢 ^ n` (`Y.middlePower`, the multiple of the middle string vector of grade `0`) has norm `-N`
 under the hermitian form `V.J`. -/

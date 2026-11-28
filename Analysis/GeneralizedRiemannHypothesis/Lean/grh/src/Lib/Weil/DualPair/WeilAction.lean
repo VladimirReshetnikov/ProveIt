@@ -397,29 +397,6 @@ lemma Fock.realVac_mulVec_of_mem_blockDiagAlg {ι : Type} [Fintype ι] [Decidabl
   rw [mul_one] at h_unitary
   rw [realVac, realVac, star_mulVec, dotProduct_mulVec, vecMul_vecMul, h_unitary, vecMul_one]
 
-/-- An element `k` of the maximal compact subgroup (unitary matrices at the infinite places,
-integral at the finite places) preserves the vacuum function. -/
-lemma vacuumFn_mulVec_of_mem_maxCompact {E : Type} [Field E] [CMType E]
-    [WeilData E] {k : G E s} (hk : k ∈ maxCompact E s) (x : n → 𝔸 E) :
-    vacuumFn (k.adeleMatrix *ᵥ x) = vacuumFn x := by
-  -- In real and finite coordinates the vacuum is a Gaussian times the finite vacuum.
-  obtain ⟨h_real, h_fin⟩ : (∀ w ∈ Set.univ, k.1 w ∈ maxCompactU s) ∧ k.2 ∈ stdLevel E n := hk
-  obtain ⟨⟨y, z⟩, rfl⟩ := (adelicSum E s).equiv.surjective x
-  have h_block : (blockU k.1).val.val ∈ blockDiagAlg (realSigns E s) := by
-    refine mem_blockDiagAlg.2 fun ⟨w, i⟩ ⟨w', j⟩ h_sign ↦ ?_
-    have h_zero : (k.1 w).val.val i j = 0 :=
-      mem_blockDiagAlg.1 (mem_maxCompactU.1 (h_real w (Set.mem_univ w))) i j h_sign
-    simp [blockDiagonal_apply, h_zero]
-  have h_lattice : k.2.val.val *ᵥ z ∈ stdLattice E n ↔ z ∈ stdLattice E n := by
-    refine ⟨fun hz ↦ ?_, IsIntMatrix.mulVec (mem_stdLevel.1 h_fin)⟩
-    have h_inv : k.2⁻¹.val.val *ᵥ k.2.val.val *ᵥ z ∈ stdLattice E n :=
-      IsIntMatrix.mulVec (mem_stdLevel.1 (inv_mem h_fin)) hz
-    simpa using h_inv
-  rw [adeleMatrix_mulVec_adelicSum, (adelicSum E s).vac_equiv, (adelicSum E s).vac_equiv,
-    realVac_mulVec_of_mem_blockDiagAlg h_block]
-  -- The finite vacuum depends only on membership in the lattice.
-  rw [stdLattice.finVac, stdLattice.finVac, stdLattice.star_mulVec_dotProduct_mulVec, h_lattice]
-
 /-- Let `u = diag(γ, z)` be a block diagonal isometry of the form with signs `ε`, with `γ` on the
 positive and `z` on the negative coordinates. The real Weil representation of `u` acts on the Fock
 vector `polyVector ε P` of a polynomial `P` by `det z⁻¹` times the substitution

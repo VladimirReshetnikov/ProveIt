@@ -500,17 +500,6 @@ def reducedImageBesselHEquiv : S.reducedImage besselH ≃*
   mulEquivOfKerEq S.toReducedImageBesselH_surjective S.reduceLatticeStabilizerH_surjective
     S.ker_toReducedImageBesselH
 
-/-- Let `k` be an integral element of the unitary group of `X₀` whose image `S.inclHFin k` preserves
-the lattice. The isomorphism `S.reducedImageBesselHEquiv` sends the reduction of `S.inclHFin k` to
-the family of the reductions of `k` at the chosen places. -/
-lemma reducedImageBesselHEquiv_reduction_inclHFin (k : stdLevel E 𝔰.κ)
-    (hk : S.inclHFin k ∈ S.latticeStabilizer) (p : Σ i : Fin 2, S.chosenPlaces i) :
-    S.reducedImageBesselHEquiv
-        ⟨S.reduction ⟨S.inclHFin k, hk⟩, S.reduction_inclHFin_mem_reducedImage_besselH hk⟩ p =
-      stdLevel.reduceAt (p.2 : FinPlace E) k :=
-  congrFun (mulEquivOfKerEq_apply S.toReducedImageBesselH_surjective
-    S.reduceLatticeStabilizerH_surjective S.ker_toReducedImageBesselH ⟨k, hk⟩) p
-
 /-- An element of the stabiliser of the lattice lies in the principal congruence subgroup
 `S.principalLevel` if and only if it reduces to `1` at all chosen places. -/
 lemma coe_mem_principalLevel_iff_reduction_eq_one {k : S.latticeStabilizer} :

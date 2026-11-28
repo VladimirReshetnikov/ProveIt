@@ -186,24 +186,6 @@ lemma mulVec_frameImage_one_mulVec {R : Type*} [CommRing R]
   rw [mulVec_mulVec]
   exact congrArg (fun N ↦ N *ᵥ x) (mul_inclMatrix g 𝔰.besselFrame)
 
-/-- Let `besselH` be the fixer of all basis vectors outside `𝔰.κ`, a copy of the unitary group of
-X₀. Its reduction to the residue fields, `S.reducedImage besselH`, fixes every nonzero vector `d` of
-the span of the frame f = (e₁,…,e_ϱ,z), taken modulo a chosen place `w` or modulo its conjugate.
-That is, `S.reducedImage besselH` lies in `S.vectorFixer w d`. -/
-lemma reducedImage_besselH_le_vectorFixer {i : Fin 2} (w : S.chosenPlaces i)
-    (d : S.FrameVector w) : S.reducedImage besselH ≤ S.vectorFixer w d := by
-  rintro _ ⟨k, hk, rfl⟩
-  -- The columns of `k` at the frame are those of `1`, and this passes to the residue field.
-  have h_frame (a : 𝔰.BesselIndex) (b : Fin (𝔰.ϱ + 1)) :
-      (k : S.GFin).val a (𝔰.besselFrame b) = if a = 𝔰.besselFrame b then 1 else 0 := by
-    simpa [one_apply] using congrFun₂ (frameImage_mul_of_mem_agreeWithOneOn hk 1) a b
-  have h_action : frameImage (S.actionAt (S.reduction k) (⟨i, w⟩, d.1)) = frameImage 1 := by
-    rw [actionAt, ← intGL_map_reduceAboveM]
-    ext a b
-    by_cases h_eq : a = 𝔰.besselFrame b <;> simp [intGL.map_apply, h_frame, h_eq, one_apply,
-      ← Submonoid.one_def, ← ZeroMemClass.zero_def]
-  rw [mem_vectorFixer, mulVec_frameImage_one_mulVec, h_action]
-
 /-- The element `s` meets at the place `p` of `E` above `M`: modulo `p`, the span of the frame and
 its image under `s` share a nonzero vector. -/
 def MeetsAt (s : S.ResidueGL) (p : (Σ i : Fin 2, S.chosenPlaces i) × Bool) : Prop :=
@@ -806,25 +788,6 @@ lemma CharsAgree.mul_star_ne_zero_of_isTopIndex (h_agree : S.CharsAgree γ) {x y
   · exact mul_ne_zero hxj (star_ne_zero.2 hxj)
   · rw [h_agree.mul_star_eq_of_isTopIndex hxy h_top]
     exact mul_ne_zero hyj (star_ne_zero.2 hyj)
-
-/-- Suppose `S.CharsAgree γ`: the unipotent character takes equal values at `u` and `γ⁻¹ u γ` for
-every rational `u` in `𝖴 ∩ γ 𝖴 γ⁻¹`. Let a nonzero vector have coordinates `x` in the frame
-`f = (e₁,…,e_ϱ,z)` (`frameImage 1`) and `y` in `γ f` (`frameImage γ`), with top index `j`. Then for
-every `l ≥ j` some such common vector has top index `l` and the coefficients `x j`, `y j` at `l`. -/
-lemma CharsAgree.exists_isTopIndex_apply_eq (h_agree : S.CharsAgree γ) {x y : Fin (𝔰.ϱ + 1) → E}
-    {j l : Fin (𝔰.ϱ + 1)} (hxy : frameImage 1 *ᵥ x = frameImage γ *ᵥ y) (hx : x ≠ 0)
-    (h_top : IsTopIndex x y j) (hjl : j ≤ l) :
-    ∃ x' y' : Fin (𝔰.ϱ + 1) → E,
-      frameImage 1 *ᵥ x' = frameImage γ *ᵥ y' ∧
-      IsTopIndex x' y' l ∧
-      x' l = x j ∧
-      y' l = y j := by
-  obtain ⟨x', y', hxy', hx', hy', h_above⟩ : PairOccursAt γ (x j) (y j) l :=
-    h_agree.pairOccursAt_mono ⟨x, y, hxy, rfl, rfl, h_top.1⟩ hjl
-  have h_not_both : x' l ≠ 0 ∨ y' l ≠ 0 := by
-    rw [hx', hy']
-    exact h_top.ne_zero_or_ne_zero hx
-  exact ⟨x', y', hxy', isTopIndex_of_ne_zero h_above h_not_both, hx', hy'⟩
 
 end New.Filling
 

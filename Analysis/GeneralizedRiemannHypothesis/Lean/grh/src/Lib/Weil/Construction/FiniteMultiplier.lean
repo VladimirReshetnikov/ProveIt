@@ -950,31 +950,6 @@ lemma finMultiplier_inv (g : Gf E ι) : finMultiplier g⁻¹ = conj (finMultipli
   have h_inv : g⁻¹.val = star g.val := Units.ext (U.inv_val_eq_conjTranspose g)
   rw [finMultiplier, h_inv, glMultiplier_star, finMultiplier]
 
-variable {E : Type*} [Field E] [NumberField E] [IsCMField E] in
-/-- Let `γ` be in the group `New.Gf E ι` of unitary `ι × ι` matrices over the finite adeles of the
-CM field `E` and let `y` saturate `γ` over integral matrices. At every finite place `w` the
-valuation of `det γ * det y` is that of the conjugate of `det y`: the elementary divisors of
-`γ⁻¹ = γ*` are the conjugates of those of `γ`. -/
-lemma IsSaturating.v_det_mul_v_det (γ : Gf E ι) {y : GL ι (𝔸f E)}
-    (hy : IsSaturating (Ô E).matrix γ.val y) (w : FinPlace E) :
-    v (γ.val.val.det w) * v (y.val.det w) = v (y.val.det (star w)) := by
-  obtain ⟨k, hk, k', hk', d, hγ⟩ := exists_eq_mul_diagGL_mul γ.val
-  have h_mem {x : GL ι (𝔸f E)} (hx : x ∈ intGL ι (Ô E)) : star x ∈ intGL ι (Ô E) :=
-    mem_intGL.2 ⟨fun i j ↦ star_mem_Ô ((mem_intGL.1 hx).1 j i),
-      fun i j ↦ star_mem_Ô ((mem_intGL.1 hx).2 j i)⟩
-  have h_inv : γ.val⁻¹ = star k' * diagGL (star d) * star k := by
-    have h_star : γ.val⁻¹ = star γ.val := Units.ext (U.inv_val_eq_conjTranspose γ)
-    have h_diag : star (diagGL d) = diagGL (star d) := Units.ext (diagonal_conjTranspose _)
-    rw [h_star, hγ, star_mul, star_mul, h_diag, mul_assoc]
-  -- As `y` saturates `γ`, the product `γ * y` saturates `γ⁻¹`.
-  have hy_inv : IsSaturating (Ô E).matrix (star k' * diagGL (star d) * star k) (γ.val * y) := by
-    simpa only [h_inv] using hy.inv
-  have hy_diag : IsSaturating (Ô E).matrix (k * diagGL d * k') y := by rwa [← hγ]
-  calc v (γ.val.val.det w) * v (y.val.det w) = v ((γ.val * y).val.det w) := by simp
-    _ = ∏ i : ι, (max 1 (v ((star (d i)).val w)))⁻¹ := hy_inv.v_det_eq_prod (h_mem hk') (h_mem hk) w
-    _ = ∏ i : ι, (max 1 (v ((d i).val (star w))))⁻¹ := by simp only [Units.coe_star, v_star_apply]
-    _ = v (y.val.det (star w)) := (hy_diag.v_det_eq_prod hk hk' (star w)).symm
-
 /-- The multiplier is `1` on the stabiliser `stdLevel E ι` of the standard lattice. -/
 lemma finMultiplier_eq_one_of_mem {k : Gf E ι} (hk : k ∈ stdLevel E ι) : finMultiplier k = 1 := by
   have h_sat : IsSaturating (Ô E).matrix k.val 1 := .of_mem (mem_stdLevel.1 hk)
