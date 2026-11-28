@@ -1,0 +1,148 @@
+Independent audit of the characteristic-polynomial filter replacement
+===================================================================
+
+Pinned source: a4a5474ef487d8c8e0bcb317ca10bdb3161f9ef3.
+Scope: mathematical review and textual consumer/nonduplication audit.
+No new Lean theorem was compiled by this reviewer.
+
+1. Exact source contract
+------------------------
+src/Lib/General/LinearAlgebra/Eigenvalues.lean:489
+New.exists_eigenvector_of_trace_mul_eq.
+
+The source has commuting A:J->End_C(V) and B:I'->End_C(V'), matching
+k:I->J,j:I->I', distinguished D=A_b,D'=B_i, theta:I->C, and s:End(V').
+There is a set Q of pairs containing (D,D') and closed under multiplication
+by (A_{k(a)},B_{j(a)}); on Q, tr(t_2 s)=c tr(t_1), c != 0.
+The trace of D on U=intersection_a Gen(A_{k(a)},theta_a) is nonzero.
+The output is a nonzero common eigenvector v in im D' whose eigencharacter
+extends theta and obeys Theta(a)=Theta(a') whenever s B_a=B_a' s.
+
+2. Direct filter mechanism
+---------------------------
+For any finite-dimensional complex T and lambda, factor
+  charpoly(T)=(X-lambda)^m q(X), q(lambda)!=0,
+and put p_{T,lambda}=q/q(lambda).
+Then p(lambda)=1 and Cayley--Hamilton puts im p(T) inside Gen(T,lambda).
+On that generalized eigenspace p(T)-1 is nilpotent (divisible by T-lambda).
+There is no need to make p an idempotent, to construct Bezout/CRT polynomials,
+or to decompose the space into all joint primary blocks.
+
+Take T_a=A_{k(a)} direct-sum B_{j(a)} on V direct-sum V'. A finite subset F
+stabilizes the intersection of all its desired generalized eigenspaces;
+the finite subset must be chosen on V direct-sum V', not on V alone.
+The product of the above filters produces operators P on V and P' on V'
+whose ranges lie in the required joint theta spaces.
+
+Weighted trace preservation requires only a one-factor calculation:
+on U, (p_a(A_{k(a)})-1)C is nilpotent for any C commuting with A_{k(a)},
+so tr(p_a(A_{k(a)})C)=tr(C). Apply this with C=D times earlier filters.
+Thus tr(PD)=tr(D|U)!=0. This avoids a separate theorem that P-1 is nilpotent.
+The Q trace identity extends by linearity to these finite polynomial words,
+so tr(P'D's)=c tr(PD)!=0.
+
+For every actual twist relation define Delta=B_a-B_a'. If C commutes with
+the B family, then
+  tr(Delta C s)=tr(C s B_a)-tr(B_a' C s)=0.
+For the zero filter e_Delta=p_{Delta,0}, e_Delta-1 is divisible by X;
+hence tr(e_Delta(Delta) C s)=tr(C s).
+A finite selection of these zero filters stabilizes the intersection of
+all Gen(Delta,0). Their product E preserves the nonzero twisted trace.
+The operator f=E P' D' is consequently nonzero and commutes with every B_a.
+Take a common eigenvector in im f. Its image lies in all required generalized
+eigenspaces; an ordinary eigenvector can have only the corresponding
+eigenvalue there. Finally im f is contained in im D', by commutativity.
+
+3. Edge cases and assumptions
+------------------------------
+* If lambda is not an eigenvalue, m=0 and q=charpoly(T); the filter is zero.
+  This is consistent, and nonzero source trace rules out a zero final filter.
+* If T has only eigenvalue lambda, q=1, and the filter is the identity.
+* Empty finite index sets yield identity products.
+* No invertibility or diagonalizability of s is needed.
+* No integrality assertion is made about the filter coefficients. Complex
+  denominators are harmless for this existence-only source contract.
+* p(T) need not be a projection. Example: T=J_2(1) direct-sum J_2(2),
+  lambda=1 gives p(X)=(X-2)^2; on J_2(1) it is I-2N and on J_2(2) it is zero.
+* The new proof retains common-eigenvector existence for a commuting family
+  on a nonzero invariant finite-dimensional subspace. It removes the
+  additional generalized-eigenvector construction on a space of operator pairs.
+
+4. External consumers and deletion boundaries
+----------------------------------------------
+Textual scan of every src/*.lean file, excluding Eigenvalues.lean:
+
+trace_restrict_ne_zero (298):
+  Lib/GaloisRep/Main/OddRank.lean:289
+  Lib/GaloisRep/BaseChange/IwahoriEigenforms.lean:817
+apply_mem_inf_iInf_maxGenEigenspace_of_commute_restrict (376):
+  Lib/GaloisRep/BaseChange/PrimeDegreeTransfer.lean:814
+exists_eigenvector_of_trace_identity (587):
+  Lib/GaloisRep/BaseChange/PrimeDegreeTransfer.lean:826
+  plus descriptive comment there734.
+
+No external textual occurrences for these declarations in the section:
+  eq_zero_of_pow_apply_eq_zero_of_mem_maxGenEigenspace (313)
+  trace_mul_mul_eq_of_mul_eq_mul (319)
+  exists_pow_sub_smul_mul_eq_zero_of_commute (327)
+  exists_eigenvector_mem_range_of_commute (353)
+  apply_mem_iInf_maxGenEigenspace_of_commute (367)
+  trace_restrict_iInf_maxGenEigenspace_ne_zero (392)
+  traceIdentityMultipliers (415)
+  mk_mul_mem_traceIdentityMultipliers (437)
+  zero_sub_mul_mem_traceIdentityMultipliers (452)
+  exists_eigenvector_and_forall_eigenvalue_eq (470)
+  exists_eigenvector_of_trace_mul_eq (489).
+
+Some no-external-use declarations remain useful internally: common eigenvector
+in range353, stability367, and restriction trace392. Preserve the public
+wrapper587 and external helper298/376. The whole287--615 section is329 physical
+lines of candidate rewrite territory, not329 removable lines. The actual
+multiplier-specific core plus current main proof occupies about200 gross
+lines before adding filter helpers. Net line savings require integration.
+
+5. Nonduplication
+------------------
+All17 current proposal mechanisms, their documented future directions, and
+recorded retired alternatives are catalogued in proposal_audit.txt.
+No inspected proposal uses characteristic-polynomial cofactor filters,
+finite-intersection compression of twist differences, or this eigenvalue
+transfer contract. This is a local architectural novelty relative to that
+repository proposal set, not a claim that characteristic-polynomial filters
+or cyclic trace identities are new mathematics.
+
+Closest superficially similar prior mechanisms:
+* edge_hecke_simplification/report.tex70--146: integral orbit traces of
+  symmetric tensor coefficient operators construct an invariant average.
+  It also uses cyclicity, but targets integral divisibility and a completely
+  different operator contract; no twisted-eigencharacter transfer.
+* grh_simplification/notes/rejected_shortcuts.md: traces+Newton identities
+  proposed in place of Amitsur and rejected for factorial denominators.
+  That problem is charpoly coefficient membership in an arbitrary integral
+  subalgebra, whereas these filters work over C and transfer existence.
+* grh_finite_grids/report.tex: polynomial coordinate specialization and
+  nonvanishing, not spectral filtering or trace transfer.
+* rh-simplifications/spanning.tex and shorter-theta-lift-proof §8:
+  positive covariance/orthogonal projections in spanning rank estimates,
+  not the present generalized-eigenspace filters.
+
+6. Other routes inspected and not recommended
+----------------------------------------------
+An intrinsic group-algebra hyperplane kernel projector can bound regular
+representation codimension by a union bound: number of hyperplanes divided
+by order of the pointwise hyperplane stabilizer is approximately1/q.
+This could replace a polynomial-root-exclusion count, but BadTypes.lean is
+only274 lines. Eliminating labels would require extending local Galois
+attachment beyond squarefree inertia, not yet proved here; no claim of a
+substantial simplification should be made on that basis.
+
+The tempting Amitsur replacement by nonarchimedean trace boundedness is not
+valid for the exact contract. The required coefficient membership is in an
+arbitrary nonsaturated subalgebra of polynomial families, not merely in its
+integral closure or a pointwise valuation ring. Current Amitsur is already
+a short nilpotent-parameter determinant argument.
+
+RealPlaceGauge.lean's orthogonal projection singular-integral estimate can
+be expressed as one Euclidean-ball beta integral, but the necessary new
+radial-integral infrastructure would likely erase modest local line savings.
+No substantial new claim is made there.
