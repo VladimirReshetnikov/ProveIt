@@ -84,7 +84,7 @@ theorem gate_zero : Γ ⊢[PRAAx] monus one (monus two (zero : PTm n)) ≐ zero 
 theorem inJT_zero (p q α γ β : PTm n) (h : Γ ⊢[PRAAx] q ≐ zero) : Γ ⊢[PRAAx] inJT p q α γ β ≐ zero := by
   have e : Γ ⊢[PRAAx] monus (q * γ) (p * β) ≐ zero :=
     (congrMonus (mul_eq_zero_of_left h) (.eqRefl _)).eqTrans (zero_monus _)
-  exact (congrMul (.eqRefl _) ((sg_congr e).eqTrans sg_zero)).eqTrans (mul_zero _)
+  exact mul_eq_zero_of_right ((sg_congr e).eqTrans sg_zero)
 
 theorem shift_zero_hyp {q M : PTm n} (h : Γ ⊢[PRAAx] q ≐ zero) :
     (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] Syn.shift q ≐ zero := by

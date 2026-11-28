@@ -139,12 +139,12 @@ theorem of_viol {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
 
 theorem viol_of {m : PTm n} (h : Γ ⊢[PRAAx] dvd m (pw (A (succ m)) m)) :
     Γ ⊢[PRAAx] sg m * sg (rem (pw (A (succ m)) m) m) ≐ zero :=
-  (congrMul (.eqRefl _) ((congrSg h).eqTrans sg_zero)).eqTrans (mul_zero _)
+  mul_eq_zero_of_right ((congrSg h).eqTrans sg_zero)
 
 theorem sm_step {K : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF vB) K zero ≐ zero) :
     Γ ⊢[PRAAx] sg K * sg (rem (pw (A (succ K)) K) K) ≐ zero := by
   refine .orE (zero_or_succ K) ?_ ?_
-  · exact (congrMul ((congrSg Prf.hyp0).eqTrans sg_zero) (.eqRefl _)).eqTrans (zero_mul _)
+  · exact mul_eq_zero_of_left ((congrSg Prf.hyp0).eqTrans sg_zero)
   · refine .orE (zero_or_succ (pred K)) ?_ ?_
     · -- `K = 1`.
       have e1 : ((pred K ≐ zero) :: (K ≐ succ (pred K)) :: Γ) ⊢[PRAAx] K ≐ one :=

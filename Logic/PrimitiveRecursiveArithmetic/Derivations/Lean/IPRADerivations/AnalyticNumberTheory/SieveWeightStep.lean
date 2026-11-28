@@ -97,7 +97,7 @@ theorem main_pt {p D r P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp : Γ 
   have hrz : Γ ⊢[PRAAx] le r (sndT (sndT P)) := (succ_monus_succ _ _).eqSymm.eqTrans hr
   refine .orE (zero_or_succ r) ?_ ?_
   · have s0 : ((r ≐ zero) :: Γ) ⊢[PRAAx] sg r ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    exact zero_le_of ((congrMul (.eqRefl _) (zero_mul_l (zero_mul_l s0 _) _)).eqTrans (mul_zero _))
+    exact zero_le_of (mul_eq_zero_of_right (zero_mul_l (zero_mul_l s0 _) _))
   · refine .orE (eq_or_ne (rem r (D * p)) zero) ?_ ?_
     · let C : List (Fm PTm n) := (rem r (D * p) ≐ zero) :: (r ≐ succ (pred r)) :: Γ
       have hr1 : C ⊢[PRAAx] r ≐ succ (pred r) := Prf.hyp1

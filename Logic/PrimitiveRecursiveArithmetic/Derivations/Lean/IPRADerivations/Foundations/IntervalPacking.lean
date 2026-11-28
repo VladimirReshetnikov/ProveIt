@@ -83,11 +83,11 @@ theorem pt_zero {c A' A act' act w : PTm n}
     Γ ⊢[PRAAx] sg (cnt A' (A' + sg act' * w) c) * sg (cnt A (A + sg act * w) c) ≐ zero := by
   refine (congrMul (cnt_bit _ _ _) (cnt_bit _ _ _)).eqTrans ?_
   refine .orE (sg_bit (Γ := Γ) (cnt A' (A' + sg act' * w) c)) ?_ ?_
-  · exact (congrMul ((cnt_bit _ _ _).eqSymm.eqTrans Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)
+  · exact mul_eq_zero_of_left ((cnt_bit _ _ _).eqSymm.eqTrans Prf.hyp0)
   · let Δ : List (Fm PTm n) := (sg (cnt A' (A' + sg act' * w) c) ≐ one) :: Γ
     have c1 : Δ ⊢[PRAAx] cnt A' (A' + sg act' * w) c ≐ one := (cnt_bit _ _ _).eqSymm.eqTrans Prf.hyp0
     refine .orE (sg_bit (Γ := Δ) (cnt A (A + sg act * w) c)) ?_ ?_
-    · exact (congrMul (.eqRefl _) ((cnt_bit _ _ _).eqSymm.eqTrans Prf.hyp0)).eqTrans (mul_zero _)
+    · exact mul_eq_zero_of_right ((cnt_bit _ _ _).eqSymm.eqTrans Prf.hyp0)
     · let Δ' : List (Fm PTm n) := (sg (cnt A (A + sg act * w) c) ≐ one) :: Δ
       have c2 : Δ' ⊢[PRAAx] cnt A (A + sg act * w) c ≐ one := (cnt_bit _ _ _).eqSymm.eqTrans Prf.hyp0
       have f1 := cnt_one (c1.wk : Δ' ⊢[PRAAx] _ ≐ one)

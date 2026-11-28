@@ -170,7 +170,7 @@ theorem guarded_sum_eqb_zero {x a b : PTm n}
     (ha : (x ≐ succ (pred x)) :: Γ ⊢[PRAAx] a ≐ succ (pred a)) :
     Γ ⊢[PRAAx] sg x * eqb (a + b) (zero * zero) ≐ zero := by
   refine .orE (zero_or_succ x) ?_ ?_
-  · exact (congrMul ((congrSg Prf.hyp0).eqTrans sg_zero) (.eqRefl _)).eqTrans (zero_mul _)
+  · exact mul_eq_zero_of_left ((congrSg Prf.hyp0).eqTrans sg_zero)
   · have hne : (x ≐ succ (pred x)) :: Γ ⊢[PRAAx] neg (a + b ≐ zero * zero) :=
       .impI (succ_ne_zero' _ (ha.wk.eqSymm.eqTrans (add_eq_zero_left (Prf.hyp0.eqTrans (mul_zero _)))))
     exact mul_eq_zero_of_right (eqb_of_ne hne)

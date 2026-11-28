@@ -51,7 +51,7 @@ theorem lowP_succ (i Z : PTm n) :
   refine .orE (zero_or_succ Z) ?_ ?_
   · have m0 : ((Z ≐ zero) :: Γ) ⊢[PRAAx] monus Z (succ i) ≐ zero :=
       (congrMonus Prf.hyp0 (.eqRefl _)).eqTrans (zero_monus _)
-    exact zero_le_of ((congrMul (.eqRefl _) ((congrSg m0).eqTrans sg_zero)).eqTrans (mul_zero _))
+    exact zero_le_of (mul_eq_zero_of_right ((congrSg m0).eqTrans sg_zero))
   · have m1 : ((Z ≐ succ (pred Z)) :: Γ) ⊢[PRAAx] monus Z (succ i) ≐ monus (pred Z) i :=
       (congrMonus Prf.hyp0 (.eqRefl _)).eqTrans (succ_monus_succ _ _)
     have e : ((Z ≐ succ (pred Z)) :: Γ) ⊢[PRAAx] sg (succ i) * sg (monus Z (succ i)) ≐ sg (monus (pred Z) i) :=

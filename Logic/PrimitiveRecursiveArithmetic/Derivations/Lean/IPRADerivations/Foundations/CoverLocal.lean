@@ -39,7 +39,7 @@ theorem cnt_below {lo hi c : PTm n} (h : Γ ⊢[PRAAx] lt c lo) : Γ ⊢[PRAAx] 
 
 /-- `hi ≤ c` gives `[lo ≤ c][c < hi] = 0`. -/
 theorem cnt_above {lo hi c : PTm n} (h : Γ ⊢[PRAAx] le hi c) : Γ ⊢[PRAAx] cnt lo hi c ≐ zero :=
-  (congrMul (.eqRefl _) ((congrSg' h).eqTrans sg_zero)).eqTrans (mul_zero _)
+  mul_eq_zero_of_right ((congrSg' h).eqTrans sg_zero)
 
 /-- A member that is empty or inside `[L, H)` does not meet a cell outside `[L, H)`. -/
 theorem cnt_out {lo hi c L H : PTm n}

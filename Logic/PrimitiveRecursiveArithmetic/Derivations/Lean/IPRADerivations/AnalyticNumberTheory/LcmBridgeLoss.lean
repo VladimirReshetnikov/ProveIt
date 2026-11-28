@@ -50,7 +50,7 @@ theorem inst2_uB (i P : PTm n) : inst2 uB i P = isP i * quo (LD P) (ex i P) := b
 
 theorem u_zero {i P : PTm n} (h : Γ ⊢[PRAAx] isP i ≐ zero) (c : PTm n) :
     Γ ⊢[PRAAx] c * (isP i * quo (LD P) (ex i P)) ≐ zero :=
-  (congrMul (.eqRefl _) (mul_eq_zero_of_left h)).eqTrans (mul_zero _)
+  mul_eq_zero_of_right (mul_eq_zero_of_left h)
 
 /-- `P u_i ≤ L²`. -/
 theorem uA (i P : PTm n) : Γ ⊢[PRAAx] le (P * (isP i * quo (LD P) (ex i P))) (LD P) := by

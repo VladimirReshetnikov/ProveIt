@@ -227,7 +227,7 @@ theorem pp_pt {p m d : PTm n} (hp : Γ ⊢[PRAAx] Primes.prime p) (hm : Γ ⊢[P
   · let C : List (Fm PTm n) := neg (pw p (val p d) ≐ d) :: Γ
     have hne : C ⊢[PRAAx] neg (pw p (val p d) ≐ d) := Prf.hyp0
     have l : C ⊢[PRAAx] eqb (rem m d) zero * ppI p d ≐ zero :=
-      (congrMul (.eqRefl _) (mul_eq_zero_of_right (eqb_of_ne hne))).eqTrans (mul_zero _)
+      mul_eq_zero_of_right (mul_eq_zero_of_right (eqb_of_ne hne))
     have hne' : (C.map Fm.shift) ⊢[PRAAx] neg (pw (Syn.shift p) (val (Syn.shift p) (Syn.shift d)) ≐ Syn.shift d) := by
       simpa [Fm.shift, Syn.shift] using hne.shift
     have r : C ⊢[PRAAx] ap2 (sumF kB) (val p m) (pairT p d) ≐ zero := by

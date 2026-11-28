@@ -132,7 +132,7 @@ theorem lw_pw {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a �
       (congrMul (.eqRefl _) (congrInst2 w (.eqRefl _) (snd_pair _ _))))).eqSymm)
   refine .orE (Valuation.isP_01 (var 0)) ?_ ?_
   · exact (zero_mul_l (zero_mul_l Prf.hyp0 _) _).eqTrans
-      ((congrMul (.eqRefl _) (mul_eq_zero_of_right (zero_mul_l Prf.hyp0 _))).eqTrans (mul_zero _)).eqSymm
+      (mul_eq_zero_of_right (mul_eq_zero_of_right (zero_mul_l Prf.hyp0 _))).eqSymm
   · refine (congrMul (congrMul (.eqRefl _) (val_pw_prime (Valuation.prime_of_isP Prf.hyp0) hp'.wk.wk _)) (.eqRefl _)).eqTrans ?_
     ipra_ring
 
@@ -173,7 +173,7 @@ theorem twist {m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     refine .orE (zero_or_succ (var 0)) ?_ ?_
     · have s0 : ((var 0 ≐ zero) :: Δ0) ⊢[PRAAx] sg (var 0) ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
       exact (zero_mul_l (zero_mul_l s0 _) _).eqTrans
-        ((congrMul (.eqRefl _) (zero_mul_l (zero_mul_l s0 _) _)).eqTrans (mul_zero _)).eqSymm
+        (mul_eq_zero_of_right (zero_mul_l (zero_mul_l s0 _) _)).eqSymm
     · refine .orE (eq_or_ne (rem (Syn.shift m) (var 0)) zero) ?_ ?_
       · let C : List (Fm PTm (n + 1)) :=
           (rem (Syn.shift m) (var 0) ≐ zero) :: (var 0 ≐ succ (pred (var 0))) :: Δ0

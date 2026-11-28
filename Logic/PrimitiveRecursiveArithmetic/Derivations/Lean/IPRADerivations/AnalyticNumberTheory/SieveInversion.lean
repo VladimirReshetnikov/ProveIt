@@ -141,7 +141,7 @@ theorem cut (a : PTm 2) {r Z s : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r))
   refine sum_ext (cvB hS a) (fun Δ d hsub hl => ?_) hrZ
   rw [shift_pairT]
   refine (cv_at hS a d _ _).eqTrans ?_
-  exact zero_mul_l ((congrMul (.eqRefl _) (eqb_rem_big (hr'.weaken hsub) hl)).eqTrans (mul_zero _)) _
+  exact zero_mul_l (mul_eq_zero_of_right (eqb_rem_big (hr'.weaken hsub) hl)) _
 
 /-! ## The double sum -/
 

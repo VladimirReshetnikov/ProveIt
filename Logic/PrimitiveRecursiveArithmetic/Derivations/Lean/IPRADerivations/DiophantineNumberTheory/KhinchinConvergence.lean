@@ -260,7 +260,7 @@ theorem point_bound {q x : PTm n} (hC : Γ ⊢[PRAAx] le one (Syn.subst ![pS x] 
     refine .orE (gate_cases (Γ := Γ) C (pS x) q) ?_ ?_
     · have h0 : ((gate C (pS x) q ≐ zero) :: Γ) ⊢[PRAAx]
           succ q * (gate C (pS x) q * (two * (Syn.subst ![q] Ψ * cof q x))) ≐ zero :=
-        (congrMul (.eqRefl _) (mul_eq_zero_of_left Prf.hyp0)).eqTrans (mul_zero _)
+        mul_eq_zero_of_right (mul_eq_zero_of_left Prf.hyp0)
       exact le_congr h0.eqSymm (.eqRefl _) (zero_le _)
     · let Δ : List (Fm PTm n) := (gate C (pS x) q ≐ one ⋏ le (Syn.subst ![pS x] C) q) :: Γ
       have h1 : Δ ⊢[PRAAx] gate C (pS x) q ≐ one := Prf.andE₁ Prf.hyp0

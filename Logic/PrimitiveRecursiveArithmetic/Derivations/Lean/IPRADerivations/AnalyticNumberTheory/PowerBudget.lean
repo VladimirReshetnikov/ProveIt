@@ -158,7 +158,7 @@ theorem mask_budget {N y X : PTm n} (hu : Γ ⊢[PRAAx] BudgetBelow u N y X) :
   · let Θ : List (Fm PTm (n + 1)) := le (Syn.shift N) (var 0) :: Γ.map Fm.shift
     have hle : Θ ⊢[PRAAx] monus (Syn.shift N) (var 0) ≐ zero := Prf.hyp0
     have e : Θ ⊢[PRAAx] inst2 (maskB u) (var 0) (pairT (Syn.shift N) (Syn.shift y)) ≐ zero :=
-      hm.wk.eqTrans ((congrMul (.eqRefl _) ((congrSg hle).eqTrans sg_zero)).eqTrans (mul_zero _))
+      hm.wk.eqTrans (mul_eq_zero_of_right ((congrSg hle).eqTrans sg_zero))
     have z : Θ ⊢[PRAAx] succ (var 0) * inst2 (maskB u) (var 0) (pairT (Syn.shift N) (Syn.shift y)) ≐ zero :=
       mul_eq_zero_of_right e
     exact le_congr z.eqSymm (.eqRefl _) (by ipra_le 𝔞 (Syn.shift X))

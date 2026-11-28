@@ -192,7 +192,7 @@ theorem term_twist {q b d h : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hd : Γ ⊢[
     refine .orE (eqb_cases (Γ := C) (gcd (pw (d * succ e) h) q) one) ?_ ?_
     · have z : ((eqb (gcd (pw (d * succ e) h) q) one ≐ zero) :: C) ⊢[PRAAx]
           eqb (gcd (pw (d * succ e) h) q) one ≐ zero := Prf.hyp0
-      exact (congrMul (.eqRefl _) (mul_eq_zero_of_left z)).eqTrans (mul_zero _)
+      exact mul_eq_zero_of_right (mul_eq_zero_of_left z)
     · let C' : List (Fm PTm n) := (eqb (gcd (pw (d * succ e) h) q) one ≐ one) :: C
       have g : C' ⊢[PRAAx] gcd (pw d h * pw (succ e) h) q ≐ one :=
         (congrGcd pm.wk.wk.eqSymm (.eqRefl _)).eqTrans (eq_of_eqb Prf.hyp0)

@@ -151,7 +151,7 @@ theorem cnt_pt {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm : Γ
     refine .orE (eqb_cases (Γ := C) a (gcd d m)) ?_ ?_
     · let C' : List (Fm PTm n) := (eqb a (gcd d m) ≐ zero) :: C
       have hr : C' ⊢[PRAAx] eqb (rem (m * N) d) zero * (eqb a (gcd d m) * eqb b (quo d (gcd d m))) ≐ zero :=
-        (congrMul (.eqRefl _) (mul_eq_zero_of_left Prf.hyp0)).eqTrans (mul_zero _)
+        mul_eq_zero_of_right (mul_eq_zero_of_left Prf.hyp0)
       refine zero_case (fun _ hx => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx)) hr ?_
       have u := uniq (Δ := Pass :: C') (fun _ hx => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx)) Prf.hyp0
       exact (eqb_of_eq u.1).eqSymm.eqTrans Prf.hyp1
@@ -159,7 +159,7 @@ theorem cnt_pt {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm : Γ
       refine .orE (eqb_cases (Γ := C') b (quo d (gcd d m))) ?_ ?_
       · let C'' : List (Fm PTm n) := (eqb b (quo d (gcd d m)) ≐ zero) :: C'
         have hr : C'' ⊢[PRAAx] eqb (rem (m * N) d) zero * (eqb a (gcd d m) * eqb b (quo d (gcd d m))) ≐ zero :=
-          (congrMul (.eqRefl _) (mul_eq_zero_of_right Prf.hyp0)).eqTrans (mul_zero _)
+          mul_eq_zero_of_right (mul_eq_zero_of_right Prf.hyp0)
         refine zero_case (fun _ hx => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx))) hr ?_
         have u := uniq (Δ := Pass :: C'')
           (fun _ hx => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx))) Prf.hyp0

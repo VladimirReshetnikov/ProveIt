@@ -41,7 +41,7 @@ theorem gt_zero {a F d : PTm n} (h : Γ ⊢[PRAAx] d ≐ zero) : Γ ⊢[PRAAx] g
   zero_mul_l ((congrSg h).eqTrans sg_zero) _
 
 theorem gt_ndvd {a F d : PTm n} (h : Γ ⊢[PRAAx] neg (dvd d a)) : Γ ⊢[PRAAx] gt a F d ≐ zero :=
-  (congrMul (.eqRefl _) (zero_mul_l (eqb_of_ne h) _)).eqTrans (mul_zero _)
+  mul_eq_zero_of_right (zero_mul_l (eqb_of_ne h) _)
 
 theorem gt_dvd {a F d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ ⊢[PRAAx] dvd d a) :
     Γ ⊢[PRAAx] gt a F d ≐ quo F (phi d) :=

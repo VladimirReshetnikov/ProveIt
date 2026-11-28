@@ -233,7 +233,7 @@ theorem rest_w {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a d r : PTm n) :
       have ne : C' ⊢[PRAAx] neg (rem (p * pw p a) d ≐ zero) :=
         .impI (succ_ne_zero' _ (hP.wk.wk.wk.eqSymm.eqTrans (rP.wk.eqSymm.eqTrans Prf.hyp0)))
       have E0 : C' ⊢[PRAAx] eqb (rem (p * pw p a) d) zero ≐ zero := eqb_of_ne ne
-      exact (congrMul (.eqRefl _) (mul_eq_zero_of_left E0)).eqTrans (mul_zero _)
+      exact mul_eq_zero_of_right (mul_eq_zero_of_left E0)
     · let C' : List (Fm PTm n) := (d ≐ succ (pred d)) :: C
       have hd : C' ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
       refine .orE (zero_or_zero_of_mul (rot_alg Rz.wk)) ?_ ?_

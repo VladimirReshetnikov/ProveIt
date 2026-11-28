@@ -61,7 +61,7 @@ theorem inner_lam {k N : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hkN : 
     refine sum_ext (DB w) (fun Δ a hs hl => ?_) hkN
     rw [shift_pairT]
     refine (DB_at w _ _ _).eqTrans (zero_mul_l ?_ _)
-    exact (congrMul (.eqRefl _) (eqb_rem_big (hk'.weaken hs) hl)).eqTrans (mul_zero _)
+    exact mul_eq_zero_of_right (eqb_rem_big (hk'.weaken hs) hl)
   exact cut.eqTrans (lambda_divsum w hk)
 
 /-- A row of the inversion for `f = Λ_w`: `[d ∣ N] μ^±(d) ∑_{e ∣ N/d} Λ_w(e) = [d ∣ N] μ^±(d) L_w(N/d)`. -/
@@ -92,7 +92,7 @@ theorem split_pt {d N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
     have z : ∀ {X Y : PTm n}, ((d ≐ zero) :: Γ) ⊢[PRAAx] ((sg d * eqb (rem N d) zero) * X) * Y ≐ zero :=
       fun {X Y} => zero_mul_l (zero_mul_l (zero_mul_l s0 _) _) _
     have z' : ∀ {X : PTm n}, ((d ≐ zero) :: Γ) ⊢[PRAAx] Lw w N zero * ((sg d * eqb (rem N d) zero) * X) ≐ zero :=
-      fun {X} => (congrMul (.eqRefl _) (zero_mul_l (zero_mul_l s0 _) _)).eqTrans (mul_zero _)
+      fun {X} => mul_eq_zero_of_right (zero_mul_l (zero_mul_l s0 _) _)
     exact .andI ((congrAdd z z).eqTrans ((add_zero _).eqTrans z'.eqSymm))
       ((congrAdd z z).eqTrans ((add_zero _).eqTrans z'.eqSymm))
   · refine .orE (eq_or_ne (rem N d) zero) ?_ ?_

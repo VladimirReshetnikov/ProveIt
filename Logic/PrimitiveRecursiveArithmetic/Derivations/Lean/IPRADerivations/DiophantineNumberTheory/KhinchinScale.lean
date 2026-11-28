@@ -137,7 +137,7 @@ theorem sep_pt {M Q Q' R G w α γ β a b : PTm n} (hM : Γ ⊢[PRAAx] M ≐ suc
     · let Δ2 : List (Fm PTm n) := (sg (actE Q' M α γ β b) ≐ one) :: Δ1
       have a2 : Δ2 ⊢[PRAAx] sg (actE Q' M α γ β b) ≐ one := Prf.hyp0
       refine .orE (sep_or hM.wk.wk hQ'.wk.wk hQR.wk.wk hw.wk.wk hab.wk.wk hb.wk.wk a1.wk a2) ?_ ?_
-      · exact (congrMul (.eqRefl _) ((congrSg Prf.hyp0).eqTrans sg_zero)).eqTrans (mul_zero _)
+      · exact mul_eq_zero_of_right ((congrSg Prf.hyp0).eqTrans sg_zero)
       · exact (congrMul (congrMul (.eqRefl _) ((congrSg Prf.hyp0).eqTrans sg_zero)) (.eqRefl _)).eqTrans
           (mul_eq_zero_of_left (mul_zero _))
 

@@ -80,7 +80,7 @@ theorem gcd_phi_sum {d e Z : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hd
   have s2 : Γ ⊢[PRAAx] ap2 (sumF dpB) (succ Z) (gcd d e) ≐ ap2 (sumF dpB) (succ (gcd d e)) (gcd d e) := by
     refine sum_ext dpB (fun Δ a hs hl => ?_) hgZ
     rw [inst2_dp]
-    exact (congrMul (eqb_rem_big (hg'.weaken hs) hl) (.eqRefl _)).eqTrans (zero_mul _)
+    exact mul_eq_zero_of_left (eqb_rem_big (hg'.weaken hs) hl)
   have s3 : Γ ⊢[PRAAx] ap2 (sumF gB) (succ Z) (pairT d e) ≐ ap2 (sumF dpB) (succ Z) (gcd d e) := by
     refine sum_congr_bounded gB dpB (pairT d e) (gcd d e) (succ Z) (.allI (.impI ?_))
     rw [shift_pairT, LeanProofs.IPRA.AnalyticNumberTheory.DivisorFactor.shift_gcd]

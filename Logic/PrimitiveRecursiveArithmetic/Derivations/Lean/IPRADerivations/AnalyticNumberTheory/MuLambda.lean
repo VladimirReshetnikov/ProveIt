@@ -100,7 +100,7 @@ theorem iv_cut (f : PTm 2) {k N : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)
   refine sum_ext (ivB f) (fun Δ a hs hl => ?_) hkN
   rw [shift_pairT]
   refine (iv_at f _ _ _).eqTrans (zero_mul_l ?_ _)
-  exact (congrMul (.eqRefl _) (eqb_rem_big (hk'.weaken hs) hl)).eqTrans (mul_zero _)
+  exact mul_eq_zero_of_right (eqb_rem_big (hk'.weaken hs) hl)
 
 /-- Changing the Möbius bound from `N + 1` to `k + 1` for `e ≤ k ≤ N`. -/
 theorem rl_pt {e k N : PTm n} (he : Γ ⊢[PRAAx] le (succ e) (succ k)) (hkN : Γ ⊢[PRAAx] le (succ k) (succ N)) :

@@ -110,7 +110,7 @@ theorem sq_zero_of_dvd {d z q : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
   · have hp := prime_of_isP (Prf.hyp0 (Γ := lt (var 0) (Syn.shift (succ d)) :: Γ.map Fm.shift)
       (φ := isP (var 0) ≐ one))
     have l := le_trans (val_mono (prime_two hp) hd'.wk.wk (Aq_pos _ _) h'.wk.wk) (val_Aq_le hp _ _)
-    exact (congrMul (.eqRefl _) ((congrSg l).eqTrans sg_zero)).eqTrans (mul_zero _)
+    exact mul_eq_zero_of_right ((congrSg l).eqTrans sg_zero)
 
 /-- For `r < 2`: `[r = 0] + [r = 1] = 1`. -/
 theorem bit_sum {r : PTm n} (h : Γ ⊢[PRAAx] lt r two) : Γ ⊢[PRAAx] eqb r zero + eqb r one ≐ one := by

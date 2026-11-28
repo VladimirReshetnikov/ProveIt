@@ -228,7 +228,7 @@ theorem inst2_w (q y : PTm n) :
   ipra_ind_simp [inst2, subst_ap2, subst_pairT, subst_fstT, subst_sndT, Matrix.cons_val_zero, Matrix.cons_val_one]
 
 theorem viol_of {K A B : PTm n} (h : Γ ⊢[PRAAx] le A B) : Γ ⊢[PRAAx] sg K * sg (monus A B) ≐ zero :=
-  (congrMul (.eqRefl _) ((congrSg h).eqTrans sg_zero)).eqTrans (mul_zero _)
+  mul_eq_zero_of_right ((congrSg h).eqTrans sg_zero)
 
 alias one_fac := DenominatorRange.one_mul_zero
 

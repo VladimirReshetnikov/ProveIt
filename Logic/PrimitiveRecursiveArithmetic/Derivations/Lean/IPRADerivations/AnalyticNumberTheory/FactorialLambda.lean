@@ -75,7 +75,7 @@ theorem lw_ext {m y N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ
   refine sum_ext (ellB w) (fun Δ a hs hl => ?_) hN
   rw [shift_pairT]
   refine (ell_at w _ _ _).eqTrans ?_
-  exact zero_mul_l ((congrMul (.eqRefl _) (val_big (hm'.weaken hs) hl)).eqTrans (mul_zero _)) _
+  exact zero_mul_l (mul_eq_zero_of_right (val_big (hm'.weaken hs) hl)) _
 
 /-- `[q prime] v_q(a b) w(q) = [q prime] v_q(a) w(q) + [q prime] v_q(b) w(q)` for `a, b ≥ 1`. -/
 theorem ell_mul_pt {q a b y : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :

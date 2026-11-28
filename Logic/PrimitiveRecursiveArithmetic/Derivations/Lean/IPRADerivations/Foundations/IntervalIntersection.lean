@@ -64,13 +64,13 @@ theorem pt_meet (lo hi lo' hi' c : PTm n) :
     Γ ⊢[PRAAx] le (cnt lo hi c * cnt lo' hi' c) (meet lo hi lo' hi' * cnt lo' hi' c) := by
   refine .orE (sg_bit (Γ := Γ) (cnt lo hi c)) ?_ ?_
   · have z : ((sg (cnt lo hi c) ≐ zero) :: Γ) ⊢[PRAAx] cnt lo hi c * cnt lo' hi' c ≐ zero :=
-      (congrMul ((cnt_bit _ _ _).eqSymm.eqTrans Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)
+      mul_eq_zero_of_left ((cnt_bit _ _ _).eqSymm.eqTrans Prf.hyp0)
     exact le_congr z.eqSymm (.eqRefl _) (zero_le _)
   · let Δ : List (Fm PTm n) := (sg (cnt lo hi c) ≐ one) :: Γ
     have c1 : Δ ⊢[PRAAx] cnt lo hi c ≐ one := (cnt_bit _ _ _).eqSymm.eqTrans Prf.hyp0
     refine .orE (sg_bit (Γ := Δ) (cnt lo' hi' c)) ?_ ?_
     · have z : ((sg (cnt lo' hi' c) ≐ zero) :: Δ) ⊢[PRAAx] cnt lo hi c * cnt lo' hi' c ≐ zero :=
-        (congrMul (.eqRefl _) ((cnt_bit _ _ _).eqSymm.eqTrans Prf.hyp0)).eqTrans (mul_zero _)
+        mul_eq_zero_of_right ((cnt_bit _ _ _).eqSymm.eqTrans Prf.hyp0)
       exact le_congr z.eqSymm (.eqRefl _) (zero_le _)
     · let Δ' : List (Fm PTm n) := (sg (cnt lo' hi' c) ≐ one) :: Δ
       have c2 : Δ' ⊢[PRAAx] cnt lo' hi' c ≐ one := (cnt_bit _ _ _).eqSymm.eqTrans Prf.hyp0

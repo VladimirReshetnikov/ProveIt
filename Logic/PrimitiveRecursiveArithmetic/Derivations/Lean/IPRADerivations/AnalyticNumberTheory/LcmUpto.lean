@@ -304,7 +304,7 @@ theorem lw_lcmu_succ (N y : PTm n) :
     rw [shift_pairT, inst2_ell, hs2]
     rw [hs2] at hl
     refine (congrMul (congrMul (.eqRefl _) (congrVal (.eqRefl _) (fst_pair _ _))) (.eqRefl _)).eqTrans ?_
-    exact zero_mul_l ((congrMul (.eqRefl _) (val_big (hL.weaken hs) hl)).eqTrans (mul_zero _)) _
+    exact zero_mul_l (mul_eq_zero_of_right (val_big (hL.weaken hs) hl)) _
   have c2 : Γ ⊢[PRAAx] ap2 (sumF (lamB w)) (succ (lcmu (succ N))) (pairT (succ N) y) ≐ Lam w (succ N) y := by
     refine sum_ext (lamB w) (fun Δ q hs hl => ?_) le2
     rw [shift_pairT, inst2_lam, hs3]

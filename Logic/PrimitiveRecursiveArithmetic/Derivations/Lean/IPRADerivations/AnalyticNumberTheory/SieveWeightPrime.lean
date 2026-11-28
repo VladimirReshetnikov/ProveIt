@@ -124,7 +124,7 @@ theorem step_gen {p k P m1 m2 : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp 
   · have z : (neg (gcd (k * p) (fstT P) ≐ one) :: Γ) ⊢[PRAAx]
         monus p one * (eqb (gcd (k * p) (fstT P)) one *
           ((sg (k * p) * m1) * quo (fact (sndT (sndT P))) (phi (k * p)))) ≐ zero :=
-      (congrMul (.eqRefl _) (zero_mul_l (eqb_of_ne Prf.hyp0) _)).eqTrans (mul_zero _)
+      mul_eq_zero_of_right (zero_mul_l (eqb_of_ne Prf.hyp0) _)
     exact le_congr z.eqSymm (.eqRefl _) (zero_le _)
 
 /-- `(p − 1) Y⁺_{kp} ≤ Y⁻_k` and `(p − 1) Y⁻_{kp} ≤ Y⁺_k` for a prime `p ∤ k`, `k ≥ 1`, `kp ≤ z`, `q ≥ 1`. -/

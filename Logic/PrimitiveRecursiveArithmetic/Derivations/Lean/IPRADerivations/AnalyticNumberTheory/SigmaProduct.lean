@@ -205,7 +205,7 @@ theorem sp_found {N p x : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hp : 
 theorem sp_step {N x : PTm n} (hV : Γ ⊢[PRAAx] ap2 (sumF vB) N x ≐ zero) :
     Γ ⊢[PRAAx] sg N * monus one (eqb (sig N * PP F₂ N) (PP G N)) ≐ zero := by
   refine .orE (zero_or_succ N) ?_ ?_
-  · exact (congrMul ((congrSg Prf.hyp0).eqTrans sg_zero) (.eqRefl _)).eqTrans (zero_mul _)
+  · exact mul_eq_zero_of_left ((congrSg Prf.hyp0).eqTrans sg_zero)
   refine .orE (zero_or_succ (pred N)) ?_ ?_
   · -- `N = 1`
     have e : ((pred N ≐ zero) :: (N ≐ succ (pred N)) :: Γ) ⊢[PRAAx] N ≐ one :=

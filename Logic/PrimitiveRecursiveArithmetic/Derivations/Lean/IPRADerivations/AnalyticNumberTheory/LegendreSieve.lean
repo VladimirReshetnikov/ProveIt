@@ -88,7 +88,7 @@ theorem conv_gcd (f : PTm 2) {m P : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred 
     refine sum_ext (cvB f one) (fun Δ a hs hl => ?_) hgZ
     rw [shift_pairT]
     exact (cv_at f one a _ _).eqTrans
-      (zero_mul_l ((congrMul (.eqRefl _) (eqb_rem_big (hg'.weaken hs) hl)).eqTrans (mul_zero _)) _)
+      (zero_mul_l (mul_eq_zero_of_right (eqb_rem_big (hg'.weaken hs) hl)) _)
   exact s1.eqTrans s2
 
 /-! ## The indicator of coprimality -/

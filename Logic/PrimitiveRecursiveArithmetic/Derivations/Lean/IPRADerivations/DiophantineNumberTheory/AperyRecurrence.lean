@@ -103,7 +103,7 @@ theorem bb_zero (N : PTm n) : Γ ⊢[PRAAx] bb N zero ≐ one :=
   (congrMul (cf_zero N) (cf_zero N)).eqTrans (one_mul _)
 
 theorem bb_above {N k : PTm n} (h : Γ ⊢[PRAAx] le (succ N) k) : Γ ⊢[PRAAx] bb N k ≐ zero :=
-  (congrMul (mul_eq_zero_of_left (gb_above h)) (.eqRefl _)).eqTrans (zero_mul _)
+  mul_eq_zero_of_left (mul_eq_zero_of_left (gb_above h))
 
 theorem auxA {g₁ gX gY gN gZ gW K N1 S1 S2 : PTm n} (E : Γ ⊢[PRAAx] gX ≐ gY)
     (G1 : Γ ⊢[PRAAx] K * g₁ ≐ N1 * gN) (G2 : Γ ⊢[PRAAx] K * gY ≐ S2 * gZ)
