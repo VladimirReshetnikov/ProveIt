@@ -316,7 +316,7 @@ lemma exists_selmerData_isTorsionLevel {ℓ : ℕ} [ThePrime ℓ] {P : Parameter
       IsTorsionLevel T (c + 2) := by
   choose t J h_main using hR
   have h_rank (i : I) : Fintype.card (r i) ≤ D.r := (h_main i).rank_mem.2
-  -- All large rings carry the data, and arbitrarily large ones have a large residue field.
+  -- A fixed prime-to-ℓ root of unity ensures enough residue classes in every sufficiently large ring.
   have h_large : ∀ᶠ O : CoeffRing ℓ in atTop, ∀ i : I,
       ∃ T : SelmerDatum ℓ (badPlaces D ℓ) w.isPlaceOver_placeOver.tameGenerator O (r i),
         IsLatticeIn (R i) T.ρ ∧
@@ -326,7 +326,7 @@ lemma exists_selmerData_isTorsionLevel {ℓ : ℕ} [ThePrime ℓ] {P : Parameter
           (4 * D.f + 3) * Fintype.card (r i) * padicValNat ℓ D.chosenGroupOrder :=
     eventually_all.2 fun i ↦ (h_main i).eventually_exists_selmerDatum hw hwℓ
   obtain ⟨O, h_card, h_data⟩ :=
-    ((frequently_lt_card_residueField ℓ (2 * D.r * (c + 2))).and_eventually h_large).exists
+    ((eventually_lt_card_residueField ℓ (4 * D.r + 1)).and h_large).exists
   choose T h_lattice h_places h_crys hβ using h_data
   have hβ_le (i : I) : O.normLength (T i).β ≤ c := by
     grw [hβ i, h_rank i]
@@ -334,12 +334,11 @@ lemma exists_selmerData_isTorsionLevel {ℓ : ℕ} [ThePrime ℓ] {P : Parameter
   have hβ_lt (i : I) : O.normLength (T i).β + 1 < (c + 2 : ℕ) := by
     grw [hβ_le i]
     exact_mod_cast (c + 1).lt_succ_self
-  have h_room (i : I) : 2 * Fintype.card (r i) * addVal O (ℓ ^ (c + 2)) + 1 ≤
-      (2 * D.r * (c + 2) : ℕ) * addVal O ℓ + 1 := by
-    rw [addVal_pow, nsmul_eq_mul, ← mul_assoc]
-    gcongr
-    exact_mod_cast Nat.mul_le_mul_right (c + 2) (Nat.mul_le_mul_left 2 (h_rank i))
-  exact ⟨O, T, h_lattice, h_places, h_crys, hβ_le, hβ_lt, fun i ↦ (h_room i).trans_lt h_card⟩
+  refine ⟨O, T, h_lattice, h_places, h_crys, hβ_le, hβ_lt, fun i ↦ ?_⟩
+  calc 2 * Fintype.card (r i) * min 2 (addVal O (ℓ ^ (c + 2))) + 1
+      ≤ 2 * D.r * 2 + 1 := by gcongr; exact_mod_cast h_rank i; exact min_le_left _ _
+    _ < Nat.card (IsLocalRing.ResidueField O) := by
+      exact_mod_cast (show 2 * D.r * 2 + 1 < Nat.card (IsLocalRing.ResidueField O) by omega)
 
 end Lemmas
 

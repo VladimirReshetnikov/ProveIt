@@ -491,10 +491,10 @@ normalised numbers `β_T` by more than `1`, and the residue field of `O` is larg
 structure IsTorsionLevel (T : ∀ i : ι, SelmerDatum ℓ S₀ g₀ O.val (n i)) (M : ℕ) : Prop where
   /-- `M > β_T + 1` for each datum, with `β_T` scaled so that `O / ℓ` has length `1`. -/
   β_lt (i : ι) : O.normLength (T i).β + 1 < M
-  /-- The residue field has more than `2 rank(T i) len(O / ℓ ^ M) + 1` elements, which leaves room
+  /-- The residue field has more than `2 rank(T i) min(2, len(O / ℓ ^ M)) + 1` elements, which leaves room
   for the choice of slopes. -/
   lt_card_residueField (i : ι) :
-    2 * Fintype.card (n i) * IsDiscreteValuationRing.addVal O.val (ℓ ^ M) + 1 <
+    2 * Fintype.card (n i) * min 2 (IsDiscreteValuationRing.addVal O.val (ℓ ^ M)) + 1 <
       Nat.card (IsLocalRing.ResidueField O.val)
 
 /-- Auxiliary primes, homomorphisms to `ℤ / ℓ ^ N`, and polynomials with points for Selmer data
@@ -628,7 +628,7 @@ lemma nonempty_twistPolynomials_of_isTiedPrimes (T : ∀ i : ι, SelmerDatum ℓ
 
 /-- Let finitely many Selmer data `T i` and Stickelberger systems `Y k` be given, and let `g₀` lie
 in an inertia group above a place of `S₀` prime to `ℓ`. Let `M > β_T + 1` for all data and let the
-residue field of `O` have more than `2 rank(T i) len(O / ℓ ^ M) + 1` elements (`IsTorsionLevel`).
+residue field of `O` have more than `2 rank(T i) min(2, len(O / ℓ ^ M)) + 1` elements (`IsTorsionLevel`).
 There is an integer `s₀ ≥ 1` such that for every rational `r > 0` with `s₀ r < 1` and every large
 `N` the following exist (`TwistPolynomials`), where `v(ℓ) = 1` and `β_T` and the lengths of Selmer
 groups are scaled so that `O / ℓ` has length `1`.

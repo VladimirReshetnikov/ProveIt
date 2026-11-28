@@ -393,7 +393,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Congruences/Selmer/Count` (382): The dual of a tied Selmer group and the count
 - `New/Congruences/Selmer/Mirror` (497): Reciprocity at conjugate primes
 - `New/Congruences/Selmer/OneSystem` (290): The universal twist and one system of equations for all twists
-- `New/Congruences/Selmer/Descent` (428): The descent
+- `New/Congruences/Selmer/Descent` (496): The descent
 - `New/Congruences/Selmer/Untied` (364): The failure to be tied
 - `New/Congruences/Selmer/StickelbergerSystems` (162): Stickelberger systems
 - `New/Congruences/Selmer/StickelbergerLine` (383): Stickelberger systems on a line
@@ -403,7 +403,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Congruences/Selmer/MainSummands` (230): Main summands are Selmer data
 - `New/Congruences/Selmer/ClassSums` (292): L-values of a pair as integral measures, and avatars of tame characters
 - `New/Congruences/Selmer/LValueSystems` (249): The Stickelberger systems of the L-values
-- `New/Congruences/Selmer/TwistingTheorem` (291): The twisting theorem
+- `New/Congruences/Selmer/TwistingTheorem` (290): The twisting theorem
 
 **The local loss**
 
@@ -924,7 +924,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/General/NumberTheory/LatticeCovolumes` (532): Lattice indices, primitive matrices, Jacobi's identity and covolumes of fundamental domains
 - `Lib/General/NumberTheory/PadicLimitsValuation` (202): Algebraicity from ℓ-adic bounds, roots of unity as limits, and the ℓ-adic valuation
 - `Lib/General/NumberTheory/GaussValuation` (325): The Gauss valuation of a polynomial over the ring of integers of ℚ̄_ℓ
-- `Lib/General/NumberTheory/LargeResidueField` (113): Coefficient rings with a large residue field
+- `Lib/General/NumberTheory/LargeResidueField` (33): Coefficient rings with a large residue field
 - `Lib/General/NumberTheory/CoefficientInclusion` (52): Coefficient rings inside the ring of all integral elements
 
 ### LocalGL: GL(n) over finite and local fields

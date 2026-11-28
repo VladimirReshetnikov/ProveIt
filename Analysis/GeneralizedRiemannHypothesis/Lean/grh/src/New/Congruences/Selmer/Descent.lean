@@ -5,15 +5,14 @@ import New.Congruences.Selmer.OneSystem
 /-!
 # The descent
 
-Primes are added as long as this makes the tied Selmer groups modulo `ϖ ^ k`, `1 ≤ k ≤ e`, shorter.
-When no prime does, reciprocity bounds the dual Selmer group at the level given by the exponent of
-the tied group, and the comparison of the lengths of the two groups gives the bound for the tied
-group. All data are treated at once: a prime that is added for one datum has slope `0` for the
-others, which means that their classes stay unramified there. Lengths count composition factors, so
-that each step lowers the sum of the lengths by at least `1`.
+At precision `e` record each tied Selmer length and the first cut `k` at which that length is
+attained. When reciprocity detects a class at a full-length cut, one slope controls both `k` and
+`e`. Either the top length drops or the first full-length cut moves up. A prime added for one
+datum has slope zero for every other datum, so their length profiles can only decrease.
+At a terminal system the comparison with the dual Selmer group gives the required length bound.
 
 * `New.Selmer.tilting`: off few residues of `a`, the kernel of `a • evγ - evφ` is short.
-* `New.Selmer.exists_slope_totalTiedLength_lt`: one step of the descent.
+* `New.Selmer.exists_slope_tiedDescentRank_lt`: one step of the descent.
 * `New.Selmer.SelmerDatum.length_tiedSelmer_pow_le`: the bound when no step is possible.
 * `New.Selmer.exists_isTiedPrimes_card_le_and_length_le`: boundedly many new primes with slopes make
   the tied Selmer groups of finitely many data short.
@@ -220,18 +219,6 @@ lemma exists_unit_residue_notMem {O : Type} [CommRing O] [IsLocalRing O]
   obtain ⟨s, rfl⟩ := residue_surjective r
   obtain ⟨hs_unit, hs_bad⟩ : IsUnit s ∧ residue O s ∉ bad := by simpa using hr
   exact ⟨hs_unit.unit, hs_bad⟩
-
-/-- Strict monotonicity of finite sums in `ℕ∞`: if `f ≤ g` on `s`, the terms of `g` are finite and
-`f b < g b` for some `b ∈ s`, then the sum of `f` is smaller than the sum of `g`. -/
-lemma sum_lt_sum_of_ne_top {α : Type} {s : Finset α} {f g : α → ℕ∞} (h_le : ∀ a ∈ s, f a ≤ g a)
-    (h_fin : ∀ a ∈ s, g a ≠ ⊤) {b : α} (hb : b ∈ s) (h_lt : f b < g b) :
-    ∑ a ∈ s, f a < ∑ a ∈ s, g a := by
-  classical
-  have h_rest : ∑ a ∈ s.erase b, f a ≤ ∑ a ∈ s.erase b, g a :=
-    sum_le_sum fun a ha ↦ h_le a (mem_of_mem_erase ha)
-  rw [← add_sum_erase s f hb, ← add_sum_erase s g hb]
-  refine WithTop.add_lt_add_of_lt_of_le (ne_top_of_le_ne_top ?_ h_rest) h_lt h_rest
-  exact ENat.sum_ne_top.2 fun a ha ↦ h_fin a (mem_of_mem_erase ha)
 
 variable {ℓ : ℕ} [ThePrime ℓ] {E : Type} [Field E] [EmbeddedNumberField E] [NumberField.IsCMField E]
   {S₀ : Finset (FinPlace E)} {g₀ : Gal(Ω/E)}
@@ -472,8 +459,8 @@ lemma length_tiedSelmer_le_of_isUnit (hJ : IsTiedPrimes ℓ S₀ V W N P₀ J x)
 elements with nonzero slope for `i`; here `V i g` says that `g` acts trivially on `T / ℓ ^ M`. Let
 `M < N` and let `ϖ` be a uniformizer with `ϖ ^ e ∣ ℓ ^ M`. The tied Selmer group `Sel(J)` consists
 of the cocycles with the local conditions of `T`, unramified outside `T.places ∪ J ∪ J̄`, with the
-ties `z(γ_v) = slope • z(φ_v)` at `v ∈ J` and `v̄`. Suppose that modulo `ϖ ^ k`, for all `1 ≤ k ≤ e`
-and all new auxiliary primes `P` (those that can be added to `J` with any slope for `i`), each
+ties `z(γ_v) = slope • z(φ_v)` at `v ∈ J` and `v̄`. Suppose that at each `1 ≤ k ≤ e` for which
+the length at `k` reaches the length at `e`, and for all new auxiliary primes `P` (those that can be added to `J` with any slope for `i`), each
 member lies in `T.frobInTameImage`: its values at the Frobenius element `φ` and at `φ^{-c}` are the
 values at the tame generator `γ` and at `γ^{-c}` of a class with the ties of `J` that may ramify
 also at `P` and `P̄`. Then `Sel(J)` modulo `ϖ ^ e` has length at most `T.globalTerm` plus
@@ -481,7 +468,9 @@ also at `P` and `P̄`. Then `Sel(J)` modulo `ϖ ^ e` has length at most `T.globa
 lemma length_tiedSelmer_pow_le {ϖ : O} (hϖ : Irreducible ϖ) {e : ℕ}
     (hJ : IsTiedPrimes ℓ S₀ V W N P₀ J x) (hV : ∀ g : Gal(Ω/E), V i g ↔ reduceModPow ℓ M T.ρ g = 1)
     (hN : M < N) (he : ϖ ^ e ∣ ℓ ^ M)
-    (h_le_frobInTameImage : ∀ k ∈ Icc 1 e, ∀ (P : FinPlace E) (l : AuxPrimeData E (ℓ ^ N)),
+    (h_le_frobInTameImage : ∀ k ∈ Icc 1 e,
+      length O (T.tiedSelmer J J x i (ϖ ^ e)) ≤ length O (T.tiedSelmer J J x i (ϖ ^ k)) →
+      ∀ (P : FinPlace E) (l : AuxPrimeData E (ℓ ^ N)),
       IsNewAuxiliaryPrime ℓ V S₀ J P₀ x i P l →
         T.tiedSelmer J J x i (ϖ ^ k) ≤ T.frobInTameImage J x i (ϖ ^ k) P l) :
     length O (T.tiedSelmer J J x i (ϖ ^ e)) ≤ T.globalTerm + T.placesTerm := by
@@ -493,20 +482,76 @@ lemma length_tiedSelmer_pow_le {ϖ : O} (hϖ : Irreducible ϖ) {e : ℕ}
   · have : Subsingleton (QuotSpan (ϖ ^ 0)) := Ideal.Quotient.subsingleton_iff.2 (by simp)
     exact length_eq_zero.trans_le zero_le
   · exact T.length_tiedSelmer_le_of_isUnit hJ hV hN ((pow_dvd_pow ϖ hk).trans he) (h_unit hk₀)
-      (h_le_frobInTameImage k (mem_Icc.2 ⟨Nat.one_le_iff_ne_zero.2 hk₀, hk⟩))
+      (h_le_frobInTameImage k (mem_Icc.2 ⟨Nat.one_le_iff_ne_zero.2 hk₀, hk⟩) h_le)
 
 end SelmerDatum
 
 variable {n : ι → Type} [∀ i : ι, Fintype (n i)] [∀ i : ι, DecidableEq (n i)]
   (T : ∀ i : ι, SelmerDatum ℓ S₀ g₀ O (n i))
 
-/-! ### The loop over all data and levels -/
+/-! ### The two-precision descent over all data -/
 
-/-- The sum of the lengths of the tied Selmer groups `Sel(J)` of `T i` modulo `ϖ ^ k`, over all data
-`i` and all levels `1 ≤ k ≤ i₀`. -/
-def totalTiedLength [Fintype ι] (ϖ : O) (i₀ : ℕ) (J : Finset (FinPlace E)) {N : ℕ}
-    (x : FinPlace E → AuxPrimeData E (ℓ ^ N) × (ι → O)) : ℕ∞ :=
-  ∑ p ∈ univ ×ˢ Icc 1 i₀, length O ((T p.1).tiedSelmer J J x p.1 (ϖ ^ p.2))
+private def firstFullCut (f : ℕ → ℕ) (e : ℕ) :=
+  Nat.find (show ∃ k, f k = f e from ⟨e, rfl⟩)
+private theorem length_at_firstFullCut (f : ℕ → ℕ) (e : ℕ) : f (firstFullCut f e) = f e :=
+  Nat.find_spec (p := fun k ↦ f k = f e) ⟨e, rfl⟩
+private theorem firstFullCut_le (f : ℕ → ℕ) {e k : ℕ} (h : f k = f e) : firstFullCut f e ≤ k :=
+  Nat.find_min' _ h
+/-- Encode the top length first and the distance to its first full-length cut second. -/
+private def profileRank (f : ℕ → ℕ) (e : ℕ) := (e + 1) * f e + (e - firstFullCut f e)
+private theorem profileRank_lt_of_top_lt {f g : ℕ → ℕ} {e : ℕ} (h : g e < f e) :
+    profileRank g e < profileRank f e := by
+  have hm := Nat.mul_le_mul_left (e + 1) (show g e + 1 ≤ f e from h)
+  rw [Nat.mul_succ] at hm
+  unfold profileRank
+  omega
+/-- A strict drop at an old full-length cut lowers the rank if the top length does not grow. -/
+private theorem profileRank_lt_of_cut {f g : ℕ → ℕ} {e k : ℕ}
+    (hg : ∀ {a b}, a ≤ b → b ≤ e → g a ≤ g b) (hk : k ≤ e)
+    (hfull : f k = f e) (htop : g e ≤ f e) (hcut : g k < f k) : profileRank g e < profileRank f e := by
+  obtain ht | ht := htop.lt_or_eq
+  · exact profileRank_lt_of_top_lt ht
+  have hfirst : k < firstFullCut g e := by
+    by_contra! h
+    have := hg h hk
+    rw [length_at_firstFullCut g e, ht, ← hfull] at this
+    omega
+  have hleft := firstFullCut_le f hfull
+  have hright := firstFullCut_le g (rfl : g e = g e)
+  unfold profileRank
+  rw [ht]
+  omega
+/-- A componentwise inclusion of the finite lengths makes the rank nonincreasing. -/
+private theorem profileRank_le_of_le {f g : ℕ → ℕ} {e : ℕ} (hf : ∀ {a b}, a ≤ b → b ≤ e → f a ≤ f b)
+    (h : ∀ k ≤ e, g k ≤ f k) : profileRank g e ≤ profileRank f e := by
+  obtain ht | ht := (h e le_rfl).lt_or_eq
+  · exact (profileRank_lt_of_top_lt ht).le
+  have hk := firstFullCut_le g (rfl : g e = g e)
+  have heq := h (firstFullCut g e) hk
+  rw [length_at_firstFullCut g e, ht] at heq
+  have hfirst := firstFullCut_le f (le_antisymm (hf hk le_rfl) heq)
+  unfold profileRank
+  rw [ht]
+  omega
+
+private noncomputable def tiedLengths (ϖ : O) (J : Finset (FinPlace E)) {N : ℕ}
+    (x : FinPlace E → AuxPrimeData E (ℓ ^ N) × (ι → O)) (i : ι) (k : ℕ) : ℕ :=
+  (length O ((T i).tiedSelmer J J x i (ϖ ^ k))).toNat
+
+/-- The sum of the ranks encoding the top length and first full-length cut of each tied Selmer module. -/
+noncomputable def tiedDescentRank [Fintype ι] (ϖ : O) (e : ℕ) (J : Finset (FinPlace E)) {N : ℕ}
+    (x : FinPlace E → AuxPrimeData E (ℓ ^ N) × (ι → O)) : ℕ :=
+  ∑ i, profileRank (tiedLengths T ϖ J x i) e
+
+private theorem tiedLengths_monotone {ϖ : O} (hϖ : Irreducible ϖ) {e M N : ℕ}
+    (he : ϖ ^ e ∣ ℓ ^ M) (J : Finset (FinPlace E)) (x : FinPlace E → AuxPrimeData E (ℓ ^ N) × (ι → O))
+    (i : ι) {a b : ℕ} (hab : a ≤ b) (hb : b ≤ e) :
+    tiedLengths T ϖ J x i a ≤ tiedLengths T ϖ J x i b := by
+  obtain ⟨f, hf, -⟩ := exists_injective_quotSpan_onto_torsion (pow_ne_zero a hϖ.ne_zero)
+    (pow_ne_zero (b - a) hϖ.ne_zero) (pow_mul_pow_sub ϖ hab).symm
+  have := (T i).finite_tiedSelmer ((pow_dvd_pow ϖ hb).trans he) J J x i
+  apply ENat.toNat_le_toNat _ length_ne_top
+  exact length_le_of_injective _ (selmerModuleMapOfInjective_injective _ _ _ hf)
 
 section Steps
 
@@ -514,135 +559,127 @@ variable {M N : ℕ} {V : ι → Gal(Ω/E) → Prop} {W : Set Gal(Ω/E)} {P₀ :
   {J : Finset (FinPlace E)} {x : FinPlace E → AuxPrimeData E (ℓ ^ N) × (ι → O)}
 
 open scoped Classical in
-/-- Let `IsTiedPrimes ℓ S₀ V W N P₀ J x` hold: primes outside `S₀`, the first one `P₀` with
-Frobenius element in `W`, with slopes and with data in `AuxPrimeData E (ℓ ^ N)`. Let `P` with data
-`l` be a new auxiliary prime for `i`: one that can be added to `J` with any slope for `i`, so
-`P, P̄ ∉ S₀ ∪ J` and `V i` holds at `l.frob`. Let `ϖ ^ e ∣ ℓ ^ M` and let the residue field be
-finite with more than `2 · card (n i) · e + 1` elements. Suppose that, for some `1 ≤ k ≤ e`, some
-member of the tied Selmer group of `T i` modulo `ϖ ^ k` does not lie in `frobInTameImage`: its
-values at `φ, φ^{-c}` (`φ = l.frob`) are not the values at `γ, γ^{-c}` (`γ = l.tameGenerator`) of a
-class with the ties of `J` that may ramify also at `P` and `P̄`. Then `P` can be added, with a unit
-slope for datum `i` and slope `0` for the others, so that `totalTiedLength`, the sum over all data
-and all levels `ϖ ^ m`, `1 ≤ m ≤ e`, of the lengths of the tied Selmer groups, drops. -/
-lemma exists_slope_totalTiedLength_lt [Fintype ι] [DecidableEq ι] {ϖ : O} {e k : ℕ} {i : ι}
-    (h_room : 2 * Fintype.card (n i) * e + 1 < Nat.card (ResidueField O))
+/-- Suppose the Frobenius inclusion fails at a cut `1 ≤ k ≤ e` attaining the length at `e`.
+Avoiding the bad residues for `{k,e}` gives a unit slope for the active datum and lowers the
+sum of the profile ranks. Every other datum receives slope zero. -/
+lemma exists_slope_tiedDescentRank_lt [Fintype ι] [DecidableEq ι] {ϖ : O} {e k : ℕ} {i : ι}
+    (hϖ : Irreducible ϖ) (h_room : 2 * Fintype.card (n i) * min 2 e + 1 < Nat.card (ResidueField O))
     (hJ : IsTiedPrimes ℓ S₀ V W N P₀ J x) {P : FinPlace E} {l : AuxPrimeData E (ℓ ^ N)}
     (hl : IsNewAuxiliaryPrime ℓ V S₀ J P₀ x i P l) (he : ϖ ^ e ∣ ℓ ^ M) (hk : k ∈ Icc 1 e)
+    (h_full : length O ((T i).tiedSelmer J J x i (ϖ ^ e)) ≤ length O ((T i).tiedSelmer J J x i (ϖ ^ k)))
     (h_fail : ¬(T i).tiedSelmer J J x i (ϖ ^ k) ≤ (T i).frobInTameImage J x i (ϖ ^ k) P l) :
-    ∃ s : Oˣ, totalTiedLength T ϖ e (insert P J) (update x P (l, Pi.single i ↑s)) <
-      totalTiedLength T ϖ e J x := by
-  have h_dvd (m : ℕ) (hm : m ∈ Icc 1 e) : ϖ ^ m ∣ ℓ ^ M :=
-    (pow_dvd_pow ϖ (mem_Icc.1 hm).2).trans he
+    ∃ s : Oˣ, tiedDescentRank T ϖ e (insert P J) (update x P (l, Pi.single i ↑s)) <
+      tiedDescentRank T ϖ e J x := by
+  have h_dvd (m : ℕ) (hm : m ≤ e) : ϖ ^ m ∣ ℓ ^ M := (pow_dvd_pow ϖ hm).trans he
   let x' (u : Oˣ) : FinPlace E → AuxPrimeData E (ℓ ^ N) × (ι → O) :=
     update x P (l, Pi.single i ↑u⁻¹)
-  -- At each level `m`, at most `2 · card (n i)` residues in `bad m` are to be avoided, so some unit
-  -- `u` is good for all levels.
-  choose! bad h_card h_bad using fun (m : ℕ) (hm : m ∈ Icc 1 e) ↦
-    (T i).exists_length_tiedSelmer_insert_le hJ hl (h_dvd m hm)
-  have h_all : #((Icc 1 e).biUnion bad) ≤ 2 * Fintype.card (n i) * e := by
-    simpa [mul_comm] using card_biUnion_le_card_mul (Icc 1 e) bad _ h_card
+  let t : Finset ℕ := {k, e}
+  have ht : t ⊆ Icc 1 e := by
+    intro m hm
+    rcases mem_insert.1 hm with rfl | hm
+    · exact hk
+    · obtain rfl := mem_singleton.1 hm
+      exact mem_Icc.2 ⟨(mem_Icc.1 hk).1.trans (mem_Icc.1 hk).2, le_rfl⟩
+  have h_card_t : #t ≤ min 2 e := le_min
+    (by simpa using card_insert_le k ({e} : Finset ℕ)) (by simpa using card_le_card ht)
+  choose! bad h_card h_bad using fun (m : ℕ) (hm : m ∈ t) ↦
+    (T i).exists_length_tiedSelmer_insert_le hJ hl (h_dvd m (mem_Icc.1 (ht hm)).2)
+  have h_all : #(t.biUnion bad) ≤ 2 * Fintype.card (n i) * min 2 e := by
+    exact (card_biUnion_le_card_mul t bad _ h_card).trans (by rw [mul_comm]; gcongr)
   obtain ⟨u, hu⟩ := exists_unit_residue_notMem ((Nat.add_le_add_right h_all 1).trans_lt h_room)
-  have h_row (m : ℕ) (hm : m ∈ Icc 1 e) :
+  have h_row (m : ℕ) (hm : m ∈ t) :
       length O ((T i).tiedSelmer (insert P J) (insert P J) (x' u) i (ϖ ^ m)) ≤
         length O ↥((T i).tiedSelmer J J x i (ϖ ^ m) ⊓ (T i).frobInTameImage J x i (ϖ ^ m) P l) :=
     h_bad m hm u fun h ↦ hu (mem_biUnion.2 ⟨m, hm, h⟩)
-  -- No group grows: for the other data the slope is `0`, so the new group lies in the old one.
-  have h_le (j : ι) (m : ℕ) (hm : m ∈ Icc 1 e) :
-      length O ((T j).tiedSelmer (insert P J) (insert P J) (x' u) j (ϖ ^ m)) ≤
-        length O ((T j).tiedSelmer J J x j (ϖ ^ m)) := by
-    obtain rfl | hj := eq_or_ne j i
-    · exact (h_row m hm).trans (length_mono inf_le_left)
-    · refine length_mono (((T j).tiedSelmer_update_le hl.notMem _).trans ?_)
-      simpa [hj] using (T j).tiedSelmer_insert_inf_ker_le hJ hl (h_dvd m hm)
-  have h_fin (j : ι) (m : ℕ) (hm : m ∈ Icc 1 e) :
-      length O ((T j).tiedSelmer J J x j (ϖ ^ m)) ≠ ⊤ :=
+  have h_fin (j : ι) (m : ℕ) (hm : m ≤ e) : length O ((T j).tiedSelmer J J x j (ϖ ^ m)) ≠ ⊤ :=
     have := (T j).finite_tiedSelmer (h_dvd m hm) J J x j
     length_ne_top
   -- Where the inclusion fails, the group gets shorter.
   have h_lt : length O ((T i).tiedSelmer (insert P J) (insert P J) (x' u) i (ϖ ^ k)) <
       length O ((T i).tiedSelmer J J x i (ϖ ^ k)) := by
-    refine (h_row k hk).trans_lt ?_
+    refine (h_row k (by simp [t])).trans_lt ?_
     rw [← relLength_add_length_inf ((T i).tiedSelmer J J x i (ϖ ^ k))
       ((T i).frobInTameImage J x i (ϖ ^ k) P l)]
-    exact ENat.lt_add_left (ne_top_of_le_ne_top (h_fin i k hk) (length_mono inf_le_left))
+    exact ENat.lt_add_left (ne_top_of_le_ne_top (h_fin i k (mem_Icc.1 hk).2) (length_mono inf_le_left))
       (pos_iff_ne_zero.2 (mt relLength_eq_zero.1 h_fail))
-  exact ⟨u⁻¹, sum_lt_sum_of_ne_top (fun (j, m) h_mem ↦ h_le j m (mem_product.1 h_mem).2)
-    (fun (j, m) h_mem ↦ h_fin j m (mem_product.1 h_mem).2) (mk_mem_product (mem_univ i) hk) h_lt⟩
+  let f := tiedLengths T ϖ J x
+  let g := tiedLengths T ϖ (insert P J) (x' u)
+  have hk' := (mem_Icc.1 hk).2
+  have hfk : f i k = f i e := le_antisymm (tiedLengths_monotone T hϖ he J x i hk' le_rfl) (by
+    exact ENat.toNat_le_toNat h_full (h_fin i k hk'))
+  have hge : g i e ≤ f i e := by
+    exact ENat.toNat_le_toNat
+      ((h_row e (by simp [t])).trans (length_mono inf_le_left)) (h_fin i e le_rfl)
+  have hgk : g i k < f i k := by
+    dsimp only [g, f, tiedLengths]
+    apply ENat.natCast_lt_natCast.1
+    rwa [ENat.natCast_toNat (ne_top_of_lt h_lt), ENat.natCast_toNat (h_fin i k hk')]
+  have hactive := profileRank_lt_of_cut (tiedLengths_monotone T hϖ he _ _ i) hk' hfk hge hgk
+  refine ⟨u⁻¹, sum_lt_sum (fun j _ ↦ ?_) ⟨i, mem_univ i, hactive⟩⟩
+  obtain rfl | hj := eq_or_ne j i
+  · exact hactive.le
+  · apply profileRank_le_of_le (tiedLengths_monotone T hϖ he J x j)
+    intro m hm
+    refine ENat.toNat_le_toNat (length_mono (((T j).tiedSelmer_update_le hl.notMem _).trans ?_)) (h_fin j m hm)
+    simpa [hj] using (T j).tiedSelmer_insert_inf_ker_le hJ hl (h_dvd m hm)
 
-/-- Let `IsTiedPrimes ℓ S₀ V W N P₀ J x` hold: primes outside `S₀` with data and slopes to level
-`ℓ ^ N`, the first one `P₀` with slope `0` and Frobenius element in `W`, and `V i` at Frobenius
-elements with nonzero slope for `i`; here `V i g` says that `g` acts trivially on `T i / ℓ ^ M`. Let
-`M < N`, let `ϖ` be a uniformizer with `ϖ ^ e ∣ ℓ ^ M`, and let the residue field be finite with
-more than `2 · card (n i) · e + 1` elements for all `i`. Then there are tied primes `J'` with data
-`x'` and the same `P₀` whose number is at most `#J + totalTiedLength`, the latter summing the
-lengths of the tied Selmer groups for `J` over all data and all levels `ϖ ^ k`, `1 ≤ k ≤ e`, and
-whose tied Selmer groups modulo `ϖ ^ e` have length at most `globalTerm` plus `placesTerm`. -/
+/-- Extend a system of tied primes until the top-level Selmer lengths satisfy their
+reciprocity bounds. The original sum of profile ranks bounds the number of added primes. -/
 lemma exists_isTiedPrimes_length_tiedSelmer_le [Fintype ι] {ϖ : O} (hϖ : Irreducible ϖ) {e : ℕ}
-    (h_room : ∀ i : ι, 2 * Fintype.card (n i) * e + 1 < Nat.card (ResidueField O))
+    (h_room : ∀ i : ι, 2 * Fintype.card (n i) * min 2 e + 1 < Nat.card (ResidueField O))
     (hV : ∀ (i : ι) (g : Gal(Ω/E)), V i g ↔ reduceModPow ℓ M (T i).ρ g = 1) (hN : M < N)
     (he : ϖ ^ e ∣ ℓ ^ M) (hJ : IsTiedPrimes ℓ S₀ V W N P₀ J x) :
     ∃ (J' : Finset (FinPlace E)) (x' : FinPlace E → AuxPrimeData E (ℓ ^ N) × (ι → O)),
       IsTiedPrimes ℓ S₀ V W N P₀ J' x' ∧
-      (#J' : ℕ∞) ≤ #J + totalTiedLength T ϖ e J x ∧
+      #J' ≤ #J + tiedDescentRank T ϖ e J x ∧
       ∀ i : ι,
         length O ((T i).tiedSelmer J' J' x' i (ϖ ^ e)) ≤ (T i).globalTerm + (T i).placesTerm := by
   classical
-  -- Among the sets of tied primes whose size plus sum of lengths is at most that of `(J, x)`, take
-  -- one with the least sum of lengths.
+  -- Minimize the descent rank among the systems whose cardinality plus rank stays within budget.
   let Good : Set (Finset (FinPlace E) × (FinPlace E → AuxPrimeData E (ℓ ^ N) × (ι → O))) :=
     {p | IsTiedPrimes ℓ S₀ V W N P₀ p.1 p.2 ∧
-      #p.1 + totalTiedLength T ϖ e p.1 p.2 ≤ #J + totalTiedLength T ϖ e J x}
+      #p.1 + tiedDescentRank T ϖ e p.1 p.2 ≤ #J + tiedDescentRank T ϖ e J x}
   obtain ⟨⟨J', x'⟩, ⟨hJ', h_total⟩, h_min⟩ :=
-    (InvImage.wf (fun p ↦ totalTiedLength T ϖ e p.1 p.2) wellFounded_lt).has_min Good
+    (InvImage.wf (fun p ↦ tiedDescentRank T ϖ e p.1 p.2) wellFounded_lt).has_min Good
       ⟨(J, x), hJ, le_rfl⟩
   refine ⟨J', x', hJ', le_of_add_le_left h_total, fun i ↦
-    (T i).length_tiedSelmer_pow_le hϖ hJ' (hV i) hN he fun k hk P l hl ↦ ?_⟩
+    (T i).length_tiedSelmer_pow_le hϖ hJ' (hV i) hN he fun k hk hfull P l hl ↦ ?_⟩
   -- If an inclusion failed, a further step would be possible.
   by_contra h_fail
-  obtain ⟨s, h_lt⟩ := exists_slope_totalTiedLength_lt T (h_room i) hJ' hl he hk h_fail
+  obtain ⟨s, h_lt⟩ := exists_slope_tiedDescentRank_lt T hϖ (h_room i) hJ' hl he hk hfull h_fail
   let x'' : FinPlace E → AuxPrimeData E (ℓ ^ N) × (ι → O) := update x' P (l, Pi.single i ↑s)
-  -- One more prime is paid for by the drop of the sum.
-  have h_total' : #(insert P J') + totalTiedLength T ϖ e (insert P J') x'' ≤
-      #J' + totalTiedLength T ϖ e J' x' := by
-    rw [card_insert_of_notMem hl.notMem, Nat.cast_succ, add_assoc, add_comm 1]
-    exact add_le_add_right (Order.add_one_le_of_lt h_lt) _
+  -- Each new prime costs at most the drop in rank.
+  have h_total' : #(insert P J') + tiedDescentRank T ϖ e (insert P J') x'' ≤
+      #J' + tiedDescentRank T ϖ e J' x' := by
+    rw [card_insert_of_notMem hl.notMem]
+    change tiedDescentRank T ϖ e (insert P J') x'' < tiedDescentRank T ϖ e J' x' at h_lt
+    omega
   exact h_min (insert P J', x'') ⟨hJ'.insert_of_isNewAuxiliaryPrime hl s, h_total'.trans h_total⟩
     h_lt
 
 end Steps
 
-/-- Let `ϖ ^ e ∣ ℓ ^ M`, and fix any `V` and `W`. `IsTiedPrimes ℓ S₀ V W N P₀ J x` says that the
-primes of `J` lie outside `S₀` and carry slopes `(x v).2` and data in `AuxPrimeData E (ℓ ^ N)`
-(place, Frobenius element `φ_v`, tame generator `γ_v`, character to `ℤ / ℓ ^ N`), with `φ_v ∈ W`
-for `v = P₀` and `V i` at `φ_v` where the slope for `i` is not zero. A tied Selmer group consists of
-the cocycles with the local conditions of its datum, unramified outside its places, `J` and `J̄`,
-with `z(γ_v) = slope • z(φ_v)` at `v ∈ J` and `v̄`. If all slopes are `0`, the sum
-`totalTiedLength` of the lengths of these groups for all data `T i` modulo `ϖ ^ k`, `1 ≤ k ≤ e`,
-has a finite bound `b` that depends neither on `N` nor on `P₀`, `J` and `x`. The proof takes the
-sum of the lengths of the groups `Sel(∅)` without auxiliary primes. -/
-lemma exists_totalTiedLength_le [Fintype ι] (V : ι → Gal(Ω/E) → Prop) (W : Set Gal(Ω/E)) {ϖ : O}
+/-- For zero slopes, the Selmer groups without auxiliary primes bound the lengths at the top
+precision. Each tie-breaking term is at most `e`, giving a rank bound uniform in the initial
+auxiliary primes and their level `N`. -/
+lemma exists_tiedDescentRank_le [Fintype ι] (V : ι → Gal(Ω/E) → Prop) (W : Set Gal(Ω/E)) {ϖ : O}
     {e M : ℕ} (he : ϖ ^ e ∣ ℓ ^ M) :
     ∃ b : ℕ, ∀ {N : ℕ} {P₀ : FinPlace E} {J : Finset (FinPlace E)}
       {x : FinPlace E → AuxPrimeData E (ℓ ^ N) × (ι → O)},
-      IsTiedPrimes ℓ S₀ V W N P₀ J x → (∀ v ∈ J, (x v).2 = 0) → totalTiedLength T ϖ e J x ≤ b := by
-  have h_dvd (k : ℕ) (hk : k ∈ Icc 1 e) : ϖ ^ k ∣ ℓ ^ M :=
-    (pow_dvd_pow ϖ (mem_Icc.1 hk).2).trans he
-  -- The groups `Sel(∅)` are finite.
-  have h_fin (i : ι) (k : ℕ) (hk : k ∈ Icc 1 e) :
-      length O (selmerModule (T i).ρ (T i).places (T i).classRelations (QuotSpan (ϖ ^ k))) ≠ ⊤ :=
-    have : NeZero (ϖ ^ k) := ⟨ne_zero_of_dvd_ne_zero (NeZero.ne _) (h_dvd k hk)⟩
-    have := finite_selmerModule (h_dvd k hk) ((T i).isLocallyConstant M) (T i).places.finite_toSet
-      (T i).classRelations
-    length_ne_top
-  obtain ⟨b, hb⟩ : ∃ b : ℕ, b = ∑ p ∈ (univ : Finset ι) ×ˢ Icc 1 e,
-      length O (selmerModule (T p.1).ρ (T p.1).places (T p.1).classRelations
-        (QuotSpan (ϖ ^ p.2))) :=
-    ENat.ne_top_iff_exists.1
-      (ENat.sum_ne_top.2 fun (i, k) h_mem ↦ h_fin i k (mem_product.1 h_mem).2)
-  refine ⟨b, fun hJ h_slope ↦ ?_⟩
-  rw [totalTiedLength, hb]
-  exact sum_le_sum fun (i, k) h_mem ↦ length_mono <| (T i).tiedSelmer_le_of_slope_eq_zero hJ
-    (h_dvd k (mem_product.1 h_mem).2) fun v hv ↦ congrFun (h_slope v hv) i
+      IsTiedPrimes ℓ S₀ V W N P₀ J x → (∀ v ∈ J, (x v).2 = 0) → tiedDescentRank T ϖ e J x ≤ b := by
+  let L (i : ι) :=
+    length O (selmerModule (T i).ρ (T i).places (T i).classRelations (QuotSpan (ϖ ^ e)))
+  have hfin (i : ι) : L i ≠ ⊤ := by
+    have : NeZero (ϖ ^ e) := ⟨ne_zero_of_dvd_ne_zero (NeZero.ne _) he⟩
+    have := finite_selmerModule he ((T i).isLocallyConstant M) (T i).places.finite_toSet (T i).classRelations
+    exact length_ne_top
+  refine ⟨∑ i, ((e + 1) * (L i).toNat + e), fun hJ h_slope ↦ ?_⟩
+  unfold tiedDescentRank
+  refine sum_le_sum fun i _ ↦ ?_
+  have hle := ENat.toNat_le_toNat (length_mono <| (T i).tiedSelmer_le_of_slope_eq_zero hJ he
+    fun v hv ↦ congrFun (h_slope v hv) i) (hfin i)
+  unfold profileRank
+  exact add_le_add (Nat.mul_le_mul_left _ hle) (Nat.sub_le _ _)
 
 open IsDiscreteValuationRing in
 /-- Descent. Let `E` be a CM field, `Gal(Ω/E)` the Galois group of the algebraic closure `Ω` of
@@ -651,7 +688,7 @@ many Selmer data: Galois lattices `O ^ (n i)` of rank `card (n i)` with local co
 outside the finite set `S₀` of places, on which `det(g - 1) ≠ 0` for `g = g₀, g₀^{-c}`, where
 `g^{-c}` is the inverse of the complex conjugate of `g`. Let `g₀` be inertial at a place of `S₀`
 prime to `ℓ`, let `W` be a neighbourhood of `g₀`, and let the residue field have more than
-`2 · card (n i) · v(ℓ ^ M) + 1` elements for all `i`. There is an integer `s` such that for every
+`2 · card (n i) · min(2, v(ℓ ^ M)) + 1` elements for all `i`. There is an integer `s` such that for every
 `N > M` there is a set `J` of at most `s` primes that satisfies `IsTiedPrimes` and whose tied
 Selmer groups modulo `ℓ ^ M` have length at most `globalTerm + placesTerm`.
 
@@ -672,7 +709,7 @@ lengths of `Hom_G(T / a, (T / a)^{*c})`, with `*c` the dual twisted by complex c
 theorem exists_isTiedPrimes_card_le_and_length_le [Finite ι]
     (hg₀ : g₀ ∈ inertiaAbove (S₀ \ placesDividing E ℓ)) (M : ℕ)
     (h_room : ∀ i : ι,
-      2 * Fintype.card (n i) * addVal O (ℓ ^ M) + 1 < Nat.card (ResidueField O))
+      2 * Fintype.card (n i) * min 2 (addVal O (ℓ ^ M)) + 1 < Nat.card (ResidueField O))
     {W : Set Gal(Ω/E)} (hW : W ∈ nhds g₀) :
     ∃ s : ℕ, ∀ N > M, ∃ (P₀ : FinPlace E) (J : Finset (FinPlace E))
       (x : FinPlace E → AuxPrimeData E (ℓ ^ N) × (ι → O)),
@@ -686,12 +723,20 @@ theorem exists_isTiedPrimes_card_le_and_length_le [Finite ι]
     associated_pow_irreducible (NeZero.ne _) hϖ
   rw [(addVal_eq_iff_associated _ _).2 he, hϖ.addVal_pow] at h_room
   let V (i : ι) (g : Gal(Ω/E)) : Prop := reduceModPow ℓ M (T i).ρ g = 1
-  obtain ⟨b, hb⟩ := exists_totalTiedLength_le T V W he.symm.dvd
+  obtain ⟨b, hb⟩ := exists_tiedDescentRank_le T V W he.symm.dvd
   refine ⟨1 + b, fun N hN ↦ ?_⟩
   -- Start from the first prime alone, with slopes `0`, and descend.
   obtain ⟨P₀, l, hJ⟩ := exists_isTiedPrimes_singleton (O := O) hg₀ hW V N
   obtain ⟨J, x, hJ', h_card, h_short⟩ := exists_isTiedPrimes_length_tiedSelmer_le T hϖ
-    (fun i ↦ mod_cast h_room i) (fun _ _ ↦ Iff.rfl) hN he.symm.dvd hJ
+    (fun i ↦ by
+      have h := h_room i
+      obtain hsmall | hlarge := le_total e 2
+      · rw [min_eq_right hsmall]
+        rw [min_eq_right (show (e : ℕ∞) ≤ 2 by exact_mod_cast hsmall)] at h
+        exact_mod_cast h
+      · rw [min_eq_left hlarge]
+        rw [min_eq_left (show 2 ≤ (e : ℕ∞) by exact_mod_cast hlarge)] at h
+        exact_mod_cast h) (fun _ _ ↦ Iff.rfl) hN he.symm.dvd hJ
   refine ⟨P₀, J, x, hJ', ?_, fun i ↦ ?_⟩
   · exact_mod_cast h_card.trans (add_le_add_right (hb hJ fun _ _ ↦ rfl) _)
   · -- The ideals `(ℓ ^ M)` and `(ϖ ^ e)` are equal.
