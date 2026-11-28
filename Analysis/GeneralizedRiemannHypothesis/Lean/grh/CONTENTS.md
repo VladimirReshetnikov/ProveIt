@@ -10,7 +10,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **From a one-sided bound to the zeros**
 
-- `New/Reduction/Zeros/PrimeError` (293): A weighted prime-counting error term and its poles at zeros of L-functions
+- `New/Reduction/Zeros/PrimeError` (288): A weighted prime-counting error term and its poles at zeros of L-functions
 - `New/Reduction/Zeros/Criterion` (53): The one-sided criterion for a zero-free half-plane
 - `New/Reduction/Zeros/PrimeNumberTheorem` (142): The prime number theorem for the remainders `R_q`
 
@@ -18,7 +18,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `New/Reduction/Lattices/Colength` (147): Colength of modules, and endomorphisms surjective up to a bounded colength
 - `New/Reduction/Lattices/Heights` (128): The height of a family over all places: products, monotonicity and the product formula
-- `New/Reduction/Lattices/TwistedLattice` (291): Twisted lattices
+- `New/Reduction/Lattices/TwistedLattice` (286): Twisted lattices
 
 **The data**
 
@@ -27,7 +27,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Reduction/Data/Magnitudes` (332): Logarithmic bounds for the sizes of the data
 - `New/Reduction/Data/Existence` (646): Admissible data exist at every large x
 - `New/Reduction/Data/LevelAndTwists` (177): Weight bounds, the level N, and twists and m-fold twists for chains of lifts
-- `New/Reduction/Data/Sizes` (113): Sizes of the data
+- `New/Reduction/Data/Sizes` (97): Sizes of the data
 
 **Three theorems and the main inequality**
 
@@ -47,15 +47,15 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **The field and its characters**
 
-- `New/Derivatives/Field/PrimeDecomposition` (520): Different and prime decomposition of the CM field E = K(ζ)
+- `New/Derivatives/Field/PrimeDecomposition` (513): Different and prime decomposition of the CM field E = K(ζ)
 - `New/Derivatives/Field/WeilData` (332): Weil data of the CM field E = K(ζ) and the number s₀
-- `New/Derivatives/Field/ChosenPlaces` (236): Chosen places, characters of given weight, finiteness of pairs and sizes of the different
+- `New/Derivatives/Field/ChosenPlaces` (217): Chosen places, characters of given weight, finiteness of pairs and sizes of the different
 
 **The formal group and the exponential factor**
 
 - `New/Derivatives/FormalGroup/FrobeniusCongruence` (294): Frobenius congruence for `θ` and the coefficient of `z ^ (p - 1)` in `x`
 - `New/Derivatives/FormalGroup/Exponent` (514): The exponent on one curve
-- `New/Derivatives/FormalGroup/Resolution` (127): Resolutions of the identity and power series in the compositions `y(μ_i z)`
+- `New/Derivatives/FormalGroup/Resolution` (113): Resolutions of the identity and power series in the compositions `y(μ_i z)`
 - `New/Derivatives/FormalGroup/ThetaProducts` (300): The normal form of theta products at non-split primes
 
 **The integral vacuum**
@@ -65,7 +65,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Derivatives/Vacuum/JetIntegrality` (191): Integrality of jets of theta products and stability of standard data
 - `New/Derivatives/Vacuum/Scale` (77): The scale of the Taylor series of a vector
 - `New/Derivatives/Vacuum/ShortVectors` (523): Tight frames in `𝔞₀`
-- `New/Derivatives/Vacuum/StandardDataProducts` (355): Standard data as products of theta functions of the curve
+- `New/Derivatives/Vacuum/StandardDataProducts` (349): Standard data as products of theta functions of the curve
 - `New/Derivatives/Vacuum/Divisibility` (133): Integrality and divisibility of the derivatives of standard data
 
 **The bound is attained**
@@ -88,17 +88,17 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **Source forms, target forms and chains of lifts**
 
 - `New/UpperBound/Objects/InsertBlock` (194): Inserting a block into a parameter
-- `New/UpperBound/Objects/LiftLawsModuloN` (570): Direct and mirror data modulo `N`, and the operator `Up`
-- `New/UpperBound/Objects/AuxiliaryPair` (633): Descent pairs: descent data for theta lifts to definite unitary groups
+- `New/UpperBound/Objects/LiftLawsModuloN` (547): Direct and mirror data modulo `N`, and the operator `Up`
+- `New/UpperBound/Objects/AuxiliaryPair` (631): Descent pairs: descent data for theta lifts to definite unitary groups
 - `New/UpperBound/Objects/LabelsAndIndexTypes` (204): Good labels, index types of hermitian spaces, the group 𝖦 and idempotent e₀
 - `New/UpperBound/Objects/Weights` (384): Harish-Chandra parameters, weights and lift diagrams of the definite spaces
-- `New/UpperBound/Objects/LiftChains` (361): Chains of theta lifts, jointly invariant combinations, and free levels
-- `New/UpperBound/Objects/Parameters` (669): Index sets, signs and parameters of the grids; the parameters of every step correspond
+- `New/UpperBound/Objects/LiftChains` (356): Chains of theta lifts, jointly invariant combinations, and free levels
+- `New/UpperBound/Objects/Parameters` (665): Index sets, signs and parameters of the grids; the parameters of every step correspond
 - `New/UpperBound/Objects/Columns` (566): Levels of the chain, chain data, and the composite lift
 - `New/UpperBound/Objects/Rows` (541): Spaces Y_j and W_j, the forms on them, and the target parameter
 - `New/UpperBound/Objects/RowChain` (290): The chain of theta lifts ι_μ along the spaces Y_j: level, character and 𝖦-equivariance
 - `New/UpperBound/Objects/PoincareMap` (157): The Poincaré map
-- `New/UpperBound/Objects/CharactersAtLevel` (102): Characters of the lifts of the chain above the level N
+- `New/UpperBound/Objects/CharactersAtLevel` (92): Characters of the lifts of the chain above the level N
 
 **The seesaw identity**
 
@@ -107,29 +107,29 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/UpperBound/Seesaw/StandardLines` (370): The standard lattice of a graded space, line by line
 - `New/UpperBound/Seesaw/GluedLevel` (88): Congruence levels inside the stabilizer of a glued lattice
 - `New/UpperBound/Seesaw/Sandwich` (163): Bounds for the lattices of points on graded spaces
-- `New/UpperBound/Seesaw/EdgePairEvaluation` (743): Finite zero terms and the evaluation of pairs of edges in the tower of spaces `Y_k`
+- `New/UpperBound/Seesaw/EdgePairEvaluation` (739): Finite zero terms and the evaluation of pairs of edges in the tower of spaces `Y_k`
 - `New/UpperBound/Seesaw/Frequency` (211): The shift at a nonzero constant term maps lattices into lattices
 - `New/UpperBound/Seesaw/LevelIdeles` (76): Valuations of the chosen ideles, and lattices and levels at the chosen places
 - `New/UpperBound/Seesaw/NeighbourLattice` (665): The neighbour lattice of a pair of edges
 - `New/UpperBound/Seesaw/NeighbourVacuum` (227): The vacuum of the neighbour lattice
 - `New/UpperBound/Seesaw/AdmissibleEvaluation` (479): Finite evaluation of edge pairs takes translates of the vacuum to admissible combinations
 - `New/UpperBound/Seesaw/GoodDatum` (373): Evaluated data as admissible combinations of glued translates of the vacuum
-- `New/UpperBound/Seesaw/UnfoldingStages` (781): Unfolding the chain of lifts: double lifts and the functions of the unfolding
+- `New/UpperBound/Seesaw/UnfoldingStages` (779): Unfolding the chain of lifts: double lifts and the functions of the unfolding
 - `New/UpperBound/Seesaw/Cut` (226): The outer variables: finitely many classes, with weights
 - `New/UpperBound/Seesaw/SeesawIdentity` (413): The seesaw identity and the top of the chain
 
 **Divisibility of the composite lift**
 
-- `New/UpperBound/Divisibility/JetExponent` (369): A lower bound for the divisibility bound by the gain
+- `New/UpperBound/Divisibility/JetExponent` (364): A lower bound for the divisibility bound by the gain
 - `New/UpperBound/Divisibility/MarkedPrimes` (294): Marked primes above `p`, full marks and the scaled Hecke operator
-- `New/UpperBound/Divisibility/ChainValuation` (261): p-adic gauge bounds for chains of theta lifts and restrictions to `Y_m`
+- `New/UpperBound/Divisibility/ChainValuation` (230): p-adic gauge bounds for chains of theta lifts and restrictions to `Y_m`
 - `New/UpperBound/Divisibility/ValuationAtNonSplitPrimes` (702): Valuations of lifts at non-split primes
 - `New/UpperBound/Divisibility/HeckeEdges` (575): Elementary divisor bound for the scaled Hecke operator via edges
 - `New/UpperBound/Divisibility/MarkOperator` (296): Elementary divisors of one scaled Hecke operator on the integral source forms
 - `New/UpperBound/Divisibility/SetupAtLevel` (205): The places `Σ_N` above N and the set-up at p = N
 - `New/UpperBound/Divisibility/ChainDatumExpansion` (272): Two invariant sums of translates attached to a chain datum
 - `New/UpperBound/Divisibility/ValuationAtLevel` (342): N-adic valuation of the lifts between the X_j at the level prime N
-- `New/UpperBound/Divisibility/ColengthAtLevel` (193): The colength of source forms at p = N
+- `New/UpperBound/Divisibility/ColengthAtLevel` (167): The colength of source forms at p = N
 - `New/UpperBound/Divisibility/LocalDivisibility` (312): The divisibility of the composite lift at each prime
 
 **Size of the composite lift; short source forms**
@@ -144,7 +144,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/UpperBound/ElementaryDivisors/TwistingData` (238): Frobenius cycles, the twisted action of GL_k(W), depth and defect
 - `New/UpperBound/ElementaryDivisors/RootLemma` (655): Gauss filtrations, Stepanov's count and the root lemma
 - `New/UpperBound/ElementaryDivisors/InvariantAverage` (606): An average on polynomials in the entries of a matrix
-- `New/UpperBound/ElementaryDivisors/Edges` (492): Edges, halfway lattices and duality
+- `New/UpperBound/ElementaryDivisors/Edges` (445): Edges, halfway lattices and duality
 - `New/UpperBound/ElementaryDivisors/Depth` (481): Few forms have only deep translates
 - `New/UpperBound/ElementaryDivisors/FrobeniusFactors` (516): The substitution by Frobenius powers of generic matrices; weight and defect
 - `New/UpperBound/ElementaryDivisors/AveragingMap` (365): Averaging: removing the terms of large defect in all Levi translates at once
@@ -276,7 +276,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **Norms of theta lifts**
 
 - `New/Determinant/Norms/VectorKernel` (79): The theta kernel of a descent pair with values in the weight representation
-- `New/Determinant/Norms/AdjointThetaLift` (662): The lift Θ_W, its adjoint and its norm
+- `New/Determinant/Norms/AdjointThetaLift` (657): The lift Θ_W, its adjoint and its norm
 
 **The exchange identity**
 
@@ -296,21 +296,21 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **The norm of a chain of lifts**
 
 - `New/Determinant/Chain/SquareLaw` (291): The finite square law for theta lifts: special data, matched functions and Fourier form
-- `New/Determinant/Chain/TriangleNorms` (186): Gram forms of chains in triangles
-- `New/Determinant/Chain/Moduli` (242): Ratios of Hecke values and heights of functions of the twist
+- `New/Determinant/Chain/TriangleNorms` (179): Gram forms of chains in triangles
+- `New/Determinant/Chain/Moduli` (236): Ratios of Hecke values and heights of functions of the twist
 - `New/Determinant/Chain/TriangleLifts` (387): Theta lifts as a triangle of arrows: spaces, lifts, descents and the first lift
 - `New/Determinant/Chain/ChainNorms` (587): Norms along the chain of theta lifts and injectivity of ι_ϑ
-- `New/Determinant/Chain/NormOfChain` (210): The volume of ι on the target forms as a product of volumes of theta lifts
+- `New/Determinant/Chain/NormOfChain` (201): The volume of ι on the target forms as a product of volumes of theta lifts
 
 **Auxiliary forms**
 
 - `New/Determinant/AuxiliaryForms/GridPaths` (90): A diagonal sweep of two monotone grid paths
 - `New/Determinant/AuxiliaryForms/RegularParameters` (98): Weights of regular parameters and bounds on boxes
 - `New/Determinant/AuxiliaryForms/DeepLevelPoincarePeriod` (537): Steep parameters of Y₀ and Ỹ^0_0; periods of Poincaré series of deep level
-- `New/Determinant/AuxiliaryForms/PathData` (419): Moduli, spaces, moves, path data and periods on the two grids
+- `New/Determinant/AuxiliaryForms/PathData` (409): Moduli, spaces, moves, path data and periods on the two grids
 - `New/Determinant/AuxiliaryForms/DeepLevelVanishing` (529): Vanishing of forms on Y₀ orthogonal to the deep level on Ỹ^0_0
 - `New/Determinant/AuxiliaryForms/GridFirstColumns` (521): Periods on the diagonal and path data on the first path
-- `New/Determinant/AuxiliaryForms/Turns` (638): Turning path data, and turns off the diagonal
+- `New/Determinant/AuxiliaryForms/Turns` (636): Turning path data, and turns off the diagonal
 - `New/Determinant/AuxiliaryForms/DiagonalTurns` (459): Turns on the diagonal, and the transfer of periods from the first path to the last
 - `New/Determinant/AuxiliaryForms/FirstPath` (262): The maps `Θ^♭` and `res^♭`, and the first path
 - `New/Determinant/AuxiliaryForms/LastPath` (754): The branching pairing and the periods on the last path
@@ -331,11 +331,11 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/OneLift/ComparisonOperator/ExchangeData` (388): Data of the three exchanges: the carrier, the choices and the functions 𝖥_i
 - `New/OneLift/ComparisonOperator/DeterminantProducts` (97): Products of determinants and first-column coordinates under substitution
 - `New/OneLift/ComparisonOperator/ThetaKernelEstimates` (681): Decay of Fock matrix coefficients, sparse theta sums and the isolation estimate
-- `New/OneLift/ComparisonOperator/LineCoordinates` (469): The polynomial map ζ, the datum Ψ^add and the series Υ; norm, degree and denominator of ζ
+- `New/OneLift/ComparisonOperator/LineCoordinates` (459): The polynomial map ζ, the datum Ψ^add and the series Υ; norm, degree and denominator of ζ
 - `New/OneLift/ComparisonOperator/FirstFactors` (509): The first factors: P_V along W_j and W^add, integrality and size
 - `New/OneLift/ComparisonOperator/ThreeExchanges` (562): Three exchanges: the carrier, the third exchange and its left side as a theta series
 - `New/OneLift/ComparisonOperator/ProductsSpan` (595): Products span
-- `New/OneLift/ComparisonOperator/GluingMaps` (690): The first factors and the gluing maps
+- `New/OneLift/ComparisonOperator/GluingMaps` (652): The first factors and the gluing maps
 
 **Periods of false lifts**
 
@@ -347,7 +347,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `New/OneLift/HeckeValues/CharacterLift` (455): The lift of a character from U(1): kernel, descent and Galois conjugates
 - `New/OneLift/HeckeValues/CharacterLiftNorm` (325): The lift of a character and its squared norm as a Hecke L-value
-- `New/OneLift/HeckeValues/TwistedRatio` (229): The algebraic part as a Hecke L-value, and products of L-values of twists
+- `New/OneLift/HeckeValues/TwistedRatio` (226): The algebraic part as a Hecke L-value, and products of L-values of twists
 - `New/OneLift/HeckeValues/AlgebraicPartIntegrality` (192): The lift of a character: denominators, and one group ring element for all twists
 - `New/OneLift/HeckeValues/AlgebraicPartSize` (357): Archimedean bounds and heights of squared norms of rank-one theta lifts
 - `New/OneLift/HeckeValues/CentralAction` (217): Central action on lifts from U(1) and a rank-one denominator bound
@@ -362,7 +362,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **Congruences and Galois representations**
 
-- `New/Congruences/GaloisRepresentations/SelmerHypotheses` (372): Bad places, ℓ-adic avatars and hypotheses on conjugate self-dual representations
+- `New/Congruences/GaloisRepresentations/SelmerHypotheses` (351): Bad places, ℓ-adic avatars and hypotheses on conjugate self-dual representations
 - `New/Congruences/GaloisRepresentations/AttachedRepresentations` (437): Lift settings and conjugate self-duality of attached Galois representations
 - `New/Congruences/GaloisRepresentations/RowsAndColumnsFromLabels` (490): Main summands and conjugate self-dual representations from type polynomials
 - `New/Congruences/GaloisRepresentations/BaseLevelOfLabel` (415): Base data whose forms contain those with given labels in a lift setting
@@ -371,10 +371,10 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **Congruences to first order**
 
 - `New/Congruences/FirstOrder/RibetMethod` (418): Amitsur's formula and Ribet's method for matrices over an algebra
-- `New/Congruences/FirstOrder/FittingBlock` (526): Modules of functions, Fitting ideals and trace ideals for Ribet's method
-- `New/Congruences/FirstOrder/RibetMatrices` (691): Tied rows and the matrices of Ribet's method to first order
+- `New/Congruences/FirstOrder/FittingBlock` (476): Modules of functions, Fitting ideals and trace ideals for Ribet's method
+- `New/Congruences/FirstOrder/RibetMatrices` (628): Tied rows and the matrices of Ribet's method to first order
 - `New/Congruences/FirstOrder/RibetLemma` (476): Ribet's method to first order over a discrete valuation ring
-- `New/Congruences/FirstOrder/OnePrime` (551): Norms, logarithms and first-order deformations of the norm
+- `New/Congruences/FirstOrder/OnePrime` (549): Norms, logarithms and first-order deformations of the norm
 - `New/Congruences/FirstOrder/EvenClasses` (132): Even classes and auxiliary places for Selmer cocycles
 - `New/Congruences/FirstOrder/KummerMaps` (579): Kummer maps
 - `New/Congruences/FirstOrder/TateTwistCocycles` (187): Cocycles of Tate twists: the even part and the triangle cost
@@ -416,9 +416,9 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **Lifting crystalline extension classes in large weight**
 
 - `New/Congruences/Lifting/ExponentLattices` (725): Lattices with prescribed orders, depth steps and the depth lemma
-- `New/Congruences/Lifting/HodgeExpansion` (496): Exponents of lattice elements in a Hodge basis and the length of one step on a line
+- `New/Congruences/Lifting/HodgeExpansion` (478): Exponents of lattice elements in a Hodge basis and the length of one step on a line
 - `New/Congruences/Lifting/CupProductBound` (794): Sides of a pairing, cokernel killers and the pairing lemma for cup products
-- `New/Congruences/Lifting/SidePoints` (504): Jump windows, the gap condition and points of the sides of a Kummer chart
+- `New/Congruences/Lifting/SidePoints` (502): Jump windows, the gap condition and points of the sides of a Kummer chart
 - `New/Congruences/Lifting/TameCharts` (427): Tame Kummer charts and the power of p that kills cokernels of Kisin modules
 - `New/Congruences/Lifting/LongGap` (307): The long gap lemma for a side of a Kummer chart, by expansion in powers of E
 - `New/Congruences/Lifting/SafeMoves` (506): Safe moves and the walk for pairings of sides of a Kummer chart
@@ -434,7 +434,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Appendix/DiscreteSeries/SteepParameters` (49): Steep parameters and the setting of Laplace's method
 - `New/Appendix/DiscreteSeries/Localization` (497): Localizing products of discrete series coefficients near the compact subgroups
 - `New/Appendix/DiscreteSeries/MinorSecondOrder` (260): One minor of a product of three exponentials, to second order
-- `New/Appendix/DiscreteSeries/Positions` (306): Positions of a smaller unitary group, and the two traces
+- `New/Appendix/DiscreteSeries/Positions` (297): Positions of a smaller unitary group, and the two traces
 - `New/Appendix/DiscreteSeries/StationaryPosition` (493): The stationary position
 - `New/Appendix/DiscreteSeries/OneMinor` (416): One minor near the identity
 - `New/Appendix/DiscreteSeries/GaussianShape` (271): The Gaussian shape of the coefficient

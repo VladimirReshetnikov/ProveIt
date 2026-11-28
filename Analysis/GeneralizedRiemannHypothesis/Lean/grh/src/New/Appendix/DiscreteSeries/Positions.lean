@@ -125,12 +125,6 @@ lemma formAdjoint_sub_one (g : USign ε) :
       ((g⁻¹ : USign ε) : Matrix n n ℂ) - 1 := by
   rw [formAdjoint_sub, formAdjoint_val, formAdjoint_one]
 
-/-- A map `A` with `A† A = 1` is an isometry. -/
-lemma isometry_of_formAdjoint_mul_self {A : Matrix n m ℂ} (hA : formAdjoint ε η A * A = 1) :
-    Aᴴ * signMatrix ε * A = signMatrix η := by
-  simpa [formAdjoint, ← Matrix.mul_assoc, signMatrix_mul_self] using
-    congrArg (signMatrix η * ·) hA
-
 /-- Let `τ` take values among the coordinates of sign `+1`. Then the adjoint for the forms `ε` and
 `1` of the matrix with columns the standard vectors at `τ x` is its usual adjoint. -/
 lemma formAdjoint_inclMatrix [Fintype X] [DecidableEq X] {τ : X → n} (hτ : ∀ x : X, ε (τ x) = 1) :
@@ -464,20 +458,6 @@ lemma IsStationary.phase_eq (hP : IsStationary l k e e' d v i₀) {Y : Matrix n 
       hN hN'
   rw [HCParam.phase, h_split, hP.adjoint_weight_mul_eq, hσ, hσ']
   ring
-
-/-- **Two traces.** Let `μ`, `μ'` be the weights of the lowest `K`-types of the parameters `l` of
-`U(ε)` and `k` of `U(η)`, as diagonal matrices. Let `(v, i₀)` be a stationary position
-(`IsStationary`): the columns `v₁, …, v_{j₀}` of `v`, where `j₀ = d + 1`, and an isometry `i₀`
-into their orthogonal complement, with `μ v_j = v_{j + 1}` for `j < j₀` and `i₀† μ i₀ = μ'`. Let
-`Y` and its adjoint `Y†` lower the flag of the `v_j` (`LowersFlag`), with sums `σ` and `σ'` of the
-coefficients next to the diagonal, and let `Y` induce `Y'` on the image of `i₀` modulo the span of
-`v₁, …, v_{j₀ - 1}` (`InducesOn`). Then `Y` and `Y'` have the same trace, and the phase
-`tr μ Y - tr μ' Y'` is `σ + conj σ'`. -/
-theorem IsStationary.trace_eq_and_phase_eq (hP : IsStationary l k e e' d v i₀) {Y : Matrix n n ℂ}
-    {Y' : Matrix m m ℂ} {σ σ' : ℂ} (hY : LowersFlag d v Y σ) (hY' : InducesOn d v i₀ Y Y')
-    (hYadj : LowersFlag d v (formAdjoint ε ε Y) σ') :
-    Y.trace = Y'.trace ∧ l.phase k (Y, Y') = σ + conj σ' :=
-  ⟨hP.trace_eq hY hY' hYadj, hP.phase_eq hY hY' hYadj⟩
 
 end New.DiscreteSeries
 
