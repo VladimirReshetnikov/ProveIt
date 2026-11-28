@@ -166,11 +166,11 @@ lemma submoduleZeta_prod_le (h_principal : ∀ I : Ideal R, I.cardQuot ≠ 0 →
       simp only [Data, weight, ENNReal.tsum_sigma', ENNReal.tsum_mul_left, ENNReal.tsum_mul_right,
         submoduleZeta, h_classes]
 
-/-- If the ideals of finite index of `R` are principal, then the sum of `[R ^ r : M] ^ (-(r + μ))`
-over the submodules `M` of finite index is at most the `r`th power of the sum of `[R : I] ^ (-μ)`
-over the ideals `I` of finite index. -/
-lemma submoduleZeta_pi_le (h_principal : ∀ I : Ideal R, I.cardQuot ≠ 0 → I.IsPrincipal)
-    (r μ : ℕ) : submoduleZeta R (Fin r → R) (r + μ) ≤ submoduleZeta R R μ ^ r := by
+/-- Successive coordinate projections bound the lattice zeta sum by ideal zeta values
+at the consecutive exponents from `μ + 1` to `μ + r`. -/
+lemma submoduleZeta_pi_le_prod (h_principal : ∀ I : Ideal R, I.cardQuot ≠ 0 → I.IsPrincipal)
+    (r μ : ℕ) : submoduleZeta R (Fin r → R) (r + μ) ≤
+      ∏ j ∈ Finset.range r, submoduleZeta R R (j + μ + 1) := by
   induction r with
   | zero =>
     let top : {M : Submodule R (Fin 0 → R) // M.cardQuot ≠ 0} := ⟨⊤, by simp⟩
@@ -184,9 +184,16 @@ lemma submoduleZeta_pi_le (h_principal : ∀ I : Ideal R, I.cardQuot ≠ 0 → I
         exact submoduleZeta_le_of_surjective (Fin.consLinearEquiv R fun _ ↦ R).surjective _
       _ ≤ submoduleZeta R R (r + μ + 1) * submoduleZeta R (Fin r → R) (r + μ) :=
         submoduleZeta_prod_le h_principal _
-      _ ≤ submoduleZeta R R μ * submoduleZeta R R μ ^ r :=
-        mul_le_mul' (submoduleZeta_anti (by omega)) ih
-      _ = submoduleZeta R R μ ^ (r + 1) := (pow_succ' _ r).symm
+      _ ≤ _ := by rw [Finset.prod_range_succ_comm]; exact mul_le_mul' le_rfl ih
+
+/-- If the ideals of finite index of `R` are principal, then the sum of `[R ^ r : M] ^ (-(r + μ))`
+over the submodules `M` of finite index is at most the `r`th power of the sum of `[R : I] ^ (-μ)`
+over the ideals `I` of finite index. -/
+lemma submoduleZeta_pi_le (h_principal : ∀ I : Ideal R, I.cardQuot ≠ 0 → I.IsPrincipal)
+    (r μ : ℕ) : submoduleZeta R (Fin r → R) (r + μ) ≤ submoduleZeta R R μ ^ r := by
+  refine (submoduleZeta_pi_le_prod h_principal r μ).trans ?_
+  simpa using Finset.prod_le_prod (s := Finset.range r)
+    (fun j _ ↦ submoduleZeta_anti (R := R) (N := R) (show μ ≤ j + μ + 1 by omega))
 
 end SubmoduleZeta
 
@@ -728,6 +735,45 @@ theorem IsLatticeOfRank.tsum_submoduleIndex_inv_pow_le {L : Submodule (Ô E) (κ
       (submoduleIndex M.1 L : ℝ≥0∞)⁻¹ ^ (r + μ) ≤ idealZeta (Ô E) μ ^ r := by
   obtain ⟨x, a, -, rfl⟩ := hL
   exact tsum_submoduleIndex_colLattice_inv_pow_le _ μ
+
+omit [DecidableEq κ] in
+/-- At exponent `r + μ` with `μ ≥ 1`, the sublattice index sum is bounded independently
+of the rank. Summing the logarithms of the consecutive ideal zeta bounds costs at most
+four times the degree of the number field. -/
+lemma IsLatticeOfRank.tsum_submoduleIndex_inv_pow_le_exp {L : Submodule (Ô E) (κ → 𝔸f E)}
+    (hL : IsLatticeOfRank r L) (μ : ℕ) (hμ : 1 ≤ μ) :
+    ∑' M : {M : Submodule (Ô E) (κ → 𝔸f E) // M ≤ L ∧ submoduleIndex M L ≠ 0},
+      (submoduleIndex M.1 L : ℝ≥0∞)⁻¹ ^ (r + μ) ≤ ENNReal.ofReal (Real.exp (4 * finrank ℚ E)) := by
+  classical
+  obtain ⟨x, a, -, rfl⟩ := hL
+  obtain ⟨f, hf⟩ := exists_range_eq_colLattice (R := Ô E) (finAdeleMatrix x * a.1)
+  rw [← hf]
+  refine (tsum_relIndex_range_le_submoduleZeta f (r + μ)).trans
+    ((submoduleZeta_pi_le_prod isPrincipal_of_cardQuot_ne_zero r μ).trans ?_)
+  let d : ℝ := finrank ℚ E
+  have geometric (j : ℕ) : (2 : ℝ) ^ (2 - ((j + μ + 1 : ℕ) : ℝ)) ≤ (2⁻¹ : ℝ) ^ j := by
+    rw [inv_pow, ← Real.rpow_natCast, ← Real.rpow_neg (by norm_num : (0:ℝ) ≤ 2)]
+    apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
+    push_cast
+    linarith [show (1:ℝ) ≤ μ by exact_mod_cast hμ]
+  have local_bound (j : ℕ) : submoduleZeta (Ô E) (Ô E) (j + μ + 1) ≤
+      ENNReal.ofReal (Real.exp (2 * d * (2⁻¹ : ℝ) ^ j)) := by
+    refine (idealZeta_intAdeles_le_exp (E := E) (σ := j + μ + 1) (by omega)).trans ?_
+    gcongr
+    exact geometric j
+  refine (Finset.prod_le_prod fun j (_ : j ∈ Finset.range r) ↦ local_bound j).trans ?_
+  have sum_le : ∑ j ∈ Finset.range r, (2⁻¹ : ℝ) ^ j ≤ 2 := by
+    rw [geom_sum_eq (by norm_num : (2⁻¹ : ℝ) ≠ 1)]
+    rw [div_le_iff_of_neg (by norm_num : (2 : ℝ)⁻¹ - 1 < 0)]
+    linarith [pow_nonneg (by norm_num : (0:ℝ) ≤ 2⁻¹) r]
+  rw [← ENNReal.ofReal_prod_of_nonneg (fun j _ ↦ Real.exp_nonneg _), ← Real.exp_sum,
+    ← Finset.mul_sum]
+  apply ENNReal.ofReal_le_ofReal
+  apply Real.exp_le_exp.mpr
+  calc
+    2 * d * (∑ j ∈ Finset.range r, (2⁻¹ : ℝ) ^ j) ≤ 2 * d * 2 :=
+      mul_le_mul_of_nonneg_left sum_le (by positivity)
+    _ = _ := by dsimp [d]; ring
 
 end New.Filling
 

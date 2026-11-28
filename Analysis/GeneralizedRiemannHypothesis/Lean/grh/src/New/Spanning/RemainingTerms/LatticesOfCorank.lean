@@ -447,22 +447,20 @@ lemma exists_saturatedLattice_encard_rowVanishesModPiN_le (u : Gf E 𝔰.κ)
   · rw [h_index]
     exact encard_rowVanishesModPiN_le u hy h_rank hA
 
-/-- Let `d, i ≥ 1` be real numbers with `d i ≤ H`, and let `r ≤ k`. Then `i (d i) ^ (-k)` is at most
-`H ^ (μ + 2) d ^ (-k-1) i ^ (-r-μ)` for every `μ`. -/
-lemma mul_inv_pow_le_of_mul_le {d i H : ℝ} (hd : 1 ≤ d) (hi : 1 ≤ i) (hH : d * i ≤ H) {r k : ℕ}
-    (hr : r ≤ k) (μ : ℕ) :
-    i * ((d * i) ^ k)⁻¹ ≤ H ^ (μ + 2) * ((d ^ (k + 1))⁻¹ * i⁻¹ ^ (r + μ)) := by
+/-- For a sublattice of index i and discriminant d·i at most H, the row factor i
+can be absorbed using H² while keeping one summable power beyond the rank. -/
+lemma mul_inv_pow_le_of_mul_le {d i H : ℝ} (hd : 1 ≤ d) (hi : 1 ≤ i) (hH : d * i ≤ H)
+    {r k : ℕ} (hr : r ≤ k) :
+    i * ((d * i) ^ k)⁻¹ ≤ H ^ 2 * ((d ^ (k + 1))⁻¹ * i⁻¹ ^ (r + 1)) := by
   have hi_le : i ≤ H := (le_mul_of_one_le_left (by positivity) hd).trans hH
-  have hH_pos : 0 < H := by linarith
-  calc i * ((d * i) ^ k)⁻¹
-    _ = i * (d * i) ^ (μ + 1) * (d ^ (k + μ + 1) * i ^ (k + μ + 1))⁻¹ := by
-      field_simp
-      ring
-    _ ≤ H * H ^ (μ + 1) * (d ^ (k + 1) * i ^ (r + μ))⁻¹ := by
-      have hd_pow : d ^ (k + 1) ≤ d ^ (k + μ + 1) := pow_le_pow_right₀ hd (by lia)
-      have hi_pow : i ^ (r + μ) ≤ i ^ (k + μ + 1) := pow_le_pow_right₀ hi (by lia)
-      gcongr
-    _ = H ^ (μ + 2) * ((d ^ (k + 1))⁻¹ * i⁻¹ ^ (r + μ)) := by ring
+  have hH_nonneg : 0 ≤ H := (zero_le_one.trans hi).trans hi_le
+  calc i * ((d * i) ^ k)⁻¹ = i * (d * i) * (d ^ (k + 1) * i ^ (k + 1))⁻¹ := by
+        field_simp
+        ring
+    _ ≤ H * H * (d ^ (k + 1) * i ^ (r + 1))⁻¹ := by
+        have hi_pow := pow_le_pow_right₀ hi (Nat.add_le_add_right hr 1)
+        gcongr
+    _ = H ^ 2 * ((d ^ (k + 1))⁻¹ * i⁻¹ ^ (r + 1)) := by ring
 
 /-- For a finite adelic unitary `u` and a subspace `V` of `E ^ κ`, the lattice of the adelic points
 of `V` in `u Ô ^ κ` has discriminant at least `1`. -/
@@ -509,22 +507,22 @@ seal Finset.univ in
 `k = #κ`, let `r + l = k`, and let `L` be a lattice of rank `r` in `u Ô ^ κ` with discriminant at
 most `H`. Then `L` has a finite index `i` in the lattice of the adelic points in `u Ô ^ κ` of some
 subspace `V`. Moreover, the sum of `(disc L) ^ (-k)` over the `φ` whose form vanishes on `L` modulo
-`S.piN` is at most `(N ^ f) ^ l H ^ (μ + 2) * subspaceDiscWeight u l V * i ^ (-dim V - μ)`, for any
-natural number `μ`. Here `subspaceDiscWeight u l V` is `d ^ (-k-1)` if `V` has codimension `l`, with
+`S.piN` is at most `(N ^ f) ^ l H ^ 2 * subspaceDiscWeight u l V * i ^ (-dim V - 1)`. Here
+`subspaceDiscWeight u l V` is `d ^ (-k-1)` if `V` has codimension `l`, with
 `d` the discriminant of that lattice of `V`, and `0` otherwise. `N` is the prime of `S`, `H` is
 `discriminantBound` and `f` is the number of infinite places. -/
 lemma exists_sum_discWeightIfRowVanishes_le [Fintype S.LatticeStabilizerCoset] (u : Gf E 𝔰.κ)
     {y : S.LatticeStabilizerCoset → stdLevel E 𝔰.κ}
     (hy : ∀ φ : S.LatticeStabilizerCoset, (y φ : S.LatticeStabilizerCoset) = φ)
-    {r l : ℕ} (h_rank : r + l = 𝔰.k) (μ : ℕ) (L : S.BoundedDiscSublattice r (unimodularLattice u)) :
+    {r l : ℕ} (h_rank : r + l = 𝔰.k) (L : S.BoundedDiscSublattice r (unimodularLattice u)) :
     ∃ V : Submodule E (𝔰.κ → E),
       (L.val ≤ saturatedLattice u.val.val_inv V ∧
         submoduleIndex L.val (saturatedLattice u.val.val_inv V) ≠ 0) ∧
       ∑ φ : S.LatticeStabilizerCoset, S.discWeightIfRowVanishes u (y φ) r L.val ≤
-        ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ (μ + 2)) *
+        ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ 2) *
           (subspaceDiscWeight u l V *
             (submoduleIndex L.val (saturatedLattice u.val.val_inv V) : ℝ≥0∞)⁻¹ ^
-              (finrank E V + μ)) := by
+              (finrank E V + 1)) := by
   obtain ⟨L, hL, h_le, h_small⟩ := L
   -- At most `i (N ^ f) ^ l` forms vanish on `L`, and each of them contributes `(d i) ^ (-k)`.
   obtain ⟨V, rfl, h_sat, h_index, h_disc, h_forms⟩ :=
@@ -537,8 +535,8 @@ lemma exists_sum_discWeightIfRowVanishes_le [Fintype S.LatticeStabilizerCoset] (
   have hi_pos : (0 : ℝ) < i := one_pos.trans_le hi
   have h_di : d * i ≤ S.discriminantBound := h_disc.ge.trans h_small
   have h_exponents : i * ((d * i) ^ 𝔰.k)⁻¹ ≤
-      S.discriminantBound ^ (μ + 2) * ((d ^ (𝔰.k + 1))⁻¹ * (i : ℝ)⁻¹ ^ (finrank E V + μ)) :=
-    mul_inv_pow_le_of_mul_le hd hi h_di (Nat.le.intro h_rank) μ
+      S.discriminantBound ^ 2 * ((d ^ (𝔰.k + 1))⁻¹ * (i : ℝ)⁻¹ ^ (finrank E V + 1)) :=
+    mul_inv_pow_le_of_mul_le hd hi h_di (Nat.le.intro h_rank)
   have discriminantBound_nonneg : 0 ≤ S.discriminantBound :=
     (hL.discriminant_pos.trans_le h_small).le
   calc ∑ φ : S.LatticeStabilizerCoset, S.discWeightIfRowVanishes u (y φ) (finrank E V) L
@@ -549,38 +547,17 @@ lemma exists_sum_discWeightIfRowVanishes_le [Fintype S.LatticeStabilizerCoset] (
       gcongr
     _ = ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * (i * ((d * i) ^ 𝔰.k)⁻¹)) := by
       rw [← ENNReal.ofReal_mul (by positivity), mul_comm (i : ℝ), mul_assoc]
-    _ ≤ ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ (μ + 2) *
-          ((d ^ (𝔰.k + 1))⁻¹ * (i : ℝ)⁻¹ ^ (finrank E V + μ))) := by
+    _ ≤ ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ 2 *
+          ((d ^ (𝔰.k + 1))⁻¹ * (i : ℝ)⁻¹ ^ (finrank E V + 1))) := by
       grw [h_exponents, mul_assoc]
-    _ = ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ (μ + 2)) *
-          (ENNReal.ofReal (d ^ (𝔰.k + 1))⁻¹ * ENNReal.ofReal (i : ℝ)⁻¹ ^ (finrank E V + μ)) := by
+    _ = ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ 2) *
+          (ENNReal.ofReal (d ^ (𝔰.k + 1))⁻¹ * ENNReal.ofReal (i : ℝ)⁻¹ ^ (finrank E V + 1)) := by
       rw [ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_pow (inv_pos.2 hi_pos).le,
         ← ENNReal.ofReal_mul (p := (d ^ (𝔰.k + 1))⁻¹) (by positivity)]
-    _ = ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ (μ + 2)) *
-          (subspaceDiscWeight u l V * (i : ℝ≥0∞)⁻¹ ^ (finrank E V + μ)) := by
+    _ = ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ 2) *
+          (subspaceDiscWeight u l V * (i : ℝ≥0∞)⁻¹ ^ (finrank E V + 1)) := by
       rw [subspaceDiscWeight, ite_eq_left h_rank, ENNReal.ofReal_inv_of_pos hi_pos,
         ENNReal.ofReal_natCast]
-
-/-- Let `u` be in the finite adelic unitary group `Gf E 𝔰.κ`, let `V` be a subspace of `E ^ 𝔰.κ`,
-and let `Λ = saturatedLattice u.1.val_inv V` be the lattice of adelic points of `V` in `u Ô ^ 𝔰.κ`.
-Here `𝔰.k = #𝔰.κ` is the size of the index set of the shape `𝔰`, and `𝔰.ϱ` is its number of
-hyperbolic planes. The sum of `[Λ : M] ^ (-dim V - 2 𝔰.ϱ - 4)` over the sublattices `M` of finite
-index in `Λ` is at most `2 ^ 𝔰.k`. The filling data `S : Filling E 𝔰` are used only for a bound on
-the degree of `E` in terms of `𝔰.ϱ`. -/
-lemma tsum_index_saturatedLattice_le (S : Filling E 𝔰) (u : Gf E 𝔰.κ) (V : Submodule E (𝔰.κ → E)) :
-    ∑' M : {M : Submodule (Ô E) (𝔰.κ → 𝔸f E) // M ≤ saturatedLattice u.val.val_inv V ∧
-        submoduleIndex M (saturatedLattice u.val.val_inv V) ≠ 0},
-      (submoduleIndex M.val (saturatedLattice u.val.val_inv V) : ℝ≥0∞)⁻¹ ^
-        (finrank E V + (2 * 𝔰.ϱ + 4)) ≤ 2 ^ 𝔰.k := by
-  -- The sum is bounded by a power of the ideal zeta sum at `2 ϱ + 4`, which is at most `2`.
-  have h_zeta_pow : idealZeta (Ô E) (2 * 𝔰.ϱ + 4) ^ (𝔰.ϱ + 1) ≤ ENNReal.ofReal (1 + 2⁻¹ ^ 0) := by
-    simpa only [zero_add] using idealZeta_intAdeles_pow_le 0 S.mul_finrank_le_pow
-  have h_zeta : idealZeta (Ô E) (2 * 𝔰.ϱ + 4) ≤ 2 := le_two_of_pow_le_ofReal h_zeta_pow
-  have h_rank : finrank E V ≤ 𝔰.k := V.finrank_le.trans_eq (finrank_fintype_fun_eq_card E)
-  calc _ ≤ idealZeta (Ô E) (2 * 𝔰.ϱ + 4) ^ finrank E V :=
-      (isLatticeOfRank_saturatedLattice u.1.val_inv V).tsum_submoduleIndex_inv_pow_le _
-    _ ≤ 2 ^ finrank E V := by gcongr
-    _ ≤ 2 ^ 𝔰.k := pow_le_pow_right₀ one_le_two h_rank
 
 /-! ### The sum over the forms and the lattices in a unimodular lattice -/
 
@@ -590,33 +567,33 @@ the group of integral unitary matrices on `κ`, by its subgroup of matrices whos
 congruent to that of `1` modulo `S.piN`. Let `y φ` be an element of each such coset `φ`, and call
 row `k₀` of `(y φ)⁻¹ u⁻¹` the form of `φ`. Let `r + l = k = #κ`. Take the sum of `(disc L) ^ (-k)`
 over the pairs of a coset `φ` and a lattice `L` of rank `r` in `u Ô ^ κ` with discriminant at most
-`H` on which the form of `φ` vanishes modulo `S.piN`. This sum is at most `(N ^ f) ^ l H ^ (2 ϱ + 6)
-(200 f k rd) ^ (f (k + 1) l) 2 ^ k`. Here `N` is the prime of `S`, `H` is `discriminantBound`, `ϱ`
-is the number of hyperbolic planes of `𝔰`, `f` is the number of infinite places and `rd` is the root
-discriminant of `E`. -/
+`H` on which the form of `φ` vanishes modulo `S.piN`. This sum is at most
+`(N ^ f) ^ l H² (200 f k rd) ^ (f (k + 1) l) exp(4 [E : ℚ])`, where `N` is the prime of `S`,
+`H = discriminantBound`, `f` is the number of infinite places and `rd` is the root discriminant
+of `E`. -/
 lemma sum_tsum_discWeightIfRowVanishes_le [Fintype S.LatticeStabilizerCoset] (u : Gf E 𝔰.κ)
     {y : S.LatticeStabilizerCoset → stdLevel E 𝔰.κ}
     (hy : ∀ φ : S.LatticeStabilizerCoset, (y φ : S.LatticeStabilizerCoset) = φ)
     {r l : ℕ} (h_rank : r + l = 𝔰.k) :
     ∑ φ : S.LatticeStabilizerCoset, ∑' L : S.BoundedDiscSublattice r (unimodularLattice u),
         S.discWeightIfRowVanishes u (y φ) r L.val ≤
-      ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ (2 * 𝔰.ϱ + 4 + 2)) *
+      ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ 2) *
         (ENNReal.ofReal ((200 * (numInfPlaces E * 𝔰.k) * rootDiscr E) ^
-          (numInfPlaces E * (𝔰.k + 1) * l)) * 2 ^ 𝔰.k) := by
+          (numInfPlaces E * (𝔰.k + 1) * l)) * ENNReal.ofReal (Real.exp (4 * finrank ℚ E))) := by
   -- Each `L` is a sublattice of finite index in the saturated lattice of some subspace `V`. Sort
   -- the `L` by `V`, and sum first over the sublattices and then over the subspaces.
   set C : ℝ≥0∞ :=
-    ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ (2 * 𝔰.ϱ + 4 + 2))
+    ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ 2)
   let Sub (V : Submodule E (𝔰.κ → E)) : Type :=
     {M : Submodule (Ô E) (𝔰.κ → 𝔸f E) // M ≤ saturatedLattice u.1.val_inv V ∧
       submoduleIndex M (saturatedLattice u.1.val_inv V) ≠ 0}
   let w (V : Submodule E (𝔰.κ → E)) (M : Sub V) : ℝ≥0∞ :=
-    (submoduleIndex M.1 (saturatedLattice u.1.val_inv V) : ℝ≥0∞)⁻¹ ^ (finrank E V + (2 * 𝔰.ϱ + 4))
+    (submoduleIndex M.1 (saturatedLattice u.1.val_inv V) : ℝ≥0∞)⁻¹ ^ (finrank E V + 1)
   have h_span (L : S.BoundedDiscSublattice r (unimodularLattice u)) :
       ∃ (V : Submodule E (𝔰.κ → E)) (M : Sub V), M.1 = L.1 ∧
         ∑ φ : S.LatticeStabilizerCoset, S.discWeightIfRowVanishes u (y φ) r L.1 ≤ C *
           (subspaceDiscWeight u l V * w V M) := by
-    obtain ⟨V, h_sub, h_term⟩ := exists_sum_discWeightIfRowVanishes_le u hy h_rank (2 * 𝔰.ϱ + 4) L
+    obtain ⟨V, h_sub, h_term⟩ := exists_sum_discWeightIfRowVanishes_le u hy h_rank L
     exact ⟨V, ⟨L.1, h_sub⟩, rfl, h_term⟩
   choose span M hM h_term using h_span
   let sort (L : S.BoundedDiscSublattice r (unimodularLattice u)) : Σ V : Submodule E (𝔰.κ → E),
@@ -635,10 +612,11 @@ lemma sum_tsum_discWeightIfRowVanishes_le [Fintype S.LatticeStabilizerCoset] (u 
       tsum_comp_le_tsum_of_injective h_sort fun p ↦ C * (subspaceDiscWeight u l p.1 * w p.1 p.2)
     _ = C * ∑' V : Submodule E (𝔰.κ → E), subspaceDiscWeight u l V * ∑' M : Sub V, w V M := by
       simp only [ENNReal.tsum_sigma', ENNReal.tsum_mul_left]
-    _ ≤ C * ((∑' V : Submodule E (𝔰.κ → E), subspaceDiscWeight u l V) * 2 ^ 𝔰.k) := by
+    _ ≤ C * ((∑' V : Submodule E (𝔰.κ → E), subspaceDiscWeight u l V) *
+        ENNReal.ofReal (Real.exp (4 * finrank ℚ E))) := by
       rw [← ENNReal.tsum_mul_right]
       gcongr with V
-      exact S.tsum_index_saturatedLattice_le u V
+      exact (isLatticeOfRank_saturatedLattice u.1.val_inv V).tsum_submoduleIndex_inv_pow_le_exp 1 le_rfl
     _ ≤ _ := by
       gcongr
       -- The weight vanishes off the subspaces of codimension `l`.
@@ -664,42 +642,32 @@ lemma tailScale_nonneg (S : Filling E 𝔰) [S.IsAdmissible] : 0 ≤ S.tailScale
   rw [tailScale]
   positivity
 
-/-- For every natural number `ϱ`, with `n = ϱ + 1`, the number `1 + n ^ 3 (2 ϱ + 6) + 1` is at
-most `10 ^ 5 n ^ 9`. This bounds an exponent of the size parameter in
-`pow_mul_discriminantBound_pow_le`. -/
-lemma add_mul_succ_pow_three_le (ϱ : ℕ) :
-    1 + (ϱ + 1) ^ 3 * (2 * ϱ + 4 + 2) + 1 ≤ 10 ^ 5 * (ϱ + 1) ^ 9 := by
-  have h_one : 1 ≤ (ϱ + 1) ^ 9 := Nat.one_le_pow _ _ ϱ.succ_pos
-  have h_linear : 2 * ϱ + 4 + 2 ≤ 6 * (ϱ + 1) := by lia
-  have h_cube : (ϱ + 1) ^ 3 ≤ (ϱ + 1) ^ 8 := by gcongr; lia
-  calc 1 + (ϱ + 1) ^ 3 * (2 * ϱ + 4 + 2) + 1
-    _ ≤ (ϱ + 1) ^ 9 + (ϱ + 1) ^ 8 * (6 * (ϱ + 1)) + (ϱ + 1) ^ 9 := by gcongr
-    _ = 8 * (ϱ + 1) ^ 9 := by ring
-    _ ≤ 10 ^ 5 * (ϱ + 1) ^ 9 := Nat.mul_le_mul_right _ (by norm_num)
-
 section
 
 omit [HasPrimitiveRoot5040 E]
 
-/-- Let `S` be filling data that satisfy the standing hypotheses `IsAdmissible`. The product
-`b ^ f H ^ (2 ϱ + 6) 2 ^ k` is at most `tailScale = b ^ (k f / 4)`. Here `b` is the size parameter
-of `S`, `k = #κ`, `f` is the number of infinite places of `E`, and
-`H = discriminantBound = b ^ (n ^ 3 f)` with `n = ϱ + 1`. -/
+/-- The uniform factor for bounded discriminants is absorbed by the tail scale. -/
 lemma pow_mul_discriminantBound_pow_le (S : Filling E 𝔰) [S.IsAdmissible] :
-    S.b ^ numInfPlaces E * S.discriminantBound ^ (2 * 𝔰.ϱ + 4 + 2) * 2 ^ 𝔰.k ≤ S.tailScale := by
-  have hb : 2 ≤ S.b := by linarith [S.thousand_le_b]
-  have discriminantBound_nonneg : 0 ≤ S.discriminantBound := pow_nonneg (zero_le_two.trans hb) _
-  have h_two : (2 : ℝ) ^ 𝔰.k ≤ S.b ^ numInfPlaces E :=
-    (by gcongr : (2 : ℝ) ^ 𝔰.k ≤ S.b ^ 𝔰.k).trans (pow_le_pow_right₀ S.one_le_b S.k_le_f)
-  have h_exponent : 1 + 𝔰.n ^ 3 * (2 * 𝔰.ϱ + 4 + 2) + 1 ≤ 10 ^ 5 * 𝔰.n ^ 9 :=
-    add_mul_succ_pow_three_le 𝔰.ϱ
-  calc S.b ^ numInfPlaces E * S.discriminantBound ^ (2 * 𝔰.ϱ + 4 + 2) * 2 ^ 𝔰.k
-    _ ≤ S.b ^ numInfPlaces E * S.discriminantBound ^ (2 * 𝔰.ϱ + 4 + 2) * S.b ^ numInfPlaces E := by
-      gcongr
-    _ = S.b ^ ((1 + 𝔰.n ^ 3 * (2 * 𝔰.ϱ + 4 + 2) + 1) * numInfPlaces E) := by
-      rw [discriminantBound]
-      ring
-    _ ≤ S.tailScale := pow_le_tailScale (Nat.mul_le_mul_right _ h_exponent)
+    S.b ^ numInfPlaces E * S.discriminantBound ^ 2 *
+      Real.exp (4 * finrank ℚ E) ≤ S.tailScale := by
+  have hb : 0 ≤ S.b := zero_le_one.trans S.one_le_b
+  have h_exp : Real.exp 4 ≤ S.b := by
+    calc Real.exp 4 = Real.exp 1 ^ 4 := by norm_num [Real.exp_one_pow]
+      _ ≤ (3 : ℝ) ^ 4 := pow_le_pow_left₀ (Real.exp_pos _).le Real.exp_one_lt_three.le _
+      _ ≤ S.b := by linarith [S.thousand_le_b]
+  have hn : 1 ≤ 𝔰.n := Nat.succ_le_succ (Nat.zero_le _)
+  have h_exp_degree : Real.exp (4 * finrank ℚ E) ≤ S.b ^ (2 * numInfPlaces E) := by
+    rw [mul_comm (4 : ℝ), Real.exp_nat_mul, finrank_eq_two_mul_card_infinitePlace]
+    exact pow_le_pow_left₀ (Real.exp_pos _).le h_exp _
+  calc _ ≤ S.b ^ numInfPlaces E * S.discriminantBound ^ 2 * S.b ^ (2 * numInfPlaces E) := by
+        gcongr
+    _ = S.b ^ ((3 + 2 * 𝔰.n ^ 3) * numInfPlaces E) := by rw [discriminantBound]; ring
+    _ ≤ S.tailScale := by
+      apply pow_le_tailScale
+      apply Nat.mul_le_mul_right
+      have hpow := pow_le_pow_right₀ hn (show 3 ≤ 9 by decide)
+      have hpos := one_le_pow₀ hn (n := 9)
+      omega
 
 /-- Let `S` be filling data that satisfy the standing hypotheses `IsAdmissible`, among them
 `N ≤ b ^ (60 (ϱ + 1))`. The product `N ^ f (200 f k rd) ^ (f (k + 1))` is at most
@@ -734,22 +702,22 @@ lemma pow_mul_mul_rootDiscr_pow_le_tailScale (S : Filling E 𝔰) [S.IsAdmissibl
     _ = S.tailScale ^ 1000 := by rw [← tailScale_pow_four, ← pow_mul]
 
 /-- Let `S` be filling data that satisfy the standing hypotheses `IsAdmissible`, among them
-`N ≤ b ^ (60 (ϱ + 1))`. For every `l`, the constant `(N ^ f) ^ l H ^ (2 ϱ + 6) (200 f
-k rd) ^ (f (k + 1) l) 2 ^ k` of `sum_tsum_discWeightIfRowVanishes_le` is at most
+`N ≤ b ^ (60 (ϱ + 1))`. For every `l`, the constant
+`(N ^ f) ^ l H² (200 f k rd) ^ (f (k + 1) l) exp(4 [E : ℚ])` of `sum_tsum_discWeightIfRowVanishes_le` is at most
 `tailScale ^ (l + 1) / b ^ f`. Here `N` is the prime and `b` the size parameter of `S`, `k = #κ`,
 `f` is the number of infinite places and `rd` the root discriminant of `E`,
 `H = discriminantBound = b ^ ((ϱ + 1) ^ 3 f)` and `tailScale = b ^ (k f / 4)`. -/
 lemma mul_rootDiscr_pow_le_tailScale_pow_div (S : Filling E 𝔰) [S.IsAdmissible] (l : ℕ) :
-    (S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ (2 * 𝔰.ϱ + 4 + 2) *
+    (S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ 2 *
         ((200 * (numInfPlaces E * 𝔰.k) * rootDiscr E) ^ (numInfPlaces E * (𝔰.k + 1) * l) *
-          2 ^ 𝔰.k) ≤
+          Real.exp (4 * finrank ℚ E)) ≤
       S.tailScale ^ (l + 1) / S.b ^ numInfPlaces E := by
   have hb : 0 < S.b := by linarith [S.thousand_le_b]
   have h_rd : 0 < rootDiscr E := rootDiscr_pos E
   have discriminantBound_nonneg : 0 ≤ S.discriminantBound := pow_nonneg hb.le _
   have hτ : 0 ≤ S.tailScale := S.tailScale_nonneg
   rw [le_div_iff₀ (by positivity)]
-  calc _ = S.b ^ numInfPlaces E * S.discriminantBound ^ (2 * 𝔰.ϱ + 4 + 2) * 2 ^ 𝔰.k *
+  calc _ = S.b ^ numInfPlaces E * S.discriminantBound ^ 2 * Real.exp (4 * finrank ℚ E) *
         (S.N ^ numInfPlaces E *
           (200 * (numInfPlaces E * 𝔰.k) * rootDiscr E) ^ (numInfPlaces E * (𝔰.k + 1))) ^ l := by
         rw [pow_mul _ _ l]
@@ -803,12 +771,11 @@ theorem sum_discriminant_inv_le {S : Filling E 𝔰} [S.IsAdmissible] {r l : ℕ
     _ ≤ ∑ φ : S.LatticeStabilizerCoset, ∑' L : S.BoundedDiscSublattice r (unimodularLattice u),
           S.discWeightIfRowVanishes u (y φ) r L.1 :=
       Finset.sum_le_sum fun φ _ ↦ tsum_discriminant_inv_le_of_out_eq (h_out φ) r
-    _ ≤ ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ (2 * 𝔰.ϱ + 4 + 2) *
+    _ ≤ ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ 2 *
           ((200 * (numInfPlaces E * 𝔰.k) * rootDiscr E) ^ (numInfPlaces E * (𝔰.k + 1) * l) *
-            2 ^ 𝔰.k)) := by
+            Real.exp (4 * finrank ℚ E))) := by
       refine (sum_tsum_discWeightIfRowVanishes_le u hy h_rank).trans_eq ?_
-      simp (disch := positivity) only [ENNReal.ofReal_mul, ENNReal.ofReal_pow two_pos.le,
-        ENNReal.ofReal_ofNat]
+      simp (disch := positivity) only [ENNReal.ofReal_mul]
     _ ≤ ENNReal.ofReal (S.tailScale ^ (l + 1) / S.b ^ numInfPlaces E) :=
       ENNReal.ofReal_le_ofReal (S.mul_rootDiscr_pow_le_tailScale_pow_div l)
     _ = ENNReal.ofReal ((S.N ^ 𝔰.k / S.b) ^ numInfPlaces E *

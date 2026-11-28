@@ -211,14 +211,14 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/RemainingTerms/ColumnLattice` (186): The covolume of the lattice of columns
 - `New/Spanning/RemainingTerms/OneRealPlace` (651): The weight of Schur's test at one real place
 - `New/Spanning/RemainingTerms/SchurTest` (212): Schur's test: Cauchy–Schwarz and integration in stages
-- `New/Spanning/RemainingTerms/Discriminants` (505): Discriminants of lattices and sums over sublattices
+- `New/Spanning/RemainingTerms/Discriminants` (544): Discriminants of lattices and sums over sublattices
 - `New/Spanning/RemainingTerms/OrbitSize` (272): Near terms in the filling theorem: the bound for an orbit, the tail and the open-cell term
 - `New/Spanning/RemainingTerms/Data` (61): The data of a term and of a pair of terms
 - `New/Spanning/RemainingTerms/OrthogonalLifts` (354): Orthogonal lifts and the two isotropic lists of a link
 - `New/Spanning/RemainingTerms/LinkLattice` (626): The lattice of a link
 - `New/Spanning/RemainingTerms/FrameParts` (464): The part in `X₀` of a frame, moves, and lifts of a lattice
 - `New/Spanning/RemainingTerms/FramesOverLattice` (424): Counting frames over a lattice of small discriminant
-- `New/Spanning/RemainingTerms/LatticesOfCorank` (582): Sums over lattices of given corank and small discriminant
+- `New/Spanning/RemainingTerms/LatticesOfCorank` (564): Sums over lattices of given corank and small discriminant
 - `New/Spanning/RemainingTerms/SchurOrbit` (741): Schur's test for one orbit
 - `New/Spanning/RemainingTerms/Denominators` (131): Denominators: bases of `A⁺ / I_γ` and `γ A⁺ / I_γ`
 - `New/Spanning/RemainingTerms/LinkVectors` (305): The vectors `z⁺` and `Υ_γ⁻¹ z⁺`

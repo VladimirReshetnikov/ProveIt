@@ -417,17 +417,14 @@ end GaussSums
 
 open Ideal Nat Real Complex
 
-/-- For a number field `E` and natural numbers `u, v, n` with `n · [E : ℚ] ≤ 2^v`, the `n`-th power
-of the ideal zeta sum `idealZeta (Ô E) (u + v + 4) = Σ_I [Ô : I]^(−(u+v+4))` is at most
-`1 + 2^(−u)`. The sum runs over the ideals `I` of finite index in the integral finite adeles `Ô` of
-`E`. -/
-lemma idealZeta_intAdeles_pow_le (u : ℕ) {v n : ℕ} (h_le : n * Module.finrank ℚ E ≤ 2 ^ v) :
-    idealZeta (Ô E) (u + v + 4) ^ n ≤ ENNReal.ofReal (1 + 2⁻¹ ^ u) := by
+/-- The ideal zeta sum of the integral finite adeles is bounded by the exponential
+bound on the logarithm of the Dedekind zeta function. -/
+lemma idealZeta_intAdeles_le_exp {σ : ℕ} (hσ : 2 ≤ σ) :
+    idealZeta (Ô E) σ ≤ ENNReal.ofReal (Real.exp (2 * Module.finrank ℚ E * 2 ^ (2 - σ : ℝ))) := by
   -- Contraction to `𝓞 E` is injective on ideals of finite index and keeps the index, so `idealZeta`
   -- is at most the Dedekind zeta value, an Euler product whose logarithm is small.
   have index_mem (I : Ideal (Ô E)) : ↑I.cardQuot ∈ I.under (𝓞 E) := by
     simpa [Ideal.mem_comap, Submodule.cardQuot] using nsmul_index_mem I.toAddSubgroup 1
-  set σ : ℕ := u + v + 4
   let term (J : Ideal (𝓞 E)) : ℝ := (J.absNorm : ℝ)⁻¹ ^ σ
   let P : ℂ := eulerProd (K := E) (fun _ ↦ 1) σ
   have euler : HasSum term P.re :=
@@ -445,7 +442,16 @@ lemma idealZeta_intAdeles_pow_le (u : ℕ) {v n : ℕ} (h_le : n * Module.finran
         tsum_comp_le_tsum_of_injective inj fun J ↦ ENNReal.ofReal (term J)
       _ = _ := by rw [← ofReal_tsum_of_nonneg (by simp [term]) euler.summable, euler.tsum_eq]
   have log_le : ‖P‖.log ≤ 2 * Module.finrank ℚ E * 2 ^ (2 - σ : ℝ) :=
-    le_of_abs_le (eulerProd_ne_zero_and_abs_log_norm_le (by simp) (by grind) le_rfl).2
+    le_of_abs_le (eulerProd_ne_zero_and_abs_log_norm_le (by simp) (by exact_mod_cast hσ) le_rfl).2
+  grw [zeta_le_euler, re_le_norm, le_exp_log ‖P‖, log_le]
+
+/-- For a number field `E` and natural numbers `u, v, n` with `n · [E : ℚ] ≤ 2^v`, the `n`-th power
+of the ideal zeta sum `idealZeta (Ô E) (u + v + 4) = Σ_I [Ô : I]^(−(u+v+4))` is at most
+`1 + 2^(−u)`. The sum runs over the ideals `I` of finite index in the integral finite adeles `Ô` of
+`E`. -/
+lemma idealZeta_intAdeles_pow_le (u : ℕ) {v n : ℕ} (h_le : n * Module.finrank ℚ E ≤ 2 ^ v) :
+    idealZeta (Ô E) (u + v + 4) ^ n ≤ ENNReal.ofReal (1 + 2⁻¹ ^ u) := by
+  set σ : ℕ := u + v + 4
   -- With `x = 2⁻¹ ^ u`: `n` times the bound is at most `2 x / (x + 2) ≤ log (1 + x)`.
   have exponent_le : n * (2 * Module.finrank ℚ E * 2 ^ (2 - σ : ℝ)) ≤ (1 + 2⁻¹ ^ u : ℝ).log := by
     have cleared : n * 2 ^ 2 * Module.finrank ℚ E * (1 + 2 * 2 ^ u) ≤ 2 ^ σ := by
@@ -454,10 +460,7 @@ lemma idealZeta_intAdeles_pow_le (u : ℕ) {v n : ℕ} (h_le : n * Module.finran
     -- The bound `n · 2 [E : ℚ] · 2 ^ (2 - σ) ≤ 2 x / (x + 2)` is `cleared` without denominators.
     grw [← le_log_one_add_of_nonneg (by positivity)]
     simpa [Real.rpow_sub, field] using mod_cast cleared
-  calc
-    idealZeta (Ô E) σ ^ n ≤ ENNReal.ofReal ‖P‖ ^ n := by grw [zeta_le_euler, re_le_norm]
-    _ ≤ ENNReal.ofReal (Real.exp (n * (2 * Module.finrank ℚ E * 2 ^ (2 - σ : ℝ)))) := by
-      grw [le_exp_log ‖P‖, log_le, ← ENNReal.ofReal_pow (by positivity), ← Real.exp_nat_mul]
-    _ ≤ ENNReal.ofReal (1 + 2⁻¹ ^ u) := by grw [exponent_le, Real.exp_log (by positivity)]
+  grw [idealZeta_intAdeles_le_exp (by dsimp [σ]; omega), ← ENNReal.ofReal_pow (Real.exp_nonneg _),
+    ← Real.exp_nat_mul, exponent_le, Real.exp_log (by positivity)]
 
 end New
