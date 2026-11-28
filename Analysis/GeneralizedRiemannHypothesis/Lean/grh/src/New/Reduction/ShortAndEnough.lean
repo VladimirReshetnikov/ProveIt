@@ -388,29 +388,16 @@ lemma range_normalizedPoincare (s : D.chosenGL) :
   simp [normalizedPoincare, scaledInclusion, LinearMap.range_smul, LinearMap.range_comp,
     D.invGainFactor_pos.ne']
 
-/-- The factor `(5/2) (1 + log (1 / (16 ε)))` in the number of translates is at most
-`5 log (1 + 2 b²)` for `ε = b⁻² / 8`. -/
-lemma five_halves_mul_one_add_log_le :
-    5 / 2 * (1 + log (16 * (8 * D.b ^ 2)⁻¹)⁻¹) ≤ 5 * log (1 + 2 * D.b ^ 2) := by
-  have hb : 2 ≤ D.b ^ 2 := D.le_of_hasLogBound
-  have h_one : 1 ≤ log (1 + 2 * D.b ^ 2) :=
-    (le_log_iff_exp_le (by positivity)).2 (by linarith [exp_one_lt_three])
-  have h_le : (16 * (8 * D.b ^ 2)⁻¹)⁻¹ ≤ 1 + 2 * D.b ^ 2 := by
-    rw [mul_inv, inv_inv]
-    linarith
-  linarith [log_le_log (by positivity) h_le]
-
 lemma targetDim_pos : 0 < D.targetDim := D.finrank_targetForms_ne_zero.pos
 
-/-- There is a set `t` of elements of the finite group `D.chosenGL = ∏ GL_r(𝔽_w)` (product over the
-chosen places `w` above the two level primes) with `#t · dim src ≤ 5 d_T log (1 + 2 b²)` such that
-the spaces `s 𝔭 src`, `s ∈ t`, span at least `(1 - 4 / b²) d_T` dimensions. Here
-`d_T = D.targetDim` is the dimension of the target, `b = D.b = exp D.logB` is the weight at the
-`b`-places, `src` is the space of ramified source forms and `s 𝔭` is `D.normalizedPoincare s`. -/
-theorem exists_le_finrank_iSup_range_normalizedPoincare :
-    ∃ t : Finset D.chosenGL,
-      #t * finrank ℂ D.ramifiedSourceForms ≤ 5 * D.targetDim * log (1 + 2 * D.b ^ 2) ∧
-      (1 - 4 / D.b ^ 2) * D.targetDim ≤ finrank ℂ ↥(⨆ s ∈ t, (D.normalizedPoincare s).range) := by
+/-- **Theorem B.** A family of translates of the ramified source spans enough of the target
+to pay for completing a basis. Each missing dimension costs `2 x₁² b² + b`. The family costs
+at most `3 log b` source dimensions per target dimension. -/
+theorem enough_forms :
+    0 < D.targetDim ∧ ∃ t : Finset D.chosenGL,
+      #t * finrank ℂ D.ramifiedSourceForms ≤ 3 * D.targetDim * D.logB ∧
+      ((1 : ℝ) - (2 * D.x₁ ^ 2 * D.b + 1)⁻¹) * D.targetDim ≤
+        finrank ℂ ↥(⨆ s ∈ t, (D.normalizedPoincare s).range) := by
   have : Nontrivial D.SourceForm := D.sourceFormCoords.nontrivial
   have : Nontrivial D.ramifiedSourceForms := Module.nontrivial_of_finrank_pos (R := ℂ) <| by
     have hV : 0 < finrank ℂ D.SourceForm := finrank_pos
@@ -418,40 +405,40 @@ theorem exists_le_finrank_iSup_range_normalizedPoincare :
       D.finrank_sourceForm_le_two_mul
     omega
   let ε : ℝ := (8 * D.b ^ 2)⁻¹
+  let K : ℝ := 2 * D.x₁ ^ 2 * D.b + 1
+  have hK : 1 < K := by dsimp [K]; linarith [show 0 < 2 * D.x₁ ^ 2 * D.b by positivity]
   have hε : 0 < ε := HasLogBound.pos D
-  have hε_lt : 2 * ε < 1 / 16 := D.lt_of_hasLogBound
+  have h_small : 2 * ε ≤ (16 * K)⁻¹ := D.le_of_hasLogBound
   have h_loss : D.f / (D.N - 1 : ℝ) ≤ ε := D.f_div_N_sub_one_le.trans D.le_of_hasLogBound
   have h_rank : (1 - ε) * finrank ℂ D.SourceForm ≤ finrank ℂ D.ramifiedSourceForms := by
     grw [← h_loss, D.le_finrank_ramifiedSourceForms]
-  -- Pay for the lost dimension once by increasing the spreading error before choosing translates.
   have h_scale : (1 + 3 / 2 * ε) * finrank ℂ D.SourceForm ≤
-      (1 + 3 / 2 * (2 * ε)) * finrank ℂ D.ramifiedSourceForms := by
+      (1 + 3 / 2 * (16 * K)⁻¹) * finrank ℂ D.ramifiedSourceForms := by
+    have hε_lt : ε < 1 / 16 := D.lt_of_hasLogBound
     have h_coeff : 1 + 3 / 2 * ε ≤ (1 + 3 / 2 * (2 * ε)) * (1 - ε) := by
-      nlinarith [mul_nonneg hε.le (by linarith : 0 ≤ 1 / 16 - 2 * ε)]
-    grw [h_coeff, mul_assoc, h_rank]
+      nlinarith [mul_nonneg hε.le (by linarith : 0 ≤ 1 / 16 - ε)]
+    grw [h_coeff, mul_assoc, h_rank, h_small]
+  have hKpos : 0 < K := zero_lt_one.trans hK
+  have h_eq : 16 * (16 * K)⁻¹ = K⁻¹ := by field
   obtain ⟨t, h_count, h_span⟩ := (D.isSpread_goodPoincare.domRestrict D.ramifiedSourceForms
-    h_scale).exists_few_le_finrank_iSup_range D.targetDim_pos (by positivity) hε_lt
-  refine ⟨t, ?_, ?_⟩
-  · have h_log : log ((16 * (2 * ε))⁻¹) ≤ log ((16 * ε)⁻¹) :=
-      log_le_log (by positivity) (inv_anti₀ (by positivity) (by linarith))
-    grw [h_count, h_log, D.five_halves_mul_one_add_log_le, mul_right_comm]
-  · have h_err : 16 * (2 * ε) = 4 / D.b ^ 2 := by dsimp [ε]; ring
-    have h_ranges (s : D.chosenGL) : ((D.goodPoincare s).domRestrict D.ramifiedSourceForms).range =
+    h_scale).exists_few_le_finrank_iSup_range D.targetDim_pos (by positivity)
+      (by rw [one_div, inv_lt_inv₀ (by positivity) (by norm_num)]; linarith)
+  rw [h_eq, inv_inv] at h_count
+  rw [h_eq] at h_span
+  refine ⟨D.targetDim_pos, t, ?_, ?_⟩
+  · have hK_le : K ≤ D.x₁ ^ 3 * D.b := D.le_of_hasLogBound
+    have h_log := log_le_log hKpos hK_le
+    rw [log_mul (by positivity) (by positivity), log_pow, x₁, b, log_exp, log_exp] at h_log
+    have hB : 100 ≤ D.logB := D.le_of_hasLogBound
+    have h_coeff : 5 / 2 * (1 + log K) ≤ 3 * D.logB := by
+      have h_scale := D.logX₁_le_logB
+      norm_num at h_log h_scale
+      linarith only [h_scale, h_log, hB]
+    grw [h_count, h_coeff, mul_right_comm]
+  · have h_ranges (s : D.chosenGL) : ((D.goodPoincare s).domRestrict D.ramifiedSourceForms).range =
         (D.normalizedPoincare s).range :=
       (LinearMap.range_domRestrict _ _).trans (D.range_normalizedPoincare s).symm
-    rwa [h_err, iSup_congr fun s ↦ iSup_congr fun _ ↦ h_ranges s] at h_span
-
-/-- **Theorem B**, the bound on the dimension spanned by few translates. The target has dimension
-`d_T = D.targetDim ≥ 1`, and there is a set `t` of elements of the finite group `D.chosenGL` with
-`#t · dim src ≤ 5 d_T log (1 + 2 b²)` such that the spaces `s 𝔭 src`, `s ∈ t`, span at least
-`(1 - 4 / b²) d_T` dimensions. Here `b = D.b = exp D.logB` is the weight at the `b`-places, `src`
-is the space of ramified source forms and `s 𝔭` is `D.normalizedPoincare s`. -/
-theorem enough_forms :
-    0 < D.targetDim ∧
-    ∃ t : Finset D.chosenGL,
-      #t * finrank ℂ D.ramifiedSourceForms ≤ 5 * D.targetDim * log (1 + 2 * D.b ^ 2) ∧
-      (1 - 4 / D.b ^ 2) * D.targetDim ≤ finrank ℂ ↥(⨆ s ∈ t, (D.normalizedPoincare s).range) :=
-  ⟨D.targetDim_pos, D.exists_le_finrank_iSup_range_normalizedPoincare⟩
+    rwa [iSup_congr fun s ↦ iSup_congr fun _ ↦ h_ranges s] at h_span
 
 end New.Data
 

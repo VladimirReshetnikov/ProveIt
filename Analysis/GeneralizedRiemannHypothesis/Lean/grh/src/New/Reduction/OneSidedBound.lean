@@ -28,10 +28,10 @@ namespace New
 `R_q(y) = primeRemainder d q y = ∑_{n ≤ y} λ(n) (1/n - 1/y) - log y / φ(q) - c_q`. Admissible data
 `D` for `P` include scales `x = D.x`, `x₁ = D.x₁` and `b` (`D.logB = log b`) with
 `(log b) ^ 100 ≤ x`, `x ^ 10⁶ ≤ x₁`, `x₁ ^ 10⁶ ≤ b` and `log log b ≥ 10¹² P.constantBound`, and an
-integer `m = D.m` in `[√x, 2 √x]`. Then `R_{q₀}(x) ≤ φ(q₀) log⁶ b / m + |R_{q₀}(x₁)| + log
+integer `m = D.m` in `[√x, 2 √x]`. Then `R_{q₀}(x) ≤ 17 φ(q₀) log⁵ b / m + |R_{q₀}(x₁)| + log
 b · |R₁(x₁)|`. -/
 lemma Data.primeRemainder_le {P : Parameters} (D : Data P) :
-    primeRemainder P.d P.q₀ D.x ≤ P.q₀.totient * D.logB ^ 6 / D.m +
+    primeRemainder P.d P.q₀ D.x ≤ 17 * P.q₀.totient * D.logB ^ 5 / D.m +
       |primeRemainder P.d P.q₀ D.x₁| + D.logB * |primeRemainder P.d 1 D.x₁| := by
   -- Write `R_{q₀}(x)` through the total remainder, divide the main inequality by `m a #Φ_b`, and
   -- use `f = φ(q₀) #Φ_a` and `#Φ_a ≤ #Φ_b log b`, where `Φ_a = D.aPlaces` and `Φ_b = D.bPlaces`.
@@ -47,23 +47,23 @@ lemma Data.primeRemainder_le {P : Parameters} (D : Data P) :
   have h_bPlaces_pos : (0 : ℝ) < #D.bPlaces :=
     (mul_pos_iff_of_pos_right h_logB_pos).1 (h_aPlaces_pos.trans_le h_card)
   have h_ratio : (#D.aPlaces : ℝ) / #D.bPlaces ≤ D.logB := (div_le_iff₀' h_bPlaces_pos).2 h_card
-  have h_main : D.totalRemainder ≤ D.f * D.a * D.logB ^ 5 / D.m :=
+  have h_main : D.totalRemainder ≤ (17 * (D.f * D.a * D.logB ^ 4)) / D.m :=
     (le_div_iff₀' hm).2 (star_inequality D)
   calc primeRemainder P.d P.q₀ D.x
       = D.totalRemainder / (D.a * #D.bPlaces) + primeRemainder P.d P.q₀ D.x₁ -
           #D.aPlaces / #D.bPlaces * primeRemainder P.d 1 D.x₁ := by
         rw [D.totalRemainder_eq]
         field
-    _ ≤ D.f * D.a * D.logB ^ 5 / D.m / (D.a * #D.bPlaces) + |primeRemainder P.d P.q₀ D.x₁| +
+    _ ≤ (17 * (D.f * D.a * D.logB ^ 4)) / D.m / (D.a * #D.bPlaces) + |primeRemainder P.d P.q₀ D.x₁| +
           #D.aPlaces / #D.bPlaces * |primeRemainder P.d 1 D.x₁| := by
         grw [h_main, le_abs_self (primeRemainder P.d P.q₀ D.x₁), sub_eq_add_neg, ← mul_neg,
           neg_le_abs]
-    _ = P.q₀.totient * (#D.aPlaces / #D.bPlaces * D.logB ^ 5) / D.m +
+    _ = 17 * P.q₀.totient * (#D.aPlaces / #D.bPlaces * D.logB ^ 4) / D.m +
           |primeRemainder P.d P.q₀ D.x₁| +
           #D.aPlaces / #D.bPlaces * |primeRemainder P.d 1 D.x₁| := by
         rw [D.f_eq_card_aPlaces_mul, Nat.cast_mul]
         field
-    _ ≤ P.q₀.totient * D.logB ^ 6 / D.m + |primeRemainder P.d P.q₀ D.x₁| +
+    _ ≤ 17 * P.q₀.totient * D.logB ^ 5 / D.m + |primeRemainder P.d P.q₀ D.x₁| +
           D.logB * |primeRemainder P.d 1 D.x₁| := by grw [h_ratio, ← pow_succ']
 
 /-- Let `0 < ε < 1/100`. A term `D : Data P` (admissible data) bundles all the choices that the main
@@ -120,14 +120,14 @@ lemma eventually_abs_primeRemainder_exp_le (P : Parameters) {ε : ℝ} (hε : 0 
 the parameters `P`, and let `0 < ε < 1/100`. Let
 `R(y) = primeRemainder d q₀ y = ∑_{n ≤ y} λ(n) (1/n - 1/y) - log y / φ(q₀) - c`, where
 `λ(n) = Λ(n) (1 - (n/d))` for `n ≡ 1` modulo `q₀` and `0` otherwise, `(·/d)` is the Legendre symbol,
-and `c` is the constant with `R(y) → 0`. Then `R(x) ≤ (64 φ(q₀) + 3) x ^ (-1/2 + 6 ε)` for all large
+and `c` is the constant with `R(y) → 0`. Then `R(x) ≤ (544 φ(q₀) + 3) x ^ (-1/2 + 5 ε)` for all large
 integers `x`. -/
 lemma eventually_primeRemainder_natCast_le (P : Parameters) {ε : ℝ} (hε : 0 < ε)
     (hε_lt : ε < 1 / 100) :
     ∀ᶠ x : ℕ in atTop,
-      primeRemainder P.d P.q₀ x ≤ (64 * P.q₀.totient + 3) * (x : ℝ) ^ (-1 / 2 + 6 * ε) := by
+      primeRemainder P.d P.q₀ x ≤ (544 * P.q₀.totient + 3) * (x : ℝ) ^ (-1 / 2 + 5 * ε) := by
   -- Insert the scales of the data and the bounds at `x₁` into `Data.primeRemainder_le`; each of the
-  -- three terms is at most a multiple of `x ^ (-1/2 + 6 ε)`.
+  -- three terms is at most a multiple of `x ^ (-1/2 + 5 ε)`.
   filter_upwards [eventually_exists_data_scales P hε hε_lt,
     eventually_abs_primeRemainder_exp_le P hε, eventually_ge_atTop 1]
     with x ⟨D, hx_eq, h_logB, hm, h_logX₁⟩ h_at_x₁ hx_one
@@ -136,21 +136,21 @@ lemma eventually_primeRemainder_natCast_le (P : Parameters) {ε : ℝ} (hε : 0 
   obtain ⟨h_rem_q₀, h_rem_one⟩ : |primeRemainder P.d P.q₀ D.x₁| ≤ (x : ℝ) ^ (-2 : ℝ) ∧
       |primeRemainder P.d 1 D.x₁| ≤ (x : ℝ) ^ (-2 : ℝ) := h_at_x₁ D.logX₁ h_logX₁
   have h_logB_pos : 0 < D.logB := Data.HasLogBound.pos D
-  have h_inv : (x : ℝ) ^ (-2 : ℝ) ≤ (x : ℝ) ^ (-1 / 2 + 6 * ε) :=
+  have h_inv : (x : ℝ) ^ (-2 : ℝ) ≤ (x : ℝ) ^ (-1 / 2 + 5 * ε) :=
     rpow_le_rpow_of_exponent_le hx_ge (by linarith)
-  have h_mul : (x : ℝ) ^ ε * (x : ℝ) ^ (-2 : ℝ) ≤ (x : ℝ) ^ (-1 / 2 + 6 * ε) := by
+  have h_mul : (x : ℝ) ^ ε * (x : ℝ) ^ (-2 : ℝ) ≤ (x : ℝ) ^ (-1 / 2 + 5 * ε) := by
     rw [← rpow_add hx_pos]
     exact rpow_le_rpow_of_exponent_le hx_ge (by linarith)
-  have h_main : ((x : ℝ) ^ ε) ^ 6 / (x : ℝ) ^ (1 / 2 : ℝ) = (x : ℝ) ^ (-1 / 2 + 6 * ε) := by
+  have h_main : ((x : ℝ) ^ ε) ^ 5 / (x : ℝ) ^ (1 / 2 : ℝ) = (x : ℝ) ^ (-1 / 2 + 5 * ε) := by
     rw [← rpow_mul_natCast hx_pos.le, ← rpow_sub hx_pos]
     ring_nf
   calc primeRemainder P.d P.q₀ x = primeRemainder P.d P.q₀ D.x := by rw [hx_eq]
-    _ ≤ P.q₀.totient * D.logB ^ 6 / D.m + |primeRemainder P.d P.q₀ D.x₁| +
+    _ ≤ 17 * P.q₀.totient * D.logB ^ 5 / D.m + |primeRemainder P.d P.q₀ D.x₁| +
         D.logB * |primeRemainder P.d 1 D.x₁| := D.primeRemainder_le
-    _ ≤ P.q₀.totient * (2 * (x : ℝ) ^ ε) ^ 6 / (x : ℝ) ^ (1 / 2 : ℝ) + (x : ℝ) ^ (-2 : ℝ) +
+    _ ≤ 17 * P.q₀.totient * (2 * (x : ℝ) ^ ε) ^ 5 / (x : ℝ) ^ (1 / 2 : ℝ) + (x : ℝ) ^ (-2 : ℝ) +
         2 * (x : ℝ) ^ ε * (x : ℝ) ^ (-2 : ℝ) := by
       grw [h_rem_q₀, h_rem_one, h_logB, ← hm]
-    _ ≤ (64 * P.q₀.totient + 3) * (x : ℝ) ^ (-1 / 2 + 6 * ε) := by
+    _ ≤ (544 * P.q₀.totient + 3) * (x : ℝ) ^ (-1 / 2 + 5 * ε) := by
       rw [mul_pow, mul_div_assoc, mul_div_assoc, h_main]
       linarith
 
@@ -206,13 +206,13 @@ theorem eventually_primeRemainder_le_rpow {q₀ : ℕ} [NeZero q₀] (hq₀ : 18
       dvd_q₀ := hq₀
       d_prime := hd_prime.out
       q₀_dvd_and_not_dvd := dvd_two_mul_succ_and_not_dvd_succ (NeZero.pos q₀) (by omega) hd }
-  -- It suffices to prove the bound with `7 δ` in place of `ε`, for `0 < δ < 1/100`.
-  obtain ⟨δ, hδ, hδ_lt, hδε⟩ : ∃ δ > (0 : ℝ), δ < 1 / 100 ∧ 7 * δ ≤ ε := by
-    refine ⟨min (1 / 200) (ε / 7), by positivity, ?_, ?_⟩
-    · linarith [min_le_left (1 / 200) (ε / 7)]
-    · linarith [min_le_right (1 / 200) (ε / 7)]
-  set C : ℝ := 64 * q₀.totient + 3
-  set t : ℝ := -1 / 2 + 6 * δ with ht
+  -- It suffices to prove the bound with `6 δ` in place of `ε`, for `0 < δ < 1/100`.
+  obtain ⟨δ, hδ, hδ_lt, hδε⟩ : ∃ δ > (0 : ℝ), δ < 1 / 100 ∧ 6 * δ ≤ ε := by
+    refine ⟨min (1 / 200) (ε / 6), by positivity, ?_, ?_⟩
+    · linarith [min_le_left (1 / 200) (ε / 6)]
+    · linarith [min_le_right (1 / 200) (ε / 6)]
+  set C : ℝ := 544 * q₀.totient + 3
+  set t : ℝ := -1 / 2 + 5 * δ with ht
   have ht_ge : -1 ≤ t := by linarith
   have ht_le : t ≤ 0 := by linarith
   have h_floor : ∀ᶠ y : ℝ in atTop, primeRemainder d q₀ ⌊y⌋₊ ≤ C * (⌊y⌋₊ : ℝ) ^ t :=

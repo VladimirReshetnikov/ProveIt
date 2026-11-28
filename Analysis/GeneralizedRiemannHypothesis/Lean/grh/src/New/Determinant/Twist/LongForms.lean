@@ -80,22 +80,6 @@ theorem exists_span_isAuxiliaryForm_eq_top :
   · exact goodProjTranslate_mem_integralForms ι.place (h_int ϑ ι.1 ι.place hϑ) 1
   · exact (normSqAt_goodProjTranslate_le (h_short σ)).trans (exp_le_exp.2 h_exponent_le)
 
-/-- The cost of completing a family to a basis: if `n ≥ (1 - 4 / b²) d` and `d = n + n'`, where
-`d = D.targetDim`, then `n' (2 x₁² b² + b) ≤ d b`. That is, `n'` forms, each costing `2 x₁² b² + b`,
-cost at most `d b` in total. -/
-lemma mul_completion_cost_le {n n' : ℕ} (hn : (1 - 4 / D.b ^ 2) * D.targetDim ≤ n)
-    (h_card : D.targetDim = n + n') :
-    n' * (2 * D.x₁ ^ 2 * D.b ^ 2 + D.b) ≤ D.targetDim * D.b := by
-  -- There are at most `4 d / b²` forms, and the factor `b⁻²` cancels the `b²` in their cost.
-  have hb : 0 < D.b := HasLogBound.pos D
-  have h_dim : (D.targetDim : ℝ) = n + n' := mod_cast h_card
-  have h_few : (n' : ℝ) ≤ 4 / D.b ^ 2 * D.targetDim := by linarith
-  have h_cost : 4 * (2 * D.x₁ ^ 2 + D.b⁻¹) ≤ D.b := D.le_of_hasLogBound
-  calc n' * (2 * D.x₁ ^ 2 * D.b ^ 2 + D.b)
-      ≤ 4 / D.b ^ 2 * D.targetDim * (2 * D.x₁ ^ 2 * D.b ^ 2 + D.b) := by gcongr
-    _ = D.targetDim * (4 * (2 * D.x₁ ^ 2 + D.b⁻¹)) := by field
-    _ ≤ D.targetDim * D.b := by gcongr
-
 /-! ### The inverse ratio -/
 
 variable (D) in
@@ -145,13 +129,14 @@ lemma heightLe_chainDeterminant_one_div {θ : PrimePadicIso → D.MFoldTwist} (h
 /-! ### The lower bound -/
 
 /-- **Theorem C: integral forms are long.** Let `y_1, …, y_n` be independent target forms with
-`n ≥ (1 - 4 / b²) d`. Suppose that `y` has index at most `δ`: there are `δ_l ≥ 0` with
+enough dimensions to complete the basis at cost `(d - n) (2 x₁² b² + b) ≤ d b`.
+Suppose that `y` has index at most `δ`: there are `δ_l ≥ 0` with
 `∑ δ_l log l ≤ δ` such that for each `ι` an `ι`-integral matrix, with determinant of valuation at
 most `δ_l`, takes `y` to forms integral at `ι`. Suppose that `y` has covolume at most `c`: the Gram
 determinant of every conjugate of the untwisted lift `D.Θ 1 y` is at most `exp c` in absolute value.
 Then `c + 2 δ ≥ d (D.mainAmount - 3 f a log⁴ b)`. -/
 theorem integral_forms_long {n : ℕ} {y : Fin n → D.targetForms} {δ c : ℝ}
-    (hy : LinearIndependent ℂ y) (hn : (1 - 4 / D.b ^ 2) * D.targetDim ≤ n)
+    (hy : LinearIndependent ℂ y) (hn : ((1 : ℝ) - (2 * D.x₁ ^ 2 * D.b + 1)⁻¹) * D.targetDim ≤ n)
     (hδ : D.targetLattice.IndexLe y δ) (hc : D.targetLattice.CovolumeLe y c) :
     D.targetDim * (D.mainAmount - 3 * (D.f * D.a * D.logB ^ 4)) ≤ c + 2 * δ := by
   -- Complete `y` to a basis by auxiliary forms `z` and take a twist for each prime.
@@ -173,8 +158,17 @@ theorem integral_forms_long {n : ℕ} {y : Fin n → D.targetForms} {δ c : ℝ}
       D.targetDim * (D.b + D.f * D.a * D.logB ^ 4 - D.mainAmount) :=
     TwistedLattice.covolume_add_index_nonneg injective_lift_targetLattice h_indep h_card hθ.coprime
       hc hδ hγ_ne hz_int hz_short (hγ_height hθ) h_volume
-  have h_completion : n' * (2 * D.x₁ ^ 2 * D.b ^ 2 + D.b) ≤ D.targetDim * D.b :=
-    mul_completion_cost_le hn h_card
+  have h_completion : n' * (2 * D.x₁ ^ 2 * D.b ^ 2 + D.b) ≤ D.targetDim * D.b := by
+    have h_dim : (D.targetDim : ℝ) = n + n' := mod_cast h_card
+    let K : ℝ := 2 * D.x₁ ^ 2 * D.b + 1
+    have h_few : (n' : ℝ) ≤ D.targetDim / K := by
+      change (1 - K⁻¹) * D.targetDim ≤ n at hn
+      rw [div_eq_mul_inv]
+      linarith
+    have h_pay := mul_le_mul_of_nonneg_right ((le_div_iff₀ (by dsimp [K]; positivity)).mp h_few)
+      (exp_pos D.logB).le
+    dsimp [K] at h_pay
+    linarith only [h_pay]
   -- The two terms `d b` are absorbed in the error.
   have h_b_le_error : D.targetDim * D.b ≤ D.targetDim * (D.f * D.a * D.logB ^ 4) :=
     mul_le_mul_of_nonneg_left D.le_of_hasLogBound D.targetDim.cast_nonneg

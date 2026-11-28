@@ -33,8 +33,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `New/Reduction/PrimeSums` (185): Prime sums: main amount, expected value and total remainder
 - `New/Reduction/IntegralTargetForms` (51): The target forms as a twisted lattice
-- `New/Reduction/ShortAndEnough` (276): Theorem A (short forms) and Theorem B (enough forms)
-- `New/Reduction/MainInequality` (65): The main inequality
+- `New/Reduction/ShortAndEnough` (275): Theorem A (short forms) and Theorem B (enough forms)
+- `New/Reduction/MainInequality` (57): The main inequality
 - `New/Reduction/OneSidedBound` (199): The one-sided bound, and the theorem in half-plane form
 
 ### Derivatives of theta functions
@@ -271,7 +271,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **A twist for each prime**
 
 - `New/Determinant/Twist/FitTwists` (76): The ratio of twisted to untwisted Hecke L-values, main pairs and regular families of twists
-- `New/Determinant/Twist/LongForms` (109): Theorem C: integral forms are long
+- `New/Determinant/Twist/LongForms` (107): Theorem C: integral forms are long
 
 **Norms of theta lifts**
 
