@@ -1,0 +1,153 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Counting sublattices by their generators and estimating a principal minor by matrix words},pdfauthor={Research report prepared for Vladimir Reshetnikov},pdfsubject={Two simplifications of the ProveIt Dirichlet GRH development}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\src}[3]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/82133e18e1418c9cab0bd785857bdbe0b4aa15ba/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1\#L#2}{#3}}
+\title{Counting sublattices by their generators\\and estimating a principal minor by matrix words}
+\author{A simplification proposal for the ProveIt Dirichlet GRH development}
+\date{28 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Choose a finite quotient of an adelic lattice and draw an ordered tuple of vectors in it. The tuple generates a unique submodule. Counting this event gives a single proof of the ideal estimate in the Siegel--Weil mass calculation, the sublattice estimate in the off-diagonal second moment, and the version on a selected set of places. An independent two-crossing estimate for products of matrices replaces the differential-equation argument for an archimedean principal minor. Both changes preserve the inequalities required by their callers. The arguments are proved here; integration into the Lean development is open.
+\end{abstract}
+\section{Where the estimates enter}
+The public endpoint of \src{Main.lean}{1}{Main.lean} is RH and GRH for Dirichlet characters. The half-plane statement excludes zeros to the right of $1/2$, with the principal pole excepted. The proof combines short theta lifts, a spanning second moment, and a lower bound on the height of a determinant to bound a smoothed prime remainder from above. A one-sided analytic criterion then gives nonvanishing. See \src{New/Reduction/MainInequality.lean}{1}{the main inequality} and \src{New/Reduction/OneSidedBound.lean}{1}{the one-sided bound}. The guide's chapter \emph{Theorem B. How many short images are independent?} explains the matching of the mass in the dimension bound with the mass in the moment estimate; see the linked chapter in the source inventory.
+The first proposal replaces two counts used in the second moment. The other changes a local analytic estimate on the determinant side. Neither asks for a stronger prime remainder, a different family of twists, or a new theta correspondence.
+\section{The finite generation argument}
+\begin{theorem}\label{thm:pack}
+Let $E$ be a number field of degree $d$, let $S$ be any set of finite places, and let $R=\prod_{v\in S}\mathcal O_v$. Let $L$ be free of finite rank $r$ over $R$. For every integer $\mu\ge1$,
+\begin{equation}\label{eq:pack}
+\sum_{M\le_R L,\ [L:M]<\infty}[L:M]^{-(r+\mu)}
+\ \le\ \exp(2^{2-\mu}d).
+\end{equation}
+The exact finite-field spanning probability improves the right side to
+$\exp((35/36)\,2^{1-\mu}d)$.
+\end{theorem}
+\begin{proof}
+Take any finite family $\mathcal F$ of distinct finite-index submodules, and let $n$ be the product of their positive indices. Then $nL\subset M$ for every $M\in\mathcal F$, by the exponent bound for a finite abelian group. Their images $U=M/nL$ are distinct submodules of the finite module $A=L/nL$, with $[A:U]=[L:M]$. Put $s=r+\mu$. For a finite module $U$, write $g_s(U)$ for the fraction of ordered $s$-tuples generating it. Independent uniform vectors of $A$ generate a unique submodule, so
+\begin{equation}\label{eq:partition}
+1=\sum_{U\le A}[A:U]^{-s}g_s(U).
+\end{equation}
+Indeed, containment of the tuple in $U$ has probability $[A:U]^{-s}$, and conditional on containment its coordinates are independent and uniform in $U$.
+
+The nonzero factors of $R/nR$ are the finitely many $B_v=\mathcal O_v/(\pi_v^{a_v})$ with $v\in S$ above a prime divisor of $n$. Coordinate idempotents split $U$ as a product of $B_v$-submodules $V_v\subseteq B_v^r$. Consider one such component $V$ with uniformizer $\pi$ and residue field $k$ of size $q$. Multiplication by $\pi$ on $V$ is an endomorphism of a finite group. Thus
+\[
+ |V/\pi V|=|V[\pi]|
+ \le |(B_v^r)[\pi]|=q^r.
+\]
+The last equality follows from $B_v[\pi]=\pi^{a_v-1}B_v\simeq k$, and holds also at $a_v=1$. In particular $t=\dim_k V/\pi V\le r$, even when $V$ has torsion. A tuple whose span $W$ maps onto $V/\pi V$ generates $V$, since $V=W+\pi V$ implies $V=W+\pi^{a_v}V=W$. Reduction onto $V/\pi V$ has constant-size fibers.
+
+A proper subspace of $k^t$ lies in a hyperplane. The number of hyperplanes is $(q^t-1)/(q-1)$, since every hyperplane is the kernel of exactly $q-1$ nonzero functionals. Each contains all $s$ vectors with probability $q^{-s}$. Consequently the local failure probability satisfies
+\[
+ 0\le\delta_v\le\frac{q^t-1}{q-1}q^{-s}
+ \le\frac1{q^\mu(q-1)}\le\tfrac12 .
+\]
+When $t=0$ the failure probability is zero. If $v\mid p$, then $q\ge p$ and the last fraction is at most $2^{1-\mu}/[p(p-1)]$. At most $d$ places lie above $p$. The telescoping identity
+$\sum_{m\ge2}1/[m(m-1)]=1$ yields
+\[
+ \sum_{v\mid n}\delta_v\le d\,2^{1-\mu}.
+\]
+The local components are independent under the uniform distribution on $U$. Since $-\log(1-x)\le2x$ for $0\le x\le1/2$,
+$g_s(U)=\prod_{v\mid n}(1-\delta_v)\ge\exp(-2^{2-\mu}d)$.
+Use this lower bound on just the terms corresponding to $\mathcal F$ in \eqref{eq:partition}. Taking the supremum over $\mathcal F$ gives \eqref{eq:pack}. The argument also covers $r=0$, $n=1$, and empty local products.
+
+For the refinement, the $t$ rows of the residue coordinate matrix must be independent. Their exact success probability is
+$\prod_{i=0}^{t-1}(1-q^{i-s})$. For $0\le x\le1/4$,
+$-\log(1-x)\le x+x^2/(2(1-x))\le7x/6$.
+Each local factor has $s-i\ge\mu+1\ge2$. Summing over $j\ge\mu+1$ gives at most $2^{1-\mu}/[p(p-1)]$ before the factor $7/6$. The primes contribute at most $5/6$ to the sum of $1/[p(p-1)]$: the term at $2$ is $1/2$, and for odd $m\ge3$ the bound $1/[m(m-1)]\le4/[3(m-1)(m+1)]$ sums to $1/3$. This proves the stated constant.
+\end{proof}
+For $A=(\Z/4\Z)^2$ and $s=3$, take $U=2A$. Its index is four, and its conditional success probability is $(1-2^{-3})(1-2^{-2})=21/32$. Exactly $42$ of the $4096$ tuples generate $U$. The verifier checks the analogous equality for each of the $15$ submodules and obtains $\sum_U[A:U]^{-3}=6105/4096$.
+\paragraph{A squared modulus makes all selected probabilities equal.}
+For the shortest adelic adapter, take the same integer $n$ and carry out the experiment modulo $n^2L$. At $v\mid n$ let $a=v(n)\ge1$ and $B=\mathcal O_v/(\pi^{2a})$. Every selected $M/n^2L$ contains $\pi^a B^r$ locally. It therefore contains the whole $\pi$-torsion of the ambient module, $(B^r)[\pi]=\pi^{2a-1}B^r$. Counting kernels again gives $|V/\pi V|=q^r$ for every selected $V$. All these $M$ have the same conditional probability
+\[
+ g=\prod_{v\mid n,\,v\in S}\prod_{j=\mu+1}^{\mu+r}(1-q_v^{-j}).
+\]
+Thus $g\sum_{M\in\mathcal F}[L:M]^{-s}\le1$ directly. Tuples spanning other submodules use up the remaining probability. Squaring $n$ retains the first residue layer even for the deepest selected submodule. This yields the usual product upper bound with one factor $(1-q_v^{-j})^{-1}$ per place and exponent. Its derivation needs only finite quotients and the probability of a full-row-rank matrix; it requires no classification of finite-index submodules.
+\section{Lean interfaces and overlap}
+\paragraph{Rank one.}
+\src{Lib/SiegelWeil/Mass.lean}{422}{\texttt{idealZeta\_intAdeles\_le\_exp}} contracts finite-index ideals to $\mathcal O_E$, identifies the norm of their contractions, and estimates a complex Euler product. For $r=1$ and $\mu=\sigma-1$, \eqref{eq:pack} gives exactly $\exp(2d\,2^{2-\sigma})$, for every integer $\sigma\ge2$. The subsequent power estimate can consume the existing statement unchanged.
+\paragraph{Arbitrary rank.}
+\src{New/Spanning/RemainingTerms/Discriminants.lean}{743}{\texttt{tsum\_submoduleIndex\_inv\_pow\_le\_exp}} uses a rank recursion with a product of ideal zeta bounds. A lattice satisfying \texttt{IsLatticeOfRank} is given by independent columns followed by an invertible adelic change of basis. Its coefficient map identifies the lattice with $R^r$ and preserves finite indices. For $\mu=1$ the simple version of Theorem~\ref{thm:pack} gives $e^{2d}$ where the caller permits $e^{4d}$. The refinement also meets the historical $e^d$ benchmark. The active consumer is \src{New/Spanning/RemainingTerms/LatticesOfCorank.lean}{619}{the corank-lattice sum}.
+\paragraph{Selected places.}
+At \src{New/Spanning/MainTerm/FillingLevel.lean}{549}{the finite-place filling bound}, the current code bounds the semilocal ideal sum by the all-place sum before applying the power estimate. The rank-one argument with the chosen set $S$ supplies the same estimate directly. Under the current implementation, the comparison is \src{Lib/Adelic/Adeles/SemilocalProducts.lean}{232}{\texttt{idealZeta\_locProd\_le}}.
+\paragraph{Formalization.}
+Put \eqref{eq:partition} in a finite-module file that imports neither mass nor spanning. Formalize the finite-chain-ring reduction and its $t\le r$ bound there. For the exact row count the pinned Mathlib file \texttt{LinearAlgebra/Matrix/GeneralLinearGroup/Card.lean} supplies \texttt{card\_linearIndependent}. Specialize to $R/nR$ and take the supremum of finite subsums in $\mathbb R_{\ge0}^\infty$. The principal-ideal-ring rank recursion in \texttt{Discriminants.lean}, especially lines 83--190, no longer intervenes in the production estimate. Its broader general-ring API can remain separately. Other mass estimates still use ideal zeta functions. The proposal removes specific dependencies and supplies a single proof of three interfaces. Net lines and compiler times require an integrated port.
+\paragraph{Earlier work.}
+The archived \texttt{grh\_lattice\_count} proposal sharpens the rank dependence by a row-annihilator count and a product of consecutive ideal zeta values. That product is implemented at the source pin. The new proof assigns disjoint events to entire generated submodules and works for all three interfaces. Earlier two-precision sampling addresses a Poisson sieve. The definite-genus Gram-matrix count and the Euclidean subspace-height argument count different objects. The later link-stabilization proposal changes the calculation of a discriminant using corrected lifts and a bordered Gram matrix.
+\section{An independent proof of the real-place minor estimate}
+Write $Q=I-P$ for the complement of an orthogonal projection. Use $\|\cdot\|_{\rm op}$, $\|\cdot\|_2$, and $\|\cdot\|_1$ for the operator, Hilbert--Schmidt and trace norms. The period lower bound on the determinant side uses a Gaussian approximation to a discrete-series coefficient.
+\begin{theorem}\label{thm:minor}
+Let $\|A_i\|_2\le\delta\le1/20$ and $\|[P,A_i]\|_2\le\zeta$ for $i=1,2,3$. Put $G=e^{A_1}e^{A_2}e^{A_3}$ and $T_{ij}=\tr(PA_iQA_j)$. Then
+\[
+ \det(I+P(G-I))=\exp\!\left(\sum_i\tr(PA_i)+\tfrac12\sum_iT_{ii}+\sum_{i<j}T_{ij}+h\right),
+ \qquad |h|\le22\delta\zeta^2.
+\]
+\end{theorem}
+\begin{lemma}[Two crossings]\label{lem:word}
+Put $b(X)=\|PXQ\|_2$, $c(X)=\|QXP\|_2$. For $k\ge2$ and $\|X_i\|_{\rm op}\le\delta$,
+\[
+ \|PX_1\cdots X_kP-PX_1P\cdots PX_kP\|_1
+ \le\delta^{k-2}\sum_{i<j} b(X_i)c(X_j).
+\]
+\end{lemma}
+\begin{proof}
+Rescale to $\delta=1$. The case $\delta=0$ is immediate. For a suffix product $W$, let $C$ be its all-$P$ product, $Y=QWP$ and $F=PWP-C$. The empty suffix has $W=I,C=P,Y=F=0$. Prepending $X$ gives
+\[
+ Y'=(QXP)(PWP)+(QXQ)Y,\qquad F'=(PXP)F+(PXQ)Y.
+\]
+The diagonal blocks are contractions, so $\|Y\|_2$ is bounded by the sum of the $c$'s of its letters. Since $\|(PXQ)Y\|_1\le b(X)\|Y\|_2$, the second recurrence incurs one $b(X_i)c(X_j)$ for each ordered pair $i<j$.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:minor}]
+Work on $H=\operatorname{im}P$. Set $B_i=PA_iP|_H$, $U=PGP|_H$, $V=\prod_i e^{B_i}$ and $\Delta=U-V$. Degrees zero and one cancel. Its degree-two term is the restriction of
+\[
+ D_2=\tfrac12\sum_i PA_iQA_iP+\sum_{i<j} PA_iQA_jP.
+\]
+Put $S_0=\tfrac12\sum_i b_i c_i+\sum_{i<j} b_i c_j$, with $b_i=b(A_i)$, $c_i=c(A_i)$. A word $A_1^{m_1}A_2^{m_2}A_3^{m_3}$ has coefficient $1/\prod_i m_i!$. Mark an earlier and a later position. There are $m_i m_j$ choices for distinct types $i<j$ and $\binom{m_i}{2}$ for equal types. Removing the marks cancels the two factorial factors, leaving the coefficient of the residual word times $1$ or $1/2$. At degree $k$, the sum of Lemma~\ref{lem:word}'s majorants is $S_0(3\delta)^{k-2}/(k-2)!$. Therefore
+\[
+ \|\Delta\|_1\le S_0 e^{3\delta},\qquad \|\Delta-D_2\|_1\le S_0(e^{3\delta}-1).
+\]
+Orthogonality gives $b_i^2+c_i^2\le\min(\delta^2,\zeta^2)$, using the off-diagonal blocks of $A_i$ and of its commutator. Write $S_0=b^{\mathsf T}Mc$, where the upper triangular $3$ by $3$ matrix $M$ has diagonal $1/2$ and strict upper entries one.
+Since $\|M\|_{\rm op}\le\sqrt{15}/2<2$ and $2\|b\|_2\|c\|_2\le\sum_i(b_i^2+c_i^2)$,
+$S_0\le3\min(\delta^2,\zeta^2)$.
+
+Put $Z=V^{-1}\Delta$. Expanding the inverse product in reverse order gives $\|V^{-1}\|_{\rm op}\le e^{3\delta}$ and $\|V^{-1}-I\|_{\rm op}\le e^{3\delta}-1$. Thus $\|Z\|_1\le S_0e^{6\delta}$ and $\|Z-D_2\|_1\le S_0(e^{6\delta}-1)$. For $0\le x\le0.3$, the scalar Taylor series gives $e^x\le1+x+x^2/[2(1-x/3)]$. Hence $e^{6\delta}\le27/20$ and $e^{6\delta}-1\le7\delta$. Consequently
+\[
+ \|Z-D_2\|_1\le21\delta\zeta^2,\qquad \|Z\|_1\le(81/20)\zeta^2,\qquad
+ \|Z\|_{\rm op}\le(81/20)\delta^2\le81/8000.
+\]
+Let $L_0=\sum_{m\ge1}(-1)^{m+1}\tr_H(Z^m)/m$. Triangularization and the scalar logarithm series give $e^{L_0}=\det_H(I+Z)$. Since $|\tr_H Z^m|\le\|Z\|_{\rm op}^{m-1}\|Z\|_1$,
+\[
+ |L_0-\tr_H Z|\le\frac{\|Z\|_1\|Z\|_{\rm op}}{2(1-\|Z\|_{\rm op})}
+ \le\frac{6561}{15838}\delta\zeta^2 .
+\]
+Finally $U=V(I+Z)$ and $I+P(G-I)$ is block upper triangular with diagonal blocks $U$ and $I|_{H^\perp}$. Since $\det V=\exp(\sum_i\tr(PA_i))$, taking $h=L_0-\tr_H D_2$ proves the claim.
+\end{proof}
+\paragraph{Implementation and overlap.}
+\src{New/Appendix/DiscreteSeries/MinorSecondOrder.lean}{305}{The public theorem} gives the allowance $10^4\delta\zeta^2$ to \src{New/Appendix/DiscreteSeries/OneMinor.lean}{585}{its caller in OneMinor}. Lines 62--291 form a 230-line private target, exclusive of its public proof body. This is a gross source range. A port needs mixed-norm product inequalities, the ordered exponential summation, and the trace-log adapter. The earlier \texttt{grh-fourier-frames} and \texttt{grh\_finite\_grids} proposals give $27$ by piecewise block flow and Jacobi's determinant formula. The current source uses this differential method. The ordered word bound is a subsequent independent simplification of the same port. Its coefficient $S_0$ can even vanish for ordered triangular factors having nonzero commutators.
+\section{Evidence and reproduction}
+The pinned directory contained sixteen proposal bundles. A later catalogue at commit \texttt{e0e8be2b} added link stabilization. The source inventory lists the directories, links and relevant historical comparators. Comparisons concern additionality to these proposals; the finite-field counts and the operator inequalities are classical.
+The arithmetic checker exhaustively partitions tuples by generated submodule, including nonfree submodules and composite moduli. It compares the cardinality of every part with the exact local formula. The matrix checker verifies the quadratic coefficient in rational arithmetic, the factorial sums for marked pairs, and the final rational constant. Lean checked the finite span partition, the kernel--cokernel identity on a stable submodule containing the ambient kernel, the exact finite-field spanning count, and the abstract two-crossing lemma under mixed-norm hypotheses. Each checked declaration reports only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The adelic specializations, the trace-norm instantiation, and a complete rebuild of the endpoints await formalization. No net line saving is asserted before those ports are compiled.
+
+\smallskip
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{Finite module} & \textbf{Submodules} & \textbf{Ordered tuples} & \textbf{Index sum}\\
+\midrule
+$(\Z/4\Z)^2$, $s=3$  &15&4,096&$6105/4096$\\
+$(\Z/12\Z)^2$, $s=3$ &90&2,985,984&$852665/497664$\\
+$(\Z/4\Z)^3$, $s=4$ &129&16,777,216&$26596209/16777216$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The arithmetic ranges in the pinned tree are \texttt{Mass} 422--446, \texttt{Discriminants} 83--190 and 743--776, and \texttt{SemilocalProducts} 232--248. Together they occupy 184 physical lines, including signatures and comments. Some declarations are worth retaining for other clients. The 230-line private matrix region is disjoint from these ranges. The figures measure the existing proof surface touched by the proposals.
+A final comparison at \texttt{0b21395a} found the same rank recursion, with the sublattice bound now at line 708. The rank-one and principal-minor files had the same Git blobs as at the main pin.
+\end{document}

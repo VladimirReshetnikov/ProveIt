@@ -1,0 +1,947 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,longtable,array,enumitem}
+\usepackage{xcolor,fancyhdr,listings}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,
+ urlcolor=blue!45!black,pdftitle={A quotient-valued transgression refactoring},
+ pdfauthor={OpenAI ChatGPT},pdfsubject={Source audit and checked local simplification for ProveIt}}
+\urlstyle{same}
+\definecolor{ink}{HTML}{123148}
+\definecolor{muted}{HTML}{475569}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily ProveIt: local cup-product refactoring}
+\fancyhead[R]{\small\sffamily Source audit and checked algebra}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\setlist{itemsep=3pt,topsep=5pt,leftmargin=*}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\smallpart}{\operatorname{smallPart}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\source}[1]{\texttt{\small #1}}
+\newcommand{\pin}{065d677592940df3a48762d427d3efa6bd3acdef}
+\newcommand{\repopath}{Analysis/GeneralizedRiemannHypothesis/Lean/grh/}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,
+ keepspaces=true,showstringspaces=false,frame=single,rulecolor=\color{black!15}}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\vspace*{13mm}
+{\sffamily\large\color{muted} MATHEMATICAL AND SOURCE REVIEW}\par
+\vspace{11mm}
+{\sffamily\bfseries\LARGE\color{ink} A quotient-valued transgression\\[3mm]
+refactoring of the local\\[3mm] cup-product argument}\par
+\vspace{10mm}
+{\Large Source audit, checked algebra, and integration proposal\\
+for ProveIt's Dirichlet GRH development}\par
+\vspace{9mm}
+{\large 28 November 2026}\par
+\vspace{12mm}
+\begin{minipage}{\textwidth}
+\textbf{Finding.} Passing to the additive quotient by \(\smallpart\) exposes a
+short cup-homotopy identity. Safe moves then transport one cochain by an explicit
+coboundary, and an Artin--Schreier correction descends it to the coefficient
+module. This gives a reusable finite-path theorem in place of the fixed
+four-move calculation.
+
+\textbf{Verification.} The abstract homotopy, path transport, descent, and their
+composition are checked by Lean 4.35.0. The main new theorem has only the axioms
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\textbf{Limit.} This is a local structural simplification. A significant net
+shortening of the complete proof has \emph{not} been established. The repository
+adapters are not implemented, its full build was not replayed, and the difficult
+arithmetic path estimates remain. The existing source already contains the
+underlying Frobenius-correction mechanism.
+\end{minipage}
+\vfill
+{\small Reviewed snapshot:\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/065d677592940df3a48762d427d3efa6bd3acdef}{VladimirReshetnikov/ProveIt}\par
+\texttt{065d677592940df3a48762d427d3efa6bd3acdef}\par
+All repository claims below refer to this immutable snapshot.}
+\end{titlepage}
+
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{Result and scope of the review}
+
+The strongest defensible additional simplification I found is to replace the
+ambient period-ring calculations in the algebraic part of the safe-path pairing
+lemma by one quotient-valued transgression theorem. The change makes the
+mathematical content of that calculation substantially easier to state: one cup
+homotopy, one sum of edge potentials, and one Frobenius-difference equation.
+It also removes the dependence of the abstract argument on exactly four moves.
+
+This report does \emph{not} present that local result as a large reduction of the
+complete development. The three principal source declarations contain 152
+physical declaration lines; their surrounding contiguous presentation occupies
+roughly 170 lines. Some of the last declaration must remain. The new reusable
+library, quotient interface, and retained adapters all count against any
+deletion. The standalone verification files are deliberately explicit and are
+not a measured shorter replacement patch.
+
+The search for a larger new simplification was constrained by the existing
+proposal collection, including its historical inventories. Many attractive
+global ideas---determinant-first assembly, direct ramified spanning, finite-jet
+cutoffs, signed gains, coherent Fock kernels, and direct convolution---are
+already represented. I treated those as unavailable for a new recommendation.
+No further large shortening was established in the reviewed branches. This is
+a bounded research result, not a theorem that no such shortening exists.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}Y@{}}
+\toprule
+Item & Status in this report\\ \midrule
+Public theorem statements & Source signatures inspected; RH and Dirichlet GRH.\\
+Complete source development & 803 Lean files, 474,462 physical lines; not rebuilt.\\
+Existing proposals & 14 current packages reviewed, with historical exclusion records.\\
+New algebraic theorem & Mathematical proof and Lean 4.35.0 verification completed.\\
+Concrete period-ring adapter & Identified precisely; not implemented or compiled.\\
+Continuity and global descent & Existing source argument retained.\\
+Net line or build-time saving & Unmeasured; no positive saving claimed.\\
+Whole-proof certification & Not performed.\\
+\bottomrule
+\end{tabularx}
+\caption{The distinction between evidence, proposal, and work still required.}
+\end{table}
+
+\subsection{What the repository exports}
+
+\source{src/Statements.lean} uses Mathlib's zeta and Dirichlet \(L\)-functions.
+\source{src/Main.lean} exports a closed theorem of Mathlib's
+\texttt{RiemannHypothesis}, a right-half-plane nonvanishing statement for every
+Dirichlet character of positive modulus, and the corresponding critical-strip
+zero statement. The primitive-character theorem is a direct specialization of
+the all-character theorem, not a second proof pipeline.\cite{statements,main}
+Thus the precise GRH scope here is \emph{Dirichlet GRH}; this review does not
+extend it to arbitrary Artin or automorphic \(L\)-functions.
+
+A comment/string-aware static scan of the 803 source files found no occurrences
+of the scanned escape-hatch tokens in code, including \texttt{axiom},
+\texttt{sorry}, \texttt{admit}, \texttt{unsafe}, and \texttt{native\_decide}.
+All 803 internal modules are in the textual import closure of \texttt{Main}.
+These are source-level observations, not an elaborated axiom audit. They do
+not substitute for compiling the pinned development, checking its transitive
+dependencies, and independently examining the mathematics.
+
+The actual toolchain file at the pin says \texttt{leanprover/lean4:v4.35.0}.
+The Mathlib revision in the manifest is
+\texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}. The checks in this report use
+that Lean version, but do not use or compile the project's Mathlib checkout.
+
+\subsection{Which human-readable route was analyzed}
+
+The guide interleaves two accounts. Its ordinary numbered sections track the
+Dirichlet development, while the J2--J18 sections describe a separate zeta
+reconstruction with explicitly identified open inputs. The guide itself
+explains this distinction.\cite{guide} Those J-section hypotheses should not be
+silently attributed to the closed theorems in \texttt{src/Main.lean}. The present
+proposal targets the ordinary Dirichlet route and its concrete Lean sources.
+
+\section{Where the local calculation sits in the full proof}
+
+The final arithmetic comparison is already succinct. Write \(d\) for the target
+dimension, \(n\) for the selected independent family, \(H\) for the main amount,
+\(R\) for the prime remainder, and
+\[
+ L=f a(\log b)^4.
+\]
+The short-form and index bounds, together with the long-form lower bound, give
+the comparison
+\begin{equation}\label{eq:main-comparison}
+ d(H-3L)\ \leq\ V+2\delta
+ \ \leq\ n(H-mR+L)+12dL.
+\end{equation}
+Using \(H+L\geq0\) and \(n\leq d\) gives \(nmR\leq16dL\). The quantitative
+spanning result gives \(17n\geq16d\), hence
+\begin{equation}\label{eq:main-result}
+ mR\leq17f a(\log b)^4.
+\end{equation}
+This is the content and organization of
+\texttt{New.star\_inequality}.\cite{mainineq}
+The construction permits \(m\) of order \(\sqrt{x}\); the cancellation of the
+main terms and the accumulated saving through \(m\) lifts feed the final
+one-sided analytic criterion.\cite{guide}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}Y>{\raggedright\arraybackslash}p{0.23\textwidth}@{}}
+\toprule
+Part & Role & Relation to this proposal\\ \midrule
+Short integral forms & Archimedean size and finite-place index bounds & Unchanged.\\
+Enough forms & Quantitative near-full rank and number of translates & Unchanged.\\
+Integral forms are long & Lower covolume estimate through twists, heights and congruences & Local input simplified.\\
+Local cup-product bounds & Orthogonality and crystalline defect estimates used by congruence bounds & Target of this report.\\
+Analytic criterion & Converts the arithmetic prime-remainder bound into nonvanishing & Unchanged.\\
+\bottomrule
+\end{tabularx}
+\caption{The proposed change acts inside the arithmetic lower-bound branch.}
+\end{table}
+
+Several tempting shortcuts fail at this architecture level. Qualitative
+spanning is insufficient: the proof needs both an explicit missing-dimension
+budget for determinant completion and an explicit translate-count budget for
+the index. A bound for a full determinant does not automatically bound the
+near-full minor used in the comparison. Likewise, separately chosen twists
+for individual eigenlines do not automatically form the single integral
+lattice determinant the argument requires. Existing determinant and spanning
+proposals address some of these issues; the local refactoring below supplies
+none of those missing estimates.
+
+The selected source boundary is earlier in the local argument:
+\texttt{CupProductBound.lean} turns safe arithmetic motion of extension-lattice
+vectors into a cup-coboundary statement. \texttt{SafeMoves.lean} constructs that
+motion using order, cut, and letter estimates.\cite{cup,safemoves}
+The proposal simplifies the \emph{consequence of safety}; it does not assume
+away the construction of safe motion.
+
+\section{Excluding proposals that already exist}
+
+At the pin, \texttt{docs/proposals} contains 14 top-level packages, 308 files,
+38 TeX sources totaling 541,732 bytes, and 25 Markdown files. The full coverage
+matrix, historical exclusions, and focused novelty search are included in the
+archive. The table below summarizes the current mechanisms that were treated
+as already proposed.\cite{proposals}
+
+{\small
+\begin{longtable}{@{}p{0.33\textwidth}p{0.63\textwidth}@{}}
+\toprule
+Current package & Mechanism excluded from the new recommendation\\ \midrule
+\endfirsthead
+\toprule Current package & Mechanism already proposed\\ \midrule
+\endhead
+Characteristic-polynomial filters & Cofactor spectral certificates; a truncated Abel growth bound.\\
+Parahoric / Fock & Two-subgroup finite-projective walk; signed-circle Fejer approximation.\\
+Trace-lattice simplifications & Euclidean trace-lattice counting; compact unitary mass by a Cayley chart.\\
+Two simplifications & Additive Fourier/Krylov-vector calculation; genus count through a discriminant group.\\
+Adaptive far cutoff & A favorable signed remainder from a fixed-rate Gamma average.\\
+Coherent kernel & One block Gaussian kernel for real Weil/Fock calculations.\\
+Direct convolution & Minimal-idempotent autocorrelation and direct energy identities for the scalar Schur bound.\\
+Finite jet & Fixed-order Taylor information and finitely many real Laplace samples for a cutoff.\\
+Flag density & Haar factorization and a quotient/block determinant instead of coordinate Jacobians.\\
+Quadric density & Hyperbolic-pair conditioning and content-ideal averaging.\\
+Proposal \texttt{2e2be247} & Finite affine-Hecke reconstruction, root-chain identities, and an integral residue projector.\\
+GRH simplifications & Cyclic congruence-Hom module and determinant discrepancy; truncated Abel growth.\\
+Shorter theta-lift proof & Quadratic twist selection by short sums / Poisson or large sieve; direct ramified spanning; PNT cutoff.\\
+Signed theta gain & Signed local gains inside one scalar determinant product formula.\\
+\bottomrule
+\end{longtable}}
+
+Historical inventories add determinant-first exchange, finite torsion
+interpolation, two-precision Selmer descent, fixed-precision Frobenius-prefix
+descent, finite-field grids, Green counts, stationary frames, and several
+real-sample analytic endpoints. The union of the directory names in the
+inventories contains 54 names; that is not a count of 54 independent ideas,
+because names were reused and packages renamed.
+
+\subsection{Why the present proposal is separate}
+
+The closest apparent overlap is the earlier Frobenius-prefix proposal. Its
+quotient is an \emph{arithmetic precision} inside \texttt{liftIdeal}; it holds the
+final modulus fixed while propagating liftability and controlling factorial
+clearing costs. The quotient here is the \emph{target of a cup pairing modulo
+\(\smallpart\)}. Prefix descent helps construct safe inputs. The theorem below
+deduces a cup-coboundary from inputs already known to be safe. The two changes
+can be implemented together. The historical primary text and theorem section
+were checked as well as current inventories.\cite{prefix}
+
+The novelty claim is deliberately narrow: no current proposal or reviewed
+historical mechanism supplies this reusable quotient-valued homotopy and its
+explicit edge potentials at the named source boundary. This is not a claim of
+mathematical priority for cup products, transgression, or Artin--Schreier
+sequences. The repository already performs the Frobenius correction; the new
+contribution is its algebraic packaging and finite-path interface.
+
+\subsection{A further pass through the analytic endpoint}
+
+There is no independent primitive-character pipeline to merge. The functional
+equation already reduces to a primitive inducing character and transfers back
+through nonzero Euler factors. The source's actual Stirling inequality is an
+eight-line use of an existing Mathlib monotonicity theorem. Its linear
+\(-a\) term is needed to cancel a \(+a\) from the period identity; the coarse
+bound \(\log(a!)\leq a\log a\) is not a valid replacement.\cite{main,zeros,archsize}
+
+Growth near one, quadratic-twist selection, far-cutoff control, Landau's
+endpoint, and weaker localized twist contracts are already covered by current
+or historical proposals. Quantitative prime windows remain a genuine input;
+qualitative Dirichlet or PNT gives no replacement for the required uniform
+modulus-dependent location. These checks yielded no additional large, complete
+simplification. The archive records the exact symbols and ranges examined.
+
+\section{The quotient cup-homotopy identity}
+
+\subsection{Additive setting and conventions}
+
+Let \(G\) act additively on abelian groups \(U,V,Q\). Let
+\[
+ B:U\times V\longrightarrow Q
+\]
+be biadditive and equivariant:
+\(gB(u,v)=B(gu,gv)\). No ring structure on \(Q\) is used.
+Let \(a:G\to U\) and \(b:G\to V\) be one-cocycles, with convention
+\[
+ a(gh)=a(g)+ga(h),\qquad b(gh)=b(g)+gb(h).
+\]
+For fixed \(u\in U,v\in V\), write
+\begin{align}
+ a^u(g)&=a(g)+gu-u, & b^v(g)&=b(g)+gv-v,\label{eq:translated}\\
+ (\dd_0 q)(g)&=gq-q, &
+ (\dd_1 F)(g,h)&=gF(h)-F(gh)+F(g).\label{eq:diffs}
+\end{align}
+Define the one-cochain
+\begin{equation}\label{eq:H}
+ \boxed{\quad H_{u,v}(g)=B(a(g),gv)-B(u,b^v(g)).\quad}
+\end{equation}
+
+\begin{lemma}[Cup homotopy]\label{lem:homotopy}
+For every \(g,h\in G\),
+\begin{equation}\label{eq:homotopy}
+ \boxed{\quad
+ \dd_1H_{u,v}(g,h)
+ =B(a(g),gb(h))-B(a^u(g),g b^v(h)).\quad}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set \(T(g)=B(a(g),gv)\) and \(K(g)=B(u,b^v(g))\).
+Biadditivity, equivariance, and the cocycle identity give
+\[
+ \dd_1 T(g,h)=-B(a(g),g(hv-v)).
+\]
+Because \(b^v\) is also a cocycle,
+\[
+ \dd_1 K(g,h)=B(gu-u,g b^v(h)).
+\]
+Subtract these expressions. Since
+\(b^v(h)=b(h)+hv-v\), the result is exactly
+\eqref{eq:homotopy}.
+\end{proof}
+
+If the translated defects pair to zero, the second term vanishes and
+\(H_{u,v}\) bounds the original cup \emph{in \(Q\)}. This is not yet the desired
+statement in the smaller coefficient module. Frobenius descent performs that
+additional step.
+
+\subsection{The two safe-edge laws}
+
+The exact change under a first-coordinate move is
+\begin{equation}\label{eq:horizontal-error}
+ H_{u',v}(g)-H_{u,v}(g)=-B(u'-u,b^v(g)).
+\end{equation}
+Thus a safe horizontal edge, defined by
+\(B(u'-u,b^v(g))=0\) for every \(g\), leaves \(H\) unchanged.
+
+For a second-coordinate move, direct expansion gives
+\begin{equation}\label{eq:vertical-error}
+ \begin{split}
+ H_{u,v'}(g)-H_{u,v}(g)
+   &=B(a^u(g),g(v'-v))
+       +\dd_0\bigl(B(u,v-v')\bigr)(g).
+ \end{split}
+\end{equation}
+Thus a safe vertical edge, defined by
+\(B(a^u(g),g(v'-v))=0\) for every \(g\), has potential
+\begin{equation}\label{eq:edge-potential}
+ q_{\rm edge}=B(u,v_{\rm old}-v_{\rm new}),\qquad
+ H_{\rm new}=H_{\rm old}+\dd_0q_{\rm edge}.
+\end{equation}
+The orientation in \eqref{eq:edge-potential} is essential. Reversing it without
+changing the correcting sign gives an incorrect theorem.
+
+For any finite safe path, assign zero to a horizontal edge and the above
+potential to a vertical edge. Additivity of \(\dd_0\) immediately yields
+\begin{equation}\label{eq:path}
+ H_{\rm end}=H_{\rm start}+\dd_0q,
+ \qquad q=\sum_{\text{vertical edges}}
+ B(u_{\rm fixed},v_{\rm old}-v_{\rm new}).
+\end{equation}
+This finite-path statement needs neither averaging nor division by path
+length. Reversal negates the potential; concatenation adds it. It is the useful
+replacement for a rigid four-corner interface.
+
+\section{Frobenius descent}
+
+Suppose \(\varphi\) acts additively on \(U,V,Q\), commutes with the \(G\)-actions,
+respects \(B\), and fixes the values of \(a\) and \(b\). Then
+\begin{equation}\label{eq:frobH}
+ \varphi H_{u,v}=H_{\varphi u,\varphi v}.
+\end{equation}
+Let \(A\) be another additive \(G\)-module with equivariant injection
+\(i:A\hookrightarrow Q\). Assume the additive sequence
+\begin{equation}\label{eq:AS}
+ 0\longrightarrow A\xrightarrow{i}Q
+   \xrightarrow{\varphi-1}Q\longrightarrow0
+\end{equation}
+is exact. In particular, \(\varphi-1\) is surjective, and its kernel is the
+image of \(i\). This is an additive exact sequence, not a sequence of
+\(A_{\inf}\)-linear maps.
+
+\begin{theorem}[Safe-path transgression]\label{thm:main}
+Assume the setting above. Suppose that:
+\begin{enumerate}[label=(\roman*)]
+\item \(B(a(g),gb(h))=i(z(g,h))\) for an \(A\)-valued two-cochain \(z\);
+\item \(B(a^u(g),g b^v(h))=0\) for all \(g,h\);
+\item there is a finite safe path from \((\varphi u,\varphi v)\) to \((u,v)\),
+with total potential \(q\) as in \eqref{eq:path}.
+\end{enumerate}
+Then there exist \(y\in Q\) and \(\kappa:G\to A\) such that
+\begin{equation}\label{eq:solution}
+ (\varphi-1)y=q,\qquad
+ i\kappa=H_{u,v}+\dd_0y,\qquad
+ \dd_1\kappa=z.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:homotopy}, \(\dd_1H_{u,v}=iz\).
+Equations \eqref{eq:path} and \eqref{eq:frobH} imply
+\begin{equation}\label{eq:defect}
+ (\varphi-1)H_{u,v}=-\dd_0q.
+\end{equation}
+Choose \(y\) with \((\varphi-1)y=q\). Since \(\varphi\) commutes with the
+action and is additive,
+\[
+ (\varphi-1)(H_{u,v}+\dd_0y)
+   =-\dd_0q+\dd_0((\varphi-1)y)=0.
+\]
+Exactness gives a unique pointwise lift \(\kappa\) with
+\(i\kappa=H_{u,v}+\dd_0y\). Applying \(\dd_1\), using
+\(\dd_1\dd_0=0\), and then using injectivity of \(i\), gives
+\(\dd_1\kappa=z\).
+\end{proof}
+
+\begin{remark}[Minimal assumptions in the checked code]
+The Lean descent lemma needs only surjectivity of \(\varphi-1\), an equivariant
+additive injection \(i\), and the assertion that every fixed element lies in
+its image. The additional assertion that every element of the image is fixed
+is natural in the exact-sequence formulation and holds in the application,
+but is not required by the construction once its two cochain identities are
+given. The algebraic core works even with a multiplicative indexing type and
+compatible action maps; it does not need the full group API.
+\end{remark}
+
+\subsection{Choices and the obstruction being killed}
+
+If \(y'\) is another solution of the same Frobenius-difference equation, then
+\(y'-y=i(t)\) for some \(t\in A\). The corresponding descended cochains satisfy
+\(\kappa'-\kappa=\dd_0t\). Thus the choice changes the primitive by a
+coboundary, as expected.
+
+More conceptually, once \(\dd_1H=iz\), the cochain
+\((\varphi-1)H\) is a one-cocycle in \(Q\), because
+\((\varphi-1)i=0\). Its class in \(H^1(G,Q)\) is an obstruction to the
+particular Frobenius correction used here. A safe path proves the stronger,
+explicit identity \((\varphi-1)H=-\dd_0q\). This description explains why the
+path estimates cannot simply be dropped after quotienting.
+
+Changing the primitive more generally, from \(H\) to \(H+Z\) with \(Z\) a
+one-cocycle, changes this class by \((\varphi-1)_*[Z]\). Thus the obstruction
+to \emph{some} Frobenius-fixed primitive is the class modulo
+\((\varphi-1)_*H^1(G,Q)\). The connecting homomorphism of \eqref{eq:AS} sends
+it to \([z]\in H^2(G,A)\). Arbitrarily changing the primitive therefore does
+not supply an independent proof that the original cup class vanishes.
+
+\section{Instantiation at the actual source boundary}
+
+\subsection{The correct quotient and its actions}
+
+For the exponent \(m\) of the source pairing, take
+\[
+ M_m=W(C^\flat)\otimes_{\Z_p}\Z_p/p^m(1),\qquad
+ S_m=\smallpart(m),\qquad Q_m=M_m/S_m.
+\]
+The source defines \(S_m\) as the image of \(W(\mathfrak m^\flat)\) on the
+Tate-twisted generator. It is an \(A_{\inf}\)-submodule of \(M_m\),
+and is not, in general, stable under all \(W(C^\flat)\)-scalars. Consequently the formal interface
+uses additive groups, or \(\Z_p\)-modules. A construction that treats \(Q_m\)
+as a quotient \(W(C^\flat)\)-module is not justified by the source.\cite{AS}
+
+The source already proves stability under \(G\). The quotient adapter must
+also prove stability under Frobenius so that \(\varphi\) descends. A natural
+route is to generalize \texttt{smul\_mem\_smallPart} from \texttt{inr g} to
+an arbitrary element of \texttt{FrobGroup G}: the same Witt-coordinate
+automorphism preserves nonunits, with cyclotomic multiplier evaluated on the
+second projection. This is a concrete implementation obligation, not a
+compiled source theorem in this package.
+
+The remaining exact-sequence facts already have named source lemmas:
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.27\textwidth}Y@{}}
+\toprule
+Required fact & Existing declaration in \texttt{ArtinSchreierSequence.lean}\\ \midrule
+Surjectivity of \(\varphi-1\) & \texttt{TateTwist.exists\_eq\_phi\_smul\_sub}\\
+Fixed class comes from a constant & \texttt{TateTwist.exists\_sub\_mk\_one\_mem\_smallPart\_of\_phi\_smul\_sub\_mem}\\
+Constants inject into the quotient & \texttt{TateTwist.eq\_zero\_of\_mk\_one\_mem\_smallPart}\\
+Near-identity smallness & \texttt{TateTwist.eventually\_map\_smul\_sub\_mem\_smallPart}\\
+Combined specification & \texttt{TateTwist.smallPart\_spec}\\
+\bottomrule
+\end{tabularx}
+\caption{Period-theoretic inputs are reused, not removed.}
+\end{table}
+
+Set \(A=\Z_p/p^m(1)\), and let \(i(t)\) be the class of \(1\otimes t\).
+The three first facts above give injectivity, fixed-class lifting, and
+surjectivity on the quotient. Frobenius fixes constants, and equivariance is
+the existing cyclotomic action. This supplies \eqref{eq:AS}.\cite{AS}
+
+\subsection{Coordinates of the extension vectors and exact exponents}
+
+Here the abstract group \(G\) is the chart subgroup \texttt{k.subgroup} of the
+source's ambient group \(\Gamma\). Restrict the ambient actions along
+\(g\mapsto\texttt{inr}(g)\). The source's \texttt{k.galMonoid} safety
+hypotheses apply to exactly these elements; the later restriction/corestriction
+step returns to \(\Gamma\).
+
+Let \(x,w\) be source extension vectors over \(p^{e_1}c\), and \(x',w'\)
+be extension vectors over \(p^{e_2}c'\). Apply the source maps
+\texttt{wittFst} to obtain their first coordinates; denote the coordinates of
+\(x,x'\) by \(u,v\) and those of \(w,w'\) by \(w,w'\) again.
+The identity \texttt{wittFst\_smul} identifies their Galois changes with
+\eqref{eq:translated}.\cite{cup}
+
+More precisely, if \(\alpha,\beta\) are the original crystalline cocycles,
+set
+\begin{equation}\label{eq:scales}
+ a=p^{e_1}(1\otimes\alpha),\qquad
+ b=p^{e_2}(1\otimes\beta),\qquad
+ B=\bigl[p^{e_3}\,\mathrm{wittPairing}\bigr]\quad\text{in }Q_m.
+\end{equation}
+The pairing \(B\) is biadditive and equivariant, including for Frobenius;
+the source proves this in \texttt{Pairing.smul\_wittPairing}.
+The values of \(a,b\) are fixed by Frobenius because they are constant tensors.
+The original cup becomes
+\[
+ B(a(g),gb(h))
+ =i\!\left(p^{e_1+e_2+e_3}
+       P(\alpha(g),g\beta(h))\right).
+\]
+Thus Theorem~\ref{thm:main} gives exactly the exponent
+\(e_1+e_2+e_3\). For an allowed \(e\geq e_1+e_2+e_3\), multiply the resulting
+cochain by \(p^{e-e_1-e_2-e_3}\), as the source does. There is no additional
+factor from the path length and no division by \(p\).
+
+The source hypothesis \texttt{h\_cocycles} is precisely the vanishing of
+the translated-cup term in \eqref{eq:homotopy}, after quotienting. The
+definitions \texttt{IsSafeMoveFst} and \texttt{IsSafeMoveSnd} give the two
+safe-edge hypotheses. Some source differences use old minus new rather than
+new minus old; negating a zero pairing reconciles these orientations.
+
+\subsection{Recovering the four-move source calculation exactly}
+
+The source path has the vertices
+\[
+ (\varphi u,\varphi v),\quad (w,\varphi v),\quad
+ (w,w'),\quad (u,w'),\quad (u,v).
+\]
+Its total potential is
+\begin{equation}\label{eq:q-four}
+ \boxed{\qquad q=B(w,\varphi v-w')+B(u,w'-v).\qquad}
+\end{equation}
+The first and third moves contribute zero. The second and fourth contribute
+the two displayed summands. Consequently
+\[
+ (\varphi-1)H_{u,v}=-\dd_0q.
+\]
+Solving \((\varphi-1)y=q\) and using \(H_{u,v}+\dd_0y\) reproduces the source's
+cochain formula after passage to \(Q_m\), if the same ambient correction is
+chosen before taking its class. The source's expanded expression for \(f\)
+becomes \(H+\dd_0y\) by the extension-coordinate identity and biadditivity.
+This is an identity of formulas with a common correction, not an identification
+of two independently chosen witnesses. It is one of the exact symbolic checks
+in the archive.
+
+For a more sensitive sign check, put
+\begin{align*}
+ E_1(g)&=B(\varphi u-w,b^{\varphi v}(g)),&
+ E_2(g)&=B(a^w(g),g(\varphi v-w')),\\
+ E_3(g)&=B(w-u,b^{w'}(g)),&
+ E_4(g)&=B(a^u(g),g(w'-v)).
+\end{align*}
+Before quotienting away the safe terms, the exact identity is
+\begin{equation}\label{eq:four-errors}
+ (\varphi-1)H_{u,v}+\dd_0q=-E_1+E_2-E_3+E_4.
+\end{equation}
+This matches the four errors in the source calculation. Safety makes each
+\(E_j\) zero in \(Q_m\). The checked free-bilinear expansion keeps the two
+pairing inputs ordered and does not assume that elements of \(G\) commute.
+
+\section{What must remain in an integrated proof}
+
+\subsection{Continuity is a separate obligation}
+
+Theorem~\ref{thm:main} constructs an algebraic cochain \(\kappa\). It does not
+assert continuity. The exported source contract is a continuous coboundary
+after reading the coefficient module in \(\overline{\Q}_p^{\times}\), and it is
+quantified over topologies for which the map to \(G_p\) is an open embedding.
+
+The source proves that the selected \(\kappa\) vanishes near the identity.
+Its ingredients are crystalline cocycle divisibility by \(p^m\) near one,
+eventual smallness of the mapped Galois changes, and the constant-injection
+lemma. For the quotient formulation, the same argument proves
+\(H+\dd_0y=0\) near one in \(Q_m\), hence \(\kappa=0\) near one by injectivity.
+This proof still has to be supplied in the adapter.\cite{cup,AS}
+
+The retained theorem
+\texttt{Pairing.isCupCoboundary\_of\_eq\_coboundary} then provides continuity
+and passage from the chart subgroup to the whole local group. The global
+cohomology class is killed by the subgroup index and by \(p^m\); the index is
+prime to \(p\), so the class is zero.\cite{cup} An algebraic quotient identity
+alone does not replace this argument.
+
+\subsection{Arithmetic safe paths still carry the hard estimates}
+
+The path constructors in \texttt{SafeMoves.lean} encode arithmetic facts about
+orders, cut transitions, letters, and Frobenius reindexing. A finite-path API
+can remove zero-padding and repeated four-slot bookkeeping. It cannot remove
+those facts merely by changing the cochain language.
+
+The source also aggregates paths across letters. To pass to a sum of
+coordinates, the mixed-letter pairings must still vanish. Summing independent
+edge certificates is valid after that orthogonality is established; it is not
+an automatic consequence of biadditivity. The public stop theorems can keep
+their present signatures, avoiding changes to downstream depth and exponent
+bounds.\cite{safemoves}
+
+\subsection{A counterexample to dropping the path hypothesis}
+
+The following example is a generic algebraic countermodel. It is not a claim
+that the actual crystalline data realize it.
+
+Let \(G=C_2=\{1,s\}\), and take
+\[
+ U=V=\Z/4\Z,\qquad su=-u,\quad sv=-v.
+\]
+Let \(Q=\Z[1/2]/\Z\) with trivial \(G\)-action and \(A=Q[2]=\{0,\tfrac12\}\).
+Set
+\[
+ B(u,v)=\frac{uv}{4}\pmod\Z,\qquad
+ \varphi_U=-1,\quad\varphi_V=1,\quad\varphi_Q=3.
+\]
+This is equivariant. Frobenius respects \(B\) because
+\(3uv/4\equiv-uv/4\pmod\Z\). Multiplication by two on \(Q\) is surjective
+with kernel \(A\), so \eqref{eq:AS} holds with \(\varphi_Q-1=2\).
+
+Define normalized cocycles by
+\[
+ a(s)=2,\qquad b(s)=1,
+\]
+and choose \(u=1,v=0\). Both cocycles are Frobenius fixed. At the nonidentity
+element,
+\[
+ a^u(s)=2-1-1=0\pmod4,
+\]
+so all translated-cup terms vanish. Nevertheless,
+\[
+ z(s,s)=B(2,-1)=\tfrac12\in A
+\]
+is not an \(A\)-valued coboundary. Indeed \(z(1,1)=0\) would force
+\(\kappa(1)=0\), while
+\(\dd_1\kappa(s,s)=2\kappa(s)-\kappa(1)=0\) for every such \(\kappa\).
+
+The missing hypothesis is visible directly. For every \(v\),
+\(b^v(s)=1-2v\) is odd modulo four. A safe horizontal move must satisfy
+\[
+ B(u'-u,b^v(s))=0,
+\]
+which forces \(u'=u\pmod4\). Hence no safe path can change the first coordinate
+from \(\varphi_Uu=3\) to \(u=1\). Nor does choosing a Frobenius-fixed endpoint
+solve the problem: fixed \(u\)'s are even, and then the translated cup is
+nonzero for every \(v\).
+
+In obstruction language, \(H(s)=-\tfrac14\), so
+\((\varphi-1)H(s)=\tfrac12\). This is nonzero, whereas every
+\(\dd_0q\) is zero because the \(G\)-action on \(Q\) is trivial. The example
+shows why endpoint cup safety and an Artin--Schreier exact sequence do not,
+by themselves, eliminate the arithmetic safe-motion argument.
+
+The dyadic target in this elementary example has unbounded torsion, whereas
+the source's \(Q_m\) is killed by \(p^m\). Appendix~\ref{app:bounded} gives a
+second countermodel killed by two. Thus bounded torsion alone does not supply
+the missing implication either. Neither example rules out a stronger theorem
+using additional crystalline structure.
+
+\section{Lean verification and reproducible artifacts}
+
+The archive contains four standalone modules. They import only Lean's bundled
+library; no Mathlib or ProveIt theorem is imported. The algebraic classes expose
+the laws used in the proof. \texttt{Lean.Grind.IntModule} is used for additive
+commutative groups with their canonical integer action; this does not add a
+field, divisibility, or torsion-freeness assumption.
+The four files total 462 physical lines, including documentation, interface
+definitions, and axiom-printing commands. That total is another reason not to
+claim a net source reduction from this standalone certificate alone.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.29\textwidth}Y@{}}
+\toprule
+File & Checked content\\ \midrule
+\texttt{CupHomotopy.lean} & Equation \eqref{eq:homotopy}, horizontal and vertical transport, safe-cup specialization, and Frobenius movement of endpoints.\\
+\texttt{PathTransport.lean} & Reflexivity, reversal, concatenation, a finite-list chain theorem, and a bounded natural-index telescope.\\
+\texttt{CochainDescent.lean} & \(\dd_1\dd_0=0\), commuting Frobenius correction, fixed-class lifting, and descent of the differential.\\
+\texttt{SafeCupDescent.lean} & Safe-edge certificates, the four-move source pattern, and the combined finite-chain theorem \texttt{descent\_of\_chain}.\\
+\bottomrule
+\end{tabularx}
+\caption{The final module composes the checked components, rather than merely assuming their conclusions.}
+\end{table}
+
+The checks were run with the official executable reporting:
+\begin{lstlisting}
+Lean (version 4.35.0, x86_64-unknown-linux-gnu,
+commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+\end{lstlisting}
+The axiom audit of \texttt{SafeCupDescent.descent\_of\_chain} reports exactly
+\begin{lstlisting}
+[propext, Classical.choice, Quot.sound]
+\end{lstlisting}
+There are no added axioms or \texttt{sorry} placeholders in these modules.
+This verifies the abstract theorem under its explicitly listed hypotheses.
+It does not verify the source-specific quotient construction, the continuous
+adapter, the arithmetic estimates, or the complete GRH development.
+
+The Python free-bilinear checker separately verifies sixteen exact expansions,
+including the source cochain, the four signed errors, and a six-edge path. It
+also detects three deliberately incorrect sign choices and checks that the
+noncommuting group words remain distinct. These are algebraic regression
+checks, not a substitute for Lean or a proof of the p-adic input assumptions.
+The counterexample checker uses exact rational arithmetic and exhaustive
+finite-module calculations; surjectivity on the infinite dyadic group is
+proved mathematically above.
+
+To reproduce the supplied checks, use Python 3 and the stated Lean version:
+\begin{lstlisting}
+python3 verify.py --lean /absolute/path/to/lean
+\end{lstlisting}
+This creates a fresh verification directory, compiles the modules in dependency
+order, rejects compiler failures or unexpected printed axioms, and runs the
+exact symbolic and counterexample checks. The completed run's logs, source
+hashes, and JSON summary are included. To reproduce the optional repository
+audit against the same checkout, follow the command in \texttt{README.txt}.
+
+To rebuild this PDF:
+\begin{lstlisting}
+pdflatex -interaction=nonstopmode -halt-on-error report.tex
+pdflatex -interaction=nonstopmode -halt-on-error report.tex
+\end{lstlisting}
+The distributed PDF was also rendered and inspected for layout. No official
+Lean toolchain, Mathlib cache, or copy of the full repository is bundled.
+
+\section{Integration plan and honest size accounting}
+
+\subsection{A minimal first port}
+
+The smallest useful source change preserves the existing four-step public
+statement initially. The finite-path generalization can then be adopted by
+constructors without changing the downstream stop contracts.
+
+\begin{enumerate}
+\item Add a small generic cochain lemma in the project's established algebraic
+API. Reuse existing additive homomorphisms and actions instead of copying the
+standalone verification structures verbatim.
+\item Define \(Q_m\) as an additive quotient and prove both Galois and
+Frobenius stability of \(S_m\). Package the constant injection,
+fixed-class lift, and Frobenius-difference surjectivity from the existing
+Artin--Schreier lemmas.
+\item Use \texttt{wittFst\_smul} once to identify the translated cocycles.
+Instantiate the generic pairing with the exact scales in \eqref{eq:scales}.
+\item Convert the four \texttt{IsSafePath} fields to edge certificates. Apply
+the composed theorem with the list of potentials
+\([0,B(w,\varphi v-w'),0,B(u,w'-v)]\).
+\item Retain the near-one proof and
+\texttt{isCupCoboundary\_of\_eq\_coboundary}. Recover the exact existing
+\texttt{IsScaledCupCoboundary} contract for every allowed topology and exponent.
+\item Only after that port compiles, replace fixed-slot path aggregation by
+finite certificates where it actually removes code. Retain the arithmetic
+stop proofs and prove the required cross-letter compatibility.
+\end{enumerate}
+
+\subsection{Exact target ranges}
+
+The following counts refer to physical lines in the pinned source, including
+each declaration's signature and proof. They are \emph{affected scope}, not
+claimed deletions.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}Yrr@{}}
+\toprule
+Declaration in \texttt{CupProductBound.lean} & Lines & Count\\ \midrule
+\texttt{Pairing.phi\_smul\_sub\_mem\_smallPart} & 304--343 & 40\\
+\texttt{Pairing.nsmul\_modPairing\_eq\_coboundary} & 353--403 & 51\\
+\texttt{Pairing.IsScaledCupCoboundary.of\_isSafePath} & 412--472 & 61\\ \midrule
+Total declaration lines & & 152\\
+\bottomrule
+\end{tabularx}
+\caption{Adding adjoining documentation gives the contiguous block 299--472 (174 lines).}
+\end{table}
+
+The finite-path interface also touches selected constructors and aggregators
+in \texttt{SafeMoves.lean}: the recorded blocks 413--452, 480--482, and 490--559
+total 113 physical lines. That is not a deletion estimate: their order arguments, safety proofs,
+and orthogonality facts largely remain. The exact source hashes and selected
+ranges are recorded in \texttt{audit/source\_map.json}.
+
+The original source already has a coherent argument. The proposal should be
+accepted on clarity, reusable interfaces, and reduced repeated algebra if the
+actual port demonstrates those benefits. It should not be sold as hundreds
+or thousands of net lines saved merely by counting the old declarations and
+ignoring the new general theorem and adapters.
+
+\subsection{Acceptance criteria for a shortening claim}
+
+A future implementation can substantiate a shortening claim by meeting all
+of the following conditions:
+\begin{enumerate}
+\item Compile the unchanged exported cup-coboundary and downstream stop
+contracts, with the same coefficient module, cyclotomic action, topology
+quantifiers, and exponent \(e_1+e_2+e_3\).
+\item Check the full dependency closure and the resulting theorem axioms,
+including all newly added quotient and continuity adapters.
+\item Count the entire source delta, including generic lemmas and replacement
+imports, rather than only the removed local expansions.
+\item Report build-time changes only after measuring equivalent builds with
+controlled caches and the pinned toolchain.
+\item Keep the present distinction between the arithmetic proof of safety and
+the algebraic consequence of safety. Any proposal that removes the former
+must supply a new argument overcoming the obstruction in Section~7.
+\end{enumerate}
+
+On the evidence here, the new theorem is proved and its source instantiation
+is precisely specified. A significant net shortening of the full proof
+remains an open implementation and mathematical-search objective.
+
+\appendix
+\section{A countermodel with bounded torsion}\label{app:bounded}
+
+The following variant shows that the algebraic obstruction can persist when
+the entire target is killed by a single prime. Set
+\[
+ k=\F_2,\qquad L=k((t)),\qquad O=k[[t]],\qquad
+ T=L/O,\qquad Q=T\oplus L.
+\]
+All quotients and actions in this example are additive; \(L/O\) is not being
+used as a quotient ring. Multiplication by \(t\) induces a surjective map
+\(D:Q\to Q\), with kernel
+\[
+ A=k e,\qquad e=(\overline{t^{-1}},0).
+\]
+Indeed \(t\) is invertible on \(L\); on \(T\), its kernel is
+\(t^{-1}O/O=k\overline{t^{-1}}\), and every class has a preimage under division
+by \(t\). Put \(\varphi=1+D\), multiplication by \(1+t\) on both summands.
+This is an automorphism because \(1+t\) is a unit of \(O\). Thus
+\(\varphi-1=D\), and the required exact sequence holds. Every group here is
+killed by two.
+
+Let \(G=C_2\) act by
+\[
+ s(\bar x,\ell)=(\bar x+\overline{\ell/t},\ell).
+\]
+This has square one in characteristic two. Multiplication by \(t\) commutes
+with the action, since both orders of application add \(\bar\ell\) in the
+first component. Hence \(\varphi\) commutes with the action as well, and
+\(A\) has trivial action.
+
+Take \(U=Q\), \(V=k\) with trivial action, and
+\(B(u,v)=vu\). Use \(\varphi_U=\varphi\), \(\varphi_V=1\), and the same
+\(\varphi\) on the target. The normalized cocycles
+\[
+ a(s)=e,\qquad b(s)=1
+\]
+are Frobenius fixed. With \(u=(0,1)\) and \(v=0\), one has
+\(su-u=e\), so \(a^u(s)=0\). The translated cup therefore vanishes, whereas
+the original cup has \(z(s,s)=e\ne0\). It is not an \(A\)-valued coboundary,
+by the same normalized \(C_2\) calculation used in the first counterexample.
+
+Here \(H(s)=u\) and
+\[
+ DH(s)=(0,t).
+\]
+Every zero-cochain coboundary has zero second component, so this defect cannot
+be corrected by \(\dd_0y\). Even an arbitrary change of primitive cannot
+remove it: a normalized one-cocycle \(Z\) has value
+\(Z(s)=(\bar x,\ell)\) with \(\ell\in tO\), because
+\(sZ(s)+Z(s)=(\overline{\ell/t},0)=0\). Thus \(DZ(s)\) has second component
+in \(t^2O\), which cannot cancel the coefficient of \(t\) in \(DH(s)\).
+Equivalently, \(H^1(G,Q)\cong tO\) and \(D_*\) has image \(t^2O\).
+
+Finally \(b^v(s)=1\) for every \(v\in k\), so any safe horizontal edge
+forces \(u'=u\). No safe path connects
+\(\varphi u=(0,1+t)\) to \(u=(0,1)\). Every Frobenius-fixed \(u\) belongs to
+\(A\) and has \(a^u(s)=e\), so no Frobenius-fixed endpoint is cup safe.
+
+This example uses no period rings or crystalline representations. It shows
+that surjectivity, fixed constants, bounded torsion, and endpoint cup safety
+do not jointly make the safe-path input redundant. A larger arithmetic
+simplification must use additional structure to kill this obstruction.
+
+\section{Archive map and provenance}
+
+\begin{tabularx}{\textwidth}{@{}p{0.31\textwidth}Y@{}}
+\toprule
+Artifact & Purpose\\ \midrule
+\texttt{report.tex}, \texttt{report.pdf} & Complete report and editable mathematical source.\\
+\texttt{lean/} & Four checked abstract Lean modules.\\
+\texttt{checks/} & Exact bilinear identity and counterexample checkers.\\
+\texttt{verify.py} & Reproducible compilation and check runner.\\
+\texttt{verification/} & Actual run summary, compiler/axiom logs, and check results.\\
+\texttt{audit/} & Proposal exclusions, novelty review, source maps and hashes, architecture and analytic follow-up notes, and repository scan.\\
+\texttt{README.txt} & Commands, artifact status, and integration limits.\\
+\texttt{SHA256SUMS} & Checksums for the delivered files.\\
+\bottomrule
+\end{tabularx}
+
+The repository was inspected at commit \texttt{\pin}; no repository source was
+modified. All checked Lean code in this archive is new abstract algebra for
+the proposed refactoring. The immutable source links below identify the
+reviewed facts and integration points. The scan and proposal corpus establish
+only the bounded review described in this report.
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+\bibitem{statements} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/065d677592940df3a48762d427d3efa6bd3acdef/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Statements.lean}{\texttt{src/Statements.lean}}. Public proposition definitions.
+\bibitem{main} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/065d677592940df3a48762d427d3efa6bd3acdef/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Main.lean}{\texttt{src/Main.lean}} and \href{https://github.com/VladimirReshetnikov/ProveIt/blob/065d677592940df3a48762d427d3efa6bd3acdef/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Main.lean}{\texttt{src/New/Main.lean}}. Exported theorems and zero-symmetry wrappers.
+\bibitem{guide} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/065d677592940df3a48762d427d3efa6bd3acdef/Analysis/GeneralizedRiemannHypothesis/docs/guide/chapters/overview.tex}{guide, \texttt{chapters/overview.tex}}. Architecture and distinction between the Dirichlet route and the J-section reconstruction.
+\bibitem{mainineq} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/065d677592940df3a48762d427d3efa6bd3acdef/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Reduction/MainInequality.lean}{\texttt{New/Reduction/MainInequality.lean}}. \texttt{star\_inequality}, quantitative rank and index comparison.
+\bibitem{cup} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/065d677592940df3a48762d427d3efa6bd3acdef/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Congruences/Lifting/CupProductBound.lean}{\texttt{New/Congruences/Lifting/CupProductBound.lean}}. Safety definitions, four-move pairing argument, continuous descent, and later lift-ideal machinery.
+\bibitem{safemoves} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/065d677592940df3a48762d427d3efa6bd3acdef/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Congruences/Lifting/SafeMoves.lean}{\texttt{New/Congruences/Lifting/SafeMoves.lean}}. Safe-path constructors, letter aggregation, and stop theorems.
+\bibitem{AS} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/065d677592940df3a48762d427d3efa6bd3acdef/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/PadicHodge/ArtinSchreierSequence.lean}{\texttt{Lib/PadicHodge/ArtinSchreierSequence.lean}}. \texttt{smallPart}, fixed classes, constants, surjectivity, and near-one smallness.
+\bibitem{zeros} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/065d677592940df3a48762d427d3efa6bd3acdef/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/Analytic/ZeroSymmetry.lean}{\texttt{Lib/Analytic/ZeroSymmetry.lean}}. Primitive reduction and nonzero Euler factors.
+\bibitem{archsize} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/065d677592940df3a48762d427d3efa6bd3acdef/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/UpperBound/Size/ArchimedeanSize.lean}{\texttt{New/UpperBound/Size/ArchimedeanSize.lean}}. The Stirling/period cancellation.
+\bibitem{proposals} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/065d677592940df3a48762d427d3efa6bd3acdef/Analysis/GeneralizedRiemannHypothesis/docs/proposals}{\texttt{docs/proposals}}, 14 current packages. The delivered \texttt{proposal\_audit.txt} gives the package-by-package primary sources and historical inventory locations.
+\bibitem{prefix} ProveIt, historical Frobenius-prefix proposal.\par
+Commit \texttt{f05a07be3bda29ddd100931fdb4bb28aeeaaa52b}: \href{https://github.com/VladimirReshetnikov/ProveIt/blob/f05a07be3bda29ddd100931fdb4bb28aeeaaa52b/Analysis/GeneralizedRiemannHypothesis/docs/proposals/grh_frobenius_prefix_review/grh_frobenius_prefix_review.tex}{main report} and \href{https://github.com/VladimirReshetnikov/ProveIt/blob/f05a07be3bda29ddd100931fdb4bb28aeeaaa52b/Analysis/GeneralizedRiemannHypothesis/docs/proposals/grh_frobenius_prefix_review/sections/frobenius_prefix_theorem.tex}{theorem section}. Distinct arithmetic-precision quotient and retained safe-move costs.
+\end{thebibliography}
+
+\end{document}

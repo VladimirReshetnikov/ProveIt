@@ -1,0 +1,272 @@
+# Quotient descent for the pairing lemma: exact derivation and source map
+
+**Repository snapshot:** `065d677592940df3a48762d427d3efa6bd3acdef`.
+
+**Status:** complete algebraic argument and exact symbolic checks; the team has separately compiled the generic cochain and safe-path core. The repository-specific quotient adapter and an integrated implementation patch remain. This is an independently useful simplification of one local interface, not a verification of the full GRH proof. The code region directly targeted is bounded: `CupProductBound.lean` lines 299–472, 174 physical lines including documentation. Claims of thousands of lines removed would be unsupported.
+
+## 1. Proposal
+
+Work once in the additive quotient of the period-module target by `smallPart`, and prove a general cochain descent theorem. Then instantiate the theorem with the two scaled crystalline cocycles and the quotient of the extended pairing. The two source calculations become the standard cup-product homotopy and the effect of changing one coordinate. A path of any finite length is handled by adding its vertical corrections.
+
+The quotient must be an additive quotient (or a `Z_p`-module quotient). In the pinned source, `smallPart m` is an `Ainf`-submodule, not in general a `WittCFlat`-submodule. The induced pairing into the quotient is biadditive; it must not be advertised as `WittCFlat`-bilinear.
+
+This leaves all quantitative Kisin-module estimates in place. It makes the final algebraic interface independent of Kisin modules, Witt coordinates, jump sets, and the chosen four-step presentation of a path.
+
+## 2. Elementary cochain identities
+
+Let a group G act by additive automorphisms on abelian groups U, V, Q. Let B: U × V → Q be biadditive and G-equivariant. For a zero-cochain x put
+
+    (δx)(g) = g x − x.
+
+For a one-cochain F put
+
+    (dF)(g,h) = g F(h) − F(gh) + F(g).
+
+Let a:G→U and b:G→V be additive one-cocycles:
+
+    a(gh) = a(g) + g a(h),   b(gh) = b(g) + g b(h).
+
+For u∈U and v∈V put
+
+    aᵘ(g) = a(g) + g u − u,
+    bᵛ(g) = b(g) + g v − v,
+    Hᵤ,ᵥ(g) = B(a(g),g v) − B(u,b(g)) − B(u,g v−v).
+
+These are identities in arbitrary abelian groups; no field, division, finiteness, or nondegeneracy hypothesis is needed:
+
+**Cup homotopy:**
+
+    dHᵤ,ᵥ(g,h) = B(a(g),g b(h)) − B(aᵘ(g),g bᵛ(h)).       (1)
+
+**Horizontal change:** for s∈U,
+
+    Hᵤ₊ₛ,ᵥ(g) − Hᵤ,ᵥ(g) = −B(s,bᵛ(g)).                  (2)
+
+**Vertical change:** for t∈V,
+
+    Hᵤ,ᵥ₊ₜ(g) − Hᵤ,ᵥ(g)
+      = B(aᵘ(g),g t) − δ(B(u,t))(g).                      (3)
+
+Proof of (1): the differential of the first summand of H is
+
+    d[B(a(g),g v)](g,h) = −B(a(g),g(hv−v)).
+
+The differential of the second summand is
+
+    d[−B(u,b(g))](g,h) = −B(gu−u,g b(h)).
+
+The third is −B(u,δv(g)); since δv is itself a cocycle, its differential is
+
+    −B(gu−u,g(hv−v)).
+
+Add these three expressions and expand B(aᵘ(g),g bᵛ(h)). This gives (1), with the displayed sign. Identity (2) follows by grouping the terms with s. For (3), group the terms with t and use
+
+    B(gu,gt) = g B(u,t).
+
+## 3. Safe paths and the vertical correction
+
+A horizontal edge (u₀,v)→(u₁,v) is safe if
+
+    B(u₀−u₁,bᵛ(g)) = 0  for every g∈G.
+
+A vertical edge (u,v₀)→(u,v₁) is safe if
+
+    B(aᵘ(g),g(v₀−v₁)) = 0  for every g∈G.
+
+For a finite path P of such edges define
+
+    q(P) = Σ_vertical_edges B(u_fixed,v_old−v_new).         (4)
+
+A zero-length path has q(P)=0. Equations (2) and (3) imply, edge by edge,
+
+    H_end − H_start = δq(P).                               (5)
+
+Indeed, a safe horizontal edge changes H by zero. A safe vertical edge changes H by δB(u,v_old−v_new). Sum the edge identities; the intermediate cochains cancel. This also proves (5) by induction on path length. Concatenation adds corrections: q(P⋆P′)=q(P)+q(P′). Reversing the path negates the correction.
+
+This is why a hard-coded four-edge calculation is unnecessary. The path remains quantitatively meaningful: safety must still be proved by the existing order estimates.
+
+## 4. Frobenius descent theorem
+
+Assume additionally:
+
+1. U,V,Q carry additive endomorphisms φ_U,φ_V,φ_Q commuting with the G-actions.
+2. B(φ_U x,φ_V z)=φ_Q B(x,z), and φ_U a(g)=a(g), φ_V b(g)=b(g).
+3. There is an exact sequence of G-modules
+
+       0 → A --i--> Q --(φ_Q−1)--> Q → 0.                 (6)
+
+   Thus i is injective and G-equivariant, its image is exactly ker(φ_Q−1), and φ_Q−1 is surjective. Endomorphisms, rather than automorphisms, suffice.
+4. At the chosen endpoint (u,v), the translated cup vanishes:
+
+       B(aᵘ(g),g bᵛ(h))=0 for every g,h∈G.                (7)
+
+5. A finite safe path P runs from (φ_U u,φ_V v) to (u,v).
+
+Because a and b are Frobenius-fixed, B(a(g),g b(h)) belongs to ker(φ_Q−1). Let c(g,h) be its unique lift through i. Then **c is a coboundary with values in A**.
+
+Explicitly, choose y∈Q with
+
+    φ_Q y − y = q(P),
+
+and define κ:G→A uniquely by
+
+    i κ(g) = Hᵤ,ᵥ(g) + g y − y.                          (8)
+
+Then
+
+    c(g,h) = g κ(h) − κ(gh) + κ(g).                       (9)
+
+**Proof.** Equivariance and Frobenius invariance give
+
+    φ_Q Hᵤ,ᵥ = H_{φ_U u,φ_V v}.
+
+Equation (5) therefore gives
+
+    (φ_Q−1)Hᵤ,ᵥ = −δq(P).
+
+Since φ_Q commutes with the G-action,
+
+    (φ_Q−1)(Hᵤ,ᵥ+δy) = −δq(P)+δ((φ_Q−1)y)=0.
+
+Exactness of (6) makes (8) well-defined and unique. Now apply d to (8). By (1), (7), and dδ=0,
+
+    i(dκ)=d(Hᵤ,ᵥ+δy)=B(a(g),g b(h))=i(c).
+
+Injectivity of i gives (9). Also κ(1)=0 because one-cocycles vanish at the identity and δy(1)=0. This proves the theorem.
+
+An equivalent implementation separates the final elementary descent into its own lemma: given i c=dH and (φ−1)H=−δq, lift q to y and descend H+δy. That lemma needs no pairing or paths.
+
+## 5. The source's four moves and their exact signs
+
+For the source path
+
+    (φu,φv) → (w,φv) → (w,w′) → (u,w′) → (u,v),
+
+the correction is exactly
+
+    q = B(w,φv−w′)+B(u,w′−v).                              (10)
+
+Before setting any safe error to zero, define
+
+    E₁(g)=B(φu−w,b^{φv}(g)),
+    E₂(g)=B(aʷ(g),g(φv−w′)),
+    E₃(g)=B(w−u,b^{w′}(g)),
+    E₄(g)=B(aᵘ(g),g(w′−v)).
+
+The exact identity is
+
+    (φ−1)Hᵤ,ᵥ(g)+δq(g)=−E₁(g)+E₂(g)−E₃(g)+E₄(g).        (11)
+
+This matches `h_moves` at `CupProductBound.lean:330–343`, including all four signs. In particular, the correcting coboundary is **+δy**, with (φ−1)y=q; using −δy is wrong.
+
+The current source defines f on all `FrobGroup Γ` by a formula involving extension vectors. After using `wittFst_smul`, its value on the Galois subgroup is
+
+    B(gu+a(g),gv) − g(B(u,v)−y)
+      − B(u,gv+b(g)−v) − y
+    = Hᵤ,ᵥ(g)+g y−y.                                      (12)
+
+Thus the proposal does not alter the actual cochain; it expresses it directly in the kernel coordinates.
+
+## 6. The quotient exact sequence already supplied by the repository
+
+Put m=`P.exponent`,
+
+    M_m = W(C^♭) ⊗ (Z_p/p^m)(1),
+    S_m = smallPart m,
+    Q_m = M_m/S_m,
+    A_m = (Z_p/p^m)(1),
+    i(t)=[1⊗t].
+
+Use the additive quotient by the additive subgroup underlying S_m. The relevant pinned source is `Lib/PadicHodge/ArtinSchreierSequence.lean`:
+
+| Required fact | Source declaration / lines |
+|---|---|
+| S_m is an Ainf-submodule | `smallPart`, 303–310 |
+| Γ stabilizes S_m | `smul_mem_smallPart`, 321–333 |
+| φ commutes with the group | `FrobGroup.commute_phi`, 318–319 |
+| φ−1 is onto M_m, hence onto Q_m | `TateTwist.exists_eq_phi_smul_sub`, 429–436 |
+| Every φ-fixed class of Q_m is a constant | `TateTwist.exists_sub_mk_one_mem_smallPart_of_phi_smul_sub_mem`, 438–451 |
+| The constants inject into Q_m | `TateTwist.eq_zero_of_mk_one_mem_smallPart`, 453–462 |
+| Evaluated displacements become zero in Q_m near 1 | `TateTwist.eventually_map_smul_sub_mem_smallPart`, 464–488 |
+
+One adapter is still needed: explicit φ-stability of S_m, to define φ on Q_m. This is not a new comparison theorem. A natural implementation generalizes `smul_mem_smallPart` from `inr g` to every n:`FrobGroup Γ`: the same coordinate-ring automorphism preserves non-units, and the action on `1⊗1` contributes the unit χ(`snd n`). The existing proof at lines 325–333 already has this form. In particular φ has `snd φ=1`. The file already has actions of `FrobGroup Γ` on Ainf and on M_m, so no new ring action is required. This proposed Lean generalization has not been compiled.
+
+If one prefers to postpone quotient instances, prove the cochain theorem in a congruence-relation interface. The quotient presentation is mathematically cleaner, but the implementation should be judged by its actual elaboration cost.
+
+## 7. Exact instantiation and exponent bookkeeping
+
+Work with G=`k.subgroup`. Write α=`S.cocycleMap c`, β=`S′.cocycleMap c′`. Define
+
+    U=S.kerLattice.Ambient,   V=S′.kerLattice.Ambient,
+    a(g)=p^{e₁}(1⊗α(g)),    b(g)=p^{e₂}(1⊗β(g)),
+    B(z,z′)=[p^{e₃} P.wittPairing(z,z′)] ∈ Q_m,
+    u=S.wittFst x,         v=S′.wittFst x′,
+    w₀=S.wittFst w,        w₀′=S′.wittFst w′.
+
+These a,b are Frobenius-fixed one-cocycles. `wittFst_smul` identifies the first component of g x−x with aᵘ(g); its counterpart on the other side identifies g x′−x′ with bᵛ(g). The hypotheses `hx`, `hw`, `hx′`, `hw′` guarantee that each displacement between same-side points has zero trivial projection, so its first component transforms by the linear action.
+
+`h_cocycles` in `of_isSafePath` is exactly (7). Its outer argument supplies h and its `IsSafeMoveSnd` argument supplies g. The four fields of `h_path` give E₁=E₂=E₃=E₄=0 in Q_m. The theorem therefore produces κ₀ with
+
+    dκ₀(g,h)=p^{e₁+e₂+e₃} P.modPairing(α(g),gβ(h)).
+
+If e≥e₁+e₂+e₃, put r=p^{e−e₁−e₂−e₃} (or retain the source's divisibility witness). Then κ=rκ₀ satisfies
+
+    dκ(g,h)=p^e P.modPairing(α(g),gβ(h)).
+
+No new p-power loss appears, and no assumption on the size of m is introduced.
+
+## 8. Continuity and passage to all Γ must remain
+
+The algebraic theorem does not itself yield continuous cochains. Near 1, the source provides four facts:
+
+1. α(g) is divisible by p^m, so B(a(g),g v)=0 in Q_m.
+2. β(g) is divisible by p^m, so B(u,b(g))=0 in Q_m.
+3. `eventually_map_smul_sub_mem_smallPart` gives B(u,g v−v)=0 in Q_m.
+4. `eventually_smul_sub_mem_smallPart` gives g y−y=0 in Q_m.
+
+The first two use the p^m-torsion target. Equations (8) and these four facts give iκ(g)=0, hence κ(g)=0 near 1. This removes the large `f` expansion in the near-one argument: the terms of H display the needed vanishing directly.
+
+Keep `Pairing.isCupCoboundary_of_eq_coboundary`, lines 212–275. It proves continuity of the resulting cochain, applies restriction/corestriction, and uses coprimality of the chart subgroup's index with p^m. These are genuine extra obligations. A quotient reformulation cannot silently discard them.
+
+## 9. Exact replacement scope and dependent declarations
+
+Pinned file: `New/Congruences/Lifting/CupProductBound.lean`.
+
+| Declaration | Exact lines | Disposition |
+|---|---:|---|
+| `Pairing.phi_smul_sub_mem_smallPart` | 304–343 | Replace by (2), (3), and the four-edge specialization of the path theorem |
+| `Pairing.nsmul_modPairing_eq_coboundary` | 353–403 | Replace by (1), quotient equality, and injectivity of i |
+| `Pairing.IsScaledCupCoboundary.of_isSafePath` | 412–472 | Keep its public statement; replace algebraic internals by the generic theorem and shorten near-one proof |
+| `smul_smul_frobGroup_comm` | 279–281 | All current uses are in the three replaced bodies; potentially delete after the adapter is finished |
+| `eventually_smul_sub_mem_smallPart` | 285–297 | Retain, preferably in the quotient adapter |
+| `Pairing.isCupCoboundary_of_eq_coboundary` | 212–275 | Retain |
+
+The first two target lemmas are called only by `of_isSafePath` in this repository snapshot. Its downstream caller is `SafeMoves.lean:556` inside `SidePairing.isScaledCupCoboundary_of_isSafePath`, so keeping the public statement leaves quantitative downstream callers unchanged.
+
+The three target declarations occupy 152 physical lines; including their adjacent explanatory comments the contiguous block 299–472 occupies 174 lines. That is **gross exposed scope, not net deletion**. The generic theorem and quotient adapter add lines elsewhere. A net total cannot be responsibly stated before a compiling patch exists.
+
+An optional second stage could replace the duplicated first/second-coordinate summation lemmas and path assembly in `SafeMoves.lean:490–559` by one generic orthogonal-sum compatibility lemma. Orthogonality of different `letterPart`s is the needed input; the existing `isSafe_sum` already expresses its basic consequence. This is a plausible further API simplification, not a verified extra 70-line deletion. No numerical Kisin bound or full safe-move construction is removed by the present theorem.
+
+## 10. Validation artifacts and limitations
+
+`transgression_work/check_bilinear_identities.py` uses only Python's standard library. It expands expressions in free abelian groups with a formal, ordered biadditive pairing. Group letters g,h remain noncommuting. The encoded Frobenius commutes with them and fixes the designated cocycle values. It checks:
+
+- the cup homotopy;
+- both coordinate changes;
+- Frobenius covariance;
+- dδ=0;
+- the original source cochain expansion;
+- the corrected cochain differential;
+- all four source-error signs;
+- the corrected Frobenius equation after substituting φy−y=q;
+- six individual path-edge identities and their telescoping sum.
+
+All 16 checks pass. Three wrong-sign mutations are detected; a further sanity check confirms that gh and hg act differently. `checks.json` records the result and its scope. This is exact symbolic verification of the elementary algebra, not randomized testing; it is still not a Lean proof, a check of the p-adic hypotheses, or a verification of GRH.
+
+The initial exploratory environment lacked a Lean executable; the team subsequently obtained the toolchain and compiled the generic core separately. Its build records, rather than the Python output, document that result. The pinned `lean-toolchain` says Lean v4.35.0; a guide reference to v4.33.1 is not the actual build configuration. The earlier uncompiled `DescentBlueprint.lean` has been removed from these supporting artifacts.
+
+## 11. Why the proposal is worthwhile, and its actual limit
+
+The main gain is a short conceptual proof of a difficult-looking local interface: one cup homotopy, one vertical correction sum, and one exact sequence. It replaces project-specific manipulations of extension representations and repeated membership bookkeeping by reusable elementary statements. It also identifies exactly which topology and p-adic facts are used and preserves the exponent e₁+e₂+e₃ transparently.
+
+It is not yet evidence of a significant reduction in the total line count of the GRH development. A careful final report should call it a substantial simplification of this interface, explain the bounded source scope, and make net line savings an implementation measurement. The checked algebra and complete mapping make it a concrete, reviewable refactor proposal rather than an untested analogy.

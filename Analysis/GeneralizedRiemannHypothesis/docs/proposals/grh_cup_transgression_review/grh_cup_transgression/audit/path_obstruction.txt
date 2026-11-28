@@ -1,0 +1,137 @@
+# Why quotient descent alone cannot remove the arithmetic safe-stop estimates
+
+## Conclusion and scope
+
+The quotient presentation makes the cochain algebra shorter, but it does not make the safe-path input formally redundant. Frobenius-fixed endpoints would remove the path condition if they also satisfied the translated-cup safety condition at the required exponent. Neither such endpoints nor a suitable alternative primitive follow from the abstract exact sequence.
+
+The obstruction is a first-cohomology class. The explicit countermodel below satisfies the entire algebraic setup, including translated-cup safety, but has a nonzero obstruction and no safe path. This is a generic algebraic countermodel, not an assertion about the repository's actual crystalline representations. Its target Q has unbounded 2-power torsion, whereas the repository's target Q_m is killed by p^m. The separate `bounded_path_obstruction.md` supplies a stronger example whose target is killed by 2, so bounded torsion alone does not remove the obstruction either. Additional period-ring or crystalline structure could support a stronger theorem, which would require a new argument.
+
+## 1. The obstruction that primitive choices must address
+
+Write D=φ−1 and assume an exact sequence of G-modules
+
+    0 → A --i--> Q --D--> Q → 0.
+
+Suppose c is an A-valued two-cocycle and H is a Q-valued one-cochain with
+
+    dH = i(c).
+
+Then d(DH)=D(dH)=0, so DH is a Q-valued one-cocycle. To correct H by a zero-cochain coboundary δy while retaining dH, one needs
+
+    DH + δ(Dy)=0.
+
+Since D is onto, such a correction exists if and only if [DH]=0 in H¹(G,Q). Pointwise surjectivity of D on Q is insufficient: it does not assert that every one-cocycle is a coboundary.
+
+Changing the primitive from H to H+Z, where Z is an arbitrary Q-valued one-cocycle, changes [DH] by D_*[Z]. Thus the obstruction to *some* Frobenius-fixed primitive is
+
+    [DH] modulo D_*H¹(G,Q).
+
+This is exactly the obstruction appearing in the long exact sequence: the connecting homomorphism H¹(G,Q)→H²(G,A) sends [DH] to [c], because H is a lift of DH and dH=i(c). The vanishing of the obstruction is equivalent to the vanishing of the original A-valued cohomology class. Choosing an arbitrary primitive is therefore not, by itself, a new proof of that vanishing.
+
+The safe-path argument supplies the stronger explicit statement DH=−δq. Surjectivity then lifts q to y. The arithmetic stop estimates are a way of proving this statement while retaining a controlled p-power exponent. A different argument could replace those estimates, but it must control this same obstruction at the same scale.
+
+The identities also permit cancellation among unsafe edge errors: it is sufficient that their total signed sum vanish. Such cancellation is not supplied by the quotient formalism. It would be an additional arithmetic identity or estimate. The countermodel below has a nonzero total error for every choice of intermediate corners.
+
+## 2. A complete countermodel
+
+Let G={1,s} be cyclic of order 2. Put
+
+    U=V=Z/4,
+    s·u=−u,  s·v=−v,
+    Q=Z[1/2]/Z with trivial G action,
+    A=Z/2,   i(1)=1/2 mod Z.
+
+Define additive automorphisms
+
+    φ_U(u)=−u,  φ_V(v)=v,  φ_Q(q)=3q.
+
+Multiplication by 3 is an automorphism of Q: it is invertible on each finite cyclic subgroup of order 2^n, and these inverses are compatible. The map D=φ_Q−1 is multiplication by 2. It is onto, since x/2 is a preimage of any dyadic class x, and its kernel is {0,1/2}=i(A). Hence the required short exact sequence holds.
+
+Set
+
+    B(u,v)=uv/4 mod Z.
+
+This is well-defined and biadditive. It is G-equivariant because B(−u,−v)=B(u,v). It is Frobenius-equivariant because
+
+    B(φ_Uu,φ_Vv)=−uv/4=3uv/4=φ_Q B(u,v) mod Z.
+
+Define normalized cocycles by
+
+    a(s)=2,  b(s)=1.
+
+They satisfy the cocycle equations, since a(s)+s·a(s)=0 and b(s)+s·b(s)=0 in Z/4. They are Frobenius-fixed: −2=2 mod 4 and φ_V is the identity.
+
+Choose endpoint u=1,v=0. Then
+
+    aᵘ(s)=2−1−1=0,
+    bᵛ(s)=1,
+
+so the translated cup is identically zero. The original cup at (s,s) is nevertheless
+
+    B(a(s),s·b(s))=B(2,−1)=−1/2=1/2=i(1).
+
+The corresponding A-valued cocycle c has c(s,s)=1 and vanishes whenever an input is 1. It is not a coboundary: if c=dκ, evaluating at (1,1) gives κ(1)=0, and then evaluating at (s,s) gives
+
+    1=c(s,s)=2κ(s)−κ(1)=0 in Z/2,
+
+a contradiction.
+
+## 3. The explicit primitive and its unavoidable defect
+
+The cup homotopy is
+
+    H(1)=0,
+    H(s)=−B(1,1)=−1/4=3/4 in Q.
+
+Indeed dH(s,s)=2H(s)=1/2=i(c(s,s)). But
+
+    DH(s)=2H(s)=1/2 ≠ 0.
+
+Every zero-cochain coboundary in Q is zero because the G-action on Q is trivial. Thus no choice of y can change H by δy, and no q can satisfy DH=−δq.
+
+Every normalized Q-valued one-cocycle Z has Z(s)∈Q[2]={0,1/2}. Multiplication by 2 kills it, so replacing H by H+Z leaves DH unchanged. Equivalently, the only two possible normalized Q-primitives have H(s)=1/4 or 3/4, and both have Frobenius defect 1/2. Here D_* on H¹(G,Q)=Q[2] is zero, and [DH] is its nonzero element.
+
+## 4. No safe path, and no useful Frobenius-fixed endpoints
+
+The desired path would run from
+
+    (φ_Uu,φ_Vv)=(3,0) to (u,v)=(1,0).
+
+At any v∈Z/4,
+
+    bᵛ(s)=1−2v,
+
+which is odd. A horizontal edge (u₀,v)→(u₁,v) is safe only if
+
+    B(u₀−u₁,1−2v)=0.
+
+Since 1−2v is a unit modulo 4, this is equivalent to u₀=u₁ in Z/4. No safe horizontal edge changes u. Vertical edges preserve u by definition. Consequently no finite safe path can connect (3,0) to (1,0). In fact the entire reachable component of (3,0) is {(3,0),(3,1),(3,2),(3,3)}.
+
+A Frobenius-fixed u satisfies u=−u, hence is even. For every such u and every v,
+
+    aᵘ(s)=2−2u=2,
+    bᵛ(s)=1−2v is odd,
+
+so the translated cup at (s,s) is 1/2, not zero. Thus no Frobenius-fixed endpoint satisfies the required cup-safety condition in this example.
+
+For any intermediate corners w,w′, the four-error formula has total error
+
+    −E₁(s)+E₂(s)−E₃(s)+E₄(s)=1/2.
+
+The correction δq is always zero, so changing the corners cannot produce cancellation. The accompanying script exhaustively checks this for all 16 pairs (w,w′).
+
+## 5. Consequence for the source proposal
+
+In the actual development one may certainly investigate a new integral crystalline theorem that directly kills the class [DH], or shows it lies in D_*H¹(G,Q_m), with an acceptable p-power loss. Such a theorem could replace some safe-cut geometry. The quotient refactor does not supply it.
+
+Choosing u=v=0 is Frobenius-invariant, but then translated-cup safety is the original scaled cup's pointwise vanishing in Q_m. For the source's constant cup values, injection of A_m into Q_m makes this pointwise vanishing in A_m itself, a much stronger condition than the required existence of a coboundary. No source argument inspected establishes it at the existing exponent.
+
+Accordingly, no sizeable deletion of the arithmetic cut or stop estimates is justified by the quotient theorem alone. The concrete supported gain remains the cleaner cochain interface and the reusable finite-path transport law. The quantitative geometric machinery remains until an independent argument controls the same first-cohomology obstruction.
+
+## 6. Exact check
+
+Run:
+
+    python3 check_path_obstruction.py --output path_obstruction_checks.json
+
+The script uses exact rational arithmetic. It exhaustively checks all finite cocycle, equivariance, bilinearity, endpoint, coboundary, and 16-vertex safe-graph calculations, as well as all intermediate-corner errors. The infinite exact-sequence claim has the direct proof above; a finite sample merely checks the explicit right-inverse formula D(x/2)=x.
