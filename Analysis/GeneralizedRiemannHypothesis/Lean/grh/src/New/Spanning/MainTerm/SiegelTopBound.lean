@@ -257,7 +257,7 @@ lemma IsFillingData.exists_scaledSiegelConst_eq_and_massRatio_le
       Z.massRatio ≤ F.measureH F.congruenceSubgroup *
         (F.groupMeasure F.congruenceSubgroup ^ 2 * Fintype.card Z.Cosets) * ENNReal.ofReal D := by
   -- In `Z.massRatio = F.groupMeasure Z * F.groupMeasure F.congruenceSubgroup / F.unipotentMass ^ 2`
-  -- cover `Z` by the cosets of `F.congruenceSubgroup` and use
+  -- count the cosets of `F.congruenceSubgroup` in `Z` and use
   -- `S.unipotentOrder * F.unipotentMass = 1`. Here `D = card (reducedImage besselS) *
   -- S.unipotentOrder = card (reducedImage besselH) * S.unipotentOrder ^ 2`.
   refine ⟨Nat.card (S.reducedImage besselS) * S.unipotentOrder, ?_, rfl, div_le_of_le_mul ?_⟩
@@ -279,17 +279,9 @@ lemma IsFillingData.exists_scaledSiegelConst_eq_and_massRatio_le
     rw [← h_box_mass, h_box]
     exact hF.card_reducedImage_mul_measure_congruenceSubgroup_eq h_lift fun x hx ↦
       h_invariant _ (hx.map_mem_agreeWithOneOn _)
-  have cover : (Z.val : Set (U (S.latticeMiddle (LocProd T)).splitGram)) ⊆
-      ⋃ d : Z.Cosets, (· * d.out.val⁻¹) ⁻¹' F.congruenceSubgroup :=
-    fun y hy ↦ Set.mem_iUnion.2 ((Z.exists_forall_mul_inv_mem_congruenceSubgroup_iff_eq hy).imp
-      fun d hd ↦ (hd d).2 rfl)
-  have h_Z : F.groupMeasure Z ≤ Fintype.card Z.Cosets * F.groupMeasure F.congruenceSubgroup := by
-    grw [cover, measure_iUnion_fintype_le]
-    simp
-  calc F.groupMeasure Z * F.groupMeasure F.congruenceSubgroup
-    _ ≤ Fintype.card Z.Cosets * F.groupMeasure F.congruenceSubgroup * F.groupMeasure
-      F.congruenceSubgroup := by
-      gcongr
+  apply le_of_eq
+  rw [← IsLargeLatticeData.card_cosets_mul_groupMeasure Z]
+  calc
     _ = Nat.card (S.reducedImage besselH) * F.measureH F.congruenceSubgroup *
         (F.groupMeasure F.congruenceSubgroup ^ 2 * Fintype.card Z.Cosets) *
         (S.unipotentOrder * F.unipotentMass) ^ 2 := by

@@ -236,7 +236,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/MainTerm/GlobalSieve` (801): One-sided Poisson summation, sums over frequencies, and the sieve over all places
 - `New/Spanning/MainTerm/FillingLevel` (380): The place and level of a set of primes, orbit sums and the set of entries
 - `New/Spanning/MainTerm/GlobalToLocal` (599): Class sums as orbit sums, and unfolding at a set of primes
-- `New/Spanning/MainTerm/SiegelTopBound` (670): Siegel's formula as an upper bound, and domination of class sums by the density at the last entry
+- `New/Spanning/MainTerm/SiegelTopBound` (662): Siegel's formula as an upper bound, and domination of class sums by the density at the last entry
 - `New/Spanning/MainTerm/FiniteSieveSystem` (202): The sieve system at the finite places
 - `New/Spanning/MainTerm/EnergyEstimate` (475): Main-term bound for the second moment over open reductions fixing given vectors
 - `New/Spanning/MainTerm/BadTypes` (197): The share of non-allowed polynomials and the bad share
