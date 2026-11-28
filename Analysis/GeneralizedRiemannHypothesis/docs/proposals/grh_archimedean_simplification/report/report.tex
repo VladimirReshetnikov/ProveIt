@@ -1,0 +1,752 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,enumitem,xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref}
+\usepackage{xurl}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,
+  citecolor=blue!45!black,pdftitle={Gaussian domination and balanced sets: a GRH proof simplification},
+  pdfauthor={ChatGPT}}
+\setlist{nosep,leftmargin=1.5em}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\rev}{\nolinkurl{6e1b236f34f7840c014fac93343746acfa69223b}}
+\newcommand{\src}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e1b236f34f7840c014fac93343746acfa69223b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1}{#2}}
+\newcommand{\propref}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/tree/6e1b236f34f7840c014fac93343746acfa69223b/Analysis/GeneralizedRiemannHypothesis/docs/proposals/#1}{#2}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\newcommand{\tagline}[1]{\par\smallskip\noindent\textbf{#1}\quad}
+
+\title{Gaussian domination and balanced sets\\
+  \large Shortening the archimedean spanning argument in the supplied Dirichlet-GRH development}
+\author{Source analysis and a distinct simplification proposal}
+\date{27 November 2026 (Pacific time)}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+The recommended change is a local refactoring of the real-place estimates used to prove that
+short theta-lift images span almost all of the target. Replace a selected orthonormal kernel
+frame and its sphere-density integral by the full orthogonal projection onto the common kernel
+and a Gaussian negative-moment estimate. Independently, replace the exact dual-metric formula
+for the real depth by an elementary area bound for a complex balanced set with one omitted
+point. A compatible third change obtains the floor Haar measure directly from the dual-column
+coordinates already computed in the source.
+
+The first two replacements have complete mathematical proofs here and recover the current
+public bounds, including the exponent $99n(j+1)$, without changing any global parameter.
+The two principal changes touch 496 existing physical lines (420 nonblank code lines after
+comment removal), including their shell caller; the optional coordinate change touches
+another 189 lines (148 code lines). In the combined 685-line surface, 35 lines belong to an
+already unused helper. These are gross source surfaces, not measured net reductions. New generic
+lemmas and integration code still have to be counted. The proposal is a substantial local
+simplification, not a claim to remove a large fraction of the entire proof.
+
+The comparison covers all 32 existing proposal packages at the pinned revision. The closest
+canonical-frame and trace/Hua proposals expressly retain the common-kernel argument targeted
+here. This report also explains why the tempting alternative of eliminating the analytic CM
+period evaluation by retuning the auxiliary level fails a second-moment consistency check.
+\end{abstract}
+
+\tagline{Snapshot and verification scope.}
+All source references and counts concern \rev. The inspected tree contains 803 Lean source
+files and 476,136 physical lines. Its public endpoint is Dirichlet GRH, with RH as a
+specialization; this is not an assertion about every possible meaning of ``GRH.''
+I inspected the statements, the reduction, the relevant local proofs, the supplied guide,
+and the proposal corpus. I did not rebuild or independently certify the complete development.
+The attached verification record distinguishes compiled standalone Lean lemmas, finite
+checks, and the mathematical argument awaiting integration.
+
+\clearpage
+\tableofcontents
+\newpage
+
+\section{Recommendation and its place in the proof}
+
+\subsection{The proof mechanism relevant to this proposal}
+
+The source does not obtain the prime remainder directly from a local estimate. It builds
+short integral theta-lift images, proves that a small family of their translates spans almost
+all of the target, and compares an upper and a lower bound for the same corrected covolume.
+The main term cancels. In the notation of the source, the final comparison gives
+\begin{equation}\label{eq:star}
+       m\,\mathcal R\ \le\ f a(\log b)^5.
+\end{equation}
+The prime-sum identities and the choice of scales turn this into the one-sided remainder
+estimate used in the analytic zero-exclusion argument. The guide's Theorems A and B separate
+the short-image and spanning inputs, and its closure section explains the cancellation.
+The corresponding source interfaces are
+\src{New/Reduction/ShortAndEnough.lean}{\code{ShortAndEnough}},
+\src{New/Reduction/MainInequality.lean}{\code{MainInequality}}, and
+\src{New/Reduction/PrimeSums.lean}{\code{PrimeSums}}.
+
+\begin{center}
+\begin{tikzpicture}[node distance=8mm and 9mm,
+  box/.style={draw=blue!45!black,rounded corners,align=center,text width=42mm,
+    inner sep=6pt,font=\small},arr/.style={-{Latex[length=2mm]}}]
+  \node[box] (short) {Short integral images\\and index bounds};
+  \node[box,right=of short] (local) {Local real-place estimates\\\textbf{target of this proposal}};
+  \node[box,below=of local] (span) {Second moments\\and almost-full spanning};
+  \node[box,below=of short] (compare) {One covolume comparison\\and cancellation};
+  \node[box,below=of compare] (zero) {Prime remainder bound\\and zero exclusion};
+  \draw[arr] (short)--(compare);
+  \draw[arr] (local)--(span);
+  \draw[arr] (span)--(compare);
+  \draw[arr] (compare)--(zero);
+\end{tikzpicture}
+\end{center}
+
+This proposal changes the local input to the spanning branch. It does not replace the
+arithmetic congruence argument, the theta seesaw, or the analytic endpoint. In particular,
+improved global spanning-selection proposals can be implemented independently: the local
+contracts below keep their existing constants.
+
+\subsection{Three changes, in implementation order}
+
+\begin{enumerate}
+\item \textbf{Use a missing point of a balanced set instead of an exact real-depth formula.}
+This is the smallest implementation risk. The shell argument needs an area inequality, and
+complex balance already gives it. The nested infima defining \code{inducedLength} and
+\code{realDepth} become unnecessary on the main proof path.
+\item \textbf{Use the full common-kernel projection and Gaussian domination.}
+This is the main analytic simplification. It removes the specialized choice of $s+1$
+orthonormal columns, unitary completion, rotated-box bound and sphere-density calculation.
+\item \textbf{Use the floor-coordinate homeomorphism to identify Haar measure.}
+This removes a Gaussian normalization argument whose underlying coordinate computation is
+already present. Its Lean savings are less certain because dependent coordinate reindexing
+still has to be written; treat it as a compatible secondary change.
+\end{enumerate}
+
+The public results to preserve are \code{exists_isCommonBound},
+\code{hasDeepVector_of_notMem}, and \code{ascConv_heisenbergMeasure_eq_besselHaar}.
+The source region and downstream consumer for each are recorded in Section~\ref{sec:port}.
+
+\section{The Gaussian negative-moment replacement}\label{sec:gaussian}
+
+Throughout this section, $\C^D$ has the Euclidean norm and standard product Lebesgue measure
+$\prod_i\dd(\Re u_i)\dd(\Im u_i)$. Thus a complex scalar Gaussian has integral $\pi/\lambda$,
+not $1/\lambda$. Let $P=P^*=P^2$ be an orthogonal projector of complex rank $r$, and write
+\[
+             q(u)=u^*Pu=\norm{Pu}^2.
+\]
+Inverse powers are understood as nonnegative extended-real functions, with value $+\infty$
+where $q=0$ if the power is positive. For exponent zero the integrand is $1$.
+
+\begin{theorem}[Gaussian negative moment]\label{thm:gauss}
+Let $D\ge1$, $s\in\N$, $r\ge s+1$ and $\lambda>0$. Then
+\begin{equation}\label{eq:gauss}
+ \int_{\C^D} q(u)^{-s}e^{-\lambda\norm u^2}\dd u
+   =\pi^D\lambda^{s-D}\frac{\Gamma(r-s)}{\Gamma(r)}
+   \le \frac{\pi^D\lambda^{s-D}}{s!}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $s=0$, the equality is the ordinary Gaussian integral and the inequality is equality.
+Suppose $s\ge1$. The Laplace identity
+\[
+ q^{-s}=\frac1{(s-1)!}\int_0^\infty t^{s-1}e^{-tq}\dd t
+\]
+holds for $q>0$ and also in the extended-real sense at $q=0$. Tonelli therefore gives
+\begin{align*}
+ \int q(u)^{-s}e^{-\lambda\norm u^2}\dd u
+ &=\frac1{(s-1)!}\int_0^\infty t^{s-1}
+      \left(\int_{\C^D}e^{-u^*(\lambda I+tP)u}\dd u\right)\dd t\\
+ &=\frac{\pi^D}{(s-1)!\lambda^{D-r}}
+      \int_0^\infty\frac{t^{s-1}}{(\lambda+t)^r}\dd t.
+\end{align*}
+The eigenvalues of $P$ are $0$ and $1$, so
+\begin{equation}\label{eq:det}
+       \det(\lambda I+tP)=\lambda^{D-r}(\lambda+t)^r.
+\end{equation}
+The beta integral gives the equality in \eqref{eq:gauss}. Since $r,s$ are integers and
+$r\ge s+1$,
+\[
+  \frac{\Gamma(r-s)}{\Gamma(r)}
+   =\frac1{(r-s)(r-s+1)\cdots(r-1)}\le\frac1{s!}.
+\]
+The exceptional subspace $\ker P$ has Lebesgue measure zero, consistently with the finite
+integral obtained above.
+\end{proof}
+
+\tagline{A shorter formal proof needs no beta-function theorem.}
+Only the inequality is required. For $t\ge0$,
+\[
+ \lambda^{D-r}(\lambda+t)^r
+ \ge \lambda^{D-s-1}(\lambda+t)^{s+1}.
+\]
+The one scalar integral remaining after this comparison is
+\[
+ \int_0^\infty\frac{t^{s-1}}{(\lambda+t)^{s+1}}\dd t
+       =\frac1{s\lambda},
+ \qquad
+ \frac{\mathrm d}{\mathrm dt}\left(\frac t{\lambda+t}\right)^s
+       =\frac{s\lambda t^{s-1}}{(\lambda+t)^{s+1}}.
+\]
+This proves the desired upper bound with elementary improper-integral infrastructure.
+The exact gamma identity is explanatory and need not become a new Lean dependency.
+
+\begin{theorem}[Polydisc bound]\label{thm:polydisc}
+For $R,c>0$ and $r\ge s+1$, put
+$B_R=\{u\in\C^D:\abs{u_i}\le R\text{ for every }i\}$. Then
+\begin{equation}\label{eq:polydisc}
+ \boxed{\quad
+ \int_{B_R}\left(\frac c{\norm{Pu}^2}\right)^s\dd u
+       \le\frac{e\pi^Dc^s}{s!}(DR^2)^{D-s}.
+ \quad}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Take $\lambda=(DR^2)^{-1}$. On $B_R$, $\lambda\norm u^2\le1$, hence
+\[
+               \mathbf1_{B_R}(u)\le e\,e^{-\lambda\norm u^2}.
+\]
+Multiply by $c^sq(u)^{-s}$ and apply Theorem~\ref{thm:gauss}. For $s=0$ the same
+argument bounds the volume of the polydisc.
+\end{proof}
+
+\tagline{Why this is the right tradeoff.}
+The Gaussian majorant replaces the exact shape of the coordinate box by its elementary
+Euclidean radius bound. It introduces only $e$ and $D^{D-s}$. The factorial $s!$ removes the
+apparently dangerous dependence on the large exponent $s$. No orientation of $\ker P$
+relative to the coordinate box remains in the answer. For $s>0$, the condition $r>s$ is essential:
+at rank $r=s$, the radial behavior in $\operatorname{im}P$ gives a logarithmic divergence.
+
+\subsection{Reusing the source's Gaussian theorem correctly}
+
+The repository already proves \code{New.Fock.integral_gauss} in
+\src{Lib/General/Analysis/GaussianIntegral.lean}{\code{GaussianIntegral.lean}}, lines 211--239.
+Its measure is
+\[
+                \texttt{normalizedVolume}=\pi^{-D}\,\mathrm{volume}.
+\]
+The factor $\pi^D$ in \eqref{eq:gauss} must therefore be restored. For
+$A=\lambda I+tP$, positive definiteness gives the required accretivity and the determinant
+is strictly positive. The source theorem is a complex Bochner-integral statement. A port
+must explicitly obtain integrability and then pass to the nonnegative lower integral;
+one must not identify these integrals without that step. In particular, the nonzero value
+of the Gaussian integral can establish integrability using the convention that a
+nonintegrable Bochner integral is zero. Alternatively, prove the real positive Gaussian
+specialization once.
+
+The proof can use a spectral theorem inside this generic lemma. The simplification is that
+the local gauge construction no longer chooses a special partial basis and carries its
+indices through the rest of the argument. It does not assert that all spectral linear
+algebra disappears from the library.
+
+\section{Recovering the existing common-bound interface}\label{sec:common}
+
+\subsection{The retained geometric input}
+
+Write $D=\#\texttt{FreeIndex}$ and let $e$ be the source's \code{orthonormalPart} embedding.
+Let $g_1=x^{-1}$ and $g_2=(xy)^{-1}$. The existing theorem
+\code{exists_rank_le_and_fixed_of_mulVec_eq_zero}, at lines 914--944 of
+\src{New/Spanning/Frames/RealPlaceGauge.lean}{\code{RealPlaceGauge.lean}}, supplies a
+constraint matrix $C$ with
+\begin{equation}\label{eq:C}
+ \rank C\le3n,
+ \qquad Cw=0\Longrightarrow
+       vw=0\quad\text{and}\quad Jg_ie w=g_ie w\ (i=1,2).
+\end{equation}
+Here $J=J^*=J^{-1}$ is the ambient form. The identities
+$g_i^*Jg_i=J$ and $e^*Je=I$, together with \eqref{eq:C}, give
+\begin{equation}\label{eq:isometry}
+      \norm{g_i e w}^2=\norm w^2 \qquad(w\in K:=\ker C).
+\end{equation}
+This is already the content of the retained norm-on-fixed-subspace lemma. In particular,
+the common-vector set
+\[
+ W=\{w:vw=0,\ \norm{g_1ew}^2+\norm{g_2ew}^2<1\}
+\]
+contains the open ball of radius $1/\sqrt2$ in $K$.
+
+Set $P=P_K$, the orthogonal projection onto the \emph{whole} kernel, and define
+\begin{equation}\label{eq:phi}
+           q(u)=\norm{Pu}^2,\qquad \phi(u)=\frac{36}{q(u)}\in[0,+\infty].
+\end{equation}
+The value of $\phi$ at $Pu=0$ is $+\infty$. This convention is needed for both area
+inequalities and agrees with the source's \code{ENNReal} inverse. The function is measurable.
+Only measurability in $u$, for each fixed $x,y,v$, is requested by \code{IsCommonBound};
+joint continuity of $P_K$ as the rank of $C$ changes is not an additional obligation.
+
+\begin{lemma}[A disc of common products]\label{lem:disc}
+If $q(u)>0$, then
+\[
+    \overline B_{\C}\left(0,\frac{\sqrt{q(u)}}2\right)
+       \subseteq\{u^*w:w\in W\}.
+\]
+\end{lemma}
+
+\begin{proof}
+For $\abs z\le\sqrt{q(u)}/2$, take $w=zPu/q(u)$. Orthogonal projection gives
+$u^*Pu=q(u)$, so $u^*w=z$. Also $w\in K$ and
+\[
+       \norm w^2=\frac{\abs z^2}{q(u)}\le\frac14.
+\]
+The sum in the definition of $W$ is consequently at most $1/2<1$. This last strict
+inequality is why a closed disc is available despite the open shortness condition.
+\end{proof}
+
+\subsection{The two area fields}
+
+Let $A_u=\{u^*w:w\in W\}$, and let $\mathcal D$ be the source's
+\code{productDifferences}. The existing product-difference estimate says
+$\mathcal D\subseteq\overline B_\C(0,1)$. For $q(u)>0$, Lemma~\ref{lem:disc} gives
+\[
+        \vol(A_u)^{-1}\le\frac4{\pi q(u)}\le\phi(u).
+\]
+If a scalar $c$ satisfies $(cu)^*w\in\mathcal D$ for all $w\in W$, testing the disc gives
+$\abs c\sqrt{q(u)}/2\le1$. Thus
+\[
+ \vol\{c:(cu)^*W\subseteq\mathcal D\}
+       \le\frac{4\pi}{q(u)}\le\frac{36}{q(u)}=\phi(u).
+\]
+The scalar in the inner product is conjugated; only its modulus enters this inequality.
+For $q(u)=0$, both assertions are automatic because their right side is $+\infty$.
+The existing planar-area lemmas at lines 849--879 can be reused unchanged.
+
+\subsection{The moment field, with exactly the old exponent}
+
+The source provides
+\[
+ D=s+1+3n,\qquad D\le L,\qquad L\ge4,\qquad n\ge1,
+ \qquad \rank P=D-\rank C\ge s+1.
+\]
+The vectors of size $j$ are the polydisc $B_{L^j}$, and
+\code{volumeExponent}$=s$. Put $Q=D-s=3n+1$. Theorem~\ref{thm:polydisc} with $c=36$
+gives
+\begin{align}
+ \int_{B_{L^j}}\phi(u)^s\dd u
+ &\le \frac{e\pi^D36^s}{s!}(DL^{2j})^Q \notag\\
+ &=e\pi^Q\frac{(36\pi)^s}{s!}(DL^{2j})^Q \notag\\
+ &\le\pi^Q e^{36\pi+1}(DL^{2j})^Q \notag\\
+ &\le3^{145}(4DL^{2j})^Q \notag\\
+ &\le L^{145+(2j+2)(3n+1)}\notag\\
+ &\le L^{198n(j+1)}=(L^2)^{99n(j+1)}.\label{eq:budget}
+\end{align}
+We used $(36\pi)^s/s!\le e^{36\pi}$, $\pi\le4$, $e\le3$, $D\le L$ and $4\le L$.
+The final exponent comparison has the exact gap
+\begin{equation}\label{eq:gap}
+ 198n(j+1)-\bigl[145+(2j+2)(3n+1)\bigr]
+       =(192n-2)(j+1)-145\ge45.
+\end{equation}
+This is an all-parameter proof, not a finite numerical sample. It preserves the constant
+$36$ and the public power $99n(j+1)$, so it requires no renegotiation of later loss budgets.
+
+\tagline{Result.}
+The same measurable $\phi$ satisfies all three substantive fields of
+\code{IsCommonBound}: inverse image-area bound, scalar-polar-area bound, and moment bound.
+The proof of \code{exists_isCommonBound} reduces to obtaining $C$, projecting onto its
+kernel, and invoking the two generic lemmas. The spherical calculation is no longer needed
+at this call site.
+
+\section{A missing point replaces the exact real-depth computation}\label{sec:balanced}
+
+\begin{lemma}[Balanced-set omission]\label{lem:balanced}
+Let $S\subseteq\C$ be complex balanced:
+\[
+       z\in S,\ \abs\alpha\le1\quad\Longrightarrow\quad\alpha z\in S.
+\]
+If $c\ne0$ and $c\notin S$, then
+\begin{equation}\label{eq:omit}
+               S\subseteq B_\C(0,\abs c),
+       \qquad \vol(S)\le\pi\abs c^2.
+\end{equation}
+No measurability or closedness assumption on $S$ is required for this upper bound.
+\end{lemma}
+
+\begin{proof}
+If $z\in S$ and $\abs z\ge\abs c$, then $z\ne0$ and
+$\alpha=c/z$ has modulus at most one. Balance gives $c=\alpha z\in S$, a contradiction.
+The containment is in the \emph{open} disc, including when the two moduli are equal.
+Monotonicity of measure and the area of that disc prove the second assertion.
+\end{proof}
+
+\subsection{Why stable products are balanced}
+
+For the real-place datum, the set $S_a=\code{stableProducts}\ a\ y\ x$ consists of the
+dual coordinates of pairs of vectors $\omega,\omega'$ which satisfy the required
+orthogonality and congruence conditions and
+\[
+       \norm{y^{-1}\omega}^2+
+       \norm{(yx)^{-1}\omega'}^2<1.
+\]
+Multiplying both witnesses by $\alpha$ preserves all the linear conditions and multiplies
+the last nonnegative expression by $\abs\alpha^2$. If $\abs\alpha\le1$, the strict
+inequality remains strict. Thus $S_a$ is complex balanced directly from the definition;
+no quotient norm, minimizer, infimum, or formula for its radius is needed.
+
+\subsection{A direct replacement for the shell argument}
+
+The current proof in \src{New/Spanning/Frames/RealShells.lean}{\code{RealShells.lean}},
+lines 311--369, first proves that some $\code{realDepth}$ is at least $T^2$ and then
+identifies inverse area with $\code{realDepth}/\pi$. Instead prove the following
+intermediate conclusion under the very same head, nearness and nonvanishing assumptions:
+\begin{equation}\label{eq:missing}
+      x\notin\code{positionBall}(T)
+         \quad\Longrightarrow\quad
+      \exists a\ge j:\ (T^{-1}:\C)\notin S_a.
+\end{equation}
+The proof is the existing matrix-size contradiction. If $T^{-1}$ belonged to every
+$S_a$ for $a\ge j$, choose that unit in each occurrence of
+\code{hasMatrixSize_sub_one_of_stableProducts}. Its inverse has size one in the
+$T$-gauge. The same box witnesses, head conditions and size inclusions then put $x$ in
+$\code{positionBall}(T)$, contradicting the hypothesis. Only the final membership step
+changes; the matrix-size argument is retained.
+
+Now apply Lemma~\ref{lem:balanced} to the omitted point. The source hypotheses give
+$T>0$, and $T^{-1}\le\tau/2$ implies $\tau>0$. Therefore
+\begin{equation}\label{eq:depth}
+         \vol(S_a)\le\pi T^{-2}\le4T^{-2}\le\tau^2.
+\end{equation}
+Taking inverses in $[0,+\infty]$ yields precisely
+\[
+          \code{PlaceData.depth}\ a\ y\ x\ \ge\ (\tau^2)^{-1}.
+\]
+This is the unchanged conclusion of \code{hasDeepVector_of_notMem}. If $S_a$ has zero
+area, its depth is $+\infty$ and the argument still works; no division by a possibly zero
+real area is performed.
+
+\tagline{What can be removed.}
+The specialized layer from lines 1186--1329 of \code{RealPlaceGauge.lean} defines
+\code{lengthAt}, \code{inducedLength}, \code{realDepth}, their infimum characterizations,
+the exact stable-product disc, and the depth equality. The source audit found its live
+external use only in the two shell lemmas just replaced. The generic inverse-volume depth
+and the general \code{Depth.lean} machinery are retained; they serve other purposes.
+
+\subsection{Why the shortcut is specifically archimedean}
+
+Balance over the complex unit disc is stronger than closure under a semilocal integer ring.
+There is no valid automatic extension to the finite-place product algebra in this proof.
+For example, with normalized product Haar measure, take
+\[
+ A=\mathbb Q_p\times\mathbb Q_p,\quad
+ R=\mathbb Z_p\times\mathbb Z_p,\quad
+ S=\mathbb Z_p\times p\mathbb Z_p,\quad
+ c=(p^N,1),\quad N>1.
+\]
+Then $S$ is an $R$-submodule and $c\notin S$, but
+$\vol(S)=p^{-1}>p^{-N}=\abs c_A$. A comparison of product moduli does not make $c/z$
+integral componentwise. The principal-lattice/ideal calculation in
+\src{New/Spanning/Frames/FiniteDepth.lean}{\code{FiniteDepth.lean}} therefore remains
+outside the deletion claim.
+
+\section{Optional: identify floor Haar measure by its coordinates}\label{sec:haar}
+
+The first part of \code{RealPlaceGauge.lean} proves
+\code{ascConv_heisenbergMeasure_eq_besselHaar}. It factors a Gaussian in dual columns,
+computes its integral against two invariant measures, and uses an iterated-integral argument
+to fix the normalization. The coordinate facts inside that calculation give a more direct
+proof.
+
+Let $U$ be the Bessel unipotent group and let $n_a(v_a,\beta_a)$ be the Heisenberg element
+of floor $a$. Write $\beta_a=i t_a$ with $t_a\in\R$. Let $E_{\mathrm{par}}$ be the
+product of the complex $v_a$ coordinates and the real $t_a$ coordinates, with product
+Lebesgue measure $\lambda$. Define
+\[
+ M:E_{\mathrm{par}}\longrightarrow U,\qquad
+ M((v_a,t_a)_a)=n_0(v_0,it_0)\cdots n_{\varrho-1}(v_{\varrho-1},it_{\varrho-1}).
+\]
+Define $d:U\to E_{\mathrm{par}}$ by reading the free entries above floor $a$ in column
+$e_a^*$, and the imaginary part of the entry $(e_a,e_a^*)$.
+
+\begin{proposition}[Coordinate concatenation]\label{prop:coords}
+The coordinate maps satisfy $d\circ M=\id$. They are inverse continuous maps. Moreover,
+\begin{equation}\label{eq:haar}
+        d_*\mu_{\mathrm{Haar}}=\lambda,
+        \qquad M_*\lambda=\mu_{\mathrm{Haar}}.
+\end{equation}
+Consequently the ascending convolution of the floor measures is the inclusion-pushforward
+of $\mu_{\mathrm{Haar}}$ into the ambient group.
+\end{proposition}
+
+\begin{proof}
+For $\nu$ in the product of the floors below $a$, the existing calculation proves:
+\begin{enumerate}
+\item $n_a$ fixes $e_b^*$ for every $b<a$, so earlier dual columns of $\nu n_a$ are unchanged;
+\item the free entries in column $e_a^*$ of $\nu n_a$ are exactly $v_a$;
+\item the imaginary entry at $(e_a,e_a^*)$ is exactly $t_a$.
+\end{enumerate}
+These are the identities named \code{col_free}, \code{col_im} and \code{col_kept}
+inside the present Gaussian-factorization proof at lines 112--149. Induction gives
+$d\circ M=\id$, retaining the order of multiplication displayed above.
+
+The identity $g^{-1}=Jg^*J$ identifies the established row-free-entry coordinates of
+$g^{-1}$ with a signed, conjugated permutation of $d(g)$. The row coordinates are injective
+on $U$, so $d$ is injective. Together with $d\circ M=\id$, this proves that $M$ and $d$
+are inverse maps. Both are continuous by their coordinate formulas.
+
+The source already proves that the row-free-entry coordinates carry Bessel Haar measure
+to Lebesgue measure and that this Haar measure is inversion invariant. Coordinate
+permutations, complex conjugations and signs preserve real Lebesgue measure. Hence
+$d_*\mu_{\mathrm{Haar}}=\lambda$, and pushing through the inverse $M$ gives the second
+equality in \eqref{eq:haar}. Finally, the single-floor pushforward formula and induction
+on convolution identify the ascending convolution with $M_*\lambda$.
+\end{proof}
+
+All measure comparisons here take place on $U$. The dual-coordinate map is not asserted
+to be injective on the entire ambient unitary group. A port may either work on the subgroup
+throughout or first prove support there. The existing inverse-invariance and row-coordinate
+facts occur in
+\src{Lib/DiscreteSeries/Bessel/UnipotentHaarMeasure.lean}{\code{UnipotentHaarMeasure.lean}},
+not in the Gaussian-normalization lemma being replaced; there is no circular dependency.
+
+The optional change targets lines 78--266. The two elementary Heisenberg-column lemmas and
+the single-floor pushforward formula are retained or restated, while the Gaussian definition
+and normalization lemmas become unnecessary. Dependent-index bookkeeping may consume much
+of the apparent line saving, so this is a mathematical simplification with an unmeasured
+implementation payoff.
+
+\section{Source integration plan and measurable scope}\label{sec:port}
+
+\begin{longtable}{@{}p{.24\linewidth}p{.32\linewidth}r r@{}}
+\toprule
+Existing region & Replacement or disposition & Physical & Code\\
+\midrule\endhead
+\code{RealPlaceGauge} 599--758 & Generic projector Gaussian moment &160&139\\
+807--846 & Explicit witness $w=zPu/q$ &40&39\\
+951--985 & Unused orthonormal wrapper; optional deletion &35&34\\
+993--1050 & Same \code{IsCommonBound} wrapper &58&54\\
+78--266 & Direct floor-coordinate measure proof &189&148\\
+1186--1329 & Balance and missing-point area lemma &144&104\\
+\code{RealShells} 311--369 & Missing-point contradiction and area bound &59&50\\
+\midrule
+Total gross surface & New code still to be subtracted &685&568\\
+\bottomrule
+\end{longtable}
+
+\noindent The code counts in the table are generated from the pinned files after removing nested
+Lean comments, strings and blank lines; the machine-readable audit is authoritative for these
+mechanical counts. Line intervals describe the reviewed replacement surface, not automatic
+patch deletion ranges. In particular, the coordinate rows include useful lemmas to keep, and
+the common-bound and shell wrappers must be rewritten. The 35-line unused wrapper is
+separated so ordinary dead-code cleanup is not counted as the new mathematical idea.
+
+\subsection{Suggested module boundaries}
+
+Place the reusable Gaussian estimate in a small extension of the existing Gaussian-integral
+library. State it for a finite-dimensional orthogonal projection, not for a chosen
+orthonormal family. A nonnegative-integral statement with integer exponent is sufficient.
+Place the balanced-set omission lemma in a general complex-measure module or locally until
+another consumer needs it. Keep the stable-product balance proof next to the complex place
+datum. If undertaking the third change, give the dual-coordinate homeomorphism a named
+definition and use it to state the measure equality.
+
+There is no safe claim here that an entire imported library can be removed. The
+\code{SphereFibres} and \code{FloorFibre} imports also supply unrelated cell and fibre
+calculations. \code{UnipotentHaarMeasure} has independent consumers. The objective is to
+remove specialized constructions at the identified boundaries, not to delete shared
+infrastructure merely because one use has disappeared.
+
+\subsection{Acceptance order}
+
+\begin{enumerate}
+\item Prove stable-product balance and the missing-point replacement. Rebuild
+\code{RealShells} while preserving the exact statement of \code{hasDeepVector_of_notMem}.
+Then remove the unused specialized depth layer.
+\item Prove the projection Gaussian bound with the stated measure normalization and
+zero-case convention. Rebuild \code{exists_isCommonBound} with its original statement and
+$36$, $99n(j+1)$ constants. Remove the old sphere-specific local helpers only after a
+dependency check.
+\item Optionally prove the dual-coordinate homeomorphism and its measure transport.
+Rebuild the original convolution theorem and its direct consumers.
+\item Rebuild the main theorem dependency closure, compare the public theorem statements
+and printed axiom sets, and only then report net source reduction or build-time changes.
+\end{enumerate}
+
+This plan neither assumes the old declarations were formally minimal nor treats a lexical
+search as an elaborated dependency proof. The attached audit makes the preliminary search
+reproducible; the build supplies the final integration check.
+
+\section{Why this is distinct from the 32 existing proposals}\label{sec:novelty}
+
+The audit treats all existing proposals, including their explicit future directions, as
+occupied territory even if they are not yet implemented. It reviewed summaries, theorem
+statements, implementation discussions and research directions in every package, with
+full targeted reading of the closest mechanisms and full-text searches across 180 text
+files: 54 TeX, 70 Markdown and 56 text files. This is a mechanism comparison, not an
+independent verification of every previous manuscript.
+
+The closest overlap is terminological: both this proposal and two earlier ones use
+orthogonality and Gaussian integrals. The underlying statements and consumers differ.
+The \propref{grh_canonical_frame_proposal}{canonical-frame proposal} concerns
+\code{RemainingTerms/OneRealPlace.lean}: a dual negative frame, its Gram matrix and a
+bordered Hua integral. Its section on source boundaries expressly leaves the measurable
+kernel-gauge construction in \code{RealPlaceGauge.lean} in place. The
+\propref{grh_trace_hua_simplification_2026-11-27}{trace/Hua proposal}'s
+\code{notes/bordered_hua.md}, near line 561, similarly retains the common orthogonal
+kernel and sphere density.
+
+Here the integral is a negative moment of $\norm{Pu}^2$ over a coordinate polydisc, and
+its result is the existing \code{IsCommonBound} contract. The balanced-set shortcut targets
+the exact real-depth detour, and the Haar shortcut targets an ascending convolution
+normalization. None follows merely by changing the frame in the earlier Hua calculation.
+
+\begin{longtable}{@{}p{.42\linewidth}p{.53\linewidth}@{}}
+\toprule
+Existing package & Mechanism excluded from this proposal\\
+\midrule\endhead
+\path{GRH_false_lift_averaging_proposal} & Finite Reynolds average and support annihilation.\\
+\path{centered_theta_lift_simplification} & Centered orbit covariance, adaptive completion and related exterior-power directions.\\
+\path{cm_norm_theta_simplification} & CM norm-pair cancellation and fewer sharpness copies.\\
+\path{cyclotomic-interpolation-and-theta-lifts} & Simultaneous torsion interpolation and affine greedy rank recurrence.\\
+\path{discrete_hecke_simplification} & Exact arithmetic lattice counts and bad Smith-direction bounds.\\
+\path{edge_hecke_simplification} & Integral invariant averages and threshold Smith estimates.\\
+\path{gram_adjoint_simplification} & Integral Gram-adjoint duality and two-conjugate size bounds.\\
+\path{grh-fourier-frames} & Cyclotomic Fourier frames, frequency counting and matrix-flow minor estimates.\\
+\path{grh-inert-prime-polynomial-coefficient} & Finite polynomial coefficient extraction in inert elliptic jets.\\
+\path{grh_canonical_frame_proposal} & Canonical negative frames and bordered Hua integration; explicitly retains our target.\\
+\path{grh_coefficient_contraction} & Initial transporter average and separate integrality/size contracts.\\
+\path{grh_diagonal_sweep_proposal} & Deterministic grid sweep, diagonal-only Fourier cost and endpoint counts.\\
+\path{grh_dual_fitting} & Finite-length duality and relative Fitting determinant costs.\\
+\path{grh_exchange_sweeps} & Explicit sweeps and telescoping rescaling of pairings.\\
+\path{grh_finite_grids} & Cartesian-grid Hecke multiplicities and associated finite constructions.\\
+\path{grh_frobenius_jet_simplification} & Finite Frobenius normal forms for coupled jets.\\
+\path{grh_integral_field_presentation_proposal} & Smaller integral coefficient-field presentation.\\
+\path{grh_order_tests_2026-11-27} & Weak multiplicative-order/norm tests in place of stronger field data.\\
+\path{grh_real_samples_and_nearest_poles} & Real samples and nearest-pole zero-exclusion mechanisms.\\
+\path{grh_simplification} & Twist-scalar determinant heights and associated scalar normalization.\\
+\path{grh_trace_hua_simplification_2026-11-27} & Newton traces, spectral separation and bordered Hua; retains our target.\\
+\path{newton_torsion_simplification} & Newton-polygon control of torsion evaluation.\\
+\path{orbital_theta_exchange} & Orbital exchange operators and corresponding theta-lift reductions.\\
+\path{projective_incidence_grh} & Projective-incidence finite-field kernel bounds.\\
+\path{proof_simplifications} & Quadratic-twist selection, smoothed Perron, and direct ramified-source spanning.\\
+\path{rh-simplifications} & Spectral greedy rank recurrence, torsion interpolation, and quadratic-large-sieve selector.\\
+\path{rh_sparse_theta_proof} & Sparse theta cutoffs and their asymptotic prime-sum consequences.\\
+\path{ribet_lattice_simplification} & Integral Ribet lattice and denominator simplification.\\
+\path{ribet_module_duality} & Module duality, cohomological congruence interfaces and explicit square-zero research direction.\\
+\path{shorter-theta-lift-proof} & Quadratic-twist selection, direct ramified spanning, and classical fixed-modulus cutoff estimates.\\
+\path{signed_theta_gain_simplification} & Signed gains and joint gauge/colength exterior-power bounds.\\
+\path{theta-lift-simplifications} & Existing local/analytic replacements, including explicit quadratic-graph sparse places.\\
+\bottomrule
+\end{longtable}
+
+The longer companion \code{proposal_audit.txt} gives the precise mechanisms and exclusions,
+including multipart packages not fully described in this compact table. The manifest records
+all compared text-file hashes, so a later addition to the proposal directory can be checked
+against the actual corpus used here.
+
+\section{An attractive larger shortcut that does not work}\label{sec:period}
+
+It is tempting to remove the Kronecker-limit/Chowla--Selberg evaluation from the GRH proof.
+A common conjugate CM area can be obtained geometrically from class-group products; why
+evaluate it if the auxiliary prime level can be moved to compensate? Tracing both uses of
+that level reveals a real obstruction.
+
+Write $B=\log b$, $\overline\ell=f^{-1}\sum_\tau\log\kappa_\tau$,
+$c_1=\Re\,\code{logDerivMean}(d,1,1)$, and $\mathrm{rd}_E$ for the root discriminant.
+If an unevaluated geometric period were written
+\[
+ \Omega_{\mathrm{geo}}=C_d\frac{2\pi}{\mathrm{rd}_E},\qquad C_d>0,
+\]
+then the upper-size cancellation would suggest
+\[
+ G_{\mathrm{geo}}=\log(M/\Omega_{\mathrm{geo}})-1-c_1
+ =\log\frac{M\mathrm{rd}_E}{2\pi}+\delta_d,
+ \qquad \delta_d=-\log C_d-1-c_1.
+\]
+Changing the old target
+\[
+ \log N_{\min}=m\overline\ell+(m-1)\log\frac{M\mathrm{rd}_E}{2\pi}-\frac{15}{2}B
+\]
+by $(m-1)\delta_d$ restores the cancellation in
+\src{New/UpperBound/Size/ArchimedeanSize.lean}{\code{ArchimedeanSize.lean}}. Crude bounds
+such as $\log N=O(mB)$ would also survive a fixed-$d$ shift. Those checks are insufficient.
+
+The same narrow level window controls the ratio $\mathcal R$ of the main and identity
+second moments in
+\src{New/Spanning/Unfolding/FillingAdmissible.lean}{\code{FillingAdmissible.lean}},
+lines 601--725. Its expansion is
+\begin{equation}\label{eq:ratio}
+ \log\mathcal R=fk\left(\log M-\frac{15}{2}B\right)+\log F+E,
+ \qquad 0\le\log F\le\frac54fkB,\quad |E|\le\frac14fkB.
+\end{equation}
+The ratio contains $N$, masses, Bessel degrees and a unipotent order; it contains no
+$\Omega$ to compensate for the proposed shift. With all other data fixed, changing the
+target adds $fk(m-1)\delta_d$ to the leading expression. The required interval is
+\begin{equation}\label{eq:ratiointerval}
+           b^{11kf}\le\mathcal R\le(M/b^6)^{kf}.
+\end{equation}
+If $\delta_d>0$, the upper bound fails once $(m-1)\delta_d>7B/4$. If $\delta_d<0$,
+using $\log M\le22B$ shows the lower bound fails once $(m-1)|\delta_d|>5B$.
+The admissible-data inequalities include $100\log B\le\log x$ and $m\ge\sqrt x$, so
+$m\ge B^{50}$. Enlarging a fixed constant depending on $d$ cannot absorb either nonzero
+shift into an $O(B)$ tolerance.
+
+Changing the mean weight or common level $M$ moves the two calibration formulas together;
+it does not remove their discrepancy. Multiplying the filling operator by a scalar rescales
+both second moments equally and leaves their ratio unchanged. Accordingly, the report does
+\emph{not} recommend this period-retuning proposal. The full independent source review is
+included in \code{period_independent_review.txt}.
+
+There is a narrower possibility that should not be confused with the rejected argument.
+If one could independently prove $\delta_d\le0$, keeping the \emph{old} level target only
+improves the upper-size inequality. Thus an appropriate one-sided analytic period comparison
+could suffice; exact equality is not shown necessary by the obstruction. Class permutation
+and common geometric area alone do not establish that comparison.
+
+\tagline{A second boundary found during the analysis.}
+Replacing the delicate few-low-jump local congruence estimate by a coarse factorial loss
+would appear more significant, but absorbing that loss by taking $k\asymp m\,\mathrm{polylog}(m)$
+conflicts with independent source constraints. The level-colength argument requires
+$(\varrho+2)a\le mbk$ with $a=xb$, forcing $k$ at least on the order of $x$; the filling
+moment error also contains terms of order $m^2\sum\log\kappa$. No complete replacement of
+that machinery is claimed. These checks are the reason to prefer the local changes above,
+whose downstream contracts can be recovered exactly.
+
+\section{Verification, artifacts and remaining work}\label{sec:verification}
+
+\input{verification.tex}
+
+The finite checks exercise six exact rational-complex indefinite isometries and their
+constraint/projector matrices, the identity \eqref{eq:det}, the short-vector witness, four
+scalar integral evaluations, and the exponent-gap factorization. They are useful for finding
+sign or normalization mistakes. They do not prove a universal measure identity or replace
+the mathematical proofs in Sections~\ref{sec:gaussian}--\ref{sec:haar}.
+
+The main unresolved implementation work is the Lean port of the nonnegative Gaussian moment
+lemma and the three local wrappers, followed by a build of the main dependency closure.
+The paper supplies their statements, proofs, constants, singular conventions, source
+boundaries and acceptance criteria. It supplies no fabricated full build result, no timing
+claim and no measured whole-proof percentage reduction.
+
+\begin{thebibliography}{9}
+\bibitem{repo} V.~Reshetnikov, \emph{ProveIt}, pinned revision \rev.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/6e1b236f34f7840c014fac93343746acfa69223b/Analysis/GeneralizedRiemannHypothesis}{GRH subtree}.
+\bibitem{guide} \emph{Human-readable guide}, same revision.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/6e1b236f34f7840c014fac93343746acfa69223b/Analysis/GeneralizedRiemannHypothesis/docs/guide}{Guide sources}.
+In particular \code{bridge.tex}, \code{closure.tex}, \code{outline.tex}, and \code{record.tex}.
+\bibitem{rpg} \src{New/Spanning/Frames/RealPlaceGauge.lean}{\code{RealPlaceGauge.lean}},
+and \src{New/Spanning/Frames/RealShells.lean}{\code{RealShells.lean}}.
+\bibitem{levels} \src{New/Spanning/Frames/Levels.lean}{\code{Levels.lean}} and
+\src{New/Spanning/Frames/Depth.lean}{\code{Depth.lean}}: common bounds, stable products and
+the matrix-size contradiction.
+\bibitem{gauss} \src{Lib/General/Analysis/GaussianIntegral.lean}{\code{GaussianIntegral.lean}}:
+normalization and the existing complex matrix Gaussian integral.
+\bibitem{haar} \src{Lib/DiscreteSeries/Bessel/UnipotentHaarMeasure.lean}{\code{UnipotentHaarMeasure.lean}}:
+row-free-entry coordinates and inversion-invariant Haar measure.
+\bibitem{fill} \src{New/Spanning/Unfolding/FillingAdmissible.lean}{\code{FillingAdmissible.lean}}:
+the independently calibrated second-moment ratio.
+\bibitem{prior} \emph{Existing proposal corpus}, same revision.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/6e1b236f34f7840c014fac93343746acfa69223b/Analysis/GeneralizedRiemannHypothesis/docs/proposals}{32 proposal directories}.
+The companion audit and manifest identify the individual files compared.
+\end{thebibliography}
+\end{document}

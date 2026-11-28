@@ -1,0 +1,307 @@
+INDEPENDENT REVIEW: UNEVALUATED GEOMETRIC CM PERIOD AND LEVEL RETUNING
+===================================================================
+
+Source revision: 6e1b236f34f7840c014fac93343746acfa69223b
+Repository: /workspace/scratch/1a89f576e3da/ProveIt
+All source paths below are relative to
+  Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/
+Review date: 2026-11-28
+Reviewer: proposal_audit agent. No source changes or Lean replacement made.
+
+VERDICT
+-------
+Do not present the proposed removal of Chowla--Selberg evaluation, with only
+level N retuned, as a complete simplification. Conditional on construction of
+the asserted common geometric period, the Archimedean cancellation does work
+after retuning. But the same sharp level is independently calibrated by the
+spanning second-moment ratio. The proposed shift adds a term of size
+  f k (m-1) delta_d
+to its logarithm, whereas its permitted error is only O(f k log b). The
+admissible scales have m >= (log b)^50. A fixed nonzero delta_d cannot be
+absorbed by enlarging constants depending on d. The precise obstruction is
+in New/Spanning/Unfolding/FillingAdmissible.lean:628-722, and is exported as
+two standing hypotheses at :768-774.
+
+This is an obstruction to the proposed replacement argument, NOT a claim of
+an error in the original proof, and NOT a counterexample to the actual CM
+period identity. The original Chowla--Selberg theorem gives delta_d = 0.
+The point is that proving only positivity, Galois uniformity and boundedness
+of an unspecified fixed geometric constant does not justify the required
+replacement.
+
+There is a useful one-sided qualification. If one can prove delta_d <= 0
+(equivalently C_geo >= exp(-1-c1)), the OLD level target suffices: the extra
+term in the Archimedean upper bound is nonpositive, and the existing spanning
+proof is untouched. Such a calibrated one-sided analytic comparison has not
+been obtained by the proposed geometric class-permutation argument alone.
+
+1. NOTATION AND EXACT MISMATCH
+-----------------------------
+Let
+  B = log b,
+  w = (1/f) sum_tau log(kappa_tau),
+  G0 = log(M rd_E/(2 pi)),
+  c1 = Re(logDerivMean d 1 1),
+  Omega_geo = C_geo * 2 pi/rd_E,  C_geo > 0,
+  delta = -log C_geo - 1 - c1,
+  G = log(M/Omega_geo)-1-c1 = G0 + delta.
+
+The current analytic normalization is
+  Omega = exp(chowlaSelbergConst d) * 2 pi/rd_E
+(New/Reduction/Data/FieldsAndPlaces.lean:204), and
+  c1 = -1 - chowlaSelbergConst d
+(New/Reduction/Zeros/PrimeError.lean:165-167). Thus delta is zero for the
+current period by construction and its CM realization by Chowla--Selberg.
+
+The current target is
+  T0 = m w + (m-1) G0 - (15/2) B,
+defined at New/Reduction/Data/AdmissibleData.lean:67-69 and
+New/Reduction/Data/LevelAndTwists.lean:198-200. The proposed target is
+  Tdelta = m w + (m-1) G - (15/2) B = T0 + (m-1)delta.
+The width remains sqrt(B).
+
+2. THE ARCHIMEDEAN PART REALLY DOES ACCEPT THIS TARGET
+-----------------------------------------------------
+The source proof at New/UpperBound/Size/ArchimedeanSize.lean:74-95 uses
+Stirling and the precise period identity to show
+  jetSize(a)-mainPrimeSum <= a(w+G0)+1+(log a)/2.
+Here jetSize(a)=log(a!)+a log(M/Omega) and
+mainPrimeSum=a(log a-w+c1). Without evaluating C_geo, the same algebra gives
+  jetSize_geo(a)-mainPrimeSum <= a(w+G)+1+(log a)/2.
+
+If log N >= Tdelta, then (lines 105-124, with G in place of G0)
+  m(jetSize_geo(a)-mainPrimeSum)-a log N
+    <= m(1+(log a)/2)+a(G+(15/2)B).
+The m a(w+G) terms cancel exactly. The estimate is O(aB) if G=O(B), and
+the source constant 32 can be retained with G<=23B and the same Stirling
+budget. The source's actual scales have ample coarse slack for a fixed
+delta. Thus this was a plausible candidate when examining only this file.
+
+If N is instead left at the old target, the same expression acquires
+m a delta (up to the unshifted G0 term). Hence delta<=0 needs no retuning;
+an unknown positive fixed delta is not harmless, since m/B is enormous.
+
+3. COARSE PERIOD AND LEVEL ESTIMATES ARE NOT THE CENTRAL OBSTRUCTION
+------------------------------------------------------------------
+The positivity and scale identity of a geometric period can in principle
+replace the current occurrences of Omega, provided the finite-place unit
+and uniform conjugate-area theorem have really been proved.
+
+New/Reduction/Data/LevelAndTwists.lean:184-190 proves x^-13<=Omega<=1 by
+absorbing |chowlaSelbergConst d|+6 into log x. Replacing this fixed quantity
+by |log C_geo|+6 and enlarging Parameters.constantBound would give the same
+coarse bounds. The constantBound definition is at
+New/Reduction/Data/AdmissibleData.lean:48-52; its lower scale requirement is
+at :96-98. The downstream coarse Omega bounds in Data/Sizes.lean:213-228
+and New/Reduction/PrimeSums.lean:244-247 could then be recovered.
+
+The actual-data target can likewise remain in [mB,24mB] after strengthening
+the fixed-d threshold, using the already available much sharper bound
+log rd_E <= 12 log x << B. For example, bounds G0<=22.5B and |delta|<=B/4
+give G<=22.75B and hence Tdelta<24mB; G0>=19B and |delta|<=B/4 give ample
+lower room for m>=2. Consequently log N<=30mB, b^101<=N, and the coarse
+HasLogBound logN instance have no inherent asymptotic obstruction.
+
+There is nevertheless a small formal-interface caveat: the generic theorem
+Parameters.logLevelMin_mem_Icc in Data/AdmissibleData.lean:338-358 assumes
+only q1*d<=exp B, and concludes the original target is in [mB,24mB]. Its
+existing crude upper calculation is 24mB-30.5B, not 24mB-c*mB. Adding an
+arbitrary positive (m-1)delta does not preserve this statement under those
+weak hypotheses alone. One must strengthen its discriminant/conductor
+hypothesis, use actual-data stronger bounds, or slightly enlarge the prime
+search interval. This is repairable; it is separate from the fatal moment
+calibration issue below.
+
+Prime selection itself is uniform in the desired logarithmic target:
+New/Reduction/Data/Existence.lean:516-537, especially :525-531, assumes a
+prime in each short window throughout [mB,24mB], then applies that to the
+target and constructs N=y*star(y). The congruence/splitting argument does
+not depend on the analytic meaning of the target. A repaired target range
+would preserve this mechanism and the sqrt(B) width.
+
+4. SECOND-MOMENT CALIBRATION: EXPLICIT OBSTRUCTION
+-------------------------------------------------
+Set R=mainSecondMoment/identitySecondMoment and
+F=card(BesselCoord)*((k-1)!)^f. The exact source formula is
+
+  R = card(BesselCoord) (N^k-1)^f mass(E,k)
+        / (besselDegree mass(E,r) unipotentOrder).
+
+See New/Spanning/Unfolding/FillingAdmissible.lean:604-621. Neither the CM
+period nor the normalization of its Taylor jets appears in this expression.
+
+Lines 628-687 combine the logarithmic mass ratio, degree, unipotent order
+and the sharp target for N. The output is
+
+  | log R - [ f k(log M-(15/2)B)+log F ] | <= f k B/4.
+
+The sharp window is inserted at lines 650-652; logLevelTarget is unfolded
+at :681-684. The degree estimate is :661-664, mass-ratio estimate :665-667,
+and remaining terms :671-675. If the same geometry, ranks, weights and
+principal level M are kept and only log N is placed in the window starting
+at Tdelta, exactly the same expansion now has center
+
+  Hdelta = f k(log M-(15/2)B+(m-1)delta)+log F.
+
+The remaining estimates can retain their old error bound if the coarse N
+estimates are repaired. The crucial point is that the additional term is
+not in those remaining errors: it is an exact contribution of f k log N.
+
+The next source theorem, at :692-722, requires
+
+  b^(11 k f) <= R <= (M/b^6)^(k f).
+
+It uses 0<=log F<= (5/4)f k B (:701-708). Let Delta=(m-1)delta. Then the
+shifted estimate implies the two useful necessary comparisons:
+
+  log R >= f k(log M-(31/4)B+Delta),
+  log R <= f k(log M-6B+Delta).
+
+For delta>0, if Delta>(7/4)B, the first inequality exceeds the REQUIRED
+upper bound f k(log M-6B). This conclusion does not require an estimate on
+M beyond positivity.
+
+For delta<0, use log M<=22B (the standing M range). If -Delta>5B, the
+second inequality gives log R<11 f k B, below the REQUIRED lower bound.
+
+Thus neither sign of an arbitrary nonzero fixed delta is compatible with
+the unchanged standing moment interval along sufficiently large admissible
+scales. Even allowing the moment error constant or exponents 11 and 6 to
+change by fixed amounts cannot repair a term of order m delta against B.
+
+The required scale separation is explicit:
+  Data/AdmissibleData.lean:100: 100 log B <= log x;
+  Data/AdmissibleData.lean:114: m >= sqrt(x).
+Therefore m>=B^50 and (m-1)/B grows at least like B^49. For every fixed
+delta!=0, the inequalities triggering failure eventually hold. Increasing
+the lower fixed-d scale threshold cannot make this term negligible.
+
+The interval is essential, not an unused stronger statement:
+  * FillingAdmissible.lean:768-774 exports its two sides as the fields
+    mul_identitySecondMoment_le and mainSecondMoment_le of IsAdmissible.
+  * New/Spanning/Unfolding/Setup.lean:515-519 states those standing fields.
+  * Lower-side uses include Unfolding/Terms.lean:504-507,
+    Unfolding/MomentBounds.lean:113-127,
+    MainTerm/EnergyEstimate.lean:331,
+    RemainingTerms/OrbitSize.lean:107, and the tail/cell-rank estimates.
+  * Upper-side uses include Unfolding/SquareExpansion.lean:672 and
+    RemainingTerms/Sum.lean:367.
+
+5. OBVIOUS COMPENSATIONS DO NOT FIX BOTH CALIBRATIONS
+----------------------------------------------------
+(a) Change the common weight scale kappa. Replacing w by w' changes BOTH
+targets to include m w'. Their difference remains (m-1)delta. The mass/degree
+cancellation is recomputed with the actual new weights, so this is not an
+independent source of a compensating term.
+
+(b) Change the principal level M. Replacing M by M' shifts BOTH occurrences
+of G0 by log(M'/M) and changes the physical unipotent order consistently.
+The difference between the Archimedean-required and moment-calibrated
+targets remains (m-1)delta. Within M in [b^20,b^22], it cannot absorb the
+negative-shift lower obstruction either. Choosing M on a wholly different
+scale would require a redesign of several geometric/spanning estimates,
+not just a larger fixed-d constant.
+
+(c) Multiply the complete filling operator by a scalar. Its two physical
+second-moment quantities scale by the same squared modulus, so their ratio
+does not change. The literal named source formulas assume normalized Bessel
+systems: mainSecondMoment=sourceDim^2/(besselDegree*mass) at Setup.lean:477
+and identitySecondMoment=card(reducedImage besselS)*sourceDim at :491.
+Changing only a formula's normalization without changing the corresponding
+trace/diagonal identities is invalid. A correctly normalized scalar change
+does not supply an independent multiplicative factor in R.
+
+(d) Multiply the geometric period unit by a new algebraic scalar. To preserve
+the existing finite-place unit contract and a common archimedean scale, such
+a scalar must have finite norms one and a common modulus at all infinite
+embeddings. The number-field product formula forces that modulus to be one.
+This rules out the obvious algebraic unit rescaling. A nonunit scalar incurs
+finite-place contributions and requires redoing the divisibility budget;
+no cancellation-free benefit has been established. An arbitrary real scalar
+also does not automatically preserve algebraicity/conjugation of the jets.
+
+(e) Redefine the prime-sum center c1. This is not a freely adjustable constant.
+New/Reduction/Zeros/PrimeError.lean:414-440 obtains a meromorphic transform
+with no pole at s=1 by choosing c=Re(logDerivMean d q 1) and proving
+F(1)=0 at :435 for F(s)=logDerivMean(d,q,s)/s-c. Changing c by delta changes
+that cancellation, so it is not a harmless relabeling of the mean.
+
+A repair would need an actually new argument: prove the calibrated period
+inequality delta<=0, prove exact delta=0 by a shorter method, or redesign
+the two-sided spanning moment normalization and its consumers with a real
+compensating mechanism. None follows from the proposed level retuning.
+
+6. DIRECT CONSUMER INVENTORY OUTSIDE ARCHIMEDEANSIZE
+--------------------------------------------------
+Search scope was all src/**/*.lean for logLevelTarget, logLevelMin,
+log_N_mem, bigOmega, chowlaSelbergUnit, and periodFactor. Comments-only
+references are not treated as mathematical consumers.
+
+6A. Sharp log-N target consumers:
+  Data/AdmissibleData.lean:67-69 definition, :159-161 data field,
+    :338-358 generic coarse range;
+  Data/Existence.lean:521-537 prime/window construction, :591-594 witness
+    structure, :893 final packaging;
+  Data/LevelAndTwists.lean:198-217 definition/equality/range,
+    :228-244 sharp and coarse logN interfaces;
+  Spanning/Unfolding/FillingAdmissible.lean:650-652 and :683, the only
+    non-data/existence exact-target consumer besides ArchimedeanSize.
+
+The broad log_N_mem_Icc interface is then used at
+Spanning/Unfolding/FillingAdmissible.lean:725-730 to bound N by b^(60 n),
+and through HasLogBound instances elsewhere. Comments in
+UpperBound/Divisibility/ValuationAtNonSplitPrimes.lean:32 and
+UpperBound/Objects/CharactersAtLevel.lean:23 do not add a sharp arithmetic
+consumer.
+
+6B. All direct Omega consumers, grouped by role:
+  * Definition and elementary bounds:
+    Reduction/Data/FieldsAndPlaces.lean:204;
+    Reduction/Data/AdmissibleData.lean:259 (jetSize);
+    Reduction/Data/LevelAndTwists.lean:184-190;
+    Reduction/Data/Sizes.lean:213-228;
+    Reduction/PrimeSums.lean:244-247.
+  * Unit, normalized CM area, and Taylor scale:
+    Derivatives/Vacuum/TightFrames.lean:100-126, :324-326, :341, :367;
+    Derivatives/Vacuum/IntegralVacuum.lean:451-484, :600, :628-629;
+    Derivatives/Vacuum/Scale.lean:140;
+    Derivatives/Sharpness/Cases.lean:111.
+  * Conjugate jet/growth interfaces:
+    UpperBound/Kernels/JetConjugatesAndBounds.lean:82, :159-170,
+    :617, :644, :739, :752, :887;
+    UpperBound/Kernels/DefiniteKernelSize.lean:212-215, :230-241.
+  * Exact algebraic-part norm factors and their estimates:
+    OneLift/HeckeValues/CharacterLift.lean:736, :772;
+    OneLift/HeckeValues/AlgebraicPartSize.lean:228, :235-237, :367-378;
+    Determinant/AuxiliaryForms/SpanningForms.lean:311;
+    UpperBound/Size/Estimates.lean:227, :235-236.
+
+Most of these uses are parametrizable by any positive Omega satisfying the
+same conjugate norm identity and coarse bounds. They are not the obstacle.
+The difficulty is the compatibility of the analytic prime center with the
+independent mass/formal-degree normalization.
+
+6C. Construction and analytic evaluation themselves:
+  Lib/CM/ChowlaSelberg.lean:649-690 proves the product normalized-area
+    identity for conjugate CM lattices;
+  :696-715 constructs u and proves its finite-place unit norms;
+  :717-749 inserts Kronecker limit terms, obtains the log mean and evaluates
+    the common area;
+  New/Reduction/Zeros/PrimeError.lean:151-167 identifies c1 analytically.
+The geometric uniformity-only replacement, even if proved, would remove
+the last evaluated-area conclusion rather than its analytic compatibility
+with c1. That missing compatibility is precisely delta.
+
+7. OVERLAP STATUS AND PRESENTATION RECOMMENDATION
+------------------------------------------------
+The 32 existing proposal packages were audited separately in
+  /workspace/scratch/1a89f576e3da/proposal_audit.txt.
+No existing proposal was found to eliminate Chowla--Selberg evaluation via
+an unevaluated common CM area plus level retuning. Thus the candidate is
+mechanistically distinct, but failed the mathematical integration review.
+
+If included in the final deliverable, include it only as a rejected shortcut
+with the explicit two-calibration obstruction. Do not claim that several
+hundred lines of period theory can be deleted on this basis. Its value is
+the diagnosis of why fixed-constant absorption is insufficient in this
+proof's hierarchy of parameters.

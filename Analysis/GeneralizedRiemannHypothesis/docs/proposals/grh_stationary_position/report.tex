@@ -1,0 +1,190 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.95in,top=.84in,bottom=.84in,headheight=15pt,headsep=16pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,hyperref,microtype,fancyhdr}
+\definecolor{ink}{HTML}{183849}
+\definecolor{link}{HTML}{136968}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,pdftitle={One quadrature identity for the stationary position},pdfauthor={Proof simplification study for ProveIt}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily ProveIt\quad/\quad Dirichlet GRH}
+\fancyhead[R]{\small\sffamily Proof simplifications}\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}
+\newcommand{\diag}{\operatorname{diag}}\newcommand{\coef}[2]{[t^{#1}]\,#2}
+\newcommand{\gbase}{https://github.com/VladimirReshetnikov/ProveIt/blob/6e1b236f34f7840c014fac93343746acfa69223b/Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\src}[3]{\href{\gbase/Lean/grh/src/#1.lean\#L#2}{#3}}
+\newcommand{\target}{New/Appendix/DiscreteSeries/StationaryPosition}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\pageheading}[1]{\section{#1}}
+\begin{document}
+{\small\bfseries\sffamily\color{link} MATHEMATICAL RESEARCH NOTE}
+\vspace{4pt}
+
+{\fontsize{24.88}{29}\selectfont\bfseries\color{ink} One quadrature identity for\\the stationary position\par}
+\vspace{3pt}
+{\large A local simplification of the theta-lift proof of Dirichlet GRH}
+
+\medskip
+\textbf{Main result.} The construction of a stationary position in the real unitary group can be recovered from a single identity for polynomial evaluation on two sets of weights. Its correction term has rank one. It supplies the Gram matrix of the flag, its orthogonality to the embedded space, the isometry of that space, and the compression of the weight operator. The last equality follows by inserting the coordinate polynomial $t$ in the same identity. This eliminates a separate calculation of the error in intertwining the two operators.
+
+\textbf{Where it enters.} Alp\"oge's proof with Claude compares upper and lower bounds on volumes of families of theta lifts. Short integral forms control the upper bound, and a spanning theorem supplies enough independent images to make the determinant comparison effective. After cancellation, the guide obtains $R_Q(y)\le y^{-1/2+\varepsilon}$ for its admissible data and all sufficiently large $y$. The analytic zero-detection argument turns that one-sided bound into nonvanishing for Dirichlet $L$-functions to the right of the critical line. The stationary position enters earlier, at the real places. It supplies a point where an appropriate restriction period can be bounded below.
+\href{\gbase/docs/guide/closure.tex}{Volume comparison and one-sided estimate},
+\href{\gbase/docs/guide/analytic.tex}{analytic deduction}.
+
+The two direct uses of \texttt{exists\_isStationary} explain which conclusions matter. In the Bessel argument the target has one active coordinate and the flag has variable length. Its caller uses the terminal sign and bounds on powers of the weight operator. In the determinant argument the flag has one column and the target has variable rank. That caller uses entry bounds for both matrices. A single construction covers these complementary cases, including empty target rank.
+\src{New/Spanning/Bessel/LargeFunction}{416}{Bessel construction},
+\src{New/Appendix/DiscreteSeries/PositionGroup}{657}{restriction period},
+\src{New/Determinant/AuxiliaryForms/DeepLevelVanishing}{761}{determinant application}.
+
+\textbf{A second result.} Appendix~\ref{sec:scalar-witness} gives an independent simplification in the odd Selmer bound. Taking the product of the Bernoulli sums on the required character parity gives an admissible integer witness exactly $2^{\varphi(N)}$ smaller than the source witness, with the same elementary prefactor. The two changes can be implemented independently.
+
+\smallskip
+{\small\color{ink}\textbf{Source snapshot.} ProveIt \texttt{6e1b236f34f7840c014fac93343746acfa69223b}. The comparison covers all 32 directories under \texttt{docs/proposals}. The main finite calculation is accompanied by machine-checked Lean proofs on the repository's Lean and Mathlib versions. The arithmetic appendix includes two checked Lean lemmas and exact executable tests.}
+
+\newpage
+\pageheading{Signed quadrature on the combined nodes}
+The source has two lists of active real weights. Use its decreasing order on the first list and increasing order on the second.
+\[
+ x_0>\cdots>x_{L-1},\qquad y_0<\cdots<y_{m-1},\qquad x_i<y_j
+ \quad\text{for all }i,j .
+\]
+Here $m$ denotes the source's $L'$, independently of the chain length in the global argument. For $d\ge0$ suppose $L=m+2d+1$. Set
+\[
+ h=m+d,\quad p(t)=\prod_i(t-x_i),\quad q(t)=\prod_j(t-y_j),\quad
+ H(t)=p(t)q(t),\quad \sigma=(-1)^m .
+\]
+Thus $\deg H=2h+1$. Write $J_x=\diag((-1)^i)$ and $J_y=\diag((-1)^j)$. For a polynomial $F$, define evaluation vectors
+\[
+ U(F)_i=\frac{F(x_i)}{\sqrt{|H'(x_i)|}},\qquad
+ V(F)_j=\frac{F(y_j)}{\sqrt{|H'(y_j)|}},\qquad c(F)=\coef{h}{F}.
+\]
+Write $\langle u,v\rangle_J=u^*Jv$.
+\par\medskip
+\textbf{Signed quadrature.} If $\deg F,\deg G\le h$, then
+\begin{equation}\label{eq:gram}
+ \boxed{\ \langle U(F),U(G)\rangle_{J_x}
+ -\langle V(F),V(G)\rangle_{J_y}
+ =\sigma\,\overline{c(F)}\,c(G).\ }
+\end{equation}
+
+\textit{Proof.} For any polynomial $A$ of degree at most $2h$, interpolate on the $2h+1$ distinct roots of $H$. The cardinal polynomial at $z$ is
+$H(t)/((t-z)H'(z))$. Its coefficient of $t^{2h}$ is $1/H'(z)$. Taking this coefficient on both sides of the interpolation formula gives
+\begin{equation}\label{eq:coeff}
+  \sum_{H(z)=0}\frac{A(z)}{H'(z)}=\coef{2h}{A}.
+\end{equation}
+In $H'(x_i)$ there are $i+m$ negative factors. In $H'(y_j)$ there are $m-1-j$ such factors, giving the signs
+$\sigma(-1)^i$ and $-\sigma(-1)^j$, respectively. Take $A=\overline F G$, with the bar conjugating its coefficients. The nodes are real and $[t^{2h}](\overline F G)=\overline{c(F)}c(G)$. Multiplying \eqref{eq:coeff} by $\sigma$ proves \eqref{eq:gram}. For $m=0$ the second block is empty and its sum is zero.\hfill$\square$
+
+There is also a dimension check. The map $F\mapsto (V(F),c(F))$ is onto $\C^m\oplus\C$. Cardinal interpolation gives the first $m$ coordinates, and $t^dq$ gives the last one. Its kernel is $q\,\C[t]_{<d}$, interpreted as zero for $d=0$. Hence the restricted form on $U(\C[t]_{\le h})$ has rank $m+1$ and nullity $d$. This accounts for the entire isotropic part of the position before any individual Gram entry is computed.
+
+The source already uses Lagrange interpolation on the $x$-nodes. Its pairwise formulas cancel factors of $q$, treat additional poles at particular $y_j$, and normalize their contributions separately. Putting \emph{every} node into the denominator before interpolation is the change. It allows the entire $y$-contribution to be read as a diagonal Gram form. Mathlib supplies the top-coefficient identity directly in \texttt{Lagrange.coeff\_eq\_sum}.
+\src{\target}{132}{current residue calculations},
+\href{https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Lagrange.lean\#L489}{pinned Mathlib lemma}.
+
+\newpage
+\pageheading{Four matrix identities from two kinds of columns}
+For $0\le a\le d$ use the flag polynomial $f_a(t)=t^a q(t)$. For $0\le j<m$ use the cardinal polynomial with a positive right-hand normalization,
+\[
+   g_j(t)=\sqrt{|H'(y_j)|}\,
+          \frac{q(t)}{(t-y_j)q'(y_j)} .
+\]
+Put $v_a=U(f_a)$ and $b_j=U(g_j)$. The following data determine the calculation.
+\begin{center}
+\begin{tabular}{@{}lll@{}}\toprule
+Polynomial & Right-hand values $V$ & Coefficient of $t^h$\\\midrule
+$f_a$ & $0$ & $\mathbf1_{a=d}$\\
+$g_j$ & $e_j$ & $0$\\
+$t g_j$ & $y_j e_j$ & possibly nonzero if $d=0$\\\bottomrule
+\end{tabular}
+\end{center}
+The degree of $t g_j$ is $m\le h$. Consequently all entries below follow by substitution in \eqref{eq:gram}, including the codimension-one case $d=0$. Write $W=[v_0\ \cdots\ v_d]$, $B=[b_0\ \cdots\ b_{m-1}]$, $M_x=\diag(x_i)$, and $M_y=\diag(y_j)$. Then
+\begin{align}
+ W^*J_xW &= \sigma e_de_d^*, & W^*J_x B&=0,\label{eq:flag}\\
+ B^*J_x B&=J_y, & B^*J_xM_xB&=J_y M_y .\label{eq:weight}
+\end{align}
+In the last identity use $F=g_j,G=tg_k$. Its top-coefficient term vanishes because $c(g_j)=0$, even if $c(tg_k)\ne0$. Multiplication by $t$ acts as $M_x$ on the left. The indefinite adjoint is $B^\dagger=J_y B^*J_x$, so \eqref{eq:weight} is exactly $B^\dagger M_xB=M_y$. In particular no matrix of coefficients for the residual $M_xB-BM_y$ is needed.
+
+The remaining flag conditions are short. From evaluation, $M_xv_a=v_{a+1}$ for $a<d$. If $\sum_{a=0}^d u_av_a=0$ with $u_a\in\C$, all $q(x_i)$ and all denominators are nonzero, so $\sum_a u_at^a$ vanishes at $L>d$ distinct points. Hence $u_a=0$ for every $a$. This proves complex independence even though the first $d$ flag vectors are isotropic. The common zero-weight block indexed by $X$ is reinstated by $W\mapsto\binom{0}{W}$ and $B\mapsto I_X\oplus B$. Its signs are positive in both spaces. Permuting row and column indices with the source equivalences gives the requested arrangement.
+
+The source uses a positive multiple of $q(t)/(t-y_j)$, whereas $g_j$ has the sign of $q'(y_j)$ in its coefficient. Thus its $b_j$ differs from the source column by at most a sign. That diagonal sign change preserves $J_y$ and commutes with $M_y$, as required for an alternative existential witness. The last sign of the flag is still $(-1)^m$.
+\src{New/Appendix/DiscreteSeries/Positions}{82}{stationary-position interface},
+\src{\target}{647}{current intertwining calculation}.
+
+\newpage
+\pageheading{Uniform bounds and an example with both signs}\label{sec:size}
+Let $D\ge1$, assume the distinct nodes are pairwise at distance at least $1$, and suppose $|x_i|\le D$, $|x_i-y_j|\le D$. In the source the active weights are integers, the first lie in $[-3B,-B]$, the second in $[0,B']$, with $B\ge1$, so $D=3B+B'$ works. Each $|H'(x_i)|$ is at least $1$. For every $0\le a\le 2d$,
+\[
+   |U(t^a q)_i|\le D^{a+m}\le D^{L-1}\le D^L.
+\]
+This covers the extended powers $M_x^av_0$ used by the Bessel caller. For the embedded columns, square the defining formula to obtain
+\[
+ |b_j(i)|^2 =
+ \frac{|p(y_j)|\,|q(x_i)|}
+ {|p'(x_i)|\,|q'(y_j)|\,|x_i-y_j|^2}
+ \le D^{L+m}\le D^{2L}.
+\]
+Only cross-distances need upper bounds. The same-side distances enter through the lower bounds on the derivatives. Entries in the common block are zero or one. These estimates give the exact $D^L$ allowance in the public theorem.
+
+\paragraph{Worked example.}
+Take $m=d=1$, $x=(-1,-2,-3,-4)$ and $y=(1)$. Then $h=2$, $\sigma=-1$, $q=t-1$, $H'(1)=120$, and $g_0=\sqrt{120}$. The signed weights on the left, already including the signs of $J_x$, are
+\[
+    (1/12,-1/6,1/8,-1/30)=(10,-20,15,-4)/120.
+\]
+Their sum is $1/120$. Their $x$-weighted sum is also $1/120$ because $-10+40-45+16=1$. Hence $b_0$ has squared signed norm $1$ and its compressed weight is $1$. The three columns $v_0,v_1,b_0$, obtained from $q,tq,\sqrt{120}$, have Gram matrix
+\[
+  \begin{pmatrix}0&0&0\\0&-1&0\\0&0&1\end{pmatrix}.
+\]
+The zero in the first diagonal entry records a nonzero isotropic vector. It illustrates why the short independence argument is needed in addition to the Gram calculation.
+
+\paragraph{Stress cases.}
+For $m=0$, $q=1$ and the simple-node coefficient formula supplies the entire flag. For $d=0$, $W$ has a single column of norm $\sigma$ and its shift condition has no instances. If the common block is empty, the active matrices already have the final dimensions. The proof and the accompanying finite checks include the smallest case $m=d=0$.
+
+\newpage
+\pageheading{Cost, integration and comparison with earlier proposals}
+The target is \src{\target}{699}{\texttt{IsSteep.exists\_isStationary}}. The pinned file has 751 physical lines, of which 501 are nonblank after removing comments. A scan of the 803 local Lean modules found two references to its declared names from other files, both to this theorem. This favors changing the witnesses internally while preserving the statement.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.48\linewidth}p{.46\linewidth}@{}}\toprule
+Current calculation in \texttt{StationaryPosition.lean}&Replacement\\\midrule
+Lines 70--267. Polynomial identities, pair-specific residue sums and scale normalization.&Signed quadrature and cardinal evaluation at the $y$-nodes.\\[3pt]
+Lines 269--379. Separate estimates on polynomial vectors and isometry scales.&Two coordinate estimates from Section~\ref{sec:size}.\\[3pt]
+Lines 478--608. Entrywise Gram calculations, independence and construction of the position.&The four matrix blocks of \eqref{eq:flag}--\eqref{eq:weight}, with a Vandermonde independence proof.\\[3pt]
+Lines 641--690. Construction of the residual matrix and compression from its vanishing under the adjoint.&Apply quadrature directly to $(g_j,tg_k)$.\\\bottomrule
+\end{tabular}
+\end{center}
+These four ranges comprise 490 physical lines and 352 nonblank code lines. They measure the old work addressed, including definitions and wrappers. Net savings and build time require an integrated build. The supplied Lean modules prove the finite calculation independently of the declarations they would replace.
+
+\textbf{Integration.} At the public theorem, form the ordered nodes from the two lowest $K$-types, use the source's integrality and range arguments to derive separation and $D=3B+B'$, and take the direct-sum matrices of Section 2. Transport by $e,e'$ and fill the fields of \texttt{IsStationary} with \eqref{eq:flag}, \eqref{eq:weight}, the shift and independence. Reuse the coordinate estimates for the three final bounds. Check the two immediate callers and then rebuild \texttt{Main}. The proposed approach only needs Mathlib's Lagrange and Vandermonde facts plus the local position interface. A static import-graph experiment removes the target's two direct edges to \texttt{ResidueSums} and \texttt{HolomorphicFamilies}. The local closure would fall from 58 to 37 project modules before adding replacement modules. From \texttt{Main}, 802 of 803 original modules would still be reachable. 
+
+\textbf{Overlap check.} The 32 directories in \texttt{docs/proposals} contain 54 TeX files. The closest use of interpolation constructs the trace dual of the CM field. The torsion proposals select specializations. The canonical-frame and trace/Hua proposals control a different real-place integral. The Fourier-frames and finite-grids packages also estimate a principal minor in the discrete-series appendix. Their determinant estimate controls a Taylor remainder. Here the output is an exact stationary position with a prescribed compressed weight. The package-by-package comparison and the reproducible counts are in \texttt{audit/}.
+
+
+\newpage
+\pageheading{Verification and reproducibility}
+The following components were written against Lean 4.35.0 and Mathlib revision \href{https://github.com/leanprover-community/mathlib4/commit/56a005855ea17e0b0958f73ec801ae140b0a1679}{\texttt{56a005855ea1}}, the versions listed by the ProveIt package. The stationary-position proofs use explicit nodal polynomials, finite sums and diagonal matrices.
+\begin{center}\small
+\begin{tabular}{@{}p{.31\linewidth}p{.63\linewidth}@{}}\toprule
+Lean module & Result checked\\\midrule
+\texttt{JointQuadrature} & Top-coefficient identity, signed Gram difference, normalized cardinal evaluation and all four scalar blocks.\\
+\texttt{OrderedNodes} & Factorization of the combined derivative and both signs in the actual node order.\\
+\texttt{FlagIndependence} & The diagonal shift and independence over $\C$, including reindexed column families.\\
+\texttt{CoordinateBounds} & Bounds for the explicit normalized columns and the extended powers through $2d$.\\
+\texttt{PositionMatrices} & Complex Gram, isometry, orthogonality, shift and indefinite weighted compression, with an arbitrary common positive summand.\\
+\texttt{ArithmeticIntegers} & Factorial interpolation at integer nodes and divisibility of a characteristic polynomial\textquoteright s constant term by a normalized eigenvalue.\\\bottomrule
+\end{tabular}
+\end{center}
+The accompanying script compiles these modules, replays their declarations with Lean's \texttt{leanchecker}, and prints axiom dependencies for the main theorems. The integration that remains is to pack these canonical-coordinate matrices into ProveIt's named Harish--Chandra structures, transport the identities by its index equivalences, and replay the enclosing proof. The original guide's verification record concerns an earlier upstream tree. This note reports a check of the replacement mathematics on the pinned toolchain.
+
+\paragraph{Independent finite checks.}
+The Python stationary-position test uses rational numbers throughout. Squaring all real normalization factors gives exact comparisons without approximating square roots. It exercises 40 configurations ($0\le m\le4$, $0\le d\le3$, two node spacings), tests 1,300 bilinear evaluation identities and 1,720 squared coordinate bounds, and checks 240 entries each of the normalized right section, the isometry, and the weighted compression. It also tests 460 shift coordinates and 40 independence calculations. The separate arithmetic check uses exact cyclotomic arithmetic for 60 modulus/weight pairs, 126 correct-parity characters and 1,539 congruences.
+
+\paragraph{Source identification.}
+The proposal audit includes mathematical summaries for all 32 packages. The source audit records the two callers, per-range code counts and the marginal import experiments using Git object identities. The guide is used for how the local theorem fits into the proof. The declaration signatures and counts come from the pinned Lean tree.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/6e1b236f34f7840c014fac93343746acfa69223b/Analysis/GeneralizedRiemannHypothesis/docs/proposals}{Proposal catalogue},
+\href{\gbase/docs/guide/README.md}{guide and verification scope},
+\src{Main}{1}{five exported theorems}.
+
+\newpage
+\appendix
+\input{arithmetic}
+\end{document}

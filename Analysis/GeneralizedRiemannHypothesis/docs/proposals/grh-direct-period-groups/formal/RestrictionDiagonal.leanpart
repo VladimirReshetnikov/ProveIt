@@ -1,0 +1,39 @@
+  -- Candidate local lemma in IsSteep.exists_volume_le_mul_norm_integral_dsCoeff,
+  -- after the definitions of j, w and hw. This fragment has not been elaborated.
+  have h_diagonal : ∀ u ∈ unitaryGroup X ℂ, ∃ s : USign ε,
+      subOnePair j s =
+        (inclMatrix ℂ (e' ∘ Sum.inl) * (u - 1) * (inclMatrix ℂ (e' ∘ Sum.inl))ᴴ,
+         inclMatrix ℂ (e ∘ Sum.inl) * (u - 1) * (inclMatrix ℂ (e ∘ Sum.inl))ᴴ) := by
+    classical
+    intro u hu
+    let I₁ := inclMatrix ℂ (e' ∘ Sum.inl)
+    let I₂ := inclMatrix ℂ (e ∘ Sum.inl)
+    obtain ⟨s, hs⟩ : ∃ s : USign ε, (s : Matrix n n ℂ) - 1 = I₂ * (u - 1) * I₂ᴴ :=
+      exists_unitary_sub_one_eq_inclMatrix e h_steep.sign_inl (mem_unitaryGroup_iff'.1 hu)
+    have h_incl : i₀ * I₂ = I₁ := by
+      dsimp only [I₁, I₂]
+      rw [mul_inclMatrix]
+      ext i x
+      simp [inclMatrix, hP.apply_inl, one_apply]
+    have h_adjoint : I₂ᴴ * formAdjoint (Sum.elim ε 1) ε i₀ = I₁ᴴ := by
+      change (inclMatrix ℂ (e ∘ Sum.inl))ᴴ * formAdjoint (Sum.elim ε 1) ε i₀ =
+        (inclMatrix ℂ (e' ∘ Sum.inl))ᴴ
+      rw [← formAdjoint_inclMatrix (τ := e ∘ Sum.inl) h_steep.sign_inl,
+        ← formAdjoint_mul, h_incl,
+        formAdjoint_inclMatrix (τ := e' ∘ Sum.inl) h_steep'.sign_inl]
+    have h_main : I₁ᴴ * i₀ = I₂ᴴ := by
+      rw [← h_adjoint, Matrix.mul_assoc, hP.formAdjoint_mul_self, Matrix.mul_one]
+    have h_vec : I₁ᴴ * v = 0 := by
+      rw [← h_adjoint, Matrix.mul_assoc, hP.formAdjoint_mul_vec, Matrix.mul_zero]
+    have h_last : I₁ᴴ * replicateCol Unit (v.col 0) = 0 := by
+      ext x a
+      exact congrFun₂ h_vec x 0
+    refine ⟨s, Prod.ext ?_ hs⟩
+    change (((w * U.inl ε 1 s * w⁻¹ : USign (Sum.elim ε 1)) :
+      Matrix (n ⊕ Unit) (n ⊕ Unit) ℂ) - 1) = I₁ * (u - 1) * I₁ᴴ
+    apply (Units.mul_left_inj w.val).1
+    rw [conj_inl_sub_one_mul, hw, fromCols_mul_fromBlocks, mul_fromCols, fromCols_ext_iff, hs]
+    constructor
+    · simp only [Matrix.mul_zero, add_zero, Matrix.mul_assoc, h_main]
+      rw [← Matrix.mul_assoc i₀ I₂, h_incl]
+    · simp [Matrix.mul_assoc, h_last]
