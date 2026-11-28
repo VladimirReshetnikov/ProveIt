@@ -1,0 +1,34 @@
+\section{Two uses of the fixed line}
+In the algebraic finite part $\mathcal S_f=\operatorname{span}_{\mathbb C}\{H(x)e:x\in A\}$, the vectors fixed by all $H(gL)$ form the line $\mathbb C U_ge$. One can use the \vacs{928}{existing fixed-line theorem} immediately. The new column also gives a finite-coordinate proof of the theorem itself. Equation~\eqref{eq:column} implies $U_g\mathcal S_f\subseteq\mathcal S_f$ by covariance. Apply the same argument to $g^{-1}$. It now suffices to prove uniqueness for $g=1$.
+
+For $x\notin L$, self-duality provides $\ell\in L$ with $\chi=\psi_0(\ell^*x)\ne1$. The commutator gives $H(\ell)H(x)e=\chi^{-1}H(x)e$. If $f$ is fixed by $H(L)$, invariance of $B$ gives $B(H(x)e,f)=\overline{\chi^{-1}} B(H(x)e,f)$ and thus zero. For $x\in L$, $H(x)e=e$. Therefore $f-B(e,f)e$ has zero pairing with every generator. It belongs to their algebraic span, so it pairs to zero with itself and definiteness kills it. This also explains the finite-part hypothesis. \src{Lib/Weil/Construction/FiniteMultiplier.lean\#L381}{Self-duality of the standard lattice}. \vacs{361}{Heisenberg commutator}.
+
+\subsection{Galois transport by applying the column lemma twice}
+Let $S$ be $\sigma$-semilinear for a field endomorphism $\sigma:\mathbb C\to\mathbb C$. Suppose it preserves the finite part and $S H(x)f=H(ax)S f$ there for $a\in\widehat{\mathcal O}_E^{\times}$. The source's unit-vacuum lemma gives $Se=c e$. Multiplication by $a$ preserves $L$ and $gL$. Thus the $ar_j$ still lie in $gL$ and are pairwise distinct modulo $L$. They have the original cardinality $d$. The saturation proof applies immediately:
+\[
+       u=\alpha\sum_j H(r_j)e=\alpha\sum_j H(ar_j)e .
+\]
+There is no need to construct a permutation of the quotient, or to identify the $j$ on one side with an index on the other. Apply $S$ to the first sum. Each summand becomes $c H(ar_j)e$ and the common scalar becomes $\sigma(\alpha)$. The second sum therefore gives
+\[
+      S U_g e=c\,\frac{\sigma(\alpha)}{\alpha}\,u
+              =\frac{\sigma(\Delta)}{\Delta}\,U_g Se .
+\]
+The final equality uses $\alpha=\Delta/d$ and the integer $d$ is fixed by $\sigma$. Only $\alpha\ne0$ is divided out, so $c=0$ causes no exception. Covariance gives the equality on each $H(x)e$, then on their span. This proof works for discontinuous embeddings. The existing reduction for nonunit scales can consume the same unit theorem. \galois{179}{Current quotient reindexing}. \galois{263}{Unit-vacuum lemma}. \galois{279}{Unit transport}. \galois{377}{General transport}.
+
+\textbf{An alternative for users of the fixed-line API.} Take $\varepsilon(f)=B(e,f)$. The equality $\varepsilon(H(x)e)=\mathbf1_L(x)$ and span induction give $\varepsilon(Sf)=c\,\sigma(\varepsilon(f))$. Since $a gL=gL$, $S u$ lies on the fixed line. Applying $\varepsilon$ to $S u=t u$ gives $t\alpha=c\,\sigma(\alpha)$ as above. The checked algebraic lemmas support both routes. The concrete Galois port draft in the archive illustrates this second route. \vacs{432}{Indicator coefficient}.
+\clearpage
+\subsection{Use the actual neighbour unitary in the seesaw}
+For the double-lift data let $D$ denote the splitting, $M$ its zero-term lattice, $e_{\rm in}$ the input vacuum and $e_0$ the vacuum of the smaller space. Put $v=\operatorname{zeroTermFin}(D)e_{\rm in}$. The source gives $v\in\mathcal S_{f,0}$, $v\ne0$, and $H(x)v=v$ for $x\in M$. Let $g$ be the supplied \texttt{latticeUnitary} and $L_0$ the standard lattice of the smaller space. The neighbour lattice is $gL_0$ by definition. The concrete integral matrix $B_0$ built for the double lift satisfies $B_0=ig+kc$, with $i$ the embedding and $k$ the isotropic frame. For $x\in L_0$, $B_0x$ is integral and represents the class $gx$. Hence $gL_0\subset M$. \edge{139}{Finite part}. \edge{354}{Nonzero zero term}. \edge{369}{Translation invariance}. \adm{279}{Lift decomposition}. \adm{329}{Integrality}.
+
+Apply the fixed-line theorem for \emph{this} $g$. It gives $v=C U_g e_0$ and $C\ne0$. Apply \eqref{eq:column} with the neighbour representatives supplied with $g$ to obtain
+\[
+       v=C\frac{\Delta_f(g)}{d}\sum_j H(r_j)e_0 .
+\]
+The existing \src{New/UpperBound/Seesaw/NeighbourLattice.lean\#L982}{membership} and \src{New/UpperBound/Seesaw/NeighbourLattice.lean\#L996}{unique-representative} results are precisely the hypotheses. The original conclusion asks for a nonzero scalar, so $C$ need not be evaluated. For a caller needing $M=gL_0$, the same integral matrix gives $w\in M\iff g^{-1}w\in L_0$ by the adjoint calculation in \edge{445}{\texttt{mem\_zeroTermLattice\_iff}}. This preserves the equality theorem directly.
+
+The old route first shows that \emph{every} admissible splitting has some unitary $g'$ for which $M=g'L_0$, proves the self-duality of $M$, and uses that duality to recognize the supplied neighbour lattice. Its universal result can remain an independently available theorem. The particular seesaw calculation needs only the displayed inclusion. The source-level patch in \texttt{ports/neighbour\_witness.patch} changes the two actual consumers and can be tried first, using the existing arbitrary-representative expansion. \adm{350}{Lattice equality consumer}. \adm{565}{Vacuum expansion consumer}.
+
+
+\textbf{A first port with a measurable consequence.} Applying the two-hunk patch removes both external calls to the arbitrary-splitting route. Its diff adds 20 lines and removes 10 in \texttt{AdmissibleEvaluation}. Six general declarations totaling 64 lines then lie outside this specialized argument. Thus preserving every general theorem lengthens that source file by ten lines while simplifying the proof's mathematical dependency chain. If a shorter proof distribution is the objective, the general declarations can form a separate extension. Keep the independent relative-index lemma used by the neighbour construction.
+
+\textbf{Order of integration.} The two-hunk change can be checked against the original code without waiting for the new column lemma. The next independent step is to install the representative-indexed version of \eqref{eq:column}, specializing to the original quotient for compatibility. The support corollary then serves sharpness, and the same lemma on the rescaled representatives serves Galois transport. This order gives a distinct theorem to check at each step.

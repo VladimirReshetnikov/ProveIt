@@ -286,15 +286,6 @@ lemma commonIsotropic_le_colSpan_frameImage_coe (γ : S.G E) :
     commonIsotropic γ ≤ colSpan (frameImage γ.val.val) :=
   (commonIsotropic_le_isotropicSpan_coe γ).trans (isotropicSpan_le_colSpan_frameImage γ.val.val)
 
-/-- The space `I_γ = A ∩ γ A` is the radical of `A⁺_γ = A⁺ + γ A⁺`, that is, the intersection of
-`A⁺_γ` with its orthogonal complement. -/
-theorem frameSum_inf_framePerp (γ : S.G E) : frameSum γ ⊓ framePerp γ = commonIsotropic γ := by
-  refine le_antisymm ?_ (le_inf ?_ (commonIsotropic_le_framePerp γ))
-  · rintro y ⟨h_sum, h_perp⟩
-    exact (form_self_eq_zero_iff_mem_commonIsotropic h_perp).1
-      (mem_framePerp_iff_orthogonal.1 h_perp y h_sum)
-  · exact le_sup_of_le_left (commonIsotropic_le_colSpan_frameImage_one γ)
-
 /-- A vector `p` on two copies of the middle coordinates lies in the kernel of
 `zRowBlockDiagonal (S.ratMiddle E)` (two copies of the `z`-row of the Gram matrix) if and only if
 both `z`-coordinates of `p` are `0`. -/
@@ -683,15 +674,6 @@ theorem HasCellRank.flagSpan_coe_sup_commonIsotropic {j : Fin (𝔰.ϱ + 2)}
     flagSpan γ j ⊔ commonIsotropic γ = isotropicSpan γ :=
   h_rank.normOnePairOccursFrom.flagSpan_coe_sup_commonIsotropic
     (h_rank.le_of_termDisc_eq_zero h_disc)
-
-/-- Let `E` contain a primitive root of unity of order `5040`, let `γ` agree, let
-`gr(γ) = S.termDisc γ` vanish and let `γ` have the cell rank `j`. Then `A_{≤j} = ⟨e_1, …, e_j⟩`
-meets `I_γ = A ∩ γ A` only in `0`. -/
-theorem CharsAgree.disjoint_flagSpan_one_commonIsotropic {j : Fin (𝔰.ϱ + 2)}
-    [HasPrimitiveRoot5040 E] (h_agree : S.CharsAgree γ) (h_disc : S.termDisc γ = 0)
-    (h_rank : S.HasCellRank j γ) : Disjoint (flagSpan 1 j) (commonIsotropic γ) :=
-  (h_agree.disjoint_flagSpan_one (h_rank.isLeast_normOnePairOccursFrom h_disc)).mono_right
-    (commonIsotropic_le_colSpan_frameImage_coe γ)
 
 /-- Let `E` contain a primitive root of unity of order `5040`, let `γ` agree, let
 `gr(γ) = S.termDisc γ` vanish and let `γ` have the cell rank `j`. Then

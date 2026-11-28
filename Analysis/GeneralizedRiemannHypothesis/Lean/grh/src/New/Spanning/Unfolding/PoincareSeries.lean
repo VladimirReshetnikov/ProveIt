@@ -453,18 +453,6 @@ theorem integral_mul_poincareSeries {e : GInf E ε → ℂ} {y : New.G E ε → 
   rw [integral_finsetSum _ fun a _ ↦ (integrable_mul_tsum_cutBessel a hy).const_mul (φ a)]
   simp only [integral_const_mul, integral_mul_tsum_cutBessel _ hy]
 
-/-- Unfolding, for admissible filling data S. Let y be a form on V of any type e (a bounded
-automorphic function). Then y times the Poincaré series of φ is integrable on Γ∖G, with integral ∑_a
-φ_a ∫_G y·`X.cutBessel a`.
-
-Known result: the unfolding of Poincaré series along a Bessel subgroup. -/
-theorem integrable_and_integral_mul_poincareSeries {e : GInf E ε → ℂ} {y : New.G E ε → ℂ}
-    (hy : V.IsForm e y) :
-    Integrable (fun g : New.G E ε ↦ y g * X.poincareSeries φ g) V.Γ.quotMeasure ∧
-    ∫ g : New.G E ε, y g * X.poincareSeries φ g ∂V.Γ.quotMeasure =
-      ∑ a : S.Classes × S.BesselCoord, φ a * ∫ g : New.G E ε, y g * X.cutBessel a g :=
-  ⟨integrable_mul_poincareSeries φ hy, integral_mul_poincareSeries φ hy⟩
-
 omit [S.IsAdmissible] [HasPrimitiveRoot5040 E] in
 /-- Right convolution over the real points with `typeKernel l ε` fixes each coordinate of the full
 Bessel function, read on G_∞ through `X.realHomeomorph`. -/

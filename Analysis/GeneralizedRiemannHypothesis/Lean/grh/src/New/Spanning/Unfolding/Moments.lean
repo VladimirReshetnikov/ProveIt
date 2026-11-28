@@ -331,40 +331,6 @@ lemma HasAmplitudeBlocks.adjoint_comp_rep_mul_right [HasPrimitiveRoot5040 E]
         simp only [LinearMap.comp_apply, h_col, map_sum, map_smul, sum_inner, inner_smul_left,
           LinearMap.adjoint_inner_left, hP s (c, i), Complex.star_def]
 
-/-- Let `S` be admissible filling data for a unitary group `G` over the CM field `E`, which contains
-a primitive `5040`-th root of unity, and let `Ḡ = S.ResidueGL` be the product of the general linear
-groups over the residue fields at the chosen places above the two level primes `p₀`, `p₁`. The
-source is the Euclidean space with coordinates `(c, i)`, where `c` is a class (a double coset of the
-definite unitary group `U(X₀)` for the level) and `i` is a coordinate of the Bessel function `W` at
-the infinite places. Let `ρ` be a unitary representation of `Ḡ` on `V` and `P` a linear map from the
-source to `V`. Suppose `HasAmplitudeBlocks`: the block `(c, c')` of `P_s = P* ρ(s) P` is the
-conjugate of `A(c, s, c') / ν`, where `ν = S.unipotentCovolume > 0` and `A(c, s, c')` is the sum,
-over the rational `γ` in `G` such that `h_c⁻¹ γ h_c'` is integral with reduction `s`, of an integral
-of `W(y) ⊗ W(γ⁻¹ y)^*` against cutoffs (`h_c` represents the class `c`). Let
-`r_ψ(s) = S.besselTranslate s` be the operator on the source with the same blocks, but summed only
-over the `γ` in the Bessel subgroup `besselS` (block unitriangular elements times `U(X₀)`), and let
-`R̄₀` be the image of that subgroup in `Ḡ`. Then `ρ(t) P = P r_ψ(t)` for `t` in `R̄₀`. -/
-lemma HasAmplitudeBlocks.rep_comp_eq_comp_besselTranslate [HasPrimitiveRoot5040 E]
-    (hP : S.HasAmplitudeBlocks ρ P)
-    (hρ : ∀ (s : S.ResidueGL) (x y : V), ⟪ρ s x, ρ s y⟫_ℂ = ⟪x, y⟫_ℂ) {t : S.ResidueGL}
-    (ht : t ∈ S.reducedImage besselS) :
-    ρ t ∘ₗ P = P ∘ₗ S.besselTranslate t := by
-  -- The difference `d` is orthogonal to all translates of the image of `P`, hence to itself.
-  ext1 φ
-  set d : V := ρ t (P φ) - P (S.besselTranslate t φ) with hd
-  have h_orth (s : S.ResidueGL) (φ' : EuclideanSpace ℂ (S.Classes × S.BesselCoord)) :
-      ⟪ρ s (P φ'), d⟫_ℂ = 0 := by
-    have h_apply : P.adjoint (ρ (s⁻¹ * t) (P φ)) =
-        P.adjoint (ρ s⁻¹ (P (S.besselTranslate t φ))) :=
-      LinearMap.congr_fun (hP.adjoint_comp_rep_mul_right s⁻¹ ht) φ
-    have h_zero : P.adjoint (ρ s⁻¹ d) = 0 := by
-      rw [hd, map_sub, map_sub, ← h_apply, map_mul, End.mul_apply, sub_self]
-    rw [← hρ s⁻¹, ρ.inv_self_apply, ← LinearMap.adjoint_inner_right, h_zero, inner_zero_right]
-  have h_self : ⟪d, d⟫_ℂ = 0 := by
-    calc ⟪d, d⟫_ℂ = ⟪ρ t (P φ), d⟫_ℂ - ⟪P (S.besselTranslate t φ), d⟫_ℂ := inner_sub_left ..
-      _ = 0 := by simpa [h_orth t φ] using h_orth 1 (S.besselTranslate t φ)
-  exact sub_eq_zero.1 (inner_self_eq_zero.1 h_self)
-
 /-- Equivariance on the left. Let `S` be admissible filling data for a unitary group `G` over the CM
 field `E`, which contains a primitive `5040`-th root of unity, and let `Ḡ = S.ResidueGL` be the
 product of the general linear groups over the residue fields at the chosen places above the two

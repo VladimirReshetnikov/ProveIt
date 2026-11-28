@@ -381,13 +381,6 @@ def branchRows (γ κ' : Φ → ℕ → ℕ) (τ : Φ) : Tableau (N τ) (rankAt 
     (fun _ : Fin (γ τ h) ↦ (newRowOrder ι 0 τ).symm ∘ Fin.castLE h.is_le')
     (fun _ : Fin (κ' τ h) ↦ (newRowOrder ι ⊤ τ).symm ∘ Fin.castLE h.is_le')
 
-omit [∀ τ : Φ, DecidableEq (n τ)] in
-/-- The branching vector is the product of the minors on the columns of `branchRows`. -/
-lemma branchVector_eq_prod_tableauPoly :
-    branchVector R ι γ κ' = ∏ τ : Φ, tableauPoly R (Sigma.mk τ) (branchRows ι γ κ' τ) := by
-  simp [branchVector, weylKernel_permArray_eq_prod_minor, branchRows, tableauPoly,
-    Fin.prod_univ_add, Finset.prod_mul_distrib]
-
 variable [DecidableEq Φ]
 
 /-- Let `B` be an integral matrix.

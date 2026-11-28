@@ -219,35 +219,6 @@ lemma Gauge.isCompact_hasMatrixSize {j : ℕ} (Γ : Gauge F) :
     IsCompact {y : T.G | Γ.HasMatrixSize j (y : Matrix 𝔰.BesselIndex 𝔰.BesselIndex A)} :=
   isClosedEmbedding_unitary_coe.isCompact_preimage (Γ.isCompact_ofSize _).matrix
 
-omit [IsHermitianUnit T.splitGram] in
-/-- Let `W` be a Bessel function of frequency `η`, so that `W (u * y) = χ(u) • W y` for `u` in the
-unipotent group 𝖴 = `T.besselU`, with `χ(u) = ψ (η * simpleRootSum u)`. For a left invariant measure
-`μ`, the orbital integral J(γ) = ∫ W(y) ⊗ W(γ⁻¹y)^* dμ(y) (`besselOrbitalIntegral μ W γ`) satisfies
-J(u⁻¹γu') = conj χ(u) · χ(u') · J(γ) for `u`, `u'` in 𝖴. -/
-theorem Place.IsBessel.besselOrbitalIntegral_besselU_mul {W : T.G → EuclideanSpace ℂ I} {η : Aˣ}
-    (hW : P.IsBessel W η) (μ : Measure T.G) [μ.IsMulLeftInvariant] {u u' : T.G}
-    (hu : u ∈ T.besselU) (hu' : u' ∈ T.besselU) (γ : T.G) :
-    besselOrbitalIntegral μ W (u⁻¹ * γ * u') =
-      (conj (P.ψ (η * simpleRootSum u)) * P.ψ (η * simpleRootSum u')) •
-        besselOrbitalIntegral μ W γ := by
-  let χ (v : T.G) : ℂ := P.ψ (η * simpleRootSum v)
-  have h_inv {v : T.G} (hv : v ∈ T.besselU) (y : T.G) : W (v⁻¹ * y) = conj (χ v) • W y := by
-    have h_law : W y = χ v • W (v⁻¹ * y) := by
-      rw [← hW.map_unipotent_mul v hv, mul_inv_cancel_left]
-    rw [h_law, smul_smul, RCLike.conj_mul, P.norm_psi, RCLike.ofReal_one, one_pow, one_smul]
-  ext ⟨i, i'⟩
-  simp only [besselOrbitalIntegral, PiLp.smul_apply, smul_eq_mul]
-  -- Substitute `u⁻¹ * y` for `y`.
-  calc ∫ y : T.G, W y i * conj (W ((u⁻¹ * γ * u')⁻¹ * y) i') ∂μ
-    _ = ∫ y : T.G, W (u⁻¹ * y) i * conj (W ((u⁻¹ * γ * u')⁻¹ * (u⁻¹ * y)) i') ∂μ :=
-      (integral_mul_left_eq_self _ u⁻¹).symm
-    _ = ∫ y : T.G, conj (χ u) * χ u' * (W y i * conj (W (γ⁻¹ * y) i')) ∂μ := by
-      refine integral_congr_ae (.of_forall fun y : T.G ↦ ?_)
-      have h_point : (u⁻¹ * γ * u')⁻¹ * (u⁻¹ * y) = u'⁻¹ * (γ⁻¹ * y) := by group
-      simp only [h_point, h_inv hu, h_inv hu', PiLp.smul_apply, smul_eq_mul, map_mul, conj_conj]
-      ring
-    _ = conj (χ u) * χ u' * ∫ y : T.G, W y i * conj (W (γ⁻¹ * y) i') ∂μ := integral_const_mul _ _
-
 /-- A cut Bessel function `W` vanishes off the points near at `j`, for every `j`: if `W x ≠ 0`, then
 `u x` lies in the box `F.boxSet` for some `u` in `partialUnitriangularGroup j`. -/
 theorem PlaceData.IsCut.isNear_of_ne_zero (hk : F.IsCut W) (h : W x ≠ 0) : F.IsNear j x := by

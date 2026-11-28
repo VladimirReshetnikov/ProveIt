@@ -1112,18 +1112,6 @@ lemma RealPlaceSizes.mem_gauge_ofSize_iff (hF : RealPlaceSizes 𝔰 ρ s b) (hρ
     {x : ℂ} : x ∈ (hF.gauge hρ).ofSize j ↔ ‖x‖ ≤ L ^ j :=
   Iff.rfl
 
-/-- At the place `ℂ`, let each of the points `y` and `γ⁻¹ y` be near at `l`: some element of the
-partly unitriangular group `partialUnitriangularGroup l` moves it into the box of operator norm at
-most `ρ`. Then the leading minors of order `j ≤ l` of `realFrameGram γ`, the matrix of the products
-`h(f_a, γ f_b)` of the `n` frame vectors `f = (e_0, …, e_(ϱ-1), z)`, have modulus at most
-`ρ ^ (9 n)`. -/
-theorem RealPlaceSizes.norm_leadingMinor_le_of_isNear (hF : RealPlaceSizes 𝔰 ρ s b) {l : ℕ}
-    {γ y : 𝔰.G₁} (hy : hF.complexData.IsNear l y) (hγy : hF.complexData.IsNear l (γ⁻¹ * y))
-    {j : Fin (𝔰.n + 1)} (hj : j.val ≤ l) :
-    ‖leadingMinor (realFrameGram γ) j‖ ≤ ρ ^ (9 * 𝔰.n) :=
-  (hF.mem_gauge_ofSize_iff le_rfl).1
-    ((hF.gauge le_rfl).leadingMinor_mem_ofSize_of_isNear hy hγy hj)
-
 /-- The products with a frame vector form a balanced set: a contraction of both lifts
 preserves their congruence and the bound on the sum of their squared lengths. -/
 lemma RealPlaceSizes.stableProducts_balanced (hF : RealPlaceSizes 𝔰 ρ s b)

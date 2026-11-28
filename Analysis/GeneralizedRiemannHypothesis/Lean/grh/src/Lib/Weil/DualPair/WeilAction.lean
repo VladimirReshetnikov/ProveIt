@@ -420,46 +420,6 @@ lemma vacuumFn_mulVec_of_mem_maxCompact {E : Type} [Field E] [CMType E]
   -- The finite vacuum depends only on membership in the lattice.
   rw [stdLattice.finVac, stdLattice.finVac, stdLattice.star_mulVec_dotProduct_mulVec, h_lattice]
 
-/-- The multiplier `Δ` of the Weil representation (`New.weilMultiplier`) is multiplicative for
-factors from the maximal compact subgroup: `Δ(k g k') = Δ(k) Δ(g) Δ(k')` for `k`, `k'` in it. -/
-lemma weilMultiplier_mul_of_mem_maxCompact {E : Type} [Field E] [CMType E] [WeilData E]
-    {k k' : G E s} (hk : k ∈ maxCompact E s) (g : G E s) (hk' : k' ∈ maxCompact E s) :
-    weilMultiplier (k * g * k') = weilMultiplier k * weilMultiplier g * weilMultiplier k' := by
-  obtain ⟨hk_real, hk_fin⟩ : (∀ w ∈ Set.univ, k.1 w ∈ maxCompactU s) ∧ k.2 ∈ stdLevel E n := hk
-  obtain ⟨hk'_real, hk'_fin⟩ := hk'
-  -- At an infinite place `k` and `k'` are block diagonal, so the negative minors multiply.
-  have h_real (w : NumberField.InfinitePlace E) : realMultiplier (k.1 w * g.1 w * k'.1 w) =
-      realMultiplier (k.1 w) * realMultiplier (g.1 w) * realMultiplier (k'.1 w) := by
-    have h_zero {x : USign s} (hx : x ∈ maxCompactU s) {i j : n} (hij : s i ≠ s j) :
-        x.val.val i j = 0 :=
-      mem_blockDiagAlg.1 (mem_maxCompactU.1 hx) i j hij
-    have h_left (y : Matrix n n ℂ) : principalMinor ((k.1 w).val.val * y) (s · = -1) =
-        principalMinor (k.1 w).val.val (s · = -1) * principalMinor y (s · = -1) :=
-      principalMinor_mul fun i j _ hi hj _ ↦
-        .inl (h_zero (hk_real w (Set.mem_univ w)) fun h_sign ↦ hj (h_sign.symm.trans hi))
-    have h_right (y : Matrix n n ℂ) : principalMinor (y * (k'.1 w).val.val) (s · = -1) =
-        principalMinor y (s · = -1) * principalMinor (k'.1 w).val.val (s · = -1) :=
-      principalMinor_mul fun _ j l _ hj hl ↦
-        .inr (h_zero (hk'_real w (Set.mem_univ w)) fun h_sign ↦ hj (h_sign.trans hl))
-    simp only [realMultiplier, Subgroup.coe_mul, Units.val_mul, h_left, h_right, map_mul]
-  -- The finite multiplier is bi-invariant under integral points and `1` on them.
-  have h_fin : finMultiplier (k.2 * g.2 * k'.2) = finMultiplier g.2 :=
-    glMultiplier_mul_of_mem g.2.val hk_fin hk'_fin
-  simp only [weilMultiplier, Prod.fst_mul, Prod.snd_mul, Pi.mul_apply, h_real, h_fin,
-    finMultiplier_eq_one_of_mem hk_fin, finMultiplier_eq_one_of_mem hk'_fin,
-    Finset.prod_mul_distrib]
-  ring
-
-/-- The maximal compact subgroup acts on data by substitution: for `k` in it, the coefficient
-`⟨ϱ(x) vac, ω(k) f⟩` is the multiplier of `k` times the coefficient `⟨ϱ(k⁻¹ x) vac, f⟩`. These
-coefficients are the values at `x` and `k⁻¹ x` of the functions underlying `ω(k) f` and `f`. -/
-lemma Space.dataInner_omega_of_mem_maxCompact {E : Type} [Field E] [CMType E] [WeilData E]
-    (V : Space E n s) {k : G E s} (hk : k ∈ maxCompact E s) (f : 𝒮 V) (x : n → 𝔸 E) :
-    V.dataInner (V.ϱ x V.vacElem) (V.ω k f) =
-      weilMultiplier k * V.dataInner (V.ϱ (k⁻¹.adeleMatrix *ᵥ x) V.vacElem) f := by
-  rw [← V.val_eq_dataInner_rho_vacElem, ← V.val_eq_dataInner_rho_vacElem]
-  exact weilRep_apply_of_vacuum_smul adelicAction k f (vacuumFn_mulVec_of_mem_maxCompact hk) x
-
 /-- Let `u = diag(γ, z)` be a block diagonal isometry of the form with signs `ε`, with `γ` on the
 positive and `z` on the negative coordinates. The real Weil representation of `u` acts on the Fock
 vector `polyVector ε P` of a polynomial `P` by `det z⁻¹` times the substitution
