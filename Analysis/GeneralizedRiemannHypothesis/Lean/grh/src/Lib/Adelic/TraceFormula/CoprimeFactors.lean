@@ -1,175 +1,24 @@
-import Lib.Adelic.TraceFormula.FibreIntegral
+import Lib.Adelic.TraceFormula.CompactLocalization
 import Lib.General.LinearAlgebra.Eigenvalues
+import Mathlib.Topology.MetricSpace.Ultra.Pi
+import Mathlib.Analysis.Normed.Group.Ultra
 
 /-!
 # Coprime factors
 
-Let `w` be a split place, `A, B` coprime non-units of `E_w[X]`, and `C` the set of elements of the
-finite adelic group `Gf E n` with characteristic polynomial `A B` at `w`. An invariant distribution
-`I` on `C` kills every test function `φ` that is cuspidal at `w` (`eq_zero_of_coprime_factors`).
-
-Let `H` be the block diagonal subgroup of `GL_n(E_w)` with blocks of sizes `deg A` and `deg B`, `N`
-the group of the unipotent matrices `1 + z` with `z` an upper right block, and `X ⊆ C` the set of
-the `y` whose component `y_w` is block diagonal, with `A, B` as characteristic polynomials of the
-blocks up to scalars. First `φ` is replaced by the mean of its conjugates under `GL_n(O_w)`.
-
-* Step 1, images. The projection onto the kernel of `A(y_w)` along the kernel of `B(y_w)` is a fixed
-  polynomial in `y_w` for `y ∈ C`. So `X` is a slice of `C` for `H` (`isSlice_blockLocus`), and test
-  functions `Ψ` on `GL_n(E_w) × X` can be integrated over the fibres of `(g, y) ↦ g y g⁻¹`.
-* Step 2. If the integrals of `Ψ (·, y)` vanish, then `I` kills the image of `Ψ`. This is
-  `IsInvariantDistribution.eq_zero_of_isImage`, proved for any slice.
-* Step 3, the choice of `Ψ`. Put `Ψ (g, y) = φ (g y g⁻¹)` for `g` in `U = GL_n(O_w) N` and `0`
-  otherwise. This is the restriction to `GL_n(E_w) × X` of a test function on `GL_n(E_w) × Gf E n`
-  (`exists_testFunction_eq_indicator`), its image is `φ` times the volume of `H ∩ GL_n(O_w)`
-  (`isImage_blockLocus_smul`), and its integrals over `GL_n(E_w)` vanish because the conjugates of
-  `y ∈ X` under `N` fill the coset `y N` (`integral_indicator_iwasawaSet_eq_zero`).
-
-Notions from other files:
-* `upperBlocks ε` is the set of the upper right blocks, the matrices `z` with `ε z = z` and
-  `z ε = 0`.
-* `radicalHom hε Y` is `1 + ε Y (1 - ε)`, an element of the unipotent radical that belongs to the
-  idempotent `ε`; `coordProjector T` is the projector on the coordinates in `T`.
-* `intGL n O` is `GL_n(O)`, and `localIntGL n w` is `GL_n(O_w)`. A `TestFunction` on a space is a
-  locally constant function to `ℂ` with compact support; `φ.1` is the function itself.
-* `IsSlice j H C X`, for a continuous homomorphism `j` of `Γ` into a group, says that
-  `(g, y) ↦ j g * y * (j g)⁻¹` takes `Γ × X` onto the closed set `C`, has local sections, and has
-  the orbits of `H` as fibres; `IsImage j ν X Ψ f` says that `f` is the integral of `Ψ` over the
-  fibres.
-
-## Relation to the literature
-
-Part of a known result: in a simple trace formula with a cuspidal test function the terms that are
-not elliptic vanish (Deligne and Kazhdan). The proof here is a descent of invariant distributions to
-the block diagonal subgroup.
+An invariant distribution supported on a characteristic polynomial with two coprime nonunit
+factors at a split place vanishes on tests cuspidal there. The polynomial projector selects
+a primary plane. The integral general linear group acts transitively on planes of this rank.
+On the coordinate fibre, a compact subgroup of the unipotent radical conjugates cuspidal
+translations on the support. Compact localization then extends the cancellation to all planes.
 -/
 
 open NumberField Polynomial Matrix Topology Filter Pointwise Multiplicative MeasureTheory
 
+noncomputable section
+
 namespace New
-
-/-! ### The block diagonal group and the radical of an idempotent -/
-
-section Levi
-
-variable {n k : Type} [Fintype n] [DecidableEq n] [CommRing k] {ε : Matrix n n k} {O : Subring k}
-
-variable (ε) in
-/-- The invertible matrices that commute with `ε`: for an idempotent `ε`, the block diagonal group
-of the decomposition into the image and the kernel of `ε`. -/
-def blockDiagonalGroup : Subgroup (GL n k) where
-  carrier := {h : GL n k | Commute h.1 ε}
-  one_mem' := Commute.one_left ε
-  mul_mem' ha hb := Commute.mul_left ha hb
-  inv_mem' ha := Commute.units_inv_left ha
-
-lemma mem_blockDiagonalGroup {h : GL n k} : h ∈ blockDiagonalGroup ε ↔ h.1 * ε = ε * h.1 := Iff.rfl
-
-/-- The radical of the idempotent `ε` consists of the `u` for which `u - 1` is an upper right
-block. -/
-lemma mem_range_radicalHom (hε : IsIdempotentElem ε) {u : GL n k} :
-    u ∈ (radicalHom hε).range ↔ u.1 - 1 ∈ upperBlocks ε := by
-  refine ⟨?_, fun hu ↦ ⟨ofAdd (u.1 - 1), Units.ext ?_⟩⟩
-  · rintro ⟨Y, rfl⟩
-    simpa [coe_radicalHom] using mul_mul_one_sub_mem_upperBlocks hε Y.toAdd
-  · rw [coe_radicalHom_of_mem hε hu, add_sub_cancel]
-
-/-- The block diagonal group of an idempotent `ε` normalises the radical of `ε`. -/
-lemma conj_mem_range_radicalHom (hε : IsIdempotentElem ε) {h u : GL n k}
-    (hh : h ∈ blockDiagonalGroup ε) (hu : u ∈ (radicalHom hε).range) :
-    h⁻¹ * u * h ∈ (radicalHom hε).range := by
-  have h_keeps {g : GL n k} (hg : g ∈ blockDiagonalGroup ε) : ε * (g.1 * ε) = g.1 * ε := by
-    rw [← mul_assoc, ← mem_blockDiagonalGroup.1 hg, mul_assoc, hε.eq]
-  have h_eq : (h⁻¹ * u * h).1 - 1 = h⁻¹.1 * (u.1 - 1) * h.1 := by simp [mul_sub, sub_mul]
-  rw [mem_range_radicalHom, h_eq]
-  exact mul_mem_upperBlocks_right (h_keeps hh)
-    (mul_mem_upperBlocks_left (h_keeps (inv_mem hh)) ((mem_range_radicalHom hε).1 hu))
-
-/-- For `h` block diagonal and `u` in the radical of the idempotent `ε`, the two diagonal blocks of
-`h u` add up to `h`. -/
-lemma diagonal_blocks_mul_radical (hε : IsIdempotentElem ε) {h u : GL n k}
-    (hh : h ∈ blockDiagonalGroup ε) (hu : u ∈ (radicalHom hε).range) :
-    ε * (h * u).1 * ε + (1 - ε) * (h * u).1 * (1 - ε) = h.1 := by
-  obtain ⟨h_left, h_right⟩ : ε * (u.1 - 1) = u.1 - 1 ∧ (u.1 - 1) * ε = 0 :=
-    (mem_range_radicalHom hε).1 hu
-  have h_comm : h.1 * ε = ε * h.1 := mem_blockDiagonalGroup.1 hh
-  have h_fix : u.1 * ε = ε := by linear_combination (norm := noncomm_ring) h_right
-  have h_first : ε * (h.1 * u.1) * ε = h.1 * ε := by
-    rw [mul_assoc, mul_assoc, h_fix, h_comm, ← mul_assoc, hε.eq]
-  have h_second : (1 - ε) * (h.1 * u.1) = h.1 * (1 - ε) := by
-    linear_combination (norm := noncomm_ring) h_comm * u.1 - h.1 * h_left
-  simp [h_first, h_second, mul_assoc h.1, hε.one_sub.eq, ← mul_add]
-
-/-- Let the idempotent `ε` have entries in the subring `O`. If `h u` lies in `GL_n(O)`, with `h`
-block diagonal and `u` in the radical, then `h` lies in `GL_n(O)`. -/
-lemma mem_intGL_of_mul_radical (hε : IsIdempotentElem ε) (hε_int : ε ∈ O.matrix) {h u : GL n k}
-    (hh : h ∈ blockDiagonalGroup ε) (hu : u ∈ (radicalHom hε).range)
-    (h_int : h * u ∈ intGL n O) : h ∈ intGL n O := by
-  have h_entries {g v : GL n k} (hg : g ∈ blockDiagonalGroup ε) (hv : v ∈ (radicalHom hε).range)
-      (hgv : (g * v).1 ∈ O.matrix) : g.1 ∈ O.matrix := by
-    have h_compl : 1 - ε ∈ O.matrix := sub_mem (one_mem _) hε_int
-    rw [← diagonal_blocks_mul_radical hε hg hv]
-    apply_rules [add_mem, mul_mem]
-  have h_inv : (h * u)⁻¹ = h⁻¹ * (h⁻¹⁻¹ * u⁻¹ * h⁻¹) := by group
-  obtain ⟨h_val, h_val_inv⟩ := mem_intGL.1 h_int
-  rw [h_inv] at h_val_inv
-  exact mem_intGL.2 ⟨h_entries hh hu h_val, h_entries (inv_mem hh)
-    (conj_mem_range_radicalHom hε (inv_mem hh) (inv_mem hu)) h_val_inv⟩
-
-/-- The set `GL_n(O) N`, with `N` the radical of the idempotent `ε`. -/
-def iwasawaSet (hε : IsIdempotentElem ε) (O : Subring k) : Set (GL n k) :=
-  (intGL n O : Set (GL n k)) * ((radicalHom hε).range : Set (GL n k))
-
-/-- The set `GL_n(O) N` is invariant under right translation by the radical `N`. -/
-lemma mul_radical_mem_iwasawaSet_iff (hε : IsIdempotentElem ε) {g m : GL n k}
-    (hm : m ∈ (radicalHom hε).range) : g * m ∈ iwasawaSet hε O ↔ g ∈ iwasawaSet hε O := by
-  constructor
-  · rintro ⟨a, ha, u, hu, h_eq⟩
-    exact ⟨a, ha, u * m⁻¹, mul_mem hu (inv_mem hm), by simp [← mul_assoc, h_eq]⟩
-  · rintro ⟨a, ha, u, hu, rfl⟩
-    exact ⟨a, ha, u * m, mul_mem hu hm, (mul_assoc a u m).symm⟩
-
-/-- Let the idempotent `ε` have entries in `O`, and let `N` be its radical. For `g` in `GL_n(O) N`
-and `h` block diagonal, `g h` lies in `GL_n(O) N` exactly if `h` lies in `GL_n(O)`. -/
-lemma mul_mem_iwasawaSet_iff (hε : IsIdempotentElem ε) (hε_int : ε ∈ O.matrix) {g h : GL n k}
-    (hg : g ∈ iwasawaSet hε O) (hh : h ∈ blockDiagonalGroup ε) :
-    g * h ∈ iwasawaSet hε O ↔ h ∈ intGL n O := by
-  obtain ⟨a, ha, u, hu, rfl⟩ := hg
-  have hu_conj : h⁻¹ * u * h ∈ (radicalHom hε).range := conj_mem_range_radicalHom hε hh hu
-  refine ⟨?_, fun h_int ↦ ⟨a * h, mul_mem ha h_int, h⁻¹ * u * h, hu_conj, by group⟩⟩
-  rintro ⟨a', ha', u', hu', h_eq⟩
-  have h_quot : h * (h⁻¹ * u * h * u'⁻¹) = a⁻¹ * a' := by
-    rw [eq_mul_inv_of_mul_eq h_eq]
-    group
-  refine mem_intGL_of_mul_radical hε hε_int hh (mul_mem hu_conj (inv_mem hu')) ?_
-  simpa only [h_quot] using mul_mem (inv_mem ha) ha'
-
-/-- If `e` is a projection onto the image of the idempotent `ε`, then the element `1 + (ε - e)` of
-the radical conjugates `ε` to `e`. -/
-lemma semiconjBy_radicalHom_sub (hε : IsIdempotentElem ε) {e : Matrix n n k}
-    (h_range : ε * e = e) (h_fix : e * ε = ε) :
-    SemiconjBy (radicalHom hε (ofAdd (ε - e))).1 ε e := by
-  have h_mem : ε - e ∈ upperBlocks ε :=
-    ⟨by rw [mul_sub, hε.eq, h_range], by rw [sub_mul, hε.eq, h_fix, sub_self]⟩
-  have h_idem : e * e = e := by rw [← h_range, mul_assoc, ← mul_assoc e, h_fix, ← mul_assoc, hε.eq]
-  rw [SemiconjBy, coe_radicalHom_mul_idempotent, coe_radicalHom_of_mem hε h_mem, mul_add, mul_sub,
-    h_fix,
-    h_idem, mul_one, add_sub_cancel]
-
-/-- An element `u` of the radical is recovered from the idempotent `e = u ε u⁻¹` as
-`1 + (ε - e)`. -/
-lemma radicalHom_sub_eq (hε : IsIdempotentElem ε) {u : GL n k} (hu : u ∈ (radicalHom hε).range)
-    {e : Matrix n n k} (he : SemiconjBy u.1 ε e) : radicalHom hε (ofAdd (ε - e)) = u := by
-  obtain ⟨h_left, h_right⟩ : ε * (u.1 - 1) = u.1 - 1 ∧ (u.1 - 1) * ε = 0 :=
-    (mem_range_radicalHom hε).1 hu
-  have h_fix : u.1 * ε = ε := by linear_combination (norm := noncomm_ring) h_right
-  have h_sq : (u.1 - 1) * (u.1 - 1) = 0 := mul_eq_zero_of_mem_upperBlocks ⟨h_left, h_right⟩ h_left
-  have h_sub : ε - e = u.1 - 1 := u.isUnit.mul_right_cancel <| by
-    linear_combination (norm := noncomm_ring) he.eq - h_fix + h_left - h_sq
-  exact Units.ext (by rw [h_sub, coe_radicalHom_of_mem hε ⟨h_left, h_right⟩, add_sub_cancel])
-
-end Levi
-
-/-! ### The Iwasawa decomposition and the projection of a coprime factorisation -/
+/-! ### Primary projectors and integral orbits -/
 
 section ColumnSpace
 
@@ -206,26 +55,26 @@ lemma columnSpace_coordProjector_map (T : Finset n) (σ : Equiv.Perm n) :
       simp [coordProjector, permMatrixHom, PEquiv.toMatrix_apply, Equiv.Perm.inv_def, *]
   exact columnSpace_eq_smul (permGL σ) (permGL σ) h_comm
 
+/-- Two idempotents have the same image exactly when each fixes the image of the other. -/
+private lemma columnSpace_eq_iff_products (ha : IsIdempotentElem a)
+    (hb : IsIdempotentElem b) : columnSpace a = columnSpace b ↔ b * a = a ∧ a * b = b := by
+  refine ⟨fun h ↦ ⟨mul_eq_of_columnSpace_eq hb h, mul_eq_of_columnSpace_eq ha h.symm⟩, ?_⟩
+  rintro ⟨hba, hab⟩
+  apply Set.Subset.antisymm
+  · rintro _ ⟨x, rfl⟩; exact ⟨a * x, by simp only [← mul_assoc, hba]⟩
+  · rintro _ ⟨x, rfl⟩; exact ⟨b * x, by simp only [← mul_assoc, hab]⟩
+
+/-- The unipotent radical of an idempotent fixes its image. -/
+lemma columnSpace_radical_fixed {ε : Matrix n n k} (hε : IsIdempotentElem ε) {h : GL n k}
+    (hh : h ∈ (radicalHom hε).range) : h • columnSpace ε = columnSpace ε := by
+  obtain ⟨Z, rfl⟩ := hh
+  exact (columnSpace_eq_smul (radicalHom hε Z) 1 (by simp [coe_radicalHom_mul_idempotent])).symm
+
 end ColumnSpace
 
 section Projector
 
 variable {n F : Type} [Fintype n] [DecidableEq n] [Field F]
-
-/-- In characteristic zero an element of the radical of `ε` is conjugate to its square, by the
-matrix `1 + ε`, which is `2` on the image of `ε` and `1` on its kernel. -/
-lemma isConj_mul_self_of_mem_range_radicalHom [CharZero F] {ε : Matrix n n F}
-    (hε : IsIdempotentElem ε) {m : GL n F} (hm : m ∈ (radicalHom hε).range) : IsConj m (m * m) := by
-  have h_inv : (1 + ε) * (1 - (2⁻¹ : F) • ε) = 1 := by
-    simp [mul_sub, add_mul, hε.eq, ← two_smul F, smul_smul]
-  obtain ⟨h_left, h_right⟩ : ε * (m.1 - 1) = m.1 - 1 ∧ (m.1 - 1) * ε = 0 :=
-    (mem_range_radicalHom hε).1 hm
-  have h_sq : (m.1 - 1) * (m.1 - 1) = 0 := mul_eq_zero_of_mem_upperBlocks ⟨h_left, h_right⟩ h_left
-  -- With `m = 1 + z`, both sides equal `1 + ε + 2 z`.
-  have h_semiconj : (1 + ε) * m.1 = m.1 * m.1 * (1 + ε) := by
-    linear_combination (norm := noncomm_ring) h_left - h_sq - (m.1 + 1) * h_right
-  exact isConj_iff.2 ⟨⟨1 + ε, 1 - (2⁻¹ : F) • ε, h_inv, mul_eq_one_comm.1 h_inv⟩,
-    mul_inv_eq_iff_eq_mul.2 (Units.ext h_semiconj)⟩
 
 /-- The image of a diagonal matrix is the coordinate subspace of its non-zero entries. -/
 lemma columnSpace_diagonal {d : n → F} {T : Finset n} (hT : ∀ i : n, i ∈ T ↔ d i ≠ 0) :
@@ -265,44 +114,6 @@ lemma exists_columnSpace_eq_smul_coordProjector {O : Subring F} (hO : IsValuatio
 lemma rank_coordProjector (T : Finset n) : (coordProjector T : Matrix n n F).rank = T.card := by
   classical
   simp [coordProjector, rank_diagonal]
-
-/-- **Iwasawa decomposition, for idempotents.** Let `O` be a subring of `F` with `IsValuationPair O`
-(for instance a valuation subring). An idempotent `e` of rank `|T|` is `g ε g⁻¹`, with `ε` the
-coordinate projector of `T`, for some `g` in `GL_n(O) N`, where `N` is the radical of `ε`. -/
-lemma exists_mem_iwasawaSet_semiconjBy {O : Subring F} (hO : IsValuationPair O) {e : Matrix n n F}
-    (he : IsIdempotentElem e) {T : Finset n} (hT : T.card = e.rank) :
-    ∃ g ∈ iwasawaSet (isIdempotentElem_coordProjector T) O,
-      SemiconjBy g.1 (coordProjector T) e := by
-  -- An integral `a` matches the images; then `a⁻¹ e a` projects onto the coordinate subspace.
-  obtain ⟨a, ha, h_col⟩ := exists_columnSpace_eq_smul_coordProjector hO e hT
-  set e' : Matrix n n F := a⁻¹.1 * e * a.1 with he'
-  have h_semiconj : SemiconjBy a.1 e' e := by simp [SemiconjBy, he', mul_assoc]
-  have h_idem : IsIdempotentElem e' := by
-    simp [IsIdempotentElem, he', mul_assoc, ← mul_assoc e, he.eq]
-  have h_col' : columnSpace e' = columnSpace (coordProjector T) := by
-    rw [columnSpace_eq_smul a⁻¹ a⁻¹ h_semiconj.units_inv_symm_left.eq.symm, h_col, inv_smul_smul]
-  refine ⟨a * radicalHom (isIdempotentElem_coordProjector T) (ofAdd (coordProjector T - e')),
-    Set.mul_mem_mul ha ⟨_, rfl⟩, h_semiconj.mul_left ?_⟩
-  exact semiconjBy_radicalHom_sub _ (mul_eq_of_columnSpace_eq (isIdempotentElem_coordProjector T)
-    h_col')
-    (mul_eq_of_columnSpace_eq h_idem h_col'.symm)
-
-/-- **Iwasawa decomposition.** Let `O` be a subring of `F` with `IsValuationPair O` (for instance a
-valuation subring). Every invertible matrix lies in `GL_n(O) N H`, with `N` the radical and `H` the
-block diagonal group of the coordinate projector of `T`. -/
-lemma exists_mul_mem_iwasawaSet {O : Subring F} (hO : IsValuationPair O) (T : Finset n)
-    (g : GL n F) : ∃ h ∈ blockDiagonalGroup (coordProjector T),
-      g * h ∈ iwasawaSet (isIdempotentElem_coordProjector T) O := by
-  set e : Matrix n n F := g.1 * coordProjector T * g⁻¹.1 with he
-  have h_semiconj : SemiconjBy g.1 (coordProjector T) e := by simp [SemiconjBy, he]
-  have h_idem : IsIdempotentElem e := by
-    simp [IsIdempotentElem, he, mul_assoc, ← mul_assoc (coordProjector T),
-      (isIdempotentElem_coordProjector T).eq]
-  have h_rank : T.card = e.rank := by
-    rw [he, rank_mul_eq_left_of_isUnit_det _ _ (isUnits_det_units g⁻¹),
-      rank_mul_eq_right_of_isUnit_det _ _ (isUnits_det_units g), rank_coordProjector]
-  obtain ⟨u, hu, hu_semiconj⟩ := exists_mem_iwasawaSet_semiconjBy hO h_idem h_rank
-  exact ⟨g⁻¹ * u, h_semiconj.units_inv_symm_left.mul_left hu_semiconj, by simpa using hu⟩
 
 variable {A B u v : F[X]} {y : Matrix n n F}
 
@@ -359,8 +170,6 @@ lemma exists_finset_card_eq_natDegree (hA : ¬IsUnit A) (hB : ¬IsUnit B) (hy : 
 
 end Projector
 
-/-! ### Step 1: the block diagonal elements form a slice -/
-
 section Topology
 
 variable {n F : Type} [Fintype n] [DecidableEq n]
@@ -411,6 +220,26 @@ lemma eventually_exists_semiconjBy_of_isIdempotentElem [CompleteSpace F] {Y : Ty
 
 end Topology
 
+/-! ### Compact conjugators at the split place -/
+
+section
+open Matrix Multiplicative Set Metric
+variable {E n : Type} [Field E] [NumberField E] [Fintype n] [DecidableEq n] (w : FinPlace E)
+
+lemma exists_compact_radical_container {ε : Matrix n n (LocField w)} (hε : IsIdempotentElem ε)
+    {S : Set (n → n → LocField w)} (hS : IsCompact S) :
+    ∃ H : Subgroup (GL n (LocField w)), IsCompact (H : Set (GL n (LocField w))) ∧ H ≤ (radicalHom hε).range ∧
+      ∀ A ∈ S, radicalHom hε (ofAdd A) ∈ H := by
+  obtain ⟨R, hR, hball⟩ := hS.isBounded.subset_closedBall_lt 0 0
+  let D := (IsUltrametricDist.closedBall_openAddSubgroup (n → n → LocField w) hR).toAddSubgroup
+  let H := D.toSubgroup.map (radicalHom hε)
+  refine ⟨H, ?_, Subgroup.map_le_range _ _, fun A hA ↦ ⟨ofAdd A, hball hA, rfl⟩⟩
+  change IsCompact ((fun A : n → n → LocField w ↦ radicalHom hε (ofAdd A)) ''
+    Metric.closedBall (0 : n → n → LocField w) R)
+  exact (isCompact_closedBall (0 : n → n → LocField w) R).image ((continuous_radicalHom hε).comp continuous_ofAdd)
+
+end
+
 section Place
 
 variable {E n : Type} [Field E] [NumberField E] [IsCMField E] [Fintype n] [DecidableEq n]
@@ -454,14 +283,6 @@ lemma mem_charpolyLocus {P : (LocField w)[X]} {y : Gf E n} :
     y ∈ charpolyLocus n P ↔ (y.atPlace w : Matrix n n (LocField w)).charpoly = P :=
   Iff.rfl
 
-variable (n) in
-/-- The elements `y` with characteristic polynomial `P` at `w` and `p(y_w) = ε`. If `p(y_w)` is the
-projection that belongs to a coprime factorisation of `P` and `ε` is a coordinate projector, these
-are the `y` for which `y_w` is block diagonal and the two blocks have the two factors as their
-characteristic polynomials, up to scalars. -/
-def blockLocus (P p : (LocField w)[X]) (ε : Matrix n n (LocField w)) : Set (Gf E n) :=
-  {y ∈ charpolyLocus n P | aeval (y.atPlace w).1 p = ε}
-
 /-- For `g` embedded at `w` and a polynomial `p`, the matrix `g` conjugates `p((g⁻¹ x g)_w)` to
 `p(x_w)`. -/
 lemma semiconjBy_aeval_atPlace_conj (g : GL n (LocField w)) (x : Gf E n) (p : (LocField w)[X]) :
@@ -469,279 +290,127 @@ lemma semiconjBy_aeval_atPlace_conj (g : GL n (LocField w)) (x : Gf E n) (p : (L
       (aeval (x.atPlace w).1 p) :=
   aeval_semiconj (by simp [atPlace_ofSplitPlace, ← mul_assoc]) p
 
-/-- The conjugate `g⁻¹ x g` has characteristic polynomial `P` and `p`-value `ε` at `w` exactly if
-`x` has characteristic polynomial `P` at `w` and `p(x_w) = g ε g⁻¹`. -/
-lemma conj_mem_blockLocus_iff {P p : (LocField w)[X]} {ε : Matrix n n (LocField w)}
-    {g : GL n (LocField w)} {x : Gf E n} :
-    (ofSplitPlace hw g)⁻¹ * x * ofSplitPlace hw g ∈ blockLocus n P p ε ↔
-      x ∈ charpolyLocus n P ∧ SemiconjBy g.1 ε (aeval (x.atPlace w).1 p) := by
-  refine and_congr ?_ ?_
-  · simp [mem_charpolyLocus, atPlace_ofSplitPlace, charpoly_units_conj']
-  · rw [SemiconjBy, ← (semiconjBy_aeval_atPlace_conj hw g x p).eq, Units.mul_right_inj, eq_comm]
-
 lemma continuous_aeval_atPlace (p : (LocField w)[X]) :
     Continuous fun y : Gf E n ↦ aeval (y.atPlace w).1 p :=
   p.continuous_aeval.comp (Units.continuous_val.comp (Gf.continuous_atPlace w))
 
-variable {A B u v : (LocField w)[X]}
+local notation "M" => Matrix n n (LocField w)
+local notation "L" => GL n (LocField w)
 
-/-- Let `u A + v B = 1` and `|T| = deg A`. The projection onto the kernel of `A(y_w)` is the fixed
-polynomial `v B` in `y_w`, so the block diagonal elements form a slice of the set of elements with
-characteristic polynomial `A B`, for the block diagonal group. -/
-lemma isSlice_blockLocus (huv : u * A + v * B = 1) {T : Finset n} (hT : T.card = A.natDegree) :
-    IsSlice (atSplitContinuous hw) (blockDiagonalGroup (coordProjector T)) (charpolyLocus n (A * B))
-      (blockLocus n (A * B) (v * B) (coordProjector T)) where
-  isClosed_subgroup := isClosed_eq (by fun_prop) (by fun_prop)
-  isClosed := (isClosed_setOf_charpoly_eq (A * B)).preimage
-    (Units.continuous_val.comp (Gf.continuous_atPlace w))
-  mem_iff x := by
-    refine ⟨fun hx ↦ ?_, fun ⟨g, hg⟩ ↦ ((conj_mem_blockLocus_iff hw).1 hg).1⟩
-    obtain ⟨g, -, hg⟩ := exists_mem_iwasawaSet_semiconjBy
-      (isValuationPair_valuationSubring (LocInt w)) (isIdempotentElem_aeval_of_charpoly_eq huv hx)
-      (hT.trans (rank_aeval_eq_natDegree huv hx).symm)
-    exact ⟨g, (conj_mem_blockLocus_iff hw).2 ⟨hx, hg⟩⟩
-  conj_mem_iff y hy g := by
-    rw [atSplitContinuous_apply, conj_mem_blockLocus_iff, hy.2, and_iff_right hy.1,
-      mem_blockDiagonalGroup, SemiconjBy]
-  eventually_exists_conj_mem O hO y hy := by
-    have h_lim : Tendsto (fun x : Gf E n ↦ aeval (x.atPlace w).1 (v * B))
-        (𝓝[charpolyLocus n (A * B)] y) (𝓝 (coordProjector T)) :=
-      (continuous_aeval_atPlace (v * B)).continuousWithinAt.tendsto.mono_right (by rw [hy.2])
-    have h_idem : ∀ᶠ x : Gf E n in 𝓝[charpolyLocus n (A * B)] y,
-        IsIdempotentElem (aeval (x.atPlace w).1 (v * B)) :=
-      eventually_mem_nhdsWithin.mono fun x hx ↦ isIdempotentElem_aeval_of_charpoly_eq huv hx
-    filter_upwards [eventually_mem_nhdsWithin, eventually_exists_semiconjBy_of_isIdempotentElem
-      h_lim (isIdempotentElem_coordProjector T) h_idem hO] with x hx ⟨g, hg, hg_semiconj⟩
-    exact ⟨g, hg, (conj_mem_blockLocus_iff hw).2 ⟨hx, hg_semiconj⟩⟩
+open Set
 
-/-! ### Step 3: the choice of the function `Ψ` -/
+/-- Conjugation carries the primary plane by the inverse group action. -/
+lemma primary_plane_conj (p : (LocField w)[X]) (k : L) (y : Gf E n) :
+    columnSpace (aeval ((((ofSplitPlace hw k)⁻¹ * y * ofSplitPlace hw k).atPlace w).1) p) =
+      k⁻¹ • columnSpace (aeval (y.atPlace w).1 p) := by
+  apply columnSpace_eq_smul k⁻¹ k⁻¹
+  have h := (semiconjBy_aeval_atPlace_conj hw k y p).eq
+  apply (Units.mul_right_inj k).mp
+  simpa [mul_assoc] using congrArg (· * (↑k⁻¹ : M)) h
 
-/-- For a compact open subset `V` of `GL_n(E_w)`, the function `(g, y) ↦ φ (g y g⁻¹)` on
-`V × Gf E n`, extended by zero, is a test function. -/
-lemma exists_testFunction_eq_indicator_of_isCompact {V : Set (GL n (LocField w))}
-    (hV_open : IsOpen V) (hV_compact : IsCompact V) (φ : TestFunction (Gf E n)) :
-    ∃ Ψ : TestFunction (GL n (LocField w) × Gf E n), ∀ (g : GL n (LocField w)) (y : Gf E n),
-      Ψ.1 (g, y) = V.indicator 1 g * φ.1 (ofSplitPlace hw g * y * (ofSplitPlace hw g)⁻¹) := by
-  obtain ⟨hφ_const, hφ_compact, -⟩ := φ.2
-  have h_cont : Continuous (ofSplitPlace (n := n) hw) := continuous_ofSplitPlace hw
-  have hV_const : IsLocallyConstant (V.indicator (1 : GL n (LocField w) → ℂ)) :=
-    (LocallyConstant.indicator 1 ⟨hV_compact.isClosed, hV_open⟩).isLocallyConstant
-  have h_shear : Continuous fun z : GL n (LocField w) × Gf E n ↦
-      (z.1, (ofSplitPlace hw z.1)⁻¹ * z.2 * ofSplitPlace hw z.1) := by fun_prop
-  refine ⟨⟨fun z ↦ V.indicator 1 z.1 * φ.1 (ofSplitPlace hw z.1 * z.2 * (ofSplitPlace hw z.1)⁻¹),
-    (hV_const.comp_continuous continuous_fst).mul (hφ_const.comp_continuous (by fun_prop)),
-    .of_support_subset_isCompact ((hV_compact.prod hφ_compact).image h_shear) fun z hz ↦ ?_,
-    Set.subset_univ _⟩, fun _ _ ↦ rfl⟩
-  exact ⟨(z.1, ofSplitPlace hw z.1 * z.2 * (ofSplitPlace hw z.1)⁻¹),
-    ⟨Set.mem_of_indicator_ne_zero (left_ne_zero_of_mul hz),
-      subset_tsupport _ (right_ne_zero_of_mul hz)⟩, by simp [mul_assoc]⟩
+/-- One compact radical subgroup suffices for all cuspidal witnesses on the base fibre. -/
+lemma exists_primary_fibre_mean {ε : M} (hε : IsIdempotentElem ε)
+    {A B u v : (LocField w)[X]} (huv : u * A + v * B = 1) {ι : Type} [Fintype ι] [Nonempty ι]
+    (κ : ι → Multiplicative M) (f : TestFunction (Gf E n))
+    (hc : ∀ x, ∑ i, f.1 (x * ofSplitPlace hw (radicalHom hε (κ i))) = 0) :
+    ∃ H : Subgroup L, ∃ _hH : CompactSpace H, H ≤ (radicalHom hε).range ∧
+      ∀ y ∈ charpolyLocus n (A * B),
+        columnSpace (aeval (y.atPlace w).1 (v * B)) = columnSpace ε →
+        (compactMean (conjugate (atSplitContinuous hw)) H f).1 y = 0 := by
+  let p := v * B
+  let r (i : ι) := radicalHom hε (κ i)
+  let D (i : ι) (y : Gf E n) := aeval ((y.atPlace w).1 * (r i).1) p - aeval (y.atPlace w).1 p
+  have hD (i : ι) : Continuous (D i) :=
+    (p.continuous_aeval.comp ((Units.continuous_val.comp (Gf.continuous_atPlace w)).mul
+      continuous_const)).sub (continuous_aeval_atPlace p)
+  let S : Set M := ⋃ i, D i '' tsupport f.1
+  have hS : IsCompact S := isCompact_iUnion fun i ↦ (New.TestFunction.hasCompactSupport f).isCompact.image (hD i)
+  obtain ⟨H, hH, hRad, hContains⟩ := exists_compact_radical_container w hε (S := S) hS
+  let : CompactSpace H := isCompact_iff_compactSpace.1 hH
+  refine ⟨H, inferInstance, hRad, fun y hy hplane ↦ ?_⟩
+  let Y : Set (Gf E n) := {x | x ∈ charpolyLocus n (A * B) ∧
+    columnSpace (aeval (x.atPlace w).1 p) = columnSpace ε}
+  apply compactMean_zero_on_cuspidal_fibre (atSplitContinuous hw) (Y := Y) (r := r)
+    (f := f) (H := H) _ hc _ _ ⟨hy, hplane⟩
+  · intro h hh i
+    obtain ⟨Z, rfl⟩ := hRad hh
+    exact (Commute.all Z (κ i)).map (radicalHom hε)
+  · rintro h hh x ⟨hpoly, hplane⟩
+    refine ⟨?_, ?_⟩
+    · simpa [mem_charpolyLocus, atSplitContinuous_apply, atPlace_ofSplitPlace, charpoly_units_conj'] using hpoly
+    · rw [atSplitContinuous_apply, primary_plane_conj hw, hplane]
+      exact columnSpace_radical_fixed hε (hRad (inv_mem hh))
+  · rintro x ⟨hpoly, hplane⟩ hfx i
+    let g : L := x.atPlace w
+    change columnSpace (aeval g.1 p) = columnSpace ε at hplane
+    have he : IsIdempotentElem (aeval g.1 p) := isIdempotentElem_aeval_of_charpoly_eq huv hpoly
+    have hd := hContains (D i x) (mem_iUnion.2 ⟨i, x, subset_tsupport _ hfx, rfl⟩)
+    refine ⟨_, hd, ofSplitPlace_conj_eq_mul hw ?_⟩
+    exact semiconjBy_radicalHom_aeval_sub (g := g) (x := g * r i) (p := p) hε
+      (mul_eq_of_columnSpace_eq hε hplane) (mul_eq_of_columnSpace_eq he hplane.symm)
+      1 (κ i) (by rw [map_one, one_mul])
 
-/-- Let `w` be a split finite place of the CM field `E`, let `ε` be an idempotent matrix over `E_w`,
-and let `iwasawaSet hε O_w` be the set `GL_n(O_w) N`, with `N` the unipotent radical of the
-parabolic subgroup of `GL_n(E_w)` attached to `ε`. Suppose the test function `φ` on `G_f` is
-invariant under conjugation by the images `ofSplitPlace hw k` of all `k ∈ GL_n(O_w)`. Then there is
-a test function `Ψ` on `GL_n(E_w) × G_f` such that, for every `y` whose component `y_w` satisfies
-`p(y_w) = ε`, `Ψ (g, y) = φ (g y g⁻¹)` when `g ∈ GL_n(O_w) N` and `Ψ (g, y) = 0` otherwise (with `g`
-acting through `ofSplitPlace hw`). -/
-lemma exists_testFunction_eq_indicator {ε : Matrix n n (LocField w)} (hε : IsIdempotentElem ε)
-    (p : (LocField w)[X]) {φ : TestFunction (Gf E n)}
-    (h_inv : ∀ k ∈ localIntGL n w, ∀ x : Gf E n,
-      φ.1 (ofSplitPlace hw k * x * (ofSplitPlace hw k)⁻¹) = φ.1 x) :
-    ∃ Ψ : TestFunction (GL n (LocField w) × Gf E n), ∀ y : Gf E n, aeval (y.atPlace w).1 p = ε →
-      ∀ g : GL n (LocField w), Ψ.1 (g, y) = (iwasawaSet hε (LocInt w).toSubring).indicator
-        (fun g : GL n (LocField w) ↦ φ.1 (ofSplitPlace hw g * y * (ofSplitPlace hw g)⁻¹)) g := by
-  -- If `g = k r` with `r ∈ N` and `x = r y r⁻¹` lies in the support of `φ`, then `r = ρ x` for a
-  -- continuous `ρ`, so `g` lies in a fixed compact open set `V`.
-  let ρ (x : Gf E n) : GL n (LocField w) := radicalHom hε (ofAdd (ε - aeval (x.atPlace w).1 p))
-  have hρ : Continuous ρ := (continuous_radicalHom hε).comp
-    (continuous_ofAdd.comp (continuous_const.sub (continuous_aeval_atPlace p)))
-  obtain ⟨-, hφ_compact, -⟩ := φ.2
-  let V : Set (GL n (LocField w)) := (localIntGL n w : Set (GL n (LocField w))) * ρ '' tsupport φ.1
-  obtain ⟨Ψ, hΨ⟩ := exists_testFunction_eq_indicator_of_isCompact hw (V := V)
-    (isOpen_localIntGL w).mul_right ((isCompact_localIntGL w).mul (hφ_compact.isCompact.image hρ)) φ
-  refine ⟨Ψ, fun y hy g ↦ ?_⟩
-  rw [hΨ]
-  by_cases h_zero : φ.1 (ofSplitPlace hw g * y * (ofSplitPlace hw g)⁻¹) = 0
-  · rw [h_zero, mul_zero, Set.indicator_apply_eq_zero.2]
-    exact fun _ ↦ h_zero
-  by_cases hg : g ∈ iwasawaSet hε (LocInt w).toSubring
-  · obtain ⟨k, hk, r, hr, rfl⟩ := hg
-    set x : Gf E n := ofSplitPlace hw r * y * (ofSplitPlace hw r)⁻¹ with hx
-    have hx_supp : φ.1 x ≠ 0 := by
-      rw [← h_inv k hk x]
-      simpa [hx, mul_assoc] using h_zero
-    have h_semiconj : SemiconjBy r.1 ε (aeval (x.atPlace w).1 p) := by
-      simpa [hx, mul_assoc, hy] using semiconjBy_aeval_atPlace_conj hw r x p
-    have h_mem : k * r ∈ V :=
-      Set.mul_mem_mul hk ⟨x, subset_tsupport _ hx_supp, radicalHom_sub_eq hε hr h_semiconj⟩
-    rw [Set.indicator_of_mem h_mem, Set.indicator_of_mem (s := iwasawaSet hε _)
-      (Set.mul_mem_mul hk hr), Pi.one_apply, one_mul]
-  · have h_subset : V ⊆ iwasawaSet hε (LocInt w).toSubring :=
-      Set.mul_subset_mul_left (Set.image_subset_iff.2 fun x _ ↦ ⟨_, rfl⟩)
-    simp [hg, Set.notMem_subset h_subset hg]
+/-- A compact set away from the base fibre misses a radical-stable patch with open stabilizer. -/
+lemma primary_patch (hw : w.IsSplit) {ε : M} (hε : IsIdempotentElem ε) {A B u v : (LocField w)[X]}
+    (huv : u * A + v * B = 1) {H : Subgroup L} (hH : IsCompact (H : Set L)) (hRad : H ≤ (radicalHom hε).range)
+    {D : Set (Gf E n)} (hD : IsCompact D) (hpoly : D ⊆ charpolyLocus n (A * B))
+    (hbase : ∀ y ∈ D, columnSpace (aeval (y.atPlace w).1 (v * B)) ≠ columnSpace ε) :
+    ∃ U : Set (Set M), columnSpace ε ∈ U ∧ H ≤ MulAction.stabilizer L U ∧
+      IsOpen (MulAction.stabilizer L U : Set L) ∧
+      ∀ y ∈ D, columnSpace (aeval (y.atPlace w).1 (v * B)) ∉ U := by
+  let e (y : Gf E n) := aeval (y.atPlace w).1 (v * B)
+  let b (k : L) := k.1 * ε * (k⁻¹).1
+  have hb (k : L) : IsIdempotentElem (b k) := by
+    show (k.1 * ε * (k⁻¹).1) * (k.1 * ε * (k⁻¹).1) = _
+    simp [b, mul_assoc, ← mul_assoc ε ε, hε.eq]
+  have hcol (k : L) : columnSpace (b k) = k • columnSpace ε :=
+    columnSpace_eq_smul k k (by simp [b, mul_assoc])
+  let R : Set (L × Gf E n) := {z | b z.1 * e z.2 = e z.2 ∧ e z.2 * b z.1 = b z.1}
+  have he : Continuous e := continuous_aeval_atPlace _
+  have hb_cont : Continuous b := by dsimp [b]; fun_prop
+  have hclosed : IsClosed R := (isClosed_eq ((hb_cont.comp continuous_fst).mul (he.comp continuous_snd))
+    (he.comp continuous_snd)).inter (isClosed_eq ((he.comp continuous_snd).mul (hb_cont.comp continuous_fst))
+      (hb_cont.comp continuous_fst))
+  have hiff (k : L) (y : Gf E n) (hy : y ∈ D) : (k, y) ∈ R ↔ columnSpace (e y) = k • columnSpace ε := by
+    rw [← hcol k, columnSpace_eq_iff_products (isIdempotentElem_aeval_of_charpoly_eq huv (hpoly hy)) (hb k)]
+    rfl
+  obtain ⟨V, W, hV, _, hHV, hDW, hVW⟩ :=
+    generalized_tube_lemma hH hD hclosed.isOpen_compl (show (H : Set L) ×ˢ D ⊆ Rᶜ by
+      rintro ⟨k, y⟩ ⟨hk, hy⟩ hr
+      exact hbase y hy (((hiff k y hy).1 hr).trans (columnSpace_radical_fixed hε (hRad hk))))
+  let : NonarchimedeanGroup L := by
+    refine { is_nonarchimedean := ?_ }
+    intro V hV
+    obtain ⟨J, hJ⟩ := NonarchimedeanGroup.is_nonarchimedean _
+      (((Gf.continuous_atPlace (n := n) w).tendsto' 1 1 (map_one _)) hV)
+    exact ⟨J.comap (ofSplitPlace hw) (continuous_ofSplitPlace hw), fun k hk ↦ by
+      have hmem : ((ofSplitPlace hw k : Gf E n).atPlace w) ∈ V := hJ hk
+      simpa only [atPlace_ofSplitPlace] using hmem⟩
+  obtain ⟨U, hU, hUV, hHU, hstab⟩ := exists_plane_patch (P := columnSpace ε) hV hHV hH
+    (isCompact_localIntGL w) (isOpen_localIntGL w)
+  refine ⟨U, hU, hHU, hstab,?_⟩
+  rintro y hy hu
+  obtain ⟨k, hk, hky⟩ := hUV hu
+  exact hVW ⟨hk, hDW hy⟩ ((hiff k y hy).2 hky.symm)
 
-omit [IsCMField E] in
-/-- For every `g`, the set of the block diagonal `h` with `g h` in `GL_n(O_w) N` is a coset of the
-integral block diagonal group, so the integral over `h` of a constant `c` on this set is the volume
-of the integral block diagonal group times `c`. -/
-lemma integral_indicator_iwasawaSet_mul (T : Finset n)
-    (ν : Measure (blockDiagonalGroup (coordProjector T : Matrix n n (LocField w))))
-    [ν.IsMulLeftInvariant] (g : GL n (LocField w)) (c : ℂ) :
-    ∫ h : blockDiagonalGroup (coordProjector T : Matrix n n (LocField w)),
-        (iwasawaSet (isIdempotentElem_coordProjector T) (LocInt w).toSubring).indicator (fun _ ↦ c)
-          (g * h) ∂ν =
-      ν.real ((localIntGL n w).subgroupOf (blockDiagonalGroup (coordProjector T))) • c := by
-  obtain ⟨h₀, hh₀, hg⟩ :=
-    exists_mul_mem_iwasawaSet (isValuationPair_valuationSubring (LocInt w)) T g
-  have h_int : (coordProjector T : Matrix n n (LocField w)) ∈ (LocInt w).toSubring.matrix :=
-    fun i j ↦ by by_cases h : i = j <;> simp [coordProjector, h, apply_ite]
-  rw [← integral_mul_left_eq_self _ (⟨h₀, hh₀⟩ : blockDiagonalGroup (coordProjector T)),
-    ← integral_indicator_const c (Subgroup.subgroupOf_isOpen _ _
-      (isOpen_localIntGL w)).measurableSet]
-  classical
-  refine integral_congr_ae (.of_forall fun h ↦ ?_)
-  simp [Set.indicator_apply, ← mul_assoc, mul_mem_iwasawaSet_iff _ h_int hg h.2,
-    Subgroup.mem_subgroupOf]
+/-- A patch with open stabilizer pulls back to a clopen subset of the characteristic-polynomial locus. -/
+lemma isClopen_primary_patch {A B u v : (LocField w)[X]} (huv : u * A + v * B = 1)
+    {U : Set (Set M)} (hU : IsOpen (MulAction.stabilizer L U : Set L)) :
+    IsClopen {y : charpolyLocus n (A * B) | columnSpace (aeval (y.1.atPlace w).1 (v * B)) ∈ U} := by
+  let e (y : charpolyLocus n (A * B)) := aeval (y.1.atPlace w).1 (v * B)
+  have he (y : charpolyLocus n (A * B)) := isIdempotentElem_aeval_of_charpoly_eq huv y.2
+  have step (y : charpolyLocus n (A * B)) : ∀ᶠ z in 𝓝 y, columnSpace (e z) ∈ U ↔ columnSpace (e y) ∈ U := by
+    have ht : Tendsto e (𝓝 y) (𝓝 (e y)) := ((continuous_aeval_atPlace (v * B)).comp continuous_subtype_val).tendsto y
+    filter_upwards [eventually_exists_semiconjBy_of_isIdempotentElem ht (he y) (Eventually.of_forall he)
+      (hU.mem_nhds (MulAction.stabilizer L U).one_mem)] with z ⟨k, hk, hcomm⟩
+    rw [columnSpace_eq_smul k k hcomm.eq.symm]
+    exact (MulAction.mem_stabilizer_set.1 hk _)
+  constructor
+  · apply isOpen_compl_iff.1
+    exact isOpen_iff_mem_nhds.2 fun y hy ↦ (step y).mono fun z hz hm ↦ hy (hz.1 hm)
+  · exact isOpen_iff_mem_nhds.2 fun y hy ↦ (step y).mono fun z hz ↦ hz.2 hy
 
-/-- Let `Ψ (g, y)` be `φ (g y g⁻¹)` for `g` in `GL_n(O_w) N` and `0` otherwise, for all `y` with
-`p(y_w)` the coordinate projector of `T`. Then `φ` times the volume of the integral block diagonal
-group is an image of `Ψ`, the integral of `Ψ` over the orbits of the block diagonal group. -/
-lemma isImage_blockLocus_smul {T : Finset n} {P p : (LocField w)[X]}
-    (ν : Measure (blockDiagonalGroup (coordProjector T : Matrix n n (LocField w))))
-    [ν.IsMulLeftInvariant] {φ : TestFunction (Gf E n)}
-    {Ψ : TestFunction (GL n (LocField w) × Gf E n)}
-    (hΨ : ∀ y : Gf E n, aeval (y.atPlace w).1 p = coordProjector T → ∀ g : GL n (LocField w),
-      Ψ.1 (g, y) = (iwasawaSet (isIdempotentElem_coordProjector T) (LocInt w).toSubring).indicator
-        (fun g : GL n (LocField w) ↦ φ.1 (ofSplitPlace hw g * y * (ofSplitPlace hw g)⁻¹)) g) :
-    IsImage (atSplitContinuous hw) ν (blockLocus n P p (coordProjector T)) Ψ
-      ((ν.real ((localIntGL n w).subgroupOf (blockDiagonalGroup (coordProjector T))) : ℂ) • φ) := by
-  intro g y hy
-  rw [Submodule.coe_smul, Pi.smul_apply, Complex.coe_smul,
-    ← integral_indicator_iwasawaSet_mul T ν g]
-  refine integral_congr_ae (.of_forall fun h ↦ ?_)
-  have h_mem : (ofSplitPlace hw h)⁻¹ * y * ofSplitPlace hw h ∈ blockLocus n P p
-    (coordProjector T) := by
-    rw [conj_mem_blockLocus_iff, hy.2]
-    exact ⟨hy.1, h.2⟩
-  classical
-  simp only [atSplitContinuous_apply, hΨ _ h_mem.2]
-  simp [Set.indicator_apply, mul_assoc]
-
-omit [IsCMField E] in
-/-- The integral points of a closed subgroup of `GL_n(E_w)` have finite non-zero Haar measure. -/
-lemma measureReal_subgroupOf_localIntGL_ne_zero {H : Subgroup (GL n (LocField w))}
-    (hH : IsClosed (H : Set (GL n (LocField w)))) (ν : Measure H) [ν.IsHaarMeasure] :
-    ν.real ((localIntGL n w).subgroupOf H) ≠ 0 := by
-  have h_compact : IsCompact ((localIntGL n w).subgroupOf H : Set H) :=
-    hH.isClosedEmbedding_subtypeVal.isCompact_preimage (isCompact_localIntGL w)
-  rw [measureReal_ne_zero_iff h_compact.measure_ne_top]
-  exact (Subgroup.subgroupOf_isOpen _ _ (isOpen_localIntGL w)).measure_ne_zero ν ⟨1, one_mem _⟩
-
-omit [IsCMField E] in
-/-- Haar measure on `GL_n(E_w)` is invariant under right translation by the radical of an
-idempotent. -/
-lemma map_mul_right_eq_self_of_mem_range_radicalHom (μ : Measure (GL n (LocField w)))
-    [μ.IsHaarMeasure] [μ.InnerRegular]
-    {ε : Matrix n n (LocField w)} (hε : IsIdempotentElem ε) {m : GL n (LocField w)}
-    (hm : m ∈ (radicalHom hε).range) : μ.map (· * m) = μ := by
-  -- As `m` is conjugate to `m ^ 2`, the value `Δ` of the modular character has `Δ = Δ ^ 2`.
-  have h_sq : Measure.modularCharacter m =
-      Measure.modularCharacter m * Measure.modularCharacter m := by
-    simpa using Measure.modularCharacter.map_isConj (isConj_mul_self_of_mem_range_radicalHom hε hm)
-  have h_one : Measure.modularCharacterFun m = 1 :=
-    (left_eq_mul₀ (Measure.modularCharacterFun_pos m).ne').1 h_sq
-  rw [Measure.map_right_mul_eq_modularCharacterFun_smul, h_one, one_smul]
-
-/-- If `p(y_w)` is the idempotent `ε`, the conjugates of `y` under the radical `N` of `ε` fill the
-coset `y N`. -/
-lemma exists_conj_eq_mul_radicalHom {ε : Matrix n n (LocField w)} (hε : IsIdempotentElem ε)
-    {p : (LocField w)[X]} {y : Gf E n} (hy : aeval (y.atPlace w).1 p = ε)
-    (Z : Multiplicative (Matrix n n (LocField w))) :
-    ∃ m ∈ (radicalHom hε).range,
-      ofSplitPlace hw m * y * (ofSplitPlace hw m)⁻¹ = y * ofSplitPlace hw (radicalHom hε Z) := by
-  set x : GL n (LocField w) := y.atPlace w * radicalHom hε Z with hx
-  have h_semiconj : SemiconjBy
-      (radicalHom hε (ofAdd (aeval x.1 p - aeval (y.atPlace w).1 p))) x (y.atPlace w) :=
-    semiconjBy_radicalHom_aeval_sub hε (by rw [hy, hε.eq]) (by rw [hy, hε.eq]) 1 Z (by simp [hx])
-  exact ⟨_, inv_mem ⟨_, rfl⟩, by rw [map_inv, inv_inv, ofSplitPlace_conj_eq_mul hw h_semiconj]⟩
-
-/-- Let `φ` be invariant under conjugation by `GL_n(O_w)`, let its right translates by the elements
-`radicalHom hε (κ i)` of the radical `N` of `ε`, embedded at `w`, have sum zero, and let `m i ∈ N`
-conjugate `y` to the translate of `y` by the same element. Then the right translates by the `m i` of
-the function `g ↦ φ (g y g⁻¹)` on `GL_n(O_w) N`, extended by zero, have sum zero. -/
-lemma sum_indicator_iwasawaSet_mul_eq_zero {ε : Matrix n n (LocField w)} (hε : IsIdempotentElem ε)
-    {ι : Type} [Fintype ι] {κ : ι → Multiplicative (Matrix n n (LocField w))} {φ : Gf E n → ℂ}
-    (h_inv : ∀ k ∈ localIntGL n w, ∀ x : Gf E n,
-      φ (ofSplitPlace hw k * x * (ofSplitPlace hw k)⁻¹) = φ x)
-    (h_sum : ∀ x : Gf E n, ∑ i : ι, φ (x * ofSplitPlace hw (radicalHom hε (κ i))) = 0)
-    {y : Gf E n} {m : ι → GL n (LocField w)} (hm : ∀ i : ι, m i ∈ (radicalHom hε).range)
-    (h_conj : ∀ i : ι,
-      ofSplitPlace hw (m i) * y * (ofSplitPlace hw (m i))⁻¹ = y * ofSplitPlace hw
-        (radicalHom hε (κ i)))
-    (g : GL n (LocField w)) :
-    ∑ i : ι, (iwasawaSet hε (LocInt w).toSubring).indicator
-      (fun g : GL n (LocField w) ↦ φ (ofSplitPlace hw g * y * (ofSplitPlace hw g)⁻¹)) (g * m i) =
-        0 := by
-  by_cases hg : g ∈ iwasawaSet hε (LocInt w).toSubring
-  · -- For `g = k u`, put `ν i = radicalHom hε (κ i)`. The value at `g * m i` is `φ (u y u⁻¹ ν i)`,
-    -- since `N` is commutative.
-    simp only [Set.indicator_of_mem ((mul_radical_mem_iwasawaSet_iff hε (hm _)).2 hg)]
-    obtain ⟨k, hk, _, ⟨Y, rfl⟩, rfl⟩ := hg
-    set u : GL n (LocField w) := radicalHom hε Y
-    rw [← h_sum (ofSplitPlace hw u * y * (ofSplitPlace hw u)⁻¹)]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have h_comm : Commute (ofSplitPlace hw (radicalHom hε (κ i))) (ofSplitPlace hw u)⁻¹ :=
-      (((Commute.all (κ i) Y).map (radicalHom hε)).map (ofSplitPlace hw)).inv_right
-    calc φ (ofSplitPlace hw (k * u * m i) * y * (ofSplitPlace hw (k * u * m i))⁻¹)
-        = φ (ofSplitPlace hw k * (ofSplitPlace hw u *
-          (ofSplitPlace hw (m i) * y * (ofSplitPlace hw (m i))⁻¹) *
-            (ofSplitPlace hw u)⁻¹) * (ofSplitPlace hw k)⁻¹) := by
-          simp only [map_mul, _root_.mul_inv_rev, mul_assoc]
-      _ = φ (ofSplitPlace hw u * (y * ofSplitPlace hw (radicalHom hε (κ i))) *
-        (ofSplitPlace hw u)⁻¹) := by
-          rw [h_inv k hk, h_conj]
-      _ = φ (ofSplitPlace hw u * y * (ofSplitPlace hw u)⁻¹ * ofSplitPlace hw
-        (radicalHom hε (κ i))) := by
-          simp only [mul_assoc, h_comm.eq]
-  · simp [mul_radical_mem_iwasawaSet_iff hε (hm _), hg]
-
-/-- Let `φ` be invariant under conjugation by `GL_n(O_w)`, let its right translates by a non-empty
-finite family in the radical `N` of `ε` have sum zero, and let `p(y_w) = ε`. Then the integral of
-`φ (g y g⁻¹)` over `g ∈ GL_n(O_w) N` vanishes, if it converges. -/
-lemma integral_indicator_iwasawaSet_eq_zero (μ : Measure (GL n (LocField w))) [μ.IsHaarMeasure]
-    [μ.InnerRegular] {ε : Matrix n n (LocField w)} (hε : IsIdempotentElem ε) {p : (LocField w)[X]}
-    {ι : Type} [Fintype ι] [Nonempty ι] {κ : ι → Multiplicative (Matrix n n (LocField w))}
-    {φ : Gf E n → ℂ}
-    (h_inv : ∀ k ∈ localIntGL n w, ∀ x : Gf E n,
-      φ (ofSplitPlace hw k * x * (ofSplitPlace hw k)⁻¹) = φ x)
-    (h_sum : ∀ x : Gf E n, ∑ i : ι, φ (x * ofSplitPlace hw (radicalHom hε (κ i))) = 0)
-    {y : Gf E n} (hy : aeval (y.atPlace w).1 p = ε)
-    (h_int : Integrable ((iwasawaSet hε (LocInt w).toSubring).indicator
-      fun g : GL n (LocField w) ↦ φ (ofSplitPlace hw g * y * (ofSplitPlace hw g)⁻¹)) μ) :
-    ∫ g : GL n (LocField w), (iwasawaSet hε (LocInt w).toSubring).indicator
-      (fun g : GL n (LocField w) ↦ φ (ofSplitPlace hw g * y * (ofSplitPlace hw g)⁻¹)) g ∂μ = 0 := by
-  -- Right translates of the integrand `F` by elements `m i` of `N` add up to zero, and each of them
-  -- has the integral of `F`.
-  have h_fill (i : ι) : ∃ m ∈ (radicalHom hε).range,
-      ofSplitPlace hw m * y * (ofSplitPlace hw m)⁻¹ = y * ofSplitPlace hw (radicalHom hε (κ i)) :=
-    exists_conj_eq_mul_radicalHom hw hε hy (κ i)
-  choose m hm h_conj using h_fill
-  set F : GL n (LocField w) → ℂ := (iwasawaSet hε (LocInt w).toSubring).indicator
-    fun g : GL n (LocField w) ↦ φ (ofSplitPlace hw g * y * (ofSplitPlace hw g)⁻¹)
-  have h_translate (g : GL n (LocField w)) : ∑ i : ι, F (g * m i) = 0 :=
-    sum_indicator_iwasawaSet_mul_eq_zero hw hε h_inv h_sum hm h_conj g
-  have h_preserving (i : ι) : MeasurePreserving (fun g : GL n (LocField w) ↦ g * m i) μ μ :=
-    ⟨measurable_mul_const _, map_mul_right_eq_self_of_mem_range_radicalHom μ hε (hm i)⟩
-  have h_integral (i : ι) : ∫ g, F (g * m i) ∂μ = ∫ g, F g ∂μ :=
-    (h_preserving i).integral_comp (measurableEmbedding_mulRight (m i)) F
-  have h_card : (Fintype.card ι : ℂ) * ∫ g, F g ∂μ = 0 :=
-    calc _ = ∑ i : ι, ∫ g, F (g * m i) ∂μ := by simp [h_integral]
-      _ = ∫ g, ∑ i : ι, F (g * m i) ∂μ :=
-        (integral_finsetSum _ fun i _ ↦ (h_preserving i).integrable_comp_of_integrable h_int).symm
-      _ = 0 := by simp [h_translate]
-  simpa using h_card
-
-/-! ### The three steps together -/
+variable {A B : (LocField w)[X]}
 
 /-- **Coprime factors.** Let `A, B` be coprime non-units of `E_w[X]` for a split place `w`, and let
 `I` be a linear form on the test functions on the finite adelic group `Gf E n` that is invariant
@@ -764,39 +433,53 @@ theorem eq_zero_of_coprime_factors (hAB : IsCoprime A B) (hA : ¬IsUnit A) (hB :
   obtain ⟨ι, _, _, κ, hκ⟩ := hφ.exists_sum_translate_eq_zero hT_empty hT_univ
   -- Replace `φ` by the mean `ψ` of its conjugates under `GL_n(O_w)`.
   set ψ : TestFunction (Gf E n) := compactMean (conjugate (atSplitContinuous hw)) (localIntGL n w) φ
-  have h_inv (k : GL n (LocField w)) (hk : k ∈ localIntGL n w) (x : Gf E n) :
-      ψ.1 (ofSplitPlace hw k * x * (ofSplitPlace hw k)⁻¹) = ψ.1 x := by
-    have h_fixed : conjugate (atSplitContinuous hw) k⁻¹ ψ = ψ := apply_compactMean (inv_mem hk) φ
-    simpa [conjugate_apply, atSplitContinuous_apply] using congrFun (congrArg Subtype.val h_fixed) x
   have h_sum (x : Gf E n) :
       ∑ i : ι, ψ.1 (x * ofSplitPlace hw (radicalHom (isIdempotentElem_coordProjector T) (κ i))) =
         0 :=
     sum_compactMean_conjugate_eq_zero (j := atSplitContinuous hw) hκ x
-  -- Step 1: the block diagonal elements `X` form a slice for the block diagonal group `H`.
-  let H : Subgroup (GL n (LocField w)) := blockDiagonalGroup (coordProjector T)
-  let X : Set (Gf E n) := blockLocus n (A * B) (v * B) (coordProjector T)
-  have h_slice : IsSlice (atSplitContinuous hw) H (charpolyLocus n (A * B)) X :=
-    isSlice_blockLocus hw huv hT_card
-  have : LocallyCompactSpace H := h_slice.isClosed_subgroup.locallyCompactSpace
-  -- Step 3: a non-zero multiple of `ψ` is the image of a function `Ψ`, equal to `ψ (g y g⁻¹)` on
-  -- `GL_n(O_w) N × X` and to `0` on the rest of `GL_n(E_w) × X`, whose integrals over `g` vanish.
-  obtain ⟨Ψ, hΨ⟩ := exists_testFunction_eq_indicator hw (isIdempotentElem_coordProjector T) (v * B)
-    h_inv
-  let vol : ℝ := (Measure.haar : Measure H).real ((localIntGL n w).subgroupOf H)
-  have h_vol : vol ≠ 0 := measureReal_subgroupOf_localIntGL_ne_zero h_slice.isClosed_subgroup _
-  have h_image : IsImage (atSplitContinuous hw) (Measure.haar : Measure H) X Ψ ((vol : ℂ) • ψ) :=
-    isImage_blockLocus_smul hw Measure.haar hΨ
-  have h_integral (y : Gf E n) (hy : y ∈ X) :
-      ∫ g : GL n (LocField w), Ψ.1 (g, y) ∂Measure.haar = 0 := by
-    simp only [hΨ y hy.2]
-    exact integral_indicator_iwasawaSet_eq_zero hw _ _ h_inv h_sum hy.2
-      (by simpa only [hΨ y hy.2] using integrable_prodMk_left Ψ Measure.haar y)
-  -- Step 2: `I` kills the image of `Ψ`.
-  have h_zero : I ((vol : ℂ) • ψ) = 0 :=
-    hI.eq_zero_of_isImage h_slice (isOpen_localIntGL w) (isCompact_localIntGL w) Measure.haar
-      h_integral h_image
-  rw [map_smul, hI.map_compactMean] at h_zero
-  simpa [h_vol] using h_zero
+
+  classical
+  let C := charpolyLocus n (A * B)
+  let ε : Matrix n n (LocField w) := coordProjector T
+  let P := columnSpace ε
+  let e (y : Gf E n) := aeval (y.atPlace w).1 (v * B)
+  let W (y : Gf E n) := columnSpace (e y)
+  have hε : IsIdempotentElem ε := isIdempotentElem_coordProjector T
+  have hC : IsClosed C := (isClosed_setOf_charpoly_eq (A * B)).preimage
+    (Units.continuous_val.comp (Gf.continuous_atPlace w))
+  have hc (k : GL n (LocField w)) (x : Gf E n) (hx : x ∈ C) :
+      (ofSplitPlace hw k)⁻¹ * x * ofSplitPlace hw k ∈ C := by
+    simpa [C, mem_charpolyLocus, atPlace_ofSplitPlace, charpoly_units_conj'] using hx
+  obtain ⟨H, hH, hRad, hzero⟩ := exists_primary_fibre_mean hw hε huv κ ψ h_sum
+  let : CompactSpace H := hH
+  let F := compactMean (conjugate (atSplitContinuous hw)) H ψ
+  let D := C ∩ Function.support F.1
+  have hD : IsCompact D :=
+    ((hasCompactSupport F).isCompact.of_isClosed_subset
+      ((isLocallyConstant F).isOpen_fiber 0).isClosed_compl (subset_tsupport _)).inter_left hC
+  obtain ⟨U, hp, hHU, hu, hav⟩ := primary_patch hw hε huv (isCompact_iff_compactSpace.2 hH)
+    hRad hD inter_subset_left (fun y hy hh ↦ hy.2 (hzero y hy.1 hh))
+  have hrel := isClopen_primary_patch huv hu
+  have hpres (k : H) (x : Gf E n) : W ((ofSplitPlace hw k)⁻¹ * x * ofSplitPlace hw k) ∈ U ↔ W x ∈ U := by
+    rw [show W ((ofSplitPlace hw k)⁻¹ * x * ofSplitPlace hw k) = k.1⁻¹ • W x from
+      primary_plane_conj hw _ _ _]
+    exact MulAction.mem_stabilizer_set.1 (hHU (H.inv_mem k.2)) _
+  obtain ⟨g, hg, hcut⟩ := hI.zero_of_mask (atSplitContinuous hw) hC hrel
+    (H := H) (f := ψ) (fun k _ x hx ↦ hc k x hx) (fun k hk x ↦ hpres ⟨k, hk⟩ x)
+    (fun y hy ↦ by_contra fun hn ↦ hav y ⟨y.2, hn⟩ hy)
+  have hz : I ψ = 0 := by
+    apply hI.eq_zero_of_plane_cut (atSplitContinuous hw) hg (K := localIntGL n w) (W := W) hp
+    · intro x hx
+      obtain ⟨k, hk, heq⟩ := exists_columnSpace_eq_smul_coordProjector (isValuationPair_valuationSubring (LocInt w))
+        (e x) (hT_card.trans (rank_aeval_eq_natDegree huv hx).symm)
+      exact ⟨⟨k, hk⟩, heq⟩
+    · exact hu.preimage continuous_subtype_val
+    · exact fun k x ↦ congrFun (congrArg Subtype.val
+        (apply_compactMean (ρ := conjugate (atSplitContinuous hw)) k.2 φ)) x
+    · exact fun k x hx ↦ hc k x hx
+    · exact fun k x _ ↦ primary_plane_conj hw _ _ _
+    · exact fun x hx ↦ hcut ⟨x, hx⟩
+  rwa [hI.map_compactMean] at hz
 
 end Place
 

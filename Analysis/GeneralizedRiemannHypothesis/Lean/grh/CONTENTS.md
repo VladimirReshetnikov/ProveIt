@@ -496,17 +496,19 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **TraceFormula**: Trace formula for unitary groups of hermitian spaces
 
+- `Lib/Adelic/TraceFormula/CompactLocalization` (165): Compact localization on the primary-plane locus
+- `Lib/Adelic/TraceFormula/InvariantDistribution` (129): Conjugation-invariant distributions and compact means
 - `Lib/Adelic/TraceFormula/LineDeterminant` (216): Traces on the range of an idempotent from traces of a raising operator
 - `Lib/Adelic/TraceFormula/LevelAlgebra` (60): The elements of a group algebra that keep a level
 - `Lib/Adelic/TraceFormula/LineCount` (193): Lines and hyperplanes over a field
 - `Lib/Adelic/TraceFormula/TestFunction` (150): Test functions and the two local conditions of the comparison of traces
 - `Lib/Adelic/TraceFormula/CuspidalType` (177): An irreducible label in a tuple gives a cuspidal test function
-- `Lib/Adelic/TraceFormula/FibreIntegral` (375): Integration over the fibres of a conjugation map
+- `Lib/Adelic/TraceFormula/FibreIntegral` (253): Integration over the fibres of a conjugation map
 - `Lib/Adelic/TraceFormula/IsotropicStabiliser` (149): The stabiliser of an isotropic subspace
 - `Lib/Adelic/TraceFormula/LineStabiliser` (547): The stabiliser of a line at a finite place
 - `Lib/Adelic/TraceFormula/OffPlace` (81): Test functions with a deeper level at an auxiliary place
 - `Lib/Adelic/TraceFormula/Stretch` (61): Rational points that pair short lattice vectors non-trivially
-- `Lib/Adelic/TraceFormula/CoprimeFactors` (562): Coprime factors
+- `Lib/Adelic/TraceFormula/CoprimeFactors` (367): Coprime factors
 - `Lib/Adelic/TraceFormula/LevelCut` (244): Passage to the stabiliser of a line at an auxiliary place
 - `Lib/Adelic/TraceFormula/ChangingSigns` (279): Types of frames with a similitude, and the permutation of orbits that changes signs
 - `Lib/Adelic/TraceFormula/KernelBound` (242): The sum of a majorant over the rational points
