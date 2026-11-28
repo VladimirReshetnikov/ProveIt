@@ -604,21 +604,6 @@ lemma isSaturating_diagGL (d : ι → (𝔸f E)ˣ) :
   · rw [← map_inv, coe_diagGL, coe_diagGL, diagonal_mul_diagonal, diagonal_add]
     exact congrArg diagonal (funext fun i ↦ coe_inv_denominatorIdele (d i))
 
-/-- If `u` saturates `k * diag(d) * k'` over integral matrices, with `k`, `k'` in `GL_ι(Ô)`, then
-the valuation of `det u` at `w` is the product of the inverses of `max 1 |(d i)_w|`, which are the
-valuations of the denominators of the `d i`. -/
-lemma IsSaturating.v_det_eq_prod (hk : k ∈ intGL ι (Ô E)) (hk' : k' ∈ intGL ι (Ô E))
-    {d : ι → (𝔸f E)ˣ} (h : IsSaturating (Ô E).matrix (k * diagGL d * k') u) (w : FinPlace E) :
-    v (u.val.det w) = ∏ i : ι, (max 1 (v ((d i).val w)))⁻¹ := by
-  have h_unit : v (k'⁻¹.map (evalAt w)).val.det = 1 :=
-    (mem_intGL_iff_det.1 (mem_intGL_Ô.1 (inv_mem hk') w)).2
-  calc v (u.val.det w) = v (u.map (evalAt w)).val.det := congrArg v ((evalAt w).map_det u.val)
-    _ = v ((k'⁻¹ * diagGL fun i : ι ↦ denominatorIdele (d i)).map (evalAt w)).val.det :=
-      (h.map_evalAt w).v_det_eq (((isSaturating_diagGL d).mul_of_mem_intGL hk hk').map_evalAt w)
-    _ = ∏ i : ι, (max 1 (v ((d i).val w)))⁻¹ := by
-      rw [map_mul, Units.val_mul, det_mul, map_mul, h_unit, one_mul]
-      simp [← RingHom.mapMatrix_apply, ← RingHom.map_det, v_denominatorIdele]
-
 /-! ### The chosen saturating matrix -/
 
 /-- Let `g` be an invertible `ι × ι` matrix over the finite adeles of the number field `E`. Some

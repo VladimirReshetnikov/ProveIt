@@ -786,7 +786,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/GLn/SchurModule/SchurMatrix` (602): Schur matrices, the standard basis of ∇, its weights and the highest vector
 - `Lib/GLn/SchurModule/TensorModel` (192): The Weyl module inside the tensors of its diagram
 - `Lib/GLn/SchurModule/WeylKernel` (408): The Weyl kernel and its Gram matrix: the hook number bound, positivity, Schur's lemma
-- `Lib/GLn/SchurModule/GramMatrix` (404): Fock pairing, Hermitian norm and Cartan products for the Gram matrix of the Weyl kernel
+- `Lib/GLn/SchurModule/GramMatrix` (365): Fock pairing, Hermitian norm and Cartan products for the Gram matrix of the Weyl kernel
 - `Lib/GLn/SchurModule/LeadingRows` (320): Fillings whose columns begin with the leading rows
 - `Lib/GLn/SchurModule/SchurOrthogonality` (183): Algebraic representations of GL(n) on unitary groups: Schur orthogonality
 - `Lib/GLn/SchurModule/Polarisation` (197): Irreducibility under U(n)^Φ, polarisation and averaging of determinant polynomials
@@ -1164,7 +1164,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Weil/Construction/HeisenbergModel` (425): Heisenberg cocycles, vacua, the reproducing model and Schur's lemma
 - `Lib/Weil/Construction/WeilOperators` (541): Weil operators, orthogonal sums and transport of the reproducing model
 - `Lib/Weil/Construction/WeilData` (66): Splitting characters, Weil data, and the adelic Heisenberg cocycle and vacuum
-- `Lib/Weil/Construction/FiniteMultiplier` (581): Finite Heisenberg datum, its lattice vacuum and the finite multiplier
+- `Lib/Weil/Construction/FiniteMultiplier` (570): Finite Heisenberg datum, its lattice vacuum and the finite multiplier
 - `Lib/Weil/Construction/FiniteCocycle` (300): The finite cocycle as a finite Gauss sum, and its triviality
 - `Lib/Weil/Construction/AdelicRepresentation` (564): The adelic Weil representation on 𝒮(V) and its theta functional
 - `Lib/Weil/Construction/VacuumProjections` (594): Vacuum projections and the finite part of the Weil representation
