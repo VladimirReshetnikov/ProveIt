@@ -552,7 +552,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/CM/KroneckerLimit` (283): Kronecker's first limit formula
 - `Lib/CM/GoodReduction` (541): CM lattices as multiples of fractional ideals, and good reduction of CM curves
 - `Lib/CM/ConjugateCurve` (488): Galois conjugates of CM curves: conjugate sections, isogenies and translates of θ
-- `Lib/CM/FiniteLattices` (114): Finitely many CM lattices
+- `Lib/CM/FiniteLattices` (52): Uniform bounds for translated CM theta sections
 - `Lib/CM/ChowlaSelberg` (510): Odd class number, ζ_K = ζ·L(s, χ), theta functions with CM and Chowla–Selberg
 
 **FormalGroup**: The formal group of a CM curve
@@ -855,7 +855,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/General/Algebra/FittingIdealsAndLengths` (421): Relations, relative lengths and Fitting ideals for Selmer group estimates
 - `Lib/General/Algebra/BlockFittingBound` (115): A matrix of relations with small block determinant valuation
 - `Lib/General/Algebra/SeriesBounds` (226): Integrality of exponentials, logarithms and roots of power series
-- `Lib/General/Algebra/SharpMinors` (181): Maximal minors and lengths
+- `Lib/General/Algebra/SharpMinors` (74): Maximal minors and lengths
 - `Lib/General/Algebra/LevelModulus` (229): Level moduli, residue data as Schwartz–Bruhat functions, and descent in positive degree
 
 **Analysis**: Real and complex analysis
