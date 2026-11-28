@@ -115,16 +115,18 @@ theorem New.Fock.norm_fockInner_realHeisenbergOp_le {ι : Type} [Fintype ι] [De
     have exponent_le : ((card ι + d : ℕ) : ℝ) * (n / A) ≤ n := by
       grw [add_comm, hA]
       simp [field]
-    have c_pow : (c ^ 2) ^ (card ι + d) ≤ exp n := by
-      grw [sq_sqrt (by positivity), add_one_le_exp, ← exp_nat_mul, exponent_le]
-    calc _ = (c ^ 2) ^ card ι * ((c ^ 2) ^ d * ∫ x, ‖v x‖ ^ 2 ∂normalizedVolume ι) := by
-          -- ↓ changes variables before simp rewrites inside the integral.
+    calc _ = (c ^ 2) ^ (card ι + d) * ∫ x, ‖v x‖ ^ 2 ∂normalizedVolume ι := by
           simp [G, ↓(normalizedVolume ι).integral_comp_inv_smul (‖v_scaled ·‖ ^ 2), v_scaled,
-            mul_pow, integral_const_mul, pow_mul, finrank_real_of_complex, pow_right_comm _ d]
-      _ ≤ _ := by grw [← mul_assoc, ← pow_add, c_pow]
+            mul_pow, integral_const_mul, pow_mul, finrank_real_of_complex, pow_right_comm _ d,
+            pow_add, mul_assoc]
+      _ ≤ _ := by grw [sq_sqrt (by positivity), add_one_le_exp, ← exp_nat_mul, exponent_le]
   -- As `x` and `σ x + y` are not both small, the two denominators multiply to at least `K⁻¹`.
-  have pointwise (x : ι → ℂ) :
-      ‖v x‖ * ‖v ((σ : Matrix ι ι ℂ).mulVec x + y)‖ ≤ K / 2 * (G x + G (σ • x + y)) := by
+  have integrand_le (x : ι → ℂ) :
+      ‖v x * fockInner (realHeisenbergOp (-y) v)
+        (realHeisenbergOp ((σ : Matrix ι ι ℂ).mulVec x) vacElem)‖ ≤
+        K / 2 * (G x + G (σ • x + y)) := by
+    rw [← conj_modelInner, modelInner_heisenbergOp_vacElem]
+    conv_lhs => simp [norm_eq_one]
     let e : ℝ := ‖toLp 2 x‖ ^ 2 / (n + A) / 2 +
       ‖toLp 2 ((σ : Matrix ι ι ℂ).mulVec x) + toLp 2 y‖ ^ 2 / (n + A) / 2
     have one_le :
@@ -141,34 +143,18 @@ theorem New.Fock.norm_fockInner_realHeisenbergOp_le {ι : Type} [Fintype ι] [De
       _ ≤ (G x + G (σ • x + y)) / 2 / exp e ^ n * (exp e ^ n * K) := by
           grw [← mul_pow, ← one_le_pow₀ one_le, mul_one]
       _ = _ := by field_simp
-  -- By the reproducing property of the vacuum, the integrand below has the norm just bounded.
-  have integrand_le (x : ι → ℂ) :
-      ‖v x * fockInner (realHeisenbergOp (-y) v)
-        (realHeisenbergOp ((σ : Matrix ι ι ℂ).mulVec x) vacElem)‖ ≤
-        K / 2 * (G x + G (σ • x + y)) := by
-    rw [← conj_modelInner, modelInner_heisenbergOp_vacElem]
-    simpa [norm_eq_one] using pointwise x
   -- Move `realHeisenbergOp y` to the left and write `realWeil σ v` as an integral of translated
   -- vacua.
-  have coeff_eq : ‖fockInner v (realHeisenbergOp y (realWeil σ v))‖ = ‖realMultiplier σ‖ *
-      ‖∫ x, v x * fockInner (realHeisenbergOp (-y) v)
-        (realHeisenbergOp ((σ : Matrix ι ι ℂ).mulVec x) vacElem)
-        ∂normalizedVolume ι‖ := by
+  conv_lhs =>
     rw [← modelInner_heisenbergOp (-y), mul, neg_add_cancel, Rep.rho_zero_apply]
     simp [weilRep, map_integrated_eq_integral, realAction, self_eq_one]
-  -- The multiplier has norm at most `‖σ‖^|ι|`, and both terms of the bound have integral `∫ G`,
-  -- since `x ↦ σ x + y` preserves the measure.
-  rw [coeff_eq]
-  calc _ ≤ ‖(σ : Matrix ι ι ℂ)‖ ^ card ι * (K / 2 *
-        (exp n * ∫ x, ‖v x‖ ^ 2 ∂normalizedVolume ι + exp n * ∫ x,
-          ‖v x‖ ^ 2 ∂normalizedVolume ι)) := by
-        have G_int' : Integrable (G ∘ (σ • · + y)) _ :=
-          preserving.integrable_comp_of_integrable G_int
-        grw [norm_integral_le_of_norm_le ((G_int.add G_int').const_mul (K / 2))
-          (.of_forall integrand_le), integral_const_mul, integral_add' G_int G_int',
-          preserving.hasLaw.integral_comp G_int.aestronglyMeasurable, norm_realMultiplier_le, G_le]
-    _ = _ := by
-      simp [modelInner_self, K, mul_pow, pow_mul, div_pow, pow_add, field, one_add_one_eq_two]
+  -- Both translated majorants have integral `∫ G`.
+  have G_int' := preserving.integrable_comp_of_integrable G_int
+  grw [norm_integral_le_of_norm_le ((G_int.add G_int').const_mul (K / 2)) (.of_forall integrand_le),
+    integral_const_mul, integral_add' G_int G_int', preserving.hasLaw.integral_comp G_int.aestronglyMeasurable,
+    norm_realMultiplier_le, G_le]
+  apply le_of_eq
+  simp [modelInner_self, K, mul_pow, pow_mul, div_pow, pow_add, field, one_add_one_eq_two]
 
 end FockCoeffDecay
 
