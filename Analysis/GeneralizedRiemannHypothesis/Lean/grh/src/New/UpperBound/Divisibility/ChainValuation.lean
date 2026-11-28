@@ -398,14 +398,4 @@ end RestrictionGauge
 
 /-! ## Values of source forms -/
 
-section SourceValues
-
-open Matrix
-
-namespace New.Data
-
-end New.Data
-
-end SourceValues
-
 end

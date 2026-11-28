@@ -1003,8 +1003,4 @@ lemma finMultiplier_eq_of_supportedOn {S : Set (FinPlace E)} (hS : Set.IsConjDis
 
 end New
 
-namespace New.stdLattice
-
-end New.stdLattice
-
 end

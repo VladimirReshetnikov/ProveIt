@@ -974,8 +974,4 @@ end FinitePart
 
 end New.Space
 
-namespace New
-
-end New
-
 end

@@ -25,12 +25,6 @@ Notions from other files:
 
 noncomputable section
 
-namespace New
-
-open Finset
-
-end New
-
 namespace New.Data
 
 open Matrix Finset Equiv IsSplitLevel

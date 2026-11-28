@@ -297,13 +297,6 @@ theorem LineRelation.trace_mul_mean_eq_of_positive_moments
   refine Finset.sum_congr rfl fun k hk ↦ ?_
   rw [hmom k (WithBot.coe_lt_coe.mp ((le_degree_of_mem_supp k hk).trans_lt hdeg))]
 
-namespace LineRelation
-
-variable [Module.Finite ℂ B] [Module.Finite ℂ B']
-  {A Tp Tm e : End ℂ B} {A' Tp' Tm' e' : End ℂ B'}
-
-end LineRelation
-
 end New
 
 end
