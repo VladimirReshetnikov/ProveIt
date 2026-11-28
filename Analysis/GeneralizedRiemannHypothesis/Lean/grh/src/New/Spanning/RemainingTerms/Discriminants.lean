@@ -710,19 +710,6 @@ lemma isPrincipal_of_cardQuot_ne_zero (I : Ideal (Ô E)) (hI : I.cardQuot ≠ 0)
     exact Ideal.FG.map (IsNoetherian.noetherian _) _
   exact (IsAdelic.isValuationPair.isBezout (R := Ô E)).isPrincipal_of_FG I h_fg
 
-omit [Fintype κ] [DecidableEq κ] in
-/-- For an adelic matrix `B` with `r` columns, the sum of `[L : M] ^ (-(r + μ))` over the submodules
-`M` of finite index in the span `L = colLattice (Ô E) B` of its columns is at most `ζ(μ) ^ r`, where
-`ζ(μ) = idealZeta (Ô E) μ` is the sum of `[Ô : I] ^ (-μ)` over the ideals `I` of finite index. -/
-lemma tsum_submoduleIndex_colLattice_inv_pow_le (B : Matrix κ (Fin r) (𝔸f E)) (μ : ℕ) :
-    ∑' M : {M : Submodule (Ô E) (κ → 𝔸f E) // M ≤ colLattice (Ô E) B ∧
-        submoduleIndex M (colLattice (Ô E) B) ≠ 0},
-      (submoduleIndex M.1 (colLattice (Ô E) B) : ℝ≥0∞)⁻¹ ^ (r + μ) ≤ idealZeta (Ô E) μ ^ r := by
-  obtain ⟨f, hf⟩ := exists_range_eq_colLattice (R := Ô E) B
-  rw [← hf, show idealZeta (Ô E) μ = submoduleZeta (Ô E) (Ô E) μ from rfl]
-  exact (tsum_relIndex_range_le_submoduleZeta f (r + μ)).trans
-    (submoduleZeta_pi_le isPrincipal_of_cardQuot_ne_zero r μ)
-
 omit [DecidableEq κ] in
 /-- At exponent `r + μ` with `μ ≥ 1`, the sublattice index sum is bounded independently
 of the rank. Summing the logarithms of the consecutive ideal zeta bounds costs at most

@@ -1106,12 +1106,6 @@ def RealPlaceSizes.gauge (hρ : ρ ≤ L := by rfl) : Gauge hF.complexData := by
     ring_nf
     bound
 
-/-- A number has size `j` in the gauge of scale `L` if and only if its modulus is at most
-`L ^ j`. -/
-lemma RealPlaceSizes.mem_gauge_ofSize_iff (hF : RealPlaceSizes 𝔰 ρ s b) (hρ : ρ ≤ L) {j : ℕ}
-    {x : ℂ} : x ∈ (hF.gauge hρ).ofSize j ↔ ‖x‖ ≤ L ^ j :=
-  Iff.rfl
-
 /-- The products with a frame vector form a balanced set: a contraction of both lifts
 preserves their congruence and the bound on the sum of their squared lengths. -/
 lemma RealPlaceSizes.stableProducts_balanced (hF : RealPlaceSizes 𝔰 ρ s b)
