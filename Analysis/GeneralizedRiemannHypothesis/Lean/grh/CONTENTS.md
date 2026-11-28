@@ -211,7 +211,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/RemainingTerms/ColumnLattice` (186): The covolume of the lattice of columns
 - `New/Spanning/RemainingTerms/OneRealPlace` (651): The weight of Schur's test at one real place
 - `New/Spanning/RemainingTerms/SchurTest` (212): Schur's test: Cauchy–Schwarz and integration in stages
-- `New/Spanning/RemainingTerms/Discriminants` (523): Discriminants of lattices and sums over sublattices
+- `New/Spanning/RemainingTerms/Discriminants` (520): Discriminants of lattices and sums over sublattices
 - `New/Spanning/RemainingTerms/OrbitSize` (272): Near terms in the filling theorem: the bound for an orbit, the tail and the open-cell term
 - `New/Spanning/RemainingTerms/Data` (61): The data of a term and of a pair of terms
 - `New/Spanning/RemainingTerms/OrthogonalLifts` (354): Orthogonal lifts and the two isotropic lists of a link
@@ -786,7 +786,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/GLn/SchurModule/SchurMatrix` (602): Schur matrices, the standard basis of ∇, its weights and the highest vector
 - `Lib/GLn/SchurModule/TensorModel` (192): The Weyl module inside the tensors of its diagram
 - `Lib/GLn/SchurModule/WeylKernel` (408): The Weyl kernel and its Gram matrix: the hook number bound, positivity, Schur's lemma
-- `Lib/GLn/SchurModule/GramMatrix` (365): Fock pairing, Hermitian norm and Cartan products for the Gram matrix of the Weyl kernel
+- `Lib/GLn/SchurModule/GramMatrix` (360): Fock pairing, Hermitian norm and Cartan products for the Gram matrix of the Weyl kernel
 - `Lib/GLn/SchurModule/LeadingRows` (320): Fillings whose columns begin with the leading rows
 - `Lib/GLn/SchurModule/SchurOrthogonality` (183): Algebraic representations of GL(n) on unitary groups: Schur orthogonality
 - `Lib/GLn/SchurModule/Polarisation` (197): Irreducibility under U(n)^Φ, polarisation and averaging of determinant polynomials
@@ -1151,7 +1151,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 ### Weil: The Weil representation and theta lifts
 
 - `Lib/Weil/TameGaussSum` (165): Tame local characters, integral frames and the local Gauss sum
-- `Lib/Weil/Lift` (607): Theta lifts of forms: products of minors, edges, arrows between spaces of forms
+- `Lib/Weil/Lift` (595): Theta lifts of forms: products of minors, edges, arrows between spaces of forms
 - `Lib/Weil/Seesaw` (438): Theta lifts for families of characters over a real edge and the seesaw of periods
 
 **CompactLift**: Theta lifts between definite unitary groups
