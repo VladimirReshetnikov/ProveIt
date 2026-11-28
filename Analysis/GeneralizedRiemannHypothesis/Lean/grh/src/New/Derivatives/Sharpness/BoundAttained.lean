@@ -413,7 +413,7 @@ theorem exists_rpow_neg_localPrimeSumTotal_le_norm_coeff {P : Parameters} (D : D
   have h_leastVal : P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 12 ν
       (D.localPrimeSumTotal p + 2 * valLoss - valFactorial) := by
     simpa only [sum_prod_type, Fintype.sum_unique, PUnit.default_eq_unit] using
-      D.leastValLE_twelve ⟨fun τ ↦ (hl τ).1, fun τ ↦ (hl τ).2⟩ hw (i₀ := i₀) fun x ↦ hi₀ x.1
+      (D.leastValLE_ten ⟨fun τ ↦ (hl τ).1, fun τ ↦ (hl τ).2⟩ hw (i₀ := i₀) fun x ↦ hi₀ x.1).pad 2
   obtain ⟨γ, y₀, hγ, h_coeff⟩ := D.exists_le_norm_coeff_indicatorDatum hw h_degree h_leastVal h𝔪 y
   refine ⟨γ, y₀, hγ, ?_⟩
   -- Multiply by `l!` and divide by `t`.

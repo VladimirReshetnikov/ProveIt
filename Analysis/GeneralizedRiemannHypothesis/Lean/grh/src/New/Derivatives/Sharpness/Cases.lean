@@ -3,11 +3,11 @@ import New.Derivatives.Sharpness.NearPairs
 import New.Derivatives.Vacuum.Scale
 
 /-!
-# The valuation bound `v(l!) + val₁₂(l) ≤ S_p + 2 ∑ v(B_τ)` for every prime
+# The valuation bound `v(l!) + val₁₀(l) ≤ S_p + 2 ∑ v(B_τ)` for every prime
 
-Let `w` be a tight frame of length `M` with a linear form of unit coefficients, and let `val₆` and
-`val₁₂` be the least valuations on six and twelve copies along `w`. This file proves the bound
-`v(l!) + val₁₂(l) ≤ S_p + 2 ∑ v(B_τ)` for every prime `p` and every degree `l` near the weights,
+Let `w` be a tight frame of length `M` with a linear form of unit coefficients, and let `val₅` and
+`val₁₀` be the least valuations on five and ten copies along `w`. This file proves the bound
+`v(l!) + val₁₀(l) ≤ S_p + 2 ∑ v(B_τ)` for every prime `p` and every degree `l` near the weights,
 that is, with `κ(τ) ≤ l_τ ≤ κ(τ) + x ^ 42` at all places `τ`. Here `v` is the `p`-adic valuation,
 `l! = ∏ l_τ!`, and `x = D.x` is the length of the prime sum.
 
@@ -16,10 +16,10 @@ that is, with `κ(τ) ≤ l_τ ≤ κ(τ) + x ^ 42` at all places `τ`. Here `v`
 * `New.Parameters.resolutionForms`: the linear forms of a resolution, read in `ℂ_p`.
 * `New.Data.isResolution_resolutionVectors`: a tight frame of length `M`, divided by an integer of
   `K` of norm `M`, is a resolution of the identity.
-* `New.Data.leastValLE_six_zero_of_inert`: at an inert prime, `val₆(ν) ≤ 0` in all degrees.
+* `New.Data.leastValLE_one_zero_of_inert`: at an inert prime, `val₁(ν) ≤ 0` in all degrees.
 * `New.Data.exists_hasNormalForm_resolutionForms`: at an inert prime the theta product along the
   frame has a normal form with unit leading coefficients.
-* `New.Data.leastValLE_twelve`: `v(l!) + val₁₂(l) ≤ S_p + 2 ∑ v(B_τ)` for every prime `p`.
+* `New.Data.leastValLE_ten`: `v(l!) + val₁₀(l) ≤ S_p + 2 ∑ v(B_τ)` for every prime `p`.
 
 Notions from other files:
 * `IsTightFrame w c M`: the `w_i` lie in the lattice `𝔞₀` of `E` and satisfy
@@ -215,11 +215,11 @@ lemma norm_taylorScale (D : Data P) (h_nonsplit : chiK P.d p ≠ 1) :
   D.norm_taylorScale_eq_one_of_not_dvd (D.not_dvd_q₁_mul_M h_nonsplit)
 
 /-- Let `D` be admissible data for the parameters `P`, `p` a prime that is inert in `K = ℚ(√-d)`,
-and `w` a tight frame of length `M = D.M` with multiplicities `c`. Then `val₆(ν) ≤ 0` for every
+and `w` a tight frame of length `M = D.M` with multiplicities `c`. Then `val₁(ν) ≤ 0` for every
 degree `ν`, a multi-index over the places `τ ∈ D.Φ`. -/
-lemma leastValLE_six_zero_of_inert (D : Data P) {w : J → D.E} {c : J → ℕ}
+lemma leastValLE_one_zero_of_inert (D : Data P) {w : J → D.E} {c : J → ℕ}
     (hw : IsTightFrame w c D.M) (h_inert : chiK P.d p = -1) (ν : D.Φ × Unit →₀ ℕ) :
-    P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 6 ν 0 := by
+    P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 1 ν 0 := by
   have h_nonsplit : chiK P.d p ≠ 1 := by norm_num [h_inert]
   -- `∑ c_i τ(u_i) 𝔰 u_i† z = 𝔰 z_τ`, with integral coefficients `c_i τ(u_i)`
   let a (x : D.Φ × Unit) (i : J) : valRingCp p :=
@@ -279,9 +279,9 @@ end New
 end SharpnessFrame
 
 /-!
-## The valuation bound on twelve copies
+## The valuation bound on ten copies
 
-For non-split `p`, six copies carry couplings and six supply the remaining degrees. The three cases
+For non-split `p`, five copies carry couplings and five supply the remaining degrees. The three cases
 are split `p`, inert `p > k` (all places are coupled with exponent `1`) and non-split `p ≤ k` (the
 couplings follow the near pairs `D.IsNearPair`). They cover all primes, as the ramified prime `d` is
 at most `k = D.k`.
@@ -521,30 +521,30 @@ lemma powerDegree_add_partnerDegree_le_of_k_lt (D : Data P) {p : ℕ} [Fact p.Pr
 
 /-- Let `D` be admissible data for the parameters `P`, `p` a prime that splits in `ℚ(√-d)`
 (`d = P.d`), `w` vectors of `D.E` with multiplicities `c`, and suppose that the linear form of
-`w i₀` has unit coefficients in `ℂ_p` at all places `τ ∈ D.Φ`. Then `v(l!) + val₁₂(l) ≤ S_p` for
+`w i₀` has unit coefficients in `ℂ_p` at all places `τ ∈ D.Φ`. Then `v(l!) + val₁₀(l) ≤ S_p` for
 every degree `l`, and `S_p = D.localPrimeSumTotal p` is zero. -/
-lemma leastValLE_twelve_of_split (D : Data P) {p : ℕ} [Fact p.Prime] {l : D.Φ × Unit →₀ ℕ}
+lemma leastValLE_ten_of_split (D : Data P) {p : ℕ} [Fact p.Prime] {l : D.Φ × Unit →₀ ℕ}
     [PadicPlace p] {J : Type} [Fintype J] {w : J → D.E} {c : J → ℕ}
     {i₀ : J} (h_unit : ∀ x : D.Φ × Unit, ‖(P.resolutionForms D.towerExp w i₀ x : ℂ_[p])‖ = 1)
     (h_split : chiK P.d p = 1) :
-    P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 12 l
+    P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 10 l
       (D.localPrimeSumTotal p - ∑ x : D.Φ × Unit, (padicValNat p (l x)! : ℝ)) := by
   have hS : D.localPrimeSumTotal p = 0 := by
     simp [localPrimeSumTotal, localPrimeSum, positivePartnerExponents_of_split h_split]
-  have h_six : P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 6 l
+  have h_five : P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 5 l
       (0 - ∑ x : D.Φ × Unit, (padicValNat p (l x)! : ℝ)) := by
     simpa only [gammaPrime_of_split h_split, zero_mul] using
       P.cmCurve.leastValLE_of_unit_coefficients c h_unit l
-  simpa only [hS, zero_add] using (leastValLE_zero (n := 6)).add h_six
+  simpa only [hS, zero_add] using h_five.pad 5
 
 /-- Let `D` be admissible data for the parameters `P` and `p` a prime above `k = D.k = r + 1 - m`
 that is inert in `ℚ(√-d)`, `d = P.d`. Let `w` be a tight frame of length `M = D.M` with
 multiplicities `c`, and `l` a degree between the weights `κ(τ) = D.weight τ` and `κ(τ) + x ^ 42`.
-Then `v(l!) + val₁₂(l) ≤ S_p + 2 ∑ v(B_τ)`. -/
-lemma leastValLE_twelve_of_lt (D : Data P) {p : ℕ} [hp : Fact p.Prime] {l : D.Φ × Unit →₀ ℕ}
+Then `v(l!) + val₁₀(l) ≤ S_p + 2 ∑ v(B_τ)`. -/
+lemma leastValLE_ten_of_lt (D : Data P) {p : ℕ} [hp : Fact p.Prime] {l : D.Φ × Unit →₀ ℕ}
     (hl : D.IsNearWeights l) [PadicPlace p] {J : Type} [Fintype J] {w : J → D.E} {c : J → ℕ}
     (hw : IsTightFrame w c D.M) (h_inert : chiK P.d p = -1) (hk : D.k < p) :
-    P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 12 l
+    P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 10 l
       (D.localPrimeSumTotal p + 2 * ∑ x : D.Φ × Unit, (padicValNat p (D.lossProduct (l x)) : ℝ) -
         ∑ x : D.Φ × Unit, (padicValNat p (l x)! : ℝ)) := by
   have h13 : 13 ≤ p := P.thirteen_le_of_chiK_ne_one hp.out (by norm_num [h_inert])
@@ -559,17 +559,16 @@ lemma leastValLE_twelve_of_lt (D : Data P) {p : ℕ} [hp : Fact p.Prime] {l : D.
     exists_add_of_le (D.powerDegree_add_partnerDegree_le_of_k_lt (j := j) hl hk fun _ ↦ rfl)
   obtain ⟨ϖ, lam, hϖ, h_lam_unit, h_normal⟩ :=
     D.exists_hasNormalForm_resolutionForms (p := p) hw h_inert
-  have h_couple : P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 6
+  have h_couple : P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 5
       (powerDegree p univ 1 j + partnerDegree (P.partner D.towerExp p) univ 1 j)
         (-∑ τ : D.Φ, (j τ : ℝ)) :=
-    (P.cmCurve.leastValLE_six_of_isCouplingFamily h_inert (by lia)
+    (P.cmCurve.leastValLE_five_of_isCouplingFamily h_inert (by lia)
       (D.norm_resolutionForms_le_one hw) hϖ h_lam_unit h_normal h_family j).1
-  -- The last six copies supply the remaining degree `η` at valuation at most `0`.
-  have h_twelve : P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 12 l
+  -- One copy supplies the remaining degree at valuation zero; four copies contribute degree zero.
+  have h_ten : P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 10 l
       (-∑ τ : D.Φ, (j τ : ℝ)) := by
-    simpa only [h_decomp, add_zero] using
-      h_couple.add (D.leastValLE_six_zero_of_inert hw h_inert η)
-  refine h_twelve.mono ?_
+    simpa only [h_decomp, add_zero] using (h_couple.add (D.leastValLE_one_zero_of_inert hw h_inert η)).pad 4
+  refine h_ten.mono ?_
   have h_sum : ∑ τ : D.Φ, (padicValNat p (l (τ, ()))! : ℝ) - ∑ τ : D.Φ, (j τ : ℝ) ≤
       D.localPrimeSumTotal p + 2 * ∑ τ : D.Φ, (padicValNat p (D.lossProduct (l (τ, ()))) : ℝ) := by
     rw [localPrimeSumTotal, mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
@@ -587,15 +586,15 @@ not split in `ℚ(√-d)`, `w` a tight frame of length `M = D.M` with multiplici
 a near pair for each `τ ∈ Φ₀`: `e τ` lies in `I_p`, `e τ < l₀ / 2` with `l₀` the least power of `3`
 above `27 * D.towerExp`, and `τ` and its partner `-p ^ e τ * τ` lie in the set `D.bPlaces` of places
 of weight `b`. Let `ν'`, `ν''` be the degrees of the two factors of the couplings
-`z_τ ^ p ^ e τ * z_(-p ^ e τ * τ)`, used `j τ` times. Let `val₆(ν)` be the least valuation of a
-coefficient of total degree `ν = ν' + ν''` in a product of six copies of series `H Θ`, with `Θ` the
+`z_τ ^ p ^ e τ * z_(-p ^ e τ * τ)`, used `j τ` times. Let `val₅(ν)` be the least valuation of a
+coefficient of total degree `ν = ν' + ν''` in a product of five copies of series `H Θ`, with `Θ` the
 theta product along the forms `P.resolutionForms D.towerExp w` and `H` integral. Then
-`v(ν'! ν''!) + val₆(ν) ≤ γ_p |ν| - |j|`. -/
-lemma leastValLE_six_of_isNearPair (D : Data P) {p : ℕ} [Fact p.Prime] [PadicPlace p]
+`v(ν'! ν''!) + val₅(ν) ≤ γ_p |ν| - |j|`. -/
+lemma leastValLE_five_of_isNearPair (D : Data P) {p : ℕ} [Fact p.Prime] [PadicPlace p]
     {J : Type} [Fintype J] {w : J → D.E} {c : J → ℕ} (hw : IsTightFrame w c D.M)
     (h_nonsplit : chiK P.d p ≠ 1) (hp2 : 2 < p) (hk : p ≤ D.k) {Φ₀ : Finset D.Φ} {e : D.Φ → ℕ}
     (he : ∀ τ ∈ Φ₀, D.IsNearPair p τ (e τ)) (j : D.Φ → ℕ) :
-    P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 6
+    P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 5
       (powerDegree p Φ₀ e j + partnerDegree (P.partner D.towerExp p) Φ₀ e j)
       (gammaPrime P.d p *
           (powerDegree p Φ₀ e j + partnerDegree (P.partner D.towerExp p) Φ₀ e j).degree -
@@ -608,21 +607,21 @@ lemma leastValLE_six_of_isNearPair (D : Data P) {p : ℕ} [Fact p.Prime] [PadicP
   have h_inert : chiK P.d p = -1 := (he τ hτ).inert
   obtain ⟨ϖ, lam, hϖ, h_lam_unit, h_normal⟩ :=
     D.exists_hasNormalForm_resolutionForms (p := p) hw h_inert
-  exact (P.cmCurve.leastValLE_six_of_isCouplingFamily h_inert hp2 (D.norm_resolutionForms_le_one hw)
+  exact (P.cmCurve.leastValLE_five_of_isCouplingFamily h_inert hp2 (D.norm_resolutionForms_le_one hw)
     hϖ h_lam_unit h_normal (D.isCouplingFamily_of_isNearPair h_nonsplit hk he) j).2
 
 /-- Let `D` be admissible data for the parameters `P`, with the CM field `E = D.E` and its places
 `τ ∈ D.Φ`, and `p ≤ k = D.k` a prime that does not split in `ℚ(√-d)`, `d = P.d`, with `ℂ` read in
 `ℂ_p` by the homomorphism `ιₚ` of `PadicPlace p`. Let `w` be a tight frame of length `M = D.M` with
 multiplicities `c` such that the form of `w i₀` has unit coefficients, and `l` a degree between the
-weights `κ(τ) = D.weight τ` and `κ(τ) + x ^ 42`. Then `v(l!) + val₁₂(l) ≤ S_p + ∑ v(B_τ)`. -/
-lemma leastValLE_twelve_localPrimeSumTotal_of_le (D : Data P) {p : ℕ} [hp : Fact p.Prime]
+weights `κ(τ) = D.weight τ` and `κ(τ) + x ^ 42`. Then `v(l!) + val₁₀(l) ≤ S_p + ∑ v(B_τ)`. -/
+lemma leastValLE_ten_localPrimeSumTotal_of_le (D : Data P) {p : ℕ} [hp : Fact p.Prime]
     {l : D.Φ × Unit →₀ ℕ}
     (hl : D.IsNearWeights l) [PadicPlace p] {J : Type} [Fintype J] {w : J → D.E} {c : J → ℕ}
     (hw : IsTightFrame w c D.M)
     {i₀ : J} (h_unit : ∀ x : D.Φ × Unit, ‖(P.resolutionForms D.towerExp w i₀ x : ℂ_[p])‖ = 1)
     (h_nonsplit : chiK P.d p ≠ 1) (hk : p ≤ D.k) :
-    P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 12 l
+    P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 10 l
       (D.localPrimeSumTotal p + ∑ x : D.Φ × Unit, (padicValNat p (D.lossProduct (l x)) : ℝ) -
         ∑ x : D.Φ × Unit, (padicValNat p (l x)! : ℝ)) := by
   classical
@@ -645,11 +644,11 @@ lemma leastValLE_twelve_localPrimeSumTotal_of_le (D : Data P) {p : ℕ} [hp : Fa
     exists_add_of_le (D.powerDegree_add_partnerDegree_le_of_isNearPair hl h_nonsplit hk he hj_mem)
   set γ : ℝ := gammaPrime P.d p
   let v (ν : D.Φ × Unit →₀ ℕ) : ℝ := ∑ x : D.Φ × Unit, (padicValNat p (ν x)! : ℝ)
-  have h_couple : P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 6 (ν' + ν'')
+  have h_couple : P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 5 (ν' + ν'')
       (γ * (ν' + ν'').degree - ∑ τ ∈ Φ₀, (j τ : ℝ) - v ν' - v ν'') :=
-    D.leastValLE_six_of_isNearPair hw h_nonsplit (by lia) hk he j
-  -- The last six copies supply the remaining degree `η` at the rate `γ`.
-  have h_twelve : P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 12 l
+    D.leastValLE_five_of_isNearPair hw h_nonsplit (by lia) hk he j
+  -- The last five copies supply the remaining degree `η` at the rate `γ`.
+  have h_ten : P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 10 l
       (γ * l.degree - ∑ τ : D.Φ, (j τ : ℝ) - v ν' - v ν'' - v η) := by
     have h_j : ∑ τ ∈ Φ₀, (j τ : ℝ) = ∑ τ : D.Φ, (j τ : ℝ) :=
       sum_subset (subset_univ _) fun τ _ hτ ↦ cast_eq_zero.2 (ite_eq_right hτ)
@@ -664,26 +663,26 @@ lemma leastValLE_twelve_localPrimeSumTotal_of_le (D : Data P) {p : ℕ} [hp : Fa
       D.localPrimeSumTotal p + ∑ x : D.Φ × Unit, (padicValNat p (D.lossProduct (l x)) : ℝ) := by
     simpa [Fintype.sum_prod_type] using
       D.gammaPrime_mul_degree_sub_le_localPrimeSumTotal_add hl hk h_exponent h_floor
-  exact h_twelve.mono (by linarith)
+  exact h_ten.mono (by linarith)
 
 /-- Let `w` be a tight frame of length `M = D.M` with multiplicities `c` such that the form of
 `w i₀` has unit coefficients, and let `l` be a degree between the weights `κ(τ) = D.weight τ` and
-`κ(τ) + x ^ 42`. Then `v(l!) + val₁₂(l) ≤ S_p + 2 ∑ v(B_τ)`. -/
-lemma leastValLE_twelve (D : Data P) {p : ℕ} [Fact p.Prime] {l : D.Φ × Unit →₀ ℕ}
+`κ(τ) + x ^ 42`. Then `v(l!) + val₁₀(l) ≤ S_p + 2 ∑ v(B_τ)`. -/
+lemma leastValLE_ten (D : Data P) {p : ℕ} [Fact p.Prime] {l : D.Φ × Unit →₀ ℕ}
     (hl : D.IsNearWeights l) [PadicPlace p] {J : Type} [Fintype J] {w : J → D.E} {c : J → ℕ}
     (hw : IsTightFrame w c D.M)
     {i₀ : J} (h_unit : ∀ x : D.Φ × Unit, ‖(P.resolutionForms D.towerExp w i₀ x : ℂ_[p])‖ = 1) :
-    P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 12 l
+    P.cmCurve.LeastValLE (p := p) (P.resolutionForms D.towerExp w) c 10 l
       (D.localPrimeSumTotal p + 2 * ∑ x : D.Φ × Unit, (padicValNat p (D.lossProduct (l x)) : ℝ) -
         ∑ x : D.Φ × Unit, (padicValNat p (l x)! : ℝ)) := by
   have h_nonneg : 0 ≤ ∑ x : D.Φ × Unit, (padicValNat p (D.lossProduct (l x)) : ℝ) := by positivity
   by_cases h_split : chiK P.d p = 1
-  · exact (D.leastValLE_twelve_of_split h_unit h_split).mono (by linarith)
+  · exact (D.leastValLE_ten_of_split h_unit h_split).mono (by linarith)
   rcases lt_or_ge D.k p with hk | hk
   · -- As `d ≤ k`, a non-split prime `p > k` is inert.
     have hd : P.d < p := D.nat_le_of_hasLogBound.trans_lt hk
-    exact D.leastValLE_twelve_of_lt hl hw (chiK_eq_neg_one_of_ne hd.ne' h_split) hk
-  · exact (D.leastValLE_twelve_localPrimeSumTotal_of_le hl hw h_unit h_split hk).mono (by linarith)
+    exact D.leastValLE_ten_of_lt hl hw (chiK_eq_neg_one_of_ne hd.ne' h_split) hk
+  · exact (D.leastValLE_ten_localPrimeSumTotal_of_le hl hw h_unit h_split hk).mono (by linarith)
 
 end New.Data
 

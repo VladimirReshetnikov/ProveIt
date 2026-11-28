@@ -31,17 +31,17 @@ The imported notions used in the statements are:
 * `New.CMLattice.LeastValLE.add`, `New.CMLattice.leastValLE_of_copySubst`: the two rules, for
   products and for integral substitutions.
 * `New.CMLattice.scaledThetaProd`: the product `∏ Θ(δ_c z)` of scaled copies of `Θ`.
-* `New.CMLattice.exists_scaledThetaProd_mem_mul_eq_one`: six scaled copies of `Θ` multiply to a unit
+* `New.CMLattice.exists_scaledThetaProd_mem_mul_eq_one`: five scaled copies of `Θ` multiply to a unit
   of the ring of integral series in the `y(μ_j z)`.
 * `New.CMLattice.leastValLE_of_unit_coefficients`, `New.CMLattice.leastValLE_zero_of_span`: two
-  bounds for `val₆` in all degrees, when one form has unit coefficients and when integral
+  bounds for `val₅` in all degrees, when one form has unit coefficients and when integral
   combinations of the forms give the coordinates up to a unit.
 -/
 
 /-!
 ## Least valuations of coefficients of theta products
 
-For suitable scales in `ℤ_p` whose squares add up to zero, the product of six scaled copies of `Θ`
+For suitable scales in `ℤ_p` whose squares add up to zero, the product of five scaled copies of `Θ`
 is a unit of the ring of integral series in the `y(μ_j z)`.
 -/
 
@@ -305,6 +305,12 @@ lemma LeastValLE.add {C : CMLattice d} {μ : J → X → ℂ_[p]} {m : J → ℕ
     simp only [neg_add, Real.rpow_add hp, Fin.prod_univ_add, Fin.append_left, Fin.append_right]
     gcongr
 
+/-- Copies of degree zero preserve the bound on the valuation. -/
+lemma LeastValLE.pad {C : CMLattice d} {μ : J → X → ℂ_[p]} {m : J → ℕ} {n : ℕ}
+    {ν : X →₀ ℕ} {r : ℝ} (h : C.LeastValLE μ m n ν r) (k : ℕ) :
+    C.LeastValLE μ m (n + k) ν r := by
+  simpa using h.add (leastValLE_zero (n := k))
+
 /-- Let `Θ = C.thetaProd μ m = ∏ θ(μ_j z) ^ m j` and `H_c ∈ C.multiSeriesRing μ` for `c < n`.
 Substitute `z_c = ∑ A c k z'_k` in `∏ (H_c Θ)(z_c)`, with the `A c k` integers of `ℂ_p`. If the
 coefficient of `z' ^ γ` in the result has `p`-adic valuation at most `r`, then
@@ -482,33 +488,29 @@ lemma exists_scaledThetaProd_mul_eq_one (C : CMLattice d) (μ : J → X → ℂ_
     prod_mem fun i _ ↦ pow_mem (subst_mem_multiSeriesRing μ hv i) _, ?_⟩
   simp only [← prod_mul_distrib, ← mul_pow, h_mul, one_pow, prod_const_one]
 
-/-- There are six `p`-adic integers `δ 0 = 1, δ 1, …, δ 5` such that the product
+/-- There are five `p`-adic integers `δ 0 = 1, δ 1, …, δ 4` such that the product
 `C.scaledThetaProd μ m δ` of the scaled copies `Θ(δ_c z)` of `Θ = ∏ θ(μ_j z) ^ m j` is a unit of
 `C.multiSeriesRing μ` with constant term `1`. -/
 lemma exists_scaledThetaProd_mem_mul_eq_one (C : CMLattice d) (μ : J → X → ℂ_[p]) (m : J → ℕ) :
-    ∃ δ : Fin 6 → ℤ_[p], δ 0 = 1 ∧
+    ∃ δ : Fin 5 → ℤ_[p], δ 0 = 1 ∧
     C.scaledThetaProd μ m δ ∈ C.multiSeriesRing μ ∧
     (∃ V ∈ C.multiSeriesRing μ, C.scaledThetaProd μ m δ * V = 1) ∧
     constantCoeff (C.scaledThetaProd μ m δ) = 1 := by
-  -- the squares of `1`, four numbers with square sum `-1`, and `0` add up to zero
   obtain ⟨a, ha⟩ : ∃ a : Fin 4 → ℤ_[p], ∑ i : Fin 4, a i ^ 2 = -1 := padicInt_sum_four_squares _
-  let δ : Fin 6 → ℤ_[p] := ![1, a 0, a 1, a 2, a 3, 0]
-  have hδ : ∑ c : Fin 6, δ c ^ 2 = 0 := by
-    rw [Fin.sum_univ_four] at ha
-    simp only [δ, Fin.sum_univ_succ, Fin.sum_univ_zero, Matrix.cons_val_zero, Matrix.cons_val_succ]
-    linear_combination ha
+  let δ : Fin 5 → ℤ_[p] := Fin.cons 1 a
+  have hδ : ∑ c : Fin 5, δ c ^ 2 = 0 := by simp [δ, Fin.sum_univ_succ, ha]
   exact ⟨δ, rfl, C.scaledThetaProd_mem μ m hδ, C.exists_scaledThetaProd_mul_eq_one μ m hδ,
     C.constantCoeff_scaledThetaProd μ m δ⟩
 
-/-- If one of the forms `μ_j` has unit coefficients, then `val₆(ν) ≤ γ_p |ν| - v(ν!)`: some
-coefficient of degree `ν` in some product `∏ (H_c Θ)(z_c)` over six copies `z_c` of the variables,
+/-- If one of the forms `μ_j` has unit coefficients, then `val₅(ν) ≤ γ_p |ν| - v(ν!)`: some
+coefficient of degree `ν` in some product `∏ (H_c Θ)(z_c)` over five copies `z_c` of the variables,
 with `Θ = C.thetaProd μ m = ∏ θ(μ_j z) ^ m j` and `H_c ∈ C.multiSeriesRing μ`, has valuation at most
 `γ_p |ν| - v(ν!)`. The letter `v` is the `p`-adic valuation, `ν! = ∏ (ν x)!`, and
 `γ_p = gammaPrime d p` is `0`, `p / (p² - 1)`, `1 / (2 p - 2)` when `p` is split, inert, ramified in
 `ℚ(√-d)`. -/
 lemma leastValLE_of_unit_coefficients (C : CMLattice d) {μ : J → X → ℂ_[p]} (m : J → ℕ) {i₀ : J}
     (h_unit : ∀ x : X, ‖μ i₀ x‖ = 1) (ν : X →₀ ℕ) :
-    C.LeastValLE μ m 6 ν
+    C.LeastValLE μ m 5 ν
       (gammaPrime d p * ν.degree - ∑ x : X, (padicValNat p (ν x)! : ℝ)) := by
   have hp : (0 : ℝ) < p := mod_cast (Fact.out : p.Prime).pos
   obtain ⟨g, hg, hg_deriv⟩ := C.katz_divisibility_limit (p := p) ν.degree
@@ -516,8 +518,8 @@ lemma leastValLE_of_unit_coefficients (C : CMLattice d) {μ : J → X → ℂ_[p
   obtain ⟨δ, hδ₀, -, ⟨V, hV, hV_inv⟩, -⟩ := C.exists_scaledThetaProd_mem_mul_eq_one μ m
   let G : MvPowerSeries X ℂ_[p] := g.subst (linearSeries (μ i₀))
   -- `H 0` is `G = g(μ_(i₀) z)` divided by the unit `∏ Θ(δ_c z)`, and `H c = 1` for `c ≠ 0`
-  let H : Fin 6 → MvPowerSeries X ℂ_[p] := Fin.cons (G * V) 1
-  have hH (c : Fin 6) : H c ∈ C.multiSeriesRing μ :=
+  let H : Fin 5 → MvPowerSeries X ℂ_[p] := Fin.cons (G * V) 1
+  have hH (c : Fin 5) : H c ∈ C.multiSeriesRing μ :=
     c.cases (mul_mem (subst_mem_multiSeriesRing μ hg i₀) hV) fun _ ↦ one_mem _
   have h_prod :
       ∏ c, (H c * C.thetaProd μ m).rescale (fun _ ↦ algebraMap ℚ_[p] ℂ_[p] (δ c)) = G := by
@@ -541,14 +543,14 @@ lemma leastValLE_of_unit_coefficients (C : CMLattice d) {μ : J → X → ℂ_[p
           div_eq_mul_inv]
 
 /-- If each coordinate `z_x`, up to a unit `s`, is a combination `∑ a x j • μ_j z` with coefficients
-in the ring `valRingCp p` of integers of `ℂ_p`, then `val₆(ν) ≤ 0` in every degree `ν`: some
-coefficient of degree `ν` in some product `∏ (H_c Θ)(z_c)` over six copies `z_c` of the variables,
+in the ring `valRingCp p` of integers of `ℂ_p`, then `val₁(ν) ≤ 0` in every degree `ν`: some
+coefficient of degree `ν` in some product `∏ (H_c Θ)(z_c)` over one copy `z_c` of the variables,
 with `Θ = C.thetaProd μ m = ∏ θ(μ_j z) ^ m j` and `H_c ∈ C.multiSeriesRing μ`, has `p`-adic
 valuation at most `0`. -/
 lemma leastValLE_zero_of_span [DecidableEq X] (C : CMLattice d) {μ : J → X → ℂ_[p]}
     (m : J → ℕ) {a : X → J → valRingCp p} {s : ℂ_[p]} (hs : ‖s‖ = 1)
     (ha : ∀ x x' : X, ∑ i : J, (a x i : ℂ_[p]) * μ i x' = if x = x' then s else 0) (ν : X →₀ ℕ) :
-    C.LeastValLE μ m 6 ν 0 := by
+    C.LeastValLE μ m 1 ν 0 := by
   let y : PowerSeries ℂ_[p] := taylorVia ιₚ C.translatedY
   have hy_const : y.constantCoeff = 0 := C.isSeriesGenerator_translatedY.constantCoeff_eq_zero
   have hy_linear : y.coeff 1 = 1 := C.isSeriesGenerator_translatedY.coeff_one
@@ -573,11 +575,8 @@ lemma leastValLE_zero_of_span [DecidableEq X] (C : CMLattice d) {μ : J → X �
   have h_low : IsLowestTerm (fun _ ↦ 1) ((∏ x, G x ^ ν x) * C.thetaProd μ m) ν (∏ x, s ^ ν x) := by
     simpa using (IsLowestTerm.prod (s := univ) fun x _ ↦ (hG_low x).pow (ν x)).mul
       (C.isLowestTerm_thetaProd μ m)
-  -- one copy has a unit coefficient at `ν`; the other five are taken in degree `0`
-  have h_one_copy : C.LeastValLE μ m 1 ν 0 := ⟨fun _ ↦ ∏ x, G x ^ ν x,
-    fun _ ↦ prod_mem fun x _ ↦ pow_mem (hG_mem x) _, fun _ ↦ ν, by simp,
-    by simp [h_low ν le_rfl, hs]⟩
-  simpa using h_one_copy.add (leastValLE_zero (n := 5))
+  exact ⟨fun _ ↦ ∏ x, G x ^ ν x, fun _ ↦ prod_mem fun x _ ↦ pow_mem (hG_mem x) _,
+    fun _ ↦ ν, by simp, by simp [h_low ν le_rfl, hs]⟩
 
 /-- If the coefficients of the forms `μ_j` are integers of `ℂ_p` and `ϖ` has `p`-adic valuation at
 least `ρ_p = varpiValuation d p`, then a series `H ∈ C.multiSeriesRing μ` has integral coefficients
