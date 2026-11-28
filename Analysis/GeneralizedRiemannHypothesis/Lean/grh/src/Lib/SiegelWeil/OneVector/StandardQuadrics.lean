@@ -62,16 +62,9 @@ lemma Place.isDisintegration_map_quadricMeasure {T : Matrix ι ι A}
     exact isUnit_det_of_left_inverse gram_sq
   -- Taking determinants, `modulus M.det ^ 4 = 1`; so `B` keeps the volume.
   have h_mod : P.modulus M.det = 1 := by
-    have h_star : P.modulus (star M.det) = P.modulus M.det := (P.modulus_star_and_neg M.det).left
-    have h_pow : P.modulus M.det ^ 4 = 1 :=
-      calc
-        P.modulus M.det ^ 4 = (P.modulus (star M.det) * P.modulus T.det * P.modulus M.det) ^ 2 := by
-          rw [h_star, hT]
-          ring
-        _ = P.modulus ((Mᴴ * T * M) ^ 2).det := by
-          simp only [det_pow, det_mul, det_conjTranspose, map_pow, map_mul]
-        _ = 1 := by rw [gram_sq, det_one, map_one]
-    exact (ENNReal.pow_right_strictMono four_ne_zero).injective (h_pow.trans (one_pow 4).symm)
+    apply (ENNReal.pow_right_strictMono four_ne_zero).injective
+    have hd := congrArg (fun N : Matrix ι ι A ↦ P.modulus N.det) gram_sq
+    simpa [det_pow, det_mul, det_conjTranspose, P.modulus_star, hT, ← sq, ← pow_mul] using hd
   have h_vol : volume.map (B *ᵥ ·) = volume :=
     calc
       volume.map (B *ᵥ ·) = (volume.map (inclMatrix A e *ᵥ ·)).map (B *ᵥ ·) := by
@@ -103,13 +96,9 @@ lemma IntegralPlace.exists_hyperbolic_basis (h : 2 ≤ card κ) :
   have hτ : P.element + star P.element = 1 := P.element_add_star
   let e : κ ≃ Fin 2 ⊕ Fin (card κ - 2) := equivOfCardEq (card_eq_card_pair_sum h)
   let C : Matrix (Fin 2) (Fin 2) A := !![1, star P.element; c, -(P.element * c)]
-  have hC : Cᴴ * C = !![0, 1; 1, 0] :=
-    calc
-      Cᴴ * C = !![1 + star c * c, star P.element - P.element * (star c * c);
-          P.element - star P.element * (star c * c),
-            P.element * star P.element + P.element * star P.element * (star c * c)] := by
-        simp [C, ← ext_iff, mul_apply, sub_eq_add_neg, mul_comm, mul_left_comm, mul_assoc]
-      _ = !![0, 1; 1, 0] := by simp [hc, hτ, add_comm (star P.element)]
+  have hC : Cᴴ * C = !![0, 1; 1, 0] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [C, mul_apply] <;> grind
   -- The basis is `C` on the first two vectors and the identity on the rest.
   let D : Matrix (Fin 2 ⊕ Fin (card κ - 2)) (Fin 2 ⊕ Fin (card κ - 2)) A := fromBlocks C 0 0 1
   have hD : Dᴴ * D = planeSumGram 1 := by
@@ -128,10 +117,8 @@ lemma IntegralPlace.isDisintegration_of_hyperbolic_basis (h_rank : 2 ≤ card κ
     {B : Matrix κ (Fin 2 ⊕ Fin (card κ - 2)) A} (hB : Bᴴ * B = planeSumGram 1) :
     P.IsDisintegration volume (1 : Matrix κ κ A)
       fun b : skewAdjoint A ↦ (P.quadricMeasure 1 b).map (B *ᵥ ·) :=
-  have h_gram : Bᴴ * (1 : Matrix κ κ A) * B = planeSumGram 1 := by rw [Matrix.mul_one, hB]
-  have h_det : P.modulus (1 : Matrix κ κ A).det = 1 := by simp
-  isDisintegration_map_quadricMeasure h_gram (card_eq_card_pair_sum h_rank) h_det
-    conjTranspose_one (mul_one 1)
+  isDisintegration_map_quadricMeasure (by simpa using hB) (card_eq_card_pair_sum h_rank)
+    (by simp) conjTranspose_one (mul_one 1)
 
 /-- Let A be a finite place whose additive character ψ is trivial on traces x + x̄, let ζ_R(μ) ≤ 2,
 and let κ have r + 1 ≥ 2μ + 2 elements. Then the volume of A^κ disintegrates along the standard
@@ -167,15 +154,11 @@ theorem IntegralPlace.exists_kernel_isDisintegration_le {μ r : ℕ}
     simp [Set.ext_iff, residueClass, mem_latticeMultiple]
   have h_one : IsUnimodular P.integers (1 : Matrix κ κ A) :=
     ⟨conjTranspose_one, 1, one_mem _, Units.val_one⟩
-  have h_cancel : P.modulus u * (P.modulus u)⁻¹ = 1 := ENNReal.mul_inv_cancel (by simp) (by simp)
+  rw [h_class]
   calc
-    l β (coordinateBox κ {x : A | u.val * x ∈ P.integers}) = l β (residueClass u⁻¹ 0) := by
-      rw [h_class]
-    _ ≤ idealZeta P.integers μ * (P.modulus ↑u⁻¹)⁻¹ * volume (residueClass u⁻¹ (0 : κ → A)) :=
-      measure_residueClass_le_idealZeta h_dis h_one hψ hμ (by lia) u⁻¹ 0 β
-    _ = idealZeta P.integers μ * (P.modulus u * (P.modulus u)⁻¹) * (P.modulus u)⁻¹ ^ r := by
-      rw [volume_residueClass, h_card, modulus_inv, inv_inv, pow_succ']
-      ring
-    _ = idealZeta P.integers μ * (P.modulus u)⁻¹ ^ r := by rw [h_cancel, mul_one]
+    _ ≤ _ := measure_residueClass_le_idealZeta h_dis h_one hψ hμ (by lia) u⁻¹ 0 β
+    _ = _ := by
+      rw [volume_residueClass, h_card, modulus_inv, inv_inv, pow_succ', ← mul_assoc,
+        mul_assoc _ (P.modulus u), ENNReal.mul_inv_cancel (by simp) (by simp), mul_one]
 
 end New.Floors
