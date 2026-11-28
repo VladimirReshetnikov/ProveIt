@@ -568,7 +568,7 @@ congruent to that of `1` modulo `S.piN`. Let `y φ` be an element of each such c
 row `k₀` of `(y φ)⁻¹ u⁻¹` the form of `φ`. Let `r + l = k = #κ`. Take the sum of `(disc L) ^ (-k)`
 over the pairs of a coset `φ` and a lattice `L` of rank `r` in `u Ô ^ κ` with discriminant at most
 `H` on which the form of `φ` vanishes modulo `S.piN`. This sum is at most
-`(N ^ f) ^ l H² (200 f k rd) ^ (f (k + 1) l) exp(4 [E : ℚ])`, where `N` is the prime of `S`,
+`(N ^ f) ^ l H² (50 k rd) ^ (f (k + 1) l) exp(4 [E : ℚ])`, where `N` is the prime of `S`,
 `H = discriminantBound`, `f` is the number of infinite places and `rd` is the root discriminant
 of `E`. -/
 lemma sum_tsum_discWeightIfRowVanishes_le [Fintype S.LatticeStabilizerCoset] (u : Gf E 𝔰.κ)
@@ -578,7 +578,7 @@ lemma sum_tsum_discWeightIfRowVanishes_le [Fintype S.LatticeStabilizerCoset] (u 
     ∑ φ : S.LatticeStabilizerCoset, ∑' L : S.BoundedDiscSublattice r (unimodularLattice u),
         S.discWeightIfRowVanishes u (y φ) r L.val ≤
       ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ 2) *
-        (ENNReal.ofReal ((200 * (numInfPlaces E * 𝔰.k) * rootDiscr E) ^
+        (ENNReal.ofReal ((50 * 𝔰.k * rootDiscr E) ^
           (numInfPlaces E * (𝔰.k + 1) * l)) * ENNReal.ofReal (Real.exp (4 * finrank ℚ E))) := by
   -- Each `L` is a sublattice of finite index in the saturated lattice of some subspace `V`. Sort
   -- the `L` by `V`, and sum first over the sublattices and then over the subspaces.
@@ -670,12 +670,12 @@ lemma pow_mul_discriminantBound_pow_le (S : Filling E 𝔰) [S.IsAdmissible] :
       omega
 
 /-- Let `S` be filling data that satisfy the standing hypotheses `IsAdmissible`, among them
-`N ≤ b ^ (60 (ϱ + 1))`. The product `N ^ f (200 f k rd) ^ (f (k + 1))` is at most
+`N ≤ b ^ (60 (ϱ + 1))`. The product `N ^ f (50 k rd) ^ (f (k + 1))` is at most
 `tailScale = b ^ (k f / 4)`. Here `N` is the prime and `b` the size parameter of `S`, `k = #κ`, `f`
 is the number of infinite places and `rd` the root discriminant of `E`. -/
 lemma pow_mul_mul_rootDiscr_pow_le_tailScale (S : Filling E 𝔰) [S.IsAdmissible] :
     S.N ^ numInfPlaces E *
-      (200 * (numInfPlaces E * 𝔰.k) * rootDiscr E) ^ (numInfPlaces E * (𝔰.k + 1)) ≤
+      (50 * 𝔰.k * rootDiscr E) ^ (numInfPlaces E * (𝔰.k + 1)) ≤
       S.tailScale := by
   -- Compare the thousandth powers, which are bounded by powers of `b`.
   have hb : 0 < S.b := by linarith [S.thousand_le_b]
@@ -685,15 +685,21 @@ lemma pow_mul_mul_rootDiscr_pow_le_tailScale (S : Filling E 𝔰) [S.IsAdmissibl
     have hn : 𝔰.n = 𝔰.ϱ + 1 := rfl
     lia
   refine le_of_pow_le_pow_left₀ (n := 1000) (by norm_num) S.tailScale_nonneg ?_
-  set X : ℝ := 200 * (numInfPlaces E * 𝔰.k) * rootDiscr E
+  set X : ℝ := 50 * 𝔰.k * rootDiscr E
   have hX : 0 ≤ X := by positivity
+  have hX_le : X ^ 1000 ≤ S.b := by
+    refine le_trans ?_ S.mul_rootDiscr_pow_le
+    have hf : (1 : ℝ) ≤ numInfPlaces E := by exact_mod_cast (NeZero.one_le : 1 ≤ numInfPlaces E)
+    dsimp [X]
+    gcongr <;> norm_num
+    exact le_mul_of_one_le_left (by positivity) hf
   calc (S.N ^ numInfPlaces E * X ^ (numInfPlaces E * (𝔰.k + 1))) ^ 1000
     _ = (S.N ^ 1000 * (X ^ 1000) ^ (𝔰.k + 1)) ^ numInfPlaces E := by
       simp only [mul_pow, ← pow_mul]
       ring_nf
     _ ≤ ((S.b ^ (60 * 𝔰.n)) ^ 1000 * S.b ^ (𝔰.k + 1)) ^ numInfPlaces E := by
       gcongr
-      exacts [IsAdmissible.N_le, S.mul_rootDiscr_pow_le]
+      exact IsAdmissible.N_le
     _ ≤ (S.b ^ (250 * 𝔰.k)) ^ numInfPlaces E := by
       rw [← pow_mul, ← pow_add]
       gcongr
@@ -703,13 +709,13 @@ lemma pow_mul_mul_rootDiscr_pow_le_tailScale (S : Filling E 𝔰) [S.IsAdmissibl
 
 /-- Let `S` be filling data that satisfy the standing hypotheses `IsAdmissible`, among them
 `N ≤ b ^ (60 (ϱ + 1))`. For every `l`, the constant
-`(N ^ f) ^ l H² (200 f k rd) ^ (f (k + 1) l) exp(4 [E : ℚ])` of `sum_tsum_discWeightIfRowVanishes_le` is at most
+`(N ^ f) ^ l H² (50 k rd) ^ (f (k + 1) l) exp(4 [E : ℚ])` of `sum_tsum_discWeightIfRowVanishes_le` is at most
 `tailScale ^ (l + 1) / b ^ f`. Here `N` is the prime and `b` the size parameter of `S`, `k = #κ`,
 `f` is the number of infinite places and `rd` the root discriminant of `E`,
 `H = discriminantBound = b ^ ((ϱ + 1) ^ 3 f)` and `tailScale = b ^ (k f / 4)`. -/
 lemma mul_rootDiscr_pow_le_tailScale_pow_div (S : Filling E 𝔰) [S.IsAdmissible] (l : ℕ) :
     (S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ 2 *
-        ((200 * (numInfPlaces E * 𝔰.k) * rootDiscr E) ^ (numInfPlaces E * (𝔰.k + 1) * l) *
+        ((50 * 𝔰.k * rootDiscr E) ^ (numInfPlaces E * (𝔰.k + 1) * l) *
           Real.exp (4 * finrank ℚ E)) ≤
       S.tailScale ^ (l + 1) / S.b ^ numInfPlaces E := by
   have hb : 0 < S.b := by linarith [S.thousand_le_b]
@@ -719,7 +725,7 @@ lemma mul_rootDiscr_pow_le_tailScale_pow_div (S : Filling E 𝔰) [S.IsAdmissibl
   rw [le_div_iff₀ (by positivity)]
   calc _ = S.b ^ numInfPlaces E * S.discriminantBound ^ 2 * Real.exp (4 * finrank ℚ E) *
         (S.N ^ numInfPlaces E *
-          (200 * (numInfPlaces E * 𝔰.k) * rootDiscr E) ^ (numInfPlaces E * (𝔰.k + 1))) ^ l := by
+          (50 * 𝔰.k * rootDiscr E) ^ (numInfPlaces E * (𝔰.k + 1))) ^ l := by
         rw [pow_mul _ _ l]
         ring
     _ ≤ S.tailScale * S.tailScale ^ l := by
@@ -772,7 +778,7 @@ theorem sum_discriminant_inv_le {S : Filling E 𝔰} [S.IsAdmissible] {r l : ℕ
           S.discWeightIfRowVanishes u (y φ) r L.1 :=
       Finset.sum_le_sum fun φ _ ↦ tsum_discriminant_inv_le_of_out_eq (h_out φ) r
     _ ≤ ENNReal.ofReal ((S.N ^ numInfPlaces E) ^ l * S.discriminantBound ^ 2 *
-          ((200 * (numInfPlaces E * 𝔰.k) * rootDiscr E) ^ (numInfPlaces E * (𝔰.k + 1) * l) *
+          ((50 * 𝔰.k * rootDiscr E) ^ (numInfPlaces E * (𝔰.k + 1) * l) *
             Real.exp (4 * finrank ℚ E))) := by
       refine (sum_tsum_discWeightIfRowVanishes_le u hy h_rank).trans_eq ?_
       simp (disch := positivity) only [ENNReal.ofReal_mul]

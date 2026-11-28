@@ -204,7 +204,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **The remaining terms**
 
-- `New/Spanning/RemainingTerms/SiegelLemma` (451): Discriminants of sublattices, Siegel's lemma and a height zeta function of subspaces
+- `New/Spanning/RemainingTerms/SiegelLemma` (475): Discriminants of sublattices, Siegel's lemma and a height zeta function of subspaces
 - `New/Spanning/RemainingTerms/Box` (218): The box
 - `New/Spanning/RemainingTerms/BorderedDeterminant` (417): Links, lifts and gauges of a term
 - `New/Spanning/RemainingTerms/FrameCount` (496): Frames of near terms: short shared vectors and moves between frames
@@ -218,7 +218,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/RemainingTerms/LinkLattice` (626): The lattice of a link
 - `New/Spanning/RemainingTerms/FrameParts` (464): The part in `X₀` of a frame, moves, and lifts of a lattice
 - `New/Spanning/RemainingTerms/FramesOverLattice` (424): Counting frames over a lattice of small discriminant
-- `New/Spanning/RemainingTerms/LatticesOfCorank` (564): Sums over lattices of given corank and small discriminant
+- `New/Spanning/RemainingTerms/LatticesOfCorank` (570): Sums over lattices of given corank and small discriminant
 - `New/Spanning/RemainingTerms/SchurOrbit` (741): Schur's test for one orbit
 - `New/Spanning/RemainingTerms/Denominators` (131): Denominators: bases of `A⁺ / I_γ` and `γ A⁺ / I_γ`
 - `New/Spanning/RemainingTerms/LinkVectors` (305): The vectors `z⁺` and `Υ_γ⁻¹ z⁺`

@@ -308,7 +308,7 @@ infinite places, and `numInfPlaces E` the number of infinite places.
 
 section SiegelLemma
 
-open NumberField Matrix Module Finset Fintype ENNReal Space AddSubgroup RingHom New.Core
+open NumberField Matrix Module Finset Fintype ENNReal Space AddSubgroup RingHom New.Core EuclideanSpace
   Prod
 
 section Steps
@@ -486,6 +486,30 @@ lemma one_le_norm_archCoords (u : Gf E κ) {x : κ → E}
     1 ≤ ‖((stdSpace E κ).move (1, u)).archCoords x‖ :=
   (one_le_firstMinimum fun _ _ ↦ rfl).trans (firstMinimum_le hx_mem hx_ne)
 
+/-- Every nonzero vector of the definite integral lattice has squared length at least
+the number of infinite places. -/
+lemma sqrt_numInfPlaces_le_norm_archCoords (u : Gf E κ) {x : κ → E}
+    (hx : x ∈ ((stdSpace E κ).move (1, u)).baseLattice) (hx_ne : x ≠ 0) :
+    √(numInfPlaces E : ℝ) ≤ ‖((stdSpace E κ).move (1, u)).archCoords x‖ := by
+  classical
+  let V := (stdSpace E κ).move (1, u)
+  let h := star x ⬝ᵥ V.J *ᵥ x
+  have hh : h ≠ 0 := fun hz ↦ hx_ne (eq_zero_of_isotropic_of_definite (fun _ _ ↦ rfl) x hz)
+  have h_prod : 1 ≤ ∏ v : InfinitePlace E, ‖V.coordsAt v x‖ ^ 2 :=
+    (one_le_prod_norm_Φ (V.isIntegral_form hx hx) hh).trans
+      (prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun v _ ↦ by
+        simpa [sq] using V.norm_form_le v x x)
+  have h_mean := Real.geom_mean_le_arith_mean univ (fun _ : InfinitePlace E ↦ (1 : ℝ))
+    (fun v ↦ ‖V.coordsAt v x‖ ^ 2) (by simp) (by simp; positivity) (fun _ _ ↦ sq_nonneg _)
+  have hsum : ∑ v, ‖V.coordsAt v x‖ ^ 2 = ‖V.archCoords x‖ ^ 2 := by
+    simp [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type, Space.coordsAt, Space.archCoords]
+  simp only [Real.rpow_one, sum_const, card_univ, nsmul_eq_mul, mul_one, one_mul] at h_mean
+  rw [hsum] at h_mean
+  apply (Real.sqrt_le_iff).2
+  refine ⟨norm_nonneg _, ?_⟩
+  have hpos : 0 < (Fintype.card (InfinitePlace E) : ℝ) := by positivity
+  exact (one_le_div hpos).mp ((Real.one_le_rpow h_prod (by positivity)).trans h_mean)
+
 /-- Minkowski's second theorem for the adelic matrix `(r, a)`, with infinite part `r` and finite
 part `a`: there is an invertible `B` over `E` such that `a⁻¹ Bᵀ` is integral and the rows `B i`
 satisfy `|det (r, a)| * ∏ (len (B i)) ^ (2 f) ≤ (2 f s rd) ^ (f s)`. Here `len c` is the length
@@ -515,7 +539,7 @@ variable {E : Type} [Field E] [CMType E] [HasPrimitiveRoot5040 E] {κ : Type} [F
 
 /-- A form of Siegel's lemma (compare Bombieri–Vaaler). A subspace `T` of `E^κ` of codimension `s`
 is (a) the hermitian orthogonal of `s` vectors `X i` that are (b) nonzero and in `E^κ ∩ u Ô^κ`, with
-(c) `(∏ ‖X i‖) ^ (2 f) ≤ (8 f s rd) ^ (f s) * d`. The length is Euclidean over all `f` infinite
+(c) `(∏ ‖X i‖) ^ (2 f) ≤ (2 f s rd) ^ (f s) * d`. The length is Euclidean over all `f` infinite
 places together and `rd` is the root discriminant. -/
 lemma siegel_lemma (u : Gf E κ) {T : Submodule E (κ → E)} {s : ℕ}
     (hs : Module.finrank E T + s = Fintype.card κ) :
@@ -526,7 +550,7 @@ lemma siegel_lemma (u : Gf E κ) {T : Submodule E (κ → E)} {s : ℕ}
       (∀ i : Fin s, X i ∈ ((stdSpace E κ).move (1, u)).baseLattice ∧ X i ≠ 0) ∧
       -- (c) the bound for the product of their lengths
       (∏ i : Fin s, ‖((stdSpace E κ).move (1, u)).archCoords (X i)‖) ^ (2 * numInfPlaces E) ≤
-        (8 * (numInfPlaces E * s) * rootDiscr E) ^ (numInfPlaces E * s) *
+        (2 * (numInfPlaces E * s) * rootDiscr E) ^ (numInfPlaces E * s) *
           sublatticeDiscriminant u.val.val_inv T := by
   -- Take lattice bases `x b` of `T` and `y a` of its orthogonal complement; by Jacobi's identity
   -- their discriminants agree. Minkowski's second theorem gives short lattice vectors `y B i`.
@@ -574,18 +598,16 @@ lemma siegel_lemma (u : Gf E κ) {T : Submodule E (κ → E)} {s : ℕ}
             ∏ i : Fin s, ‖((stdSpace E κ).move (1, u)).archCoords (y *ᵥ B i)‖ ^
               (2 * numInfPlaces E)) * √(genIndex (mᴴ * m).det) := by
         grw [mul_right_comm, ← h_vol, one_mul, prod_pow]
-      _ ≤ (8 * (numInfPlaces E * s) * rootDiscr E) ^ (numInfPlaces E * s) *
+      _ ≤ (2 * (numInfPlaces E * s) * rootDiscr E) ^ (numInfPlaces E * s) *
           √(genIndex (mᴴ * m).det) := by
-        grw [h_mink]
-        gcongr
-        norm_num
+        exact mul_le_mul_of_nonneg_right h_mink (Real.sqrt_nonneg _)
 
 -- Keeps definitional checks from unfolding the finite sums.
 seal Finset.univ in
 /-- Siegel's lemma, raised to the power `k + 1` with `k = #κ`, as a bound for one term of the height
 zeta function. A subspace `T` of `E^κ` of codimension `s` is the hermitian orthogonal of `s` nonzero
 vectors `X i` of `E^κ ∩ u Ô^κ` with `(d T)⁻¹ ^ (k + 1) ≤ ∏ (‖X i‖⁻¹ ^ (2 n) C)`, where
-`n = f (k + 1)`, `C = (8 f k rd) ^ n`, `f` is the number of infinite places and `rd` the root
+`n = f (k + 1)`, `C = (2 f k rd) ^ n`, `f` is the number of infinite places and `rd` the root
 discriminant. -/
 lemma exists_inv_sublatticeDiscriminant_pow_le_prod (u : Gf E κ) {T : Submodule E (κ → E)} {s : ℕ}
     (hs : Module.finrank E T + s = Fintype.card κ) :
@@ -595,21 +617,21 @@ lemma exists_inv_sublatticeDiscriminant_pow_le_prod (u : Gf E κ) {T : Submodule
       (sublatticeDiscriminant u.val.val_inv T ^ (Fintype.card κ + 1))⁻¹ ≤
         ∏ i : Fin s, ‖((stdSpace E κ).move (1, u)).archCoords (X i)‖⁻¹ ^
             (2 * (numInfPlaces E * (Fintype.card κ + 1))) *
-          (8 * (numInfPlaces E * Fintype.card κ) * rootDiscr E) ^
+          (2 * (numInfPlaces E * Fintype.card κ) * rootDiscr E) ^
             (numInfPlaces E * (Fintype.card κ + 1)) := by
   obtain ⟨X, h_ker, hX, h_siegel⟩ := siegel_lemma u hs
   refine ⟨X, h_ker, hX, ?_⟩
   set d : ℝ := sublatticeDiscriminant u.val.val_inv T
   set P : ℝ := ∏ i, ‖((stdSpace E κ).move (1, u)).archCoords (X i)‖
   set n : ℕ := numInfPlaces E * (card κ + 1) with hn
-  set C : ℝ := (8 * (numInfPlaces E * card κ) * rootDiscr E) ^ n with hC
+  set C : ℝ := (2 * (numInfPlaces E * card κ) * rootDiscr E) ^ n with hC
   have h_rootDiscr_nonneg : 0 ≤ rootDiscr E := Real.rpow_nonneg (by positivity) _
   have hd : 0 ≤ d := Real.sqrt_nonneg _
   have hP : 1 ≤ P := one_le_prod₀ fun i _ ↦ one_le_norm_archCoords u (hX i).left (hX i).right
   have h_pow : P ^ (2 * n) ≤ C ^ s * d ^ (card κ + 1) :=
     calc
       _ = (P ^ (2 * numInfPlaces E)) ^ (card κ + 1) := by rw [hn, ← pow_mul, mul_assoc]
-      _ ≤ ((8 * (numInfPlaces E * card κ) * rootDiscr E) ^ (numInfPlaces E * s) * d) ^
+      _ ≤ ((2 * (numInfPlaces E * card κ) * rootDiscr E) ^ (numInfPlaces E * s) * d) ^
           (card κ + 1) := by
         grw [h_siegel]
         gcongr
@@ -624,14 +646,14 @@ lemma exists_inv_sublatticeDiscriminant_pow_le_prod (u : Gf E κ) {T : Submodule
     _ = _ := by simp [P, field, prod_pow, prod_mul_distrib]
 
 /-- The height zeta function of the subspaces of codimension `s` converges at `k + 1`, `k = #κ`.
-Then `∑ (d T)⁻¹ ^ (k + 1) ≤ (200 f k rd) ^ (f (k + 1) s)`, the sum over all subspaces `T` of `E^κ`
+Then `∑ (d T)⁻¹ ^ (k + 1) ≤ (50 k rd) ^ (f (k + 1) s)`, the sum over all subspaces `T` of `E^κ`
 of codimension `s`. Here `rd` is the root discriminant of `E` and `f = numInfPlaces E` the number of
 infinite places. -/
 lemma tsum_sublatticeDiscriminant_inv_le (u : Gf E κ) (s : ℕ) :
     ∑' T : {T : Submodule E (κ → E) // Module.finrank E T + s = Fintype.card κ},
         ENNReal.ofReal (sublatticeDiscriminant u.val.val_inv T.val ^ (Fintype.card κ + 1))⁻¹ ≤
       ENNReal.ofReal
-        ((200 * (numInfPlaces E * Fintype.card κ) * rootDiscr E) ^
+        ((50 * Fintype.card κ * rootDiscr E) ^
           (numInfPlaces E * (Fintype.card κ + 1) * s)) := by
   -- By `siegel_lemma`, in the form `exists_inv_sublatticeDiscriminant_pow_le_prod`, each `T` is the
   -- orthogonal of a tuple `X` of nonzero lattice vectors whose weight bounds the term of `T`; the
@@ -639,26 +661,29 @@ lemma tsum_sublatticeDiscriminant_inv_le (u : Gf E κ) (s : ℕ) :
   let V : Space E κ 1 := (stdSpace E κ).move (1, u)
   let L : Set (κ → E) := {x ∈ V.baseLattice | x ≠ 0}
   let n : ℕ := numInfPlaces E * (card κ + 1)
-  let C : ℝ := (8 * (numInfPlaces E * card κ) * rootDiscr E) ^ n
+  let C : ℝ := (2 * (numInfPlaces E * card κ) * rootDiscr E) ^ n
   let wt (x : L) : ℝ := ‖V.archCoords x.val‖⁻¹ ^ (2 * n) * C
   have h_rootDiscr_nonneg : 0 ≤ rootDiscr E := Real.rpow_nonneg (by positivity) _
   have h_wt (x : L) : 0 ≤ wt x := by positivity
-  -- Nonzero lattice vectors have length at least `1`, so they are `1`-separated and the packing
-  -- bound `∑ ‖x‖⁻¹ ^ (2 n) ≤ 5 ^ (2 n)` holds, as `2 n` exceeds the real dimension
-  -- `2 * numInfPlaces E * card κ` by at least `2`.
-  have h_long (x : L) : 1 ≤ ‖V.archCoords x.val‖ :=
-    one_le_norm_archCoords u x.property.left x.property.right
-  have h_sep (x y : L) (hxy : x ≠ y) : 1 ≤ ‖V.archCoords x.val - V.archCoords y.val‖ := by
+  -- The definite integral lattice is separated by the square root of the number
+  -- of infinite places. Its contribution cancels the degree in the Siegel bound.
+  have h_long (x : L) : √(numInfPlaces E : ℝ) ≤ ‖V.archCoords x.val‖ :=
+    sqrt_numInfPlaces_le_norm_archCoords u x.property.left x.property.right
+  have h_sep (x y : L) (hxy : x ≠ y) : √(numInfPlaces E : ℝ) ≤ ‖V.archCoords x.val - V.archCoords y.val‖ := by
     simpa using h_long ⟨x - y,
       sub_mem x.property.left y.property.left, sub_ne_zero.2 (Subtype.coe_injective.ne hxy)⟩
-  obtain ⟨h_summable, h_packing⟩ := tsum_inv_pow_le_of_separated one_pos h_sep h_long
+  have hf : 0 < (numInfPlaces E : ℝ) := by positivity
+  obtain ⟨h_summable, h_packing⟩ := tsum_inv_pow_le_of_separated (Real.sqrt_pos.2 hf) h_sep h_long
     (n := 2 * n) (by simp [n, finrank_real_of_complex, mul_add, NeZero.one_le])
-  -- Multiply by `C`, using `200 = 5 ^ 2 * 8`.
   have h_sum : ∑' x, ENNReal.ofReal (wt x) ≤
-      .ofReal ((200 * (numInfPlaces E * card κ) * rootDiscr E) ^ n) := by
+      .ofReal ((50 * card κ * rootDiscr E) ^ n) := by
     rw [← ofReal_tsum_of_nonneg h_wt (h_summable.mul_right C), tsum_mul_right]
     grw [h_packing, pow_mul, ← mul_pow]
-    exact le_of_eq (by ring_nf)
+    apply le_of_eq
+    congr 1
+    rw [div_pow, Real.sq_sqrt hf.le]
+    field_simp
+    ring
   have h_term (T : {T : Submodule E (κ → E) // finrank E T + s = card κ}) :
       ∃ X : Fin s → L, (of fun i ↦ (X i).val)ᵀᴴ.mulVecLin.ker = T.val ∧
         (sublatticeDiscriminant u.val.val_inv T.val ^ (card κ + 1))⁻¹ ≤ ∏ i, wt (X i) := by
