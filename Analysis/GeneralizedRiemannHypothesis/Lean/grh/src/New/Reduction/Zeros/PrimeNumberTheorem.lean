@@ -174,24 +174,6 @@ private lemma primeRemainder_transform (hd : d ≠ 2) (h_cop : q.Coprime d) (s :
       ∫ v : ℝ in Set.Ioi 0, (primeRemainder d q (rexp v) : ℂ) * cexp ((1 - s) * v) := by
   simp [integral_primeRemainder hd h_cop hs, ofReal_re_logDerivMean_one hd h_cop]
 
-/-- The centered remainder has stretched-exponential decay at the far cutoff. -/
-theorem eventually_abs_primeRemainder_le_exp (hd : d ≠ 2) (h_cop : q.Coprime d) :
-    ∀ᶠ x : ℝ in atTop, |primeRemainder d q x| ≤
-      53 * rexp (-(x.log ^ (1 / 27 : ℝ) / 3)) := by
-  have h := eventually_abs_le_exp_of_transform (by fun_prop [primeRemainder, lambdaKSum])
-    (fun u v ↦ abs_primeRemainder_exp_sub_le) (F := fun s ↦ logDerivMean d q s / s)
-    (primeRemainder_transform hd h_cop) (by decide : 4 ≤ 26)
-    eventually_norm_logDerivMean_div_le
-  have step : ∀ᶠ u : ℝ in atTop, |primeRemainder d q (rexp u)| ≤
-      (1 + 2 * 26 : ℝ) * rexp (-(u ^ (1 / 27 : ℝ) / 3)) := by
-    apply eventually_atTop_of_four_mul_pow 27 (by decide)
-    filter_upwards [h, eventually_ge_atTop 0] with v hv hv₀
-    simpa only [show (1 / 27 : ℝ) = ((27 : ℕ)⁻¹ : ℝ) by norm_num,
-      Real.pow_rpow_inv_natCast (show 0 ≤ 4 * v by positivity) (by decide : (27 : ℕ) ≠ 0)] using hv
-  filter_upwards [Real.tendsto_log_atTop.eventually step, eventually_gt_atTop 0] with x hx hx₀
-  norm_num [Real.exp_log hx₀] at hx ⊢
-  exact hx
-
 /-- **Prime number theorem** in the class `1` mod `q`, with weights `λ(n) = Λ(n) (1 - (n/d))`. Let
 `d` be an odd prime and `q` prime to `d`. For every natural number `B` the remainder
 `primeRemainder d q`, that is `R_q(y) = ∑_{n ≤ y, n ≡ 1} λ(n) (1/n - 1/y) - log y / φ(q) - c_q`,

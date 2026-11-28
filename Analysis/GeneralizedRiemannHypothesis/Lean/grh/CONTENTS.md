@@ -12,13 +12,13 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `New/Reduction/Zeros/PrimeError` (288): A weighted prime-counting error term and its poles at zeros of L-functions
 - `New/Reduction/Zeros/Criterion` (53): The one-sided criterion for a zero-free half-plane
-- `New/Reduction/Zeros/PrimeNumberTheorem` (142): The prime number theorem for the remainders `R_q`
+- `New/Reduction/Zeros/PrimeNumberTheorem` (126): The prime number theorem for the remainders `R_q`
 
 **Lattices, colength and heights**
 
 - `New/Reduction/Lattices/Colength` (147): Colength of modules, and endomorphisms surjective up to a bounded colength
 - `New/Reduction/Lattices/Heights` (128): The height of a family over all places: products, monotonicity and the product formula
-- `New/Reduction/Lattices/TwistedLattice` (286): Twisted lattices
+- `New/Reduction/Lattices/TwistedLattice` (283): Twisted lattices
 
 **The data**
 
@@ -122,14 +122,14 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `New/UpperBound/Divisibility/JetExponent` (364): A lower bound for the divisibility bound by the gain
 - `New/UpperBound/Divisibility/MarkedPrimes` (294): Marked primes above `p`, full marks and the scaled Hecke operator
-- `New/UpperBound/Divisibility/ChainValuation` (230): p-adic gauge bounds for chains of theta lifts and restrictions to `Y_m`
+- `New/UpperBound/Divisibility/ChainValuation` (225): p-adic gauge bounds for chains of theta lifts and restrictions to `Y_m`
 - `New/UpperBound/Divisibility/ValuationAtNonSplitPrimes` (702): Valuations of lifts at non-split primes
 - `New/UpperBound/Divisibility/HeckeEdges` (575): Elementary divisor bound for the scaled Hecke operator via edges
 - `New/UpperBound/Divisibility/MarkOperator` (296): Elementary divisors of one scaled Hecke operator on the integral source forms
 - `New/UpperBound/Divisibility/SetupAtLevel` (205): The places `Σ_N` above N and the set-up at p = N
 - `New/UpperBound/Divisibility/ChainDatumExpansion` (272): Two invariant sums of translates attached to a chain datum
 - `New/UpperBound/Divisibility/ValuationAtLevel` (342): N-adic valuation of the lifts between the X_j at the level prime N
-- `New/UpperBound/Divisibility/ColengthAtLevel` (167): The colength of source forms at p = N
+- `New/UpperBound/Divisibility/ColengthAtLevel` (164): The colength of source forms at p = N
 - `New/UpperBound/Divisibility/LocalDivisibility` (312): The divisibility of the composite lift at each prime
 
 **Size of the composite lift; short source forms**
@@ -497,8 +497,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **TraceFormula**: Trace formula for unitary groups of hermitian spaces
 
 - `Lib/Adelic/TraceFormula/CompactLocalization` (165): Compact localization on the primary-plane locus
-- `Lib/Adelic/TraceFormula/InvariantDistribution` (129): Conjugation-invariant distributions and compact means
-- `Lib/Adelic/TraceFormula/LineDeterminant` (216): Traces on the range of an idempotent from traces of a raising operator
+- `Lib/Adelic/TraceFormula/InvariantDistribution` (124): Conjugation-invariant distributions and compact means
+- `Lib/Adelic/TraceFormula/LineDeterminant` (212): Traces on the range of an idempotent from traces of a raising operator
 - `Lib/Adelic/TraceFormula/LevelAlgebra` (60): The elements of a group algebra that keep a level
 - `Lib/Adelic/TraceFormula/LineCount` (193): Lines and hyperplanes over a field
 - `Lib/Adelic/TraceFormula/TestFunction` (150): Test functions and the two local conditions of the comparison of traces
@@ -1166,10 +1166,10 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Weil/Construction/HeisenbergModel` (425): Heisenberg cocycles, vacua, the reproducing model and Schur's lemma
 - `Lib/Weil/Construction/WeilOperators` (541): Weil operators, orthogonal sums and transport of the reproducing model
 - `Lib/Weil/Construction/WeilData` (66): Splitting characters, Weil data, and the adelic Heisenberg cocycle and vacuum
-- `Lib/Weil/Construction/FiniteMultiplier` (570): Finite Heisenberg datum, its lattice vacuum and the finite multiplier
+- `Lib/Weil/Construction/FiniteMultiplier` (568): Finite Heisenberg datum, its lattice vacuum and the finite multiplier
 - `Lib/Weil/Construction/FiniteCocycle` (300): The finite cocycle as a finite Gauss sum, and its triviality
 - `Lib/Weil/Construction/AdelicRepresentation` (564): The adelic Weil representation on 𝒮(V) and its theta functional
-- `Lib/Weil/Construction/VacuumProjections` (594): Vacuum projections and the finite part of the Weil representation
+- `Lib/Weil/Construction/VacuumProjections` (592): Vacuum projections and the finite part of the Weil representation
 - `Lib/Weil/Construction/ProductsAndTransport` (206): Products of data along a splitting of coordinates, and changes of coordinates
 - `Lib/Weil/Construction/ThetaJets` (149): Jet series of theta functions and translation by rational vectors
 - `Lib/Weil/Construction/CanonicalTheta` (123): Independence of the theta functional of the chosen group element; transport and sums
