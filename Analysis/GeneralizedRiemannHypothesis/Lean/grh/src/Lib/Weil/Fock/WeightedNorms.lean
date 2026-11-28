@@ -289,26 +289,22 @@ private lemma smul_one_sub_partialKernelOp_apply (v : fockSpace ε) (n : ℕ) (y
   have h_translate : (realHeisenbergOp y vacVector : fockSpace ε) w =
       realVac w * realVac y * NormedSpace.exp s := by
     simp [hs_def, beta_mul_realVac, exp_eq_exp_ℂ]
-  -- Pairing the vectors of the monomial of a word `p` gives two Gaussians times a product.
-  have h_word {k : ℕ} (p : Fin k → ι) :
-      starRingEnd ℂ (polyVector ε (prodX p) y) * polyVector ε (prodX p) w = realVac w *
-        (realVac y *
-          ∏ j, Star.star (holomorphicCoord ε y (p j)) * holomorphicCoord ε w (p j)) := by
-    simp [prodX, (isVacuum_realVac (ε := ε)).conj_apply, prod_mul_distrib]
-    ring
-  -- Their sum over all words of length `k` is the multinomial expansion of `s ^ k`.
-  have h_pow (k : ℕ) :
-      ∑ p : Fin k → ι, ∏ j, Star.star (holomorphicCoord ε y (p j)) * holomorphicCoord ε w (p j) =
-        s ^ k := by
-    simp [hs_def, dotProduct, Fintype.sum_pow]
-  have h_sum : ∑ k ∈ range n, ∑ p : Fin k → ι, (k.factorial : ℂ)⁻¹ *
+  -- Summing all words of degree k gives the k-th power of the dot product.
+  have degree (k : ℕ) : ∑ p : Fin k → ι, (k.factorial : ℂ)⁻¹ *
       starRingEnd ℂ (polyVector ε (prodX p) y) * polyVector ε (prodX p) w =
-        realVac w * realVac y * ∑ k ∈ range n, s ^ k / k.factorial := by
-    rw [mul_sum]
-    refine sum_congr rfl fun k _ ↦ ?_
-    simp only [mul_assoc, h_word, ← mul_sum, h_pow]
-    ring
-  rw [h_apply, h_translate, h_sum]
+      (realVac w * realVac y) * (s ^ k / k.factorial) := calc
+    _ = ∑ p : Fin k → ι, ((realVac w * realVac y) / k.factorial) *
+          ∏ j, Star.star (holomorphicCoord ε y (p j)) * holomorphicCoord ε w (p j) := by
+      refine sum_congr rfl fun p _ ↦ ?_
+      simp [prodX, (isVacuum_realVac (ε := ε)).conj_apply, prod_mul_distrib]
+      ring
+    _ = _ := by
+      have expand : ∑ p : Fin k → ι, ∏ j, Star.star (holomorphicCoord ε y (p j)) *
+          holomorphicCoord ε w (p j) = s ^ k := by simp [hs_def, dotProduct, Fintype.sum_pow]
+      rw [← mul_sum, expand]
+      ring
+  rw [h_apply, h_translate]
+  simp_rw [degree, ← mul_sum]
   ring
 
 /-- Domination of the partial sums: with `ζ = holomorphicCoord ε`, `e = realVac` the Gaussian and
