@@ -144,20 +144,22 @@ lemma alternatingSignForm_polyVec (h : AreOppositeNodes μ μ') (F₁ F₂ : ℝ
       field_simp
       simp [← pow_mul]
 
-/-- Let the decreasing roots `μ i` of `p = nodal univ μ` lie below the `L'` increasing roots `μ' j`
-of `q = nodal univ μ'`. Here `polyVec μ μ' G` is the vector with the entries
-`G (μ i) |p' (μ i) q (μ i)| ^ (-1 / 2)`, and `alternatingSignForm x y` is the alternating sum
-`∑ i, (-1) ^ i x i y i`. For the vectors of `F` and `t ^ a q` it is `(-1) ^ L'` times the sum of
-the residues of `t ^ a F / p`. -/
-lemma alternatingSignForm_polyVec_X_pow_mul (h : AreOppositeNodes μ μ') (F : ℝ[X]) (a : ℕ) :
+/-- The pairing with a flag column reads off the top coefficient of `X ^ a * F`.
+The factor `nodal univ μ'` in the flag cancels the corresponding denominator. -/
+private lemma flagPairing (h : AreOppositeNodes μ μ') {F : ℝ[X]} (hF : F.Monic)
+    (a : ℕ) (ha : a + F.natDegree < L) :
     alternatingSignForm (polyVec μ μ' F) (polyVec μ μ' (X ^ a * nodal univ μ')) =
-      (-1) ^ L' *
-        ∑ i : Fin L, (X ^ a * F).eval (μ i) / (derivative (nodal univ μ)).eval (μ i) := by
-  have h_quotient (i : Fin L) : (F * (X ^ a * nodal univ μ')).eval (μ i) /
+      if a + F.natDegree + 1 = L then (-1) ^ L' else 0 := by
+  have hd : (X ^ a * F).natDegree = a + F.natDegree := by simp [(monic_X_pow _).natDegree_mul hF]
+  have hdeg : (X ^ a * F).natDegree < Fintype.card (Fin L) := by simpa [hd] using ha
+  have hc (i : Fin L) : (F * (X ^ a * nodal univ μ')).eval (μ i) /
       ((derivative (nodal univ μ)).eval (μ i) * (nodal univ μ').eval (μ i)) =
       (X ^ a * F).eval (μ i) / (derivative (nodal univ μ)).eval (μ i) := by
     rw [← mul_assoc, eval_mul, mul_div_mul_right _ _ (h.eval_nodal_ne_zero i), mul_comm F]
-  simp_rw [h.alternatingSignForm_polyVec, h_quotient]
+  simp_rw [h.alternatingSignForm_polyVec, hc]
+  rw [sum_eval_div_eval_derivative_nodal h.strictAnti.injective ((monic_X_pow a).mul hF) hdeg,
+    hd, Fintype.card_fin]
+  split_ifs <;> simp
 
 /-- Let the `L` decreasing roots `μ i` of `p = nodal univ μ` lie below the `L'` increasing roots
 `μ' j` of `q = nodal univ μ'`, where `L = L' + 2 d + 1`. Here `polyVec μ μ' F` is the vector with
@@ -169,16 +171,10 @@ lemma alternatingSignForm_polyVec_X_pow_mul_X_pow_mul (h : AreOppositeNodes μ �
     alternatingSignForm (polyVec μ μ' (X ^ a * nodal univ μ'))
       (polyVec μ μ' (X ^ b * nodal univ μ')) =
       if a + b = 2 * d then (-1) ^ L' else 0 := by
-  have h_degree : (X ^ (b + a) * nodal univ μ').natDegree = b + a + L' := by
+  have hd : (X ^ a * nodal univ μ').natDegree = a + L' := by
     simp [(monic_X_pow _).natDegree_mul nodal_monic]
-  have h_lt : (X ^ (b + a) * nodal univ μ').natDegree < Fintype.card (Fin L) := by
-    rw [h_degree, Fintype.card_fin]
-    lia
-  have h_top : b + a + L' + 1 = L ↔ a + b = 2 * d := by lia
-  rw [h.alternatingSignForm_polyVec_X_pow_mul, ← mul_assoc, ← pow_add,
-    sum_eval_div_eval_derivative_nodal h.strictAnti.injective ((monic_X_pow _).mul nodal_monic)
-      h_lt, h_degree]
-  simp [h_top]
+  rw [h.flagPairing ((monic_X_pow a).mul nodal_monic) b (by rw [hd]; omega), hd]
+  simp [show b + (a + L') + 1 = L ↔ a + b = 2 * d by omega]
 
 /-- Let the `L` decreasing roots `μ i` of `p = nodal univ μ` lie below the `L'` increasing roots
 `μ' j` of `q = nodal univ μ'`, where `L = L' + 2 d + 1`, and let `q_j = q / (t - μ' j)`. Here
@@ -191,17 +187,9 @@ lemma alternatingSignForm_polyVec_erase_X_pow_mul (h : AreOppositeNodes μ μ')
     alternatingSignForm (polyVec μ μ' (nodal (univ.erase j) μ'))
       (polyVec μ μ' (X ^ a * nodal univ μ')) =
       0 := by
-  have hL' : 0 < L' := j.pos
-  have h_degree : (X ^ a * nodal (univ.erase j) μ').natDegree = a + (L' - 1) := by
-    simp [(monic_X_pow _).natDegree_mul nodal_monic]
-  have h_lt : (X ^ a * nodal (univ.erase j) μ').natDegree < Fintype.card (Fin L) := by
-    rw [h_degree, Fintype.card_fin]
-    lia
-  have h_not_top : a + (L' - 1) + 1 ≠ L := by lia
-  rw [h.alternatingSignForm_polyVec_X_pow_mul,
-    sum_eval_div_eval_derivative_nodal h.strictAnti.injective ((monic_X_pow _).mul nodal_monic)
-      h_lt, h_degree]
-  simp [h_not_top]
+  have hd : (nodal (univ.erase j) μ').natDegree = L' - 1 := by simp
+  have hj := j.isLt
+  rw [h.flagPairing nodal_monic a (by rw [hd]; omega), hd, ite_eq_right (by omega)]
 
 /-- Let the `L` decreasing roots `μ i` of `p = nodal univ μ` lie below the `L'` increasing roots
 `μ' j` of `q = nodal univ μ'`, where `L = L' + 2 d + 1`, and let `q_j = q / (t - μ' j)`. Here

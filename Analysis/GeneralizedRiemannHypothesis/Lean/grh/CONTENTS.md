@@ -435,7 +435,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Appendix/DiscreteSeries/Localization` (497): Localizing products of discrete series coefficients near the compact subgroups
 - `New/Appendix/DiscreteSeries/MinorSecondOrder` (260): One minor of a product of three exponentials, to second order
 - `New/Appendix/DiscreteSeries/Positions` (306): Positions of a smaller unitary group, and the two traces
-- `New/Appendix/DiscreteSeries/StationaryPosition` (501): The stationary position
+- `New/Appendix/DiscreteSeries/StationaryPosition` (492): The stationary position
 - `New/Appendix/DiscreteSeries/OneMinor` (416): One minor near the identity
 - `New/Appendix/DiscreteSeries/GaussianShape` (271): The Gaussian shape of the coefficient
 - `New/Appendix/DiscreteSeries/Periods` (366): Lower bounds for periods by Laplace's method
