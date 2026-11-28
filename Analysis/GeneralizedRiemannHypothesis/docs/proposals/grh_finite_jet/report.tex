@@ -1,0 +1,584 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=25mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,enumitem,xurl}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small A finite Taylor expansion suffices at the remote cutoff}
+\fancyhead[R]{\small GRH proof analysis}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=1.5em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\C}{\mathbb C}\newcommand{\R}{\mathbb R}\newcommand{\N}{\mathbb N}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\lean}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\source}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/76ce887a3a010b572d8b4c00cc99f3ecbd3ec2bf/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1}{#2}}
+\newcommand{\liveprop}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/tree/e091e5131af582af7dcc6f0ed4c9367f0569c6cc/Analysis/GeneralizedRiemannHypothesis/docs/proposals/#1}{#2}}
+\newcommand{\histprop}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/tree/6e1b236f34f7840c014fac93343746acfa69223b/Analysis/GeneralizedRiemannHypothesis/docs/proposals/#1}{#2}}
+\hypersetup{pdftitle={A finite Taylor expansion suffices at the remote cutoff},pdfauthor={OpenAI ChatGPT},pdfsubject={A further simplification of the theta-lift proof of Dirichlet GRH}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\vspace*{10mm}
+{\color{MidnightBlue}\Large Mathematical and source-level analysis\par}
+\vspace{8mm}
+{\huge\bfseries\raggedright A finite Taylor expansion\\[2pt]suffices at the remote cutoff\par}
+\vspace{7mm}
+{\Large A further simplification of the theta-lift proof of Dirichlet GRH\par}
+\vspace{11mm}
+\textbf{Recommendation.} After adopting the existing signed adaptive-cutoff proposal, widen its permitted logarithmic window from a fixed-ratio interval to a polynomial interval. A fixed finite difference of ordinary real Laplace samples then replaces the Gamma averages, growing derivative order, Cauchy estimates, and exponential-moment concentration argument.
+
+The new sufficient analytic input is one finite Taylor approximation at the origin. Its required order depends on the desired final exponent, and is independent of the growing arithmetic scale. The existing final one-sided prime-remainder bound is recovered without changing its constant.
+
+\vspace{7mm}
+\textbf{Novelty boundary.} The signed cutoff and its order of arithmetic choices are already proposed. Positive finite-difference kernels have also been proposed for a different analytic consumer. This report credits both. The new result is the quantitative finite-Taylor selection theorem on a polynomially wide window, its uniformity in the growing place ratio, and its use to remove the separate Gamma/Cauchy machinery from the adaptive-cutoff branch.
+
+\vspace{7mm}
+\textbf{Status.} Complete mathematical replacement argument, source integration plan, expanded current/historical proposal audit, and reproducible checks. No compiled Lean replacement or new kernel replay of the full proof is claimed. Net source savings have not been measured.
+
+\vfill
+Prepared 28 November 2026\par
+OpenAI ChatGPT
+\end{titlepage}
+\hypersetup{pageanchor=true}\pagenumbering{arabic}
+\tableofcontents
+\newpage
+
+\section{Result and review scope}
+\label{sec:scope}
+
+My recommendation is to simplify the \emph{analytic implementation of the already-proposed adaptive remote cutoff}. The arithmetic only needs an error at most $x^{-2}$ at one admissible cutoff. It does not need the adaptive proposal's stronger exponentially small error in every logarithmic interval $[V,2V]$.
+
+Use instead
+\begin{equation}
+ A=x^{\epsilon/12},\qquad W\in[A,A^2],\qquad t=A^{-3/2}.
+\label{eq:scales-summary}
+\end{equation}
+For a fixed integer $N>14+48/\epsilon$, test the signed remainder with the positive density
+\begin{equation}
+ \boxed{\displaystyle
+ p_{N,t}(v)=Nt\,e^{-tv}(1-e^{-tv})^{N-1},\qquad v\ge0.}
+\label{eq:kernel-summary}
+\end{equation}
+Its natural scale is $1/t=A^{3/2}$, strictly between $A$ and $A^2$. In the scaled coordinate $u=tv$, the permitted window becomes $[A^{-1/2},A^{1/2}]$, which expands to $(0,\infty)$. This is why the kernel order can remain fixed. Its average uses only $N$ ordinary real Laplace values, all approaching zero. A Taylor approximation of fixed degree makes that average small; elementary estimates discard the portions outside $[A,A^2]$. The result is a favorable cutoff with the accuracy needed by the arithmetic comparison.
+
+This is a further reduction after the existing proposals, rather than a re-offering of their conclusions. The meaningful differences are:
+\begin{itemize}
+\item a \textbf{fixed finite Taylor approximation}, rather than estimates on derivatives of unbounded order;
+\item \textbf{ordinary real Laplace evaluations}, rather than differentiation under the Laplace integral;
+\item a \textbf{polynomially wide admissible window}, rather than concentration in a fixed-ratio window;
+\item an explicit \textbf{uniform polynomial error} sufficient for the existing endpoint.
+\end{itemize}
+
+\subsection{Snapshots and the changing proposal corpus}
+
+The source-level analysis began at ProveIt commit
+\begin{center}\small\path{76ce887a3a010b572d8b4c00cc99f3ecbd3ec2bf}.\end{center}
+The repository changed during review. The proposal comparison additionally covers the intermediate live snapshot
+\begin{center}\small\path{e091e5131af582af7dcc6f0ed4c9367f0569c6cc},\end{center}
+the final checked live snapshot
+\begin{center}\small\path{ca29a241d168a0d21097271e0d0fcf95d6d877d1},\end{center}
+and the historical 32-proposal snapshot
+\begin{center}\small\path{6e1b236f34f7840c014fac93343746acfa69223b}.\end{center}
+The union contains 46 named proposal directories: the initial 18, the historical 32, the intermediate 19, and the final 14 have substantial overlap. The final bounded freshness check was made at 12:00:07 Pacific time on 28 November 2026; its six newly added proposal directories contain 60 text inputs, all included in the comparison. The audit includes both current suggestions and retired alternatives referenced by the newer reports. The key source files for the recommendation were checked across the initial and live snapshots; their relevant interfaces are unchanged.
+
+Two initially attractive approaches were excluded after that expanded check. The canonical dual-frame/Hua argument had already been proposed and tested, and the signed Gamma cutoff appeared in the new adaptive-cutoff bundle. The delivered recommendation does not claim either as new. The archive contains the exclusion inventory and the more focused novelty review for the finite-Taylor theorem below.
+
+\subsection{What was analyzed and what was not certified}
+
+The public theorem statements concern the Riemann zeta function and \emph{Dirichlet} $L$-functions. Thus ``GRH'' here has the scope of the supplied \path{Statements.lean}; it is not an assertion about every broader family of $L$-functions.\cite{statements,main}
+
+I traced the guide and the source interfaces from the size/index/spanning comparison through the one-sided prime remainder and its zero criterion.\cite{guide} The initial source snapshot contains 803 Lean files under \path{src}, with 475,310 physical lines under the supplied audit. This report is not a line-by-line reconstruction or a new kernel check of that full development.
+
+Sutherland's primary verification page reports compilation, axiom audits, and independent kernel checks for the related upstream shorter proof at commit \texttt{72fead10}. That is external evidence about that specified upstream snapshot. It is distinct from the mathematical and source-level review here.\cite{sutherland}
+
+The new selection argument is proved below and independently checked at the sign, normalization, tail, and parameter-order interfaces. The remaining formal verification work is Lean elaboration and integration. In particular, numerical and symbolic examples are not presented as substitutes for a kernel proof.
+
+\section{The proof interface worth simplifying}
+\label{sec:interface}
+
+\subsection{Where the half-power saving comes from}
+
+The current final comparison is already compact. It combines three substantial inputs: short integral forms and their local index bound; enough Poincare translates to span almost all the target; and a lower bound for the corrected covolume. A common main amount cancels. The current accounting yields
+\begin{equation}
+ m\,\mathrm{Rem}\le17fa(\log b)^4.
+\label{eq:star}
+\end{equation}
+Here $m$ is the number of lifts, $a=xb$, and $f$ is the number of infinite places of the auxiliary CM field. The chosen ranks satisfy $m\ge\sqrt x$. This is the origin of the half-power gain. The adaptive spanning improvement is already reflected in the coefficient $17$; it is not a new suggestion of this report.\cite{main-inequality,short-enough}
+
+Fix the arithmetic parameter object $P$, with admissible modulus $Q=q_0$ and discriminant prime $d$. For $q\in\{1,Q\}$ write
+\begin{align}
+ \lambda_q(n)&=\mathbf1_{n\equiv1\pmod q}\Lambda(n)(1-\chi_d(n)),\notag\\
+ R_q(y)&=\sum_{1\le n\le y}\lambda_q(n)
+      \left(\frac1n-\frac1y\right)
+      -\frac{\log y}{\varphi(q)}-c_q.
+\label{eq:remainder}
+\end{align}
+The constants $c_q$ are the real regularized logarithmic-derivative means at $1$, already defined in \path{PrimeError.lean}. They are not defined by an assumed prime-number-theorem limit.\cite{prime-error}
+
+Let $N_a,N_b$ be the cardinalities of the two sets of infinite places, and put $c=N_a/N_b$. The exact source identities are
+\begin{equation}
+ f=\varphi(Q)N_a,\quad N_a\le N_b\log b,\quad
+ \frac{\mathrm{Rem}}a=N_b(R_Q(x)-R_Q(x_1))+N_aR_1(x_1).
+\label{eq:exact-rem}
+\end{equation}
+Therefore
+\begin{equation}
+ \boxed{\displaystyle
+ R_Q(x)\le\frac{17\varphi(Q)c(\log b)^4}{m}
+                  +R_Q(x_1)-cR_1(x_1).}
+\label{eq:signed-interface}
+\end{equation}
+The existing adaptive-cutoff proposal correctly preserves this signed expression and fixes $c$ before choosing $x_1$. That interface and ordering are treated as prior work here.\cite{prime-sums,one-sided,adaptive}
+
+\subsection{The stronger task that can be dropped}
+
+The adaptive proposal uses a fixed-rate Gamma density with shape tending to infinity to find a favorable $W\in[V,2V]$. Local holomorphy, differentiation under the integral, Cauchy's estimates at growing derivative orders, and exponential moments give an exponentially small signed error. It also discusses a smooth localization alternative.\cite{adaptive}
+
+For \eqref{eq:signed-interface}, a much weaker statement suffices: with the already fixed coefficient $0\le c\le A^6$, find $W\in[A,A^2]$ such that
+\begin{equation}
+ R_Q(\lfloor e^W\rfloor)-cR_1(\lfloor e^W\rfloor)\le x^{-2},
+ \qquad A=x^{\epsilon/12}.
+\label{eq:needed-tail}
+\end{equation}
+The next section proves this from a fixed finite Taylor approximation. The widened window is permitted by the arithmetic construction; that fact, checked in Section~\ref{sec:arithmetic}, is essential to the simplification.
+
+\section{A finite Taylor approximation selects the cutoff}
+\label{sec:theorem}
+
+\subsection{The precise analytic hypothesis}
+
+Let $f:[0,\infty)\to\R$ be continuous, with
+\begin{equation}
+ |f(v)|\le C(1+v),\qquad C\ge0.
+\label{eq:growth}
+\end{equation}
+For real $s>0$, define its ordinary Laplace value
+\begin{equation}
+ F(s)=\int_0^\infty f(v)e^{-sv}\dd v.
+\label{eq:laplace}
+\end{equation}
+Fix an integer $N\ge2$. The hypothesis needed is that there exist a polynomial $P\in\C[z]$ of degree at most $N-2$, and constants $M,\delta>0$, such that
+\begin{equation}
+ |F(s)-P(s)|\le M s^{N-1}\qquad(0<s\le\delta).
+\label{eq:jet}
+\end{equation}
+This is one finite Taylor approximation along the positive real axis. It is much weaker than requiring a holomorphic Laplace transform on a region with a quantified zero-free width. In the application it follows immediately from the already available local analytic closed formula. The coefficients of $P$ may be complex; no separate reality theorem for each coefficient is needed.
+
+\subsection{A positive finite-sample average}
+
+For $t>0$ use the density \eqref{eq:kernel-summary}. It is nonnegative, and
+\begin{equation}
+ \frac{\dd}{\dd v}(1-e^{-tv})^N=p_{N,t}(v),\qquad
+ \int_0^\infty p_{N,t}(v)\dd v=1.
+\label{eq:cdf}
+\end{equation}
+Thus its normalization is an elementary fundamental-theorem-of-calculus identity. Expanding the finite binomial power gives
+\begin{equation}
+ \int_0^\infty f(v)p_{N,t}(v)\dd v
+ =Nt\sum_{j=0}^{N-1}(-1)^j\binom{N-1}{j}F((j+1)t).
+\label{eq:samples}
+\end{equation}
+Each integral is absolutely convergent by \eqref{eq:growth}, and the sum is finite. No differentiation under the integral is involved.
+
+\begin{lemma}[Finite Taylor cancellation]
+\label{lem:cancellation}
+If \eqref{eq:jet} holds and $Nt\le\delta$, then
+\begin{equation}
+ \left|\int_0^\infty f(v)p_{N,t}(v)\dd v\right|
+ \le D_N M t^N,\qquad D_N=N^N2^{N-1}.
+\label{eq:average-bound}
+\end{equation}
+\end{lemma}
+\begin{proof}
+An $(N-1)$st forward difference annihilates every polynomial of degree at most $N-2$, so
+\[
+ \sum_{j=0}^{N-1}(-1)^j\binom{N-1}{j}P((j+1)t)=0.
+\]
+This identity can also be proved by induction, since a forward difference lowers the degree. Subtract it from \eqref{eq:samples}. By \eqref{eq:jet},
+\begin{align*}
+ \left|\int fp_{N,t}\right|
+ &\le Nt\,M\sum_{j=0}^{N-1}\binom{N-1}{j}((j+1)t)^{N-1}\\
+ &\le Nt\,M\,2^{N-1}(Nt)^{N-1}=D_NMt^N.
+\end{align*}
+\end{proof}
+
+Positive finite-difference kernels and polynomial annihilation were already explored in the historical real-sample Landau proposal. Equation \eqref{eq:samples} is credited to that mechanism. The new use is a size estimate for a \emph{signed} function near the origin, with fixed $N$, followed by localization in a polynomially wide cutoff window. The older coefficient-positivity conclusion for a nonnegative input cannot be applied directly to the signed remainder here.\cite{real-samples}
+
+\subsection{Elementary control of the discarded tails}
+
+Let $A\ge1$ and choose $t=A^{-3/2}$. The interval is $I=[A,A^2]$. For $v\ge0$, $1-e^{-tv}\le tv$, so
+\begin{equation}
+ p_{N,t}(v)\le Nt^Nv^{N-1},\qquad
+ p_{N,t}(v)\le Nt e^{-tv}.
+\label{eq:two-kernel-bounds}
+\end{equation}
+The first inequality gives
+\begin{align}
+ \int_0^A(1+v)p_{N,t}(v)\dd v
+ &\le Nt^N\left(\frac{A^N}{N}+\frac{A^{N+1}}{N+1}\right)\notag\\
+ &\le2A^{1-N/2}.
+\label{eq:lower-tail}
+\end{align}
+The second gives an explicit upper-tail integral:
+\begin{align}
+ \int_{A^2}^\infty(1+v)p_{N,t}(v)\dd v
+ &\le N(1+A^2+t^{-1})e^{-tA^2}\notag\\
+ &\le3NA^2e^{-\sqrt A}.
+\label{eq:upper-tail}
+\end{align}
+Only the elementary antiderivative of $(1+v)e^{-tv}$ is needed.
+
+The exact distribution function \eqref{eq:cdf} and Bernoulli's inequality give
+\begin{align}
+ \int_0^A p_{N,t}(v)\dd v&\le(tA)^N=A^{-N/2},\notag\\
+ \int_{A^2}^\infty p_{N,t}(v)\dd v
+ &=1-(1-e^{-\sqrt A})^N\le Ne^{-\sqrt A}.
+\label{eq:mass-tails}
+\end{align}
+For each \emph{fixed} $N$, these tend to zero. In particular $I$ has mass at least $1/2$ for all sufficiently large $A$. The threshold may depend on $N$; no assertion is made that a small universal $A$ suffices for arbitrarily large $N$.
+
+\begin{theorem}[Finite-Taylor favorable-window theorem]
+\label{thm:finite-jet}
+Under \eqref{eq:growth} and \eqref{eq:jet}, for all sufficiently large $A$ there exists $v\in[A,A^2]$ with
+\begin{equation}
+ \boxed{\displaystyle
+ f(v)\le2D_NM A^{-3N/2}
+          +4C A^{1-N/2}+6CN A^2e^{-\sqrt A}.}
+\label{eq:one-function-bound}
+\end{equation}
+The threshold only needs $NA^{-3/2}\le\delta$ and interval mass at least $1/2$.
+\end{theorem}
+\begin{proof}
+Let $J=\int_Ip_{N,t}\ge1/2$. From \eqref{eq:average-bound}, \eqref{eq:lower-tail}, and \eqref{eq:upper-tail},
+\[
+ \int_I fp_{N,t}
+ \le D_NM A^{-3N/2}
+        +2C A^{1-N/2}+3CN A^2e^{-\sqrt A}.
+\]
+The minimum of the continuous function $f$ on $I$ is at most $J^{-1}\int_I fp_{N,t}$. Multiplying the displayed upper bound by two proves the result. Positivity is used for the averaging density, not for $f$.
+\end{proof}
+
+\subsection{Uniformity in the growing arithmetic coefficient}
+
+Suppose $f_0,f_1$ both satisfy \eqref{eq:growth} and \eqref{eq:jet}, with common $C,M,\delta,N$ after taking maxima and minima. For $c\ge0$, the function $f_c=f_0-cf_1$ has growth constant $(1+c)C$ and Taylor error constant $(1+c)M$, using polynomial $P_0-cP_1$. The scale threshold remains independent of $c$.
+
+\begin{corollary}
+\label{cor:uniform}
+For all sufficiently large $A$, and every $0\le c\le A^6$, there exists $v\in[A,A^2]$ such that
+\begin{equation}
+ f_0(v)-cf_1(v)
+ \le(4D_NM+8C)A^{7-N/2}
+                    +12CN A^8e^{-\sqrt A}.
+\label{eq:uniform}
+\end{equation}
+Consequently, if $N>14+2B$ for a fixed $B>0$, the right side is $o(A^{-B})$, uniformly for $c\in[0,A^6]$.
+\end{corollary}
+\begin{proof}
+Use $1+c\le2A^6$ in \eqref{eq:one-function-bound}. Its first power is $A^{6-3N/2}$, which is at most $A^{7-N/2}$. The final exponential term is smaller than every fixed negative power of $A$. The strict inequality on $N$ makes $7-N/2<-B$.
+\end{proof}
+
+This theorem needs only one finite approximation of order $N-1$. Local holomorphy is a sufficient source of that approximation, but it is not a hypothesis of the selection theorem itself. In particular, the proof makes no estimates uniform over derivative order, and no derivative order grows with $A$ or $x$.
+
+\begin{remark}[A strictly weaker analytic contract]
+For fixed $N$, take $f(v)=(1+v)^{-N-1}$. Its moments through order $N-1$ are finite, so the elementary exponential Taylor remainder gives \eqref{eq:jet}. Its $N$th Laplace derivative, however, diverges logarithmically as $s\downarrow0$, because the corresponding moment has integrand asymptotic to $1/v$. The Laplace transform therefore has no holomorphic extension at zero. This example shows that finite-Taylor selection is not merely a restatement of the previous holomorphic Gamma theorem.
+\end{remark}
+
+\section{Apply the theorem using only real Laplace samples}
+\label{sec:real-input}
+
+\subsection{Elementary growth already in the source}
+
+Set $f_q(v)=R_q(e^v)$. The source proves the elementary bound
+\[
+ \sum_{1\le n\le K}\frac{\Lambda(n)}n\le2\log K
+\]
+as \lean{sum_vonMangoldt_div_le}. Since $0\le\lambda_q(n)\le2\Lambda(n)$, the smoothed sum in \eqref{eq:remainder} lies between zero and $4v$. Therefore
+\begin{equation}
+ |f_q(v)|\le5v+|c_q|\qquad(v\ge0).
+\label{eq:source-growth}
+\end{equation}
+Continuity follows from the positive-part finite-sum formula: when a new integer enters the sum, its new summand has value zero. These inputs require no pointwise PNT.\cite{prime-error}
+
+\subsection{An ordinary real transform formula for every positive rate}
+
+Let $G_q(s)=\lean{logDerivMean d q s}$. The source's $L$-series identity, already valid for $\Re u>1$, is
+\begin{equation}
+ \sum_{n\ge1}\lambda_q(n)n^{-u}
+   =\frac{u}{\varphi(q)(u-1)}+G_q(u).
+\label{eq:lseries}
+\end{equation}
+For real $s>0$, apply Tonelli to the nonnegative smoothed summands. An individual summand has integral
+\begin{align}
+ \int_0^\infty(1/n-e^{-v})_+e^{-sv}\dd v
+ &=\int_{\log n}^\infty(1/n-e^{-v})e^{-sv}\dd v\notag\\
+ &=\frac{n^{-1-s}}{s(1+s)}.
+\label{eq:single-summand}
+\end{align}
+The sum of these integrals is finite by absolute convergence of the series in \eqref{eq:lseries} at $u=1+s$. Subtracting the elementary transforms of $v/\varphi(q)$ and $c_q$ gives
+\begin{equation}
+ \boxed{\displaystyle
+ \int_0^\infty f_q(v)e^{-sv}\dd v
+   =\frac{G_q(1+s)/(1+s)-c_q}{s},\qquad s>0.}
+\label{eq:real-transform}
+\end{equation}
+Only positive real rates are needed for \eqref{eq:samples}. The existing complex transform theorem is currently stated for $\Re u>2$; it cannot simply be evaluated at the small rates used here. Formula \eqref{eq:real-transform} supplies exactly the missing real domain by a direct argument. No holomorphic continuation theorem for the \emph{integral as a function of a complex parameter} is needed by this selector. The other zero-criterion branch may retain its current complex transform theorem.\cite{prime-error,real-samples}
+
+For the Lean adapter, expose the \lean{LSeriesHasSum} fact already proved inside
+\begin{center}\small\path{LSeries_lambdaKResidueClass_eq_add_logDerivMean}.\end{center}
+Its convergence information justifies the finite Tonelli value. A bare equality involving Lean's totalized \lean{tsum} is not by itself a convergence certificate.
+
+\subsection{The fixed Taylor approximation}
+
+The source proves that $G_q$ is analytic at $1$ and that $G_q(1)=c_q$ as a complex equality. Thus
+\begin{equation}
+ H_q(z)=\frac{G_q(1+z)/(1+z)-c_q}{z}
+\label{eq:closed-transform}
+\end{equation}
+for $z\ne0$ has a removable singularity at zero. Assign $H_q(0)$ its limiting value; this extended function is analytic at zero. For any fixed $N\ge2$, its Taylor polynomial through degree $N-2$ has an $O(|z|^{N-1})$ remainder. Restricting to $z=s>0$ and using \eqref{eq:real-transform} proves \eqref{eq:jet}.
+
+For $q=1,Q$, choose common constants $C,M,\delta$ after fixing $P$ and $N$. They do not depend on the growing field degree, the sparse places, the selected cutoff, or the coefficient $c$. The finite linear combination $H_Q-cH_1$ loses only the factor $1+c$ already accounted for in Corollary~\ref{cor:uniform}. Classical nonvanishing at $1$ supplies the local analytic input; no unproved GRH-dependent zero-free region is used.
+
+\subsection{Rounding can use a deliberately crude estimate}
+\label{sec:rounding}
+
+For $y\ge2$ and $n=\lfloor y\rfloor$, the sums at $n$ and $y$ contain the same integer terms. Hence
+\begin{equation}
+ R_q(y)-R_q(n)=\left(\frac1n-\frac1y\right)
+                 \sum_{k\le n}\lambda_q(k)
+                 -\frac{\log(y/n)}{\varphi(q)}.
+\label{eq:floor-exact}
+\end{equation}
+The elementary bound $\lambda_q(k)\le2\log k$ gives $\sum_{k\le n}\lambda_q(k)\le2n\log n$. Since $y-n<1$ and $n\ge y/2$,
+\begin{equation}
+ \boxed{\displaystyle
+ |R_q(y)-R_q(\lfloor y\rfloor)|
+       \le\frac{2(\log y+1)}{y}.}
+\label{eq:floor-crude}
+\end{equation}
+Indeed the first term in \eqref{eq:floor-exact} is at most $2\log y/y$, and $\log(y/n)\le(y-n)/n\le2/y$.
+
+This bound is weaker than the current $26/y$ estimate, but more than sufficient here. If $W\in[A,A^2]$ and $c\le A^6$, the rounding loss for $f_Q(W)-cf_1(W)$ is at most
+\begin{equation}
+ 2(1+c)(W+1)e^{-W}\le8A^8e^{-A}.
+\label{eq:rounding-cost}
+\end{equation}
+It is smaller than every fixed inverse power of $A$. The same $O(\log y/y)$ bound also suffices for the final interpolation from integer $x$ to real $y$, because it is $o(y^{-1/2+\eta})$ for every $\eta>0$. The existing adaptive proposal already gives a sufficient elementary rounding argument; rounding is not claimed as a separate new proposal. This is an optional accompanying cleanup: it avoids retaining the sharper count-error argument solely for floor comparison. It is not necessary to the finite-Taylor selection theorem.
+
+\section{The widened window fits the arithmetic construction}
+\label{sec:arithmetic}
+
+The order of choices from the adaptive-cutoff proposal is retained and credited. The only new parameter change is the wider interval.
+
+Fix $P$ and $0<\epsilon<1/100$. Choose a fixed integer
+\begin{equation}
+ N>14+\frac{48}{\epsilon}.
+\label{eq:N-choice}
+\end{equation}
+All constants depending on this $N$ are fixed as $x\to\infty$. They can be very large without affecting an eventual-existence argument. Define $A=x^{\epsilon/12}$, so $x^{-2}=A^{-24/\epsilon}$.
+
+\begin{enumerate}
+\item Choose the ranks $m,r,s$ from $x$, as in the source. They determine the number field and the place space.
+\item Choose a sparse set $T$ at the lower scale $A$ using \lean{Parameters.exists_isSparse_of_ranks}. Its density gives
+\[
+ \operatorname{towerDeg}(s)\le |T|A^6.
+\]
+Thus $c=\operatorname{towerDeg}(s)/|T|$ is fixed and $c\le A^6$.
+\item Apply Corollary~\ref{cor:uniform}, followed by \eqref{eq:rounding-cost}, to choose $W\in[A,A^2]$ and $x_1=\lfloor e^W\rfloor$. By \eqref{eq:N-choice}, the sum of the selection and rounding errors is $o(x^{-2})$, hence is at most $x^{-2}$ eventually.
+\item Choose $b$ as the least multiple of $q_1x_1$ exceeding $e^{W^6}$, and then choose the auxiliary prime and norm data. The original least-multiple estimates give
+\begin{equation}
+ q_1x_1\mid b,\qquad
+ W^6\le\log b\le W^6+1\le x^\epsilon+1\le2x^\epsilon.
+\label{eq:b-window}
+\end{equation}
+The previously chosen $T$ remains admissible since $c\le A^6\le W^6\le\log b$.
+\end{enumerate}
+
+These steps preserve the actual coefficient $c=N_a/N_b$ in \eqref{eq:signed-interface}; the source's transport equalities identify the final $b$-places with the already fixed $T$. Choosing a new sparse set after selecting $W$ would invalidate that argument.\cite{existence,adaptive}
+
+\subsection{Uniform scale checks}
+
+For the lower endpoint $A=x^{\epsilon/12}$, apply the existing \lean{exists_eventually_isLargeScale} with parameter $\epsilon/2$. Keep its auxiliary integer and every lower condition for $W\ge A$. The sole upper condition is checked at $W=A^2=x^{\epsilon/6}$:
+\[
+ 100(6\log W+1)\le100(\epsilon\log x+1)\le\log x
+\]
+eventually, since $\epsilon<1/100$. The other lower inequalities in \lean{IsLargeScale} are monotone in $W$ or in $\log W$. The uniform prime-window theorem is eventual for every sufficiently large $W$, for a fixed auxiliary exponent; $A\to\infty$ makes it available throughout the selected interval.\cite{existence}
+
+In particular, the defining scale separations
+\[
+ x^{10^6}\le x_1,\qquad x_1^{10^6}\le b,
+ \qquad(\log x_1)^6\le\log b
+\]
+survive. The exact floor estimate is $\log x_1\ge W-1\ge A-1$. One should \emph{not} retain the old absolute-tail wrapper's unnecessary assertion $\log x_1\ge A$. The new combined existence lemma supplies the signed error directly, so that wrapper is removed.
+
+The appropriate final constructor contract is simply: for all sufficiently large integer $x$, there exists admissible $D$ with
+\begin{equation}
+ D.x=x,\quad D.\log B\le2x^\epsilon,\quad
+ \sqrt x\le D.m,\quad
+ R_Q(D.x_1)-\frac{|D.aPlaces|}{|D.bPlaces|}R_1(D.x_1)\le x^{-2}.
+\label{eq:constructor-contract}
+\end{equation}
+Here $D.\log B$ denotes the source's \lean{D.logB}. No field of the underlying \lean{Data} structure needs changing.
+
+\subsection{The existing endpoint follows}
+
+Insert \eqref{eq:constructor-contract} into \eqref{eq:signed-interface}, using $c\le\log b$:
+\begin{align}
+ R_Q(x)
+ &\le17\varphi(Q)\frac{\log^5 b}{m}+x^{-2}\notag\\
+ &\le544\varphi(Q)x^{-1/2+5\epsilon}+x^{-2}\notag\\
+ &\le(544\varphi(Q)+1)x^{-1/2+5\epsilon}.
+\label{eq:endpoint}
+\end{align}
+This implies the existing public intermediate bound with coefficient $544\varphi(Q)+3$. The real interpolation and one-sided zero criterion then proceed with the same exponent. If the optional floor cleanup is used, its $O(\log y/y)$ term is absorbed at the same final exponent-slack step. No downstream theorem statement about zeros changes.\cite{one-sided,criterion}
+
+\section{How this shortens the proposed proof}
+\label{sec:implementation}
+
+\subsection{Replace the analytic obligation, not its arithmetic interface}
+
+Assume the existing adaptive proposal's signed inequality and preselected-place constructor have been implemented. Keep those changes. Replace its growing-order Gamma selector by the following small chain of lemmas:
+
+\begin{center}
+\begin{tabular}{L{0.27\textwidth}L{0.62\textwidth}}
+\toprule
+Lemma to expose & Exact content\\
+\midrule
+Finite polynomial cancellation & An $(N-1)$st forward difference kills degree $\le N-2$.\\
+Positive finite-sample average & Expand \eqref{eq:kernel-summary}; use finite integral linearity and \eqref{eq:cdf}.\\
+Finite Taylor bound & Deduce \eqref{eq:average-bound} from \eqref{eq:jet}.\\
+Polynomial-window selection & Prove \eqref{eq:lower-tail}--\eqref{eq:one-function-bound}; then uniformity in $c$.\\
+Real remainder samples & Prove \eqref{eq:real-transform} for real $s>0$ by positive summation.\\
+Window-compatible data & Use the existing lower-scale theorem at $\epsilon/2$, and check the upper scale at $A^2$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+No separate Gamma probability library is needed. The proof uses ordinary integrals of exponentials and polynomials, the binomial theorem, a finite Taylor remainder, and elementary eventual inequalities. In a Lean port the density can be an ordinary real function; its ``probability'' language is optional.
+
+The real-sample proposal's algebraic identity is useful prior work, but it was not integrated into the inspected source. Its generic finite-sum identity must therefore be counted as implementation work unless another accepted proposal has already supplied it. Only the finite identity is reused here; no radial-majorization or nearest-pole development is required by this selector.
+
+\subsection{Source boundaries}
+
+The main current anchors are as follows. The archive records declaration locations and hashes; names are more durable than line numbers.
+
+\begin{longtable}{L{0.35\textwidth}L{0.55\textwidth}}
+\toprule
+Module & Action or retained role\\
+\midrule
+\endhead
+\path{New/Reduction/OneSidedBound.lean} & Retain the signed arithmetic bridge from the adaptive proposal; replace the all-large-absolute-cutoffs wrapper by \eqref{eq:constructor-contract}; keep the final one-sided target.\\
+\path{New/Reduction/Data/Existence.lean} & Reuse preselected sparse places; the new change is the uniform interval $[A,A^2]$. Check the lower scale with $\epsilon/2$ and the upper scale with $\epsilon$.\\
+\path{New/Reduction/Zeros/PrimeError.lean} & Reuse nonnegative coefficients, the Mertens bound, positive-part formula, $L$-series identity, centering, and local analyticity. Add ordinary real transform samples at every positive rate.\\
+\path{Lib/Analytic/PrimeNumberTheorem/Tauberian.lean} & No Gamma moments, iterated Laplace derivatives, prescribed-point localization, or growing-order Cauchy estimate is needed for this selector. Shared uses must still be checked before deleting code.\\
+\path{New/Reduction/Zeros/PrimeNumberTheorem.lean} & Its pointwise-PNT conclusion is already bypassed by adaptive selection. The optional crude floor bound removes the remaining reason to retain its sharper count-error estimate for this endpoint.\\
+\path{Lib/Analytic/Primes.lean} & Retain the separate uniform auxiliary-prime window theorem and its zero-free-region input.\\
+\path{New/Reduction/Zeros/Criterion.lean} & Retain the downstream one-sided criterion; this report does not re-propose a Landau replacement.\\
+\bottomrule
+\end{longtable}
+
+The current Tauberian file has 378 physical lines and one direct importer within \path{src}, the remainder-PNT adapter. This is useful dependency information, not an additional 378-line saving over the existing Perron or adaptive proposals. Those proposals already target that branch. The incremental benefit here is the simpler replacement and the removal of its Gamma/Cauchy obligations, plus a real-only sample interface.
+
+\subsection{What the simplification does not imply}
+
+It does not remove the quantitative prime-distribution results used to construct auxiliary primes. It does not change the theta-lift, divisibility, spanning, or covolume arguments. It does not make separate $|R_Q|$ and $|R_1|$ small, nor prove the fixed-ratio exponentially small selector. The latter conclusions are stronger than the consumer needs.
+
+No net Lean line count, proof-term size, or checker-time reduction is claimed before integration. The human argument is shorter in its dependencies, and it avoids a whole collection of analytic obligations in the proposed replacement. Whether a particular Lean port is shorter should be measured after both versions are elaborated. The history of the canonical-frame proposal is a concrete reason to insist on this distinction: a mathematically attractive invariant rewrite was tested and found to add indexed code and dependencies.\cite{canonical-decision}
+
+\section{Nonduplication and the historical audit}
+\label{sec:novelty}
+
+The audit searched 180 text inputs from the historical corpus, 63 added intermediate live inputs, and 60 final additions, including the complete closest reports and their implementation/future-work discussions. The union has 46 named proposal directories. The final additions concern Bessel vectors, characteristic-polynomial filters, Green characters, trace lattices, and Frobenius prefixes; none supplies this remote selection theorem. The closest adaptive-cutoff report was unchanged through the final check. Search results alone are not a novelty proof, but the explicit theorem comparisons below isolate the contribution carefully.
+
+\begin{longtable}{L{0.27\textwidth}L{0.30\textwidth}L{0.33\textwidth}}
+\toprule
+Existing work & What is already proposed & Additional result here\\
+\midrule
+\endhead
+\liveprop{grh_adaptive_far_cutoff}{Adaptive far cutoff} & Freeze the place ratio; select a favorable signed remote cutoff by fixed-rate Gamma averages or smooth localization & Fixed finite Taylor data suffice on $[A,A^2]$, using a fixed number of real samples and explicit uniform polynomial accuracy.\\
+\histprop{grh_real_samples_and_nearest_poles}{Real samples and nearest poles} & Positive finite-difference kernels to certify Taylor-coefficient positivity and prove a Landau/nearest-pole alternative & Use the finite algebraic identity for a signed size estimate at shrinking sample centers; prove the remote-window localization theorem.\\
+\liveprop{proof_simplifications}{Direct Perron} & Replace a pointwise far-cutoff PNT argument by contour shifting & The selected signed cutoff needs no pointwise theorem or contour. This part of the interface is credited to adaptive selection.\\
+\histprop{rh_sparse_theta_proof}{Sparse near cutoffs} & Sparse or locally averaged arithmetic cutoffs $x$ & Keep $x$ fixed and widen only the selectable remote logarithmic cutoff $W$.\\
+\liveprop{grh_simplifications}{Abel near one} & Summation by parts for Dirichlet-series growth near $s=1$ & No such growth proof is replaced here; finite Taylor cancellation is used at the remote selector.\\
+\histprop{grh_canonical_frame_proposal}{Canonical frame} and \histprop{grh_trace_hua_simplification_2026-11-27}{trace/Hua} & Unnormalized dual frames and a bordered matrix integral & Excluded. Their ideas and source-count claims are not presented as new recommendations.\\
+\bottomrule
+\end{longtable}
+
+The new theorem was not found in these reports: none states a finite Taylor approximation of fixed order, independent of $x$, as a sufficient condition for a uniformly favorable signed value in $[A,A^2]$. The basic binomial identity is expressly not claimed as new. The contribution is its quantitative localization at this consumer, with the exact polynomial coefficient growth and arithmetic constraints verified.
+
+The real-sample Landau proposal was retired after its own comparison found additional analytic overhead, and the original PNT caller still needed the complex transform. That history does not establish that all real-sample uses are shorter. It makes the present scope important: this proposal uses only the finite identity and does not reintroduce the retired radial/nearest-pole layer.\cite{real-decision}
+
+\section{Verification, implementation gates, and deliverables}
+\label{sec:verification}
+
+The archive contains the editable TeX source and compiled PDF, a complete mathematical note, the independent review, the expanded proposal audit, source inventories, and reproducible exact/numerical checks. The verification scripts check the binomial cancellation, density normalization, finite-sample transform identities, tail constants, and scale exponents. Source checks verify the anchors and the dependency statements at the pinned commits. The two independently written check suites passed 2,043 and 872 counted exact or numerical checks, respectively (2,915 in total). Eleven key source files are byte-identical between the initial and later source snapshots.
+
+The mathematical acceptance conditions are all explicit: $N$ is fixed before $x$ grows; the sample rates satisfy $Nt\le\delta$; the interval has positive mass; the coefficient is fixed before the cutoff and remains bounded by $A^6$; the field and sparse places are unchanged during selection; the final $b$ is chosen after $W$ to retain $q_1x_1\mid b$; and the rounding error is included. The independent review checks each of these, including the $A-1$ floor subtlety.
+
+The formal acceptance sequence should be:
+\begin{enumerate}
+\item Elaborate the generic finite-Taylor selector using ordinary real integrals and a fixed $N$.
+\item Establish \eqref{eq:real-transform} on real positive rates, with absolute convergence or Tonelli finiteness supplied by the existing $L$-series input.
+\item Integrate the widened-window constructor, retaining the signed arithmetic coefficient exactly.
+\item Rebuild the one-sided bound and its consumers, then the five public theorem endpoints and their axiom audit.
+\item Measure net declarations, source lines, proof-term dependencies, and checking time against the already-simplified baseline. Remove unused Gamma helpers only after that dependency check.
+\end{enumerate}
+
+The supplied Python checks are regression evidence, not Lean proofs. They also do not make numerical evaluation of the alternating Laplace sum a recommended algorithm: for large $N$ and small $t$, cancellation is severe. The argument uses exact algebraic cancellation and bounds; the tests use exact arithmetic or adequate precision accordingly.
+
+\section{Recommendation}
+
+Implement the finite-Taylor selector at the adaptive-cutoff interface. The central observation is that the proof may spend a much wider interval of admissible remote scales to avoid proving exponentially accurate concentration at a prescribed scale. Once $W$ may range from $x^{\epsilon/12}$ to $x^{\epsilon/6}$, one fixed finite Taylor approximation is enough.
+
+The decisive formulas are
+\[
+ p_{N,t}(v)=Nt e^{-tv}(1-e^{-tv})^{N-1},\qquad
+ \int fp_{N,t}=Nt\sum_{j=0}^{N-1}(-1)^j\binom{N-1}{j}F((j+1)t),
+\]
+and the uniform consequence
+\[
+ \min_{A\le v\le A^2}(f_0(v)-cf_1(v))
+ \le C_N A^{7-N/2}+C'_N A^8e^{-\sqrt A}
+ \quad(0\le c\le A^6).
+\]
+With $A=x^{\epsilon/12}$ and fixed $N>14+48/\epsilon$, this supplies the required $x^{-2}$ error. The current endpoint follows with its existing coefficient. This is the specific additional shortening justified by the analysis, beyond the signed cutoff and finite-difference ideas already in the proposal history.
+
+\appendix
+\section{Source references and reproducibility}
+
+All source and proposal citations below are pinned. The README gives exact commands for regenerating the checks and PDF. The file \path{artifacts/source_audit.json} records the source inventory; the proposal manifests and exclusion table identify the reviewed text corpus. No repository changes were made as part of this analysis.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{main} ProveIt, \source{Main.lean}{\path{src/Main.lean}}, public theorem endpoints.
+\bibitem{statements} ProveIt, \source{Statements.lean}{\path{src/Statements.lean}}, exact zeta and Dirichlet-$L$ statements.
+\bibitem{guide} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/76ce887a3a010b572d8b4c00cc99f3ecbd3ec2bf/Analysis/GeneralizedRiemannHypothesis/docs/guide}{human-readable guide}, proof outline and source cross-references.
+\bibitem{main-inequality} ProveIt, \source{New/Reduction/MainInequality.lean}{\path{New/Reduction/MainInequality.lean}}, \lean{star_inequality} and current error accounting.
+\bibitem{short-enough} ProveIt, \source{New/Reduction/ShortAndEnough.lean}{\path{New/Reduction/ShortAndEnough.lean}}, size, index, and adaptive spanning.
+\bibitem{prime-sums} ProveIt, \source{New/Reduction/PrimeSums.lean}{\path{New/Reduction/PrimeSums.lean}}, \lean{totalRemainder_eq} and cardinality identities.
+\bibitem{one-sided} ProveIt, \source{New/Reduction/OneSidedBound.lean}{\path{New/Reduction/OneSidedBound.lean}}, signed calculation, integer endpoint, and real interpolation.
+\bibitem{prime-error} ProveIt, \source{New/Reduction/Zeros/PrimeError.lean}{\path{New/Reduction/Zeros/PrimeError.lean}}, \lean{sum_vonMangoldt_div_le}, positive-part remainder, \lean{LSeries_lambdaKResidueClass_eq_add_logDerivMean}, local analyticity, and centering.
+\bibitem{pnt} ProveIt, \source{New/Reduction/Zeros/PrimeNumberTheorem.lean}{\path{New/Reduction/Zeros/PrimeNumberTheorem.lean}}, current pointwise PNT adapter and sharper floor-variation ingredients.
+\bibitem{existence} ProveIt, \source{New/Reduction/Data/Existence.lean}{\path{New/Reduction/Data/Existence.lean}}, sparse places, \lean{IsLargeScale}, least divisible scale, and admissible-data constructor.
+\bibitem{tauberian} ProveIt, \source{Lib/Analytic/PrimeNumberTheorem/Tauberian.lean}{\path{Lib/Analytic/PrimeNumberTheorem/Tauberian.lean}}, current Gamma/derivative machinery.
+\bibitem{primes} ProveIt, \source{Lib/Analytic/Primes.lean}{\path{Lib/Analytic/Primes.lean}}, separate auxiliary-prime window theorem.
+\bibitem{criterion} ProveIt, \source{New/Reduction/Zeros/Criterion.lean}{\path{New/Reduction/Zeros/Criterion.lean}}, one-sided zero criterion.
+\bibitem{adaptive} Existing proposal, \liveprop{grh_adaptive_far_cutoff}{\path{grh_adaptive_far_cutoff}}, especially \path{report.tex}, the Gamma and smooth-localization selectors, and arithmetic ordering.
+\bibitem{real-samples} Historical proposal, \histprop{grh_real_samples_and_nearest_poles}{\path{grh_real_samples_and_nearest_poles}}, \path{report.tex} and \path{LEAN_PLAN.md}; positive finite differences at the Landau consumer.
+\bibitem{canonical-decision} ProveIt commit \href{https://github.com/VladimirReshetnikov/ProveIt/commit/79ebe6d5714d9812356e7f075d9fc9d7e8f5ff2b}{\texttt{79ebe6d5}}, retirement decision for the canonical-frame report after comparing a full bordered-integral port.
+\bibitem{real-decision} ProveIt commit \href{https://github.com/VladimirReshetnikov/ProveIt/commit/33dd868103b0865b13261e7a60784fcebb719940}{\texttt{33dd8681}}, retirement decision for the real-sample Landau alternative.
+\bibitem{sutherland} Andrew V. Sutherland, \href{https://math.mit.edu/~drew/shortgrh/}{Verification files for the shorter Lean proof of RH and of GRH for Dirichlet L-functions}, accessed 28 November 2026; upstream commit \texttt{72fead102f663d5c7a407964a13dc0cf9d977207}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,74 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.94in,top=.88in,bottom=.87in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,tabularx,array,xcolor,fancyhdr}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{1E3145}
+\definecolor{accent}{HTML}{09615F}
+\definecolor{muted}{HTML}{485969}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={Two local simplifications in the theta-lift proof of Dirichlet GRH},pdfauthor={ChatGPT}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Theta lifts and Dirichlet GRH}
+\fancyhead[R]{\small\sffamily\color{muted}Proof simplifications}
+\fancyfoot[R]{\small\color{muted}\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\repo}{https://github.com/VladimirReshetnikov/ProveIt}
+\newcommand{\pin}{8a46c237166c8473d6dfac37fe998cd14fe3ff5e}
+\newcommand{\pdir}{Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\src}[3]{\href{\repo/blob/\pin/\pdir/Lean/grh/src/#1\#L#2}{#3}}
+\newcommand{\asset}[1]{\texttt{\small\detokenize{#1}}}
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\small\bfseries\color{accent} RESEARCH NOTE}\hfill{\sffamily\small 28 November 2026}
+\par\vspace{5pt}
+{\LARGE\bfseries\color{ink} Two local simplifications in the theta-lift\\ proof of Dirichlet GRH\par}
+\vspace{4pt}
+{\large A projective-space calculation for Hecke operators and a circle average for Fock vectors\par}
+\vspace{6pt}
+\textbf{The first change to make is the local Hecke product.}
+To multiply the operators that raise and lower the level at a split place, it suffices to know the probability of returning to one line of projective space. The stabilizer of that line is transitive on all the others, so one probability determines the product on every vector fixed at the specified level. The argument gives the adjoint identity with the same normalization. The finite walk, its projective geometry and the two coset identifications have Lean proofs in the archive.
+
+\textbf{A second change strengthens the real-place approximation theorem.}
+A positive circle average of degree $m$ produces a Gaussian times a polynomial of degree at most $m$. The same sequence converges in every weighted $L^1$ norm that is finite for the original vector. At weight zero it gives density in the Fock space. This replaces a higher-moment estimate on a product space and a separate appeal to translates of the vacuum.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.20\linewidth}Xp{.23\linewidth}@{}}
+\toprule
+\textbf{Proof step} & \textbf{Source contract} & \textbf{Old source in scope} \\
+\midrule
+Local trace comparison & Product of $T^+$ and $T^-$ and their adjoint relation & 425 physical lines in seven intervals \\
+Real theta exchange & Simultaneous polynomial approximation and norm density & 193 physical lines in two intervals \\
+\bottomrule
+\end{tabularx}\end{center}
+The counts include declarations, comments and blank lines. They measure the old code affected by each proposal. Net savings require compiling the replacement inside the project and counting the resulting source. The archive supplies mathematical proofs, standalone Lean checks and exact finite calculations. The full development with the substitutions has yet to be built.
+
+\paragraph{Where these steps enter.}
+The guide obtains an upper bound for a signed prime remainder by comparing upper and lower estimates for the same arithmetic volume. Its spanning argument uses equality of multiplicities on different Hermitian spaces. A local level cut lets a cuspidal trace comparison recover the spherical traces needed there. The Hecke product below is an input to that cut. On the lower-bound side, theta exchange is first available on polynomial test vectors. The moment estimate extends the comparison of functionals to Schwartz vectors. Both changes precede the analytic criterion that rules out zeros to the right of the critical line. \href{\repo/tree/\pin/\pdir/docs/guide}{Guide}, \src{Lib/Adelic/TraceFormula/LevelCut.lean}{311}{level cut}, \src{New/Spanning/Multiplicities/EqualMultiplicities.lean}{8}{multiplicity comparison}, \src{New/Determinant/Exchange/OneSquare.lean}{190}{extension of the exchange identity}.
+
+\clearpage
+\input{parahoric}
+\paragraph{Checking the constants on thirteen lines.}
+In rank three over $\mathbb F_3$ there are $13$ projective points and each step has degree $9$. Of the $81$ terms in the product, $9$ land at the starting line. Each of the other $12$ lines receives $(81-9)/12=6$. In the point model the product is therefore $3I+6\mathbf1\mathbf1^{\mathsf T}=3(I+26E_G)$. Pushing forward proves the formula even when the translates of the chosen vector have linear dependencies.
+
+\paragraph{The Hecke endpoints.}
+Keep the project's definitions of \asset{lineRaise}, \asset{lineLower} and \asset{sphericalMean}. The statements at \src{Lib/Adelic/TraceFormula/LineStabiliser.lean}{700}{line 700} and \src{Lib/Adelic/TraceFormula/LineStabiliser.lean}{727}{line 727} are the tests for the product and its adjoint. The independent simple-root argument for positive powers of \asset{lineHecke} at \src{Lib/Adelic/TraceFormula/LineStabiliser.lean}{827}{line 827} supplies the support condition for the test function in \src{Lib/Adelic/TraceFormula/CuspidalComparison.lean}{107}{cuspidal comparison}.
+
+\begin{enumerate}
+\item Define the $G$-action on $W^{K_1}$ by lifting. Independence of the lift follows because two lifts differ by $K_1$. Apply \asset{heckeCoset_eq_sum} to the two quotient index sets and use the conjugation formula at \src{Lib/Adelic/TraceFormula/LineStabiliser.lean}{276}{line 276} to obtain the two factors of $d$.
+\item In \asset{ParahoricWalk.projective_walk}, take $f(gL)=\rho(\widetilde g)y$ and $s=q^{n-2}$ for $n\ge2$. The checked specialization \asset{HeckeProjective.finiteGL_walk} supplies the projective point count, transitivity and return index for every finite residue field. Instantiate its arbitrary vector-valued function with this orbit map. Use the singleton calculation for $n=1$.
+\item Obtain the adjoint by finite averaging. Rebuild \asset{lineRelation_offAction} with its original real scalars. This is the point at which omitting a factor of $d$ would invalidate the trace recovery. The candidate coordinate lemmas can be removed once their callers compile.
+\end{enumerate}
+
+
+\paragraph{Size of the change.}
+The seven Hecke intervals in \asset{audit/source_uses.tsv} contain 319 code-bearing lines and 28 candidate helper names. A scan of 803 Lean files found no literal references to those names outside the intervals after stripping comments and strings. The two endpoint declarations lie outside the counted proof-body intervals. The Fock intervals are disjoint from the Hecke intervals. The four standalone Hecke prototypes occupy 397 physical lines, including comments and general-purpose results. Directly retaining every line would leave 28 lines before reaching the old 425, with the local representation adapter still to write. The demonstrated gain is the simpler derivation and its reuse over every finite field. Significant net Lean savings depend on how much of the prototype the port actually needs.
+
+
+\clearpage
+\input{fock}
+\input{integration}
+\end{document}
