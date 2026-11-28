@@ -374,7 +374,7 @@ lemma exists_besselSystem (v : D.Φ) :
       (hb := D.liftWeight_add_columnCount_le v) (hb_rank := D.le_of_hasLogBound) (hl := h_gap)
       (hu := hu_gap) (hL := h_abs) (hK := h_abs_u) (hβ := D.le_of_hasLogBound)
       (h_rank := D.rank_add_le_cube) (h_excess := D.rank_sq_mul_log_le)
-    refine ⟨x, hx, ?_⟩
+    refine ⟨x, hx.trans (pow_le_pow_right₀ (D.le_of_hasLogBound) (by unfold Shape.n; omega)), ?_⟩
     rw [pow_mul]
     exact besselBallVolume_le_of_period x h_cont h_gap (by positivity) h_coef h_period
   -- The normalised average `F` is fixed by the kernel and forms a cut pair with its cut.

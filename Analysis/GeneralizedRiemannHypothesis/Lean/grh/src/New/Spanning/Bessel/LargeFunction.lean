@@ -318,18 +318,18 @@ lemma inducesOn_besselPairHom (s : 𝔰.besselGraph)
 end Point
 
 /-- The bound `8 n √r M` of `IsPosition.exists_mul_eq_frameCols_and_besselLength_le` at
-`M = (3 B + a) ^ (2 n)` is at most `b ^ (5 n)` when `1 ≤ B`, `3 B + a ≤ b ^ 2` and `8 n r ≤ b`. -/
+`M = (3 B + a) ^ (2 n - 1)` is at most `b ^ (4 n - 1)` when `1 ≤ B`, `3 B + a ≤ b ^ 2` and `8 n r ≤ b`. -/
 lemma mul_sqrt_mul_pow_le_pow {B b : ℝ} {a : ℕ} (hB : 1 ≤ B) (hb : 3 * B + a ≤ b ^ 2)
     (hb_rank : 8 * 𝔰.n * 𝔰.r ≤ b) :
-    8 * 𝔰.n * (√𝔰.r * (3 * B + a) ^ (2 * 𝔰.ϱ + 2)) ≤ b ^ (5 * 𝔰.n) := by
+    8 * 𝔰.n * (√𝔰.r * (3 * B + a) ^ (2 * 𝔰.ϱ + 1)) ≤ b ^ (4 * 𝔰.ϱ + 3) := by
   have hr : (1 : ℝ) ≤ 𝔰.r := Nat.one_le_cast.2 Fintype.card_pos
-  have hb_one : 1 ≤ b := by nlinarith [Nat.one_le_cast (α := ℝ).2 (Nat.le_add_left 1 𝔰.ϱ)]
-  calc _ ≤ 8 * 𝔰.n * (𝔰.r * (b ^ 2) ^ (2 * 𝔰.ϱ + 2)) := by
+  calc _ ≤ 8 * 𝔰.n * (𝔰.r * (b ^ 2) ^ (2 * 𝔰.ϱ + 1)) := by
         gcongr
         exact Real.sqrt_le_iff.2 ⟨by positivity, le_self_pow₀ hr two_ne_zero⟩
-    _ = 8 * 𝔰.n * 𝔰.r * b ^ (4 * (𝔰.ϱ + 1)) := by ring
-    _ ≤ b * b ^ (4 * (𝔰.ϱ + 1)) := by gcongr
-    _ ≤ b ^ (5 * 𝔰.n) := (pow_succ' b _).ge.trans (pow_le_pow_right₀ hb_one (by lia))
+    _ = 8 * 𝔰.n * 𝔰.r * b ^ (4 * 𝔰.ϱ + 2) := by ring
+    _ ≤ b * b ^ (4 * 𝔰.ϱ + 2) := mul_le_mul_of_nonneg_right hb_rank
+      (pow_nonneg ((by positivity : 0 ≤ 8 * (𝔰.n : ℝ) * 𝔰.r).trans hb_rank) _)
+    _ = b ^ (4 * 𝔰.ϱ + 3) := (pow_succ' b _).symm
 
 /-- Split the coordinates of `G₁` into `X` and `2 n` more (by `e`), and those of `H` into `X` and
 one more (by `τ`). Let the parameter `l` of `U(ε)` be steep with bound `B ≥ 1` (its lowest `K`-type
@@ -339,7 +339,7 @@ coordinate and `0` on `X`. Let both parameters have entries of modulus at most `
 (`HasLargeGap`: for `2λ` with `N` coordinates, entries of `λ` at coordinates of opposite sign differ
 by at least `500 N³ + excess`), where `10 ^ 30 ((r + k)² log β)³ ≤ excess`. If `10 ^ 12 ≤ β`,
 `r + k + L ≤ β`, `3 B + a ≤ b ^ 2` and `8 n r ≤ b`, there is a point `x` whose length
-`besselLength x`, the infimum of `‖s x‖ + 1` over `s` in `R`, is at most `b ^ (5 n)`, and such that
+`besselLength x`, the infimum of `‖s x‖ + 1` over `s` in `R`, is at most `b ^ (4 n - 1)`, and such that
 the volume of `{‖x⁻¹ s x - 1‖ ≤ 1}` in `R` is at most `β ^ (20 (r + k)²)` times the modulus of the
 period. The period is the integral over `s` in `R`, with image `t` in `H`, of `c_l(x⁻¹ s x)` times
 the conjugate of `c_u(t)` times `exp (conj σ - σ)`. Here `c_l = l.dsCoeff` and `c_u = u.dsCoeff` are
@@ -355,7 +355,7 @@ theorem IsSteep.exists_stationary_point {X : Type} [Fintype X] {l : HCParam ε}
     (hβ : 10 ^ 12 ≤ β) (h_rank : 𝔰.r + 𝔰.k + L ≤ β)
     (h_excess : 10 ^ 30 * ((𝔰.r + 𝔰.k) ^ 2 * β.log) ^ 3 ≤ excess) :
     ∃ x : 𝔰.G₁,
-      besselLength x ≤ b ^ (5 * 𝔰.n) ∧
+      besselLength x ≤ b ^ (4 * 𝔰.ϱ + 3) ∧
       𝔰.besselGraphMeasure.real
           {s : 𝔰.besselGraph | ‖(subOnePair (besselPairHom (ε := ε) x) s).fst‖ ≤ 1} ≤
         β ^ (20 * (𝔰.r + 𝔰.k) ^ 2) *
@@ -381,9 +381,9 @@ theorem IsSteep.exists_stationary_point {X : Type} [Fintype X] {l : HCParam ε}
   rw [pow_one] at h_norm
   obtain ⟨x, h_isometry, h_frame, h_len⟩ : ∃ x : 𝔰.G₁,
       (x.val * p.matrix).val * i₀ = 𝔰.definiteCols ∧ (x.val * p.matrix).val * v = 𝔰.frameCols ∧
-        besselLength x ≤ 8 * 𝔰.n * (√𝔰.r * (3 * B + a) ^ (2 * 𝔰.ϱ + 2)) :=
+        besselLength x ≤ 8 * 𝔰.n * (√𝔰.r * (3 * B + a) ^ (2 * 𝔰.ϱ + 1)) :=
     hP.exists_mul_eq_frameCols_and_besselLength_le h_norm (one_le_pow₀ h_one_le)
-      hP.pow_mulVec_col_zero h_pow_le fun c c' hc ↦ by rw [hP.gram_pow_mulVec hc, h_norm]
+      hP.pow_mulVec_col_zero (by simpa using h_pow_le) fun c c' hc ↦ by rw [hP.gram_pow_mulVec hc, h_norm]
   refine ⟨x, h_len.trans (mul_sqrt_mul_pow_le_pow hB hb hb_rank), ?_⟩
   have h_diagonal : ∀ U₀ ∈ unitaryGroup X ℂ, ∃ s : 𝔰.besselGraph,
       subOnePair (besselPairHom (ε := ε) x) s =

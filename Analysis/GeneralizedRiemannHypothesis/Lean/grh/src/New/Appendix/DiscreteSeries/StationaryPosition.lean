@@ -313,12 +313,12 @@ lemma polyVec_sq_le (h : AreSeparatedNodes μ μ' D) {F G : ℝ[X]} {i : Fin L}
 /-- Let the roots `μ i` of `p = nodal univ μ` and `μ' j` of `q = nodal univ μ'` differ by at least
 `1`, with each `μ i` within `D ≥ 1` of `0` and of the `μ' j`, and let `L = L' + 2 d + 1`. For
 `a ≤ 2 d` the entry `(μ i) ^ a q (μ i) |p' (μ i) q (μ i)| ^ (-1 / 2)` of the vector
-`polyVec μ μ' (X ^ a * q)` has modulus at most `D ^ a |q (μ i)| ^ (1 / 2) ≤ D ^ L`. -/
+`polyVec μ μ' (X ^ a * q)` has modulus at most `D ^ a |q (μ i)| ^ (1 / 2) ≤ D ^ (L - 1)`. -/
 lemma abs_polyVec_le (h : AreSeparatedNodes μ μ' D) (hL : L = L' + 2 * d + 1) {a : ℕ}
     (ha : a ≤ 2 * d) (i : Fin L) :
-    |polyVec μ μ' (X ^ a * nodal univ μ') i| ≤ D ^ L := by
+    |polyVec μ μ' (X ^ a * nodal univ μ') i| ≤ D ^ (L - 1) := by
   have hD : 0 ≤ D := zero_le_one.trans h.one_le
-  refine abs_le_of_sq_le_sq ?_ (pow_nonneg hD L)
+  refine abs_le_of_sq_le_sq ?_ (pow_nonneg hD _)
   calc
     polyVec μ μ' (X ^ a * nodal univ μ') i ^ 2
         ≤ (|μ i| ^ a) ^ 2 * |(nodal univ μ').eval (μ i)| := by
@@ -328,7 +328,7 @@ lemma abs_polyVec_le (h : AreSeparatedNodes μ μ' D) (hL : L = L' + 2 * d + 1) 
       gcongr
       · exact h.abs_le i
       · exact abs_eval_nodal_le h.one_le (h.abs_sub_le i)
-    _ ≤ (D ^ L) ^ 2 := by
+    _ ≤ (D ^ (L - 1)) ^ 2 := by
       simpa [← pow_mul, ← pow_add] using pow_le_pow_right₀ h.one_le (by lia)
 
 /-- Let the roots `μ i` of `p` and `μ' j` of `q` differ by at least `1`, with each `μ i` within
@@ -442,7 +442,8 @@ lemma AreSeparatedNodes.norm_positionVec_le (h : AreSeparatedNodes μ μ' D)
     (hL : L = L' + 2 * d + 1) (i : n) (a : Fin (d + 1)) : ‖positionVec e μ μ' d i a‖ ≤ D ^ L := by
   obtain ⟨x | i, rfl⟩ := e.surjective i
   · simpa [positionVec_apply_inl] using pow_nonneg (zero_le_one.trans h.one_le) L
-  · simpa [positionVec_apply_inr] using h.abs_polyVec_le hL (a := a.val) (by lia) i
+  · simpa [positionVec_apply_inr] using (h.abs_polyVec_le hL (a := a.val) (by lia) i).trans
+      (pow_le_pow_right₀ h.one_le (Nat.sub_le L 1))
 
 omit [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m] [Fintype X] in
 /-- Let the nodes differ by at least `1`, with each `μ i` within `D ≥ 1` of `0` and of the `μ' j`,
@@ -610,16 +611,16 @@ let `L = L' + 2 d + 1`, and let the weight of the lowest `K`-type of `l`, acting
 matrix, be `μ` on `Fin L`. The first column `v₁` of `positionVec` is `0` on `X` and has the entries
 `q (μ i) |p' (μ i) q (μ i)| ^ (-1 / 2)` on `Fin L`. Then for `a ≤ 2 d` the entries of the `a`th
 power of the diagonal matrix applied to `v₁`, which are those of `v₁` times `(μ i) ^ a`, have
-modulus at most `D ^ L`. -/
+modulus at most `D ^ (L - 1)`. -/
 lemma AreSeparatedNodes.norm_pow_mulVec_positionVec_le (h : AreSeparatedNodes μ μ' D)
     (hL : L = L' + 2 * d + 1) (hμ : ∀ i : Fin L, (l.lowestKType (e (Sum.inr i)) : ℝ) = μ i)
     {a : ℕ} (ha : a ≤ 2 * d) (i : n) :
-    ‖(intDiagonal l.lowestKType ^ a *ᵥ (positionVec e μ μ' d).col 0) i‖ ≤ D ^ L := by
+    ‖(intDiagonal l.lowestKType ^ a *ᵥ (positionVec e μ μ' d).col 0) i‖ ≤ D ^ (L - 1) := by
   obtain ⟨x | i, rfl⟩ := e.surjective i
   · simpa [diagonal_pow, mulVec_diagonal, positionVec_apply_inl] using
-      pow_nonneg (zero_le_one.trans h.one_le) L
+      pow_nonneg (zero_le_one.trans h.one_le) (L - 1)
   · have hi : (l.lowestKType (e (Sum.inr i)) : ℂ) = μ i := mod_cast hμ i
-    have h_bound : |μ i ^ a * polyVec μ μ' (nodal univ μ') i| ≤ D ^ L := by
+    have h_bound : |μ i ^ a * polyVec μ μ' (nodal univ μ') i| ≤ D ^ (L - 1) := by
       simpa [pow_mul_polyVec] using h.abs_polyVec_le hL ha i
     simpa [diagonal_pow, mulVec_diagonal, positionVec_apply_inr, hi] using h_bound
 
@@ -682,8 +683,8 @@ signs are `+, -, …` and `μ` decreases strictly in `[-3 B, -B]`. Let the weigh
 `K`-type of `k` vanish on `X`, where the signs `η` are `+1`, and increase strictly in `[0, B']` on
 the other `L'` coordinates, where the signs are `+, -, …`. Let `B' ≥ 0` and `L = L' + 2 d + 1`. Then
 there is a stationary position `(v, i₀)` with `j₀ = d + 1` vectors. Moreover `v_{j₀}` has the norm
-`(-1) ^ L'`, and the entries of the `v_j`, of `i₀` and of `μ ^ a v₁` for `a ≤ 2 d` have modulus at
-most `(3 B + B') ^ L`. -/
+`(-1) ^ L'`. The entries of `v` and `i₀` have modulus at most `(3 B + B') ^ L`, and those of
+`μ ^ a v₁` for `a ≤ 2 d` have modulus at most `(3 B + B') ^ (L - 1)`. -/
 theorem IsSteep.exists_isStationary {l : HCParam ε} {k : HCParam η} {L L' d : ℕ}
     {e : X ⊕ Fin L ≃ n} {e' : X ⊕ Fin L' ≃ m} {B B' : ℝ} (hl : IsSteep l B e) (hB : 1 ≤ B)
     (hL : L = L' + 2 * d + 1) (hX_sign : ∀ x : X, η (e' (Sum.inl x)) = 1)
@@ -697,7 +698,7 @@ theorem IsSteep.exists_isStationary {l : HCParam ε} {k : HCParam η} {L L' d : 
       (∀ (i : n) (a : Fin (d + 1)), ‖v i a‖ ≤ (3 * B + B') ^ L) ∧
       (∀ (i : n) (j : m), ‖i₀ i j‖ ≤ (3 * B + B') ^ L) ∧
       ∀ a : ℕ, a ≤ 2 * d → ∀ i : n,
-        ‖(intDiagonal l.lowestKType ^ a *ᵥ v.col 0) i‖ ≤ (3 * B + B') ^ L := by
+        ‖(intDiagonal l.lowestKType ^ a *ᵥ v.col 0) i‖ ≤ (3 * B + B') ^ (L - 1) := by
   let μ (i : Fin L) : ℝ := l.lowestKType (e (Sum.inr i))
   let μ' (j : Fin L') : ℝ := k.lowestKType (e' (Sum.inr j))
   have hμ (i : Fin L) : -3 * B ≤ μ i ∧ μ i ≤ -B := Set.mem_Icc.1 (hl.weight_mem i)
