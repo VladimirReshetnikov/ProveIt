@@ -628,7 +628,10 @@ lemma sum_tsum_discWeightIfRowVanishes_le [Fintype S.LatticeStabilizerCoset] (u 
             (sublatticeDiscriminant u.1.val_inv V.val ^ (𝔰.k + 1))⁻¹ :=
         ite_eq_left V.property
       rw [← tsum_subtype_eq_of_support_subset h_support]
-      exact (tsum_congr h_weight).trans_le (tsum_sublatticeDiscriminant_inv_le u l)
+      refine (tsum_congr h_weight).trans_le ((tsum_sublatticeDiscriminant_inv_le u l).trans ?_)
+      have hrd := (rootDiscr_pos E).le
+      gcongr
+      omega
 
 end Forms
 

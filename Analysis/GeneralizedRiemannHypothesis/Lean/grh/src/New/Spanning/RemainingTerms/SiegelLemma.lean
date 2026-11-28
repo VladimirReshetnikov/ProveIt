@@ -383,18 +383,12 @@ lemma genIndex_sq_mul_abs_norm_eq [HasPrimitiveRoot5040 E] (u : Gf E κ) {t s : 
       rwa [mulVec_mulVec, hp, one_mulVec] at hv_int
   have h_disc : genIndex ((u.val.inv * w)ᴴ * (u.val.inv * w)).det =
       genIndex ((u.val.inv * m)ᴴ * (u.val.inv * m)).det := by
-    set F : Matrix κ (Fin t) (𝔸f E) := u.val.inv * m
-    -- Take the extra columns to be zero, with `c = 1`; the Gram matrix is then block diagonal.
     obtain ⟨-, h_jacobi⟩ := jacobi_perp_discriminant (p := (0 : Matrix κ κ (𝔸f E))) (c := 1)
       (show IsUnimodular (Ô E) (1 : Matrix κ κ (𝔸f E)) by simp [IsUnimodular]) hm_int hy_prim
       (by rwa [Matrix.mul_one]) (by simp [hts]) rfl (.inl ⟨p, hp⟩)
-    have h_block : (fromCols F 0)ᴴ * (1 : Matrix κ κ (𝔸f E)) * fromCols F (0 : Matrix κ κ (𝔸f E)) +
-        fromBlocks 0 0 0 ((1 : (𝔸f E)ˣ) • 1) =
-          fromBlocks (Fᴴ * F) 0 0 (1 : Matrix κ κ (𝔸f E)) := by
-      rw [Matrix.mul_one, conjTranspose_fromCols_eq_fromRows_conjTranspose, fromRows_mul_fromCols]
-      simp [fromBlocks_add]
-    rw [h_index, h_block] at h_jacobi
-    simpa [w, Matrix.mul_assoc] using h_jacobi
+    simp only [h_index, Matrix.mul_one, conjTranspose_fromCols_eq_fromRows_conjTranspose,
+      fromRows_mul_fromCols] at h_jacobi
+    simpa [w, fromBlocks_add, Matrix.mul_assoc] using h_jacobi
   have h_conj : wᴴ * w = a.valᴴ * finAdeleMatrix (yᴴ * y) * a.val := by
     simp [w, finAdeleMatrix_conjTranspose, Matrix.mul_assoc]
   rw [h_gram, h_gram, h_conj, det_mul, det_mul, det_conjTranspose] at h_disc
@@ -607,7 +601,7 @@ seal Finset.univ in
 /-- Siegel's lemma, raised to the power `k + 1` with `k = #κ`, as a bound for one term of the height
 zeta function. A subspace `T` of `E^κ` of codimension `s` is the hermitian orthogonal of `s` nonzero
 vectors `X i` of `E^κ ∩ u Ô^κ` with `(d T)⁻¹ ^ (k + 1) ≤ ∏ (‖X i‖⁻¹ ^ (2 n) C)`, where
-`n = f (k + 1)`, `C = (2 f k rd) ^ n`, `f` is the number of infinite places and `rd` the root
+`n = f (k + 1)`, `C = (2 f s rd) ^ n`, `f` is the number of infinite places and `rd` the root
 discriminant. -/
 lemma exists_inv_sublatticeDiscriminant_pow_le_prod (u : Gf E κ) {T : Submodule E (κ → E)} {s : ℕ}
     (hs : Module.finrank E T + s = Fintype.card κ) :
@@ -617,25 +611,22 @@ lemma exists_inv_sublatticeDiscriminant_pow_le_prod (u : Gf E κ) {T : Submodule
       (sublatticeDiscriminant u.val.val_inv T ^ (Fintype.card κ + 1))⁻¹ ≤
         ∏ i : Fin s, ‖((stdSpace E κ).move (1, u)).archCoords (X i)‖⁻¹ ^
             (2 * (numInfPlaces E * (Fintype.card κ + 1))) *
-          (2 * (numInfPlaces E * Fintype.card κ) * rootDiscr E) ^
+          (2 * (numInfPlaces E * s) * rootDiscr E) ^
             (numInfPlaces E * (Fintype.card κ + 1)) := by
   obtain ⟨X, h_ker, hX, h_siegel⟩ := siegel_lemma u hs
   refine ⟨X, h_ker, hX, ?_⟩
   set d : ℝ := sublatticeDiscriminant u.val.val_inv T
   set P : ℝ := ∏ i, ‖((stdSpace E κ).move (1, u)).archCoords (X i)‖
   set n : ℕ := numInfPlaces E * (card κ + 1) with hn
-  set C : ℝ := (2 * (numInfPlaces E * card κ) * rootDiscr E) ^ n with hC
+  set C : ℝ := (2 * (numInfPlaces E * s) * rootDiscr E) ^ n with hC
   have h_rootDiscr_nonneg : 0 ≤ rootDiscr E := Real.rpow_nonneg (by positivity) _
   have hd : 0 ≤ d := Real.sqrt_nonneg _
   have hP : 1 ≤ P := one_le_prod₀ fun i _ ↦ one_le_norm_archCoords u (hX i).left (hX i).right
   have h_pow : P ^ (2 * n) ≤ C ^ s * d ^ (card κ + 1) :=
     calc
       _ = (P ^ (2 * numInfPlaces E)) ^ (card κ + 1) := by rw [hn, ← pow_mul, mul_assoc]
-      _ ≤ ((2 * (numInfPlaces E * card κ) * rootDiscr E) ^ (numInfPlaces E * s) * d) ^
-          (card κ + 1) := by
-        grw [h_siegel]
-        gcongr
-        omega
+      _ ≤ ((2 * (numInfPlaces E * s) * rootDiscr E) ^ (numInfPlaces E * s) * d) ^
+          (card κ + 1) := by gcongr
       _ = C ^ s * d ^ (card κ + 1) := by
         rw [hC, hn, mul_pow, ← pow_mul, ← pow_mul, mul_right_comm _ s]
   calc
@@ -646,14 +637,14 @@ lemma exists_inv_sublatticeDiscriminant_pow_le_prod (u : Gf E κ) {T : Submodule
     _ = _ := by simp [P, field, prod_pow, prod_mul_distrib]
 
 /-- The height zeta function of the subspaces of codimension `s` converges at `k + 1`, `k = #κ`.
-Then `∑ (d T)⁻¹ ^ (k + 1) ≤ (50 k rd) ^ (f (k + 1) s)`, the sum over all subspaces `T` of `E^κ`
+Then `∑ (d T)⁻¹ ^ (k + 1) ≤ (50 s rd) ^ (f (k + 1) s)`, the sum over all subspaces `T` of `E^κ`
 of codimension `s`. Here `rd` is the root discriminant of `E` and `f = numInfPlaces E` the number of
 infinite places. -/
 lemma tsum_sublatticeDiscriminant_inv_le (u : Gf E κ) (s : ℕ) :
     ∑' T : {T : Submodule E (κ → E) // Module.finrank E T + s = Fintype.card κ},
         ENNReal.ofReal (sublatticeDiscriminant u.val.val_inv T.val ^ (Fintype.card κ + 1))⁻¹ ≤
       ENNReal.ofReal
-        ((50 * Fintype.card κ * rootDiscr E) ^
+        ((50 * s * rootDiscr E) ^
           (numInfPlaces E * (Fintype.card κ + 1) * s)) := by
   -- By `siegel_lemma`, in the form `exists_inv_sublatticeDiscriminant_pow_le_prod`, each `T` is the
   -- orthogonal of a tuple `X` of nonzero lattice vectors whose weight bounds the term of `T`; the
@@ -661,7 +652,7 @@ lemma tsum_sublatticeDiscriminant_inv_le (u : Gf E κ) (s : ℕ) :
   let V : Space E κ 1 := (stdSpace E κ).move (1, u)
   let L : Set (κ → E) := {x ∈ V.baseLattice | x ≠ 0}
   let n : ℕ := numInfPlaces E * (card κ + 1)
-  let C : ℝ := (2 * (numInfPlaces E * card κ) * rootDiscr E) ^ n
+  let C : ℝ := (2 * (numInfPlaces E * s) * rootDiscr E) ^ n
   let wt (x : L) : ℝ := ‖V.archCoords x.val‖⁻¹ ^ (2 * n) * C
   have h_rootDiscr_nonneg : 0 ≤ rootDiscr E := Real.rpow_nonneg (by positivity) _
   have h_wt (x : L) : 0 ≤ wt x := by positivity
@@ -676,7 +667,7 @@ lemma tsum_sublatticeDiscriminant_inv_le (u : Gf E κ) (s : ℕ) :
   obtain ⟨h_summable, h_packing⟩ := tsum_inv_pow_le_of_separated (Real.sqrt_pos.2 hf) h_sep h_long
     (n := 2 * n) (by simp [n, finrank_real_of_complex, mul_add, NeZero.one_le])
   have h_sum : ∑' x, ENNReal.ofReal (wt x) ≤
-      .ofReal ((50 * card κ * rootDiscr E) ^ n) := by
+      .ofReal ((50 * s * rootDiscr E) ^ n) := by
     rw [← ofReal_tsum_of_nonneg h_wt (h_summable.mul_right C), tsum_mul_right]
     grw [h_packing, pow_mul, ← mul_pow]
     apply le_of_eq
