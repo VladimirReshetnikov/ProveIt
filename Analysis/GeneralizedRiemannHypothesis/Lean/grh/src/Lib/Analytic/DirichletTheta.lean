@@ -473,17 +473,35 @@ theorem hasMellin_thetaSeries_char (hχ_ne : χ ≠ 1) (hχ_parity : χ (-1) = (
   refine ⟨h_conv.congr_fun (fun _ ht ↦ (cpow_smul_thetaSeries s ht).symm) measurableSet_Ioi, ?_⟩
   rw [mellin_thetaSeries_sub_half, mellin_gaussianTheta_char hχ_ne hχ_parity hs]
 
-/-- For `b, r > 0` with `1 / (b r) = r`, the map `u ↦ 1 / (b u)` takes the interval `(0, r)` onto
-`(r, ∞)`. -/
-lemma image_inv_const_mul_Ioo {b r : ℝ} (hb : 0 < b) (hr : 0 < r) (h_fix : (b * r)⁻¹ = r) :
-    (fun u : ℝ ↦ (b * u)⁻¹) '' Ioo 0 r = Ioi r := by
-  ext v
-  refine ⟨?_, fun (hv : r < v) ↦ ?_⟩
-  · rintro ⟨u, ⟨hu, hur⟩, rfl⟩
-    exact h_fix.ge.trans_lt (inv_strictAnti₀ (by positivity) (by gcongr))
-  have hv_pos : 0 < v := hr.trans hv
-  exact ⟨(b * v)⁻¹, ⟨by positivity, (inv_strictAnti₀ (by positivity) (by gcongr)).trans_eq h_fix⟩,
-    by field⟩
+/-- Fold a multiplicatively symmetric integrand at its fixed point, using logarithmic coordinates. -/
+lemma integral_div_of_inv_symmetric {f : ℝ → ℝ} {r : ℝ} (hr : 0 < r)
+    (hf : ∀ u > 0, f (r ^ 2 / u) = f u) :
+    ∫ u in Ioi 0, f u / u = 2 * ∫ u in Ioi r, f u / u := by
+  let g (x : ℝ) := f (r * rexp x)
+  have hscale (a : ℝ) : (∫ u in Ioi a, f (r * u) / u) = ∫ u in Ioi (r * a), f u / u := by
+    rw [← integral_comp_mul_left_Ioi' _ a hr, ← integral_smul]
+    congr 1
+    funext u
+    simp [smul_eq_mul, field]
+  have hg (x : ℝ) : g |x| = g x := by
+    rcases le_total 0 x with hx | hx
+    · rw [abs_of_nonneg hx]
+    · rw [abs_of_nonpos hx]
+      change f (r * rexp (-x)) = f (r * rexp x)
+      rw [← hf (r * rexp x) (by positivity), Real.exp_neg]
+      congr 1
+      field
+  have hc (x : ℝ) : rexp x • (f (r * rexp x) / rexp x) = g x := by
+    change rexp x * (f (r * rexp x) / rexp x) = f (r * rexp x)
+    field
+  have hfull := (integral_comp_exp (fun u ↦ f (r * u) / u)).trans (hscale 0)
+  simp only [hc, mul_zero] at hfull
+  have htail := integral_comp_exp_Ioi (fun u ↦ f (r * u) / u) 0
+  simp only [hc, Real.exp_zero] at htail
+  replace htail := htail.trans (hscale 1)
+  rw [mul_one] at htail
+  rw [← hfull, ← htail]
+  simpa only [hg] using (integral_comp_abs (f := g))
 
 /-- The fold: for primitive `χ ≠ 1` of conductor `q` with `χ(-1) = (-1) ^ j`,
 `∫_0^∞ |θ_χ(u)| du / u = 2 ∫_{q ^ (-1/2)}^∞ |θ_χ(u)| du / u`, where
@@ -492,36 +510,9 @@ lemma integral_norm_thetaSeries_div (hχ_ne : χ ≠ 1) (hχ_parity : χ (-1) = 
     (hχ : χ.IsPrimitive) :
     ∫ u : ℝ in Ioi 0, ‖thetaSeries j (fun n : ℕ ↦ χ n) u‖ / u =
       2 * ∫ u : ℝ in Ioi (√q)⁻¹, ‖thetaSeries j (fun n : ℕ ↦ χ n) u‖ / u := by
-  -- The map `u ↦ 1 / (q u)` has the fixed point `r = q ^ (-1/2)` and preserves `du / u` and
-  -- `|θ_χ|`.
-  let f (u : ℝ) : ℝ := ‖thetaSeries j (fun n : ℕ ↦ χ n) u‖ / u
-  let r : ℝ := (√q)⁻¹
   have hq : (0 : ℝ) < q := Nat.cast_pos.2 (NeZero.pos q)
-  have hr : 0 < r := by positivity
-  have h_fix : (q * r)⁻¹ = r := by rw [← div_eq_mul_inv, div_sqrt]
-  have h_int : IntegrableOn f (Ioi 0) := by
-    refine (hasMellin_thetaSeries_char hχ_ne hχ_parity (s := 2⁻¹) (by simp)).1.norm.congr
-      (ae_restrict_of_forall_mem measurableSet_Ioi fun u (hu : 0 < u) ↦ ?_)
-    simp [f, cpow_neg_one, abs_of_pos hu, div_eq_inv_mul]
-  have h_deriv (u : ℝ) (hu : u ∈ Ioo 0 r) :
-      HasDerivWithinAt (fun u : ℝ ↦ (q * u)⁻¹) (-q / (q * u) ^ 2) (Ioo 0 r) u :=
-    (hasDerivAt_const_mul _).hasDerivWithinAt.fun_inv (mul_pos hq hu.1).ne'
-  have h_inj : InjOn (fun u : ℝ ↦ (q * u)⁻¹) (Ioo 0 r) := fun u _ v _ h ↦ by simp_all [hq.ne']
-  have h_invariant (u : ℝ) (hu : u ∈ Ioo 0 r) : |-q / (q * u) ^ 2| • f (q * u)⁻¹ = f u := by
-    have hu_pos : 0 < u := hu.1
-    simp only [f, norm_thetaSeries_inv hχ_ne hχ_parity hχ hu_pos, neg_div, abs_neg, smul_eq_mul]
-    rw [abs_of_pos (by positivity)]
-    field
-  have h_fold : ∫ u : ℝ in Ioi r, f u = ∫ u : ℝ in Ioc 0 r, f u := by
-    rw [← image_inv_const_mul_Ioo hq hr h_fix,
-      integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo h_deriv h_inj,
-      setIntegral_congr_fun measurableSet_Ioo h_invariant, integral_Ioc_eq_integral_Ioo]
-  calc ∫ u : ℝ in Ioi 0, f u = (∫ u : ℝ in Ioc 0 r, f u) + ∫ u : ℝ in Ioi r, f u := by
-        rw [← setIntegral_union Ioc_disjoint_Ioi_same measurableSet_Ioi
-          (h_int.mono_set Ioc_subset_Ioi_self) (h_int.mono_set (Ioi_subset_Ioi hr.le)),
-          Ioc_union_Ioi_eq_Ioi hr.le]
-    _ = 2 * ∫ u : ℝ in Ioi r, f u := by rw [← h_fold, two_mul]
+  apply integral_div_of_inv_symmetric (by positivity)
+  intro u hu
+  simpa [inv_pow, sq_sqrt hq.le, div_eq_mul_inv, mul_comm] using norm_thetaSeries_inv hχ_ne hχ_parity hχ hu
 
 end New
-
-end
