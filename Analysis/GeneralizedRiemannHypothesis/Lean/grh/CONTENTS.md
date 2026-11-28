@@ -175,7 +175,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/Bessel/Average` (89): The group of the Bessel period at a real place
 - `New/Spanning/Bessel/OpenCellBound` (459): Bounds near a point of Ω and the open cell bound for a Bessel system
 - `New/Spanning/Bessel/OpenCellPairing` (170): One pairing on the open cell, at all places together
-- `New/Spanning/Bessel/LargeFunction` (501): Bessel systems of discrete series type and a Bessel function large at a point
+- `New/Spanning/Bessel/LargeFunction` (542): Bessel systems of discrete series type and a Bessel function large at a point
 - `New/Spanning/Bessel/CutTailBound` (308): The Bessel function at a real place: decay and cut
 - `New/Spanning/Bessel/SchurBound` (208): Schur's bound for a Bessel function and its derivatives
 - `New/Spanning/Bessel/FillingData` (370): Filling data from admissible data, with Bessel systems at the real places
@@ -439,7 +439,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Appendix/DiscreteSeries/OneMinor` (416): One minor near the identity
 - `New/Appendix/DiscreteSeries/GaussianShape` (271): The Gaussian shape of the coefficient
 - `New/Appendix/DiscreteSeries/Periods` (366): Lower bounds for periods by Laplace's method
-- `New/Appendix/DiscreteSeries/PositionGroup` (499): The group of a position
+- `New/Appendix/DiscreteSeries/PositionGroup` (256): Period bounds on the original integration group
 
 ### The last file
 
