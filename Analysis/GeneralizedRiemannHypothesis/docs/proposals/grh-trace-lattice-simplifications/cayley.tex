@@ -1,0 +1,121 @@
+\section{Compute the compact Haar mass directly in its defining chart}
+\label{sec:cayley-mass}
+
+The archimedean normalizations in the frame moments involve the compact-dual
+constant
+\[
+ V_n=\prod_{j=1}^{n}\frac{2\pi^j}{(j-1)!},\qquad V_0=1.
+\]
+The proof uses a fixed Haar measure on each real unitary group. For the
+compact group $U(n)$ it needs the resulting mass to be exactly one.
+The source proves a stronger auxiliary statement about the image of
+Lebesgue measure by $Y\mapsto Y^*Y$ on a neighborhood of the identity.
+It compares this density with its polar-coordinate formula to identify
+the mass. We can calculate the mass in the very coordinates that define
+the measure.
+
+\paragraph{The short proof from a published integral.}
+Equip the Hermitian $n$-by-$n$ matrices with the product measure $dH$ of
+the real diagonal coordinates and the real and imaginary parts above the
+diagonal. Define
+\[
+ J_n=\int_{\operatorname{Herm}(n)}
+             |\det(I+iH)|^{-2n}\,dH,\qquad J_0=1.
+\]
+In the source chart write $S=\texttt{skewOfReal}(y)$ and $H=iS/2$.
+Its denominator becomes $I+iH$. Multiplication by $i$ is an orthogonal
+coordinate change in each off-diagonal complex variable, and
+$\texttt{skewOfReal}$ has absolute coordinate determinant one. Rescaling
+all $n^2$ real coordinates by $1/2$ gives $dy=2^{n^2}dH$. Every
+$I+iH$ is invertible since $H$ is Hermitian. The defining formula for
+the mass is therefore $2^{n^2}J_n/V_n$. Proposition~3.1, equation~(3.1),
+of Borodin and Olshanski, at parameter $s=0$, gives
+\[
+ J_n=\prod_{j=1}^{n}\frac{\pi^j}{4^{j-1}(j-1)!}.
+\]
+Since $n^2=2\sum_{j=1}^n(j-1)+n$, the mass is one. This is the classical
+finite-dimensional Hua--Pickrell integral. Its application here replaces
+the compact norm calculation and fixes exactly the constant used by the
+surrounding proof.\footnote{A. Borodin and G. Olshanski,
+\emph{Infinite random matrices and ergodic measures}, Prop.~3.1,
+\href{https://arxiv.org/pdf/math-ph/0010015}{arXiv:math-ph/0010015},
+p.~14, eq.~(3.1).}
+
+\paragraph{A self-contained recurrence.}
+For an elementary derivation with a short algebraic formalization, split
+off the last row and column for $n\ge1$. For each fixed Hermitian matrix
+$A$ of size $n-1$ and $z\in\mathbb C^{n-1}$ put
+\[
+ P=I+iA,\qquad k=1+z^*z,\qquad
+ H=\begin{pmatrix}A&w\\ w^*&t\end{pmatrix},
+ \quad w=Pz,\quad t=z^*Az+ku,\quad u\in\mathbb R.
+\]
+Here $P$ is invertible, $k>0$, and $z^*Az$ is real, so this parametrizes
+every last column uniquely. The Schur complement and $P^*=I-iA$ give
+\[
+ \begin{aligned}
+ \det(I+iH)
+  &=\det(P)\bigl(1+it+w^*P^{-1}w\bigr)\\
+  &=\det(P)\bigl(1+it+z^*z-iz^*Az\bigr)
+   =\det(P)\,k(1+iu).
+ \end{aligned}
+\]
+First integrate in $t$, using translation and positive scaling by $k$,
+and then in $w$, using the real Jacobian $|\det P|^2$ of $z\mapsto Pz$.
+The full change of fiber measure is $dw\,dt=|\det P|^2k\,dz\,du$.
+All integrands are nonnegative, so Tonelli applies before finiteness
+has been proved. The remaining factor in $A$ is exactly
+$|\det P|^{-2(n-1)}$. Hence
+\[
+ J_n=J_{n-1}
+ \left(\int_{\mathbb R}(1+u^2)^{-n}du\right)
+ \left(\int_{\mathbb C^{n-1}}(1+z^*z)^{1-2n}dz\right).
+\]
+Substitution $u=\tan v$ turns the first integral into the integral of
+$\cos^{2n-2}v$ on $(-\pi/2,\pi/2)$. Integration by parts gives
+$\pi\binom{2n-2}{n-1}/4^{n-1}$. For the second integral use
+\[
+ \int_{\mathbb C}(a+|w|^2)^{-p}\,dw
+    =\pi\int_0^\infty (a+s)^{-p}\,ds
+    =\frac{\pi a^{1-p}}{p-1}
+      \quad(a>0,\ p>1).
+\]
+Apply this identity $n-1$ times to obtain
+$\pi^{n-1}(n-1)!/(2n-2)!$. At $n=1$ the complex factor is one.
+Multiplication proves the claimed product inductively. Equivalently,
+the successive ratio of the original chart integral is
+$2^{2n-1}J_n/J_{n-1}=2\pi^n/(n-1)!$, the additional sphere area in $V_n$.
+
+\paragraph{Source boundary and implementation.}
+In \path{Lib/DiscreteSeries/Haar/CayleyChart.lean} the Cayley denominator
+is defined at line~315, the density at 356, the normalization and measure
+at 365 and 374, the compact chart's invertibility at 389, and its
+integral formula at 497. The $\sqrt{2}$ in
+\path{Lib/General/LinearAlgebra/HermitianMatrices.lean}, line~327,
+is precisely what makes each off-diagonal coordinate change orthogonal.
+The measure-preserving split into a Hermitian corner, a column, and a last
+real entry is already provided by
+\path{Lib/DiscreteSeries/Haar/GramCoordinates.lean}, line~433.
+These facts suffice for the recurrence.
+
+In \path{Lib/DiscreteSeries/Haar/TotalMass.lean} the region from
+lines~111--321, including comments, comprises 211 physical lines.
+Seven auxiliary declarations beginning at lines~113, 116, 122, 132,
+189, 241 and 263 support the old proof at line~297. A lexical scan of
+the 803 Lean files under \texttt{src} finds no reference to those
+auxiliaries outside this file. Retain the public probability instance
+at 297 with its new proof, the radial-law lemmas through line~109
+used elsewhere, and the sign-matrix instance at 325. The separate polar
+formula for indefinite groups has other callers. The compact probability
+instance is used when transporting Haar probability under the embedding of a compact subgroup. \src{Lib/DiscreteSeries/Bruhat/ComplexPlace}{438}{Consumer of the compact normalization}.
+The 211 lines measure the existing region. Measuring the net source
+saving requires translating the two scalar integrals and the Tonelli
+argument into Lean and rebuilding the callers.
+
+The accompanying \texttt{CayleyBorder.lean} proves the block determinant
+identity over a commutative ring with $i^2=-1$ using block triangular
+multiplication. It was checked against the pinned mathlib with Lean
+4.35.0. The numerical companion checks the determinant, the real
+Jacobian on exact inputs, and the constants after removing powers of
+$\pi$. The analytic integrals and the replacement instance are proved
+above on paper.

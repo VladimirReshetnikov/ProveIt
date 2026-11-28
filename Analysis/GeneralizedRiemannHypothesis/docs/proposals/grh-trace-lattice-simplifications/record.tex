@@ -1,0 +1,19 @@
+\section{Source comparison and verification}
+\paragraph{Revisions.} The Lean sources and guide were read at
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/e091e5131af582af7dcc6f0ed4c9367f0569c6cc/Analysis/GeneralizedRiemannHypothesis}{ProveIt commit \texttt{e091e5131af5}}.
+The Lean package tree is \texttt{a7466ee10c19} and the guide tree is \texttt{c438d520f3fc}. The public statements and their proofs are in \src{Main}{1}{the five exports}. The source checks here concern the proposed replacements. The \guide{record}{guide's verification record} describes separately which earlier upstream revisions received full kernel checks.
+
+\paragraph{Comparison with other proposals.}
+The comparison included all \href{https://github.com/VladimirReshetnikov/ProveIt/tree/f05a07be3bda29ddd100931fdb4bb28aeeaaa52b/Analysis/GeneralizedRiemannHypothesis/docs/proposals}{22 proposal directories at \texttt{f05a07be3bda}}. The Lean and guide trees there are identical to the source revision. The inventory in \path{audit/proposals.tsv} gives subjects and Git tree identifiers for four snapshots. At \href{https://github.com/VladimirReshetnikov/ProveIt/tree/d2ce56328c6a1f95aa207c5a058b223aecffa878/Analysis/GeneralizedRiemannHypothesis}{\texttt{d2ce56328c6a}} the direct-period report was removed and stationary-position code changed. Both proposed target modules and their cited callers are identical across these revisions. Reports added during the review cover the Bessel Gram derivative, finite-prefix Frobenius descent, and twisted trace transfer by polynomial filters. We exclude all three directions.
+
+\begin{itemize}
+\item The earlier row-count proposal changes the factor for finite-index sublattices. Its displayed formula retains the old height estimate for the sum over spans. Complementary discriminants themselves already appear in the Lean proof, in the coordinate lemma at line 357. The new steps are the Euclidean proof of the short-vector witness, packing at scale $\sqrt f$, and using the involution and multiplicity in the sum.
+\item The report on Gaussian domination treats measures on frame subspaces. The newer Gram-section proposal concerns frame completion and a derivative bound. The Haar replacement computes a compact unitary total volume by removing one row and one column of a Hermitian matrix in the Cayley chart. The older bordered integral for negative frames concerned a different domain and a different target theorem.
+\end{itemize}
+
+\paragraph{What the artifacts establish.}
+The component files in \path{lean/} were checked with Lean 4.35.0 and the repository's pinned Mathlib revision \texttt{56a005855ea1}. The lattice files cover the complementary Gram determinant, the box noncollision inequality, blocking consecutive real minima, distinct phase-permutation encodings and their contribution to a nonnegative infinite sum. The Cayley file proves the block determinant factorization. Each file records its theorem axioms. \path{checks/} contains exact tests of the normalizations, including a nonprincipal section and the real Jacobian of a Cayley border. See \path{audit/verification.txt} for executed checks.
+
+\paragraph{What the Lean port still requires.}
+For the lattice argument, calibrate adelic discriminants by trace covolumes in~\eqref{eq:struct-covol}, then connect box packing to the existing lattice sum. For the Haar argument, formalize the measure substitution and both scalar integrals. The review regions span roughly 350 lines in \path{SiegelLemma.lean} and 211 in \path{TotalMass.lean}, including retained statements. Net line and build-time changes require an integrated diff.
+\endinput
