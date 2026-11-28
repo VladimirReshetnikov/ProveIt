@@ -1,4 +1,5 @@
 import New.UpperBound.Size.ClassCount
+import New.UpperBound.Size.ShortColumns
 
 /-!
 # Numerical inequalities between the parameters of the data

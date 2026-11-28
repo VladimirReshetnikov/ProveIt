@@ -221,10 +221,6 @@ namespace New
 variable {E n : Type} [Field E] [CMType E] [Fintype n] [DecidableEq n]
   {κ : InfinitePlace E → ℕ → ℕ} {e : InfinitePlace E → ℤ} (K : Subgroup (Gf E n)) {χ : K →* ℂ}
 
-/-- The set of classes of the standard space I_n for a subgroup K: double cosets of the finite
-adelic unitary group by its rational points on the left and K on the right. -/
-abbrev StdClasses : Type := DoubleCosets (stdSpace E n).Γf K
-
 variable {K}
 
 /-- The classes at level `K` have a system of representatives `r` whose members are all integral

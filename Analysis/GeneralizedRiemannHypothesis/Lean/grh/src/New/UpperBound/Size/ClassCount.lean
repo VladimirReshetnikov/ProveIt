@@ -1,5 +1,4 @@
-import New.Spanning.RemainingTerms.Box
-import New.UpperBound.Size.ShortColumns
+import Lib.Adelic.Adeles.SemilocalProducts
 
 /-!
 # Explicit bound for the number of classes in the genus

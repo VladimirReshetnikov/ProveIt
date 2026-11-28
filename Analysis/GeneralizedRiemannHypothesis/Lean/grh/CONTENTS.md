@@ -135,8 +135,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **Size of the composite lift; short source forms**
 
 - `New/UpperBound/Size/ShortColumns` (626): Prime-by-prime divisibility measures; short forms span the ramified source forms
-- `New/UpperBound/Size/ClassCount` (127): Explicit bound for the number of classes in the genus
-- `New/UpperBound/Size/Estimates` (244): Numerical inequalities between the parameters of the data
+- `New/UpperBound/Size/ClassCount` (126): Explicit bound for the number of classes in the genus
+- `New/UpperBound/Size/Estimates` (245): Numerical inequalities between the parameters of the data
 - `New/UpperBound/Size/ArchimedeanSize` (321): Archimedean size of the composite lift, and passage to target forms by the good projection
 
 **Elementary divisors of a Hecke operator**
@@ -205,7 +205,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **The remaining terms**
 
 - `New/Spanning/RemainingTerms/SiegelLemma` (467): Discriminants of sublattices, Siegel's lemma and a height zeta function of subspaces
-- `New/Spanning/RemainingTerms/Box` (218): The box
+- `New/Spanning/RemainingTerms/Box` (199): The box
 - `New/Spanning/RemainingTerms/BorderedDeterminant` (417): Links, lifts and gauges of a term
 - `New/Spanning/RemainingTerms/FrameCount` (496): Frames of near terms: short shared vectors and moves between frames
 - `New/Spanning/RemainingTerms/ColumnLattice` (186): The covolume of the lattice of columns
@@ -473,7 +473,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Adelic/AutomorphicForms/AutomorphicAsAlgebraic` (244): Automorphic forms on standard definite spaces as algebraic forms
 - `Lib/Adelic/AutomorphicForms/HeckeEigenforms` (261): Algebraic modular forms: delta forms, unitary translation and spanning by Hecke eigenforms
 - `Lib/Adelic/AutomorphicForms/BlockPeriods` (126): Periods of algebraic forms over a block subgroup as class sums via branching
-- `Lib/Adelic/AutomorphicForms/PAdicGauge` (505): The p-adic gauge of algebraic forms, class sums, and integral forms of a level
+- `Lib/Adelic/AutomorphicForms/PAdicGauge` (504): The p-adic gauge of algebraic forms, class sums, and integral forms of a level
 
 **Hecke**: Hecke operators and class sums
 
@@ -492,7 +492,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Adelic/Reduction/FirstMinimumShortBases` (583): Transference, first minima and short bases of lattices of hermitian spaces
 - `Lib/Adelic/Reduction/MinkowskiTheorems` (484): Adelic Minkowski theorems and counts of rational points in boxes
 - `Lib/Adelic/Reduction/FiniteVolume` (494): Adelic reduction theory, Mahler's criterion and finite volume of the arithmetic quotient
-- `Lib/Adelic/Reduction/DefiniteClassSums` (221): Mahler's criterion for hermitian spaces and class sums for definite spaces
+- `Lib/Adelic/Reduction/DefiniteClassSums` (245): Mahler's criterion for hermitian spaces and class sums for definite spaces
 
 **TraceFormula**: Trace formula for unitary groups of hermitian spaces
 
