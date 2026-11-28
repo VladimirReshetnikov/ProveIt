@@ -40,7 +40,7 @@ theorem enc_dec {s m B : PTm k} (hs : Γ ⊢[PRAAx] (s ≐ zero) ⋎ (s ≐ one)
     have sg0 : ((s ≐ zero) :: Γ) ⊢[PRAAx] sgnOf B (s * B + m) ≐ zero :=
       (congrSg (congrMonus ed (.eqRefl _))).eqTrans (sg_le hm.wk)
     refine .andI (sg0.eqTrans h0.eqSymm) ?_
-    refine (congrMonus ed ((congrMul sg0 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (monus_zero _)
+    refine (congrMonus ed (mul_eq_zero_of_left sg0)).eqTrans (monus_zero _)
   · have h1 : ((s ≐ one) :: Γ) ⊢[PRAAx] s ≐ one := Prf.hyp0
     have ed : ((s ≐ one) :: Γ) ⊢[PRAAx] s * B + m ≐ m + B := by
       ipra_lc 𝔞 B * natEq h1
@@ -99,7 +99,7 @@ theorem dec_le {B d : PTm k} (hd : Γ ⊢[PRAAx] lt d (succ (two * B))) : Γ ⊢
     ipra_le sl hd' using linear_combination ed
   · have s0 : (le d B :: Γ) ⊢[PRAAx] sgnOf B d ≐ zero := sg_le Prf.hyp0
     have em : (le d B :: Γ) ⊢[PRAAx] magOf B d ≐ d :=
-      (congrMonus (.eqRefl _) ((congrMul s0 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (monus_zero _)
+      (congrMonus (.eqRefl _) (mul_eq_zero_of_left s0)).eqTrans (monus_zero _)
     exact le_congr em.eqSymm (.eqRefl _) Prf.hyp0
 
 end LeanProofs.IPRA.DiophantineNumberTheory.SignedDigit

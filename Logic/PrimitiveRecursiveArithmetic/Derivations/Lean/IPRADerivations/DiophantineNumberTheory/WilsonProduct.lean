@@ -115,7 +115,7 @@ theorem fixed_pt {p i : PTm n} (hp : Γ ⊢[PRAAx] prime p)
         refine eqb_of_ne (.impI ?_)
         let D : List (Fm PTm n) := (i ≐ pred (res (succ i) p one)) :: C
         have fs := fixed_sq (Γ := D) hp.wk.wk.wk hc.wk.wk.wk hi.wk.wk.wk Prf.hyp0
-        have so := sq_one (Γ := D) hp.wk.wk.wk (congrSucc (pred_succ _).eqSymm)
+        have so := sq_one (Γ := D) hp.wk.wk.wk (Common.succ_pos _)
           (succ_lt_of hp1.wk.wk.wk hi.wk.wk.wk) fs
         refine .orE so ?_ ?_
         · have i0 : ((succ i ≐ one) :: D) ⊢[PRAAx] i ≐ zero :=

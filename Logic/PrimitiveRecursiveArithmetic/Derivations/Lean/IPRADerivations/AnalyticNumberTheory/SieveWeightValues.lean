@@ -56,7 +56,7 @@ theorem eqb_zero_one (t : PTm n) : Γ ⊢[PRAAx] eqb t zero * eqb t one ≐ zero
   · have h0 : ((t ≐ zero) :: Γ) ⊢[PRAAx] t ≐ zero := Prf.hyp0
     have hne : ((t ≐ zero) :: Γ) ⊢[PRAAx] neg (t ≐ one) :=
       .impI (succ_ne_zero ((Prf.hyp0 : ((t ≐ one) :: (t ≐ zero) :: Γ) ⊢[PRAAx] t ≐ one).eqSymm.eqTrans h0.wk))
-    exact (congrMul (.eqRefl _) (eqb_of_ne hne)).eqTrans (mul_zero _)
+    exact mul_eq_zero_of_right (eqb_of_ne hne)
   · exact zero_mul_l (eqb_of_ne Prf.hyp0) _
 
 theorem disj_alg {s e0 e1 : PTm n} (h : Γ ⊢[PRAAx] e0 * e1 ≐ zero) : Γ ⊢[PRAAx] (s * e0) * (s * e1) ≐ zero := by

@@ -263,7 +263,7 @@ theorem inv_step {r c y N : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hN : Γ ⊢[PR
     have hJ : C ⊢[PRAAx] jj r (succ N) ≐ jj r N := le_antisymm Prf.hyp0 jm.wk
     have m0 : C ⊢[PRAAx] monus (jj r (succ N)) (jj r N) ≐ zero := (congrMonus hJ (.eqRefl _)).eqTrans (monus_self _)
     have r1 : C ⊢[PRAAx] rho r N ≐ one :=
-      (congrPw (.eqRefl _) ((congrMul (.eqRefl _) m0).eqTrans (mul_zero _))).eqTrans (pw_zero two)
+      (congrPw (.eqRefl _) (mul_eq_zero_of_right m0)).eqTrans (pw_zero two)
     have r0 : C ⊢[PRAAx] pred (rho r N) ≐ zero := (congrPred r1).eqTrans (pred_succ _)
     have eE : C ⊢[PRAAx] le (Eab aP aN r y (succ N)) (Eab aP aN r y N) := by
       refine le_congr (.eqRefl _) ?_ es.wk

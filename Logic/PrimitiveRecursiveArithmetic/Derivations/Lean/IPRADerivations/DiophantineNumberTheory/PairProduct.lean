@@ -139,7 +139,7 @@ theorem no_fixed {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hodd : Γ ⊢[PRAAx
   have se : Γ ⊢[PRAAx] ap2 (sumF (EB sB)) (pred p) (pairT p a) ≐ zero := sum_zero_of_bounded _ _ _ hE
   have pc := pair_count hr hi ht
   have cnt : Γ ⊢[PRAAx] ap2 (sumF (LB sB)) (pred p) (pairT p a) ≐ half p :=
-    mul_cancel (congrSucc (pred_succ _).eqSymm) (count_alg pc se (odd_of hodd) hp1)
+    mul_cancel (Common.succ_pos _) (count_alg pc se (odd_of hodd) hp1)
   exact (pair_congr hp hc ha).eqTrans (congrAp2 remF
     ((congrMul (congrPw (.eqRefl _) cnt) pe).eqTrans (mul_one_r _)) (.eqRefl _))
 

@@ -139,7 +139,7 @@ theorem head_bound {M x K L D A Y : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : �
       have hvM : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (succ (var 0))) (succ (Syn.shift M)) :=
         (succ_monus_succ _ _).eqTrans hv
       have hk : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
-          succ (succ (var 0)) ≐ succ (pred (succ (succ (var 0)))) := congrSucc (pred_succ _).eqSymm
+          succ (succ (var 0)) ≐ succ (pred (succ (succ (var 0)))) := Common.succ_pos _
       have h2 : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
           le (Syn.shift Y) (quo (Syn.shift x) (succ (succ (var 0)))) :=
         le_quo_of_mul_le hk (le_trans (mul_le_mul_right (Syn.shift Y) hvM) hY'.wk)
@@ -171,7 +171,7 @@ theorem tail_pt {j x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K)
       (by ipra_le 𝔞 (Psi wt (quo x (succ (succ j))) (pairT K (fact L))) +
         3 * 𝔞 (fact L) * 𝔞 (quo x (succ (succ j))))
   have hL' : Γ ⊢[PRAAx] le (K * succ (succ j)) L := le_trans (le_scale K hj) hKx
-  have hsj : Γ ⊢[PRAAx] succ (succ j) ≐ succ (pred (succ (succ j))) := congrSucc (pred_succ _).eqSymm
+  have hsj : Γ ⊢[PRAAx] succ (succ j) ≐ succ (pred (succ (succ j))) := Common.succ_pos _
   have hjL : Γ ⊢[PRAAx] le (succ (succ j)) L := by
     have h1 : Γ ⊢[PRAAx] le (succ (succ j)) (K * succ (succ j)) :=
       le_of_eq_add (d := pred K * succ (succ j)) (by

@@ -47,7 +47,7 @@ theorem sg_le_cov {w s : PTm n} (hw : Γ ⊢[PRAAx] le w one) :
     Γ ⊢[PRAAx] le (sg s) (monus one (w * monus one (sg s))) := by
   refine .orE (bit_cases hw) ?_ ?_
   · have e : ((w ≐ zero) :: Γ) ⊢[PRAAx] monus one (w * monus one (sg s)) ≐ one :=
-      (congrMonus (.eqRefl _) ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (monus_zero _)
+      (congrMonus (.eqRefl _) (mul_eq_zero_of_left Prf.hyp0)).eqTrans (monus_zero _)
     exact le_congr (.eqRefl _) e.eqSymm (sg_le_one s)
   · have hs : ((w ≐ one) :: Γ) ⊢[PRAAx] le (sg s) one := sg_le_one s
     have e1 : ((w ≐ one) :: Γ) ⊢[PRAAx] one ≐ monus one (sg s) + sg s :=

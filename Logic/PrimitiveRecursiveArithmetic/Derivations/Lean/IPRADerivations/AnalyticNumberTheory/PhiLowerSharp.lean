@@ -137,7 +137,7 @@ theorem d2_found {N p x : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hp : 
       refine .impI ?_
       have d3 : ((quo N (pw p (val p N)) ≐ three) :: neg (quo N (pw p (val p N)) ≐ one) :: Γ) ⊢[PRAAx]
           dvd three N :=
-        dvd_congr hNe.wk.wk.eqSymm (dvd_congr (mul_comm _ _) (dvd_mul' (congrSucc (pred_succ _).eqSymm) _
+        dvd_congr hNe.wk.wk.eqSymm (dvd_congr (mul_comm _ _) (dvd_mul' (Common.succ_pos _) _
           (dvd_congr_left Prf.hyp0 (dvd_self' (hm.wk.wk)))))
       have h1N : ((quo N (pw p (val p N)) ≐ three) :: neg (quo N (pw p (val p N)) ≐ one) :: Γ) ⊢[PRAAx]
           lt one N := by
@@ -148,7 +148,7 @@ theorem d2_found {N p x : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hp : 
         · exact .impE h1.wk.wk.wk.wk Prf.hyp0
       have hp3 := le_antisymm (le_congr hlpf.wk.wk (.eqRefl _) (lpf_le_three h1N d3)) h3p.wk.wk
       exact succ_ne_zero' _ (hrm.wk.wk.eqSymm.eqTrans ((congrAp2 remF Prf.hyp0 hp3).eqTrans
-        (dvd_self' (congrSucc (pred_succ _).eqSymm))))
+        (dvd_self' (Common.succ_pos _))))
     -- The induction hypothesis at the cofactor.
     have ih := o2_read hmo.wk hm1 hm3 h₀.wk
     have l := le_mul_mono hsq.wk ih

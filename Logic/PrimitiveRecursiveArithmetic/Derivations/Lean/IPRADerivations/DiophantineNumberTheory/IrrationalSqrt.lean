@@ -60,6 +60,6 @@ abbrev irrationalFormula : Fm PTm 3 :=
 
 theorem no_rational_sqrt : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3 irrationalFormula :=
   closeUniv 3 (.impI (.impI (.impE Prf.hyp1
-    (square_of_rational_root (congrSucc (pred_succ _).eqSymm) Prf.hyp0))))
+    (square_of_rational_root (Common.succ_pos _) Prf.hyp0))))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.IrrationalSqrt

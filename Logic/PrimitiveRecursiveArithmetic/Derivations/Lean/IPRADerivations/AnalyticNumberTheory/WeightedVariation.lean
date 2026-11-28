@@ -128,7 +128,7 @@ theorem h_end : Γ ⊢[PRAAx] inst2 hB (succ x) (pairT x (pairT K (fact L))) ≐
   have p0 := WeightedBound.psi_zero (Δ := Γ) (pairT K (fact L))
   rw [inst2_psiB] at p0
   have p : Γ ⊢[PRAAx] Pv (succ x) x K L ≐ zero := (congrAp2 _ (congrSucc q) (.eqRefl _)).eqTrans p0
-  have r : Γ ⊢[PRAAx] Qv (succ x) x L ≐ zero := (congrMul (.eqRefl _) q).eqTrans (mul_zero _)
+  have r : Γ ⊢[PRAAx] Qv (succ x) x L ≐ zero := mul_eq_zero_of_right q
   exact (congrAdd p r).eqTrans (add_zero _)
 
 /-- `h` decreases: `h_{k+1} ≤ h_k` for `k ≥ 1`. -/

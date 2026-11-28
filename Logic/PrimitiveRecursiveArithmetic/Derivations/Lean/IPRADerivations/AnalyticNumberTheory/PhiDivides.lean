@@ -144,7 +144,7 @@ theorem phi_divides_at {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (h
 abbrev phiDividesFormula : Fm PTm 2 := dvd (succ (var 0)) (var 1) ⟶ dvd (phi (succ (var 0))) (phi (var 1))
 
 theorem phi_divides : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 phiDividesFormula :=
-  closeUniv 2 (.impI (phi_divides_at (congrSucc (pred_succ _).eqSymm) Prf.hyp0))
+  closeUniv 2 (.impI (phi_divides_at (Common.succ_pos _) Prf.hyp0))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.PhiDivides
 

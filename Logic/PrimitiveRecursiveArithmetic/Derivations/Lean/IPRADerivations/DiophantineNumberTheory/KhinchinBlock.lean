@@ -281,7 +281,7 @@ theorem block_cover (wb : PTm 2) {B K0 M R G α γ b0 : PTm n}
         (ap2 (sumF (pB (bB wb))) B (pairT T' X) + two * ap2 (sumF (lowB (bB wb))) B (pairT T' X))) :=
     le_congr (congrMul fu fu) (congrMul (.eqRefl _) om) cs
   have hT1 : Γ ⊢[PRAAx] fact R * G ≐ succ (pred (fact R * G)) := pos_mul' (fact_pos R) hG
-  have hβ : Γ ⊢[PRAAx] succ b0 ≐ succ (pred (succ b0)) := congrSucc (pred_succ _).eqSymm
+  have hβ : Γ ⊢[PRAAx] succ b0 ≐ succ (pred (succ b0)) := Common.succ_pos _
   have h3' : Γ ⊢[PRAAx] le (num 3 * succ b0 * (fact R * G) * ap2 (sumF (lowB (bB wb))) B (pairT T' X))
       (num 12 * monus γ α * ap2 (sumF (DiophantineNumberTheory.KhinchinMoment.crB (uB wb))) B X +
         num 5 * monus γ α * (fact R * G) * ap2 (sumF (uB wb)) B X) := h3

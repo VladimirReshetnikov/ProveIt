@@ -427,7 +427,7 @@ theorem harmonic_le_Sm (m F : PTm n) :
     refine sum_congr_bounded hB (shiftBody gB) F (par (A (succ m)) m F) m (.allI (.impI ?_))
     rw [inst2_h, inst2_shiftBody, shift_par, shift_A_succ]
     have hs : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx]
-        (succ (var 0) : PTm (n + 1)) ≐ succ (pred (succ (var 0))) := congrSucc (pred_succ _).eqSymm
+        (succ (var 0) : PTm (n + 1)) ≐ succ (pred (succ (var 0))) := Common.succ_pos _
     exact ((g_at _ _ _ _).eqTrans (term_pos hs (smooth_all hs Prf.hyp0))).eqSymm
   exact le_congr e.eqSymm (.eqRefl _)
     (le_of_eq_add (d := inst2 gB zero (par (A (succ m)) m F)) ((sum_shift gB m _).eqTrans (add_comm _ _)))

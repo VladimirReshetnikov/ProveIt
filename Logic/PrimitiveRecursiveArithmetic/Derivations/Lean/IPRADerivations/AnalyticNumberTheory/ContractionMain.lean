@@ -65,7 +65,7 @@ theorem mt_pt {j x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx
       simp [inst2]]
     exact congrMul (u2_at _ _ _) (dl_at _ _ _)
   refine le_congr (congrMul e1 (congrMul e2 e3)).eqSymm ((cm_pt _ _ _ _).eqTrans (congrMul (.eqRefl _) e4)).eqSymm ?_
-  have hsj : Γ ⊢[PRAAx] succ (succ j) ≐ succ (pred (succ (succ j))) := congrSucc (pred_succ _).eqSymm
+  have hsj : Γ ⊢[PRAAx] succ (succ j) ≐ succ (pred (succ (succ j))) := Common.succ_pos _
   have hjL : Γ ⊢[PRAAx] le (succ (succ j)) L := by
     have h1 : Γ ⊢[PRAAx] le (succ (succ j)) (K * succ (succ j)) :=
       le_of_eq_add (d := pred K * succ (succ j)) (by

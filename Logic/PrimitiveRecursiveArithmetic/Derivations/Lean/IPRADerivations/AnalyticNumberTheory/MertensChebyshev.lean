@@ -62,7 +62,7 @@ theorem conv_lam {k : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (y : PTm n
 theorem B_lam (m y : PTm n) : Γ ⊢[PRAAx] Bs (bF (LamB w)) m y ≐ Bs (LwB w) m y := by
   refine sum_congr_bounded (bS (bF (LamB w))) (bS (LwB w)) y y m (.allI (.impI ?_))
   rw [inst2_bS, inst2_bS, inst2_cvF, inst2_LwB]
-  exact conv_lam w (congrSucc (pred_succ _).eqSymm) _
+  exact conv_lam w (Common.succ_pos _) _
 
 theorem row (a : PTm 2) (d x y : PTm n) :
     Γ ⊢[PRAAx] inst2 (RB a (bF (LamB w))) d (pairT x y) ≐ inst2 (RB a (LwB w)) d (pairT x y) :=

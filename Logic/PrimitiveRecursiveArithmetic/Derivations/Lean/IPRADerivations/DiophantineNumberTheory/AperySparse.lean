@@ -58,7 +58,7 @@ theorem sparse_zero : Γ ⊢[PRAAx] le (pw (lcmu (pw (num 42) zero)) (num 3)) (p
   have e1 : Γ ⊢[PRAAx] pw (lcmu (pw (num 42) zero)) (num 3) ≐ one :=
     (congrPw ((congrAp2 lcmuF (pw_zero _) (.eqRefl zero)).eqTrans lcmu_one) (.eqRefl _)).eqTrans (one_pw _)
   have hpos := pw_pos' (Γ := Γ) (p := num 28)
-    (show Γ ⊢[PRAAx] succ (num 27) ≐ succ (pred (succ (num 27))) from congrSucc (pred_succ _).eqSymm) (pw (num 42) zero)
+    (show Γ ⊢[PRAAx] succ (num 27) ≐ succ (pred (succ (num 27))) from Common.succ_pos _) (pw (num 42) zero)
   exact le_congr e1.eqSymm hpos.eqSymm (by ipra_le 𝔞 (pred (pw (num 28) (pw (num 42) zero))))
 
 /-- `prop:sparse`: `d_{42^k}^3 ≤ 28^{42^k}`. -/

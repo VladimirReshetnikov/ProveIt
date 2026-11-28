@@ -145,7 +145,7 @@ theorem f_body {j x D K L P : PTm n} (hj : Γ ⊢[PRAAx] lt j P) (hPL : Γ ⊢[P
   rw [inst2_shiftBody, inst2_h, show inst2 (one : PTm 2) j zero = one by simp [inst2]]
   have e := natEq (fq_at (Γ := Γ) (succ j) x D K L)
   have s := natEq (sg_succ (Γ := Γ) j)
-  have hk : Γ ⊢[PRAAx] succ j ≐ succ (pred (succ j)) := congrSucc (pred_succ _).eqSymm
+  have hk : Γ ⊢[PRAAx] succ j ≐ succ (pred (succ j)) := Common.succ_pos _
   have hf : Γ ⊢[PRAAx] fact L ≐ succ j * quo (fact L) (succ j) :=
     (fact_quo (le_trans hj hPL)).eqTrans (.eqRefl _)
   have fp := floor_pair (x := x) hk hf

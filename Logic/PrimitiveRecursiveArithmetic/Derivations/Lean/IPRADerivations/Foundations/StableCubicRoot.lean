@@ -58,7 +58,6 @@ end Identities
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- `eq:sep` with `c = 1`: `d² ≤ d² (y² + yz + z² + 1)`. -/
 theorem separation (d y z : PTm n) :

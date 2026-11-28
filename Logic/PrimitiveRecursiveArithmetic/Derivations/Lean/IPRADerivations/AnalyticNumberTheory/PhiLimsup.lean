@@ -60,6 +60,6 @@ abbrev limsupFormula : Fm PTm 1 :=
     le (monus (succ (var 0)) one * EP (succ (var 0))) (succ (var 0) * phi (EP (succ (var 0)))))
 
 theorem limsup_phi : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1 limsupFormula :=
-  closeUniv 1 (limsup_at (congrSucc (pred_succ _).eqSymm))
+  closeUniv 1 (limsup_at (Common.succ_pos _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.PhiLimsup

@@ -160,7 +160,7 @@ theorem center_member (B : BallCodes) (k x : PTm n)
     (h : Γ ⊢[PRAAx] centersValid B x) : Γ ⊢[PRAAx] ball B k (center B k x) x := by
   have valid := center_valid_at B k x h
   exact .andI (.andE₁ valid)
-    (le_congr ((congrMul (.andE₂ valid) (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
+    (le_congr (mul_eq_zero_of_left (.andE₂ valid)).eqSymm
       (.eqRefl _) (zero_le _))
 
 /-- Cancel a radius denominator in an exact rational bound. -/

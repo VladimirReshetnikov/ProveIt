@@ -108,13 +108,13 @@ abbrev phiMulPowFormula : Fm PTm 3 :=
     phi (succ (var 0) * succ (var 1)) ≐ succ (var 1) * phi (succ (var 0))
 
 theorem phi_mul_pow : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3 phiMulPowFormula :=
-  closeUniv 3 (.impI (phi_mul_pow_at (congrSucc (pred_succ _).eqSymm) (congrSucc (pred_succ _).eqSymm) Prf.hyp0))
+  closeUniv 3 (.impI (phi_mul_pow_at (Common.succ_pos _) (Common.succ_pos _) Prf.hyp0))
 
 /-- `thm:phi-power`: `φ(n^{k+1}) = n^k φ(n)`; variables `0 = n − 1`, `1 = k`. -/
 abbrev phiPowerFormula : Fm PTm 2 :=
   phi (pw (succ (var 0)) (succ (var 1))) ≐ pw (succ (var 0)) (var 1) * phi (succ (var 0))
 
 theorem phi_power : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 phiPowerFormula :=
-  closeUniv 2 (phi_power_at (congrSucc (pred_succ _).eqSymm) (var 1))
+  closeUniv 2 (phi_power_at (Common.succ_pos _) (var 1))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.PhiPower

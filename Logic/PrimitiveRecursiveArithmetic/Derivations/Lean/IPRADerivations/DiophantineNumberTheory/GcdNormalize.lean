@@ -109,7 +109,7 @@ theorem gv_quotients (f : PTm 2) {N x : PTm k} (hG : Γ ⊢[PRAAx] gv f N x ≐ 
       have hq := gv_eq_zero (qBody f) (i := var 0) h0s.wk
         (Prf.hyp0 : (lt (var 0) (Syn.shift N) :: Δ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N))
       have hf := f_eq f (hGs.wk.wk : (lt (var 0) (Syn.shift N) :: Δ.map Fm.shift) ⊢[PRAAx] _) Prf.hyp0
-      exact hf.eqTrans ((congrMul (.eqRefl _) hq).eqTrans (mul_zero _))
+      exact hf.eqTrans (mul_eq_zero_of_right hq)
     exact succ_ne_zero' _ (hG.wk.eqSymm.eqTrans hz)
   · let Δ := (gv (qBody f) N (pairT N x) ≐ succ (pred (gv (qBody f) N (pairT N x)))) :: Γ
     have hH : Δ ⊢[PRAAx] gv (qBody f) N (pairT N x) ≐ succ (pred (gv (qBody f) N (pairT N x))) := Prf.hyp0

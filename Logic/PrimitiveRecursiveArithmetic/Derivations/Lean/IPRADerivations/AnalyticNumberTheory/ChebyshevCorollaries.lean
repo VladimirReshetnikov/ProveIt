@@ -95,7 +95,7 @@ theorem pi_density {k b N : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k))
   let C : List (Fm PTm n) := le N (k * pc N) :: Γ
   have h3 : C ⊢[PRAAx] le N (k * pc N) := Prf.hyp0
   have z : C ⊢[PRAAx] pc N ≐ zero := zero_alg h12.wk h3
-  have kz : C ⊢[PRAAx] k * pc N ≐ zero := (congrMul (.eqRefl _) z).eqTrans (mul_zero _)
+  have kz : C ⊢[PRAAx] k * pc N ≐ zero := mul_eq_zero_of_right z
   have l0 : C ⊢[PRAAx] le N zero := le_congr (.eqRefl _) kz h3
   have l1 : C ⊢[PRAAx] lt zero zero := le_trans hN1.wk l0
   exact lt_irrefl zero _ l1

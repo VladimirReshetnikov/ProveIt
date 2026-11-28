@@ -83,7 +83,7 @@ theorem mul_of_add {v a a' w : PTm k} (h : Γ ⊢[PRAAx] v * a ≐ v * a' + w) :
     have e := natEq (h.wk : (lt a a' :: Γ) ⊢[PRAAx] _)
     have w0 : (lt a a' :: Γ) ⊢[PRAAx] le w zero := by
       ipra_le 𝔞 v + 𝔞 v * sl hl using linear_combination e
-    exact ((monus_zero w).eqSymm.eqTrans w0).eqTrans ((congrMul (.eqRefl _) z).eqTrans (mul_zero _)).eqSymm
+    exact ((monus_zero w).eqSymm.eqTrans w0).eqTrans (mul_eq_zero_of_right z).eqSymm
   · have ea := natEq (eq_add_of_le (Prf.hyp0 : (le a' a :: Γ) ⊢[PRAAx] le a' a))
     ipra_lc -natEq (h.wk : (le a' a :: Γ) ⊢[PRAAx] _) + 𝔞 v * ea
 
@@ -166,7 +166,7 @@ theorem vector_unique (C C' D D' V W : PTm 2) {N x : PTm k}
     ipra_lc 𝔞 (inst2 C (var 0) (Syn.shift x)) * natEq (Prf.impE vts.allOpen.wk Prf.hyp0)
   have x1 := natEq scaled; have e := natEq hv
   have ts : Γ ⊢[PRAAx] tT C C' W N x * tT D D' V N x ≐ one := by
-    refine (mul_cancel (D := succ (ap2 (sumF (C' * V)) N x)) (congrSucc (pred_succ _).eqSymm) ?_).eqSymm
+    refine (mul_cancel (D := succ (ap2 (sumF (C' * V)) N x)) (Common.succ_pos _) ?_).eqSymm
     ipra_lc x1 - (1 - 𝔞 (tT C C' W N x) * 𝔞 (tT D D' V N x)) * e
   have t1 := one_of_mul ts
   have t1s : Γ.map Fm.shift ⊢[PRAAx] tT C C' W (Syn.shift N) (Syn.shift x) ≐ one := by

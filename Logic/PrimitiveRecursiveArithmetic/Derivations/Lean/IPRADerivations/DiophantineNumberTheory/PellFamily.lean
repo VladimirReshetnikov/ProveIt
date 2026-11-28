@@ -99,7 +99,7 @@ theorem pell_family {t x y : PTm n} (ht : Γ ⊢[PRAAx] t ≐ succ (pred t))
     (hx : Γ ⊢[PRAAx] x * x ≐ one + pred (t * t) * (y * y)) :
     Γ ⊢[PRAAx] (x ≐ Xp (C y (fam t x y)) (p3 (fam t x y))) ⋏
       (y ≐ Yp (C y (fam t x y)) (p3 (fam t x y))) ⋏ le (C y (fam t x y)) y := by
-  have hB : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := congrSucc (pred_succ _).eqSymm
+  have hB : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
   exact pell_all_at (ps := fam t x y) (family_solution ht) hB (min_one _) hx
 
 end LeanProofs.IPRA.DiophantineNumberTheory.PellFamily

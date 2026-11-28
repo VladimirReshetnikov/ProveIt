@@ -104,7 +104,7 @@ theorem Cz_congr {a a' L z : PTm n} (h : Γ ⊢[PRAAx] a ≐ a') : Γ ⊢[PRAAx]
 
 /-- `z! ≤ G_1(t)` for `t ≥ 1`. -/
 theorem G_one_ge (z j : PTm n) : Γ ⊢[PRAAx] le (fact z) (Gs one z (succ (succ j))) := by
-  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := congrSucc (pred_succ _).eqSymm
+  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
   have lt1 : Γ ⊢[PRAAx] lt (one : PTm n) (succ (succ j)) :=
     (succ_monus_succ _ _).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus j))
   have t := term_le_sum GtB (x := pairT one z) lt1

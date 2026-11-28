@@ -91,7 +91,7 @@ theorem e_split (q : PTm n) :
   rw [inst2_e, inst2_e, inst2_e, inst2_e]
   refine .orE (isP_01 q) ?_ ?_
   · have z : ∀ x : PTm n, ((isP q ≐ zero) :: Γ) ⊢[PRAAx] isP q * eqb (rem x q) zero ≐ zero :=
-      fun x => (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)
+      fun x => mul_eq_zero_of_left Prf.hyp0
     exact (congrAdd (z _) (z _)).eqTrans (congrAdd (z _) (z _)).eqSymm
   · have o : ∀ x : PTm n, ((isP q ≐ one) :: Γ) ⊢[PRAAx] isP q * eqb (rem x q) zero ≐ eqb (rem x q) zero :=
       fun x => (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _)
@@ -181,6 +181,6 @@ abbrev generalMulFormula : Fm PTm 2 :=
     phi (succ (var 0)) * phi (succ (var 1)) * gcd (succ (var 0)) (succ (var 1))
 
 theorem general_mul : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 generalMulFormula :=
-  closeUniv 2 (general_mul_at (congrSucc (pred_succ _).eqSymm) (congrSucc (pred_succ _).eqSymm))
+  closeUniv 2 (general_mul_at (Common.succ_pos _) (Common.succ_pos _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GeneralMul

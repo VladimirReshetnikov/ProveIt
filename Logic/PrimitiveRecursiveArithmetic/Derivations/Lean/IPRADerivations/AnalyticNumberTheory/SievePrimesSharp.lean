@@ -96,7 +96,7 @@ theorem prime_pt' {m Z c : PTm n} (hc : Γ ⊢[PRAAx] le c one) :
     Γ ⊢[PRAAx] le (c * isP m) (c * rgh Z m + sg m * sg (monus Z m)) := by
   refine .orE (zero_or_succ m) ?_ ?_
   · have p0 : ((m ≐ zero) :: Γ) ⊢[PRAAx] isP m ≐ zero := (congrIsP Prf.hyp0).eqTrans isP_zero
-    exact zero_le_of ((congrMul (.eqRefl _) p0).eqTrans (mul_zero _))
+    exact zero_le_of (mul_eq_zero_of_right p0)
   · have s1 : ((m ≐ succ (pred m)) :: Γ) ⊢[PRAAx] sg m * sg (monus Z m) ≐ sg (monus Z m) :=
       (congrMul (sg_pos Prf.hyp0) (.eqRefl _)).eqTrans (one_mul _)
     exact le_congr (.eqRefl _) (congrAdd (.eqRefl _) s1.eqSymm) (prime_pt (Z := Z) hc).wk

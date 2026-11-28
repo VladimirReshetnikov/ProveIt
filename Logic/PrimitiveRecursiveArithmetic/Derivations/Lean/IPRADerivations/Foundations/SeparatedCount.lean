@@ -42,14 +42,14 @@ theorem coll_pt {s a Ai Aj ci cj : PTm n} (hs : Γ ⊢[PRAAx] s ≐ succ (pred s
     Γ ⊢[PRAAx] sg ci * sg cj * eqb (quo (monus Ai a) s) (quo (monus Aj a) s) ≐ zero := by
   refine .orE (sg_bit (Γ := Γ) ci) ?_ ?_
   · exact (congrMul (congrMul Prf.hyp0 (.eqRefl _)) (.eqRefl _)).eqTrans
-      ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _))
+      (mul_eq_zero_of_left (zero_mul _))
   · let Δ1 : List (Fm PTm n) := (sg ci ≐ one) :: Γ
     refine .orE (sg_bit (Γ := Δ1) cj) ?_ ?_
     · exact (congrMul (congrMul (.eqRefl _) Prf.hyp0) (.eqRefl _)).eqTrans
-        ((congrMul (mul_zero _) (.eqRefl _)).eqTrans (zero_mul _))
+        (mul_eq_zero_of_left (mul_zero _))
     · let Δ2 : List (Fm PTm n) := (sg cj ≐ one) :: Δ1
       refine .orE (eqb01' (Γ := Δ2) (quo (monus Ai a) s) (quo (monus Aj a) s)) ?_ ?_
-      · exact (congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)
+      · exact mul_eq_zero_of_right Prf.hyp0
       · let Θ : List (Fm PTm n) := (eqb (quo (monus Ai a) s) (quo (monus Aj a) s) ≐ one) :: Δ2
         have f : Θ ⊢[PRAAx] (le a Ai ⋏ le a Aj) ⋏ (le (Ai + s) Aj ⋎ le (Aj + s) Ai) :=
           .impE (.impE hsep.wk.wk.wk hyp2) Prf.hyp1
@@ -92,7 +92,7 @@ theorem viol_pt {s a lam Ai ci : PTm n} (hs : Γ ⊢[PRAAx] s ≐ succ (pred s))
     (hw : Γ ⊢[PRAAx] (sg ci ≐ one) ⟶ (le a Ai ⋏ le Ai (a + lam))) :
     Γ ⊢[PRAAx] sg ci * monus one (monus (succ (quo lam s)) (quo (monus Ai a) s)) ≐ zero := by
   refine .orE (sg_bit (Γ := Γ) ci) ?_ ?_
-  · exact (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)
+  · exact mul_eq_zero_of_left Prf.hyp0
   · let Θ : List (Fm PTm n) := (sg ci ≐ one) :: Γ
     have f : Θ ⊢[PRAAx] le a Ai ⋏ le Ai (a + lam) := .impE hw.wk Prf.hyp0
     have hsΘ : Θ ⊢[PRAAx] s ≐ succ (pred s) := hs.wk

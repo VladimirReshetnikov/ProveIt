@@ -69,7 +69,7 @@ theorem lo_zero_at {x y : PTm n} (hy : Γ ⊢[PRAAx] le one y) (he : Γ ⊢[PRAA
   have o := lo_one (Γ := Γ) (le_refl one) K
   have p := loD_pos (Γ := Γ) (le_refl one) (le_refl one) K
   have w : Γ ⊢[PRAAx] loN x y K * succ (pred (loD one one K)) ≐ zero :=
-    (congrMul (.eqRefl _) p.eqSymm).eqTrans (v.eqTrans ((congrMul o (.eqRefl _)).eqTrans (zero_mul _)))
+    (congrMul (.eqRefl _) p.eqSymm).eqTrans (v.eqTrans (mul_eq_zero_of_left o))
   have l : Γ ⊢[PRAAx] le (loN x y K) (loN x y K * succ (pred (loD one one K))) := by
     ipra_le 𝔞 (loN x y K * pred (loD one one K))
   exact le_antisymm (le_congr (.eqRefl _) w l) (zero_le _)

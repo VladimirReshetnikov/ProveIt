@@ -33,7 +33,6 @@ open LeanProofs.IPRA.Probability.Independence (sum_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "𝔞" t:max => Groth.ι (LeanProofs.IPRA.Q.mk _ t)
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.MobiusInversion
 
@@ -50,7 +49,7 @@ theorem dv_prod {N i j : PTm n} (hi : Γ ⊢[PRAAx] i ≐ succ (pred i)) (hj : �
   · let C : List (Fm PTm n) := (r ≐ zero) :: Γ
     have hr : C ⊢[PRAAx] r ≐ zero := Prf.hyp0
     have scaled : C ⊢[PRAAx] eqb s zero ≐ eqb (i * s) zero :=
-      GcdFiber.eqb_iff (.impI ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)))
+      GcdFiber.eqb_iff (.impI (mul_eq_zero_of_right Prf.hyp0))
         (.impI (Common.mul_cancel_eq hi.wk.wk (Prf.hyp0.eqTrans (mul_zero _).eqSymm)))
     have reduced := (congrAdd (.eqRefl (i * s)) hr).eqTrans (add_zero _)
     exact (congrMul (eqb_of_eq hr) (.eqRefl _)).eqTrans
@@ -501,7 +500,7 @@ theorem inner_sum {k N : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hkN : 
   · have h0 : ((var 0 ≐ zero) :: Δ) ⊢[PRAAx] (var 0 : PTm (n + 1)) ≐ zero := Prf.hyp0
     have p0 : ((var 0 ≐ zero) :: Δ) ⊢[PRAAx] Totient.phi (var 0 : PTm (n + 1)) ≐ zero :=
       (congrAp2 (sumF Totient.totBody) h0 h0).eqTrans (sum_zero _ _)
-    exact ((congrMul (.eqRefl _) p0).eqTrans (mul_zero _)).eqTrans ((congrMul (.eqRefl _) p0).eqTrans (mul_zero _)).eqSymm
+    exact (mul_eq_zero_of_right p0).eqTrans (mul_eq_zero_of_right p0).eqSymm
   · have h1 : ((var 0 ≐ succ (pred (var 0))) :: Δ) ⊢[PRAAx] (var 0 : PTm (n + 1)) ≐ succ (pred (var 0)) :=
       Prf.hyp0
     have s1 := (congrSg h1).eqTrans (sg_succ _)

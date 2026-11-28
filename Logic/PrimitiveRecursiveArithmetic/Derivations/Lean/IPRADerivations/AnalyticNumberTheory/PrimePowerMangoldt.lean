@@ -58,7 +58,7 @@ theorem val_pw_prime {q p : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hp : Γ ⊢[PRA
         (show D ⊢[PRAAx] succ (val q (quo p q)) ≐ one + val q (quo p q) by ipra_ring).eqTrans
           ((congrAdd vqq.eqSymm (.eqRefl _)).eqTrans (vm.eqSymm.eqTrans ((ValuationMul.val_congr q eN).eqSymm.eqTrans vqp)))
       exact succ_ne_zero' _ s
-    exact z.eqTrans ((congrMul (.eqRefl _) (eqb_of_ne Prf.hyp0)).eqTrans (mul_zero _)).eqSymm
+    exact z.eqTrans (mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)).eqSymm
 
 /-- For primes `p, q` and `a ≥ 1`: `p^a` is a positive power of `q` exactly when `p = q`. -/
 theorem ppI_pw {q p a : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hp : Γ ⊢[PRAAx] prime p)
@@ -76,7 +76,7 @@ theorem ppI_pw {q p a : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hp : Γ ⊢[PRAAx] 
       (eqb_of_eq e).eqSymm)
   · let C : List (Fm PTm n) := neg (p ≐ q) :: Γ
     have v' : C ⊢[PRAAx] val q (pw p a) ≐ zero :=
-      v.wk.eqTrans ((congrMul (.eqRefl _) (eqb_of_ne Prf.hyp0)).eqTrans (mul_zero _))
+      v.wk.eqTrans (mul_eq_zero_of_right (eqb_of_ne Prf.hyp0))
     exact (zero_mul_l ((congrSg v').eqTrans sg_zero) _).eqTrans (eqb_of_ne Prf.hyp0).eqSymm
 
 /-- `p < p^a + 1` for `a ≥ 1`. -/
@@ -110,7 +110,7 @@ theorem lam_pw {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a 
       (congrMul (.eqRefl _) (congrInst2 w (.eqRefl _) (snd_pair _ _)))).eqSymm)
   refine .orE (Valuation.isP_01 (var 0)) ?_ ?_
   · exact (zero_mul_l (zero_mul_l Prf.hyp0 _) _).eqTrans
-      ((congrMul (.eqRefl _) (zero_mul_l Prf.hyp0 _)).eqTrans (mul_zero _)).eqSymm
+      (mul_eq_zero_of_right (zero_mul_l Prf.hyp0 _)).eqSymm
   · refine (congrMul (congrMul (.eqRefl _) (ppI_pw (Valuation.prime_of_isP Prf.hyp0) hp'.wk.wk ha'.wk.wk)) (.eqRefl _)).eqTrans ?_
     ipra_ring
 
@@ -132,7 +132,7 @@ theorem lw_pw {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a �
       (congrMul (.eqRefl _) (congrInst2 w (.eqRefl _) (snd_pair _ _))))).eqSymm)
   refine .orE (Valuation.isP_01 (var 0)) ?_ ?_
   · exact (zero_mul_l (zero_mul_l Prf.hyp0 _) _).eqTrans
-      ((congrMul (.eqRefl _) ((congrMul (.eqRefl _) (zero_mul_l Prf.hyp0 _)).eqTrans (mul_zero _))).eqTrans (mul_zero _)).eqSymm
+      ((congrMul (.eqRefl _) (mul_eq_zero_of_right (zero_mul_l Prf.hyp0 _))).eqTrans (mul_zero _)).eqSymm
   · refine (congrMul (congrMul (.eqRefl _) (val_pw_prime (Valuation.prime_of_isP Prf.hyp0) hp'.wk.wk _)) (.eqRefl _)).eqTrans ?_
     ipra_ring
 
@@ -188,7 +188,7 @@ theorem twist {m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
           neg (rem (Syn.shift m) (var 0) ≐ zero) :: (var 0 ≐ succ (pred (var 0))) :: Δ0
         have zz : C ⊢[PRAAx] sg (var 0) * eqb (rem (Syn.shift m) (var 0)) zero ≐ zero :=
           (congrMul (.eqRefl _) (eqb_of_ne Prf.hyp0)).eqTrans (by ipra_ring)
-        exact (zero_mul_l zz _).eqTrans ((congrMul (.eqRefl _) (zero_mul_l zz _)).eqTrans (mul_zero _)).eqSymm
+        exact (zero_mul_l zz _).eqTrans (mul_eq_zero_of_right (zero_mul_l zz _)).eqSymm
   exact (sc.eqTrans (congrMul (.eqRefl _) (lambda_divsum w hm))).eqTrans (mul_comm _ _)
 
 end Twist

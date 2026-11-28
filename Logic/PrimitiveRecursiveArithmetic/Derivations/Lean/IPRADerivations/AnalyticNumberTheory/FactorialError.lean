@@ -55,7 +55,7 @@ theorem pf_step {k K L N0 : PTm n} (h : Γ ⊢[PRAAx] Hl (succ k) K L N0) (ih : 
   have hK := Prf.andE₁ h
   have hL := Prf.andE₁ (Prf.andE₂ h)
   have hk := Prf.andE₂ (Prf.andE₂ h)
-  have hs : Γ ⊢[PRAAx] succ k ≐ succ (pred (succ k)) := congrSucc (pred_succ _).eqSymm
+  have hs : Γ ⊢[PRAAx] succ k ≐ succ (pred (succ k)) := Common.succ_pos _
   have hl := harmonic_lw (lt_zero_of_pos hs) hK (le_trans (le_scale K hk) hL)
   have lf : Γ ⊢[PRAAx] Lw wt (fact (succ k)) (pairT K (fact L)) ≐
       Lw wt (fact k) (pairT K (fact L)) + Lw wt (succ k) (pairT K (fact L)) :=

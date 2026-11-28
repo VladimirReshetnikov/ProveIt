@@ -47,7 +47,7 @@ theorem sum_split (f : PTm 2) (B x : PTm n) :
 
 /-! ## Small facts -/
 
-theorem two_pos' : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := congrSucc (pred_succ _).eqSymm
+theorem two_pos' : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := Common.succ_pos _
 
 /-- `φ(2) = 1`. -/
 theorem phi_two : Γ ⊢[PRAAx] phi (two : PTm n) ≐ one := by
@@ -138,7 +138,7 @@ abbrev phiDoubleEvenFormula : Fm PTm 1 :=
   phi (two * (two * succ (var 0))) ≐ two * phi (two * succ (var 0))
 
 theorem phi_double_even : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1 phiDoubleEvenFormula :=
-  closeUniv 1 (phi_double_even_at (pos_mul two_pos' (congrSucc (pred_succ _).eqSymm))
+  closeUniv 1 (phi_double_even_at (pos_mul two_pos' (Common.succ_pos _))
     (dvd_of_eq' two_pos' (w := succ (var 0)) (.eqRefl _)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.PhiDouble

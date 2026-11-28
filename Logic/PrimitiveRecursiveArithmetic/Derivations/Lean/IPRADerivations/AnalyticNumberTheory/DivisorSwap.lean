@@ -25,7 +25,6 @@ open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "𝔞" t:max => Groth.ι (LeanProofs.IPRA.Q.mk _ t)
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.DivisorSwap
 
@@ -62,8 +61,8 @@ theorem zt_half {d e N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
           have c : ((N ≐ d * e) :: C') ⊢[PRAAx] quo N d ≐ e :=
             mul_cancel hd.wk.wk (eN.wk.wk.eqSymm.eqTrans Prf.hyp0)
           exact Prf.impE Prf.hyp1 c
-        exact ((congrMul (.eqRefl _) hQ).eqTrans (mul_zero _)).eqTrans
-          ((congrMul (.eqRefl _) hB).eqTrans (mul_zero _)).eqSymm
+        exact (mul_eq_zero_of_right hQ).eqTrans
+          (mul_eq_zero_of_right hB).eqSymm
     · let C : List (Fm PTm n) := neg (rem N d ≐ zero) :: (d ≐ succ (pred d)) :: Γ
       have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp1
       have hE : C ⊢[PRAAx] eqb (rem N d) zero ≐ zero := eqb_of_ne Prf.hyp0
@@ -72,8 +71,8 @@ theorem zt_half {d e N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
         have r : ((N ≐ d * e) :: C) ⊢[PRAAx] rem N d ≐ zero :=
           dvd_congr_left hd.wk.eqSymm (dvd_of_eq (Prf.hyp0.eqTrans (congrMul hd.wk (.eqRefl _))))
         exact Prf.impE Prf.hyp1 r
-      exact (zero_mul_l ((congrMul (.eqRefl _) hE).eqTrans (mul_zero _)) _).eqTrans
-        ((congrMul (.eqRefl _) hB).eqTrans (mul_zero _)).eqSymm
+      exact (zero_mul_l (mul_eq_zero_of_right hE) _).eqTrans
+        (mul_eq_zero_of_right hB).eqSymm
 
 /-- The indicator is symmetric: `[d ∣ N][N/d = e] = [e ∣ N][N/e = d]` for `N ≥ 1`. -/
 theorem zt_symm {d e N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :

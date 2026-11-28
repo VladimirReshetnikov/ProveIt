@@ -32,7 +32,7 @@ abbrev pm (A H C : PTm n) : PTm n := gcd (pU A C) H
 /-- `n = gcd(V, H)`. -/
 abbrev pn (A H C : PTm n) : PTm n := gcd (pV A C) H
 
-theorem two_pos : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := congrSucc (pred_succ _).eqSymm
+theorem two_pos : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := Common.succ_pos _
 
 /-! ## The algebra -/
 
@@ -83,7 +83,7 @@ theorem pyth_at {A H C : PTm n} (hA : Γ ⊢[PRAAx] A ≐ succ (pred A)) (hH : �
     exact le_lt_absurd _ (sq_le_sq hCA) hAC
   have ec : Γ ⊢[PRAAx] half C ≐ half A + pV A C :=
     (eq_add_of_le hlt).eqTrans (by ipra_ring)
-  have hV : Γ ⊢[PRAAx] pV A C ≐ succ (pred (pV A C)) := congrSucc (pred_succ _).eqSymm
+  have hV : Γ ⊢[PRAAx] pV A C ≐ succ (pred (pV A C)) := Common.succ_pos _
   have hU : Γ ⊢[PRAAx] pU A C ≐ succ (pred (pU A C)) :=
     eq_succ_pred (y := half C + half A) (by ipra_ring)
   have eUV := mul_cancel (pos_mul two_pos two_pos) (alg_UV hE oddA oddC ec)
@@ -133,7 +133,7 @@ abbrev pythFormula : Fm PTm 3 :=
       (pn (succ (var 0)) (succ (var 1)) (var 2) ≐ succ (pred (pn (succ (var 0)) (succ (var 1)) (var 2))))
 
 theorem pythagoras : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3 pythFormula :=
-  closeUniv 3 (.impI (.impI (pyth_at (congrSucc (pred_succ _).eqSymm) (congrSucc (pred_succ _).eqSymm)
+  closeUniv 3 (.impI (.impI (pyth_at (Common.succ_pos _) (Common.succ_pos _)
     Prf.hyp0 Prf.hyp1)))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.Pythagoras

@@ -60,7 +60,6 @@ theorem lt_t {A B D x y : PTm n} (hA : Γ ⊢[PRAAx] A * A ≐ one + D * (B * B)
 abbrev rr (A B D x y : PTm n) : PTm n := monus (A * x) (D * (B * y))
 abbrev tt (A B _D x y : PTm n) : PTm n := monus (A * y) (B * x)
 
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- A norm-one unit preserves the cross-sum expression for the residual norm. -/
 theorem residual_norm_balance {A B D x y : PTm n} (hA : Γ ⊢[PRAAx] A * A ≐ one + D * (B * B))

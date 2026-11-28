@@ -160,18 +160,18 @@ theorem cl_zero {i M Q P u v W : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P))
   refine .orE (eqb01' (Γ := Γ) (SV (quo i P) (rem i P) Q u v W) zero) ?_ ?_
   · have h0 : ((eqb (SV (quo i P) (rem i P) Q u v W) zero ≐ zero) :: Γ) ⊢[PRAAx]
         sg (eqb (SV (quo i P) (rem i P) Q u v W) zero) ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    exact (congrMul ((congrMul h0 (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans (zero_mul _)
+    exact (congrMul (mul_eq_zero_of_left h0) (.eqRefl _)).eqTrans (zero_mul _)
   · let Δ : List (Fm PTm n) := (eqb (SV (quo i P) (rem i P) Q u v W) zero ≐ one) :: Γ
     have fi := facts (eq_of_eqb (Prf.hyp0 : Δ ⊢[PRAAx] _ ≐ one))
     refine .orE (eqb01' (Γ := Δ) (SV (quo M P) (rem M P) Q u v W) zero) ?_ ?_
     · have h0 : ((eqb (SV (quo M P) (rem M P) Q u v W) zero ≐ zero) :: Δ) ⊢[PRAAx]
           sg (eqb (SV (quo M P) (rem M P) Q u v W) zero) ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-      exact (congrMul ((congrMul (.eqRefl _) h0).eqTrans (mul_zero _)) (.eqRefl _)).eqTrans (zero_mul _)
+      exact (congrMul (mul_eq_zero_of_right h0) (.eqRefl _)).eqTrans (zero_mul _)
     · let Δ' : List (Fm PTm n) := (eqb (SV (quo M P) (rem M P) Q u v W) zero ≐ one) :: Δ
       have fM := facts (eq_of_eqb (Prf.hyp0 : Δ' ⊢[PRAAx] _ ≐ one))
       refine .orE (eqb01' (Γ := Δ') (monus (quo (Q * Q * rem i P) (quo i P)) (quo (Q * Q * u) W))
         (monus (quo (Q * Q * rem M P) (quo M P)) (quo (Q * Q * u) W))) ?_ ?_
-      · exact (congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)
+      · exact mul_eq_zero_of_right Prf.hyp0
       · let Θ : List (Fm PTm n) := (eqb (monus (quo (Q * Q * rem i P) (quo i P)) (quo (Q * Q * u) W))
           (monus (quo (Q * Q * rem M P) (quo M P)) (quo (Q * Q * u) W)) ≐ one) :: Δ'
         have hg := eq_of_eqb (Prf.hyp0 : Θ ⊢[PRAAx] _ ≐ one)
@@ -207,7 +207,7 @@ theorem vl_zero {i Q P u v W : PTm n} (hW : Γ ⊢[PRAAx] W ≐ succ (pred W)) :
   refine .orE (eqb01' (Γ := Γ) (SV (quo i P) (rem i P) Q u v W) zero) ?_ ?_
   · have h0 : ((eqb (SV (quo i P) (rem i P) Q u v W) zero ≐ zero) :: Γ) ⊢[PRAAx]
         sg (eqb (SV (quo i P) (rem i P) Q u v W) zero) ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    exact (congrMul h0 (.eqRefl _)).eqTrans (zero_mul _)
+    exact mul_eq_zero_of_left h0
   · let Δ : List (Fm PTm n) := (eqb (SV (quo i P) (rem i P) Q u v W) zero ≐ one) :: Γ
     have fi := facts (eq_of_eqb (Prf.hyp0 : Δ ⊢[PRAAx] _ ≐ one))
     have hq := pos_of_le_one (Prf.andE₁ fi)

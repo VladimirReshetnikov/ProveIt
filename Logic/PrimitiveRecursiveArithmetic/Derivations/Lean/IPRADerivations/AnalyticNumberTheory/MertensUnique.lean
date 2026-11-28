@@ -278,10 +278,10 @@ theorem v_step (gP gN : PTm 2) {X y t : PTm n}
   · exact zero_mul_l ((congrSg Prf.hyp0).eqTrans sg_zero) _
   · refine .orE (lt_or_le X t) ?_ ?_
     · have g0 : (lt X t :: (t ≐ succ (pred t)) :: Γ) ⊢[PRAAx] gle t X ≐ zero := gle_above Prf.hyp0
-      exact (congrMul (.eqRefl _) (zero_mul_l g0 _)).eqTrans (mul_zero _)
+      exact mul_eq_zero_of_right (zero_mul_l g0 _)
     · have p := point gP gN hE.wk.wk hW.wk.wk
         (Prf.hyp1 : (le t X :: (t ≐ succ (pred t)) :: Γ) ⊢[PRAAx] t ≐ succ (pred t)) Prf.hyp0
-      exact (congrMul (.eqRefl _) ((congrMul (.eqRefl _) (viol_of_eq p)).eqTrans (mul_zero _))).eqTrans
+      exact (congrMul (.eqRefl _) (mul_eq_zero_of_right (viol_of_eq p))).eqTrans
         (mul_zero _)
 
 /-! ## The induction -/

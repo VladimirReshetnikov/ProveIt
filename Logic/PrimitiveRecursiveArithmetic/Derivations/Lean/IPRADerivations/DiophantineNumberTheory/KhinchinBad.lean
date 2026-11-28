@@ -124,7 +124,7 @@ theorem div_point {p d x : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hdq 
   have hq : Γ ⊢[PRAAx] xq x ≐ d * quo (xq x) d := dq.eqTrans ((congrAdd (.eqRefl _) hdq).eqTrans (add_zero _))
   refine .orE (eqb01' (Γ := Γ) (rem p d) zero) ?_ ?_
   · have h0 : ((eqb (rem p d) zero ≐ zero) :: Γ) ⊢[PRAAx] eqb (rem p d) zero ≐ zero := Prf.hyp0
-    exact ((congrMul h0 (.eqRefl _)).eqTrans (zero_mul _)).eqTrans ((congrMul h0 (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
+    exact (mul_eq_zero_of_left h0).eqTrans (mul_eq_zero_of_left h0).eqSymm
   · let Δ : List (Fm PTm n) := (eqb (rem p d) zero ≐ one) :: Γ
     have hr : Δ ⊢[PRAAx] rem p d ≐ zero := eq_of_eqb Prf.hyp0
     have hp : Δ ⊢[PRAAx] p ≐ d * quo p d :=
@@ -198,18 +198,18 @@ theorem col_bound (M d x : PTm n) :
   refine le_congr eS.eqSymm eR.eqSymm ?_
   have kz : ∀ {Δ : List (Fm PTm n)}, (Δ ⊢[PRAAx] K ≐ zero) →
       (Δ ⊢[PRAAx] le (K * ap2 (sumF fB) M (pairT d x)) (K * ap2 (sumF cntB) M (xdiv x d))) := fun h =>
-    le_congr ((congrMul h (.eqRefl _)).eqTrans (zero_mul _)).eqSymm (.eqRefl _) (zero_le _)
+    le_congr (mul_eq_zero_of_left h).eqSymm (.eqRefl _) (zero_le _)
   refine .orE (zero_or_succ d) ?_ ?_
   · -- `d = 0`: the gate is closed
     refine kz ?_
     have g0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] monus one (monus two d) ≐ zero :=
       (congrMonus (.eqRefl _) ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_zero _))).eqTrans
         ((succ_monus_succ _ _).eqTrans (zero_monus _))
-    exact (congrMul g0 (.eqRefl _)).eqTrans (zero_mul _)
+    exact mul_eq_zero_of_left g0
   · let Δ : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
     have hd : Δ ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
     refine .orE (eqb01' (Γ := Δ) (rem (xq x) d) zero) ?_ ?_
-    · refine kz ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))
+    · refine kz (mul_eq_zero_of_right Prf.hyp0)
     · -- `d ∣ q`: reindex the multiples of `d`
       let Δ' : List (Fm PTm n) := (eqb (rem (xq x) d) zero ≐ one) :: Δ
       have hdq : Δ' ⊢[PRAAx] dvd d (xq x) := eq_of_eqb Prf.hyp0

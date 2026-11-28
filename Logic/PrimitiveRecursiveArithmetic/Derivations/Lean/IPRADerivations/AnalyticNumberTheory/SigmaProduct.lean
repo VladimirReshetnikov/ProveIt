@@ -91,7 +91,7 @@ theorem pw_split (q : PTm n) :
   refine .orE (isP_01 (Γ := Γ) q) ?_ ?_
   · let C : List (Fm PTm n) := (isP q ≐ zero) :: Γ
     have e0 : C ⊢[PRAAx] inst2 eB q m ≐ zero := by
-      rw [inst2_e]; exact (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)
+      rw [inst2_e]; exact mul_eq_zero_of_left Prf.hyp0
     exact ((congrAp2 powF e0 (.eqRefl _)).eqTrans (pw_zero _)).eqTrans
       ((congrAp2 powF e0 (.eqRefl _)).eqTrans (pw_zero _)).eqSymm
   · let C : List (Fm PTm n) := (isP q ≐ one) :: Γ
@@ -105,7 +105,7 @@ theorem pw_split (q : PTm n) :
           (congrAp2 remF (.eqRefl _) Prf.hyp1.eqSymm).eqTrans Prf.hyp0
         exact succ_ne_zero' _ (hrm.wk.wk.wk.eqSymm.eqTrans e)
       have e0 : C' ⊢[PRAAx] inst2 eB q m ≐ zero := by
-        rw [inst2_e]; exact (congrMul (.eqRefl _) r).eqTrans (mul_zero _)
+        rw [inst2_e]; exact mul_eq_zero_of_right r
       exact ((congrAp2 powF e0 (.eqRefl _)).eqTrans (pw_zero _)).eqTrans
         ((congrAp2 powF e0 (.eqRefl _)).eqTrans (pw_zero _)).eqSymm
     · -- `q ≠ p`: `v_q(n) = v_q(m)`
@@ -214,11 +214,11 @@ theorem sp_step {N x : PTm n} (hV : Γ ⊢[PRAAx] ap2 (sumF vB) N x ≐ zero) :
       refine (congrMul ((sig_congr e).eqTrans sig_one) ((congrAp2 (prodF (EulerProduct.pB F₂)) (congrSucc e) e).eqTrans
         (pp_one F₂))).eqTrans ?_
       exact (one_mul _).eqTrans ((congrAp2 (prodF (EulerProduct.pB G)) (congrSucc e) e).eqTrans (pp_one G)).eqSymm
-    exact (congrMul (.eqRefl _) (viol_of_eq eq1)).eqTrans (mul_zero _)
+    exact mul_eq_zero_of_right (viol_of_eq eq1)
   · have e : ((pred N ≐ succ (pred (pred N))) :: (N ≐ succ (pred N)) :: Γ) ⊢[PRAAx]
         N ≐ succ (succ (pred (pred N))) := Prf.hyp1.eqTrans (congrSucc Prf.hyp0)
     have f := sp_found Prf.hyp1 (lpf_prime _) (dvd_congr e.eqSymm (Prf.andE₁ (lpf_dvd _))) hV.wk.wk
-    exact (congrMul (.eqRefl _) (viol_of_eq f)).eqTrans (mul_zero _)
+    exact mul_eq_zero_of_right (viol_of_eq f)
 
 private abbrev spF : Fm PTm 2 := ap2 (sumF vB) (var 0) (var 1) ≐ zero
 

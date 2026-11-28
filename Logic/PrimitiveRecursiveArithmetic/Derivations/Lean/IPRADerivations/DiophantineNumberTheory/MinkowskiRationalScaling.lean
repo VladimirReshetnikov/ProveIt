@@ -48,7 +48,7 @@ theorem cofactor_positive (a c m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (h : Γ ⊢[PRAAx] denominatorOf a*c ≐ m) : Γ ⊢[PRAAx] le one c := by
   refine .orE (zero_or_succ c) ?_ ?_
   · have zeroEq : (c ≐ zero) :: Γ ⊢[PRAAx] m ≐ zero := h.wk.eqSymm.eqTrans
-      ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))
+      (mul_eq_zero_of_right Prf.hyp0)
     exact lt_zero_absurd _ (lt_congr (.eqRefl zero) zeroEq hm.wk)
   · exact Order.zero_lt_of_eq_succ Prf.hyp0
 

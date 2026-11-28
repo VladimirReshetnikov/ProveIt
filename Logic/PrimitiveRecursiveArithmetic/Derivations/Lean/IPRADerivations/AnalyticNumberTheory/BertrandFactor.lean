@@ -106,7 +106,7 @@ theorem sq_lt {q x : PTm n} (hsq : Γ ⊢[PRAAx] lt (sq x) q) : Γ ⊢[PRAAx] lt
 /-- The middle third: `⌊2x/3⌋ < q ≤ x` and `2x < q²` give `v_q(C(2x, x)) = 0`. -/
 theorem case_third {q x : PTm n} (hq : Γ ⊢[PRAAx] prime q) (h3 : Γ ⊢[PRAAx] lt (two * x) (q * q))
     (hmq : Γ ⊢[PRAAx] lt (md x) q) (hqx : Γ ⊢[PRAAx] le q x) : Γ ⊢[PRAAx] val q (cb x) ≐ zero := by
-  have tp : Γ ⊢[PRAAx] (succ two : PTm n) ≐ succ (pred (succ two)) := congrSucc (pred_succ _).eqSymm
+  have tp : Γ ⊢[PRAAx] (succ two : PTm n) ≐ succ (pred (succ two)) := Common.succ_pos _
   have d := dm tp (two * x)
   have dn := natEq (Prf.andE₁ d)
   have hr := Prf.andE₂ d

@@ -56,7 +56,7 @@ theorem neg_square {A B D R T : PTm n} (hA : Γ ⊢[PRAAx] A * A ≐ one + D * (
       one + D * (two * (R * T) * (two * (R * T))) := by
     ipra_lc (Groth.ι (IPRA.Q.mk Γ R) ^ 2 - Groth.ι (IPRA.Q.mk Γ D) * Groth.ι (IPRA.Q.mk Γ T) ^ 2 - 1) * natEq hR
   have hYp : Γ ⊢[PRAAx] two * (R * T) ≐ succ (pred (two * (R * T))) :=
-    pos_mul (congrSucc (pred_succ _).eqSymm) (pos_mul hRp hTp)
+    pos_mul (Common.succ_pos _) (pos_mul hRp hTp)
   have hBY := Prf.impE (Prf.impE (minimal_at hmin _ _) hX) hYp
   have d := unit_descent hA hB hX hBY
   have dN := Prf.andE₁ d
@@ -108,7 +108,7 @@ theorem seed_unique {A B D R T R' T' : PTm n} (hA : Γ ⊢[PRAAx] A * A ≐ one 
     Γ ⊢[PRAAx] (R ≐ R') ⋏ (T ≐ T') := by
   have a₁ := A_eq hA hB hmin hR hRp hTp hTB
   have a₂ := A_eq hA hB hmin hR' hRp' hTp' hTB'
-  have two' : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := congrSucc (pred_succ _).eqSymm
+  have two' : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := Common.succ_pos _
   have hsq : Γ ⊢[PRAAx] R * R ≐ R' * R' := by
     refine mul_cancel two' ?_
     ipra_lc natEq a₂ - natEq a₁

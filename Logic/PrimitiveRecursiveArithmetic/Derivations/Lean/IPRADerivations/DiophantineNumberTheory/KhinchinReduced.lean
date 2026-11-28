@@ -224,7 +224,7 @@ theorem k3_bounds {α γ b0 M k : PTm n} (hαγ : Γ ⊢[PRAAx] le α γ) (hγ :
   have eγ' := natEq eγ
   have hDγ : Γ ⊢[PRAAx] le (monus γ α) γ := by ipra_le 𝔞 α with eγ'
   have hDB : Γ ⊢[PRAAx] le (monus γ α) (succ b0) := le_trans hDγ hγ
-  have hB : Γ ⊢[PRAAx] succ b0 ≐ succ (pred (succ b0)) := congrSucc (pred_succ _).eqSymm
+  have hB : Γ ⊢[PRAAx] succ b0 ≐ succ (pred (succ b0)) := Common.succ_pos _
   have hk256 : Γ ⊢[PRAAx] le (num 256) k := by
     refine cancel_le hB ?_
     ipra_le sl hK + 𝔞 k * sl hDB

@@ -60,7 +60,7 @@ theorem phi_six : Γ ⊢[PRAAx] phi (six : PTm n) ≐ two := by
   have e : Γ ⊢[PRAAx] two * three ≐ (six : PTm n) := by ipra_ring
   have e₃ : Γ ⊢[PRAAx] two * one + one ≐ (three : PTm n) := by ipra_ring
   have hg := (DiophantineNumberTheory.QuarticStep.congrGcd (.eqRefl _) e₃.eqSymm).eqTrans (odd_cop (Γ := Γ) one)
-  have h3 : Γ ⊢[PRAAx] (three : PTm n) ≐ succ (pred three) := congrSucc (pred_succ _).eqSymm
+  have h3 : Γ ⊢[PRAAx] (three : PTm n) ≐ succ (pred three) := Common.succ_pos _
   refine (congrAp2 (sumF totBody) e e).eqSymm.eqTrans ((Multiplicative.phi_mul_at two_pos' h3 hg).eqTrans ?_)
   refine (congrMul phi_two phi_three).eqTrans ?_
   ipra_ring

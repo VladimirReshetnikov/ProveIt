@@ -111,7 +111,7 @@ theorem L_pos (K x : PTm n) : Γ ⊢[PRAAx] Lv K x ≐ succ (pred (Lv K x)) := b
     · have h0 := (L_succ (Γ := (Lv (var 0) (Syn.shift x) ≐ succ (pred (Lv (var 0) (Syn.shift x)))) :: Γ.map Fm.shift)
         (var 0) (Syn.shift x))
       have p := pos_mul (Γ := (Lv (var 0) (Syn.shift x) ≐ succ (pred (Lv (var 0) (Syn.shift x)))) :: Γ.map Fm.shift)
-        (a := succ (two * var 0)) (congrSucc (pred_succ _).eqSymm) Prf.hyp0
+        (a := succ (two * var 0)) (Common.succ_pos _) Prf.hyp0
       exact h0.eqTrans (p.eqTrans (congrSucc (congrPred h0.eqSymm)))
   have r := Prf.allE K hall
   simpa [Syn.subst_inst_shift] using r
@@ -155,7 +155,7 @@ theorem Dz_pos {s : PTm n} (hs : Γ ⊢[PRAAx] s ≐ succ (pred s)) (K p : PTm n
 
 theorem Ud_pos {s W : PTm n} (hs : Γ ⊢[PRAAx] s ≐ succ (pred s)) (hW : Γ ⊢[PRAAx] W ≐ succ (pred W)) (K p : PTm n) :
     Γ ⊢[PRAAx] Ud K p s W ≐ succ (pred (Ud K p s W)) :=
-  pos_mul (pos_mul (congrSucc (pred_succ _).eqSymm) hW) (Dz_pos hs K p)
+  pos_mul (pos_mul (Common.succ_pos _) hW) (Dz_pos hs K p)
 
 /-- The nesting formula at `K' = K + j`. -/
 abbrev NF (K j p s W : PTm n) : Fm PTm n :=

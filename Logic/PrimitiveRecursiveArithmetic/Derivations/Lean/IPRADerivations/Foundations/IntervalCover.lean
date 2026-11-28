@@ -75,7 +75,7 @@ theorem count_step {S T lo hi : PTm n} (h1 : Γ ⊢[PRAAx] le S (monus T lo)) (h
       ipra_lc natEq e
     have h0 : (lt T lo :: Γ) ⊢[PRAAx] monus one (monus lo T) ≐ zero :=
       (congrMonus (.eqRefl _) hm).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _))
-    exact (congrMul h0 (.eqRefl _)).eqTrans (zero_mul _)
+    exact mul_eq_zero_of_left h0
   · let Δ : List (Fm PTm n) := le lo T :: Γ
     have hc1 : Δ ⊢[PRAAx] monus one (monus lo T) ≐ one := (congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_zero _)
     refine .orE (lt_or_le T hi) ?_ ?_
@@ -101,7 +101,7 @@ theorem count_step {S T lo hi : PTm n} (h1 : Γ ⊢[PRAAx] le S (monus T lo)) (h
     · -- `hi ≤ T`: `cnt = 0`
       refine zero_case (fun ψ h => h.wk.wk) ?_
       have hs : (le hi T :: Δ) ⊢[PRAAx] sg (monus hi T) ≐ zero := (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans sg_zero
-      exact (congrMul (.eqRefl _) hs).eqTrans (mul_zero _)
+      exact mul_eq_zero_of_right hs
 
 end Count
 

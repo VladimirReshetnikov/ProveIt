@@ -32,7 +32,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `(N + 1) ⌊F/(N+1)⌋ = F` for `F = L!`, `N + 1 ≤ L`. -/
 theorem fact_quo {N L : PTm n} (h : Γ ⊢[PRAAx] le (succ N) L) :
     Γ ⊢[PRAAx] fact L ≐ succ N * quo (fact L) (succ N) :=
-  eq_of_dvd' (congrSucc (pred_succ _).eqSymm) (dvd_fact h)
+  eq_of_dvd' (Common.succ_pos _) (dvd_fact h)
 
 /-- `λ_K(N+1) − λ_K(N) ≥ 1/(N+1)`: `S(KN) + ⌊F/(N+1)⌋ ≤ S(K(N+1))` for `F = L!`, `K(N+1) ≤ L`. -/
 theorem inc_lower {K N L : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) (hL : Γ ⊢[PRAAx] le (K * succ N) L) :

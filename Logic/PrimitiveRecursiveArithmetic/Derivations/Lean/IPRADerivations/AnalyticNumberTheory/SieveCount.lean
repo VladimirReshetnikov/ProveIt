@@ -136,7 +136,7 @@ theorem ri_pt {q l a : PTm n} (hl : Γ ⊢[PRAAx] l ≐ succ (pred l)) (t : PTm 
       congrEqb' (congrAp2 remF et (.eqRefl _)) (.eqRefl _)
     exact (congrMul e1 (.eqRefl _)).eqTrans (mul_comm _ _)
   · have z : (neg (rem t l ≐ zero) :: Γ) ⊢[PRAAx] eqb (rem t l) zero ≐ zero := eqb_of_ne Prf.hyp0
-    exact ((congrMul (.eqRefl _) z).eqTrans (mul_zero _)).eqTrans (zero_mul_l z _).eqSymm
+    exact (mul_eq_zero_of_right z).eqTrans (zero_mul_l z _).eqSymm
 
 /-- There are `q` multiples of `l` below `q l`. -/
 theorem cM_eq {q l D : PTm n} (hl : Γ ⊢[PRAAx] l ≐ succ (pred l)) (hD : Γ ⊢[PRAAx] D ≐ q * l) :

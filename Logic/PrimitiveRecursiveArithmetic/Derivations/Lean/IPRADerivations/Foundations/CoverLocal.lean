@@ -35,7 +35,7 @@ theorem cnt_below {lo hi c : PTm n} (h : Γ ⊢[PRAAx] lt c lo) : Γ ⊢[PRAAx] 
   have e1 := natEq (eq_add_of_le h)
   have e2 := natEq (eq_add_of_le (le_of_lt h))
   have h1 : Γ ⊢[PRAAx] le one (monus lo c) := by ipra_le 𝔞 (monus lo (succ c)) with e1 - e2
-  exact (congrMul h1 (.eqRefl _)).eqTrans (zero_mul _)
+  exact mul_eq_zero_of_left h1
 
 /-- `hi ≤ c` gives `[lo ≤ c][c < hi] = 0`. -/
 theorem cnt_above {lo hi c : PTm n} (h : Γ ⊢[PRAAx] le hi c) : Γ ⊢[PRAAx] cnt lo hi c ≐ zero :=

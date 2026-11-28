@@ -46,8 +46,8 @@ theorem unit_pow {u X Y K R : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hu : Γ ⊢[
     Γ ⊢[PRAAx] le (pw (absd (u * X) (u * Y)) K) R := by
   refine .orE hu ?_ ?_
   · let C : List (Fm PTm n) := (u ≐ zero) :: Γ
-    have z1 : C ⊢[PRAAx] u * X ≐ zero := (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)
-    have z2 : C ⊢[PRAAx] u * Y ≐ zero := (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)
+    have z1 : C ⊢[PRAAx] u * X ≐ zero := mul_eq_zero_of_left Prf.hyp0
+    have z2 : C ⊢[PRAAx] u * Y ≐ zero := mul_eq_zero_of_left Prf.hyp0
     have z : C ⊢[PRAAx] absd (u * X) (u * Y) ≐ zero :=
       (congrAdd (congrMonus z1 z2) (congrMonus z2 z1)).eqTrans
         ((congrAdd (monus_zero _) (monus_zero _)).eqTrans (add_zero _))
@@ -65,7 +65,7 @@ theorem rs_shift_g (R w : PTm 2) (N h y : PTm n) :
   refine (sum_shift _ _ _).eqTrans ((congrAdd ?_ (.eqRefl _)).eqTrans (zero_add _))
   rw [inst2_rBg]
   exact (congrMul (congrMul sg_zero (.eqRefl _)) (.eqRefl _)).eqTrans
-    ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _))
+    (mul_eq_zero_of_left (zero_mul _))
 
 theorem rBg_succ (R w : PTm 2) (i P : PTm n) :
     Γ ⊢[PRAAx] inst2 (shiftBody (rBg R w)) i P ≐ inst2 w (succ i) P * inst2 R (succ i) P := by

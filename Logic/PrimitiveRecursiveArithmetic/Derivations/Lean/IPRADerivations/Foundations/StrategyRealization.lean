@@ -80,7 +80,7 @@ private theorem split_guard {a b rest : PTm n}
   have oneGuard : Γ ⊢[PRAAx] eqb a b ≐ one := by
     refine .orE (eqb_cases a b) ?_ Prf.hyp0
     exact one_ne_zero _ (h.wk.eqSymm.eqTrans
-      ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)))
+      (mul_eq_zero_of_left Prf.hyp0))
   exact ⟨oneGuard, ((congrMul oneGuard (.eqRefl _)).eqTrans (one_mul _)).eqSymm.eqTrans h⟩
 
 /-- The universal-node verifier body at one move. -/

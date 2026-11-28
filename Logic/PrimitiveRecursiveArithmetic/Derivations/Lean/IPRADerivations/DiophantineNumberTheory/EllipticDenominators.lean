@@ -35,7 +35,7 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 theorem gcd_zero_right (a : PTm k) : Γ ⊢[PRAAx] gcd a zero ≐ a :=
   (Prf.andE₁ (e_step_zero (ey_zero (Γ := Γ) a (zero : PTm k)))).eqTrans (ex_zero a zero)
 
-theorem one_pos : Γ ⊢[PRAAx] (one : PTm k) ≐ succ (pred one) := congrSucc (pred_succ _).eqSymm
+theorem one_pos : Γ ⊢[PRAAx] (one : PTm k) ≐ succ (pred one) := Common.succ_pos _
 
 /-- Coprimality is symmetric (for a positive first argument). -/
 theorem coprime_symm {a b : PTm k} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (h : Γ ⊢[PRAAx] gcd a b ≐ one) :

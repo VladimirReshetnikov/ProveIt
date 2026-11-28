@@ -68,7 +68,7 @@ theorem leib_pt (f g : PTm 2) {d m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pr
     have z : ∀ {X : PTm n}, ((d ≐ zero) :: Γ) ⊢[PRAAx] (sg d * eqb (rem m d) zero) * X ≐ zero :=
       fun {X} => zero_mul_l (zero_mul_l s0 _) _
     exact (congrAdd z z).eqTrans ((add_zero _).eqTrans
-      ((congrMul (.eqRefl _) z).eqTrans (mul_zero _)).eqSymm)
+      (mul_eq_zero_of_right z).eqSymm)
   · refine .orE (eq_or_ne (rem m d) zero) ?_ ?_
     · let C : List (Fm PTm n) := (rem m d ≐ zero) :: (d ≐ succ (pred d)) :: Γ
       have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp1
@@ -81,7 +81,7 @@ theorem leib_pt (f g : PTm 2) {d m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pr
       have z : ∀ {X : PTm n}, C ⊢[PRAAx] (sg d * eqb (rem m d) zero) * X ≐ zero :=
         fun {X} => zero_mul_l zz _
       exact (congrAdd z z).eqTrans ((add_zero _).eqTrans
-        ((congrMul (.eqRefl _) z).eqTrans (mul_zero _)).eqSymm)
+        (mul_eq_zero_of_right z).eqSymm)
 
 /-- `thm:dirichlet-leibniz`: `D_w(f * g) = (D_w f) * g + f * (D_w g)`, at every `m ≥ 1`. -/
 theorem dirichlet_leibniz (f g : PTm 2) {m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :

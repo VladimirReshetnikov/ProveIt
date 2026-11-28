@@ -52,7 +52,7 @@ theorem rB_zero {Z m d : PTm n} (hP : Γ ⊢[PRAAx] isP m ≐ one) (hZm : Γ ⊢
   · have h2 : (le two d :: Γ) ⊢[PRAAx] le two d := Prf.hyp0
     have hp : (le two d :: Γ) ⊢[PRAAx] prime m := prime_of_isP (hP.wk (ψ := le two d))
     have nd := prime_ndvd hp h2 (lt_of_lt_of_le (hd.wk (ψ := le two d)) (hZm.wk (ψ := le two d)))
-    exact (congrMul (.eqRefl _) (eqb_of_ne nd)).eqTrans (mul_zero _)
+    exact mul_eq_zero_of_right (eqb_of_ne nd)
 
 /-- A prime `m ≥ Z` has no divisor in `[2, Z)`. -/
 theorem rough_of_prime {Z m : PTm n} (hP : Γ ⊢[PRAAx] isP m ≐ one) (hZm : Γ ⊢[PRAAx] le Z m) :

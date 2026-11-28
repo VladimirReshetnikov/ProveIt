@@ -95,7 +95,6 @@ variable (hA : Assoc G) (hC : Comm G) (hI : IdL G e)
   (hDec : ∀ {n : ℕ} {Δ : List (Fm PTm n)} (Q : PTm n), Prf PRAAx Δ (lt (num T) (ap1 H Q)) →
     Prf PRAAx Δ (lt (ap1 H (ap1 D Q)) (ap1 H Q)))
 
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-- The invariant `P = m^k Q + A` of a state. -/
 abbrev invF {n : ℕ} (G : PTm 2) (e T m : ℕ) (H D I R : PTm 1) (j P : PTm n) : Fm PTm n :=

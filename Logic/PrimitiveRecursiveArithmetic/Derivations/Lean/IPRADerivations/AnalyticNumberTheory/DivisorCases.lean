@@ -33,7 +33,7 @@ theorem divisor_orE {d N : PTm n} {φ : Fm PTm n}
   refine .orE (zero_or_succ d) (Prf.impE h.wk ?_) (.orE (eq_or_ne (rem N d) zero) h₁ (Prf.impE h.wk.wk ?_))
   · exact (congrMul ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans sg_zero)
       (.eqRefl _)).eqTrans (zero_mul _)
-  · exact (congrMul (.eqRefl _) (eqb_of_ne Prf.hyp0)).eqTrans (mul_zero _)
+  · exact mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)
 
 /-- An equation between multiples of the divisor indicator has to be proved only for positive divisors. -/
 theorem divisor_congr {d N A B : PTm n} (X : PTm n)

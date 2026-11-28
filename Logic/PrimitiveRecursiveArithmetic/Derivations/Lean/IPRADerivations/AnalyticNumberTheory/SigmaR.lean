@@ -221,8 +221,8 @@ theorem rest_w {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a d r : PTm n) :
     let C : List (Fm PTm n) := (eqb one d ≐ zero) :: Γ
     have h0 : C ⊢[PRAAx] eqb one d ≐ zero := Prf.hyp0
     have Rz : C ⊢[PRAAx] monus one (eqb (rem d p) zero) * (eqb (rem (p * pw p a) d) zero * d) ≐ zero :=
-      R.wk.eqTrans ((congrMul h0 (.eqRefl _)).eqTrans (zero_mul _))
-    have rz : C ⊢[PRAAx] eqb one d * one ≐ zero := (congrMul h0 (.eqRefl _)).eqTrans (zero_mul _)
+      R.wk.eqTrans (mul_eq_zero_of_left h0)
+    have rz : C ⊢[PRAAx] eqb one d * one ≐ zero := mul_eq_zero_of_left h0
     refine Prf.eqTrans ?_ rz.eqSymm
     refine .orE (zero_or_succ d) ?_ ?_
     · -- `d = 0` does not divide `P ≥ 1`
@@ -233,7 +233,7 @@ theorem rest_w {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a d r : PTm n) :
       have ne : C' ⊢[PRAAx] neg (rem (p * pw p a) d ≐ zero) :=
         .impI (succ_ne_zero' _ (hP.wk.wk.wk.eqSymm.eqTrans (rP.wk.eqSymm.eqTrans Prf.hyp0)))
       have E0 : C' ⊢[PRAAx] eqb (rem (p * pw p a) d) zero ≐ zero := eqb_of_ne ne
-      exact (congrMul (.eqRefl _) ((congrMul E0 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (mul_zero _)
+      exact (congrMul (.eqRefl _) (mul_eq_zero_of_left E0)).eqTrans (mul_zero _)
     · let C' : List (Fm PTm n) := (d ≐ succ (pred d)) :: C
       have hd : C' ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
       refine .orE (zero_or_zero_of_mul (rot_alg Rz.wk)) ?_ ?_
@@ -301,7 +301,7 @@ theorem sigr_one (r : PTm n) : Γ ⊢[PRAAx] sigr r one ≐ one := by
     show Γ ⊢[PRAAx] inst2 srB zero (pairT one r) ≐ zero
     have ne : Γ ⊢[PRAAx] neg (rem (one : PTm n) zero ≐ zero) :=
       .impI (succ_ne_zero' _ ((rem_by_zero (one : PTm n)).wk.eqSymm.eqTrans Prf.hyp0))
-    exact (srB_at _ _ _).eqTrans ((congrMul (eqb_of_ne ne) (.eqRefl _)).eqTrans (zero_mul _))
+    exact (srB_at _ _ _).eqTrans (mul_eq_zero_of_left (eqb_of_ne ne))
   have e1 : Γ ⊢[PRAAx] Syn.subst ![one, pairT one r] srB ≐ one := by
     show Γ ⊢[PRAAx] inst2 srB one (pairT one r) ≐ one
     exact (srB_at _ _ _).eqTrans ((congrMul (eqb_of_eq (rem_one _)) (pw_one_base r)).eqTrans (one_mul _))

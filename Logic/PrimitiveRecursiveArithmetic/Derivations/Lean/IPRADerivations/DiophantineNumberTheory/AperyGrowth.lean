@@ -66,7 +66,7 @@ theorem apery_mono (N : PTm k) : Γ ⊢[PRAAx] le (apery N) (apery (succ N)) := 
   ipra_le sl s + 𝔞 (bb (succ N) (succ N)) using linear_combination A2 - A1 + t'
 
 theorem cube_pos (m : PTm k) : Γ ⊢[PRAAx] cube (succ m) ≐ succ (pred (cube (succ m))) := by
-  have s : Γ ⊢[PRAAx] succ m ≐ succ (pred (succ m)) := congrSucc (pred_succ _).eqSymm
+  have s : Γ ⊢[PRAAx] succ m ≐ succ (pred (succ m)) := Common.succ_pos _
   exact pos_mul (pos_mul s s) s
 
 /-- `eq:grow32`, first part: `32 a_{m+1} ≤ a_{m+2}` for `m ≥ 47`. -/

@@ -77,8 +77,8 @@ theorem rough_pt (u : PTm 2) {Z m y d : PTm n} (hz : Γ ⊢[PRAAx] inst2 u zero 
   refine .orE (zero_or_succ d) ?_ ?_
   · have u0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] inst2 u d y ≐ zero :=
       (congrInst2 u Prf.hyp0 (.eqRefl _)).eqTrans (hz.wk (ψ := d ≐ zero))
-    exact ((congrMul (.eqRefl _) u0).eqTrans (mul_zero _)).eqTrans
-      ((congrMul (.eqRefl _) u0).eqTrans (mul_zero _)).eqSymm
+    exact (mul_eq_zero_of_right u0).eqTrans
+      (mul_eq_zero_of_right u0).eqSymm
   · refine .orE (eq_or_ne d one) ?_ ?_
     · let C : List (Fm PTm n) := (d ≐ one) :: (d ≐ succ (pred d)) :: Γ
       have h1 : C ⊢[PRAAx] d ≐ one := Prf.hyp0

@@ -187,7 +187,7 @@ abbrev gcdFiberFormula : Fm PTm 2 :=
   ap3 (sum2F gB) (succ (var 0) * succ (var 1)) (succ (var 0) * succ (var 1)) (succ (var 0)) ≐ phi (succ (var 1))
 
 theorem gcd_fiber : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 gcdFiberFormula :=
-  closeUniv 2 (gcd_fiber_at (congrSucc (pred_succ _).eqSymm) (congrSucc (pred_succ _).eqSymm))
+  closeUniv 2 (gcd_fiber_at (Common.succ_pos _) (Common.succ_pos _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GcdFiber
 

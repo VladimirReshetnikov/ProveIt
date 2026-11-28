@@ -37,11 +37,11 @@ theorem div_gcd {r d e : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r)) :
     · have hne : (neg (rem e r ≐ zero) :: (rem d r ≐ zero) :: Γ) ⊢[PRAAx] neg (rem e r ≐ zero) := Prf.hyp0
       have hn : (neg (rem e r ≐ zero) :: (rem d r ≐ zero) :: Γ) ⊢[PRAAx] neg (rem (gcd d e) r ≐ zero) :=
         .impI (Prf.impE hne.wk (dvd_trans_all Prf.hyp0 (Prf.andE₂ (gcd_dvd_all d e))))
-      exact (eqb_of_ne hn).eqTrans ((congrMul (.eqRefl _) (eqb_of_ne hne)).eqTrans (mul_zero _)).eqSymm
+      exact (eqb_of_ne hn).eqTrans (mul_eq_zero_of_right (eqb_of_ne hne)).eqSymm
   · have hne : (neg (rem d r ≐ zero) :: Γ) ⊢[PRAAx] neg (rem d r ≐ zero) := Prf.hyp0
     have hn : (neg (rem d r ≐ zero) :: Γ) ⊢[PRAAx] neg (rem (gcd d e) r ≐ zero) :=
       .impI (Prf.impE hne.wk (dvd_trans_all Prf.hyp0 (Prf.andE₁ (gcd_dvd_all d e))))
-    exact (eqb_of_ne hn).eqTrans ((congrMul (eqb_of_ne hne) (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
+    exact (eqb_of_ne hn).eqTrans (mul_eq_zero_of_left (eqb_of_ne hne)).eqSymm
 
 /-- `[r ∣ d] [r ∣ e] φ(r)` over `0 = r`, `1 = ⟨d, e⟩`. -/
 abbrev gB : PTm 2 :=
@@ -65,8 +65,8 @@ theorem gB_pt (r d e : PTm n) : Γ ⊢[PRAAx] inst2 gB r (pairT d e) ≐ inst2 d
   · have h0 : ((r ≐ zero) :: Γ) ⊢[PRAAx] r ≐ zero := Prf.hyp0
     have p0 : ((r ≐ zero) :: Γ) ⊢[PRAAx] phi r ≐ zero :=
       (congrAp2 (sumF totBody) h0 h0).eqTrans (sum_zero totBody zero)
-    exact ((congrMul (.eqRefl _) p0).eqTrans (mul_zero _)).eqTrans
-      ((congrMul (.eqRefl _) p0).eqTrans (mul_zero _)).eqSymm
+    exact (mul_eq_zero_of_right p0).eqTrans
+      (mul_eq_zero_of_right p0).eqSymm
   · exact congrMul (div_gcd Prf.hyp0).eqSymm (.eqRefl _)
 
 /-- `Σ_{r ≤ Z} [r ∣ d] [r ∣ e] φ(r) = gcd(d, e)` for `1 ≤ d ≤ Z`. -/

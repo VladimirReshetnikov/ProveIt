@@ -56,7 +56,7 @@ theorem peel {X a : PTm n} (h : Γ ⊢[PRAAx] le one (X * sg a)) : Γ ⊢[PRAAx]
   refine .andI (by ipra_le sl h + 𝔞 X * sl h1) ?_
   refine .orE (sg_bit (Γ := Γ) a) ?_ Prf.hyp0
   have hz : ((sg a ≐ zero) :: Γ) ⊢[PRAAx] le one zero :=
-    le_congr (.eqRefl _) ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)) h.wk
+    le_congr (.eqRefl _) (mul_eq_zero_of_right Prf.hyp0) h.wk
   exact absurd_one_zero' ((monus_zero _).eqSymm.eqTrans hz)
 
 /-- A product of four bits is a bit. -/
@@ -273,7 +273,7 @@ theorem empty_zero (A wl y K2 : PTm n) :
   have z := (congrSg (monus_self (Γ := lt (var 0) (Syn.shift K2) :: Γ.map Fm.shift) (Syn.shift A))).eqTrans sg_zero
   exact (congrMul (.eqRefl _) ((congrMul (congrMul (congrMul z (.eqRefl _)) (.eqRefl _)) (.eqRefl _)).eqTrans
     ((congrMul (congrMul (zero_mul _) (.eqRefl _)) (.eqRefl _)).eqTrans
-      ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _))))).eqTrans (mul_zero _)
+      (mul_eq_zero_of_left (zero_mul _))))).eqTrans (mul_zero _)
 
 /-! ## The overlap of the two scales -/
 
@@ -322,7 +322,7 @@ theorem loc_pt {j K2 wk yk wl M Ql Q'l R G α γ β s : PTm n} (hM : Γ ⊢[PRAA
     let Θ : List (Fm PTm n) := (sg (inst2 actK j yk) ≐ zero) :: Γ
     have h0 : Θ ⊢[PRAAx] sg (inst2 actK j yk) ≐ zero := Prf.hyp0
     have eh : Θ ⊢[PRAAx] inst2 AK j yk + sg (inst2 actK j yk) * wk ≐ inst2 AK j yk :=
-      (congrAdd (.eqRefl _) ((congrMul h0 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (add_zero _)
+      (congrAdd (.eqRefl _) (mul_eq_zero_of_left h0)).eqTrans (add_zero _)
     have z : Θ ⊢[PRAAx] ap2 (sumF (mtB (loB AK) (hiB AK actK))) (monus Ql Q'l * M)
         (Wt (inst2 AK j yk) (inst2 AK j yk + sg (inst2 actK j yk) * wk) wl yl) ≐ zero :=
       (congrAp2 (sumF (mtB (loB AK) (hiB AK actK))) (.eqRefl _)

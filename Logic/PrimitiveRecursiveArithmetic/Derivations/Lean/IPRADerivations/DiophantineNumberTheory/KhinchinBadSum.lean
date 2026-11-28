@@ -83,7 +83,7 @@ theorem gate_zero : Γ ⊢[PRAAx] monus one (monus two (zero : PTm n)) ≐ zero 
 
 theorem inJT_zero (p q α γ β : PTm n) (h : Γ ⊢[PRAAx] q ≐ zero) : Γ ⊢[PRAAx] inJT p q α γ β ≐ zero := by
   have e : Γ ⊢[PRAAx] monus (q * γ) (p * β) ≐ zero :=
-    (congrMonus ((congrMul h (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans (zero_monus _)
+    (congrMonus (mul_eq_zero_of_left h) (.eqRefl _)).eqTrans (zero_monus _)
   exact (congrMul (.eqRefl _) ((sg_congr e).eqTrans sg_zero)).eqTrans (mul_zero _)
 
 theorem shift_zero_hyp {q M : PTm n} (h : Γ ⊢[PRAAx] q ≐ zero) :
@@ -210,8 +210,8 @@ theorem col_eq (d Q y : PTm n) :
     let Δ : List (Fm PTm n) := (d ≐ zero) :: Γ
     have g0 : Δ ⊢[PRAAx] monus one (monus two d) ≐ zero :=
       (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans gate_zero
-    exact (eS.wk.eqTrans ((congrMul g0 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
-      ((congrMul g0 (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
+    exact (eS.wk.eqTrans (mul_eq_zero_of_left g0)).eqTrans
+      (mul_eq_zero_of_left g0).eqSymm
   · let Δ : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
     have hd : Δ ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
     refine eS.wk.eqTrans (congrMul (.eqRefl _) ?_)

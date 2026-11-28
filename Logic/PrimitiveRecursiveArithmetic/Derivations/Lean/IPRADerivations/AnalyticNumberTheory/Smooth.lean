@@ -149,7 +149,7 @@ theorem sm_step {K : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF vB) K zero ≐ zero) :
     · -- `K = 1`.
       have e1 : ((pred K ≐ zero) :: (K ≐ succ (pred K)) :: Γ) ⊢[PRAAx] K ≐ one :=
         Prf.hyp1.eqTrans (congrSucc Prf.hyp0)
-      refine viol_of (dvd_congr_left e1.eqSymm (dvd_of_eq' (congrSucc (pred_succ _).eqSymm)
+      refine viol_of (dvd_congr_left e1.eqSymm (dvd_of_eq' (Common.succ_pos _)
         (w := pw (A (succ K)) K) (one_mul _).eqSymm))
     · -- `K ≥ 2`.
       have hK : ((pred K ≐ succ (pred (pred K))) :: (K ≐ succ (pred K)) :: Γ) ⊢[PRAAx] le two K := by

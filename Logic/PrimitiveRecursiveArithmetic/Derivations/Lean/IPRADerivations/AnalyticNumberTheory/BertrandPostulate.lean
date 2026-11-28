@@ -62,7 +62,7 @@ theorem assemble {x : PTm n} (fail : Γ ⊢[PRAAx] found x ≐ zero) (h4 : Γ �
 theorem large {x : PTm n} (fail : Γ ⊢[PRAAx] found x ≐ zero) (h4 : Γ ⊢[PRAAx] le (two + two) x)
     (hbig : Γ ⊢[PRAAx] le (num 883) x) : Γ ⊢[PRAAx] Fm.bot := by
   have G0 := assemble fail h4
-  have tp : Γ ⊢[PRAAx] (succ two : PTm n) ≐ succ (pred (succ two)) := congrSucc (pred_succ _).eqSymm
+  have tp : Γ ⊢[PRAAx] (succ two : PTm n) ≐ succ (pred (succ two)) := Common.succ_pos _
   have hm : Γ ⊢[PRAAx] le (succ two * md x) (two * x) :=
     le_of_eq_add (d := rem (two * x) (succ two)) (Prf.andE₁ (dm tp (two * x)))
   have hs1 := isqrt_le (Γ := Γ) (two * x)

@@ -79,13 +79,13 @@ theorem dvd_pair {d e : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (he : Γ
       have hn : C ⊢[PRAAx] neg (rem x (lc d e) ≐ zero) := by
         refine .impI (Prf.impE hne.wk ?_)
         exact dvd_trans' he.wk.wk.wk (lc_pos hd he).wk.wk.wk (e_dvd_lc hd he).wk.wk.wk Prf.hyp0
-      exact ((congrMul (.eqRefl _) (eqb_of_ne hne)).eqTrans (mul_zero _)).eqTrans (eqb_of_ne hn).eqSymm
+      exact (mul_eq_zero_of_right (eqb_of_ne hne)).eqTrans (eqb_of_ne hn).eqSymm
   · let C : List (Fm PTm n) := neg (rem x d ≐ zero) :: Γ
     have hne : C ⊢[PRAAx] neg (rem x d ≐ zero) := Prf.hyp0
     have hn : C ⊢[PRAAx] neg (rem x (lc d e) ≐ zero) := by
       refine .impI (Prf.impE hne.wk ?_)
       exact dvd_trans' hd.wk.wk (lc_pos hd he).wk.wk (d_dvd_lc (e := e) hd).wk.wk Prf.hyp0
-    exact ((congrMul (eqb_of_ne hne) (.eqRefl _)).eqTrans (zero_mul _)).eqTrans (eqb_of_ne hn).eqSymm
+    exact (mul_eq_zero_of_left (eqb_of_ne hne)).eqTrans (eqb_of_ne hn).eqSymm
 
 /-- `gcd(lc(d, e), q) = 1` when `d` and `e` are units modulo `q ≥ 1`. -/
 theorem lc_cop {d e q : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hq : Γ ⊢[PRAAx] le one q)

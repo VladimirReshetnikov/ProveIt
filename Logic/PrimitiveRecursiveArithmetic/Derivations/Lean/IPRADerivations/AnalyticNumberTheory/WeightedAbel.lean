@@ -127,7 +127,7 @@ theorem a2_pt_lo {k K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkL : Γ ⊢[PRA
   rw [inst2_gS, inst2_gS, inst2_gL, inst2_a2]
   refine .orE (zero_or_succ k) ?_ ?_
   · have z := (congrSg (Γ := (k ≐ zero) :: Γ) Prf.hyp0).eqTrans sg_zero
-    exact le_congr ((congrMul (.eqRefl _) (zero_mul_l z _)).eqTrans (mul_zero _)).eqSymm (.eqRefl _) (zero_le _)
+    exact le_congr (mul_eq_zero_of_right (zero_mul_l z _)).eqSymm (.eqRefl _) (zero_le _)
   · let D := (k ≐ succ (pred k)) :: Γ
     have hk : D ⊢[PRAAx] k ≐ succ (pred k) := Prf.hyp0
     have l1 := Prf.andE₁ (lw_conv hk hK.wk hkL.wk)
@@ -268,7 +268,7 @@ theorem g_end {x K L : PTm n} : Γ ⊢[PRAAx] inst2 gB (succ x) (pairT x (pairT 
   rw [WeightedBound.inst2_psiB] at p0
   have p : Γ ⊢[PRAAx] WeightedVariation.Pv (succ x) x K L ≐ zero :=
     (congrAp2 _ (congrSucc q) (.eqRefl _)).eqTrans p0
-  have r : Γ ⊢[PRAAx] WeightedVariation.Qv (succ x) x L ≐ zero := (congrMul (.eqRefl _) q).eqTrans (mul_zero _)
+  have r : Γ ⊢[PRAAx] WeightedVariation.Qv (succ x) x L ≐ zero := mul_eq_zero_of_right q
   have zz : Γ ⊢[PRAAx] absd (zero : PTm n) zero ≐ zero :=
     (congrAdd (zero_monus _) (zero_monus _)).eqTrans (add_zero _)
   exact (absdC p r).eqTrans zz

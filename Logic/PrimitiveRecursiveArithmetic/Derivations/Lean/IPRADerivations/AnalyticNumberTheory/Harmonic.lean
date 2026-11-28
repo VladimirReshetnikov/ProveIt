@@ -58,7 +58,7 @@ theorem block_step {d F j : PTm n}
   have hle : Γ ⊢[PRAAx] le (succ (pw two j + d)) (pw two (succ j)) := by
     refine le_of_eq_add (d := monus (pw two j) (succ d)) ?_
     ipra_lc natEq (pw_succ two j) + natEq (eq_add_of_le h)
-  have hq := quo_anti (F := F) (congrSucc (pred_succ _).eqSymm) hle
+  have hq := quo_anti (F := F) (Common.succ_pos _) hle
   refine le_congr ?_ e.eqSymm (add_le_add ihd hq)
   ipra_ring
 
@@ -84,7 +84,7 @@ theorem block (d F j : PTm n) (h : Γ ⊢[PRAAx] le d (pw two j)) :
 theorem S_one (F : PTm n) : Γ ⊢[PRAAx] S (pw two zero) F ≐ F := by
   refine (congrAp2 (sumF hB) (pw_zero _) (.eqRefl _)).eqTrans ((sum_singleton hB F).eqTrans ?_)
   rw [inst2_h]
-  refine quo_eq (q := F) (r := zero) (congrSucc (pred_succ _).eqSymm) ?_ ?_
+  refine quo_eq (q := F) (r := zero) (Common.succ_pos _) ?_ ?_
   · ipra_ring
   · exact le_refl _
 

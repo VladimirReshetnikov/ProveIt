@@ -27,7 +27,6 @@ open_ipra exports
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 set_option hygiene false in
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 local notation "𝔟" t:max => Groth.ι (IPRA.Q.mk _ t)
 

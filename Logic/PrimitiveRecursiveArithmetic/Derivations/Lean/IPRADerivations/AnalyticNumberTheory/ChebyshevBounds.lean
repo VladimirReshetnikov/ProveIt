@@ -136,10 +136,10 @@ abbrev QB : PTm 2 := monus (lcmu (var 0)) (pw two (two * (two * var 0)))
 
 theorem inst2_QB (m x : PTm n) : inst2 QB m x = monus (lcmu m) (pw two (two * (two * m))) := by simp [inst2]
 
-theorem two_pos' : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := congrSucc (pred_succ _).eqSymm
+theorem two_pos' : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := Common.succ_pos _
 
 theorem lcmu_one : Γ ⊢[PRAAx] lcmu (one : PTm n) ≐ one := by
-  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := congrSucc (pred_succ _).eqSymm
+  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
   have g1 : Γ ⊢[PRAAx] gcd (one : PTm n) one ≐ one := eq_one_of_dvd_one (gcd_pos h1) (Prf.andE₁ (gcd_dvd' (b := one) h1))
   have cg : Γ ⊢[PRAAx] gcd (lcmu (zero : PTm n)) (succ zero) ≐ one :=
     (DiophantineNumberTheory.QuarticStep.congrGcd lcmu_zero (.eqRefl _)).eqTrans g1

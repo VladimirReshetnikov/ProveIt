@@ -145,7 +145,7 @@ theorem W_succ {p a L z N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[PRA
         have t := sum_zero_elim WB ih.wk.wk (quo_lt hN hp2.wk.wk)
         have w := (W_at (quo N p) (a * p) L z).eqSymm.eqTrans t
         exact one_mul_zero (leI_one hqz.wk) w
-    exact (congrMul (.eqRefl _) (prime_step hp.wk hc.wk hNz h2 h3)).eqTrans (mul_zero _)
+    exact mul_eq_zero_of_right (prime_step hp.wk hc.wk hNz h2 h3)
 
 /-! ## The induction -/
 

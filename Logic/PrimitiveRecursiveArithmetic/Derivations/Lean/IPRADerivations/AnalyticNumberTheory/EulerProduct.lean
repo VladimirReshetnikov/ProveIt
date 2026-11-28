@@ -188,7 +188,7 @@ theorem pp_one (F : PTm 2) : Γ ⊢[PRAAx] PP F (one : PTm n) ≐ one := by
   ipra_ring
 
 theorem phi_one : Γ ⊢[PRAAx] phi (one : PTm n) ≐ one := by
-  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := congrSucc (pred_succ _).eqSymm
+  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
   have g := LeanProofs.IPRA.AnalyticNumberTheory.Order.gcd_pos_right (a := zero) h1
   have hg := eq_one_of_dvd_one g (Prf.andE₂ (gcd_dvd_at g))
   refine (sum_succ' _ _ _).eqTrans ((congrAdd (sum_zero _ _) ?_).eqTrans (zero_add _))

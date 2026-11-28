@@ -58,7 +58,7 @@ theorem A_succ (N K F : PTm n) :
 abbrev CT (K X F : PTm n) : PTm n := monus (S X F + S K F) (S (K * X) F)
 
 theorem quo_one' (F : PTm n) : Γ ⊢[PRAAx] quo F (succ zero) ≐ F :=
-  quo_eq (congrSucc (pred_succ _).eqSymm) (q := F) (r := zero) (by ipra_ring) (le_refl _)
+  quo_eq (Common.succ_pos _) (q := F) (r := zero) (by ipra_ring) (le_refl _)
 
 /-- `0 ≤ c`: `S(KX) ≤ S(X) + S(K)` for `K, X ≥ 1`, `KX ≤ L` (`eta_bounds` at `m = 1`). -/
 theorem c_nonneg {K X L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hX : Γ ⊢[PRAAx] le one X)

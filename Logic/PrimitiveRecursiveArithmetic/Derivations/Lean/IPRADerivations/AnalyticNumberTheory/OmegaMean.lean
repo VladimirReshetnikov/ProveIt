@@ -36,7 +36,7 @@ theorem sg_isP (d : PTm n) : Γ ⊢[PRAAx] sg d * isP d ≐ isP d := by
   refine .orE (zero_or_succ d) ?_ ?_
   · have h0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] d ≐ zero := Prf.hyp0
     have pz : ((d ≐ zero) :: Γ) ⊢[PRAAx] isP d ≐ zero := (congrIsP h0).eqTrans isP_zero
-    exact ((congrMul (.eqRefl _) pz).eqTrans (mul_zero _)).eqTrans pz.eqSymm
+    exact (mul_eq_zero_of_right pz).eqTrans pz.eqSymm
   · have hp : ((d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
     exact (congrMul (sg_pos hp) (.eqRefl _)).eqTrans (one_mul _)
 

@@ -73,7 +73,7 @@ theorem block_arith {SE SL SU SC V T D β : PTm n} (hD : Γ ⊢[PRAAx] D ≐ suc
   have hN : Γ ⊢[PRAAx] β * D * (SU * SU) ≐ succ (pred (β * D * (SU * SU))) :=
     pos_mul' (pos_mul' hβ hD) (pos_mul' hSU hSU)
   have d : Γ ⊢[PRAAx] le (num 3 * T * D) (num 19456 * β * V) := cancel_le hN (by ipra_le sl c)
-  have h3' : Γ ⊢[PRAAx] (num 3 : PTm n) ≐ succ (pred (num 3)) := congrSucc (pred_succ _).eqSymm
+  have h3' : Γ ⊢[PRAAx] (num 3 : PTm n) ≐ succ (pred (num 3)) := Common.succ_pos _
   exact cancel_le h3' (by ipra_le sl d + 5120 * 𝔞 β * 𝔞 V)
 
 end LeanProofs.IPRA.DiophantineNumberTheory.KhinchinBlockArith

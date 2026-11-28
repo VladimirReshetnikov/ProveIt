@@ -30,7 +30,6 @@ open_ipra exports
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-! ## The Gronwall induction -/
 

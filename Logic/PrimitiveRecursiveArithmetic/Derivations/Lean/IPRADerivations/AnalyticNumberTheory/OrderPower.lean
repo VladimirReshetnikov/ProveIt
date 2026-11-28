@@ -136,6 +136,6 @@ abbrev zsigmondyFormula : Fm PTm 2 :=
 
 theorem zsigmondy : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 zsigmondyFormula :=
   closeUniv 2 (zsigmondy_at (le_of_eq_add (d := var 0) (by ipra_ring))
-    (congrSucc (pred_succ _).eqSymm))
+    (Common.succ_pos _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.OrderPower

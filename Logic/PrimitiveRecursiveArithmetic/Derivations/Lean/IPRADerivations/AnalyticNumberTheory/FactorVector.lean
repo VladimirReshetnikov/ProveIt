@@ -70,7 +70,7 @@ abbrev R (N m : PTm n) : PTm n := ap2 (prodF fB) N m
 theorem inst2_fB (i m : PTm n) : inst2 fB i m = pw i (isP i * val i m) := by simp [inst2]
 
 theorem f_zero {i e : PTm n} (h : Γ ⊢[PRAAx] isP i ≐ zero) : Γ ⊢[PRAAx] pw i (isP i * e) ≐ one :=
-  (congrAp2 powF ((congrMul h (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans (pw_zero _)
+  (congrAp2 powF (mul_eq_zero_of_left h) (.eqRefl _)).eqTrans (pw_zero _)
 
 theorem f_one {i e : PTm n} (h : Γ ⊢[PRAAx] isP i ≐ one) : Γ ⊢[PRAAx] pw i (isP i * e) ≐ pw i e :=
   congrAp2 powF ((congrMul h (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _)

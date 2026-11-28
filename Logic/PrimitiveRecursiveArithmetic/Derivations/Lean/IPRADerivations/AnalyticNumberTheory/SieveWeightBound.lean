@@ -120,7 +120,7 @@ theorem bound_step {N P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P))
       have hD : C ⊢[PRAAx] quo N (lpf N) ≐ succ (pred (quo N (lpf N))) := by
         refine .orE (zero_or_succ (quo N (lpf N))) ?_ Prf.hyp0
         have z : ((quo N (lpf N) ≐ zero) :: C) ⊢[PRAAx] N ≐ zero :=
-          eN.wk.eqTrans ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))
+          eN.wk.eqTrans (mul_eq_zero_of_right Prf.hyp0)
         exact succ_ne_zero' _ (hN1.wk.eqSymm.eqTrans z)
       have hlt : C ⊢[PRAAx] lt (quo N (lpf N)) N := by
         refine le_of_eq_add (d := monus (lpf N) two * quo N (lpf N) + pred (quo N (lpf N))) ?_
@@ -146,7 +146,7 @@ theorem v_step {k : ℕ} {Δ : List (Fm PTm k)} (N x : PTm k) (hV : Δ ⊢[PRAAx
   rw [inst2_vB]
   refine .orE (zero_or_succ (fstT x)) ?_ ?_
   · have s0 : ((fstT x ≐ zero) :: Δ) ⊢[PRAAx] sg (fstT x) ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    exact (congrMul (.eqRefl _) s0).eqTrans (mul_zero _)
+    exact mul_eq_zero_of_right s0
   · have hq : ((fstT x ≐ succ (pred (fstT x))) :: Δ) ⊢[PRAAx] le one (fstT x) :=
       DiophantineNumberTheory.Coprime.one_le_of_pos Prf.hyp0
     have h0 : ((fstT x ≐ succ (pred (fstT x))) :: Δ) ⊢[PRAAx]

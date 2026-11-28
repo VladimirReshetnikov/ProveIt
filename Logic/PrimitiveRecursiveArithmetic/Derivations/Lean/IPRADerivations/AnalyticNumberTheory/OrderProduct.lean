@@ -67,7 +67,7 @@ theorem cop_uv : Γ ⊢[PRAAx] gcd (u * v) M ≐ one :=
 /-- `(uv)^k ≡ 1` gives `u^{k t} ≡ 1` for `t = ord(v)`. -/
 theorem pow_u_one (k : PTm n) (hk : Γ ⊢[PRAAx] rem (pw (u * v) k) M ≐ rem one M) :
     Γ ⊢[PRAAx] rem (pw u (k * ord v M)) M ≐ rem one M := by
-  have ht : Γ ⊢[PRAAx] ord v M ≐ succ (pred (ord v M)) := congrSucc (pred_succ _).eqSymm
+  have ht : Γ ⊢[PRAAx] ord v M ≐ succ (pred (ord v M)) := Common.succ_pos _
   have r := (pw_rem_congr hM hk (ord v M)).eqTrans (congrAp2 remF (pw_one_base _) (.eqRefl _))
   have r2 : Γ ⊢[PRAAx] rem (pw u (k * ord v M) * pw v (k * ord v M)) M ≐ rem one M :=
     (congrAp2 remF ((pw_mul_base u v _).eqSymm.eqTrans (pw_mul _ k _).eqSymm) (.eqRefl _)).eqTrans r
@@ -77,8 +77,8 @@ theorem pow_u_one (k : PTm n) (hk : Γ ⊢[PRAAx] rem (pw (u * v) k) M ≐ rem o
 
 /-- `ord(uv) ∣ ord(u) ord(v)`. -/
 theorem ord_mul_dvd : Γ ⊢[PRAAx] dvd (ord (u * v) M) (ord u M * ord v M) := by
-  have hs : Γ ⊢[PRAAx] ord u M ≐ succ (pred (ord u M)) := congrSucc (pred_succ _).eqSymm
-  have ht : Γ ⊢[PRAAx] ord v M ≐ succ (pred (ord v M)) := congrSucc (pred_succ _).eqSymm
+  have hs : Γ ⊢[PRAAx] ord u M ≐ succ (pred (ord u M)) := Common.succ_pos _
+  have ht : Γ ⊢[PRAAx] ord v M ≐ succ (pred (ord v M)) := Common.succ_pos _
   have cu := pow_of_order_dvd hu hM (dvd_of_eq' hs (.eqRefl (ord u M * ord v M)))
   have cv := pow_of_order_dvd hv hM (dvd_of_eq' ht (mul_comm (ord u M) (ord v M)))
   have c : Γ ⊢[PRAAx] rem (pw (u * v) (ord u M * ord v M)) M ≐ rem one M :=
@@ -92,9 +92,9 @@ theorem ord_mul_coprime {u v M : PTm n} (hu0 : Γ ⊢[PRAAx] u ≐ succ (pred u)
     (hu : Γ ⊢[PRAAx] gcd u M ≐ one) (hv : Γ ⊢[PRAAx] gcd v M ≐ one) (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (hst : Γ ⊢[PRAAx] gcd (ord u M) (ord v M) ≐ one) :
     Γ ⊢[PRAAx] ord (u * v) M ≐ ord u M * ord v M := by
-  have hs : Γ ⊢[PRAAx] ord u M ≐ succ (pred (ord u M)) := congrSucc (pred_succ _).eqSymm
-  have ht : Γ ⊢[PRAAx] ord v M ≐ succ (pred (ord v M)) := congrSucc (pred_succ _).eqSymm
-  have he : Γ ⊢[PRAAx] ord (u * v) M ≐ succ (pred (ord (u * v) M)) := congrSucc (pred_succ _).eqSymm
+  have hs : Γ ⊢[PRAAx] ord u M ≐ succ (pred (ord u M)) := Common.succ_pos _
+  have ht : Γ ⊢[PRAAx] ord v M ≐ succ (pred (ord v M)) := Common.succ_pos _
+  have he : Γ ⊢[PRAAx] ord (u * v) M ≐ succ (pred (ord (u * v) M)) := Common.succ_pos _
   have huv := cop_uv hu0 hv0 hu hv hM
   have ce := order_cong huv hM
   -- `s ∣ e`

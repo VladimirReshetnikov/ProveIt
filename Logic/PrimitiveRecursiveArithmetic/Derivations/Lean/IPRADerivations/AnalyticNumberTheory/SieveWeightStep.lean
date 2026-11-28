@@ -121,7 +121,7 @@ theorem main_pt {p D r P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp : Γ 
       · have kl := Y_kill (Γ := (rem (quo r p) p ≐ zero) :: C) P hp.wk.wk.wk hKpos.wk Prf.hyp0
         have hz0 : ((rem (quo r p) p ≐ zero) :: C) ⊢[PRAAx] hv r P ≐ zero :=
           ehv.wk.eqTrans ((congrAdd (Prf.andE₁ kl) (Prf.andE₂ kl)).eqTrans (add_zero _))
-        exact zero_le_of ((congrMul (.eqRefl _) ((congrMul (.eqRefl _) hz0).eqTrans (mul_zero _))).eqTrans
+        exact zero_le_of ((congrMul (.eqRefl _) (mul_eq_zero_of_right hz0)).eqTrans
           (mul_zero _))
       · let E : List (Fm PTm n) := neg (rem (quo r p) p ≐ zero) :: C
         have hne : E ⊢[PRAAx] neg (rem (quo r p) p ≐ zero) := Prf.hyp0
@@ -135,7 +135,7 @@ theorem main_pt {p D r P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp : Γ 
     · have e0 : (neg (rem r (D * p) ≐ zero) :: (r ≐ succ (pred r)) :: Γ) ⊢[PRAAx]
           eqb (rem r (D * p)) zero ≐ zero := eqb_of_ne Prf.hyp0
       exact zero_le_of ((congrMul (.eqRefl _)
-        (zero_mul_l ((congrMul (.eqRefl _) e0).eqTrans (mul_zero _)) _)).eqTrans (mul_zero _))
+        (zero_mul_l (mul_eq_zero_of_right e0) _)).eqTrans (mul_zero _))
 
 /-! ## The bodies -/
 

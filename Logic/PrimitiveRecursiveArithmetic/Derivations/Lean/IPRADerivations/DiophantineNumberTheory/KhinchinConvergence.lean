@@ -189,7 +189,7 @@ theorem len_le (p q x : PTm n) :
       (gate C (pS x) q * (two * (Syn.subst ![q] Ψ * cof q x))) := by
   refine .orE (gate_cases (Γ := Γ) C (pS x) q) ?_ ?_
   · have h0 : ((gate C (pS x) q ≐ zero) :: Γ) ⊢[PRAAx] hiT Ψ C p q x ≐ zero :=
-      (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)
+      mul_eq_zero_of_left Prf.hyp0
     exact le_congr ((congrMonus h0 (.eqRefl _)).eqTrans (zero_monus _)).eqSymm (.eqRefl _) (zero_le _)
   · let Δ : List (Fm PTm n) := (gate C (pS x) q ≐ one ⋏ le (Syn.subst ![pS x] C) q) :: Γ
     have h1 : Δ ⊢[PRAAx] gate C (pS x) q ≐ one := Prf.andE₁ Prf.hyp0
@@ -260,7 +260,7 @@ theorem point_bound {q x : PTm n} (hC : Γ ⊢[PRAAx] le one (Syn.subst ![pS x] 
     refine .orE (gate_cases (Γ := Γ) C (pS x) q) ?_ ?_
     · have h0 : ((gate C (pS x) q ≐ zero) :: Γ) ⊢[PRAAx]
           succ q * (gate C (pS x) q * (two * (Syn.subst ![q] Ψ * cof q x))) ≐ zero :=
-        (congrMul (.eqRefl _) ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (mul_zero _)
+        (congrMul (.eqRefl _) (mul_eq_zero_of_left Prf.hyp0)).eqTrans (mul_zero _)
       exact le_congr h0.eqSymm (.eqRefl _) (zero_le _)
     · let Δ : List (Fm PTm n) := (gate C (pS x) q ≐ one ⋏ le (Syn.subst ![pS x] C) q) :: Γ
       have h1 : Δ ⊢[PRAAx] gate C (pS x) q ≐ one := Prf.andE₁ Prf.hyp0

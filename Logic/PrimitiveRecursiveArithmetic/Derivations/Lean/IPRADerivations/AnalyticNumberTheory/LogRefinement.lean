@@ -81,7 +81,7 @@ theorem S_block (K c F : PTm n) : Γ ⊢[PRAAx] S (K * succ c) F ≐ S (K * c) F
 theorem blk_point_upper (i K c F : PTm n) :
     Γ ⊢[PRAAx] le (inst2 (offB hB) i (pairT (K * c) F)) (quo F (succ (K * c))) :=
   le_congr (inst2_blk i K c F).eqSymm (.eqRefl _)
-    (quo_anti (congrSucc (pred_succ _).eqSymm) (by ipra_le 𝔞 i))
+    (quo_anti (Common.succ_pos _) (by ipra_le 𝔞 i))
 
 /-- `blk(c) ≤ ⌊F/c⌋` for `c ≥ 1`. -/
 theorem block_upper {K c F : PTm n} (hc : Γ ⊢[PRAAx] c ≐ succ (pred c)) :
@@ -102,7 +102,7 @@ theorem block_upper {K c F : PTm n} (hc : Γ ⊢[PRAAx] c ≐ succ (pred c)) :
 /-- A term of the block is at least `⌊F/(K(c + 1))⌋`. -/
 theorem blk_point_lower {i K c F u : PTm n} (hi : Γ ⊢[PRAAx] lt i K) (hu : Γ ⊢[PRAAx] quo F (K * succ c) ≐ u) :
     Γ ⊢[PRAAx] le u (inst2 (offB hB) i (pairT (K * c) F)) := by
-  refine le_congr hu (inst2_blk i K c F).eqSymm (quo_anti (congrSucc (pred_succ _).eqSymm) ?_)
+  refine le_congr hu (inst2_blk i K c F).eqSymm (quo_anti (Common.succ_pos _) ?_)
   ipra_le sl hi
 
 /-- `⌊F/(c + 1)⌋ ≤ blk(c)` when `F = K(c + 1) u`, `K ≥ 1`. -/
@@ -113,7 +113,7 @@ theorem block_lower {K c F u : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) (
     ipra_ring
   have hu : Γ ⊢[PRAAx] quo F (K * succ c) ≐ u := quo_mul hd hF
   have hq : Γ ⊢[PRAAx] quo F (succ c) ≐ K * u := by
-    refine quo_mul (congrSucc (pred_succ _).eqSymm) (hF.eqTrans ?_)
+    refine quo_mul (Common.succ_pos _) (hF.eqTrans ?_)
     ipra_ring
   refine le_congr hq.eqSymm (.eqRefl _) (const_le_sum (offB hB) (.allI (.impI ?_)))
   rw [show Syn.shift (pairT (K * c) F) = pairT (Syn.shift K * Syn.shift c) (Syn.shift F) by simp [Syn.shift]]
@@ -236,7 +236,7 @@ def refineFormula : Fm PTm 4 :=
 
 /-- The nesting of the rational logarithm intervals, as a closed sentence of iPRA. -/
 theorem refine_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4 refineFormula :=
-  closeUniv 4 (.impI (log_refine (congrSucc (pred_succ _).eqSymm) Prf.hyp0))
+  closeUniv 4 (.impI (log_refine (Common.succ_pos _) Prf.hyp0))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.LogRefinement
 

@@ -85,7 +85,7 @@ theorem safeEntry_present (L i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length L)) : �
   (congrMul (AnalyticNumberTheory.Totatives.sg_lt hi) (.eqRefl _)).eqTrans (one_mul _)
 theorem safeEntry_absent (L i : PTm n) (hi : Γ ⊢[PRAAx] le (length L) i) : Γ ⊢[PRAAx]
     safeEntry L i ≐ zero :=
-  (congrMul (AnalyticNumberTheory.Totatives.sg_le hi) (.eqRefl _)).eqTrans (zero_mul _)
+  mul_eq_zero_of_left (AnalyticNumberTheory.Totatives.sg_le hi)
 
 theorem fraction_represents (p q : PTm n) (hq : Γ ⊢[PRAAx] le one q) : Γ ⊢[PRAAx]
     represents (fraction p q) (ZT.ofNat p) q :=

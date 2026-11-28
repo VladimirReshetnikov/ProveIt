@@ -207,7 +207,7 @@ theorem col_eq {r Z s p : PTm n} (hrZ : Γ ⊢[PRAAx] lt r (succ Z)) (hs : Γ �
     have hN := (kN.wk (ψ := r ≐ zero)).eqTrans (zero_mul_l (zero_mul_l s0 _) _)
     have hD : ((r ≐ zero) :: Γ) ⊢[PRAAx]
         eqb (fstT (pairT s p)) r * (sg r * inst2 y r (sndT (pairT s p))) ≐ zero :=
-      (congrMul (.eqRefl _) (zero_mul_l s0 _)).eqTrans (mul_zero _)
+      mul_eq_zero_of_right (zero_mul_l s0 _)
     exact hP.eqTrans ((congrAdd hD hN).eqTrans (add_zero zero)).eqSymm
   · have hr : ((r ≐ succ (pred r)) :: Γ) ⊢[PRAAx] r ≐ succ (pred r) := Prf.hyp0
     have hs' := hs.wk (ψ := r ≐ succ (pred r))

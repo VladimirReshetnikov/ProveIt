@@ -187,12 +187,12 @@ theorem term_twist {q b d h : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hd : Γ ⊢[
   · let C : List (Fm PTm n) := (eqb (gcd (pw (succ e) h) q) one ≐ zero) :: Γ
     have l : C ⊢[PRAAx] eqb (gcd (pw (succ e) h) q) one * Apre (mask a) (quo (quo N (pw d h)) (pw (succ e) h))
         (pairT (pairT q (res (pw (succ e) h) q (res (pw d h) q b))) y) ≐ zero :=
-      (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)
+      mul_eq_zero_of_left Prf.hyp0
     refine l.eqTrans (Prf.eqSymm ?_)
     refine .orE (eqb_cases (Γ := C) (gcd (pw (d * succ e) h) q) one) ?_ ?_
     · have z : ((eqb (gcd (pw (d * succ e) h) q) one ≐ zero) :: C) ⊢[PRAAx]
           eqb (gcd (pw (d * succ e) h) q) one ≐ zero := Prf.hyp0
-      exact (congrMul (.eqRefl _) ((congrMul z (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (mul_zero _)
+      exact (congrMul (.eqRefl _) (mul_eq_zero_of_left z)).eqTrans (mul_zero _)
     · let C' : List (Fm PTm n) := (eqb (gcd (pw (d * succ e) h) q) one ≐ one) :: C
       have g : C' ⊢[PRAAx] gcd (pw d h * pw (succ e) h) q ≐ one :=
         (congrGcd pm.wk.wk.eqSymm (.eqRefl _)).eqTrans (eq_of_eqb Prf.hyp0)
@@ -222,8 +222,8 @@ theorem term_zero {q b d h : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hd : Γ ⊢[P
     refine .orE (eqb_cases (Γ := C) (gcd (pw m h) q) one) ?_ ?_
     · let C' : List (Fm PTm n) := (eqb (gcd (pw m h) q) one ≐ zero) :: C
       have g0 : C' ⊢[PRAAx] inst2 (Gt a) m (Zp N h (Xp q b h y)) ≐ zero :=
-        (Gt_at a _ _ _ _ _ _).eqTrans ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _))
-      exact (congrMul (.eqRefl _) g0).eqTrans (mul_zero _)
+        (Gt_at a _ _ _ _ _ _).eqTrans (mul_eq_zero_of_left Prf.hyp0)
+      exact mul_eq_zero_of_right g0
     · let C' : List (Fm PTm n) := (eqb (gcd (pw m h) q) one ≐ one) :: C
       have g1 : C' ⊢[PRAAx] gcd (pw m h) q ≐ one := eq_of_eqb Prf.hyp0
       have pmh : C' ⊢[PRAAx] pw m h ≐ pw d h * pw (quo m d) h :=
@@ -256,7 +256,7 @@ theorem row_res_at {q b h d N y : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hb : Γ 
   · -- a nonunit row: both sides vanish
     let C : List (Fm PTm n) := (eqb (gcd (pw d h) q) one ≐ zero) :: Γ
     have l : C ⊢[PRAAx] eqb (gcd (pw d h) q) one * MB a (quo N (pw d h)) q (res (pw d h) q b) h y ≐ zero :=
-      (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)
+      mul_eq_zero_of_left Prf.hyp0
     refine l.eqTrans (sum_zero_of_all _ _ (.allI ?_) _).eqSymm
     rw [shP, inst2_dmBg]
     let Λ : List (Fm PTm (n + 1)) := C.map Fm.shift

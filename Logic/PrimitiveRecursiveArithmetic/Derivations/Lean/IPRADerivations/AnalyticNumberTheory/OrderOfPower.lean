@@ -53,8 +53,8 @@ theorem cancel_alg {k d K O u e q : PTm n} (eK : Γ ⊢[PRAAx] k ≐ d * K) (eO 
 theorem ord_pow {a M k : PTm n} (ha0 : Γ ⊢[PRAAx] a ≐ succ (pred a)) (ha : Γ ⊢[PRAAx] gcd a M ≐ one)
     (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) :
     Γ ⊢[PRAAx] ord (pw a k) M ≐ quo (ord a M) (gcd k (ord a M)) := by
-  have hO : Γ ⊢[PRAAx] ord a M ≐ succ (pred (ord a M)) := congrSucc (pred_succ _).eqSymm
-  have hE : Γ ⊢[PRAAx] ord (pw a k) M ≐ succ (pred (ord (pw a k) M)) := congrSucc (pred_succ _).eqSymm
+  have hO : Γ ⊢[PRAAx] ord a M ≐ succ (pred (ord a M)) := Common.succ_pos _
+  have hE : Γ ⊢[PRAAx] ord (pw a k) M ≐ succ (pred (ord (pw a k) M)) := Common.succ_pos _
   have hd := gcd_pos (B := ord a M) hk
   have hdd := gcd_dvd' (b := ord a M) hk
   have eK := eq_of_dvd' hd (Prf.andE₁ hdd)

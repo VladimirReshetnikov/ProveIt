@@ -74,7 +74,7 @@ theorem U_zero (K F : PTm n) : Γ ⊢[PRAAx] U zero K F ≐ zero :=
 
 theorem ab_zero (K F : PTm n) : Γ ⊢[PRAAx] Ab a zero K F := by
   ipra_lc natEq (sum_succ' (auB a) zero (pairT K F)) + natEq (sum_zero (auB a) (pairT K F)) +
-    natEq ((auB_at (Γ := Γ) a zero K F).eqTrans ((congrMul (.eqRefl _) (U_zero K F)).eqTrans (mul_zero _))) +
+    natEq ((auB_at (Γ := Γ) a zero K F).eqTrans (mul_eq_zero_of_right (U_zero K F))) +
     natEq (sum_zero (adB a) (pairT K F)) - 𝔞 (ap2 (sumF a) (succ zero) (pairT K F)) * natEq (U_zero K F)
 
 theorem ab_step {N K F : PTm n} (h0 : Γ ⊢[PRAAx] inst2 a zero (pairT K F) ≐ zero) (ih : Γ ⊢[PRAAx] Ab a N K F) :

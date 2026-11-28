@@ -42,18 +42,18 @@ theorem act_facts {p q α γ β : PTm n} (h : Γ ⊢[PRAAx] sg (actv p q α γ �
   refine .orE (sg_bit (Γ := Γ) (monus (p * β) (q * α))) ?_ ?_
   · refine absurd_one_zero' ((monus_zero _).eqSymm.eqTrans ((congrMonus (.eqRefl _) ?_).eqSymm.eqTrans hp.wk))
     exact (congrMul (congrMul Prf.hyp0 (.eqRefl _)) (.eqRefl _)).eqTrans
-      ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _))
+      (mul_eq_zero_of_left (zero_mul _))
   · let Δ : List (Fm PTm n) := (sg (monus (p * β) (q * α)) ≐ one) :: Γ
     have s1 : Δ ⊢[PRAAx] sg (monus (p * β) (q * α)) ≐ one := Prf.hyp0
     refine .orE (sg_bit (Γ := Δ) (monus (q * γ) (p * β))) ?_ ?_
     · refine absurd_one_zero' ((monus_zero _).eqSymm.eqTrans ((congrMonus (.eqRefl _) ?_).eqSymm.eqTrans hp.wk.wk))
       exact (congrMul (congrMul (.eqRefl _) Prf.hyp0) (.eqRefl _)).eqTrans
-        ((congrMul (mul_zero _) (.eqRefl _)).eqTrans (zero_mul _))
+        (mul_eq_zero_of_left (mul_zero _))
     · let Δ' : List (Fm PTm n) := (sg (monus (q * γ) (p * β)) ≐ one) :: Δ
       have s2 : Δ' ⊢[PRAAx] sg (monus (q * γ) (p * β)) ≐ one := Prf.hyp0
       refine .orE (eqb01' (Γ := Δ') (gcd p q) one) ?_ ?_
       · refine absurd_one_zero' ((monus_zero _).eqSymm.eqTrans ((congrMonus (.eqRefl _) ?_).eqSymm.eqTrans hp.wk.wk.wk))
-        exact (congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)
+        exact mul_eq_zero_of_right Prf.hyp0
       · have e3 : ((eqb (gcd p q) one ≐ one) :: Δ') ⊢[PRAAx] gcd p q ≐ one := eq_of_eqb Prf.hyp0
         exact .andI (lt_of_monus_pos (pos_of_sg_one s1.wk.wk)) (.andI (lt_of_monus_pos (pos_of_sg_one s2.wk)) e3)
 

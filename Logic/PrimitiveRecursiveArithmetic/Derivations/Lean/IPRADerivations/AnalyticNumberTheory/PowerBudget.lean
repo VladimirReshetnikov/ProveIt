@@ -160,7 +160,7 @@ theorem mask_budget {N y X : PTm n} (hu : Γ ⊢[PRAAx] BudgetBelow u N y X) :
     have e : Θ ⊢[PRAAx] inst2 (maskB u) (var 0) (pairT (Syn.shift N) (Syn.shift y)) ≐ zero :=
       hm.wk.eqTrans ((congrMul (.eqRefl _) ((congrSg hle).eqTrans sg_zero)).eqTrans (mul_zero _))
     have z : Θ ⊢[PRAAx] succ (var 0) * inst2 (maskB u) (var 0) (pairT (Syn.shift N) (Syn.shift y)) ≐ zero :=
-      (congrMul (.eqRefl _) e).eqTrans (mul_zero _)
+      mul_eq_zero_of_right e
     exact le_congr z.eqSymm (.eqRefl _) (by ipra_le 𝔞 (Syn.shift X))
 
 /-- `Σ_{i<N} u(i, y) ≤ (e+1) X` when `(i+1) u(i, y) ≤ X` for `i < N` and `N ≤ 2^e`. -/

@@ -131,7 +131,7 @@ theorem rem_pos {p a P i : PTm n} (e2 : Γ ⊢[PRAAx] p ≐ two * P + one) (hc :
   have d1 : ((rem (succ i * a) p ≐ zero) :: Γ) ⊢[PRAAx] dvd p (a * succ i) :=
     (congrAp2 remF (mul_comm _ _) (.eqRefl _)).eqTrans Prf.hyp0
   have d2 := gauss hp1.wk hc.wk d1
-  have l := dvd_le' hp1.wk d2 (congrSucc (pred_succ _).eqSymm)
+  have l := dvd_le' hp1.wk d2 (Common.succ_pos _)
   exact no_small _ e2.wk (le_trans l hi.wk)
 
 /-- `i + 1 < p` for `i < P`, `p = 2P + 1`. -/

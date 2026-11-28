@@ -147,13 +147,13 @@ theorem T_ne_of {c n a : PTm k} (hV : Γ ⊢[PRAAx] neg (inst2 W.V c (succ n) �
 theorem T_ne_V {c n a : PTm k} (h : Γ ⊢[PRAAx] neg (inst2 W.T c (pairT n a) ≐ zero)) :
     Γ ⊢[PRAAx] neg (inst2 W.V c (succ n) ≐ zero) := by
   refine .impI (.impE h.wk ?_)
-  exact (T_at W c n a).eqTrans ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _))
+  exact (T_at W c n a).eqTrans (mul_eq_zero_of_left Prf.hyp0)
 
 /-- A candidate passing the test has `p(c, n) = a`. -/
 theorem T_ne_p {c n a : PTm k} (h : Γ ⊢[PRAAx] neg (inst2 W.T c (pairT n a) ≐ zero)) :
     Γ ⊢[PRAAx] inst2 W.p c n ≐ a := by
   refine eq_of_eqb_ne (.impI (.impE h.wk ?_))
-  exact (T_at W c n a).eqTrans ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))
+  exact (T_at W c n a).eqTrans (mul_eq_zero_of_right Prf.hyp0)
 
 /-- The lifting contract from the conjunction form of the packet:
 `∃ c < b(n + 1). (V(c, n + 1) ≠ 0 ∧ p(c, n) = a)`. -/

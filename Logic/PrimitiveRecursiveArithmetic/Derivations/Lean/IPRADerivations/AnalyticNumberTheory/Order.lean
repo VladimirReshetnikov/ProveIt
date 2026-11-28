@@ -106,7 +106,7 @@ theorem phi_pos : Γ ⊢[PRAAx] phi N ≐ succ (pred (phi N)) := by
   · have h2 : ((pred N ≐ succ (pred (pred N))) :: Γ) ⊢[PRAAx] lt one N :=
       le_of_eq_add (d := pred (pred N)) (hN.wk.eqTrans ((congrSucc Prf.hyp0).eqTrans
         (by ipra_ring)))
-    exact phi_pos_of h2 (gcd_eq_one_of_dvd (gcd_pos (congrSucc (pred_succ _).eqSymm)) (.orI₁ (.eqRefl _)))
+    exact phi_pos_of h2 (gcd_eq_one_of_dvd (gcd_pos (Common.succ_pos _)) (.orI₁ (.eqRefl _)))
 
 include ha
 

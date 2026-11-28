@@ -73,7 +73,7 @@ theorem shift_LD (P : PTm n) : Syn.shift (LD P) = LD (Syn.shift P) := by simp [S
 /-! ## The exponent `e(q)` -/
 
 theorem e_zero_high {i P : PTm n} (h : Γ ⊢[PRAAx] lt P i) : Γ ⊢[PRAAx] eL i P ≐ zero := by
-  refine .orE (isP_01 i) ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)) ?_
+  refine .orE (isP_01 i) (mul_eq_zero_of_left Prf.hyp0) ?_
   exact (congrMul Prf.hyp0 (e_high (prime_of_isP Prf.hyp0) h.wk)).eqTrans (mul_zero _)
 
 theorem e_low' {i P : PTm n} (h : Γ ⊢[PRAAx] le i P) : Γ ⊢[PRAAx] eL i P ≐ isP i := by
@@ -84,7 +84,7 @@ theorem e_low' {i P : PTm n} (h : Γ ⊢[PRAAx] le i P) : Γ ⊢[PRAAx] eL i P �
 theorem u2_le {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) (i : PTm n) :
     Γ ⊢[PRAAx] le (eL i P * quo (LD P) (ex i P)) (LD P) := by
   refine .orE (lt_or_le P i) ?_ ?_
-  · exact le_congr ((congrMul (e_zero_high Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)).eqSymm (.eqRefl _) (zero_le _)
+  · exact le_congr (mul_eq_zero_of_left (e_zero_high Prf.hyp0)).eqSymm (.eqRefl _) (zero_le _)
   · exact le_congr (congrMul (e_low' Prf.hyp0).eqSymm (.eqRefl _)) (.eqRefl _) (u_le hP.wk i)
 
 /-! ## The sum -/
@@ -101,7 +101,7 @@ theorem sum_tail {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) :
   refine MobiusBounds.sum_ext u2B (B := P) ?_ ((succ_monus_succ _ _).eqTrans (le_lcmu hP))
   intro Δ a _ h
   rw [inst2_u2]
-  exact (congrMul (e_zero_high h) (.eqRefl _)).eqTrans (zero_mul _)
+  exact mul_eq_zero_of_left (e_zero_high h)
 
 theorem sum_low (P : PTm n) : Γ ⊢[PRAAx] le (U2 (succ P) P) (U (succ P) P) := by
   refine sum_le_params u2B uB P P (succ P) (.allI (.impI ?_))
@@ -179,9 +179,9 @@ theorem val_zero_high {i P : PTm n} (hi : Γ ⊢[PRAAx] prime i) (hPi : Γ ⊢[P
 theorem v_point (i P : PTm n) :
     Γ ⊢[PRAAx] pw (pw i (val i (lcmu P))) (eL i P) ≐ pw i (isP i * val i (lcmu P)) := by
   refine .orE (isP_01 i) ?_ ?_
-  · have e0 : ((isP i ≐ zero) :: Γ) ⊢[PRAAx] eL i P ≐ zero := (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)
+  · have e0 : ((isP i ≐ zero) :: Γ) ⊢[PRAAx] eL i P ≐ zero := mul_eq_zero_of_left Prf.hyp0
     exact ((congrAp2 powF e0 (.eqRefl _)).eqTrans (pw_zero _)).eqTrans
-      ((congrAp2 powF ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans (pw_zero _)).eqSymm
+      ((congrAp2 powF (mul_eq_zero_of_left Prf.hyp0) (.eqRefl _)).eqTrans (pw_zero _)).eqSymm
   · let C : List (Fm PTm n) := (isP i ≐ one) :: Γ
     have hi : C ⊢[PRAAx] prime i := prime_of_isP Prf.hyp0
     have r1 : C ⊢[PRAAx] isP i * val i (lcmu P) ≐ val i (lcmu P) := (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _)
@@ -215,7 +215,7 @@ theorem phi_pos (N : PTm n) : Γ ⊢[PRAAx] PP F₂ N ≐ succ (pred (PP F₂ N)
   rw [EulerProduct.inst2_pB, inst2_F2, inst2_e]
   let Δ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift
   refine .orE (isP_01 (var 0)) ?_ ?_
-  · exact pos_of_eq_succ (c := zero) ((congrAp2 powF ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _))
+  · exact pos_of_eq_succ (c := zero) ((congrAp2 powF (mul_eq_zero_of_left Prf.hyp0)
       (.eqRefl _)).eqTrans (pw_zero _))
   · let C : List (Fm PTm (n + 1)) := (isP (var 0) ≐ one) :: Δ
     have h2 : C ⊢[PRAAx] le two (var 0) := prime_two (prime_of_isP Prf.hyp0)

@@ -280,7 +280,7 @@ theorem Red_congr {m m' d d' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m') (hd : Γ ⊢
 theorem start_reduced (hA : Γ ⊢[PRAAx] lt (a * a) D) (hB : Γ ⊢[PRAAx] lt D (succ a * succ a)) :
     Γ ⊢[PRAAx] Red D a (mS a zero one) (dS D a zero one) ⋏
       ((one * cD a zero one ≐ mS a zero one + zero) ⋏ (D ≐ mS a zero one * mS a zero one + one * dS D a zero one)) := by
-  have one_pos : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := congrSucc (pred_succ _).eqSymm
+  have one_pos : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
   have hc : Γ ⊢[PRAAx] cD a zero one ≐ a :=
     quo_of_eq one_pos (by ipra_ring)
   have hm : Γ ⊢[PRAAx] mS a zero one ≐ a :=

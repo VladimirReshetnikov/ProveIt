@@ -201,7 +201,7 @@ theorem i_step {N x K L : PTm n} (h : Γ ⊢[PRAAx] Hy (succ N) x K L) (ih : Γ 
   have hK := Prf.andE₁ (Prf.andE₂ h)
   have hx4 := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ h))
   have hL := Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h))
-  have dpos : Γ ⊢[PRAAx] succ N ≐ succ (pred (succ N)) := congrSucc (pred_succ _).eqSymm
+  have dpos : Γ ⊢[PRAAx] succ N ≐ succ (pred (succ N)) := Common.succ_pos _
   have hm := quo_pos dpos hd
   have hmx := quo_le_self (Γ := Γ) N x
   have H : Hyp (pred (quo x (succ N))) K L x Γ := ⟨hK, le_congr hm (.eqRefl _) hmx, hx4, hL⟩

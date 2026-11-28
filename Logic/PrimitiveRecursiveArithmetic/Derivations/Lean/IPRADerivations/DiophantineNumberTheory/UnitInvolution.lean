@@ -71,7 +71,7 @@ theorem T_pos {p a x : PTm n} (hq : Γ ⊢[PRAAx] le two p) (hc : Γ ⊢[PRAAx] 
   refine .orE (zero_or_succ (res x p a)) ?_ Prf.hyp0
   have s : ((res x p a ≐ zero) :: Γ) ⊢[PRAAx] rem (x * res x p a) p ≐ rem a p := res_spec hq.wk hu.wk
   have z : ((res x p a ≐ zero) :: Γ) ⊢[PRAAx] rem a p ≐ zero :=
-    s.eqSymm.eqTrans ((congrAp2 remF ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)) (.eqRefl _)).eqTrans
+    s.eqSymm.eqTrans ((congrAp2 remF (mul_eq_zero_of_right Prf.hyp0) (.eqRefl _)).eqTrans
       (rem_zero _))
   have d : ((res x p a ≐ zero) :: Γ) ⊢[PRAAx] dvd p (a * one) :=
     (congrAp2 remF (mul_one_r a) (.eqRefl _)).eqTrans z
@@ -114,7 +114,7 @@ include hp
 
 /-- `i + 1` is a unit for `i < p − 1`. -/
 theorem unit_idx {i : PTm n} (hi : Γ ⊢[PRAAx] lt i (pred p)) : Γ ⊢[PRAAx] gcd (succ i) p ≐ one :=
-  unit_of_lt hp (congrSucc (pred_succ _).eqSymm) (succ_lt_of (p_pos (prime_two hp)) hi)
+  unit_of_lt hp (Common.succ_pos _) (succ_lt_of (p_pos (prime_two hp)) hi)
 
 include hc ha
 

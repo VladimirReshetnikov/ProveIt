@@ -56,9 +56,9 @@ theorem key {q N : PTm k} (hN : Γ ⊢[PRAAx] le (num 6 * (q + num 243)) N) :
   have hq := lt_pw h2 q
   have hq' : Γ ⊢[PRAAx] le (succ q) (pw (num 2) q) := hq
   have h4 : Γ ⊢[PRAAx] (num 4 : PTm k) ≐ succ (pred (num 4)) :=
-    show Γ ⊢[PRAAx] succ (num 3) ≐ succ (pred (succ (num 3))) from congrSucc (pred_succ _).eqSymm
+    show Γ ⊢[PRAAx] succ (num 3) ≐ succ (pred (succ (num 3))) from Common.succ_pos _
   have h7 : Γ ⊢[PRAAx] (num 7 : PTm k) ≐ succ (pred (num 7)) :=
-    show Γ ⊢[PRAAx] succ (num 6) ≐ succ (pred (succ (num 6))) from congrSucc (pred_succ _).eqSymm
+    show Γ ⊢[PRAAx] succ (num 6) ≐ succ (pred (succ (num 6))) from Common.succ_pos _
   have pp := pos_mul (pw_pos' h4 N) (pw_pos' h7 N)
   have hpos : Γ ⊢[PRAAx] le one (pw (num 4) N * pw (num 7) N) :=
     le_congr (.eqRefl _) pp.eqSymm (by ipra_le 𝔞 (pred (pw (num 4) N * pw (num 7) N)))
@@ -84,7 +84,7 @@ theorem index (q : PTm k) :
   have p1 := natEq (pw_succ (Γ := Γ) (num 42) (succ q))
   have p2 := natEq (pw_succ (Γ := Γ) (num 42) q)
   have h42 : Γ ⊢[PRAAx] (num 42 : PTm k) ≐ succ (pred (num 42)) :=
-    show Γ ⊢[PRAAx] succ (num 41) ≐ succ (pred (succ (num 41))) from congrSucc (pred_succ _).eqSymm
+    show Γ ⊢[PRAAx] succ (num 41) ≐ succ (pred (succ (num 41))) from Common.succ_pos _
   have p0 := natEq (pw_pos' h42 q)
   have h2 : Γ ⊢[PRAAx] le two (num 42) := le_of_eq_add (d := num 40) (by ipra_ring)
   have hl : Γ ⊢[PRAAx] le (succ (succ q)) (pw (num 42) (succ q)) := lt_pw h2 (succ q)

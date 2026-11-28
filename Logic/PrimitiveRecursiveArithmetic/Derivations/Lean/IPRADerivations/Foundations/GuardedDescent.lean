@@ -68,7 +68,7 @@ theorem gstep_pos {s : PTm k} (hp : Γ ⊢[PRAAx] lt zero (app1 h s)) :
     Γ ⊢[PRAAx] app1 (gstep T h) s ≐ app1 T s := by
   have hb : Γ ⊢[PRAAx] app1 (zeroH h) s ≐ zero := by rw [app1_zeroH]; exact eqb_zero_of_gt hp
   rw [gstep, app1_branchStep, app1_var0]
-  exact (congrAdd ((congrMul hb (.eqRefl _)).eqTrans (zero_mul _))
+  exact (congrAdd (mul_eq_zero_of_left hb)
     ((congrMul ((congrMonus (.eqRefl _) hb).eqTrans (monus_zero one)) (.eqRefl _)).eqTrans
       (one_mul _))).eqTrans (zero_add _)
 

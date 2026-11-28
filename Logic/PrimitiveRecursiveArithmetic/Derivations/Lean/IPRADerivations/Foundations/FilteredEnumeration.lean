@@ -146,7 +146,7 @@ theorem kept_of_tB {x r p : PTm k} (h : Γ ⊢[PRAAx] neg (inst2 (tB K) x (pairT
 theorem rank_of_tB {x r p : PTm k} (h : Γ ⊢[PRAAx] neg (inst2 (tB K) x (pairT r p) ≐ zero)) :
     Γ ⊢[PRAAx] rank K x p ≐ r := by
   refine eq_of_eqb_ne (.impI (.impE h.wk ?_))
-  exact (tB_at K x r p).eqTrans ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))
+  exact (tB_at K x r p).eqTrans (mul_eq_zero_of_right Prf.hyp0)
 
 /-- One step of the existence of the `r`-th retained element. -/
 theorem ex_step {P r p : PTm k}

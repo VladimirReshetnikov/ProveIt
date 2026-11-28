@@ -236,13 +236,13 @@ theorem width {N k : PTm n} (hN : Γ ⊢[PRAAx] le (num 4) N) :
     ((congrMul (Ev_congr _ _ eke).eqSymm (.eqRefl _)).eqTrans ((congrMul e2 (.eqRefl _)).eqTrans (one_mul _)).eqSymm)
   have eLd : Γ ⊢[PRAAx] Ed (succ (Kq N k)) (gD N k) * LLd N k ≐ Ld N k :=
     ((congrMul (Ed_congr _ eke).eqSymm (.eqRefl _)).eqTrans
-      ((congrAdd ((congrMul e2 (.eqRefl _)).eqTrans (one_mul _)) ((congrMul e1 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
+      ((congrAdd ((congrMul e2 (.eqRefl _)).eqTrans (one_mul _)) (mul_eq_zero_of_left e1)).eqTrans
         (add_zero _)).eqSymm)
   have eUp : Γ ⊢[PRAAx] Tn (succ (Kq N k)) (gHn N k) (gHd N k) * UHn N k ≐ Uup N k :=
     ((congrMul (Tn_congr _ _ eke).eqSymm (.eqRefl _)).eqTrans ((congrMul f2 (.eqRefl _)).eqTrans (one_mul _)).eqSymm)
   have eUd : Γ ⊢[PRAAx] Td (succ (Kq N k)) (gHd N k) * UHd N k ≐ Uud N k :=
     ((congrMul (Td_congr _ eke).eqSymm (.eqRefl _)).eqTrans
-      ((congrAdd ((congrMul f2 (.eqRefl _)).eqTrans (one_mul _)) ((congrMul f1 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
+      ((congrAdd ((congrMul f2 (.eqRefl _)).eqTrans (one_mul _)) (mul_eq_zero_of_left f1)).eqTrans
         (add_zero _)).eqSymm)
   exact le_congr ((congrMul (congrMul (.eqRefl _) eUp) eLd).eqTrans (assoc3 _ _ _))
     (congrAdd ((congrMul (congrMul (.eqRefl _) eLp) eUd).eqTrans (assoc3 _ _ _)) (congrMul eUd eLd)) fin

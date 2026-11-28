@@ -45,7 +45,7 @@ theorem tr_succ (i N : PTm n) : Γ ⊢[PRAAx] trT (succ i) N ≐ stepT (trT i N)
 
 alias lpf_two := Valuation.two_le_lpf
 
-theorem lpf_pos (x : PTm n) : Γ ⊢[PRAAx] lpf x ≐ succ (pred (lpf x)) := congrSucc (pred_succ _).eqSymm
+theorem lpf_pos (x : PTm n) : Γ ⊢[PRAAx] lpf x ≐ succ (pred (lpf x)) := Common.succ_pos _
 
 theorem step_big {x : PTm n} (hx : Γ ⊢[PRAAx] le two x) :
     Γ ⊢[PRAAx] (stepT x ≐ quo x (lpf x)) ⋏ (x ≐ lpf x * quo x (lpf x)) := by

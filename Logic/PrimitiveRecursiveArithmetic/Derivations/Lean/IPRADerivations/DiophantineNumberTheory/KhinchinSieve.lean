@@ -108,7 +108,7 @@ theorem sg_scale {d x y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
       (congrMonus hdx (.eqRefl _)).eqTrans (add_monus' _ _)
     refine (sg_congr m1).eqTrans ?_
     refine .orE (zero_or_succ (monus x y)) ?_ ?_
-    · exact (sg_congr ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))).eqTrans
+    · exact (sg_congr (mul_eq_zero_of_right Prf.hyp0)).eqTrans
         (sg_congr Prf.hyp0).eqSymm
     · have e2 : ((monus x y ≐ succ (pred (monus x y))) :: Δ) ⊢[PRAAx] d * monus x y ≐
           succ (pred d + pred (monus x y) * succ (pred d)) := by

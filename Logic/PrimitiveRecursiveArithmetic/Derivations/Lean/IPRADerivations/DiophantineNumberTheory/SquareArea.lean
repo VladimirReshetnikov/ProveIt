@@ -399,7 +399,7 @@ theorem square_area : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4 squareAreaFormula
   have ht : ([(succ (var 0) * succ (var 0) + succ (var 1) * succ (var 1) ≐ var 2 * var 2) ⋏
       (succ (var 0) * succ (var 1) ≐ two * (succ (var 3) * succ (var 3)))] : List (Fm PTm 4)) ⊢[PRAAx]
       tri (succ (var 0)) (succ (var 1)) (var 2) (succ (var 3)) :=
-    mk_tri (congrSucc (pred_succ _).eqSymm) (congrSucc (pred_succ _).eqSymm) (congrSucc (pred_succ _).eqSymm)
+    mk_tri (Common.succ_pos _) (Common.succ_pos _) (Common.succ_pos _)
       (Prf.andE₁ Prf.hyp0) (Prf.andE₂ Prf.hyp0)
   have d := inst (Γ := [(succ (var 0) * succ (var 0) + succ (var 1) * succ (var 1) ≐ var 2 * var 2) ⋏
       (succ (var 0) * succ (var 1) ≐ two * (succ (var 3) * succ (var 3)))])

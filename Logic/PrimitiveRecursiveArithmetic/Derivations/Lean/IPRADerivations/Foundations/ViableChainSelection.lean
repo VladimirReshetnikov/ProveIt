@@ -92,7 +92,7 @@ theorem rawChain_bound (I : Instance) (p : PTm n) (h : Γ ⊢[PRAAx] flag I p �
 theorem payload_success (I : Instance) (p : PTm n) (h : Γ ⊢[PRAAx] flag I p ≐ one) :
     Γ ⊢[PRAAx] payload I p ≐ rawChain I p := (congrMul h (.eqRefl _)).eqTrans (one_mul _)
 theorem payload_failure (I : Instance) (p : PTm n) (h : Γ ⊢[PRAAx] flag I p ≐ zero) :
-    Γ ⊢[PRAAx] payload I p ≐ zero := (congrMul h (.eqRefl _)).eqTrans (zero_mul _)
+    Γ ⊢[PRAAx] payload I p ≐ zero := mul_eq_zero_of_left h
 theorem output_success (I : Instance) (p : PTm n) (h : Γ ⊢[PRAAx] flag I p ≐ one) :
     Γ ⊢[PRAAx] output I p ≐ pairT one (rawChain I p) := congrPairT h (payload_success I p h)
 theorem output_failure (I : Instance) (p : PTm n) (h : Γ ⊢[PRAAx] flag I p ≐ zero) :

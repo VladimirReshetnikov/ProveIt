@@ -76,7 +76,7 @@ theorem off_diag {p q P i j : PTm n} (φ : Fm PTm n) (e2 : Γ ⊢[PRAAx] p ≐ t
     pos_of_eq_succ (c := two * P) (e2.eqTrans (by ipra_ring))
   have d1 : Γ ⊢[PRAAx] dvd p (q * succ i) := dvd_of_eq' hp1 ((mul_comm _ _).eqTrans h.eqSymm)
   have d2 : Γ ⊢[PRAAx] dvd p (succ i) := gauss hp1 hc d1
-  have l : Γ ⊢[PRAAx] le p (succ i) := dvd_le' hp1 d2 (congrSucc (pred_succ _).eqSymm)
+  have l : Γ ⊢[PRAAx] le p (succ i) := dvd_le' hp1 d2 (Common.succ_pos _)
   exact no_small φ e2 (le_trans l hi)
 
 /-! ## The two indicators -/

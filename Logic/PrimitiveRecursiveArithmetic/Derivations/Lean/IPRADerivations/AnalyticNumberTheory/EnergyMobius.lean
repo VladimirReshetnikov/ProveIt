@@ -153,7 +153,7 @@ theorem col_cancel {i Z : PTm n} (hi : Γ ⊢[PRAAx] lt i (fstT Z)) :
   have g0 : ∀ s : Bool, Γ ⊢[PRAAx] inst2 (GS s) zero (pairT (succ (fstT Z)) (succ i)) ≐ zero := by
     intro s; rw [inst2_GS]; exact zero_mul_l (zero_mul_l sg_zero _) _
   have z1 := natEq (g0 true); have z2 := natEq (g0 false)
-  have hk : Γ ⊢[PRAAx] succ i ≐ succ (pred (succ i)) := congrSucc (pred_succ _).eqSymm
+  have hk : Γ ⊢[PRAAx] succ i ≐ succ (pred (succ i)) := Common.succ_pos _
   have hle : Γ ⊢[PRAAx] le (succ (succ i)) (succ (fstT Z)) := (succ_monus_succ _ _).eqTrans hi
   have cg : Γ ⊢[PRAAx] ap2 (sumF (GS true)) (succ (fstT Z)) (pairT (succ (fstT Z)) (succ i)) ≐
       ap2 (sumF (GS false)) (succ (fstT Z)) (pairT (succ (fstT Z)) (succ i)) + eqb (succ i) one :=
@@ -181,7 +181,7 @@ theorem dl_sum {Z : PTm n} (hN : Γ ⊢[PRAAx] fstT Z ≐ succ (pred (fstT Z))) 
     have ne : (lt (var 0) (Syn.shift (pred (fstT Z))) :: Γ.map Fm.shift) ⊢[PRAAx]
         neg (succ (succ (var 0)) ≐ one) :=
       .impI (succ_ne_zero' _ ((pred_succ _).eqSymm.eqTrans ((congrPred Prf.hyp0).eqTrans (pred_succ _))))
-    exact (congrMul (.eqRefl _) (eqb_of_ne ne)).eqTrans (mul_zero _)
+    exact mul_eq_zero_of_right (eqb_of_ne ne)
   rw [inst2_dl]
   have e0 : Γ ⊢[PRAAx] inst2 g zero (sndT (pairT (fstT Z) Z)) * eqb (succ zero) one ≐ inst2 g zero Z :=
     (congrMul (congrInst2 g (.eqRefl _) (snd_pair _ _)) (eqb_of_eq (.eqRefl _))).eqTrans (by ipra_ring)
@@ -228,7 +228,7 @@ theorem inst2_gM (Ms : PTm 2) (i Z : PTm n) : inst2 (gM Ms) i Z =
   rw [h1, h2]
 
 theorem quo_one (z : PTm n) : Γ ⊢[PRAAx] quo z (succ zero) ≐ z :=
-  quo_eq (q := z) (r := zero) (congrSucc (pred_succ _).eqSymm) (by ipra_ring) (le_refl _)
+  quo_eq (q := z) (r := zero) (Common.succ_pos _) (by ipra_ring) (le_refl _)
 
 /-- `g^±(0) = N! M^±(N, x)`. -/
 theorem gM_zero (Ms : PTm 2) (N x : PTm n) :

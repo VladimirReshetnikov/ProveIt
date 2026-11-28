@@ -104,7 +104,7 @@ theorem dp_step (d N : PTm n) :
 
 /-- `⌊N/(N+1)⌋ = 0`. -/
 theorem quo_lt_self (N : PTm n) : Γ ⊢[PRAAx] quo N (succ N) ≐ zero :=
-  quo_eq (congrSucc (pred_succ _).eqSymm) (r := N) (by ipra_ring) (monus_self _ |>.eqTrans (.eqRefl _))
+  quo_eq (Common.succ_pos _) (r := N) (by ipra_ring) (monus_self _ |>.eqTrans (.eqRefl _))
 
 /-- `D(N + 1) = D(N) + ∑_{d ≤ N+1} inc(d, N)`. -/
 theorem D_step (N : PTm n) :
@@ -237,7 +237,7 @@ theorem sp_step {N : PTm n}
     (ih : Γ ⊢[PRAAx] ap2 (sumF DPB) (succ N) N + sg N ≐ ap2 (sumF DNB) (succ N) N + two * ap2 (sumF PhiB) (succ N) zero) :
     Γ ⊢[PRAAx] ap2 (sumF DPB) (succ (succ N)) (succ N) + sg (succ N) ≐
       ap2 (sumF DNB) (succ (succ N)) (succ N) + two * ap2 (sumF PhiB) (succ (succ N)) zero := by
-  have hM : Γ ⊢[PRAAx] succ N ≐ succ (pred (succ N)) := congrSucc (pred_succ _).eqSymm
+  have hM : Γ ⊢[PRAAx] succ N ≐ succ (pred (succ N)) := Common.succ_pos _
   have ds := D_step (Γ := Γ) N
   have is := inc_sum (Γ := Γ) N
   have ph := sum_succ' (Γ := Γ) PhiB (succ N) zero

@@ -266,7 +266,7 @@ abbrev gY (n t : PTm k) : PTm k := ad (quo (gI n t) (succ (isqrt n))) (quo (gJ n
 theorem grid_squares {n t : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n))
     (hlo : Γ ⊢[PRAAx] lt (isqrt n * isqrt n) n) (hd : Γ ⊢[PRAAx] dvd n (t * t + one)) :
     Γ ⊢[PRAAx] gX n t * gX n t + gY n t * gY n t ≐ n := by
-  have Bpos : Γ ⊢[PRAAx] succ (isqrt n) ≐ succ (pred (succ (isqrt n))) := congrSucc (pred_succ _).eqSymm
+  have Bpos : Γ ⊢[PRAAx] succ (isqrt n) ≐ succ (pred (succ (isqrt n))) := Common.succ_pos _
   have hr : Γ ⊢[PRAAx] Permutation.rangeAll sgB n (pairT n t) := by
     refine .allI ?_
     rw [shift_pairT]

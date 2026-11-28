@@ -125,7 +125,7 @@ theorem pt_n (N y : PTm n) :
       have c0 : C ⊢[PRAAx] conv (lamF w) (lamF w) zero y ≐ zero :=
         (sum_succ' _ _ _).eqTrans ((congrAdd (sum_zero _ _) (cv_at _ _ _ _ _)).eqTrans
           ((congrAdd (.eqRefl _) (zero_mul_l (zero_mul_l sg_zero _) _)).eqTrans (add_zero _)))
-      exact (congrAdd ((congrMul (.eqRefl _) l0).eqTrans (mul_zero _)) c0).eqTrans (add_zero _)
+      exact (congrAdd (mul_eq_zero_of_right l0) c0).eqTrans (add_zero _)
     ipra_lc natEq (cz aPB) - natEq (cz aNB) - natEq g0
   · let C : List (Fm PTm n) := (N ≐ succ (pred N)) :: Γ
     have hN : C ⊢[PRAAx] fstT (pairT N y) ≐ succ (pred (fstT (pairT N y))) :=

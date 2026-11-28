@@ -21,7 +21,6 @@ open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_of_balanced_add rem_mul_r
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-! ## Congruence of the Pell powers in all arguments -/
 
@@ -162,6 +161,6 @@ abbrev pellModularFormula : Fm PTm 4 :=
             rem zero (succ (var 0)))))
 
 theorem pell_modular : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4 pellModularFormula :=
-  closeUniv 4 (.impI (pell_modular_at Prf.hyp0 (congrSucc (pred_succ _).eqSymm)))
+  closeUniv 4 (.impI (pell_modular_at Prf.hyp0 (Common.succ_pos _)))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.PellModular

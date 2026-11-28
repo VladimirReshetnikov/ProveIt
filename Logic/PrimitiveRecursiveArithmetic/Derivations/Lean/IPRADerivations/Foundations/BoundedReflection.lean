@@ -116,11 +116,11 @@ theorem all_step_lt {N x : PTm n} (ih : Γ ⊢[PRAAx] allB f N x ≐ eqb (mu f N
     (h : Γ ⊢[PRAAx] lt (mu f N x) N) : Γ ⊢[PRAAx] allB f (succ N) x ≐ eqb (mu f (succ N) x) (succ N) := by
   have e0 : Γ ⊢[PRAAx] eqb (mu f N x) N ≐ zero := eqb_zero_of_lt h
   have hμ : Γ ⊢[PRAAx] mu f (succ N) x ≐ mu f N x :=
-    (mu_succ N x).eqTrans ((congrAdd (.eqRefl _) ((congrMul e0 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
+    (mu_succ N x).eqTrans ((congrAdd (.eqRefl _) (mul_eq_zero_of_left e0)).eqTrans
       (add_zero _))
   have hlt : Γ ⊢[PRAAx] lt (mu f (succ N) x) (succ N) :=
     lt_congr hμ.eqSymm (.eqRefl _) (le_trans h (le_succ_self N))
-  exact (allB_succ f N x).eqTrans (((congrMul (ih.eqTrans e0) (.eqRefl _)).eqTrans (zero_mul _)).eqTrans
+  exact (allB_succ f N x).eqTrans ((mul_eq_zero_of_left (ih.eqTrans e0)).eqTrans
     (eqb_zero_of_lt hlt).eqSymm)
 
 theorem all_step_eq {N x : PTm n} (ih : Γ ⊢[PRAAx] allB f N x ≐ eqb (mu f N x) N)

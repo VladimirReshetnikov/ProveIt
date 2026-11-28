@@ -71,7 +71,7 @@ theorem code_lt {B a b : PTm k} (ha : Γ ⊢[PRAAx] lt a B) (hb : Γ ⊢[PRAAx] 
 
 /-- Any representation makes the bit `1`. -/
 theorem rep_intro {n a b : PTm k} (e : Γ ⊢[PRAAx] a * a + b * b ≐ n) : Γ ⊢[PRAAx] T n ≐ one := by
-  have hB : Γ ⊢[PRAAx] succ n ≐ succ (pred (succ n)) := congrSucc (pred_succ _).eqSymm
+  have hB : Γ ⊢[PRAAx] succ n ≐ succ (pred (succ n)) := Common.succ_pos _
   have la := lt_succ_of_le (le_sq_part e)
   have lb := lt_succ_of_le (le_sq_part (sq_comm e))
   have s := dmu hB (.eqRefl (succ n * b + a)) la

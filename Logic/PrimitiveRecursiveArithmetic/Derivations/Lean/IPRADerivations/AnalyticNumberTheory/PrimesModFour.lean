@@ -298,7 +298,7 @@ theorem q3_all {n : PTm k} (h3 : Γ ⊢[PRAAx] rem n (two * two) ≐ succ two) :
   have h := strong_ind (Γ := Γ) vQ (fun N x hS => by
     rw [inst2_vQ]
     refine .orE (eqb_cases (rem N (two * two)) (succ two)) ?_ ?_
-    · exact (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)
+    · exact mul_eq_zero_of_left Prf.hyp0
     · have q := q3_step hS.wk (eq_of_eqb Prf.hyp0)
       exact (congrMul (.eqRefl _) ((congrMonus (.eqRefl _) q).eqTrans (monus_self one))).eqTrans (mul_zero _)) n zero
   rw [inst2_vQ] at h

@@ -121,9 +121,9 @@ theorem guarded_quotient (G : PTm 2) (i d P : PTm n) (hd : Γ ⊢[PRAAx] d ≐ s
       eqb (rem i d) zero * sg i * inst2 G i P := by
   refine .orE (eqb_cases (rem i d) zero) ?_ ?_
   · have z : (eqb (rem i d) zero ≐ zero) :: Γ ⊢[PRAAx] eqb (rem i d) zero ≐ zero := Prf.hyp0
-    exact ((congrMul z (.eqRefl _)).eqTrans (zero_mul _)).eqTrans
+    exact (mul_eq_zero_of_left z).eqTrans
       ((congrMul (congrMul z (.eqRefl _)) (.eqRefl _)).eqTrans
-        ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _))).eqSymm
+        (mul_eq_zero_of_left (zero_mul _))).eqSymm
   · have o : (eqb (rem i d) zero ≐ one) :: Γ ⊢[PRAAx] eqb (rem i d) zero ≐ one := Prf.hyp0
     have r₀ := LeanProofs.IPRA.Foundations.BoundedReflection.eq_of_eqb o
     have dv := (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.eq_of_dvd' hd.wk r₀).eqSymm
@@ -201,7 +201,7 @@ theorem row_identity {d h : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hh 
   have s3 : Γ ⊢[PRAAx] ap2 (sumF (hB a)) (succ N) (pairT d (pairT (pairT N h) y)) ≐
       ap2 (sumF (shiftBody (hB a))) N (pairT d (pairT (pairT N h) y)) := by
     refine (sum_shift _ _ _).eqTrans ((congrAdd ?_ (.eqRefl _)).eqTrans (zero_add _))
-    exact (hB_at a _ _ _ _ _).eqTrans ((congrMul sg_zero (.eqRefl _)).eqTrans (zero_mul _))
+    exact (hB_at a _ _ _ _ _).eqTrans (mul_eq_zero_of_left sg_zero)
   -- (4) reindex the multiples of `d` up to `Nd`
   have cm : Γ ⊢[PRAAx] cM (succ (N * d)) d ≐ succ N :=
     (multiples_upto (Q := N * d) hd).eqTrans (congrSucc (quo_mul hd (mul_comm _ _)))

@@ -446,7 +446,6 @@ section Galois
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-- The preorder `(ℕ, ≤)` as a thin category: every number is an object, there is an arrow
 `a → b` (with any code) exactly when `a ≤ b`, and parallel arrows are equal. -/

@@ -66,7 +66,7 @@ theorem inv_spec {D q : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx]
         apply deriveNat; ipra_simps; rw [f3] at f1 f2; linear_combination f1 + f2
       exact succ_ne_zero' _ z
     have ei : C ⊢[PRAAx] inv D q ≐ pred q * bS D q :=
-      (congrAdd ((congrMul c0 (.eqRefl _)).eqTrans (zero_mul _))
+      (congrAdd (mul_eq_zero_of_left c0)
         ((congrMul ((congrMonus (.eqRefl _) c0).eqTrans (monus_zero _)) (.eqRefl _)).eqTrans (one_mul _))).eqTrans
         (zero_add _)
     refine (congrAp2 remF (congrMul (.eqRefl _) ei) (.eqRefl _)).eqTrans ?_
@@ -108,7 +108,7 @@ theorem res_lt {D q b : PTm n} (hq : Γ ⊢[PRAAx] le two q) : Γ ⊢[PRAAx] lt 
 /-! ## Coprimality bookkeeping -/
 
 theorem gcd_one_left (q : PTm n) : Γ ⊢[PRAAx] gcd one q ≐ one := by
-  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := congrSucc (pred_succ _).eqSymm
+  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
   exact eq_one_of_dvd_one (gcd_pos h1) (Prf.andE₁ (gcd_dvd' (b := q) h1))
 
 /-- The inverse is a unit. -/

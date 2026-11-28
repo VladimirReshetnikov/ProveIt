@@ -135,11 +135,11 @@ include h
 
 theorem one_le_D_right : Γ ⊢[PRAAx] le one (za v) := by
   refine .orE (zt_dich v) Prf.hyp0 ?_
-  exact nz_absurd _ h.wk ((D_mul u v).eqTrans ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)))
+  exact nz_absurd _ h.wk ((D_mul u v).eqTrans (mul_eq_zero_of_right Prf.hyp0))
 
 theorem one_le_D_left : Γ ⊢[PRAAx] le one (za u) := by
   refine .orE (zt_dich u) Prf.hyp0 ?_
-  exact nz_absurd _ h.wk ((D_mul u v).eqTrans ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)))
+  exact nz_absurd _ h.wk ((D_mul u v).eqTrans (mul_eq_zero_of_left Prf.hyp0))
 
 /-- `|uv| ≥ |u|`. -/
 theorem prod_ge_left : Γ ⊢[PRAAx] le (za u) (za (u * v)) := nat_ge (D_mul u v) (one_le_D_right h)

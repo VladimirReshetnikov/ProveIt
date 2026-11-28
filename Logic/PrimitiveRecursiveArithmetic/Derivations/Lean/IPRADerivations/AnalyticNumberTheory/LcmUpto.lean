@@ -123,7 +123,7 @@ private theorem pos₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] posF := by
     exact le_of_eq_add (d := zero) (lcmu_zero.eqTrans (add_zero _).eqSymm)
   · ipra_ind_simp [posF, subst_lt, subst_ap2]
     exact lt_zero_of_pos ((lcmu_succ _).eqTrans ((lcm_pos (pos_of_lt_zero Prf.hyp0)
-      (congrSucc (pred_succ _).eqSymm)).eqTrans (congrSucc (congrPred (lcmu_succ _).eqSymm))))
+      (Common.succ_pos _)).eqTrans (congrSucc (congrPred (lcmu_succ _).eqSymm))))
 
 theorem lcmu_pos (N : PTm n) : Γ ⊢[PRAAx] lcmu N ≐ succ (pred (lcmu N)) := by
   have i := inst (Γ := Γ) pos₀ (![N] : Fin 1 → PTm n)
@@ -149,7 +149,7 @@ theorem inv_step {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hI : Γ ⊢[PRAAx] 
     Γ ⊢[PRAAx] (val p (lcmu (succ N)) ≐ val p (lcmu N) + ppI p (succ N)) ⋏ Inv p (succ N) := by
   have hp2 := prime_two hp
   have ppos := ValuationMul.p_pos hp2
-  have sN : Γ ⊢[PRAAx] succ N ≐ succ (pred (succ N)) := congrSucc (pred_succ _).eqSymm
+  have sN : Γ ⊢[PRAAx] succ N ≐ succ (pred (succ N)) := Common.succ_pos _
   have I1 := Prf.andE₁ hI
   have I2 := Prf.andE₂ hI
   have ve : Γ ⊢[PRAAx] val p (lcmu (succ N)) ≐ val p (lcmu N) + monus (val p (succ N)) (val p (lcmu N)) :=
@@ -205,7 +205,7 @@ theorem inv_step {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hI : Γ ⊢[PRAAx] 
           (succ_monus_succ _ _).eqTrans (le_trans (PowerCleared.pw_le_exp ppos.wk.wk h.wk) peN)
         have ne : D ⊢[PRAAx] neg (pw p (val p (succ N)) ≐ succ N) :=
           .impI (lt_irrefl _ _ (lt_congr Prf.hyp0 (.eqRefl _) pwN.wk))
-        exact (congrMul (.eqRefl _) (eqb_of_ne ne)).eqTrans (mul_zero _)
+        exact mul_eq_zero_of_right (eqb_of_ne ne)
     refine .andI ((ee.eqTrans (add_zero _).eqSymm).eqTrans (congrAdd (.eqRefl _) pp0.eqSymm)) (.andI ?_ ?_)
     · exact le_congr (congrMul (congrSg ee.eqSymm) (congrPw (.eqRefl _) ee.eqSymm)) (.eqRefl _)
         (le_trans I1.wk (le_succ_self N))
@@ -252,7 +252,7 @@ theorem val_lcmu_succ {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (N : PTm n) :
 theorem lcmu_dvd (N : PTm n) :
     Γ ⊢[PRAAx] dvd (lcmu N) (lcmu (succ N)) ⋏ dvd (succ N) (lcmu (succ N)) := by
   have hm := lcmu_pos (Γ := Γ) N
-  have hN : Γ ⊢[PRAAx] succ N ≐ succ (pred (succ N)) := congrSucc (pred_succ _).eqSymm
+  have hN : Γ ⊢[PRAAx] succ N ≐ succ (pred (succ N)) := Common.succ_pos _
   have gpos := gcd_pos (B := succ N) hm
   have hgd := gcd_dvd' (b := succ N) hm
   refine .andI (DiophantineNumberTheory.Coprime.dvd_of_eq' hm (w := quo (succ N) (gcd (lcmu N) (succ N))) ?_)
@@ -279,13 +279,13 @@ theorem lw_lcmu_succ (N y : PTm n) :
   have le1 : Γ ⊢[PRAAx] le (succ (lcmu N)) (succ (lcmu (succ N))) :=
     (succ_monus_succ _ _).eqTrans (dvd_le' (lcmu_pos N) (Prf.andE₁ dv) L1)
   have le2 : Γ ⊢[PRAAx] le (succ (succ N)) (succ (lcmu (succ N))) :=
-    (succ_monus_succ _ _).eqTrans (dvd_le' (congrSucc (pred_succ _).eqSymm) (Prf.andE₂ dv) L1)
+    (succ_monus_succ _ _).eqTrans (dvd_le' (Common.succ_pos _) (Prf.andE₂ dv) L1)
   have hs1 : Syn.shift (lcmu (succ N)) = lcmu (succ (Syn.shift N)) := by simp [Syn.shift]
   have hs2 : Syn.shift (lcmu N) = lcmu (Syn.shift N) := by simp [Syn.shift]
   have hs3 : Syn.shift (succ N) = succ (Syn.shift N) := by simp [Syn.shift]
   have hL : Γ.map Fm.shift ⊢[PRAAx] lcmu (Syn.shift N) ≐ succ (pred (lcmu (Syn.shift N))) := lcmu_pos _
   have hS : Γ.map Fm.shift ⊢[PRAAx] succ (Syn.shift N) ≐ succ (pred (succ (Syn.shift N))) :=
-    congrSucc (pred_succ _).eqSymm
+    Common.succ_pos _
   have a := sum_add2 (Γ := Γ) (ellB w) (lamB w) (ellB w) (K := succ (lcmu (succ N))) (x := pairT (lcmu N) y)
     (x' := pairT (succ N) y) (z := pairT (lcmu (succ N)) y) (.allI (.impI (by
       simp only [shift_pairT]

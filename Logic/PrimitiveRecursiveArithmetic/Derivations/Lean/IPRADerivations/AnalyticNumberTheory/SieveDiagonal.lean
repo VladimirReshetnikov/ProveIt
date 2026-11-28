@@ -137,8 +137,8 @@ theorem Lpt {d e y Z : PTm n} (hd : Γ ⊢[PRAAx] lt d (succ Z)) :
     have kz : ((d ≐ zero) :: Γ) ⊢[PRAAx] sg d * inst2 u d y * inst2 v e y ≐ zero :=
       (congrMul (congrMul ((congrSg h0).eqTrans sg_zero) (.eqRefl _)) (.eqRefl _)).eqTrans
         (by ipra_ring)
-    exact ((congrMul kz (.eqRefl _)).eqTrans (zero_mul _)).eqTrans
-      ((congrMul kz (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
+    exact (mul_eq_zero_of_left kz).eqTrans
+      (mul_eq_zero_of_left kz).eqSymm
   · have hpos : ((d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
     have hle : ((d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] le d Z := (succ_monus_succ _ _).eqSymm.eqTrans hd.wk
     exact congrMul (.eqRefl _) (gcd_phi_sum hpos hle).eqSymm

@@ -255,7 +255,7 @@ theorem gauss_unit {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hodd : Γ ⊢[PRA
   have hh : Γ ⊢[PRAAx] half p ≐ succ (pred (half p)) := by
     refine .orE (zero_or_succ (half p)) ?_ Prf.hyp0
     have e1 : ((half p ≐ zero) :: Γ) ⊢[PRAAx] p ≐ one :=
-      ep.wk.eqTrans ((congrAdd ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)) (.eqRefl _)).eqTrans
+      ep.wk.eqTrans ((congrAdd (mul_eq_zero_of_right Prf.hyp0) (.eqRefl _)).eqTrans
         (zero_add _))
     exact not_succ_le_self one _ (le_congr (.eqRefl _) e1 hq.wk)
   have hD : Γ ⊢[PRAAx] gcd a p ≐ one := gcd_comm_one ha1 hc

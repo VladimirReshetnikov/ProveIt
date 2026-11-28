@@ -53,7 +53,7 @@ theorem num_mul (a b : ℕ) : Γ ⊢[PRAAx] (num a : PTm n) * num b ≐ num (a *
 
 theorem num_pos {a : ℕ} (h : 1 ≤ a) : Γ ⊢[PRAAx] (num a : PTm n) ≐ succ (pred (num a)) := by
   obtain ⟨c, rfl⟩ : ∃ c, a = c + 1 := ⟨a - 1, by omega⟩
-  exact congrSucc (pred_succ _).eqSymm
+  exact Common.succ_pos _
 
 alias one_le_of_pos := Common.one_le_of_pos
 

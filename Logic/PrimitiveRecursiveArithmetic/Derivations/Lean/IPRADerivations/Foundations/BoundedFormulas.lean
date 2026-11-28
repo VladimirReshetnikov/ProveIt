@@ -150,10 +150,10 @@ theorem and_both {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ one) (hb : Γ ⊢[PRAAx
   (congrMul ha hb).eqTrans (one_mul _)
 
 theorem and_zero_left {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ zero) : Γ ⊢[PRAAx] a * b ≐ zero :=
-  (congrMul ha (.eqRefl _)).eqTrans (zero_mul _)
+  mul_eq_zero_of_left ha
 
 theorem and_zero_right {a b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ zero) : Γ ⊢[PRAAx] a * b ≐ zero :=
-  (congrMul (.eqRefl _) hb).eqTrans (mul_zero _)
+  mul_eq_zero_of_right hb
 
 theorem not_of_zero {a : PTm n} (h : Γ ⊢[PRAAx] a ≐ zero) : Γ ⊢[PRAAx] monus one a ≐ one :=
   (congrMonus (.eqRefl _) h).eqTrans (monus_zero _)

@@ -85,7 +85,7 @@ abbrev Ab (N K F : PTm n) : Fm PTm n :=
 
 theorem ab_zero (K F : PTm n) : Γ ⊢[PRAAx] Ab zero K F := by
   have t0 := (tuB_at (Γ := Γ) zero K F).eqTrans
-    ((congrMul (.eqRefl _) (U_zero K F)).eqTrans (mul_zero _))
+    (mul_eq_zero_of_right (U_zero K F))
   ipra_lc natEq (sum_succ' (Γ := Γ) tuB zero (pairT K F)) + natEq (sum_zero (Γ := Γ) tuB (pairT K F)) + natEq t0 +
     natEq (sum_zero (Γ := Γ) TauLogAbel.AB (pairT K F)) - 𝔞 (U zero K F) * natEq (sum_zero (Γ := Γ) hB (zero : PTm n))
 

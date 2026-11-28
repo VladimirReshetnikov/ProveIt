@@ -70,21 +70,21 @@ theorem bit_of_lt_two {b : PTm k} (h : Γ ⊢[PRAAx] lt b two) :
 /-- A product of two bits is a bit. -/
 theorem mul_bit {x y : PTm k} (hx : Γ ⊢[PRAAx] (x ≐ zero) ⋎ (x ≐ one))
     (hy : Γ ⊢[PRAAx] (y ≐ zero) ⋎ (y ≐ one)) : Γ ⊢[PRAAx] (x * y ≐ zero) ⋎ (x * y ≐ one) := by
-  refine .orE hx (.orI₁ ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _))) ?_
-  refine .orE hy.wk (.orI₁ ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))) ?_
+  refine .orE hx (.orI₁ (mul_eq_zero_of_left Prf.hyp0)) ?_
+  refine .orE hy.wk (.orI₁ (mul_eq_zero_of_right Prf.hyp0)) ?_
   exact .orI₂ ((congrMul Prf.hyp1 Prf.hyp0).eqTrans (one_mul _))
 
 /-- If a product of two bits is `1`, the first factor is `1`. -/
 theorem left_of_mul_one {x y : PTm k} (hx : Γ ⊢[PRAAx] (x ≐ zero) ⋎ (x ≐ one))
     (h : Γ ⊢[PRAAx] x * y ≐ one) : Γ ⊢[PRAAx] x ≐ one :=
   .orE hx (one_ne_zero _ (h.wk.eqSymm.eqTrans
-    ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)))) Prf.hyp0
+    (mul_eq_zero_of_left Prf.hyp0))) Prf.hyp0
 
 /-- If a product of two bits is `1`, the second factor is `1`. -/
 theorem right_of_mul_one {x y : PTm k} (hy : Γ ⊢[PRAAx] (y ≐ zero) ⋎ (y ≐ one))
     (h : Γ ⊢[PRAAx] x * y ≐ one) : Γ ⊢[PRAAx] y ≐ one :=
   .orE hy (one_ne_zero _ (h.wk.eqSymm.eqTrans
-    ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)))) Prf.hyp0
+    (mul_eq_zero_of_right Prf.hyp0))) Prf.hyp0
 
 /-! ## Instances -/
 

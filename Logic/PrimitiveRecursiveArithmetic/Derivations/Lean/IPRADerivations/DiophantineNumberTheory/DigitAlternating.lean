@@ -158,7 +158,7 @@ theorem alternating_rule {b : PTm n} (hb : Γ ⊢[PRAAx] le two b) (m : PTm n) :
   have t := alt_telescope pos m m
   have z := quo_small (pw_pos' pos m) (lt_pw hb m)
   have e := fin_alg t z
-  have hS : Γ ⊢[PRAAx] succ b ≐ succ (pred (succ b)) := congrSucc (pred_succ _).eqSymm
+  have hS : Γ ⊢[PRAAx] succ b ≐ succ (pred (succ b)) := Common.succ_pos _
   exact (rem_add_mul hS _ _).eqSymm.eqTrans ((congrAp2 remF e (.eqRefl _)).eqTrans (rem_add_mul hS _ _))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.DigitAlternating

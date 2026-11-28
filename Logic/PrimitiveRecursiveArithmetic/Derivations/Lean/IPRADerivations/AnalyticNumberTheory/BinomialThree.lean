@@ -105,7 +105,7 @@ theorem term_out {j a : PTm n} (h : Γ ⊢[PRAAx] lt a (succ j)) :
   have z : Γ ⊢[PRAAx] inst2 bt (succ j) (pairT a (pairT one a)) ≐ zero :=
     (bt_at _ _ _ _).eqTrans ((congrMul (congrMul (gb_above h) (.eqRefl _)) (.eqRefl _)).eqTrans
       (by ipra_ring))
-  exact le_congr ((congrMul (.eqRefl _) z).eqTrans (mul_zero _)).eqSymm (.eqRefl _) (zero_le _)
+  exact le_congr (mul_eq_zero_of_right z).eqSymm (.eqRefl _) (zero_le _)
 
 /-- `2^j · C(a, j + 1) a^{a−j−1} ≤ a^a`. -/
 theorem term_bound (j a : PTm n) :

@@ -94,7 +94,7 @@ private theorem attaining_open (score : PTm 2) :
           (inst2 score (succ (var 0)) (var 1))) ≐ zero :=
         (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) h)).eqTrans sg_zero
       have a : C ⊢[PRAAx] attaining score (succ (var 0)) (var 1) ≐ attaining score (var 0) (var 1) :=
-        step.wk.eqTrans ((congrAdd (.eqRefl _) ((congrMul bit (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (add_zero _))
+        step.wk.eqTrans ((congrAdd (.eqRefl _) (mul_eq_zero_of_left bit)).eqTrans (add_zero _))
       have v : C ⊢[PRAAx] Mn score (succ (var 0)) (var 1) ≐ Mn score (var 0) (var 1) :=
         minimumStep.wk.eqTrans ((congrMonus (.eqRefl _) h).eqTrans (monus_zero _))
       exact .andI (le_congr a.eqSymm (.eqRefl _) (le_trans hBound.wk (le_succ_self _)))

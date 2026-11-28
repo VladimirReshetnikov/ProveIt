@@ -157,7 +157,7 @@ theorem q_range (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) : Γ ⊢[PRAAx] Permuta
 /-- No `k` has `N / gcd(k, N) = 0`. -/
 theorem q_ne_zero (k : PTm n) : Γ ⊢[PRAAx] neg (quo N (gcd k N) ≐ zero) := by
   refine .impI (succ_ne_zero' _ (hN.wk.eqSymm.eqTrans ((N_eq hN.wk k).eqTrans ?_)))
-  exact (congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)
+  exact mul_eq_zero_of_right Prf.hyp0
 
 /-- `N / gcd(k, N) = j ⟺ gcd(k, N) = e` when `N = e j`. -/
 theorem q_iff {j e : PTm n} (hj : Γ ⊢[PRAAx] j ≐ succ (pred j)) (he : Γ ⊢[PRAAx] e ≐ succ (pred e))
@@ -266,7 +266,7 @@ abbrev sumPhiFormula : Fm PTm 1 :=
   ap2 (sumF dpB) (succ (succ (var 0))) (succ (var 0)) ≐ succ (var 0)
 
 theorem sum_phi : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1 sumPhiFormula :=
-  closeUniv 1 (sum_phi_at (congrSucc (pred_succ _).eqSymm))
+  closeUniv 1 (sum_phi_at (Common.succ_pos _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.SumPhi
 

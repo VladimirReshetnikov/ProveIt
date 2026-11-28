@@ -66,7 +66,7 @@ theorem rearr3 {a b c n : PTm k} (e : Γ ⊢[PRAAx] a * a + b * b + c * c ≐ n)
 
 /-- Any representation makes the bit `1`. -/
 theorem r3_intro {n a b c : PTm k} (e : Γ ⊢[PRAAx] a * a + b * b + c * c ≐ n) : Γ ⊢[PRAAx] R3 n ≐ one := by
-  have hB : Γ ⊢[PRAAx] succ n ≐ succ (pred (succ n)) := congrSucc (pred_succ _).eqSymm
+  have hB : Γ ⊢[PRAAx] succ n ≐ succ (pred (succ n)) := Common.succ_pos _
   have la := lt_succ_of_le (le_sq_part (rearr1 e)); have lb := lt_succ_of_le (le_sq_part (rearr2 e))
   have lc := lt_succ_of_le (le_sq_part (rearr3 e))
   have lz : Γ ⊢[PRAAx] lt (zero : PTm k) (succ n) := lt_succ_of_le (zero_le n)

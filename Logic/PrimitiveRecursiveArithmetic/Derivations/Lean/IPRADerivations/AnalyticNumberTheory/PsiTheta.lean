@@ -78,7 +78,7 @@ theorem le_lcmu (N : PTm n) : Γ ⊢[PRAAx] le N (lcmu N) := by
   · exact le_congr (Prf.hyp0 : ((N ≐ zero) :: Γ) ⊢[PRAAx] N ≐ zero).eqSymm (.eqRefl _) (zero_le _)
   · have hs : ((N ≐ succ (pred N)) :: Γ) ⊢[PRAAx] N ≐ succ (pred N) := Prf.hyp0
     have d := Prf.andE₂ (lcmu_dvd (Γ := (N ≐ succ (pred N)) :: Γ) (pred N))
-    have a := dvd_le' (congrSucc (pred_succ _).eqSymm) d (lcmu_pos _)
+    have a := dvd_le' (Common.succ_pos _) d (lcmu_pos _)
     exact le_congr hs.eqSymm (congrAp2 lcmuF hs.eqSymm (.eqRefl zero)) a
 
 /-! ## Pointwise comparisons of the weights -/
@@ -101,7 +101,7 @@ theorem ell_tail (hNq : Γ ⊢[PRAAx] lt N q) : Γ ⊢[PRAAx] inst2 (ellB wt) q 
   refine .orE (isP_01 q) ?_ ?_
   · exact zero_mul_l (zero_mul_l Prf.hyp0 _) _
   · have hv := v_tail (prime_of_isP (Prf.hyp0 : ((isP q ≐ one) :: Γ) ⊢[PRAAx] isP q ≐ one)) hNq.wk
-    exact zero_mul_l ((congrMul (.eqRefl _) hv).eqTrans (mul_zero _)) _
+    exact zero_mul_l (mul_eq_zero_of_right hv) _
 
 /-- A weight bound `v ≤ c` for primes gives `[q prime] v u_q ≤ c [q prime] u_q`. -/
 theorem weigh {c : PTm n} (hv : ((isP q ≐ one) :: Γ) ⊢[PRAAx] le (val q (lcmu N)) c) :

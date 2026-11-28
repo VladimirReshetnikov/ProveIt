@@ -68,7 +68,7 @@ theorem sg_one_of_lt {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) : Γ ⊢[PRAAx] sg
 /-- A cell indicator `cnt lo hi c = 1` gives `lo ≤ c < hi`. -/
 theorem cnt_one {lo hi c : PTm n} (h : Γ ⊢[PRAAx] cnt lo hi c ≐ one) : Γ ⊢[PRAAx] le lo c ⋏ lt c hi := by
   refine .orE (sg_bit (Γ := Γ) (monus hi c)) ?_ ?_
-  · exact absurd_one_zero' (h.wk.eqSymm.eqTrans ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)))
+  · exact absurd_one_zero' (h.wk.eqSymm.eqTrans (mul_eq_zero_of_right Prf.hyp0))
   · let Δ : List (Fm PTm n) := (sg (monus hi c) ≐ one) :: Γ
     have s1 : Δ ⊢[PRAAx] sg (monus hi c) ≐ one := Prf.hyp0
     have m1 : Δ ⊢[PRAAx] monus one (monus lo c) ≐ one :=

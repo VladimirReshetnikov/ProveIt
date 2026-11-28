@@ -59,7 +59,7 @@ theorem gcd_lcm_at : Γ ⊢[PRAAx] phi (gcd m N) * phi (lcm m N) ≐ phi m * phi
   have hLp : Γ ⊢[PRAAx] lcm m N ≐ succ (pred (lcm m N)) := by
     refine .orE (zero_or_succ (lcm m N)) ?_ Prf.hyp0
     exact succ_ne_zero' _ ((pos_mul hm hN).wk.eqSymm.eqTrans (hmn.wk.eqTrans
-      ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _))))
+      (mul_eq_zero_of_left Prf.hyp0)))
   have hdL : Γ ⊢[PRAAx] dvd (gcd m N) (pw (lcm m N) one) :=
     dvd_congr (pw_one _).eqSymm (dvd_of_eq' hd (w := quo m (gcd m N) * quo N (gcd m N)) hL)
   have hφ := (congrAp2 (sumF totBody) hmn hmn).eqTrans (PhiPower.phi_mul_pow_at hLp hd hdL)
@@ -75,7 +75,7 @@ abbrev gcdLcmFormula : Fm PTm 2 :=
     phi (succ (var 0)) * phi (succ (var 1))
 
 theorem gcd_lcm : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 gcdLcmFormula :=
-  closeUniv 2 (gcd_lcm_at (congrSucc (pred_succ _).eqSymm) (congrSucc (pred_succ _).eqSymm))
+  closeUniv 2 (gcd_lcm_at (Common.succ_pos _) (Common.succ_pos _))
 
 /-! ## Odd nontotients -/
 

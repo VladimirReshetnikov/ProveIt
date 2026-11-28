@@ -105,7 +105,7 @@ theorem pt1 {d N y : PTm n} (hd : Γ ⊢[PRAAx] lt d (succ N)) :
     Γ ⊢[PRAAx] le (fact N * (Lam w d y * quo N d)) (N * (Lam w d y * quo (fact N) d)) := by
   refine .orE (zero_or_succ d) ?_ ?_
   · have l := lam_d0 w (y := y) (Prf.hyp0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] d ≐ zero)
-    exact le_congr ((congrMul (.eqRefl _) (Mobius.zero_mul_l l _)).eqTrans (mul_zero _)).eqSymm (.eqRefl _) (zero_le _)
+    exact le_congr (mul_eq_zero_of_right (Mobius.zero_mul_l l _)).eqSymm (.eqRefl _) (zero_le _)
   · let C : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
     have hp : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
     have dl : C ⊢[PRAAx] le (succ (pred d)) N :=
@@ -122,7 +122,7 @@ theorem pt2 {d N y : PTm n} (hd : Γ ⊢[PRAAx] lt d (succ N)) :
     Γ ⊢[PRAAx] le (N * (Lam w d y * quo (fact N) d)) (fact N * (Lam w d y * (quo N d + one))) := by
   refine .orE (zero_or_succ d) ?_ ?_
   · have l := lam_d0 w (y := y) (Prf.hyp0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] d ≐ zero)
-    exact le_congr ((congrMul (.eqRefl _) (Mobius.zero_mul_l l _)).eqTrans (mul_zero _)).eqSymm (.eqRefl _) (zero_le _)
+    exact le_congr (mul_eq_zero_of_right (Mobius.zero_mul_l l _)).eqSymm (.eqRefl _) (zero_le _)
   · let C : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
     have hp : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
     have dl : C ⊢[PRAAx] le (succ (pred d)) N :=

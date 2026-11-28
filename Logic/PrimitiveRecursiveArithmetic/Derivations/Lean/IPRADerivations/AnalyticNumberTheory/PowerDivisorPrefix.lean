@@ -112,7 +112,7 @@ theorem step_pt {N q y : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     have qq : C ⊢[PRAAx] quo (succ N) q ≐ quo N q :=
       qs.wk.eqTrans ((congrAdd (.eqRefl _) e0).eqTrans (add_zero _))
     refine (congrAp2 _ qq (.eqRefl _)).eqTrans ?_
-    exact ((congrAdd (.eqRefl _) ((congrMul e0 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (add_zero _)).eqSymm
+    exact ((congrAdd (.eqRefl _) (mul_eq_zero_of_left e0)).eqTrans (add_zero _)).eqSymm
   · let C : List (Fm PTm n) := (eqb (rem (succ N) q) zero ≐ one) :: Γ
     have e1 : C ⊢[PRAAx] eqb (rem (succ N) q) zero ≐ one := Prf.hyp0
     have qq : C ⊢[PRAAx] quo (succ N) q ≐ succ (quo N q) :=

@@ -311,7 +311,7 @@ theorem val_PE {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) (E : PTm 2) (M x : PTm n
           refine .orE (Order.lt_or_gt_of_ne (Order.ne_symm ne)) ?_ ?_
           · exact (sg_lt Prf.hyp0).eqTrans (sg_lt (le_trans Prf.hyp0 (le_succ_self _))).eqSymm
           · exact (sg_le (le_of_lt Prf.hyp0)).eqTrans (sg_le Prf.hyp0).eqSymm
-        exact (congrAdd (.eqRefl _) ((congrMul (.eqRefl _) (eqb_of_ne ne)).eqTrans (mul_zero _))).eqTrans
+        exact (congrAdd (.eqRefl _) (mul_eq_zero_of_right (eqb_of_ne ne))).eqTrans
           ((add_zero _).eqTrans (congrMul (.eqRefl _) ss))
   have h2 := Prf.allE M hall
   rw [subst_vpF] at h2
@@ -358,7 +358,7 @@ theorem low_pt {q k j V : PTm n} (hq2 : Γ ⊢[PRAAx] le two q) (ep : Γ ⊢[PRA
     have t1 : C ⊢[PRAAx] le one (quo (two * k) (pw q (succ j))) :=
       le_congr (.eqRefl _) (congrAp2 quoF (.eqRefl _) ej).eqSymm
         (SumReindex.le_quo_of_mul_le qV.wk (le_congr (EulerDomination.mul_one' _).eqSymm (.eqRefl _) pe.wk))
-    exact le_congr ((congrAdd ((congrMul (.eqRefl _) a0).eqTrans (mul_zero _)) (eqb_of_eq hj)).eqTrans (zero_add _)).eqSymm
+    exact le_congr ((congrAdd (mul_eq_zero_of_right a0) (eqb_of_eq hj)).eqTrans (zero_add _)).eqSymm
       (.eqRefl _) t1
   · let C : List (Fm PTm n) := neg (pred V ≐ j) :: Γ
     have hj : C ⊢[PRAAx] neg (pred V ≐ j) := Prf.hyp0
@@ -465,7 +465,7 @@ theorem window_dvd (k : PTm n) : Γ ⊢[PRAAx] dvd (Pw k) (cb k) := by
     exact le_congr e.eqSymm (.eqRefl _) (binom_val_ge hv.wk hvk)
   · let Q2 : List (Fm PTm (n + 1)) := le (succ (two * Syn.shift k)) (var 0) :: Q
     have hl : Q2 ⊢[PRAAx] le (succ (two * Syn.shift k)) (var 0) := Prf.hyp0
-    exact le_congr (vp.wk.eqTrans ((congrMul (.eqRefl _) (sg_le hl)).eqTrans (mul_zero _))).eqSymm (.eqRefl _) (zero_le _)
+    exact le_congr (vp.wk.eqTrans (mul_eq_zero_of_right (sg_le hl))).eqSymm (.eqRefl _) (zero_le _)
 
 /-- `thm:binomial-lcm`: `∏_{n < p^a ≤ 2n} p ∣ C(2n, n) ∣ lcm(1, …, 2n)`. -/
 theorem binomial_lcm (k : PTm n) : Γ ⊢[PRAAx] dvd (Pw k) (cb k) ⋏ dvd (cb k) (lcmu (two * k)) :=

@@ -52,7 +52,7 @@ theorem F_pos (K : PTm n) : Γ ⊢[PRAAx] Fv K ≐ succ (pred (Fv K)) := by
     · exact F_zero.eqTrans (congrSucc ((pred_succ _).eqSymm.eqTrans (congrPred F_zero.eqSymm)))
     · have h0 := F_succ (Γ := (Fv (var 0) ≐ succ (pred (Fv (var 0)))) :: Γ.map Fm.shift) (var 0)
       have p := pos_mul (Γ := (Fv (var 0) ≐ succ (pred (Fv (var 0)))) :: Γ.map Fm.shift)
-        (a := succ (var 0)) (congrSucc (pred_succ _).eqSymm) Prf.hyp0
+        (a := succ (var 0)) (Common.succ_pos _) Prf.hyp0
       exact h0.eqTrans (p.eqTrans (congrSucc (congrPred h0.eqSymm)))
   have r := Prf.allE K hall
   simpa using r

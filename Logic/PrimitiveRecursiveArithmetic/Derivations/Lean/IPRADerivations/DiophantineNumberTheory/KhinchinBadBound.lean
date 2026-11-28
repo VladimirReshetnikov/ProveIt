@@ -131,7 +131,7 @@ theorem per_d {α γ b0 Q M : PTm n} (d : PTm n) (hαγ : Γ ⊢[PRAAx] le α γ
   refine .orE (zero_or_succ d) ?_ ?_
   · have g0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] monus one (monus two d) ≐ zero :=
       (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans gate_zero
-    exact le_congr ((congrMul (.eqRefl _) ((congrMul g0 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
+    exact le_congr ((congrMul (.eqRefl _) (mul_eq_zero_of_left g0)).eqTrans
       (mul_zero _)).eqSymm (.eqRefl _) (zero_le _)
   · let Δ : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
     have hd : Δ ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
@@ -155,7 +155,7 @@ theorem harm_part {Q z : PTm n} (hz : Γ ⊢[PRAAx] fstT z ≐ Q) :
     Γ ⊢[PRAAx] le (ap2 (sumF P1) (succ Q) z) (S Q Q) := by
   refine le_congr (sum_shift P1 Q z).eqSymm (.eqRefl _) ?_
   rw [inst2_P1]
-  refine le_congr ((congrAdd ((congrMul gate_zero (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans
+  refine le_congr ((congrAdd (mul_eq_zero_of_left gate_zero) (.eqRefl _)).eqTrans
     (zero_add _)).eqSymm (.eqRefl _) ?_
   refine sum_le_params (shiftBody P1) hB z Q Q (.allI (.impI ?_))
   rw [inst2_shiftBody, inst2_P1, inst2_h]
@@ -166,7 +166,7 @@ theorem harm_part {Q z : PTm n} (hz : Γ ⊢[PRAAx] fstT z ≐ Q) :
 theorem quo_one_one (F : PTm n) : Γ ⊢[PRAAx] quo F (succ zero * succ zero) ≐ F := by
   have h1 : Γ ⊢[PRAAx] succ zero * succ (zero : PTm n) ≐ succ zero := one_mul _
   refine (congrAp2 quoF (.eqRefl _) h1).eqTrans ?_
-  exact quo_eq (congrSucc (pred_succ _).eqSymm) ((one_mul F).eqSymm.eqTrans (add_zero _).eqSymm) (le_refl _)
+  exact quo_eq (Common.succ_pos _) ((one_mul F).eqSymm.eqTrans (add_zero _).eqSymm) (le_refl _)
 
 /-- `t ≐ succ e` gives `t ≐ succ (pred t)`. -/
 theorem pos_of_eq {t e : PTm n} (h : Γ ⊢[PRAAx] t ≐ succ e) : Γ ⊢[PRAAx] t ≐ succ (pred t) :=
@@ -195,11 +195,11 @@ theorem sq_part {Q Q₁ z : PTm n} (hz : Γ ⊢[PRAAx] fstT z ≐ Q) (hQ : Γ �
   have eL : Γ ⊢[PRAAx] ap2 (sumF P2) (succ Q) z ≐ ap2 (sumF (shiftBody (shiftBody P2))) Q₁ z := by
     refine (sum_shift P2 Q z).eqTrans ?_
     rw [inst2_P2]
-    refine (congrAdd ((congrMul gate_zero (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans
+    refine (congrAdd (mul_eq_zero_of_left gate_zero) (.eqRefl _)).eqTrans
       ((zero_add _).eqTrans ?_)
     refine (congrAp2 (sumF (shiftBody P2)) hQ (.eqRefl _)).eqTrans ((sum_shift (shiftBody P2) Q₁ z).eqTrans ?_)
     rw [inst2_shiftBody, inst2_P2]
-    exact (congrAdd ((congrMul gate_one (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans (zero_add _)
+    exact (congrAdd (mul_eq_zero_of_left gate_one) (.eqRefl _)).eqTrans (zero_add _)
   -- the right sum is `Q² + Σ_{j < Q₁} ⌊Q²/(j+2)²⌋`
   have eR : Γ ⊢[PRAAx] T Q (Q * Q) ≐ Q * Q + ap2 (sumF (shiftBody sqB)) Q₁ (Q * Q) := by
     refine (congrAp2 (sumF sqB) hQ (.eqRefl _)).eqTrans ((sum_shift sqB Q₁ (Q * Q)).eqTrans ?_)

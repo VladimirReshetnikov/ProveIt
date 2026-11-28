@@ -106,7 +106,7 @@ theorem sq_one {p x : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hx1 : Γ ⊢[PRAAx] x
     exact .orI₁ (hx1.wk.eqTrans (congrSucc z))
   · have g : (neg (rem (pred x) p ≐ zero) :: Γ) ⊢[PRAAx] gcd p (pred x) ≐ one := gcd_prime hp.wk Prf.hyp0
     have d2 := gauss hp1.wk g dv.wk
-    have l := dvd_le' hp1.wk d2 (congrSucc (pred_succ _).eqSymm)
+    have l := dvd_le' hp1.wk d2 (Common.succ_pos _)
     have e : (neg (rem (pred x) p ≐ zero) :: Γ) ⊢[PRAAx] succ x ≐ p := le_antisymm hxp.wk l
     exact .orI₂ ((pred_succ x).eqSymm.eqTrans (congrPred e))
 

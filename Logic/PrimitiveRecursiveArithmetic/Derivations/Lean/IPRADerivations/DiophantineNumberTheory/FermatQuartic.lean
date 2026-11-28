@@ -120,14 +120,14 @@ alias zo_sg := Common.sg_zero_or_one
 
 theorem zo_mul {u v : PTm n} (hu : Γ ⊢[PRAAx] (u ≐ zero) ⋎ (u ≐ one)) (hv : Γ ⊢[PRAAx] (v ≐ zero) ⋎ (v ≐ one)) :
     Γ ⊢[PRAAx] (u * v ≐ zero) ⋎ (u * v ≐ one) := by
-  refine .orE hu (.orI₁ ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _))) ?_
-  refine .orE hv.wk (.orI₁ ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))) ?_
+  refine .orE hu (.orI₁ (mul_eq_zero_of_left Prf.hyp0)) ?_
+  refine .orE hv.wk (.orI₁ (mul_eq_zero_of_right Prf.hyp0)) ?_
   exact .orI₂ ((congrMul Prf.hyp1 Prf.hyp0).eqTrans (one_mul _))
 
 theorem mul_one_split {u v : PTm n} (hu : Γ ⊢[PRAAx] (u ≐ zero) ⋎ (u ≐ one)) (h : Γ ⊢[PRAAx] u * v ≐ one) :
     Γ ⊢[PRAAx] (u ≐ one) ⋏ (v ≐ one) := by
   refine .orE hu ?_ ?_
-  · exact succ_ne_zero' _ (h.wk.eqSymm.eqTrans ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)))
+  · exact succ_ne_zero' _ (h.wk.eqSymm.eqTrans (mul_eq_zero_of_left Prf.hyp0))
   · exact .andI Prf.hyp0 ((one_mul _).eqSymm.eqTrans ((congrMul Prf.hyp0.eqSymm (.eqRefl _)).eqTrans h.wk))
 
 alias eq_of_eqb := Common.eq_of_eqb
@@ -173,7 +173,7 @@ theorem guarded_sum_eqb_zero {x a b : PTm n}
   · exact (congrMul ((congrSg Prf.hyp0).eqTrans sg_zero) (.eqRefl _)).eqTrans (zero_mul _)
   · have hne : (x ≐ succ (pred x)) :: Γ ⊢[PRAAx] neg (a + b ≐ zero * zero) :=
       .impI (succ_ne_zero' _ (ha.wk.eqSymm.eqTrans (add_eq_zero_left (Prf.hyp0.eqTrans (mul_zero _)))))
-    exact (congrMul (.eqRefl _) (eqb_of_ne hne)).eqTrans (mul_zero _)
+    exact mul_eq_zero_of_right (eqb_of_ne hne)
 
 theorem h0 : ([] : List (Fm PTm 2)) ⊢[PRAAx] inst2 chiF (var 0) zero ≐ zero := by
   rw [inst2_chi]
@@ -231,7 +231,7 @@ theorem fermat_quartic : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3 quarticFormula
   refine closeUniv 3 (.impI ?_)
   have hs : ([q4 (succ (var 0)) + q4 (succ (var 1)) ≐ var 2 * var 2] : List (Fm PTm 3)) ⊢[PRAAx]
       sol (succ (var 0)) (succ (var 1)) (var 2) :=
-    .andI (congrSucc (pred_succ _).eqSymm) (.andI (congrSucc (pred_succ _).eqSymm) Prf.hyp0)
+    .andI (Common.succ_pos _) (.andI (Common.succ_pos _) Prf.hyp0)
   have d := inst (Γ := [q4 (succ (var 0)) + q4 (succ (var 1)) ≐ var 2 * var 2])
     (.impI (DescentEx.descent hyps)) (![pairT (succ (var 0)) (succ (var 1)), var 2] : Fin 2 → PTm 3)
   simp only [Fm.subst_imp, Fm.subst_eq, subst_inst2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,

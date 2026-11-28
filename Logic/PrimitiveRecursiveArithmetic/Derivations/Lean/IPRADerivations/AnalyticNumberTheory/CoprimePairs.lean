@@ -104,7 +104,7 @@ theorem gcd_self_two {b : PTm n} (hb : Γ ⊢[PRAAx] le two b) : Γ ⊢[PRAAx] e
   exact lt_irrefl one _ (le_congr (.eqRefl _) e hb.wk)
 
 theorem gcd_one_one : Γ ⊢[PRAAx] eqb (gcd (one : PTm n) one) one ≐ one := by
-  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := congrSucc (pred_succ _).eqSymm
+  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
   exact eqb_of_eq (eq_one_of_dvd_one (gcd_pos h1) (Prf.andE₁ (gcd_dvd' (b := one) h1)))
 
 /-- The layer at `b`: `L(b) + [b = 1] = 2 φ(b)`. -/

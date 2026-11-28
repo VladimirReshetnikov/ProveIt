@@ -85,7 +85,7 @@ abbrev weightFormula : Fm PTm 6 :=
 
 theorem weight_unique_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 6 weightFormula :=
   closeUniv 6 (.impI (.impI (.impI (.impI
-    (weight_unique (congrSucc (pred_succ _).eqSymm) (.hyp (by simp)) hyp2 Prf.hyp1 Prf.hyp0)))))
+    (weight_unique (Common.succ_pos _) (.hyp (by simp)) hyp2 Prf.hyp1 Prf.hyp0)))))
 
 /-! ## The cover count -/
 

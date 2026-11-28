@@ -58,8 +58,8 @@ theorem gr (M k : PTm n) : Γ ⊢[PRAAx] succ k * gb M (succ k) ≐ monus M k * 
       𝔞(monus M k) * 𝔞(binom M k) * natEq (gle_of_le (le_of_lt hl)) - natEq (binom_ratio hl)
   · have hl : (le M k :: Γ) ⊢[PRAAx] le M k := Prf.hyp0
     have z₁ : (le M k :: Γ) ⊢[PRAAx] gb M (succ k) ≐ zero := gb_above ((succ_monus_succ _ _).eqTrans hl)
-    exact ((congrMul (.eqRefl _) z₁).eqTrans (mul_zero _)).eqTrans
-      ((congrMul hl (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
+    exact (mul_eq_zero_of_right z₁).eqTrans
+      (mul_eq_zero_of_left hl).eqSymm
 
 /-- `(k + 1) C(M + 1, k + 1) = (M + 1) C(M, k)` for every `k`. -/
 theorem ga (M k : PTm n) : Γ ⊢[PRAAx] succ k * gb (succ M) (succ k) ≐ succ M * gb M k := by
@@ -67,8 +67,8 @@ theorem ga (M k : PTm n) : Γ ⊢[PRAAx] succ k * gb (succ M) (succ k) ≐ succ 
   · have hl : (lt M k :: Γ) ⊢[PRAAx] lt M k := Prf.hyp0
     have z₁ : (lt M k :: Γ) ⊢[PRAAx] gb (succ M) (succ k) ≐ zero := gb_above ((succ_monus_succ _ _).eqTrans hl)
     have z₀ : (lt M k :: Γ) ⊢[PRAAx] gb M k ≐ zero := gb_above hl
-    exact ((congrMul (.eqRefl _) z₁).eqTrans (mul_zero _)).eqTrans
-      ((congrMul (.eqRefl _) z₀).eqTrans (mul_zero _)).eqSymm
+    exact (mul_eq_zero_of_right z₁).eqTrans
+      (mul_eq_zero_of_right z₀).eqSymm
   · have hl : (le k M :: Γ) ⊢[PRAAx] le k M := Prf.hyp0
     have hs : (le k M :: Γ) ⊢[PRAAx] le (succ k) (succ M) := (succ_monus_succ _ _).eqTrans hl
     ipra_lc (𝔞 k + 1) * 𝔞(binom (succ M) (succ k)) * natEq (gle_of_le hs) -
@@ -103,7 +103,7 @@ theorem bb_zero (N : PTm n) : Γ ⊢[PRAAx] bb N zero ≐ one :=
   (congrMul (cf_zero N) (cf_zero N)).eqTrans (one_mul _)
 
 theorem bb_above {N k : PTm n} (h : Γ ⊢[PRAAx] le (succ N) k) : Γ ⊢[PRAAx] bb N k ≐ zero :=
-  (congrMul ((congrMul (gb_above h) (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans (zero_mul _)
+  (congrMul (mul_eq_zero_of_left (gb_above h)) (.eqRefl _)).eqTrans (zero_mul _)
 
 theorem auxA {g₁ gX gY gN gZ gW K N1 S1 S2 : PTm n} (E : Γ ⊢[PRAAx] gX ≐ gY)
     (G1 : Γ ⊢[PRAAx] K * g₁ ≐ N1 * gN) (G2 : Γ ⊢[PRAAx] K * gY ≐ S2 * gZ)
@@ -210,7 +210,7 @@ theorem pt (m k : PTm n) :
   refine .orE (lt_or_le (succ m) k) ?_ ?_
   · have hl : (lt (succ m) k :: Γ) ⊢[PRAAx] lt (succ m) k := Prf.hyp0
     have hd : (lt (succ m) k :: Γ) ⊢[PRAAx] cf (succ m) k ≐ zero :=
-      (congrMul (gb_above hl) (.eqRefl _)).eqTrans (zero_mul _)
+      mul_eq_zero_of_left (gb_above hl)
     exact pt_zero hA.wk hB.wk hC.wk hd
   · exact pt_main hA.wk hB.wk hC.wk (eq_add_of_le Prf.hyp0) (uv m k)
 

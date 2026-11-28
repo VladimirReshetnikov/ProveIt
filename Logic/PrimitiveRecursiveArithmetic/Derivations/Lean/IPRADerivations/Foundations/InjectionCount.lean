@@ -117,7 +117,7 @@ theorem row_val {i R x : PTm n} (hv : Γ ⊢[PRAAx] sg (inst2 c i x) * monus one
   refine sc.eqTrans ?_
   refine .orE (sg_bit (Γ := Γ) (inst2 c i x)) ?_ ?_
   · have h0 : ((sg (inst2 c i x) ≐ zero) :: Γ) ⊢[PRAAx] sg (inst2 c i x) ≐ zero := Prf.hyp0
-    exact ((congrMul h0 (.eqRefl _)).eqTrans (zero_mul _)).eqTrans h0.eqSymm
+    exact (mul_eq_zero_of_left h0).eqTrans h0.eqSymm
   · let Δ : List (Fm PTm n) := (sg (inst2 c i x) ≐ one) :: Γ
     have h1 : Δ ⊢[PRAAx] sg (inst2 c i x) ≐ one := Prf.hyp0
     -- `[R ≤ g(i)] = 0`, so `g(i) < R`
@@ -162,12 +162,12 @@ theorem col_step {M N y x : PTm n} (hK : Γ ⊢[PRAAx] coll c g N x ≐ zero) (i
   refine .orE (sg_bit (Γ := Δ) (inst2 c M x)) ?_ ?_
   · have h0 : ((sg (inst2 c M x) ≐ zero) :: Δ) ⊢[PRAAx] sg (inst2 c M x) ≐ zero := Prf.hyp0
     exact le_congr ((add_zero (ap2 (sumF (colB (eB c g))) M (pairT y x))).eqSymm.eqTrans
-      (congrAdd (.eqRefl _) ((congrMul h0 (.eqRefl _)).eqTrans (zero_mul _)).eqSymm)) (.eqRefl _) ih'.wk
+      (congrAdd (.eqRefl _) (mul_eq_zero_of_left h0).eqSymm)) (.eqRefl _) ih'.wk
   · refine .orE (eqb01' (Γ := (sg (inst2 c M x) ≐ one) :: Δ) (inst2 g M x) y) ?_ ?_
     · let Δ' : List (Fm PTm n) := (eqb (inst2 g M x) y ≐ zero) :: (sg (inst2 c M x) ≐ one) :: Δ
       have h0 : Δ' ⊢[PRAAx] eqb (inst2 g M x) y ≐ zero := Prf.hyp0
       exact le_congr ((add_zero (ap2 (sumF (colB (eB c g))) M (pairT y x))).eqSymm.eqTrans
-        (congrAdd (.eqRefl _) ((congrMul (.eqRefl _) h0).eqTrans (mul_zero _)).eqSymm)) (.eqRefl _) ih'.wk.wk
+        (congrAdd (.eqRefl _) (mul_eq_zero_of_right h0).eqSymm)) (.eqRefl _) ih'.wk.wk
     · let Δ' : List (Fm PTm n) := (eqb (inst2 g M x) y ≐ one) :: (sg (inst2 c M x) ≐ one) :: Δ
       have he : Δ' ⊢[PRAAx] eqb (inst2 g M x) y ≐ one := Prf.hyp0
       have hc : Δ' ⊢[PRAAx] sg (inst2 c M x) ≐ one := Prf.hyp1

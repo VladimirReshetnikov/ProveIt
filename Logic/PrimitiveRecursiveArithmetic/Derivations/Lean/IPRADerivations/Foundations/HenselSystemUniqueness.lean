@@ -33,7 +33,6 @@ open LeanProofs.IPRA.Foundations.HenselSystem (jac kron kron_toZ g jac_delta sum
 variable {k m : ℕ} {Γ : List (Fm PTm k)}
 
 set_option hygiene false in
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- The difference `d = x − y`. -/
 def dvec (x y : Fin m → ZT k) (l : Fin m) : ZT k := x l + -y l

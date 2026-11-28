@@ -125,7 +125,7 @@ theorem pos_of_eq_mul {x e q : PTm n} (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (
     Γ ⊢[PRAAx] q ≐ succ (pred q) := by
   refine .orE (zero_or_succ q) ?_ Prf.hyp0
   exact succ_ne_zero' _ (hx.wk.eqSymm.eqTrans (h.wk.eqTrans
-    ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))))
+    (mul_eq_zero_of_right Prf.hyp0)))
 
 theorem square_alg₁ {a a₁ u e t : PTm n} (eA : Γ ⊢[PRAAx] a ≐ u * a₁) (e₁ : Γ ⊢[PRAAx] a₁ ≐ e * t) :
     Γ ⊢[PRAAx] a ≐ (u * e) * t := by
@@ -217,7 +217,7 @@ abbrev gaussFormula : Fm PTm 3 :=
   gcd (succ (var 0)) (var 1) ≐ one ⟶ dvd (succ (var 0)) (var 1 * var 2) ⟶ dvd (succ (var 0)) (var 2)
 
 theorem gauss_lemma : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3 gaussFormula :=
-  closeUniv 3 (.impI (.impI (gauss (congrSucc (pred_succ _).eqSymm) Prf.hyp1 Prf.hyp0)))
+  closeUniv 3 (.impI (.impI (gauss (Common.succ_pos _) Prf.hyp1 Prf.hyp0)))
 
 /-- Coprime factors of a square; variables `0 = a - 1`, `1 = b`, `2 = c`. -/
 abbrev squareFormula : Fm PTm 3 :=
@@ -225,7 +225,7 @@ abbrev squareFormula : Fm PTm 3 :=
     succ (var 0) ≐ gcd (succ (var 0)) (var 2) * gcd (succ (var 0)) (var 2)
 
 theorem coprime_square : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3 squareFormula :=
-  closeUniv 3 (.impI (.impI (square_of_coprime (congrSucc (pred_succ _).eqSymm) Prf.hyp1 Prf.hyp0)))
+  closeUniv 3 (.impI (.impI (square_of_coprime (Common.succ_pos _) Prf.hyp1 Prf.hyp0)))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 

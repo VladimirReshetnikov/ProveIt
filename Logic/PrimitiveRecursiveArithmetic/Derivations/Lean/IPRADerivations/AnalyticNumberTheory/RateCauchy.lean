@@ -188,7 +188,7 @@ theorem ginv_step {r c y P Q : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hQ : Γ ⊢
     have hJ : C ⊢[PRAAx] jj r (succ Q) ≐ jj r Q := le_antisymm Prf.hyp0 jm.wk
     have m0 : C ⊢[PRAAx] monus (jj r (succ Q)) (jj r Q) ≐ zero := (congrMonus hJ (.eqRefl _)).eqTrans (monus_self _)
     have r1 : C ⊢[PRAAx] rho r Q ≐ one :=
-      (congrPw (.eqRefl _) ((congrMul (.eqRefl _) m0).eqTrans (mul_zero _))).eqTrans (pw_zero two)
+      (congrPw (.eqRefl _) (mul_eq_zero_of_right m0)).eqTrans (pw_zero two)
     have r0 : C ⊢[PRAAx] pred (rho r Q) ≐ zero := (congrPred r1).eqTrans (pred_succ _)
     have eG : C ⊢[PRAAx] le (Gab aP aN r y P (succ Q)) (Gab aP aN r y P Q) := by
       refine le_congr (.eqRefl _) ?_ gs.wk

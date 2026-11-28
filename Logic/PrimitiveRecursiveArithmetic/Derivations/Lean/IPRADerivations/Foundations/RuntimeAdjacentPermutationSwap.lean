@@ -318,8 +318,8 @@ theorem delta_zero (i l a b : PTm n) (h : Γ ⊢[PRAAx] neg (pairT i l ≐ pairT
   refine .orE (eq_or_ne i a) ?_ ?_
   · refine .orE (eq_or_ne l b) ?_ ?_
     · exact .botE _ (.impE h.wk.wk (congrPairT Prf.hyp1 Prf.hyp0))
-    · exact (congrMul (.eqRefl _) (eqb_of_ne Prf.hyp0)).eqTrans (mul_zero _)
-  · exact (congrMul (eqb_of_ne Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)
+    · exact mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)
+  · exact mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)
 theorem inversion_congr {m m' w w' i i' l l' : PTm n}
     (hm : Γ ⊢[PRAAx] m ≐ m') (hw : Γ ⊢[PRAAx] w ≐ w')
     (hi : Γ ⊢[PRAAx] i ≐ i') (hl : Γ ⊢[PRAAx] l ≐ l') : Γ ⊢[PRAAx]

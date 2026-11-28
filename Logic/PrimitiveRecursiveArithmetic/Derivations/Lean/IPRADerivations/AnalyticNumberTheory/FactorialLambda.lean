@@ -163,8 +163,8 @@ theorem fl_step (N y : PTm n) :
       exact fl_pt w _ _ _)))
   have b := sum_succ' (Γ := Γ) (FLB w) (succ N) (pairT N y)
   have c : Γ ⊢[PRAAx] inst2 (FLB w) (succ N) (pairT N y) ≐ zero :=
-    (FL_at w _ _ _).eqTrans ((congrMul (.eqRefl _) (SummatoryPhi.quo_lt_self N)).eqTrans (mul_zero _))
-  have d := lambda_divsum (Γ := Γ) w (m := succ N) (y := y) (congrSucc (pred_succ _).eqSymm)
+    (FL_at w _ _ _).eqTrans (mul_eq_zero_of_right (SummatoryPhi.quo_lt_self N))
+  have d := lambda_divsum (Γ := Γ) w (m := succ N) (y := y) (Common.succ_pos _)
   ipra_lc natEq a + natEq b + natEq c + natEq d
 
 /-- Variables: `0 = N`, `1 = y`. -/
@@ -188,7 +188,7 @@ private theorem fl₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] flF w := by
   ipra_ind [subst_ap2, subst_pairT]
   · exact fl_base w _
   · refine (congrLw w _ (fact_succ _ _)).eqTrans ?_
-    refine (lw_mul w (fact_pos _) (congrSucc (pred_succ _).eqSymm)).eqTrans ?_
+    refine (lw_mul w (fact_pos _) (Common.succ_pos _)).eqTrans ?_
     exact (congrAdd Prf.hyp0 (.eqRefl _)).eqTrans (fl_step w _ _).eqSymm
 
 /-- `thm:factorial-lambda`: `L_w(N!) = ∑_{d ≤ N} Λ_w(d) ⌊N/d⌋` for every weight `w`. -/

@@ -99,11 +99,11 @@ theorem factor_id (i P : PTm n) :
         LD P * pw (monus (ex i P) one) (eL i P)) := by
     intro Δ he
     have a : Δ ⊢[PRAAx] monus (LD P) (eL i P * quo (LD P) (ex i P)) ≐ LD P :=
-      (congrMonus (.eqRefl _) ((congrMul he (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (monus_zero _)
+      (congrMonus (.eqRefl _) (mul_eq_zero_of_left he)).eqTrans (monus_zero _)
     have b : Δ ⊢[PRAAx] pw (ex i P) (eL i P) ≐ one := (congrAp2 powF he (.eqRefl _)).eqTrans (pw_zero _)
     have c : Δ ⊢[PRAAx] pw (monus (ex i P) one) (eL i P) ≐ one := (congrAp2 powF he (.eqRefl _)).eqTrans (pw_zero _)
     exact (congrMul a b).eqTrans (congrMul (.eqRefl _) c).eqSymm
-  refine .orE (isP_01 i) (z ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _))) ?_
+  refine .orE (isP_01 i) (z (mul_eq_zero_of_left Prf.hyp0)) ?_
   let C : List (Fm PTm n) := (isP i ≐ one) :: Γ
   have hi : C ⊢[PRAAx] prime i := prime_of_isP Prf.hyp0
   refine .orE (lt_or_le P i) (z ((congrMul Prf.hyp1 (e_high hi.wk Prf.hyp0)).eqTrans (mul_zero _))) ?_

@@ -129,13 +129,13 @@ theorem sm_step {K q : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF vB) K q ≐ zero) :
   · let C : List (Fm PTm n) := (K ≐ succ (pred K)) :: Γ
     have hKp : C ⊢[PRAAx] K ≐ succ (pred K) := Prf.hyp0
     refine .orE (eqb_cases (gcd K q) one) ?_ ?_
-    · exact (congrMul (.eqRefl _) (zero_mul_l Prf.hyp0 _)).eqTrans (mul_zero _)
+    · exact mul_eq_zero_of_right (zero_mul_l Prf.hyp0 _)
     · let D : List (Fm PTm n) := (eqb (gcd K q) one ≐ one) :: C
       have hc : D ⊢[PRAAx] gcd K q ≐ one := eq_of_eqb Prf.hyp0
       refine .orE (zero_or_succ (pred K)) ?_ ?_
       · -- `K = 1`
         have e1 : ((pred K ≐ zero) :: D) ⊢[PRAAx] K ≐ one := hKp.wk.wk.eqTrans (congrSucc Prf.hyp0)
-        exact viol_of (dvd_congr_left e1.eqSymm (dvd_of_eq' (congrSucc (pred_succ _).eqSymm)
+        exact viol_of (dvd_congr_left e1.eqSymm (dvd_of_eq' (Common.succ_pos _)
           (w := pw (Aq K q) K) (one_mul _).eqSymm))
       · -- `K ≥ 2`
         let E : List (Fm PTm n) := (pred K ≐ succ (pred (pred K))) :: D
@@ -198,7 +198,7 @@ theorem hq_le_term {m z q F : PTm n} (hmz : Γ ⊢[PRAAx] le m z) :
   · let C : List (Fm PTm n) := (m ≐ succ (pred m)) :: Γ
     have hm : C ⊢[PRAAx] m ≐ succ (pred m) := Prf.hyp0
     refine .orE (eqb_cases (gcd m q) one) ?_ ?_
-    · exact le_zero_of ((congrMul (.eqRefl _) (zero_mul_l Prf.hyp0 _)).eqTrans (mul_zero _))
+    · exact le_zero_of (mul_eq_zero_of_right (zero_mul_l Prf.hyp0 _))
     · let D : List (Fm PTm n) := (eqb (gcd m q) one ≐ one) :: C
       have b1 : D ⊢[PRAAx] eqb (gcd m q) one ≐ one := Prf.hyp0
       have hd := dvd_Aq_pow hm.wk (eq_of_eqb b1) hmz.wk.wk

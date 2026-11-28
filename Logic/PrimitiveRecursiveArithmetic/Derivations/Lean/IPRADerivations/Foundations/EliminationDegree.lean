@@ -139,7 +139,7 @@ theorem dl_sum (d e : PTm n) :
     have hle : (le (Syn.shift e) (var 0) :: lt (var 0) (Syn.shift (e + d)) :: Γ.map Fm.shift)
         ⊢[PRAAx] le (succ (Syn.shift e)) (succ (var 0)) :=
       (succ_monus_succ _ _).eqTrans Prf.hyp0
-    exact (dl_at _ _ _).eqTrans ((congrMul (.eqRefl _) (gle_above hle)).eqTrans (mul_zero _))
+    exact (dl_at _ _ _).eqTrans (mul_eq_zero_of_right (gle_above hle))
   refine t.eqTrans (sum_const_of _ _ _ _ (.allI (.impI ?_)))
   simp only [shift_pair]
   exact (dl_at _ _ _).eqTrans ((congrMul (.eqRefl _) (gle_of_le Prf.hyp0)).eqTrans

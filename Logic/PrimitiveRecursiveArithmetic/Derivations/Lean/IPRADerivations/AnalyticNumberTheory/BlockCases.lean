@@ -58,7 +58,7 @@ theorem S_gap {a b : PTm n} (F : PTm n) (hab : Γ ⊢[PRAAx] le a b) :
       ipra_le sl hv with e'
     exact le_congr (.eqRefl _) (congrAp2 quoF (snd_pair _ _).eqSymm
         (congrSucc (congrAdd (fst_pair _ _) (.eqRefl _))).eqSymm)
-      (quo_anti (congrSucc (pred_succ _).eqSymm) hle))))
+      (quo_anti (Common.succ_pos _) hle))))
   ipra_le sl lo with sp
 
 /-- `(b − a) F⌊x/b⌋ ≤ Σ_{a<d≤b} F⌊x/d⌋ + F b` for `1 ≤ b ≤ min(x, L)`. -/

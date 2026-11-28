@@ -50,13 +50,13 @@ theorem meet_bit (lo hi lo' hi' : PTm n) :
     Γ ⊢[PRAAx] (meet lo hi lo' hi' ≐ zero) ⋎ (meet lo hi lo' hi' ≐ one) := by
   refine .orE (sg_bit (Γ := Γ) (monus hi lo)) ?_ ?_
   · exact .orI₁ ((congrMul (congrMul Prf.hyp0 (.eqRefl _)) (.eqRefl _)).eqTrans
-      ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _)))
+      (mul_eq_zero_of_left (zero_mul _)))
   · let Δ0 : List (Fm PTm n) := (sg (monus hi lo) ≐ one) :: Γ
     refine .orE (sg_bit (Γ := Δ0) (monus hi lo')) ?_ ?_
     · exact .orI₁ ((congrMul (congrMul (.eqRefl _) Prf.hyp0) (.eqRefl _)).eqTrans
-        ((congrMul (mul_zero _) (.eqRefl _)).eqTrans (zero_mul _)))
+        (mul_eq_zero_of_left (mul_zero _)))
     · refine .orE (sg_bit (Γ := (sg (monus hi lo') ≐ one) :: Δ0) (monus hi' lo)) ?_ ?_
-      · exact .orI₁ ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))
+      · exact .orI₁ (mul_eq_zero_of_right Prf.hyp0)
       · exact .orI₂ ((congrMul ((congrMul hyp2 Prf.hyp1).eqTrans one_one) Prf.hyp0).eqTrans one_one)
 
 /-- `[c ∈ I][c ∈ J] ≤ meet(I, J) [c ∈ J]`. -/
@@ -141,7 +141,7 @@ theorem inter_cells (lo hi lo' hi' T : PTm n) :
       have hm2 : Θ' ⊢[PRAAx] meet (Syn.shift lo) (Syn.shift hi) (Syn.shift lo') (Syn.shift hi') ≐ zero := hm1.wk
       have p := pt_meet (Γ := Θ') (Syn.shift lo) (Syn.shift hi) (Syn.shift lo') (Syn.shift hi') (var 0)
       have r0 : Θ' ⊢[PRAAx] meet (Syn.shift lo) (Syn.shift hi) (Syn.shift lo') (Syn.shift hi') *
-          cnt (Syn.shift lo') (Syn.shift hi') (var 0) ≐ zero := (congrMul hm2 (.eqRefl _)).eqTrans (zero_mul _)
+          cnt (Syn.shift lo') (Syn.shift hi') (var 0) ≐ zero := mul_eq_zero_of_left hm2
       exact (cc_at _ _ _ _ _).eqTrans (le_antisymm (le_congr (.eqRefl _) r0 p) (zero_le _))
     exact le_congr z.eqSymm (.eqRefl _) (zero_le _)
   · let Θ : List (Fm PTm n) := (meet lo hi lo' hi' ≐ one) :: Γ

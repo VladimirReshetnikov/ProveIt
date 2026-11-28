@@ -513,7 +513,7 @@ theorem sq_two_one : Γ ⊢[PRAAx] sq (succ one) (one : PTm n) ≐ zero := by
 /-- `lem:mobius-cancel` for `m = 1`: `∑_{d ∣ 1} μ⁺(d) = 1` and `∑_{d ∣ 1} μ⁻(d) = 0`, i.e. `μ(1) = 1`. -/
 theorem mobius_one :
     Γ ⊢[PRAAx] (ap2 (sumF PB) (succ one) (one : PTm n) ≐ one) ⋏ (ap2 (sumF NB) (succ one) (one : PTm n) ≐ zero) := by
-  have hone : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := congrSucc (pred_succ _).eqSymm
+  have hone : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
   have r : Γ ⊢[PRAAx] rem (one : PTm n) one ≐ zero :=
     rem_eq' hone (q := one) (by ipra_ring) (zero_lt' hone)
   have dv1 : Γ ⊢[PRAAx] sg (one : PTm n) * eqb (rem one one) zero ≐ one :=

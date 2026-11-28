@@ -313,7 +313,7 @@ theorem transfer_theta {m k Kθ Kh : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) (
   have eUp : Γ ⊢[PRAAx] Uup (lcmu (m * m)) k ≐ EhN (lcmu (m * m)) k * UHn (lcmu (m * m)) k :=
     (congrMul e2 (.eqRefl _)).eqTrans (one_mul _)
   have eUd : Γ ⊢[PRAAx] Uud (lcmu (m * m)) k ≐ EhD (lcmu (m * m)) k * UHd (lcmu (m * m)) k :=
-    (congrAdd ((congrMul e2 (.eqRefl _)).eqTrans (one_mul _)) ((congrMul e1 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
+    (congrAdd ((congrMul e2 (.eqRefl _)).eqTrans (one_mul _)) (mul_eq_zero_of_left e1)).eqTrans
       (add_zero _)
   have hU := hiD_pos (Γ := Γ) hD1 cge (K3 (lcmu (m * m)) k)
   have dl := dloss (Kh := Kh) (k := k) hm hK

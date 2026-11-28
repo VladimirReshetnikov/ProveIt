@@ -89,7 +89,7 @@ theorem E_succ (N M : PTm n) : Γ ⊢[PRAAx] E (succ N) M ≐ E N M + isP N * qu
   exact h
 
 theorem pBt_zero {N : PTm n} (h : Γ ⊢[PRAAx] isP N ≐ zero) : Γ ⊢[PRAAx] pBt N ≐ one :=
-  (congrAdd ((congrMul h (.eqRefl _)).eqTrans (zero_mul _)) ((congrMonus (.eqRefl _) h).eqTrans (monus_zero _))).eqTrans
+  (congrAdd (mul_eq_zero_of_left h) ((congrMonus (.eqRefl _) h).eqTrans (monus_zero _))).eqTrans
     (zero_add _)
 
 theorem pBt_one {N : PTm n} (h : Γ ⊢[PRAAx] isP N ≐ one) : Γ ⊢[PRAAx] pBt N ≐ N :=
@@ -97,7 +97,7 @@ theorem pBt_one {N : PTm n} (h : Γ ⊢[PRAAx] isP N ≐ one) : Γ ⊢[PRAAx] pB
     ((succ_monus_succ _ _).eqTrans (monus_zero _)))).eqTrans (add_zero _)
 
 theorem dBt_zero {N : PTm n} (h : Γ ⊢[PRAAx] isP N ≐ zero) : Γ ⊢[PRAAx] dBt N ≐ one :=
-  (congrAdd ((congrMul h (.eqRefl _)).eqTrans (zero_mul _)) ((congrMonus (.eqRefl _) h).eqTrans (monus_zero _))).eqTrans
+  (congrAdd (mul_eq_zero_of_left h) ((congrMonus (.eqRefl _) h).eqTrans (monus_zero _))).eqTrans
     (zero_add _)
 
 theorem dBt_one {N : PTm n} (h : Γ ⊢[PRAAx] isP N ≐ one) : Γ ⊢[PRAAx] dBt N ≐ pred N :=
@@ -136,7 +136,7 @@ theorem local_pow {N M : PTm n} (hd : Γ ⊢[PRAAx] dvd (pBt N) M) :
     have e₁ : ((isP N ≐ zero) :: Γ) ⊢[PRAAx] pw (pBt N) M ≐ one :=
       (congrPw (pBt_zero hI) (.eqRefl _)).eqTrans (pw_one_base _)
     have e₂ : ((isP N ≐ zero) :: Γ) ⊢[PRAAx] pw (two * two) (isP N * quo M N) * pw (dBt N) M ≐ one :=
-      (congrMul ((congrPw (.eqRefl _) ((congrMul hI (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (pw_zero _))
+      (congrMul ((congrPw (.eqRefl _) (mul_eq_zero_of_left hI)).eqTrans (pw_zero _))
         ((congrPw (dBt_zero hI) (.eqRefl _)).eqTrans (pw_one_base _))).eqTrans (one_mul _)
     exact le_congr e₁.eqSymm e₂.eqSymm (le_refl _)
   · have hI : ((isP N ≐ one) :: Γ) ⊢[PRAAx] isP N ≐ one := Prf.hyp0

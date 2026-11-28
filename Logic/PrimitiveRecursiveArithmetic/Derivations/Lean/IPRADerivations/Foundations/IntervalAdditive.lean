@@ -135,7 +135,7 @@ theorem cnt_bit (lo hi c : PTm n) : Γ ⊢[PRAAx] sg (cnt lo hi c) ≐ cnt lo hi
     · exact .orI₁ ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _)))
   refine .orE b1 ?_ ?_
   · have z : ((monus one (monus lo c) ≐ zero) :: Γ) ⊢[PRAAx] cnt lo hi c ≐ zero :=
-      (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)
+      mul_eq_zero_of_left Prf.hyp0
     exact (congrSg z).eqTrans (sg_zero.eqTrans z.eqSymm)
   · let Δ : List (Fm PTm n) := (monus one (monus lo c) ≐ one) :: Γ
     have o : Δ ⊢[PRAAx] cnt lo hi c ≐ sg (monus hi c) := (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _)

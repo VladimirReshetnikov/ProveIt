@@ -114,9 +114,9 @@ theorem caseA {a b N I : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hN : �
   have hI1 : Γ ⊢[PRAAx] le one I := by
     refine .orE (zero_or_succ I) ?_ (one_le_of_pos Prf.hyp0)
     have x0 : ((I ≐ zero) :: Γ) ⊢[PRAAx] rem (I * a) b ≐ zero :=
-      (congrAp2 remF ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans (rem_zero _)
+      (congrAp2 remF (mul_eq_zero_of_left Prf.hyp0) (.eqRefl _)).eqTrans (rem_zero _)
     have q0 : ((I ≐ zero) :: Γ) ⊢[PRAAx] quo (rem (I * a) b * succ N) b ≐ zero :=
-      (congrAp2 quoF ((congrMul x0 (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans
+      (congrAp2 quoF (mul_eq_zero_of_left x0) (.eqRefl _)).eqTrans
         (quo_eq hb.wk (q := zero) (r := zero) (by ipra_ring) (zero_lt' hb.wk))
     exact succ_ne_zero' _ (hN.wk.eqSymm.eqTrans (hbox.wk.eqSymm.eqTrans q0))
   have hIN : Γ ⊢[PRAAx] le I N := (succ_monus_succ _ _).eqSymm.eqTrans hI
@@ -239,7 +239,7 @@ abbrev dirichletFormula : Fm PTm 3 :=
     (var 0) (succ (var 1)) (succ (var 2))
 
 theorem dirichlet_rational : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3 dirichletFormula :=
-  closeUniv 3 (dirichlet_at (congrSucc (pred_succ _).eqSymm) (congrSucc (pred_succ _).eqSymm))
+  closeUniv 3 (dirichlet_at (Common.succ_pos _) (Common.succ_pos _))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.Dirichlet
 

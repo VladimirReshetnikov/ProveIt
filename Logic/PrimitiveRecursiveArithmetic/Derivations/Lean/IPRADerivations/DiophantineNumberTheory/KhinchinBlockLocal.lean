@@ -49,7 +49,7 @@ theorem member_local {j x w M Q' T α γ β L H : PTm n} (hx : Γ ⊢[PRAAx] x �
     rw [inst2_loB]; exact eA
   have eHi : Γ ⊢[PRAAx] inst2 (hiB AK actK) j x ≐ AE Q' T M j + sg (actE Q' M α γ β j) * w := by
     rw [inst2_hiB]; exact congrAdd eA (congrMul (congrSg' eAct) ew)
-  have hq : Γ ⊢[PRAAx] qE Q' M j ≐ succ (pred (qE Q' M j)) := congrSucc (pred_succ _).eqSymm
+  have hq : Γ ⊢[PRAAx] qE Q' M j ≐ succ (pred (qE Q' M j)) := Common.succ_pos _
   have hcase : Γ ⊢[PRAAx] (sg (actE Q' M α γ β j) ≐ zero) ⋎
       (le L (AE Q' T M j) ⋏ le (AE Q' T M j + w) H) := by
     refine .orE (sg_bit (actE Q' M α γ β j)) (.orI₁ Prf.hyp0) (.orI₂ ?_)
@@ -118,7 +118,7 @@ theorem block_out (wb : PTm 2) {c B K0 M R G α γ b0 L H : PTm n}
     have hL' : Θ ⊢[PRAAx] le (Syn.shift L * succ (Syn.shift b0)) (fact (Syn.shift R) * Syn.shift G * Syn.shift α) :=
       hL0.wk
     have hc' : Θ ⊢[PRAAx] lt (Syn.shift c) (Syn.shift L) ⋎ le (Syn.shift H) (Syn.shift c) := hc0.wk
-    have hβ : Θ ⊢[PRAAx] succ (Syn.shift b0) ≐ succ (pred (succ (Syn.shift b0))) := congrSucc (pred_succ _).eqSymm
+    have hβ : Θ ⊢[PRAAx] succ (Syn.shift b0) ≐ succ (pred (succ (Syn.shift b0))) := Common.succ_pos _
     have z := scale_out (c := Syn.shift c) (K := Kk (Syn.shift K0) (Syn.shift M) (var 0)) (M := Syn.shift M)
       (Q' := quo (Qk (Syn.shift K0) (var 0)) (num 4)) hβ hL' hk hc'
     exact (monus_zero _).eqTrans (ec.eqTrans (eb.eqTrans z))

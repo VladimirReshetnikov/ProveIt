@@ -188,7 +188,7 @@ theorem vb_le (j d : PTm n) : Γ ⊢[PRAAx] le (inst2 vB j d) (inst2 (shiftBody 
         quo d (succ (succ j)) * quo d (succ (succ j)) :=
       (congrMul (eqb_of_eq Prf.hyp0) (congrMul c c)).eqTrans (one_mul _)
     exact le_congr v1.eqSymm q.eqSymm (le_refl _)
-  · exact le_congr ((congrMul (eqb_of_ne Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)).eqSymm (.eqRefl _) (zero_le _)
+  · exact le_congr (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)).eqSymm (.eqRefl _) (zero_le _)
 
 /-! ## The arithmetic -/
 
@@ -212,7 +212,7 @@ theorem jordan_quarter (e : PTm n) : Γ ⊢[PRAAx] le (succ e * succ e) (num 4 *
   have q1 : Γ ⊢[PRAAx] inst2 sqB zero (succ e * succ e) ≐ succ e * succ e := by
     rw [inst2_sq]
     exact (congrAp2 quoF (.eqRefl _) (one_mul _)).eqTrans
-      (quo_eq (congrSucc (pred_succ _).eqSymm) (by ipra_ring) ((succ_monus_succ _ _).eqTrans (zero_monus _)))
+      (quo_eq (Common.succ_pos _) (by ipra_ring) ((succ_monus_succ _ _).eqTrans (zero_monus _)))
   have h3 := (sum_shift sqB (succ e) (succ e * succ e)).eqTrans (congrAdd q1 (.eqRefl _))
   have h5 := square_bound (Γ := Γ) e (succ e * succ e)
   unfold sqInv at h5

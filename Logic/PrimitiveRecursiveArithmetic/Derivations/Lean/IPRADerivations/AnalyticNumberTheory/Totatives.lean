@@ -297,7 +297,7 @@ theorem e_fixed {a : PTm n} (ha : Γ ⊢[PRAAx] lt a N) (hfix : Γ ⊢[PRAAx] re
     have d₁ := dvd_self' hj'
     have d₂ := dvd_of_eq' hj' (w := two) w.wk
     have d := dvd_congr Prf.hyp0 (gcd_greatest' hj' d₁ d₂)
-    have l := eq_add_of_le (dvd_le' hj' d (congrSucc (pred_succ _).eqSymm))
+    have l := eq_add_of_le (dvd_le' hj' d (Common.succ_pos _))
     have l₃ := eq_add_of_le (hN.wk.wk : ((gcd a N ≐ one) :: (a ≐ succ (pred a)) :: Γ) ⊢[PRAAx] _)
     refine succ_ne_zero (a := monus N (succ two) + monus one a + monus one a) ?_
     ipra_lc -2 * natEq l - natEq l₃ + natEq (w.wk : ((gcd a N ≐ one) :: (a ≐ succ (pred a)) :: Γ) ⊢[PRAAx] _)

@@ -227,7 +227,7 @@ theorem pp_pt {p m d : PTm n} (hp : Γ ⊢[PRAAx] Primes.prime p) (hm : Γ ⊢[P
   · let C : List (Fm PTm n) := neg (pw p (val p d) ≐ d) :: Γ
     have hne : C ⊢[PRAAx] neg (pw p (val p d) ≐ d) := Prf.hyp0
     have l : C ⊢[PRAAx] eqb (rem m d) zero * ppI p d ≐ zero :=
-      (congrMul (.eqRefl _) ((congrMul (.eqRefl _) (eqb_of_ne hne)).eqTrans (mul_zero _))).eqTrans (mul_zero _)
+      (congrMul (.eqRefl _) (mul_eq_zero_of_right (eqb_of_ne hne))).eqTrans (mul_zero _)
     have hne' : (C.map Fm.shift) ⊢[PRAAx] neg (pw (Syn.shift p) (val (Syn.shift p) (Syn.shift d)) ≐ Syn.shift d) := by
       simpa [Fm.shift, Syn.shift] using hne.shift
     have r : C ⊢[PRAAx] ap2 (sumF kB) (val p m) (pairT p d) ≐ zero := by
@@ -423,7 +423,7 @@ theorem row_lam {d m y : PTm n} (hdm : Γ ⊢[PRAAx] lt d (succ m)) :
       have pz : Δ ⊢[PRAAx] ppI a (fstT (pairT (Syn.shift d) (Syn.shift y))) ≐ zero :=
         (congrPpI (.eqRefl _) (fst_pair _ _)).eqTrans
           (zero_mul_l ((congrSg (val_big (hd'.weaken hs) hl)).eqTrans sg_zero) _)
-      exact (congrMul ((congrMul (.eqRefl _) pz).eqTrans (mul_zero _)) (.eqRefl _)).eqTrans (zero_mul_l (.eqRefl _) _)
+      exact (congrMul (mul_eq_zero_of_right pz) (.eqRefl _)).eqTrans (zero_mul_l (.eqRefl _) _)
     exact congrMul (.eqRefl _) cut.eqSymm
 
 /-- A column: `∑_{d ≤ m} a4(d, q) = [q prime] v_q(m) w(q)`, for `m ≥ 1`. -/

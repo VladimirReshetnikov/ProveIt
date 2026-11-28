@@ -107,7 +107,7 @@ theorem t_step {k M L N : PTm n} (h : Γ ⊢[PRAAx] Hf (succ k) M L N) (ih : Γ 
   have hL := Prf.andE₁ (Prf.andE₂ h)
   have hk := Prf.andE₂ (Prf.andE₂ h)
   have hMp := pos_of_lt_zero hM
-  have hs : Γ ⊢[PRAAx] succ k ≐ succ (pred (succ k)) := congrSucc (pred_succ _).eqSymm
+  have hs : Γ ⊢[PRAAx] succ k ≐ succ (pred (succ k)) := Common.succ_pos _
   have dl := delta_le (Γ := Γ) k (fact L) hMp
   have ll := lw_lower (lt_zero_of_pos hs) hM (le_trans (le_scale M hk) hL)
   have lf : Γ ⊢[PRAAx] Lw wt (fact (succ k)) (pairT M (fact L)) ≐

@@ -56,7 +56,7 @@ theorem no_area_one {a₁ a₂ b₁ b₂ c₁ c₂ : PTm n}
     (h₁ : Γ ⊢[PRAAx] a₁ * a₁ * (b₂ * b₂) * (c₂ * c₂) + b₁ * b₁ * (a₂ * a₂) * (c₂ * c₂) ≐
       c₁ * c₁ * (a₂ * a₂) * (b₂ * b₂))
     (h₂ : Γ ⊢[PRAAx] a₁ * b₁ ≐ two * (a₂ * b₂)) : Γ ⊢[PRAAx] Fm.bot := by
-  have one_pos : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := congrSucc (pred_succ _).eqSymm
+  have one_pos : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
   refine rational_square_area (q₁ := one) (q₂ := one) ha₁ ha₂ hb₁ hb₂ hc₂ one_pos one_pos h₁ ?_
   ipra_lc natEq h₂
 
@@ -80,7 +80,7 @@ theorem square_progression {R S T D : PTm n} (hD : Γ ⊢[PRAAx] D ≐ succ (pre
   · let C := lt R T :: Γ
     have f₁ := natEq (h₁.wk : C ⊢[PRAAx] _); have f₂ := natEq (h₂.wk : C ⊢[PRAAx] _)
     refine no_square_area (a := succ (monus T (succ R))) (b := T + R) (c := two * S) (s := D)
-      (congrSucc (pred_succ _).eqSymm) ?_ hD.wk ?_ ?_
+      (Common.succ_pos _) ?_ hD.wk ?_ ?_
     · have p : C ⊢[PRAAx] T + R ≐ succ (R + monus T (succ R) + R) := by
         ipra_lc natEq (eq_add_of_le (Prf.hyp0 : C ⊢[PRAAx] lt R T))
       exact AnalyticNumberTheory.Primes.eq_succ_pred p

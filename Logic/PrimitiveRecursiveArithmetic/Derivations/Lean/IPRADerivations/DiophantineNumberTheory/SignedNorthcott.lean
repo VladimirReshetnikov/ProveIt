@@ -136,7 +136,7 @@ theorem vS_at (S M : PTm 2) (i B x : PTm k) :
 theorem shP (a b : PTm k) : Syn.shift (pairT a b) = pairT (Syn.shift a) (Syn.shift b) := by simp [Syn.shift]
 theorem shBse (B : PTm k) : Syn.shift (bse B) = bse (Syn.shift B) := by simp [Syn.shift]
 
-theorem bse_pos (B : PTm k) : Γ ⊢[PRAAx] bse B ≐ succ (pred (bse B)) := congrSucc (pred_succ _).eqSymm
+theorem bse_pos (B : PTm k) : Γ ⊢[PRAAx] bse B ≐ succ (pred (bse B)) := Common.succ_pos _
 
 /-- Every normalized signed vector with magnitudes `≤ B` is the decoding of a listed code: its code `e`
 has rank below the length, `sel (rank e) = e`, and the digits of `e` decode to the given signs and

@@ -84,7 +84,7 @@ theorem eps_pt (d a b : PTm n) :
 
 /-- `x mod 1 = 0`. -/
 theorem rem_one (x : PTm n) : Γ ⊢[PRAAx] rem x one ≐ zero :=
-  rem_eq' (congrSucc (pred_succ _).eqSymm) (q := x) (by ipra_ring)
+  rem_eq' (Common.succ_pos _) (q := x) (by ipra_ring)
     (le_refl _)
 
 /-- `(ε * 𝟏)(j + 1) = 1`. -/
@@ -120,7 +120,7 @@ theorem tw_bs (m y : PTm n) :
   have s := sum_add2 (Γ := Γ) (bS (cvF (DwB wt one) one)) (bS (cvF (DwB wt one) one)) twB
     (K := m) (x := y) (x' := y) (z := y) (.allI (.impI (by
       rw [inst2_twB, inst2_bS, inst2_cvF]
-      ipra_lc natEq (tau_lw (Γ := (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)) wt (y := Syn.shift y) (m := succ (var 0)) (congrSucc (pred_succ _).eqSymm)))))
+      ipra_lc natEq (tau_lw (Γ := (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift)) wt (y := Syn.shift y) (m := succ (var 0)) (Common.succ_pos _)))))
   ipra_lc natEq s
 
 /-! ## The inverted sums for `g = 𝟏` and `g = ε` -/

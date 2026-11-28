@@ -113,7 +113,7 @@ theorem split_pt {d N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
       have z : ∀ {X Y : PTm n}, C ⊢[PRAAx] ((sg d * eqb (rem N d) zero) * X) * Y ≐ zero :=
         fun {X Y} => zero_mul_l (zero_mul_l zz _) _
       have z' : ∀ {X : PTm n}, C ⊢[PRAAx] Lw w N zero * ((sg d * eqb (rem N d) zero) * X) ≐ zero :=
-        fun {X} => (congrMul (.eqRefl _) (zero_mul_l zz _)).eqTrans (mul_zero _)
+        fun {X} => mul_eq_zero_of_right (zero_mul_l zz _)
       exact .andI ((congrAdd z z).eqTrans ((add_zero _).eqTrans z'.eqSymm))
         ((congrAdd z z).eqTrans ((add_zero _).eqTrans z'.eqSymm))
 

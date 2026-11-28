@@ -135,7 +135,7 @@ theorem ob_found {N p x : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hp : 
 
 theorem ob_step {N x : PTm n} (hV : Γ ⊢[PRAAx] ap2 (sumF obB) N x ≐ zero) : Γ ⊢[PRAAx] inst2 obB N x ≐ zero := by
   rw [inst2_ob]
-  refine .orE (zero_or_succ (rem N two)) ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)) ?_
+  refine .orE (zero_or_succ (rem N two)) (mul_eq_zero_of_left Prf.hyp0) ?_
   have hodd : ((rem N two ≐ succ (pred (rem N two))) :: Γ) ⊢[PRAAx] rem N two ≐ one :=
     eq_one_of_lt_two (rem_lt' two_pos' N) (.impI (succ_ne_zero' _ (Prf.hyp1.eqSymm.eqTrans Prf.hyp0)))
   have hle : ((rem N two ≐ succ (pred (rem N two))) :: Γ) ⊢[PRAAx] le N (phi N * phi N) := by

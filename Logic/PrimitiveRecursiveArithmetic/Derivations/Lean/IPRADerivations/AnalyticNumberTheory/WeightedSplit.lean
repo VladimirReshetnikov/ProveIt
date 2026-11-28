@@ -74,7 +74,7 @@ theorem usplit_hi {d x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hd : Γ ⊢[P
   have hxd : Γ ⊢[PRAAx] le x (d * succ (quo x d)) := by ipra_le sl hr + 1 with e0
   have hdm : Γ ⊢[PRAAx] le (d * quo x d) x := le_of_eq_add (d := rem x d) (Prf.andE₁ dm)
   have h2 : Γ ⊢[PRAAx] le (d * succ (quo x d)) (two * x) := by ipra_le sl hdm + sl hdx
-  have hsm : Γ ⊢[PRAAx] succ (quo x d) ≐ succ (pred (succ (quo x d))) := congrSucc (pred_succ _).eqSymm
+  have hsm : Γ ⊢[PRAAx] succ (quo x d) ≐ succ (pred (succ (quo x d))) := Common.succ_pos _
   have sb := subadd (pos_of_lt_zero hK) hd hsm (le_trans (le_scale K h2) hL)
   have mo := S_mono (fact L) (le_scale K hxd)
   have eD := natEq (eq_add_of_le (S_mono (fact L) (le_scale K (le_succ_self (Γ := Γ) (quo x d)))))

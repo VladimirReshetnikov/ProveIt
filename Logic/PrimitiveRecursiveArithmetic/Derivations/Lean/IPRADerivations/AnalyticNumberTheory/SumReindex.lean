@@ -88,7 +88,7 @@ theorem reindex_step (h : PTm 2) {p N x : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ 
   rw [inst2_mul] at eC
   refine .orE (zo_eqb (rem N p) zero) ?_ ?_
   · have h0 : ((eqb (rem N p) zero ≐ zero) :: Γ) ⊢[PRAAx] eqb (rem N p) zero ≐ zero := Prf.hyp0
-    refine (eL.wk.eqTrans (congrAdd ih.wk (tE.wk.eqTrans ((congrMul h0 (.eqRefl _)).eqTrans (zero_mul _))))).eqTrans
+    refine (eL.wk.eqTrans (congrAdd ih.wk (tE.wk.eqTrans (mul_eq_zero_of_left h0)))).eqTrans
       ((add_zero _).eqTrans ?_)
     exact (congrAp2 (sumF h) (eC.wk.eqTrans ((congrAdd (.eqRefl _) h0).eqTrans (add_zero _))) (.eqRefl _)).eqSymm
   · have h1 : ((eqb (rem N p) zero ≐ one) :: Γ) ⊢[PRAAx] eqb (rem N p) zero ≐ one := Prf.hyp0
@@ -111,7 +111,7 @@ private abbrev riF (h : PTm 2) : Fm PTm 3 :=
 private theorem reindex₀ (h : PTm 2) : ([] : List (Fm PTm 3)) ⊢[PRAAx] riF h := by
   ipra_ind [subst_ap2, subst_pairT]
   · exact (sum_zero _ _).eqTrans ((congrAp2 (sumF h) (sum_zero _ _) (.eqRefl _)).eqTrans (sum_zero _ _)).eqSymm
-  · exact reindex_step h (congrSucc (pred_succ _).eqSymm) Prf.hyp0
+  · exact reindex_step h (Common.succ_pos _) Prf.hyp0
 
 /-- `∑_{m<N} [p ∣ m] h(m/p, x) = ∑_{k<c(N)} h(k, x)`. -/
 theorem reindex_eq (h : PTm 2) {p x : PTm n} (N : PTm n) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) :

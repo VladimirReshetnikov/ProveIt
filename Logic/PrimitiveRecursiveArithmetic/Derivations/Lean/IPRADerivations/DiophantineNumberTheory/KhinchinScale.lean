@@ -112,8 +112,8 @@ theorem sep_or {M Q Q' R G w α γ β a b : PTm n} (hM : Γ ⊢[PRAAx] M ≐ suc
     have hab' : Θ ⊢[PRAAx] lt a b := hab.wk
     have hz : Θ ⊢[PRAAx] le one zero := by ipra_le sl hab' with e
     exact absurd_one_zero' ((monus_zero _).eqSymm.eqTrans hz)
-  have hqa : Γ ⊢[PRAAx] qE Q' M a ≐ succ (pred (qE Q' M a)) := congrSucc (pred_succ _).eqSymm
-  have hqb : Γ ⊢[PRAAx] qE Q' M b ≐ succ (pred (qE Q' M b)) := congrSucc (pred_succ _).eqSymm
+  have hqa : Γ ⊢[PRAAx] qE Q' M a ≐ succ (pred (qE Q' M a)) := Common.succ_pos _
+  have hqb : Γ ⊢[PRAAx] qE Q' M b ≐ succ (pred (qE Q' M b)) := Common.succ_pos _
   exact sep_pair hqa hqb (q_le hM hQ' ha) (q_le hM hQ' hb) (grid_eq hM hQ' hQR ha) (grid_eq hM hQ' hQR hb) hw
     a1 a2 hne
 
@@ -127,19 +127,19 @@ theorem sep_pt {M Q Q' R G w α γ β a b : PTm n} (hM : Γ ⊢[PRAAx] M ≐ suc
   refine .orE (sg_bit (Γ := Γ) (actE Q' M α γ β a)) ?_ ?_
   · exact (congrMul (congrMul (congrMul Prf.hyp0 (.eqRefl _)) (.eqRefl _)) (.eqRefl _)).eqTrans
       ((congrMul (congrMul (zero_mul _) (.eqRefl _)) (.eqRefl _)).eqTrans
-        ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _)))
+        (mul_eq_zero_of_left (zero_mul _)))
   · let Δ1 : List (Fm PTm n) := (sg (actE Q' M α γ β a) ≐ one) :: Γ
     have a1 : Δ1 ⊢[PRAAx] sg (actE Q' M α γ β a) ≐ one := Prf.hyp0
     refine .orE (sg_bit (Γ := Δ1) (actE Q' M α γ β b)) ?_ ?_
     · exact (congrMul (congrMul (congrMul (.eqRefl _) Prf.hyp0) (.eqRefl _)) (.eqRefl _)).eqTrans
         ((congrMul (congrMul (mul_zero _) (.eqRefl _)) (.eqRefl _)).eqTrans
-          ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _)))
+          (mul_eq_zero_of_left (zero_mul _)))
     · let Δ2 : List (Fm PTm n) := (sg (actE Q' M α γ β b) ≐ one) :: Δ1
       have a2 : Δ2 ⊢[PRAAx] sg (actE Q' M α γ β b) ≐ one := Prf.hyp0
       refine .orE (sep_or hM.wk.wk hQ'.wk.wk hQR.wk.wk hw.wk.wk hab.wk.wk hb.wk.wk a1.wk a2) ?_ ?_
       · exact (congrMul (.eqRefl _) ((congrSg Prf.hyp0).eqTrans sg_zero)).eqTrans (mul_zero _)
       · exact (congrMul (congrMul (.eqRefl _) ((congrSg Prf.hyp0).eqTrans sg_zero)) (.eqRefl _)).eqTrans
-          ((congrMul (mul_zero _) (.eqRefl _)).eqTrans (zero_mul _))
+          (mul_eq_zero_of_left (mul_zero _))
 
 /-! ## The members as bodies -/
 

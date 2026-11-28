@@ -53,7 +53,7 @@ theorem p_gt_one (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) : Γ ⊢[PRAAx] lt one
   refine le_of_eq_add (d := succ (two * pred (qm M A R))) ?_
   ipra_lc 2 * natEq (qm_pos (A := A) (R := R) hM)
 
-theorem pm_pos : Γ ⊢[PRAAx] pm M A R ≐ succ (pred (pm M A R)) := congrSucc (pred_succ _).eqSymm
+theorem pm_pos : Γ ⊢[PRAAx] pm M A R ≐ succ (pred (pm M A R)) := Common.succ_pos _
 
 /-- `gcd(p, M) = 1`. -/
 theorem p_coprime (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) : Γ ⊢[PRAAx] gcd (pm M A R) M ≐ one := by

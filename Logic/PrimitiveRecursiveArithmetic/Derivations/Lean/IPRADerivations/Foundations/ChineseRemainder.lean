@@ -39,7 +39,7 @@ theorem rem_eq_of_eq {M x y k₁ k₂ : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (p
 /-- `x + M k₁ = y + M k₂` gives `x ≡ y (mod M)`. -/
 theorem rem_eq_of_eq' {M' x y k₁ k₂ : PTm n} (h : Γ ⊢[PRAAx] x + succ M' * k₁ ≐ y + succ M' * k₂) :
     Γ ⊢[PRAAx] rem x (succ M') ≐ rem y (succ M') :=
-  rem_eq_of_eq (congrSucc (pred_succ _).eqSymm) h
+  rem_eq_of_eq (Common.succ_pos _) h
 
 /-- Equal remainders give the equality obtained by exchanging the two quotients. -/
 theorem eq_add_quo_of_rem_eq {M x y : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
@@ -253,7 +253,7 @@ theorem setup {A B : PTm n} (hA : Γ ⊢[PRAAx] A ≐ succ (pred A)) (hB : Γ �
   refine .andI eA (.andI eB ?_)
   refine .orE (zero_or_succ (quo B (succ (pred (gcd A B))))) ?_ Prf.hyp0
   refine succ_ne_zero' _ (a := pred B) (hB.wk.eqSymm.eqTrans (eB.wk.eqTrans ?_))
-  exact (congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)
+  exact mul_eq_zero_of_right Prf.hyp0
 
 /-- Existence. -/
 theorem crt_exists_at {A B r s : PTm n} (hA : Γ ⊢[PRAAx] A ≐ succ (pred A))
@@ -266,7 +266,7 @@ theorem crt_exists_at {A B r s : PTm n} (hA : Γ ⊢[PRAAx] A ≐ succ (pred A))
   have eB := Prf.andE₁ (Prf.andE₂ st)
   have hb := Prf.andE₂ (Prf.andE₂ st)
   have hD : Γ ⊢[PRAAx] succ (pred (gcd A B)) ≐ succ (pred (succ (pred (gcd A B)))) :=
-    congrSucc (pred_succ _).eqSymm
+    Common.succ_pos _
   have hc' : Γ ⊢[PRAAx] rem r (succ (pred (gcd A B))) ≐ rem s (succ (pred (gcd A B))) :=
     (congrAp2 remF (.eqRefl _) hg.eqSymm).eqTrans (hc.eqTrans (congrAp2 remF (.eqRefl _) hg))
   refine .orE (bezout_at A B) ?_ ?_
@@ -292,7 +292,7 @@ theorem crt_unique_at {A B x y : PTm n} (hA : Γ ⊢[PRAAx] A ≐ succ (pred A))
   have eB := Prf.andE₁ (Prf.andE₂ st)
   have hb := Prf.andE₂ (Prf.andE₂ st)
   have hD : Γ ⊢[PRAAx] succ (pred (gcd A B)) ≐ succ (pred (succ (pred (gcd A B)))) :=
-    congrSucc (pred_succ _).eqSymm
+    Common.succ_pos _
   have hL : Γ ⊢[PRAAx] A * quo B (gcd A B) ≐ A * quo B (succ (pred (gcd A B))) :=
     congrMul (.eqRefl _) (congrAp2 quoF (.eqRefl _) hg)
   refine (congrAp2 remF (.eqRefl _) hL).eqTrans (.eqTrans ?_ (congrAp2 remF (.eqRefl _) hL.eqSymm))
@@ -325,7 +325,7 @@ theorem crt_exists : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4 crtExistsFormula :
   have h := crt_exists_at (Γ := ([rem (var 2) (gcd (succ (var 0)) (succ (var 1))) ≐
       rem (var 3) (gcd (succ (var 0)) (succ (var 1)))] : List (Fm PTm 4))) (A := succ (var 0)) (B := succ (var 1))
     (r := var 2) (s := var 3)
-    (congrSucc (pred_succ _).eqSymm) (congrSucc (pred_succ _).eqSymm) Prf.hyp0
+    (Common.succ_pos _) (Common.succ_pos _) Prf.hyp0
   simp only [Syn.shift, ConciseIPRA.PTm.subst_succ, Syn.subst_var] at h
   exact h
 
@@ -338,7 +338,7 @@ abbrev crtUniqueFormula : Fm PTm 4 :=
       rem (var 3) (succ (var 0) * quo (succ (var 1)) (gcd (succ (var 0)) (succ (var 1))))
 
 theorem crt_unique : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4 crtUniqueFormula :=
-  closeUniv 4 (.impI (crt_unique_at (congrSucc (pred_succ _).eqSymm) (congrSucc (pred_succ _).eqSymm)
+  closeUniv 4 (.impI (crt_unique_at (Common.succ_pos _) (Common.succ_pos _)
     (Prf.andE₁ Prf.hyp0) (Prf.andE₂ Prf.hyp0)))
 
 end LeanProofs.IPRA.Foundations.ChineseRemainder

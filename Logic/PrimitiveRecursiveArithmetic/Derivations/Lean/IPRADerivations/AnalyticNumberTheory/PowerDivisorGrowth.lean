@@ -191,7 +191,7 @@ theorem rs_shift (a w : PTm 2) (N h y : PTm n) :
     Γ ⊢[PRAAx] RS a w N h y ≐ ap2 (sumF (shiftBody (rB a w))) N (Zp N h y) := by
   refine (sum_shift _ _ _).eqTrans ((congrAdd ?_ (.eqRefl _)).eqTrans (zero_add _))
   exact (rB_at a w _ _ _ _).eqTrans ((congrMul (congrMul sg_zero (.eqRefl _)) (.eqRefl _)).eqTrans
-    ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _)))
+    (mul_eq_zero_of_left (zero_mul _)))
 
 theorem rB_succ (a w : PTm 2) (i N h y : PTm n) :
     Γ ⊢[PRAAx] inst2 (shiftBody (rB a w)) i (Zp N h y) ≐ inst2 w (succ i) (Zp N h y) * Bpre a (quo N (pw (succ i) h)) h y := by

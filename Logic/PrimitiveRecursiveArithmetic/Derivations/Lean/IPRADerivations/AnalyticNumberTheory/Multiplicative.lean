@@ -390,7 +390,7 @@ abbrev phiMulFormula : Fm PTm 2 :=
     phi (succ (var 0) * succ (var 1)) ≐ phi (succ (var 0)) * phi (succ (var 1))
 
 theorem phi_mul : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 phiMulFormula :=
-  closeUniv 2 (.impI (phi_mul_at (congrSucc (pred_succ _).eqSymm) (congrSucc (pred_succ _).eqSymm) Prf.hyp0))
+  closeUniv 2 (.impI (phi_mul_at (Common.succ_pos _) (Common.succ_pos _) Prf.hyp0))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative
 

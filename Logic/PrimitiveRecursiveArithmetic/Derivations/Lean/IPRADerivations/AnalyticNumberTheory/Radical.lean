@@ -57,7 +57,7 @@ abbrev rad (N : PTm n) : PTm n := PP F₁ N
 theorem pB_pos (q x : PTm n) : Γ ⊢[PRAAx] inst2 (pB F₁) q x ≐ succ (pred (inst2 (pB F₁) q x)) := by
   rw [inst2_pB, inst2_F₁, inst2_e]
   refine .orE (isP_01 q) ?_ ?_
-  · refine eq_succ_pred (y := zero) ((congrAp2 powF ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _))
+  · refine eq_succ_pred (y := zero) ((congrAp2 powF (mul_eq_zero_of_left Prf.hyp0)
       (.eqRefl _)).eqTrans (pw_zero _))
   · exact pw_pos' (prime_eq_succ_pred (prime_of_isP Prf.hyp0)) _
 
@@ -81,7 +81,7 @@ theorem pp_zero (F : PTm 2) : Γ ⊢[PRAAx] PP F (zero : PTm n) ≐ one := by
   refine (prod_succ _ _ _).eqTrans ((congrMul (prod_zero _ _) (.eqRefl _)).eqTrans ?_)
   have t₀ : Γ ⊢[PRAAx] inst2 (pB F) zero zero ≐ one := by
     rw [inst2_pB, inst2_e]
-    exact (congrAp2 powF ((congrMul isP_zero (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans (pw_zero _)
+    exact (congrAp2 powF (mul_eq_zero_of_left isP_zero) (.eqRefl _)).eqTrans (pw_zero _)
   exact (congrMul (.eqRefl _) t₀).eqTrans (by ipra_ring)
 
 /-- The common peel: `rad(n) = rad(m) p` and `∏_{F₂}(n) = ∏_{F₂}(m)(p − 1)` for `n = p^a m`. -/

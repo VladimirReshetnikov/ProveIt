@@ -49,7 +49,7 @@ theorem scale_budget_sum (K B m : PTm n) : Γ ⊢[PRAAx] scaledSum K B m ≐ m *
   have all : Γ ⊢[PRAAx] .all (scaledSum (var 0) (Syn.shift B) (Syn.shift m) ≐
       Syn.shift m * budgetSum (var 0) (Syn.shift B)) := by
     ipra_qfind (trivial) [subst_scaledSum, subst_budgetSum]
-    · exact (sum_zero _ _).eqTrans ((congrMul (.eqRefl _) (sum_zero _ _)).eqTrans (mul_zero _)).eqSymm
+    · exact (sum_zero _ _).eqTrans (mul_eq_zero_of_right (sum_zero _ _)).eqSymm
     · exact (scaled_sum_succ _ _ _).eqTrans ((congrAdd Prf.hyp0 (.eqRefl _)).eqTrans
         ((mul_add _ _ _).eqSymm.eqTrans (congrMul (.eqRefl _) (budget_sum_succ _ _).eqSymm)))
   ipra_simpa_inst [Fm.subst_eq,subst_scaledSum,subst_budgetSum,LeanProofs.IPRA.PTm.subst_mul] using all.allE K

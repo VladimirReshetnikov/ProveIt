@@ -105,7 +105,7 @@ theorem j_zero (K L : PTm n) : Γ ⊢[PRAAx] J zero K L := by
   have eQ0 := natEq (sum_zero (Γ := Γ) QB (pairT K (fact L)))
   have eS1 := natEq (S_succ (Γ := Γ) zero (fact L))
   have eS0 := natEq (sum_zero (Γ := Γ) hB (fact L))
-  have eq1 := natEq (quo_eq (congrSucc (pred_succ _).eqSymm) (q := fact L) (r := zero)
+  have eq1 := natEq (quo_eq (Common.succ_pos _) (q := fact L) (r := zero)
     (by ipra_ring) (le_refl _) : Γ ⊢[PRAAx] quo (fact L) (succ zero) ≐ fact L)
   refine .andI ?_ ?_
   · ipra_le 2 * 𝔞 (fact L) * 𝔞 (fact L) with eQs + eQ0 + 𝔞 (fact L) * eu -

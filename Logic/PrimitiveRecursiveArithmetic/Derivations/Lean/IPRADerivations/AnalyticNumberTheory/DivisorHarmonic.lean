@@ -36,9 +36,9 @@ theorem floor_pt (k y : PTm n) {L : PTm n} (hk : Γ ⊢[PRAAx] le (succ k) L) :
   refine .andI ?_ ?_
   · refine le_of_eq_add (d := rem y (succ k) * quo (fact L) (succ k)) ?_
     ipra_lc 𝔞 (quo (fact L) (succ k)) * natEq (Prf.andE₁ dm) -
-      𝔞 (quo y (succ k)) * natEq (eq_of_dvd' (congrSucc (pred_succ _).eqSymm) (dvd_fact hk))
+      𝔞 (quo y (succ k)) * natEq (eq_of_dvd' (Common.succ_pos _) (dvd_fact hk))
   · refine le_of_eq_add (d := succ (monus (succ k) (succ (rem y (succ k)))) * quo (fact L) (succ k)) ?_
-    ipra_lc (𝔞 (quo y (succ k)) + 1) * natEq (eq_of_dvd' (congrSucc (pred_succ _).eqSymm) (dvd_fact hk)) -
+    ipra_lc (𝔞 (quo y (succ k)) + 1) * natEq (eq_of_dvd' (Common.succ_pos _) (dvd_fact hk)) -
       𝔞 (quo (fact L) (succ k)) * natEq (Prf.andE₁ dm) +
       𝔞 (quo (fact L) (succ k)) * natEq (eq_add_of_le (Prf.andE₂ dm))
 

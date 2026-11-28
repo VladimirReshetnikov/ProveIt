@@ -73,7 +73,7 @@ theorem y_le_Q4 (y : PTm n) : Γ ⊢[PRAAx] le y (Q4 (qr y)) := by
 theorem lam_fourth {y K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * Q4 (qr y)) L) :
     Γ ⊢[PRAAx] le (S (K * y) (fact L)) (S K (fact L) + two * (two * (qr y * fact L)) + succ two * fact L) := by
   have hKp := pos_of_lt_zero hK
-  have hR : Γ ⊢[PRAAx] succ (qr y) ≐ succ (pred (succ (qr y))) := congrSucc (pred_succ _).eqSymm
+  have hR : Γ ⊢[PRAAx] succ (qr y) ≐ succ (pred (succ (qr y))) := Common.succ_pos _
   have hRR : Γ ⊢[PRAAx] succ (qr y) * succ (qr y) ≐ succ (pred (succ (qr y) * succ (qr y))) :=
     FloorTelescope.sq_pos (qr y)
   have mono := S_mono (fact L) (le_scale K (y_le_Q4 (Γ := Γ) y))

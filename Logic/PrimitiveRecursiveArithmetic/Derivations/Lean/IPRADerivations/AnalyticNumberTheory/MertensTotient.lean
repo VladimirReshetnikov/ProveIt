@@ -67,14 +67,14 @@ theorem sg_phi (d : PTm n) : Γ ⊢[PRAAx] sg d * phi d ≐ phi d := by
   refine .orE (zero_or_succ d) ?_ ?_
   · have h0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] d ≐ zero := Prf.hyp0
     have pz : ((d ≐ zero) :: Γ) ⊢[PRAAx] phi d ≐ zero := (congrAp2 _ h0 h0).eqTrans phi_zero
-    exact ((congrMul (.eqRefl _) pz).eqTrans (mul_zero _)).eqTrans pz.eqSymm
+    exact (mul_eq_zero_of_right pz).eqTrans pz.eqSymm
   · have hp : ((d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
     exact (congrMul (sg_pos hp) (.eqRefl _)).eqTrans (one_mul _)
 
 theorem sg_self (a : PTm n) : Γ ⊢[PRAAx] sg a * a ≐ a := by
   refine .orE (zero_or_succ a) ?_ ?_
   · have h0 : ((a ≐ zero) :: Γ) ⊢[PRAAx] a ≐ zero := Prf.hyp0
-    exact ((congrMul (.eqRefl _) h0).eqTrans (mul_zero _)).eqTrans h0.eqSymm
+    exact (mul_eq_zero_of_right h0).eqTrans h0.eqSymm
   · have hp : ((a ≐ succ (pred a)) :: Γ) ⊢[PRAAx] a ≐ succ (pred a) := Prf.hyp0
     exact (congrMul (sg_pos hp) (.eqRefl _)).eqTrans (one_mul _)
 
@@ -99,7 +99,7 @@ theorem inst2_id (a y : PTm n) : inst2 idB a y = a := by simp [inst2]
 theorem B_phi (m y : PTm n) : Γ ⊢[PRAAx] Bs (bF phiB) m y ≐ Bs idB m y := by
   refine sum_congr_bounded (bS (bF phiB)) (bS idB) y y m (.allI (.impI ?_))
   rw [inst2_bS, inst2_bS, inst2_cvF, inst2_id]
-  exact conv_phi (congrSucc (pred_succ _).eqSymm) _
+  exact conv_phi (Common.succ_pos _) _
 
 /-! ## The rows -/
 

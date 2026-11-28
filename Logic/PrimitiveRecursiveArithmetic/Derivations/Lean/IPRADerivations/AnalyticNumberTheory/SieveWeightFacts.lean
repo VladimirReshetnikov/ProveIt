@@ -69,11 +69,11 @@ theorem g_supp {d r q : PTm n} (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx]
       exact (congrMul (eqb_of_eq hg) (.eqRefl _)).eqTrans (one_mul _)
     · have z : (neg (gcd r q ≐ one) :: (rem r d ≐ zero) :: Γ) ⊢[PRAAx]
           eqb (rem r d) zero * eqb (gcd r q) one ≐ zero :=
-        (congrMul (.eqRefl _) (eqb_of_ne Prf.hyp0)).eqTrans (mul_zero _)
-      exact ((congrMul (.eqRefl _) z).eqTrans (mul_zero _)).eqTrans z.eqSymm
+        mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)
+      exact (mul_eq_zero_of_right z).eqTrans z.eqSymm
   · have z : (neg (rem r d ≐ zero) :: Γ) ⊢[PRAAx] eqb (rem r d) zero * eqb (gcd r q) one ≐ zero :=
       zero_mul_l (eqb_of_ne Prf.hyp0) _
-    exact ((congrMul (.eqRefl _) z).eqTrans (mul_zero _)).eqTrans z.eqSymm
+    exact (mul_eq_zero_of_right z).eqTrans z.eqSymm
 
 end LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightFacts
 

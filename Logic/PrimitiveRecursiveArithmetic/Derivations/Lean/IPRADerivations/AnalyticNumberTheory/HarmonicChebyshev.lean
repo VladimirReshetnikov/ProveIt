@@ -81,7 +81,7 @@ theorem wt_at (q M F : PTm n) : Γ ⊢[PRAAx] inst2 wt q (pairT M F) ≐ monus (
 theorem lw_prime {p : PTm n} (M F : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] Lw wt p (pairT M F) ≐ monus (S (M * p) F) (S M F) := by
   have e1 : Γ ⊢[PRAAx] pw p one ≐ p := (pw_succ p zero).eqTrans ((congrMul (pw_zero p) (.eqRefl p)).eqTrans (one_mul p))
-  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := congrSucc (pred_succ _).eqSymm
+  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
   refine (congrLw (w := wt) (pairT M F) e1.eqSymm).eqTrans ((PrimePowerMangoldt.lw_pw (w := wt) hp h1 _).eqTrans ?_)
   exact (one_mul _).eqTrans ((congrMul (Valuation.isP_of_prime hp) (.eqRefl _)).eqTrans ((one_mul _).eqTrans (wt_at _ _ _)))
 

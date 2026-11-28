@@ -79,7 +79,7 @@ theorem collision_end {D a qi qj c N₁ N₂ U₁ U₂ : PTm n} (ha : Γ ⊢[PRA
   have f1 := eq_of_dvd' ha d1
   have f2 := eq_of_dvd' ha d2
   have hN2 : Γ ⊢[PRAAx] N₂ ≐ succ (pred N₂) := .orE (zero_or_succ N₂) (.botE _ (lt_zero_absurd _
-    (q_absurd ha.wk hlt.wk W.wk ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))))) Prf.hyp0
+    (q_absurd ha.wk hlt.wk W.wk (mul_eq_zero_of_right Prf.hyp0)))) Prf.hyp0
   exact .andI (norm_one ha f1 f2 hB) (.andI (y_pos f2 hN2)
     (.andI (le_trans (le_of_mul ha f1) b1) (le_trans (le_of_mul ha f2) b2)))
 

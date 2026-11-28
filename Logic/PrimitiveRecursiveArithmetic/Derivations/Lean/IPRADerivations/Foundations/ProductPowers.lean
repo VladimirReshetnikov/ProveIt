@@ -65,7 +65,7 @@ theorem delta_pt (F : PTm 2) (i c x : PTm n) :
     exact congrPw (congrInst2 F e.eqSymm (.eqRefl _)) (mul_one_e _)
   · have z : (neg (c ≐ i) :: Γ) ⊢[PRAAx] eqb c i ≐ zero := eqb_of_ne Prf.hyp0
     exact ((congrPw (.eqRefl _) z).eqTrans (pw_zero _)).eqTrans
-      ((congrPw (.eqRefl _) ((congrMul z (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (pw_zero _)).eqSymm
+      ((congrPw (.eqRefl _) (mul_eq_zero_of_left z)).eqTrans (pw_zero _)).eqSymm
 
 /-- `∏_{i<N} F(i, x)^{[c = i]} = F(c, x)` for `c < N`. -/
 theorem prod_delta (F : PTm 2) {N c x : PTm n} (hc : Γ ⊢[PRAAx] lt c N) :

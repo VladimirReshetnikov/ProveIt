@@ -61,11 +61,11 @@ theorem lambda_mobius_neg' {k : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) 
   have pz : C ⊢[PRAAx] ap2 (sumF (RLP w)) (succ k) k ≐ zero := by
     refine (congrAp2 (sumF (RLP w)) (congrSucc k1) k1).eqTrans (sum_two_zero _ ?_ ?_) <;> rw [inst2_RLP]
     · exact zero_mul_l (zero_mul_l (zero_mul_l sg_zero _) _) _
-    · exact (congrMul (.eqRefl _) (lw_one w _)).eqTrans (mul_zero _)
+    · exact mul_eq_zero_of_right (lw_one w _)
   have nz : C ⊢[PRAAx] ap2 (sumF (RLN w)) (succ k) k ≐ zero := by
     refine (congrAp2 (sumF (RLN w)) (congrSucc k1) k1).eqTrans (sum_two_zero _ ?_ ?_) <;> rw [inst2_RLN]
     · exact zero_mul_l (zero_mul_l (zero_mul_l sg_zero _) _) _
-    · exact (congrMul (.eqRefl _) (lw_one w _)).eqTrans (mul_zero _)
+    · exact mul_eq_zero_of_right (lw_one w _)
   exact (congrAdd lz pz).eqTrans ((add_zero _).eqTrans nz.eqSymm)
 
 /-! ## Inner divisor sums with the bound `N` -/

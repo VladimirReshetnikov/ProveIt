@@ -221,7 +221,7 @@ abbrev pellGcdFormula : Fm PTm 5 :=
       PY (var 2) (succ (var 3)) (var 4) (gcd (succ (var 0)) (succ (var 1)))
 
 theorem pell_gcd : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5 pellGcdFormula :=
-  closeUniv 5 (.impI (pell_gcd_at Prf.hyp0 (congrSucc (pred_succ _).eqSymm) (congrSucc (pred_succ _).eqSymm)
-    (congrSucc (pred_succ _).eqSymm)))
+  closeUniv 5 (.impI (pell_gcd_at Prf.hyp0 (Common.succ_pos _) (Common.succ_pos _)
+    (Common.succ_pos _)))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.PellGcd

@@ -78,7 +78,7 @@ theorem congrQ {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] qn a �
 
 /-! ## Sizes -/
 
-theorem ten_pos : Γ ⊢[PRAAx] (ten : PTm n) ≐ succ (pred ten) := congrSucc (pred_succ _).eqSymm
+theorem ten_pos : Γ ⊢[PRAAx] (ten : PTm n) ≐ succ (pred ten) := Common.succ_pos _
 
 theorem q_pos (k : PTm n) : Γ ⊢[PRAAx] qn k ≐ succ (pred (qn k)) := pw_pos' ten_pos (fact k)
 
@@ -135,7 +135,7 @@ abbrev ninthF : Fm PTm 1 := le (nine * Pn (var 0) + one) (qn (var 0))
 
 theorem ninth_zero : Γ ⊢[PRAAx] le (nine * Pn (zero : PTm n) + one) (qn zero) := by
   have e : Γ ⊢[PRAAx] nine * Pn (zero : PTm n) + one ≐ one :=
-    (congrAdd ((congrMul (.eqRefl _) P_zero).eqTrans (mul_zero _)) (.eqRefl _)).eqTrans (zero_add one)
+    (congrAdd (mul_eq_zero_of_right P_zero) (.eqRefl _)).eqTrans (zero_add one)
   exact le_congr e.eqSymm q_zero.eqSymm one_le_ten
 
 theorem ninth_succ {k : PTm n} (ih : Γ ⊢[PRAAx] le (nine * Pn k + one) (qn k)) :
@@ -246,7 +246,7 @@ theorem P_mod (k : PTm n) : Γ ⊢[PRAAx] rem (Pn (succ k)) ten ≐ one := by
 
 /-- **Lowest terms**: `gcd(P_{k+1}, q_{k+1}) = 1`. -/
 theorem lowest_terms (k : PTm n) : Γ ⊢[PRAAx] gcd (Pn (succ k)) (qn (succ k)) ≐ one := by
-  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := congrSucc (pred_succ _).eqSymm
+  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
   have g0 : Γ ⊢[PRAAx] gcd (one : PTm n) ten ≐ one :=
     eq_one_of_dvd_one (gcd_pos h1) (Prf.andE₁ (gcd_dvd' (b := ten) h1))
   have g : Γ ⊢[PRAAx] gcd (Pn (succ k)) ten ≐ one :=

@@ -25,7 +25,6 @@ open_ipra exports
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 set_option hygiene false in
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- The four floors `⌊j/2⌋ + ⌊j/3⌋ + ⌊j/7⌋ + ⌊j/42⌋`. -/
 abbrev floors (j : PTm k) : PTm k :=

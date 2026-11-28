@@ -94,7 +94,7 @@ theorem lt_succ_of_le {a n : PTm k} (h : Γ ⊢[PRAAx] le a n) : Γ ⊢[PRAAx] l
 
 /-- Any representation makes the bit `1`. -/
 theorem rep_intro {n a b c d : PTm k} (e : Γ ⊢[PRAAx] N4 a b c d ≐ n) : Γ ⊢[PRAAx] R n ≐ one := by
-  have hB : Γ ⊢[PRAAx] succ n ≐ succ (pred (succ n)) := congrSucc (pred_succ _).eqSymm
+  have hB : Γ ⊢[PRAAx] succ n ≐ succ (pred (succ n)) := Common.succ_pos _
   have la := lt_succ_of_le (le_N4_1 e); have lb := lt_succ_of_le (le_N4_2 e)
   have lc := lt_succ_of_le (le_N4_3 e); have ld := lt_succ_of_le (le_N4_4 e)
   have dg := digs (d := d) hB la lb lc

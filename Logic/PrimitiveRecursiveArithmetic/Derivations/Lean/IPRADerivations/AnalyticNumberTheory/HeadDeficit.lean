@@ -190,7 +190,7 @@ theorem head_deficit (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * s
       have hvM : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (succ (var 0))) (succ (Syn.shift M)) :=
         (succ_monus_succ _ _).eqTrans hv
       have hk : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
-          succ (succ (var 0)) ≐ succ (pred (succ (succ (var 0)))) := congrSucc (pred_succ _).eqSymm
+          succ (succ (var 0)) ≐ succ (pred (succ (succ (var 0)))) := Common.succ_pos _
       have h2 : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
           le (Syn.shift Y) (quo (Syn.shift x) (succ (succ (var 0)))) :=
         LeanProofs.IPRA.AnalyticNumberTheory.SumReindex.le_quo_of_mul_le hk

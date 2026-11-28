@@ -93,9 +93,9 @@ theorem forward_res_core {q b h r c : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hb :
       let C : List (Fm PTm (n + 1)) := (u ≐ zero) :: Λ
       have z : C ⊢[PRAAx] absd (u * Apre (mask aP) M xD) (u * Apre (mask aN) M xD) ≐ zero := by
         have z1 : C ⊢[PRAAx] u * Apre (mask aP) M xD ≐ zero :=
-          (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)
+          mul_eq_zero_of_left Prf.hyp0
         have z2 : C ⊢[PRAAx] u * Apre (mask aN) M xD ≐ zero :=
-          (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)
+          mul_eq_zero_of_left Prf.hyp0
         exact (congrAdd (congrMonus z1 z2) (congrMonus z2 z1)).eqTrans
           ((congrAdd (monus_zero _) (monus_zero _)).eqTrans (add_zero _))
       have hk : C ⊢[PRAAx] k4 (Syn.shift r) ≐ succ (pred (k4 (Syn.shift r))) :=

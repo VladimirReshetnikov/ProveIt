@@ -142,7 +142,7 @@ theorem psi_sg (w : PTm 2) (N y : PTm n) :
     have hz : ((var 0 ≐ zero) :: lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) ⊢[PRAAx]
         Lam w (var 0) (Syn.shift y) ≐ zero :=
       (congrAp2 (sumF (lamB w)) (congrSucc e) (congrPairT e (.eqRefl _))).eqTrans (lam_zero w _)
-    exact ((congrMul (.eqRefl _) hz).eqTrans (mul_zero _)).eqTrans hz.eqSymm
+    exact (mul_eq_zero_of_right hz).eqTrans hz.eqSymm
   · exact (congrMul ((congrSg Prf.hyp0).eqTrans (sg_succ _)) (.eqRefl _)).eqTrans (one_mul _)
 
 /-! ## The product form -/

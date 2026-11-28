@@ -29,7 +29,6 @@ open LeanProofs.IPRA.Foundations.SignedCone
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-! ## The values of terms form a cone -/
 

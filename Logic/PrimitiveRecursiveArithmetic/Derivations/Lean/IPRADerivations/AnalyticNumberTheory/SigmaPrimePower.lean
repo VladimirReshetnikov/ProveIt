@@ -85,7 +85,7 @@ theorem dvd_scale {p Q : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (hQ : �
   refine .orE (zero_or_succ k) ?_ ?_
   · let C : List (Fm PTm n) := (k ≐ zero) :: Γ
     have scaled_zero : C ⊢[PRAAx] p * k ≐ zero :=
-      (congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)
+      mul_eq_zero_of_right Prf.hyp0
     have scaled_ne : C ⊢[PRAAx] neg (dvd (p * k) (p * Q)) :=
       .impI (succ_ne_zero' _ ((pos_of_dvd (pos_mul hp.wk.wk hQ.wk.wk) Prf.hyp0).eqSymm.eqTrans scaled_zero.wk))
     have ne : C ⊢[PRAAx] neg (dvd k Q) :=
@@ -129,13 +129,13 @@ theorem rest_pt {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a d : PTm n) :
     · -- `d ∤ P`, so `d ≠ 1`
       let C' : List (Fm PTm n) := (eqb (rem (p * pw p a) d) zero ≐ zero) :: C
       have l : C' ⊢[PRAAx] monus one (eqb (rem d p) zero) * (eqb (rem (p * pw p a) d) zero * d) ≐ zero :=
-        (congrMul m1.wk ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (mul_zero _)
+        (congrMul m1.wk (mul_eq_zero_of_left Prf.hyp0)).eqTrans (mul_zero _)
       have r : C' ⊢[PRAAx] eqb one d ≐ zero := by
         refine eqb_of_ne (.impI ?_)
         have e : ((one ≐ d) :: C') ⊢[PRAAx] eqb (rem (p * pw p a) d) zero ≐ one :=
           (congrEqb' (congrAp2 remF (.eqRefl _) Prf.hyp0.eqSymm) (.eqRefl _)).eqTrans (eqb_of_eq (rem_one _))
         exact succ_ne_zero' _ (e.eqSymm.eqTrans Prf.hyp1)
-      exact l.eqTrans ((congrMul r (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
+      exact l.eqTrans (mul_eq_zero_of_left r).eqSymm
     · -- `d ∣ P` and `p ∤ d`: `d = 1`
       let C' : List (Fm PTm n) := (eqb (rem (p * pw p a) d) zero ≐ one) :: C
       have hd : C' ⊢[PRAAx] dvd d (p * pw p a) := eq_of_eqb Prf.hyp0
@@ -166,7 +166,7 @@ theorem rest_pt {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a d : PTm n) :
       have z : ((one ≐ d) :: C) ⊢[PRAAx] (one : PTm n) ≐ zero :=
         rs.eqSymm.eqTrans ((congrAp2 remF Prf.hyp0 (.eqRefl _)).eqTrans (eq_of_eqb Prf.hyp1))
       exact succ_ne_zero' _ z
-    exact l.eqTrans ((congrMul r (.eqRefl _)).eqTrans (zero_mul _)).eqSymm
+    exact l.eqTrans (mul_eq_zero_of_left r).eqSymm
 
 /-! ## The recursion `σ(p^{a+1}) = p σ(p^a) + 1` -/
 

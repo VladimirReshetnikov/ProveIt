@@ -61,10 +61,10 @@ theorem eq_of_eqbProd : {m : ℕ} → {L R : Fin m → PTm k} →
   | _ + 1, L, R, h, e => by
     refine Fin.cases ?_ (fun e' => ?_) e
     · refine eq_of_eqb_ne (.impI (.impE h.wk ?_))
-      exact (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)
+      exact mul_eq_zero_of_left Prf.hyp0
     · refine eq_of_eqbProd (L := fun e => L e.succ) (R := fun e => R e.succ)
         (.impI (.impE h.wk ?_)) e'
-      exact (congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)
+      exact mul_eq_zero_of_right Prf.hyp0
 
 theorem subst_eqbProd {j : ℕ} (σ : Fin k → PTm j) : {m : ℕ} → (L R : Fin m → PTm k) →
     Syn.subst σ (eqbProd L R) =

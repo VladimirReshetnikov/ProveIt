@@ -88,7 +88,7 @@ private theorem tel₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] telF := by
     have s := sum_succ' (Γ := [telF]) qB (succ (var 0)) (var 1)
     rw [inst2_qB] at s
     have e := natEq s
-    have st := floor_step (Γ := [telF]) (var 1) (congrSucc (pred_succ _).eqSymm : [telF] ⊢[PRAAx] succ (var 0) ≐ succ (pred (succ (var 0))))
+    have st := floor_step (Γ := [telF]) (var 1) (Common.succ_pos _ : [telF] ⊢[PRAAx] succ (var 0) ≐ succ (pred (succ (var 0))))
     ipra_le sl ih + sl st with e
 
 /-- `Σ_{j≤k+1} ⌊x/j²⌋ ≤ 2x`. -/
