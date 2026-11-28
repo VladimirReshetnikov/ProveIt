@@ -1,0 +1,152 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array,microtype}
+\usepackage[margin=.91in,top=.78in,bottom=.82in,headheight=14pt,headsep=17pt]{geometry}
+\usepackage{xcolor,hyperref,fancyhdr,enumitem}
+\definecolor{ink}{HTML}{19394C}\definecolor{accent}{HTML}{15645F}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdfauthor={OpenAI},pdftitle={Compact localization for the coprime-factor term}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink} THE THETA-LIFT PROOF OF DIRICHLET GRH}
+\fancyhead[R]{\small\color{ink} Trace formula}\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.5em}
+\setlist{leftmargin=1.6em,itemsep=.2em,topsep=.2em}
+\newcommand{\K}{\mathrm{GL}_n(\mathcal O)}\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\supp}{\operatorname{supp}}\newcommand{\im}{\operatorname{im}}
+\newcommand{\av}{\operatorname{Av}}\newcommand{\lc}{\mathrm{LC}_c}
+\newcommand{\F}{\mathcal F}\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\id}{\mathbf1}\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\pagehead}[2]{{\small\sffamily\bfseries\color{accent} #1}\par\vspace{1mm}{\LARGE\bfseries\color{ink}#2}\par\vspace{2mm}}
+\newcommand{\gitbase}{https://github.com/VladimirReshetnikov/ProveIt}
+\newcommand{\rev}{14a6a5c3bfcba64efa6957ab9b6b3abe73ecfc64}
+\newcommand{\base}{\gitbase/blob/\rev/Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\src}[2]{\href{\base/Lean/grh/src/#1}{#2}}
+\newcommand{\pin}{\texttt{14a6a5c3}}
+\begin{document}
+\thispagestyle{plain}
+{\small\sffamily\bfseries\color{accent} PROOF SIMPLIFICATION \hfill 28 NOVEMBER 2026}\par\vspace{4mm}
+{\fontsize{28}{32}\selectfont\bfseries\color{ink} Compact localization for the\\coprime-factor term}\par
+{\large A shorter trace-formula argument in the Lean proof of Dirichlet GRH}\par\vspace{1mm}
+
+\textbf{Proposed change.} The proof of \code{New.eq_zero_of_coprime_factors} descends through a noncompact block-diagonal slice. Use conjugation averages over compact subgroups in its place. The space used to organize the average is the set of primary subspaces for one factor of the characteristic polynomial. Its integral changes of basis are transitive. Vanishing near a single subspace therefore suffices.
+
+The argument has three steps. Fix a coordinate plane $W_0$. On the fibre of matrices with primary plane $W_0$, an explicit polynomial implements every required cuspidal right translation by conjugation. Compactness of the test support puts the conjugators needed there in one bounded upper-unipotent subgroup $H$. Average over $H$. The result vanishes on the exact fibre, and it vanishes on a clopen neighborhood of that fibre which $H$ preserves. Finitely many integral conjugates of this neighborhood cover the primary planes with constant positive multiplicity.
+
+\textbf{Where the result is used.} The development of Levent Alpöge with Claude bounds a centered prime sum by comparing the size, divisibility, rank and determinant of families of theta lifts. The trace formula supplies comparisons of automorphic spaces in this construction. It groups its geometric side by the rational characteristic polynomial $R$. A second local condition excludes proper powers. When $R$ is reducible and contributes, it must therefore have a coprime factorization, and cuspidality at the first place forces its term to vanish. The comparison applies this vanishing on both Hermitian spaces. The resulting local change preserves the trace theorem used downstream and the public half-plane statement for all Dirichlet characters. \src{Lib/Adelic/TraceFormula/ReduciblePolynomials.lean\#L227}{Geometric term}; \src{Lib/Adelic/TraceFormula/TraceComparison.lean\#L699}{two applications}; \src{Main.lean}{public statements}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Existing derivation bypassed at \pin & Physical lines & Nonblank code lines\\\midrule
+Parameterized Haar uniqueness, slices and their images &359&245\\
+Block-locus slice, compact extensions and Iwasawa integral &255&208\\\midrule
+Two disjoint source intervals &\textbf{614}&\textbf{453}\\\bottomrule
+\end{tabularx}\end{center}
+
+These are gross counts from the current proof of this step. Sections below give a full mathematical replacement, checked Lean components, and the remaining project-specific work. A full replacement build is needed to measure net deletion. The published half-plane conclusion here concerns Dirichlet $L$-functions.
+
+\newpage
+\pagehead{1 \quad LOCAL STATEMENT}{Average on one primary plane}
+Let $F=E_w$ at a split finite place, $\mathcal O$ its valuation ring, $K=\K$, and $G$ the finite adelic unitary group in the formalization. The split embedding $j:\GL_n(F)\to G$ acts by conjugation. We suppress $j$ inside products. Let $A,B\in F[T]$ be coprime nonunits and let
+\[
+       C=\{y\in G:\operatorname{charpol}(y_w)=AB\}.
+\]
+The source uses test functions $\lc(G)$ with complex values. Suppose $I$ is a linear functional invariant under conjugation which kills every test vanishing on $C$. If $\phi$ is cuspidal at $w$ in the sense of the project, we will prove $I(\phi)=0$. This is the full local interface, including distributions without a continuity assumption. If $C$ is empty, apply the support hypothesis immediately. In the other case $AB$ is monic of degree $n$, and the degrees of the factors are strictly between $0$ and $n$.
+
+\textbf{Extracting the actual cuspidal identity.}
+Put $r=\deg A$, fix the proper coordinate $r$-plane $W_0$, and write $s=n-r$. With its coordinate complement, let
+\[
+      N=\left\{n_c=\begin{pmatrix}1&c\\0&1\end{pmatrix}:c\in M_{r,s}(F)\right\}.
+\]
+Set $f=\av_K\phi$. Then $I(f)=I(\phi)$, $f$ is $K$-invariant under conjugation, and the source produces a finite \emph{nonempty} family $n_{c_i}\in N$ with
+\begin{equation}
+                     \sum_{i\in J} f(x n_{c_i})=0 \qquad(x\in G).\label{eq:cusp}
+\end{equation}
+The representatives are chosen for this coordinate radical and this $K$-mean. We use precisely the family supplied by the definition of cuspidality. Every compact average below can be taken as the average of a finite orbit of a test function: its stabilizer is open, and an open subgroup of a compact group has finite index. Thus all evaluations under $I$ are finite linear operations. \src{Lib/Adelic/TraceFormula/TestFunction.lean\#L168}{Cuspidal translate sum}; \src{Lib/Adelic/TraceFormula/CoprimeFactors.lean\#L756}{existing reduction}.
+
+Choose $uA+vB=1$. Put $p=vB$ and set $e_y=p(y_w)$. Cayley--Hamilton gives $e_y^2=e_y$, and Bézout gives $\im e_y=\ker A(y_w)$. Indeed $A(y_w)e_y=0$ and $e_y$ is the identity on $\ker A(y_w)$. Its rank is $r$, including for repeated roots of either factor. Write $W(y)=\im e_y$ and $Y_0=\{y\in C:W(y)=W_0\}$. If $\epsilon$ is projection onto $W_0$ along the coordinate complement, the equations
+\begin{equation}
+                        \epsilon e_y=e_y,\qquad e_y\epsilon=\epsilon
+                        \label{eq:image}
+\end{equation}
+define $Y_0$ inside $C$. Both sets are closed. The matrix $e_y$ varies polynomially in $y_w$. Allowing all projectors satisfying \eqref{eq:image} is essential: off-diagonal blocks of $y_w$ survive on this fibre. \src{Lib/Adelic/TraceFormula/CoprimeFactors.lean\#L311}{Idempotence and rank}.
+
+\newpage
+\pagehead{2 \quad ALGEBRA AND COMPACTNESS}{One subgroup cancels the entire exact fibre}
+At $y\in Y_0$ set $g=y_w$ and write $g=\left(\begin{smallmatrix}a&z\\0&b\end{smallmatrix}\right)$ since $g$ commutes with $e_y$. For any $c$ put $x=g n_c$. The two diagonal blocks of $p(g)$ are $1,0$. Those of $p(x)$ agree with them since $x$ and $g$ have the same diagonal blocks. Consequently
+\[
+ p(g)=\begin{pmatrix}1&d\\0&0\end{pmatrix},\qquad
+ p(x)-p(g)=\begin{pmatrix}0&D\\0&0\end{pmatrix}.
+\]
+Commuting $p(g)$ with $g$ gives $ad-db=z$. Commuting $p(x)$ with $x$ gives $a(d+D)-(d+D)b=z+ac$. Subtraction and block multiplication give
+\begin{equation}
+               aD-Db=ac,\qquad n_D^{-1}g n_D=g n_c .\label{eq:conj}
+\end{equation}
+The expression for $D$ makes the conjugator continuous even at nondiagonalizable matrices. The adapter uses the existing radical semiconjugacy lemma and the two column-space identities \eqref{eq:image}; the supplied Lean adapter checks this specialization and continuity against original source declarations. \src{Lib/General/LinearAlgebra/IdempotentRadical.lean\#L172}{Projector-difference identity}.
+
+Let $S=Y_0\cap\supp f$. For a locally constant compactly supported function the nonzero set is itself closed and compact. For each of the finitely many $c_i$, the continuous image $D_i(S)$ is compact. A finite union of such sets is contained in one $\varpi^{-R}M_{r,s}(\mathcal O)$, for $R\ge0$ and a uniformizer $\varpi$. (The increasing integral balls are an open cover.) Define
+\[
+                   H=\{n_d:d\in\varpi^{-R}M_{r,s}(\mathcal O)\}\subset N,
+                   \qquad F_0=\av_H f .
+\]
+Here $H$ is compact, and it fixes $W_0$. It may contain matrices with nonintegral entries.
+
+\textbf{Claim.} $F_0$ is zero on $Y_0$. For $y\in S$, every $y n_{c_i}$ is $H$-conjugate to $y$ by \eqref{eq:conj}. Also every $h\in H$ commutes with each $n_{c_i}$, since $N$ is abelian. Hence
+\[
+ |J|F_0(y)=\sum_i F_0(y n_{c_i})
+ =\av_{h\in H}\sum_i f\big((h^{-1}yh)n_{c_i}\big)=0
+\]
+by \eqref{eq:cusp}. If $y\in Y_0$, its entire $H$-orbit stays in $Y_0$. An orbit meeting $S$ has zero $F_0$ by invariance. An orbit missing $S$ has zero $f$ at every point, so its mean is zero as well. This proves the claim, including when $S$ is empty.
+
+The quantifier order matters. The compact set used to choose $H$ is formed from the original $f$. Only \emph{after} taking the mean over that fixed $H$ do we use the support of $F_0$ to choose a neighborhood. This avoids a uniform bound on the conjugators over the unbounded characteristic-polynomial locus.
+
+\newpage
+\pagehead{3 \quad THE SHORT LOCALIZATION ARGUMENT}{From one fibre to the invariant distribution}
+Let $D=C\cap\supp F_0$. It is compact and misses $Y_0$. In $K\times D$, the relation $W(y)=kW_0$ is closed: replace $\epsilon$ in \eqref{eq:image} by $k\epsilon k^{-1}$. Its projection to $K$ is compact and misses $1$. Choose a compact open subgroup $J_0$ of $K$ disjoint from this projection. Congruence subgroups form a basis at $1$, and $K$ is open in $\GL_n(F)$, so $J_0$ is also open in the ambient local group.
+
+We need a subgroup that remains usable under $H$; $H$ need not lie in $K$. Set
+\[
+                         J_* = \bigcap_{h\in H} hJ_0h^{-1}.
+\]
+It lies in $J_0$, is normalized by $H$, and is compact as a closed subset of $J_0$. It is open: the map $(h,z)\mapsto h^{-1}zh$ is continuous and takes $H\times\{1\}$ into $J_0$. By compactness of $H$ it takes $H\times V$ into $J_0$ for some identity neighborhood $V$. Then $V\subset J_*$. This proves openness even when $H$ has infinitely many elements.
+
+Cut $C$ down to the set
+\[
+                          U=\{y\in C:W(y)\in J_*W_0\}.
+\]
+It is disjoint from $D$ by the choice of $J_0$. It is $H$-invariant since $H$ normalizes $J_*$ and fixes $W_0$. It is relatively clopen. In detail, near any $y_0\in C$ set $e=e_{y_0}$, $e'=e_y$. The matrix $a=e'e+(1-e')(1-e)$ tends to $1$ and satisfies $ae=e'a$. Thus $a\in J_*$ near $y_0$, and $W(y)=aW(y_0)$. Membership of $U$ is locally constant on both sides of the cut. \src{Lib/Adelic/TraceFormula/CoprimeFactors.lean\#L396}{Existing small conjugator for nearby idempotents}.
+
+Restriction identifies $I$ with a functional on tests on $C$: each such test has an extension and any two extensions differ by a test killed by $I$. Alternatively cut the original $f$ by an ambient clopen set agreeing with $U$ on $C\cap\supp f$. Thus $I(\id_U f)$ is defined. Since $F_0=0$ on $U$ and $U$ is $H$-invariant,
+\[
+                I(\id_U f)=I\big(\av_H(\id_U f)\big)=I(\id_U F_0)=0.
+\]
+This step does not require $I$ to be a measure. \src{Lib/Adelic/TraceFormula/FibreIntegral.lean\#L157}{Test extension}; \src{Lib/Adelic/TraceFormula/FibreIntegral.lean\#L202}{invariance of a compact mean}.
+
+Finally, $K$ acts transitively on $r$-planes: intersect a plane with $\mathcal O^n$, use saturation to obtain a free direct summand over this DVR, and extend an integral basis. Sum the indicators of $kJ_* W_0$ over $kJ_*\in K/J_*$. This finite sum is $K$-invariant and is positive at $W_0$. Hence it is a constant integer $b\ge1$ on all $r$-planes. Pull back to $C$ and multiply by $f$. Each summand is a $K$-conjugate of $\id_U f$, since $f$ is $K$-invariant. Applying $I$ gives $bI(f)=0$, completing the proof. The argument allows the translated sets to overlap.
+
+\newpage
+\pagehead{4 \quad IMPLEMENTATION}{A port that keeps the public theorem}
+\textbf{Keep the existing reduction.} In \code{CoprimeFactors.lean} keep the hypotheses and the beginning of the proof through the construction of \code{h_sum} at line 774. Retain the earlier column-space algebra, the rank result for the Bézout projector, continuity at the split place, and the small-conjugator lemma. The projector adapter changes the old condition $p(y)=\epsilon$ to the broader condition $\im p(y)=\im\epsilon$ required on $Y_0$. The latter condition is exactly what survives conjugation by the whole upper radical.
+
+\textbf{Replace the final three steps.} Work on the restricted test space over $C$, or cut ambient tests on their compact carriers. Construct $R$ from \eqref{eq:conj}, apply the exact-fibre cancellation, and build $J_*$ as above. The compact-open subgroup basis and the image of an upper-block lattice in the split adelic group are the local-field adapters. After proving the vanishing on $U$, use the finite coset sum for $K/J_*$. Confirm the old conclusion in \code{ReduciblePolynomials.lean} by rebuilding its consumer, then the trace-comparison and public main modules. For a minimal import change, keep the test-function extension and mean lemmas in the front of \code{FibreIntegral.lean}. A generic slice theorem can be retained separately if the library wishes to export it.
+
+\textbf{Where source length can fall.} Two intervals account for the count on page 1. They are lines 226--584 of \code{FibreIntegral.lean} and lines 488--742 of \code{CoprimeFactors.lean}, containing 31 named declarations. Their roles include extending a test on $\GL_n(F)\times X$, proving uniqueness of Haar integration with a parameter, computing a nonzero Haar factor for the Levi, and proving the Iwasawa-set orbital integral vanishes. The count leaves out the old final assembly and additional early helpers whose removal would require more consumer analysis. A lexical scan of distinctive names across the other project modules found only the public coprime-factors theorem in its consumer. Elaboration can discover additional dependencies through notation, instances or tactics. The two full files contain 1,389 physical lines. Neither that figure nor 614 measures net project savings.
+
+\textbf{A rank-two check on the radius.} Work over $\mathbb Q_2$. Take $a=1$, $b=5$, and $y_z=\left(\begin{smallmatrix}1&z\\0&5\end{smallmatrix}\right)$. Right translation by $n_1$ sends $z$ to $z+1$. Conjugation by $n_d^{-1}$ on the left and $n_d$ on the right sends it to $z-4d$. Thus the desired conjugator has $d=-1/4$. The function on this fibre that is $+1$ on $2\mathbb Z_2$, $-1$ on $1+2\mathbb Z_2$, and zero outside $\mathbb Z_2$ has zero sum on the two right translates $c=0,1$. Its average under integral $d$ still equals $1$ at $z=0$. The group $d\in 2^{-2}\mathbb Z_2$ gives zero. This example tests the precise integrality issue in the local argument.
+
+For an explicit implementation one may use congruence cells in place of $J_*$. The cell at depth $l$ about $W_0$ consists of graphs of $L\in\varpi^lM_{s,r}(\mathcal O)$. For $d\in\varpi^{-R}M_{r,s}(\mathcal O)$, $n_d$ sends $L$ to $L(1+dL)^{-1}$. If $l>R$ then $1+dL$ reduces to the identity and has an integral inverse. Applying $-d$ gives invariance. These nested cells shrink to $W_0$, so compact $D$ misses one of sufficiently large depth. The source-independent graph and residue lemmas check this alternative.
+
+\newpage
+\pagehead{5 \quad COMPARISON AND EVIDENCE}{What the proposal adds}
+\textbf{The nearest prior proposals.} The historical false-lift argument averages Schwartz--Bruhat data over a compact parabolic group. A stabilizer annihilates values on a bad locus, and the remaining support decomposes into block translates. The orbital-theta exchange constructs matching column and row sections and gives a certificate for a twisted coinvariant; it also mentions the Grassmannian as a possible formulation. Both are antecedents for techniques used here. The additional argument here transports a \emph{right cuspidal translate} into the conjugation orbit of the same adelic matrix on its primary-plane fibre, with a radius uniform on compact support, and turns that cancellation into the vanishing of \emph{every invariant distribution supported on the characteristic polynomial}. Neither earlier construction supplies these steps or replaces the block-locus descent in the trace formula.
+
+The characteristic-polynomial filter proposal uses cofactors to transfer joint eigensystems. The parahoric walk evaluates a local Hecke product by a return probability on projective space. The trace-lattice proposal estimates off-diagonal theta terms by lattice packing. The later Krylov proposal computes finite Fourier multiplicities, and the finite-Hecke/gluing proposal includes a residue projector for integral lattices. These use nearby terminology with different theorem interfaces. The existing polynomial-projector conjugation lemma itself is credited to the source. The change proposed here is its use over the full primary-plane fibre with compact localization. The archive tracks the proposals across three revisions, from \pin{} to \texttt{033bb93e}. The later real-place flag-density and Gaussian Weil-kernel proposals also address different results. The source files used for the local change have the same Git blobs at all three revisions. The archive identifies the historical comparison corpus; priority is relative to this repository comparison.
+
+\textbf{Verification.} The paper proves the local theorem under the source hypotheses. The included Lean modules check the compact support bound, finite-orbit cancellation, localization and finite-cover steps, with extra checks of the explicit graph formulation. The file \code{port/ProjectorAdapter.lean} proves the fibre conjugation and continuity bridge. Its replay takes the exact source declarations from three hash-checked files and verifies them with the adapter under Lean 4.35.0 and the project's Mathlib revision. The verification log distinguishes those checks from a whole-project build. Exact arithmetic tests cover 120 rational block examples, 522 arguments in compact-average tests and 1,260 graph calculations, with examples where the integral subgroup is too small. The remaining formal work is to connect the relative test space, the local-field subgroup and the finite family from the cuspidality API in the production theorem.
+
+\textbf{Sources and reproducibility.} The underlying proof is attributed to Levent Alpöge with Claude in the readable Lean development. The guide explains the determinant and prime-sum comparison. This note follows the Dirichlet argument at the source revision below. To repeat the source counts, Lean checks, and examples, use the commands in \code{README.md}.\\[2pt]
+{\small\href{\gitbase/tree/\rev/Analysis/GeneralizedRiemannHypothesis/Lean/grh}{Readable Lean source at \pin}\quad
+\href{\gitbase/tree/\rev/Analysis/GeneralizedRiemannHypothesis/docs/guide}{Mathematical guide}\quad
+\href{\gitbase/tree/\rev/Analysis/GeneralizedRiemannHypothesis/docs/proposals}{Proposals at the analysis pin}\\
+\href{\gitbase/tree/6e1b236f34f7840c014fac93343746acfa69223b/Analysis/GeneralizedRiemannHypothesis/docs/proposals/GRH_false_lift_averaging_proposal}{Historical false-lift averaging}\quad
+\href{\gitbase/tree/6e1b236f34f7840c014fac93343746acfa69223b/Analysis/GeneralizedRiemannHypothesis/docs/proposals/orbital_theta_exchange}{Historical orbital-theta exchange}
+}
+\end{document}

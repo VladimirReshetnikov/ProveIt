@@ -1,0 +1,12 @@
+import MaskedAverages
+import SmoothFiniteOrbit
+import RelativeTestSpace
+#print axioms CompactLocalization.vanish_on_test_space
+#print axioms CompactLocalization.vanish_of_translate_sum
+#print axioms CompactLocalization.vanish_of_masked_averages
+#print axioms CompactLocalization.vanish_of_one_masked_average
+#print axioms CompactLocalization.constant_patch_cover
+#print axioms CompactLocalization.masked_translate_sum_zero
+#print axioms CompactLocalization.finite_pullback_orbit
+#print axioms CompactLocalization.test_eq_zero_of_one_patch
+#print axioms CompactLocalization.descend_invariant
