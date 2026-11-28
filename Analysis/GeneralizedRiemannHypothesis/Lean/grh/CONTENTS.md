@@ -211,7 +211,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/RemainingTerms/ColumnLattice` (186): The covolume of the lattice of columns
 - `New/Spanning/RemainingTerms/OneRealPlace` (651): The weight of Schur's test at one real place
 - `New/Spanning/RemainingTerms/SchurTest` (212): Schur's test: Cauchy–Schwarz and integration in stages
-- `New/Spanning/RemainingTerms/Discriminants` (523): Discriminants of lattices and sums over sublattices
+- `New/Spanning/RemainingTerms/Discriminants` (520): Discriminants of lattices and sums over sublattices
 - `New/Spanning/RemainingTerms/OrbitSize` (272): Near terms in the filling theorem: the bound for an orbit, the tail and the open-cell term
 - `New/Spanning/RemainingTerms/Data` (61): The data of a term and of a pair of terms
 - `New/Spanning/RemainingTerms/OrthogonalLifts` (354): Orthogonal lifts and the two isotropic lists of a link

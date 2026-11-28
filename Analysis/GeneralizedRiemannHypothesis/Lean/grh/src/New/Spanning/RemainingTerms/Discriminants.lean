@@ -41,10 +41,6 @@ lemma cardQuot_comap_of_surjective {f : N →ₗ[R] N'} (hf : Function.Surjectiv
     (M : Submodule R N') : (M.comap f).cardQuot = M.cardQuot :=
   M.toAddSubgroup.index_comap_of_surjective (f := f.toAddMonoidHom) hf
 
-lemma submoduleZeta_anti {s t : ℕ} (hst : s ≤ t) : submoduleZeta R N t ≤ submoduleZeta R N s := by
-  refine ENNReal.tsum_le_tsum fun M ↦ pow_le_pow_of_le_one zero_le ?_ hst
-  exact ENNReal.inv_le_one.2 (Nat.one_le_cast.2 (Nat.pos_of_ne_zero M.2))
-
 /-- The sum of `[range f : M] ^ (-s)` over the submodules `M` of finite index in the range of a
 linear map `f` is at most the same sum over the submodules of finite index in its domain. -/
 lemma tsum_relIndex_range_le_submoduleZeta (f : N →ₗ[R] N') (s : ℕ) :
