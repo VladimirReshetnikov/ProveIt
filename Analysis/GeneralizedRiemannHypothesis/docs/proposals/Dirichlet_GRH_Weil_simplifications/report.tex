@@ -1,0 +1,112 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,mathtools,booktabs,tabularx,array}
+\usepackage[letterpaper,margin=.86in,top=.85in,bottom=.85in]{geometry}
+\usepackage{xcolor,fancyhdr,enumitem}
+\definecolor{ink}{HTML}{162736}
+\definecolor{teal}{HTML}{14645D}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Two shorter arguments for the Dirichlet GRH formalization}]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.53em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.53em}{}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{.2pt}
+\lhead{\small\sffamily\color{teal} WEIL MATRIX COEFFICIENTS}\rhead{\small\sffamily ProveIt \enspace/\enspace Dirichlet GRH}
+\cfoot{\small\thepage}
+\setlength{\headheight}{14pt}\setlength{\parindent}{0pt}\setlength{\parskip}{.45em}
+\setlist{nosep,topsep=3pt,leftmargin=1.5em}
+\newcommand{\src}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/14a6a5c3bfcba64efa6957ab9b6b3abe73ecfc64/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1}{#2}}
+\newcommand{\folder}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/tree/14a6a5c3bfcba64efa6957ab9b6b3abe73ecfc64/Analysis/GeneralizedRiemannHypothesis/docs/#1}{#2}}
+\newcommand{\repo}{\textsc{ProveIt}}
+\newcommand{\LL}{\widehat{\mathcal O}_E^{\,n}}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\vacs}[2]{\src{Lib/Weil/Construction/VacuumProjections.lean\#L#1}{#2}}
+\newcommand{\edge}[2]{\src{New/UpperBound/Seesaw/EdgePairEvaluation.lean\#L#1}{#2}}
+\newcommand{\adm}[2]{\src{New/UpperBound/Seesaw/AdmissibleEvaluation.lean\#L#1}{#2}}
+\newcommand{\galois}[2]{\src{Lib/Weil/DualPair/GaloisLaw.lean\#L#1}{#2}}
+\newcommand{\kernels}[2]{\src{New/OneLift/ComparisonOperator/ThetaKernelEstimates.lean\#L#1}{#2}}
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\small\bfseries\color{teal} PROOF ANALYSIS\quad /\quad 28 NOVEMBER 2026}\par
+\vspace{.5em}
+{\huge\bfseries\color{ink} Two shorter arguments for the\\[.1em] Dirichlet GRH formalization}\par
+\vspace{.25em}
+{\large Finite Weil columns from one coefficient, and a sharper real-place estimate}\par
+\vspace{.5em}
+\hrule
+\vspace{.5em}
+\textbf{Recommended first change.} Give the finite Weil action a single explicit matrix-coefficient lemma. The source already knows the inner product of the original and moved vacuum, and the index of the intersection of their lattices. The product of the index and the squared modulus of that coefficient is exactly one. Equality in finite Bessel's inequality then recovers the whole moved vacuum. Translation gives the support and phase of every column. This shortens the reasoning for sharp test functions and semilinear Galois transport. In the finite seesaw evaluation, using the unitary already supplied by the neighbour data bypasses the construction of a second, existential unitary.
+
+\textbf{Independent real-place change.} Differentiate the Weyl commutation relation on polynomial vectors. This gives a dimension-independent displacement bound and improves the power of the two real group norms in the sparse theta-kernel estimate from $3q$ to $2q$. Both changes use properties already proved for the repository's Weil model.
+
+\section{Where the changes enter}
+The public conclusions concern the Riemann zeta function and Dirichlet $L$-functions. The Lean half-plane theorem gives nonvanishing for $\Re s>1/2$, with the stated principal-character exception at $1$. The functional equation gives the critical-line formulation. The guide interleaves a separate zeta reconstruction with the Dirichlet development. The arguments below concern the latter. \src{Main.lean}{Public conclusions}. \folder{guide}{Human-readable guide}.
+
+The decisive comparison in the guide is between divisibility and size. Differentiated theta lifts give short integral forms with prime-power divisibility (Theorem A). A second-moment argument supplies enough independent images (Theorem B). A lower estimate for the Gram determinant uses arithmetic information from twists and congruences (Theorem C). The upper and lower bounds have matching large terms. Their cancellation bounds a centered prime-power sum from above, and the twist and Landau argument excludes a zero to the right of the line. The proposals change the local and real Weil calculations on the way to this comparison. They preserve the rank and determinant requirements. \folder{guide/chapters}{Guide chapters}. \src{New/Reduction/OneSidedBound.lean\#L239}{Half-plane deduction}.
+
+\textbf{Evidence and scope.} This report gives mathematical replacements, source-level integration points, and separately compiled Lean lemmas. The archive includes exact finite-model and polynomial checks. The proposed repository adapters still require a full build. The study did not replay the upstream GRH proof. All line numbers refer to \texttt{14a6a5c3bf}. The revision and overlap audit is in the last section.
+\clearpage
+\section{Recover a finite Weil column from its length}
+Let $A=(\mathbb A_{E,f})^n$, $L=\LL$, and $e$ be the unit vacuum. Write $H(x)$ for the source's \emph{normalized} finite Heisenberg operator, $U_g=\omega(1,g)$ for a finite unitary point, and $B(f,h)=\pair f h$ for \texttt{dataInner}, linear in $h$. The underlying Banach norm in the adelic model is of $L^1$ type. All lengths and orthogonality below refer to $B$. Its definiteness and the two isometry laws are available before the existing finite column formula. \src{Lib/Weil/Construction/AdelicRepresentation.lean\#L363}{Adelic isometries and definiteness}. \vacs{115}{Finite isometry}.
+
+The input consists of four identities. Let $u=U_g e$ and $\Delta=\Delta_f(g)$.
+\begin{align}
+ H(\ell)e&=e\quad(\ell\in L),&
+ U_gH(x)&=H(gx)U_g, \label{eq:cov}\\
+ B(H(x)e,H(y)e)&=0\quad(x-y\notin L),&
+ B(e,u)&=\alpha=1/\overline\Delta,\label{eq:alpha}\\
+ d:= [gL:gL\cap L]&=[L:L\cap g^{-1}L]=|\Delta|^2.& \label{eq:index}
+\end{align}
+The equality of indices comes from applying $g^{-1}$. The vacuum coefficient comes from evaluation at zero in the construction of the representation. The index comes from the finite multiplier. Neither input uses the vacuum-sum conclusion. \vacs{203}{Covariance}. \vacs{523}{Orthogonality}. \src{Lib/Weil/Construction/AdelicRepresentation.lean\#L393}{Vacuum coefficient}. \src{Lib/Weil/Construction/FiniteMultiplier.lean\#L989}{Multiplier index}.
+
+\textbf{Column lemma.} Choose any $r_1,\dots,r_d$ \emph{in $gL$} representing $gL/(gL\cap L)$. Then
+\begin{equation}
+              U_g e=\alpha\sum_{j=1}^d H(r_j)e,\qquad \alpha=\Delta/d .
+              \label{eq:column}
+\end{equation}
+Indeed, $v_j=H(r_j)e$ are orthonormal. Also $H(r_j)u=u$, by covariance and $H(L)e=e$. Hence
+\[
+      B(v_j,u)= B(H(r_j)e,H(r_j)u)=B(e,u)=\alpha .
+\]
+Write $z=\alpha\sum_jv_j$. Its orthogonal residual satisfies
+\[
+ B(u-z,u-z)=B(u,u)-\sum_j|B(v_j,u)|^2=1-d|\alpha|^2=0 .
+\]
+Definiteness proves \eqref{eq:column}. The argument is finite, and applies before proving that $u$ belongs to the algebraic span of the finite translates. Taking canonical representatives recovers \vacs{755}{the existing \texttt{omega\_vacElem\_sum}}. Taking the representatives chosen by a caller gives its expansion directly. The cardinality adapter identifies their indexing set with the quotient; the existing proof already constructs this bijection. \edge{382}{Current arbitrary-representative version}.
+
+\textbf{A phase check.} If a representative $r$ is changed by $k\in gL\cap L$, then $H(r+k)e=H(r)H(k)e=H(r)e$. The group law is exact on $gL$ by transport of the exact group law on $L$. Outside $gL$ additional phases matter. In particular, a basis indexed by all of $A/L$ requires a section or corresponding phase convention. When $gL=L$, $d=1$ and $U_g e=\alpha e$, with the possibly nontrivial unit phase retained.
+\clearpage
+\section{Support and the arithmetic test function}
+The same lemma computes every entry
+$K_g(b,a)=B(H(b)e,U_gH(a)e)$.
+Let $m(x,y)$ denote the scalar in $H(x)H(y)=m(x,y)H(x+y)$, with the argument order of the source. Explicitly $m(x,y)=\psi_0(\overline{c_0}\, y^*x)$, where $c_0$ is \texttt{traceOneAdele}. Put $t=ga$. Then
+\begin{equation}
+ K_g(b,a)=
+ \begin{cases}
+ 0,& b-t\notin L+gL,\\
+ \alpha\,m(t,r_j)m(t+r_j,\ell),& b=t+r_j+\ell,\quad \ell\in L .
+ \end{cases} \label{eq:kernel}
+\end{equation}
+The second case has a unique $j$. Apply $H(t)$ to \eqref{eq:column}, then pair with $H(b)e$. Orthogonality kills every summand except the one in the class of $b$. For that term, $H(\ell)e=e$ implies $H(t+r_j)e=m(t+r_j,\ell)H(b)e$. The second argument of $B$ is linear, which fixes the direction of both factors. Thus on its support $|K_g|=d^{-1/2}$. Each column has exactly $d$ occupied output classes in $A/L$. \vacs{102}{Normalized multiplication law}.
+
+\textbf{Use in the sharpness proof.}
+In \src{Lib/GaloisRep/Main/ThetaLift.lean\#L152}{the matrix-coefficient vanishing lemma}, the test vector is $F=H(zX)e$ on a matrix space. The first factor of the dual pair acts on the right by $g^{-1}$. The character twist in the matrix coefficient is nonzero. If the coefficient survives, \eqref{eq:kernel} says that there are integral matrices $U,V$ with
+\begin{equation}
+                       zX(g^{-1}-I)+Ug^{-1}=V . \label{eq:sharp}
+\end{equation}
+Indeed the output translate is $zX$, the center is $zXg^{-1}$ and the moved lattice is $L g^{-1}$. Since $L$ is an additive group, choosing the signs of $U,V$ gives \eqref{eq:sharp}.
+
+Set $D=g^{-1}-I$. The rows indexed by $\rho(p)$ of $X$ are the unit rows. Evaluating \eqref{eq:sharp} there gives
+\[
+      zD_{pj}+\sum_k U_{\rho(p)k}D_{kj}\in\widehat{\mathcal O}_E.
+\]
+The source's local valuation lemma implies $D$ is integral, using the hypothesis that $g$ is integral at the places where $z$ is integral. Now the displayed row condition makes $zD$ integral too. Hence $g^{-1}=I+D$ is integral and the unitary condition puts $g$ in the standard level. This contradicts exactly the exception excluded by the theorem. The existing final row and valuation argument can stay in place. The integral over $U$, its projection operator, and the composition of continuous linear maps in the first half of that proof are replaced by the support implication. \src{Lib/GaloisRep/Main/ThetaLift.lean\#L161}{Current projection argument}. \src{Lib/GaloisRep/Main/ThetaLift.lean\#L191}{Existing row calculation}.
+
+\textbf{What to expose in Lean.} Use an algebraic Hermitian form obtained by forgetting continuity of \texttt{dataInner}. First expose the representative-indexed column with scalar $\Delta/d$. Derive an off-support corollary for sharpness, so this caller need not construct the phases or name representatives. The full formula is valuable when a later caller needs a scalar. The proofs of both forms are in \texttt{lean/WeilColumn.lean}.
+\clearpage
+\input{sections/fixed}
+\clearpage
+\input{sections/oscillator}
+\clearpage
+\input{sections/evidence}
+\end{document}

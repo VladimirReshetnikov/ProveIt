@@ -1,0 +1,23 @@
+\section{Extent, overlap, and verification}
+\textbf{What is shortened.} The finite proposal combines several local calculations around the one normalization $d|\alpha|^2=1$. The seesaw changes which intermediate theorem is needed. The real-place proposal changes a numerical conclusion used further along the proof. The following disjoint ranges quantify the existing text affected. Physical lines include statements and comments in the quoted ranges. Some lines, especially quotient-cardinality and row conversions, can be reused.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.27\linewidth}>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+Existing argument & Pinned source or line range & Lines\\\midrule
+Canonical vacuum sum & \vacs{762}{VacuumProjections} 762--780 & 19\\
+Arbitrary representatives & \edge{389}{EdgePairEvaluation} 389--406 & 18\\
+Galois reindexing and use & \galois{179}{GaloisLaw} 179--208, 283--299 & 47\\
+Sharpness projections & \src{Lib/GaloisRep/Main/ThetaLift.lean\#L165}{ThetaLift} 165--190 & 26\\
+General splitting detour & \edge{463}{EdgePairEvaluation} 463--483, 487--492, 497--510, 514--517, 521--526, 554--566 & 64\\
+Real displacement estimate & \kernels{67}{ThetaKernelEstimates} 67--171 & 105\\
+\bottomrule
+\end{tabularx}
+\end{center}
+These ranges total 174 finite-place lines and 105 real-place lines. They measure old proof text in scope. The net Lean change requires integrating the new lemmas and counting the resulting diff. Keeping the generic splitting API would retain its source while removing it from the specialized argument. The relative-index lemma at \edge{529}{line 529} has a separate neighbour-lattice caller. The Iwasawa decomposition, global Weil representation, and projection tools have other uses.
+
+\textbf{Comparison with existing proposals.} The first pin has twelve proposal directories. We also compared the twelve present at \href{https://github.com/VladimirReshetnikov/ProveIt/tree/82d756a44de7a44a0a1a14ce974856bad9a1a835/Analysis/GeneralizedRiemannHypothesis/docs/proposals}{\texttt{82d756a44d}}. Ten were identical, two had been removed and two added. A final check at \href{https://github.com/VladimirReshetnikov/ProveIt/tree/a80edf9dc2cec40211f119dc9609a497db8b1608/Analysis/GeneralizedRiemannHypothesis/docs/proposals}{\texttt{a80edf9dc2}} included thirteen proposals. The coherent Gaussian kernel added there extracts polynomial action, Lie derivatives and harmonic coefficients from a generating function. Our real bound concerns nonzero Heisenberg displacement and the sparse sum. The other new report concerns flag densities and Haar measures. The guide and the target files above agree at all three pins. The audit includes a 46-entry historical bundle ledger check and a subject review of representative text for 45 historical bundles. This is a comparison to the specified collection, without a claim of priority in the wider literature.
+
+Several superficially close proposals have different inputs and conclusions. The parahoric/Fock package uses a circle average to approximate vectors in weighted $L^1$. The historical single-peak proposal targets the later torus-projection step in the same comparison-operator file. The direct convolution proposal is a Schur estimate. The newer Bessel proposal takes a finite Fourier transform of a character, and the newer projector proposal treats Iwahori--Hecke symmetrizers and integral gluing. None of these mechanisms recovers a finite Weil column from $d|\alpha|^2$, or derives the displaced-polynomial estimate from the differentiated Weyl relation. The ramified-orbit count and remote prime-cutoff proposals are excluded. \folder{proposals}{Original proposal directory}.
+
+\textbf{Checks provided.} Three generic Lean modules were compiled and checked with \texttt{leanchecker} using Lean 4.35.0 and the pinned Mathlib revision \texttt{56a005855e}. The finite modules verify Bessel saturation, extraction and equality of coordinates, both cases of the entry formula, and transport under unit rescaling. The real module verifies the two-sided induction and the factor pairing. The provided exact finite-model test checks 1,197,610 entries using an independent Fourier/chirp calculation, including absent entries, partial Fourier transforms, shifted representatives and nontrivial phases. The oscillator tests check the commutator phase, multivariate ladder estimates and factorial inequality. See \texttt{README.md} and \texttt{checks/}. The full adelic and real-model adapters are mathematical arguments with the integration status recorded separately.
