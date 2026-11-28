@@ -326,7 +326,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **The comparison operator**
 
 - `New/OneLift/ComparisonOperator/OneExchange` (352): One exchange, and class sums at the level of a row stabilizer
-- `New/OneLift/ComparisonOperator/GluedLattices` (514): Gluing: residue rings, divided lattices, the congruence group and glued lattices
+- `New/OneLift/ComparisonOperator/GluedLattices` (483): Gluing: residue rings, divided lattices, the congruence group and glued lattices
 - `New/OneLift/ComparisonOperator/GluedForms` (370): Gluing: the descent of product forms and the denominators
 - `New/OneLift/ComparisonOperator/ExchangeData` (388): Data of the three exchanges: the carrier, the choices and the functions 𝖥_i
 - `New/OneLift/ComparisonOperator/DeterminantProducts` (97): Products of determinants and first-column coordinates under substitution

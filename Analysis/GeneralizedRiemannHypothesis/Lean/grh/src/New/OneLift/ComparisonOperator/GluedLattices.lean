@@ -625,14 +625,11 @@ lemma isBlockNormalised_iff (V : DividedSplitting N m a O z)
       id_eq, Function.comp_apply, _root_.smul_eq_mul, mul_ite, mul_one, mul_zero,
       Matrix.one_apply] at h_top ⊢
     grind
+  have h_top (h : X' = inclMatrix O.chosenModulusSq.ResidueRing z) : X'.submatrix z id = 1 := by
+    simp [h, inclMatrix]
   rw [IsBlockNormalised, h_rows, mul_inclMatrix, h_split]
-  constructor
-  · rintro ⟨h_m : X' = inclMatrix O.chosenModulusSq.ResidueRing z, h_N⟩
-    have h_top : X'.submatrix z id = 1 := by
-      simp [h_m, inclMatrix]
-    exact ⟨h_top, by rwa [h_top, Matrix.mul_one], (h_diag_mul_eq_iff h_top).2 h_m⟩
-  · rintro ⟨h_top : X'.submatrix z id = 1, h_N, h_m⟩
-    exact ⟨(h_diag_mul_eq_iff h_top).1 h_m, by rwa [h_top, Matrix.mul_one] at h_N⟩
+  change _ ↔ X'.submatrix z id = 1 ∧ _
+  grind only [Matrix.mul_one]
 
 omit [Fintype a] in
 /-- Let `ϖ` generate the product of the chosen places, with class `V.genResidue` modulo `ϖ²`, and
@@ -650,17 +647,7 @@ lemma reducedInverse_mul_eq_iff (V : DividedSplitting N m a O z) {L : DividedLat
       G.map O.chosenModulusSq.reduction * x.submatrix V.ε id =
         V.genResidue • inclMatrix O.chosenModulusSq.ResidueRing (inr ∘ z) := by
   rw [hL, ← (reindex ε'.symm (.refl r)).injective.eq_iff]
-  have h_reindex_mul :
-      reindex ε'.symm (.refl r) ((reindex ε' V.ε G).map O.chosenModulusSq.reduction * x) =
-      G.map O.chosenModulusSq.reduction * x.submatrix V.ε id := by
-    ext i j
-    simp [mul_apply, ← V.ε.sum_comp]
-  have h_reindex_incl : reindex ε'.symm (.refl r)
-      (V.genResidue • inclMatrix O.chosenModulusSq.ResidueRing O.incl) =
-        V.genResidue • inclMatrix O.chosenModulusSq.ResidueRing (inr ∘ z) := by
-    ext i j
-    simp [inclMatrix, ← hε', Matrix.one_apply]
-  rw [h_reindex_mul, h_reindex_incl]
+  simp [← ext_iff, mul_apply, ← V.ε.sum_comp, inclMatrix, ← hε', Matrix.one_apply]
 
 omit [DecidableEq n] [DecidableEq N] [DecidableEq m] [Fintype a] in
 /-- Right multiplication by an element of the congruence group, whose elements fix `ϖ • 1`, does not
@@ -731,22 +718,6 @@ lemma exists_divisor_assoc_stackOverGenScalar (V : DividedSplitting N m a O z)
   · rw [← h_stack, ← Matrix.map_mul]
     exact (congrArg (fun X ↦ X.map O.chosenModulusSq.reduction) hQ).symm
 
-omit [DecidableEq n] [DecidableEq m] in
-/-- There is an invertible `K` such that the columns of `V.stackOverGenScalar s * K` outside
-`V.dividedEmb` vanish modulo `ϖ`, that is, are killed by `V.genResidue` modulo `ϖ²`. -/
-lemma exists_genResidue_mul_stackOverGenScalar_eq_zero (V : DividedSplitting N m a O z)
-    (s : Matrix a N O.chosenModulusSq.ResidueRing) :
-    ∃ K : GL N O.chosenModulusSq.ResidueRing, ∀ i : a ⊕ N, ∀ y ∉ range V.dividedEmb,
-      V.genResidue * (V.stackOverGenScalar s * K.val) i y = 0 := by
-  -- `K` clears the columns of `s` outside `V.dividedEmb`, and `ϖ` kills the rows `ϖ K`.
-  obtain ⟨K, -, hK⟩ := (isValuationPair_residueRing _).exists_mul_clear_cols s V.dividedEmb
-  have h_sq : V.genResidue * V.genResidue = 0 := by
-    simp [← map_mul, reduction_levelModulus_eq_zero_iff, sq, mul_assoc]
-  refine ⟨K, fun i y hy ↦ ?_⟩
-  cases i with
-  | inl i => simp [stackOverGenScalar, hK i y hy]
-  | inr i => simp [stackOverGenScalar, ← mul_assoc, h_sq]
-
 omit [DecidableEq n] [Fintype a] in
 /-- Let `ϖ = O.genIntAdele` be the integral finite adele that generates the product of the chosen
 places, and let `e = V.fixedEmb : r ↪ N` and `z : r ↪ m` be the
@@ -762,19 +733,14 @@ lemma exists_mul_glueMatrix_eq (V : DividedSplitting N m a O z) {B D : Matrix N 
     (.diagonal fun i ↦ if i ∈ range z then 1 else O.genIntAdele), ?_⟩
   -- Only the top right block needs an argument: the rows `z` of the diagonal block of
   -- `glueMatrix` are `ϖ` times those of `1`.
-  have h_diag :
-      inclMatrix (Ô E) V.fixedEmb *
-          (Matrix.diagonal fun i : m ↦ if ∃ y : r, z y = i then O.genIntAdele else 1).submatrix
-            z id =
-        O.genIntAdele • (inclMatrix (Ô E) V.fixedEmb * (inclMatrix (Ô E) z)ᵀ) := by
-    rw [← Matrix.mul_smul]
-    congr 1
+  have h_diag : (Matrix.diagonal fun i : m ↦ if ∃ y : r, z y = i then O.genIntAdele else 1).submatrix
+      z id = O.genIntAdele • (inclMatrix (Ô E) z)ᵀ := by
     ext i j
     simp [inclMatrix, diagonal_apply, Matrix.one_apply, eq_comm]
   rw [glueMatrix, fromBlocks_multiply, ← fromBlocks_one, fromBlocks_smul, fromBlocks_inj]
   refine ⟨by simp [hBD], ?_, by simp, ?_⟩
   · rw [Matrix.mul_assoc _ _ᵀ, inclMatrix_transpose_mul]
-    simp [← mul_inclMatrix, ← B.mul_assoc, hBD, h_diag]
+    simp [← mul_inclMatrix, ← B.mul_assoc, hBD, h_diag, Matrix.mul_smul]
   · ext i j
     by_cases i ∈ Set.range z <;> simp_all [diagonal_apply, Matrix.one_apply]
 
@@ -812,12 +778,7 @@ lemma exists_isGlued (V : DividedSplitting N m a O z)
   obtain ⟨L, hL⟩ : ∃ L : DividedLattice O,
       L.reducedInverse = (reindex ε' V.ε G).map O.chosenModulusSq.reduction :=
     DividedLattice.exists_reducedInverse_eq (reindex V.ε ε' C) _ (by simp [hCG, submatrix_smul])
-  have h_blockNormalised_iff (x : Matrix n r O.chosenModulusSq.ResidueRing)
-      (Y : V.congruenceGroup) :
-      V.IsBlockNormalised s (x * Y.val.val) ↔
-        x.submatrix (V.ε ∘ inr ∘ z) id = Y⁻¹.val.val ∧
-          L.reducedInverse * x = V.genResidue • inclMatrix O.chosenModulusSq.ResidueRing O.incl :=
-    V.isBlockNormalised_mul_iff s hε' hL h_rows x Y
+  have h_blockNormalised_iff := V.isBlockNormalised_mul_iff s hε' hL h_rows
   refine ⟨L,
     { existsUnique := fun x hx ↦ ?_
       mul_eq_of_isBlockNormalised := fun x Y hY ↦ ((h_blockNormalised_iff x Y).1 hY).2
@@ -837,11 +798,15 @@ lemma exists_isGlued (V : DividedSplitting N m a O z)
     rw [hY, ((h_blockNormalised_iff x Y').1 hY').1]
   · -- The columns of `glueMatrix` in `V″` are `(D; 0)`, and `D` is a left multiple of the stacked
     -- rows.
-    obtain ⟨K, hK⟩ := V.exists_genResidue_mul_stackOverGenScalar_eq_zero s
+    obtain ⟨K, -, hK⟩ := (isValuationPair_residueRing _).exists_mul_clear_cols s V.dividedEmb
+    have h_sq : V.genResidue * V.genResidue = 0 := by
+      simp [← map_mul, reduction_levelModulus_eq_zero_iff, sq, mul_assoc]
     have h_cols (x y : N) (hy : y ∉ range V.dividedEmb) :
         V.genResidue * (D.map O.chosenModulusSq.reduction * K.val) x y = 0 := by
-      rw [hQ, Matrix.mul_assoc, mul_apply]
-      simp [mul_add, mul_sum, mul_left_comm V.genResidue, hK _ y hy]
+      rw [hQ, Matrix.mul_assoc Q _ K.val, stackOverGenScalar, fromRows_mul, Matrix.smul_mul,
+        Matrix.one_mul, Matrix.mul_apply]
+      simp [mul_sum, fun i ↦ hK i y hy, mul_left_comm V.genResidue,
+        ← mul_assoc V.genResidue V.genResidue, h_sq]
     refine ⟨K, ?_⟩
     simpa [hL, G, glueMatrix, ← submatrix_map, ε'.surjective.forall, mul_apply, -map_apply,
       fromBlocks_map] using h_cols
