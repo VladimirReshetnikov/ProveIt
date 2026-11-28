@@ -1,0 +1,251 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx,xcolor,enumitem,fancyhdr}
+\usepackage[margin=0.92in,top=.86in,bottom=.86in,headheight=15pt]{geometry}
+\usepackage[colorlinks=true,linkcolor=teal!65!black,urlcolor=teal!65!black]{hyperref}
+\hypersetup{pdftitle={Counting stable subspaces in the Dirichlet GRH proof},pdfsubject={Finite-group counting identities in the ProveIt formalization}}
+\definecolor{ink}{HTML}{17394A}
+\definecolor{accent}{HTML}{19746A}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.55em}{}
+\titlespacing{\section}{0pt}{1.2ex}{1ex}
+\titlespacing{\subsection}{0pt}{1.3ex}{.5ex}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}\setlength{\parindent}{0pt}\setlength{\parskip}{.52em}
+\setlist{nosep,leftmargin=1.6em}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink}Dirichlet GRH\enspace /\enspace proof simplification}
+\fancyhead[R]{\small\color{ink}ProveIt\enspace f05a07be}
+\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\repo}{https://github.com/VladimirReshetnikov/ProveIt/blob/f05a07be3bda29ddd100931fdb4bb28aeeaaa52b/Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\source}[3]{\href{\repo/Lean/grh/src/#1.lean\#L#2}{#3}}
+\newcommand{\propfile}[3]{\href{\repo/docs/proposals/#1\#L#2}{#3}}
+\newcommand{\gauss}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathbb C}
+\newcommand{\soc}{\operatorname{soc}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\mi}{\mathfrak m}
+\newcommand{\note}[1]{\smallskip\par{\small\color{ink}#1}\par}
+\newcommand{\divider}{\par\noindent{\color{accent}\rule{.17\linewidth}{1.4pt}}\par}
+\newcommand{\cf}{Lib/LocalGL/Green/CuspidalFunctions}
+\newcommand{\tf}{Lib/LocalGL/Green/TauFunctions}
+\newcommand{\ha}{Lib/LocalGL/Green/HallAlgebra}
+\newcommand{\st}{New/UpperBound/Size/ShortColumns}
+\newcommand{\srcgreen}[2]{\source{Lib/LocalGL/Green/CuspidalFunctions}{#1}{#2}}
+\newcommand{\srctau}[2]{\source{Lib/LocalGL/Green/TauFunctions}{#1}{#2}}
+\begin{document}
+\thispagestyle{plain}
+{\small\sffamily\bfseries\color{accent} RESEARCH NOTE \quad / \quad 28 NOVEMBER 2026}\par
+\vspace{.24cm}
+{\fontsize{28}{32}\selectfont\bfseries\color{ink} Counting stable subspaces\\in the Dirichlet GRH proof\par}
+\vspace{.2cm}
+{\large A shorter construction of the finite-field character estimates,\\with two independent simplifications of the theta-lift argument}\par
+\divider
+
+\textbf{Recommendation.} First replace the proof of the degree bound for the local Green characters by counting flags at the identity. This can be done using the present scalar-value theorem. Then compute that scalar value, primary support, cuspidality, and the finite-torus inner product from a single signed count of stable subspaces. The first port has a readily checked endpoint. The second brings several independent arguments in a 741-line file under one formula.
+
+For example, over $\F_3$ take a label with irreducible factors of degrees $1$ and $2$. The rank-three induced character has degree $13\cdot2=26$. The $13$ is the number of lines in $\F_3^3$, and $2$ is the degree of the rank-two cuspidal factor. The source obtains a lower bound by evaluating a Hall inner product against the indicator of identity matrices. The same direct count gives an exact formula in every rank (Section~\ref{sec:degrees}).
+
+\textbf{Where this enters GRH.} The proof constructs short integral source forms, selects translates of their Poincar\'e images that cover almost all of a target space, and compares the resulting covolume with a lower bound from a chain of theta lifts. At the chosen finite places the good projection is built from local Green characters. The argument needs cuspidality at a distinguished place, orthogonality and transformation laws of the labels, and a lower bound on the mass of the retained types. Our replacement supplies the finite-group inputs with the same label conventions. The global comparison still yields the one-sided bound $R_{d,Q}(x)\le x^{-1/2+\varepsilon}$. Twist selection, the sign of the real residues, and reflection then give RH and Dirichlet GRH.
+
+The dimension bound is where the local degree calculation matters. If $D$ is the target dimension and $n$ the number of independent columns produced, the source proves $17n\ge16D$. In the determinant comparison, the main terms cancel. The remaining gain from the prime-sum remainder is proportional to $n/D$, so controlling the mass discarded by the local projection is essential. The flag count gives exactly the same input to that comparison.
+
+\textbf{Two further changes.} On the ramified source, choosing coordinates on free orbits gives its exact dimension and short generators without the factor $4^f$ in squared norm (Section~\ref{sec:boxes}). At the real Bessel group, an explicit commutator proves the conjugation invariance of Haar measure (Section~\ref{sec:bessel}). These changes can be evaluated independently.
+
+\textbf{Verification.} The archive contains editable proofs, standalone Lean~4.35.0 lemmas, exact finite checks, a source census and a proposal comparison. The project-specific integrations have mathematical proofs here. Net changes in Lean length and build time require an integrated build.
+
+\note{\href{\repo/docs/guide/bridge.tex}{Guide to the arithmetic comparison} $\cdot$
+\source{New/UpperBound/Objects/LabelsAndIndexTypes}{375}{Good projection} $\cdot$
+\source{New/Spanning/MainTerm/BadTypes}{228}{Bad-type bound} $\cdot$
+\source{New/Reduction/MainInequality}{1}{Main inequality} $\cdot$
+\source{Main}{5}{Public theorems}.}
+
+\clearpage
+\section{Count flags at the identity}\label{sec:degrees}
+Let $k=\F_q$. For $r\ge0$ put $A_r=\prod_{j=1}^r(q^j-1)$, so $A_0=1$. View an endomorphism of a $k$-space $M$ as an action of $t$ on $M$. The Hall product of functions on similarity classes is the sum
+\[
+ (F*H)(M)=\sum_{U\le M\,\text{stable}} F(U)H(M/U).
+\]
+Write $I_r$ for the identity in dimension $r$. If $F,H$ are supported in ranks $a,b$, every $a$-dimensional subspace of $k^{a+b}$ contributes the identical term at $I_{a+b}$. Counting ordered independent $a$-tuples and dividing by the number of bases gives
+\[
+ (F*H)(I_{a+b})=\gauss{a+b}{a}_q F(I_a)H(I_b),\qquad
+ \gauss{a+b}{a}_q=\frac{A_{a+b}}{A_aA_b}.
+\]
+Thus the normalized value $F(I_a)/A_a$ multiplies under induction of homogeneous functions. This elementary identity accounts for all flag multiplicities.
+
+\begin{theorem}\label{th:degree}
+Let $c$ be a monic squarefree label of degree $n$ with nonzero constant term. If $d_P=\deg P$ for its monic irreducible factors, the source's label character $\Xi_c$ satisfies
+\[
+  \Xi_c(I_n)=\frac{A_n}{D_c},\qquad D_c=\prod_{P\mid c}(q^{d_P}-1).
+\]
+\end{theorem}
+\begin{proof}
+The definition of $\Xi_c$ is the Hall product of $\tau_P$. At the identity in rank $d$, the module has one simple type $t-1$ with multiplicity $d$. Section~\ref{sec:socle} gives
+$C_\eta(I_d)=-\eta(1)\prod_{j=1}^{d-1}(1-q^j)$.
+The source sets $\tau_P=(-1)^d C_{\theta_x}$ in rank $d=d_P$. Its multiplicative character has $\theta_x(1)=1$. Hence $\tau_P(I_d)=A_{d-1}$. Its normalized value is $1/(q^d-1)$. Multiply over $P$ and restore $A_n$. For $c=1$ both products are empty. The same scalar identity follows immediately from the evaluation of $-N'(1)$ already available in the repository, with $N(X)=\prod_{i<d}(X-q^i)$.
+\end{proof}
+
+Since $|\GL_n(k)|=q^{n(n-1)/2}A_n$ and $D_c\le q^n$, we have
+\[
+ \frac{|\Xi_c(I_n)|^2}{|\GL_n(k)|}
+ =\frac{q^n}{D_c^2}\prod_{j=1}^n(1-q^{-j})
+ \ \ge\ q^{-n}(1-n/q).
+\]
+Here $\prod(1-u_j)\ge1-\sum u_j$ for $0\le u_j\le1$. The exact degree is positive and real. This proves both conclusions of the project's \texttt{labelChar\_degree\_bounds} theorem. The proof bypasses the construction of \texttt{identityIndicator} and its auxiliary inner products. The old numerical inequality can also be reused. Section~\ref{sec:port} explains the scope of the change.
+
+\note{\srctau{133}{Definitions of $\tau_P$ and $\Xi_c$} $\cdot$ \srcgreen{473}{Existing scalar evaluation} $\cdot$ \srctau{675}{Identity-indicator route} $\cdot$ \srctau{752}{Degree bound} $\cdot$ \source{New/Spanning/MainTerm/BadTypes}{208}{Use of the label mass}.}
+
+\clearpage
+\section{One product for the Green class function}\label{sec:socle}
+Set $R=k[t]$. For each monic irreducible $P$ occurring in $M$, put $k_P=R/(P)$, $Q_P=q^{\deg P}$ and $M[P]=\ker P(t|_M)$. It is a $k_P$-space of dimension $r_P$. Let $\ell_P(U)$ be the multiplicity of $k_P$ in a composition series of $U$. The socle of $M$ is the sum of its simple submodules. Here it equals $\bigoplus_P M[P]$. Indeed, coprime annihilators give disjoint primary summands by B\'ezout's identity, and the simple submodules in $M[P]$ are exactly its $k_P$-lines.
+
+Write $\mathbf u$ for the constant Hall function with value one in all ranks, and $\mu=\mathbf u^{-1}$. Its defining property is $\sum_{U\le M}\mu(U)=\mathbf1_{M=0}$, summing over stable subspaces. For any function $\eta:K\to\C$ on an extension field of $k$, let $s_P=\sum_{P(\alpha)=0,\ \alpha\in K}\eta(\alpha)$. Finite fields are perfect. The sum includes each root of $P$ in $K$ once and can be empty. Thus the source's eigenvalue sum is $\beta_\eta(U)=\sum_P\ell_P(U)s_P$. By definition
+$C_\eta(M)=\sum_{U\le M}\mu(U)\beta_\eta(U)$.
+
+\begin{theorem}\label{th:product}
+As a polynomial in independent variables $z_P$,
+\[
+ S_M(\boldsymbol z):=\sum_{U\le M}\mu(U)\prod_P z_P^{\ell_P(U)}
+      =\prod_P\ \prod_{j=0}^{r_P-1}(1-Q_P^j z_P).
+\]
+The zero module has $C_\eta(0)=0$. If $M$ has two or more types, $C_\eta(M)=0$. For a nonzero module of the single type $P$,
+\[
+ \boxed{\displaystyle C_\eta(M)=-s_P\prod_{j=1}^{r_P-1}(1-Q_P^j).}
+\]
+This includes primary modules with arbitrary Jordan block lengths.
+\end{theorem}
+\begin{proof}
+Put $w_Q(j)=(-1)^jQ^{j(j-1)/2}$. Define $m(U)=0$ if $U$ is not semisimple and $m(U)=\prod_P w_{Q_P}(\ell_P(U))$ otherwise. A semisimple $U$ is uniquely a tuple of $k_P$-subspaces of $M[P]$. The contribution of a single type is the Gaussian binomial identity
+\[
+ \sum_{j=0}^r \gauss{r}{j}_Q w_Q(j)z^j=\prod_{i=0}^{r-1}(1-Q^i z).
+\]
+For a direct proof, fix a line in dimension $r+1$. A $j$-space containing it corresponds to a $(j-1)$-space downstairs. For each $j$-space downstairs there are $Q^j$ disjoint lifts, the graphs of maps into the line. The resulting recurrence gives $S_{r+1}(z)=(1-z)S_r(Qz)$ with $S_0=1$. At $z_P=1$ the full product vanishes for every nonzero $M$ since $M$ has a simple submodule. Hence $m*\mathbf u$ is the Hall unit, proving $m=\mu$. Finally use $z_P=1+\epsilon s_P$, $\epsilon^2=0$. The coefficient of $\epsilon$ on the left is $C_\eta(M)$. Every present type contributes a factor $-\epsilon s_P$, which gives the stated cases.
+\end{proof}
+
+\note{\source{Lib/LocalGL/Green/HallAlgebra}{496}{Hall definitions} $\cdot$ \srcgreen{107}{Support of $\mu$} $\cdot$ \srcgreen{296}{General cuspidal support} $\cdot$ \srcgreen{369}{Comparison under changes of $\eta$}.}
+
+\clearpage
+\section{Cuspidality by counting graphs}\label{sec:graphs}
+For fixed $R$-modules $A,B$ with operators $a,b$, select a uniform $k$-linear map $X:B\to A$. On $E_X=A\oplus B$ let $t$ act by $(u,v)\mapsto(au+Xv,bv)$. Averaging a class function over these $X$ is exactly the block average defining cuspidality. Switching the order of the two summands matches the repository's block-matrix convention.
+
+\begin{theorem}\label{th:group}
+$\displaystyle\E_X S_{E_X}(\boldsymbol z)=S_A(\boldsymbol z)S_B(\boldsymbol z)$.
+In particular $\E_X C_\eta(E_X)=0$ whenever $A,B$ both have positive dimension.
+\end{theorem}
+\begin{proof}
+Fix semisimple submodules $U\le A$ and $V\le B$. Count the semisimple $W\le E_X$ with $W\cap A=U$ and image $V$ under projection. An $R$-linear lift of $V$ to $E_X$ is a graph $(\lambda v,v)$, $\lambda:V\to A$ a $k$-linear map. Stability of the graph is precisely
+\[
+                    X|_V=\lambda\, b|_V-a\lambda.
+\]
+For each fixed $\lambda$, the map $X\mapsto X|_V$ is onto and has equal fibers. The probability of the displayed condition is $1/|\Hom_k(V,A)|$. Summing over $\lambda$ shows that the expected number of lifts is exactly one.
+
+Each lift gives $W=U\oplus\operatorname{graph}(\lambda)$. Conversely $W$ semisimple makes $W\to V$ split, and the set of its sections is a torsor for $\Hom_R(V,U)$. Therefore the mean number of such $W$ is $1/|\Hom_R(V,U)|$. For semisimple $U,V$ that denominator is $\prod_P Q_P^{\ell_P(U)\ell_P(V)}$. Since
+\[
+ w_Q(a+b)=w_Q(a)w_Q(b)Q^{ab},
+ \qquad \mu(U\oplus V)=\mu(U)\mu(V)|\Hom_R(V,U)|,
+\]
+it cancels exactly in the weighted sum. The monomials in $z_P$ multiply. Summing over $U,V$ proves the product identity, since all nonsemisimple $W$ have weight zero. In the dual numbers, $S_A$ and $S_B$ have zero constant terms when both dimensions are positive. Their product has zero linear term. That is cuspidality.
+\end{proof}
+
+\textbf{Recovering the existing block-average interface.} Let $H$ be an arbitrary class function. If $A$ or $B$ fails to be semisimple, then $\mu(E_X)=0$ for every $X$, since submodules and quotients of a semisimple module are semisimple. Otherwise apply the graph count with $U=A$ and $V=B$. A semisimple extension necessarily splits, and every split extension is semisimple. Its probability is $1/|\Hom_R(B,A)|$. Hence
+\[
+           \E_X[H(E_X)\mu(E_X)]=H(A\oplus B)\mu(A)\mu(B).
+\]
+This supplies the original rewriting lemma for arbitrary $H$ as well as the vanishing needed by Green's construction. The general Mackey theorem still has an independent use in the Hall algebra.
+
+\note{\srcgreen{144}{Block average against $\mu$} $\cdot$ \srcgreen{240}{Cuspidality} $\cdot$ \source{Lib/LocalGL/Green/HallAlgebra}{986}{Independent Mackey consumer} $\cdot$ \srctau{367}{Cuspidality for $\tau_P$}.}
+
+\clearpage
+\section{The torus inner product and a sign check}\label{sec:torus}
+Let $L=\F_{q^n}$, $n\ge1$, with a fixed embedding $\phi:L\hookrightarrow K$. The source needs the following identity for every class function $H$, with the inner product conjugate-linear in its first argument:
+\begin{equation}\label{eq:torus}
+ \big\langle C_\eta,H\mu\big\rangle_{\GL_n(k)}
+ =\frac{1}{q^n-1}\sum_{z\in L^\times}\overline{\eta(\phi z)}\,H([m_z]),
+ \qquad m_z(v)=zv .
+\end{equation}
+Theorem~\ref{th:product} evaluates the left side directly as a sum over conjugacy classes. A nonzero summand must be both semisimple (from $\mu$) and primary (from $C_\eta$). For $P\ne t$ of degree $d\mid n$, there is exactly one such class of type $P$: the module $k_P^r$, $r=n/d$. Its centralizer in $\GL_n(k)$ is $\GL_r(k_P)$, since a $k$-linear endomorphism commuting with $t$ commutes with the field generated by $t$. Put $Q=q^d$. The contribution of this class, before multiplying by $H([k_P^r])$, is
+\[
+ \frac{(-1)^rQ^{\binom r2}\,(-\overline{s_P})\prod_{j=1}^{r-1}(1-Q^j)}
+ {|\GL_r(k_P)|}
+ =\frac{\overline{s_P}}{Q^r-1}
+ =\frac{\overline{s_P}}{q^n-1}.
+\]
+Here $|\GL_r(k_P)|=Q^{\binom r2}\prod_{j=1}^r(Q^j-1)$. Each root $z$ of $P$ belongs to $L$, and its multiplication action gives the class just counted. Conversely every $z\ne0$ in $L$ occurs once, for its own minimal polynomial. The equality follows. This derivation deals with proper subfields of $L$ and arbitrary values of $\eta$ on conjugate roots. Only the sum of those values enters a class.
+
+\textbf{How the specializations compare.} For dimension three over $\F_2$, take $P=t+1$ and write $s=\eta(1)$. A single Jordan block of length three gives $r_P=1$, hence $C_\eta=-s$ and $\mu=0$. A block of length two together with one of length one gives $r_P=2$, hence $C_\eta=s$ and $\mu=0$. For the identity, $r_P=3$, $C_\eta=-3s$ and $\mu=-8$. The contribution after division by $|\GL_3(2)|=168$ is $\overline{s}/7$. If a linear and a distinct quadratic primary type are both present, $C_\eta=0$. These four cases test the signs and the difference between the multiplicity $r_P$ in the socle and the total composition multiplicity in $M$.
+
+\textbf{Effect on the implementation.} The current proof first establishes a pointwise identity induced from $L^\times$ and then averages it. Directly summing the relevant classes supplies the identity called \texttt{rankInner\_greenCuspidal\_mulMoebius}. It also makes the dependence of $C_\eta$ on the Frobenius orbit in \texttt{greenCuspidal\_simClassOf\_eq\_mul} immediate. For a primary module the roots of $P$ are the distinct members of that orbit. If there are no roots in $K$, both sides vanish. The existing finite-field orbit lemmas supply the repository's precise root-list convention.
+
+\note{\srcgreen{572}{Centralizer identity} $\cdot$ \srcgreen{633}{Multiplication-class recognition} $\cdot$ \srcgreen{669}{Torus inner product} $\cdot$ \source{Lib/LocalGL/Shintani/CosetDescent}{644}{Use in Shintani descent}.}
+
+\clearpage
+\section{What the Green replacement would change}\label{sec:port}
+\begin{tabularx}{\linewidth}{@{}p{.24\linewidth}rX@{}}
+\toprule
+\textbf{Module} & \textbf{Lines in scope} & \textbf{Changes justified by the formulas}\\
+\midrule
+\texttt{TauFunctions} & 98 & Direct flag evaluation supplies the identity value and degree bound. The 98 lines are in two disjoint ranges, 673--742 and 758--785. The public bound can be kept verbatim.\\[4pt]
+\texttt{CuspidalFunctions} & 386 & Ten disjoint ranges cover the support, scalar value, block average, and torus calculation. Of these, 93 lines prove two more general results with no outside named caller in the pinned source. They can remain available as auxiliary results.\\[3pt]
+\bottomrule
+\end{tabularx}
+
+The 484 lines count physical source in the old arguments, including comments and some statements. In particular, 386 is 52.1\% of the 741-line \texttt{CuspidalFunctions} file. A port must add the primary-space equivalence, identify the graph count with the block average, and connect class and orbit cardinalities. A measured net saving is possible only after these obligations have been discharged. Start with the 98-line degree argument. It can reuse the present scalar evaluation.
+
+The included identity adapter gives the Hall sum as the number of subspaces of the prescribed dimension times the two identity values. It was elaborated against definitions extracted directly from the pinned Hall algebra. The separate \texttt{GreenCardinality} module recovers this number as a Gaussian coefficient from the subspace generating identity. The remaining steps specialize these formulas to the existing label definitions.
+
+\textbf{How to port the main identity.} Index by the finite set of monic irreducible divisors of the characteristic polynomial. For each $P$, use polynomial evaluation on $\ker P(g)$ to install its $k_P$-module structure. Prove that summing semisimple submodules is equivalent to summing tuples of subspaces of these kernels. B\'ezout projectors onto the simple types give the inverse. Mathlib supplies \texttt{disjoint\_ker\_aeval\_of\_isCoprime} and \texttt{sup\_ker\_aeval\_eq\_ker\_aeval\_mul\_of\_coprime}. A primary type occurs precisely when its kernel is nonzero, since $P(g)$ is singular exactly when $P$ and the characteristic polynomial have a common root.
+
+The lemma \texttt{New.q\_binomial\_submodule} in the repository proves the signed Gaussian identity as a sum over actual subspaces. Choose a $k_P$-basis of $M[P]$ and apply it with the whole space. Its parameter ranges over $\C$. The included \texttt{GreenTransfer.lift\_factored\_sum} uses polynomial extensionality to transfer this scalar identity to $\C[\epsilon]/(\epsilon^2)$. This avoids redeveloping Grassmannian counting in the port. The flag proof also specializes the subspace identity to $W=k^n$. Extract the degree-$j$ coefficient and cancel $(-1)^j q^{\binom j2}$ to count the $j$-subspaces. The included Lean code checks the coefficient extraction and flag-factor cancellation.
+
+\textbf{Keep the remaining interfaces.} The general block Mackey formula has a live use in \texttt{skew\_mul}. The nilpotent characteristic-polynomial lemma is used by \texttt{TauFunctions}, and the order of $\GL$ has a caller in \texttt{DefectCount}. The scalar-change and torus formulas have callers in \texttt{LabelCharacters} and Shintani descent. Preserve these signatures and the normalization of the Hall unit, which is supported in rank zero. The source's general primary-support theorem for arbitrary cuspidal functions can stay as a separate theorem if part of its public API.
+
+\textbf{Comparison with prior work.} The closest current proposal, \texttt{grh\_order\_tests\_2026-11-27}, changes which labels qualify. It uses the Green degree bound in its density calculation and explicitly retains Green's character theory. Applying the port before or after that change gives the same input. The newer \texttt{grh\_simplification} constructs polynomial filters for transferring eigensystems. Those filters act on endomorphisms in the spectral argument. Our product counts submodules inside each finite-field similarity class. The comparison in \texttt{audit/proposal\_census.tsv} covers all 22 proposal directories, comprising 47 TeX files at this revision. The Gaussian identity and the character degrees are classical. The proposal concerns their use to shorten this specific formal proof.
+
+\note{\source{Lib/General/Combinatorics}{96}{Native subspace identity} $\cdot$ \source{Lib/LocalGL/Green/LabelCharacters}{295}{Degree consumer} $\cdot$
+\propfile{grh_order_tests_2026-11-27/grh_order_tests/order_tests.tex}{541}{Existing order-test estimate} $\cdot$ \href{https://doi.org/10.1090/S0002-9947-1955-0072878-2}{Green, 1955} $\cdot$ \href{https://arxiv.org/abs/2403.05656}{Krasula on module M\"obius functions}.}
+
+\clearpage
+\input{parts/ramified}
+\note{\source{New/UpperBound/Size/ShortColumns}{741}{Ramified source} $\cdot$
+\source{New/UpperBound/Objects/LiftChains}{535}{Larger-level freeness} $\cdot$
+\source{New/UpperBound/Size/ShortColumns}{944}{Existing rank bound} $\cdot$
+\source{New/Reduction/ShortAndEnough}{254}{Short generators in the comparison}.}
+\clearpage
+\input{parts/bessel}
+\note{\source{Lib/DiscreteSeries/Bruhat/FloorMeasures}{154}{Floor group law} $\cdot$
+\source{Lib/DiscreteSeries/Bruhat/FloorMeasures}{404}{Ordered product of floors} $\cdot$
+\source{Lib/DiscreteSeries/Bessel/UnipotentHaarMeasure}{137}{Haar multiplier}.}
+
+\clearpage
+\section{Verification and acceptance criteria}
+\begin{tabularx}{\linewidth}{@{}p{.265\linewidth}X@{}}
+\toprule
+\textbf{Artifact} & \textbf{What was checked}\\
+\midrule
+\texttt{GreenKernel.lean} & Signed Gaussian product and cross factor for $w_Q$, single and mixed square-zero marks, and the Gaussian flag identity.\\[4pt]
+\texttt{GreenCardinality.lean} & Extracts the exact count in each rank from the scalar generating polynomial.\\[4pt]
+\texttt{GreenTransfer.lean} & Transfer from an identity holding at every scalar of an infinite field to evaluation in a commutative target ring.\\[4pt]
+\texttt{GreenGraph.lean} & Graph-lift count by a bijection. Its linear-map specialization identifies the restriction equation $X|_V=\lambda b-a\lambda$.\\[4pt]
+\texttt{BoxContrasts.lean} & Single-axis and product restriction equivalences, finite-dimensional rank, and an abstract freeness lemma for the double cosets.\\[4pt]
+\texttt{FloorCommutator.lean} & Collinear Heisenberg multiplication, diagonal conjugation, explicit commutator and its image in an abelian group.\\[4pt]
+\bottomrule
+\end{tabularx}
+
+\textbf{Exhaustive finite checks.} The matrix checker builds the lattice of stable subspaces for each of the 66,067 binary endomorphisms in dimensions $0$ through $4$. On restrictions of successively smaller rank it evaluates the defining M\"obius recurrence and the defining Hall convolution. It compares those values with $\ker P(g)$, computing the characteristic polynomial independently by the determinant. The coefficients of $s_P$ are checked separately. The block test covers 134,505 ordered pairs and 152,877 block matrices across those pairs, counting degenerate blocks. It tests the marked product at a nonconstant assignment, the average of $\mu$, and coefficientwise cuspidality. The torus check includes all 20,160 invertible binary $4\times4$ matrices. It compares primary-type coefficients with a separate enumeration of Frobenius orbits in $\F_{16}^{\times}$.
+
+The degree checker compares flag multiplication with the closed product on 9,150 field-size and degree-list combinations through rank 16, including formal degree lists. The ramified-source checker tests 70,636 arrays over small rings. Logs and replay scripts are included. The universal mathematical claims have proofs independent of these finite experiments.
+
+\textbf{Status and next build.} The six standalone modules were compiled in Lean 4.35.0 with the pinned Mathlib and replayed with \texttt{leanchecker}. The identity adapter passed a separate elaboration against the pinned definitions. Their printed axiom lists contain only standard Lean axioms. A repository port would first rebuild \texttt{TauFunctions} and \texttt{LabelCharacters} using direct identity evaluation, then integrate the primary-space and graph equivalences into \texttt{CuspidalFunctions}, then rebuild their Shintani and theta-lift consumers. Verify the five exports at \texttt{Main}, run \texttt{scripts/PrintAxioms.lean}, and replay the integrated module with \texttt{leanchecker Main}. Measure lines on that diff. The integrated build and independent replay of the full GRH theorem remain outstanding.
+
+\textbf{Revisions.} All source links refer to ProveIt commit
+\texttt{f05a07be3bda29ddd100931fdb4bb28aeeaaa52b}. The subsequent revision \texttt{24fdb8f5} retired four of the 22 proposals. The remaining 18 proposal trees and the four target files for the proposed changes have identical Git objects at the two revisions. See \texttt{audit/followup.txt}. The source, guide, and proposal trees are recorded in \texttt{checks/verify\_pin.py}. The guide cites an earlier implementation snapshot. The declaration references and line counts here use the pinned current source. The original proof is credited in the repository to Levent Alp\"oge with Claude.
+
+\note{\href{\repo/Lean/grh/README.md}{Package build and upstream verification record} $\cdot$
+\href{\repo/docs/guide/README.md}{Guide and revision history} $\cdot$
+\source{New/Reduction/OneSidedBound}{1}{Half-plane argument}.}
+\end{document}

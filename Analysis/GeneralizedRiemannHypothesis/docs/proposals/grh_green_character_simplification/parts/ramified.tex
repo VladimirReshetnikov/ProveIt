@@ -1,0 +1,142 @@
+\section{Short ramified forms from differences of point masses}
+\label{sec:boxes}
+Let $S$ be the space of source forms on the definite space $X_0$, and
+$S_{\rm ram}$ its subspace used in the upper bound. The source proves
+$\dim S_{\rm ram}\ge (1-f/(N-1))\dim S$. It also takes a spanning set
+of $B$-short source forms and obtains $4^fB$-short ramified forms.
+Here $B$ bounds a \emph{pointwise squared norm}, at every conjugation,
+and shortness also includes integrality at every finite embedding.
+A direct description of the source classes gives the stronger identities
+\[
+ (N-1)^f\dim S_{\rm ram}=(N-2)^f\dim S,\qquad
+ S=\langle B\text{-short forms}\rangle
+ \quad\Longrightarrow\quad
+ S_{\rm ram}=\langle B\text{-short ramified forms}\rangle .
+\]
+The second assertion concerns spanning over $\mathbb C$.
+The coordinate lemma below also holds over an arbitrary coefficient ring.
+
+\paragraph{A free finite action.}
+Write $K=\mathrm{levelX}(0)$, $K_c=\mathrm{chosenLevel}$,
+$X=\Gamma\backslash G_f/K$, and $L=N-1$. For each of the $f$ places
+$w\mid\pi_N$, choose the scalar $z_w$ already constructed in
+\texttt{ShortColumns.lean}. It is integral, central, and belongs to $K_c$.
+Its support is contained in $\{w,\bar w\}$, and these pairs are disjoint.
+At $w$ its reduction has order $L$. A product $z=\prod_w z_w^{a_w}$
+belongs to $K$ exactly when $a_w=0\bmod L$ for every $w$.
+Indeed, the level condition at $w$ fixes the last row of the identity
+modulo $w$, which for a scalar says that its residue is $1$.
+The level conditions at the chosen primes already hold in $K_c$.
+Consequently the right action on $X$ factors through
+$H=(\mathbb Z/L\mathbb Z)^f$. If $[g z]=[g]$, then some
+$\gamma\in\Gamma$ has $g^{-1}\gamma g\in zK\subseteq K_c$.
+The source proves $\Gamma\cap gK_cg^{-1}=\{1\}$ in the required rank.
+Hence $z\in K$, proving freeness. Freeness at the larger level
+is essential for this inference. The source already checks the
+rank condition at $j=0$ in its fixed-space bound. This construction
+requires the free action only on $X_0$. Higher-stage callers keep their
+existing single-generator order and difference lemmas. No extension of
+the source dimension formula to other stages is needed.
+
+\paragraph{A basis on each orbit.}
+Let $W$ be the complex weight space.
+For each orbit choose $[g]$ and evaluate the forms at $g z(h)$,
+$h\in H$, with one lift $z(h)$ per residue tuple.
+The existing free-level evaluation equivalence identifies this part of
+$S$ with $W^H$. Translation permutes the coordinates because two lifts of a
+single residue tuple differ by a member of $K$, whose level character is
+trivial here. The definition of $S_{\rm ram}$ now imposes zero sum on
+every line parallel to a coordinate axis. For $a_w\neq 0$ in every
+coordinate, set
+\[
+ B_a(h)=\prod_w\bigl(\mathbf 1_{h_w=a_w}-\mathbf 1_{h_w=0}\bigr).
+\]
+For each weight vector $v$, $B_av$ has zero line sums.
+Write $H^\circ=( (\mathbb Z/L\mathbb Z)\setminus\{0\})^f$.
+On $H^\circ$ the functions $B_a$ restrict to the ordinary point masses.
+Every zero-line-sum array $F$ has the unique expansion
+\[
+                     F(h)=\sum_{a\in H^\circ} B_a(h) F(a).
+\]
+To see uniqueness, subtract the right side. The difference vanishes on
+the interior. At a point with $k\ge1$ zero coordinates, sum over any
+one of those coordinates. All other terms have $k-1$ zeros, so the value
+at the chosen point is zero by induction. This proof uses no division,
+including in residue characteristics dividing $L$. It proves that
+restriction to the interior is an integral isomorphism for arrays
+with values in any fixed module. There are $L^f$ free values per orbit
+in $S$, and $(L-1)^f$ in $S_{\rm ram}$. Multiplying by the number of
+orbits and by $\dim W$ gives the dimension identity. Bernoulli's inequality
+implies the bound presently used downstream.
+
+For two cyclic groups of order four, for example, each $4$-by-$4$
+array is determined by its nine entries away from the designated row
+and column. Three remaining entries in the row and three in the column
+are negative sums, and the corner is the sum of the nine prescribed
+entries. A single basis array has four entries of signs $+,-,-,+$.
+The ramified fraction in this example is $9/16$.
+
+\clearpage
+\subsection*{Shortness and integration}
+Pick a $B$-short spanning set of $S$. Its evaluations at the base
+class of any orbit span $W$, since the evaluation is onto.
+Truncation of one such form to this single class gives a $B$-short delta
+form there with the same value $v$. Multiplying by a class indicator
+respects rational equivariance and right level invariance. Translate
+this delta form to the $2^f$ vertices of the box of $a$, giving them
+the signs in $B_a$. Its signed sum evaluates to $B_av$ in the
+compatible representatives. Distinct vertices of \emph{this one box}
+lie in distinct double cosets, by freeness and $a_w\neq0$.
+At a point of $G_f$ at most one term survives. Therefore its squared norm
+at every conjugation is at most $B$. Each translate preserves finite
+integrality since its scalar is an integral unit and the Weyl gauge
+is invariant under integral right translation. Integral sums preserve
+that property. Different boxes may overlap. A bound for individual boxes suffices for spanning. Starting with the source's
+$B=\exp(\mathrm{errorUnit})/4^f$ gives this same $B$ for the ramified
+generators.
+
+\paragraph{Scope of the source replacement.}
+In \texttt{New/UpperBound/Size/ShortColumns.lean}, retain the local
+construction of the scalars and the single-generator difference
+interface at lines 763--805. \texttt{CharactersAtLevel.lean} and
+\texttt{SetupAtLevel.lean} call the latter. Retain the ordinary
+short-spanning construction, and the numerical bound on $f/(N-1)$.
+The finite-action description replaces the product-of-differences
+range calculation and the rank and shortness calculations at
+lines 469--512, 747--761, 818--953 and 962--974, followed by a
+short-spanning corollary at lines 1002--1012. These five ranges comprise $44+15+136+13+11=219$ physical lines,
+including comments. Only the dimension bound and the final short-spanning
+theorem in these ranges have named callers in other files under
+\texttt{src}. Retaining their statements preserves these callers.
+A net source reduction must be measured after the port. Additional source needed by
+the replacement includes \texttt{mem\_levelX}, the component-order
+calculation, \texttt{classAut\_eq\_bot\_of\_le\_chosenLevel} in
+\texttt{LiftChains.lean}, \texttt{freeLevelEquiv} in
+\texttt{Lib/Adelic/AutomorphicForms/HeckeEigenforms.lean}, and
+\texttt{weylGauge\_mul\_of\_mem\_integralAbove}. The existing
+short-form and dimension bounds used in \texttt{ShortAndEnough.lean}
+are immediate corollaries. The exact dimension and improved constant
+affect the construction of the source forms. The estimates for their
+Poincar\'e images and for the theta-lift covolume still apply.
+
+\paragraph{Novelty and formal status.}
+The spanning sections of \texttt{proof\_simplifications},
+\texttt{rh-simplifications} and \texttt{shorter-theta-lift-proof} take
+the ramified dimension or its codimension as an input when selecting
+translates in the target. The construction here calculates that input
+and gives short generators before applying the Poincar\'e map.
+\texttt{signed\_theta\_gain\_simplification} uses the integral
+ramified source in estimates for finite-place losses and explicitly
+imports the existing ramification inequality in its remark after the
+two-local-budgets theorem.
+\texttt{grh-arithmetic-simplifications} concerns Fourier seeds, traces
+and null frames. The finite-axis restriction equivalence, its one-axis
+difference formula and the general grid rank are implemented in
+\texttt{BoxContrasts.lean}. The same file kernel-checks the group argument from a double-coset
+relation and a trivial stabilizer at the larger level. The specialization
+to the source levels and the pointwise gauge argument are proved here
+on paper and remain to be integrated in Lean. As an independent
+check, \texttt{check\_boxes.py} exhausts all $65{,}536$ binary
+$4$-by-$4$ arrays. The $512$ balanced arrays reconstruct exactly from
+their nine entries. Its other cases include coefficients in
+$\mathbb Z/4\mathbb Z$ and an axis of length one.
