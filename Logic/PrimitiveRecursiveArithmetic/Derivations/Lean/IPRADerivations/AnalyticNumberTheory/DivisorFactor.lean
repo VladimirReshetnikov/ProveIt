@@ -165,15 +165,9 @@ theorem step_a {a b m N y : PTm n} (ha : Γ ⊢[PRAAx] lt a (succ m)) (hb : Γ �
 
 /-! ## Shifting the hypotheses under a binder -/
 
-theorem pos_sh {x : PTm n} (h : Γ ⊢[PRAAx] x ≐ succ (pred x)) :
-    Γ.map Fm.shift ⊢[PRAAx] Syn.shift x ≐ succ (pred (Syn.shift x)) := by
-  simpa [Fm.shift, Syn.shift] using h.shift
+alias pos_sh := LeanProofs.IPRA.Common.pos_shift
 
-theorem gcd_sh {m N : PTm n} (h : Γ ⊢[PRAAx] gcd m N ≐ one) :
-    Γ.map Fm.shift ⊢[PRAAx] gcd (Syn.shift m) (Syn.shift N) ≐ one := by
-  have e := h.shift
-  simp only [Fm.shift, Fm.subst_eq, subst_ex2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at e
-  exact e
+alias gcd_sh := Euler.shift_cop
 
 /-- To prove a law on divisors of positive coprime inputs, use positivity and coprimality of each pair. -/
 theorem on_coprime_divisor_pairs {m N : PTm n} {P : Fm PTm (n + 2)}
@@ -195,10 +189,7 @@ theorem on_coprime_divisor_pairs {m N : PTm n} {P : Fm PTm (n + 2)}
   have hba := coprime_dvd_left pb Prf.hyp0 (gcd_comm_one hN' (coprime_dvd_left pa Prf.hyp1 hc'))
   exact atPair (one_le_of_pos pa) (one_le_of_pos pb) (gcd_comm_one pa hba)
 
-theorem lt_sh {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift a) (Syn.shift b) := by
-  have e := h.shift
-  simp only [Fm.shift, lt, subst_le, ConciseIPRA.PTm.subst_succ] at e
-  exact e
+alias lt_sh := Multiplicative.shift_lt
 
 theorem shift_succ_mul (m N : PTm n) : Syn.shift (succ (m * N)) = succ (Syn.shift m * Syn.shift N) := by
   simp [Syn.shift]

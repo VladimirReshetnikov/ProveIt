@@ -149,11 +149,9 @@ theorem and_both {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ one) (hb : Γ ⊢[PRAAx
     Γ ⊢[PRAAx] a * b ≐ one :=
   (congrMul ha hb).eqTrans (one_mul _)
 
-theorem and_zero_left {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ zero) : Γ ⊢[PRAAx] a * b ≐ zero :=
-  mul_eq_zero_of_left ha
+alias and_zero_left := LeanProofs.IPRA.mul_eq_zero_of_left
 
-theorem and_zero_right {a b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ zero) : Γ ⊢[PRAAx] a * b ≐ zero :=
-  mul_eq_zero_of_right hb
+alias and_zero_right := LeanProofs.IPRA.mul_eq_zero_of_right
 
 theorem not_of_zero {a : PTm n} (h : Γ ⊢[PRAAx] a ≐ zero) : Γ ⊢[PRAAx] monus one a ≐ one :=
   (congrMonus (.eqRefl _) h).eqTrans (monus_zero _)

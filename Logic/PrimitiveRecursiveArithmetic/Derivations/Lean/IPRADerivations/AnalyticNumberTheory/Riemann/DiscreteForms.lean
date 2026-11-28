@@ -28,22 +28,10 @@ private theorem env5 (e : Fin 5 → Nat) : e = packetArgs (e 0) (e 1) (e 2) (e 3
 
 section Interpreter
 variable {ctx : List String}
-theorem plus (a b : E ctx) (e) :
-    denote (a+b) e = denote a e + denote b e := by
-  change value addR _ = _
-  rw [value_addR]; rfl
-theorem times (a b : E ctx) (e) :
-    denote (a*b) e = denote a e * denote b e := by
-  change value mulR _ = _
-  rw [value_mulR]; rfl
-theorem minus (a b : E ctx) (e) :
-    denote (a-b) e = denote a e - denote b e := by
-  change value subR _ = _
-  rw [value_subR]; rfl
-theorem power (a b : E ctx) (e) :
-    denote (powE a b) e = denote a e ^ denote b e := by
-  change value powR _ = _
-  rw [value_powR]; rfl
+alias plus := LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage.ev_add
+alias times := LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage.ev_mul
+alias minus := LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage.ev_sub
+alias power := LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage.ev_pow
 theorem apply3 (f : PR 3) (a b c : E ctx) (e) :
     denote (call f [a,b,c]) e = value f (args3 (denote a e) (denote b e) (denote c e)) :=
   congrArg (value f) (env3 _)

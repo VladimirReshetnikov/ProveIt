@@ -38,6 +38,8 @@ open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open LeanProofs.IPRA.Probability.Expectation (mul_one')
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (pos_mul')
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
+export SumPhi (shift_mul')
+export EulerProduct (isP_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -189,8 +191,6 @@ theorem inst2_lB (f : PTm 2) (i z : PTm n) : inst2 (lB f) i z = inst2 f i (sndT 
   simp only [inst2, lB, Syn.subst_subst]
   congr 1; funext k; fin_cases k <;> simp
 
-theorem shift_mul' (a b : PTm n) : Syn.shift (a * b) = Syn.shift a * Syn.shift b := by simp [Syn.shift]
-
 theorem one_inst (i z : PTm n) : inst2 (one : PTm 2) i z = one := by simp [inst2]
 
 /-- `ω_N(a p) = ω_N(a) + 1` for a prime `p < N` with `p ∤ a`. -/
@@ -323,8 +323,7 @@ theorem inst2_mB (F : PTm 2) (a M : PTm n) : inst2 (mB F) a M = inst2 F (a * lpf
 
 alias pos_of_two := Common.pos_of_two_le
 
-theorem eqb_split (a b : PTm n) : Γ ⊢[PRAAx] monus one (eqb a b) + eqb a b ≐ one :=
-  Common.eqb_compl_add a b
+alias eqb_split := LeanProofs.IPRA.Common.eqb_compl_add
 
 section Divisors
 
@@ -494,9 +493,6 @@ theorem mobius_cancel {M : PTm n} (hM : Γ ⊢[PRAAx] le two M) :
 
 theorem isP_zero : Γ ⊢[PRAAx] isP (zero : PTm n) ≐ zero :=
   zero_mul_l ((congrSg (zero_monus _)).eqTrans sg_zero) _
-
-theorem isP_one : Γ ⊢[PRAAx] isP (one : PTm n) ≐ zero :=
-  zero_mul_l ((congrSg (monus_self _)).eqTrans sg_zero) _
 
 theorem om_two_one : Γ ⊢[PRAAx] om (succ one) (one : PTm n) ≐ zero := by
   refine (sum_succ' _ _ _).eqTrans ((congrAdd ((sum_succ' _ _ _).eqTrans

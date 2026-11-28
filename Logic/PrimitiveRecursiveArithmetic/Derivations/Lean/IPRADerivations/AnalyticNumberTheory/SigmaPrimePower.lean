@@ -170,7 +170,7 @@ theorem rest_pt {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a d : PTm n) :
 
 /-! ## The recursion `σ(p^{a+1}) = p σ(p^a) + 1` -/
 
-theorem sh_pw (p a : PTm n) : Syn.shift (pw p a) = pw (Syn.shift p) (Syn.shift a) := by simp [Syn.shift]
+alias sh_pw := PhiEvenPow.shift_pw'
 theorem sh_P (p a : PTm n) : Syn.shift (p * pw p a) = Syn.shift p * pw (Syn.shift p) (Syn.shift a) := by
   simp [Syn.shift]
 

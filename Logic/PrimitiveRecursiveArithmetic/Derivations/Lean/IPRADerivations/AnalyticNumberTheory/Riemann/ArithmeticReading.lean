@@ -6,17 +6,17 @@ are rewritten to the library, and axioms are audited in `Checks/Axioms.lean`. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage
 
 variable {ctx : List String}
-private theorem ev_add (a b : E ctx) (e) :
+theorem ev_add (a b : E ctx) (e) :
     denote (a+b) e = denote a e + denote b e := by
   change value addR _ = _
   rw [value_addR]
   rfl
-private theorem ev_mul (a b : E ctx) (e) :
+theorem ev_mul (a b : E ctx) (e) :
     denote (a*b) e = denote a e * denote b e := by
   change value mulR _ = _
   rw [value_mulR]
   rfl
-private theorem ev_sub (a b : E ctx) (e) :
+theorem ev_sub (a b : E ctx) (e) :
     denote (a-b) e = denote a e - denote b e := by
   change value subR _ = _
   rw [value_subR]
@@ -88,7 +88,7 @@ theorem denote_modE (a b : E ctx) (e) :
   rw [Nat.mod_eq_sub_mul_div, Nat.mul_comm (denote b e)]
 
 
-private theorem ev_pow (a b : E ctx) (e) :
+theorem ev_pow (a b : E ctx) (e) :
     denote (powE a b) e = denote a e ^ denote b e := by
   change value powR _ = _
   rw [value_powR]

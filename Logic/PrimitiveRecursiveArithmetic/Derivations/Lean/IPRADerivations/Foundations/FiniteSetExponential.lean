@@ -244,8 +244,7 @@ theorem pair_eta {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n
     Γ ⊢[PRAAx] k ≐ quo k m * m + rem k m := div_eq' hm
 
 /-- The second projection is below `m`. -/
-theorem snd_lt {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n) :
-    Γ ⊢[PRAAx] lt (rem k m) m := rem_lt'' hm k
+alias snd_lt := LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative.rem_lt'
 
 private theorem fst_aux {k N m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     (hk : Γ ⊢[PRAAx] lt k (N * m)) (hq : Γ ⊢[PRAAx] le N (quo k m)) :

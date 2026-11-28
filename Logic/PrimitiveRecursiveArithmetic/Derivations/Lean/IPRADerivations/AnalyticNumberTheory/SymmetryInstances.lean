@@ -31,6 +31,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.DivisorSwapP (tau_lw)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lw)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (sum_ones)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+export Euler (rem_one)
 
 set_option autoImplicit false
 
@@ -81,11 +82,6 @@ theorem eps_pt (d a b : PTm n) :
     congrEqb' (congrAp2 remF (fst_pair _ _) (.eqRefl _)) (.eqRefl _)
   ipra_lc 𝔞 (sg d) * 𝔞 (eqb d one) * natEq e3 - 𝔞 (sg d) * 𝔞 (eqb d one) * natEq e2 -
     𝔞 (sg d) * 𝔞 (eqb (rem (sndT (pairT one a)) d) zero) * natEq e1
-
-/-- `x mod 1 = 0`. -/
-theorem rem_one (x : PTm n) : Γ ⊢[PRAAx] rem x one ≐ zero :=
-  rem_eq' (Common.succ_pos _) (q := x) (by ipra_ring)
-    (le_refl _)
 
 /-- `(ε * 𝟏)(j + 1) = 1`. -/
 theorem conv_eps (j y : PTm n) : Γ ⊢[PRAAx] conv epsB one (succ j) y ≐ one := by

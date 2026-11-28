@@ -28,10 +28,9 @@ open LeanProofs.IPRA.AnalyticNumberTheory.RobinThreePos (lo_k2)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialLower (prim prim_pos primorial_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)
+export LeanProofs.IPRA.Common (two_pos)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem two_pos : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := Common.succ_pos _
 
 /-! ## The lower end against the exponent -/
 

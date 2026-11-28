@@ -28,6 +28,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.StepParams (ell clog_bracket)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
+export LeanProofs.IPRA.Common (two_pos)
 
 set_option autoImplicit false
 
@@ -44,8 +45,6 @@ theorem lg_bracket {x : PTm n} (hx : Γ ⊢[PRAAx] le one x) :
   refine .andI ?_ (Prf.andE₂ b)
   have a := Prf.andE₁ b
   ipra_le sl a
-
-theorem two_pos : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := pos_of_one_le (by ipra_le 1)
 
 theorem lg_mono {x : PTm n} (hx : Γ ⊢[PRAAx] le one x) : Γ ⊢[PRAAx] le (lg x) (lg (succ x)) := by
   refine .orE (lt_or_le (lg (succ x)) (lg x)) ?_ Prf.hyp0

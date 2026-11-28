@@ -88,9 +88,7 @@ theorem B_lower {x s0 P c : PTm n} (hP : Γ ⊢[PRAAx] le one P)
 
 /-! ## Sizes at `m ≤ X` -/
 
-theorem q4_mono {m X : PTm n} (h : Γ ⊢[PRAAx] le m X) : Γ ⊢[PRAAx] le (Q4 m) (Q4 X) := by
-  have s : Γ ⊢[PRAAx] le (succ m) (succ X) := (succ_monus_succ _ _).eqTrans h
-  exact mul_le2 (mul_le2 s s) (mul_le2 s s)
+alias q4_mono := SymmetryPointwise.Q4_mono
 
 theorem pp_mono {m X : PTm n} (hX : Γ ⊢[PRAAx] le one X) (h : Γ ⊢[PRAAx] le m X) :
     Γ ⊢[PRAAx] le (pw m m) (pw X X) :=

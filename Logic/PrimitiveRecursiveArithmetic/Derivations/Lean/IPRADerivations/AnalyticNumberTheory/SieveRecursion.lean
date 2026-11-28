@@ -36,6 +36,8 @@ open LeanProofs.IPRA.Combinatorics.LegendreDigits (quo_small)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
 open LeanProofs.IPRA.Foundations.BoundedReflection (eqb_cases eq_of_eqb one_ne_zero)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+export Euler (shift_cop)
+export SumPhi (shift_mul')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -148,13 +150,6 @@ theorem shift_isP_eq {p : PTm n} (h : Γ ⊢[PRAAx] isP p ≐ one) :
   simp only [Fm.shift, Fm.subst_eq, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at e
   rw [subst_isP] at e
   exact e
-
-theorem shift_cop {p P : PTm n} (h : Γ ⊢[PRAAx] gcd p P ≐ one) :
-    Γ.map Fm.shift ⊢[PRAAx] gcd (Syn.shift p) (Syn.shift P) ≐ one :=
-  Gcd.shift_coprime h
-
-theorem shift_mul' (a b : PTm n) : Syn.shift (a * b) = Syn.shift a * Syn.shift b := by
-  simp only [Syn.shift, PTm.subst_mul]
 
 /-- `Φ(x; P) = #{1 ≤ m ≤ x : gcd(m, P) = 1}`. -/
 abbrev Phi (x P : PTm n) : PTm n := ap2 (sumF coB) (succ x) P

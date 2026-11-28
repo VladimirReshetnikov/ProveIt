@@ -39,6 +39,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.PairProduct (sqB)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuadraticSupplements (root_of_sign minus_one_law)
 open LeanProofs.IPRA.DiophantineNumberTheory.ThueGrid (G1 G2 root_to_squares)
 open LeanProofs.IPRA.Foundations.BoundedReflection (wit eqb_cases eq_of_eqb one_ne_zero)
+export LeanProofs.IPRA.AnalyticNumberTheory.PowerCleared (four_pos)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -46,9 +47,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The root of `−1` modulo `p` found by the bounded search. -/
 abbrev rt (p : PTm n) : PTm n := wit sqB p (pairT p (pred p))
-
-theorem four_pos : Γ ⊢[PRAAx] (two * two : PTm n) ≐ succ (pred (two * two)) :=
-  pos_of_eq_succ (c := succ two) (by ipra_ring)
 
 /-- `p ≡ 1 (mod 4)` gives `p` odd and `⌊p/2⌋` even. -/
 theorem mod4_parities {p : PTm n} (h : Γ ⊢[PRAAx] rem p (two * two) ≐ one) :

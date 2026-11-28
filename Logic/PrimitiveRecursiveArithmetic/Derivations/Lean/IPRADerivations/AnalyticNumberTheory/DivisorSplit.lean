@@ -28,9 +28,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Cancellation and positivity -/
 
-theorem mul_cancel {a x y : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (h : Γ ⊢[PRAAx] a * x ≐ a * y) :
-    Γ ⊢[PRAAx] x ≐ y :=
-  mul_eq_cancel_at ha h
+alias mul_cancel := LeanProofs.IPRA.Common.mul_cancel_eq
 
 /-- A divisor of a positive number is positive. -/
 theorem pos_of_dvd {a m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] dvd a m) :

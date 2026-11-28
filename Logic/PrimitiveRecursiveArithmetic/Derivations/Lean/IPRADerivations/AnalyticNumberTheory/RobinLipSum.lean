@@ -33,6 +33,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval
   (eb eb_spec eb_eq Bt dt st c3 a_eq loN loD lo_mono loD_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
+export BlockTests (one_le_mul)
 
 set_option autoImplicit false
 
@@ -128,8 +129,7 @@ theorem rs_alg {Xn Xd Xn1 Xd1 Yn Yd Yn1 Yd1 Xn0 Xd0 Yn0 Yd0 U k i α β γ δ G 
 theorem le_shift {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift a) (Syn.shift b) :=
   LeanProofs.IPRA.Order.shift_le h
 
-theorem le_shift_one {a : PTm n} (h : Γ ⊢[PRAAx] le one a) : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift a) :=
-  LeanProofs.IPRA.Order.shift_one_le h
+alias le_shift_one := WeightedSplit.shiftK
 
 theorem le_shift_mul {a b c : PTm n} (h : Γ ⊢[PRAAx] le a (b * c)) :
     (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift a) (Syn.shift b * Syn.shift c) := by
@@ -209,10 +209,6 @@ theorem lim_le {L R E : PTm n} (h : Γ ⊢[PRAAx] le (succ E * L) (succ E * R + 
   exact le_lt_absurd _ h' (by ipra_le 𝔞 (succ E) * sl (Prf.hyp0 : (lt R L :: Γ) ⊢[PRAAx] lt R L))
 
 /-! ## The addition theorem -/
-
-theorem one_le_mul {a b : PTm n} (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx] le one (a * b) := by
-  have m := le_mul_mono ha hb
-  ipra_le sl m
 
 alias one_le_of_pos' := Common.one_le_of_pos
 

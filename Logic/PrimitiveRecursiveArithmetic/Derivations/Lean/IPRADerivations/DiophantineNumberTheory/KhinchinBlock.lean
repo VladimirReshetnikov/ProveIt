@@ -55,12 +55,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## Summing scaled pointwise inequalities -/
 
 /-- `a f_i ≤ c₁ g_i + c₂ h_i` for `i < N` gives `a Σf ≤ c₁ Σg + c₂ Σh`. -/
-theorem sum_le_lin (f g1 g2 : PTm 2) (a c1 c2 x y1 y2 N : PTm n)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      le (Syn.shift a * inst2 f (var 0) (Syn.shift x))
-        (Syn.shift c1 * inst2 g1 (var 0) (Syn.shift y1) + Syn.shift c2 * inst2 g2 (var 0) (Syn.shift y2)))) :
-    Γ ⊢[PRAAx] le (a * ap2 (sumF f) N x) (c1 * ap2 (sumF g1) N y1 + c2 * ap2 (sumF g2) N y2) := by
-  exact sum_scaled_le_weighted_pair f g1 g2 a c1 c2 x y1 y2 N h
+alias sum_le_lin := LeanProofs.IPRA.sum_scaled_le_weighted_pair
 
 /-- `a f_i ≤ c g_i` for `i < N` gives `a Σf ≤ c Σg`. -/
 theorem sum_le_lin1 (f g : PTm 2) (a c x y N : PTm n)

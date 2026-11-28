@@ -42,8 +42,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Elementary facts -/
 
-theorem quo_self_succ (x : PTm n) : Γ ⊢[PRAAx] quo x (succ x) ≐ zero :=
-  Prf.andE₁ (div_mod_unique (q := zero) (r := x) (by ipra_ring) (le_refl _))
+alias quo_self_succ := SummatoryPhi.quo_lt_self
 
 theorem absd_absd (a b c d : PTm n) : Γ ⊢[PRAAx] le (absd (absd a b) (absd c d)) (absd a c + absd b d) := by
   have t1 := absd_triangle (Γ := Γ) a c b; have t2 := absd_triangle (Γ := Γ) c d b

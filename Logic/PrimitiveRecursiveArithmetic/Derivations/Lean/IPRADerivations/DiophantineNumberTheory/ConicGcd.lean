@@ -49,12 +49,7 @@ theorem le_of_coprime_pair {g r a b : PTm n} (hg : Γ ⊢[PRAAx] g ≐ succ (pre
   dvd_le' hg (dvd_of_coprime_pair hg h1 h2 hab) hr
 
 /-- `gcd(s, t) = 1` gives `gcd(s², t²) = 1` for `s ≥ 1`, `t ≥ 1`. -/
-theorem coprime_squares {s t : PTm n} (hs : Γ ⊢[PRAAx] s ≐ succ (pred s)) (ht : Γ ⊢[PRAAx] t ≐ succ (pred t))
-    (h : Γ ⊢[PRAAx] gcd s t ≐ one) : Γ ⊢[PRAAx] gcd (s * s) (t * t) ≐ one := by
-  have a := coprime_mul hs h h
-  have b := gcd_comm_one (pos_mul ht ht) a
-  have c := coprime_mul (pos_mul ht ht) b b
-  exact gcd_comm_one (pos_mul hs hs) c
+alias coprime_squares := QuarticStep.coprime_sq
 
 end LeanProofs.IPRA.DiophantineNumberTheory.ConicGcd
 

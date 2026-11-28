@@ -43,8 +43,7 @@ alias pos_of_le_one := Common.pos_of_one_le
 alias one_le_of_pos := Common.one_le_of_pos
 
 /-- `a ≤ b + (a ∸ b)`. -/
-theorem le_add_monus_l (a b : PTm n) : Γ ⊢[PRAAx] le a (b + monus a b) :=
-  Common.le_add_monus a b
+alias le_add_monus_l := LeanProofs.IPRA.Common.le_add_monus
 
 /-- `x ≤ a` gives `x² < D` when `a² < D`. -/
 theorem sq_lt_of_le {x a D : PTm n} (hA : Γ ⊢[PRAAx] lt (a * a) D) (h : Γ ⊢[PRAAx] le x a) :

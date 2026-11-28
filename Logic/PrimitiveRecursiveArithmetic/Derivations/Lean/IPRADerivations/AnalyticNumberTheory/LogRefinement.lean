@@ -53,10 +53,7 @@ theorem quo_mul {x B u : PTm n} (hB : Γ ⊢[PRAAx] B ≐ succ (pred B)) (h : Γ
 abbrev cstB : PTm 2 := fstT (var 1)
 
 /-- `N L ≤ Σ_{i<N} f(i, x)` when every term is at least `L`. -/
-theorem const_le_sum (f : PTm 2) {N L x : PTm n}
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ le (Syn.shift L) (inst2 f (var 0) (Syn.shift x)))) :
-    Γ ⊢[PRAAx] le (N * L) (ap2 (sumF f) N x) :=
-  uniform_bound_le_sum f h
+alias const_le_sum := LeanProofs.IPRA.uniform_bound_le_sum
 
 theorem shift_eq {a b N : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] Syn.shift a ≐ Syn.shift b :=

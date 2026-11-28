@@ -166,11 +166,7 @@ theorem dvd_Aq_pow {m z q : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hc 
 /-! ## The comparison of the sums -/
 
 /-- Comparison of two bounded sums with different parameters. -/
-theorem sum_le2 (f g : PTm 2) (x y N : PTm n)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      le (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y)))) :
-    Γ ⊢[PRAAx] le (ap2 (sumF f) N x) (ap2 (sumF g) N y) := by
-  exact sum_le_params f g x y N h
+alias sum_le2 := LeanProofs.IPRA.sum_le_params
 
 /-- `[m ≥ 1][gcd(m, q) = 1] ⌊F/m⌋`, over `0 = m`, `1 = ⟨q, F⟩`. -/
 abbrev hqB : PTm 2 := sg (var 0) * (eqb (gcd (var 0) (fstT (var 1))) one * quo (sndT (var 1)) (var 0))

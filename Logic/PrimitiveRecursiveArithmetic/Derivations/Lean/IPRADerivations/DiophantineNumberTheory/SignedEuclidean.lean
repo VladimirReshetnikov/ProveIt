@@ -71,10 +71,7 @@ def remainder (a : ZT n) (m : PTm n) : PTm n := residue (rem a.pos m) (rem a.neg
 ipra_subst quotient [ZT.subst]
 ipra_subst remainder [ZT.subst]
 
-theorem positive_form (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
-    Γ ⊢[PRAAx] m ≐ succ (pred m) := by
-  refine .orE (zero_or_succ m) ?_ Prf.hyp0
-  exact lt_zero_absurd _ (lt_congr (.eqRefl zero) Prf.hyp0 hm.wk)
+alias positive_form := LeanProofs.IPRA.Common.pos_of_one_le'
 
 /-- An internal positive modulus instantiates the existing proved natural law. -/
 theorem natural_divmod (p m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :

@@ -136,7 +136,7 @@ abbrev QB : PTm 2 := monus (lcmu (var 0)) (pw two (two * (two * var 0)))
 
 theorem inst2_QB (m x : PTm n) : inst2 QB m x = monus (lcmu m) (pw two (two * (two * m))) := by simp [inst2]
 
-theorem two_pos' : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := Common.succ_pos _
+alias two_pos' := LeanProofs.IPRA.Common.two_pos
 
 theorem lcmu_one : Γ ⊢[PRAAx] lcmu (one : PTm n) ≐ one := by
   have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
