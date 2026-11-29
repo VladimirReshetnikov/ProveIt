@@ -72,8 +72,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **The bound is attained**
 
 - `New/Derivatives/Sharpness/OneCurve` (231): Derivatives of integral expansions
-- `New/Derivatives/Sharpness/LeastValuation` (385): Least valuations of coefficients of theta products
-- `New/Derivatives/Sharpness/Couplings` (404): Least valuations along couplings
+- `New/Derivatives/Sharpness/LeastValuation` (285): Least valuations of coefficients of theta products
+- `New/Derivatives/Sharpness/Couplings` (356): Least valuations along couplings
 - `New/Derivatives/Sharpness/NearPairs` (275): Near pairs of `b`-places and the losses in the sharpness bound
 - `New/Derivatives/Sharpness/Cases` (442): The valuation bound `v(l!) + val₁₂(l) ≤ S_p + 2 ∑ v(B_τ)` for every prime
 - `New/Derivatives/Sharpness/BoundAttained` (283): Sharpness of the valuation bound

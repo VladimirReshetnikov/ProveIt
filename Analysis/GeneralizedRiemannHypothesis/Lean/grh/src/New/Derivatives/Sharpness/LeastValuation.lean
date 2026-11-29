@@ -28,8 +28,8 @@ The imported notions used in the statements are:
 
 * `New.CMLattice.LeastValLE`: the relation `val_n(ν) ≤ r` for the least valuation of a coefficient
   of degree `ν` in a product `∏ (H_c Θ)(z_c)` over `n` copies of the variables.
-* `New.CMLattice.LeastValLE.add`, `New.CMLattice.leastValLE_of_copySubst`: the two rules, for
-  products and for integral substitutions.
+* `New.CMLattice.LeastValLE.add`, `New.CMLattice.leastValLE_of_rescale`: the two rules, for
+  products and for integral rescalings.
 * `New.CMLattice.scaledThetaProd`: the product `∏ Θ(δ_c z)` of scaled copies of `Θ`.
 * `New.CMLattice.exists_scaledThetaProd_mem_mul_eq_one`: five scaled copies of `Θ` multiply to a unit
   of the ring of integral series in the `y(μ_j z)`.
@@ -100,138 +100,25 @@ lemma IsLowestTerm.pow {X R : Type} [Fintype X] [CommRing R] {w : X → ℕ} {f 
     IsLowestTerm w (f ^ k) (k • α) (c ^ k) := by
   simpa using IsLowestTerm.prod (s := range k) fun _ _ ↦ hf
 
-/-- The substitution `F ↦ F (∑ a_k z_k)` of a linear combination of copies `z_k` of the variables
-`z`, with the same coefficients `a_k` for all variables. The copy `k` of the variable `x` is the
-variable `(x, k)`. -/
-noncomputable def copySubst {X K R : Type} [Fintype X] [Fintype K] [CommRing R] (a : K → R) :
-    MvPowerSeries X R →ₐ[R] MvPowerSeries (X × K) R :=
-  substAlgHom (a := fun x : X ↦ ∑ k : K, a k • MvPowerSeries.X (x, k))
-    (hasSubst_of_constantCoeff_zero (by simp))
-
-section copySubst
-variable {X K R : Type} [Fintype X] [Fintype K] [CommRing R]
-
-lemma hasSubst_sum_smul_X (a : K → R) :
-    HasSubst fun x : X ↦ ∑ k : K, a k • (MvPowerSeries.X (x, k) : MvPowerSeries (X × K) R) :=
-  hasSubst_of_constantCoeff_zero (by simp)
-
-lemma copySubst_apply (a : K → R) (F : MvPowerSeries X R) :
-    copySubst a F = F.subst fun x : X ↦ ∑ k : K, a k • MvPowerSeries.X (x, k) :=
-  substAlgHom_apply _ F
-
-/-- The chain rule: the derivative of `F (∑ a_l z_l)` in the `k`-th copy of the variable `x` is
-`a_k` times `(∂_x F) (∑ a_l z_l)`. -/
-lemma pderiv_copySubst (a : K → R) (F : MvPowerSeries X R) (x : X) (k : K) :
-    pderiv (x, k) (copySubst a F) = a k • copySubst a (pderiv x F) := by
+/-- A positive lower bound on a coefficient of a finite product is attained by the product of
+the norms of coefficients of some degrees summing to the given degree. -/
+lemma exists_coeff_product_ge {p : ℕ} [Fact p.Prime] {X ι : Type} [Fintype ι]
+    (G : ι → MvPowerSeries X ℂ_[p]) (a : X →₀ ℕ) {v : ℝ} (hv : 0 < v)
+    (h : v ≤ ‖coeff a (∏ i, G i)‖) :
+    ∃ β : ι → X →₀ ℕ, ∑ i, β i = a ∧ v ≤ ∏ i, ‖coeff (β i) (G i)‖ := by
   classical
-  have h_form (y : X) : pderiv (x, k) (∑ k' : K, a k' • MvPowerSeries.X (y, k')) =
-      if y = x then a k • (1 : MvPowerSeries (X × K) R) else 0 := by
-    simp [pderiv_X, Pi.single_apply, Prod.ext_iff, ite_and]
-  -- `-map_sum`: the derivative of each linear form is rewritten as a whole by `h_form`
-  simp [copySubst_apply, pderiv_subst (hasSubst_sum_smul_X a), h_form, -map_sum]
-
-/-- The substitution of copies commutes with a change of coefficients along a ring map. -/
-lemma map_copySubst {S : Type} [CommRing S] (f : R →+* S) (a : K → R) (F : MvPowerSeries X R) :
-    map f (copySubst a F) = copySubst (fun k : K ↦ f (a k)) (map f F) := by
-  rw [copySubst_apply, copySubst_apply, map_subst (hasSubst_sum_smul_X a)]
-  simp [smul_eq_C_mul]
-
-/-- Setting all copies but the `k`-th to zero turns `F (∑ a_l z_l)` into `F (a_k z)`. -/
-lemma killCompl_copySubst (a : K → R) (F : MvPowerSeries X R) (k : K) :
-    killCompl (Function.Embedding.sectL X k) (copySubst a F) = rescale (fun _ : X ↦ a k) F := by
-  have h_form (x : X) : killCompl (Function.Embedding.sectL X k)
-      (∑ k' : K, a k' • MvPowerSeries.X (x, k')) = a k • MvPowerSeries.X (R := R) x := by
-    rw [map_sum, sum_eq_single_of_mem k (mem_univ k), map_smul]
-    · exact congrArg (a k • ·) (killCompl_X x)
-    exact fun k' _ hk' ↦ by simp [killCompl_X_eq_zero, Prod.ext_iff, hk'.symm]
-  ext d
-  -- Both coefficients are sums over the monomials of `F`; compare them term by term.
-  rw [coeff_killCompl, copySubst_apply, coeff_subst (hasSubst_sum_smul_X a), rescale_eq_subst,
-    coeff_subst (HasSubst.smul_X _)]
-  refine finsum_congr fun n ↦ ?_
-  simp only [← coeff_killCompl, map_finsuppProd, map_pow, h_form, Pi.smul_apply']
-
-/-- Scaling all variables by `r` commutes with the substitution of copies: both composites send
-`F` to `F (∑ r a_k z_k)`. -/
-lemma rescale_copySubst (a : K → R) (r : R) (F : MvPowerSeries X R) :
-    rescale (fun _ : X × K ↦ r) (copySubst a F) = copySubst a (rescale (fun _ : X ↦ r) F) := by
-  rw [copySubst_apply, copySubst_apply, rescale_eq_subst, rescale_eq_subst,
-    subst_comp_subst_apply (hasSubst_sum_smul_X a) (HasSubst.smul_X _),
-    subst_comp_subst_apply (HasSubst.smul_X _) (hasSubst_sum_smul_X a)]
-  congr 1
-  funext x
-  -- both sides are the linear form `∑ r a_k z_k`
-  trans ∑ k : K, r • a k • (MvPowerSeries.X (x, k) : MvPowerSeries (X × K) R)
-  · simp only [← coe_substAlgHom (HasSubst.smul_X _), map_sum, map_smul, substAlgHom_X,
-      Pi.smul_apply', smul_comm r]
-  · simp [← coe_substAlgHom (hasSubst_sum_smul_X a), smul_sum,
-      hasSubst_of_constantCoeff_zero]
-
-/-- The exponent `γ.mapDomain Prod.fst` adds up the copies of each variable in `γ`. -/
-lemma mapDomain_fst_apply (γ : X × K →₀ ℕ) (x : X) :
-    γ.mapDomain Prod.fst x = ∑ k : K, γ (x, k) := by
-  classical simp [Finsupp.mapDomain, Finsupp.sum_fintype, Finsupp.single_apply,
-    Fintype.sum_prod_type]
-
-/-- For `γ : X × K →₀ ℕ`, let `γ.mapDomain Prod.fst` be the exponent on `X` that adds up `γ (x, k)`
-over `k`. Then `∏ x, (γ.mapDomain Prod.fst x)!` is `∏ y, (γ y)!` times the product over `x` of the
-multinomial coefficients of the exponents `γ (x, k)`, `k : K`. -/
-lemma prod_factorial_mapDomain_fst (γ : X × K →₀ ℕ) :
-    ∏ x : X, (γ.mapDomain Prod.fst x)! =
-      (∏ y : X × K, (γ y)!) * ∏ x : X, multinomial univ fun k : K ↦ γ (x, k) := by
-  simp only [mapDomain_fst_apply, ← multinomial_spec, Fintype.prod_prod_type, prod_mul_distrib]
-
-/-- Let `δ` be the exponent that adds up the copies of each variable in `γ`. Then `γ!` times the
-coefficient of `z ^ γ` in `F (∑ a_k z_k)` is `a ^ γ` times `δ!` times the coefficient of `z ^ δ`
-in `F`. -/
-lemma prod_factorial_mul_coeff_copySubst (a : K → R) (F : MvPowerSeries X R) (γ : X × K →₀ ℕ) :
-    (∏ y : X × K, ((γ y)! : R)) * coeff γ (copySubst a F) =
-      (∏ y : X × K, a y.2 ^ γ y) * (∏ x : X, ((γ.mapDomain Prod.fst x)! : R)) *
-        coeff (γ.mapDomain Prod.fst) F := by
-  classical
-  -- Apply the chain rule along `z ^ γ`.
-  -- `jet R P F` is `P(∂)F(0)`, and `linSubst M` substitutes `∑ M x y • z_x` for the variable `y`.
-  set δ : X →₀ ℕ := γ.mapDomain Prod.fst with hδ
-  let M : Matrix X (X × K) R := fun x y ↦ if y.1 = x then a y.2 else 0
-  have h_subst : copySubst a F = F.subst fun x : X ↦ linearSeries (M x) := by
-    simp [copySubst, linearSeries, M, Fintype.sum_prod_type, ite_smul]
-  have h_monomial : linSubst M (.monomial γ 1) = .monomial δ (∏ y : X × K, a y.2 ^ γ y) := by
-    simp [linSubst, M, MvPolynomial.monomial_eq, Finsupp.prod_fintype, ite_smul, hδ,
-      mapDomain_fst_apply, MvPolynomial.smul_eq_C_mul, mul_pow, prod_mul_distrib,
-      Fintype.prod_prod_type, prod_pow_eq_pow_sum]
-  calc _ = jet R (.monomial γ 1) (copySubst a F) := by simp [jet_monomial, Finsupp.prod_fintype]
-    _ = jet R (.monomial δ (∏ y : X × K, a y.2 ^ γ y)) F := by
-      rw [h_subst, jet_subst_linearSeries, h_monomial]
-    _ = (∏ y : X × K, a y.2 ^ γ y) * (∏ x : X, ((δ x)! : R)) * coeff δ F := by
-      simp [jet_monomial, Finsupp.prod_fintype, mul_assoc]
-
-/-- Over a domain of characteristic zero, the coefficient of `z ^ γ` in `F (∑ a_k z_k)` is `a ^ γ`
-times a product of multinomial coefficients times the coefficient of `F` whose exponent adds up the
-copies of each variable in `γ`. -/
-lemma coeff_copySubst [IsDomain R] [CharZero R] (a : K → R) (F : MvPowerSeries X R)
-    (γ : X × K →₀ ℕ) :
-    coeff γ (copySubst a F) = (∏ y : X × K, a y.2 ^ γ y) *
-      (∏ x : X, multinomial univ fun k : K ↦ γ (x, k) : ℕ) * coeff (γ.mapDomain Prod.fst) F := by
-  have h_factorial : (∏ x : X, ((γ.mapDomain Prod.fst x)! : R)) = (∏ y : X × K, ((γ y)! : R)) *
-      (∏ x : X, multinomial univ fun k : K ↦ γ (x, k) : ℕ) :=
-    mod_cast congrArg (Nat.cast (R := R)) (prod_factorial_mapDomain_fst γ)
-  refine mul_left_cancel₀ (a := ∏ y : X × K, ((γ y)! : R))
-    (by simp [prod_ne_zero_iff, factorial_ne_zero]) ?_
-  rw [prod_factorial_mul_coeff_copySubst, h_factorial]
-  ring
-
-/-- A coefficient of `F (∑ a_k z_k)` with integral `a_k` is at most as large as the coefficient of
-`F` of the same degree, of which it is an integral multiple. The degree of the exponent `γ` adds up
-the copies of each variable. -/
-lemma norm_coeff_copySubst_le {p : ℕ} [Fact p.Prime] {a : K → ℂ_[p]} (ha : ∀ k : K, ‖a k‖ ≤ 1)
-    (F : MvPowerSeries X ℂ_[p]) (γ : X × K →₀ ℕ) :
-    ‖coeff γ (copySubst a F)‖ ≤ ‖coeff (γ.mapDomain Prod.fst) F‖ := by
-  rw [coeff_copySubst, norm_mul, norm_mul, norm_prod]
-  refine mul_le_of_le_one_left (norm_nonneg _)
-    ((mul_le_of_le_one_left (norm_nonneg _) ?_).trans (IsUltrametricDist.norm_natCast_le_one _ _))
-  exact prod_le_one₀ (by simp) fun y _ ↦ by simpa using pow_le_one₀ (norm_nonneg _) (ha y.2)
-
-end copySubst
+  rw [coeff_prod] at h
+  obtain h0 | hn := (finsuppAntidiag (univ : Finset ι) a).eq_empty_or_nonempty
+  · simp [h0, hv.not_ge] at h
+  obtain ⟨β, hβ, hmax⟩ := IsUltrametricDist.exists_norm_finsetSum_le_of_nonempty hn
+    (fun z ↦ ∏ i, coeff (z i) (G i))
+  exact ⟨β, (mem_finsuppAntidiag.1 hβ).1, by simpa only [norm_prod] using h.trans hmax⟩
+/-- Rescaling every variable by a scalar of norm at most one decreases coefficient norms. -/
+lemma norm_coeff_rescale_const_le {p : ℕ} [Fact p.Prime] {X : Type}
+    {δ : ℂ_[p]} (hδ : ‖δ‖ ≤ 1) (F : MvPowerSeries X ℂ_[p]) (b : X →₀ ℕ) :
+    ‖coeff b (F.rescale fun _ ↦ δ)‖ ≤ ‖coeff b F‖ := by
+  rw [coeff_rescale, Finsupp.prod, prod_pow_eq_pow_sum, norm_mul, norm_pow]
+  exact mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hδ)
 
 /-- Every `p`-adic integer is a sum of four squares, by Lagrange's theorem and compactness. -/
 lemma padicInt_sum_four_squares {p : ℕ} [Fact p.Prime] (x : ℤ_[p]) :
@@ -311,36 +198,6 @@ lemma LeastValLE.pad {C : CMLattice d} {μ : J → X → ℂ_[p]} {m : J → ℕ
     C.LeastValLE μ m (n + k) ν r := by
   simpa using h.add (leastValLE_zero (n := k))
 
-/-- Let `Θ = C.thetaProd μ m = ∏ θ(μ_j z) ^ m j` and `H_c ∈ C.multiSeriesRing μ` for `c < n`.
-Substitute `z_c = ∑ A c k z'_k` in `∏ (H_c Θ)(z_c)`, with the `A c k` integers of `ℂ_p`. If the
-coefficient of `z' ^ γ` in the result has `p`-adic valuation at most `r`, then
-`C.LeastValLE μ m n ν r` holds for the degree `ν` that adds up the copies of each variable in `γ`:
-some coefficient of degree `ν` in some product `∏ (H'_c Θ)(z_c)` over `n` copies `z_c` of the
-variables, with `H'_c ∈ C.multiSeriesRing μ`, has valuation at most `r`. -/
-lemma leastValLE_of_copySubst {C : CMLattice d} {μ : J → X → ℂ_[p]} {m : J → ℕ} {n : ℕ} {r : ℝ}
-    {K : Type} [Fintype K] {A : Fin n → K → ℂ_[p]} (hA : ∀ (c : Fin n) (k : K), ‖A c k‖ ≤ 1)
-    {H : Fin n → MvPowerSeries X ℂ_[p]} (hH : ∀ c : Fin n, H c ∈ C.multiSeriesRing μ)
-    {γ : X × K →₀ ℕ}
-    (hγ : (p : ℝ) ^ (-r) ≤ ‖coeff γ (∏ c : Fin n, copySubst (A c) (H c * C.thetaProd μ m))‖) :
-    C.LeastValLE μ m n (γ.mapDomain Prod.fst) r := by
-  classical
-  have hp : (0 : ℝ) < p := mod_cast (Fact.out : p.Prime).pos
-  let term (β : Fin n → X × K →₀ ℕ) : ℂ_[p] :=
-    ∏ c, coeff (β c) (copySubst (A c) (H c * C.thetaProd μ m))
-  -- one term of the sum that gives the coefficient of the product is as large as the sum
-  obtain ⟨β, hβ, h_term⟩ : ∃ β ∈ finsuppAntidiag univ γ, (p : ℝ) ^ (-r) ≤ ‖term β‖ := by
-    rw [coeff_prod] at hγ
-    obtain h_empty | h_nonempty := (finsuppAntidiag (univ : Finset (Fin n)) γ).eq_empty_or_nonempty
-    · simp [h_empty, (Real.rpow_pos_of_pos hp _).not_ge] at hγ
-    obtain ⟨β, hβ, h_max⟩ :=
-      IsUltrametricDist.exists_norm_finsetSum_le_of_nonempty h_nonempty fun b ↦ term b
-    exact ⟨β, hβ, hγ.trans h_max⟩
-  refine ⟨H, hH, fun c ↦ (β c).mapDomain Prod.fst, ?_, h_term.trans ?_⟩
-  · obtain ⟨rfl, -⟩ := mem_finsuppAntidiag.1 hβ
-    exact (Finsupp.mapDomain_finsetSum ..).symm
-  · simp only [term, norm_prod]
-    exact prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun c _ ↦ norm_coeff_copySubst_le (hA c) _ _
-
 /-- Let `Θ = C.thetaProd μ m = ∏ θ(μ_j z) ^ m j` and `H_c ∈ C.multiSeriesRing μ` for `c < n`. If,
 for integers `δ_c` of `ℂ_p`, the coefficient of `z ^ ν` in `∏ (H_c Θ)(δ_c z)` has `p`-adic valuation
 at most `r`, then `C.LeastValLE μ m n ν r` holds: some coefficient of degree `ν` in some product
@@ -352,13 +209,10 @@ lemma leastValLE_of_rescale {C : CMLattice d} {μ : J → X → ℂ_[p]} {m : J 
     (hν : (p : ℝ) ^ (-r) ≤
       ‖coeff ν (∏ c : Fin n, (H c * C.thetaProd μ m).rescale fun _ : X ↦ δ c)‖) :
     C.LeastValLE μ m n ν r := by
-  have h_deg : (ν.embDomain (Function.Embedding.sectL X ())).mapDomain Prod.fst = ν := by
-    ext
-    simp [mapDomain_fst_apply, ← Function.Embedding.sectL_apply]
-  rw [← h_deg]
-  -- substitute `z_c = δ_c z`, with a single new copy `z` of the variables
-  refine leastValLE_of_copySubst (A := fun c _ ↦ δ c) (fun c _ ↦ hδ c) hH ?_
-  simpa only [← coeff_killCompl, map_prod, killCompl_copySubst] using hν
+  have hp : (0 : ℝ) < p := mod_cast (Fact.out : p.Prime).pos
+  obtain ⟨β, h_sum, hβ⟩ := exists_coeff_product_ge _ _ (Real.rpow_pos_of_pos hp _) hν
+  refine ⟨H, hH, β, h_sum, hβ.trans ?_⟩
+  exact prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun i _ ↦ norm_coeff_rescale_const_le (hδ i) _ _
 
 /-- Let `Θ = C.thetaProd μ m = ∏ θ(μ_j z) ^ m j`. Assume `C.LeastValLE μ m n ν r`: some coefficient
 of degree `ν` in some product `∏ (H_c Θ)(z_c)` over `n` copies `z_c` of the variables, for some
