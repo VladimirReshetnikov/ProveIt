@@ -542,12 +542,12 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Analytic/EntireLFunction` (123): Quadratic twists, polar functions and logarithmic derivatives of Dirichlet L-functions
 - `Lib/Analytic/Landau` (176): Landau's lemma
 - `Lib/Analytic/QuadraticTwist` (596): A prime `d` in a class whose quadratic twists have no zero in a box
-- `Lib/Analytic/Primes` (333): Primes congruent to `1` modulo `M ^ k` with logarithm in a prescribed window
+- `Lib/Analytic/Primes` (327): Primes congruent to `1` modulo `M ^ k` with logarithm in a prescribed window
 
 **PrimeNumberTheorem**: The prime number theorem in progressions
 
 - `Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth` (286): Growth of Dirichlet L-functions near the line `re s = 1`
-- `Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion` (142): A zero-free region for Dirichlet L-functions
+- `Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion` (119): A zero-free disk at 1 for Dirichlet L-functions
 
 ### CM: Complex multiplication
 

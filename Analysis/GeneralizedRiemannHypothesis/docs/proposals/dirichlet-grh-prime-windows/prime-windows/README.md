@@ -34,3 +34,16 @@ python3 checks/verify_current_imports.py "$GRH/Lean/grh/src"
 The final pin has 808 local Lean source files. Their Git blob identities are supplied in `evidence/source-blobs.json`. The manifest and verifier cover every local module. The proposal comparisons in `evidence/prior-work.tsv` cover all twelve directories present at the earlier pin, including four removed by the later one, plus historical sources for the finite Abel estimate.
 
 The complete window theorem and its integration have not been checked end to end in Lean. The source counts in the report are gross counts of existing code. Actual net savings require a formal port and a full build.
+
+## Status in the Lean package (28 November 2026)
+
+The first change of pages 1–3 is integrated in `Lean/grh/src/Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion.lean`, in the package's own terms. The module now proves nonvanishing and the bound for the logarithmic derivative only on the disk `|s - 1| ≤ l⁻²⁵`:
+
+- If `χ²` is not principal, the 3-4-1 inequality is applied at the single real point `1 + 2 l⁻²⁵`. The three factors are bounded by the existing estimates for `regularL` (`norm_LSeries_char_le`, `norm_LSeries_le_mul_norm_regularL`, `norm_regularL_le_sq`), and `norm_deriv_regularL_le` carries the lower bound over the disk. The separate hypotheses of `lean/CharacterAnchor.lean` (bounds for the principal factor, the square character and the derivative on the disk) are thereby supplied by lemmas already in `LFunctionGrowth`.
+- If `χ²` is principal, the hypothesis from the fixed modulus `M²` gives the lower bound directly.
+
+The height parameter, the shifted point `re s + 2 i im s` and the case split on the distance from `1` are gone. `norm_logDeriv_entireL_le` now takes `‖s - 1‖ ≤ 1 / l ^ 25` in place of a strip and a height; its one caller in `Lib/Analytic/Primes.lean` passes the disk it already had. The statement of `eventually_norm_logDeriv_entireL_le_near_one` is unchanged. The two modules lose 29 code lines (142 to 119 and 333 to 327).
+
+The module was not deleted, as the gross count on page 7 would suggest: the reduction to `regularL` and the continuity argument for real characters still live there. Both edited modules were elaborated with their dependencies elaborated in full; the package as a whole was not rebuilt.
+
+Still open: the sine test of pages 4–5 for the window theorem, and the statement without an upper bound on `U`.
