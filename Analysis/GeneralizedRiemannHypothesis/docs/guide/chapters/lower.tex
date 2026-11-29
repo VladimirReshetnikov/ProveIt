@@ -91,11 +91,61 @@ Comparison with an empty weight row cancels the unknown infinite-place normaliza
 \]
 The regularity theorem bounds the projected pairing. Division requires a lower bound for the absolute value of $A_\eta$ at $\ell$.
 
-On a single CM formal group let $M_n$ be the largest $p$-adic norm of the $n$th derivative, in the additive coordinate, of any integral series in the group parameter at zero. A finite list of monomials attains this maximum. The integral addition law gives $M_{n+h}\le M_nM_h$. At $N=q_p^a$ the rescaled formal parameter has an explicit unit coefficient, giving $M_N\ge p^{-(N-1)\gamma_p}$, where
+That bound says that the divisibility forced in Section~\ref{sec:bridge-jets} cannot be improved: up to a small loss, some coefficient attains it. The proof has three steps. In this part of the argument the prime is called $p$, and $v$ is the $p$-adic valuation at a fixed embedding of $\mathbb C$ in $\mathbb C_p$.
+
+\emph{One curve.} Let $y$ be the integral parameter of the formal group of the CM curve, and let $M_n$ be the largest $p$-adic absolute value of $g^{(n)}(0)$ as $g$ runs through the power series in $y$ with integral coefficients. The derivative is taken in the additive coordinate $z$. The coefficient of $z^n$ in $g$ is an integral combination of the coefficients of $z^n$ in the powers $y^i$ with $i\le n$, so the maximum is attained at one of these powers. Clearly $M_0=1$ and $M_n\le1$. The integral addition law writes $y(z_0+z_1)^i$ as an integral series in $y(z_0)$ and $y(z_1)$. Differentiating $m$ times in $z_0$ and $n$ times in $z_1$ gives
 \[
- \gamma_p=\frac1{p-1}-\frac1{e_p(q_p-1)} .
+ M_{m+n}\le M_mM_n .
 \]
-Here $q_p$ and $e_p$ are the residue-field size and ramification index of the quadratic field. If $M_np^{n\gamma_p}<1$ for some $n>0$, decomposing $N=un+r$ would force $M_Np^{N\gamma_p}$ to tend to zero as $a$ grows. This contradicts the explicit coefficient. Hence every order admits a test derivative of valuation at most $n\gamma_p$. In particular at an inert prime this gives $\gamma_p=p/(p^2-1)$. The multivariable construction separates interfering embeddings by putting them in disjoint groups of variables, takes products on twelve copies, and uses finite Fourier inversion to select an indicator test function. It produces a nonzero global clearing scalar and, for each embedding and prime, a coefficient that nearly attains the finite jet cost. Point test forms realize that coefficient as a pairing. Applying the result at $\iota$ and at $\iota\circ\mathrm{conj}$ to the same twist bounds the two factors of $A_\eta$.\footnote{\srcline{New/Derivatives/Sharpness/OneCurve}{330}{Sharpness on one curve}, \srcline{New/OneLift/HeckeValues/TwistedValueHeights}{700}{a test pairing}.}
+Put
+\[
+ \varrho_p=\frac{v(\pi_p)}{q_p-1},\qquad
+ \omega_p=\frac1{p-1}-\varrho_p=v(\pi_p)\sum_{e\in I_p}p^{-e},
+\]
+where $q_p$ is the norm of a prime of $K$ above $p$, and $v(\pi_p)$ is $1/2$ at $p=d$ and $1$ otherwise. Thus $\omega_p$ is $0$, $p/(p^2-1)$ or $1/(2p-2)$ according as $p$ is split, inert or ramified in $K$. If $n+1$ is a power of $q_p$, the coefficient of $z^{n+1}$ in the formal parameter $y^\circ$ has valuation exactly $-n\varrho_p$. Here $y^\circ$ is the part of $y$ in degrees congruent to one modulo $q_p-1$, and it generates the same ring of integral series as $y$. After the substitution $z\mapsto\varpi z$ with $v(\varpi)=\varrho_p$ and division by $\varpi$, the series $y^\circ$ is integral with this coefficient congruent to one. Since $v((n+1)!)\le n/(p-1)$, we get $M_{n+1}\ge p^{-n\omega_p}$ at these orders. Submultiplicativity carries the bound to every order. Indeed, suppose $M_n<p^{-n\omega_p}$ for some $n>0$, and write a large order of the special kind as $un+r$ with $r<n$. Then $p^{-(un+r)\omega_p}\le M_{un+r}\le M_n^u$, so $(p^{-n\omega_p}/M_n)^u\le p^{n\omega_p}$ for arbitrarily large $u$, which is absurd. Hence for every $n$ some integral series in $y$ has
+\[
+ v\bigl(g^{(n)}(0)\bigr)\le n\omega_p .
+\]
+At an inert prime this is the rate $p/(p^2-1)$ of Katz.
+
+\emph{Several places.} Fix a tight frame, that is, the resolution of the identity of Section~\ref{sec:bridge-jets} with integral vectors and multiplicities $c_i$, and let $\Theta(z)=\prod_i\theta(\mu_i(z))^{c_i}$ be the product of one-variable theta functions along its linear forms $\mu_i$. The variable $z$ has one coordinate for each place $\tau\in\Phi$. For a multidegree $\nu=(\nu_\tau)$ let $\operatorname{val}_n(\nu)$ be the least valuation of a coefficient of degree $\nu$ in a product
+\[
+ \prod_{c=1}^{n}(H_c\Theta)(z_c)
+\]
+over $n$ copies of the variables, where the $H_c$ are integral series in the functions $y(\mu_i(z))$ and the degree at $\tau$ is summed over the copies. A coefficient of the product is a product of coefficients of the factors, so
+\[
+ \operatorname{val}_{n+n'}(\nu+\nu')\le\operatorname{val}_n(\nu)+\operatorname{val}_{n'}(\nu'),
+ \qquad \operatorname{val}_n(0)\le0 .
+\]
+In particular, further copies cost nothing. Three facts are combined, with $\nu!=\prod_\tau\nu_\tau!$ and $|\nu|=\sum_\tau\nu_\tau$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item If one form of the frame has unit coefficients at $p$, then $v(\nu!)+\operatorname{val}_5(\nu)\le\omega_p|\nu|$ for every $\nu$. Five rescaled copies of $\Theta$ have a product that is a unit among the integral series, so the theta factor can be cancelled, and the series of the one-curve step, composed with the unit form, supplies the derivative.
+\item At an inert prime the normal form $F(\varpi z)=W(z)\exp(p^{-1}\varpi^{p+1}\,\Xi(z))$ of Section~\ref{sec:bridge-jets} has a factor $p^{-1}\varpi^{p+1}$ of absolute value greater than one, and $\Xi$ is a combination of the couplings $z_\tau^{p^e}z_{-p^e\tau}$. Each derivative that falls on the exponential brings down this factor. Select for some places $\tau$ one odd exponent $e_\tau$ and a number $j_\tau$ of uses of the coupling $z_\tau^{p^{e_\tau}}z_{-p^{e_\tau}\tau}$, where $e_\tau$ is the strictly lowest exponent among the selected couplings with the same partner. Let $\nu'$ and $\nu''$ be the degrees $j_\tau p^{e_\tau}$ at $\tau$ and $j_\tau$ at the partner. Then
+\[
+ v(\nu'!\,\nu''!)+\operatorname{val}_5(\nu'+\nu'')\le\omega_p|\nu'+\nu''|-\sum_\tau j_\tau .
+\]
+Every use of a coupling gains one unit over the rate of a single curve.
+\item Since $u-(u-w)_+=\min(u,w)$, the forced divisibility $S_p=\sum_{\tau}s_p(\kappa(\tau),\tau)$ at the weights satisfies
+\[
+ \omega_p\sum_\tau\kappa(\tau)-S_p=v(\pi_p)\sum_\tau R_\tau,\qquad
+ R_\tau=\sum_{e\in I_p}\min\bigl(\kappa(\tau)p^{-e},\kappa(-p^e\tau)\bigr).
+\]
+\end{enumerate}
+By (iii), reaching $S_p$ means gaining $v(\pi_p)\sum_\tau R_\tau$ over the rate $\omega_p$, and by (ii) couplings are the means to do it. Which couplings are used depends on the prime. At a split prime $\omega_p=S_p=0$ and (i) is enough. A nonsplit prime $p>k$ is inert, because $d\le k$. There every place is coupled to its partner $-p\tau$ with $e=1$. For a nonsplit prime $p\le k$, the restriction on $\Phi_b$ in Section~\ref{sec:setup} makes the places of $\Phi_b$ sparse along the powers of $-p$. Call $(\tau,e)$ a \emph{near pair} if $e\in I_p$, $e<l_0/2$, and both $\tau$ and $-p^e\tau$ lie in $\Phi_b$. Sparseness shows that no place occurs twice among the starts and ends of near pairs, so the couplings of the near pairs form an admissible selection, each used $\lfloor l_\tau/p^e\rfloor$ times. There are no near pairs at $p=d$. In each case the terms of $R_\tau$ that no coupling recovers, and the error in replacing $l!$ by the factorials of the parts, are at most $v(B_\tau)$, where $B_\tau$ is a product of $\lceil 6b/k\rceil$ consecutive integers, the last of them $l_\tau$ when $l_\tau\ge\lceil6b/k\rceil$. Further copies carry the rest of the degree, by (i) or a variant of it, and one obtains for every prime $p$ and every degree $l$ with $\kappa(\tau)\le l_\tau\le\kappa(\tau)+x^{42}$
+\[
+ v(l!)+\operatorname{val}_{10}(l)\le S_p+2\sum_\tau v(B_\tau).
+\]
+
+\emph{Back to forms.} The product of $\Theta$ with monomials in the functions $y$ along the frame is the Taylor series of a vector with integral values. Finite Fourier inversion expands this vector in translates of the vacuum, and each translate is a sum of indicator data multiplied by roots of unity. The ultrametric inequality then passes the bound for $\operatorname{val}$, with two more copies, to one of the indicator data. The losses $B_\tau$ do not depend on $p$, so they can be put into a single global scalar.
+\begin{named}{Proposition (the forced divisibility is attained)}
+Let $l=(l_\tau)$ satisfy $\kappa(\tau)\le l_\tau\le\kappa(\tau)+x^{42}$ for all $\tau\in\Phi$. There is a complex number $t\ne0$, all of whose conjugates have absolute value at most $\exp(fmb/k)$, with the following property. For every prime $p$ and every embedding of $\mathbb C$ in $\mathbb C_p$ there are an indicator datum of modulus $(\pi_M)$ on twelve copies of the variables and a Taylor coefficient $c$ of it, of total degree $l_\tau$ at each place $\tau$, such that
+\[
+ v\Bigl(t^{-1}\varsigma^{12}\,c\prod_{\tau}l_\tau!\Bigr)\le S_p,
+ \qquad S_p=\sum_{\tau\in\Phi}s_p(\kappa(\tau),\tau).
+\]
+Here $\varsigma$ is the scale that makes the vacuum integral, and one may take $t=M^{12f}c_0\prod_\tau B_\tau^2$ with $c_0$ a nonzero value of the integral vacuum and $M=\mathrm N\pi_M$ the length of the frame.
+\end{named}
+The same $t$ serves all primes, which is what a height bound requires, and it is small: since $m^2\le4x$ and $a=xb$, the exponent $fmb/k$ is at most $4B_{\rm den}/(\log b)^3$. Point test forms realize the coefficient $c$ as a pairing. Applying the proposition at $\iota$ and at $\iota\circ\mathrm{conj}$ to the same twist bounds the two factors of $A_\eta$.\footnote{\srcline{New/Derivatives/Sharpness/OneCurve}{292}{One curve}, \srcline{New/Derivatives/Sharpness/Couplings}{489}{couplings}, \srcline{New/Derivatives/Sharpness/NearPairs}{334}{the counting identity}, \srcline{New/Derivatives/Sharpness/Cases}{659}{ten copies}, \srcline{New/Derivatives/Sharpness/BoundAttained}{381}{the proposition}, \srcline{New/OneLift/HeckeValues/TwistedValueHeights}{700}{a test pairing}.}
 
 More explicitly, let $r_0$ be the ratio of an auxiliary ramified empty-row pair. Removing the conductor unit, the four factors are
 \[

@@ -142,19 +142,21 @@ def main():
             writer.writerow([relative, ours, theirs, verdict])
     removed = sorted(set(upstream) - set(paths))
 
-    # 4. The revision itself.
+    # 4. The revision itself, and the tree of the Lean directory at that revision.
+    old_tree = git("rev-parse", f"{old}:{PREFIX.rstrip('/')}").strip()
+    tree = git("rev-parse", f"{new}:{PREFIX.rstrip('/')}").strip()
     for relative in ("riemann.tex", "README.md", "notes/check_sources.py",
                      "notes/zeta-concordance.txt", "chapters/concordance.tex"):
         path = GUIDE / relative
         text = path.read_text(encoding="utf-8")
         spaced = lambda h: r"\allowbreak{}".join(h[i:i + 8] for i in range(0, 40, 8))
         text = text.replace(old, new).replace(spaced(old), spaced(new))
+        text = text.replace(old_tree, tree).replace(spaced(old_tree), spaced(tree))
         text = text.replace(f"\\newcommand{{\\proveitshort}}{{{old[:8]}}}",
                             f"\\newcommand{{\\proveitshort}}{{{new[:8]}}}")
         path.write_text(text, encoding="utf-8", newline="\n")
 
     # 5. Numbers quoted in the prose.
-    tree = git("rev-parse", f"{new}:{PREFIX.rstrip('/')}").strip()
     changed = [n for n in git("diff", "--name-only", old, new, "--", f":/{PREFIX}src").split()
                if n.endswith(".lean")]
     print(f"revision {old[:8]} -> {new[:8]}; tree of Lean/grh: {tree}")

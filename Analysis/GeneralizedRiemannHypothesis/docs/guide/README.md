@@ -24,11 +24,11 @@ latexmk runs BibTeX and repeats pdfLaTeX as often as needed. Without latexmk use
     python3 notes/check_sources.py /path/to/ProveIt/Analysis/GeneralizedRiemannHypothesis/Lean/grh
     python3 notes/check_reconstruction.py /path/to/RH-Alpoge-Reconstruction/JustRH
 
-The expected commits are ProveIt **7f0d549035024e20b7b87690f46ed9ac0880bfe3** and RH-Alpoge-Reconstruction **c062bca17a28940ea2d203b3c629f784158457ed**. To obtain only the relevant subdirectories:
+The expected commits are ProveIt **3afff3f46518f35ece443b6ef15180435513a642** and RH-Alpoge-Reconstruction **c062bca17a28940ea2d203b3c629f784158457ed**. To obtain only the relevant subdirectories:
 
     git clone --filter=blob:none --sparse https://github.com/VladimirReshetnikov/ProveIt.git
     git -C ProveIt sparse-checkout set Analysis/GeneralizedRiemannHypothesis/Lean/grh Analysis/GeneralizedRiemannHypothesis/docs/guide
-    git -C ProveIt checkout --detach 7f0d549035024e20b7b87690f46ed9ac0880bfe3
+    git -C ProveIt checkout --detach 3afff3f46518f35ece443b6ef15180435513a642
 
     git clone --filter=blob:none --sparse https://github.com/jimjamzola/RH-Alpoge-Reconstruction.git
     git -C RH-Alpoge-Reconstruction sparse-checkout set JustRH
@@ -42,4 +42,4 @@ The underlying mathematical proof is by Levent Alpöge with Claude. The readable
 
 This edition adapts the guide’s explanations of the setup, upper bound, moments, transform, and worked examples. It interleaves the mathematical chapters J2–J18 of Adriazola’s manuscript, revises the framing of the open inputs, clarifies the spacing exponent, and adds a source-based account of the current determinant and zero arguments. The centering identity, matched error calculation, admissible-prime example, and comparison of hypotheses explain the relation between the accounts. Adriazola’s material is licensed under Creative Commons Attribution 4.0. Notices for the ProveIt, Ye Yu, and readable Lean sources, the CC BY 4.0 license and Adriazola’s acknowledgments are included in **attribution/**.
 
-[ProveIt guide](https://github.com/VladimirReshetnikov/ProveIt/tree/7f0d549035024e20b7b87690f46ed9ac0880bfe3/Analysis/GeneralizedRiemannHypothesis/docs/guide) · [Readable Lean](https://github.com/VladimirReshetnikov/ProveIt/tree/7f0d549035024e20b7b87690f46ed9ac0880bfe3/Analysis/GeneralizedRiemannHypothesis/Lean/grh) · [JustRH](https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/c062bca17a28940ea2d203b3c629f784158457ed/JustRH) · [Independent upstream verification record](https://math.mit.edu/~drew/shortgrh/).
+[ProveIt guide](https://github.com/VladimirReshetnikov/ProveIt/tree/3afff3f46518f35ece443b6ef15180435513a642/Analysis/GeneralizedRiemannHypothesis/docs/guide) · [Readable Lean](https://github.com/VladimirReshetnikov/ProveIt/tree/3afff3f46518f35ece443b6ef15180435513a642/Analysis/GeneralizedRiemannHypothesis/Lean/grh) · [JustRH](https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/c062bca17a28940ea2d203b3c629f784158457ed/JustRH) · [Independent upstream verification record](https://math.mit.edu/~drew/shortgrh/).
