@@ -166,8 +166,9 @@ lemma exists_lowerChain_poincare_eq (ϑ : D.Twist) :
 /-! ### Theorem A -/
 
 /-- **Theorem A (a).** The source is spanned by the forms `φ` that are integral at every prime `l`
-and `l`-adic place of `ℂ` and satisfy `‖Θ₁ s 𝔭 φ‖_σ² ≤ exp (main - m rem + f a log⁴ b)` for all `s`
-in the finite group `D.chosenGL` and all automorphisms `σ` of `ℂ`. Here
+and `l`-adic place of `ℂ` and satisfy
+`‖Θ₁ s 𝔭 φ‖_σ² ≤ exp (main - m rem + f a log⁴ b + 2 gain)` for all `s` in the finite group
+`D.chosenGL` and all automorphisms `σ` of `ℂ`. Here
 `s 𝔭 = D.projectedPoincare s` maps the source to the target, `Θ₁ = D.Θ 1` is the chain of `m = D.m`
 lifts for the trivial twist, and `‖·‖_σ²` is the squared norm of the conjugate form. In the bound:
 * `main = D.mainAmount` is `m k ∑_τ (s_∞(κ(τ)) - s_fin(κ(τ), τ))`, summed over all infinite places
@@ -176,7 +177,9 @@ lifts for the trivial twist, and `‖·‖_σ²` is the squared norm of the conj
 * `rem = D.totalRemainder` is `∑ (s_fin(a, τ) - s_main)`, summed over the `a`-places `τ`, with the
   main part `s_main = D.mainPrimeSum`;
 * `f = D.f` is the number of infinite places, `a = D.a` is the long order `x b`, and
-  `log b = D.logB` is the logarithm of the weight `b`. -/
+  `log b = D.logB` is the logarithm of the weight `b`;
+* `gain = D.gainBudget` is the lower bound for the sum of the rounded gains, weighted by the
+  logarithms of the primes. -/
 theorem span_short_integralRamified_eq_top :
     span ℂ {φ ∈ D.integralRamified | ∀ (s : D.chosenGL) (σ : ℂ ≃+* ℂ),
       (D.Θ 1 (D.projectedPoincare s φ)).normSqAt σ ≤
