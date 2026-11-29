@@ -36,61 +36,6 @@ namespace New
 
 variable {d : ℕ} [Fact d.Prime] {q : ℕ} [NeZero q]
 
-/-- Chebyshev's bound with a round constant: `∑_{n ≤ z} Λ(n) ≤ 6 z` for `z ≥ 0`. -/
-lemma sum_Icc_vonMangoldt_le_six_mul {z : ℝ} (hz : 0 ≤ z) : ∑ n ∈ Icc 0 ⌊z⌋₊, Λ n ≤ 6 * z :=
-  calc ∑ n ∈ Icc 0 ⌊z⌋₊, Λ n = Chebyshev.psi z := (Chebyshev.psi_eq_sum_Icc z).symm
-    _ ≤ (Real.log 4 + 4) * z := Chebyshev.psi_le_const_mul_self hz
-    _ ≤ 6 * z := by gcongr; linarith [log_four_eq, log_two_lt_d9]
-
-/-- On raising the cutoff, every prime weight increases by at most the change in
-the reciprocal cutoff. Only the logarithmic centering can decrease the remainder. -/
-lemma primeRemainder_sub_bounds {y z : ℝ} (hy : 0 < y) (hyz : y ≤ z) :
-    -((z - y) / y) ≤ primeRemainder d q z - primeRemainder d q y ∧
-      primeRemainder d q z - primeRemainder d q y ≤ 12 * ((z - y) / y) := by
-  have hz := hy.trans_le hyz
-  have hδ := sub_nonneg.mpr (one_div_le_one_div_of_le hy hyz)
-  let T := Icc 1 ⌊z⌋₊
-  have step (n : ℕ) :
-      (1 / n - 1 / z : ℝ)⁺ - (1 / n - 1 / y : ℝ)⁺ ∈ Set.Icc 0 (1 / y - 1 / z) := by
-    simp only [posPart_def]
-    constructor <;> grind
-  have h_nonneg : 0 ≤ ∑ n ∈ T, lambdaKResidueClass d q n *
-      ((1 / n - 1 / z : ℝ)⁺ - (1 / n - 1 / y : ℝ)⁺) :=
-    sum_nonneg fun n _ ↦ mul_nonneg (lambdaKResidueClass_nonneg d q n) (step n).1
-  have h_mass : ∑ n ∈ T, lambdaKResidueClass d q n ≤ 12 * z := calc
-    _ ≤ ∑ n ∈ Icc 0 ⌊z⌋₊, 2 * Λ n := by
-      apply (sum_le_sum fun n _ ↦ lambdaKResidueClass_le_two_mul_vonMangoldt (d := d) (q := q) n).trans
-      exact sum_le_sum_of_subset_of_nonneg (Icc_subset_Icc_left (by decide)) fun n _ _ ↦ by positivity
-    _ ≤ 2 * (6 * z) := by rw [← mul_sum]; gcongr; exact sum_Icc_vonMangoldt_le_six_mul hz.le
-    _ = _ := by ring
-  have h_upper : ∑ n ∈ T, lambdaKResidueClass d q n *
-      ((1 / n - 1 / z : ℝ)⁺ - (1 / n - 1 / y : ℝ)⁺) ≤ 12 * ((z - y) / y) := calc
-    _ ≤ ∑ n ∈ T, lambdaKResidueClass d q n * (1 / y - 1 / z) :=
-      sum_le_sum fun n _ ↦ mul_le_mul_of_nonneg_left (step n).2 (lambdaKResidueClass_nonneg d q n)
-    _ ≤ (12 * z) * (1 / y - 1 / z) := by rw [← sum_mul]; gcongr
-    _ = _ := by field
-  have h_log := log_le_log hy hyz
-  have h_log_upper : (Real.log z - Real.log y) / q.totient ≤ (z - y) / y := calc
-    _ ≤ Real.log z - Real.log y := div_le_self (sub_nonneg.mpr h_log) (mod_cast Nat.totient_pos.2 (NeZero.pos q))
-    _ = Real.log (z / y) := (log_div hz.ne' hy.ne').symm
-    _ ≤ z / y - 1 := log_le_sub_one_of_pos (div_pos hz hy)
-    _ = _ := by field
-  rw [primeRemainder_eq_sum_posPart hz le_rfl, primeRemainder_eq_sum_posPart hy (Nat.floor_mono hyz)]
-  simp only [mul_sub, sum_sub_distrib, T] at h_nonneg h_upper
-  have h_log_zero : 0 ≤ (Real.log z - Real.log y) / q.totient := by positivity
-  rw [sub_div] at h_log_zero h_log_upper
-  constructor <;> linarith only [h_nonneg, h_upper, h_log_zero, h_log_upper]
-
-/-- Let `d` be a prime and `q ≠ 0`, and let `λ(n) = lambdaKResidueClass d q n` be `Λ(n) (1 - (n/d))`
-for `n ≡ 1` mod `q` and `0` otherwise. The remainder `R_q = primeRemainder d q`, that is
-`R_q(y) = ∑_{n ≤ y} λ(n) (1/n - 1/y) - log y / φ(q) - c_q`, varies slowly:
-`|R_q(z) - R_q(y)| ≤ 13 (z - y) / y` for `1 ≤ y ≤ z`. -/
-lemma abs_primeRemainder_sub_le {y z : ℝ} (hy : 1 ≤ y) (hyz : y ≤ z) :
-    |primeRemainder d q z - primeRemainder d q y| ≤ 13 * ((z - y) / y) := by
-  obtain ⟨h_lower, h_upper⟩ := primeRemainder_sub_bounds (d := d) (q := q) (one_pos.trans_le hy) hyz
-  have hδ := div_nonneg (sub_nonneg.mpr hyz) (zero_le_one.trans hy)
-  exact abs_le.mpr ⟨by linarith, by linarith⟩
-
 /-- Let `d` be a prime and `q ≠ 0`. In the variable `v = log y` the remainder
 `R_q = primeRemainder d q` is Lipschitz: `|R_q(e^v) - R_q(e^u)| ≤ 26 (v - u)` for
 `0 ≤ u ≤ v ≤ u + 1`. -/
@@ -172,7 +117,7 @@ lemma eventually_norm_logDerivMean_div_le : ∀ᶠ l : ℝ in atTop, ∀ s : ℂ
 private lemma primeRemainder_transform (hd : d ≠ 2) (h_cop : q.Coprime d) (s : ℂ) (hs : 2 < s.re) :
     (logDerivMean d q s / s - logDerivMean d q 1 / 1) / (s - 1) =
       ∫ v : ℝ in Set.Ioi 0, (primeRemainder d q (rexp v) : ℂ) * cexp ((1 - s) * v) := by
-  simp [integral_primeRemainder hd h_cop hs, ofReal_re_logDerivMean_one hd h_cop]
+  simp [integral_primeRemainder hd h_cop (show 1 < s.re by linarith), ofReal_re_logDerivMean_one hd h_cop]
 
 /-- **Prime number theorem** in the class `1` mod `q`, with weights `λ(n) = Λ(n) (1 - (n/d))`. Let
 `d` be an odd prime and `q` prime to `d`. For every natural number `B` the remainder

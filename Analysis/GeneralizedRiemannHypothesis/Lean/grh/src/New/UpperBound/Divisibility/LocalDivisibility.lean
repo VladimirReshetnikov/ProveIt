@@ -41,11 +41,9 @@ row, the exponents below are built from the following numbers.
   source forms and is onto modulo `p ^ j_p` up to a small colength.
 * `New.Data.exists_colengthDvd_gaugeLe_compositeLift`: there is a module of source forms whose
   integral members have colength at most l in the integral source forms, with
-  l ≤ allowedLoss(p) · dim (source forms), and on whose ramified members the composite lift of a
+  l ≤ allowedLoss(p) · dim / 2 (source forms), and on whose ramified members the composite lift of a
   chain datum has valuation at least gain(p) − allowedLoss(p).
-* `New.Data.exists_err_gaugeLe_compositeLift`: the same bound for all primes p, on a submodule of
-  the integral ramified source forms, with losses err(p) such that every finite sum ∑ err(p) log p
-  is at most `New.Data.errorUnit`.
+
 
 Notions from other files:
 * `New.GaugeLe d c φ`: for every `g`, the p-adic gauge of the value `φ g` at `g * d` is at most `c`.
@@ -311,7 +309,7 @@ lemma IsMarked.mul_sum_heckeScalingExponent_le_loss (hΛ : D.IsMarked Λ) :
   calc D.m * ∑ l ∈ Λ, (12 * D.heckeScalingExponent l / (D.m * p) +
           1 / (D.m ^ 2 * D.f) * D.collisionExponent p : ℝ)
       = D.m * (12 * (∑ l ∈ Λ, heckeScalingExponent l : ℕ) / (D.m * p) +
-          #Λ * (1 / (D.m ^ 2 * D.f) * D.collisionExponent p)) := by
+          #Λ * ((1 : ℝ) / (D.m ^ 2 * D.f) * D.collisionExponent p)) := by
         rw [sum_add_distrib, ← sum_div, ← mul_sum, sum_const, nsmul_eq_mul, Nat.cast_sum]
     _ ≤ D.m * (12 * (D.a * D.f : ℕ) / (D.m * p) +
           D.f * (1 / (D.m ^ 2 * D.f) * (2 * D.m * D.f * D.a / p + 1))) := by
@@ -327,32 +325,20 @@ lemma IsMarked.mul_sum_heckeScalingExponent_le_loss (hΛ : D.IsMarked Λ) :
 `Y` the product over `l ∈ Λ` of the Hecke operators at `l` scaled by `p ^ heckeScalingExponent l`,
 and `M` the module of integral source forms. Then `Y ^ m`, with `m` the number of lifts, keeps `M`,
 and the index of `Y ^ m M + p ^ j_p M` in `M` divides `p ^ c` for some natural number
-`c ≤ loss p * dim (source forms)`. -/
+`c ≤ m · (sum of the local costs) · dim (source forms)`. -/
 theorem IsMarked.isOntoUpToColength_prod_scaledHeckeOperator_pow (hΛ : D.IsMarked Λ) :
     IsOntoUpToColength ↑p D.integralSourceForms (D.collisionExponent p)
       ((Λ.attach.toList.map hΛ.scaledHeckeOperator).prod ^ D.m)
-        (D.loss p * finrank ℂ D.SourceForm) := by
-  -- Exponents add under products, and `Y ^ m` is the product over `m` copies of `Λ`.
-  let L : List Λ := (List.replicate D.m Λ.attach.toList).flatten
+      ((D.m * ∑ l ∈ Λ, ((12 : ℝ) * D.heckeScalingExponent l / (D.m * p) +
+        (1 : ℝ) / (D.m ^ 2 * D.f) * D.collisionExponent p)) * finrank ℂ D.SourceForm) := by
   let cost (l : FinPlace D.E) : ℝ :=
     12 * D.heckeScalingExponent l / (D.m * p) + 1 / (D.m ^ 2 * D.f) * D.collisionExponent p
-  have h_onto : IsOntoUpToColength ↑p D.integralSourceForms (D.collisionExponent p)
-      (L.map hΛ.scaledHeckeOperator).prod (L.map fun l : Λ ↦ cost l * finrank ℂ D.SourceForm).sum :=
-    IsOntoUpToColength.prod L fun l _ ↦ hΛ.isOntoUpToColength_scaledHeckeOperator
-      (D.collisionExponent p) l.2
-  have h_prod :
-      (L.map hΛ.scaledHeckeOperator).prod = (Λ.attach.toList.map hΛ.scaledHeckeOperator).prod ^
-        D.m := by
-    simp [L]
-  have h_cost : (L.map fun l : Λ ↦ cost l * finrank ℂ D.SourceForm).sum =
-      (D.m * ∑ l ∈ Λ, cost l) * finrank ℂ D.SourceForm := by
-    rw [← Λ.sum_attach, mul_assoc, sum_mul, ← sum_map_toList]
-    simp [L, List.sum_flatten]
-  rw [h_prod, h_cost] at h_onto
-  obtain ⟨h_stable, c, hc, h_index⟩ := h_onto
-  exact ⟨h_stable, c, hc.trans
-    (mul_le_mul_of_nonneg_right hΛ.mul_sum_heckeScalingExponent_le_loss (Nat.cast_nonneg _)),
-      h_index⟩
+  let L := (List.replicate D.m Λ.attach.toList).flatten
+  have h := IsOntoUpToColength.prod L fun l _ ↦ hΛ.isOntoUpToColength_scaledHeckeOperator
+    (D.collisionExponent p) l.2
+  change IsOntoUpToColength _ _ _ _ ((D.m * ∑ l ∈ Λ, cost l) * finrank ℂ D.SourceForm)
+  rw [← Λ.sum_attach, mul_assoc, sum_mul, ← sum_map_toList]
+  simpa [L, cost, List.sum_flatten] using h
 
 omit [PadicPlace p] in
 /-- A prime `p` lies in `D.smallNonsplitPrimes` if and only if `p < x₁` and `χ_K(p) ≠ 1`. -/
@@ -399,7 +385,7 @@ lemma IsChainDatum.gaugeLe_compositeLift_of_isFullMark (hΨ : IsChainDatum ϑ Ψ
 
 end FixedPrime
 
-/-- The divisibility at one prime. There are a natural number `l ≤ allowedLoss p * dim`, where `dim`
+/-- The divisibility at one prime. There are a natural number `l ≤ allowedLoss p * dim / 2`, where `dim`
 is the dimension of the space of source forms, and a module `S` of source forms whose integral
 members have index dividing `p ^ l` in the integral source forms (`New.ColengthDvd`), such that for
 every twist `ϑ` of level prime to `p` and every chain datum `Ψ` (`New.Data.IsChainDatum`) the
@@ -407,7 +393,7 @@ composite lift of a ramified source form in `S` has valuation at least `gain p -
 theorem exists_colengthDvd_gaugeLe_compositeLift {P : Parameters} {D : Data P} {p : ℕ}
     [hp : Fact p.Prime] [PadicPlace p] :
     ∃ (l : ℕ) (S : Submodule embValRing D.SourceForm),
-      l ≤ D.allowedLoss p * finrank ℂ D.SourceForm ∧
+      l ≤ D.allowedLoss p / 2 * finrank ℂ D.SourceForm ∧
       ColengthDvd D.integralSourceForms S (p ^ l) ∧
       ∀ (ϑ : D.Twist) (Ψ : D.Translations →₀ ℂ), IsChainDatum ϑ Ψ → p.Coprime ϑ.normQ →
         ∀ φ ∈ S, φ ∈ D.ramifiedSourceForms →
@@ -451,78 +437,30 @@ theorem exists_colengthDvd_gaugeLe_compositeLift {P : Parameters} {D : Data P} {
     rw [allowedLoss, ite_eq_left h_mem]
     obtain ⟨Λ, hΛ⟩ : ∃ Λ : Finset (FinPlace D.E), D.IsFullMark Λ :=
       D.exists_isFullMark (mem_smallNonsplitPrimes_iff_isSmallNonsplit.1 h_mem).1 h_exc
-    obtain ⟨-, l, hl, h_index⟩ : IsOntoUpToColength ↑p D.integralSourceForms (D.collisionExponent p)
-        ((Λ.attach.toList.map hΛ.scaledHeckeOperator).prod ^ D.m)
-          (D.loss p * finrank ℂ D.SourceForm) :=
-      hΛ.isOntoUpToColength_prod_scaledHeckeOperator_pow
-    have h_le : D.loss p * finrank ℂ D.SourceForm ≤ 2 * D.loss p * finrank ℂ D.SourceForm := by
-      gcongr
-      linarith
-    exact ⟨l, _, hl.trans h_le, h_index, fun ϑ Ψ hΨ hQ φ hφ _ ↦
+    obtain ⟨-, l, hl, h_index⟩ := hΛ.isOntoUpToColength_prod_scaledHeckeOperator_pow
+    have h_le := mul_le_mul_of_nonneg_right hΛ.mul_sum_heckeScalingExponent_le_loss
+      (Nat.cast_nonneg (finrank ℂ D.SourceForm))
+    refine ⟨l, _, by linarith only [hl.trans h_le], h_index, fun ϑ Ψ hΨ hQ φ hφ _ ↦
       hΨ.gaugeLe_compositeLift_of_isFullMark hQ hΛ hφ⟩
   · -- `p = N`: the module consists of the source forms in `upIntegralForms`, and `x₁ ≤ N` makes the
     -- gain zero.
     rw [allowedLoss, ite_eq_right h_mem, ite_eq_left hN]
     subst hN
-    have h_size : 0 ≤ D.m * D.f * D.b := (HasLogBound.pos D).le
     obtain ⟨l, hl, h_index⟩ : ∃ l : ℕ, l ≤ D.m * D.f * D.b * finrank ℂ D.SourceForm ∧
         ColengthDvd (integralFormsAt D.SourceForm 1) D.upIntegralForms (D.N ^ l) :=
       D.exists_colengthDvd_upIntegralForms_pow
-    have h_le :
-        D.m * D.f * D.b * finrank ℂ D.SourceForm ≤ 2 * D.m * D.f * D.b * finrank ℂ
-          D.SourceForm := by
-      gcongr
-      linarith
     refine ⟨l, D.upIntegralForms.comap (D.SourceForm.subtype.restrictScalars embValRing),
-      hl.trans h_le, h_index.comap _ le_rfl fun _ _ ↦ mem_comap.2,
+      by linarith only [hl], h_index.comap _ le_rfl fun _ _ ↦ mem_comap.2,
       fun ϑ Ψ hΨ _ φ hφ h_ram ↦ ?_⟩
     rw [D.gain_eq_zero (.inr D.le_of_hasLogBound), sub_zero]
     exact D.gaugeLe_compositeLift_at_N hΨ h_ram hφ
 
-/-- **Divisibility of the composite lift.** There are real numbers `err p` with these properties.
-* (a) Each `err p` is non-negative.
-* (b) If `p ≠ N`, and `chiK d p = 1` (split primes) or `x₁ ≤ p`, then `err p = 0`.
-* (c) Every finite sum `∑ err p * log p` is at most `errorUnit`.
-* (d) For every prime `p` and every embedding `ιₚ` of `ℂ` in `ℂ_p`, the module of integral ramified
-  source forms has a submodule `S`, over the ring `embValRing` of numbers that `ιₚ` sends to
-  `p`-adic integers, of index dividing `p ^ l` for a natural number `l ≤ err p * dim`, such that the
-  composite lift of every source form in `S` has valuation at least `gain p - err p`, for all twists
-  `ϑ` of level prime to `p` and all chain data `Ψ`.
-
-Here `dim` is the dimension of the space of source forms, `N` the level, `x₁` the second cut-off and
-`chiK d` the quadratic character `χ_K` of the prime parameter `d`. -/
-theorem exists_err_gaugeLe_compositeLift {P : Parameters} (D : Data P) :
-    ∃ err : ℕ → ℝ,
-      -- (a)
-      (∀ p : ℕ, 0 ≤ err p) ∧
-      -- (b)
-      (∀ p : ℕ, p ≠ D.N → chiK P.d p = 1 ∨ D.x₁ ≤ p → err p = 0) ∧
-      -- (c)
-      (∀ U : Finset ℕ, ∑ p ∈ U, err p * log p ≤ D.errorUnit) ∧
-      -- (d)
-      ∀ (p : ℕ) [Fact p.Prime] [PadicPlace p], ∃ (l : ℕ) (S : Submodule embValRing D.SourceForm),
-        l ≤ err p * finrank ℂ D.SourceForm ∧
-        S ≤ D.integralSourceForms ⊓ D.ramifiedSourceForms.restrictScalars embValRing ∧
-        ColengthDvd (D.integralSourceForms ⊓ D.ramifiedSourceForms.restrictScalars embValRing) S
-          (p ^ l) ∧
-        ∀ (ϑ : D.Twist) (Ψ : D.Translations →₀ ℂ), IsChainDatum ϑ Ψ → p.Coprime ϑ.normQ →
-          ∀ φ ∈ S, GaugeLe 1 (p ^ (err p - D.gain p)) (compositeLift ϑ Ψ φ) := by
-  -- The errors are the allowed losses.
-  refine ⟨D.allowedLoss, D.allowedLoss_nonneg, fun p hN h_cases ↦ ?_, D.sum_allowedLoss_mul_log_le,
-    fun p _ _ ↦ ?_⟩
-  · have h_notMem : p ∉ D.smallNonsplitPrimes := by
-      simp only [mem_filter, mem_range, Nat.lt_ceil]
-      exact fun ⟨hp_lt, _, hp_nonsplit⟩ ↦ h_cases.elim hp_nonsplit hp_lt.not_ge
-    rw [allowedLoss, ite_eq_right h_notMem, ite_eq_right hN]
-  · -- Intersect the module `S` found at `p` with the integral ramified source forms.
-    obtain ⟨l, S, hl, h_index, h_gauge⟩ :=
-      exists_colengthDvd_gaugeLe_compositeLift (D := D) (p := p)
-    set M : Submodule embValRing D.SourceForm :=
-      D.integralSourceForms ⊓ D.ramifiedSourceForms.restrictScalars embValRing
-    have h_index_inf : ColengthDvd M (M ⊓ S) (p ^ l) :=
-      h_index.comap .id inf_le_left fun φ hφ_M hφ_S ↦ ⟨hφ_M, hφ_S⟩
-    refine ⟨l, M ⊓ S, hl, inf_le_left, h_index_inf, ?_⟩
-    rintro ϑ Ψ hΨ hQ φ ⟨⟨-, h_ram⟩, hφ_S⟩
-    exact h_gauge ϑ Ψ hΨ hQ φ hφ_S h_ram
+/-- The gauge loss vanishes at split primes and beyond the second cutoff, away from the level. -/
+lemma allowedLoss_eq_zero_of_split_or_large {P : Parameters} (D : Data P) {p : ℕ}
+    (hN : p ≠ D.N) (h : chiK P.d p = 1 ∨ D.x₁ ≤ p) : D.allowedLoss p = 0 := by
+  have h_notMem : p ∉ D.smallNonsplitPrimes := by
+    simp only [mem_filter, mem_range, Nat.lt_ceil]
+    exact fun ⟨hp_lt, _, hp_nonsplit⟩ ↦ h.elim hp_nonsplit hp_lt.not_ge
+  rw [allowedLoss, ite_eq_right h_notMem, ite_eq_right hN]
 
 end New.Data

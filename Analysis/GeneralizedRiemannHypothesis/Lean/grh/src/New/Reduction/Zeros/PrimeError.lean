@@ -86,12 +86,6 @@ lemma lambdaKResidueClass_le_two_mul_vonMangoldt (n : ℕ) :
   rw [lambdaKResidueClass, mul_comm 2]
   exact mul_le_mul (residueClass_le 1 n) h_chi_le h_chi_nonneg vonMangoldt_nonneg
 
-lemma lambdaKResidueClass_le_two_mul (n : ℕ) : lambdaKResidueClass d q n ≤ 2 * n :=
-  calc
-    lambdaKResidueClass d q n ≤ 2 * vonMangoldt n := lambdaKResidueClass_le_two_mul_vonMangoldt n
-    _ ≤ 2 * Real.log n := mul_le_mul_of_nonneg_left vonMangoldt_le_log zero_le_two
-    _ ≤ 2 * n := mul_le_mul_of_nonneg_left (Real.log_le_self n.cast_nonneg) zero_le_two
-
 /-- A bound of Mertens's type: `∑_{n ≤ N} Λ(n) / n ≤ 2 log N`. -/
 lemma sum_vonMangoldt_div_le (N : ℕ) : ∑ n ∈ Ioc 0 N, vonMangoldt n / n ≤ 2 * Real.log N := by
   -- Use `N / n ≤ 2 ⌊N / n⌋` for `n ≤ N` and `∑ Λ(n) ⌊N / n⌋ = log N! ≤ N log N`.
@@ -114,29 +108,53 @@ lemma sum_vonMangoldt_div_le (N : ℕ) : ∑ n ∈ Ioc 0 N, vonMangoldt n / n �
     _ ≤ 2 * ∑ _n ∈ Ioc 0 N, Real.log N := by gcongr with n hn <;> simp_all [mem_Ioc]
     _ = N * (2 * Real.log N) := by simp [mul_left_comm]
 
-/-- Growth of the partial sums. Let `d` be a prime, `q` any natural number, and
-`λ = lambdaKResidueClass d q` the weight `Λ(n) (1 - (n/d))` on `n ≡ 1` mod `q` and `0` elsewhere,
-with `(·/d)` the Legendre symbol. For every `r : ℕ` and real `v`, the sum `lambdaKSum d q r y = y ^
-(-r) ∑_{1 ≤ n ≤ y} λ(n) n ^ (r - 1)` at `y = e ^ v` has absolute value at most `2 e ^ v`. -/
-lemma abs_lambdaKSum_exp_le (r : ℕ) (v : ℝ) : |lambdaKSum d q r (rexp v)| ≤ 2 * rexp v := by
-  -- There are at most `exp v` terms, each at most `2 * exp v ^ r` since `0 ≤ λ(n) ≤ 2 n`.
-  have h_term (n : ℕ) (hn : n ∈ Icc 1 ⌊rexp v⌋₊) :
-      |lambdaKResidueClass d q n / n * n ^ r| ≤ 2 * rexp v ^ r := by
-    have hn_le : (n : ℝ) ≤ rexp v := (le_floor_iff (exp_nonneg v)).1 (mem_Icc.1 hn).2
-    have h_div : lambdaKResidueClass d q n / n ≤ 2 :=
-      div_le_of_le_mul₀ n.cast_nonneg zero_le_two (lambdaKResidueClass_le_two_mul d q n)
-    rw [abs_mul, abs_div, abs_pow, Nat.abs_cast, abs_of_nonneg (lambdaKResidueClass_nonneg d q n)]
-    gcongr
-  rw [lambdaKSum, abs_div, abs_pow, Real.abs_exp, div_le_iff₀ (by positivity), mul_assoc,
-    mul_left_comm]
-  calc |∑ n ∈ Icc 1 ⌊rexp v⌋₊, lambdaKResidueClass d q n / n * n ^ r|
-      ≤ ∑ _n ∈ Icc 1 ⌊rexp v⌋₊, 2 * rexp v ^ r :=
-        (abs_sum_le_sum_abs _ _).trans (sum_le_sum h_term)
-    _ = ⌊rexp v⌋₊ * (2 * rexp v ^ r) := by simp
-    _ ≤ rexp v * (2 * rexp v ^ r) :=
-      mul_le_mul_of_nonneg_right (floor_le (exp_nonneg v)) (by positivity)
+private lemma weighted_sum_lambdaK_le (r N : ℕ) :
+    ∑ n ∈ Icc 1 N, lambdaKResidueClass d q n / n * n ^ r ≤ 4 * Real.log N * (N : ℝ) ^ r := by
+  calc
+    _ ≤ ∑ n ∈ Icc 1 N, 2 * (vonMangoldt n / n) * (N : ℝ) ^ r := by
+      refine sum_le_sum fun n hn ↦ ?_
+      rw [← mul_div_assoc]
+      gcongr
+      · exact lambdaKResidueClass_le_two_mul_vonMangoldt n
+      · exact (mem_Icc.1 hn).2
+    _ = 2 * (∑ n ∈ Ioc 0 N, vonMangoldt n / n) * (N : ℝ) ^ r := by
+      simp only [← sum_mul, ← mul_sum, ← Finset.Icc_add_one_left_eq_Ioc, zero_add]
+    _ ≤ _ := by
+      grw [sum_vonMangoldt_div_le]
+      ring_nf
+      rfl
 
-variable [NeZero q]
+lemma abs_lambdaKSum_exp_le_linear (r : ℕ) {v : ℝ} (hv : 0 ≤ v) :
+    |lambdaKSum d q r (rexp v)| ≤ 4 * v := by
+  have hfloor := Nat.floor_le (exp_nonneg v)
+  have hpos := Nat.floor_pos.2 (Real.one_le_exp_iff.2 hv)
+  have hlog : Real.log (⌊rexp v⌋₊ : ℝ) ≤ v := by
+    simpa using Real.log_le_log (Nat.cast_pos.2 hpos) hfloor
+  rw [lambdaKSum, abs_div, abs_of_nonneg (Finset.sum_nonneg (fun n _ ↦
+    mul_nonneg (div_nonneg (lambdaKResidueClass_nonneg d q n) n.cast_nonneg) (by positivity))),
+    abs_of_pos (by positivity), div_le_iff₀ (by positivity)]
+  exact (weighted_sum_lambdaK_le d q r _).trans (by gcongr)
+
+variable {d q}
+
+private lemma sharper_LSeries_bound {s : ℂ} (hs : 1 < s.re) (r : ℕ) :
+    (fun n : ℕ ↦ ∑ k ∈ Icc 1 n, ‖(lambdaKResidueClass d q k / (k : ℂ) * k ^ r : ℂ)‖)
+      =O[atTop] fun n : ℕ ↦ (n : ℝ) ^ ((s.re - 1) / 2 + r : ℝ) := by
+  set η : ℝ := (s.re - 1) / 2
+  have hη : 0 < η := by dsimp [η]; linarith
+  refine .of_bound (4 / η) ((eventually_gt_atTop 0).mono fun n hn ↦ ?_)
+  have hn_pos : (0 : ℝ) < n := mod_cast hn
+  rw [Real.norm_of_nonneg (sum_nonneg fun k _ ↦ norm_nonneg _),
+    Real.norm_of_nonneg (rpow_nonneg hn_pos.le _)]
+  simp only [norm_mul, norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (lambdaKResidueClass_nonneg _ _ _), Complex.norm_natCast,
+    rpow_add hn_pos, rpow_natCast]
+  calc
+    _ ≤ 4 * Real.log n * (n : ℝ) ^ r := weighted_sum_lambdaK_le d q r n
+    _ ≤ 4 * ((n : ℝ) ^ η / η) * n ^ r := by grw [Real.log_natCast_le_rpow_div n hη]
+    _ = _ := by ring
+
+variable (d q) [NeZero q]
 
 /-- Let `d` be a prime and `χ_K = quadTwist 1 d` the Legendre symbol `(·/d)` as a complex character
 mod `1 * d`. Let `E = entireL χ_K`, which is `L(s, χ_K)` if `d` is odd and `(s - 1) L(s, χ_K)` if
@@ -167,23 +185,35 @@ lemma analyticAt_logDerivMean_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) :
     AnalyticAt ℂ (logDerivMean d q) s := by
   fun_prop (disch := exact entireL_ne_zero _ hs) [logDerivMean, logDeriv]
 
+/-- The smoothed remainder grows at most linearly in the logarithmic variable. -/
+lemma abs_primeRemainder_exp_le_linear {v : ℝ} (hv : 0 ≤ v) :
+    |primeRemainder d q (rexp v)| ≤ 5*v + |re (logDerivMean d q 1)| := by
+  have h (r : ℕ) : 0 ≤ lambdaKSum d q r (rexp v) := by
+    unfold lambdaKSum
+    exact div_nonneg (sum_nonneg (fun n _ ↦ mul_nonneg (div_nonneg
+      (lambdaKResidueClass_nonneg d q n) n.cast_nonneg) (by positivity))) (by positivity)
+  have hdiff : |lambdaKSum d q 0 (rexp v) - lambdaKSum d q 1 (rexp v)| ≤ 4*v := by
+    have h0 := abs_lambdaKSum_exp_le_linear d q 0 hv
+    have h1 := abs_lambdaKSum_exp_le_linear d q 1 hv
+    rw [abs_of_nonneg (h 0)] at h0
+    rw [abs_of_nonneg (h 1)] at h1
+    exact abs_le.2 ⟨by linarith [h 0], by linarith [h 1]⟩
+  have hlog : |v / φ q| ≤ v := by
+    rw [abs_of_nonneg (by positivity)]
+    exact div_le_self hv (mod_cast NeZero.one_le : (1 : ℝ) ≤ φ q)
+  grw [primeRemainder, Real.log_exp, abs_sub, abs_sub, hdiff, hlog]
+  ring_nf
+  rfl
+
 /-- Growth of the remainder: for a prime `d`, `q ≥ 1` and `v ≥ 0`,
 `|R_q(e ^ v)| ≤ (|re G_q(1)| + 5) e ^ v`. -/
 lemma abs_primeRemainder_exp_le {v : ℝ} (hv : 0 ≤ v) :
     |primeRemainder d q (rexp v)| ≤ (|re (logDerivMean d q 1)| + 5) * rexp v := by
-  have h_log : |v / φ q| ≤ rexp v := by
-    rw [abs_of_nonneg (by positivity)]
-    linarith [div_le_self hv (mod_cast NeZero.one_le : (1 : ℝ) ≤ φ q), add_one_le_exp v]
-  set c : ℝ := re (logDerivMean d q 1) with hc
   calc
-    |primeRemainder d q (rexp v)|
-        ≤ |lambdaKSum d q 0 (rexp v)| + |lambdaKSum d q 1 (rexp v)| + |v / φ q| + |c| := by
-      grw [primeRemainder, Real.log_exp, ← hc, abs_sub, abs_sub, abs_sub]
-    _ ≤ 2 * rexp v + 2 * rexp v + rexp v + |c| * rexp v := by
-      gcongr
-      exacts [abs_lambdaKSum_exp_le d q 0 v, abs_lambdaKSum_exp_le d q 1 v,
-        le_mul_of_one_le_right (abs_nonneg c) (one_le_exp hv)]
-    _ = (|c| + 5) * rexp v := by ring
+    _ ≤ 5*v + |re (logDerivMean d q 1)| := abs_primeRemainder_exp_le_linear d q hv
+    _ ≤ _ := by
+      have he := Real.one_le_exp hv
+      nlinarith [add_one_le_exp v, mul_nonneg (abs_nonneg (re (logDerivMean d q 1))) (sub_nonneg.2 he)]
 
 variable {d q}
 
@@ -216,26 +246,74 @@ lemma primeRemainder_eq_sum (A : ℕ) {z : ℝ} (hz_pos : 0 < z) (hz_le : z ≤ 
   simp [primeRemainder_eq_sum_posPart hz_pos (Nat.floor_le_of_le hz_le), h_scale, mul_div_assoc,
     hA.ne']
 
+/-- Chebyshev's bound with a round constant: `∑_{n ≤ z} Λ(n) ≤ 6 z` for `z ≥ 0`. -/
+lemma sum_Icc_vonMangoldt_le_six_mul {z : ℝ} (hz : 0 ≤ z) : ∑ n ∈ Icc 0 ⌊z⌋₊, vonMangoldt n ≤ 6 * z :=
+  calc ∑ n ∈ Icc 0 ⌊z⌋₊, vonMangoldt n = Chebyshev.psi z := (Chebyshev.psi_eq_sum_Icc z).symm
+    _ ≤ (Real.log 4 + 4) * z := Chebyshev.psi_le_const_mul_self hz
+    _ ≤ 6 * z := by gcongr; linarith [log_four_eq, log_two_lt_d9]
+
+/-- On raising the cutoff, every prime weight increases by at most the change in
+the reciprocal cutoff. Only the logarithmic centering can decrease the remainder. -/
+lemma primeRemainder_sub_bounds {y z : ℝ} (hy : 0 < y) (hyz : y ≤ z) :
+    -((z - y) / y) ≤ primeRemainder d q z - primeRemainder d q y ∧
+      primeRemainder d q z - primeRemainder d q y ≤ 12 * ((z - y) / y) := by
+  have hz := hy.trans_le hyz
+  have hδ := sub_nonneg.mpr (one_div_le_one_div_of_le hy hyz)
+  let T := Icc 1 ⌊z⌋₊
+  have step (n : ℕ) :
+      (1 / n - 1 / z : ℝ)⁺ - (1 / n - 1 / y : ℝ)⁺ ∈ Set.Icc 0 (1 / y - 1 / z) := by
+    simp only [posPart_def]
+    constructor <;> grind
+  have h_nonneg : 0 ≤ ∑ n ∈ T, lambdaKResidueClass d q n *
+      ((1 / n - 1 / z : ℝ)⁺ - (1 / n - 1 / y : ℝ)⁺) :=
+    sum_nonneg fun n _ ↦ mul_nonneg (lambdaKResidueClass_nonneg d q n) (step n).1
+  have h_mass : ∑ n ∈ T, lambdaKResidueClass d q n ≤ 12 * z := calc
+    _ ≤ ∑ n ∈ Icc 0 ⌊z⌋₊, 2 * vonMangoldt n := by
+      apply (sum_le_sum fun n _ ↦ lambdaKResidueClass_le_two_mul_vonMangoldt (d := d) (q := q) n).trans
+      exact sum_le_sum_of_subset_of_nonneg (Icc_subset_Icc_left (by decide)) fun n _ _ ↦ by positivity
+    _ ≤ 2 * (6 * z) := by rw [← mul_sum]; gcongr; exact sum_Icc_vonMangoldt_le_six_mul hz.le
+    _ = _ := by ring
+  have h_upper : ∑ n ∈ T, lambdaKResidueClass d q n *
+      ((1 / n - 1 / z : ℝ)⁺ - (1 / n - 1 / y : ℝ)⁺) ≤ 12 * ((z - y) / y) := calc
+    _ ≤ ∑ n ∈ T, lambdaKResidueClass d q n * (1 / y - 1 / z) :=
+      sum_le_sum fun n _ ↦ mul_le_mul_of_nonneg_left (step n).2 (lambdaKResidueClass_nonneg d q n)
+    _ ≤ (12 * z) * (1 / y - 1 / z) := by rw [← sum_mul]; gcongr
+    _ = _ := by field
+  have h_log := log_le_log hy hyz
+  have h_log_upper : (Real.log z - Real.log y) / q.totient ≤ (z - y) / y := calc
+    _ ≤ Real.log z - Real.log y := div_le_self (sub_nonneg.mpr h_log) (mod_cast Nat.totient_pos.2 (NeZero.pos q))
+    _ = Real.log (z / y) := (log_div hz.ne' hy.ne').symm
+    _ ≤ z / y - 1 := log_le_sub_one_of_pos (div_pos hz hy)
+    _ = _ := by field
+  rw [primeRemainder_eq_sum_posPart hz le_rfl, primeRemainder_eq_sum_posPart hy (Nat.floor_mono hyz)]
+  simp only [mul_sub, sum_sub_distrib, T] at h_nonneg h_upper
+  have h_log_zero : 0 ≤ (Real.log z - Real.log y) / q.totient := by positivity
+  rw [sub_div] at h_log_zero h_log_upper
+  constructor <;> linarith only [h_nonneg, h_upper, h_log_zero, h_log_upper]
+
+/-- Let `d` be a prime and `q ≠ 0`, and let `λ(n) = lambdaKResidueClass d q n` be `Λ(n) (1 - (n/d))`
+for `n ≡ 1` mod `q` and `0` otherwise. The remainder `R_q = primeRemainder d q`, that is
+`R_q(y) = ∑_{n ≤ y} λ(n) (1/n - 1/y) - log y / φ(q) - c_q`, varies slowly:
+`|R_q(z) - R_q(y)| ≤ 13 (z - y) / y` for `1 ≤ y ≤ z`. -/
+lemma abs_primeRemainder_sub_le {y z : ℝ} (hy : 1 ≤ y) (hyz : y ≤ z) :
+    |primeRemainder d q z - primeRemainder d q y| ≤ 13 * ((z - y) / y) := by
+  obtain ⟨h_lower, h_upper⟩ := primeRemainder_sub_bounds (d := d) (q := q) (one_pos.trans_le hy) hyz
+  have hδ := div_nonneg (sub_nonneg.mpr hyz) (zero_le_one.trans hy)
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
+
 /-! ### The Dirichlet series and the Laplace transform -/
 
 omit [NeZero q] in
-/-- Partial summation. For every `r : ℕ` and `re s > 2`, the series `∑ λ(n) n ^ (-s)` is `s + r - 1`
+/-- Partial summation. For every `r : ℕ` and `re s > 1`, the series `∑ λ(n) n ^ (-s)` is `s + r - 1`
 times the Laplace transform at `s - 1` of `v ↦ lambdaKSum d q r (e ^ v)`. -/
-lemma LSeries_lambdaKResidueClass {s : ℂ} (hs : 2 < s.re) (r : ℕ) :
+lemma LSeries_lambdaKResidueClass {s : ℂ} (hs : 1 < s.re) (r : ℕ) :
     LSeries (fun n : ℕ ↦ lambdaKResidueClass d q n) s =
       (s + r - 1) *
         ∫ v : ℝ in Set.Ioi 0, lambdaKSum d q r (rexp v) * Complex.exp ((1 - s) * v) := by
   -- Partial summation for the coefficients `f n = λ(n) n ^ (r - 1)` at `s + r - 1`, followed by
   -- the substitution `t = e ^ v`.
   let f (n : ℕ) : ℂ := lambdaKResidueClass d q n / n * n ^ r
-  have h_sum : (fun n : ℕ ↦ ∑ k ∈ Icc 1 n, ‖f k‖) =O[atTop] fun n : ℕ ↦ (n : ℝ) ^ (1 + r : ℝ) := by
-    refine .of_bound 2 ((eventually_gt_atTop 0).mono fun n hn ↦ ?_)
-    have hn_pos : (0 : ℝ) < n := mod_cast hn
-    have h_bound := abs_lambdaKSum_exp_le d q r (Real.log n)
-    rw [Real.exp_log hn_pos] at h_bound
-    simpa [f, abs_of_nonneg, lambdaKResidueClass_nonneg, lambdaKSum, hn, div_le_iff₀, abs_div,
-      rpow_add, field] using h_bound
-  have h_re : 1 + (r : ℝ) < (s + r - 1).re := by
+  have h_re : (s.re - 1) / 2 + (r : ℝ) < (s + r - 1).re := by
     linarith [show (s + r - 1).re = s.re + r - 1 by simp]
   have h_subst (v : ℝ) :
       rexp v • ((∑ k ∈ Icc 1 ⌊rexp v⌋₊, f k) * (rexp v : ℂ) ^ (-(s + r - 1 + 1))) =
@@ -247,7 +325,8 @@ lemma LSeries_lambdaKResidueClass {s : ℂ} (hs : 2 < s.re) (r : ℕ) :
       refine tsum_congr fun n ↦ ?_
       obtain rfl | hn := eq_or_ne n 0 <;> simp [f, cpow_sub, cpow_add, field, *]
     _ = (s + r - 1) * ∫ t in .Ioi (1 : ℝ), (∑ k ∈ Icc 1 ⌊t⌋₊, f k) * t ^ (-(s + r - 1 + 1)) :=
-      LSeries_eq_mul_integral' f (by positivity) h_re h_sum
+      LSeries_eq_mul_integral' f (by have := Nat.cast_nonneg (α := ℝ) r; linarith) h_re
+        (sharper_LSeries_bound hs r)
     _ = (s + r - 1) * ∫ v : ℝ in .Ioi 0, lambdaKSum d q r (rexp v) * cexp ((1 - s) * v) := by
       simp only [← Real.exp_zero, ← integral_comp_exp_Ioi, h_subst]
 
@@ -282,29 +361,32 @@ lemma LSeries_lambdaKResidueClass_eq_add_logDerivMean (hd : d ≠ 2) (h_cop : q.
   rw [LSeries_congr (fun _ ↦ h_orth _), (h_total.smul (φ q : ℂ)⁻¹).LSeries_eq, logDerivMean]
   field
 
-/-- For an odd prime `d` coprime to `q ≥ 1` and `re s > 2`, the Laplace transform of
+/-- For an odd prime `d` coprime to `q ≥ 1` and `re s > 1`, the Laplace transform of
 `v ↦ R_q(e ^ v)` at `s - 1` is `(G_q(s) / s - re G_q(1)) / (s - 1)`. -/
-lemma integral_primeRemainder (hd : d ≠ 2) (h_cop : q.Coprime d) {s : ℂ} (hs : 2 < s.re) :
+lemma integral_primeRemainder (hd : d ≠ 2) (h_cop : q.Coprime d) {s : ℂ} (hs : 1 < s.re) :
     ∫ v : ℝ in Set.Ioi 0, primeRemainder d q (Real.exp v) * Complex.exp ((1 - s) * v) =
       (logDerivMean d q s / s - re (logDerivMean d q 1)) / (s - 1) := by
   -- Transform the four terms of `primeRemainder d q (exp v)`: two sums, `v` and a constant.
-  have hs_one : 1 < s.re := by linarith
   let F (r : ℕ) (v : ℝ) : ℂ := lambdaKSum d q r (rexp v) * cexp ((1 - s) * v)
   let P (k : ℕ) (v : ℝ) : ℂ := v ^ k * cexp ((1 - s) * v)
   let c : ℂ := re (logDerivMean d q 1)
   have hF_val (r : ℕ) :
       s / (φ q * (s - 1)) + logDerivMean d q s = (s + r - 1) * ∫ v in Set.Ioi 0, F r v :=
-    (LSeries_lambdaKResidueClass_eq_add_logDerivMean hd h_cop hs_one).symm.trans
+    (LSeries_lambdaKResidueClass_eq_add_logDerivMean hd h_cop hs).symm.trans
       (LSeries_lambdaKResidueClass hs r)
-  have hF_int (r : ℕ) : IntegrableOn (F r) (Set.Ioi 0) := integrableOn_laplace_of_abs_le
-    (by fun_prop [lambdaKSum]) (fun v _ ↦ abs_lambdaKSum_exp_le d q r v) hs
-  have hs_sub_ne : s - 1 ≠ 0 := sub_ne_zero.2 (ne_of_apply_ne re hs_one.ne')
+  have hs_sub_ne : s - 1 ≠ 0 := sub_ne_zero.2 (ne_of_apply_ne re hs.ne')
   have hs_ne : s ≠ 0 := ne_zero_of_re_pos (by linarith)
   have hP_val (k : ℕ) : ∫ v in Set.Ioi 0, P k v = k ! / (s - 1) ^ (k + 1) := by
-    simpa only [neg_sub] using laplace_pow (s := s - 1) (by simpa using hs_one) k
+    simpa only [neg_sub] using laplace_pow (s := s - 1) (by simpa using hs) k
   have hP_int (k : ℕ) : IntegrableOn (P k) (Set.Ioi 0) :=
     -- The integral of a function that is not integrable is `0`.
     .of_integral_ne_zero (by simp [hP_val, k.factorial_ne_zero, hs_sub_ne])
+  have hF_int (r : ℕ) : IntegrableOn (F r) (Set.Ioi 0) := by
+    refine ((hP_int 1).norm.const_mul 4).mono' (by apply Measurable.aestronglyMeasurable; dsimp [F]; fun_prop [lambdaKSum])
+      (ae_restrict_of_forall_mem measurableSet_Ioi fun v (hv : 0 < v) ↦ ?_)
+    simpa [F, P, norm_mul, abs_of_nonneg hv.le, ← mul_assoc] using
+      mul_le_mul_of_nonneg_right (abs_lambdaKSum_exp_le_linear d q r hv.le)
+        (norm_nonneg (cexp ((1 - s) * v)))
   have h_split (v : ℝ) : primeRemainder d q (rexp v) * cexp ((1 - s) * v) =
       F 0 v - F 1 v - (φ q : ℂ)⁻¹ * P 1 v - c * P 0 v := by
     simp [F, P, c, primeRemainder, field]
@@ -338,7 +420,7 @@ lemma ofReal_re_logDerivMean_one (hd : d ≠ 2) (h_cop : q.Coprime d) :
   have h_real (x : ℝ) (hx : 2 < x) : (F x).im = 0 := by
     have h_eq : F x =
         (∫ v : ℝ in .Ioi 0, primeRemainder d q (rexp v) * cexp ((1 - x : ℂ) * v)) * (x - 1) := by
-      rw [integral_primeRemainder hd h_cop (by simpa),
+      rw [integral_primeRemainder hd h_cop (by simpa using (show (1:ℝ) < x by linarith)),
         div_mul_cancel₀ _ (mod_cast (by linarith : 0 < x - 1).ne')]
     rw [h_eq]
     norm_cast
@@ -419,7 +501,7 @@ lemma isPolar_primeRemainder (hd : d % 8 = 7) (h_cop : q.Coprime d) :
   have h_mero : Meromorphic fun s : ℂ ↦ F s / (s - 1) := fun _ ↦ by fun_prop [logDerivMean]
   have h_transform (s : ℂ) (hs : 2 < s.re) : F s / (s - 1) =
       ∫ v : ℝ in Set.Ioi 0, primeRemainder d q (rexp v) * cexp ((1 - s) * v) :=
-    (integral_primeRemainder hd_ne h_cop hs).symm
+    (integral_primeRemainder hd_ne h_cop (by linarith)).symm
   have h_growth (v : ℝ) (hv : 0 ≤ v) : |primeRemainder d q (rexp v)| ≤ (|c| + 5) * rexp v :=
     abs_primeRemainder_exp_le d q hv
   refine ⟨h_meas, |c| + 5, fun s ↦ F s / (s - 1), h_mero, h_growth, h_transform, fun ρ hρ ↦ ?_⟩

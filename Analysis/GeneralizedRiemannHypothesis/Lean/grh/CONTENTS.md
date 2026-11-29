@@ -10,9 +10,10 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **From a one-sided bound to the zeros**
 
-- `New/Reduction/Zeros/PrimeError` (288): A weighted prime-counting error term and its poles at zeros of L-functions
+- `New/Reduction/Zeros/PrimeCutoff` (50): Signed cutoffs for the smoothed prime remainder
+- `New/Reduction/Zeros/PrimeError` (361): A weighted prime-counting error term and its poles at zeros of L-functions
 - `New/Reduction/Zeros/Criterion` (53): The one-sided criterion for a zero-free half-plane
-- `New/Reduction/Zeros/PrimeNumberTheorem` (126): The prime number theorem for the remainders `R_q`
+- `New/Reduction/Zeros/PrimeNumberTheorem` (81): The prime number theorem for the remainders `R_q`
 
 **Lattices, colength and heights**
 
@@ -25,7 +26,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Reduction/Data/FieldsAndPlaces` (267): The parameters q₀ and d, the field E = K(ζ), its infinite places and its roots of unity
 - `New/Reduction/Data/AdmissibleData` (162): Admissible data
 - `New/Reduction/Data/Magnitudes` (332): Logarithmic bounds for the sizes of the data
-- `New/Reduction/Data/Existence` (646): Admissible data exist at every large x
+- `New/Reduction/Data/Existence` (670): Admissible data exist at every large x
 - `New/Reduction/Data/LevelAndTwists` (177): Weight bounds, the level N, and twists and m-fold twists for chains of lifts
 - `New/Reduction/Data/Sizes` (97): Sizes of the data
 
@@ -33,9 +34,9 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `New/Reduction/PrimeSums` (185): Prime sums: main amount, expected value and total remainder
 - `New/Reduction/IntegralTargetForms` (51): The target forms as a twisted lattice
-- `New/Reduction/ShortAndEnough` (262): Theorem A (short forms) and Theorem B (enough forms)
+- `New/Reduction/ShortAndEnough` (256): Theorem A (short forms) and Theorem B (enough forms)
 - `New/Reduction/MainInequality` (57): The main inequality
-- `New/Reduction/OneSidedBound` (199): The one-sided bound, and the theorem in half-plane form
+- `New/Reduction/OneSidedBound` (211): The one-sided bound, and the theorem in half-plane form
 
 ### Derivatives of theta functions
 
@@ -130,7 +131,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/UpperBound/Divisibility/ChainDatumExpansion` (272): Two invariant sums of translates attached to a chain datum
 - `New/UpperBound/Divisibility/ValuationAtLevel` (342): N-adic valuation of the lifts between the X_j at the level prime N
 - `New/UpperBound/Divisibility/ColengthAtLevel` (164): The colength of source forms at p = N
-- `New/UpperBound/Divisibility/LocalDivisibility` (312): The divisibility of the composite lift at each prime
+- `New/UpperBound/Divisibility/LocalDivisibility` (269): The divisibility of the composite lift at each prime
 
 **Size of the composite lift; short source forms**
 
@@ -535,6 +536,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 ### Analytic: Analytic number theory
 
+- `Lib/Analytic/LaplaceMoments` (76): Laplace moments on a half-plane
+- `Lib/Analytic/SignedLaplaceCutoff` (212): A favorable cutoff from Laplace moments
 - `Lib/Analytic/ZeroSymmetry` (47): Zeros of L(s, χ) and of L(1 − s, χ⁻¹)
 - `Lib/Analytic/PolyaVinogradov` (146): Gauss sums of primitive characters and the Pólya–Vinogradov bound
 - `Lib/Analytic/DirichletTheta` (368): Theta series of Dirichlet characters, Poisson summation, and `L(s, χ)` as a Mellin transform
@@ -546,7 +549,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **PrimeNumberTheorem**: The prime number theorem in progressions
 
 - `Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth` (286): Growth of Dirichlet L-functions near the line `re s = 1`
-- `Lib/Analytic/PrimeNumberTheorem/Tauberian` (329): A Tauberian theorem with a power of the logarithm
+- `Lib/Analytic/PrimeNumberTheorem/Tauberian` (296): A Tauberian theorem with a power of the logarithm
 - `Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion` (150): A zero-free region for Dirichlet L-functions
 
 ### CM: Complex multiplication

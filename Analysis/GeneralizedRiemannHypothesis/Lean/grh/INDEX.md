@@ -4,7 +4,7 @@
 
 This sorting is a working classification. `REFERENCES.md` lists the citations and says which were compared with their sources.
 
-`Lib` has 497 files and 176,364 lines of code. `New`, `Main` and `Statements` have 308 files and 119,821 lines. The tables below are read from the heads of the files. The head of the file in the column "file" has the full note.
+`Lib` has 499 files and 176,619 lines of code. `New`, `Main` and `Statements` have 309 files and 119,886 lines. The tables below are read from the heads of the files. The head of the file in the column "file" has the full note.
 
 ## The last step
 
@@ -17,12 +17,12 @@ Names omit `New.`; `D` is the data. The head of `New/Reduction/MainInequality` g
 | `TwistedLattice.covolume_add_index_nonneg` | `New/Reduction/Lattices/TwistedLattice` | A twist for each prime: the product formula for a Gram determinant, with sizes read untwisted and valuations twisted. |
 | `D.integral_forms_long` | `New/Determinant/Twist/LongForms` | Theorem C, the lower bound: covolume and twice the index together are at least about the main amount. |
 | `star_inequality` | `New/Reduction/MainInequality` | The main inequality: the main amount cancels and the remainder is bounded above. |
-| `eventually_abs_primeRemainder_le` | `New/Reduction/Zeros/PrimeNumberTheorem` | The prime number theorem for the remainder of the prime sum, used at the second cut-off. |
+| `eventually_exists_primeRemainder_signed_window` | `New/Reduction/Zeros/PrimeCutoff` | A bound on the signed combination of remainders at one cutoff, with the ratio of place counts fixed. |
 | `eventually_primeRemainder_le_rpow` | `New/Reduction/OneSidedBound` | The one-sided bound x^(−1/2 + ε) for the remainder of the prime sum. |
 | `LFunction_ne_zero_of_primeRemainder_le` | `New/Reduction/Zeros/Criterion` | A one-sided bound gives a zero-free half-plane. |
 | `grh` | `New/Reduction/OneSidedBound` | No Dirichlet L-function vanishes in re s > 1/2 (s ≠ 1 for a principal character). |
 
-The prime number theorem in this table is known (Montgomery and Vaughan, Multiplicative Number Theory I, 2007, Cor. 11.19). Its proof is in `Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion` and `Lib/Analytic/PrimeNumberTheorem/Tauberian`.
+The independent quantitative prime number theorem in `New/Reduction/Zeros/PrimeNumberTheorem` uses the zero-free region and the Tauberian theorem. The cutoff in the table uses bounded Laplace moments near zero.
 
 ## Steps of the argument
 

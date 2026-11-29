@@ -36,31 +36,9 @@ variable {P : Parameters} (D : Data P)
 
 /-! ### The errors in the divisibility of the composite lift -/
 
-/-- A choice of the numbers `err_l` in the theorem on the divisibility of the composite lift,
-`New.Data.exists_err_gaugeLe_compositeLift`. -/
-def divisibilityError : ℕ → ℝ := D.exists_err_gaugeLe_compositeLift.choose
-
-lemma divisibilityError_nonneg (l : ℕ) : 0 ≤ D.divisibilityError l :=
-  D.exists_err_gaugeLe_compositeLift.choose_spec.1 l
-
-/-- The error `err_l` is zero if `l ≠ N` and either `l` splits in `K` (that is, the value at `l` of
-the character `chiK P.d` of the imaginary quadratic field `K = ℚ(√-d)` is `1`) or `l` is at least
-the cut-off `x₁`. -/
-lemma divisibilityError_eq_zero {l : ℕ} (hN : l ≠ D.N) (hl : chiK P.d l = 1 ∨ D.x₁ ≤ l) :
-    D.divisibilityError l = 0 := by
-  obtain ⟨-, h_zero, -⟩ := D.exists_err_gaugeLe_compositeLift.choose_spec
-  exact h_zero l hN hl
-
-/-- For every finite set `U` of natural numbers, the sum over `l ∈ U` of `err_l log l`, with
-`err_l = D.divisibilityError l`, is at most the unit of loss `D.errorUnit = f a log³ b`. -/
-lemma sum_divisibilityError_mul_log_le (U : Finset ℕ) :
-    ∑ l ∈ U, D.divisibilityError l * log l ≤ D.errorUnit := by
-  obtain ⟨-, -, h_sum, -⟩ := D.exists_err_gaugeLe_compositeLift.choose_spec
-  exact h_sum U
-
 /-- Fix a prime `l` and an `l`-adic place of `ℂ`, with valuation ring `𝒪 = embValRing`. Let
 `gain_l = D.gain l` be the divisibility asked of the chain of lifts at `l`, and
-`err_l = D.divisibilityError l` the error allowed in it. There are `j ≤ err_l · dim_ℂ D.SourceForm`
+`err_l = D.allowedLoss l` the error allowed in it. There are `j ≤ err_l · dim_ℂ D.SourceForm / 2`
 and an `𝒪`-module `S` of source forms with two properties.
 * Every finite family of integral ramified source forms is carried into `S` by a square matrix over
   `𝒪` whose determinant divides `l ^ j` (`ColengthDvd`).
@@ -71,22 +49,24 @@ and an `𝒪`-module `S` of source forms with two properties.
 Here `ϑ` runs over the twists whose level `ϑ.normQ` is prime to `l`, and `Ψ` over their chain data
 (`IsChainDatum`), which are finitely supported coefficient functions on `D.Translations`, the tuples
 of translations that define a chain of lifts. -/
-lemma exists_colengthDvd_gaugeLe_divisibilityError (l : ℕ) [Fact l.Prime] [PadicPlace l] :
+lemma exists_colengthDvd_gaugeLe_ramified (l : ℕ) [Fact l.Prime] [PadicPlace l] :
     ∃ (j : ℕ) (S : Submodule embValRing D.SourceForm),
-      j ≤ D.divisibilityError l * finrank ℂ D.SourceForm ∧
+      j ≤ D.allowedLoss l / 2 * finrank ℂ D.SourceForm ∧
       ColengthDvd (D.integralSourceForms ⊓ D.ramifiedSourceForms.restrictScalars embValRing) S
         (l ^ j) ∧
       ∀ (ϑ : D.Twist) (Ψ : D.Translations →₀ ℂ), IsChainDatum ϑ Ψ → l.Coprime ϑ.normQ →
-        ∀ φ ∈ S, GaugeLe 1 (l ^ (D.divisibilityError l - D.gain l)) (compositeLift ϑ Ψ φ) := by
-  obtain ⟨-, -, -, h_local⟩ := D.exists_err_gaugeLe_compositeLift.choose_spec
-  obtain ⟨j, S, hj, -, h_index, h_gauge⟩ := h_local l
-  exact ⟨j, S, hj, h_index, h_gauge⟩
+        ∀ φ ∈ S, GaugeLe 1 (l ^ (D.allowedLoss l - D.gain l)) (compositeLift ϑ Ψ φ) := by
+  obtain ⟨j, S, hj, h_index, h_gauge⟩ := exists_colengthDvd_gaugeLe_compositeLift (D := D) (p := l)
+  let M := D.integralSourceForms ⊓ D.ramifiedSourceForms.restrictScalars embValRing
+  refine ⟨j, M ⊓ S, hj, h_index.comap .id inf_le_left (fun φ hφ hS ↦ ⟨hφ, hS⟩), ?_⟩
+  rintro ϑ Ψ hΨ hQ φ ⟨⟨-, h_ram⟩, hφ⟩
+  exact h_gauge ϑ Ψ hΨ hQ φ hφ h_ram
 
 /-! ### The map from source forms to target forms -/
 
 /-- The integer `g_l = ⌊gain_l - err_l⌋`. For a prime `l` it vanishes unless `l` is non-split and
 below `x₁` or `l = N`. -/
-def gainExponent (l : ℕ) : ℤ := ⌊D.gain l - D.divisibilityError l⌋
+def gainExponent (l : ℕ) : ℤ := ⌊D.gain l - D.allowedLoss l⌋
 
 /-- The positive rational number `c_B = ∏ l ^ (-g_l)`, the product taken over the non-split primes
 below `x₁` and the level `N`. -/
@@ -137,16 +117,16 @@ lemma log_invGainFactor_le :
   calc log D.invGainFactor = ∑ l ∈ D.smallNonsplitPrimes ∪ {D.N}, -D.gainExponent l * log l := by
         push_cast [invGainFactor, log_prod h_ne, log_zpow]
         rfl
-    _ ≤ ∑ l ∈ D.smallNonsplitPrimes ∪ {D.N}, (-D.gain l + D.divisibilityError l + 1) * log l := by
+    _ ≤ ∑ l ∈ D.smallNonsplitPrimes ∪ {D.N}, (-D.gain l + D.allowedLoss l + 1) * log l := by
         gcongr with l
         grw [gainExponent, ← Int.sub_one_lt_floor]
         linarith
     _ = -∑ l ∈ D.smallNonsplitPrimes, D.gain l * log l +
-          ∑ l ∈ D.smallNonsplitPrimes ∪ {D.N}, D.divisibilityError l * log l +
+          ∑ l ∈ D.smallNonsplitPrimes ∪ {D.N}, D.allowedLoss l * log l +
           ∑ l ∈ D.smallNonsplitPrimes ∪ {D.N}, log l := by
         simp only [h_gain, add_mul, neg_mul, one_mul, sum_add_distrib, sum_neg_distrib]
     _ ≤ -∑ l ∈ D.smallNonsplitPrimes, D.gain l * log l + D.errorUnit + D.b := by
-        grw [sum_divisibilityError_mul_log_le, sum_log_smallNonsplitPrimes_union_le]
+        grw [sum_allowedLoss_mul_log_le, sum_log_smallNonsplitPrimes_union_le]
 
 /-- For a prime `l`, the absolute value in `ℂ_l` of `c_B = D.invGainFactor` is that of
 `l ^ (-g_l)`. -/
@@ -163,7 +143,7 @@ lemma norm_invGainFactor (l : ℕ) [hl : Fact l.Prime] :
     rintro ⟨h_notMem, hN⟩
     have h_cases : chiK P.d l = 1 ∨ D.x₁ ≤ l :=
       chiK_eq_one_or_le_of_notMem_smallNonsplitPrimes h_notMem
-    simp [gainExponent, D.gain_eq_zero h_cases, D.divisibilityError_eq_zero hN h_cases]
+    simp [gainExponent, D.gain_eq_zero h_cases, D.allowedLoss_eq_zero_of_split_or_large hN h_cases]
 
 /-- A non-zero constant `c_ss` for which the seesaw identity `New.Data.seesaw_identity` holds with
 the linear form `D.besselForm` and the archimedean point `D.besselPoint`. -/
@@ -296,7 +276,7 @@ lemma finrank_sourceForm_le_two_mul :
   linarith
 
 /-- Let `l = ι.1` be the prime below `ι`, let `gain_l = D.gain l` be the divisibility asked of the
-chain of lifts at `l` and `err_l = D.divisibilityError l` the error allowed in it. Suppose that
+chain of lifts at `l` and `err_l = D.allowedLoss l` the error allowed in it. Suppose that
 `B_ϑ φ = compositeLift ϑ Ψ φ` has valuation at least `gain_l - err_l` at `ι`, for every twist `ϑ`
 whose level `ϑ.normQ` is prime to `l` and every chain datum `Ψ` of `ϑ`. Then the target form
 `y = s 𝔭 φ = D.normalizedPoincare s φ` is integral at `ι`: its lift `Θ_ϑ y` is integral at `ι` for
@@ -305,7 +285,7 @@ lemma normalizedPoincare_mem_integralVectors {ι : PrimePadicIso} (s : D.chosenG
     {φ : D.ramifiedSourceForms}
     (hφ : ∀ (ϑ : D.Twist) (Ψ : D.Translations →₀ ℂ), IsChainDatum ϑ Ψ →
       Nat.Coprime ι.1 ϑ.normQ → letI := ι.place
-      GaugeLe 1 (((ι.1 : ℕ) : ℝ) ^ (D.divisibilityError ι.1 - D.gain ι.1)) (compositeLift ϑ Ψ φ)) :
+      GaugeLe 1 (((ι.1 : ℕ) : ℝ) ^ (D.allowedLoss ι.1 - D.gain ι.1)) (compositeLift ϑ Ψ φ)) :
     D.normalizedPoincare s φ ∈ D.targetLattice.integralVectors ι := by
   let : PadicPlace ι.1 := ι.place
   refine mem_integralVectors_targetLattice.2 fun ϑ hϑ ↦ ?_
@@ -337,25 +317,22 @@ lemma normalizedPoincare_mem_integralVectors {ι : PrimePadicIso} (s : D.chosenG
 
 /-- Fix `s` in the finite group `D.chosenGL`. A finite family `y` of target forms
 `s 𝔭 φ = D.normalizedPoincare s φ`, with each `φ` a ramified source form integral at every `ι`, has
-logarithmic index at most `δ = dim src · 2 · D.errorUnit` in `D.targetLattice`. Here `src` is the
+logarithmic index at most `δ = dim src · D.errorUnit` in `D.targetLattice`. Here `src` is the
 space `D.ramifiedSourceForms`, and `D.errorUnit` is the unit of loss `D.f * D.a * D.logB ^ 3`. -/
 lemma indexLe_of_mem_image_normalizedPoincare (s : D.chosenGL) {n : ℕ} {y : Fin n → D.targetForms}
     (hy : ∀ i : Fin n, y i ∈ D.normalizedPoincare s '' D.integralRamified) :
-    D.targetLattice.IndexLe y (finrank ℂ D.ramifiedSourceForms * (2 * D.errorUnit)) := by
-  -- At `ι ∣ l` the map `s 𝔭` takes a submodule of colength `j ≤ err_l D_X` to integral target
-  -- forms, `D_X` being the dimension of the space of all source forms. So `e l = D_X err_l` serves,
-  -- and `D_X ≤ 2 dim src`.
+    D.targetLattice.IndexLe y (finrank ℂ D.ramifiedSourceForms * D.errorUnit) := by
+  -- The colength costs half the gauge loss per source dimension, and the source has
+  -- at most twice the dimension of its ramified subspace.
   refine TwistedLattice.indexLe_of_colengthDvd
-    (e := fun l ↦ finrank ℂ D.SourceForm * D.divisibilityError l)
-    (fun l ↦ mul_nonneg (by positivity) (D.divisibilityError_nonneg l)) (fun U _ ↦ ?_) fun ι ↦ ?_
-  · have h_errorUnit_nonneg : 0 ≤ D.errorUnit := (HasLogBound.pos D).le
-    simp only [mul_assoc _ (D.divisibilityError _), ← mul_sum]
-    grw [sum_divisibilityError_mul_log_le, finrank_sourceForm_le_two_mul]
-    push_cast
-    exact le_of_eq (by ring)
+    (e := fun l ↦ finrank ℂ D.ramifiedSourceForms * D.allowedLoss l)
+    (fun l ↦ mul_nonneg (by positivity) (D.allowedLoss_nonneg l)) (fun U _ ↦ ?_) fun ι ↦ ?_
+  · simp only [mul_assoc _ (D.allowedLoss _), ← mul_sum]
+    gcongr
+    exact D.sum_allowedLoss_mul_log_le U
   let : PadicPlace ι.1 := ι.place
   -- On `S` the chain has valuation at least `gain_l - err_l`, for all twists prime to `l`.
-  obtain ⟨j, S, hj, h_index, h_gauge⟩ := D.exists_colengthDvd_gaugeLe_divisibilityError ι.1
+  obtain ⟨j, S, hj, h_index, h_gauge⟩ := D.exists_colengthDvd_gaugeLe_ramified ι.1
   let A : D.ramifiedSourceForms →ₗ[ι.integers] D.targetForms :=
     (D.normalizedPoincare s).restrictScalars _
   let M : Submodule ι.integers D.ramifiedSourceForms :=
@@ -364,15 +341,20 @@ lemma indexLe_of_mem_image_normalizedPoincare (s : D.chosenGL) {n : ℕ} {y : Fi
     h_index.comap _ (fun φ hφ ↦ ⟨hφ, φ.prop⟩) fun φ _ hφ ↦
       D.normalizedPoincare_mem_integralVectors s fun ϑ Ψ hΨ hϑ ↦ h_gauge ϑ Ψ hΨ hϑ φ hφ
   have h_subset : D.integralRamified ⊆ M := fun φ hφ ↦ hφ ι
-  exact ⟨j, M.map A, hj.trans_eq (mul_comm _ _), fun i ↦ Set.image_mono h_subset (hy i),
+  have h_cost : (D.allowedLoss ι.1 / 2) * finrank ℂ D.SourceForm ≤
+      finrank ℂ D.ramifiedSourceForms * D.allowedLoss ι.1 := by
+    have h_dim : (finrank ℂ D.SourceForm : ℝ) ≤ 2 * finrank ℂ D.ramifiedSourceForms := by
+      exact_mod_cast D.finrank_sourceForm_le_two_mul
+    linarith only [mul_le_mul_of_nonneg_right h_dim (D.allowedLoss_nonneg ι.1)]
+  exact ⟨j, M.map A, hj.trans h_cost, fun i ↦ Set.image_mono h_subset (hy i),
     h_source.map A le_sup_left (map_comap_le A _)⟩
 
 /-- **Theorem A (b).** A finite family `y` of target forms `s 𝔭 φ = D.normalizedPoincare s φ`, with
 `s` in a set `t` of translates and `φ` in the source `src = D.ramifiedSourceForms` integral at every
-`ι`, has logarithmic index at most `δ = #t · dim src · 2 f a log³ b` in the target lattice. -/
+`ι`, has logarithmic index at most `δ = #t · dim src · f a log³ b` in the target lattice. -/
 theorem indexLe_normalizedPoincare (t : Finset D.chosenGL) {n : ℕ} {y : Fin n → D.targetForms}
     (hy : ∀ i : Fin n, ∃ s ∈ t, y i ∈ D.normalizedPoincare s '' D.integralRamified) :
-    D.targetLattice.IndexLe y (#t * finrank ℂ D.ramifiedSourceForms * (2 * D.errorUnit)) := by
+    D.targetLattice.IndexLe y (#t * finrank ℂ D.ramifiedSourceForms * D.errorUnit) := by
   -- Sort the family by translates; indices add over a union of families.
   rw [mul_assoc]
   exact TwistedLattice.indexLe_card_mul t

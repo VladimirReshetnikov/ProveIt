@@ -814,39 +814,49 @@ theorem eventually_exists_data_of_isAdmissibleData (P : Parameters) {ε : ℝ} (
   filter_upwards [h_scale] with x hx m r s b T g α N β h_adm
   simpa only [rpow_div_six_pow_six] using h_adm.exists_hasFields hx
 
-/-- Let `W` be a large scale for `y = log x` with exponent `n`. Let the windows `[U, U + W]` with
-`W ≤ U ≤ W ^ (n + 7)` hold logarithms of primes `≡ 1` modulo the powers `(q₀ d) ^ k ≤ W ^ (n + 7)`,
-`k > 1`. Then admissible data exist at `x` and `W`: the least powers `m ≥ √x` of `2` and `r ≥ x⁵` of
-`3`; `s` with `2 ^ s = m ^ 22`; the least multiple `b > exp (W ^ 6)` of `P.q₁ s * ⌊exp W⌋`; a sparse
-set `T` of at least `towerDeg s / log b` infinite places of `E = P.E s` of class `-1` modulo `q₀`;
-distinct primes `g 0`, `g 1` in `[b¹⁰, b¹¹]` and a prime `N` with `log N` in the interval of length
-`√(log b)` that starts at `P.logLevelMin`, all `≡ 1` modulo `(q₀ d) ^ (2 (s + 6))`; and integers `α`
-of `K = P.K = ℚ(√-d)` and `β` of `E` with `α ᾱ = g 0 * g 1` and `β β̄ = N`. -/
-lemma Parameters.IsLargeScale.exists_isAdmissibleData {P : Parameters} {x n : ℕ} {W : ℝ}
-    (h_scale : P.IsLargeScale n (log x) W)
-    (h_window : ∀ k : ℕ, 1 < k → ((P.q₀ * P.d : ℕ) : ℝ) ^ k ≤ W ^ (n + 7) →
-      ∀ U ∈ Set.Icc W (W ^ (n + 7)), ∃ p : ℕ,
-        p.Prime ∧ p ≡ 1 [MOD (P.q₀ * P.d) ^ k] ∧ log p ∈ Set.Icc U (U + W)) :
-    ∃ (m r s b : ℕ) (T : Finset (P.Φ s)) (g : Fin 2 → ℕ) (α : 𝓞 P.K) (N : ℕ) (β : 𝓞 (P.E s)),
-      P.IsAdmissibleData x W m r s b T g α N β := by
-  have hW_one : 1 ≤ W := h_scale.one_le
-  have hW_pos : 0 < W := by linarith
-  have hy : 100 ≤ log x := h_scale.hundred_le
-  have h_large : 2e6 * log x ≤ W := h_scale.mul_y_le_W
+/-- Increasing the scale improves every lower bound. The upper bound on its
+logarithm is the only constraint which must be checked at the new endpoint. -/
+lemma Parameters.IsLargeScale.of_le {P : Parameters} {n : ℕ} {y A W : ℝ}
+    (h : P.IsLargeScale n y A) (hAW : A ≤ W) (hlog : 100 * (6 * log W + 1) ≤ y) :
+    P.IsLargeScale n y W := by
+  have hlogs := log_le_log (one_pos.trans_le h.one_le) hAW
+  exact ⟨hlog, h.const_le.trans hlogs, h.mul_y_le_W.trans hAW, h.classNumber_le.trans hAW,
+    h.n_pos, h.add_one_le.trans hAW, h.le_mul_log_W.trans (by gcongr), h.pow_le.trans hAW⟩
+
+/-- Fix the ranks, field and sparse places at the lower end of the interval.
+The same choices work at every later admissible scale. -/
+lemma Parameters.IsLargeScale.exists_fixed_places_for_cutoffs {P : Parameters} {x n : ℕ} {A : ℝ}
+    (hA : P.IsLargeScale n (log x) A) :
+    ∃ (m r s : ℕ) (T : Finset (P.Φ s)), towerDeg s ≤ #T * A ^ 6 ∧
+      ∀ W ≥ A, P.IsLargeScale n (log x) W →
+        (∀ k : ℕ, 1 < k → ((P.q₀ * P.d : ℕ) : ℝ) ^ k ≤ W ^ (n + 7) →
+          ∀ U ∈ Set.Icc W (W ^ (n + 7)), ∃ p : ℕ,
+            p.Prime ∧ p ≡ 1 [MOD (P.q₀ * P.d) ^ k] ∧ log p ∈ Set.Icc U (U + W)) →
+        ∃ (b : ℕ) (g : Fin 2 → ℕ) (α : 𝓞 P.K) (N : ℕ) (β : 𝓞 (P.E s)),
+          P.IsAdmissibleData x W m r s b T g α N β := by
+  have hW_one : 1 ≤ A := hA.one_le
+  have hW_pos : 0 < A := by linarith
+  have hy : 100 ≤ log x := hA.hundred_le
+  have h_large : 2e6 * log x ≤ A := hA.mul_y_le_W
   have hx_pos : (0 : ℝ) < x := by linarith [log_le_self x.cast_nonneg]
-  have hW_le : W ≤ exp (log x / 2) :=
-    (log_le_iff_le_exp hW_pos).1 (by linarith [log_nonneg hW_one, h_scale.log_W_le])
-  -- ranks and field; `W ≤ m ≤ 2 ^ s ≤ W ^ n` and `q₂ s ^ 2 ≤ W ^ n`
+  have hW_le : A ≤ exp (log x / 2) :=
+    (log_le_iff_le_exp hW_pos).1 (by linarith [log_nonneg hW_one, hA.log_W_le])
+  -- ranks and field; `A ≤ m ≤ 2 ^ s ≤ A ^ n` and `q₂ s ^ 2 ≤ A ^ n`
   obtain ⟨m, r, s, hm, hr, -, hr_upper, ⟨e, hm_pow, hs_eq⟩, -, hs⟩ :=
     exists_isLeast_two_pow_three_pow (y := log x) (by linarith)
   have h_pow : 2 ^ s = m ^ 22 := by rw [hm_pow, hs_eq, pow_mul]
-  have h_two_pow : 2 ^ s ≤ W ^ n := h_scale.two_pow_le hs
-  have hm_le : m ≤ W ^ n :=
-    h_two_pow.trans' (mod_cast (Nat.le_self_pow (by norm_num) m).trans h_pow.ge)
+  have h_two_pow : 2 ^ s ≤ A ^ n := hA.two_pow_le hs
   have hm_lower : exp (log x / 2) ≤ m := hm.1.2
   -- places
-  obtain ⟨T, h_class_T, h_card, h_sparse⟩ := P.exists_isSparse_of_ranks (by linarith) h_scale.n_pos
-    hm_lower hr_upper h_pow hs hW_le h_two_pow (by linarith) h_scale.pow_le
+  obtain ⟨T, h_class_T, h_card, h_sparse⟩ := P.exists_isSparse_of_ranks (by linarith) hA.n_pos
+    hm_lower hr_upper h_pow hs hW_le h_two_pow (by linarith) hA.pow_le
+  refine ⟨m, r, s, T, h_card, ?_⟩
+  intro W hAW h_scale h_window
+  have hW_one := h_scale.one_le
+  have hW_pos := one_pos.trans_le hW_one
+  have h_large := h_scale.mul_y_le_W
+  have hm_le : m ≤ W ^ n :=
+    (h_scale.two_pow_le hs).trans' (mod_cast (Nat.le_self_pow (by norm_num) m).trans h_pow.ge)
   -- scales and weights
   obtain ⟨b, hb, hb_eq, hL, -⟩ := h_scale.exists_isLeast_dvd_log_log_mem_Icc hs
   set L : ℝ := log b
@@ -880,17 +890,37 @@ lemma Parameters.IsLargeScale.exists_isAdmissibleData {P : Parameters} {x n : �
   obtain ⟨N, β, hN, hN_mod, hN_log, hβ⟩ := P.exists_prime_log_mem_Icc_mul_star_eq hm_two
     (by linarith) hL_sq hκ (hp₀.mul_mem_Icc hp₁) (h_scale.q₁_mul_d_le_exp hs hL.1)
     fun U hU ↦ h_window U (hm_mul.trans hU.1) hU.2
-  exact ⟨m, r, s, b, T, ![p₀, p₁], α, N, β,
+  exact ⟨b, ![p₀, p₁], α, N, β,
     { isLeast_m := by simpa [exp_half, exp_log hx_pos] using hm
       isLeast_r := by simpa [exp_five_mul_log hx_pos] using hr
       two_pow_eq := h_pow, isLeast_b := hb
-      placeClass_eq_neg_one := h_class_T, towerDeg_le := by grw [h_card, hL.1]
+      placeClass_eq_neg_one := h_class_T, towerDeg_le := h_card.trans (mul_le_mul_of_nonneg_left
+        ((pow_le_pow_left₀ (zero_le_one.trans hA.one_le) hAW 6).trans hL.1) (Nat.cast_nonneg _))
       sparse := h_sparse
       levelPrime_prime i := (hg i).prime, levelPrime_modEq_one i := (hg i).modEq_one
       levelPrime_injective := Matrix.injective_pair_iff_ne.2 h_ne
       levelPrime_mem i := by simpa only [hb_eq] using (hg i).mem_Icc
       α_mul_star := h_norm
       N_prime := hN, N_modEq_one := hN_mod, log_N_mem := hN_log, β_mul_star := hβ }⟩
+
+/-- Let `W` be a large scale for `y = log x` with exponent `n`. Let the windows `[U, U + W]` with
+`W ≤ U ≤ W ^ (n + 7)` hold logarithms of primes `≡ 1` modulo the powers `(q₀ d) ^ k ≤ W ^ (n + 7)`,
+`k > 1`. Then admissible data exist at `x` and `W`: the least powers `m ≥ √x` of `2` and `r ≥ x⁵` of
+`3`; `s` with `2 ^ s = m ^ 22`; the least multiple `b > exp (W ^ 6)` of `P.q₁ s * ⌊exp W⌋`; a sparse
+set `T` of at least `towerDeg s / log b` infinite places of `E = P.E s` of class `-1` modulo `q₀`;
+distinct primes `g 0`, `g 1` in `[b¹⁰, b¹¹]` and a prime `N` with `log N` in the interval of length
+`√(log b)` that starts at `P.logLevelMin`, all `≡ 1` modulo `(q₀ d) ^ (2 (s + 6))`; and integers `α`
+of `K = P.K = ℚ(√-d)` and `β` of `E` with `α ᾱ = g 0 * g 1` and `β β̄ = N`. -/
+lemma Parameters.IsLargeScale.exists_isAdmissibleData {P : Parameters} {x n : ℕ} {W : ℝ}
+    (h_scale : P.IsLargeScale n (log x) W)
+    (h_window : ∀ k : ℕ, 1 < k → ((P.q₀ * P.d : ℕ) : ℝ) ^ k ≤ W ^ (n + 7) →
+      ∀ U ∈ Set.Icc W (W ^ (n + 7)), ∃ p : ℕ,
+        p.Prime ∧ p ≡ 1 [MOD (P.q₀ * P.d) ^ k] ∧ log p ∈ Set.Icc U (U + W)) :
+    ∃ (m r s b : ℕ) (T : Finset (P.Φ s)) (g : Fin 2 → ℕ) (α : 𝓞 P.K) (N : ℕ) (β : 𝓞 (P.E s)),
+      P.IsAdmissibleData x W m r s b T g α N β := by
+  obtain ⟨m, r, s, T, _, h⟩ := h_scale.exists_fixed_places_for_cutoffs
+  obtain ⟨b, g, α, N, β, hData⟩ := h W le_rfl h_scale h_window
+  exact ⟨m, r, s, b, T, g, α, N, β, hData⟩
 
 /-- **Existence of the data.** A term `D : Data P` consists of integer scales `x`, `x₁`, `b` with
 `(log b) ^ 100 ≤ x`, `x ^ 10⁶ ≤ x₁` and `x₁ ^ 10⁶ ≤ b`, ranks `m`, `r`, the exponent `s` with

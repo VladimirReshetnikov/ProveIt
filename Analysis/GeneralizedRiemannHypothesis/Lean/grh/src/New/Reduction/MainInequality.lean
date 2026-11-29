@@ -59,11 +59,11 @@ Notions from other files:
 | source   | where             | amount                              |
 |----------|-------------------|-------------------------------------|
 | size     | Theorem A (a)     | `f a log⁴ b`                        |
-| index    | Theorems A (b), B | `12 f a log⁴ b                 `    |
+| index    | Theorems A (b), B | `6 f a log⁴ b`                      |
 | covolume | Theorem C         | `3 f a log⁴ b`                      |
 
-The table includes the doubled index. The three terms sum to `16 f a log⁴ b`. The family
-has `17 n ≥ 16 dim`, giving `m rem ≤ 17 f a log⁴ b`.
+The table includes the doubled index. The three terms sum to `10 f a log⁴ b`. The family
+has `11 n ≥ 10 dim`, giving `m rem ≤ 11 f a log⁴ b`.
 
 ## Relation to the literature
 
@@ -78,13 +78,13 @@ namespace New
 
 open Real Finset Data Module Submodule
 
-/-- **Main inequality.** For the data `D` we have `m rem ≤ 17 f a log⁴ b`.
+/-- **Main inequality.** For the data `D` we have `m rem ≤ 11 f a log⁴ b`.
 
 The parameters `P` are a multiple `q₀` of `18480` and a prime `d ≡ q₀/2 - 1 mod q₀`. The scales are
 integers with `(log b) ^ 100 ≤ x`, `x ^ 10⁶ ≤ x₁`, `x₁ ^ 10⁶ ≤ b` and
 `log log b ≥ 10¹² P.constantBound`. -/
 theorem star_inequality {P : Parameters} (D : Data P) :
-    D.m * D.totalRemainder ≤ 17 * (D.f * D.a * D.logB ^ 4) := by
+    D.m * D.totalRemainder ≤ 11 * (D.f * D.a * D.logB ^ 4) := by
   -- Choose many independent images of short integral forms, bound their covolume and index from
   -- above, and compare with the lower bound `integral_forms_long`.
   obtain ⟨h_dim_pos, t, ht_card, h_fill⟩ : 0 < D.targetDim ∧ ∃ t : Finset D.chosenGL,
@@ -115,30 +115,30 @@ theorem star_inequality {P : Parameters} (D : Data P) :
     obtain ⟨g, -, φ, ⟨-, hφ_short⟩, hφ_eq⟩ := hy i
     rw [normSqAt_targetLattice, ← hφ_eq]
     exact hφ_short g σ
-  -- Index: each translate in `t` contributes `2 · errorUnit` per dimension of the source.
-  have h_index : D.targetLattice.IndexLe y (D.targetDim * (6 * loss)) := by
+  -- Index: each translate in `t` contributes `errorUnit` per dimension of the source.
+  have h_index : D.targetLattice.IndexLe y (D.targetDim * (3 * loss)) := by
     have h_errorUnit_nonneg : 0 ≤ D.errorUnit := (HasLogBound.pos D).le
     have hy_int (i : Fin n) : ∃ g ∈ t, y i ∈ D.normalizedPoincare g '' D.integralRamified := by
       obtain ⟨g, hg, φ, ⟨hφ_int, -⟩, hφ_eq⟩ := hy i
       exact ⟨g, hg, φ, hφ_int, hφ_eq⟩
     refine (D.indexLe_normalizedPoincare t hy_int).mono ?_
-    calc #t * finrank ℂ D.ramifiedSourceForms * (2 * D.errorUnit)
-        ≤ 3 * D.targetDim * D.logB * (2 * D.errorUnit) := by grw [ht_card]
-      _ = D.targetDim * (6 * loss) := by dsimp [loss, errorUnit]; ring
+    calc #t * finrank ℂ D.ramifiedSourceForms * D.errorUnit
+        ≤ 3 * D.targetDim * D.logB * D.errorUnit := by grw [ht_card]
+      _ = D.targetDim * (3 * loss) := by dsimp [loss, errorUnit]; ring
   -- Comparison: as `mainAmount + loss ≥ 0` and `n ≤ targetDim`, the terms `targetDim · mainAmount`
   -- cancel.
   have h_long :
-      D.targetDim * (D.mainAmount - 3 * loss) ≤ n * logNormSq + 2 * (D.targetDim * (6 * loss)) :=
+      D.targetDim * (D.mainAmount - 3 * loss) ≤ n * logNormSq + 2 * (D.targetDim * (3 * loss)) :=
     integral_forms_long h_indep h_many h_index h_cov
   have h_loss_pos : 0 < loss := HasLogBound.pos D
   have h_main : n * (D.mainAmount + loss) ≤ D.targetDim * (D.mainAmount + loss) :=
     mul_le_mul_of_nonneg_right hn_le (add_nonneg D.mainAmount_nonneg h_loss_pos.le)
-  have h_both : n * (D.m * D.totalRemainder) ≤ D.targetDim * (16 * loss) := by
+  have h_both : n * (D.m * D.totalRemainder) ≤ D.targetDim * (10 * loss) := by
     dsimp only [logNormSq] at h_long
     linarith only [h_long, h_main]
-  -- The completed dimensions account for less than one seventeenth of the target.
-  have h_share : (2 * D.x₁ ^ 2 * D.b + 1)⁻¹ ≤ (17 : ℝ)⁻¹ := D.le_of_hasLogBound
-  have h_rank : (16 : ℝ) * D.targetDim ≤ 17 * n := by
+  -- The completed dimensions account for less than one eleventh of the target.
+  have h_share : (2 * D.x₁ ^ 2 * D.b + 1)⁻¹ ≤ (11 : ℝ)⁻¹ := D.le_of_hasLogBound
+  have h_rank : (10 : ℝ) * D.targetDim ≤ 11 * n := by
     have h := mul_le_mul_of_nonneg_right h_share D.targetDim.cast_nonneg
     linarith only [h, h_many]
   have hn_pos : 0 < (n : ℝ) := by linarith [show (0 : ℝ) < D.targetDim by exact_mod_cast h_dim_pos]

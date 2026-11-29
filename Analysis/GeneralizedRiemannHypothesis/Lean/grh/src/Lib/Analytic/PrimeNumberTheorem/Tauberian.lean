@@ -1,4 +1,5 @@
 import Lib.Analytic.EntireLFunction
+import Lib.Analytic.LaplaceMoments
 
 /-!
 # A Tauberian theorem with a stretched-exponential error
@@ -36,45 +37,9 @@ lemma iteratedDeriv_transform {R : ℝ → ℝ} {C : ℝ} {Φ : ℂ → ℂ} (hR
     (hs : 2 < s.re) :
     IntegrableOn (fun v : ℝ ↦ (-v) ^ k * R v * cexp ((1 - s) * v)) (Ioi 0) ∧
       iteratedDeriv k Φ s = ∫ v in Ioi (0 : ℝ), (-v) ^ k * R v * cexp ((1 - s) * v) := by
-  induction k generalizing s with
-  | zero => simp [integrableOn_laplace_of_abs_le hR R_le hs, Φ_eq s hs]
-  | succ k ih =>
-    obtain ⟨ε, hε, hεs⟩ : ∃ ε > 0, 2 * ε < s.re - 2 := exists_pos_mul_lt (sub_pos.2 hs) 2
-    have h_nhds : {z : ℂ | 2 < z.re} ∈ 𝓝 s := (isOpen_re_gt _).mem_nhds hs
-    let G (z : ℂ) (v : ℝ) : ℂ := (-v) ^ k * R v * cexp ((1 - z) * v)
-    -- On `re z > 2 ε + 2` the derivative in `z` is dominated by `‖G (ε + 2)‖ / ε`, since
-    -- `ε v ≤ e^{ε v}`.
-    have h_dom (v : ℝ) (hv : 0 < v) (z : ℂ) (hz : 2 * ε + 2 < z.re) :
-        ‖-v * G z v‖ ≤ ‖G (ε + 2) v‖ / ε := by
-      have h_exp_le : v * ε * rexp ((1 - z.re) * v) ≤ rexp ((1 - (ε + 2)) * v) := by
-        grw [lt_add_one (v * ε), Real.add_one_le_exp, ← Real.exp_add, Real.exp_le_exp]
-        nlinarith
-      have h_norm (w : ℂ) : ‖G w v‖ = v ^ k * |R v| * rexp ((1 - w.re) * v) := by
-        simp [G, abs_of_pos hv, norm_exp]
-      rw [norm_mul, norm_neg, norm_real, Real.norm_of_nonneg hv.le, h_norm, h_norm, add_re,
-        ofReal_re, re_ofNat, le_div_iff₀ hε]
-      calc v * (v ^ k * |R v| * rexp ((1 - z.re) * v)) * ε
-          = v ^ k * |R v| * (v * ε * rexp ((1 - z.re) * v)) := by ring
-        _ ≤ v ^ k * |R v| * rexp ((1 - (ε + 2)) * v) := by gcongr
-    have h_diff (v : ℝ) (z : ℂ) : HasDerivAt (fun z : ℂ ↦ G z v) (-v * G z v) z := by
-      simpa [G, mul_comm, mul_left_comm] using
-        (((hasDerivAt_id z).const_sub 1).mul_const (v : ℂ)).cexp.const_mul ((-v : ℂ) ^ k * R v)
-    have h_meas : ∀ᶠ z in 𝓝 s, AEStronglyMeasurable (G z) (volume.restrict (Ioi 0)) :=
-      .mono h_nhds fun z hz ↦ (ih z hz).left.aestronglyMeasurable
-    have h_bound_int : IntegrableOn (fun v : ℝ ↦ ‖G (ε + 2) v‖ / ε) (Ioi 0) :=
-      (ih (ε + 2) (by simpa)).left.norm.div_const ε
-    obtain ⟨h_int, h_deriv⟩ : IntegrableOn (fun v : ℝ ↦ -v * G s v) (Ioi 0) volume ∧
-        HasDerivAt (fun z : ℂ ↦ ∫ v in Ioi 0, G z v) (∫ v in Ioi 0, -v * G s v) s :=
-      hasDerivAt_integral_of_dominated_loc_of_deriv_le
-        ((isOpen_re_gt _).mem_nhds (lt_tsub_iff_right.1 hεs)) h_meas (ih s hs).left (by fun_prop)
-        (ae_restrict_of_forall_mem measurableSet_Ioi h_dom) h_bound_int
-        (.of_forall fun v z _ ↦ h_diff v z)
-    have h_eq : iteratedDeriv k Φ =ᶠ[𝓝 s] fun z : ℂ ↦ ∫ v in Ioi 0, G z v :=
-      .mono h_nhds fun z hz ↦ (ih z hz).right
-    have h_succ (v : ℝ) : (-v : ℂ) ^ (k + 1) * R v * cexp ((1 - s) * v) = -v * G s v := by
-      simp [G, pow_succ', mul_assoc]
-    simp only [h_succ, iteratedDeriv_succ]
-    exact ⟨h_int, (h_deriv.congr_of_eventuallyEq h_eq).deriv⟩
+  exact iteratedDeriv_laplaceOn (b := 1) (τ := 2)
+    (fun z hz ↦ by simpa using integrableOn_laplace_of_abs_le hR R_le hz)
+    (fun z hz ↦ by simpa using Φ_eq z hz) k s hs |>.imp (by simp) (by simp)
 
 /-- For `H > 0` the moments of `e^{-H v}` on `(0, ∞)` exist: the function `v ^ j e^{-H v}` is
 integrable there, with integral `j! / H ^ (j + 1)`. -/
