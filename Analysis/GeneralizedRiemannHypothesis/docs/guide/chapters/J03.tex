@@ -3,15 +3,15 @@
 Consider first a single weight $a_\circ$ and a constant node $\kappa_\circ$,
 with $a_\circ\ge \kappa_\circ>0$. Let $\chi$ be the quadratic character of an imaginary
 quadratic field; in the application below it is the character $\chi_d$ of
-the auxiliary field. Put $\mathrm{ld}_d=L'(1,\chi)/L(1,\chi)$ and
+the auxiliary field. Put $\mathrm{ld}_d=\mathrm L'(1,\chi)/\mathrm L(1,\chi)$ and
 \[
-  G_\chi(y)=\sum_{n\le y}\Lambda(n)\chi(n)(y/n-1)+\mathrm{ld}_d\,y
+  G_\chi(y)=\sum_{l\le y}\Lambda(l)\chi(l)(y/l-1)+\mathrm{ld}_d\,y
   \qquad(y\ge1).
 \]
 Write $z_+=\max\{z,0\}$. At $y=a_\circ/\kappa_\circ$, the definitions of $G$
 in \eqref{eq:prime-sum} and of $G_\chi$ give
 \begin{align*}
-  \sum_{n\ge1}\Lambda(n)(1-\chi(n))(a_\circ/n-\kappa_\circ)_+
+  \sum_{l\ge1}\Lambda(l)(1-\chi(l))(a_\circ/l-\kappa_\circ)_+
     &=a_\circ\bigl(\log(a_\circ/\kappa_\circ)-1-\gamma+\mathrm{ld}_d\bigr)\\
     &\quad+\kappa_\circ\bigl(G(a_\circ/\kappa_\circ)-G_\chi(a_\circ/\kappa_\circ)\bigr).
 \end{align*}
@@ -28,7 +28,7 @@ Write
   \log\bar \kappa_j=\frac1f\sum_{\tau\in\Phi}\log \kappa_j(\tau).
 \]
 From here on $\mathrm{ld}_d$ may be any real number, not necessarily
-of the form $L'(1,\chi)/L(1,\chi)$. Put
+of the form $\mathrm L'(1,\chi)/\mathrm L(1,\chi)$. Put
 \begin{equation}\label{eq:account-main}
   \mathcal M=\sum_{j=1}^m\sum_{t\in T}
     a_t\bigl(\log(a_t/\bar \kappa_j)-1-\gamma+\mathrm{ld}_d\bigr).
@@ -37,15 +37,15 @@ Here $\gamma$ is Euler's constant as in \eqref{eq:prime-sum}.
 
 \begin{proposition}\label{prop:accounting}
 Let $\mathcal W$ be a nonempty finite set. Give each $u\in\mathcal W$ a
-weight $d_u>0$
-and write $\langle y_u\rangle=\sum_u d_u y_u/\sum_u d_u$.
+weight $r_u>0$
+and write $\langle y_u\rangle=\sum_u r_u y_u/\sum_u r_u$.
 Fix $\varrho>0$ and a number $M>0$ (in the application, the level
 $M=p_0p_1$), and put
 \[
   \log\Omega=\gamma+\log(\pi/\varrho)-\mathrm{ld}_d,\qquad
   H_\Omega=m\sum_{t\in T}a_t\bigl(\log(a_t/\Omega)-1\bigr).
 \]
-Let $\mathfrak S,\Gamma,\mathcal L,\mu(C)$ be real. For each
+Let $\mathfrak S,\mathrm{gain},\mathcal L,\mu(C)$ be real. For each
 $u\in\mathcal W$ let $q_u>0$
 and let $\mu(\mathfrak M_u),\mu(\mathfrak N_u),\mathrm{ht}_u,\mathrm{fin}_u$ be real.
 (These names anticipate the application after the proof, where the
@@ -54,8 +54,8 @@ numbers.) Suppose that
 $e_1,\ldots,e_7\ge0$ satisfy the following inequalities, with each
 indexed inequality holding for every $u\in\mathcal W$.
 \begin{align}
-  \mathfrak S &\le \Gamma+e_1, \label{eq:acct-gain}\\
-  \mu(\mathfrak M_u)+\Gamma+\mathcal L-\mathrm{fin}_u &\le \mu(\mathfrak N_u)+e_2,
+  \mathfrak S &\le \mathrm{gain}+e_1, \label{eq:acct-gain}\\
+  \mu(\mathfrak M_u)+\mathrm{gain}+\mathcal L-\mathrm{fin}_u &\le \mu(\mathfrak N_u)+e_2,
     \label{eq:acct-source}\\
   \langle\mu(\mathfrak N_u)-\mathrm{ht}_u\rangle &\le \mu(C)+e_3, \label{eq:acct-mean}\\
   \mu(C)+\mathrm{ht}_u-\mathcal L &\le H_\Omega-A\log q_u+e_4,
@@ -75,7 +75,7 @@ Then the excess $\mathcal X=\mathfrak S-\mathcal M$ satisfies
 Average \eqref{eq:acct-source} and use \eqref{eq:acct-base}. Splitting
 $\mu(\mathfrak N_u)=(\mu(\mathfrak N_u)-\mathrm{ht}_u)+\mathrm{ht}_u$ gives
 \begin{align*}
-  \Gamma
+  \mathrm{gain}
   &\le \langle\mu(\mathfrak N_u)-\mathrm{ht}_u\rangle+\langle \mathrm{ht}_u+\mathrm{fin}_u\rangle
        -\mathcal L+e_2+e_7\\
   &\le \mu(C)+\langle \mathrm{ht}_u\rangle-\mathcal L+\langle \mathrm{fin}_u\rangle
@@ -84,7 +84,7 @@ $\mu(\mathfrak N_u)=(\mu(\mathfrak N_u)-\mathrm{ht}_u)+\mathrm{ht}_u$ gives
 by \eqref{eq:acct-mean}. The first three terms on the last line form
 the mean of the left side of \eqref{eq:acct-height}. Hence
 \[
-  \Gamma\le H_\Omega+\langle \mathrm{fin}_u-A\log q_u\rangle
+  \mathrm{gain}\le H_\Omega+\langle \mathrm{fin}_u-A\log q_u\rangle
     +e_2+e_3+e_4+e_7.
 \]
 Since $A>0$, subtracting $A$ times the lower bound
@@ -108,17 +108,17 @@ weights. Fix a shift $t_\circ$ of the nodes. Each auxiliary word
 $u\in\mathcal W$
 indexes a prime $q_u$ and a period map $\mathsf B_u\colon \mathfrak N_u\to \mathfrak R^\vee$
 from its source lattice $\mathfrak N_u$ to the dual $\mathfrak R^\vee$ of
-the lattice of base forms. Take $d_u=\operatorname{rk}\mathfrak N_u$, and
+the lattice of base forms. Take $r_u=\operatorname{rk}\mathfrak N_u$, and
 let $\mu(\mathfrak N_u)$, $\mu(\mathfrak M_u)$ and $\mu(C)$ be the slopes
 of $\mathfrak N_u$, of the base lattice $\mathfrak M_u$ and of the common
 target $C=\mathfrak R^\vee$. In the convention of
 \citep[\S15.1]{adriazola-grh} the slope is twice the normalized
 Arakelov degree divided by rank. The height bound $\mathrm{ht}_u$ for $\mathsf B_u$ occurs in
 both \eqref{eq:acct-mean} and \eqref{eq:acct-height}.
-The number $\Gamma$ sums the net divisibility gains at inert primes.
+The number $\mathrm{gain}$ sums the net divisibility gains at inert primes.
 
 Take $\chi=\chi_d$ for the auxiliary quadratic field of discriminant
-$-d$, and use $\mathrm{ld}_d=L'(1,\chi_d)/L(1,\chi_d)$ in \eqref{eq:account-main}.
+$-d$, and use $\mathrm{ld}_d=\mathrm L'(1,\chi_d)/\mathrm L(1,\chi_d)$ in \eqref{eq:account-main}.
 If $\mathfrak S_{jt}$ denotes the contribution of the pair $(j,t)$ to the
 finite-place sum for $t_\circ$, then
 $\mathfrak S=\sum_{j,t}\mathfrak S_{jt}$, and the quantity

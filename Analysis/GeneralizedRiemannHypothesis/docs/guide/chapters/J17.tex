@@ -77,7 +77,7 @@ $(\operatorname{pr}_{\mathfrak X'}\mathbf M_{\mathcal O}\cap\mathbf V_{\mathfrak
 at most $\mathrm v_{\mathcal O}(\mathrm{sc}_\ast)\dim_{\mathbb K}\mathbf V_{\mathfrak Z}$. Divide by $\mathrm{ram}_{\mathcal O}$.
 \end{proof}
 
-Write $d_j^0$ for the dimension of the lifted space of standard type,
+Write $r_j^0$ for the dimension of the lifted space of standard type,
 that is, of the image of the adjoint of the standard
 theta map to the level-$j$ row space. We use the following trim on
 the actual lattices \citep[Propositions~17.32--17.35]{adriazola-grh}
@@ -86,7 +86,7 @@ the actual lattices \citep[Propositions~17.32--17.35]{adriazola-grh}
 \begin{hypothesis}[\openinput]\label{hyp:twisted-lattices}
 The integral lattices for the period maps have the components, good
 eigenspaces and support in \eqref{eq:twisted-sum}. For every $j,w$,
-the sum of $\dim\mathbf V_{\mathfrak Z}$ over its components is at most $d_j^0$.
+the sum of $\dim\mathbf V_{\mathfrak Z}$ over its components is at most $r_j^0$.
 There are trims retaining $\mathfrak Z$ and endomorphisms as in
 Lemma~\ref{lem:twisted-trim}, with a common positive integer $\mathrm{sc}_0$
 at the mesh point and $\log \mathrm{sc}_0\ll_\varepsilon x^{O_\varepsilon(1)}$.
@@ -100,7 +100,7 @@ $\sum_{w\mid\ell}\,\mathrm{lN}_w\,\mathrm{ram}_w=\log\ell$ over all places above
 Hypothesis~\ref{hyp:twisted-lattices} and the lemma give
 \begin{equation}\label{eq:twisted-trim}
   \mathfrak D_j^{\rm cut}\le\mathfrak D_j
-     \le\mathfrak D_j^{\rm cut}+d_j^0\log \mathrm{sc}_0,\qquad
+     \le\mathfrak D_j^{\rm cut}+r_j^0\log \mathrm{sc}_0,\qquad
   \mathfrak D_{j,\ell}^{\rm cut}\le\mathfrak D_{j,\ell}.
 \end{equation}
 The prime divisors of $\mathrm{sc}_0$ together cost $\log \mathrm{sc}_0$ once per unit of rank.
@@ -127,7 +127,7 @@ The original lattices satisfy
 the generator-prime comparison of \citep[Hypothesis~17.36]{adriazola-grh}
 in the summed form of \citep[\S3]{kimi-generator},
 \[
- \mathfrak D_{j,\ell}\le d_j^0\left[
+ \mathfrak D_{j,\ell}\le r_j^0\left[
   \bigl(\mathrm{const}_{\rm gen}x^{\mathrm{const}_{\rm gen}}\,\mathrm{sz}+2/\ell^2+\mathrm v_\ell(|\operatorname{Cl}(E)|)\bigr)\log\ell
   +\mathrm{sha}_\ell\right].
 \]
@@ -141,7 +141,7 @@ Under Hypothesis~\ref{hyp:twisted-generators}, the trimmed generator
 contribution is at most
 \[
  \mathfrak D_{j,p_0}^{\rm cut}+\mathfrak D_{j,p_1}^{\rm cut}
-       \le d_j^0\bigl(\mathrm{sha}_{p_0}+\mathrm{sha}_{p_1}+O_\varepsilon(b)\bigr).
+       \le r_j^0\bigl(\mathrm{sha}_{p_0}+\mathrm{sha}_{p_1}+O_\varepsilon(b)\bigr).
 \]
 \end{proposition}
 
@@ -211,7 +211,7 @@ cost at most a given real number if the defect sum in \eqref{eq:twisted-sum} bef
 is at most the sum after projection plus that number.
 
 \begin{proposition}\label{prop:twisted-strings}
-At cost $O_\varepsilon(d_j^0b)$ one may separate the tame inertia
+At cost $O_\varepsilon(r_j^0b)$ one may separate the tame inertia
 classes and delete all bad full-length strings. On each surviving
 bad label of longest length $\nu_{\max}<\mathrm{inc}$,
 \[
@@ -254,18 +254,18 @@ $\mathrm{sc}_{\mathfrak P}=\prod_{i=1}^{r+\mathrm{inc}}\bigl((\mathrm N\mathfrak
  \mathrm{sc}_{\rm in}=\prod_{\mathfrak P\mid p_0p_1}\,\mathrm{sc}_{\mathfrak P}^{\,r+\mathrm{inc}},\qquad
  \mathrm{sc}_E=|\operatorname{Cl}(E)|\operatorname{den}(E,8n(r+\mathrm{inc})).
 \]
-At cost $d_j^0\log\bigl(\mathrm{sc}_{\rm in}\,\mathrm{inc}!\,\mathrm{sc}_E^{\mathrm{inc}}\bigr)$ one may split the
+At cost $r_j^0\log\bigl(\mathrm{sc}_{\rm in}\,\mathrm{inc}!\,\mathrm{sc}_E^{\mathrm{inc}}\bigr)$ one may split the
 inertia classes and require every line of a rank-one string of length
 $\nu>r$ to equal some $\chi^{(i)}$.
 \end{twistedtest}
 
 \begin{proof}
 Frobenius permutes the tame roots by
-$\zeta\mapsto\zeta^{\mathrm N\mathfrak P}$, so they are roots
-of unity of order dividing $\mathrm{sc}_{\mathfrak P}$. For two such roots $\zeta,\zeta'$,
+$\epsilon\mapsto\epsilon^{\mathrm N\mathfrak P}$, so they are roots
+of unity of order dividing $\mathrm{sc}_{\mathfrak P}$. For two such roots $\epsilon,\epsilon'$,
 \[
- \sum_{i=0}^{\mathrm{sc}_{\mathfrak P}-1}(\zeta/\zeta')^i
-   =\mathrm{sc}_{\mathfrak P}\,\mathbf1_{\zeta=\zeta'}.
+ \sum_{i=0}^{\mathrm{sc}_{\mathfrak P}-1}(\epsilon/\epsilon')^i
+   =\mathrm{sc}_{\mathfrak P}\,\mathbf1_{\epsilon=\epsilon'}.
 \]
 Multiply over the roots, sum over distinct orderings of each prescribed
 multiset, and multiply over $\mathfrak P$. The resulting symmetric polynomials
@@ -368,7 +368,7 @@ matches. On $\chi^{(i')}$ this occurs precisely at $i=i'$.
 \begin{twistedtest}[Residual multiplicities]\label{lem:twisted-multiplicities}
 Put $I_{\bar\chi_{\rm res}}=\{i:\bar\chi^{(i)}=\bar\chi_{\rm res}\}$ and
 $\mathrm{sc}_{\rm res}=\mathrm{inc}!\,\mathrm{sc}_{\mathbb Q}^{\mathrm{inc}}$. At cost
-$d_j^0\log \mathrm{sc}_{\rm res}^{2\,\mathrm{inc}}$ every one-dimensional residual factor of a
+$r_j^0\log \mathrm{sc}_{\rm res}^{2\,\mathrm{inc}}$ every one-dimensional residual factor of a
 potentially abelian summand occupies a distinct matching position
 of its own type. This includes $\ell=2$.
 \end{twistedtest}
@@ -403,7 +403,7 @@ $\mathrm{inc}^2$ tests and good value $\mathrm{sc}_{\rm res}^{\mathrm{inc}^2}$.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:twisted-strings}]
-The three lemmas cost $O_\varepsilon(d_j^0b)$ since
+The three lemmas cost $O_\varepsilon(r_j^0b)$ since
 $\log \mathrm{sc}_{\rm in}\ll n(r+\mathrm{inc})^3\log(p_0p_1)$ and the logarithms of
 $\mathrm{sc}_E,\mathrm{sc}_{\mathbb Q},\mathrm{inc}!$
 grow polynomially in $x$. \revp{A potentially abelian factor does not occupy a position in $I^{\rm outer}$}, which gives the bound for $\operatorname{mult}(\bar\chi_{\rm res})$ with multiplicity.
@@ -444,18 +444,18 @@ At every place over $\ell$ suppose a common crystalline twist puts the
 good and bad weights in one Fontaine--Laffaille interval of width
 at most $\ell-2$. Let $\mathcal S_E$ be a finite set of primes of $E$, disjoint
 from those above $\ell$, containing every other allowed ramified prime.
-Write $\operatorname{Gal}(E(\zeta_\ell)/E)$ for the Galois group of $E(\zeta_\ell)$ over $E$, and let
-$\mathfrak n$ be the product of the primes of $E(\zeta_\ell)$ above $\mathcal S_E$.
+Write $\operatorname{Gal}(E(\epsilon_\ell)/E)$ for the Galois group of $E(\epsilon_\ell)$ over $E$, and let
+$\mathfrak n$ be the product of the primes of $E(\epsilon_\ell)$ above $\mathcal S_E$.
 If the summand \rev{containing} the endpoints has rank two, then, for the
 splitting residue field $\mathbb F$,
 \[
- \operatorname{Hom}_{\mathbb F_\ell[\operatorname{Gal}(E(\zeta_\ell)/E)]}\!\left(
- \frac{\operatorname{Cl}_{\mathfrak n}(E(\zeta_\ell))}
- {\ell\operatorname{Cl}_{\mathfrak n}(E(\zeta_\ell))
+ \operatorname{Hom}_{\mathbb F_\ell[\operatorname{Gal}(E(\epsilon_\ell)/E)]}\!\left(
+ \frac{\operatorname{Cl}_{\mathfrak n}(E(\epsilon_\ell))}
+ {\ell\operatorname{Cl}_{\mathfrak n}(E(\epsilon_\ell))
   +\langle[\mathfrak Q]:\mathfrak Q\mid\ell\rangle},
  \mathbb F(\bar\chi_{\rm cyc}^{\,1-\mathrm{inc}})\right)\ne0 ,
 \]
-where $\mathfrak Q$ runs over the primes of $E(\zeta_\ell)$ above $\ell$.
+where $\mathfrak Q$ runs over the primes of $E(\epsilon_\ell)$ above $\ell$.
 \end{corollary}
 
 \begin{proof}
@@ -474,7 +474,7 @@ the lower line maps isomorphically to the quotient at the next
 embedding. These image lines form a filtered Frobenius-stable
 complement, so the extension splits at every place over $\ell$.
 
-Since $|\operatorname{Gal}(E(\zeta_\ell)/E)|$ is prime to $\ell$, restriction to $E(\zeta_\ell)$ preserves
+Since $|\operatorname{Gal}(E(\epsilon_\ell)/E)|$ is prime to $\ell$, restriction to $E(\epsilon_\ell)$ preserves
 the nonzero class. There it is an additive character, trivial at
 the places over $\ell$. At each prime over $\mathcal S_E$ it kills the principal
 units, whose residue characteristic differs from $\ell$. Artin
@@ -500,14 +500,14 @@ $\ker_{\mathbb K}\mathsf h_0=\mathbf V_{\mathfrak Z}$ and
 $\operatorname{im}_{\mathbb K}\mathsf h_0=\mathbf V_{\rm bad}$.
 
 \begin{lemma}\label{lem:twisted-smith}
-Let $d_{\rm bad}=\dim_{\mathbb K}\mathbf V_{\rm bad}$ and let
-$\mathfrak I(\mathsf h_0)$ be the ideal of $d_{\rm bad}$-rowed
+Let $r_{\rm bad}=\dim_{\mathbb K}\mathbf V_{\rm bad}$ and let
+$\mathfrak I(\mathsf h_0)$ be the ideal of $r_{\rm bad}$-rowed
 minors of $\mathsf h_0$ on $\mathbf M'_{\mathcal O}$. Then
 \begin{equation}\label{eq:twisted-smith}
  \mathrm{ram}_{\mathcal O}\operatorname{def}(\mathbf M'_{\mathcal O},\mathfrak Z)
    =\mathrm v_{\mathcal O}(\det(\mathsf h_0|_{\mathbf V_{\rm bad}}))-\mathrm v_{\mathcal O}(\mathfrak I(\mathsf h_0)).
 \end{equation}
-For $d_{\rm bad}=0$ take the determinant and the ideal generator to be $1$.
+For $r_{\rm bad}=0$ take the determinant and the ideal generator to be $1$.
 \end{lemma}
 
 \begin{proof}
@@ -539,7 +539,7 @@ On the chosen mesh points there are constants independent of the
 window, point, shift and lift, after fixing $\varepsilon$, such that
 \[
  \mathrm{sha}_{p_0}+\mathrm{sha}_{p_1}\ll_\varepsilon \mathcal B_0\log b,\qquad
- \mathfrak D_j^{\rm rem}\ll_\varepsilon d_j^0\,\mathcal B_0\log b\quad(1\le j\le m).
+ \mathfrak D_j^{\rm rem}\ll_\varepsilon r_j^0\,\mathcal B_0\log b\quad(1\le j\le m).
 \]
 \end{hypothesis}
 
@@ -549,11 +549,11 @@ Under Hypotheses~\ref{hyp:twisted-lattices},
 the chosen shift one has
 \[
  \mathfrak D_j\le \mathfrak D_j^{\rm rem}
-          +d_j^0\bigl(\mathrm{sha}_{p_0}+\mathrm{sha}_{p_1}+O_\varepsilon(b)\bigr)
+          +r_j^0\bigl(\mathrm{sha}_{p_0}+\mathrm{sha}_{p_1}+O_\varepsilon(b)\bigr)
                        \qquad(1\le j\le m).
 \]
 Under Hypothesis~\ref{hyp:twisted-residual} it follows that
-$\mathfrak D_j\ll_\varepsilon d_j^0\,\mathcal B_0\log b$ uniformly on the windows.
+$\mathfrak D_j\ll_\varepsilon r_j^0\,\mathcal B_0\log b$ uniformly on the windows.
 \end{theorem}
 
 \begin{proof}
@@ -572,7 +572,7 @@ Let $\ell\in\{p_0,p_1\}$. Condition (D5) of
 odd. The group $\mathcal G$ of Proposition~\ref{prop:aux-field} acts
 on $\operatorname{Sha}_\ell(E,i)$. Its order $4n$ is a unit at $\ell$, and
 its characters have values in the $n$-th roots of unity. Let $\mathcal O_\ell$ be the ring of
-integers of $\mathbb Q_\ell(\zeta_n)$, which is unramified over
+integers of $\mathbb Q_\ell(\epsilon_n)$, which is unramified over
 $\mathbb Z_\ell$. For $\psi\in\widehat{\mathcal G}$ write
 $\mathrm{len}_{\ell,i}(\psi)$
 for the $\mathcal O_\ell$-length of the $\psi$-isotypic part of
@@ -773,7 +773,7 @@ dimension $\dim\mathbf V-\dim\mathbf W$, so they are equal.
 \end{proof}
 
 Let $\mathcal S$ be the finite twisted support in \eqref{eq:twisted-sum} and
-let $d_{\rm row}>0$ be the number of base rows of the target of
+let $r_{\rm row}>0$ be the number of base rows of the target of
 \S\ref{sec:heights}.
 
 \begin{hypothesis}[\openinput]\label{hyp:twisted-frame}
@@ -786,7 +786,7 @@ lattice of lift $j$ at $w$ whose components define
 $\operatorname{def}_j(w)$ in
 \eqref{eq:twisted-sum}. There is a subspace
 $\mathbf W_{j,w}\subseteq\mathbf V_{j,w}$
-of dimension $d_{\rm row}$ on which $\langle\cdot,\cdot\rangle_{j,w}$ is nondegenerate, with
+of dimension $r_{\rm row}$ on which $\langle\cdot,\cdot\rangle_{j,w}$ is nondegenerate, with
 $\mathbf W_{j,w}\otimes_F\mathbb K=\mathbf V_{\mathfrak Z}$ for the set $\mathfrak Z$
 of eigensystems that occur in
 the lift. The data may depend on $w$ through the type prescribed at
@@ -798,9 +798,9 @@ $\mathbf W_{j,w}$. The condition
 $\mathbf W_{j,w}\otimes\mathbb K=\mathbf V_{\mathfrak Z}$ does not by itself make
 $\langle\cdot,\cdot\rangle_{j,w}$ nondegenerate on $\mathbf W_{j,w}$, so the hypothesis states
 nondegeneracy separately. Under Hypothesis~\ref{hyp:twisted-lattices}
-the dimension condition gives $d_{\rm row}\le d_j^0$. When the level-$j$ row
-spaces have dimension $d_{\rm row}$, the definition of $d_j^0$ as the
-dimension of an adjoint image gives $d_j^0\le d_{\rm row}$, so $d_j^0=d_{\rm row}$
+the dimension condition gives $r_{\rm row}\le r_j^0$. When the level-$j$ row
+spaces have dimension $r_{\rm row}$, the definition of $r_j^0$ as the
+dimension of an adjoint image gives $r_j^0\le r_{\rm row}$, so $r_j^0=r_{\rm row}$
 and the lifted eigenspace fills the row space at every twisted place.
 
 \begin{proposition}\label{prop:twisted-disc}
@@ -809,9 +809,9 @@ positive integer with
 $\mathrm{sc}_\#\mathbf M_{j,w}\subseteq\mathbf M_{j,w}^\#$ for every $j$
 and every $w\in\mathcal S$. Then
 \begin{equation}\label{eq:twisted-disc}
- \frac1{d_{\rm row}}\sum_{j=1}^m\sum_{w\in\mathcal S}\,\mathrm{lN}_w
+ \frac1{r_{\rm row}}\sum_{j=1}^m\sum_{w\in\mathcal S}\,\mathrm{lN}_w
       \operatorname{disc}_w(\mathbf L_{j,w})
-   \le\frac1{d_{\rm row}}\sum_{j=1}^m\mathfrak D_j+m\log \mathrm{sc}_\# .
+   \le\frac1{r_{\rm row}}\sum_{j=1}^m\mathfrak D_j+m\log \mathrm{sc}_\# .
 \end{equation}
 \end{proposition}
 
@@ -826,10 +826,10 @@ Lemma~\ref{lem:twisted-split} then gives
 \[
  \operatorname{disc}_w(\mathbf L_{j,w})
    =\mathrm{ram}_w\operatorname{def}_j(w)+[\mathbf L^\circ_{j,w}:\mathbf L^\#_{j,w}]_w
-   \le \mathrm{ram}_w\operatorname{def}_j(w)+d_{\rm row}\mathrm v_w(\mathrm{sc}_\#).
+   \le \mathrm{ram}_w\operatorname{def}_j(w)+r_{\rm row}\mathrm v_w(\mathrm{sc}_\#).
 \]
-Multiply by $\mathrm{lN}_w/d_{\rm row}$ and sum over $w\in\mathcal S$. By
-\eqref{eq:twisted-sum} the first terms give $\mathfrak D_j/d_{\rm row}$. For a prime
+Multiply by $\mathrm{lN}_w/r_{\rm row}$ and sum over $w\in\mathcal S$. By
+\eqref{eq:twisted-sum} the first terms give $\mathfrak D_j/r_{\rm row}$. For a prime
 $\ell$ and $w\mid\ell$ one has $\mathrm v_w(\mathrm{sc}_\#)=\mathrm{ram}_w\mathrm v_\ell(\mathrm{sc}_\#)$, and
 $\sum_{w\mid\ell}\,\mathrm{lN}_w\,\mathrm{ram}_w=\log\ell$, so
 \[
@@ -868,7 +868,7 @@ metric of Hypothesis~\ref{hyp:height-norms} satisfies
 \[
  \mu(C)-c_{\rm nf}-\mathcal L\le
    \log\Omega\sum_{j,\tau}(k+2j-m-1)\kappa_j(\tau)+e_{\rm geo}
-   +\frac1{d_{\rm row}}\sum_{j=1}^m\sum_{w\in\mathcal S}\,\mathrm{lN}_w
+   +\frac1{r_{\rm row}}\sum_{j=1}^m\sum_{w\in\mathcal S}\,\mathrm{lN}_w
          \operatorname{disc}_w(\mathbf L_{j,w}).
 \]
 Here $\log\Omega$, $c_{\rm nf}$, the signatures $(k+j-1,m-j)$ and
@@ -896,7 +896,7 @@ Assume Hypotheses~\ref{hyp:twisted-lattices},
 \ref{hyp:twisted-generators}, \ref{hyp:twisted-attachments},
 \ref{hyp:twisted-residual}, \ref{hyp:twisted-frame}
 and~\ref{hyp:twisted-base-side} at the chosen shift, with
-$d_j^0\le d_{\rm row}$ for every $j$. Suppose a positive integer $\mathrm{sc}_\#$ with
+$r_j^0\le r_{\rm row}$ for every $j$. Suppose a positive integer $\mathrm{sc}_\#$ with
 $\mathrm{sc}_\#\mathbf M_{j,w}\subseteq\mathbf M_{j,w}^\#$ for every $j$ and every
 $w\in\mathcal S$
 satisfies $\log \mathrm{sc}_\#\le \mathrm{const}_\# \mathcal B_0\log b$, with $\mathrm{const}_\#$
@@ -908,10 +908,10 @@ $\mathrm{const}'_\varepsilon$ is independent of the mesh point and the window.
 
 \begin{proof}
 Theorem~\ref{thm:twisted-defect} gives
-$\mathfrak D_j\le \mathrm{const}''_\varepsilon d_j^0\mathcal B_0\log b$ for every lift. Since
-$d_j^0\le d_{\rm row}$ and $m\mathcal B_0\le\mathcal B$,
+$\mathfrak D_j\le \mathrm{const}''_\varepsilon r_j^0\mathcal B_0\log b$ for every lift. Since
+$r_j^0\le r_{\rm row}$ and $m\mathcal B_0\le\mathcal B$,
 \[
- \frac1{d_{\rm row}}\sum_{j=1}^m\mathfrak D_j\le \mathrm{const}''_\varepsilon\mathcal B\log b,\qquad
+ \frac1{r_{\rm row}}\sum_{j=1}^m\mathfrak D_j\le \mathrm{const}''_\varepsilon\mathcal B\log b,\qquad
  m\log \mathrm{sc}_\#\le \mathrm{const}_\#\mathcal B\log b .
 \]
 Proposition~\ref{prop:twisted-disc} bounds the twisted sum in

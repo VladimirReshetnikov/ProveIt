@@ -8,25 +8,25 @@ Let $\Lambda$ denote the von Mangoldt function and let $\gamma$ be Euler's const
 \begin{equation}\label{eq:prime-sum}
 G(x)
 =
-\sum_{n\leq x}\Lambda(n)\left(\frac{x}{n}-1\right)
+\sum_{l\leq x}\Lambda(l)\left(\frac{x}{l}-1\right)
 -x\log x+(1+\gamma)x.
 \end{equation}
 The last two terms remove the singularity at $s=1$ from the Mellin transform. The poles that remain in the right half-plane will detect the zeros of $\zeta$.
 
 We first record the growth and regularity of $G$. Mertens' elementary estimate~\cite[Theorem~0.20]{vaughan-mertens} gives
 \[
-\sum_{n\leq x}\frac{\Lambda(n)}{n}
+\sum_{l\leq x}\frac{\Lambda(l)}{l}
 =
 \log x+O(1)
 \qquad(x\geq 2).
 \]
 The implied constant is absolute.
 
-\rev{The function $G$ is continuous, since the summand of index $n$ vanishes when $x=n$.} Away from the integers,
+\rev{The function $G$ is continuous, since the summand of index $l$ vanishes when $x=l$.} Away from the integers,
 \[
 G'(x)
 =
-\sum_{n\leq x}\frac{\Lambda(n)}{n}-\log x+\gamma,
+\sum_{l\leq x}\frac{\Lambda(l)}{l}-\log x+\gamma,
 \]
 so $G'$ is bounded by an absolute constant. Partitioning a finite interval at its integer points and applying the mean value theorem on each piece gives an absolute constant $c_{\rm Lip}$ such that
 \[
@@ -43,27 +43,27 @@ For $\operatorname{Re}s>1$, the Euler product gives the absolutely convergent id
 \[
 -\frac{\zeta'(s)}{\zeta(s)}
 =
-\sum_{n\geq 1}\frac{\Lambda(n)}{n^s}.
+\sum_{l\geq 1}\frac{\Lambda(l)}{l^s}.
 \]
-For every integer $n\geq 1$,
+For every integer $l\geq 1$,
 \[
-\int_n^\infty
-\left(\frac{x}{n}-1\right)x^{-s-1}\,dx
+\int_l^\infty
+\left(\frac{x}{l}-1\right)x^{-s-1}\,\mathrm dx
 =
-\frac{n^{-s}}{s(s-1)}.
+\frac{l^{-s}}{s(s-1)}.
 \]
 \revp{Absolute convergence justifies the interchange of summation and integration.} Indeed, if $\operatorname{Re}s>1$, the sum of the corresponding absolute integrals is bounded by
 \[
 \frac{1}{\operatorname{Re}s\,(\operatorname{Re}s-1)}
-\sum_{n\geq 1}\frac{\Lambda(n)}{n^{\operatorname{Re}s}}<\infty.
+\sum_{l\geq 1}\frac{\Lambda(l)}{l^{\operatorname{Re}s}}<\infty.
 \]
 Also,
 \[
-\int_1^\infty x\log x\,x^{-s-1}\,dx
+\int_1^\infty x\log x\,x^{-s-1}\,\mathrm dx
 =
 \frac{1}{(s-1)^2},
 \qquad
-\int_1^\infty x\,x^{-s-1}\,dx
+\int_1^\infty x\,x^{-s-1}\,\mathrm dx
 =
 \frac{1}{s-1}.
 \]
@@ -71,7 +71,7 @@ Consequently
 \begin{equation}\label{eq:mellin-transform}
 \begin{aligned}
 \widehat G(s)
-&:=\int_1^\infty G(x)x^{-s-1}\,dx\\
+&:=\int_1^\infty G(x)x^{-s-1}\,\mathrm dx\\
 &=
 -\frac{\zeta'(s)}{\zeta(s)}\frac{1}{s(s-1)}
 -\frac{1}{(s-1)^2}
@@ -135,50 +135,50 @@ so $\mathrm{tail}$ decreases on $(0,1)$ and increases on $(1,\infty)$.
 \begin{lemma}\label{thm:exponential-tails}
 Let $\nu\geq 1$ be an integer, let $\omega,y'>0$, and put $z=\omega y'/\nu$. If $z\leq 1$, then
 \[
-\int_0^{y'} e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,dy
+\int_0^{y'} \mathrm e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,\mathrm dy
 \leq
-\omega^{-\nu}e^{-\nu \mathrm{tail}(z)}.
+\omega^{-\nu}\mathrm e^{-\nu \mathrm{tail}(z)}.
 \]
 If $z\geq 1$, then
 \[
-\int_{y'}^\infty e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,dy
+\int_{y'}^\infty \mathrm e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,\mathrm dy
 \leq
-\omega^{-\nu}e^{-\nu \mathrm{tail}(z)}.
+\omega^{-\nu}\mathrm e^{-\nu \mathrm{tail}(z)}.
 \]
 \end{lemma}
 
 \begin{proof}
 Put $\omega'=\nu/y'$. When $z\leq 1$, we have $\omega'\geq\omega$, and for $0\leq y\leq y'$,
 \[
-e^{-\omega y}
+\mathrm e^{-\omega y}
 =
-e^{-\omega'y}e^{(\omega'-\omega)y}
+\mathrm e^{-\omega'y}\mathrm e^{(\omega'-\omega)y}
 \leq
-e^{(\omega'-\omega)y'}e^{-\omega'y}.
+\mathrm e^{(\omega'-\omega)y'}\mathrm e^{-\omega'y}.
 \]
 Hence
 \[
-\int_0^{y'} e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,dy
+\int_0^{y'} \mathrm e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,\mathrm dy
 \leq
-e^{(\omega'-\omega)y'}
-\int_0^\infty e^{-\omega'y}\frac{y^{\nu-1}}{(\nu-1)!}\,dy
+\mathrm e^{(\omega'-\omega)y'}
+\int_0^\infty \mathrm e^{-\omega'y}\frac{y^{\nu-1}}{(\nu-1)!}\,\mathrm dy
 =
-e^{(\omega'-\omega)y'}\omega'^{-\nu}.
+\mathrm e^{(\omega'-\omega)y'}\omega'^{-\nu}.
 \]
 Since $\omega y'=\nu z$ and $\omega'=\omega/z$, the last expression equals
 \[
 \omega^{-\nu}\exp\!\bigl(\nu(1-z+\log z)\bigr)
 =
-\omega^{-\nu}e^{-\nu \mathrm{tail}(z)}.
+\omega^{-\nu}\mathrm e^{-\nu \mathrm{tail}(z)}.
 \]
 
 When $z\geq 1$, we have $\omega'\leq\omega$, and the same comparison holds for $y\geq y'$:
 \[
-e^{-\omega y}
+\mathrm e^{-\omega y}
 =
-e^{-\omega'y}e^{(\omega'-\omega)y}
+\mathrm e^{-\omega'y}\mathrm e^{(\omega'-\omega)y}
 \leq
-e^{(\omega'-\omega)y'}e^{-\omega'y}.
+\mathrm e^{(\omega'-\omega)y'}\mathrm e^{-\omega'y}.
 \]
 Integration over $[y',\infty)$ gives the second inequality.
 \end{proof}
@@ -292,7 +292,7 @@ G(x)\leq c_\theta x^\theta
 
 The proof compares two expressions for the Taylor coefficients of $\widehat G$ at a fixed real point $\beta>1$. The nearest conjugate pair of poles makes some of these coefficients positive and large. To bound the same coefficients from above, we split their integral representations at $\log Y$ and $J\log Y$. After applying \eqref{eq:linear-growth}, the outer integrals have kernel
 \[
-e^{-(\beta-1)y}\frac{y^{\nu-1}}{(\nu-1)!}.
+\mathrm e^{-(\beta-1)y}\frac{y^{\nu-1}}{(\nu-1)!}.
 \]
 Lemma~\ref{thm:exponential-tails} makes both outer integrals exponentially small when $\nu/(\beta-1)$ lies strictly inside the logarithmic window. The upper bound for $G$ controls the middle integral.
 
@@ -345,8 +345,8 @@ All these quantities remain fixed as $Y$ varies.
 \frac{(-1)^{\nu-1}}{(\nu-1)!}\widehat G^{(\nu-1)}(\beta)
 =
 \int_0^\infty
-G(e^y)e^{-\beta y}
-\frac{y^{\nu-1}}{(\nu-1)!}\,dy.
+G(\mathrm e^y)\mathrm e^{-\beta y}
+\frac{y^{\nu-1}}{(\nu-1)!}\,\mathrm dy.
 \end{equation}
 \revp{The bound \eqref{eq:linear-growth} justifies differentiation under the integral.}
 
@@ -372,9 +372,9 @@ c_{\rm reg}=\max_{|s-\beta|=\mathrm{rad}}|\widehat G_{\rm reg}(s)|.
 
 Write
 \[
-\beta-\rho_*=\mathrm{dist}e^{-\mathrm i\mathrm{ang}},
+\beta-\rho_*=\mathrm{dist}\,\mathrm e^{-\mathrm i\mathrm{ang}},
 \qquad
-\mathrm{res}_*=|\mathrm{res}_*|e^{\mathrm i\mathrm{ang}_0},
+\mathrm{res}_*=|\mathrm{res}_*|\mathrm e^{\mathrm i\mathrm{ang}_0},
 \]
 where $0<\mathrm{ang}<\pi/2$. Substituting $\widehat G=\widehat G_{\rm reg}+\mathrm{res}_*/(s-\rho_*)+\overline{\mathrm{res}_*}/(s-\overline{\rho_*})$ into the first equality of \eqref{eq:coefficient-integral} and differentiating, we obtain
 \begin{equation}\label{eq:coefficient-poles}
@@ -421,39 +421,39 @@ The monotonicity of $\mathrm{tail}$ gives
 Applying Lemma~\ref{thm:exponential-tails} at the two ends of the window,
 \begin{equation}\label{eq:tail-estimate}
 \begin{aligned}
-&\int_0^{\log Y} e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,dy
+&\int_0^{\log Y} \mathrm e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,\mathrm dy
 +
 \int_{J\log Y}^\infty
-e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,dy\\
+\mathrm e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,\mathrm dy\\
 &\hspace{4em}\leq
-2\omega^{-\nu}e^{-c_{\rm tail}\nu}
+2\omega^{-\nu}\mathrm e^{-c_{\rm tail}\nu}
 =
 2\mathrm{dist}^{-\nu}\exp\!\left(\nu\log\frac{\mathrm{dist}}\omega-c_{\rm tail}\nu\right)
 \leq
-2\mathrm{dist}^{-\nu}e^{-c_{\rm tail}\nu/2}.
+2\mathrm{dist}^{-\nu}\mathrm e^{-c_{\rm tail}\nu/2}.
 \end{aligned}
 \end{equation}
 On these outer intervals, \eqref{eq:linear-growth} gives
 \[
-|G(e^y)|e^{-\beta y}\leq c_{\rm lin}e^{-\omega y}.
+|G(\mathrm e^y)|\mathrm e^{-\beta y}\leq c_{\rm lin}\mathrm e^{-\omega y}.
 \]
 
 On the middle interval, \eqref{eq:window-bound} gives
 \[
-G(e^y)e^{-\beta y}
+G(\mathrm e^y)\mathrm e^{-\beta y}
 \leq
-c_\theta e^{-(\beta-\theta)y}.
+c_\theta \mathrm e^{-(\beta-\theta)y}.
 \]
 Since $c_\theta>0$,
 \[
 \begin{aligned}
 \int_{\log Y}^{J\log Y}
-G(e^y)e^{-\beta y}
-\frac{y^{\nu-1}}{(\nu-1)!}\,dy
+G(\mathrm e^y)\mathrm e^{-\beta y}
+\frac{y^{\nu-1}}{(\nu-1)!}\,\mathrm dy
 &\leq
 c_\theta\int_0^\infty
-e^{-(\beta-\theta)y}
-\frac{y^{\nu-1}}{(\nu-1)!}\,dy\\
+\mathrm e^{-(\beta-\theta)y}
+\frac{y^{\nu-1}}{(\nu-1)!}\,\mathrm dy\\
 &=
 c_\theta(\beta-\theta)^{-\nu}
 =
@@ -464,7 +464,7 @@ Together with \eqref{eq:tail-estimate}, this proves the upper bound
 \begin{equation}\label{eq:coefficient-upper-bound}
 \mathrm{coef}_{\nu-1}
 \leq
-\mathrm{dist}^{-\nu}\left(2c_{\rm lin}e^{-c_{\rm tail}\nu/2}+c_\theta\left(\frac{\mathrm{dist}}{\beta-\theta}\right)^{\nu}\right)
+\mathrm{dist}^{-\nu}\left(2c_{\rm lin}\mathrm e^{-c_{\rm tail}\nu/2}+c_\theta\left(\frac{\mathrm{dist}}{\beta-\theta}\right)^{\nu}\right)
 \qquad(J'\omega\log Y\leq\nu\leq J''\omega\log Y).
 \end{equation}
 
@@ -476,7 +476,7 @@ For every sufficiently large admissible $Y$, it therefore contains $\lceil 2\pi/
 \[
 \frac{|\mathrm{res}_*|}{2}
 \leq
-2c_{\rm lin}e^{-c_{\rm tail}\nu/2}+c_\theta\left(\frac{\mathrm{dist}}{\beta-\theta}\right)^{\nu}.
+2c_{\rm lin}\mathrm e^{-c_{\rm tail}\nu/2}+c_\theta\left(\frac{\mathrm{dist}}{\beta-\theta}\right)^{\nu}.
 \]
 The bound $\nu\geq J'\omega\log Y$ makes $\nu$ arbitrarily large. Since $c_{\rm tail}>0$ and $0<\mathrm{dist}/(\beta-\theta)<1$, the right side tends to zero as $\nu\to\infty$, contradicting $\mathrm{res}_*\ne 0$.
 \end{proof}
@@ -532,9 +532,9 @@ excludes this zero. \revp{Thus $\zeta$ does not have zeros with real part greate
 
 The functional equation~\cite[Eqs.~(25.4.3)--(25.4.4)]{dlmf-zeta}
 \[
-\xi(s)=\xi(1-s),
+\widehat\zeta(s)=\widehat\zeta(1-s),
 \qquad
-\xi(s)=\frac12s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s),
+\widehat\zeta(s)=\frac12s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s),
 \]
 sends every nontrivial zero $\rho$ to the nontrivial zero $1-\rho$, whose real part is $1-\operatorname{Re}\rho$. \revp{Hence every nontrivial zero has real part at least $1/2$, and all nontrivial zeros lie on that line.}
 \end{proof}

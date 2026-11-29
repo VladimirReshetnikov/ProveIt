@@ -18,18 +18,18 @@ $\nu^{\mathrm{ev}}_v=\sum_{\mathsf s\ {\rm even}}\nu_{\mathsf s}$ at $v$. This l
 independent of $j$ by \eqref{eq:chain-weights}. Fix a coefficient place
 $w\mid p$ and use the corresponding discretely
 valued coefficient field in $\mathbb C_p$, with valuation ring
-$\mathcal O_w$ and uniformizer $\pi_w$, where $\mathrm v_p(\pi_w)=1/\mathrm{ram}_w$.
+$\mathcal O_w$ and uniformizer $\varpi_w$, where $\mathrm v_p(\varpi_w)=1/\mathrm{ram}_w$.
 For a lattice $D$ and a real $z$ put
-$p^zD=\pi_w^{\lceil \mathrm{ram}_wz\rceil}D$. Then
+$p^zD=\varpi_w^{\lceil \mathrm{ram}_wz\rceil}D$. Then
 $p^{z'}(p^zD)\subseteq p^{z'+z}D$.
 
 At level $j$ write $\mathrm{Coef}_j(L)$ for the coefficient lattice in the frame
 of $L$, and $\mathrm{Int}_j$ for the forms $\phi$ with $\phi(L)\in \mathrm{Coef}_j(L)$ at every $L$.
 The model uses products of minors of the highest weight at even
 positions and of its dual at odd positions, with the determinant
-twists of \citep[Definition~11.3]{adriazola-grh}. Fix a bound $1\le r_{\rm He}\le k/2$ for the
+twists of \citep[Definition~11.3]{adriazola-grh}. Fix a bound $1\le l_{\rm He}\le k/2$ for the
 types of Hecke edges.
-At $v=\mathfrak P\bar{\mathfrak P}$ a Hecke edge of type $i\le r_{\rm He}$
+At $v=\mathfrak P\bar{\mathfrak P}$ a Hecke edge of type $i\le l_{\rm He}$
 replaces $L_{\mathfrak P}$ by a lattice $D$ with
 $pL_{\mathfrak P}\subseteq D\subseteq L_{\mathfrak P}$ and
 $\dim_{\mathbb F_{\mathfrak P}}L_{\mathfrak P}/D=i$, where
@@ -82,7 +82,7 @@ Set $\mathrm{stab}_j=\max_{[L]}\mathrm v_p(|\operatorname{Stab}_{\mathbf G_{k_{j
 source classes in \eqref{eq:chain-class-sum}, and put, for each type, the gain
 \[
  \mathrm{gain}_{vj}(0)=\max\{\mathrm{gain}^{\rm I}_{vj},\mathrm{gain}^{\rm II}_{vj}-\nu^{\mathrm{ev}}_v\},\qquad
- \mathrm{gain}_{vj}(i)=\mathrm{gain}^{\rm II}_{vj}\quad(1\le i\le r_{\rm He}).
+ \mathrm{gain}_{vj}(i)=\mathrm{gain}^{\rm II}_{vj}\quad(1\le i\le l_{\rm He}).
 \]
 \begin{lemma}\label{lem:chain-one-step}
 Assume Hypotheses~\ref{hyp:inert-kernel-integrality}
@@ -110,11 +110,11 @@ denominator. Taking every type zero and iterating gives the last inclusion.
 \subsection{Transport of a Hecke operator}
 
 At level zero put the normalizing exponent $\mathrm{norm}^{(0)}_v$ and the Hecke operator
-$\mathrm{Hk}_v$ at $v$, the raw edge sum of the top type $r_{\rm He}$ so normalized:
+$\mathrm{Hk}_v$ at $v$, the raw edge sum of the top type $l_{\rm He}$ so normalized:
 \[
- \mathrm{norm}^{(0)}_v=\sum_{\mathsf s\ {\rm even}}\sum_{l=1}^{r_{\rm He}}\lambda^{(0)}_{\tau_{\mathsf s}}(l)
-        -\sum_{\mathsf s\ {\rm odd}}\sum_{l=1}^{r_{\rm He}}\lambda^{(0)}_{\tau_{\mathsf s}}(k+1-l),
- \qquad \mathrm{Hk}_v=p^{\mathrm{norm}^{(0)}_v}\,\mathrm{He}^{\mathrm{raw},(0)}_{v,r_{\rm He}}.
+ \mathrm{norm}^{(0)}_v=\sum_{\mathsf s\ {\rm even}}\sum_{l=1}^{l_{\rm He}}\lambda^{(0)}_{\tau_{\mathsf s}}(l)
+        -\sum_{\mathsf s\ {\rm odd}}\sum_{l=1}^{l_{\rm He}}\lambda^{(0)}_{\tau_{\mathsf s}}(k+1-l),
+ \qquad \mathrm{Hk}_v=p^{\mathrm{norm}^{(0)}_v}\,\mathrm{He}^{\mathrm{raw},(0)}_{v,l_{\rm He}}.
 \]
 The $\mathrm{Hk}_v$ commute since their edges are at distinct places. In the
 stated lattice model $\mathrm{Hk}_v \mathrm{Int}_0\subseteq \mathrm{Int}_0$ by the edge inclusion
@@ -122,7 +122,7 @@ of \citep[Lemmas~11.4 and~11.8]{adriazola-grh}.
 The residue field $\mathbb F_{\mathfrak P}$ has $p^{2\nu_v}$ elements,
 where $2\nu_v$ is the number of positions on the orbit $v$. Set the Hecke polynomial
 \[
- \mathrm{HP}^{(j)}_v(\mathsf X)=\sum_{i=0}^{r_{\rm He}}
+ \mathrm{HP}^{(j)}_v(\mathsf X)=\sum_{i=0}^{l_{\rm He}}
       p^{-\nu_vi(k_j-i)}\,\mathrm{He}^{\mathrm{raw},(j)}_{v,i}\mathsf X^i .
 \]
 Its coefficients are the raw edge sums scaled by $p^{-\nu_vi(k_j-i)}$, not the
@@ -132,7 +132,7 @@ normalized edge sums $\mathrm{He}^{(j)}_{v,i}$.
 For the same word and frames, at every lift and orbit there are
 $\epsilon_{vj}\in\mathcal O_w^\times$ and $c_{vj}$ with
 $\mathrm v_p(c_{vj})=\sum_{\mathsf s\ {\rm even}}\kappa_j(\tau_{\mathsf s})-\sum_{\mathsf s\ {\rm odd}}\kappa_j(\tau_{\mathsf s})$
-such that, modulo $\mathsf X^{r_{\rm He}+1}$,
+such that, modulo $\mathsf X^{l_{\rm He}+1}$,
 \begin{equation}\label{eq:chain-one-hecke}
  \mathrm{HP}^{(j)}_v(\mathsf X)\,\mathrm{lift}_j =
  \prod_{l=0}^{\mathrm{inc}}(1+\epsilon_{vj}c_{vj}p^{\nu_v(\mathrm{inc}-2l)}\mathsf X)
@@ -148,13 +148,13 @@ controls the series for each pair separately.
 
 \begin{lemma}\label{lem:chain-hecke-price}
 Assume Hypothesis~\ref{hyp:chain-hecke}. There is an operator
-$\mathrm{Hk}^{(j)}_v=\sum_{i=0}^{r_{\rm He}}\upsilon_i \mathrm{He}^{(j)}_{v,i}$ at level $j$, the transport of
+$\mathrm{Hk}^{(j)}_v=\sum_{i=0}^{l_{\rm He}}\upsilon_i \mathrm{He}^{(j)}_{v,i}$ at level $j$, the transport of
 $\mathrm{Hk}_v$, with $\upsilon_i\in\mathcal O_w$ and
 $\mathrm v_p(\upsilon_0)\ge\nu^{\mathrm{ev}}_v$, such that
 \[
  \mathrm{Hk}^{(j)}_v\,\mathrm{lift}_{\le j}=c^{\mathrm{He}}_{vj}\,\mathrm{lift}_{\le j} \mathrm{Hk}_v,\qquad
  \mathrm v_p(c^{\mathrm{He}}_{vj})=\mathrm{val}_{vj}
-      :=\mathrm{norm}^{(j)}_{v,r_{\rm He}}-\mathrm{norm}^{(0)}_v+\nu_v r_{\rm He}(k_j-k_0).
+      :=\mathrm{norm}^{(j)}_{v,l_{\rm He}}-\mathrm{norm}^{(0)}_v+\nu_v l_{\rm He}(k_j-k_0).
 \]
 \end{lemma}
 
@@ -166,21 +166,21 @@ $\bar\epsilon_{vj}=\prod_{j'=1}^j\epsilon_{vj'}$.
 Iteration gives
 $\mathrm{HP}^{(j)}_v(\mathsf X)\,\mathrm{lift}_{\le j}
 =\bar\Pi_{vj}(\mathsf X)\,\mathrm{lift}_{\le j}\,\mathrm{HP}^{(0)}_v(\bar\epsilon_{vj}\mathsf X)$
-modulo $\mathsf X^{r_{\rm He}+1}$.
+modulo $\mathsf X^{l_{\rm He}+1}$.
 Since $\bar\Pi_{vj}(0)=1$, multiply by $\bar\Pi_{vj}^{-1}$ and take the
-coefficient of $\mathsf X^{r_{\rm He}}$.
+coefficient of $\mathsf X^{l_{\rm He}}$.
 After multiplication by
-$p^{\mathrm{norm}^{(j)}_{v,r_{\rm He}}}p^{\nu_vr_{\rm He}(k_j-r_{\rm He})}$ the coefficients are
+$p^{\mathrm{norm}^{(j)}_{v,l_{\rm He}}}p^{\nu_vl_{\rm He}(k_j-l_{\rm He})}$ the coefficients are
 \[
- \upsilon_i=([\mathsf X^{r_{\rm He}-i}]\bar\Pi_{vj}^{-1})\,
-        p^{\mathrm{norm}^{(j)}_{v,r_{\rm He}}-\mathrm{norm}^{(j)}_{v,i}}
-        p^{\nu_v(r_{\rm He}(k_j-r_{\rm He})-i(k_j-i))},\qquad
- c^{\mathrm{He}}_{vj}=\bar\epsilon_{vj}^{\,r_{\rm He}}
-        p^{\mathrm{norm}^{(j)}_{v,r_{\rm He}}-\mathrm{norm}^{(0)}_v}p^{\nu_vr_{\rm He}(k_j-k_0)} .
+ \upsilon_i=([\mathsf X^{l_{\rm He}-i}]\bar\Pi_{vj}^{-1})\,
+        p^{\mathrm{norm}^{(j)}_{v,l_{\rm He}}-\mathrm{norm}^{(j)}_{v,i}}
+        p^{\nu_v(l_{\rm He}(k_j-l_{\rm He})-i(k_j-i))},\qquad
+ c^{\mathrm{He}}_{vj}=\bar\epsilon_{vj}^{\,l_{\rm He}}
+        p^{\mathrm{norm}^{(j)}_{v,l_{\rm He}}-\mathrm{norm}^{(0)}_v}p^{\nu_vl_{\rm He}(k_j-k_0)} .
 \]
 The coefficient estimate of \citep[Theorem~11.33]{adriazola-grh}
 gives $\mathrm v_p(\upsilon_i)\ge0$ and $\mathrm v_p(\upsilon_0)\ge\nu^{\mathrm{ev}}_v$. Its hypotheses are
-$2r_{\rm He}\le k$, the weight bounds and increasing nodes of \S\ref{sec:theta-chain},
+$2l_{\rm He}\le k$, the weight bounds and increasing nodes of \S\ref{sec:theta-chain},
 and the displayed valuation of $c_{vj}$ in Hypothesis~\ref{hyp:chain-hecke}.
 The formula for $\mathrm{val}_{vj}$ follows since $\bar\epsilon_{vj}$ is a unit.
 \end{proof}
