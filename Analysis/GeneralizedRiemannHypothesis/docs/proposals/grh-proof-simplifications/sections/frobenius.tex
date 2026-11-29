@@ -1,0 +1,163 @@
+\section{An exact weight identity for the Frobenius substitution}
+\label{sec:frobweights}
+
+The upper lattice bound uses an approximate equality between the weight of a
+monomial in a substitution matrix and the defect of its output row. The
+coefficient can survive modulo \(w^c\) only if the two numbers are close.
+This enters the construction of the edge Hecke averaging map. The current proof
+gives every entry a level in two weighted Gauss filtrations and carries these
+levels through matrix products, cofactors and symmetric powers. One correction
+to the weight makes the unperturbed identity exact. Counting how many factors
+of \(w^2=p\) can survive then proves the approximate identity for the actual
+matrix.
+
+\subsection{Separate the individual matrix factors}
+Use the notation of \texttt{FrobeniusFactors.lean}. The letters are
+\(s\in\mathbb Z/N\), \(P\ge2\) is a prime power, \(q=P^N\), and
+\(0\le\ell\le N\). Fix the distinguished copy \(i\) and adjacent indices
+\(a,a'=a+1\) in dimension \(k\). Write \(\rho=e_{a'}-e_a\),
+\(\epsilon_s=1\) at an even letter and \(-1\) at an odd letter.
+Brackets \([j]\) denote the representative in \(0,\ldots,N-1\).
+Write \(m(s,b)=\ell+\operatorname{deep}(b,s)\), where the indicator equals
+one for \(b\ge a'\) at an even letter and for \(b<a'\) at an odd letter.
+
+Introduce independent matrix variables \(Y_{s,d}\) for \(0\le d\le\ell\).
+For each letter and row \(b\), form
+\(A=Y_{s,m-1}\cdots Y_{s,0}\) with \(m=m(s,b)\), using the identity for an
+empty product. Take row \(b\) of \(A\) at an even letter and row \(b\) of
+\(\operatorname{adj}(A)^{\mathsf T}\) at an odd one. Apply the \(n\)th
+symmetric power at each letter and take their tensor product. Let
+\(S_{\beta\gamma}(Y)\) be its entry, with \(\beta_s,\gamma_s\) the output
+and input monomials of degree \(n\). The coefficient ring can be any
+commutative ring with the specified Frobenius data.
+
+Define potentials and corrected weights by
+\[
+ u_{s,d}(b)=\frac{\rho_b P^{d+[s-d-i]}}{qP^\ell},\qquad
+ \omega(j,b,e)=\frac{1}{P^\ell}
+ \begin{cases}
+ \rho_b-\rho_e/q,&j=i,\\
+ P^{[j-i]}(\rho_b-\rho_e)/q,&j\ne i.
+ \end{cases}
+\]
+They obey the exact identity
+\begin{equation}
+ P^d\omega(s-d,b,e)=u_{s,d+1}(b)-u_{s,d}(e).
+ \label{eq:frobexact}
+\end{equation}
+Indeed, if \(h=[s-d-i]>0\), the next exponent is \(d+1+h-1\).
+If \(h=0\), it is \(d+1+N-1=d+N\). This second case accounts for the
+column correction at \(j=i\).
+
+\paragraph{Homogeneity of the whole matrix entry.}
+Give \(Y_{s,d}(b,e)\) the weight on the right in
+\eqref{eq:frobexact}. Every monomial of \(S_{\beta\gamma}(Y)\) with
+nonzero coefficient has weight
+\begin{equation}
+ E_{\beta\gamma}=
+ \sum_{s,b}\epsilon_s\beta_s(b)u_{s,m(s,b)}(b)
+ -\sum_{s,e}\epsilon_s\gamma_s(e)u_{s,0}(e).
+ \label{eq:frobend}
+\end{equation}
+It has ordinary degree at most \(M=Nnk(\ell+1)\).
+To see the first identity, multiply all weights by \(qP^\ell\) and work over
+the Laurent polynomial ring in \(z\). Let
+\(D_{s,d}=\operatorname{diag}(z^{qP^\ell u_{s,d}(b)})_b\).
+Each determinant is \(1\) since the entries of \(\rho\) sum to zero.
+Under the substitution
+\(Y_{s,d}\mapsto D_{s,d+1}Y_{s,d}D_{s,d}^{-1}\), the inner diagonal factors
+in \(A\) cancel. The cofactor matrix transforms by
+\(D_{s,m}^{-1}\operatorname{adj}(A)^{\mathsf T}D_{s,0}\), by adjugate
+multiplicativity, including when \(A\) is singular. The left diagonal index
+\(m(s,b)\) may depend on the row. The right diagonal index is zero in
+every row, so the assembled matrix still has a left and a right diagonal
+factor. In a symmetric power its output and input monomials acquire exactly
+the corresponding products of diagonal entries. Comparing Laurent powers
+proves \eqref{eq:frobend} as a formal polynomial identity.
+An even row has degree at most \(\ell+1\) and an odd row at most
+\((k-1)(\ell+1)\) by the cofactor formula. Each term draws \(n\) entries
+per letter, proving the degree assertion. The row convention follows directly from
+\texttt{linSubst} and \texttt{symPowMatrix} in \texttt{Lib/GLn/SchurModule/Basic.lean},
+lines 432 and 511. The input variable indexed by \(e\) maps to the sum of
+\(A_{be}X_b\) over output indices \(b\).
+
+\subsection{Count factors divisible by \(p\)}
+With frame change \(h\), the actual factor in position \((s,d,b,e)\) is
+\[
+ X_{s-d,b,e}^{P^d}+p B_{s,d,b,e}(X_{s-d}).
+\]
+Here \(B\) is homogeneous of degree \(P^d\) in this one copy. Both terms
+of the difference before division have that support and degree. Modulo \(p\),
+entrywise Frobenius is a ring map and transports the embedding at \(s-d\)
+to the one at \(s\), so the two conjugations cancel. This is exactly
+\texttt{p\_dvd\_letterConj\_pow\_sub}. Choose divisions by \(p\)
+coefficient by coefficient on this homogeneous support and set all other
+coefficients to zero.
+
+Substitute these binomials in \(S_{\beta\gamma}\), marking each choice
+of \(pB\) by a variable \(t\). The term of marker degree \(h_0\) is divisible
+by \(p^{h_0}=w^{2h_0}\). Thus if the coefficient of \(X^\nu\) survives
+modulo \(w^c\) at \(t=1\), some contribution to that monomial uses
+\(2h_0<c\) marked factors, since the discarded contributions all lie in the ideal \((w^c)\). In particular \(c\ge1\).
+A pure factor contributes precisely its assigned \(Y\)-weight by
+\eqref{eq:frobexact}. For a marked factor every variable in its copy has
+absolute weight at most \((1+1/q)/P^\ell\): in another copy
+\(P^{[j-i]}/q\le1/P\) and \(|\rho_b-\rho_e|\le2\).
+The marked monomial and the pure monomial both have degree \(P^d\le P^\ell\).
+Replacing one by the other moves the total weight by at most \(2(1+1/q)\).
+Consequently
+\begin{equation}
+ |\omega(\nu)-E_{\beta\gamma}|
+ \le 2(1+1/q)\lfloor(c-1)/2\rfloor .
+ \label{eq:frobperturb}
+\end{equation}
+For \(c=1,2\) the corrected weight equals the endpoint weight exactly.
+
+\subsection{Return to the original defect and threshold}
+Let \(\Delta\) be the source defect of \(\beta\) at \(i+\ell\).
+The source calculation at line 408 of \texttt{FrobeniusFactors.lean}
+identifies the first sum in \eqref{eq:frobend} with
+\((1-1/q)\Delta\), with the sign convention above. The second has absolute
+value at most \(Nn/P^\ell\) because
+\(P^{[s-i]}/q\le1\). Write \(D_i(\nu)\) for the original
+\texttt{copyWeight}. The sole correction is the column weight in copy
+\(i\) divided by \(qP^\ell\). Each occurrence of a raw \(Y\)-variable
+contributes degree at most \(P^\ell\) in any one copy after substitution,
+so
+\[
+ |D_i(\nu)-\omega(\nu)|\le M/q,\qquad
+ \deg(\nu_i)\le M P^\ell.
+\]
+The second bound also recovers the independent degree requirement for the
+unconjugated substitution, even without the size hypothesis, and is slightly
+sharper than the source's \(Nnk(\ell+2)P^\ell\). For the general degree
+requirement the cut can have arbitrary position \(r\); its only relevant
+property is \(m(s,b)\in\{\ell,\ell+1\}\). The empty-index case \(k=0\)
+has only the constant entry when input and output monomials exist.
+
+Under \(Nnk(\ell+2)\le P^\ell\), each of \(Nn/P^\ell\) and \(M/q\) is
+at most \(1\). Also \(2n\le q\), so the source's
+\texttt{abs\_defect\_sub\_mul\_le\_one} bounds \(|\Delta|/q\le1\).
+Together,
+\[
+ |\Delta-D_i(\nu)|\le 3+2(1+1/q)\lfloor(c-1)/2\rfloor\le 3 k c .
+\]
+The last inequality uses \(q\ge2,k\ge2,c\ge1\).
+This proves the original bound for both signs in one calculation. The
+two consumers in \texttt{AveragingMap.lean}, at lines 366 and 413, can
+therefore retain their statements and constants.
+
+\paragraph{Integration and verification.}
+A Lean implementation can prove \eqref{eq:frobend} by Laurent scaling
+or by elementary homogeneous components graded by the integers after clearing
+\(qP^\ell\). The marker estimate is a support lemma for substitution of a
+monomial plus a homogeneous polynomial times \(p\). This removes the two
+Gauss-filtration specializations from this application while retaining the
+shared filtration results used elsewhere. Candidate replacement regions in
+\texttt{FrobeniusFactors.lean} are reported separately in the evidence.
+No integrated Lean shortening was measured.
+The executable exact checks test the edge identity across wraparound, the
+stronger coefficient estimate on a small conjugated even/odd system, and
+the budget in the admissible parameter regime. The published edge-Hecke
+orbit-trace proposal keeps the Frobenius substitution estimates as an input.
+This proposal supplies a shorter argument at that input.

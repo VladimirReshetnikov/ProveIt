@@ -1,0 +1,39 @@
+Verification record
+ProveIt source 42fef19fc350f962f2764d4f969997453437fe61
+Lean 4.35.0 (eb6cafb7290e8bd5f2937522d8d804f58f02bafc)
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Standalone Lean checks, both exited successfully. In a project with the above
+Mathlib, run the following with the extracted archive path substituted for ROOT.
+
+  lake env lean ROOT/lean/SelmerBorder.lean
+  lake env lean ROOT/lean/FrobeniusWeight.lean
+
+The precise output from the compiler is included in evidence/selmer-lean.txt
+and evidence/frobenius-lean.txt. These files verify the indicated algebraic
+identities and implication. They do not implement the complete project branches.
+
+Python checks run from the extracted archive directory. The Selmer and
+Frobenius checks require SymPy. The ideal checks use only the standard library.
+
+  python3 checks/selmer_border.py
+Verified the polynomial block identity, both modulo-4 correction blocks,
+and 18 kernel embeddings at 8 genuine torsion tuples.
+
+  python3 checks/ideal_shells.py
+Passed through norm 256. Gaussian angular coefficient at 5 = -14/25.
+Checked unit signs and residue inverses, multiplicativity, two ideal classes, and translated hats.
+
+  python3 checks/frobenius_checks.py
+Exact edge identities: 45792
+Nonzero conjugated matrix coefficient tests: 128
+Admissible numerical budgets: 4998
+
+  python3 checks/source_audit.py /path/to/ProveIt
+
+The checkout needs the git object at the source pin. The first three tests
+operate on finite examples or exact polynomial identities; their mathematical
+scope is described in the report. The ProveIt project was not rebuilt and
+no before/after source reduction was measured.
+
+The included PDF was produced with pdfLaTeX from report.tex and sections/.
