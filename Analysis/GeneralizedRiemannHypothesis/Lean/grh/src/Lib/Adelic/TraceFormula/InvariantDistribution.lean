@@ -68,15 +68,6 @@ def TestFunction.tensor (a : TestFunction Y) (b : TestFunction Z) : TestFunction
       · rw [image_eq_zero_of_notMem_tsupport hb, mul_zero],
     subset_univ _⟩
 
-/-- The product of the test functions `a` and `b` takes the value `a y * b z` at `(y, z)`. -/
-lemma TestFunction.tensor_apply (a : TestFunction Y) (b : TestFunction Z) (y : Y) (z : Z) :
-    (tensor a b).1 (y, z) = a.1 y * b.1 z := rfl
-
-/-- The test function `z ↦ Ψ (y, z)`. -/
-def TestFunction.partialApply (Ψ : TestFunction (Y × Z)) (y : Y) : TestFunction Z :=
-  ⟨fun z : Z ↦ Ψ.1 (y, z),
-    schwartzBruhat.comp Ψ.2 Prod.snd (fun _ ↦ rfl) (mapsTo_univ _ _) (by fun_prop) continuous_snd⟩
-
 /-- The characteristic function of a compact open set. -/
 noncomputable def TestFunction.setIndicator {V : Set Y} (hV_open : IsOpen V)
     (hV_compact : IsCompact V) : TestFunction Y :=

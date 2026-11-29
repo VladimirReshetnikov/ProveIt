@@ -498,7 +498,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **TraceFormula**: Trace formula for unitary groups of hermitian spaces
 
 - `Lib/Adelic/TraceFormula/CompactLocalization` (165): Compact localization on the primary-plane locus
-- `Lib/Adelic/TraceFormula/InvariantDistribution` (124): Conjugation-invariant distributions and compact means
+- `Lib/Adelic/TraceFormula/InvariantDistribution` (119): Conjugation-invariant distributions and compact means
 - `Lib/Adelic/TraceFormula/LineDeterminant` (212): Traces on the range of an idempotent from traces of a raising operator
 - `Lib/Adelic/TraceFormula/LevelAlgebra` (60): The elements of a group algebra that keep a level
 - `Lib/Adelic/TraceFormula/LineCount` (193): Lines and hyperplanes over a field
