@@ -10,10 +10,9 @@ the places of `Ω`.
 
 ## Main definitions and results
 
-* `New.Cohomology.upsilon_eq_quadraticIdeleChar`: on the ideles fixed by conjugation (the ideles of
-  `L⁺`), a splitting character is the quadratic character `η` of `L/L⁺`
-  (`New.Cohomology.quadraticIdeleChar`), which is `1` on the ideles `a z z̄` with `a = ā`
-  (`New.Cohomology.IsRealTimesNorm`) and `-1` on the others.
+* `New.Cohomology.upsilon_locFullIdele_eq_neg_one_of_star_eq`: a splitting character is `-1` at a
+  uniformiser of a finite place fixed by conjugation. An idele of `L⁺` at the place below that is
+  not a local norm is an element of `L⁺` with signs of product `-1` at infinity, times a norm.
 * `New.nonempty_splittingChar`: a splitting character exists when `E` contains a primitive 5040-th
   root of unity and every root of unity of `E` is `δ / δ̄` for a unit `δ` of `𝓞 E` with
   `∏ w, Φ w δ = 1`.
@@ -327,100 +326,10 @@ open ComplexConjugate
 
 variable {E : Type} [Field E] [CMType E]
 
-variable (E) in
-/-- The idele `x` of `E` lies in `F^× N(𝔸_E^×)`, for the maximal real subfield `F` of `E`: it
-is `a z z̄` for an element `a` of `E^×` fixed by conjugation and an idele `z` of `E`. Here
-`a.map toAdele` is `a` as a principal idele, and `star` is complex conjugation. -/
-def IsRealTimesNorm (x : (𝔸 E)ˣ) : Prop :=
-  ∃ (a : Eˣ) (z : (𝔸 E)ˣ), star (a : E) = a ∧ x = a.map (toAdele (E := E)) * (z * star z)
-
-open scoped Classical in
-variable (E) in
-/-- The quadratic character `η` of `E/F`, for the maximal real subfield `F` of `E`. The ideles of
-`F` are the ideles of `E` fixed by conjugation; `η` is `1` on `F^× N(𝔸_E^×)` and `-1` on the other
-ideles of `F`. Its values at ideles of `E` that conjugation moves are not used. At a finite place
-`w = w̄`, `η` is `-1` at some finite idele `t` fixed by conjugation that is `1` at the other finite
-places and at infinity (`exists_quadraticIdeleChar_eq_neg_one`). -/
-noncomputable def quadraticIdeleChar (x : (𝔸 E)ˣ) : ℂ :=
-  if IsRealTimesNorm E x then 1 else -1
-
 private lemma val_fst_apply_ne_zero (x : (𝔸 E)ˣ) (w : InfinitePlace E) : (x : 𝔸 E).1 w ≠ 0 := by
   have h_mul : (x : 𝔸 E).1 w * ((x⁻¹ : (𝔸 E)ˣ) : 𝔸 E).1 w = 1 :=
     congrFun (congrArg Prod.fst x.mul_inv) w
   exact left_ne_zero_of_mul_eq_one h_mul
-
-/-- Let `w = w̄` be a finite place of `E`, above the place `v` of the maximal real subfield `F`. The
-quadratic character `η` of `E/F` is not trivial on `F_v^×`: it is `-1` at some finite idele `t` that
-is fixed by conjugation and has the component `1` at all finite places other than `w`. Here
-`finIdeleIncl t` is the idele with finite part `t` and components `1` at infinity.
-
-This is part of the local description of `η` in class field theory: non-triviality at a non-split
-finite place only, without identifying the kernel on `F_v^×` with the local norms. -/
-lemma exists_quadraticIdeleChar_eq_neg_one {w : FinPlace E} (hw : star w = w) :
-    ∃ t : (𝔸f E)ˣ, star (finIdeleIncl t) = finIdeleIncl t ∧
-      (∀ u : FinPlace E, u ≠ w → t.val u = 1) ∧ quadraticIdeleChar E (finIdeleIncl t) = -1 := by
-  -- Let `χ` cut out `E` over `K = F`, and let `x ∈ F_v^×` have a symbol that `χ` does not kill.
-  let K : Subfield E := maximalRealSubfield E
-  algebraize [Ω.fieldEmb E]
-  obtain ⟨χ, hχ⟩ := exists_char_isProGalois_ker (L := E)
-  obtain ⟨x, hx⟩ : ∃ x : (LocField (w.below K))ˣ,
-      abelianLift χ (artinAt Gal(Ω/K) (w.below K) x) ≠ 1 :=
-    exists_abelianLift_artinAt_ne_one hw
-  -- `t` is the base change of the idele of `x`; only `w` lies above `w.below K`
-  let t : (𝔸f E)ˣ := Units.map (finAdeleIncl K E).toMonoidHom (locIdele (w.below K) x)
-  have ht_star : star t.val = t.val := by
-    have h_mem : t.val ∈ Set.range (finAdeleIncl K E) := ⟨(locIdele (w.below K) x).val, rfl⟩
-    exact mem_range_finAdeleIncl_iff.mp h_mem (complexConj E)
-  have ht_star_idele : star (finIdeleIncl t) = finIdeleIncl t :=
-    Units.ext (Prod.ext (star_one _) ht_star)
-  suffices h_not : ¬ IsRealTimesNorm E (finIdeleIncl t) by
-    refine ⟨t, ht_star_idele, fun u hu ↦ ?_, by rw [quadraticIdeleChar, ite_eq_right h_not]⟩
-    have h_below : u.below K ≠ w.below K := by
-      intro h_eq
-      obtain ⟨σ, rfl⟩ : ∃ σ : Gal(E/K), w.comap (σ : E →+* E) = u := exists_gal_comap_eq h_eq.symm
-      induction σ using gal_maximalReal_induction
-      · exact hu rfl
-      · exact hu hw
-    show finAdeleIncl K E (locIdele (w.below K) x).val u = 1
-    rw [adeleMap_apply _ rfl, locIdele_apply_of_ne h_below, map_one]
-  -- If `t = a z z̄`, then `a` is positive at infinity, and `χ` kills the symbol of `x`: that of
-  -- `a` by the sign law, and that of a norm.
-  rintro ⟨a, z, ha, h_eq⟩
-  have h_mem : a.val ∈ K := mem_maximalRealSubfield_iff_star_eq.mpr ha
-  obtain ⟨a₀, rfl⟩ : ∃ a₀ : Kˣ, a₀.map K.subtype = a :=
-    ⟨mk0 ⟨a.val, h_mem⟩ (by simp [Subtype.ext_iff]), ext rfl⟩
-  have h_pos (τ : InfinitePlace E) : 0 < Φ τ (a₀.val : E) := by
-    have h_inf : (1 : ℂ) = Φ τ (a₀.val : E) * ((z : 𝔸 E).1 τ * star ((z : 𝔸 E).1 τ)) :=
-      congrFun (congrArg (fun y : (𝔸 E)ˣ ↦ (y : 𝔸 E).1) h_eq) τ
-    rw [eq_inv_of_mul_eq_one_left h_inf.symm, _root_.inv_pos]
-    exact mul_star_self_pos (IsRegular.of_ne_zero (val_fst_apply_ne_zero z τ))
-  let y : (𝔸f E)ˣ := z.map (MonoidHom.snd (InfinitePlace E → ℂ) (𝔸f E))
-  have h_fin : locIdele (w.below K) x = principalIdele a₀ * y.map (adeleNorm K E) := by
-    apply map_injective (f := (finAdeleIncl K E).toMonoidHom) (adeleMap_injective _)
-    rw [map_finAdeleIncl_principalIdele_mul_adeleNorm]
-    exact Units.ext (congrArg (fun y : (𝔸 E)ˣ ↦ (y : 𝔸 E).2) h_eq)
-  have h_symbol : abelianLift χ (artinMap Gal(Ω/K) (principalIdele a₀)) = 1 :=
-    (abelianLift_artinMap_eq_one_iff_prod_pos a₀).mpr (prod_pos fun τ _ ↦ h_pos τ)
-  apply hx
-  rw [← artinMap_locIdele, h_fin, map_mul, map_mul, h_symbol, abelianLift_artinMap_adeleNorm,
-    mul_one]
-
-/-- If `a z z̄` is fixed by conjugation, for `a ∈ E^×` and a finite idele `z`, then so is `a`. -/
-lemma star_eq_of_star_principalIdele_mul_norm {a : Eˣ} {z : (𝔸f E)ˣ}
-    (h_star : star (principalIdele a * (z * star z)) = principalIdele a * (z * star z)) :
-    star (a : E) = a := by
-  -- Conjugation fixes the norm `z z̄`, a unit, which then cancels.
-  have h_alg : algebraMap E (𝔸f E) (star (a : E)) * ↑(z * star z) =
-      algebraMap E (𝔸f E) a * ↑(z * star z) := by
-    simpa [mul_comm] using congrArg Units.val h_star
-  exact (algebraMap E (𝔸f E)).injective ((Units.mul_left_inj (z * star z)).mp h_alg)
-
-/-- A splitting character `υ` is `1` on the ideles `a z z̄` of `IsRealTimesNorm`: it is trivial
-on `E^×`, and `υ(z̄) = υ(z)⁻¹`. -/
-lemma upsilon_eq_one_of_isRealTimesNorm [SplittingChar E] {x : (𝔸 E)ˣ}
-    (hx : IsRealTimesNorm E x) : υ.val x = 1 := by
-  obtain ⟨a, z, -, rfl⟩ := hx
-  rw [map_mul, map_mul, υ_star, mul_inv_cancel, mul_one, upsilon_toAdele]
 
 /-- If a real number `t` has the sign `s = ±1`, then `t / |t| = s` in `ℂ`. -/
 private lemma ofReal_div_norm_eq_of_sign {t : ℝ} {s : ℤˣ} (h_sign : 0 < ((s : ℤ) : ℝ) * t) :
@@ -429,143 +338,70 @@ private lemma ofReal_div_norm_eq_of_sign {t : ℝ} {s : ℤˣ} (h_sign : 0 < ((s
   · simp_all [abs_of_pos, ne_of_gt]
   · simp_all [abs_of_neg, ne_of_lt]
 
-/-- Let `r` be an idele of `E` with real components at infinity and finite part `1`, on which the
-splitting character `υ` is `1`. Then the signs `s w` of its components at infinity have product
-`1`. -/
-private lemma exists_signs_of_upsilon_eq_one [SplittingChar E] {r : (𝔸 E)ˣ}
-    (h_real : ∀ w : InfinitePlace E, (((r : 𝔸 E).1 w).re : ℂ) = (r : 𝔸 E).1 w)
-    (hr_fin : (r : 𝔸 E).2 = 1) (h_one : υ.val r = 1) :
-    ∃ s : InfinitePlace E → ℤˣ, ∏ w : InfinitePlace E, s w = 1 ∧
-      ∀ w : InfinitePlace E, 0 < ((s w : ℤ) : ℝ) * ((r : 𝔸 E).1 w).re := by
-  let s : InfinitePlace E → ℤˣ := fun w ↦ if 0 < ((r : 𝔸 E).1 w).re then 1 else -1
-  have h_r_sign (w : InfinitePlace E) : 0 < ((s w : ℤ) : ℝ) * ((r : 𝔸 E).1 w).re := by
-    have h_ne : ((r : 𝔸 E).1 w).re ≠ 0 := fun h_zero ↦
-      val_fst_apply_ne_zero r w (by rw [← h_real w, h_zero, ofReal_zero])
-    rcases h_ne.lt_or_gt with h_neg | h_pos
-    · simp [s, h_neg.not_gt, h_neg]
-    · simp [s, h_pos]
-  have h_mem : r.map (MonoidHom.snd (InfinitePlace E → ℂ) (𝔸f E)) ∈ (Ô E).units := by
-    convert one_mem (Ô E).units
-    exact Units.ext hr_fin
-  -- `υ_unit` computes `υ(r) = 1` as the product of the signs
-  have h_prod : ∏ w : InfinitePlace E, ((s w : ℤ) : ℂ) = 1 :=
-    calc ∏ w : InfinitePlace E, ((s w : ℤ) : ℂ)
-        = ∏ w : InfinitePlace E, (r : 𝔸 E).1 w / ‖(r : 𝔸 E).1 w‖ :=
-          prod_congr rfl fun w _ ↦ by
-            simpa [h_real] using (ofReal_div_norm_eq_of_sign (h_r_sign w)).symm
-      _ = (υ.val r : ℂ) := (υ_unit r h_mem).symm
-      _ = 1 := by rw [h_one, Circle.coe_one]
-  refine ⟨s, Units.ext ?_, h_r_sign⟩
-  push_cast
-  exact_mod_cast h_prod
-
-/-- Let `r` be an idele of `E` fixed by conjugation (an idele of the maximal real subfield), with
-finite part `1`, on which the splitting character `υ` is `1`. Then `r = b v v̄` for some `b ∈ E^×`
-fixed by conjugation and some idele `v` (`IsRealTimesNorm`). -/
-lemma isRealTimesNorm_of_finPart_eq_one [SplittingChar E] {r : (𝔸 E)ˣ} (hr : star r = r)
-    (hr_fin : (r : 𝔸 E).2 = 1) (h_one : υ.val r = 1) : IsRealTimesNorm E r := by
-  -- The components of `r` at infinity are real, and `υ(r) = 1` is the product of their signs.
-  -- Some `b ∈ E^×` fixed by conjugation has these signs, and `r / b` is `v v̄` for the idele `v`
-  -- with the square roots of the positive reals `r_w / b_w` at infinity.
-  have h_real (w : InfinitePlace E) : (((r : 𝔸 E).1 w).re : ℂ) = (r : 𝔸 E).1 w := by
-    have h_conj : conj ((r : 𝔸 E).1 w) = (r : 𝔸 E).1 w := by
-      simpa using congrFun (congrArg (fun y : (𝔸 E)ˣ ↦ (y : 𝔸 E).1) hr) w
-    exact conj_eq_iff_re.mp h_conj
-  obtain ⟨s, h_prod, h_r_sign⟩ := exists_signs_of_upsilon_eq_one h_real hr_fin h_one
-  -- some `b ∈ E^×` has the signs `s`, and `b u ū = 1` for a finite idele `u`
-  obtain ⟨b, u, h_signs, h_u⟩ := exists_sign_principalIdele_mul_norm_eq_one h_prod
-  have hb : star (b : E) = b :=
-    star_eq_of_star_principalIdele_mul_norm (z := u) (by rw [h_u, star_one])
-  have h_b_real (w : InfinitePlace E) : ((Φ w b).re : ℂ) = Φ w b :=
-    conj_eq_iff_re.mp (by rw [starRingEnd_apply, ← map_star_complex, hb])
-  have h_b_sign (w : InfinitePlace E) : 0 < ((s w : ℤ) : ℝ) * (Φ w b).re := by
-    simpa [mk_Φ] using (pos_iff.mp (h_signs (Φ w))).1
-  have h_ratio_pos (w : InfinitePlace E) : 0 < ((r : 𝔸 E).1 w).re / (Φ w b).re := by
-    simpa [mul_div_mul_left] using div_pos (h_r_sign w) (h_b_sign w)
-  -- `r = b v v̄`, with `v` the square roots of `r / b` at infinity and `u` at the finite places
-  let q (w : InfinitePlace E) : ℝ := √(((r : 𝔸 E).1 w).re / (Φ w b).re)
-  have hq_ne (w : InfinitePlace E) : (q w : ℂ) ≠ 0 :=
-    ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (h_ratio_pos w))
-  let v : 𝔸 E := (fun w ↦ (q w : ℂ), (u : 𝔸f E))
-  have hv : IsUnit v :=
-    Prod.isUnit_iff.mpr ⟨Pi.isUnit_iff.mpr fun w ↦ (hq_ne w).isUnit, u.isUnit⟩
-  have h_inf (w : InfinitePlace E) :
-      (r : 𝔸 E).1 w = Φ w b * ((q w : ℂ) * conj (q w : ℂ)) := by
-    have h_ne_b : (Φ w b).re ≠ 0 := right_ne_zero_of_mul (h_b_sign w).ne'
-    rw [conj_ofReal, ← ofReal_mul, Real.mul_self_sqrt (h_ratio_pos w).le]
-    nth_rw 1 [← h_real w, ← h_b_real w]
-    rw [← ofReal_mul, mul_div_cancel₀ _ h_ne_b]
-  refine ⟨b, hv.unit, hb, Units.ext (Prod.ext (funext h_inf) ?_)⟩
-  show (r : 𝔸 E).2 = algebraMap E (𝔸f E) b * ((u : 𝔸f E) * star (u : 𝔸f E))
-  rw [hr_fin]
-  exact congrArg Units.val h_u.symm
-
-/-- Let `υ` be a splitting character of the CM field `E`: a unitary Hecke character with
-`υ x̄ = (υ x)⁻¹` that equals `∏ x_τ / |x_τ|` on ideles whose finite part is a unit of `Ô`. Let `x`
-be an idele of `E` fixed by conjugation (an idele of the maximal real subfield) with `υ x = 1`. Then
-`x = a z z̄` for some `a ∈ E^×` fixed by conjugation and some idele `z` of `E`
-(`IsRealTimesNorm`). -/
-lemma isRealTimesNorm_of_upsilon_eq_one [SplittingChar E] {x : (𝔸 E)ˣ} (hx : star x = x)
-    (h_one : υ.val x = 1) : IsRealTimesNorm E x := by
-  -- The finite part of `x` is `a z z̄` with `a ∈ E^×` fixed by conjugation. Divided by
-  -- `y = a z z̄`, `x` leaves an idele fixed by conjugation with finite part `1`.
-  let finPart : (𝔸 E)ˣ →* (𝔸f E)ˣ := Units.map (MonoidHom.snd (InfinitePlace E → ℂ) (𝔸f E))
-  have h_fin_star : star (finPart x : 𝔸f E) = finPart x := by
-    simpa [finPart] using congrArg (fun y : (𝔸 E)ˣ ↦ (y : 𝔸 E).2) hx
-  obtain ⟨a, z, h_t⟩ := exists_eq_principalIdele_mul_mul_star_of_star_eq h_fin_star
-  have ha : star (a : E) = a :=
-    star_eq_of_star_principalIdele_mul_norm (z := z) (by rw [← h_t]; exact Units.ext h_fin_star)
-  let ζ : (𝔸 E)ˣ := finIdeleIncl z
-  let y : (𝔸 E)ˣ := a.map (toAdele (E := E)) * (ζ * star ζ)
-  have hy : IsRealTimesNorm E y := ⟨a, ζ, ha, rfl⟩
-  have hy_star : star y = y := Units.ext (by simp [y, ζ, ha, mul_comm])
-  have hr_star : star (x / y) = x / y := by
-    rw [div_eq_mul_inv, star_mul, star_inv, hx, hy_star, mul_comm]
-  have hr_fin : finPart (x / y) = 1 := by
-    rw [map_div, div_eq_one, h_t]
-    exact Units.ext (by simp [y, ζ, finPart])
-  have hr_one : υ.val (x / y) = 1 := by
-    rw [map_div, h_one, upsilon_eq_one_of_isRealTimesNorm hy, div_one]
-  obtain ⟨b, ρ, hb, h_r⟩ : IsRealTimesNorm E (x / y) :=
-    isRealTimesNorm_of_finPart_eq_one hr_star (congrArg Units.val hr_fin) hr_one
-  refine ⟨b * a, ρ * ζ, by simp [hb, ha], ?_⟩
-  calc x = x / y * y := (div_mul_cancel x y).symm
-    _ = (b * a).map (toAdele (E := E)) * (ρ * ζ * star (ρ * ζ)) := by
-      rw [h_r]
-      apply Units.ext
-      simp only [y, Units.val_mul, Units.coe_map, MonoidHom.coe_ofClass, Units.coe_star, map_mul,
-        star_mul']
-      ring
-
-/-- On an idele `x` of `E` fixed by conjugation, that is, an idele of the maximal real subfield
-`F`, a splitting character `υ` equals the quadratic character `η` of `E/F`
-(`quadraticIdeleChar`). -/
-theorem upsilon_eq_quadraticIdeleChar [SplittingChar E] {x : (𝔸 E)ˣ} (hx : star x = x) :
-    (υ.val x : ℂ) = quadraticIdeleChar E x := by
-  -- `υ(x)² = υ(x) υ(x̄) = 1`, so `υ(x) = ±1`; and `υ(x) = 1` exactly on `F^× N(𝔸_E^×)`.
-  have h_sq : (υ.val x : ℂ) * υ.val x = 1 := by
-    have h_mul_star : υ.val x * υ.val (star x) = 1 := by rw [υ_star, mul_inv_cancel]
-    rw [hx] at h_mul_star
-    exact_mod_cast congrArg (fun c : Circle ↦ (c : ℂ)) h_mul_star
-  by_cases h_mem : IsRealTimesNorm E x
-  · simp [quadraticIdeleChar, h_mem, upsilon_eq_one_of_isRealTimesNorm h_mem]
-  · have h_ne : (υ.val x : ℂ) ≠ 1 := fun h_one ↦
-      h_mem (isRealTimesNorm_of_upsilon_eq_one hx (Circle.ext (h_one.trans Circle.coe_one.symm)))
-    rw [quadraticIdeleChar, ite_eq_right h_mem]
-    exact (mul_self_eq_one_iff.mp h_sq).resolve_left h_ne
-
 /-- Let `E` be a CM field with a CM type, and let `υ` be a splitting character of `E`. That is, `υ`
 is a unitary Hecke character with `υ x̄ = (υ x)⁻¹`, and it equals `∏ x_τ / |x_τ|` on ideles whose
 finite part is a unit of `Ô`. If `w` is a finite place of `E` with `star w = w` and `ϖ ∈ E_w^×` has
 valuation `exp(-1)` (a uniformiser), then `υ` takes the value `-1` on `locFullIdele w ϖ`, the idele
-that is `ϖ` at `w` and `1` at every other place. -/
+that is `ϖ` at `w` and `1` at every other place.
+
+This is part of the local description of the quadratic character of `E/F` in class field theory,
+`F` the maximal real subfield: non-triviality at a non-split finite place only. -/
 theorem upsilon_locFullIdele_eq_neg_one_of_star_eq [SplittingChar E] (w : FinPlace E)
     (ϖ : (LocField w)ˣ) (hw : star w = w) (hϖ : Valued.v (ϖ : LocField w) = WithZero.exp (-1)) :
     (υ.val (locFullIdele w ϖ) : ℂ) = -1 := by
-  -- `υ` is `η` on the ideles fixed by conjugation, so it is `-1` at some `t` that is `1` off `w`.
-  obtain ⟨t, ht_star, ht_one, ht⟩ := exists_quadraticIdeleChar_eq_neg_one hw
+  -- Let `χ` cut out `E` over `K = F`, and let `x ∈ F_v^×` have a symbol that `χ` does not kill.
+  let K : Subfield E := maximalRealSubfield E
+  algebraize [Ω.fieldEmb E]
+  obtain ⟨χ, hχ⟩ := exists_char_isProGalois_ker (L := E)
+  obtain ⟨x, hx⟩ : ∃ x : (LocField (w.below K))ˣ,
+      abelianLift χ (artinAt Gal(Ω/K) (w.below K) x) ≠ 1 :=
+    exists_abelianLift_artinAt_ne_one hw
+  -- The idele of `x` is `a` times a norm, where `a ∈ F^×` has signs `s` of product `-1`.
+  let s : InfinitePlace E → ℤˣ := Pi.mulSingle Classical.ofNonempty (-1)
+  obtain ⟨a, y, ha_sign, hay⟩ := exists_sign_eq_principalIdele_mul_adeleNorm (χ := χ)
+    (b := locIdele (w.below K) x) (s := s) (by simpa [s] using hx)
+  let aE : Eˣ := a.map K.subtype
+  have ha_star : star (aE : E) = aE := mem_maximalRealSubfield_iff_star_eq.mp a.val.2
+  -- `t` is the base change of the idele of `x`; only `w` lies above `w.below K`
+  let t : (𝔸f E)ˣ := Units.map (finAdeleIncl K E).toMonoidHom (locIdele (w.below K) x)
+  have ht : t = principalIdele aE * (y * star y) :=
+    (congrArg (Units.map (finAdeleIncl K E).toMonoidHom) hay).trans
+      (map_finAdeleIncl_principalIdele_mul_adeleNorm a y)
+  have ht_one (u : FinPlace E) (hu : u ≠ w) : t.val u = 1 := by
+    have h_below : u.below K ≠ w.below K := by
+      intro h_eq
+      obtain ⟨σ, rfl⟩ : ∃ σ : Gal(E/K), w.comap (σ : E →+* E) = u := exists_gal_comap_eq h_eq.symm
+      induction σ using gal_maximalReal_induction
+      · exact hu rfl
+      · exact hu hw
+    show finAdeleIncl K E (locIdele (w.below K) x).val u = 1
+    rw [adeleMap_apply _ rfl, locIdele_apply_of_ne h_below, map_one]
+  -- `υ` is `1` on `E^×` and on norms, so `υ(t)` is the inverse of the phase of `a` at infinity,
+  -- which is the product of the signs.
+  have h_phase (τ : InfinitePlace E) : Φ τ (aE : E) / ‖Φ τ (aE : E)‖ = ((s τ : ℤ) : ℂ) := by
+    have h_real : ((Φ τ (aE : E)).re : ℂ) = Φ τ (aE : E) :=
+      conj_eq_iff_re.mp (by rw [starRingEnd_apply, ← map_star_complex, ha_star])
+    have h_sign : 0 < ((s τ : ℤ) : ℝ) * (Φ τ (aE : E)).re := by
+      simpa [mk_Φ, aE] using (pos_iff.mp (ha_sign (Φ τ))).1
+    simpa [h_real] using ofReal_div_norm_eq_of_sign h_sign
+  have h_prod : ∏ τ : InfinitePlace E, ((s τ : ℤ) : ℂ) = -1 := by
+    have h_units : ∏ τ : InfinitePlace E, s τ = -1 := by simp [s]
+    simpa using congrArg (fun u : ℤˣ ↦ ((u : ℤ) : ℂ)) h_units
+  have h_principal : (υ.val (finIdeleIncl (principalIdele aE)) : ℂ) = -1 := by
+    have h_snd : ((aE.map (toAdele (E := E)) : (𝔸 E)ˣ) : 𝔸 E).2 = (principalIdele aE).val := rfl
+    have h := upsilon_eq_prod_mul_of_v_eq (x := aE.map (toAdele (E := E))) (principalIdele aE)
+      fun w ↦ by rw [h_snd]
+    have h_fst (τ : InfinitePlace E) :
+        ((aE.map (toAdele (E := E)) : (𝔸 E)ˣ) : 𝔸 E).1 τ = Φ τ (aE : E) := rfl
+    simp only [h_fst, upsilon_toAdele, Circle.coe_one, h_phase, h_prod] at h
+    linear_combination h
+  have h_norm : υ.val (finIdeleIncl y) * υ.val (finIdeleIncl (star y)) = 1 := by
+    rw [show finIdeleIncl (star y) = star (finIdeleIncl y) from
+      Units.ext (Prod.ext (star_one _).symm rfl), υ_star, mul_inv_cancel]
   have h_value : (υ.val (finIdeleIncl t) : ℂ) = -1 := by
-    rw [upsilon_eq_quadraticIdeleChar ht_star, ht]
+    rw [ht]
+    simp only [map_mul]
+    rw [h_norm, mul_one, h_principal]
   -- As `υ` is unramified, its value at `ϖ` is `υ.atUniformizer w`, whose square is `1`, and its
   -- value at `t` is a power of this number.
   have h_ϖ : (υ.val (locFullIdele w ϖ) : ℂ) = υ.atUniformizer w := by
