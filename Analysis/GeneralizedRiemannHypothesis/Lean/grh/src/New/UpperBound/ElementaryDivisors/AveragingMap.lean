@@ -363,7 +363,7 @@ lemma contractOtherCopies_one_mem_restrictTotalDegree {r ℓ : ℕ}
   rw [contractOtherCopies, conjFrobGenericMatrix_one]
   exact Submodule.sum_mem _ fun γ _ ↦ Submodule.smul_mem _ _ <|
     tensorDualExcept_mem_restrictTotalDegree l j fun _ hν ↦
-      T.degree_le_of_coeff_substitutionOperator hν j
+      (T.degree_le_of_coeff_substitutionOperator hν j).trans (by gcongr; lia)
 
 /-- Weight and defect in one copy. Let `T` be a Frobenius cycle (`P = T.P`, `w = T.sqrtPrime`,
 `w ^ 2 = p`) from a local ring `W` to a domain

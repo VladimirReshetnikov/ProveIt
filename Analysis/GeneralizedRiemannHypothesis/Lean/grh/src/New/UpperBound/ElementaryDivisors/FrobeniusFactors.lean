@@ -304,26 +304,26 @@ lemma _root_.New.symPowMatrix_mem (G : ℝ → AddSubgroup R) [IsRealFiltration 
   change (linSubst M (monomial γ.val 1)).coeff β.val ∈ G (weight y β.val)
   simpa [weight_eq_sum] using h_monomial β.val
 
-/-- Filtration levels add up along a product. Suppose that for `d < m` each entry `(b, c)` of `A d`
-lies in `G (α (d + 1) b - α d c - u)` for the filtration `G`, and that `α 0 b ≤ u` for all `b`. Then
-each entry of row `b` of `A (m - 1) * ⋯ * A 0` lies in `G (α m b - (m + 1) * u)`. -/
+/-- Along a matrix product the intermediate potentials cancel. Only the final row, the initial
+column, and one loss `u` per matrix factor contribute to the level. -/
 lemma _root_.New.reverse_prod_map_range_mem (G : ℝ → AddSubgroup R) [IsRealFiltration G]
     {A : ℕ → Matrix (Fin k) (Fin k) R} {α : ℕ → Fin k → ℝ} {u : ℝ} {m : ℕ}
-    (hα_zero : ∀ b : Fin k, α 0 b ≤ u)
     (hA : ∀ d < m, ∀ b c : Fin k, A d b c ∈ G (α (d + 1) b - α d c - u)) (b c : Fin k) :
-    ((range m).map A).reverse.prod b c ∈ G (α m b - (m + 1) * u) := by
+    ((range m).map A).reverse.prod b c ∈ G (α m b - α 0 c - m * u) := by
   induction m generalizing b with
   | zero =>
     simp only [range_zero, List.map_nil, List.reverse_nil, List.prod_nil, Matrix.one_apply]
-    split_ifs
-    exacts [antitone (by simpa using hα_zero b) (one_mem_graded G), zero_mem _]
+    split_ifs with h
+    · subst c; simpa using one_mem_graded G
+    · exact zero_mem _
   | succ m ih =>
     simp only [range_succ, List.map_append, List.reverse_append, List.prod_append,
       List.map_singleton, List.reverse_singleton, List.prod_singleton, Matrix.mul_apply]
     refine sum_mem fun y _ ↦ ?_
-    rw [show α (m + 1) b - ((m + 1 : ℕ) + 1) * u =
-      α (m + 1) b - α m y - u + (α m y - (m + 1) * u) by grind]
-    exact mul_mem_graded (hA m m.lt_succ_self b y) (ih (fun d hd ↦ hA d (lt_succ_of_lt hd)) y)
+    convert! mul_mem_graded (hA m m.lt_succ_self b y) (ih (fun d hd ↦ hA d (lt_succ_of_lt hd)) y)
+      using 2
+    push_cast
+    ring
 
 omit [NeZero N] in
 /-- Let the entries of row `b` of the `k × k` matrix `M` have level `x b - v` in the filtration `G`
@@ -347,30 +347,30 @@ for odd `s`. The matrix `T.substitutionOperator r ℓ n ψ` is the Kronecker pro
 transposed adjugate for odd `s`), with `m = ℓ + 1` or `ℓ` as `(b, s)` is deep or not. Its rows are
 indexed by families `β` of exponent vectors `β s` of degree `n`, and `exponentOf β` sends `(b, s)`
 to `β s b`. Let `G` be a filtration of `R` (an element of `G t` has level `t`), `u ≥ 0`, and
-`α s d` real vectors of sum zero (potentials) with `|α s 0 b| ≤ u`. Let entry `(b, c)` of `ψ s d`
+`α s d` real vectors of sum zero (potentials) with `|α s 0 b| ≤ v`. Let entry `(b, c)` of `ψ s d`
 have level `α s (d + 1) b - α s d c - u` for `d ≤ ℓ`, and let `x (b, s) = ± α s m b`, with `+` for
-even `s`. Then row `β` has level `∑ b s, β s b * x (b, s) - N n k (ℓ + 2) u`. -/
+even `s`. Then row `β` has level `∑ b s, β s b * x (b, s) - N n k ((ℓ + 1) u + v)`. -/
 lemma substitutionOperator_mem (G : ℝ → AddSubgroup R) [IsRealFiltration G]
-    (α : ZMod N → ℕ → Fin k → ℝ) (x : Fin k × ZMod N → ℝ) (u : ℝ) {β γ : Exponents N k n}
-    (hα_zero : ∀ (s : ZMod N) (b : Fin k), |α s 0 b| ≤ u)
+    (α : ZMod N → ℕ → Fin k → ℝ) (x : Fin k × ZMod N → ℝ) (u v : ℝ) {β γ : Exponents N k n}
+    (hα_zero : ∀ (s : ZMod N) (b : Fin k), |α s 0 b| ≤ v)
     (hα_sum : ∀ (s : ZMod N) (d : ℕ), ∑ b : Fin k, α s d b = 0)
     (hx : ∀ (b : Fin k) (s : ZMod N),
       x (b, s) = (if T.isEven s then 1 else -1) * α s (ℓ + T.deepIndicator r (b, s)) b)
     (hψ : ∀ s : ZMod N, ∀ d ≤ ℓ, ∀ b c : Fin k, ψ s d b c ∈ G (α s (d + 1) b - α s d c - u))
     (hu : 0 ≤ u) :
     T.substitutionOperator r ℓ n ψ β γ ∈
-      G (weight x (exponentOf β) - N * n * k * (ℓ + 2) * u) := by
-  let K : ℝ := k * ((ℓ + 2) * u)
+      G (weight x (exponentOf β) - N * n * k * ((ℓ + 1) * u + v)) := by
+  let K : ℝ := k * ((ℓ + 1) * u + v)
   -- The potentials telescope along the product of `m ≤ ℓ + 1` factors.
   have h_prod (s : ZMod N) (m : ℕ) (hm : m ≤ ℓ + 1) (b c : Fin k) :
-      ((range m).map (ψ s)).reverse.prod b c ∈ G (α s m b - (ℓ + 2) * u) := by
-    have h_loss : (m + 1) * u ≤ (ℓ + 2) * u :=
-      mul_le_mul_of_nonneg_right (by exact_mod_cast succ_le_succ hm) hu
-    exact antitone (sub_le_sub_left h_loss (α s m b)) (reverse_prod_map_range_mem G
-      (fun b ↦ le_of_abs_le (hα_zero s b)) (fun d hd ↦ hψ s d (by lia)) b c)
+      ((range m).map (ψ s)).reverse.prod b c ∈ G (α s m b - ((ℓ + 1) * u + v)) := by
+    apply antitone _ (reverse_prod_map_range_mem G (fun d hd ↦ hψ s d (by lia)) b c)
+    have hm' : (m : ℝ) ≤ ℓ + 1 := by exact_mod_cast hm
+    linarith [mul_le_mul_of_nonneg_right hm' hu, le_of_abs_le (hα_zero s c)]
   have h_row (s : ZMod N) (b c : Fin k) :
     T.substitutionLetterMatrix r ℓ ψ s b c ∈ G (x (b, s) - K) := by
     rw [hx, substitutionLetterMatrix, of_apply]
+    have hv := (abs_nonneg _).trans (hα_zero s b)
     exact T.parityCofactor_mem G (by positivity) (hα_sum s _)
       (h_prod s _ (by grind [deepIndicator])) b c
   -- Pass to the symmetric powers, whose rows have degree `n`, and multiply over the letters.
@@ -378,15 +378,13 @@ lemma substitutionOperator_mem (G : ℝ → AddSubgroup R) [IsRealFiltration G]
       weight (fun b : Fin k ↦ x (b, s)) (β s).val - n * K := by
     simp [weight_eq_sum, mul_sub, ← Finset.sum_mul, ← cast_sum, ← degree_eq_sum,
       Monomials.degree_eq]
-  have h_split : weight x (exponentOf β) =
-      ∑ s : ZMod N, weight (fun b : Fin k ↦ x (b, s)) (β s).val := by
-    simp [exponentOf, weight_eq_sum, sum_prod_type_right]
-  have h_level : weight x (exponentOf β) - N * n * k * (ℓ + 2) * u =
-      ∑ s : ZMod N, weight (fun b : Fin k ↦ x (b, s) - K) (β s).val := by
-    simp [h_letter, h_split, Finset.sum_sub_distrib, K]
-    ring
-  rw [h_level, substitutionOperator, kroneckerPi, of_apply]
-  exact prod_mem_graded G _ _ fun s _ ↦ symPowMatrix_mem G (h_row s) (β s) (γ s)
+  rw [substitutionOperator, kroneckerPi, of_apply]
+  convert! prod_mem_graded G _ _ (fun s _ ↦ symPowMatrix_mem G (h_row s) (β s) (γ s)) using 2
+  simp only [h_letter, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+    ZMod.card, nsmul_eq_mul, K]
+  rw [show weight x (exponentOf β) = ∑ s : ZMod N, weight (fun b : Fin k ↦ x (b, s)) (β s).val by
+    simp [exponentOf, weight_eq_sum, sum_prod_type_right]]
+  ring
 
 /-! ### Weights of indices and the Gauss filtration -/
 
@@ -698,8 +696,9 @@ lemma substitutionOperator_conj_mem_gaussFiltration (ha : (a : ℕ) + 1 = (a' : 
       T.conjFrobGenericMatrix h s d b c ∈
         gaussFiltration (adicFiltration T.sqrtPrime) ω (α s (d + 1) b - α s d c - u) :=
     antitone (h_step s d hd b c) (T.conjFrobGenericMatrix_mem_gaussFiltration (h_small hd) b c)
-  rw [show (N * n * k * (ℓ + 2) / (2 * T.P ^ ℓ) : ℝ) = N * n * k * (ℓ + 2) * u by ring]
-  exact T.substitutionOperator_mem _ α _ u hα_zero hα_sum h_last h_factor (by positivity)
+  convert! T.substitutionOperator_mem _ α _ u u hα_zero hα_sum h_last h_factor (by positivity) using 2
+  dsimp [u]
+  ring
 
 /-- If `2 n ≤ T.q`, the defect `Δ` at the letter `i` along the root `(a, a')` of a monomial `β` of
 degree `n` in each letter (the sum of `T.defectWeight i a a'` over `exponentOf β`) satisfies
@@ -759,16 +758,13 @@ lemma abs_defect_sub_copyWeight_le (ha : (a : ℕ) + 1 = (a' : ℕ)) (i : ZMod N
         exacts [NeZero.pos N, a.pos, Nat.le_add_left 2 ℓ]
       _ ≤ T.q := hn_le.trans (Nat.pow_le_pow_right (pow_pos T.prime.pos T.frobExp) hℓ_le)
   have h_bound {ε : ℝ} (hε : |ε| ≤ 2⁻¹) : ε * (E - D) ≤ c + 2⁻¹ := by
-    have h_defect :
-        weight ((ε * (1 - 1 / T.q)) • T.defectWeight (i + ℓ) a a') (exponentOf β) = ε * E := by
-      simp [E, hΔ, weight_eq_sum, Finset.mul_sum, mul_left_comm, mul_assoc]
-    have h_weight : weight (ε • T.entryWeight ℓ a a' i) ν = ε * D := by
-      simp [hD, ← T.weight_entryWeight, weight_eq_sum, Finset.mul_sum, mul_left_comm]
-    have h_dvd : T.sqrtPrime ^ ⌈ε * E - L - ε * D⌉₊ ∣
-        (T.substitutionOperator a' ℓ n (T.conjFrobGenericMatrix h) β γ).coeff ν := by
-      rw [← h_defect, ← h_weight]
-      exact mem_gaussFiltration_adicFiltration_iff.1
-        (T.substitutionOperator_conj_mem_gaussFiltration ha i hℓ_le h hε β γ) ν
+    have scale {ι : Type} [Fintype ι] (w : ι → ℝ) (e : ι →₀ ℕ) (t : ℝ) :
+        weight (t • w) e = t * weight w e := by
+      simp [weight_eq_sum, Finset.mul_sum, mul_left_comm]
+    have h_dvd := mem_gaussFiltration_adicFiltration_iff.1
+      (T.substitutionOperator_conj_mem_gaussFiltration ha i hℓ_le h hε β γ) ν
+    rw [scale, scale, T.weight_entryWeight, mul_assoc ε (1 - 1 / T.q)] at h_dvd
+    change T.sqrtPrime ^ ⌈ε * ((1 - 1 / T.q) * Δ) - L - ε * D⌉₊ ∣ _ at h_dvd
     by_contra! h_large
     exact h_coeff ((pow_dvd_pow _ (lt_ceil.2 (by linarith)).le).trans h_dvd)
   have h_pos : 2⁻¹ * (E - D) ≤ c + 2⁻¹ := h_bound (by norm_num)
@@ -789,11 +785,11 @@ Kronecker product over `s` of `n`-th symmetric powers of products (transposed ad
 for odd `s`) of these for `d < ℓ + 1` or `d < ℓ`, as the side of `r` on which the row lies and the
 parity of `s` decide. Its rows and columns `β`, `γ` are families of exponent vectors of degree `n`,
 one for each letter. A monomial `ν` that occurs in an entry has degree at most
-`N n k (ℓ + 2) P ^ ℓ` in the variables of each copy `j`. -/
+`N n k (ℓ + 1) P ^ ℓ` in the variables of each copy `j`. -/
 lemma degree_le_of_coeff_substitutionOperator {β γ : Exponents N k n}
     {ν : ZMod N × Fin k × Fin k →₀ ℕ}
     (hν : (T.substitutionOperator r ℓ n T.frobGenericMatrix β γ).coeff ν ≠ 0) (j : ZMod N) :
-    degree (ν.curry j) ≤ N * n * k * (ℓ + 2) * T.P ^ ℓ := by
+    degree (ν.curry j) ≤ N * n * k * (ℓ + 1) * T.P ^ ℓ := by
   -- Give the variables of the copy `j` weight `-1`. Level `-t` of the Gauss filtration over
   -- `adicFiltration 0` consists of the polynomials of degree at most `t` in the copy `j`.
   let ω (v : ZMod N × Fin k × Fin k) : ℝ := if v.1 = j then -1 else 0
@@ -802,19 +798,14 @@ lemma degree_le_of_coeff_substitutionOperator {β γ : Exponents N k n}
   have h_entry (s : ZMod N) (d : ℕ) (hd : d ≤ ℓ) (b c : Fin k) : T.frobGenericMatrix s d b c ∈
       gaussFiltration (adicFiltration (0 : O)) ω (0 - 0 - T.P ^ ℓ) := by
     refine antitone ?_ (pow_mem_graded _ X_mem_gaussFiltration)
-    calc (0 - 0 - T.P ^ ℓ : ℝ) ≤ T.P ^ d • (-1 : ℝ) := by
-          simpa using pow_le_pow_right₀ T.one_lt_P.le hd
-      _ ≤ T.P ^ d • ω (s - d, b, c) := by
-          gcongr
-          grind
+    calc (0 - 0 - T.P ^ ℓ : ℝ) ≤ T.P ^ d • (-1 : ℝ) := by simpa using pow_le_pow_right₀ T.one_lt_P.le hd
+      _ ≤ T.P ^ d • ω (s - d, b, c) := by gcongr; grind
   -- All potentials are `0`, and each factor loses `P ^ ℓ`.
-  have h_mem : T.substitutionOperator r ℓ n T.frobGenericMatrix β γ ∈
-      gaussFiltration (adicFiltration 0) ω
-        (weight 0 (exponentOf β) - N * n * k * (ℓ + 2) * T.P ^ ℓ) :=
-    T.substitutionOperator_mem _ (α := 0) (x := 0) (u := T.P ^ ℓ) (hα_zero := by simp)
-      (hα_sum := by simp) (hx := by simp) (hψ := h_entry) (hu := by positivity)
+  have h_mem := T.substitutionOperator_mem (gaussFiltration (adicFiltration (0 : O)) ω)
+    (r := r) (α := 0) (x := 0) (u := T.P ^ ℓ) (v := 0) (β := β) (γ := γ) (hα_zero := by simp)
+    (hα_sum := by simp) (hx := by simp) (hψ := h_entry) (hu := by positivity)
   rify
-  simpa [h_weight, weight_eq_sum 0] using le_weight_of_mem_gaussFiltration_zero h_mem hν
+  simpa [h_weight, weight_eq_sum 0, mul_assoc] using le_weight_of_mem_gaussFiltration_zero h_mem hν
 
 end New.FrobeniusCycle
 
