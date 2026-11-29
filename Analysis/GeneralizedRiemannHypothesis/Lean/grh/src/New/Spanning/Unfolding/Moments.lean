@@ -878,37 +878,30 @@ lemma sum_sq_norm_integral_extendedBesselChar_conjugate_le {T : Finset (FinPlace
     unitaryLevel hInt.integers 1 (S.latticeMiddle (LocProd T)).splitGram
   let a (z : (S.latticeMiddle (LocProd T)).G) : ℂ := ∫ y in K,
     extendedBesselChar F.levelUnit (y * z * y⁻¹) ∂F.groupMeasure
-  -- `a` is constant on the cosets `C s = σ(s) K(M)`: `K` normalises `K(M)`, and `χ_M` is right
-  -- invariant under `K(M)`.
-  let C (s : ι) : Set (U (S.latticeMiddle (LocProd T)).splitGram) :=
-    ((S.toPlaces T (σ s))⁻¹ * ·) ⁻¹' F.congruenceSubgroup
-  have hC_meas (s : ι) : MeasurableSet (C s) := measurable_const_mul _ measurableSet_unitaryLevel
-  have ha_const (s : ι) : ∀ z ∈ C s, a z = a (S.toPlaces T (σ s)) := fun z hz ↦
+  have ha (x : (S.latticeMiddle (LocProd T)).G) {z} (hz : z ∈ F.congruenceSubgroup) :
+      a (x * z) = a x :=
     setIntegral_congr_fun measurableSet_unitaryLevel fun y hy ↦ by
-      simpa using extendedBesselChar_mul_of_mem_unitaryLevel (y := y * S.toPlaces T (σ s) * y⁻¹)
+      simpa [mul_assoc] using extendedBesselChar_mul_of_mem_unitaryLevel (y := y * x * y⁻¹)
         (conj_mem_unitaryLevel hy hz)
-  -- The cosets are disjoint, since the `σ s` have different reductions.
-  have hC_disj : Pairwise (Function.onFun Disjoint C) := by
-    intro s t hst
-    refine Set.disjoint_left.mpr fun z hs ht ↦ hst <| hσ <| ?_
-    simpa [← hF.reduction_eq_iff, eq_comm] using div_mem hs.out ht.out
-  -- The integral of `|a|²` over these cosets is at most `massIntegral K = ∫ |a|²`; bound this by
+  have h_disjoint (i j : ι) : ∀ z ∈ F.congruenceSubgroup, ∀ z' ∈ F.congruenceSubgroup,
+      S.toPlaces T (σ i) * z = S.toPlaces T (σ j) * z' → i = j := fun z hz z' hz' h ↦
+    hσ <| (hF.reduction_eq_iff _ _).2 <| by
+      rw [eq_mul_inv_iff_mul_eq.2 h.symm]
+      simpa [mul_assoc] using F.congruenceSubgroup.mul_mem hz (F.congruenceSubgroup.inv_mem hz')
+  -- The integral of `|a|²` over the disjoint translates is at most `massIntegral K`. Bound this by
   -- `IsLargeLatticeData.massIntegral_le_main_add_error` with `Q = 2`, and by
   -- `2⁻¹ ^ n ≤ groupMeasure(K)`.
   have h_lintegral :
       (∑ s : ι, ‖a (S.toPlaces T (σ s))‖ₑ ^ 2) * F.groupMeasure F.congruenceSubgroup ≤
         2 * F.groupMeasure K ^ 2 * F.groupMeasure F.congruenceSubgroup := by
-    have h_coset (s : ι) : ∫⁻ z in C s, ‖a z‖ₑ ^ 2 ∂F.groupMeasure =
-        ‖a (S.toPlaces T (σ s))‖ₑ ^ 2 * F.groupMeasure F.congruenceSubgroup := by
-      rw [setLIntegral_congr_fun (hC_meas s) fun z hz ↦ by rw [ha_const s z hz]]
-      simp [C]
     have h_rank : 𝔰.n + 2 * 10 ^ 9 * 𝔰.n ^ 4 ≤ 𝔰.k := by
       grind [S.pow_chain, Nat.le_self_pow (n := 4) (by norm_num) 𝔰.n]
     calc (∑ s : ι, ‖a (S.toPlaces T (σ s))‖ₑ ^ 2) * F.groupMeasure F.congruenceSubgroup
-        = ∑' s : ι, ∫⁻ z in C s, ‖a z‖ₑ ^ 2 ∂F.groupMeasure := by
-          simp only [h_coset, sum_mul, tsum_fintype]
-      _ = ∫⁻ z in ⋃ s, C s, ‖a z‖ₑ ^ 2 ∂F.groupMeasure := (lintegral_iUnion hC_meas hC_disj _).symm
-      _ ≤ F.massIntegral K := setLIntegral_le_lintegral ..
+        ≤ F.massIntegral K := by
+          simpa only [tsum_fintype, one_mul, PlaceData.massIntegral, a] using
+            (tsum_mul_measure_le_lintegral F.groupMeasure (B := F.congruenceSubgroup)
+            (f := fun x ↦ ‖a x‖ₑ ^ 2) measurableSet_unitaryLevel h_disjoint (c := 1) (by simp)
+            (fun x z hz ↦ by simp [ha x hz]))
       _ ≤ F.groupMeasure K * F.groupMeasure F.congruenceSubgroup * (F.groupMeasure K + 2⁻¹ ^ 𝔰.n) :=
           hF.massIntegral_le_main_add_error ⟨_, unitaryLevel_le_unitaryLevel_one, le_rfl⟩ le_rfl
             IsLargeLatticeData.modulus_le_half h_rank

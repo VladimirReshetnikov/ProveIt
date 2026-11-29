@@ -195,7 +195,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/Unfolding/TermStructure` (526): The structure of a term
 - `New/Spanning/Unfolding/SquareExpansion` (474): The expansion of the squares and the second moment near the Bessel subgroup
 - `New/Spanning/Unfolding/MomentBounds` (376): The second moment over the whole group
-- `New/Spanning/Unfolding/Moments` (725): The second moments of the operators `P* s P`, and good forms
+- `New/Spanning/Unfolding/Moments` (721): The second moments of the operators `P* s P`, and good forms
 - `New/Spanning/Unfolding/PoincareSeries` (633): Poincaré series of fitting spaces, unfolding, Petersson products and source form coordinates
 - `New/Spanning/Unfolding/BesselFormula` (249): The Bessel function as an integral over `R(F_∞)`
 - `New/Spanning/Unfolding/FrameMass` (175): Masses of spheres and of frames
@@ -511,7 +511,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Adelic/TraceFormula/CoprimeFactors` (364): Coprime factors
 - `Lib/Adelic/TraceFormula/LevelCut` (244): Passage to the stabiliser of a line at an auxiliary place
 - `Lib/Adelic/TraceFormula/ChangingSigns` (279): Types of frames with a similitude, and the permutation of orbits that changes signs
-- `Lib/Adelic/TraceFormula/KernelBound` (242): The sum of a majorant over the rational points
+- `Lib/Adelic/TraceFormula/KernelBound` (225): The sum of a majorant over the rational points
 - `Lib/Adelic/TraceFormula/Convergence` (322): Convergence of the geometric side
 - `Lib/Adelic/TraceFormula/ReduciblePolynomials` (160): The geometric side, polynomial by polynomial
 - `Lib/Adelic/TraceFormula/OrbitalUnfolding` (429): Kernels of levels as forms, and unfolding of orbital integrals
@@ -911,7 +911,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/General/Measure/FibreMeasure` (149): Measures below a fibre measure
 - `Lib/General/Measure/IdempotentKernel` (121): Fubini and convolution lemmas; idempotent kernels
 - `Lib/General/Measure/HaarNormalisation` (126): Uniqueness of Haar measure, integrals over subgroups and Gaussian normalisation of volumes
-- `Lib/General/Measure/IntegralOperators` (313): Product measures, layer cake bounds, cocompact subgroups and L² bounds of integral operators
+- `Lib/General/Measure/IntegralOperators` (331): Product measures, layer cake bounds, cocompact subgroups and L² bounds of integral operators
 - `Lib/General/Measure/HaarModulus` (275): Pushforward of Haar measures, the modulus of GL_n and the generalised index
 - `Lib/General/Measure/QuadricDisintegration` (408): Measures on hermitian quadrics: existence and uniqueness of disintegrations
 
