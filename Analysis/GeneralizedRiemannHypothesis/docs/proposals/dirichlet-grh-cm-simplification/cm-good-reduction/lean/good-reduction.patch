@@ -1,0 +1,588 @@
+--- a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/CM/GoodReduction.lean
++++ b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/CM/GoodReduction.lean
+@@ -18,12 +18,7 @@
+ * `New.QuadField.exists_cmLattice_latticeModule_eq_scaledIdeal`: every `𝔞` has a multiple `u 𝔞` that
+   is the lattice of a datum.
+ * `New.QuadField.area_eq_of_eq_scaledIdeal`: the covolume of `u 𝔞` is `|u|² N(𝔞) √d / 2`.
+-* `PeriodPair.IsOrderTwo.scaledDisc_sum_prod`, `PeriodPair.IsOrderTwo.scaledDisc_mul_of_isogeny`:
+-  identities for the discriminants `s(u)` of a lattice scaled to `℘''(u) = 2` at the points `u` of
+-  order two.
+-* `New.CMLattice.norm_scaledDisc_le_one`, `New.CMLattice.prod_scaledDisc_t`: for a family of data,
+-  one in each ideal class, the numbers `s(u)` are integral, and those at the points `t` have the
+-  product `±1`.
++* The half-ideal class acts on squared translated abscissas by a degree-two Landen relation.
+ * `New.CMLattice.norm_disc_eq_one`: the discriminant `a₁⁴ - 64` of a CM lattice is a unit at every
+   prime.
+ 
+@@ -41,8 +36,8 @@
+ Known result: Siegel units. For a torsion point `u`, the twelfth power of Klein's form at `u` times
+ the discriminant is an algebraic integer, and a unit if two different primes of `K` divide the
+ annihilator of `u`. The file proves the case of the point `t`, whose annihilator is `(2)`; there the
+-number is the discriminant `a₁⁴ - 64`. Source: Kubert, Lang, Modular Units. Up to sign the numbers
+-`s(u)` are the 24-th powers of Weber's functions. Source: Birch, Weber's class invariants, 1969.
++number is the discriminant `a₁⁴ - 64`. Source: Kubert, Lang, Modular Units. The auxiliary Weber values used here are, up to sign,
++24-th powers of Weber functions. Source: Birch, Weber's class invariants, 1969.
+ -/
+ 
+ noncomputable section
+@@ -299,7 +294,7 @@
+ /-!
+ ## Good reduction of the CM curve
+ 
+-For a point `u` of order two, `s(u)` is the discriminant of the lattice scaled to `℘''(u) = 2`. Here
++Here
+ `t` is the point `C.t` of a datum `C`, and `ω = (1 + √-d) / 2` is `quadGen d`.
+ -/
+ 
+@@ -318,10 +313,6 @@
+   /-- Twice the point is the origin. -/
+   add_self_mem : u + u ∈ L.lattice
+ 
+-/-- The number `s(u) = 288 ℘(u)² / ℘''(u) - 64`. For a point `u` of order two it is the
+-discriminant of the lattice after the scaling that makes `℘''(u) = 2`. -/
+-noncomputable def scaledDisc (L : PeriodPair) (u : ℂ) : ℂ := 288 * ℘[L] u ^ 2 / deriv ℘'[L] u - 64
+-
+ /-- Off the lattice, `℘''(u)` is six times the sum of `(l - u)⁻⁴` over the lattice. -/
+ lemma deriv_derivWeierstrassP_eq_sumInvPow (hu : u ∉ L.lattice) :
+     deriv ℘'[L] u = 6 * L.sumInvPow u 4 := by
+@@ -329,74 +320,6 @@
+ 
+ lemma weierstrassP_congr (h_sub : u₁ - u₂ ∈ L.lattice) : ℘[L] u₁ = ℘[L] u₂ := by
+   simpa only [add_sub_cancel] using L.weierstrassP_add_coe u₂ ⟨u₁ - u₂, h_sub⟩
+-
+-lemma scaledDisc_congr (hu₁ : u₁ ∉ L.lattice) (h_sub : u₁ - u₂ ∈ L.lattice) :
+-    L.scaledDisc u₁ = L.scaledDisc u₂ := by
+-  have hu₂ : u₂ ∉ L.lattice := fun h ↦ hu₁ (by simpa using add_mem h_sub h)
+-  simp [scaledDisc, deriv_derivWeierstrassP, hu₁, hu₂, weierstrassP_congr h_sub]
+-
+-lemma IsOrderTwo.weierstrassP_cubic_eq_zero (hu : L.IsOrderTwo u) :
+-    4 * ℘[L] u ^ 3 - L.g₂ * ℘[L] u - L.g₃ = 0 := by
+-  rw [← L.derivWeierstrassP_sq u hu.notMem,
+-    (derivWeierstrassP_eq_zero_iff L hu.notMem).2 hu.add_self_mem, zero_pow two_ne_zero]
+-
+-/-- If `u₁`, `u₂`, `u₃` are points of order two whose sum is a period, then `℘(u₁) ≠ ℘(u₂)`. -/
+-lemma IsOrderTwo.weierstrassP_ne (h₁ : L.IsOrderTwo u₁) (h₂ : L.IsOrderTwo u₂)
+-    (h₃ : L.IsOrderTwo u₃) (h_sum : u₁ + u₂ + u₃ ∈ L.lattice) : ℘[L] u₁ ≠ ℘[L] u₂ := by
+-  intro h_eq
+-  have h_add : u₁ + u₂ ∉ L.lattice := fun h ↦ h₃.notMem (by simpa using sub_mem h_sum h)
+-  have h_sub : u₁ - u₂ ∉ L.lattice := fun h ↦ h_add (by simpa using add_mem h h₂.add_self_mem)
+-  have h_sigma : L.σ (u₁ + u₂) * L.σ (u₁ - u₂) = 0 := by
+-    simp [sigma_add_mul_sigma_sub h₁.notMem h₂.notMem, h_eq]
+-  simp [sigma_eq_zero_iff, h_add, h_sub] at h_sigma
+-
+-/-- Let `u₁`, `u₂`, `u₃` be points of order two of `ℂ / L` whose sum is a period, with
+-`eᵢ = ℘(uᵢ)`. The `eᵢ` are the three roots of the cubic `4 X³ - g₂ X - g₃`, so their sum is `0`
+-and `℘''(u₁) = 2 (e₁ - e₂) (e₁ - e₃)`. -/
+-lemma IsOrderTwo.sum_eq_zero_and_deriv_derivWeierstrassP_eq (h₁ : L.IsOrderTwo u₁)
+-    (h₂ : L.IsOrderTwo u₂) (h₃ : L.IsOrderTwo u₃) (h_sum : u₁ + u₂ + u₃ ∈ L.lattice) :
+-    ℘[L] u₁ + ℘[L] u₂ + ℘[L] u₃ = 0 ∧
+-    deriv ℘'[L] u₁ = 2 * (℘[L] u₁ - ℘[L] u₂) * (℘[L] u₁ - ℘[L] u₃) := by
+-  have h₁₂ : ℘[L] u₁ ≠ ℘[L] u₂ := h₁.weierstrassP_ne h₂ h₃ h_sum
+-  have h₁₃ : ℘[L] u₁ ≠ ℘[L] u₃ := h₁.weierstrassP_ne h₃ h₂ (by rwa [add_right_comm])
+-  have h₂₃ : ℘[L] u₂ ≠ ℘[L] u₃ := h₂.weierstrassP_ne h₃ h₁ (by rwa [add_rotate] at h_sum)
+-  have hg₂ {v : ℂ} (hv : L.IsOrderTwo v) (h_ne : ℘[L] u₁ ≠ ℘[L] v) :
+-      L.g₂ = 4 * (℘[L] u₁ ^ 2 + ℘[L] u₁ * ℘[L] v + ℘[L] v ^ 2) :=
+-    mul_left_cancel₀ (sub_ne_zero.2 h_ne)
+-      (by linear_combination hv.weierstrassP_cubic_eq_zero - h₁.weierstrassP_cubic_eq_zero)
+-  have h_zero : ℘[L] u₁ + ℘[L] u₂ + ℘[L] u₃ = 0 :=
+-    mul_left_cancel₀ (sub_ne_zero.2 h₂₃) (by linear_combination (hg₂ h₃ h₁₃ - hg₂ h₂ h₁₂) / 4)
+-  refine ⟨h_zero, ?_⟩
+-  rw [deriv_derivWeierstrassP _ h₁.notMem, hg₂ h₂ h₁₂]
+-  linear_combination (2 * ℘[L] u₁ - 2 * ℘[L] u₂) * h_zero
+-
+-/-- Let `u₁`, `u₂`, `u₃` be points of order two whose sum is a period, with `eᵢ = ℘(uᵢ)`. With
+-`δ₁ = e₂ - e₃`, `δ₂ = e₃ - e₁`, `δ₃ = e₁ - e₂` we have `s(u₁) = -16 δ₁² / (δ₂ δ₃)`, where `s` is
+-`scaledDisc`. -/
+-lemma IsOrderTwo.scaledDisc_eq (h₁ : L.IsOrderTwo u₁) (h₂ : L.IsOrderTwo u₂)
+-    (h₃ : L.IsOrderTwo u₃) (h_sum : u₁ + u₂ + u₃ ∈ L.lattice) :
+-    L.scaledDisc u₁ =
+-      -16 * (℘[L] u₂ - ℘[L] u₃) ^ 2 / ((℘[L] u₃ - ℘[L] u₁) * (℘[L] u₁ - ℘[L] u₂)) := by
+-  obtain ⟨h_zero, h_deriv⟩ := h₁.sum_eq_zero_and_deriv_derivWeierstrassP_eq h₂ h₃ h_sum
+-  have h₃₁ : ℘[L] u₃ ≠ ℘[L] u₁ := h₃.weierstrassP_ne h₁ h₂ (by rwa [add_rotate])
+-  have h₁₂ : ℘[L] u₁ ≠ ℘[L] u₂ := h₁.weierstrassP_ne h₂ h₃ h_sum
+-  rw [scaledDisc, h_deriv]
+-  grind
+-
+-/-- For three points `uᵢ` of order two of `ℂ / L` whose sum is a period, the numbers `s(uᵢ)` (see
+-`scaledDisc`) have the sum `-48` and the product `-2¹²`. -/
+-lemma IsOrderTwo.scaledDisc_sum_prod (h₁ : L.IsOrderTwo u₁) (h₂ : L.IsOrderTwo u₂)
+-    (h₃ : L.IsOrderTwo u₃) (h_sum : u₁ + u₂ + u₃ ∈ L.lattice) :
+-    L.scaledDisc u₁ + L.scaledDisc u₂ + L.scaledDisc u₃ = -48 ∧
+-    L.scaledDisc u₁ * L.scaledDisc u₂ * L.scaledDisc u₃ = -2 ^ 12 := by
+-  have h_sum₂ : u₂ + u₃ + u₁ ∈ L.lattice := by rwa [add_rotate] at h_sum
+-  have h_sum₃ : u₃ + u₁ + u₂ ∈ L.lattice := by rwa [add_rotate] at h_sum₂
+-  have h₂₃ : ℘[L] u₂ ≠ ℘[L] u₃ := h₂.weierstrassP_ne h₃ h₁ h_sum₂
+-  have h₃₁ : ℘[L] u₃ ≠ ℘[L] u₁ := h₃.weierstrassP_ne h₁ h₂ h_sum₃
+-  have h₁₂ : ℘[L] u₁ ≠ ℘[L] u₂ := h₁.weierstrassP_ne h₂ h₃ h_sum
+-  rw [h₁.scaledDisc_eq h₂ h₃ h_sum, h₂.scaledDisc_eq h₃ h₁ h_sum₂, h₃.scaledDisc_eq h₁ h₂ h_sum₃]
+-  -- The sum is `-48` as the differences `δᵢ` of the `℘(uⱼ)` satisfy `δ₁³ + δ₂³ + δ₃³ = 3 δ₁ δ₂ δ₃`.
+-  exact ⟨by field, by field⟩
+ 
+ /-- If `c⁻¹ L'` is the union of the cosets `L - u` and `L`, with `u ∉ L`, then the sum
+ `L'.sumInvPow (c y) 4` of `(l - c y)⁻⁴` over `l ∈ L'` is `c⁻⁴` times the total of the sums of
+@@ -444,112 +367,98 @@
+   rw [g₂, g₂, h_split, deriv_derivWeierstrassP_eq_sumInvPow hu]
+   ring
+ 
+-/-- Let `u₁, u₂, u₃` be points of order two modulo `L` whose sum is a period, and let `c ≠ 0` be
+-such that `L' = c (L + ℤ u₁)`, that is, `c x ∈ L'` if and only if `x + u₁` or `x` lies in `L`. Write
+-`s(u) = 288 ℘(u)² / ℘''(u) - 64` (`scaledDisc`), computed with the ℘-function of the lattice in
+-question. Then `s(u₁)` for `L` and `s(c u₂)` for `L'` have the product `2¹²`. -/
+-lemma IsOrderTwo.scaledDisc_mul_of_isogeny {L L' : PeriodPair} {u₁ u₂ u₃ : ℂ}
+-    (h₁ : L.IsOrderTwo u₁) (h₂ : L.IsOrderTwo u₂)
+-    (h₃ : L.IsOrderTwo u₃) (h_sum : u₁ + u₂ + u₃ ∈ L.lattice) {c : ℂ} (hc : c ≠ 0)
+-    (hL' : ∀ x : ℂ, c * x ∈ L'.lattice ↔ x + u₁ ∈ L.lattice ∨ x ∈ L.lattice) :
+-    L.scaledDisc u₁ * L'.scaledDisc (c * u₂) = 2 ^ 12 := by
+-  have h_sum₂ : u₂ + u₃ + u₁ ∈ L.lattice := by rwa [add_rotate] at h_sum
+-  have h_sum₃ : u₃ + u₁ + u₂ ∈ L.lattice := by rwa [add_rotate] at h_sum₂
+-  have h₁₂ : u₁ + u₂ - u₃ ∈ L.lattice := by
+-    simpa only [add_sub_add_right_eq_sub] using sub_mem h_sum h₃.add_self_mem
+-  have h₁₂' : u₁ + u₂ ∉ L.lattice := fun h ↦
+-    h₃.notMem (by simpa only [add_sub_cancel_left] using sub_mem h_sum h)
+-  have h₂' : c * u₂ ∉ L'.lattice := by simp [hL', add_comm u₂, h₁₂', h₂.notMem]
+-  obtain ⟨h_zero, h_deriv₁⟩ := h₁.sum_eq_zero_and_deriv_derivWeierstrassP_eq h₂ h₃ h_sum
+-  have h_deriv₂ : deriv ℘'[L] u₂ = 2 * (℘[L] u₂ - ℘[L] u₃) * (℘[L] u₂ - ℘[L] u₁) :=
+-    (h₂.sum_eq_zero_and_deriv_derivWeierstrassP_eq h₃ h₁ h_sum₂).2
+-  have h_deriv₃ : deriv ℘'[L] u₃ = 2 * (℘[L] u₃ - ℘[L] u₁) * (℘[L] u₃ - ℘[L] u₂) :=
+-    (h₃.sum_eq_zero_and_deriv_derivWeierstrassP_eq h₁ h₂ h_sum₃).2
+-  have h_root₃ : ℘[L] u₃ = -(℘[L] u₁ + ℘[L] u₂) := eq_neg_of_add_eq_zero_right h_zero
+-  have hδ₁ : ℘[L] u₂ - ℘[L] u₃ ≠ 0 := sub_ne_zero.2 (h₂.weierstrassP_ne h₃ h₁ h_sum₂)
+-  have hδ₂ : ℘[L] u₃ - ℘[L] u₁ ≠ 0 := sub_ne_zero.2 (h₃.weierstrassP_ne h₁ h₂ h_sum₃)
+-  have hδ₃ : ℘[L] u₁ - ℘[L] u₂ ≠ 0 := sub_ne_zero.2 (h₁.weierstrassP_ne h₂ h₃ h_sum)
+-  -- For `L'` the second derivative of `℘` at `c u₂` is `c⁻⁴ (℘''(u₃) + ℘''(u₂))`.
+-  have h_deriv' : deriv ℘'[L'] (c * u₂) = 2 * (℘[L] u₂ - ℘[L] u₃) ^ 2 / c ^ 4 := by
+-    have h_deriv₁₂ : deriv ℘'[L] (u₁ + u₂) = deriv ℘'[L] u₃ := by
+-      rw [deriv_derivWeierstrassP _ h₁₂', deriv_derivWeierstrassP _ h₃.notMem,
+-        weierstrassP_congr h₁₂]
+-    rw [deriv_derivWeierstrassP_of_two_cosets hc h₁.notMem hL' h₂' h₁₂' h₂.notMem, h_deriv₁₂,
+-      h_deriv₂, h_deriv₃]
+-    ring
+-  -- With `g₂(L') = c⁻⁴ (g₂(L) + 10 ℘''(u₁))` and `℘'' = 6 ℘² - g₂ / 2` for both lattices, this
+-  -- gives `℘_{L'}(c u₂)² = c⁻⁴ (2 ℘(u₁))²`.
+-  have h_sq : ℘[L'] (c * u₂) ^ 2 = (2 * ℘[L] u₁) ^ 2 / c ^ 4 := by
+-    have h_deriv_L : deriv ℘'[L] u₁ = 6 * ℘[L] u₁ ^ 2 - L.g₂ / 2 :=
+-      deriv_derivWeierstrassP L h₁.notMem
+-    have h_deriv_L' := deriv_derivWeierstrassP L' h₂'
+-    rw [h_deriv', g₂_eq_of_two_cosets hc h₁.notMem hL', h_root₃] at h_deriv_L'
+-    rw [h_root₃] at h_deriv₁
+-    linear_combination -h_deriv_L' / 6 + (h_deriv_L / 6 + 2 / 3 * h_deriv₁) / c ^ 4
+-  rw [h₁.scaledDisc_eq h₂ h₃ h_sum, scaledDisc, h_deriv', h_sq]
+-  field_simp
+-  rw [h_root₃]
+-  ring
+-
+ end PeriodPair
+ 
+ namespace New
+ 
+ open PeriodPair QuadField Submodule
+-variable {p : ℕ} [Fact p.Prime] {x y : ℂ_[p]}
+-
+-/-- The difference of two integral elements of `ℂ_[p]` is integral. -/
+-lemma norm_sub_le_one (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤ 1) : ‖x - y‖ ≤ 1 := by
+-  simpa [sub_eq_add_neg] using
+-    (IsUltrametricDist.norm_add_le_max x (-y)).trans (max_le hx (by rwa [norm_neg]))
+-
+-/-- If two elements `x, y` of `ℂ_[p]` have an integral sum and a product of norm `> 1`, then the
+-norm of that product is `‖x‖²` (the two norms are equal). -/
+-lemma norm_sq_eq_of_norm_add_le_one (h_add : ‖x + y‖ ≤ 1) (h_mul : 1 < ‖x * y‖) :
+-    ‖x‖ ^ 2 = ‖x * y‖ := by
+-  have h_eq : ‖x‖ = ‖y‖ := by
+-    by_contra h_ne
+-    rw [IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm h_ne, max_le_iff] at h_add
+-    rw [norm_mul] at h_mul
+-    exact h_mul.not_ge ((mul_le_of_le_one_left (norm_nonneg y) h_add.1).trans h_add.2)
+-  simp [h_eq, sq]
+-
+-/-- Let `s, s', s₀` be functions with values in `ℂ_[p]` on a finite group such that, for all `c`,
+-`s(c) + s'(c) + s₀(c)` and `s(c) s'(g c)` are integral and `s(g c) s₀(g c) = -s(c)`. Then `s` is
+-integral: a norm `‖s(c)‖ > 1` would be replaced by its square root at each step `c ↦ g c`, and the
+-steps return to `c`. -/
+-lemma norm_le_one_of_cycle {G : Type*} [Group G] [Finite G] (g : G) {s s' s₀ : G → ℂ_[p]}
+-    (h_sum : ∀ c : G, ‖s c + s' c + s₀ c‖ ≤ 1) (h_dual : ∀ c : G, ‖s c * s' (g * c)‖ ≤ 1)
+-    (h_step : ∀ c : G, s (g * c) * s₀ (g * c) = -s c) (c : G) : ‖s c‖ ≤ 1 := by
+-  have halve (c : G) (hc : 1 < ‖s c‖) : ‖s (g * c)‖ ^ 2 = ‖s c‖ := by
+-    have hs' : ‖s' (g * c)‖ ≤ 1 := by
+-      nlinarith [norm_mul (s c) (s' (g * c)), h_dual c, norm_nonneg (s' (g * c))]
+-    have h_add : ‖s (g * c) + s₀ (g * c)‖ ≤ 1 := by
+-      simpa [add_right_comm _ (s' _)] using norm_sub_le_one (h_sum (g * c)) hs'
+-    have h_mul : 1 < ‖s (g * c) * s₀ (g * c)‖ := by rwa [h_step, norm_neg]
+-    rw [norm_sq_eq_of_norm_add_le_one h_add h_mul, h_step, norm_neg]
+-  by_contra! hc
+-  have iterate (i : ℕ) : ‖s (g ^ i * c)‖ ^ 2 ^ i = ‖s c‖ := by
+-    induction i with
+-    | zero => simp
+-    | succ i ih =>
+-      have h_gt : 1 < ‖s (g ^ i * c)‖ :=
+-        lt_of_pow_lt_pow_left₀ (2 ^ i) (norm_nonneg _) (by rwa [one_pow, ih])
+-      rw [pow_succ' g, mul_assoc, pow_succ' 2, pow_mul, halve _ h_gt, ih]
+-  -- At `i = orderOf g` this says `‖s c‖ ^ 2 ^ i = ‖s c‖`.
+-  exact (lt_self_pow₀ hc (Nat.one_lt_two_pow (orderOf_pos g).ne')).ne'
+-    (by simpa only [pow_orderOf_eq_one, one_mul] using iterate (orderOf g))
++namespace Weber
++
++
++/-- Any point on a finite orbit of the Weber correspondence has integral coordinate. -/
++private lemma orbit_integral {K I : Type*} [NormedField K] [IsUltrametricDist K] [Finite I]
++    (f : I → I) {x : I → K} {a b : K} (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1)
++    (hx : ∀ i, x i ≠ 0) (step : ∀ i, x i / x (f i) - x (f i) = a + b / x i)
++    (i : I) : ‖x i‖ ≤ 1 := by
++  classical
++  by_contra! hi
++  obtain ⟨j, hj, hmin⟩ := Set.exists_min_image {j | 1 < ‖x j‖} (fun j ↦ ‖x j‖)
++    (Set.toFinite _) ⟨i, hi⟩
++  change 1 < ‖x j‖ at hj
++  have hdiff : ‖x j / x (f j) - x (f j)‖ ≤ 1 := by
++    rw [step]
++    exact (IsUltrametricDist.norm_add_le_max ..).trans <| max_le ha (by
++      rw [norm_div]; exact (div_le_one (norm_pos_iff.mpr (hx j))).2 (hb.trans hj.le))
++  have heq : ‖x j / x (f j)‖ = ‖x (f j)‖ := by
++    by_contra h
++    rw [sub_eq_add_neg, IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm
++      (by simpa using h), norm_neg, max_le_iff] at hdiff
++    have hprod := mul_le_mul hdiff.1 hdiff.2 (norm_nonneg _) zero_le_one
++    rw [← norm_mul, div_mul_cancel₀ _ (hx _), one_mul] at hprod
++    exact hj.not_ge hprod
++  rw [norm_div, div_eq_iff (norm_ne_zero_iff.mpr (hx _))] at heq
++  have hnext : 1 < ‖x (f j)‖ := by nlinarith [norm_nonneg (x (f j))]
++  have hle := hmin (f j) hnext
++  nlinarith [mul_pos (sub_pos.mpr hnext) (sub_pos.mpr hnext)]
++
++/-- The involution reversing an edge and inverting its endpoints bounds the second summand.
++The absolute value of every edge ratio of a periodic orbit is one. -/
++theorem norm_div_eq_one {K I : Type*} [NormedField K] [IsUltrametricDist K] [Fintype I]
++    (f : Equiv.Perm I) {x : I → K} {a b : K} (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1)
++    (hb0 : b ≠ 0) (hx : ∀ i, x i ≠ 0)
++    (step : ∀ i, x i / x (f i) - x (f i) = a + b / x i)
++    (i : I) : ‖x i / x (f i)‖ = 1 := by
++  have h₁ := orbit_integral f ha hb hx step
++  have h₂ := orbit_integral (x := fun j ↦ b / x j) f.symm ha hb
++    (fun j ↦ div_ne_zero hb0 (hx j)) (fun j ↦ by
++      have h := step (f.symm j)
++      rw [f.apply_symm_apply] at h
++      field_simp [hx, hb0] at h ⊢
++      linear_combination h)
++  have hle (j) : ‖x j‖ ≤ ‖x (f j)‖ := by
++    have h : ‖x j / x (f j)‖ ≤ 1 := by
++      rw [sub_eq_iff_eq_add.mp (step j)]
++      exact (IsUltrametricDist.norm_add_le_max ..).trans <| max_le
++        ((IsUltrametricDist.norm_add_le_max ..).trans (max_le ha (h₂ j))) (h₁ _)
++    rwa [norm_div, div_le_one (norm_pos_iff.mpr (hx _))] at h
++  have hsum : ∑ j, ‖x j‖ = ∑ j, ‖x (f j)‖ := (Equiv.sum_comp f fun j ↦ ‖x j‖).symm
++  rw [norm_div, div_eq_one_iff_eq (norm_ne_zero_iff.mpr (hx _))]
++  exact (sum_eq_sum_iff_of_le (fun j _ ↦ hle j)).mp hsum i (mem_univ i)
++
++end Weber
++
++namespace NormalizedCM
++/-- In the coordinate w=f² the off-centre curvatures and the discriminant
++are functions of w alone. The distinguished curvature is 2. -/
++theorem curve_parameters {f h e g k l a : ℂ}
++    (hi : f*h=1) (hs : f+h = -3*e) (hg : g=12*e^2-4)
++    (hk : k=6*(e+f)^2-g/2) (hl : l=6*(e+h)^2-g/2)
++    (ha : a^2=12*e) :
++    k=2*(f^2-1) ∧ l=2*(h^2-1) ∧ 3*g=4*(f^2+h^2-1) ∧
++    f^2*(a^4-64)=16*(f^2-1)^2 := by
++  grind
++
++/-- Eliminate the isogeny scale from the two coset-sum formulas. -/
++theorem isogeny_parameter {w v A : ℂ} (hw : w ≠ 0) (hv : v ≠ 0)
++    (h₁ : A * (v⁻¹-1) = w⁻¹)
++    (h₂ : A * (v+v⁻¹-1) = w+w⁻¹-1+15*(w-1)) :
++    v^2 = 16*w*(w-1)*(1-v) := by
++  field_simp [hw, hv] at h₁ h₂
++  apply mul_left_cancel₀ hv
++  linear_combination -(v^2-v+1) * h₁ + (1-v) * h₂
++
++private noncomputable def U (w : ℂ) : ℂ := 16 / (w*(w-1))
++
++private theorem rationalEdge {w v : ℂ} (hw : w ≠ 0) (hv : v ≠ 0)
++    (hw1 : w ≠ 1) (hv1 : v ≠ 1) (step : v^2 = 16*w*(w-1)*(1-v)) :
++    U w / U v - U v = 48 + 4096/U w ∧ U w / U v = -(16*(v-1)^2/v) := by
++  constructor <;> dsimp [U] <;> field_simp [hw, hv, sub_ne_zero.mpr hw1, sub_ne_zero.mpr hv1]
++  · linear_combination 16 * (v^2-16*v*w*(w-1)-2*v+1) * step
++  · linear_combination step
++end NormalizedCM
+ 
+ namespace CMLattice
+ variable {d : ℕ} (C : CMLattice d) {D : CMLattice d} {b : ℂ}
+-
+-lemma isOrderTwo_t : C.IsOrderTwo C.t := ⟨C.t_notMem, C.two_t_mem⟩
+-
+-/-- At the point `t` of a CM lattice the number `s` (see `scaledDisc`) is `a₁⁴ - 64`, where `a₁` is
+-the chosen square root of `12 ℘(t)`. -/
+-lemma scaledDisc_t : C.scaledDisc C.t = C.a₁ ^ 4 - 64 := by
+-  rw [scaledDisc, deriv_derivWeierstrassP _ C.t_notMem, C.g₂_eq]
+-  linear_combination -(C.a₁ ^ 2 + 12 * ℘[C.periodPair] C.t) * C.a₁_sq
+ 
+ /-- If `b` is `ω = (1 + √-d) / 2` or `ω̄`, then so is `1 - b`. -/
+ lemma one_sub_eq_quadGen_or_conj (hb : b = quadGen d ∨ b = conj (quadGen d)) :
+@@ -574,15 +483,56 @@
+     rw [← mul_add]
+     exact C.mul_mem_of_quadInt (mem_quadInt_of_eq_quadGen_or_conj hb) C.two_t_mem
+ 
+-/-- For `b = ω` or `ω̄`, where `ω = (1 + √-d) / 2`, the points of order two of a CM lattice are
+-`b t`, `(1 - b) t` and `t`. So their numbers `scaledDisc` have the sum `-48` and the product
+-`-2¹²`. -/
+-lemma scaledDisc_sum_prod (hb : b = quadGen d ∨ b = conj (quadGen d)) :
+-    C.scaledDisc (b * C.t) + C.scaledDisc ((1 - b) * C.t) + C.scaledDisc C.t = -48 ∧
+-    C.scaledDisc (b * C.t) * C.scaledDisc ((1 - b) * C.t) * C.scaledDisc C.t = -2 ^ 12 :=
+-  (C.isOrderTwo_mul_t hb).scaledDisc_sum_prod
+-    (C.isOrderTwo_mul_t (one_sub_eq_quadGen_or_conj hb)) C.isOrderTwo_t
+-    (by simpa only [← add_mul, add_sub_cancel, one_mul] using C.two_t_mem)
++/-- Squared translated abscissa of the half-period selected by b. -/
++private noncomputable def landenParameter (C : CMLattice d) (b : ℂ) : ℂ :=
++  (℘[C.periodPair] (b * C.t) - ℘[C.periodPair] C.t) ^ 2
++
++private lemma landenParameters (hb : b = quadGen d ∨ b = conj (quadGen d)) :
++    let w := C.landenParameter b
++    w ≠ 0 ∧ deriv ℘'[C.periodPair] (b * C.t) = 2 * (w - 1) ∧
++    deriv ℘'[C.periodPair] ((1-b) * C.t) = 2 * (w⁻¹ - 1) ∧
++    3 * C.g₂ = 4 * (w + w⁻¹ - 1) ∧ w * (C.a₁^4 - 64) = 16 * (w-1)^2 := by
++  let u := b * C.t
++  let v := (1-b) * C.t
++  let e := ℘[C.periodPair] C.t
++  let f := ℘[C.periodPair] u - e
++  let h := ℘[C.periodPair] v - e
++  have hu : C.IsOrderTwo u := C.isOrderTwo_mul_t hb
++  have hv : C.IsOrderTwo v := C.isOrderTwo_mul_t (one_sub_eq_quadGen_or_conj hb)
++  have htu : -v + C.t = u := by dsimp [u, v]; ring
++  have hxf : C.translatedX (-v) = f := by rw [translatedX, htu]
++  have hpos : -v + C.t ∉ C.Λ := by simpa only [htu] using hu.notMem
++  have hneg : -v ∉ C.Λ := fun hv' ↦ hv.notMem (by simpa using neg_mem hv')
++  have hprod : f * h = 1 := by
++    have hσ := C.sigma_sq_eq_translatedX_mul_theta_sq hpos
++    rw [hxf] at hσ
++    have hθ : C.θ (-v)^2 = h * C.σ (-v)^2 := by
++      simpa only [weierstrassP_neg] using C.theta_sq hneg
++    have hnσ : C.σ (-v) ≠ 0 := mt sigma_eq_zero_iff.1 hneg
++    apply mul_right_cancel₀ (pow_ne_zero 2 hnσ)
++    linear_combination -hσ - f*hθ
++  have hne : f ≠ 0 := left_ne_zero_of_mul (hprod.trans_ne one_ne_zero)
++  have hder : deriv C.translatedX (-v) = 0 := by
++    rw [C.deriv_translatedX, translatedY, htu, (derivWeierstrassP_eq_zero_iff _ hu.notMem).2 hu.add_self_mem]
++    ring
++  have hquad := C.deriv_translatedX_sq hpos
++  rw [hder, hxf, C.a₁_sq] at hquad
++  change 0^2 = f * (4 * f^2 + 12*e*f + 4) at hquad
++  have hquad' : 4*f^2 + 12*e*f + 4 = 0 :=
++    (mul_eq_zero.mp (by simpa using hquad.symm)).resolve_left hne
++  have hsum : f+h = -3*e := by
++    apply mul_left_cancel₀ hne
++    linear_combination hquad' / 4 + hprod
++  have hku : deriv ℘'[C.periodPair] u = 6*(e+f)^2-C.g₂/2 := by
++    rw [show e+f = ℘[C.periodPair] u by dsimp [f]; ring]
++    exact deriv_derivWeierstrassP _ hu.notMem
++  have hkv : deriv ℘'[C.periodPair] v = 6*(e+h)^2-C.g₂/2 := by
++    rw [show e+h = ℘[C.periodPair] v by dsimp [h]; ring]
++    exact deriv_derivWeierstrassP _ hv.notMem
++  obtain ⟨ku,kv,hg,hd⟩ := NormalizedCM.curve_parameters hprod hsum C.g₂_eq hku hkv C.a₁_sq
++  have hinv : h^2 = (f^2)⁻¹ := by field_simp [hne]; linear_combination (f*h+1)*hprod
++  rw [hinv] at kv hg
++  exact ⟨pow_ne_zero 2 hne, ku, kv, hg, hd⟩
+ 
+ /-- The fractional ideal generated by `1` and `e / 2`. For `e = ω̄` it is the inverse of the prime
+ `(2, ω)` above `2`, and for `e = ω` the inverse of the prime `(2, ω̄)`. -/
+@@ -619,14 +569,11 @@
+     · exact ⟨z + b * C.t, h, -(C.t + C.t), neg_mem C.two_t_mem, by ring⟩
+     · exact ⟨z, h, 0, zero_mem C.Λ, by ring⟩
+ 
+-/-- Let `b` be `ω` or `ω̄` and let multiplication by `c` be an isogeny of degree two from `C` to `D`
+-with kernel generated by `b t`, that is, `c z` is in the lattice of `D` if and only if `z + b t` or
+-`z` is in that of `C`. Then `s_C(b t) s_D((1 - b) t) = 2¹²` and `s_D(b t) s_D(t) = -s_C(b t)`,
+-where `s` is `scaledDisc` and `t` denotes the point of the datum in question. -/
+-lemma scaledDisc_two_isogeny (hb : b = quadGen d ∨ b = conj (quadGen d)) {c : ℂ} (hc : c ≠ 0)
++/-- Transport the squared translated abscissa through the two lattice cosets. -/
++private lemma landen_isogeny (hb : b = quadGen d ∨ b = conj (quadGen d)) {c : ℂ} (hc : c ≠ 0)
+     (hD : ∀ z : ℂ, c * z ∈ D.Λ ↔ z + b * C.t ∈ C.Λ ∨ z ∈ C.Λ) :
+-    C.scaledDisc (b * C.t) * D.scaledDisc ((1 - b) * D.t) = 2 ^ 12 ∧
+-    D.scaledDisc (b * D.t) * D.scaledDisc D.t = -C.scaledDisc (b * C.t) := by
++    D.landenParameter b ^ 2 =
++      16 * C.landenParameter b * (C.landenParameter b - 1) * (1 - D.landenParameter b) := by
+   have hb' : 1 - b = quadGen d ∨ 1 - b = conj (quadGen d) := one_sub_eq_quadGen_or_conj hb
+   have h₂ : C.IsOrderTwo ((1 - b) * C.t) := C.isOrderTwo_mul_t hb'
+   have h_notMem : c * ((1 - b) * C.t) ∉ D.Λ := by
+@@ -638,17 +585,26 @@
+     have h_cases : (1 - b) * (c * C.t) ∈ D.Λ ∨ (1 - b) * (c * C.t - D.t) ∈ D.Λ :=
+       D.mul_mem_or_mul_sub_t_mem hb' (c * C.t) h_two
+     simpa only [mul_sub (1 - b), mul_left_comm (1 - b) c, h_notMem, false_or] using h_cases
+-  have h_dual : C.scaledDisc (b * C.t) * D.scaledDisc ((1 - b) * D.t) = 2 ^ 12 := by
+-    rw [← scaledDisc_congr h_notMem h_point]
+-    exact (C.isOrderTwo_mul_t hb).scaledDisc_mul_of_isogeny h₂ C.isOrderTwo_t
+-      (by simpa only [← add_mul, add_sub_cancel, one_mul] using C.two_t_mem) hc hD
+-  have h_ne : D.scaledDisc ((1 - b) * D.t) ≠ 0 :=
+-    right_ne_zero_of_mul (h_dual.trans_ne (by norm_num))
+-  -- The second identity follows from the product of the three numbers of `D`.
+-  refine ⟨h_dual, mul_right_cancel₀ h_ne ?_⟩
+-  have h_prod : D.scaledDisc (b * D.t) * D.scaledDisc ((1 - b) * D.t) * D.scaledDisc D.t =
+-      -2 ^ 12 := (D.scaledDisc_sum_prod hb).2
+-  linear_combination h_prod + h_dual
++  have h_bt : b*C.t + (1-b)*C.t = C.t := by ring
++  have hk := deriv_derivWeierstrassP_of_two_cosets hc (C.isOrderTwo_mul_t hb).notMem hD
++    h_notMem (by simpa only [h_bt] using C.t_notMem) h₂.notMem
++  have h_period : ℘[D.periodPair] (c * ((1-b)*C.t)) = ℘[D.periodPair] ((1-b)*D.t) :=
++    weierstrassP_congr h_point
++  have h_target : deriv ℘'[D.periodPair] (c * ((1-b)*C.t)) =
++      deriv ℘'[D.periodPair] ((1-b)*D.t) := by
++    rw [deriv_derivWeierstrassP _ h_notMem, deriv_derivWeierstrassP _ (D.isOrderTwo_mul_t hb').notMem, h_period]
++  have ht : deriv ℘'[C.periodPair] C.t = 2 := by
++    rw [deriv_derivWeierstrassP _ C.t_notMem, C.g₂_eq]; ring
++  obtain ⟨hw,hku,hkv,hg,-⟩ := C.landenParameters hb
++  obtain ⟨hv,-,hkv',hg',-⟩ := D.landenParameters hb
++  rw [h_target, h_bt, ht, hkv, hkv'] at hk
++  have hg₂ := g₂_eq_of_two_cosets hc (C.isOrderTwo_mul_t hb).notMem hD
++  rw [hku] at hg₂
++  apply NormalizedCM.isogeny_parameter (A := c^4) hw hv
++  · have hk' := (eq_div_iff (pow_ne_zero 4 hc)).mp hk
++    linear_combination hk' / 2
++  · have hgg := (eq_div_iff (pow_ne_zero 4 hc)).mp hg₂
++    linear_combination (3 * hgg + hg - c^4 * hg') / 4
+ 
+ /-- The lattice of `C` is a multiple of a fractional ideal in the class `𝒞`. -/
+ def IsInClass (𝒞 : ClassGroup (𝓞 (QuadField d))) : Prop :=
+@@ -697,109 +653,47 @@
+     _ = scaledIdeal d (w * v / u, 𝔟) * C.latticeModule := by
+         rw [hC, ← map_mul, Prod.mk_mul_mk, div_mul_cancel]
+ 
+-/-- For `b = ω` or `ω̄`, with `ω = (1 + √-d) / 2`, there is an ideal class `𝔤` such that, for any CM
+-lattices `C` in a class `𝒞` and `D` in the class `𝔤 𝒞`, we have `s_C(b t) s_D((1 - b) t) = 2¹²` and
+-`s_D(b t) s_D(t) = -s_C(b t)`, where `s` is `scaledDisc` and `t` is the point of order two of the
+-datum in question. -/
+-lemma exists_class_scaledDisc_mul (hb : b = quadGen d ∨ b = conj (quadGen d)) :
+-    ∃ 𝔤 : ClassGroup (𝓞 (QuadField d)), ∀ {C D : CMLattice d} {𝒞 : ClassGroup (𝓞 (QuadField d))},
+-      C.IsInClass 𝒞 → D.IsInClass (𝔤 * 𝒞) →
+-      C.scaledDisc (b * C.t) * D.scaledDisc ((1 - b) * D.t) = 2 ^ 12 ∧
+-      D.scaledDisc (b * D.t) * D.scaledDisc D.t = -C.scaledDisc (b * C.t) := by
++/-- The class of the half ideal acts by the degree-two Landen equation on
++the squared translated abscissas. -/
++private lemma exists_class_landenParameter (b : ℂ) (hb : b = quadGen d ∨ b = conj (quadGen d)) :
++    ∃ g : ClassGroup (𝓞 (QuadField d)), ∀ {C D : CMLattice d} {j},
++      C.IsInClass j → D.IsInClass (g*j) →
++      D.landenParameter b ^ 2 =
++        16 * C.landenParameter b * (C.landenParameter b - 1) * (1 - D.landenParameter b) := by
+   obtain ⟨e, he⟩ : ∃ e : 𝓞 (QuadField d), ((e : QuadField d) : ℂ) = b :=
+     mem_quadInt_of_eq_quadGen_or_conj hb
+-  -- The isogeny of degree two with kernel generated by `b t` multiplies the class by that of
+-  -- `halfIdeal e`.
+-  refine ⟨ClassGroup.mk (QuadField d) (halfIdeal e), fun {C D 𝒞} hC hD ↦ ?_⟩
++  refine ⟨ClassGroup.mk (QuadField d) (halfIdeal e), fun {C D j} hC hD ↦ ?_⟩
+   obtain ⟨c, hc⟩ := hC.exists_eq_scaledIdeal_mul hD
+-  exact C.scaledDisc_two_isogeny hb c.ne_zero (C.mul_mem_iff_of_halfIdeal hb he hc)
+-
+-section Family
+-
+-variable {D : ClassGroup (𝓞 (QuadField d)) → CMLattice d}
+-
+-/-- Let `d` be a prime `≡ 7 mod 8`, `ι : ℂ →+* ℂ_[p]` an embedding for a prime `p`, and `D 𝒞` a CM
+-lattice in each ideal class `𝒞`, with its point `t` of order two. Then
+-`scaledDisc u = 288 ℘(u)² / ℘''(u) - 64` for the lattice of `D 𝒞` satisfies `‖ι (scaledDisc u)‖ ≤ 1`
+-at the three points `u = ω t, ω̄ t, t` of order two, where `ω = (1 + √-d) / 2`. At a point of order
+-two, `scaledDisc` is the discriminant of the lattice after rescaling so that `℘''(u) = 2`. -/
+-lemma norm_scaledDisc_le_one {p : ℕ} [Fact p.Prime] {d : ℕ} [PrimeSevenModEight d]
+-    {D : ClassGroup (𝓞 (QuadField d)) → CMLattice d}
+-    (hD : ∀ 𝒞 : ClassGroup (𝓞 (QuadField d)), (D 𝒞).IsInClass 𝒞)
+-    (ι : ℂ →+* ℂ_[p]) (𝒞 : ClassGroup (𝓞 (QuadField d))) :
+-    (∀ b : ℂ, b = quadGen d ∨ b = conj (quadGen d) →
+-      ‖ι ((D 𝒞).scaledDisc (b * (D 𝒞).t))‖ ≤ 1) ∧
+-    ‖ι ((D 𝒞).scaledDisc (D 𝒞).t)‖ ≤ 1 := by
+-  have h48 : ‖ι (-48)‖ ≤ 1 := by
+-    simpa [map_ofNat] using IsUltrametricDist.norm_natCast_le_one ℂ_[p] 48
+-  have h2 : ‖ι (2 ^ 12)‖ ≤ 1 := by
+-    simpa [map_ofNat] using
+-      pow_le_one₀ (n := 12) (norm_nonneg _) (IsUltrametricDist.norm_natCast_le_one ℂ_[p] 2)
+-  have h_int (b : ℂ) (hb : b = quadGen d ∨ b = conj (quadGen d)) :
+-      ‖ι ((D 𝒞).scaledDisc (b * (D 𝒞).t))‖ ≤ 1 := by
+-    obtain ⟨𝔤, h𝔤⟩ := exists_class_scaledDisc_mul (d := d) hb
+-    let s (a : ℂ) (𝒞' : ClassGroup (𝓞 (QuadField d))) : ℂ_[p] :=
+-      ι ((D 𝒞').scaledDisc (a * (D 𝒞').t))
+-    let s₀ (𝒞' : ClassGroup (𝓞 (QuadField d))) : ℂ_[p] := ι ((D 𝒞').scaledDisc (D 𝒞').t)
+-    have h_sum (𝒞') : ‖s b 𝒞' + s (1 - b) 𝒞' + s₀ 𝒞'‖ ≤ 1 := by
+-      simpa only [s, s₀, ← map_add, ((D 𝒞').scaledDisc_sum_prod hb).1] using h48
+-    have h_dual (𝒞') : ‖s b 𝒞' * s (1 - b) (𝔤 * 𝒞')‖ ≤ 1 := by
+-      simpa only [s, ← map_mul, (h𝔤 (hD 𝒞') (hD _)).1] using h2
+-    have h_step (𝒞') : s b (𝔤 * 𝒞') * s₀ (𝔤 * 𝒞') = -s b 𝒞' := by
+-      simp only [s, s₀, ← map_mul, (h𝔤 (hD 𝒞') (hD _)).2, map_neg]
+-    exact norm_le_one_of_cycle 𝔤 h_sum h_dual h_step 𝒞
+-  refine ⟨h_int, ?_⟩
+-  have hω : quadGen d = quadGen d ∨ quadGen d = conj (quadGen d) := .inl rfl
+-  -- `s(t) = -48 - s(ω t) - s((1 - ω) t)`
+-  rw [eq_sub_of_add_eq' ((D 𝒞).scaledDisc_sum_prod hω).1, ← sub_sub, map_sub, map_sub]
+-  exact norm_sub_le_one (norm_sub_le_one h48 (h_int _ hω))
+-    (h_int _ (one_sub_eq_quadGen_or_conj hω))
+-
+-/-- For a family `D` of CM lattices, the lattice `D 𝒞` being a multiple of an ideal in the class `𝒞`
+-(`IsInClass`), the numbers `s = scaledDisc` at their distinguished points `t` of order two
+-have the product `±1`, the sign being `(-1)` to the class number. -/
+-lemma prod_scaledDisc_t (hD : ∀ 𝒞 : ClassGroup (𝓞 (QuadField d)), (D 𝒞).IsInClass 𝒞) :
+-    ∏ 𝒞 : ClassGroup (𝓞 (QuadField d)), (D 𝒞).scaledDisc (D 𝒞).t =
+-      (-1) ^ Fintype.card (ClassGroup (𝓞 (QuadField d))) := by
+-  -- Multiply `s_D(ω t) s_D(t) = -s_C(ω t)` over all classes; the numbers at the `ω t` cancel.
+-  obtain ⟨𝔤, h𝔤⟩ := exists_class_scaledDisc_mul (d := d) (b := quadGen d) (.inl rfl)
+-  set s : ClassGroup (𝓞 (QuadField d)) → ℂ := fun 𝒞 ↦ (D 𝒞).scaledDisc (quadGen d * (D 𝒞).t)
+-  set s₀ : ClassGroup (𝓞 (QuadField d)) → ℂ := fun 𝒞 ↦ (D 𝒞).scaledDisc (D 𝒞).t
+-  have h_dual (𝒞 : ClassGroup (𝓞 (QuadField d))) :
+-      s 𝒞 * (D (𝔤 * 𝒞)).scaledDisc ((1 - quadGen d) * (D (𝔤 * 𝒞)).t) = 2 ^ 12 :=
+-    (h𝔤 (hD 𝒞) (hD _)).1
+-  have h_step (𝒞 : ClassGroup (𝓞 (QuadField d))) : s (𝔤 * 𝒞) * s₀ (𝔤 * 𝒞) = -s 𝒞 :=
+-    (h𝔤 (hD 𝒞) (hD _)).2
+-  have h_ne : ∏ 𝒞, s 𝒞 ≠ 0 := prod_ne_zero_iff.2 fun 𝒞 _ ↦
+-    left_ne_zero_of_mul ((h_dual 𝒞).trans_ne (by norm_num))
+-  apply mul_left_cancel₀ h_ne
+-  calc (∏ 𝒞, s 𝒞) * ∏ 𝒞, s₀ 𝒞
+-      = ∏ 𝒞, s (𝔤 * 𝒞) * s₀ (𝔤 * 𝒞) := by
+-        rw [← prod_mul_distrib]
+-        exact (Equiv.prod_comp (Equiv.mulLeft 𝔤) fun 𝒞 ↦ s 𝒞 * s₀ 𝒞).symm
+-    _ = (∏ 𝒞, s 𝒞) * (-1) ^ Fintype.card (ClassGroup (𝓞 (QuadField d))) := by
+-        simp [h_step, prod_neg, mul_comm]
+-
+-end Family
+-
+-/-- Let `C` be a CM lattice for a prime `d ≡ 7 mod 8`, normalised so that its point `t` of order two
+-has `℘''(t) = 2`, and let `ι` be a ring homomorphism `ℂ → ℂ_[p]`. Then `a₁⁴ - 64`, where
+-`a₁² = 12 ℘(t)`, has norm `1`. This number is the discriminant `g₂³ - 27 g₃²` of the lattice
+-(`disc_eq`).
+-
+-This is the unit property of Siegel units (Ramachandra, Robert) at the point `t` of order two only,
+-expressed as norm 1 of the normalised discriminant under every ring homomorphism `ℂ → ℂ_[p]`. -/
++  exact C.landen_isogeny hb c.ne_zero (C.mul_mem_iff_of_halfIdeal hb he hc)
++
++/-- The discriminant of the normalized CM curve has norm one at every prime. -/
+ lemma norm_disc_eq_one {p : ℕ} [Fact p.Prime] {d : ℕ} (C : CMLattice d) [PrimeSevenModEight d]
+     (ι : ℂ →+* ℂ_[p]) : ‖ι C.a₁ ^ 4 - 64‖ = 1 := by
+-  -- The discriminants of a family of CM lattices, one in each ideal class, are integral and have
+-  -- the product `±1`.
+-  obtain ⟨D, hD, 𝒞₀, rfl⟩ := C.exists_forall_isInClass
+-  have h_le (𝒞) : ‖ι ((D 𝒞).scaledDisc (D 𝒞).t)‖₊ ≤ 1 := (norm_scaledDisc_le_one hD ι 𝒞).2
+-  have h_prod : ∏ 𝒞, ‖ι ((D 𝒞).scaledDisc (D 𝒞).t)‖₊ = 1 := by
+-    simp [← nnnorm_prod, ← map_prod, prod_scaledDisc_t hD]
+-  have h_unit : ‖ι ((D 𝒞₀).scaledDisc (D 𝒞₀).t)‖₊ = 1 :=
+-    (prod_eq_one_iff_of_le_one fun 𝒞 _ ↦ h_le 𝒞).1 h_prod 𝒞₀ (mem_univ _)
+-  simpa [scaledDisc_t, ← coe_nnnorm, map_ofNat] using h_unit
++  obtain ⟨D,hD,j,rfl⟩ := C.exists_forall_isInClass
++  let b := quadGen d
++  have hb : b = quadGen d ∨ b = conj (quadGen d) := .inl rfl
++  obtain ⟨g,hg⟩ := exists_class_landenParameter b hb
++  let f := Equiv.mulLeft g
++  let w (i : ClassGroup (𝓞 (QuadField d))) := (D i).landenParameter b
++  have h0 (i) : w i ≠ 0 := ((D i).landenParameters hb).1
++  have step (i) : w (f i)^2 = 16*w i*(w i-1)*(1-w (f i)) := hg (hD i) (hD _)
++  have h1 (i) : w i ≠ 1 := by
++    intro h
++    simpa [h] using step (f.symm i)
++  have edges (i) := NormalizedCM.rationalEdge (h0 i) (h0 _) (h1 i) (h1 _) (step i)
++  let x (i : ClassGroup (𝓞 (QuadField d))) := ι (NormalizedCM.U (w i))
++  have hx (i) : x i ≠ 0 := (map_ne_zero ι).mpr
++    (div_ne_zero (by norm_num) (mul_ne_zero (h0 i) (sub_ne_zero.mpr (h1 i))))
++  have unit := Weber.norm_div_eq_one f (IsUltrametricDist.norm_natCast_le_one ℂ_[p] 48)
++    (IsUltrametricDist.norm_natCast_le_one ℂ_[p] 4096) (by norm_num) hx
++    (fun i ↦ by simpa [x,map_ofNat] using congrArg ι (edges i).1) (f.symm j)
++  have ratio := (edges (f.symm j)).2
++  rw [f.apply_symm_apply] at ratio unit
++  have hd := ((D j).landenParameters hb).2.2.2.2
++  have hdisc : 16*(w j-1)^2/w j = (D j).a₁^4-64 :=
++    (div_eq_iff (h0 j)).2 (hd.symm.trans (mul_comm ..))
++  rw [norm_sub_rev (ι (D j).a₁^4) 64]
++  simpa [x, ← map_div₀, ratio, hdisc, map_ofNat] using unit
+ 
+ end CMLattice
+ 

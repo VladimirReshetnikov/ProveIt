@@ -1,0 +1,862 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,longtable,array}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{enumitem,xcolor,fancyhdr}
+\usepackage{listings}
+\usepackage[hidelinks,breaklinks]{hyperref}
+\usepackage{xurl}
+\definecolor{ink}{HTML}{18354A}
+\definecolor{muted}{HTML}{52616B}
+\definecolor{light}{HTML}{F0F4F6}
+\hypersetup{pdftitle={A simplification audit of ProveIt's Dirichlet-GRH development},
+ pdfauthor={ChatGPT},pdfsubject={Pinned source audit, a rational projector lemma, and limits of a proposed simplification}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{muted}{ProveIt: simplification audit}}
+\fancyhead[R]{\small\textcolor{muted}{\texttt{f5113b0d}}}
+\fancyfoot[L]{\small\textcolor{muted}{28 November 2026}}
+\fancyfoot[R]{\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlist{nosep,leftmargin=1.7em,topsep=4pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\pin}{f5113b0d7c580651d0850da55758e235e3ab696b}
+\newcommand{\base}{https://github.com/VladimirReshetnikov/ProveIt/blob/f5113b0d7c580651d0850da55758e235e3ab696b/Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\src}[2]{\href{\base/Lean/grh/src/#1}{\texttt{\detokenize{#2}}}}
+\newcommand{\doc}[2]{\href{\base/docs/#1}{\texttt{\detokenize{#2}}}}
+\newcommand{\statusbox}[1]{\par\smallskip\noindent\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\smallskip}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,
+ frame=single,rulecolor=\color{light},showstringspaces=false}
+
+\begin{document}
+\begin{center}
+{\large\textcolor{muted}{SOURCE REVIEW \quad / \quad FINITE GROUPS \quad / \quad FORMAL PROOF}}\\[12pt]
+{\LARGE\bfseries\textcolor{ink}{A simplification audit of ProveIt's\\[3pt] Dirichlet-GRH development}}\\[10pt]
+{\large A new projector lemma and the obstruction to a larger shortcut}\\[12pt]
+28 November 2026\\[5pt]
+\small Pinned source: \texttt{f5113b0d7c580651d0850da55758e235e3ab696b}
+\end{center}
+
+\statusbox{\textbf{Result.} I found a new, provable way to express and bound the forbidden-hyperplane filter using rational subgroup averages. It gives a valid local refactor when the existing squarefree-type projector is retained. I did \emph{not} establish a significant new shortening of the complete proof after excluding the existing proposals. Removing that additional projector would admit nonzero-monodromy types and would fail the current arithmetic hypotheses. No net reduction in the integrated Lean development is claimed.}
+
+\textbf{What is supplied.} This report gives the proof architecture, the new finite-group argument, its exact connection to the existing local filter, quantitative source scope, and the obstruction to enlarging it into a major simplification. The accompanying archive contains the \LaTeX{} source, this PDF, a checked Lean certificate for the dimension inequality, exact finite-group computations, reproducible source measurements, and the proposal comparison.
+
+\textbf{Verification boundary.} The repository was inspected at the pinned revision. The standalone linear-algebra certificate was compiled with Lean 4.35.0 and the same Mathlib revision as the project. The full GRH development was not rebuilt here. This is a dependency and interface audit with targeted mathematical proofs, not an independent verification of every declaration in the development. The counterexamples below concern proposed shortcuts, not counterexamples to the repository's theorem.
+
+{\small\setlength{\parskip}{0pt}\setcounter{tocdepth}{1}\tableofcontents}
+\newpage
+
+\section{The source being analyzed}
+
+The public declarations in \src{Main.lean}{Main.lean} conclude Mathlib's
+\texttt{RiemannHypothesis}, a half-plane nonvanishing statement for Dirichlet
+$L$-functions, and the corresponding critical-strip zero statement. The
+definitions in \src{Statements.lean}{Statements.lean} quantify over every
+positive Dirichlet modulus, including imprimitive characters; the principal
+character's pole at $s=1$ is explicitly excluded in the nonvanishing statement.
+The scope here is therefore \emph{Dirichlet GRH}. These declarations do not
+assert GRH for arbitrary automorphic $L$-functions.
+
+The guide was useful for orientation, particularly its accounts of short
+forms, rank, and the lower bound. For exact constants and dependencies I used
+the pinned Lean source: the guide itself records earlier source revisions and
+also discusses a different, conditional manuscript. Those accounts should not
+be silently merged. See \doc{guide/chapters/concordance.tex}{concordance.tex}.
+
+\begin{table}[ht]
+\centering
+\begin{tabularx}{\linewidth}{@{}Yr@{}}
+\toprule
+Measured item at the pin & Count\\
+\midrule
+Lean files under \texttt{src} & 808\\
+Physical source lines & 467,929\\
+Nonblank code lines after blanking comments and strings & 294,225\\
+Files in the module-import closure of \texttt{Main} & 805\\
+Physical lines in that closure & 467,293\\
+Current proposal directories & 17\\
+Files in those proposal directories & 390\\
+\bottomrule
+\end{tabularx}
+\caption{Reproducible census; see \texttt{checks/source\_audit.py} and
+\texttt{evidence/source\_audit.json}. Module reachability is not declaration-level necessity.}
+\end{table}
+
+Only three source modules are outside this import closure, totaling 636
+physical lines: \texttt{TraceFormula/FibreIntegral},
+\texttt{Analytic/PrimeNumberTheorem/Tauberian}, and
+\texttt{Reduction/Zeros/PrimeNumberTheorem}. Dropping them from a distribution
+would not shorten the proof actually imported by \texttt{Main}.
+
+A lexical scan of the source, with nested comments and strings removed,
+found no occurrences of the tokens \texttt{sorry}, \texttt{admit},
+\texttt{axiom}, \texttt{unsafe}, \texttt{sorryAx}, \texttt{skipKernelTC},
+\texttt{implemented\_by}, or \texttt{native\_decide}. That is useful source
+evidence, but it does not replace compiling the theorem and checking its
+axiom dependencies. It is not the basis for a claim that the complete proof
+was verified in this review.
+
+\section{Where the main argument gets its force}
+
+\subsection{One determinant, two bounds}
+
+Write $D$ for the dimension of the target space of good forms, $n$ for the
+number of independent selected forms, $\mathcal M$ for the common main term,
+$\mathcal R$ for the total prime remainder, and $G$ for the rounded local gain.
+Put
+\[
+ L=fa(\log b)^4.
+\]
+The source assembles three inputs. Its public interfaces are unusually clear,
+and they are the right place to judge a simplification.
+
+\begin{table}[ht]
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{21mm}Y Y@{}}
+\toprule
+Input & What it supplies & Principal source interface\\
+\midrule
+A: short forms & A spanning collection of integral source forms with short lifted images and controlled local index. &
+\src{New/Reduction/ShortAndEnough.lean}{span_short_integralRamified_eq_top};
+\texttt{indexLe\_projectedPoincare}\\[5pt]
+B: enough forms & Few translates whose images cover all but a very small fraction of the target dimension. &
+\src{New/Reduction/ShortAndEnough.lean}{enough_forms}\\[5pt]
+C: long forms & A lower bound for covolume plus twice the index, including the same local gains. &
+\src{New/Determinant/Twist/LongForms.lean}{integral_forms_long}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In the normalization of \src{New/Reduction/MainInequality.lean}{MainInequality.lean},
+these give
+\begin{align}
+c&\le n(\mathcal M-m\mathcal R+L+2G),\label{eq:upper}\\
+\delta&\le3DL,\label{eq:index}\\
+D(\mathcal M-3L)+2nG&\le c+2\delta.\label{eq:lower}
+\end{align}
+Here $c$ is a logarithmic squared-covolume bound and $\delta$ the index
+allowance. Consequently
+\[
+ nm\mathcal R\le(n-D)\mathcal M+(n+9D)L\le10DL,
+\]
+using $n\le D$ and $\mathcal M\ge0$. The much stronger near-full-rank
+estimate implies $11n\ge10D$, so
+\begin{equation}\label{eq:main}
+ \boxed{m\mathcal R\le11fa(\log b)^4.}
+\end{equation}
+
+This calculation explains two constraints on proposals. First, the same
+forms, metrics, twists, and integral structures must occur in both bounds.
+Second, a smaller target is not automatically harmless: both its near-full
+rank estimate and its local Galois conditions must be proved again for that
+target. A projector that works in B can still fail C.
+
+\subsection{The half exponent and the already implemented cutoff}
+
+For the quadratic character $\chi_d$ used in the construction, the smoothed
+prime remainder has the form
+\begin{equation}\label{eq:R}
+R_q(X)=\sum_{\substack{n\le X\\ n\equiv1\; (q)}}
+ \Lambda(n)(1-\chi_d(n))\left(\frac1n-\frac1X\right)
+ -\frac{\log X}{\varphi(q)}-c_q.
+\end{equation}
+The precise constant and definition are in
+\src{New/Reduction/Zeros/PrimeError.lean}{primeRemainder}.
+Let $c_*=|\Phi_a|/|\Phi_b|$. The prime-sum identity gives
+\[
+\mathcal R=a|\Phi_b|
+ \bigl(R_Q(x)-R_Q(x_1)+c_*R_1(x_1)\bigr).
+\]
+Thus \eqref{eq:main} becomes
+\begin{equation}\label{eq:signed}
+ R_Q(x)\le R_Q(x_1)-c_*R_1(x_1)
+       +\frac{11\varphi(Q)c_*(\log b)^4}{m}.
+\end{equation}
+
+The current source freezes the places, and hence $c_*$, before choosing a
+far cutoff in a window. It controls the \emph{signed} expression
+$R_Q(x_1)-c_*R_1(x_1)$ by Laplace moments. With $m\ge\sqrt{x}$,
+$c_*\le x^\varepsilon$, and $\log b\le2x^\varepsilon$, it obtains
+\[
+ R_Q(x)\le(176\varphi(Q)+2)x^{-1/2+5\varepsilon}
+\]
+for all sufficiently large integral $x$. The final zero criterion then uses
+the one-sided bound and an auxiliary quadratic twist to exclude zeros to
+the right of $1/2$. Its bound holds for every admissible auxiliary prime
+$d$. Given a putative zero $\rho$ and $1/2<\beta<\Re\rho$, this permits
+choosing a twist whose relevant $L$-functions are zero-free throughout
+$\Re s\ge\beta$, $|\Im s|\le|\Im\rho|$. The resulting real-axis residue
+sign is what allows the Landau argument; nonvanishing of the twist only
+at $\rho$ would not suffice.
+See \src{New/Reduction/OneSidedBound.lean}{OneSidedBound.lean} and
+\src{New/Reduction/Zeros/Criterion.lean}{Criterion.lean}.
+
+\textbf{This is not a new proposal.} The signed common cutoff, fixed place
+ratio, and fourth logarithmic power are already present at the pin.
+Recommending them would repeat work that the user has expressly excluded.
+
+\section{The one new local refactor}
+
+\subsection{Replace a character-indexed filter by subgroup averages}
+
+The finite group $G=\GL_r(\F_q)$ acts at each chosen level place. The current
+construction uses squarefree polynomial labels and removes those with a
+root belonging to the forbidden $M$-torsion in $\F_q^\times$. One consequence
+is that certain weighted hyperplane sums act by zero. Instead of starting
+with labels, start with the sums that are supposed to vanish.
+
+Let $V=\F_q^r$, $r\ge1$, $M\ge1$, and $d=\gcd(M,q-1)$. For a nonzero
+covector $\lambda\in V^*$ define
+\begin{align*}
+H_\lambda&=\{1+u\lambda:u\in V,\;1+\lambda(u)\ne0\},\\
+H_{\lambda,M}&=\{h\in H_\lambda:\det h\in(\F_q^\times)^M\},\\
+a_\lambda&=\frac1{|H_{\lambda,M}|}\sum_{h\in H_{\lambda,M}}h\in\Q[G].
+\end{align*}
+These depend only on the projective class $[\lambda]$. On the regular
+representation set
+\begin{equation}\label{eq:W}
+ W_M=\bigcap_{[\lambda]\in\mathbf P(V^*)}\ker L_{a_\lambda}.
+\end{equation}
+The new local proposal is to use the projector onto this common kernel as
+the \emph{forbidden-character filter}. Section~\ref{sec:hybrid} specifies the
+additional projector that must be retained to recover the current target.
+
+\begin{theorem}[Rational hyperplane filter]\label{thm:filter}
+There is a self-adjoint central idempotent $e_M\in\Q[G]$ with
+$\im L_{e_M}=W_M$. It satisfies
+\begin{align}
+a_\lambda e_M=e_Ma_\lambda&=0,\label{eq:ann}\\
+0\le1-e_M(1)&\le
+\frac{d(q^r-1)}{q^{r-1}(q-1)^2}
+\le\frac{4d}{q}\le\frac{4M}{q},\label{eq:mass}\\
+|G|e_M(g)&\in\Z\quad(g\in G),\label{eq:integral}\\
+|e_M(g)|&\le e_M(1)\le1.\label{eq:coeff}
+\end{align}
+If $\chi:\F_q^\times\to\C^\times$ satisfies $\chi^M=1$, then
+\begin{equation}\label{eq:twistedkill}
+ \left(\sum_{h\in H_\lambda}\chi(\det h)^{-1}h\right)e_M=0.
+\end{equation}
+Here $e_M(g)$ means the coefficient of $g$, not evaluation of a character.
+\end{theorem}
+
+The assertion is elementary finite-group linear algebra. Its proposed
+application to this proof is new relative to the audited proposals; no
+claim of first discovery in the mathematical literature is made.
+
+\subsection{Proof of the projector theorem}
+
+Choose $v\in V$ with $\lambda(v)=1$. In the decomposition
+$V=\ker\lambda\oplus\F_qv$, an element of $H_\lambda$ has matrix
+\[
+ \begin{pmatrix}1&b\\0&a\end{pmatrix},
+ \qquad b\in\ker\lambda,\quad a\in\F_q^\times.
+\]
+It follows that $H_\lambda$ is a subgroup and determinant maps it onto
+$\F_q^\times$ with kernel of order $q^{r-1}$. The cyclic group
+$\F_q^\times$ has $(q-1)/d$ distinct $M$th powers. Hence
+\begin{equation}\label{eq:Hsize}
+ |H_{\lambda,M}|=q^{r-1}(q-1)/d.
+\end{equation}
+Conjugation by $g\in G$ carries $H_{\lambda,M}$ to
+$H_{\lambda\circ g^{-1},M}$. In particular the family of averages is
+conjugation invariant.
+
+Each $L_{a_\lambda}$ is an orthogonal projection for the inner product in
+which the group basis is orthonormal. The common kernel $W_M$ is invariant
+under right translations, since these commute with all left multiplications.
+It is invariant under left translations because these permute the kernels.
+Consequently its orthogonal projection $P$ commutes with both regular
+actions. Put $e_M=P(1)$. Commutation with right translations gives
+$P=L_{e_M}$; commutation with left translations gives centrality. The
+idempotence and self-adjointness of $P$ prove the corresponding statements
+for $e_M$, and \eqref{eq:ann} follows from its image.
+
+All matrices defining $W_M$ have rational entries. Choose a rational basis
+matrix $B$ for the common kernel. Its orthogonal projector is
+$B(B^{\mathsf T}B)^{-1}B^{\mathsf T}$ (or zero for the zero space).
+This proves $e_M\in\Q[G]$ without classifying any irreducible representation.
+
+\begin{lemma}[The dimension calculation]\label{lem:rank}
+For linear maps $T_j:U\to U_j$ with $U$ finite dimensional and $j$ in a
+finite set,
+\[
+ \codim\bigcap_j\ker T_j\le\sum_j\rank T_j.
+\]
+\end{lemma}
+\begin{proof}
+Map $U$ to $\bigoplus_j\im T_j$ by $u\mapsto(T_ju)_j$. Its kernel is the
+intersection, and its image has dimension at most the dimension of its
+target. Rank--nullity gives the assertion. The $T_j$ need not commute.
+\end{proof}
+
+For a subgroup $H\le G$, left multiplication by its normalized average
+has rank $[G:H]$: on each coset $Hg$ it projects the group basis onto the
+constant line. Since $|\mathbf P(V^*)|=(q^r-1)/(q-1)$, the lemma and
+\eqref{eq:Hsize} give
+\[
+ \frac{\codim W_M}{|G|}
+ \le\frac{|\mathbf P(V^*)|}{|H_{\lambda,M}|}
+ =\frac{d(q^r-1)}{q^{r-1}(q-1)^2}.
+\]
+Every diagonal entry of $L_{e_M}$ is $e_M(1)$, so
+$\dim W_M=\tr L_{e_M}=|G|e_M(1)$. This proves the first bound in
+\eqref{eq:mass}. The rest follows from $q\ge2$, $q-1\ge q/2$, and
+$q^r-1\le q^r$. For small $q$ this upper bound can exceed one; the theorem
+also gives the trivial upper bound one, so no small-field exception is
+being suppressed.
+
+For \eqref{eq:integral}, the rational space $W_M\cap\Q[G]$ has the full
+$G$-stable lattice
+\[
+ \bigl(W_M\cap\Q[G]\bigr)\cap\Z[G].
+\]
+Choose an integral basis of that lattice. Every $g\in G$ acts by an
+integral matrix and thus has integral trace. Since $L_{e_M}$ is the
+identity on $W_M$ and zero on its invariant complement,
+\[
+ \tr(g\mid W_M)=\tr(L_gL_{e_M})=|G|e_M(g^{-1})\in\Z.
+\]
+This proves the denominator statement without algebraic-integer character
+theory. Finally,
+$\langle P\delta_x,P\delta_x\rangle=e_M(1)$ for every $x\in G$.
+Cauchy--Schwarz on $P\delta_1$ and $P\delta_g$ gives
+$|e_M(g)|\le e_M(1)$, proving \eqref{eq:coeff}.
+
+To prove \eqref{eq:twistedkill}, set
+\[
+ p_{\lambda,\chi}=|H_\lambda|^{-1}
+       \sum_{h\in H_\lambda}\chi(\det h)^{-1}h.
+\]
+The character is trivial on $H_{\lambda,M}$. Right multiplication by an
+element of that subgroup therefore fixes $p_{\lambda,\chi}$, and
+\[
+ p_{\lambda,\chi}a_\lambda=p_{\lambda,\chi},\qquad
+ p_{\lambda,\chi}e_M=p_{\lambda,\chi}a_\lambda e_M=0.
+\]
+Multiplying by $|H_\lambda|$ proves the precise unnormalized identity used
+in the source. Character orthogonality on the cyclic quotient additionally
+gives $a_\lambda=\sum_{\chi^M=1}p_{\lambda,\chi}$, but the displayed
+annihilation does not need that stronger equality.
+
+\section{A valid way to connect it to the current proof}\label{sec:hybrid}
+
+\subsection{Keep the squarefree projector}
+
+Let $e_c$ be the source's central idempotent for a squarefree degree-$r$
+label $c$ with nonzero constant term. Define
+\[
+ p_{\mathrm{reg}}=\sum_{c\text{ a label}}e_c,\qquad
+ p_{\mathrm{allow}}=
+ \sum_{\substack{c\text{ a label}\\c(a)\ne0\ \text{for all }a^M=1}}e_c.
+\]
+Here ``reg'' names precisely this source label sector, not an assertion
+about every usage of ``regular representation'' in finite-group theory.
+
+\begin{proposition}[Hybrid identity]\label{prop:hybrid}
+For these projectors,
+\begin{equation}\label{eq:hybrid}
+ p_{\mathrm{reg}}e_M=p_{\mathrm{allow}}.
+\end{equation}
+Consequently
+\begin{equation}\label{eq:hybridmass}
+ 1-p_{\mathrm{allow}}(1)
+ \le 1-p_{\mathrm{reg}}(1)
+ +\frac{d(q^r-1)}{q^{r-1}(q-1)^2}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+If $c$ has no forbidden root, the source's
+\src{Lib/LocalGL/Green/LabelCharacters.lean}{hyperplaneSum_mul_labelIdem}
+annihilates its block for every forbidden character and every nonzero
+covector. Summing the normalized character projections shows
+$a_\lambda e_c=0$ for every $\lambda$, hence $e_Me_c=e_c$.
+
+For the converse, suppose $c=(X-a)d_0$ with $a$ the name of a forbidden
+character $\chi$. Squarefreeness implies $(X-a)\nmid d_0$. The skew
+calculation already used in the irreducibility proof in
+\src{Lib/LocalGL/Green/LabelCharacters.lean}{LabelCharacters.lean}
+gives
+\[
+ \operatorname{skew}_{\chi}(\Xi_c)=\Xi_{d_0}.
+\]
+At the identity the right side is positive: it is the degree of the
+remaining label character, with degree one in rank zero. By the same
+hyperplane restriction calculation as in the existing annihilation proof,
+this is the multiplicity of $\chi\circ\det$ in the restriction of
+$\Xi_c$ to $H_\lambda$. Thus $p_{\lambda,\chi}$ acts nontrivially on
+the irreducible representation with character $\Xi_c$. Since $e_M$ is
+central, it acts on that representation as a scalar idempotent. The
+relation $p_{\lambda,\chi}e_M=0$ rules out scalar one, so the scalar is
+zero and $e_Me_c=0$.
+Adding the two cases proves \eqref{eq:hybrid}.
+
+Finally, commuting orthogonal projectors $P,Q$ satisfy
+$1-PQ=(1-P)+P(1-Q)$ and
+$\tr(P(1-Q))\le\tr(1-Q)$. Apply this in the regular representation,
+divide by $|G|$, and use Theorem~\ref{thm:filter}.
+\end{proof}
+
+The reverse root-detection adapter in this proof is a paper deduction from
+the existing skew identity, not a completed Lean port. In particular,
+Theorem~\ref{thm:filter} alone does \emph{not} prove
+Proposition~\ref{prop:hybrid}; the retained character-theoretic input is
+stated explicitly.
+
+\subsection{Keep the primitive witness condition as well}
+
+At places indexed by $w$, let $c_w$ be the projector to primitive witness
+types. The current construction requires a witness above each of the two
+level primes. For one such group of places the witness projector is
+\[
+ C=1-\prod_w(1-c_w).
+\]
+With independent tensor factors, its discarded coefficient is
+$\prod_w(1-c_w(1))$. The good projector can therefore be written as
+\begin{equation}\label{eq:good}
+ E=\left(\bigotimes_w p_{\mathrm{reg},w}e_{M,w}\right)C.
+\end{equation}
+Using \eqref{eq:hybrid}, this is just a factorization of the existing good
+projector. Its bad share obeys
+\begin{equation}\label{eq:globalmass}
+ 1-E(1)\le
+ \sum_w\left(1-p_{\mathrm{reg},w}(1)+\frac{4M}{q_w}\right)
+ +\prod_w(1-c_w(1)).
+\end{equation}
+One applies the construction separately to the two level primes. Existing
+work that replaces the primitive-order tests can be substituted in the
+$c_w$ part without changing the new hyperplane argument.
+
+This is the concrete proposal: \emph{separate the no-forbidden-character
+condition from the squarefree and primitive conditions, and estimate its
+loss by subgroup indices}. It replaces a root-counting explanation by
+rank--nullity and makes the distinct arithmetic jobs of the filters
+visible. It does not justify deleting the squarefree or primitive filters.
+
+\section{Why the much larger shortcut fails}
+
+\subsection{The new projector is strictly larger}
+
+Replacing $p_{\mathrm{allow}}$ by $e_M$ in the current argument would enlarge
+the target. An elementary example already shows that they differ. Let
+$\xi:\F_q^\times\to\C^\times$ satisfy $\xi^M\ne1$, and consider
+\[
+ \pi(g)=\xi(\det g).
+\]
+On this one-dimensional representation, each forbidden weighted
+hyperplane average is zero by character orthogonality. It is retained by
+$e_M$. In rank $r>1$ it lies outside the source's distinct squarefree-label
+sector: its repeated rank-one support has polynomial $(X-a)^r$.
+For a concrete choice take $q=5$, $M=2$, and a character $\xi$ of order four.
+
+Thus equality of the two projectors is not a routine missing API lemma.
+It is false. Retaining $p_{\mathrm{reg}}$ in \eqref{eq:hybrid} is a
+mathematical requirement.
+
+\subsection{The stronger obstruction is monodromy}
+
+The forbidden-character test also permits suitable twists of Steinberg
+types in \emph{every} rank $r\ge2$, including the odd ranks used by the
+source. Set $D=(r-1)(r-2)/2$. For
+$h(a,b)=\left(\begin{smallmatrix}I_{r-1}&b\\0&a\end{smallmatrix}\right)
+\in H_\lambda$, the finite Steinberg character satisfies
+\[
+ \mathrm{St}_r(h(a,b))=
+ \begin{cases}
+ q^{r(r-1)/2},&a=1,\ b=0,\\
+ 0,&a=1,\ b\ne0,\\
+ q^D,&a\ne1.
+ \end{cases}
+\]
+The last value is also recorded in \cite[Example 2.8(ii)]{blst}.
+Here is a direct derivation of all three values. The alternating
+fixed-flag definition gives
+$\mathrm{St}_r(g)=(-1)^r\mu_{\mathcal L_g}(0,V)$, where
+$\mathcal L_g$ is the lattice of $g$-invariant subspaces. At the identity,
+the subspace-lattice M\"obius function is
+$(-1)^rq^{r(r-1)/2}$. For $a\ne1$ the lattice is the product of the
+subspace lattices of the two eigenspaces of dimensions $r-1$ and one,
+giving the third value. For $a=1$, $b\ne0$, all atoms lie in the proper
+fixed hyperplane. A finite lattice whose atoms do not join to its top
+has M\"obius value zero at the top, giving the second value.
+
+Consequently the multiplicity of $\chi\circ\det$ on $H_\lambda$ in
+$\mathrm{St}_r\otimes(\xi\circ\det)$ is
+\[
+ \frac1{|H_\lambda|}\sum_{h\in H_\lambda}
+ \mathrm{St}_r(h)\xi(\det h)\chi(\det h)^{-1}
+ =\frac{q^D}{q-1}\sum_{a\in\F_q^\times}\xi(a)\chi(a)^{-1}
+ =q^D\,\mathbf1_{\xi=\chi}.
+\]
+If $\xi^M\ne1$, this is zero for every forbidden $\chi$. Each corresponding
+average is an orthogonal projector of trace zero, hence is the zero
+operator. Thus the whole twisted Steinberg representation survives
+$e_M$. For an odd-rank example, take $r=3$, $q=19$, $M=2$, and $\xi$
+of order 18.
+
+This finite type really occurs locally. If $F$ has residue field $\F_q$,
+$K=\GL_r(\mathcal O_F)$, and $K^1$ is its first congruence subgroup, the
+$K^1$-invariants of the local Steinberg representation are the finite
+Steinberg representation. Iwasawa decomposition identifies the
+$K^1$-invariants of the parabolically induced permutation modules with
+the corresponding finite flag modules; compact averaging makes taking
+invariants exact in characteristic zero. The Steinberg quotient therefore
+gives the asserted identification, also after a tame determinant twist.
+
+The corresponding local Steinberg parameter has a nonzero nilpotent
+monodromy operator. For $\GL_r$ its special block has
+\[
+ Ne_i=e_{i+1}\quad(0\le i<r-1),\qquad Ne_{r-1}=0,
+\]
+and twisting changes the character, not $N$. The Steinberg parameter is
+described in Gross's lectures, Sections 9.5 and 10.1
+\cite{gross}. At residue characteristic different from the coefficient
+prime $\ell$, a nonzero $N$ gives unipotent inertia
+$\exp(t_\ell(\sigma)N)$ on an open subgroup. This remains nontrivial on
+every open subgroup in characteristic zero. At the coefficient prime,
+nonzero $N$ in the semistable period module instead obstructs potential
+crystallinity.
+
+Now compare the exact source definition:
+\begin{quote}
+\src{Lib/GaloisRep/Main/LocalConditions.lean}{IsFiniteTypeAt}
+requires triviality on inertia near the identity away from the coefficient
+prime, and potential crystallinity at that prime.
+\end{quote}
+These are stronger requirements than absence of a forbidden inertia
+character. The source explicitly identifies them with the
+zero-monodromy situation. They are required in
+\src{New/Congruences/GaloisRepresentations/SelmerHypotheses.lean}{IsConjSelfDualOfLevel}
+and inherited by \texttt{IsMainSummandLike}.
+
+Therefore the proposed implication
+\[
+ \text{all forbidden hyperplane averages vanish}
+ \quad\Longrightarrow\quad\text{the current local Galois contract}
+\]
+is false as a universal local implication. This does not assert that an
+offending representation has been globalized with every other datum in
+the source. It shows that the proposed local replacement needs additional
+input and cannot serve as an unproved intermediate lemma in a claimed
+simplification.
+
+\subsection{Why weakening one local cohomology bound is insufficient}
+
+Away from the coefficient prime, a tame-inertia cohomology estimate can
+often be expressed using $\rho(\tau)-1$ and its cokernel, even when
+inertia is not finite in characteristic zero. That makes it tempting to
+relax the finite-inertia condition in
+\src{New/Congruences/Selmer/MainSummands.lean}{normLength_localTerm_le}.
+But another consumer,
+\src{New/Congruences/Selmer/MainSummands.lean}{sum_finrank_crysCocyclesAt_le},
+uses potential crystallinity at the places over the coefficient prime.
+That coefficient prime can equal either level prime. A change to tame
+cohomology away from it does not repair this requirement.
+
+Accommodating the enlarged target would require a different arithmetic
+argument that handles monodromy and appropriate semistable local
+conditions, or an independent projector that again removes the offending
+types. Neither replacement has been supplied here. It would be misleading
+to count the existing type and comparison theory as deleted in anticipation
+of such a replacement.
+
+\section{The actual size of the opportunity}
+
+The immediate source targets are much smaller than the whole Green
+development. The following measurements are generated from the pinned
+source, not estimates based on directory names.
+
+\begin{table}[ht]
+\small
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+Candidate block in \texttt{BadTypes.lean} & Physical & Code\\
+\midrule
+Allowed-polynomial complement count & 54 & 49\\
+Weighted allowed-label bound & 25 & 21\\
+Generic tuple coefficient lower bound & 21 & 14\\
+Good-tuple weighted union calculation & 52 & 41\\
+\midrule
+Total candidate census spans & 152 & 125\\
+Of which the first two local counting blocks & 79 & 70\\
+\bottomrule
+\end{tabularx}
+\caption{Gross source spans. The new projector, adapters, and retained
+regular-sector estimate must be charged against any claimed saving.
+None of these spans is a certified wholesale deletion.}
+\end{table}
+
+The primitive count and its failure estimate occupy another 74 physical
+lines, but remain necessary or fall within existing proposals; they are
+not a new saving. The degree estimates in the Green development also
+have other live consumers, including positivity in the label-character
+irreducibility argument. A directory containing thousands of lines is
+not a valid deletion budget when its callers survive.
+
+The hybrid construction is mathematically sound, but may increase Lean
+source length if all the generic projector machinery is introduced solely
+for this application. Its likely benefit is a clearer local interface and
+a reusable finite-group lemma. An integrated implementation would have
+to establish a net saving before it could be described as a significant
+shortening. This review has not established one.
+
+\section{Exclusion and novelty audit}
+
+The current proposal tree contains 17 bundles, including 38 TeX files,
+19 PDFs, and 75 Lean files. Its own comparison documents also describe
+56 historical inventory entries; these overlap current package names and
+are not 56 additional disjoint bundles. The attached inventory records
+the reviewed mechanisms and evidence. The central conclusions came from
+reading proposal arguments, source interfaces, and exclusion discussions,
+not just searching titles.
+
+The nearest precedents are distinguished as follows.
+
+\begin{longtable}{@{}p{0.29\linewidth}p{0.66\linewidth}@{}}
+\toprule
+Existing mechanism & Relation to the proposed filter\\
+\midrule
+\endfirsthead
+\toprule Existing mechanism & Relation to the proposed filter\\\midrule
+\endhead
+Primitive norm/order tests & Changes the distinguished primitive witness.
+It retains the allowed-label census. The present construction changes
+the forbidden rank-one filter and retains the witness requirement.\\[5pt]
+Green socle and stable-subspace calculations & Simplifies Green identities
+and degrees. The projector theorem itself uses subgroup indices and a
+rational regular subrepresentation; the safe hybrid still retains Green
+input for the squarefree sector.\\[5pt]
+Parahoric--Fock averaging & Computes a product of two stabilizer averages
+and the local raising/lowering relation. It does not take the common
+kernel of all conjugate determinant-power subgroups or bound its
+regular codimension.\\[5pt]
+Projective incidence for moments & Bounds finite Bessel correlations and
+corank tails. The new rank bound concerns a forbidden-type projector,
+with a different source and consumer.\\[5pt]
+Centered or direct ramified spanning & Retains the dense good projector
+and its moment hypotheses. Rephrasing a weaker orbital estimate or a
+partial determinant would repeat its listed directions.\\[5pt]
+Signed cutoff and prime windows & Already proposed, and the signed
+cutoff is implemented at this pin. It is not part of the new proposal.\\
+\bottomrule
+\end{longtable}
+
+This comparison supports the limited novelty claim for the subgroup
+filter. It does not make the blocked global replacement correct.
+The complete comparison, primary-source identifiers, and exact source
+spans are included in \texttt{evidence/kernel\_projector\_novelty\_certificate.txt}
+and \texttt{evidence/existing\_proposals.json}.
+
+\section{Other tempting large cuts that fail an interface check}
+
+These are recorded as rejected tests, not additional recommendations.
+They explain why a seemingly large deletion was not selected for the
+final proposal.
+
+\textbf{Keep only odd-rank Galois representations.}
+The main rank $r$ is odd, but the lift setting requires both $r$ and the
+rank difference $t$ to be odd, making the next rank even. There are also
+independent $U(1)$-to-even-rank lift consumers. Changing $t$ to even does
+not simply remove the all-rank construction: it breaks parity and
+normalization hypotheses elsewhere. See
+\src{New/Congruences/GaloisRepresentations/SelmerHypotheses.lean}{IsLiftSetting}
+and
+\src{New/Congruences/GaloisRepresentations/AttachedRepresentations.lean}{AttachedRepresentations.lean}.
+
+\textbf{Use one theta lift instead of two when canceling characters.}
+A character occurring among the eigenvalues of every group element need
+not be a subrepresentation. The three-dimensional irreducible
+$\mathrm{SO}_3$ representation has eigenvalue one on every element,
+but no invariant line. Thus pointwise characteristic-polynomial
+divisibility alone does not justify canceling a character summand.
+The two-lift construction in
+\src{Lib/GaloisRep/Main/AllRanks.lean}{AllRanks.lean}
+contains a real separation argument.
+
+\textbf{Replace free Hodge jumps by merely distinct jump values.}
+For $\mathrm{SL}_2$, consider $\operatorname{Sym}^2(\C^2)\oplus\C$.
+Every element is killed by a polynomial of degree at most three, but the
+representation is multiplicity-free as a sum of irreducibles and has
+dimension four. The list of jump values $e=(-2,0,2)$ is injective, while
+the four weight occurrences are $\kappa=(-2,0,2,0)$. This obstructs
+replacing \texttt{HasNoSmallRelations} of the listed values by mere
+injectivity. It is not a counterexample in which all four weight
+occurrences are distinct.
+Moreover, the auxiliary theta lift itself appends an arithmetic string
+of jumps, so making the original weights generic does not bypass the
+free-jump approximation step. See
+\src{Lib/GaloisRep/KillingPolynomials.lean}{KillingPolynomials.lean}
+and \src{Lib/GaloisRep/Main/ThetaLift.lean}{ThetaLift.lean}.
+
+\textbf{Use any elliptic label with primitive norm as the witness.}
+Take $q=19$, $r=3$, and a root $\zeta\in\F_{19^3}$ of order 54.
+Since $19$ has order three modulo 54, its minimal polynomial over
+$\F_{19}$ is irreducible of degree three. Its norm has order
+\[
+ \frac{54}{\gcd(54,1+19+19^2)}=18,
+\]
+so the norm is primitive in $\F_{19}^\times$. Nevertheless
+$\zeta^{3^3}$ has order two, and its Frobenius conjugates coincide.
+The source needs their distinctness after arbitrary powers of the
+coefficient prime. This arithmetic requirement cannot be replaced by
+cuspidality and primitive norm alone; any existing order-test proposal
+must retain its own residual-order exclusion. See
+\src{New/Congruences/GaloisRepresentations/RowsAndColumnsFromLabels.lean}{IsCommonRootPower}.
+
+\textbf{Replace the projective-line calculation by an abstract Kummer
+argument and delete the tilting theory.}
+The source cohomology is realized through a particular functor/Ext
+construction. An ordinary Picard-group slogan does not supply the
+required comparison in that model. The tilted projective-line formula
+also has an independent primitive-comparison consumer, and the perfect
+line/Toda argument has a separate point-class consumer. Replacing one
+witness of nonvanishing would not remove their full dependency closure.
+See
+\src{Lib/Cohomology/ProjectiveLine/ConstantLineFormula.lean}{ConstantLineFormula.lean},
+\src{Lib/PadicComparison/Primitive/ComparisonTheorem.lean}{ComparisonTheorem.lean},
+and
+\src{Lib/Cohomology/PointClass/ProjectiveNonvanishing.lean}{ProjectiveNonvanishing.lean}.
+
+\section{Verification and reproducibility}
+
+\subsection{What Lean checked}
+
+\texttt{proofs/KernelCodimension.lean} proves Lemma~\ref{lem:rank}, a
+uniform-rank specialization, and the formulation for a projector whose
+range is the common kernel. The maps may have different target spaces,
+and they need not commute. It imports only the relevant Mathlib linear
+algebra modules.
+
+The file compiled successfully with Lean 4.35.0 and the Mathlib revision
+specified by the project's \texttt{lake-manifest.json}:
+\begin{center}
+\small\texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+\end{center}
+All three declarations have axiom
+dependencies
+\[
+ \{\texttt{propext},\ \texttt{Classical.choice},\ \texttt{Quot.sound}\}.
+\]
+There is no \texttt{sorryAx} in that output. The exact commands, exit
+codes, and printed dependencies are in the evidence directory.
+
+\textbf{What this certificate does not check:} the finite-group
+construction of $e_M$, its subgroup orders, the hybrid label adapter,
+the product projector, any altered GRH source file, or the full theorem.
+The paper proofs and finite computations are distinct evidence for
+their stated scopes.
+
+\subsection{Exact finite-group computations}
+
+The supplied Python program constructs small $\GL_r(\F_q)$ explicitly,
+works in the rational class algebra, and finds the central kernel
+projector using an exact weighted Gram matrix. It verifies centrality,
+self-adjointness, idempotence, annihilation by every subgroup average,
+the coefficient bound, denominator clearing by $|G|$, and the rank bound.
+No floating-point eigensolver or Green character table is used.
+
+Eleven cases passed, including the following nontrivial examples.
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$q$ & $r$ & $M$ & $|G|$ & $\dim W_M$ & $1-e_M(1)$\\
+\midrule
+3&2&1&48&22&$13/24$\\
+3&2&2&48&12&$3/4$\\
+2&3&1&168&18&$25/28$\\
+5&2&1&480&346&$67/240$\\
+5&2&2&480&248&$29/60$\\
+5&2&4&480&160&$2/3$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These examples check the conventions and implementation. They do not
+prove the theorem for general $q,r,M$; the proof is in
+Section~3. The finite program covers prime $q$ only. The mathematical
+proof covers all finite fields.
+
+\subsection{How to rerun the supplied work}
+
+The archive's \texttt{README.txt} gives commands for rebuilding the PDF,
+rerunning the exact checks, and compiling the Lean core against a local
+checkout of the matching Mathlib. \texttt{checks/source\_audit.py} accepts
+the path to a ProveIt checkout and rejects a different commit rather
+than silently assigning the old counts to new source. File hashes are
+included for the measured source files and for the delivered artifacts.
+
+The full ProveIt repository, its dependencies, and compiled object files
+are not duplicated in the archive. The source references are immutable
+GitHub links. All code newly included in the archive is either the
+standalone certificate or a small reproduction utility.
+
+\section{Recommendation}
+
+The sound new proposal is the hybrid factorization
+$p_{\mathrm{allow}}=p_{\mathrm{reg}}e_M$, together with the rank bound for
+$e_M$. It is suitable for a clearer mathematical presentation of the
+local filter and possibly for a reusable Lean library lemma. Before
+porting it solely to reduce source length, compare the cost of its
+group-algebra and skew-positivity adapters against the 79-line combined
+allowed-polynomial census, part of which must remain for squarefreeness.
+
+I do not recommend removing the regular-type projector, imposing a thin
+primitive target without new relative moment bounds, or treating the
+finite-group lemma as a replacement for local Galois compatibility.
+The monodromy and potential-crystallinity conditions explain exactly
+why the largest apparent deletion is invalid.
+
+Accordingly, this review does not deliver a justified major new
+shortening of the whole proof. It delivers a rigorous new local
+alternative, a checked core lemma, and concrete evidence ruling out
+several misleading large shortcuts. Presenting those limits is more
+useful than assigning an unproved deletion count to a false interface
+replacement.
+
+\begin{thebibliography}{9}
+\bibitem{repo}
+Vladimir Reshetnikov, \emph{ProveIt},
+\url{https://github.com/VladimirReshetnikov/ProveIt},
+revision \texttt{f5113b0d7c580651d0850da55758e235e3ab696b}.
+All repository references in the text are pinned to this revision.
+
+\bibitem{gross}
+Benedict H. Gross, \emph{Representation theory and number theory},
+2011 Eilenberg lectures, notes by Michael Woodbury,
+Sections 9.5 and 10.1, on the Steinberg parameter and its regular
+nilpotent element.
+\url{https://www.math.columbia.edu/~woodbury/research/Grossnotes.pdf}.
+
+\bibitem{blst}
+Roman Bezrukavnikov, Martin W. Liebeck, Aner Shalev, and Pham Huu Tiep,
+\emph{Character bounds for finite groups of Lie type},
+Acta Mathematica \textbf{221} (2018), 1--57,
+Example 2.8(ii), p.~21.
+\url{https://doi.org/10.4310/ACTA.2018.v221.n1.a1}.
+
+\bibitem{mathlib}
+The Mathlib community, \emph{Mathlib}, revision
+\texttt{56a005855ea17e0b0958f73ec801ae140b0a1679},
+\url{https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679}.
+\end{thebibliography}
+\end{document}

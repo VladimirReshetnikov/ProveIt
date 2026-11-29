@@ -1,0 +1,5 @@
+import KernelCodimension
+
+#print axioms HyperplaneKernel.finrank_le_iInf_ker_add_sum_range
+#print axioms HyperplaneKernel.finrank_le_iInf_ker_add_card_mul
+#print axioms HyperplaneKernel.finrank_le_range_add_card_mul

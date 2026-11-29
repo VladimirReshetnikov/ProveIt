@@ -1,0 +1,180 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb}
+\usepackage[margin=0.92in]{geometry}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\hypersetup{pdftitle={A smaller kernel for the integral branching step},pdfauthor={OpenAI}}
+\begin{document}
+\begin{center}
+{\Large\bfseries A smaller kernel for the integral branching step\par}
+\medskip
+{\large A simplification of the ProveIt proof of Dirichlet GRH\par}
+\end{center}
+
+The branching construction needs one integral vector whose polynomial is a controlled integer multiple of a product of two flag minors. The readable development obtains it by padding an entire module of tensors and recognizing its image. A block specialization of the large Weyl kernel gives the requested vector directly. Its multiplier is the hook number of the diagram with the common rows removed. The same calculation identifies the exact least multiplier, which can be smaller still.
+
+\subsection*{Where the step enters the proof}
+
+For a fixed auxiliary datum the proof compares upper and lower bounds for a Gram determinant of automorphic forms. Short theta lifts and a second-moment spanning estimate supply sufficiently many short directions. A twisted determinant estimate gives a lower bound. Their comparison bounds a one-sided weighted prime remainder. Twist selection and the sign of the real residues then exclude Dirichlet zeros to the right of the critical line. Reflection gives the critical-line statement.
+
+The integral branching matrix is used both to construct the column map and to construct a pairing on the last path of the auxiliary forms. Its normalization must depend only on the tall columns. A denominator growing with the full diagram could invalidate the quantitative estimate. The construction below gives precisely the small-diagram normalization needed by the caller.
+
+\subsection*{Result and scope}
+
+The proposal removes the proof of tensor padding from the main import path and bypasses the conversion of the two flags into a single ordered filling. It targets one algebraic component. The underlying theta-lift estimates, spanning theorem and analytic zero criterion remain inputs to the argument. The proofs here are mathematical. Exact-integer checks accompany them. A replacement Lean module has not been compiled.
+
+Source snapshot: ProveIt, commit 250b88588f2c0baa9d32559c474f2b5b1b8dec33. The archive includes precise source locations and a comparison with the proposal collection at this revision. The original proof is credited by the repository to Levent Alp\"oge with Claude.
+
+\clearpage
+\section*{1. The integral kernel}
+
+Work at one place with row rank $n$. A shape is specified by nonnegative counts $a_h$ of columns of height $0\leq h<n$. Height zero contributes a factor of one. If $X$ is an array, write $X_h$ for its first $h$ columns. Define the bilinear kernel using ordinary transpose,
+
+\[
+K_a(X,Z)=\prod_{0\leq h<n}\det(Z_h^{t}X_h)^{a_h}.
+\]
+
+Let $b_a$ be the column of integral basis minor products and let $G_a$ be the symmetric integer Weyl Gram matrix. The polynomial of an integral coordinate vector $v$ and the two-variable kernel are
+
+\[
+\operatorname{toPoly}_a(v)(X)=b_a(X)^tG_a v,\qquad K_a(X,Z)=b_a(X)^tG_a b_a(Z).
+\]
+
+For a polynomial $P$ in variables $Y$, define its integral differential functional by
+
+\[
+L_P(Q)=P(\partial_Y)Q(0)=\sum_\alpha \alpha!\,[Y^\alpha]P\,[Y^\alpha]Q,\qquad \alpha!=\prod_j\alpha_j!.
+\]
+
+For a small shape $s$ write $H_s=(L_{b_i}(b_j))_{ij}$ and let $h_s$ be its hook number. The existing integral identity $G_s H_s=h_s I$ immediately gives the reproduction formula, valid for every integral linear combination $P=b_s^t u$ of basis minor products,
+
+\[
+L_P^Y K_s(S,Y)=b_s(S)^tG_sH_su=h_s P(S).
+\]
+
+This identity survives extension of the coefficient ring. The differential acts on $Y$ alone. No complex conjugation, division by $h_s$, or unimodularity of $G_s$ is needed. For several places take products of the kernels in disjoint variables. Both the functional on a product and the hook number factor.
+
+\subsection*{What to extract}
+
+For an integer-coefficient polynomial array $Z(Y)$, define $v_i=L_P(b_{a,i}(Z(Y)))$. Each coordinate is integral. By the kernel expansion the polynomial of this vector is exactly $L_P^Y K_a(X,Z(Y))$. The choice of $Z$ is what makes the computation a small-rank one.
+
+\clearpage
+\section*{2. Restricting the large kernel}
+
+Choose an ordered frame of $p$ coordinate rows and order the other $m=n-p$ rows after it. In this row order set $Z(Y)=\operatorname{diag}(I_p,Y)$. Write the reordered $X$ in blocks $A,B,C,D$, with $A$ its leading $p$-by-$p$ square. Put $\Delta=\det A$ and, initially on the locus where $\Delta$ is invertible, $S=D-CA^{-1}B$. The residual shape is $s_k=a_{p+k}$ for $0\leq k<m$.
+
+For $h<p$ the Gram factor in the large kernel is the leading $h$-minor of $A$. For $h=p+k$ the ordinary determinant formula gives
+
+\[
+\det\begin{pmatrix}A&B_k\\Y_k^t C&Y_k^tD_k\end{pmatrix}
+=\Delta\,\det\bigl(Y_k^t(D_k-CA^{-1}B_k)\bigr).
+\]
+
+Here a subscript $k$ on the right blocks selects their first $k$ columns. At $k=0$ the second determinant is one. If $A_{[h]}$ is the leading $h$-square, multiplication over all heights yields
+
+\[
+K_a(X,Z(Y))=C_a(X)K_s(S,Y),\qquad
+ C_a(X)=\prod_{h<p}\det(A_{[h]})^{a_h}\,
+           \Delta^{\,\sum_{p\leq h<n}a_h}.
+\]
+
+Consequently $\operatorname{toPoly}_a(v)=h_s C_a(X)P(S)$ for the integral coordinates on the preceding page. If $P$ is a product of residual flag minors, appending the frame to each of its row lists and inserting the short leading minors gives a polynomial $E(P)$ in the large array. The same block determinant calculation gives $E(P)=C_aP(S)$. Linear relations among residual minor products therefore remain relations after padding.
+
+To finish over the integers, take $X$ generic over its integer polynomial ring. Each leading determinant is a nonzero polynomial, since an identity block makes it one. The polynomial ring embeds in its fraction field, so the equality proved there descends as an identity of integer polynomials. Every specialization, including zero pivots and reduction modulo primes dividing the hook, now follows. One never divides by a specialized determinant.
+
+Empty frames use the determinant of the empty matrix, equal to one. An empty residual diagram has hook one. Degree-zero columns can be included or discarded in every formula.
+
+\clearpage
+\section*{3. The two flags in the actual caller}
+
+Number rows from zero. Put $a_h=u_h+v_h$ at positive heights, where $u_h$ counts the unshifted flag $(0,\ldots,h-1)$ and $v_h$ the shifted flag $(1,\ldots,h)$. The caller assumes $u_h=0$ for $h<q$. Let $B(X)$ be their product with these multiplicities. If $n>0$, set $p=\min(\max(q-1,0),n-1)$. Use the following common front frame and residual order,
+
+\[
+F=(1,\ldots,p), \qquad T=(0,p+1,\ldots,n-1).
+\]
+
+For $0<h\leq p$, all columns use the shifted flag, already in the order supplied by $F$. At $h=p+k>p$, the residual unshifted list is the first $k$ entries of $T$, and the residual shifted list consists of entries in positions $1,\ldots,k$ of $T$ (zero-based). Form $P(Y)$ by multiplying just these two kinds of residual minors. The only sign is from moving row zero across the $p$ front rows of each tall unshifted column. Thus, writing $\sigma$ for the sign,
+
+\[
+\sigma=(-1)^{p\sum_{h>p}u_h},\qquad
+ E(P)=\sigma B,\qquad
+ \eta_i=\sigma L_P\bigl(b_{a,i}(Z(Y))\bigr),\qquad
+ \operatorname{toPoly}_a(\eta)=h_s B.
+\]
+
+The frame $Z$ is written in the original row coordinates using the order $(F,T)$. The two residual minor products have shape $s$ together, so $P$ lies in its integral minor-product span. This establishes the hypothesis of the reproduction formula. At multiple places take the product of the signs. At rank zero use empty lists and unit factors. For $q=0$ or $1$, $p=0$. For $q>n$, $p=n-1$ and the residual shape has no boxes.
+
+\subsection*{The size bound survives}
+
+At each place a tall height $h$ leaves $h-p$ boxes below the frame. For the chosen $p$, any positive contribution has $h\geq q$ (or all heights qualify if $q=0$). Hence the total number of residual boxes is bounded by the caller's $L$:
+
+\[
+\sum_\tau\sum_{p_\tau<h<n_\tau}(h-p_\tau)a_{\tau h}
+ \ \leq\ \sum_\tau\sum_{q\leq h<n_\tau}h\,a_{\tau h}\ \leq L.
+\]
+
+The existing hook estimate gives $0<h_s\leq(L^L)^3$, including the empty-shape convention. All subsequent branching-map consumers can therefore use the same theorem statement.
+
+\clearpage
+\section*{4. The least multiplier}
+
+The block restriction also compares exact integral denominators. Let $V_s,V_a$ denote the free integer modules of coordinates of the corresponding minor-product spans, in their polynomial bases. Let $E:V_s\to V_a$ extend a residual product by padding. Its well-definedness follows on the generic chart as above. Restriction $R:V_a\to V_s$ evaluates at $Z(Y)$. A large flag minor there either vanishes or is, up to row order, a small flag minor. Expanding a generating product shows that $R$ is integral. On padded products $RE=I$.
+
+Comparing the coefficients of the restricted kernel in the two polynomial bases gives $G_a R^t=E G_s$. Symmetry gives $R G_a=G_s E^t$. Thus $E$ and $R$ descend to maps of the two Gram cokernels, with the same splitting. In particular for every integral $P$ and positive integer $c$,
+
+\[
+cE(P)\in\operatorname{im}G_a \quad\Longleftrightarrow\quad cP\in\operatorname{im}G_s.
+\]
+
+The forward direction is the one that proves optimality. Write $u$ for the small polynomial's coefficient vector. Since $G_s^{-1}=H_s/h_s$ over the rationals, the least positive multiplier of the padded polynomial has the explicit value
+
+\[
+c_{\min}=\frac{h_s}{\gcd\bigl(h_s,(H_su)_1,\ldots,(H_su)_r\bigr)}.
+\]
+
+This refinement is optional in the Lean replacement. The direct functional proof on pages 2--4 already gives the bound required by GRH.
+
+\subsection*{A factorial saving on a family of inputs}
+
+At one place suppose all tall columns have height $p+1$. Write $a$ for their unshifted count, $b$ for their shifted count and $d=a+b$. With residual first-column variables $u,v$, the target polynomial is $u^a v^b$. The small kernel in this component is a $d$-th power of the coordinate pairing. Its Gram matrix in the monomial basis is diagonal with multinomial coefficients. The exact multiplier is therefore $\binom{d}{a}$. Equivalently one can extract the coefficient of $u^a v^b$ directly. The hook bound gives $d!$, whereas the exact multiplier is at most $2^d$. Short shifted columns can occur in arbitrary number. When $d>0$ the requisite two residual rows exist because the height $p+1$ is strictly below $n$.
+
+\clearpage
+\section*{5. A sharp test and a Lean port}
+
+Take $n=3,q=2$ and one tall column of each type at height two. Let $M_{ij}$ be the ordered minor on rows $i,j$ and the first two columns. The target is $M_{01}M_{12}$. The front row is 1 and the residual row order is $(0,2)$. The large kernel becomes
+
+\[
+(-M_{01}u+M_{12}v)^2,\qquad
+ \partial_u\partial_vK=-2M_{01}M_{12}.
+\]
+
+The sign in the witness restores $+2$. The preceding cokernel calculation proves that multiplier one is impossible. For the integer array with rows $(2,1,-1)$, $(0,3,-2)$, $(2,2,6)$, the pivot is zero while the two minors are $6,-6$. The derivative is $72$, as the polynomial identity predicts.
+
+\subsection*{Port the branch at its caller}
+
+Keep the signature of \texttt{exists\_smul\_weylKernel\_mul\_eq\_toPoly} in \texttt{NormBound.lean}. Introduce the restricted-frame kernel factorization and an integral contraction lemma for any member of the small minor-product span. Reuse \texttt{eval\_toPoly}, \texttt{toPoly\_weylEval}, \texttt{weylGram\_mul\_fockPairing}, and the existing hook and box bounds. Specialize to the two residual row orders above. In Lean, a convenient coefficient ring on the generic chart is the fraction field of the integer polynomial ring in $X$; the $Y$ variables then form an ordinary polynomial ring over it. Use \texttt{map\_fockPairing} for base change. A single block determinant and a single row rotation account for both flags.
+
+The only direct source importer of \texttt{LeadingRows.lean} is \texttt{NormBound.lean}. Its 502 physical lines and the 171-line interval 124--294 in \texttt{NormBound.lean} give a gross affected footprint of 673 lines. This is a module plus a caller range, including comments, some reusable helpers and blank lines. The new frame definitions, block identity, sign and residual-shape code must be counted against it. No net line saving or build-time change has been measured. A compatible migration can preserve the general padding API in its own module and remove that module from the import closure of \texttt{Main}. The default project build still includes the library glob.
+
+After elaboration, build \texttt{Main} and all default targets, run the repository's public theorem and axiom checks, and recompute the import closure. The accompanying verifier evaluates the contraction directly in 606 small integer cases, including 54 negative signs and 77 deliberately singular pivots. This verifies examples of the proposed identity. It does not run Lean.
+
+\clearpage
+\section*{6. Comparison with other proposals}
+
+At the pinned commit the proposal directory contains 16 packages. Their report texts, comparison files and historical inventories were screened for this interface and mechanism. The closest current package, \texttt{grh-weyl-duality}, constructs an integral isometry between complementary Weyl weights using complementary minors and the inverse transpose. The current proposal restricts the kernel to a frame, contracts it at lower rank, and obtains an integral witness for a product of adjacent flags. The common use of determinant kernels is part of the existing development.
+
+The historical Gram-adjoint proposal uses a hook identity to clear denominators in a gluing adjoint. The historical coefficient-contraction proposal counts stabilizers in a two-modulus trace. The present calculation uses the established hook identity on the residual diagram. The specialized large kernel and the common leading rows are the additional operations. Other packages on Frobenius, prime windows, quadratic descent, Cartan translation, and Rallis intersection counts address different proof obligations. The package-by-package record is in \texttt{proposal-comparison.tsv}.
+
+There is already a short proof of the same branching endpoint in the upstream compact edition. Its factorization separates the short columns as a whole, applies a comultiplication map, forces a rank-one tensor by weight inequalities, and uses an integral left inverse. It also uses a Fock pairing and allows a broader class of row orders. Its hook is computed at the original rank after discarding short columns. In the sharp three-row example that hook is 12; deleting the common row gives 2, as does the current readable construction. The new argument supplies the latter normalization by an explicit contraction, and proves that 2 is optimal. Source-code compactness alone would favor checking the already existing upstream proof as well.
+
+\subsection*{Sources and verification}
+
+\texttt{sources.tsv} gives immutable GitHub URLs and declaration locations for the main inequality, the public half-plane theorem, the basis and Gram identities, the old padding and branching arguments, the downstream consumers, and the compact comparator. The audit applies to this snapshot and to the historical summaries included there. It makes no claim of priority in the wider representation-theory literature.
+
+The archive contains the LaTeX manuscript, its PDF rendering, an exact-integer Node.js verifier and its recorded output, and a Python source-audit script for checking the two affected files in a local checkout. The proposal and denominator corollary are proved here in ordinary mathematics. The port remains to be elaborated and checked against the Lean kernel.
+\end{document}

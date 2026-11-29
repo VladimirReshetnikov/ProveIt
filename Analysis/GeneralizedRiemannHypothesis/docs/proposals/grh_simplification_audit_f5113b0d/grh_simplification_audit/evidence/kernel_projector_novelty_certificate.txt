@@ -1,0 +1,141 @@
+# Novelty and integration certificate: rational hyperplane-kernel projectors
+
+## Scope and result of the comparison
+
+The source revision is ProveIt `f5113b0d7c580651d0850da55758e235e3ab696b`. The current proposal directory contains 17 bundles and 390 files: 38 `.tex`, 36 `.md`, 68 `.txt`, 19 PDFs, 75 Lean files, and 154 other files. Their main arguments, contracts, source targets and exclusion sections were reviewed; the current bundle map is in `existing_proposals.txt` and `existing_proposals.json`. An additional inventory records 56 historical-package rows, including explicit future suggestions; this inventory overlaps current names and is not 56 additional disjoint bundles. Historical mechanisms were conservatively excluded even when their reports have been removed from the current directory. Targeted historical primary reports were retrieved where the proposed mechanism came close to an exclusion. This was not an independent replay of all included Lean examples.
+
+No reviewed proposal constructs the forbidden-character filter as the common kernel of averages over determinant-power subgroups of the pointwise hyperplane stabilizers, or estimates its loss by the regular ranks of those averages. This is the new finite-group mechanism. The safe application retains the squarefree label projector and the primitive witness condition; it does not replace the full allowed-label census by this filter alone.
+
+This conclusion is bounded by the stated review depth. It is not a claim of priority in the mathematical literature. It also does not by itself establish an integrated shorter Lean proof: the new central projector can be larger than the current squarefree-label projector.
+
+## Exact proposed mechanism
+
+Let `k` have cardinality `q`, let `r >= 1`, let `G = GL_r(k)`, and let `M >= 1`. For a nonzero covector `l`, let
+
+    H_[l] = {I + u l^t : 1 + l(u) != 0}.
+
+This is the subgroup fixing `ker l` pointwise. Its determinant map is onto `k^*`, with fibers of size `q^(r-1)`. Let
+
+    H_[l],M = det^(-1)((k^*)^M),
+    a_[l],M = |H_[l],M|^(-1) sum_{h in H_[l],M} h.
+
+Changing `l` by a nonzero scalar does not change the subgroup or average. The subgroup is conjugated to the corresponding subgroup for the transported covector. On the regular representation, intersect the kernels of the `a_[l],M` over projective covectors. The orthogonal projector onto this common kernel is a rational central idempotent `e_M`, the forbidden-character filter.
+
+Writing `d = gcd(M,q-1)`, the codimension bound is
+
+    1 - e_M(1)
+      <= ((q^r-1)/(q-1)) / (q^(r-1)(q-1)/d)
+       = d(q^r-1) / (q^(r-1)(q-1)^2)
+      <= 4 M/q.
+
+The key facts are subgroup-average rank, rank subadditivity for a sum of images, and the transitive conjugation action on projective covectors. No classification of the irreducible representations of `G` is used in this estimate.
+
+The average over `H_[l],M` equals the sum of the mutually orthogonal character averages over `H_[l]` for the characters `chi` satisfying `chi^M = 1`. Thus the range of `e_M` is exactly the common kernel of all forbidden hyperplane-character averages. This includes the operator identity needed by `hyperplaneSum_mul_e0` as a direct defining property.
+
+Let `p_reg` be the existing sum of all squarefree label idempotents. The safe hybrid identity, proved mathematically in `hybrid_refactor.txt`, is `p_allow = p_reg e_M`, where `p_allow` is the existing allowed-label projector. For the primitive witness condition, retain the existing primitive (or previously proposed norm-test) cuspidal projectors. At every level prime use the central projector for the union of the events that a primitive witness occurs at one of its chosen places. Intersect that projector with the tensor product of the `p_reg e_M`. This recovers the existing good target. Its mass estimate retains the regular-sector loss and the primitive failure term, and adds the subgroup-index estimate for the forbidden-character loss. No new relative-moment theorem is needed for this unchanged target.
+
+The squarefree projector, dense primitive union and its elementary product bound are retained source mechanisms, not novelty claims. The new part is the rational forbidden-character filter and its regular codimension estimate. Removing `p_reg` was an abandoned enlargement, not the final proposal.
+
+## Closest existing proposals and the distinctions
+
+### Primitive labels and density
+
+Historical `grh_order_tests_2026-11-27/grh_order_tests/order_tests.tex`, blob `7ac97dbdf258aad02498f58faa270ee69dd5a3be`, was checked at `a4a5474ef487d8c8e0bcb317ca10bdb3161f9ef3^`. It changes the distinguished primitive witness to norm power tests and one subgroup exclusion. It explicitly preserves the allowed-polynomial condition, Green character theory and the tuple cover argument. The new proposal is compatible with that change and must not count its improved primitive density as new work.
+
+Historical `theta-lift-simplifications` also proposes denser finite-field labels and sparse-place constructions. Those changes remain excluded. Replacing primitive roots by less restrictive labels is not the proposed contribution here.
+
+### Green theory
+
+Historical `grh-green-socle-simplifications/green/green.tex` reorganizes Green values, degrees and cuspidality by weighted Mobius polynomials on primary socles. It retains Mackey, irreducibility, orthogonality and Shintani. Historical `grh_green_character_simplification` uses stable-subspace counts for related Green identities. Neither uses the common kernel of forbidden hyperplane averages as a separate forbidden-character filter or derives its mass from regular rank.
+
+One cannot claim the existing exact degree formula, primary socle identities or a simpler generic Green character computation as new. The safe hybrid replaces the forbidden-root enumeration by a subgroup-index estimate. It retains the generic label-degree input for the mass of the squarefree sector, as well as the Green input for primitive cuspidal projectors and the current local Galois adapters. No removal of the Green development follows.
+
+### Projective incidence and parahoric averages
+
+Historical `grh-parahoric-fock` proves an exact two-average identity of the form `E_P E_H = q^(-n) I + (1-q^(-n)) E_G` on a fixed-vector space. The proof counts a projective return probability and targets the local `T+T-` relation and adjointness. This is not the regular codimension of a common kernel over every projective covector.
+
+Historical `projective_incidence_grh` uses the point-hyperplane incidence Gram matrix, positive-type stabilizer-coset mass and exact projective kernel counts to simplify Bessel moment/corank estimates. The presence of projective hyperplanes is a shared elementary object; the operator, representation, output estimate and proof purpose are different. It does not define the local allowed-type projector by forbidden subgroup kernels.
+
+Current `grh_simplification_proposal_2e2be247` gives a finite-Hecke symmetrizer identity and a tail-parahoric Gram identity, plus independent square-zero local gluing. Its finite averaging identities concern spherical nonvanishing, Satake eigenvalues and partial-hyperplane chains. They are not the proposed family-of-kernels construction.
+
+### Finite Reynolds and rational projectors
+
+Historical `GRH_false_lift_averaging_proposal` replaces local-constancy limits by a finite vector-valued Reynolds average. Stabilizers annihilate a bad geometric locus and the good support decomposes into finitely many orbits. It does not use the central support of all forbidden hyperplane-character averages to select finite `GL` types or to prove their regular mass bound.
+
+Historical `grh_compact_localization` constructs coprime-primary projectors in invariant distribution arguments. Historical characteristic-polynomial-filter proposals construct finite eigenvalue filters. Rationality or the word projector alone is not the substantive overlap criterion. The proposed projector is determined by a conjugation-stable family of finite subgroups and its mass is controlled by the sum of their regular ranks.
+
+### Spanning and small targets
+
+The full primary texts of the following were checked:
+
+- `proof_simplifications/spanning.tex`, blob `e297aad417dc35e177af24ff242e302b576a5fc9`, at `9728890ff07679e97537b5c8ff90a9c948f867b7`.
+- `rh-simplifications/spanning.tex`, blob `ec17eda48aa8e10bd5705335eb7b53cfb1e75990`, at `a4a5474ef487d8c8e0bcb317ca10bdb3161f9ef3^`.
+- `centered_theta_lift_simplification/centered_theta_lifts.tex`, blob `48053a8e8682e327ac6b2e607166c72c2042a5f5`, at `89d12dd40424f1217fd818d84877b3da52396a3b`.
+
+They retain the original projected near-isometry and unprojected second moment, then improve rank selection, covariance centering, restriction to the ramified source or completion. Their explicit future directions include weaker orbital estimates at a chosen tolerance, a unified rank-height budget, rank-weighted colength and partial determinants. Those directions are already occupied.
+
+The final hybrid retains the existing dense good projector and therefore these proposals' input format. Selecting a primitive witness at only one prescribed place would instead make the target thin and require genuinely new relative moment estimates. That stronger idea is not claimed here as an integrated simplification.
+
+### Remaining current bundles
+
+The remaining current mechanisms concern prime windows and local zero exclusion; Cartan translation fibers; cyclic Hecke polynomials and twist sums; Selmer border determinants; theta addition/quartic norms; tuple packing/minor words; Weyl duality; adelic minima/CM periods; cup transgression; Kummer derivatives; quadratic descent; neighbor lattice/vacuum and Weyl reconstruction; double-zeta Rallis and Cayley gauge; finite Schur theta norms/CM symbols/prefix heights; weighted covers; and Rallis finite intersection counts. Their source contracts are recorded in the full 17-bundle table. None separates the forbidden-character filter through the regular common-kernel construction.
+
+## What can actually be counted as a replacement target
+
+The accompanying `../checks/kernel_projector_metrics.py` is read-only and reproducibly measures source spans. Its output, `kernel_projector_metrics.json`, includes file hashes. The following are gross spans examined during the investigation, not certified deletions or net savings. Parts of these arguments remain necessary in the safe hybrid.
+
+| Current block | Physical lines | Nonblank, noncomment lines | Status |
+| --- | ---: | ---: | --- |
+| `BadTypes` allowed-polynomial complement count, 42-95 | 54 | 49 | Forbidden-root part reorganized; squarefree count retained |
+| `BadTypes` weighted allowed-label bound, 132-156 | 25 | 21 | Reorganized with a retained regular-sector estimate |
+| `BadTypes` generic tuple Plancherel lower bound, 199-219 | 21 | 14 | Possible wrapper change; generic degree input retained |
+| `BadTypes` good-tuple union calculation, 221-272 | 52 | 41 | Tensor-projector alternative; primitive estimate retained |
+| **Candidate census total** | **152** | **125** | **Gross source scope only** |
+| Primitive count, 97-130 | 34 | 30 | Retained or replaced by an existing proposal |
+| Primitive weighted failure, 158-197 | 40 | 35 | Retained or replaced by an existing proposal |
+
+The first two rows alone total 79 physical lines, 70 nonblank noncomment lines. They include the repeated-factor and squarefreeness count that the hybrid still needs, so 79 is not a deletion budget. The remaining bookkeeping also must preserve the regular-sector estimate and primitive failure bound.
+
+The metrics file also lists `goodTuples`, `goodTupleFamilies`, the definition and centrality of `e0`, its tensor-factor identity, the per-prime mass consumer, and the hyperplane annihilation wrapper. These are possible rewrite sites, not deletions. A minimal hybrid port can preserve the existing definitions and prove their new factorization. The replacement requires new subgroup/projector and count lemmas, so no net line saving is certified.
+
+`Lib/LocalGL/Green/TauFunctions.lean:765-793` has 29 physical lines for `labelChar_degree_bounds`, but it is not simply dead: `Lib/LocalGL/Green/LabelCharacters.lean:295` uses its nonnegative-degree conclusion in irreducibility. Its exact degree input and Hall background are also used elsewhere. The complete Green directory therefore cannot be included in a deletion total without a new dependency audit and proved adapters.
+
+## An explicit obstruction to a naive substitution
+
+The unrestricted forbidden-character projector generally contains additional irreducible types. Suppose `xi` is a multiplicative character of `k^*` with `xi^M != 1`, and let
+
+    pi(g) = xi(det g).
+
+For every `l` and every forbidden `chi` with `chi^M = 1`, the hyperplane-character average acts on `pi` by the average of `xi chi^(-1)` on `k^*`, which is zero. Equivalently, `xi` is nontrivial on `(k^*)^M`, so the untwisted average over `H_[l],M` is zero. Thus `pi` belongs to the new common-kernel sector.
+
+When `r>1`, these one-dimensional determinant characters are not the current squarefree regular labels. The current generic label-degree lower bound already separates them for the admissible large `q`. Consequently the new projector cannot be inserted into a theorem about the unchanged `goodTupleFamilies` by identifying the two projectors.
+
+Taking a primitive witness at another place does not remove this issue at the remaining places. The arithmetic consumer presently requests `IsLabel` at every chosen place, not merely at the places carrying a primitive witness.
+
+There is a stronger obstruction than repeated eigenvalues. A Steinberg twist by an allowed character can survive the forbidden-character kernel condition while its local Weil--Deligne parameter has nonzero monodromy. The current arithmetic input requires zero monodromy, not just absence of a forbidden one-dimensional inertial character. At the coefficient prime, the corresponding input is potential crystallinity. These demands are explicit in `Lib/GaloisRep/Main/LocalConditions.lean:91-100`: `IsFiniteTypeAt` means triviality on an open neighborhood in inertia when the coefficient prime is a unit, and potential crystallinity at embeddings into the coefficient field. `New/Congruences/GaloisRepresentations/SelmerHypotheses.lean:420-427` requests that property at the level places too.
+
+Therefore a blanket claim that hyperplane-character annihilation supplies the existing local Galois conditions would be false. A new theorem asserting that implication is not an acceptable unfinished adapter; the projector itself must be further restricted, or the arithmetic argument must be substantially changed to accommodate monodromy. The finite-group lemma is valid, but it does not establish the proposed full-proof replacement.
+
+## Why the abandoned enlargement has no supplied integration bridge
+
+The abandoned candidate omitted `p_reg` and enlarged the target to the unrestricted kernel sector. To revive that larger change, one would need one of the following additional arguments:
+
+1. A substantially changed arithmetic argument that can accommodate all the additional local types, including nonzero monodromy and the failure of potential crystallinity. Merely proving a no-forbidden-inertia statement does not suffice. No such changed argument has been established in this analysis.
+
+2. A different construction of a regular-type subprojector, with a sufficiently small codimension bound and a source-compatible arithmetic identification. It could support a larger shortening only if it avoided rebuilding the classification it was intended to remove. No such new construction has been supplied. The final safe hybrid instead retains the existing `p_reg` and its character-theoretic inputs.
+
+The obligations blocking the unrestricted enlargement are visible at `SelmerHypotheses.lean:544-575` (`IsLiftSetting`, `isLabel` and `typeProjection`), `AttachedRepresentations.lean:87-121` (`isLiftSetting_descentPair`), and the labelled-inertia consumers in `RowsAndColumnsFromLabels.lean`. The multiplicity transfer uses one primitive cuspidal place but is currently organized as a sum over `tupleIdem` (`EqualMultiplicities.lean:194-262`). The unrestricted enlargement would require coherent replacements for these interfaces. The safe hybrid equality recovers the old projector and leaves these global arithmetic contracts unchanged.
+
+For the safe hybrid, the mass estimate has three retained or new contributions: the squarefree-sector deficit, the subgroup-index bound for forbidden characters, and the primitive failure term. Exact constants must be rechecked before using the existing `bad_types_rare` bound; `hybrid_refactor.txt` keeps the factor `1-r/q` in the primitive contribution explicitly. The subgroup filter and hybrid equality have paper proofs, but no integrated Lean refactor or net shortening has been established. No successful global bridge is claimed for the abandoned enlargement.
+
+## Implemented changes that must not be proposed again
+
+The pinned source already contains the signed far-cutoff mechanism. `New/Reduction/Zeros/PrimeCutoff.lean:48-64` proves `eventually_exists_primeRemainder_signed_window`, choosing a cutoff in `[A,A^2]` for `R_q(exp v)-c R_1(exp v)` uniformly for `0<=c<=A^6`. It calls `eventually_exists_signed_gammaWindow` from `Lib.Analytic.SignedLaplaceCutoff` after constructing analytic Laplace germs.
+
+`New/Reduction/Data/Existence.lean:828` supplies fixed places for varying cutoffs. `New/Reduction/OneSidedBound.lean:55-83` freezes the place ratio before choosing the cutoff. Its final integer remainder argument at lines 117-171 uses the signed-window theorem directly, including the common floor correction. Thus replacing independent absolute-value bounds at a distant cutoff by a signed common cutoff is already implemented at this pin.
+
+The numerical main inequality is also already `m * totalRemainder <= 11 * f * a * logB^4`, at `New/Reduction/MainInequality.lean:85-86`. Neither recovering a fourth logarithmic power nor restating an old signed-cutoff proposal is a new simplification here.
+
+## Final status
+
+The novel finite-group statement and its exact rank estimate are defensible. A major simplification of the RH/GRH proof has not been established by this route. No full Green-module deletion, no net Lean line saving, no successfully rebuilt terminal theorem, and no new relative-moment theorem is claimed. The obstruction is mathematical as well as an implementation issue.

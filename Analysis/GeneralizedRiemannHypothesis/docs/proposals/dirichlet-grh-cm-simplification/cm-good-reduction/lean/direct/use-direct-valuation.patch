@@ -1,0 +1,190 @@
+--- a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/CM/GoodReduction.lean
++++ b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/CM/GoodReduction.lean
+@@ -36,8 +36,7 @@
+ Known result: Siegel units. For a torsion point `u`, the twelfth power of Klein's form at `u` times
+ the discriminant is an algebraic integer, and a unit if two different primes of `K` divide the
+ annihilator of `u`. The file proves the case of the point `t`, whose annihilator is `(2)`; there the
+-number is the discriminant `a₁⁴ - 64`. Source: Kubert, Lang, Modular Units. The auxiliary Weber values used here are, up to sign,
+-24-th powers of Weber functions. Source: Birch, Weber's class invariants, 1969.
++number is the discriminant `a₁⁴ - 64`. Source: Kubert, Lang, Modular Units. The nonarchimedean argument below uses the Landen parameter directly.
+ -/
+ 
+ noncomputable section
+@@ -372,60 +371,84 @@
+ namespace New
+ 
+ open PeriodPair QuadField Submodule
+-namespace Weber
+-
+-
+-/-- Any point on a finite orbit of the Weber correspondence has integral coordinate. -/
+-private lemma orbit_integral {K I : Type*} [NormedField K] [IsUltrametricDist K] [Finite I]
+-    (f : I → I) {x : I → K} {a b : K} (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1)
+-    (hx : ∀ i, x i ≠ 0) (step : ∀ i, x i / x (f i) - x (f i) = a + b / x i)
+-    (i : I) : ‖x i‖ ≤ 1 := by
+-  classical
+-  by_contra! hi
+-  obtain ⟨j, hj, hmin⟩ := Set.exists_min_image {j | 1 < ‖x j‖} (fun j ↦ ‖x j‖)
+-    (Set.toFinite _) ⟨i, hi⟩
+-  change 1 < ‖x j‖ at hj
+-  have hdiff : ‖x j / x (f j) - x (f j)‖ ≤ 1 := by
+-    rw [step]
+-    exact (IsUltrametricDist.norm_add_le_max ..).trans <| max_le ha (by
+-      rw [norm_div]; exact (div_le_one (norm_pos_iff.mpr (hx j))).2 (hb.trans hj.le))
+-  have heq : ‖x j / x (f j)‖ = ‖x (f j)‖ := by
+-    by_contra h
++namespace Landen
++
++private lemma lower {K I : Type*} [NormedField K] [IsUltrametricDist K] [Finite I]
++    (f : I → I) {x : I → K} {c : K} (hc : ‖c‖ ≤ 1)
++    (hx : ∀ i, x i ≠ 0)
++    (step : ∀ i, x (f i)^2 = c * x i * (x i - 1) * (1 - x (f i)))
++    (i : I) : ‖c‖ ≤ ‖x i‖ := by
++  by_contra! h
++  obtain ⟨j, hj, hmax⟩ := Set.exists_max_image {j | ‖x j‖ < ‖c‖}
++    (fun j ↦ ‖x j‖) (Set.toFinite _) ⟨i, h⟩
++  change ‖x j‖ < ‖c‖ at hj
++  have one_sub (u : K) (hu : ‖u‖ < 1) : ‖1 - u‖ = 1 := by
+     rw [sub_eq_add_neg, IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm
+-      (by simpa using h), norm_neg, max_le_iff] at hdiff
+-    have hprod := mul_le_mul hdiff.1 hdiff.2 (norm_nonneg _) zero_le_one
+-    rw [← norm_mul, div_mul_cancel₀ _ (hx _), one_mul] at hprod
+-    exact hj.not_ge hprod
+-  rw [norm_div, div_eq_iff (norm_ne_zero_iff.mpr (hx _))] at heq
+-  have hnext : 1 < ‖x (f j)‖ := by nlinarith [norm_nonneg (x (f j))]
+-  have hle := hmin (f j) hnext
+-  nlinarith [mul_pos (sub_pos.mpr hnext) (sub_pos.mpr hnext)]
+-
+-/-- The involution reversing an edge and inverting its endpoints bounds the second summand.
+-The absolute value of every edge ratio of a periodic orbit is one. -/
+-theorem norm_div_eq_one {K I : Type*} [NormedField K] [IsUltrametricDist K] [Fintype I]
+-    (f : Equiv.Perm I) {x : I → K} {a b : K} (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1)
+-    (hb0 : b ≠ 0) (hx : ∀ i, x i ≠ 0)
+-    (step : ∀ i, x i / x (f i) - x (f i) = a + b / x i)
+-    (i : I) : ‖x i / x (f i)‖ = 1 := by
+-  have h₁ := orbit_integral f ha hb hx step
+-  have h₂ := orbit_integral (x := fun j ↦ b / x j) f.symm ha hb
+-    (fun j ↦ div_ne_zero hb0 (hx j)) (fun j ↦ by
++      (by simpa using hu.ne'), norm_one, norm_neg, max_eq_left hu.le]
++  have eq := congrArg norm (step j)
++  simp only [norm_pow, norm_mul, norm_sub_rev (x j) 1, one_sub _ (hj.trans_le hc), mul_one] at eq
++  have hy : ‖x (f j)‖ < 1 := by
++    by_contra! hlarge
++    have bound : ‖1 - x (f j)‖ ≤ ‖x (f j)‖ := by
++      simpa [sub_eq_add_neg, max_eq_right hlarge] using
++        (IsUltrametricDist.norm_add_le_max (1 : K) (-(x (f j))))
++    have hlt : ‖c‖ * ‖x j‖ < 1 :=
++      (mul_le_of_le_one_left (norm_nonneg _) hc).trans_lt (hj.trans_le hc)
++    nlinarith [mul_le_mul_of_nonneg_left bound (mul_nonneg (norm_nonneg c) (norm_nonneg (x j))),
++      mul_lt_mul_of_pos_right hlt ((by norm_num : (0:ℝ)<1).trans_le hlarge),
++      mul_nonneg (sub_nonneg.mpr hlarge) (norm_nonneg (x (f j)))]
++  rw [one_sub _ hy, mul_one] at eq
++  have hpos := norm_pos_iff.mpr (hx j)
++  have hcy : ‖x (f j)‖ < ‖c‖ := by
++    by_contra! hn
++    nlinarith [mul_pos (sub_pos.mpr hj) (hpos.trans hj), pow_le_pow_left₀ (norm_nonneg _) hn 2]
++  have hm := hmax (f j) hcy
++  change ‖x (f j)‖ ≤ ‖x j‖ at hm
++  nlinarith [mul_pos (sub_pos.mpr hj) hpos,
++    pow_le_pow_left₀ (norm_nonneg _) hm 2]
++
++/-- The discriminant of a finite Landen orbit is a unit in every ultrametric norm. -/
++theorem norm_disc {K I : Type*} [NormedField K] [IsUltrametricDist K] [Fintype I]
++    (f : Equiv.Perm I) {x : I → K} {c : K} (hc : ‖c‖ ≤ 1) (hc0 : c ≠ 0)
++    (h0 : ∀ i, x i ≠ 0) (h1 : ∀ i, x i ≠ 1)
++    (step : ∀ i, x (f i)^2 = c * x i * (x i - 1) * (1 - x (f i)))
++    (i : I) : ‖c * (x i - 1)^2 / x i‖ = 1 := by
++  have lo := lower f hc h0 step
++  have hi := lower (x := fun j ↦ (x j)⁻¹) f.symm hc
++    (fun j ↦ inv_ne_zero (h0 j)) (fun j ↦ by
+       have h := step (f.symm j)
+       rw [f.apply_symm_apply] at h
+-      field_simp [hx, hb0] at h ⊢
++      field_simp [h0] at ⊢
+       linear_combination h)
+-  have hle (j) : ‖x j‖ ≤ ‖x (f j)‖ := by
+-    have h : ‖x j / x (f j)‖ ≤ 1 := by
+-      rw [sub_eq_iff_eq_add.mp (step j)]
+-      exact (IsUltrametricDist.norm_add_le_max ..).trans <| max_le
+-        ((IsUltrametricDist.norm_add_le_max ..).trans (max_le ha (h₂ j))) (h₁ _)
+-    rwa [norm_div, div_le_one (norm_pos_iff.mpr (hx _))] at h
+-  have hsum : ∑ j, ‖x j‖ = ∑ j, ‖x (f j)‖ := (Equiv.sum_comp f fun j ↦ ‖x j‖).symm
+-  rw [norm_div, div_eq_one_iff_eq (norm_ne_zero_iff.mpr (hx _))]
+-  exact (sum_eq_sum_iff_of_le (fun j _ ↦ hle j)).mp hsum i (mem_univ i)
+-
+-end Weber
++  have le_one (j) : ‖c‖ * ‖x j - 1‖ ^ 2 ≤ ‖x j‖ := by
++    have b : ‖x j - 1‖ ≤ max ‖x j‖ 1 := by
++      simpa [sub_eq_add_neg] using (IsUltrametricDist.norm_add_le_max (x j) (-(1 : K)))
++    rcases le_total ‖x j‖ 1 with h | h
++    · rw [max_eq_right h] at b
++      exact (mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) b)).trans (lo j)
++    · rw [max_eq_left h] at b
++      have hhi := hi j
++      rw [norm_inv, inv_eq_one_div, le_div_iff₀ (norm_pos_iff.mpr (h0 j))] at hhi
++      calc ‖c‖ * ‖x j - 1‖ ^ 2 ≤ ‖c‖ * ‖x j‖ ^ 2 :=
++             mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) b 2) (norm_nonneg _)
++        _ ≤ ‖x j‖ := by nlinarith [mul_le_mul_of_nonneg_right hhi (norm_nonneg (x j))]
++  let H (j : I) := ‖x j‖ ^ 2 / ‖x j - 1‖
++  have Hpos (j) : 0 < H j := div_pos (pow_pos (norm_pos_iff.mpr (h0 j)) _)
++    (norm_pos_iff.mpr (sub_ne_zero.mpr (h1 j)))
++  have rel (j) : H (f j) = H j * (‖c‖ * ‖x j - 1‖ ^ 2 / ‖x j‖) := by
++    have e := congrArg norm (step j)
++    simp only [norm_pow, norm_mul, norm_sub_rev (1:K) (x (f j))] at e
++    dsimp [H]
++    rw [e]
++    field_simp [norm_ne_zero_iff.mpr (sub_ne_zero.mpr (h1 _)), norm_ne_zero_iff.mpr (h0 _)]
++  have Hle (j) : H (f j) ≤ H j := by
++    rw [rel]
++    exact mul_le_of_le_one_right (Hpos j).le ((div_le_one (norm_pos_iff.mpr (h0 j))).mpr (le_one j))
++  have Heq : H (f i) = H i := (Finset.sum_eq_sum_iff_of_le (fun j _ ↦ Hle j)).mp
++    (Equiv.sum_comp f H) i (Finset.mem_univ i)
++  rw [rel] at Heq
++  simpa [norm_div, norm_mul, norm_pow] using (mul_eq_left₀ (Hpos i).ne').mp Heq
++end Landen
+ 
+ namespace NormalizedCM
+ /-- In the coordinate w=f² the off-centre curvatures and the discriminant
+@@ -447,14 +470,6 @@
+   apply mul_left_cancel₀ hv
+   linear_combination -(v^2-v+1) * h₁ + (1-v) * h₂
+ 
+-private noncomputable def U (w : ℂ) : ℂ := 16 / (w*(w-1))
+-
+-private theorem rationalEdge {w v : ℂ} (hw : w ≠ 0) (hv : v ≠ 0)
+-    (hw1 : w ≠ 1) (hv1 : v ≠ 1) (step : v^2 = 16*w*(w-1)*(1-v)) :
+-    U w / U v - U v = 48 + 4096/U w ∧ U w / U v = -(16*(v-1)^2/v) := by
+-  constructor <;> dsimp [U] <;> field_simp [hw, hv, sub_ne_zero.mpr hw1, sub_ne_zero.mpr hv1]
+-  · linear_combination 16 * (v^2-16*v*w*(w-1)-2*v+1) * step
+-  · linear_combination step
+ end NormalizedCM
+ 
+ namespace CMLattice
+@@ -680,20 +695,16 @@
+   have h1 (i) : w i ≠ 1 := by
+     intro h
+     simpa [h] using step (f.symm i)
+-  have edges (i) := NormalizedCM.rationalEdge (h0 i) (h0 _) (h1 i) (h1 _) (step i)
+-  let x (i : ClassGroup (𝓞 (QuadField d))) := ι (NormalizedCM.U (w i))
+-  have hx (i) : x i ≠ 0 := (map_ne_zero ι).mpr
+-    (div_ne_zero (by norm_num) (mul_ne_zero (h0 i) (sub_ne_zero.mpr (h1 i))))
+-  have unit := Weber.norm_div_eq_one f (IsUltrametricDist.norm_natCast_le_one ℂ_[p] 48)
+-    (IsUltrametricDist.norm_natCast_le_one ℂ_[p] 4096) (by norm_num) hx
+-    (fun i ↦ by simpa [x,map_ofNat] using congrArg ι (edges i).1) (f.symm j)
+-  have ratio := (edges (f.symm j)).2
+-  rw [f.apply_symm_apply] at ratio unit
++  have unit := Landen.norm_disc (x := fun i ↦ ι (w i)) (c := 16) f
++    (IsUltrametricDist.norm_natCast_le_one ℂ_[p] 16) (by norm_num)
++    (fun i ↦ (map_ne_zero ι).mpr (h0 i))
++    (fun i h ↦ h1 i (ι.injective (h.trans (map_one ι).symm)))
++    (fun i ↦ by simpa [map_ofNat] using congrArg ι (step i)) j
+   have hd := ((D j).landenParameters hb).2.2.2.2
+   have hdisc : 16*(w j-1)^2/w j = (D j).a₁^4-64 :=
+     (div_eq_iff (h0 j)).2 (hd.symm.trans (mul_comm ..))
+-  rw [norm_sub_rev (ι (D j).a₁^4) 64]
+-  simpa [x, ← map_div₀, ratio, hdisc, map_ofNat] using unit
++  calc ‖ι (D j).a₁^4-64‖ = ‖ι (16*(w j-1)^2/w j)‖ := by rw [hdisc]; simp [map_ofNat]
++    _ = 1 := by simpa [map_ofNat] using unit
+ 
+ end CMLattice
+ 

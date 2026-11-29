@@ -1,0 +1,218 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=.87in,top=.88in,bottom=.82in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,xcolor,fancyhdr,hyperref}
+\usepackage{lmodern}
+\definecolor{ink}{HTML}{183546}
+\definecolor{accent}{HTML}{0B6963}
+\definecolor{light}{HTML}{EAF3F1}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={A finite proof of the Katz derivative bound in the Dirichlet GRH development},pdfauthor={Research note for ProveIt}}
+\newcommand{\gitroot}{https://github.com/VladimirReshetnikov/ProveIt/blob/cb598e155abe988e665222b7865f30f2c10bebef/Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\src}[3]{\href{\gitroot/Lean/grh/src/#1.lean\#L#2}{#3}}
+\newcommand{\curve}[2]{\src{New/Derivatives/Sharpness/OneCurve}{#1}{#2}}
+\newcommand{\param}[2]{\src{Lib/CM/FormalGroup/FormalParameter}{#1}{#2}}
+\newcommand{\id}[1]{{\small\texttt{\detokenize{#1}}}}
+\newcommand{\topic}[1]{{\par\vspace{1.8pt}\sffamily\bfseries\color{accent}#1}\quad}
+\newcommand{\head}[2]{\noindent{\sffamily\small\bfseries\color{accent}#1}\par\vspace{3pt}{\sffamily\LARGE\bfseries\color{ink}#2}\par\vspace{4pt}}
+\newcommand{\callout}[1]{\par\vspace{4pt}\noindent\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep}{\vspace{3pt}#1\vspace{3pt}}}\par\vspace{3pt}}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Fp}{\mathbf F}
+\newcommand{\N}{\mathbf N}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\color{ink}PROVEIT\quad/\quad DIRICHLET GRH}
+\fancyhead[R]{\sffamily\small\color{ink}DERIVATIVE SHARPNESS}
+\fancyfoot[L]{\sffamily\small\color{ink}Research note\quad $\cdot$\quad November 28, 2026}
+\fancyfoot[R]{\sffamily\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.5pt}
+\setlength{\emergencystretch}{1.6em}\linespread{1.045}\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\small\bfseries\color{accent} PROOF SIMPLIFICATION\quad /\quad RESEARCH NOTE}\par
+\vspace{5pt}
+{\sffamily\bfseries\fontsize{28}{32}\selectfont\color{ink}Two powers suffice for the\\Katz derivative bound}\par
+{\large A finite replacement for a sharpness argument in the readable Dirichlet GRH proof}\par
+\vspace{3pt}
+\textbf{Recommendation.} In \id{New/Derivatives/Sharpness/OneCurve.lean}, measure the least valuation in one finite row of Taylor coefficients. At two powers of the residue norm $q$ this minimum is known exactly. Choose the powers to agree modulo the derivative order $n$. Subtracting their valuations proves the desired bound at $n$.
+\callout{If $a(n)$ is the least valuation of an $n$th derivative, the formal group gives $a(u+v)\ge a(u)+a(v)$. The scaled parameter gives $a(q^j)=(q^j-1)\gamma$. For $q^j=q^i+hn$ with $h>0$, these two statements give $h\,a(n)\le hn\gamma$.}
+\topic{Where the result enters.}
+The five public theorems in \src{Main}{4}{Main} follow from half-plane nonvanishing. The arithmetic part constructs short integral forms, obtains enough independent translates, and bounds the determinant of integral forms from below. If $r$ independent forms span part of a $D$-dimensional target, the comparison has the schematic form
+\[
+        M\ \lesssim\ C_{\rm corr}\ \lesssim\ M-(r/D)\,mR.
+\]
+Here $M$ is the common main amount, $C_{\rm corr}$ is the covolume bound corrected by the index and gains, $m$ counts lifts, and $R$ is the prime-power remainder. Cancelling $M$ gives the one-sided bound used in the zero-free criterion.
+\href{\gitroot/docs/guide/chapters/overview.tex}{Guide overview}.\quad
+\src{New/Reduction/MainInequality}{18}{Main comparison}.\quad
+\src{New/Reduction/Zeros/Criterion}{37}{Zero-free criterion}.
+
+The lower determinant estimate needs a theta coefficient of controlled valuation at each prime. The one-curve Katz lemma gives such a derivative along a linear form with unit coefficients. The \src{New/Derivatives/Sharpness/LeastValuation}{370}{five-copy estimate} invokes it at the total degree of a multi-index. The \src{New/Derivatives/Sharpness/Cases}{659}{prime-by-prime argument} combines it with other estimates. The resulting \src{New/Derivatives/Sharpness/BoundAttained}{381}{coefficient witness} is used in the \src{New/OneLift/HeckeValues/TwistedValueHeights}{739}{height of a twisted Hecke value}. The proposed change keeps the exact exponent, the integral series ring and the public existential witness.
+\topic{Scope.}
+The current argument builds an attained supremum over integral series and propagates a lower bound from arbitrarily large powers. The finite proof targets 224 physical lines across four intervals of this 354-line module. This measures the review surface. The replacement also needs Lean code. Pages 2--4 prove the mathematical replacement and an exact digit criterion. Page 5 records the port and its verification boundary. Pages 6--7 give an independent proposal for Shintani descent.
+\par\small Source pin\quad\href{https://github.com/VladimirReshetnikov/ProveIt/commit/cb598e155abe988e665222b7865f30f2c10bebef}{\texttt{cb598e155abe988e665222b7865f30f2c10bebef}}. The repository credits the proof to Levent Alp\"oge with Claude.
+\newpage
+\head{THE LOCAL INPUT}{The finite row of derivatives}
+Fix a prime $p$. Use $v(p)=1$ on $\mathbf C_p$, set $v(0)=+\infty$, and write $\OO$ for its valuation ring. Use the source's CM lattice for $d$ prime, $d\equiv7\pmod 8$, with the chosen $p$-adic place. Put
+\[
+ q=p^f,\qquad \rho=\frac{1}{e(q-1)},\qquad
+ \gamma=\frac1{p-1}-\rho ,
+\]
+where $e$ and $f$ are the ramification and residue degrees at the chosen prime. Thus $(e,f)$ is $(1,1)$, $(1,2)$, or $(2,1)$. Write $y(z)$ for the original integral coordinate and $T(z)$ for its part supported in degrees $1\bmod(q-1)$. The source proves $T(0)=0$, $T'(0)=1$ and
+$\OO[[y]]=\OO[[T]]$ as subrings of $\mathbf C_p[[z]]$. It also proves integrality of the addition law in $y$. The invertible integral change between $y$ and $T$ gives a series $F(U,V)\in\OO[[U,V]]$ satisfying
+\[
+ T(z+w)=F(T(z),T(w)),\qquad F(U,0)=U,\quad F(0,V)=V.
+\]
+These identities are formal. The substitution at each coefficient below is finite.
+\param{109}{Definition and generator theorem}.\quad
+\src{Lib/CM/Integrality/LogTheta}{645}{Integral addition law}.
+
+Define $J_n(G)=n![z^n]G(T(z))$ for an integral series $G$ and
+\[
+ a_{n,k}=n![z^n]T(z)^k,\qquad
+ a(n)=\min_{0\le k\le n}v(a_{n,k}).
+\]
+The diagonal entry is $n!$, so $a(n)$ is finite. Since $T$ has order one,
+$J_n(G)=\sum_{k=0}^n G_k a_{n,k}$. The ultrametric inequality bounds its valuation below by $a(n)$, and an index attaining the minimum supplies $G(U)=U^k$. Thus $a(n)$ is exactly the best valuation in the source's integral ring. In particular $a(0)=0$.
+
+\topic{Lemma 1.} $a(m+n)\ge a(m)+a(n)$ for $m,n\ge0$.
+
+\emph{Proof.} Expand $F(U,V)^k=\sum b^{(k)}_{ij}U^iV^j$ with $b^{(k)}_{ij}\in\OO$. Comparing the coefficient of $z^m w^n$ in $T(z+w)^k$ gives the identity
+\begin{equation}
+ a_{m+n,k}=\sum_{i=0}^{m}\sum_{j=0}^{n}
+          b^{(k)}_{ij}\,a_{m,i}a_{n,j}.
+ \tag{1}
+\end{equation}
+On the left the factor $m!n!\binom{m+n}{m}$ is $(m+n)!$. Every summand on the right has valuation at least $a(m)+a(n)$. Minimization over $k$ proves the lemma.\hfill$\square$
+
+Equivalently the finitely generated fractional ideals $I_n=(a_{n,0},\dots,a_{n,n})$ obey $I_{m+n}\subseteq I_m I_n$. Equation (1) is the only formal-group calculation required to pass between different orders.
+\newpage
+\head{THE FINITE ARGUMENT}{The two endpoint values cancel exactly}
+The source constructs a scale $\varpi$ of valuation $\rho$ and an integral series $Y$ satisfying
+\[
+ T(\varpi z)=\varpi Y(z),\qquad
+ \overline{Y}(z)=\sum_{j\ge0}z^{q^j}
+\]
+in the residue field. Its coefficient congruences actually hold modulo the element $\pi_p$, whose valuation is positive. The residue-field statement suffices here.
+\param{223}{Scaled formal parameter}.\quad
+\curve{293}{Valuation at powers of $q$}.
+
+\topic{Lemma 2.} For $N=q^j$ one has $a(N)=(N-1)\gamma$, attained by $T$ itself.
+
+\emph{Proof.} For every $N>0$, write $G(U)=G(0)+U H(U)$ with $H$ integral. Every positive-degree coefficient of $G(T(\varpi z))$ is divisible by $\varpi$. Rescaling back gives
+\[
+ v(J_N(G))\ \ge\ v(N!)-(N-1)\rho .
+\]
+At $N=q^j$ take $G(U)=U$. The coefficient $[z^N]Y$ is a unit, so equality holds. Since $N$ is a power of $p$, Legendre's formula gives $v(N!)=(N-1)/(p-1)$. This includes $j=0$.\hfill$\square$
+
+\topic{Theorem.} For every $n\ge0$ there is an integer $k$ with $0\le k\le n$ and
+\[
+             v\big((T^k)^{(n)}(0)\big)\le n\gamma .
+\]
+
+\emph{Proof.} For $n=0$ take $k=0$. For $n>0$ consider $q^0,q^1,\ldots,q^n$ modulo $n$. Two residues agree, say $i<j\le n$. Write $r=q^i$, $Q=q^j$ and $Q=r+hn$ with $h\ge1$. By iterating Lemma 1 and using Lemma 2 at both ends,
+\[
+    h\,a(n)\le a(Q)-a(r)=(Q-r)\gamma=hn\gamma .
+\]
+Take a minimizing index in the finite row. The proof allows $p\mid n$ and $n=1$. Its formal implementation needs the existence of the residue collision, so the potentially large integer $q^j$ need never be expanded.\hfill$\square$
+
+\topic{Example.} Take an inert prime $p=3$ in the local setting, so $q=9$, $\rho=1/8$ and $\gamma=3/8$. For $n=12$, the residues of $1,9,81$ are $1,9,9$. The exact values are $a(9)=3$ and $a(81)=30$. As $81=9+6\cdot12$, this gives $a(12)\le 27/6=9/2$. The next page identifies an optimal witness for the twelfth derivative and improves the numerical value to $4$. The local hypotheses hold, for instance, for $p=3$ in $\mathbf Q(\sqrt{-7})$.
+\topic{Why exactness matters.} Subtraction requires an upper bound at $Q$ and a lower bound at $r$. The existing power-of-$q$ estimate supplies the upper bound. Divisibility of every scaled integral series supplies the lower bound with precisely the same constant term. It is that constant which disappears in the subtraction.
+\newpage
+\head{A SHARPER CONSEQUENCE}{When a single power attains the lower bound}
+For $n>0$ let $t=1+((n-1)\bmod(q-1))$, so $1\le t<q$, including $t=1$ when $q=2$. Write the base-$q$ digits of $n$ as $n_i$ and put
+\[
+                 L_n=v(n!)-(n-t)\rho .
+\]
+Then $a(n)\ge L_n$. Equality is characterized by the digits of $n$,
+\begin{equation}
+ a(n)=L_n\quad\Longleftrightarrow\quad
+ \sum_i n_i=t\quad\text{and}\quad
+ p\nmid \frac{t!}{\prod_i n_i!}.
+ \tag{2}
+\end{equation}
+The factorial quotient is tested only when the displayed digit sum equals $t$. When (2) holds, $T^t$ attains the minimum.
+
+\emph{Proof.} The support of $T$ lies in degrees $1\bmod(q-1)$. Therefore only positive $k\equiv n\bmod(q-1)$ can contribute, all with $k\ge t$. From $T(\varpi z)=\varpi Y(z)$ follows
+\[
+ v(a_{n,k})=v(n!)-(n-k)\rho+v([z^n]Y^k).
+\]
+Every $k>t$ has strictly greater valuation than $L_n$. The only remaining test is whether $[z^n]\overline Y^t$ is nonzero. A term is a sum of $t$ powers of $q$. Since $t<q$, the multiplicities of those powers are the base-$q$ digits, with no carries. If the digits sum to $t$, the coefficient is exactly their multinomial coefficient reduced modulo $p$. Otherwise it vanishes. The minimum ranges over finitely many $k$, so failure gives a strict inequality.\hfill$\square$
+
+\topic{A two-sided estimate at every order.} Write $s_q(n)=\sum_i n_i$. Adding the exact values $a(q^i)$ with multiplicities $n_i$ gives
+\[
+                 (n-s_q(n))\gamma\ \le\ a(n)\ \le\ n\gamma .
+\]
+Thus the gap from the limiting slope is at most $\gamma s_q(n)$, an explicit logarithmic error. At split primes this already computes $a(n)$ exactly.
+\topic{Examples at the inert prime 3.}
+For $12=(13)_9$, $t=4$ and the coefficient is $4\bmod3$, giving $a(12)=v_3(12!)-8/8=4$. For $11=(12)_9$, $t=3$ and the coefficient is $3\bmod3$, so $a(11)>3$. For $n=tq^j$ with $1\le t<q$ the coefficient is always one. In particular $a(18)=v_3(18!)-16/8=6$, with the explicit witness $T^2$.
+
+\topic{Exact computational checks.}
+The scripts use the inverse $T$ of the formal logarithm $\ell(u)=\sum_{j\ge0}u^{q^j}/\pi^j$, with $\pi=p$ in five unramified examples and $\pi=\sqrt{-7}$ in a ramified example. They compute
+$[z^n]T^k=(k/n)[u^{n-k}](u/\ell(u))^n$ for $k>0$ by exact arithmetic. The checks cover every $1\le n\le84$, both outcomes of (2), and all 20,916 positive pairs with $m+n\le84$ across the six models. The residue-collision routine passed 1,600 additional tests, including non-coprime cases.
+\newpage
+\head{IMPLEMENTATION AND NOVELTY}{What can be removed, and what has been checked}
+\topic{First integration.}
+Keep the existing maximum-norm sequence $c(n)$ and \curve{258}{its submultiplicativity}. Set $b=p^{-\gamma}$, prove $c(q^j)=b^{q^j-1}$ with Lemma 2, and apply the checked multiplicative finite-return theorem with $u=b^{-1}$ in $c(q^j)=u b^{q^j}$. The attained maximum produces the existing theorem with exactly its current statement. This is a small first patch verifying the endpoint normalization on the project types.
+
+\topic{Full replacement.}
+Use the row ideals of page 2. Both generators give the ideal of all $n$th derivatives of the same ring, so $I_n(y)=I_n(T)$. Apply (1) to the existing addition law in $y$, compute the endpoints in $T$, and invoke the additive finite-return theorem with intercept $-\gamma$. This avoids a two-variable change of coordinates in Lean. The witness $T^k$ belongs to the source ring by the generator theorem. Return it and convert the valuation bound to $\|(T^k)^{(n)}(0)\|\ge p^{-n\gamma}$. This port avoids a separate boundedness induction, a supremum and its attainment API, and a limit over large orders.
+
+\smallskip
+\begin{tabularx}{\linewidth}{@{}l r X@{}}\toprule
+\textbf{OneCurve lines} & \textbf{Gross lines} & \textbf{Target of the review}\\\midrule
+80--129 & 50 & Asymptotic sequence lemma and the one-sided factorial estimate.\\
+131--221 & 91 & Mixed derivatives, extremizing sequence, its bounds and normalization.\\
+234--274 & 41 & Two-variable maximization and submultiplicativity.\\
+309--350 & 42 & Old endpoint inequality and propagation to arbitrary orders.\\\bottomrule
+\end{tabularx}
+\smallskip
+
+The four intervals contain 165 nonblank lines after comment removal. They include declarations to retain or re-express, such as the mixed-derivative identity and the public theorem. Two declarations have explicit callers elsewhere. Preserve \id{exists_monomial_max_norm_coeff} and the final Katz theorem. The scan is textual. An integrated build is needed to measure net savings.
+
+\topic{Prior proposals.}
+The comparison covers 16 proposal packages at the source pin plus the seventeenth at \href{https://github.com/VladimirReshetnikov/ProveIt/tree/f5113b0d7c580651d0850da55758e235e3ab696b/Analysis/GeneralizedRiemannHypothesis/docs/proposals}{revision \texttt{f5113b0d}} and the historical inventory. The new package treats finite theta norm sampling, direct CM splitting characters and height moments. The proposal tree and the three target modules were checked again at \href{https://github.com/VladimirReshetnikov/ProveIt/commit/5de4aafaf8fc5d50e4050a970dee52284c41c8ba}{\texttt{5de4aafa}}. The closest prior CM-norm proposal invokes the Katz theorem to reduce the number of theta copies. The Frobenius-jet proposal explicitly retains the use of the scaled parameter in \id{OneCurve}. The inert-prime proposal computes a unit in one coefficient of a translated elliptic coordinate. The finite Laplace-jet proposal treats the remote prime cutoff. None of these supplies the two exact endpoint values and their residue collision. The scope of the novelty claim is this repository comparison. Revisions, mechanisms and paths are under \id{evidence/}.
+
+\topic{Verification.}
+The file \id{FormalGroupKatz.lean} proves the monomial witness for every $n$ under the formal-group inputs of pages 2--3. Its two-generator version accepts the law for $y$ and scaling for $T$. Its numerical factorial input, with $b=p^{-\gamma}$, is $\|N!\|=(b\|\varpi\|)^{N-1}$ at $N=q^j$. The separate Legendre lemma supplies its arithmetic content. Instantiating the generic theorem on the original \id{CMLattice} and rebuilding the project are outstanding. For context on integral methods see \href{https://doi.org/10.5802/aif.3018}{Bannai and Kobayashi, Ann. Inst. Fourier 66 (2016), 521--550}.
+\newpage
+\fancyhead[R]{\sffamily\small\color{ink}SHINTANI DESCENT}
+\head{AN INDEPENDENT SHORTCUT}{Induce on the flags fixed by a chosen root}
+In a separate branch, the arithmetic proof needs virtual lifts of class functions on finite general linear groups. Lifts must commute with parabolic induction. A related induction from a regular torus provides the Green functions used to construct virtual lifts of eigenvalue sums. The source proves the two statements by general counting on a coset. There is a shorter geometric candidate because the roots it constructs satisfy a stronger condition than their power relation.
+\src{Lib/LocalGL/Shintani/CosetDescent}{17}{Lift definitions}.
+\quad\src{Lib/LocalGL/Shintani/CosetRootChoice}{477}{General induction argument}.
+
+Let $K/k_0$ be an extension of finite fields and $\sigma$ a generator of order $m$. For $\gamma\in\GL_n(k_0)$ the \src{Lib/LocalGL/Shintani/CosetDescent}{195}{root-choice lemma} supplies $r=A\sigma$ with
+\[
+                 r^m=\gamma,\qquad A\in K[\gamma].
+\]
+The second assertion follows by applying the source's universal property to the subalgebra generated by $\gamma$.
+
+\topic{Fixed points.} Suppose $X$ carries the semilinear group action and $A$ fixes every $\gamma$-fixed point of $X$. Then
+\[
+                  X^r=X^\gamma\cap X^\sigma .
+\]
+Indeed, $rx=x$ gives $\gamma x=r^mx=x$, hence $Ax=x$. Cancelling $A$ from $A\sigma x=x=Ax$ gives $\sigma x=x$. Conversely, the two conditions on the right give $A\sigma x=Ax=x$.
+
+\topic{Parabolic cosets.} These are partial flags. If $\gamma$ preserves the stages of a flag, every polynomial in $\gamma$ does as well. As $A$ is invertible, it fixes the flag. Each $\sigma$-stable subspace has a reduced row-echelon basis matrix fixed entrywise by $\sigma$, by uniqueness. Its rows therefore give a basis over $k_0$ for its descent. Inclusions descend together with the subspaces. Thus the $r$-fixed flags are precisely the base changes of the rational $\gamma$-stable flags.
+
+\topic{Regular-torus cosets.} Here $k_0=k$. Put $B=K\otimes_k L$ for a degree-$n$ extension $L/k$. The conjugacy orbit of the marked regular representation $B\to M_n(K)$ has stabilizer $B^\times$. Its commutant consists of right multiplications by $B$, and $B$ is commutative. If $\gamma$ centralizes the image, so does $A$. A $\sigma$-fixed marked embedding restricts on $1\otimes L$ to $k$-matrices, and its restriction recovers the embedding by scalar extension. Each rational embedding $L\to M_n(k)$ is rationally conjugate to the regular one because $k^n$ has dimension one over $L$. This also handles split $K\otimes_k L$. Forgetting the marking would enlarge the stabilizer and change the counting formula.
+\newpage
+\head{INDUCTION AND IMPLEMENTATION}{The rational cosets give the same summands}
+For the parabolic or the regular torus write $H\subset G=\GL_n(K)$ for its $K$-points. The induced class function on the semidirect product at a root $r$ has the fixed-coset expansion
+\[
+       (\operatorname{Ind} h)(r)=
+       \sum_{xH\in(G/H)^r} h(x^{-1}r x).
+\]
+Group the usual conjugator sum by right $H$-orbits on $G$. The source averages over conjugators in $G$, with factor $1/|H|$ for these injective semidirect-product embeddings. Each orbit has $|H|$ representatives with equal summands. Here the fixed-coset condition is precisely the condition that $x^{-1}rx$ lies in the inducing semidirect subgroup.
+
+The fixed points on page 6 have rational representatives. Choose one $x$ per coset. Then $(x^{-1}rx)^m=x^{-1}\gamma x$. On a parabolic this identity holds on each rational successive quotient. The descent hypothesis identifies each block value with its rational value. For the torus, if $x^{-1}\gamma x$ is multiplication by $\ell\in L^\times$, the summand is $\theta(\phi(1\otimes\ell))$. Here $\theta$ is the source character and $\phi$ the chosen algebra map from the tensor algebra to the algebraically closed field on which $\theta$ is defined. The rational Green inner-product calculation identifies the resulting function. These are termwise equalities in a finite sum. The source's conjugacy theorem extends equality on the chosen roots to the full coset.
+
+\topic{What to port.} Package descent for flag stages and marked regular embeddings, then rewrite the three calls to general transfer at
+\src{Lib/LocalGL/Shintani/CosetDescent}{353}{line 353},
+\src{Lib/LocalGL/Shintani/CosetDescent}{637}{line 637} and
+\src{Lib/LocalGL/Shintani/CosetDescent}{696}{line 696}.
+The last call gives ordinary induction over $K$ at the identity Galois element. Its torus character is $t\mapsto\theta(\phi(\prod_{\tau\in\operatorname{Gal}(K/k)}\tau t))$. Track the equivariant choice and its transport to other roots, the separate use of subgroup restriction, and the torus inner-product formula. Only the conjugator-counting argument is a candidate for retirement. Count savings after implementing the two rational descent interfaces.
+
+\topic{Checks and overlap.} The Lean module \id{RootFixed.lean} verifies the fixed-point argument and the stabilizer-algebra implications. An exhaustive rank-two calculation over $\mathbf F_4/\mathbf F_2$ and $\mathbf F_9/\mathbf F_3$ tested 563 roots, 5,495 line predicates and 48,780 marked-embedding predicates. The set identifications and induction adapters are mathematical proofs in this note. The related Green proposals concern invariant-submodule M\"obius sums or recovery of representation labels. The Cartan proposal uses a finite tuple identity in a different group set. Here the object being identified is the set indexing the induced character itself.
+
+\topic{A third, smaller opportunity.} The companion note gives a one-parameter test for scalar diagonal blocks in \src{Lib/GaloisRep/KillingPolynomials}{1}{KillingPolynomials}. Its short application and stronger block-degree inequality fit in two pages. It concerns a 77-line proof body. The six Lean lemmas there verify component identities. The exact matrix checks and integration boundaries accompany its source. Of these proposals the one-curve change has the clearest first port.
+\end{document}

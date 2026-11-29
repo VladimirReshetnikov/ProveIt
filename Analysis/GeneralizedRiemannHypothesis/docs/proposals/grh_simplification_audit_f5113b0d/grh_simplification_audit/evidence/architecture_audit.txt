@@ -1,0 +1,122 @@
+# Architectural audit of the pinned GRH development
+
+Pin: `f5113b0d7c580651d0850da55758e235e3ab696b` of `VladimirReshetnikov/ProveIt`.
+All source locations below are relative to `Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/`.
+
+## Scope of the examination
+
+This is a source-level dependency and mathematical-interface audit, not a complete replay of the GRH build. The separately supplied `KernelCodimension.lean` was elaborated successfully with Lean 4.35.0 (commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) against Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Its three public theorems use exactly `propext`, `Classical.choice`, and `Quot.sound`. This is a check of one replacement lemma, not a certification of the repository's final theorem or of the proposed replacement's integration.
+
+## The global reduction is already short
+
+`New/Reduction/MainInequality.lean:97`, theorem `New.star_inequality`, compares one corrected covolume in two directions. Let `D` be the target dimension, `n` the number of selected independent forms, `H` the main term, `R` the total prime-sum remainder, `G` the rounded gain, and `L = f a log(b)^4` the error unit used at this stage. The arguments entering the theorem supply:
+
+- `0 < n <= D` and `11 n >= 10 D`;
+- an upper logarithmic covolume `V <= n(H - mR + L + 2G)`;
+- an index bound `delta <= 3DL`;
+- a lower bound `D(H - 3L) + 2nG <= V + 2delta`;
+- `H >= 0`.
+
+The `2nG` terms cancel. Since `n(H+L) <= D(H+L)`, one obtains `n m R <= 10DL`, hence `mR <= 11L`. Almost all source length belongs to the three contracts supplying these inequalities, rather than to this final cancellation.
+
+The contracts are:
+
+1. `span_short_integralRamified_eq_top` and `indexLe_projectedPoincare`: sufficiently short integral source forms, with controlled local divisibility loss.
+2. `enough_forms`: enough translates of their images to fill almost the entire target.
+3. `integral_forms_long`: a covolume lower bound using a prime-by-prime Galois/Selmer determinant argument and the product formula.
+
+Any proposed large deletion must preserve the third contract as well as the first two. In particular, the finite-group projector used in (1) and (2) is also the gateway to the local Galois conditions used in (3).
+
+## What the existing good projector really carries
+
+`New/UpperBound/Objects/LabelsAndIndexTypes.lean` defines:
+
+- `IsAllowedPolynomial` at line 122: a monic squarefree degree-r polynomial with nonzero constant term, avoiding Mth roots of unity in the base field;
+- `goodTuples` at line 140: all local labels allowed, and at least one primitive label in each family;
+- `Data.e₀` and `Data.isCentralProj_e₀` near lines 380–394;
+- `Data.hyperplaneSum_mul_e₀` at line 404.
+
+These conditions have separate consumers:
+
+| Condition | Analytic/finite-group consumer | Arithmetic consumer |
+|---|---|---|
+| Avoid forbidden linear roots | Hyperplane-sum annihilation, hence the local lattice/index estimate | Determinants of inertia minus identity do not vanish after the required twists |
+| Squarefree label | Orthogonal genuine label characters and their dimension mass | The labelled local-global interface supplies finite inertial type / potential crystallinity, with a specified killing polynomial |
+| Primitive witness above each level prime | Cuspidal comparison and near-full coupon-collector estimate | Full matrix span, scalar Frobenius, and a scalar inertia element with sufficiently large residual order |
+
+The last two rows are not consequences of a small codimension or of hyperplane-sum annihilation.
+
+`New/Congruences/GaloisRepresentations/SelmerHypotheses.lean:551`, `IsLiftSetting`, explicitly requires `isLabel`; `IsRepOfType` at line 601 extends the local-condition interface and records labelled polynomial killing at the chosen places. The conversion `IsRepOfType.isMainSummandLike` is at `RowsAndColumnsFromLabels.lean:548`. Its preceding lemmas split naturally into the all-place spectral/determinant argument (lines 183–355) and the primitive witness / matrix-span argument (lines 356–547).
+
+## New kernel projector: what is actually proved
+
+The proposed rational projector `e_M` is the orthogonal projection in the regular representation onto the common kernel of the averages of the determinant-power subgroups `H_(l,M)`. Its elementary finite-group properties are sound:
+
+- conjugation stability of the family makes the projection central;
+- rational equations and the rational standard inner product make its coefficients rational;
+- its rank defect is at most the sum of the subgroup-average ranks;
+- with `d=gcd(M,q-1)`,
+  `1-e_M(1) <= d(q^r-1)/((q-1)^2 q^(r-1)) <= 4M/q`;
+- every forbidden twisted hyperplane sum kills `e_M`;
+- the regular character trace gives `|G|e_M(g)` integral.
+
+The supplied Lean certificate checks the linear-algebra core: codimension of an intersection of kernels is at most the sum of the ranks, including differing codomains and without assuming the maps commute. The exact finite-group rational computations independently test the whole construction in small groups. Neither of these by itself proves compatibility with the repository's local Galois interface.
+
+The allowed-label census is at `New/Spanning/MainTerm/BadTypes.lean:46` and `:137`. The squarefree character machinery is still independently used by the arithmetic side. Consequently, counting all of `Lib/LocalGL/Green` or `Lib/GaloisRep/LocalGlobal` as deleted by the projector would be unjustified.
+
+## Why simply replacing e₀ fails
+
+The common kernel can contain non-squarefree Harish-Chandra sectors. For example, take a determinant twist of a Steinberg representation whose twisting character lies outside the forbidden M-torsion character set. Its rank-one Jacquet factor can avoid the forbidden characters, so the hyperplane-kernel condition does not rule it out. The corresponding local Langlands parameter can have nonzero monodromy.
+
+At primes away from the coefficient prime, finite inertia in the present Selmer bound can be weakened. But the coefficient prime itself may be one of the two level primes, and the source uses potentially crystalline local conditions there. That is a distinct, genuine obstruction.
+
+The exact source trail is:
+
+1. `SelmerHypotheses.lean:420`, `IsConjSelfDualOfLevel.local_conditions`, requires `IsFiniteTypeAt` and Hodge–Tate jumps at every place not excluded by the indicated exceptional set. Places over the coefficient prime and the level primes are expressly retained in the requirement.
+2. `Lib/GaloisRep/Main/LocalConditions.lean:96`, `IsFiniteTypeAt`, includes potential crystallinity along coefficient-prime embeddings, in addition to finite inertial type away from the coefficient prime.
+3. `New/Congruences/Selmer/MainSummands.lean:121`, `IsMainSummandLike.sum_finrank_crysCocyclesAt_le`, extracts `h_potCrys` at each place over the coefficient prime (lines 132–135 in this pin) and feeds it into `finrank_crysCocycles_eq_add_neg_jumps`.
+4. Therefore a replacement admitting Steinberg sectors cannot retain this argument merely by controlling `det(R(tau)-1)`.
+
+This is a failed integration of a proposed simplification, not evidence of a flaw in the original proof: the original proof carries the stronger squarefree-labelled hypotheses through these steps.
+
+## What can be weakened away from the coefficient prime
+
+`Lib/ClassField/GaloisCohomology/TameSelmerCocycles.lean:186`, `length_localCocycles_le`, assumes both a fixed finite exponent of the action on inertia and local triviality of that action near identity. It evaluates a cocycle at a tame generator. The kernel of this evaluation injects, by evaluation at Frobenius, into `ker(rho(gamma)-1)`. This gives
+
+`length(local cocycles) <= length(B^n) + length ker(rho(gamma)-1)`.
+
+The finite-exponent assumptions are used only in `cocycle_eq_zero_on_inertia_of_tameGenerator` to show that a cocycle zero at the tame generator is zero on all inertia. The same argument works for a continuous tame action on a finite coefficient module, using the finite quotient of the affine action. A characteristic-zero tame representation with unipotent inertia still has such finite quotient actions modulo each nonzero lattice ideal. Thus the proof can be generalized to tame (rather than finite) inertia away from the coefficient prime, and the determinant bound in `MainSummands.lean:193` then survives.
+
+However, this extension does not prove potential crystallinity at the coefficient prime, does not replace the labelled local-global theorem, and does not establish the large residual-order primitive witness. Its scope must be stated narrowly.
+
+## Safe integration versus ambitious integration
+
+A safe hybrid is `e_regular e_primitive e_M`, retaining the source's squarefree and primitive projectors. Its new input is the elementary kernel projector for the forbidden linear characters. To identify its arithmetic support, one still needs the squarefree label decomposition and the relation between Jacquet characters and polynomial roots. This offers a clean separation of responsibilities and a reusable finite-group lemma. At this pin it does not justify a deletion of thousands of lines, and its total Lean length could increase if every adapter is written afresh.
+
+An ambitious integration would need a new local-global theorem formulated directly in the kernel language, together with replacement coefficient-prime local conditions and the corresponding rank/duality bounds. Merely assuming such an interface hides the main work. Unless these are actually supplied, the new construction is a mathematically proved component of a research direction, not a completed significant shortening of the GRH proof.
+
+## Other tempting deletions that fail exact contracts
+
+### Only odd-rank Galois representations
+
+Changing the parity of the lift increment does not simply remove `GaloisRep/Main/AllRanks`: `IsLiftSetting` requires odd source rank and odd rank difference; their difference being even is used for integer algebraic normalization. Moreover rank-one theta lifts used for main columns have even target rank independently of that increment. A successful change would require a coherent parity/normalization redesign, not a parameter substitution.
+
+### One theta lift instead of two
+
+A common eigenvalue for each group element need not come from a common invariant line. The standard representation of SO(3) is a familiar counterexample: every element has eigenvalue 1, but there is no global fixed line. Thus cancellation based only on a common characteristic-polynomial factor cannot replace the source's two compatible strings without an additional representation-theoretic argument.
+
+### Minimal-polynomial information instead of free jumps
+
+A generic minimum-polynomial degree need not equal the ambient representation dimension. For example, `Sym²(std_SL2) ⊕ 1` has dimension four but generic minimum-polynomial degree three; the middle weight is repeated. This shows why an argument using only the set of available eigenvalues cannot silently replace the source's free-jump mechanism. It is not a counterexample under a hypothesis that every weight occurs with multiplicity one. The special long arithmetic-progressions in the actual lift weights prevent simply choosing generic jumps to avoid the existing limiting argument. Every even-to-odd lift also introduces a consecutive appended block.
+
+### Thin projector and rescaled spanning estimates
+
+One cannot multiply the current spanning lower bound by a projector's regular-representation mass. The first and second moments in `New/Spanning/Unfolding/Moments.lean` are Bessel-kernel moments, not a universal trace identity for arbitrary projectors. The current proof controls the discarded projector because it has very small coefficient at identity. A thin retained projector needs a new lower bound for its Bessel branching mass and a corresponding projected second-moment estimate.
+
+### Sparse level at only two places
+
+Imposing primitive local type at every chosen place would give an exponentially small retained mass and spoil the current errors. Keeping it only at one place above each level prime while taking maximal compact level elsewhere changes the local theta vector, the global chosen-level group, the multiplicity formulas, and the CM-element normalization that ramifies simultaneously at all chosen places. It is not a harmless change to the good-idempotent definition.
+
+## Recommended wording for the final report
+
+The audit supports the rational hyperplane-kernel construction as a new, fully proved finite-group component and supports a small standalone formal certificate for its central rank inequality. It does not support saying that it already shortens the entire GRH proof substantially. The report should distinguish the proved component, the conservative hybrid integration, and the unresolved arithmetic interface. The source inspection found reasons that several apparently large deletions would be invalid; those reasons are valuable design constraints for any next implementation.

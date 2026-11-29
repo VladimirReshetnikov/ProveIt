@@ -1,0 +1,169 @@
+# Exact safe interface: regular labels followed by the subgroup-kernel projector
+
+Source commit: `f5113b0d7c580651d0850da55758e235e3ab696b`.
+
+## Scope of the proposal
+
+The new elementary projector `E=e_M` from `hyperplane_kernel_projector.txt` can replace the **forbidden-root sieve** within the existing regular squarefree sector. It does not replace that sector, the Green-character theory used to construct it, or the primitive witness. The safe equality below makes this distinction exact. A significant net shortening of the complete GRH development has not been established: the current forbidden-root count is already short, and the new projector needs infrastructure.
+
+## The hybrid equality
+
+Let `G=GL_r(F_q)`, with `r>=1`, and let `e_c` be the source label idempotent for a monic squarefree degree-`r` polynomial `c` with nonzero constant term. Define
+
+`R = sum_(all such c) e_c`,
+
+`A_M = sum_(such c with no root a satisfying a^M=1) e_c`.
+
+Then
+
+`R E = A_M`.
+
+In particular, multiplying the old regular projector by `E` gives exactly the old allowed-label projector, not a larger unsupported sector.
+
+### Labels without a forbidden root survive
+
+For a character `chi` with `chi^M=1`, its name `a=charName(T,chi)` satisfies `a^M=1`. The existing lemma `hyperplaneSum_mul_labelIdem` proves `p_(l,chi) e_c=0` whenever `c(a)!=0`; normalized and unnormalized sums have the same kernel. Character orthogonality in the quotient `F_q^*/(F_q^*)^M` gives
+
+`a_l = sum_(chi^M=1) p_(l,chi)`.
+
+Thus `a_l e_c=0` for every projective `l`. The range of `e_c` lies in the intersection defining `E`, and `E e_c=e_c`.
+
+This step uses the existing source annihilation, not a new assumption. The character collapse is finite abelian orthogonality, separate from Green classification.
+
+### A label with a forbidden root is removed
+
+Suppose `c(a)=0`, with `a^M=1`. Let `chi` be the multiplicative character named by `a`, so `chi^M=1`. Factor
+
+`c=(X-a)d`.
+
+Squarefreeness implies `X-a` does not divide `d`, and `d` is a label of degree `r-1`. The source Hall skew operator satisfies
+
+`skew_1(chi, Xi_c) = Xi_d`.                      (1)
+
+Here `Xi_c=labelChar(T,c)`, and the rank-one Hall function associated to `chi` is `(detChar chi).rankPart 1`. The source already contains every ingredient of (1):
+
+* `LabelCharacters.lean:86`, `labelChar_X_sub_C`, identifies `Xi_(X-a)` with that rank-one character.
+* `LabelCharacters.lean:183`, `skew_greenTau_labelChar_eq_zero`, kills `Xi_d` because `X-a` does not divide `d`.
+* `LabelCharacters.lean:265–272` proves exactly the general factor-removal identity as the local `h_skew` inside `rankInner_labelChar`. Extracting that calculation as a named lemma gives (1).
+
+For completeness, the calculation is
+
+`skew_chi(Xi_(X-a) Xi_d)`
+
+`= skew_chi(Xi_(X-a)) Xi_d + Xi_(X-a) skew_chi(Xi_d)`
+
+`= 1*Xi_d + Xi_(X-a)*0 = Xi_d`.
+
+Evaluate (1) at the identity similarity class in dimension `r-1`. After choosing the block basis for `H_l`, its left-hand side is
+
+`(1/|H_l|) sum_(h in H_l) chi(det h)^-1 Xi_c(h)`.
+
+This is the trace of the orthogonal twisted average `p_(l,chi)` on the irreducible representation with character `Xi_c`. The right-hand side is `Xi_d(1)>0`, its degree. Positivity holds also at `r=1`, where `d=1` and the degree is one. Therefore
+
+`p_(l,chi) e_c != 0`.                          (2)
+
+On the other hand `p_(l,chi) E=0` by the elementary subgroup argument. Since `E` is central, it acts on the underlying irreducible representation with character `Xi_c` by an idempotent scalar, hence by zero or one. If `E e_c=e_c`, (2) would imply
+
+`0=p_(l,chi) E e_c=p_(l,chi)e_c !=0`.
+
+Therefore `E e_c=0`. Summing the two cases gives `R E=A_M`.
+
+### What is formalized and what is not
+
+The general vector-space codimension inequality used to construct the mass bound is kernel-checked in `KernelCodimension.lean`. Its three theorems depend only on `[propext, Classical.choice, Quot.sound]`, as recorded in `axioms.json`. The finite-group projector, the factor-removal adapter, and the hybrid equality above are proved here mathematically; they have **not** been integrated into or compiled against the full GRH source tree. The existing source factor-removal calculation is an exact integration target, not a completed new Lean theorem.
+
+## Dense tensor product and primitive witness
+
+This part keeps the source's existing dense good-tuple construction. At each place `i`, let `R_i` be the regular squarefree projector, `E_i` the new kernel projector, `A_i=R_i E_i`, and `T_i` the sum of primitive-label idempotents. Assume `r>1`. An irreducible polynomial of degree `r` has no root in `F_q`, so every primitive label is allowed and `T_i<=A_i` as orthogonal projections.
+
+The projector imposing allowed labels at every place and at least one primitive place is exactly
+
+`Q = tensor_i A_i - tensor_i (A_i-T_i)`.       (3)
+
+This is the same old sum over good tuples: expand both tensor products; the second removes precisely the tuples without a primitive component. No change to the source's local Galois interfaces is involved.
+
+Write `tau_i(x)=x(1)`, the normalized regular trace. Set
+
+`alpha_i = 1-tau_i(R_i)`,
+
+`beta_i = gcd(M,q_i-1)(q_i^r-1)/((q_i-1)^2 q_i^(r-1))`,
+
+`theta_i = tau_i(T_i)`.
+
+For commuting orthogonal projections,
+
+`1-tau_i(A_i) <= alpha_i + (1-tau_i(E_i)) <= alpha_i+beta_i`.
+
+Indeed `1-R_i E_i=(1-R_i)+R_i(1-E_i)` and `0<=R_i(1-E_i)<=1-E_i`. Normalized trace is multiplicative on tensor products. Since `0<=tau_i(A_i)-theta_i<=1-theta_i<=1`, (3) yields
+
+`1-tau(Q) = 1-product_i tau_i(A_i) + product_i (tau_i(A_i)-theta_i)`
+
+`<= sum_i(alpha_i+beta_i) + product_i(1-theta_i)`
+
+`<= sum_i(alpha_i+beta_i) + exp(-sum_i theta_i)`. (4)
+
+The first inequality is the elementary union bound `1-product_i a_i<=sum_i(1-a_i)` for `a_i in [0,1]`. The second is `1-x<=exp(-x)`.
+
+Formula (4) separates three genuine obligations: the mass of regular squarefree labels, the cost of forbidden roots, and the mass of primitive witnesses. The new result only replaces the middle obligation. In particular, there is no assertion that all cuspidals supply the source's stronger residual-order primitive condition.
+
+### Uniform constants without a hidden loss
+
+The source degree bound gives each label normalized mass at least
+
+`m=(1-r/q)/q^r` for `1<r<q`.
+
+Counting monic nonlabels by a zero root or a repeated irreducible factor gives at most `(1+r)q^(r-1)` nonlabels. Hence the same elementary calculation as the source yields
+
+`alpha <= (1+2r)/q`.
+
+The source primitive-polynomial count and totient estimate give
+
+`#primitive >= q^r/[2r(2r log q+1)]`.
+
+Consequently the immediate safe lower bound is
+
+`theta >= (1-r/q)/[2r(2r log q+1)]`,
+
+with the factor `1-r/q` retained. Thus for `f` identical factors,
+
+`1-tau(Q) <= f[(1+2r)/q + beta]`
+
+`                  + exp[-f(1-r/q)/(2r(2r log q+1))]`. (5)
+
+If `q>=2r`, one may replace `1-r/q` by `1/2`. One should not silently reuse the old exponential constant without rechecking this factor. Alternatively retain the exact primitive mass in (4), or sharpen the totient calculation.
+
+The exact `beta` has leading size `gcd(M,q-1)/q`, and the crude universal bound is `4 gcd(M,q-1)/q`. This does not automatically improve the source's existing numerical constant `M/q`; the proposed benefit is a direct representation-theoretic sieve and a modular proof, not an unconditional stronger final estimate.
+
+## Why the unrestricted new projector cannot replace the old one
+
+If `xi` is a multiplicative character with `xi^M!=1`, the one-dimensional representation `xi compose det` belongs to the range of `E`. Its average over each `H_(l,M)` is zero, because determinant maps that subgroup onto `(F_q^*)^M` and `xi` restricts nontrivially there. For `r>1` this determinant representation has repeated rank-one cuspidal support; it is not one of the source's squarefree label blocks.
+
+An even more relevant example is the Steinberg representation twisted by such a determinant character. Its rank-one Jacquet character has the same scalar factor `xi`, so the forbidden subgroup averages also vanish. The corresponding local Steinberg type can have nonzero monodromy. The source explicitly requires zero monodromy through `IsFiniteTypeAt`: see `Lib/GaloisRep/Main/LocalConditions.lean:90–100`. The new kernel condition alone therefore supplies no replacement for this hypothesis.
+
+The source's required label and primitive fields occur in `New/Congruences/GaloisRepresentations/SelmerHypotheses.lean:551–574`, and squarefreeness is used explicitly in `Lib/GaloisRep/LocalGlobal/LocalFormTypes.lean:304–327`. These are retained by the hybrid equality.
+
+Nor does primitive norm suffice for the residual-order requirement: for `q=19`, `r=3`, a root of order `54` in `F_(19^3)` has Frobenius orbit length three and norm of order `18`, but its `27`th power has order two and is Frobenius-fixed. Thus residual injectivity after arbitrary powers of `ell=3` fails. The previously proposed order-test replacement is a separate, already occupied improvement and is not claimed here.
+
+## Verified finite instances
+
+`check_projector.py` constructs the projector in the rational class algebra, with no Green labels or floating-point diagonalization. It verifies subgroup closure, centrality, adjointness, idempotence, annihilation by every subgroup average, denominator divisibility by `|G|`, coefficient bounds, and the exact mass bound. All eleven cases in `projector_checks.json` passed.
+
+| Group | M | Projector rank / group order | Discarded mass | Upper bound |
+|---|---:|---:|---:|---:|
+| GL1(F2) | 1 | 0/1 | 1 | 1 |
+| GL1(F5) | 1 | 3/4 | 1/4 | 1/4 |
+| GL1(F5) | 2 | 2/4 | 1/2 | 1/2 |
+| GL1(F5) | 4 | 0/4 | 1 | 1 |
+| GL2(F2) | 1 | 1/6 | 5/6 | 3/2 |
+| GL2(F3) | 1 | 22/48 | 13/24 | 2/3 |
+| GL2(F3) | 2 | 12/48 | 3/4 | 4/3 |
+| GL3(F2) | 1 | 18/168 | 25/28 | 7/4 |
+| GL2(F5) | 1 | 346/480 | 67/240 | 3/10 |
+| GL2(F5) | 2 | 248/480 | 29/60 | 3/5 |
+| GL2(F5) | 4 | 160/480 | 2/3 | 6/5 |
+
+Bounds above one in tiny fields are harmless; the general theorem is still valid, while the intended application has large residue fields.
+
+## Net scope and source-cut accounting
+
+The calculation can reorganize the forbidden-root portion of `BadTypes.lean:42–95` and the corresponding mass argument, but the repeated-factor count, Green degree bound, primitive count, and Galois label adapter remain. The good-tuple calculation at `BadTypes.lean:221–272` has a tensor-projector trace alternative after its new infrastructure is available. These are gross local source spans; none is a certified wholesale deletion. No measured net line reduction is established, and no deletion of the Green/Hall development follows from this proposal.

@@ -1,0 +1,29 @@
+Affine-pencil block bound -- independent companion
+
+The mathematical statement, proof and application appear in pencil-note.tex and
+the corresponding two-page PDF. The smallest integration route is the
+paragraph "Shortest route to the existing conclusion". The other argument
+proves the stronger block-degree bound.
+
+Source pin: cb598e155abe988e665222b7865f30f2c10bebef, VladimirReshetnikov/ProveIt.
+The project uses Lean 4.35.0; mathlib is pinned to
+56a005855ea17e0b0958f73ec801ae140b0a1679.
+
+Verification boundary
+The Lean modules check local algebra used by the argument. The determinant
+pencil's two full coordinate degrees, the specializations of its minimal
+polynomial, the block-independence count, and the adapter to the Galois-rank
+theorem are justified in the note. They have no end-to-end Lean certificate
+in this companion. The original rank proof body has 77 physical lines; a
+net line count requires an integrated implementation.
+
+Reproduce
+  From the pinned project, in an environment with its Mathlib cache,
+  run lake env sh /absolute/path/to/replay.sh
+  Run python3 check_pencils.py with SymPy 1.14.
+  Run pdflatex pencil-note.tex twice to rebuild the note.
+
+The script uses exact fraction-field Krylov ranks in both variables and
+integer-polynomial coefficients, independently testing the compressed block
+identity. The examples include equality for two nonsemisimple blocks and
+strict inequality despite two scalar diagonal compressions.

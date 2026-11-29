@@ -1,0 +1,827 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{xcolor,enumitem,fancyhdr,titlesec}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=navy,urlcolor=navy,citecolor=navy]{hyperref}
+\definecolor{navy}{HTML}{173653}
+\definecolor{muted}{HTML}{526579}
+\definecolor{pale}{HTML}{EDF3F8}
+\hypersetup{pdftitle={A split-completion replacement for the Kisin scalar construction},
+ pdfauthor={ChatGPT},pdfsubject={Source review and simplification proposal for ProveIt Dirichlet GRH}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}ProveIt GRH: a split-completion proposal}
+\fancyhead[R]{\small\color{muted}28 November 2026}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{navy}}{\thesubsection}{0.65em}{}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt,leftmargin=1.6em}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Ainf}{A_{\mathrm{inf}}}
+\newcommand{\Amax}{A_{\mathrm{max}}}
+\newcommand{\Bp}{B^{+}}
+\newcommand{\Chat}{\widehat C}
+\newcommand{\Dhat}{\widehat D}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\tdeg}{\operatorname{tdeg}}
+\newcommand{\pin}{250b88588f2c0baa9d32559c474f2b5b1b8dec33}
+\newcommand{\mathpin}{56a005855ea17e0b0958f73ec801ae140b0a1679}
+\newcommand{\src}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/250b88588f2c0baa9d32559c474f2b5b1b8dec33/Analysis/GeneralizedRiemannHypothesis/#1}{#2}}
+\newcommand{\propdir}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/tree/250b88588f2c0baa9d32559c474f2b5b1b8dec33/Analysis/GeneralizedRiemannHypothesis/docs/proposals/#1}{#2}}
+\newcommand{\mlsrc}[2]{\href{https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/#1}{#2}}
+\newcommand{\leanname}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\file}[1]{\path{#1}}
+
+\begin{document}
+\thispagestyle{empty}
+{\color{muted}\small SOURCE REVIEW \quad / \quad MATHEMATICAL PROPOSAL \quad / \quad CHECKED LEAN CORE}
+\vspace{9mm}
+
+{\Huge\bfseries\color{navy}Make the Kisin scalar ring\\[2mm]an explicit completion}
+
+\vspace{4mm}
+{\Large A split-completion replacement for the bicommutant construction}
+
+\vspace{3mm}
+{\large Analysis of the ProveIt RH and Dirichlet-GRH development}
+
+\vspace{8mm}
+\textbf{Recommendation.} Replace the implicit scalar ring defined by commuting
+with all integral-preserving endomorphisms by
+\[
+ \boxed{\quad R=\left(S[T]/(pT-E)\right)^{\wedge}_{p}[1/p].\quad}
+\]
+Use the scalar retraction already present in the chart to construct its
+embedding in $\Bp$ and all coordinate extensions. Tensoring, completing and
+localizing preserve the retraction identity. A single projector then identifies
+$R$ with the current bicommutant.
+
+This changes the proof architecture of a substantial local construction:
+the saturated graph used to extend a linear map disappears, and scalar
+linearity becomes part of the map's type. The underlying scalar ring is already
+described informally in the source; the contribution is a direct construction
+and a shorter argument for its interface.
+
+\vspace{3mm}
+\begin{tabularx}{\linewidth}{@{}P{.28\linewidth}Y@{}}
+\toprule
+Mathematical status & The replacement mechanism is proved in this report under
+the actual chart hypotheses. \\
+Formal status & Three isolated Lean modules compile and pass separate
+\texttt{leanchecker} replay. The $\Amax$ adapters and full project integration
+are not implemented. \\
+Measured scope & 171 physical lines / 146 noncomment code lines in the current
+scalar interface are affected; 100 / 85 are the two main implementations to
+retire. These are \emph{gross affected lines}, not net savings. \\
+Novelty scope & No matching mechanism was found in the 16 pinned proposal
+dossiers, a 17th added during review, or their preserved historical inventories. This is a corpus-specific
+finding, not a mathematical priority claim. \\
+\bottomrule
+\end{tabularx}
+
+\vfill
+\textbf{Source pin:} \texttt{\small\pin}\\
+\textbf{Toolchain:} Lean 4.35.0; Mathlib \texttt{\small\mathpin}\\
+\textbf{Prepared:} 28 November 2026, America/Los\_Angeles.
+\newpage
+
+\tableofcontents
+\vspace{5mm}
+\section*{How to read this report}
+Sections 1--2 locate the proposal in the proof. Sections 3--5 give the complete
+replacement argument. Sections 6--8 distinguish source impact, novelty and
+verification. Section 9 records a smaller checked algebraic observation that
+does not justify a significant net shortening.
+
+The archive contains editable \LaTeX{}, the compiled report, the three checked
+Lean modules, exact pins and source hashes, the exclusion audit, and replay
+scripts. It is a proposal package, not a patch claiming a new complete proof of RH.
+
+\section{What was reviewed, and what can be concluded}
+
+The review uses the ProveIt snapshot \texttt{\small\pin}. The supplied main
+branches are moving targets, so every source reference in this report is pinned.
+The relevant Lean, guide and proposal files were checked against the remote
+Git tree by recomputing Git blob hashes. The verified scope contains 1,225 files:
+823 under \file{Lean/grh}, 49 under \file{docs/guide}, and 353 under
+\file{docs/proposals}. Three newly added proposal PDFs were unavailable in the
+local mirror; their TeX and other textual evidence were included and verified.
+The manifest lists those omissions individually. The pinned \file{src}
+directory contains 808 Lean files and 467,929 physical lines; its README's
+rounded size description predates some removals.
+
+A final change check reached head
+\texttt{\small 5de4aafaf8fc5d50e4050a970dee52284c41c8ba}.
+It added one proposal dossier and removed unrelated unused declarations and
+three modules. The target Kisin files are unchanged. The additional dossier
+was read and its 33 text files verified separately; it does not overlap this
+proposal. Measurements and the main source manifest remain at the original
+pin. The late check is recorded in the evidence and in Section 7.\footnote{
+\href{https://github.com/VladimirReshetnikov/ProveIt/compare/250b88588f2c0baa9d32559c474f2b5b1b8dec33...5de4aafaf8fc5d50e4050a970dee52284c41c8ba}{Comparison with the final checked head}.}
+
+\textbf{The formal statements have the expected scope.}
+\file{Statements.lean} imports Mathlib and defines the Dirichlet half-plane
+nonvanishing and critical-strip zero assertions; \file{Main.lean} states
+Mathlib's \leanname{RiemannHypothesis} directly. The generalization here is
+\emph{Dirichlet} GRH, for every nonzero modulus and every Dirichlet character.
+It is not a theorem about all automorphic or Artin $L$-functions merely because
+the directory is called ``GeneralizedRiemannHypothesis.''\footnote{
+\src{Lean/grh/src/Statements.lean}{Formal statements};
+\src{Lean/grh/src/Main.lean}{five final theorems}.}
+
+\textbf{This review is not an independent replay of that whole development.}
+The repository reports full checks of an identified upstream edition. Its
+README explicitly distinguishes those checks from rebuilding the current
+checkout. Here the source, interfaces and proposed mathematical replacement
+were reviewed, and the new isolated lemmas were compiled and replayed. A full
+kernel replay of the pinned RH/GRH theorem and all dependencies was not
+performed. The report therefore neither substitutes repository testimony for a
+new full verification nor treats the size of the proof as evidence against it.
+\footnote{\src{Lean/grh/README.md}{README, Theorems, Build and Checks sections}.}
+
+The human guide requires a similar distinction. It interleaves the Dirichlet
+development with J-numbered sections from a zeta reconstruction; the latter
+explicitly retain open inputs. Those reconstruction hypotheses must not be
+silently attached to, or silently discharged by, the current Lean Dirichlet
+route. For the simplification analysis, the Lean interfaces are authoritative
+and the guide supplies the mathematical organization.\footnote{
+\src{docs/guide/chapters/overview.tex}{Guide overview and explanation of the J sections}.}
+
+\section{Where the proof's length comes from}
+
+\subsection{The final comparison is already short}
+
+The source's Theorems A, B and C supply three different kinds of information:
+short integral forms, enough independent images of those forms, and a lower
+bound on the volume of an integral family. They compare the same normalized
+covolume. The comparison itself has little room for a major shortening.
+\footnote{\src{Lean/grh/src/New/Reduction/MainInequality.lean}{Main inequality,
+including the inputs and cancellation ledger};
+\src{docs/guide/chapters/overview.tex}{guide's volume comparison};
+\src{docs/guide/chapters/lower.tex}{lower bound and its arithmetic inputs}.}
+
+Write $D$ for the target dimension, $n$ for the selected independent family,
+$H$ for the main amount, $\mathcal R$ for the total prime remainder,
+$L=fa\log^4 b$ for the error allowance and $G$ for the rounded gain. The
+comparison has the form
+\begin{align*}
+ D(H-3L)+2nG
+ &\le V+2\delta \\
+ &\le n(H-m\mathcal R+L+2G)+6DL.
+\end{align*}
+The rounded gains cancel. Since $H\ge0$ and $n\le D$, this gives
+\[
+ n m\mathcal R\le10DL.
+\]
+The near-full-rank estimate $10D\le11n$ then gives
+\[
+ m\mathcal R\le11fa\log^4 b.
+\]
+The source implements this in \leanname{star_inequality}. The chain length
+$m$ has square-root scale in the near cutoff, which explains why dividing by
+$m$ produces the relevant exponent. The one-sided analytic criterion converts
+the prime-remainder bound into nonvanishing to the right of $1/2$.
+
+The present endpoint already fixes the relevant places before choosing a
+favorable far cutoff and keeps the two far remainders with their signs.
+Recommending that change again would repeat work in the proposal history and
+in the current source.\footnote{
+\src{Lean/grh/src/New/Reduction/OneSidedBound.lean}{signed far-cutoff argument};
+\src{Lean/grh/src/New/Reduction/Zeros/Criterion.lean}{one-sided criterion}.}
+
+\subsection{What a useful new simplification must preserve}
+
+The expensive inputs are the independent forms and their integral arithmetic,
+not the last rearrangement of inequalities. A global volume estimate is not a
+substitute for the quantitative index of the nearly full family. Likewise,
+complex spanning does not control denominators of a spectral projector, and
+formal Frobenius slope information does not by itself produce an integral
+period basis. These distinctions explain why several attractive shortcuts
+either duplicate the archive or transfer the hard work to an unstated lemma.
+
+The chosen target is more concrete: the coefficient-ring interface used in
+constructing Kisin period matrices. The local crystalline and period-matrix
+machinery feeds the arithmetic side of the proof. This proposal changes the
+construction of its scalars and linear maps while preserving the later
+arithmetic statements. It therefore composes with the already proposed
+changes in Hecke calculations, theta identities, twist selection and
+archimedean estimates.
+
+\section{The current scalar construction}
+
+Fix a chart. Let $S$ be its subring of $\Ainf$, and let $p,E\in S$. The existing
+chart supplies an $S$-linear coordinate
+\[
+ q_0:\Ainf\longrightarrow S,\qquad q_0(s)=s\quad(s\in S).
+ \tag{3.1}
+\]
+In particular, $q_0(1)=1$. The chart also supplies
+$E=u\xi$ in $\Ainf$ for a unit $u$, where $\xi$ is the standard generator of
+the kernel of $\theta$. These are existing inputs, not new assumptions.
+\footnote{\src{Lean/grh/src/Lib/PadicHodge/Kisin/Charts.lean}{Charts:
+\texttt{associated\_E\_xi}, the adic basis and \texttt{coord}$_0$\texttt{\_coe}}.}
+
+The ambient period rings are defined by
+\[
+ \Amax=\left(\Ainf[X]/(pX-\xi)\right)^{\wedge}_{p},
+ \qquad \Bp=\Amax[1/p].
+ \tag{3.2}
+\]
+The source establishes the regularity of $p$, the injection into $\Bp$, and
+the needed completeness and approximation facts.\footnote{
+\src{Lean/grh/src/Lib/PadicHodge/PeriodRings/CrystallineRings.lean}{CrystallineRings:
+definitions of \texttt{Amax}, \texttt{BPlus}, and their basic properties}.}
+
+At present, the chart ring $S_B$ is defined indirectly:
+\[
+ S_B=\{y\in\Bp:\ G(yx)=yG(x)\ \text{for every }x\in\Bp
+ \text{ and every }G\in\mathcal E\},
+ \tag{3.3}
+\]
+where $\mathcal E$ is the collection of $S$-linear endomorphisms of $\Bp$
+preserving the image of $\Amax$. This is
+\leanname{Chart.bicommutant}.\footnote{
+\src{Lean/grh/src/Lib/PadicHodge/Kisin/Bicommutant.lean}{Bicommutant,
+especially \texttt{bicommutant}, \texttt{mem\_bicommutant\_iff} and
+\texttt{exists\_extendToBPlus}}.}
+
+An arbitrary $S$-linear map $f:\Ainf\to\Ainf$ is extended in three stages:
+divisibility estimates, saturation of its graph in $\Amax\times\Amax$,
+and an adic extension followed by localization. The proof first checks that
+$f$ preserves powers of $(p,E)=(p,\xi)$, constructs a dense saturated graph,
+checks its continuity, and factors its second projection through the first.
+This is a correct way to overcome the fact that $f$ is not a ring homomorphism.
+It is also more machinery than is needed for this particular presentation.
+
+The proposed change uses the relation $pT=E$ as a relation in the
+\emph{scalar ring}. After that base change, $f$ extends as a module map
+tautologically. Ring-homomorphism universal properties are never incorrectly
+applied to $f$ itself.
+
+\section{The replacement theorem}
+
+All completions in this section are principal $p$-adic completions, taken
+\emph{before} inverting $p$. For a ring or module $N$, write
+$\widehat N=\varprojlim_n N/p^nN$.
+
+\subsection{A split map survives the three operations}
+
+Let $S\to A$ be a homomorphism of commutative rings, and let
+$q:A\to S$ be $S$-linear with $q(1)=1$. Fix $p,E\in S$ and put
+\[
+ C=S[T]/(pT-E),\qquad D=C\otimes_S A.
+ \tag{4.1}
+\]
+Let $i:C\to D$ be the coefficient map. The tensor map
+\[
+ q_C=\id_C\otimes q:D\longrightarrow C\otimes_S S\simeq C
+ \tag{4.2}
+\]
+is $C$-linear and satisfies $q_C i=\id_C$. No flatness is needed: this is an
+identity between actual maps.
+
+At every finite level, the maps descend to
+\[
+ i_n:C/p^nC\longrightarrow D/p^nD,
+ \qquad q_n:D/p^nD\longrightarrow C/p^nC,
+ \qquad q_ni_n=\id.
+ \tag{4.3}
+\]
+Taking compatible sequences gives
+\[
+ \widehat i:\Chat\longrightarrow\Dhat,
+ \qquad \widehat q:\Dhat\longrightarrow\Chat,
+ \qquad \widehat q\widehat i=\id_{\Chat}.
+ \tag{4.4}
+\]
+Thus $\widehat i$ is injective. Completion has preserved a split identity;
+there is no claim that it preserves arbitrary injections or exact sequences.
+
+The finite-stage maps also settle a scalar-action issue that can otherwise
+be obscured by notation. Each $q_n$ is $C/p^nC$-linear. Hence
+$\widehat q$ is $\Chat$-linear. The completed module action is multiplication
+by $\widehat i(c)$ because both are coordinatewise multiplication by
+$i_n(c_n)$. The module completion of $D$ over $C$ and the ring completion of
+$D$ use the same quotients, since $(p^nC)D=p^nD$.
+
+Assume now that $M=\Dhat$ is $p$-torsion-free, and identify it with its image
+in $B=M[1/p]$. This hypothesis holds for $\Amax$ in the application. Set
+\[
+ R=\Chat[1/p].
+\]
+Localization extends the split pair to
+\[
+ j:R\hookrightarrow B,\qquad \pi:B\longrightarrow R,
+ \qquad \pi j=\id_R.
+ \tag{4.5}
+\]
+The map $j$ is a ring homomorphism, $\pi$ is $R$-linear, and $\pi(1)=1$.
+The projector
+\[
+ \Pi=j\pi:B\longrightarrow B
+ \tag{4.6}
+\]
+preserves the integral lattice $M$. In particular, a retraction at the
+$\Ainf$ level has produced the exact scalar-valued projector needed at the
+$\Bp$ level.
+
+\subsection{Linear extensions are now functorial}
+
+For any $S$-linear $f:A\to A$, define
+\[
+ f_C=\id_C\otimes f:D\longrightarrow D,
+ \qquad
+ f_B=\widehat{f_C}[1/p]:B\longrightarrow B.
+ \tag{4.7}
+\]
+The map $f_C$ is $C$-linear; the completed map is $\Chat$-linear; the last
+map is $R$-linear. It preserves $M$ and agrees with $f$ on $A$. Identities
+and composition are preserved at every stage. These facts supply the
+specifications of the old chosen extension directly.
+
+There is also an elementary coefficient description. Extend $f$ to
+$A[T]$ coefficientwise. Because $p,E\in S$ and $f$ is $S$-linear, this
+coefficientwise map commutes with multiplication by $pT-E$. It therefore
+descends to $A[T]/(pT-E)$ as a $C$-linear map. This is the same construction
+as tensor extension; it is a possible implementation alternative if it
+reduces scalar-tower bookkeeping.
+
+Every scalar-valued coordinate $q_i:A\to S$ similarly extends to
+\[
+ q_{i,B}:B\longrightarrow R.
+ \tag{4.8}
+\]
+There is no separate theorem asserting that its values commute with every
+integral-preserving endomorphism. Its codomain already specifies where
+the values lie. The distinguished coordinate is $\pi$ itself.
+
+\subsection{Recovering the old bicommutant exactly}
+
+\begin{theorem}[Scalar image equals the integral endomorphism commutant]
+Assume that the lattice $M$ above is $p$-adically complete and separated and
+$p$-torsion-free. Let $\mathcal E$ be the $S$-linear endomorphisms of
+$B=M[1/p]$ that preserve $M$. Then
+\[
+ j(R)=\{y\in B:\ G(yx)=yG(x)\text{ for all }G\in\mathcal E, x\in B\}.
+ \tag{4.9}
+\]
+Every $f_B$ in (4.7) is the unique $S$-linear, lattice-preserving extension
+of $f:A\to A$ along $A\to B$.
+\end{theorem}
+
+\begin{proof}
+First show that every $G\in\mathcal E$ is $R$-linear. Let $t\in M$ be the
+image of $T$, so $pt=E$. For every $x\in B$, $S$-linearity gives
+\[
+ pG(tx)=G(ptx)=G(Ex)=EG(x)=ptG(x).
+\]
+Cancel $p$, which is a unit in $B$. Together with $S$-linearity, the result
+$G(tx)=tG(x)$ proves $C$-linearity.
+
+Since $G(M)\subset M$, it also preserves $p^nM$ for each $n$. For
+$c\in\Chat$, choose $c_n\in C$ representing its $n$th component. By
+construction of the completed inclusion,
+\[
+ \widehat i(c)-i(c_n)\in p^nM.
+\]
+For $x\in M$, $C$-linearity and lattice preservation give
+\[
+ G(\widehat i(c)x)-\widehat i(c)G(x)
+ =G((\widehat i(c)-i(c_n))x)
+   -(\widehat i(c)-i(c_n))G(x)\in p^nM.
+\]
+This holds for every $n$; separatedness makes the difference zero.
+For arbitrary $x\in B$, first multiply $x$ by a power of $p$ to put it
+in $M$ and cancel that power. Finally clear a power of $p$ in a scalar
+of $R$. Thus $G$ is $R$-linear, proving the inclusion of $j(R)$ in the
+right side of (4.9).
+
+Conversely, $\Pi=j\pi$ is $S$-linear and preserves $M$, so $\Pi\in\mathcal E$.
+If $y$ lies in the right side of (4.9), commute multiplication by $y$
+with this one map and evaluate at $1$:
+\[
+ \Pi(y)=\Pi(y\cdot1)=y\Pi(1)=y.
+\]
+It follows that $y=j(\pi(y))\in j(R)$. This proves equality.
+
+For uniqueness of extensions, the first part shows any such extension
+is $C$-linear. Its values on $A$ therefore determine it on
+$D=C\otimes_S A$. The image of $D$ is dense in $M$ for the principal
+adic topology. Lattice preservation makes the map continuous there, so
+its values on $M$ are determined; localization determines it on $B$.
+\end{proof}
+
+The principal-adic approximation invoked here is an existing library fact,
+not an additional Noetherian or finite-rank assumption. Pinned Mathlib
+proves the needed kernel-of-evaluation and completeness statements for a
+finitely generated ideal; $(p)$ is principal. The GRH library already
+specializes these to its \leanname{PrincipalCompletion}. Alternatively,
+the proof of (4.9) uses only the finite-stage representative statement
+displayed above and the known completeness of $\Amax$.\footnote{
+\mlsrc{RingTheory/AdicCompletion/Completeness.lean}{Mathlib:
+\texttt{pow\_smul\_top\_eq\_ker\_eval} and \texttt{isAdicComplete}};
+\src{Lean/grh/src/Lib/General/Algebra/AdicCompletion.lean}{GRH:
+principal completion, approximation and completeness}.}
+
+\subsection{Relative division closure has a one-line reason}
+
+Suppose additionally that $B$ is a domain, as in the application. If
+$v\ne0$, $v\in j(R)$ and $vu\in j(R)$, then
+\[
+ v\Pi(u)=\Pi(vu)=vu.
+\]
+Cancel $v$ to obtain $\Pi(u)=u$, hence $u\in j(R)$. This recovers
+\leanname{mem_bicommutant_of_mul}. It is a consequence of the scalar
+retraction, not a separate commutant calculation.
+
+This property does not say that every fraction of two elements of $R$
+exists in $B$. It says that a quotient already existing in $B$ lies in
+$R$ when its nonzero denominator and numerator do. The distinction is
+needed when using it for the inverse of $\varphi(E)$.
+
+\section{Applying the theorem to the actual chart}
+
+\subsection{Identifying the completed tensor product with \texorpdfstring{$\Amax$}{Amax}}
+
+Take $A=\Ainf$, $S=c.S$ and $q=q_0$. Polynomial base change gives
+\[
+ D=C\otimes_S\Ainf\simeq\Ainf[T]/(pT-E).
+\]
+Choose the orientation of the association so that $E=u\xi$ with
+$u\in\Ainf^\times$. The substitution
+\[
+ T\longmapsto uX
+\]
+identifies this quotient with $\Ainf[X]/(pX-\xi)$: it takes $pT-E$ to
+$u(pX-\xi)$, and its inverse sends $X$ to $u^{-1}T$. Completing therefore
+identifies $M$ with the $\Amax$ of (3.2), and localizing identifies $B$
+with the existing $\Bp$.
+
+This verifies every input of the abstract argument using existing source
+data: the coordinate retraction, the unit association, principal completion,
+the regularity of $p$, and the lattice injection. It does not assume that
+$C\to\Chat$ is injective. The injection that matters is
+$\Chat\to\Amax$, which follows from the preserved retraction.
+
+\subsection{Frobenius and the limits of functoriality}
+
+The chart Frobenius preserves $S$ and $p$. The Frobenius congruence in $\Ainf$, followed by the scalar retraction
+$q_0$, gives $\varphi(E)\equiv E^p\pmod{pS}$. Choose $H\in S$ with
+$\varphi(E)=E^p+pH$. An endomorphism of $C$ extending the chart Frobenius
+is then defined by
+\[
+ T\longmapsto p^{p-1}T^p+H.
+\]
+The relation is respected because
+$p(p^{p-1}T^p+H)=E^p+pH=\varphi(E)$.
+Completing and inverting $p$ produces the Frobenius on $R$ and makes
+its compatibility with the ambient Frobenius a finite-stage calculation.
+The two proposed images of $T$ both multiply by $p$ to $\varphi(E)$,
+so they agree by the regularity of $p$ in $\Amax$.
+The source's unit calculation for $\varphi(E)$ still proves the required
+invertibility; the retraction then puts that inverse in $R$.
+
+For arbitrary elements of \leanname{FrobGal}, do not assume that $S$ is
+preserved. The generalized source lemma has an extra hypothesis that the
+particular composite takes $\Ainf$ into $S$. If it is retained, use the
+existing additive density principle on
+\[
+ (\id-\Pi)\circ m\circ f_B.
+\]
+It preserves the integral lattice and vanishes on $\Ainf$ under precisely
+that hypothesis. This gives scalar-valuedness without a second commutator
+argument. Its two internal uses, coordinates and Frobenius, can instead
+be handled directly. Neither route licenses a semilinear extension theorem
+for an arbitrary action with no action on the coefficient ring.
+
+\subsection{Why this is more than renaming a ring}
+
+The current documentation already describes $S_B$ as the closure of
+$S[E/p]$ with $p$ inverted. That description is an antecedent, and the
+proposal must credit it.\footnote{
+\src{Lean/grh/src/Lib/PadicHodge/Kisin/PeriodMatrixBasis.lean}{Documentation of
+\texttt{IsPeriodMatrix.exists\_spanning\_matrix}}.}
+The proposed change is to make that explicit object the primary definition,
+using the quotient presentation so that its split embedding is automatic.
+The main consequences are structural:
+\begin{itemize}
+\item Extension of an arbitrary linear map is a composite of standard
+functors, rather than a separately chosen map built from a saturated graph.
+\item Coordinates have scalar-valued codomains. Scalar membership and
+scalar linearity cease to be repeated commutation obligations.
+\item The whole centralizer characterization follows from the single
+normalized projector $\Pi$, after the one continuity lemma for old endomorphisms.
+\item The construction makes the order of completion and localization explicit,
+and provides identity and composition laws for extensions without new choices.
+\end{itemize}
+
+\section{Concrete source changes and a realistic size budget}
+
+\subsection{The replacement boundary}
+
+The following measurements are declaration-to-proof spans in the pinned
+\file{Bicommutant.lean}. Leading documentation is excluded. ``Code'' counts
+lines containing text after Lean comments and blank lines are removed. The
+machine-readable ranges are in \file{evidence/completion_retirement_counts.json}.
+
+\begin{longtable}{@{}P{.54\linewidth}rr@{}}
+\toprule
+Existing component & Physical & Code \\ \midrule
+\endhead
+Saturated-graph extension, \leanname{exists_extendToBPlus} & 74 & 63 \\
+General scalar-membership commutator argument & 26 & 22 \\
+Bicommutant definition, criterion and inclusion of $S$ & 9 & 9 \\
+Chosen extension, specifications, linearity and coordinates & 13 & 12 \\
+Coordinate membership and distinguished-coordinate identity & 16 & 14 \\
+Relative division closure and inverse of $p$ & 14 & 12 \\
+Frobenius stability and inverse of $\varphi(E)$ & 19 & 14 \\
+\midrule
+\textbf{Gross affected total} & \textbf{171} & \textbf{146} \\
+\bottomrule
+\end{longtable}
+
+The first two rows are the substantial implementations directly replaced:
+100 physical / 85 code lines. The other rows need replacement interfaces
+and may not all get shorter. Count the new quotient equivalences, scalar
+instances, completion comparison and localization compatibility against
+this entire budget. It would be misleading to call all 171 lines a saving.
+
+There are also two small external consumers of the raw centralizer
+presentation: the $\mathbb Q_p$ scalar inclusion in
+\file{Crystalline/FixedRatios.lean}, and a Galois-fixing argument for period
+matrix entries in \file{Kisin/PeriodMatrixFrame.lean}. Those fragments can
+use the scalar algebra and the functorial construction. Their enclosing
+theorems are not removed.\footnote{
+\src{Lean/grh/src/Lib/PadicHodge/Crystalline/FixedRatios.lean}{FixedRatios};
+\src{Lean/grh/src/Lib/PadicHodge/Kisin/PeriodMatrixFrame.lean}{PeriodMatrixFrame}.}
+
+\subsection{Arithmetic that must stay}
+
+The proposal does not remove the following work:
+\begin{enumerate}
+\item The finite-coordinate approximation in \file{Bicommutant.lean},
+used to transfer relations, and its cofinal ideal-power estimates.
+\item Scalar decompositions, $z$-adic separatedness and the divisibility
+properties used later by the chart.
+\item Uniform powers of $p$ clearing period-matrix denominators, and the
+Frobenius-predecessor construction.
+\item The contraction argument transferring bounded data from $\Amax$ to
+$\Ainf$. Its correction step uses actual $\xi$-divisibility and saturation;
+a valuation-only recurrence does not replace it.
+\item Integral descent, extraction of finite frames, and the Galois
+fixed-element input ensuring the required determinant properties.
+\end{enumerate}
+These are visible in the existing period-matrix and crystalline-ring
+proofs.\footnote{
+\src{Lean/grh/src/Lib/PadicHodge/Kisin/PeriodMatrixBasis.lean}{PeriodMatrixBasis};
+\src{Lean/grh/src/Lib/PadicHodge/Kisin/PeriodMatrixFrame.lean}{PeriodMatrixFrame};
+\src{Lean/grh/src/Lib/PadicHodge/PeriodRings/CrystallineRings.lean}{the contraction theorem}.}
+
+Nor can the general \leanname{exists_adic_extension} be deleted: it has a
+second live use in constructing an adic basis, where a dense map has a kernel
+to be factored. Similarly, \leanname{RadiusLemma.extendedCoord_oneIndex_ev}
+allows arbitrary algebraic evaluation maps under its current assumptions;
+their continuity is not supplied just by choosing an explicit scalar completion.
+
+\subsection{A staged implementation that is easy to assess}
+
+First add a small general split-completion module and the quotient/unit-rescaling
+adapter for the existing $\Amax$. Keep the old definition of
+\leanname{bicommutant} temporarily, prove its equality with the new scalar
+image, and prove that the new extension equals the old extension by uniqueness.
+This makes the change reviewable while existing callers continue to compile.
+
+Next migrate the coordinate maps to scalar-valued maps, replace scalar-linearity
+proofs by the new module structures, and rewrite the two external centralizer
+consumers. Preserve aliases only where they reduce churn. Finally retire the
+old graph proof and the unused commutator scaffolding.
+
+The useful acceptance criteria are exact: the same existing period-basis and
+frame statements compile; the new maps agree with the old interfaces; all five
+final theorem types and their axiom inventories are unchanged; and the port's
+added generic infrastructure is counted against the retired implementation.
+A full project build is an integration gate, followed by kernel replay if the
+patch is to be certified to the same standard as the development.
+
+\textbf{Size conclusion.} This is a defensible substantial simplification of
+the \emph{local construction and its explanation}. A large fractional reduction
+of the whole 808-file proof is not established. Even a net local line saving
+remains conditional on the adapter cost. If implementation is longer, the
+explicit construction still belongs in the human exposition; the Lean refactor
+should then be justified by its reusable interface rather than advertised as
+code compression.
+
+\section{Why this does not repeat the proposal archive}
+
+The initial audit covered the 16 proposal directories at the main review pin. Their 141 inventoried
+prose, TeX and tabular evidence files were reviewed for mechanisms; a targeted
+search also covered the remaining 197 non-PDF text files, including Lean,
+scripts, patches and JSON. Searches for the bicommutant, the saturated-graph
+construction and tensor-completion combinations found no matching proposal.
+The extra bicommutant matches were module/path metadata in JSON inventories.
+Search evidence and a fuller review-depth statement are included in the archive.
+
+The final check added a 17th dossier, \file{grh_simplification_review}.
+Its 33 text files matched the new Git blob hashes. Its mechanisms are finite
+Schur sampling and maximal-minor norms for theta balls, a direct finite-idele
+CM splitting-symbol formula, and reuse of prefix-height moments. None uses
+the split completed scalar construction. The Kisin references there are
+source-freshness metadata and a note that no additional Kisin deletion was
+established. This late exclusion is documented separately so that it is not
+confused with the 1,225-file verification at the original pin.\footnote{
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/5de4aafaf8fc5d50e4050a970dee52284c41c8ba/Analysis/GeneralizedRiemannHypothesis/docs/proposals/grh_simplification_review/grh_simplification/README.md}{Late-added review at the final checked head}.}
+
+The table records the main occupied regions, not proposals made anew here.
+Each row links to the pinned dossier.
+
+\small
+\begin{longtable}{@{}P{.31\linewidth}P{.65\linewidth}@{}}
+\toprule
+Dossier & Mechanism already proposed \\ \midrule
+\endhead
+\propdir{dirichlet-grh-prime-windows}{Prime windows} &
+Small zero-free disks, real Euler-product anchors and finite signed tests for prime windows. \\
+\propdir{grh-cartan-translation}{Cartan translation} &
+Triangular/cyclic translation bases and pointed-frame counting for fibre exactness. \\
+\propdir{grh-proof-simplifications}{Proof simplifications} &
+Bordered Selmer determinant; translated-lattice Hecke counts; exact individual Frobenius factors. \\
+\propdir{grh-tuple-packing-and-minors}{Tuple packing and minors} &
+Generating-tuple sublattice counts and mixed-norm matrix-word bounds for minors. \\
+\propdir{grh_adelic_minima_and_cm_periods}{Adelic minima and CM periods} &
+Short-vector residue/flag counts and Gaussian Mellin--Poisson period calculations. \\
+\propdir{grh_cup_transgression_review}{Cup transgression} &
+Universal quotient-valued cup homotopy, path transport and additive Frobenius descent. \\
+\propdir{grh-cyclic-polynomial-and-twist-sums}{Cyclic polynomial and twist sums} &
+Rank-one resolvent / companion-matrix formula for the cyclic Hecke polynomial; finite positive weights replacing incomplete Jacobi sums. \\
+\propdir{grh-theta-addition-review}{Theta addition} &
+Swapping variables and comparing two-jets; even sections, ordinary-point bases and quartic norm certificates. \\
+\propdir{grh-weyl-duality}{Weyl duality} &
+Complementary-weight rows from one block determinant and an exact two-frame Gram identity. \\
+\propdir{grh_kummer_simplification}{Kummer simplification} &
+Differentiate Kummer characters before forming the commutator cocycle. \\
+\propdir{grh_quadratic_descent}{Quadratic descent} &
+Orbit-product polynomial descent and scalar Hilbert 90, with quotient and integrality control. \\
+\propdir{grh_simplification}{Direct neighbours / characters} &
+Congruence-defined neighbour lattices, integral sections, compact averaging, Weyl denominators and torus Fourier reconstruction. \\
+\propdir{grh_simplification_42fef19f}{Rank inflation / Bessel coordinates} &
+Two-index sublattice bounds after rank inflation and graded Cayley or block-LDU coordinates. \\
+\propdir{grh_simplification_proposal_2e2be247}{Finite Hecke certificates} &
+Finite symmetrizers, direct spherical averaging, minuscule Satake and tail-parahoric identities; residue-projector gluing. \\
+\propdir{grh_weighted_cover_review}{Weighted covers} &
+One weighted cover with a gauge per piece and clipped-root interpolation. \\
+\propdir{rallis-intersection-count}{Rallis intersection counts} &
+Unramified local series via intersection quotients, split index products and inert Hermitian fibres. \\
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/5de4aafaf8fc5d50e4050a970dee52284c41c8ba/Analysis/GeneralizedRiemannHypothesis/docs/proposals/grh_simplification_review}{Late-added simplification review} &
+Finite sampling and maximal-minor norms; a finite-idele CM symbol; prefix-height moment reuse. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+The archive also preserves inventories of earlier proposals, including some
+already implemented and removed as standalone dossiers. Those were treated
+as exclusions too: fixed-precision Frobenius profiles, exterior-power heights,
+Smith-factor budgets, finite theta algebras, rank-deficit completion, torsion
+interpolation, adaptive cutoff selection, and other named follow-ups were
+not repackaged as new. Historical entries available only through a current
+inventory remain secondary evidence; the audit does not claim to have reread
+each unavailable historical original.
+
+The closest substantive prior discussion is the Kummer dossier's warning
+against replacing elementary Kisin descent by the unexplained phrase
+``faithfully flat descent.'' The present argument avoids that shortcut:
+it uses the existing split map to construct scalars, then retains the
+nontrivial integral descent.\footnote{
+\src{docs/proposals/grh_kummer_simplification/audit/background_review.txt}{Kummer background review};
+\src{docs/proposals/grh_kummer_simplification/report.tex}{Kummer main report};
+\src{docs/proposals/grh_simplification/audit/novelty_summary.tsv}{preserved historical inventory}.}
+
+The novelty claim is consequently narrow and testable: \emph{make the known
+scalar-ring description the primary split tensor-completion construction,
+and derive the centralizer and coordinate interface from it}. It is not a
+claim that completed coefficient rings, split maps, or the Kisin theorem
+are new mathematics.
+
+\section{What the supplied Lean files verify}
+
+\subsection{Primary certificate}
+
+\file{lean/SplitCompletion.lean} imports the pinned tensor-product and
+adic-completion functoriality modules. It proves:
+\begin{itemize}
+\item A split pair stays split after scalar extension.
+\item A split pair stays split after adic completion.
+\item The combined completed base-change inclusion is injective.
+\item A scalar retraction normalized at $1$ fixes precisely the scalar image.
+\item A family of additive endomorphisms that includes the projector and is
+scalar-linear has that scalar image as its multiplication centralizer.
+\item In a domain, the scalar image is relatively division-closed by
+retraction and cancellation.
+\end{itemize}
+
+The key proof really is functoriality. In Lean, the completed split identity
+is obtained by rewriting with \leanname{AdicCompletion.map_comp}, the original
+split identity and \leanname{AdicCompletion.map_id}. Scalar extension uses
+the analogous \leanname{LinearMap.baseChange_comp} and
+\leanname{LinearMap.baseChange_id}.\footnote{
+\mlsrc{LinearAlgebra/TensorProduct/Tower.lean}{base-change API};
+\mlsrc{RingTheory/AdicCompletion/Functoriality.lean}{completion API}.}
+
+\textbf{Formal boundary.} The certificate
+\leanname{scalar_centralizer_iff} takes the scalar-linearity of its admissible
+maps as a hypothesis. The proof in Section 4 establishes why that hypothesis
+holds for the old $S$-linear, lattice-preserving maps. That continuity argument
+and the actual $\Amax$ type adapters have not been ported into the supplied
+Lean file. A short abstract certificate should not be mistaken for a complete
+implementation of its arithmetic application.
+
+\subsection{Checks actually run}
+
+All three modules were compiled with Lean 4.35.0 and the exact Mathlib revision
+in the project manifest. They were then separately replayed with
+\texttt{leanchecker}. All six invocations exited with status 0. The displayed
+axiom inventories use only subsets of
+\[
+ \{\texttt{propext},\ \texttt{Classical.choice},\ \texttt{Quot.sound}\}.
+\]
+The source hashes, compiler version, exit codes and full command output are
+recorded in \file{evidence/lean_verification.json}. The new files contain no
+\texttt{sorry}, custom axiom or appeal to the RH theorem itself.
+
+\texttt{leanchecker} here is a separate kernel replay of the isolated modules,
+not a new independent implementation of mathematics and not an invocation of
+the upstream project's other independent checkers. No integrated ProveIt
+patch or whole-project replay is claimed.
+
+\subsection{Reproduction}
+
+The archive's \file{lean/lakefile.toml} and \file{lean/lean-toolchain} pin the
+dependencies. With network access and the standard Lean tooling, enter
+\file{lean/}, run \texttt{lake update}, obtain or build the pinned Mathlib
+dependencies, then run \texttt{lake build}. The README gives the import list,
+commands for the individual axiom printouts and the three kernel replays.
+
+For an existing compiled Mathlib checkout, \file{scripts/replay_lean.py}
+checks its Git revision, compiles the three modules into a temporary
+directory and optionally runs \texttt{leanchecker}. The script does not
+modify the GRH repository. \file{scripts/verify_sources.py} rechecks the
+reviewed Git blob hashes against a local ProveIt checkout.
+
+\section{A secondary algebraic observation, with its cost counted}
+
+The review also tested whether a homogeneous minimal-polynomial argument
+could substantially shorten \file{Lib/GaloisRep/KillingPolynomials.lean}.
+There is a clean general lemma, but its existing caller already contains
+most of the mathematics.
+
+Let $R_0$ be an integral domain and let
+$0\ne f=pq$ in $R_0[X_1,\ldots,X_s][T]$. If every variable has weight one and
+$\tdeg f\le\deg_T f$, then
+\[
+ \tdeg p=\deg_T p.
+\]
+Indeed,
+\[
+ \tdeg p+\deg_Tq
+ \le\tdeg p+\tdeg q
+ =\tdeg f\le\deg_T f
+ =\deg_Tp+\deg_Tq.
+\]
+Cancel and combine with the opposite automatic inequality. For a coefficient
+$a_i$ of $p$, this gives
+\[
+ \tdeg a_i+i\le\deg_Tp\qquad(0\le i\le\deg_Tp).
+\]
+The statement requires neither monicity nor a minimal polynomial.
+
+\file{FilteredFactor.lean} checks this lemma, and
+\file{KillingPolynomialsDegreeCut.lean} checks the exact isolated
+coefficient-extraction contract used by the source. The source's 18-line
+block becomes a six-line calculation. The general helper costs more than
+the 12 lines saved at that one caller, so this is \emph{not} a net shortening
+recommendation by itself.\footnote{
+\src{Lean/grh/src/Lib/GaloisRep/KillingPolynomials.lean}{KillingPolynomials,
+\texttt{HasNoSmallRelations.inv\_scalar\_on\_blocks}, lines 196--213}.}
+
+The accompanying supplement also proves the stronger human-readable fact:
+the minimal polynomial of a matrix of degree-one homogeneous polynomials
+is homogeneous when the polynomial variable has degree one. Descent of
+its coefficients from the fraction field still uses integral closedness;
+the grading argument does not eliminate that step. This stronger theorem
+is proved in the supplement, not formalized in the supplied Lean modules.
+
+\end{document}
