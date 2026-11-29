@@ -4,7 +4,7 @@
 
 This sorting is a working classification. `REFERENCES.md` lists the citations and says which were compared with their sources.
 
-`Lib` has 497 files and 175,062 lines of code. `New`, `Main` and `Statements` have 308 files and 118,641 lines. The tables below are read from the heads of the files. The head of the file in the column "file" has the full note.
+`Lib` has 497 files and 175,033 lines of code. `New`, `Main` and `Statements` have 308 files and 118,641 lines. The tables below are read from the heads of the files. The head of the file in the column "file" has the full note.
 
 ## The last step
 
@@ -154,7 +154,7 @@ The cutoff in the table uses bounded Laplace moments near zero.
 | Zero density for quadratic twists by mean values over real characters | `Lib/Analytic/QuadraticTwist` |  | Jutila, On mean values of Dirichlet polynomials with real characters, Acta Arith. 27 (1975); Heath-Brown, A mean value estimate for real character sums, Acta Arith. 72 (1995). Form here: a weak density bound for the twists of the characters of a fixed modulus, by a smoothed mean square of Jacobi symbol sums |
 | Primes congruent to `1` modulo `M ^ k` with logarithm in a prescribed window | `Lib/Analytic/Primes` |  | Montgomery and Vaughan, Multiplicative Number Theory I, 2007, Cor. 11.19 |
 | The bound `L(s, χ) ≪ log (N \|s\|)` near `re s = 1` and away from the pole | `Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth` |  | Montgomery and Vaughan, Multiplicative Number Theory I, 2007, Lemma 10.15 |
-| The classical zero-free region, in the crude form with a power of the logarithm that the 3-4-1 inequality gives directly | `Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion` |  | Montgomery and Vaughan, Multiplicative Number Theory I, 2007, ch. 11 |
+| The classical zero-free region, here only near `1`, in the crude form with a power of the logarithm that the 3-4-1 inequality gives directly | `Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion` |  | Montgomery and Vaughan, Multiplicative Number Theory I, 2007, ch. 11 |
 | Kronecker's first limit formula | `Lib/CM/KroneckerLimit` |  | C. L. Siegel, Lectures on Advanced Analytic Number Theory (1961), Chapter I, Theorem 1; for a proof of this shape, F. Chamizo, A simple evaluation of a theta value, the Kronecker limit formula and a formula of Ramanujan, Ramanujan J. (2022), Prop. 3.1 |
 | Lattices stable under `𝓞 K` are the multiples of fractional ideals | `Lib/CM/GoodReduction` |  | Silverman, Advanced topics in the arithmetic of elliptic curves |
 | Siegel units | `Lib/CM/GoodReduction` |  | Kubert, Lang, Modular Units. Up to sign the numbers `s(u)` are the 24-th powers of Weber's functions. Source: Birch, Weber's class invariants, 1969 |
