@@ -20,7 +20,7 @@ For $z\in\mathcal O_K$ write $\mathbf1_{w\mid z}$ for the
 indicator that $w$ divides $(z)$. Take the common stabilizer
 denominator $D_\Gamma$ of
 \citep[Definition~11.12 and Theorem~11.13]{adriazola-grh}, the integer
-with $v_p(D_\Gamma)=\sum_{l\ge0}\lfloor2fN_m/(p^l(p-1))\rfloor$ at
+with $v_p(D_\Gamma)=\sum_{l\ge0}\lfloor2fk_m/(p^l(p-1))\rfloor$ at
 every prime $p$.
 Write \rev{$\mathcal N_{uj}$ for the row degree of the word $u$, $\mathcal D_j$
 for the Fock degree at lift $j$, and $\vartheta^{\rm lev}_j\ge0$ for its level
@@ -46,15 +46,15 @@ ramified exponent. The local formula of
  \end{cases}\qquad w\mid p .
 \end{equation}
 Each $\tau\in\Phi$ fixes $K$, so
-$v_w(\tau(\bar\pi_i))/e_w=\mathbf1_{w\mid\bar\pi_i}$ at $g_i$.
+$v_w(\tau(\bar\pi_i))/\mathrm{ram}_w=\mathbf1_{w\mid\bar\pi_i}$ at $g_i$.
 
 For a word $u$ and place $\tau$, let $W_u(\tau)$ be the maximum of
 $|\lambda^{(j)}_\tau(i)-\lfloor j(t_r+1)/2\rfloor|$ over levels
 $0\le j\le m$ and entries $i$, omitting the first entry at each top.
 The auxiliary prime has exponent \citep[definition of \texttt{EatT}]{alpoge-finite-exponents}
 \begin{equation}\label{eq:finite-aux}
- \vartheta^{\rm aux}_u=2\sum_\tau W_u(\tau)+fN_m+
-                  N_T(t_r+1)(m+1)/4 .
+ \vartheta^{\rm aux}_u=2\sum_\tau W_u(\tau)+fk_m+
+                  n_T(t_r+1)(m+1)/4 .
 \end{equation}
 
 \rev{\begin{definition}\label{hyp:finite-realization}
@@ -62,12 +62,12 @@ Let $u$ be a word, $1\le j\le m$ and $\tau\in\Phi$, and let
 $w^\circ_l(\tau)=b_1(\tau)+lh_0$ be the row parameters of
 \S\ref{sec:heights}.
 \begin{enumerate}[label=\textup{(\roman*)},nosep]
-\item For $1\le i\le N_{j-1}$ put $\tilde u_i(\tau)=u_i(\tau)$ when $i\le k$,
+\item For $1\le i\le k_{j-1}$ put $\tilde u_i(\tau)=u_i(\tau)$ when $i\le k$,
 and $\tilde u_i(\tau)=-w_{l+1}(\tau)+\tfrac12(t_r+2-2i')$ when
 $i=k+l(t_r+1)+i'$ with $0\le l\le j-2$ and $1\le i'\le t_r+1$. The row
 degrees are
 \[
- \nu_{j\tau i}=\tilde u_i(\tau)+w_j(\tau)-\tfrac12\bigl(N_{j-1}+N_j+1-2i\bigr),
+ \nu_{j\tau i}=\tilde u_i(\tau)+w_j(\tau)-\tfrac12\bigl(k_{j-1}+k_j+1-2i\bigr),
 \]
 and $\mathcal N_{uj}(\tau)=\sum_i\nu_{j\tau i}$,
 $\mathcal N_{uj}=\sum_\tau\mathcal N_{uj}(\tau)$.
@@ -84,7 +84,7 @@ $\mathcal D_j=\sum_\tau\bigl(\sum_i|\alpha^+_{j\tau i}|
 +\sum_{i'}|\alpha^-_{j\tau i'}|\bigr)$.
 \item Fix $c_\beta\ge0$, a number $0\le\beta\le x^{c_\beta}$ and an
 absolute constant $c_{\rm lev}\ge10$. The level allowance is
-$\vartheta^{\rm lev}_j=c_{\rm lev}f(N_m^2+m^2\beta)$.
+$\vartheta^{\rm lev}_j=c_{\rm lev}f(k_m^2+m^2\beta)$.
 \item For $h\in\mathcal H$ put
 \[
  \mathcal N'_{uj}(h)=\mathcal N_{uj}(0,0,h)-\mathbf 1_{h\in T}\bigl(\nu_{j,(0,0,h),1}
@@ -120,7 +120,7 @@ elsewhere. This manuscript does not yet state the orbit term.}
 
 \begin{lemma}\label{lem:finite-place-sum}
 Put $D_\Gamma^{(u)}=D_\Gamma/q_u^{v_{q_u}(D_\Gamma)}$ and
-$E_{uj}=2\sum_w\ell_we_wf_{uj}(w)$. Then
+$E_{uj}=2\sum_w\ell_w\mathrm{ram}_wf_{uj}(w)$. Then
 \begin{align}
  E_{uj}-Ag_\ast
    &=(\mathcal N_{uj}-\mathcal D_j-A+2\vartheta^{\rm lev}_j)g_\ast
@@ -132,7 +132,7 @@ $E_{uj}=2\sum_w\ell_we_wf_{uj}(w)$. Then
 \end{lemma}
 
 \begin{proof}
-For every $p$, $\sum_{w\mid p}\ell_we_w=\log p$. Above either
+For every $p$, $\sum_{w\mid p}\ell_w\mathrm{ram}_w=\log p$. Above either
 prime of $K$ over a split $p$ the sum is $\frac12\log p$, since
 the local degrees there sum to $[F:K]$. Thus the degree term at
 $g_i$ gives $\mathcal N_{uj}\log g_i$ and the selected half at $q_u$ gives
@@ -145,7 +145,7 @@ prime other than $q_u$. Summing the remaining rows gives the identity.
 For $p\in P_{\mathsf c}$ the local exponent of
 \citep[definition of \texttt{EatC}]{alpoge-finite-exponents} is
 \begin{equation}\label{eq:finite-inert-c}
- \vartheta_{jp}=3fN_m^2\log_p a+
+ \vartheta_{jp}=3fk_m^2\log_p a+
                   \frac{\sum_{\tau\in\Phi}w_j(\tau)}{p^2-1},
 \end{equation}
 where $\log_p=\log/\log p$ is the logarithm to the base $p$.
@@ -174,8 +174,8 @@ positive part, the orbit formula
      +\omega_p|I'_T|(b+\beta+1+3S_c)
      +\frac{12}{p}\sum_{\tau\in I'}w_j(\tau)+\vartheta^{\rm dig}_{jp},\label{eq:finite-inert-i}\\
  \vartheta^{\rm dig}_{jp}
- &= |I'|N_{j-1}N_j\bigl(1+\log_p(4r_pN_ma)\bigr)
-      +5|I'|N_m^2\log_p(2a)+4|I'_T|\bigl(\log_p(2a)\bigr)^2 .\notag
+ &= |I'|k_{j-1}k_j\bigl(1+\log_p(4r_pk_ma)\bigr)
+      +5|I'|k_m^2\log_p(2a)+4|I'_T|\bigl(\log_p(2a)\bigr)^2 .\notag
 \end{align}
 The exceptional term in the orbit formula requires $h_p\ne0$ of odd
 order. Proposition~\ref{prop:aux-field} rules it out.
@@ -191,12 +191,12 @@ For the nodes \eqref{eq:chain-nodes}, uniformly in $j$ and the shift,
 \end{lemma}
 
 \begin{proof}
-The rank choice of \S\ref{sec:theta-chain} gives $N_m\le x^{402}$
+The rank choice of \S\ref{sec:theta-chain} gives $k_m\le x^{402}$
 for large $x$ \citep[Lemma~16.10]{adriazola-grh}.
 We have $\log(xnZ)=x^{\varepsilon/3}+O(\log x)$, whereas $\log b=x^\varepsilon$.
 Thus the product of $xnZ\log(2xnZ)$ with any fixed power of $x$ is $o(b)$.
 In \eqref{eq:finite-inert-c} the first terms cost
-$O(fN_m^2\,xnZ\log a)=o(fb)$. The second cost $O(fb)$ since
+$O(fk_m^2\,xnZ\log a)=o(fb)$. The second cost $O(fb)$ since
 $w_j\le2b$ and $\sum_{p}\log p/(p^2-1)<\infty$.
 
 When $I$ is nonempty its orbits stay in $I$. All their nodes are
@@ -206,7 +206,7 @@ feasible, so $\vartheta^{\rm orb}_\tau\le\omega_p r_p(k-1)\max_s w_j(\tau_s)$. A
 $\omega_p\le2/p$ and $|I|,|I'|\le f$, the first three terms in
 \eqref{eq:finite-inert-i} are $O_\varepsilon(fb/p)$. For $p\ge2$
 the displayed digit terms satisfy $0\le\vartheta^{\rm dig}_{jp}\le fx^{c_{\rm dig}}$ for a
-fixed exponent $c_{\rm dig}$, since $r_p\le f$, $N_j\le N_m$ and $\log a\ll\log b$.
+fixed exponent $c_{\rm dig}$, since $r_p\le f$, $k_j\le k_m$ and $\log a\ll\log b$.
 Their weighted sum is $o(fb)$. Finally Mertens' estimate in
 \S\ref{subsec:smoothed-prime-sum} gives
 $\sum_{p\le xnZ}(\log p)/p\ll\log(2xnZ)\ll_\varepsilon x^{\varepsilon/3}$.
@@ -227,18 +227,18 @@ Definition~\ref{hyp:finite-realization} satisfy
 
 \begin{proof}
 By \eqref{eq:arithmetic-ranks} and \citep[Lemma~16.10]{adriazola-grh}
-the numbers $k,m,n,t_r,N_m,h_0,S_c$ and $\beta$ are at most a fixed
+the numbers $k,m,n,t_r,k_m,h_0,S_c$ and $\beta$ are at most a fixed
 power of $x$, while $b'/(xn)$ and $b/(xZ)$ exceed every fixed power of
 $x$ for large $x$. This gives the first and last inequalities.
 
 \emph{The row degrees.} For $i=k+l(t_r+1)+i'$ substitution gives
 $\nu_{j\tau i}=(j-l-1)(h_0-t_r-1)\ge0$. The terms
 $\tfrac12(t_r+2-2i')$ sum to zero over $1\le i'\le t_r+1$, and
-$\sum_{i=1}^{N_{j-1}}\tfrac12(N_{j-1}+N_j+1-2i)=\tfrac12N_{j-1}N_j$.
-With $N_{j-1}=k+(j-1)(t_r+1)$ and $w_j(\tau)-w_l(\tau)=(j-l)h_0$,
+$\sum_{i=1}^{k_{j-1}}\tfrac12(k_{j-1}+k_j+1-2i)=\tfrac12k_{j-1}k_j$.
+With $k_{j-1}=k+(j-1)(t_r+1)$ and $w_j(\tau)-w_l(\tau)=(j-l)h_0$,
 \begin{equation}\label{eq:finite-row}
  \mathcal N_{uj}(\tau)=\sum_{i\le k}u_i(\tau)+kw_j(\tau)+\mathcal N^\circ_j,\qquad
- \mathcal N^\circ_j=\tfrac12(t_r+1)h_0\,j(j-1)-\tfrac12N_{j-1}N_j .
+ \mathcal N^\circ_j=\tfrac12(t_r+1)h_0\,j(j-1)-\tfrac12k_{j-1}k_j .
 \end{equation}
 
 \emph{The Fock degree.} For $i\le k-1$,
@@ -287,7 +287,7 @@ in which $a_h$ has cancelled. Its absolute value is at most
 $kS_c+k+2b'+2kb'+|\mathcal N^\circ_j|$. For $h\notin T$ the place $(0,0,h)$ is
 neither a top nor thick, and
 $|\mathcal N_{uj}(0,0,h)|\le(k+2)S_c+2kb'+|\mathcal N^\circ_j|$. The place $(0,1,h)$ is not a
-top, so $|\nu_{j,(0,1,h),1}|\le3S_c+(1+x^{-2})b+N_m$. Summing over
+top, so $|\nu_{j,(0,1,h),1}|\le3S_c+(1+x^{-2})b+k_m$. Summing over
 $h\in\mathcal H$,
 \[
  \Bigl|\sum_{h\in\mathcal H}\mathcal N'_{uj}(h)\Bigr|
@@ -314,15 +314,15 @@ Since $k$ grows polynomially and $g_i\le2(kb)^8$, one has $g_\ast\ll\log b$.
 The level error in \eqref{eq:finite-place-sum} is $O_\varepsilon(B_0)$
 \rev{by Proposition~\ref{hyp:finite-sizes}}.
 At $q_u$, every retained entry in \eqref{eq:chain-weights} is $O(b)$.
-The shifts in $W_u(\tau)$ are at most $N_m$, which is polynomial in $x$.
+The shifts in $W_u(\tau)$ are at most $k_m$, which is polynomial in $x$.
 Thus \eqref{eq:finite-aux} gives $\vartheta^{\rm aux}_u\ll fb$.
 Now $\log q_u\ll_\varepsilon m\log b$ by \rev{Proposition~\ref{prop:height-prime}(v)}.
 At $d$ use $\log d\le\log b$ from Proposition~\ref{prop:field-window}.
 The exponent
-$v_p(D_\Gamma)=\sum_{l\ge0}\lfloor2fN_m/(p^l(p-1))\rfloor$ is at most
-$2fN_mp/(p-1)^2\le4fN_m$
-and vanishes for $p>2fN_m+1$. Hence
-$\log D_\Gamma^{(u)}\le\log D_\Gamma\ll(2fN_m)^2\log(4fN_m)=o(b)$.
+$v_p(D_\Gamma)=\sum_{l\ge0}\lfloor2fk_m/(p^l(p-1))\rfloor$ is at most
+$2fk_mp/(p-1)^2\le4fk_m$
+and vanishes for $p>2fk_m+1$. Hence
+$\log D_\Gamma^{(u)}\le\log D_\Gamma\ll(2fk_m)^2\log(4fk_m)=o(b)$.
 Lemma~\ref{lem:finite-inert} bounds the remaining sum by
 $O_\varepsilon(fb x^{\varepsilon/3})$. Thus
 $|E_{uj}-Ag_\ast|\le C_\varepsilon B_0$. \rev{Definition~\ref{hyp:finite-realization}}

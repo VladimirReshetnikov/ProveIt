@@ -49,11 +49,11 @@ Use \(v_p(p)=1\), so \(v_d(\pi_d)=1/2\). At any contributing prime, \(2v_p(\pi_p
 All the sums on the left are effectively finite. Formula \eqref{eq:bridge-finsum} is an identity for the requested gains. The jet bounds, the treatment of collisions below, and an index correction are needed to realize those gains in vectors.
 \sources{\src{src/New/UpperBound/Size/ShortColumns.lean}{Local prime sum and gain}, \src{src/New/UpperBound/Size/Estimates.lean}{the prime-by-prime identity}, \src{src/New/UpperBound/Size/ArchimedeanSize.lean}{sum of all local gains}.}
 
-Write \(N_a=|\Phi_a|\), \(N_b=|\Phi_b|\), and \(K_z(n)=(1/n-1/z)_+\). As \(\tau\) runs over \(\Phi_a\), precisely \(N_b\) of the places \(-n\tau\) belong to \(\Phi_b\) if \(n\equiv1\pmod Q\), and none do otherwise. Indeed \(\Phi_a\) is the fibre over \(+1\), and \(\Phi_b\) lies in the fibre over \(-1\). Multiplication by the unit \(-n\) sends the first fibre onto the second exactly in the indicated class. The code extends the notation for nonunits by using the identity place. A nonunit shares a prime factor with \(Q\), since \(q_1\) and \(Q\) have the same prime divisors, and cannot belong to the class \(1\pmod Q\). The formula therefore still holds.
+Write \(n_a=|\Phi_a|\), \(n_b=|\Phi_b|\), and \(K_z(n)=(1/n-1/z)_+\). As \(\tau\) runs over \(\Phi_a\), precisely \(n_b\) of the places \(-n\tau\) belong to \(\Phi_b\) if \(n\equiv1\pmod Q\), and none do otherwise. Indeed \(\Phi_a\) is the fibre over \(+1\), and \(\Phi_b\) lies in the fibre over \(-1\). Multiplication by the unit \(-n\) sends the first fibre onto the second exactly in the indicated class. The code extends the notation for nonunits by using the identity place. A nonunit shares a prime factor with \(Q\), since \(q_1\) and \(Q\) have the same prime divisors, and cannot belong to the class \(1\pmod Q\). The formula therefore still holds.
 
 Let \(\lambda(n)=\Lambda(n)(1-\chi_d(n))\), the weight \(\lambda_{d,1}(n)\) of Section~\ref{sec:observable}, and recall \(\lambda_{d,Q}(n)=\lambda(n)\mathbf1_{n\equiv1\pmod Q}\). For \(y=a\), the total contribution of a single \(n\) to the sum over \(\Phi_a\), divided by \(a\), is exactly
 \[
- N_a\lambda(n)K_{x_1}(n)+N_b\lambda_{d,Q}(n)\{K_x(n)-K_{x_1}(n)\}.
+ n_a\lambda(n)K_{x_1}(n)+n_b\lambda_{d,Q}(n)\{K_x(n)-K_{x_1}(n)\}.
 \]
 The first term counts every place at the distant cutoff. The second replaces it by the near cutoff just where the progression test succeeds. This identity explains how an unrestricted calculation at each individual lift retains a specific residue class after summation.
 
@@ -63,9 +63,9 @@ Put \(\log\bar\kappa=f^{-1}\sum_\tau\log\kappa(\tau)\), and recall from Section~
  \mathcal R=\sum_{\tau\in\Phi_a}(s_{\rm fin}(a,\tau)-s_{\rm main}).
 \]
 The uncentered logarithms left by this sum are
-\(N_a(\log x_1+c_1)+(N_b/\varphi(Q))\log(x/x_1)\). The terms involving \(c_Q\) cancel between the two cutoffs. Using \(f=N_a\varphi(Q)\) and the two values of \(\kappa\) shows that the displayed expression equals \(N_a s_{\rm main}/a\). Hence
+\(n_a(\log x_1+c_1)+(n_b/\varphi(Q))\log(x/x_1)\). The terms involving \(c_Q\) cancel between the two cutoffs. Using \(f=n_a\varphi(Q)\) and the two values of \(\kappa\) shows that the displayed expression equals \(n_a s_{\rm main}/a\). Hence
 \begin{equation}\label{eq:bridge-remainder}
- \frac{\mathcal R}{a}=N_b\{R_Q(x)-R_Q(x_1)\}+N_a R_1(x_1).
+ \frac{\mathcal R}{a}=n_b\{R_Q(x)-R_Q(x_1)\}+n_a R_1(x_1).
 \end{equation}
 A positive \(\mathcal R\) is now an explicit excess of logarithmic divisibility over a specified main term. The job of the next estimates is to bound that excess from above.
 \sources{\src{src/New/Reduction/PrimeSums.lean}{The place count and the exact remainder identity}.}
@@ -86,7 +86,7 @@ Thus very few source dimensions were lost in imposing a condition needed for the
 
 \subsection{Two descriptions of the same vector}
 
-A theta lift integrates an automorphic form against the theta kernel associated with a pair of unitary groups. Equivalently, one may use the realization by class sums when the spaces are definite. The target is the good subspace \(V\) of forms on \(Y_0\), with projector \(e_0\) and finite level group \(\mathfrak G\). Write \(\mathcal P\) for the Poincar\'e series map from \(S\) to principal-level forms on \(Y_0\), and \(\Theta_\xi\) for the chain on \(V\) with twist \(\xi\). Two compositions connect a source form with a form on the final space \(Y_m\).
+A theta lift integrates an automorphic form against the theta kernel associated with a pair of unitary groups. Equivalently, one may use the realization by class sums when the spaces are definite. The target is the good subspace \(V\) of forms on \(Y_0\), with projector \(\mathrm{pr}_0\) and finite level group \(\mathfrak G\). Write \(\mathcal P\) for the Poincar\'e series map from \(S\) to principal-level forms on \(Y_0\), and \(\Theta_\xi\) for the chain on \(V\) with twist \(\xi\). Two compositions connect a source form with a form on the final space \(Y_m\).
 \begin{itemize}
 \item Starting with \(X_0\), apply \(m\) theta lifts on the definite groups of rank \(k+j(t_r+1)\). The finite combination of chains determined by \(\Psi\), followed by restriction from \(X_m\) to \(Y_m\), is denoted \(\Theta^{\rm def}_{\xi,\Psi}\).
 \item Apply \(\mathcal P\), then the raw lower chain \(\Theta^{\rm raw}_\xi\) through the spaces \(Y_j\) of rank \(r+jt_r\). Its restriction to the good target gives the corresponding chain on \(V\).
@@ -146,7 +146,7 @@ At \(p=N\), where the upper description has gluing denominators, the cost is tre
 
 Put
 \[
- \mathcal P_s=c_{\rm ss}^{-1}|\mathfrak G|\,e_0s\mathcal P
+ \mathcal P_s=c_{\rm ss}^{-1}|\mathfrak G|\,\mathrm{pr}_0s\mathcal P
                       \big|_{S_{\rm ram}}\quad (s\in\mathfrak G),\qquad
  \gamma_p=\lfloor g_p-e_p\rfloor,\qquad
  \Gamma=\sum_p g_p\log p-\mathcal E-b .
@@ -169,7 +169,7 @@ Set \(H_{\rm dir}=\sum_{\tau\in\Phi}(s_\infty(\kappa(\tau))-s_{\rm fin}(\kappa(\
 Indeed the \(+a\) cancels the linear term in Stirling's bound, and \(ac_1\) is removed by the expected finite gain.
 \sources{\src{src/Lib/CM/ChowlaSelberg.lean}{Simultaneous period normalization}, \src{src/New/Derivatives/Field/PrimeDecomposition.lean}{the absolute different}, \src{src/New/UpperBound/Size/ArchimedeanSize.lean}{the one-row estimate}.}
 
-At the reversal of the towers, restriction has a scalar formed from powers of the conjugates of \(\bar\pi_N\), with \(\pi_N\bar\pi_N=N\). Its squared size is a power of \(N\), and the endpoint weight computation gives the exponent \(-(N_a a-fmr^8)\), the negative of the sum over the places of the exponents of the conjugates; here \(2r^8\) is the gap between the weights of consecutive lifts. Thus \(-N_a a\log N\) enters once at the last restriction. The level window \eqref{eq:Nlevel} gives \(m\log(\bar\kappa M\,\mathrm{rd}_E/2\pi)-\log N\le\log(M\,\mathrm{rd}_E/2\pi)+(15/2)\log b\), an error with no factor of \(m\). With the Stirling error and the scale bounds, one gets
+At the reversal of the towers, restriction has a scalar formed from powers of the conjugates of \(\bar\pi_N\), with \(\pi_N\bar\pi_N=N\). Its squared size is a power of \(N\), and the endpoint weight computation gives the exponent \(-(n_a a-fmr^8)\), the negative of the sum over the places of the exponents of the conjugates; here \(2r^8\) is the gap between the weights of consecutive lifts. Thus \(-n_a a\log N\) enters once at the last restriction. The level window \eqref{eq:Nlevel} gives \(m\log(\bar\kappa M\,\mathrm{rd}_E/2\pi)-\log N\le\log(M\,\mathrm{rd}_E/2\pi)+(15/2)\log b\), an error with no factor of \(m\). With the Stirling error and the scale bounds, one gets
 \[
           m(s_\infty(a)-s_{\rm main})-a\log N\le32a\log b.
 \]
@@ -181,7 +181,7 @@ At each step the short ordinary rows still contribute their common main amount. 
 \]
 Together with the level estimate this bounds the logarithm of the squared size of the chain:
 \[
-   m\Bigl(N_as_\infty(a)+k\sum_{\tau\in\Phi}s_\infty(\kappa(\tau))\Bigr)-N_aa\log N
+   m\Bigl(n_as_\infty(a)+k\sum_{\tau\in\Phi}s_\infty(\kappa(\tau))\Bigr)-n_aa\log N
      \le H-m\mathcal R+2\sum_pg_p\log p+32fa\log b .
 \]
 The term \(2\sum_pg_p\log p\) stays in the size bound; the determinant comparison cancels it. The two terms \(H\) and \(m\mathcal R\) have different origins. The first comes from all the ordinary rows, the second from the signed excess of the long rows.
@@ -201,4 +201,4 @@ Put \(\mathcal E=fa(\log b)^3\).
 The index in (b) has the following meaning. There are \(\delta_p\ge0\) with \(\sum_p\delta_p\log p\le|\mathcal J|d_{\rm ram}\mathcal E\) and the following property. For each identification \(\iota:\mathbb C\simeq\overline{\mathbb Q}_p\), a matrix of combinations over the valuation ring, whose determinant has valuation at most \(\delta_p\), makes the lifts of every member divided by \(p^{\gamma_p}\) integral for all admissible \(m\)-fold twists of conductor prime to \(p\); an \(m\)-fold twist stays ramified at every conductor place in its first \(m\) powers. The matrix does not depend on the twist. To prove this, group the vectors by the translate used and add the local colength bounds on the blocks. The colength costs \(e_p/2\) for each dimension of the full source, and \(d_S\le2d_{\rm ram}\), so it costs at most \(e_p\) for each dimension of \(S_{\rm ram}\). For the size bound, the inequality \(x^{99}+4\mathcal E+2b\le\mathcal E\log b\) covers the norm of the good projection (\(x^{99}\)), the initial short forms (\(\mathcal E\)), the errors along the chain (\(\mathcal E\)), and the slack \(2\mathcal E+2b\) between \(2\sum_pg_p\log p\) and \(2\Gamma\). The quantifiers on the two conclusions differ in a necessary way. Archimedean shortness uses the untwisted lift at all complex conjugates. Finite-place integrality must hold for a whole family of twists at once.
 \sources{\src{src/New/Reduction/ShortAndEnough.lean}{The two assertions of Theorem A}.}
 
-The size bound is longer by \(2\Gamma\) than that of a vector divided by its gains, and the index is measured after that division. In the product formula behind Theorem C each of the \(N_y\) vectors \(y_1,\ldots,y_{N_y}\) of the family contributes \(-2\sum_p\gamma_p\log p\le-2\Gamma\) on the finite side. The two occurrences of \(\Gamma\) cancel exactly in Section~\ref{sec:bridge-closure}. No rational normalization of the vectors is needed, and the gains may have either sign.
+The size bound is longer by \(2\Gamma\) than that of a vector divided by its gains, and the index is measured after that division. In the product formula behind Theorem C each of the \(n_y\) vectors \(y_1,\ldots,y_{n_y}\) of the family contributes \(-2\sum_p\gamma_p\log p\le-2\Gamma\) on the finite side. The two occurrences of \(\Gamma\) cancel exactly in Section~\ref{sec:bridge-closure}. No rational normalization of the vectors is needed, and the gains may have either sign.

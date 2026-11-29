@@ -90,7 +90,7 @@ $\mathbb Q(\zeta_{4n})^+$ of
 every $j$.
 \end{proof}
 
-The definite group at level $j$ has rank $N_j=k+j(t_r+1)$ for
+The definite group at level $j$ has rank $k_j=k+j(t_r+1)$ for
 $0\le j\le m$. \rev{The level-zero weights depend on an auxiliary
 word, and we fix them as in \citep[\S15.6, (P1)--(P4)]{adriazola-grh}.
 Fix $c_\Delta\ge0$ and an integer $1\le\Delta\le x^{c_\Delta}$, put
@@ -130,8 +130,8 @@ dominant. These are the definite ranks and weights of
 
 \subsection{The lift and the period map}
 
-Give $E^{N_j}$ its standard positive definite hermitian form and write
-$U_j=\{\alpha\in\mathrm{GL}_{N_j}(E):\alpha^*\alpha=1\}$.
+Give $E^{k_j}$ its standard positive definite hermitian form and write
+$U_j=\{\alpha\in\mathrm{GL}_{k_j}(E):\alpha^*\alpha=1\}$.
 For fixed finite level, let $\mathcal L_j$ denote the self-dual
 $\mathcal O_E$-lattices with level structure, and write $(V_j,\pi_j)$
 for the coefficient representation of weight
@@ -142,7 +142,7 @@ Write $\mathcal A_j$ for the space of these forms.
 
 For $L\in\mathcal L_{j-1}$ and $L'\in\mathcal L_j$, the complex
 variables of the theta kernel lie in
-$\prod_{\tau\in\Phi}\mathbb C^{N_j\times N_{j-1}}$.
+$\prod_{\tau\in\Phi}\mathbb C^{k_j\times k_{j-1}}$.
 Write $K=\mathbb Q(\sqrt{-d})$. Choose a period lattice
 $\delta_{\rm CM}\mathfrak c$ of a CM elliptic curve, with $\mathfrak c$ an
 ideal of $\mathcal O_K$. Factor the relative different as
@@ -157,7 +157,7 @@ hermitian lattices is
 The level data specify a finite linear combination of Heisenberg
 translates of the theta function. In the polynomial model, substitute
 $\mathsf X=\mathsf Y\mathsf D$ in the input polynomial times
-$\prod_\tau\det(\mathsf X_\tau)^{n_\tau}$,
+$\prod_\tau\det(\mathsf X_\tau)^{\mathrm{ex}_\tau}$,
 replace each monomial in $\mathsf D$ by the corresponding normalized derivative of the
 kernel at zero, and project to $V_j$. \rev{With the frames of unit determinant, the
 determinant ideles and the frame scalar of
@@ -165,19 +165,19 @@ determinant ideles and the frame scalar of
 Proposition~\ref{hyp:true-frame-scalar} constructs,} denote the
 resulting map by
 $\mathrm{jet}_j(L',L)\colon V_{j-1}\to V_j$.
-The integers $n_\tau$ are parameters of this substitution, and the
-hypothesis of the next proposition fixes them. There $\det^{-d_\tau}$
-and $\det^{-d'_\tau}$ are the determinant twists by which $V_{j-1}$
+The integers $\mathrm{ex}_\tau$ are parameters of this substitution, and the
+hypothesis of the next proposition fixes them. There $\det^{-\mathrm{tw}_\tau}$
+and $\det^{-\mathrm{tw}'_\tau}$ are the determinant twists by which $V_{j-1}$
 and $V_j$ differ from their polynomial models. The second identity
-determines the infinity type $e_\tau$. Since $N_j-N_{j-1}=t_r+1$, the
-first then gives $n_\tau=d_\tau-d'_\tau-(t_r+1)/2$
+determines the infinity type $\mathrm{inf}_\tau$. Since $k_j-k_{j-1}=t_r+1$, the
+first then gives $\mathrm{ex}_\tau=\mathrm{tw}_\tau-\mathrm{tw}'_\tau-(t_r+1)/2$
 \citep[\S7.3 and Proposition~7.9(iii)]{adriazola-grh}.
 
 \begin{proposition}\label{prop:chain-lift}
 Take compatible level data and a Hecke character of infinity type
-$(e_\tau)$ trivial on $E^\times$. Suppose the source and target
-determinant twists are $\det^{-d_\tau}$ and $\det^{-d'_\tau}$, where
-$d_\tau=n_\tau+N_j/2-e_\tau$ and $d'_\tau=N_{j-1}/2-e_\tau$ at
+$(\mathrm{inf}_\tau)$ trivial on $E^\times$. Suppose the source and target
+determinant twists are $\det^{-\mathrm{tw}_\tau}$ and $\det^{-\mathrm{tw}'_\tau}$, where
+$\mathrm{tw}_\tau=\mathrm{ex}_\tau+k_j/2-\mathrm{inf}_\tau$ and $\mathrm{tw}'_\tau=k_{j-1}/2-\mathrm{inf}_\tau$ at
 each $\tau\in\Phi$. The class sum
 \begin{equation}\label{eq:chain-class-sum}
  (K_j\phi)(L')=

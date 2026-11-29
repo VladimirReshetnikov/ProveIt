@@ -4,13 +4,13 @@ Keep $T,t_\circ,u,p$ and the coefficient place $w$ as in
 \S\ref{sec:chain-divisibility}, with $p$ unramified
 in $E$. We check the two local assertions used in
 Theorem~\ref{thm:chain-divisibility}. Fix a lift $j$ and an orbit $v$.
-Write $N_-=N_{j-1}$ and $N_+=N_j$,
+Write $k_-=k_{j-1}$ and $k_+=k_j$,
 and let $s$ be a position on the orbit, with its node $w_j(\tau_s)$.
 
 \subsection{The edge and the two polynomial transfers}
 
-For a dominant weight $\beta$ of length $N_+$, put
-$\bar\beta=\beta-\beta(N_+)\cdot(1,\ldots,1)$. In the standard frame take the
+For a dominant weight $\beta$ of length $k_+$, put
+$\bar\beta=\beta-\beta(k_+)\cdot(1,\ldots,1)$. In the standard frame take the
 $\mathcal O_w$-span of the products
 $\prod_l\operatorname{det}_{\mathbf I_l}(\mathsf Y)$, where
 $\operatorname{det}_{\mathbf I}(\mathsf Y)=\det\mathsf Y_{\mathbf I,[|\mathbf I|]}$
@@ -23,20 +23,20 @@ with $i$ entries $p$.
 Expressing such a product from the smaller lattice in the larger frame
 gives the factor
 \begin{equation}\label{eq:true-edge-factor}
-                 p^{-i\beta(N_+)-\sum_l|\mathbf I_l\cap[i]|}.
+                 p^{-i\beta(k_+)-\sum_l|\mathbf I_l\cap[i]|}.
 \end{equation}
-The twist contributes $p^{-i\beta(N_+)}$ and a row in $[i]$
+The twist contributes $p^{-i\beta(k_+)}$ and a row in $[i]$
 contributes $p^{-1}$ at each occurrence. Since
-$\sum_l\min(|\mathbf I_l|,i)=\sum_{l'\le i}(\beta(l')-\beta(N_+))$,
+$\sum_l\min(|\mathbf I_l|,i)=\sum_{l'\le i}(\beta(l')-\beta(k_+))$,
 the sum of the first $i$ entries of $\beta$ clears the denominator.
 At level zero this gives $y_v I_0\subseteq I_0$ with the exponent $n^{(0)}_v$.
 
 Write $\lambda=\lambda^{(j-1)}_{\tau_s}$ and consider the partition
-$\vartheta=(\lambda(1)+w_j(\tau_s),\ldots,\lambda(N_-)+w_j(\tau_s),0,\ldots,0)$
-of length $N_+$. It has $\vartheta(1)=\lambda(1)+w_j(\tau_s)$ columns. Let
+$\vartheta=(\lambda(1)+w_j(\tau_s),\ldots,\lambda(k_-)+w_j(\tau_s),0,\ldots,0)$
+of length $k_+$. It has $\vartheta(1)=\lambda(1)+w_j(\tau_s)$ columns. Let
 $\vartheta'(l)$ be the height of its $l$-th column, so that
 $|\vartheta|=\sum_l\vartheta'(l)$. Let $\mathsf D$ be an
-$N_-\times N_+$ matrix of differential symbols and $\mathsf Y$ an $N_+\times N_+$
+$k_-\times k_+$ matrix of differential symbols and $\mathsf Y$ an $k_+\times k_+$
 target frame. Complements of index sets use the dimension of the
 corresponding row or column space.
 
@@ -52,7 +52,7 @@ Each term of the odd adjugate transfer has the form
 \[
        \pm\prod_l\det\mathsf D_{\mathbf R_l^{\mathrm c},\mathbf I_l}\
           \prod_l\operatorname{det}_{\mathbf I_l^{\mathrm c}}(\mathsf Y),
-               \qquad |\mathbf R_l|=N_--\vartheta'(l),\quad
+               \qquad |\mathbf R_l|=k_--\vartheta'(l),\quad
                |\mathbf I_l|=\vartheta'(l) .
 \]
 With the normalization $p^{n^{(j)}_{v,i}}$, the edge exponents
@@ -60,31 +60,31 @@ are those of \S\ref{sec:chain-divisibility} at both parities.
 \end{proposition}
 
 \begin{proof}
-At an even position the transfer substitutes the first $N_-$ columns of
+At an even position the transfer substitutes the first $k_-$ columns of
 $\mathsf D\mathsf Y$ into a source generator $\Pi$, and multiplies by the determinant
-of that block to the power $\vartheta(N_-)=\lambda(N_-)+w_j(\tau_s)\ge0$.
+of that block to the power $\vartheta(k_-)=\lambda(k_-)+w_j(\tau_s)\ge0$.
 These extra columns
-have height $N_-$. Apply Cauchy--Binet to each column of $\vartheta$.
+have height $k_-$. Apply Cauchy--Binet to each column of $\vartheta$.
 The target bottom weight is $-w_j(\tau_s)$, and the even normalization is
 $\sum_{l'\le i}\lambda(l')=-iw_j(\tau_s)+\sum_l\min(\vartheta'(l),i)$.
 Formula~\eqref{eq:true-edge-factor} leaves
 $\sum_l(\min(\vartheta'(l),i)-|\mathbf I_l\cap[i]|)$.
 
 At an odd position the source and target use the dual weights.
-Their column heights are respectively $N_--\vartheta'(l)$ and
-$N_+-\vartheta'(l)$ in reverse
+Their column heights are respectively $k_--\vartheta'(l)$ and
+$k_+-\vartheta'(l)$ in reverse
 order, allowing empty columns. Write $[z]^\ast$ for the last $z$ indices
 in the ambient row set. The adjugate substitution is \citep{alpoge-local-symbol}
 \[
- \mathsf U=(\operatorname{adj}\mathsf Y)_{[N_-]^\ast,:}\mathsf D^{\top},\qquad
+ \mathsf U=(\operatorname{adj}\mathsf Y)_{[k_-]^\ast,:}\mathsf D^{\top},\qquad
  (\det\mathsf Y)^{\vartheta(1)-|\vartheta|}
- (\det\mathsf U)^{\vartheta(1)-N_-\vartheta(1)+|\vartheta|}\,
+ (\det\mathsf U)^{\vartheta(1)-k_-\vartheta(1)+|\vartheta|}\,
  \Pi(\operatorname{adj}\mathsf U).
 \]
-For $|\mathbf R|=N_--|\mathbf I|$, Jacobi's identity at the two matrices gives
+For $|\mathbf R|=k_--|\mathbf I|$, Jacobi's identity at the two matrices gives
 \[
  \operatorname{det}_{\mathbf R}(\operatorname{adj}\mathsf U)
- =\pm(\det\mathsf U)^{N_--|\mathbf I|-1}
+ =\pm(\det\mathsf U)^{k_--|\mathbf I|-1}
        \det\mathsf U_{[|\mathbf I|]^\ast,\mathbf R^{\mathrm c}},\qquad
  \det(\operatorname{adj}\mathsf Y)_{[|\mathbf I|]^\ast,\mathbf I}
  =\pm(\det\mathsf Y)^{|\mathbf I|-1}\operatorname{det}_{\mathbf I^{\mathrm c}}(\mathsf Y).
@@ -92,11 +92,11 @@ For $|\mathbf R|=N_--|\mathbf I|$, Jacobi's identity at the two matrices gives
 Between these identities, Cauchy--Binet expands
 $\det\mathsf U_{[|\mathbf I|]^\ast,\mathbf R^{\mathrm c}}$
 in the minors $\det\mathsf D_{\mathbf R^{\mathrm c},\mathbf I}$.
-The exponents sum to $N_-\vartheta(1)-|\vartheta|-\vartheta(1)$ for $\det\mathsf U$
+The exponents sum to $k_-\vartheta(1)-|\vartheta|-\vartheta(1)$ for $\det\mathsf U$
 and $|\vartheta|-\vartheta(1)$
 for $\det\mathsf Y$. Both cancel. The resulting polynomial identity over
 $\mathbb Z$ includes the empty minors.
-Now $\beta(N_+)=-\lambda(1)$ and the odd normalization is $iw_j(\tau_s)$. By
+Now $\beta(k_+)=-\lambda(1)$ and the odd normalization is $iw_j(\tau_s)$. By
 \eqref{eq:true-edge-factor} the remaining exponent is
 \[
  iw_j(\tau_s)+i\lambda(1)-\sum_l|\mathbf I_l^{\mathrm c}\cap[i]|
@@ -120,22 +120,22 @@ bound on $\mathcal S_\omega$.
 
 \begin{proof}
 At an even position apply the transfer to $\Pi_\omega(\mathsf Z\mathsf X)$.
-After multiplying by $(\det\mathsf Z)^{\vartheta(N_-)}$, the coefficient attached in the
+After multiplying by $(\det\mathsf Z)^{\vartheta(k_-)}$, the coefficient attached in the
 Cauchy--Binet expansion to a column choice $(\mathbf I_l)_l$ is the pairing with
 \[
              \prod_l\det (\mathsf Z\mathsf D)_{[\vartheta'(l)],\mathbf I_l}.
 \]
-The $\vartheta(N_-)$ additional full-height minors each \rev{give} one $\det\mathsf Z$.
+The $\vartheta(k_-)$ additional full-height minors each \rev{give} one $\det\mathsf Z$.
 
 At an odd position
 $\mathsf Z\operatorname{adj}\mathsf U=(\det\mathsf Z)\operatorname{adj}(\mathsf U\mathsf Z^{-1})$.
-For a column of height $N_--z$, Jacobi's identity therefore gives
+For a column of height $k_--z$, Jacobi's identity therefore gives
 \[
- \operatorname{det}_{[N_--z]}(\mathsf Z\operatorname{adj}\mathsf U)
-    =(\det\mathsf Z)(\det\mathsf U)^{N_--z-1}
+ \operatorname{det}_{[k_--z]}(\mathsf Z\operatorname{adj}\mathsf U)
+    =(\det\mathsf Z)(\det\mathsf U)^{k_--z-1}
       \det (\mathsf U\mathsf Z^{-1})_{[z]^\ast,[z]^\ast}.
 \]
-Let $\mathsf J$ reverse the $N_-$ rows. Expand as in Proposition~\ref{prop:true-polynomials},
+Let $\mathsf J$ reverse the $k_-$ rows. Expand as in Proposition~\ref{prop:true-polynomials},
 now with $\mathsf Z^{-\top}\mathsf D$ in place of $\mathsf D$. Multiplying the transfer
 by $(\det\mathsf Z)^{|\vartheta|-\vartheta(1)}$ gives, up to signs, the shared-frame pairings
 with $\mathsf Z$ replaced by $\mathsf J(\operatorname{adj}\mathsf Z)^{\top}$.
@@ -164,16 +164,16 @@ $\mathsf Y'=(\mathsf g')^{\top}\mathsf Y$ and
 $(\mathsf g\Pi)(\mathsf X)=\Pi(\mathsf g^{\top}\mathsf X)$. At an even
 position take $\mathsf D'=\mathsf g^{\top}\mathsf D(\mathsf g')^{-\top}$. Then
 $\mathsf D'\mathsf Y'=\mathsf g^{\top}\mathsf D\mathsf Y$ and the extra determinant gives
-$(\det\mathsf g)^{\vartheta(N_-)}$ times the transfer of $\mathsf g\Pi$.
+$(\det\mathsf g)^{\vartheta(k_-)}$ times the transfer of $\mathsf g\Pi$.
 At an odd position take $\mathsf D'=\mathsf g^{-1}\mathsf D\mathsf g'$. The matrix
 $\mathsf U$ in the proof
 of Proposition~\ref{prop:true-polynomials} changes to
 $(\det\mathsf g')\mathsf U\mathsf g^{-\top}$. Since
-$\deg\Pi=N_-\vartheta(1)-|\vartheta|$, substitution
+$\deg\Pi=k_-\vartheta(1)-|\vartheta|$, substitution
 gives $(\det\mathsf g'/\det\mathsf g)^{\vartheta(1)}$ times the transfer of $\mathsf g\Pi$.
 Including the source and target twists gives, respectively,
 \begin{gather*}
- (\det\mathsf g)^{-\lambda(N_-)}(\det\mathsf g)^{\lambda(N_-)+w_j(\tau_s)}
+ (\det\mathsf g)^{-\lambda(k_-)}(\det\mathsf g)^{\lambda(k_-)+w_j(\tau_s)}
  (\det\mathsf g')^{-w_j(\tau_s)}
       =(\det\mathsf g/\det\mathsf g')^{w_j(\tau_s)},\\
  (\det\mathsf g/\det\mathsf g')^{\lambda(1)-\vartheta(1)}
@@ -323,37 +323,37 @@ $\epsilon_{vj}=(\alpha\alpha')^{-1}$ and $\eta_{vj}=p^{\theta_v}\alpha$.
 \end{proposition}
 
 \begin{proof}
-Recall that $N_+-N_-=t_r+1$ and that the residue field at $\mathfrak P$ has
+Recall that $k_+-k_-=t_r+1$ and that the residue field at $\mathfrak P$ has
 $p^{2\nu_v}$ elements. For the split theta kernel the
 character-normalized theta series of the pair $(L,L')$, multiplied by
 $\operatorname{vol}(\operatorname{Hom}(L,L'))^{1/2}$, depends linearly on the indicator
 $\mathbf1_{\{\mathsf xL\subseteq L'\}}$ of the homomorphisms
 $\mathsf x\in\operatorname{Hom}(L,L')$, \revp{with the other data fixed}
 \citep[Proposition~11.20]{adriazola-grh}. The volume is
-$p^{2\nu_v(N_-\ell(L')-N_+\ell(L))}$ by change of basis. Thus the local step map is
+$p^{2\nu_v(k_-\ell(L')-k_+\ell(L))}$ by change of basis. Thus the local step map is
 a fixed linear function of this indicator multiplied by
 \[
       p^{\theta_v(\ell(L)-\ell(L'))}\alpha^{\ell(L)}(\alpha')^{\ell(L')}
-      p^{\nu_v(N_+\ell(L)-N_-\ell(L'))}.
+      p^{\nu_v(k_+\ell(L)-k_-\ell(L'))}.
 \]
 Shrinking the target by $i$ multiplies this scalar by
-$p^{\theta_vi}(\alpha')^{-i}p^{\nu_vN_-i}$. Enlarging the source by $i'$ multiplies
-it by $p^{\theta_vi'}\alpha^{i'}p^{\nu_vN_+i'}$.
+$p^{\theta_vi}(\alpha')^{-i}p^{\nu_vk_-i}$. Enlarging the source by $i'$ multiplies
+it by $p^{\theta_vi'}\alpha^{i'}p^{\nu_vk_+i'}$.
 
 If $\mathsf xL\subseteq L'$, write $\bar{\mathsf x}$ for its reduction modulo
-$p$. \revp{The Gaussian binomial coefficient $\genfrac{[}{]}{0pt}{}{N_+-\operatorname{rk}\bar{\mathsf x}}{i}_{p^{2\nu_v}}$ counts the target sublattices of type $i$ containing $\mathsf xL$, where the brackets count subspaces over $\mathbb F_{p^{2\nu_v}}$.} \revp{The coefficient $\genfrac{[}{]}{0pt}{}{N_--\operatorname{rk}\bar{\mathsf x}}{i'}_{p^{2\nu_v}}$ counts the source overlattices of type $i'$ that $\mathsf x$ maps into $L'$.} Both counts vanish
+$p$. \revp{The Gaussian binomial coefficient $\genfrac{[}{]}{0pt}{}{k_+-\operatorname{rk}\bar{\mathsf x}}{i}_{p^{2\nu_v}}$ counts the target sublattices of type $i$ containing $\mathsf xL$, where the brackets count subspaces over $\mathbb F_{p^{2\nu_v}}$.} \revp{The coefficient $\genfrac{[}{]}{0pt}{}{k_--\operatorname{rk}\bar{\mathsf x}}{i'}_{p^{2\nu_v}}$ counts the source overlattices of type $i'$ that $\mathsf x$ maps into $L'$.} Both counts vanish
 if $\mathsf xL\not\subseteq L'$. Splitting the subspace count by intersection
 dimension gives
 \[
- \genfrac{[}{]}{0pt}{}{N_+-\operatorname{rk}\bar{\mathsf x}}{i}_{p^{2\nu_v}}
+ \genfrac{[}{]}{0pt}{}{k_+-\operatorname{rk}\bar{\mathsf x}}{i}_{p^{2\nu_v}}
  =\sum_{l=0}^{\min(t_r+1,i)}
  p^{2\nu_v(i-l)(t_r+1-l)}\genfrac{[}{]}{0pt}{}{t_r+1}{l}_{p^{2\nu_v}}
- \genfrac{[}{]}{0pt}{}{N_--\operatorname{rk}\bar{\mathsf x}}{i-l}_{p^{2\nu_v}} .
+ \genfrac{[}{]}{0pt}{}{k_--\operatorname{rk}\bar{\mathsf x}}{i-l}_{p^{2\nu_v}} .
 \]
 In the class sum one may sum the source edges from either end. Each
 edge orbit has weight the inverse order of its stabilizer.
 Insert the two scalar ratios with $i'=i-l$ and multiply by
-$p^{-\nu_vi(N_+-i)}$. Relative to the normalized source operator of degree
+$p^{-\nu_vi(k_+-i)}$. Relative to the normalized source operator of degree
 $i-l$, the coefficient is
 \[
  (\alpha\alpha')^{-i}(p^{\theta_v}\alpha)^l
@@ -395,10 +395,10 @@ $S'_v\ge S_v$ for $v\in B$, the corresponding source module satisfies
 \]
 The construction of \citep[Theorem~12.18 and Definition~12.20]{adriazola-grh}
 takes an intersection $\Lambda_{uw}\subseteq P(M_{u,w})$ and then sets
-$N_{u,w}=\pi_w^{-\lfloor e_w z_{uw}\rfloor}\Lambda_{uw}$ for a rescaling
+$N_{u,w}=\pi_w^{-\lfloor \mathrm{ram}_w z_{uw}\rfloor}\Lambda_{uw}$ for a rescaling
 exponent $z_{uw}$.
 For this realization the source inclusion holds with
-$l_{\mathrm{src}}=\max(0,\lfloor e_w z_{uw}\rfloor/e_w)$.
+$l_{\mathrm{src}}=\max(0,\lfloor \mathrm{ram}_w z_{uw}\rfloor/\mathrm{ram}_w)$.
 The target inclusion is equivalent to
 $v_p(P_u(\phi)(\phi'))\ge-l_{\mathrm{tgt}}$ on generators $\phi$ of $I_m$ and $\phi'$ of
 $R_w$. Identifying this source and controlling the two

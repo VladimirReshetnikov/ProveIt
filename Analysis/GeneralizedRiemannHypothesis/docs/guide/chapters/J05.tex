@@ -10,21 +10,21 @@ Fix $0<\varepsilon<1/52$ and use the field at $x$ from
 Proposition~\ref{prop:field-window}. Fix the set $T_2\subset\mathcal H$
 of thick indices before choosing the weight indices
 $T\subset\mathcal H$.
-\rev{The count uses $T_2$ only through the size bound $N_2=|T_2|\ge n x^{-\varepsilon}$.}
+\rev{The count uses $T_2$ only through the size bound $n_2=|T_2|\ge n x^{-\varepsilon}$.}
 The construction in \citep[Proposition~5.17]{adriazola-grh} gives
 such a set. Write
 \[
-  \delta_2=N_2/n,\qquad N_\ast=x^{-\varepsilon/8}N_2,\qquad
-  N_T=|T|,\qquad N_{T,h}=|T\cap(T_2+h)|\quad(h\in\mathcal H).
+  \delta_2=n_2/n,\qquad n_\ast=x^{-\varepsilon/8}n_2,\qquad
+  n_T=|T|,\qquad n_{T,h}=|T\cap(T_2+h)|\quad(h\in\mathcal H).
 \]
 
 \begin{lemma}\label{lem:weight-count}
 For sufficiently large $x$ there is a set $T$ with
-$\tfrac12nx^{-\varepsilon/8}\le N_T\le 2nx^{-\varepsilon/8}$ and
+$\tfrac12nx^{-\varepsilon/8}\le n_T\le 2nx^{-\varepsilon/8}$ and
 \begin{equation}\label{eq:weight-count}
-   \max_{h\in\mathcal H}\left|\frac{N_{T,h}}{N_T\delta_2}-1\right|
+   \max_{h\in\mathcal H}\left|\frac{n_{T,h}}{n_T\delta_2}-1\right|
    \le4\vartheta,
-   \qquad \vartheta=\left(\frac{12\log n}{N_\ast}\right)^{1/2}.
+   \qquad \vartheta=\left(\frac{12\log n}{n_\ast}\right)^{1/2}.
 \end{equation}
 Given prime and orbit data as in \citep[Proposition~5.20]{adriazola-grh},
 one choice of $T$ satisfies both \eqref{eq:weight-count} and the
@@ -34,17 +34,17 @@ weighted bound on exceptional Frobenius orbits in that proposition.
 \begin{proof}
 Include each $t\in\mathcal H$ independently with probability
 $x^{-\varepsilon/8}$. For fixed
-$h$, the count $N_{T,h}$ has binomial law with mean $N_\ast$.
-Since $N_\ast\ge x^{2+55\varepsilon/8}$, we have $\vartheta\le1/2$ for
+$h$, the count $n_{T,h}$ has binomial law with mean $n_\ast$.
+Since $n_\ast\ge x^{2+55\varepsilon/8}$, we have $\vartheta\le1/2$ for
 large $x$. The Chernoff bound gives
 \[
-  \Pr\!\left(\max_{h\in\mathcal H}|N_{T,h}-N_\ast|>\vartheta N_\ast\right)
-  \le 2n\exp(-\vartheta^2N_\ast/3)=2n^{-3}.
+  \Pr\!\left(\max_{h\in\mathcal H}|n_{T,h}-n_\ast|>\vartheta n_\ast\right)
+  \le 2n\exp(-\vartheta^2n_\ast/3)=2n^{-3}.
 \]
-Each $t\in T$ occurs in $N_2$ translates, so
-$n^{-1}\sum_h N_{T,h}=N_T\delta_2$. On the complementary event both
-$N_{T,h}$ and $N_T\delta_2$ lie in
-$[(1-\vartheta)N_\ast,(1+\vartheta)N_\ast]$.
+Each $t\in T$ occurs in $n_2$ translates, so
+$n^{-1}\sum_h n_{T,h}=n_T\delta_2$. On the complementary event both
+$n_{T,h}$ and $n_T\delta_2$ lie in
+$[(1-\vartheta)n_\ast,(1+\vartheta)n_\ast]$.
 This gives the size bound and \eqref{eq:weight-count}. For the trivial
 target character the proof of the cited proposition uses the same
 Bernoulli law. For large $x$ its size and orbit bounds hold together with
@@ -72,7 +72,7 @@ These inequalities follow from the numerical ranges in
 
 \begin{proposition}\label{prop:one-shift}
 Take $T$ as in Lemma~\ref{lem:weight-count} and put
-$\mathcal Q=N_Tmb\delta_2/2$. For any shift $t_\circ$ and weights and
+$\mathcal Q=n_Tmb\delta_2/2$. For any shift $t_\circ$ and weights and
 nodes
 satisfying \eqref{eq:weight-ranges}, the excess of
 \S\ref{sec:accounting} satisfies
@@ -154,12 +154,12 @@ Now $\varsigma_t(1,i_2,h)=(0,i_2+1,h+t)$ is thick just when $i_2=0$ and
 $t\in T_2+t_\circ-h$. The thick terms therefore give
 \[
   \frac{\mathcal X_{t_\circ}}{\mathcal Q}
-    =4\sum_{h\in\mathcal H}\frac{N_{T,t_\circ-h}}{N_T\delta_2}
+    =4\sum_{h\in\mathcal H}\frac{n_{T,t_\circ-h}}{n_T\delta_2}
        F_x(1,0,h)+o(1).
 \]
 Replacing each ratio by $1$ costs at most
 $16\vartheta x\|\tilde F_x\|_1$.
-Since $N_\ast\ge x^{2+55\varepsilon/8}$ and $\log Z=x^{\varepsilon/3}$,
+Since $n_\ast\ge x^{2+55\varepsilon/8}$ and $\log Z=x^{\varepsilon/3}$,
 \eqref{eq:weight-variation} gives $\vartheta x\|\tilde F_x\|_1=o(1)$.
 \end{proof}
 

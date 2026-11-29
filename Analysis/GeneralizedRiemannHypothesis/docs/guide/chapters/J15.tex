@@ -25,13 +25,14 @@ $|\lambda_1|\ll J\log U$, while $\log d\gg U^{\varepsilon/5}\log^2 U$
 and $\log(4nqd)=o(\log b)$ on $[U,U^J]$ for fixed $J$.
 
 At lift $j$ the prescribed signature is
-$(k_j^+,k_j^-)=(k+j-1,m-j)$
+$(k+j-1,m-j)$
 \citep[\S15.14]{adriazola-grh}. Then
 \begin{equation}\label{eq:height-signature}
- \sum_{j,\tau}(k_j^+-k_j^--k)w_j(\tau)
+ \sum_{j,\tau}(2j-m-1)w_j(\tau)
       =\frac{f h_0m(m^2-1)}6=:\mathcal S .
 \end{equation}
-Indeed $k_j^+-k_j^--k=2j-m-1$ has sum zero over $1\le j\le m$.
+Here $2j-m-1=(k+j-1)-(m-j)-k$ is the difference of the two entries
+of the signature, less $k$. It has sum zero over $1\le j\le m$.
 In \eqref{eq:chain-nodes} the term $b_1(\tau)$ drops out, and
 $\sum_j(2j-m-1)(j-\tfrac12)=m(m^2-1)/6$. In particular
 $\mathcal S\log\Omega\le0$ on these windows.
@@ -89,7 +90,7 @@ bounds with nonnegative allowances whenever $B_u\ne0$.
 For the common target $C=R^\vee$ in the same metric one has
 \[
  \mu(C)-c_\kappa-\mathcal L\le
-       \log\Omega\sum_{j,\tau}(k_j^+-k_j^-)w_j(\tau)+e_R,
+       \log\Omega\sum_{j,\tau}(k+2j-m-1)w_j(\tau)+e_R,
 \]
 with the finite correction $\mathcal L$ of \S\ref{sec:inert-gain}.
 \revp{We specify the row degrees, hook factors and allowances for all words}, with
@@ -182,8 +183,8 @@ divides $-q\mathcal O_{E^+}$, and in the same way it divides
 $-d\mathcal O_{E^+}$.
 These ideals are coprime, so the relative discriminant is
 $\mathcal O_{E^+}$. Hence the absolute discriminants satisfy
-$d_E=d_{E^+}^2$,
-and $\varrho=\tfrac12d_E^{1/(2f)}=\tfrac12d_{E^+}^{1/f}$.
+$\mathrm{disc}_E=\mathrm{disc}_{E^+}^2$,
+and $\varrho=\tfrac12\mathrm{disc}_E^{1/(2f)}=\tfrac12\mathrm{disc}_{E^+}^{1/f}$.
 
 The groups and levels are those of
 \citep[\S\S5.8, 11.1 and 15.6]{adriazola-grh}. The source group of a
@@ -311,19 +312,19 @@ Let $\iota\in\{0,1\}$ with $\iota\equiv\nu\pmod2$. Since $E/E^+$ is
 unramified at every finite place, $\chi^\nu$ has conductor
 $\mathcal O_{E^+}$, and it is odd at every real place exactly when
 $\iota=1$. Its completed $L$-function
-$\widehat L(s)=d_{E^+}^{s/2}\Gamma_{\mathbb R}(s+\iota)^f
+$\widehat L(s)=\mathrm{disc}_{E^+}^{s/2}\Gamma_{\mathbb R}(s+\iota)^f
 L_{E^+}(s,\chi^\nu)$, with
 $\Gamma_{\mathbb R}(s)=\pi^{-s/2}\Gamma(s/2)$, satisfies
 $\widehat L(s)=\widehat L(1-s)$, because a quadratic Hecke character has
 root number $1$. At $s=\nu$,
 \[
- L_{E^+}(1-\nu,\chi^\nu)=d_{E^+}^{\nu-1/2}
+ L_{E^+}(1-\nu,\chi^\nu)=\mathrm{disc}_{E^+}^{\nu-1/2}
    \left(\frac{\Gamma_{\mathbb R}(\nu+\iota)}
      {\Gamma_{\mathbb R}(1-\nu+\iota)}\right)^fL_{E^+}(\nu,\chi^\nu).
 \]
 The values $\Gamma(\tfrac12-l)=(-1)^l\pi^{1/2}4^ll!/(2l)!$ give
 $\lvert\Gamma_{\mathbb R}(\nu+\iota)/\Gamma_{\mathbb R}(1-\nu+\iota)\rvert
-=2(\nu-1)!/(2\pi)^\nu$ in both parities. With $d_{E^+}=(2\varrho)^f$,
+=2(\nu-1)!/(2\pi)^\nu$ in both parities. With $\mathrm{disc}_{E^+}=(2\varrho)^f$,
 \[
  \bigl\lvert L_{E^+}(1-\nu,\chi^\nu)\bigr\rvert
    =2^f\Bigl((\nu-1)!\Bigl(\frac\varrho\pi\Bigr)^\nu\Bigr)^f
@@ -542,7 +543,7 @@ state the level of $M_u$.}
 \begin{proposition}\label{prop:height-base}
 Under Hypotheses~\ref{hyp:height-dimensions} and~\ref{hyp:height-base},
 \eqref{eq:acct-base} holds with
-$e_7\ll_\varepsilon N_Ta(1+m/k)\log b$.
+$e_7\ll_\varepsilon n_Ta(1+m/k)\log b$.
 \end{proposition}
 
 \begin{proof}
@@ -586,9 +587,9 @@ At a top, the first entry is $a_t$ and the last is $-b_t$. All other
 entries there and all entries elsewhere are $O(b')$, since the common
 bound in \S\ref{sec:theta-chain} is at most the first node at any top,
 which is $O(b')$. Thus both $\sum_\tau(|\lambda^{(0)}_\tau|)_+$ and
-$\sum_\tau|\vartheta_\tau|$ are $O(N_Ta+fkb')=O(N_Ta)$, since
+$\sum_\tau|\vartheta_\tau|$ are $O(n_Ta+fkb')=O(n_Ta)$, since
 $b'=a/Z$ and $Z$ dominates every fixed power of $x$. Likewise
-$fk^2\log(a+k)\ll N_Ta\log b$. Insert these estimates and
+$fk^2\log(a+k)\ll n_Ta\log b$. Insert these estimates and
 $\log q_u\ll_\varepsilon m\log b$ in the determinant formula.
 \end{proof}
 
@@ -597,7 +598,7 @@ Proposition~\ref{prop:height-prime}. So
 Proposition~\ref{prop:height-base} also depends on statement (C9),
 which is assumed there.
 
-Since $A\le2N_Ta$ and $\mathcal B\ge N_Ta(1+m^2/k)$, the three
+Since $A\le2n_Ta$ and $\mathcal B\ge n_Ta(1+m^2/k)$, the three
 estimates give
 \[
  e_4+A e_6+e_7\ll_\varepsilon\mathcal B\log b

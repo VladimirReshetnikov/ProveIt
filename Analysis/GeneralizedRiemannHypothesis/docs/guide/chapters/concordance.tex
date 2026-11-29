@@ -15,7 +15,7 @@ Datum & ProveIt Lean & Adriazola's zeta reconstruction \\ \midrule
 Field and choice of places & $\mathbb Q(\sqrt{-d},\zeta_{q_1})$; one full residue fibre and one sparse marked subset; the CM field of this route contains $\sqrt{-1}$. & Two quadratic factors over a real $2$-power cyclotomic field; a CM type of size $2n$ and thick places set by a shift; the CM field of this route does not contain $\sqrt{-1}$.\\
 Prime sum identity & Exact weighted identity \eqref{eq:bridge-remainder} with two cutoffs. & Exact Fourier projection \eqref{eq:field-projection}; realization by a chosen shift has an $o(1)$ error after normalization.\\
 Arithmetic inputs & A short family on a fixed ramified source, the size and cost of its translates, and a height bound on twisted determinant ratios. & Maps $B_u:N_u\to R^\vee$ of one common family. Uniform height, realization, coverage and finite correction at each selected shift.\\
-Rank and loss & $N_y\ge(1-\Upsilon^{-1})d_T$ and $|\mathcal J|d_{\rm ram}\le3d_T\log b$; missing columns are supplied by auxiliary forms. & Mean source slopes are compared to a target slope by integrating a deficit in the rank of restricted period rows.\\
+Rank and loss & $n_y\ge(1-\Upsilon^{-1})d_T$ and $|\mathcal J|d_{\rm ram}\le3d_T\log b$; missing columns are supplied by auxiliary forms. & Mean source slopes are compared to a target slope by integrating a deficit in the rank of restricted period rows.\\
 Varying parameters & The tower, levels and weights can depend on each large integer. One quadratic Dirichlet twist can be fixed after choosing a putative zero. & The quadratic primes persist through a window. A new shift and weights may be chosen at a mesh point, but all words at that point must use them.\\
 \bottomrule
 \end{tabularx}
@@ -77,7 +77,7 @@ This guide & Source, and meaning\\ \midrule
 \(\varsigma_t\) & \(p_t\): the translation \((1,i_2,h)\mapsto(0,i_2+1,h+t)\).\\
 \(t_\circ\) & \(u_0\): the shift of the nodes, an element of \(\mathcal H\).\\
 \(\mathcal X,\ \mathcal X_{t_\circ}\) & \(D\), \(D_{u_0}\): the excess \(\mathfrak S-\mathcal M\).\\
-\(\mathcal Q\) & \(Q\): the normalizer \(N_Tmb\delta_2/2\) of the excess.\\
+\(\mathcal Q\) & \(Q\): the normalizer \(n_Tmb\delta_2/2\) of the excess.\\
 \(\mathfrak S,\ \mathfrak S_{jt}\) & \(S\), \(S_{jt}\): the finite-place sum of the accounting, a sum over primes.\\
 \(\mathcal W\) & \(W\): the finite set of auxiliary words.\\
 \(q_u\) & \(T_u\): the auxiliary prime of the word \(u\).\\
@@ -89,7 +89,7 @@ This guide & Source, and meaning\\ \midrule
 \(\log b\) & \(L=x^\varepsilon\), \(y=x^\varepsilon\): since \(b=\exp(x^\varepsilon)\), the guide writes \(\log b\) and uses no letter; \(e^L\) of the source is \(b\).\\
 \(\phi\) & \(F\), \(F(L)\): a form of level \(j\), an element of \(\mathcal A_j\). The guide keeps \(F\) for the coefficient field.\\
 \(E^+\) & \(F=E^+\) (J15): the maximal real subfield of \(E\). The guide uses no second letter and writes \(\mathcal O_{E^+}\), \(d_{E^+}\), \(L_{E^+}\), \(\mathbb A_{E^+,f}\), \(E^+_v\).\\
-\(w\) & \(\mathfrak p\) (J10, J11): a finite place of the coefficient field \(F\), as in \(N_{u,w}\), \(R_w\), \(R^\vee_w\). Its ramification index is \(e_w\); the source writes \(e\).\\
+\(w\) & \(\mathfrak p\) (J10, J11): a finite place of the coefficient field \(F\), as in \(N_{u,w}\), \(R_w\), \(R^\vee_w\). Its ramification index is \(\mathrm{ram}_w\); the source writes \(e\) and \(e_w\), and the guide keeps \(e_1,\dots,e_7\) and their relatives for the errors.\\
 \(\mathfrak P\) & \(w\) (J9--J11): a place of \(E\) above a place \(v\) of \(E^+\), so that \(v=\mathfrak P\bar{\mathfrak P}\).\\
 \(v\) & \(w\) (J15): a place of \(E^+\).\\
 \(\mathcal I\) & \(\mathcal P\) (J12, J13): the set of inert primes with a chain gain.\\
@@ -103,7 +103,12 @@ This guide & Source, and meaning\\ \midrule
 \(e_{\rm Gr}\) & \(e\) (J13, J14): the Gram distortion.\\
 \(\sigma\) & \(v\) (J13, J14): a complex embedding of \(F\), as in \((N_u)_\sigma\), \(C_\sigma\).\\
 \(\mathbf G,\ \mathbf G_k,\ \mathbf G',\ \mathbf G_c\) & \(G\), \(G_k\), \(G'\), \(G_c\) (J14, J15): the unitary groups.\\
-\((k_j^+,k_j^-)\) & \((p_j,q_j)\), \((p,q)\) (J15, J17): the signature at lift \(j\), with \(k_j^+=k+j-1\) and \(k_j^-=m-j\).\\
+\((k+j-1,\,m-j)\) & \((p_j,q_j)\), \((p,q)\) (J15, J17): the signature at lift \(j\). The guide writes it out and uses no letter.\\
+\(k_j,\ k_-,\ k_+\) & \(N_j\); \(n\), \(d\) or \(r_0\), \(r_1\) (J7, J9--J11, J16): the rank \(k_j=k+j(t_r+1)\) of the definite group at level \(j\), with \(k_0=k\), and \(k_-=k_{j-1}\), \(k_+=k_j\) at a fixed lift. \(N_u\) is the source lattice.\\
+\(n_T,\ n_2\) & \(N_T\), \(N_2\) (J5, J6, J12, J15, J16, J18): the sizes of \(T\) and \(T_2\). Sizes and dimensions are written with \(n\): \(n=|\mathcal H|\), \(n_u\), \(n_{\mathcal W}\).\\
+\(\mathrm{cnt}_{\mathbf J}\) & \(N_J\) (J9, J10): the count of columns and minor entries charged to a set \(\mathbf J\) of columns.\\
+\(\mathrm{ex}_\tau,\ \mathrm{inf}_\tau,\ \mathrm{tw}_\tau\) & \(n_\rho\), \(e_\rho\), \(d_\rho\) (J7): the determinant exponents of the lift, the infinity type of the Hecke character, and the determinant twists.\\
+\(\mathrm{disc}_E\) & \(d_E\), \(\Delta_E\) (J15, J17): the absolute discriminant of \(E\); likewise \(\mathrm{disc}_{E^+}\).\\
 \(c_\kappa\) & \(c\) (J15, J17): the mean \(\mathbb E_\sigma\log\kappa_\sigma\).\\
 \(c_{\rm mesh}\) & \(K\) (J6, J18): the constant in the mesh spacing.\\
 \(U\) & \(U_0\) (J18): the lower end of the window \([U,U^J]\), as in J4 and J6.\\
@@ -115,7 +120,7 @@ This guide & Source, and meaning\\ \midrule
 \(r_{\rm He}\) & \(r\) (J10, J11): the bound for the Hecke types.\\
 \(h_\theta\) & \(H\) (J8): the one-variable series with \(\beta(X,Y)=h_\theta(\mathcal F(X,Y))-h_\theta(X)-h_\theta(Y)\), where \(\mathcal F\) is the formal group law.\\
 \(\mathfrak H\) & \(\mathcal H\) (J14): the finite-dimensional space of forms with the Petersson product.\\
-\(N_{T,h}\) & \(C_s\) (J5): the count \(\lvert T\cap(T_2+h)\rvert\) for \(h\in\mathcal H\).\\
+\(n_{T,h}\) & \(C_s\) (J5): the count \(\lvert T\cap(T_2+h)\rvert\) for \(h\in\mathcal H\).\\
 \(\tilde F_y(g)\) & \(K_y(g)\) (J5): the quotient \(F_y(g)/y\).\\
 \(\delta_{\rm CM}\) & \(\delta\) (J7, J8): the scalar of the CM period lattice \(\delta_{\rm CM}\mathfrak c\). The guide keeps \(\delta\) for the index bound of the Dirichlet route.\\
 \(e_{\rm mom}\) & \(\eta\) (J13, J14): the second-moment excess. The guide keeps \(\eta\) for the fixed exponent of the Dirichlet route.\\
@@ -135,10 +140,13 @@ This guide & Source, and meaning\\ \midrule
 \(\mathcal J\) & \(J\): the set of translates.\\
 \(\Upsilon\) & \(K\): the number \(2x_1^2b+1\); a family may miss the fraction \(1/\Upsilon\) of the target.\\
 \(Q'\) & \(q\), and \(u\) in \(c_u\), \(R_u\): the progression modulus, \(Q'\in\{1,Q\}\), as in \(\lambda_{d,Q'}\), \(R_{Q'}\), \(c_{Q'}\), \(G_{Q'}(s)\).\\
-\(N_y\) & \(n\): the number of vectors \(y_1,\dots,y_{N_y}\).\\
+\(n_y\) & \(n\): the number of vectors \(y_1,\dots,y_{n_y}\).\\
 \(c_{\rm vol}\) & \(c\), \(V\): the covolume bound.\\
 \(\Phi_b\) & \(B=\Phi_b\): the set of marked places. The guide uses no second letter.\\
 \(W_0,\ \varkappa\) & \(A=x^{\eta/12}\), \(B\): the lower end of the window for \(W\), and the exponent in \(W_0^{-\varkappa}\).\\
 \(\chi_d\) & \(\kappa_d\): the quadratic character \((\cdot/d)\).\\
+\(n_a,\ n_b\) & \(N_a=T_0\), \(N_b\): the sizes of \(\Phi_a\) and \(\Phi_b\), with \(n_a=3l_0\,2^{s_0}\). \(N\) is the level prime.\\
+\(\mathrm{pr}_0\) & \(e_0\): the good central projector of \(\mathfrak G\). The guide keeps \(e_p\) for the error allowed at \(p\).\\
+\(\omega^\circ_p\) & \(\varrho_p\): the valuation \(v_p(\pi_p)/(\mathrm N\mathfrak p-1)\), with \(\omega_p=1/(p-1)-\omega^\circ_p\). The guide keeps \(\varrho\) for \(\mathrm{rd}_E/2\).\\
 \bottomrule
 \end{longtable}}

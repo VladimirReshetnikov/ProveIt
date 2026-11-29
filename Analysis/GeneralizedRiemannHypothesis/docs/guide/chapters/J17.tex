@@ -10,19 +10,19 @@ modulo its integral part. Put
 \]
 where $\log b=x^\varepsilon$.
 All words and all $m$ lifts below belong to this shift. Write
-$d_E=|\operatorname{disc}E|$ for the absolute discriminant of $E$, as
+$\mathrm{disc}_E=|\operatorname{disc}E|$ for the absolute discriminant of $E$, as
 in \S\ref{sec:heights}, and recall that $[E:\mathbb Q]=2f=4n$.
 
 \subsection{Projection and trimming}\label{sec:twisted-projection}
 
 Let $w$ be a place of the coefficient field $F$ of residue
 characteristic $l$. Use $\ell_w=\log\mathrm N\mathfrak p_w/[F:\mathbb Q]$
-and $e_w=v_w(l)$ as in \S\ref{sec:inert-gain}. At a twisted place,
+and $\mathrm{ram}_w=v_w(l)$ as in \S\ref{sec:inert-gain}. At a twisted place,
 localize the integral Hecke lattice of lift $j$ at a maximal ideal of
 its Hecke algebra. Write $\mathbf M_O$ for this lattice over a complete
 splitting discrete valuation ring $O$, $\mathbb K$ for the fraction
 field of $O$, $v_O$ for the integer valuation of $O$, and
-$e_O=v_O(l)$. In the split semisimple space
+$\mathrm{ram}_O=v_O(l)$. In the split semisimple space
 $\mathbb K\mathbf M_O=\bigoplus_{\vartheta\in X}\mathbf V_\vartheta$,
 let $\Sigma\subseteq X$ consist of the
 eigensystems that occur in the lift. For any subset $X'\subseteq X$ write
@@ -33,16 +33,16 @@ Define
  \mathcal C(\mathbf M_O,\Sigma)
    =\frac{\operatorname{pr}_\Sigma\mathbf M_O}{\mathbf M_O\cap\mathbf V_\Sigma},\qquad
  \operatorname{def}(\mathbf M_O,\Sigma)
-   =\frac{\operatorname{length}_O\mathcal C(\mathbf M_O,\Sigma)}{e_O}.
+   =\frac{\operatorname{length}_O\mathcal C(\mathbf M_O,\Sigma)}{\mathrm{ram}_O}.
 \]
 Both lattices span $\mathbf V_\Sigma$. Flat extension to a larger splitting ring
-multiplies the length and $e_O$ by its relative ramification index.
+multiplies the length and $\mathrm{ram}_O$ by its relative ramification index.
 At $w$ sum $\operatorname{def}(\mathbf M_O,\Sigma)$ over the local
 components to obtain $\operatorname{def}_j(w)$.
 Use zero at untwisted places. On the finite twisted support put
 \begin{equation}\label{eq:twisted-sum}
- \mathfrak D_j=\sum_w\ell_we_w\operatorname{def}_j(w),\qquad
- \mathfrak D_{j,l}=\sum_{w\mid l}\ell_we_w\operatorname{def}_j(w).
+ \mathfrak D_j=\sum_w\ell_w\mathrm{ram}_w\operatorname{def}_j(w),\qquad
+ \mathfrak D_{j,l}=\sum_{w\mid l}\ell_w\mathrm{ram}_w\operatorname{def}_j(w).
 \end{equation}
 These are the normalizations of \citep[Definition~17.1]{adriazola-grh}.
 
@@ -74,7 +74,7 @@ The endomorphism sends $y+y'$ to
 $a_\ast y\in\mathbf M_O\cap\mathbf V_\Sigma$. The difference
 of the lengths is the length of
 $(\operatorname{pr}_{X'}\mathbf M_O\cap\mathbf V_\Sigma)/(\mathbf M_O\cap\mathbf V_\Sigma)$,
-at most $v_O(a_\ast)\dim_{\mathbb K}\mathbf V_\Sigma$. Divide by $e_O$.
+at most $v_O(a_\ast)\dim_{\mathbb K}\mathbf V_\Sigma$. Divide by $\mathrm{ram}_O$.
 \end{proof}
 
 Write $d_j^0$ for the dimension of the lifted space of standard type,
@@ -96,7 +96,7 @@ All size constants in this section are uniform on the chosen windows.
 Denote the trimmed sums by
 $\mathfrak D_j^{\rm cut},\mathfrak D_{j,l}^{\rm cut}$, with
 the places and weights of \eqref{eq:twisted-sum}. Since
-$\sum_{w\mid l}\ell_we_w=\log l$ over all places above $l$,
+$\sum_{w\mid l}\ell_w\mathrm{ram}_w=\log l$ over all places above $l$,
 Hypothesis~\ref{hyp:twisted-lattices} and the lemma give
 \begin{equation}\label{eq:twisted-trim}
   \mathfrak D_j^{\rm cut}\le\mathfrak D_j
@@ -151,11 +151,11 @@ $o(b)$. The two terms $2\log l/l^2$ are bounded.
 The primes are distinct, so their class-number terms sum to at most
 $\log|\operatorname{Cl}(E)|$.
 Minkowski's bound represents each ideal class by an integral ideal
-of norm at most $(4/\pi)^{2n}\sqrt{d_E}$.
+of norm at most $(4/\pi)^{2n}\sqrt{\mathrm{disc}_E}$.
 Counting such ideals
-gives $|\operatorname{Cl}(E)|\le(4/\pi)^{4n}d_E\,\zeta_E(2)
-\le(4/\pi)^{4n}d_E\,\zeta(2)^{4n}$.
-The degree and $\log d_E$ grow polynomially in $x$ by
+gives $|\operatorname{Cl}(E)|\le(4/\pi)^{4n}\mathrm{disc}_E\,\zeta_E(2)
+\le(4/\pi)^{4n}\mathrm{disc}_E\,\zeta(2)^{4n}$.
+The degree and $\log \mathrm{disc}_E$ grow polynomially in $x$ by
 \S\ref{sec:heights}, so $\log|\operatorname{Cl}(E)|=o(b)$.
 \end{proof}
 
@@ -230,21 +230,21 @@ one irreducible summand of rank $2$ or $r+2$.
 \newtheorem{twistedtest}{Lemma}[theorem]
 \renewcommand{\thetwistedtest}{\thetheorem\alph{twistedtest}}
 
-For a number field $E'$ with absolute discriminant $d_{E'}$, put
+For a number field $E'$ with absolute discriminant $\mathrm{disc}_{E'}$, put
 \[
- \operatorname{den}(E',D)=(D!)^{[E':\mathbb Q]}d_{E'}^{\,D}
- \left(\prod_{\substack{p\ {\rm prime}\\p\le D+[E':\mathbb Q]\ {\rm or}\ p\mid d_{E'}}}p\right)^D .
+ \operatorname{den}(E',D)=(D!)^{[E':\mathbb Q]}\mathrm{disc}_{E'}^{\,D}
+ \left(\prod_{\substack{p\ {\rm prime}\\p\le D+[E':\mathbb Q]\ {\rm or}\ p\mid \mathrm{disc}_{E'}}}p\right)^D .
 \]
 This integer clears the denominators of coefficient extraction from unit
 values of polynomials of total degree $\le D$ in embedding coordinates
 \citep[section on integral coefficient extraction]{nongenerator-note}.
-Indeed, for $l>D+[E':\mathbb Q]$, $l\nmid d_{E'}$, a polynomial vanishing on residue
+Indeed, for $l>D+[E':\mathbb Q]$, $l\nmid \mathrm{disc}_{E'}$, a polynomial vanishing on residue
 units times the norm polynomial vanishes on the entire residue grid.
 Its degree is $<l$, so evaluation has a unit maximal minor. At all other
 primes interpolate on the points $1+ly$, where the coordinates of $y$ in
 an integral basis are integers in $[0,D]$. Interpolation costs
 $(D!)^{[E':\mathbb Q]}$ and the inverse
-coordinate change costs at most $l^Dd_{E'}^{\,D}$.
+coordinate change costs at most $l^D\mathrm{disc}_{E'}^{\,D}$.
 
 \begin{twistedtest}[Inertia and exact characters]\label{lem:twisted-exact}
 For a place $\mathfrak P$ of $E$ put
@@ -349,14 +349,14 @@ For $i\in I_\lambda$ every ratio is on the same side of $1$, hence $\theta\ne0$.
 
 In the fixed field of complex conjugation the unit character is the
 norm to the power $\theta$. At a place above $l$ of ramification index
-$e_{\rm ram}\le4n$, choose a unit of norm $\upsilon\in\mathbb Z_l^\times$ in its
-maximal unramified subfield. Its full norm is $\upsilon^{e_{\rm ram}}$. Lift the
+$\mathrm{ram}_\ast\le4n$, choose a unit of norm $\upsilon\in\mathbb Z_l^\times$ in its
+maximal unramified subfield. Its full norm is $\upsilon^{\mathrm{ram}_\ast}$. Lift the
 corresponding Artin element to
 $\sigma_\upsilon\in\operatorname{Gal}_{\tilde E}$.
 Coefficient extraction from the group-algebra samples
 $\upsilon^{8nt_r}\chi^{(i)}(\sigma_\upsilon)^{-1}[\sigma_\upsilon]$ acts on $\nu$ by
 \[
- a_{\mathbb Q}[\upsilon^{8nt_r}]\upsilon^{8nt_r+e_{\rm ram}\theta}
+ a_{\mathbb Q}[\upsilon^{8nt_r}]\upsilon^{8nt_r+\mathrm{ram}_\ast\theta}
    =a_{\mathbb Q}\,\mathbf1_{\theta=0}.
 \]
 This gives $\mathcal Z_i$. Conjugate lines of an irreducible summand have the
@@ -503,7 +503,7 @@ Let $d_{\rm bad}=\dim_{\mathbb K}\mathbf V_{\rm bad}$ and let
 $\mathfrak I(P)$ be the ideal of $d_{\rm bad}$-rowed
 minors of $P$ on $\mathbf M'_O$. Then
 \begin{equation}\label{eq:twisted-smith}
- e_O\operatorname{def}(\mathbf M'_O,\Sigma)
+ \mathrm{ram}_O\operatorname{def}(\mathbf M'_O,\Sigma)
    =v_O(\det(P|_{\mathbf V_{\rm bad}}))-v_O(\mathfrak I(P)).
 \end{equation}
 For $d_{\rm bad}=0$ take the determinant and the ideal generator to be $1$.
@@ -526,7 +526,7 @@ Subtracting proves \eqref{eq:twisted-smith}.
 
 For each lift let $R_j^{\rm tw}$ be the sum of the right side of
 \eqref{eq:twisted-smith} over the surviving mixed components at
-$l\ne g_0,g_1$, with weight $\ell_we_w/e_O$ for each. Pure
+$l\ne g_0,g_1$, with weight $\ell_w\mathrm{ram}_w/\mathrm{ram}_O$ for each. Pure
 components have zero defect. At each component one split test place
 suffices. The difference of valuations computes the length for any
 such choice. In particular $R_j^{\rm tw}$ includes the surviving
@@ -697,8 +697,8 @@ The next two lemmas use the notation of
 $(\mathbf V,\langle\cdot,\cdot\rangle)$ with a lattice $\mathbf M$ and a
 commutative ring $\mathbb T$ of
 endomorphisms of $\mathbf V$ that preserves $\mathbf M$ and acts semisimply. Fix a
-finite place $w$ above $l$, put $e_w=v_w(l)$, and take $O$, $\mathbb K$,
-$v_O$, $e_O$, the eigenspaces $\mathbf V_\vartheta$ for $\vartheta\in X$,
+finite place $w$ above $l$, put $\mathrm{ram}_w=v_w(l)$, and take $O$, $\mathbb K$,
+$v_O$, $\mathrm{ram}_O$, the eigenspaces $\mathbf V_\vartheta$ for $\vartheta\in X$,
 and the projections
 $\operatorname{pr}_{X'}$ for $X'\subseteq X$ as there. The $O$-algebra $\mathbb T_O$
 generated by $\mathbb T$ in $\operatorname{End}_O(\mathbf M\otimes O)$ is a
@@ -715,7 +715,7 @@ With $\Pi$ and $\Pi^\circ$ as
 in Lemma~\ref{lem:twisted-split},
 \[
  \operatorname{length}_w(\Pi/\Pi^\circ)
-     =e_w\sum_{\mathfrak m}\operatorname{def}(\mathbf M_{\mathfrak m},\Sigma).
+     =\mathrm{ram}_w\sum_{\mathfrak m}\operatorname{def}(\mathbf M_{\mathfrak m},\Sigma).
 \]
 \end{lemma}
 
@@ -737,13 +737,13 @@ local components, and
    =\sum_{\mathfrak m}\operatorname{length}_O
       \frac{\operatorname{pr}_\Sigma\mathbf M_{\mathfrak m}}
            {\mathbf M_{\mathfrak m}\cap\mathbf V_\Sigma}
-   =e_O\sum_{\mathfrak m}\operatorname{def}(\mathbf M_{\mathfrak m},\Sigma).
+   =\mathrm{ram}_O\sum_{\mathfrak m}\operatorname{def}(\mathbf M_{\mathfrak m},\Sigma).
 \]
 The ramification index of $O$ over the completion of
-$\mathcal O_F$ at $w$ is $e_O/e_w$, so the $O$-length of the base
-change to $O$ of a finite $\mathcal O_F$-module is $e_O/e_w$ times its
+$\mathcal O_F$ at $w$ is $\mathrm{ram}_O/\mathrm{ram}_w$, so the $O$-length of the base
+change to $O$ of a finite $\mathcal O_F$-module is $\mathrm{ram}_O/\mathrm{ram}_w$ times its
 length at $w$.
-Division by $e_O/e_w$ proves the lemma.
+Division by $\mathrm{ram}_O/\mathrm{ram}_w$ proves the lemma.
 \end{proof}
 
 \begin{lemma}\label{lem:twisted-adjoint}
@@ -820,17 +820,17 @@ $\mathbf W_{j,w}^\perp\otimes\mathbb K=\mathbf V_{X\setminus\Sigma}$.
 At the same place,
 Lemma~\ref{lem:twisted-eigen} gives
 \[\operatorname{length}_w(\Pi_{j,w}/\Pi^\circ_{j,w})
-   =e_w\operatorname{def}_j(w).\]
+   =\mathrm{ram}_w\operatorname{def}_j(w).\]
 Lemma~\ref{lem:twisted-split} then gives
 \[
  \operatorname{disc}_w(\Pi_{j,w})
-   =e_w\operatorname{def}_j(w)+[\Pi^\circ_{j,w}:\Pi^\#_{j,w}]_w
-   \le e_w\operatorname{def}_j(w)+D_0v_w(a_\#).
+   =\mathrm{ram}_w\operatorname{def}_j(w)+[\Pi^\circ_{j,w}:\Pi^\#_{j,w}]_w
+   \le \mathrm{ram}_w\operatorname{def}_j(w)+D_0v_w(a_\#).
 \]
 Multiply by $\ell_w/D_0$ and sum over $w\in\mathcal S$. By
 \eqref{eq:twisted-sum} the first terms give $\mathfrak D_j/D_0$. For a prime
-$l$ and $w\mid l$ one has $v_w(a_\#)=e_wv_l(a_\#)$, and
-$\sum_{w\mid l}\ell_we_w=\log l$, so
+$l$ and $w\mid l$ one has $v_w(a_\#)=\mathrm{ram}_wv_l(a_\#)$, and
+$\sum_{w\mid l}\ell_w\mathrm{ram}_w=\log l$, so
 \[
  \sum_{w\in\mathcal S}\ell_wv_w(a_\#)\le\sum_lv_l(a_\#)\log l=\log a_\# .
 \]
@@ -866,11 +866,11 @@ $e_{\rm geo}\ge0$ such that the common target $C=R^\vee$ in the
 metric of Hypothesis~\ref{hyp:height-norms} satisfies
 \[
  \mu(C)-c_\kappa-\mathcal L\le
-   \log\Omega\sum_{j,\tau}(k_j^+-k_j^-)w_j(\tau)+e_{\rm geo}
+   \log\Omega\sum_{j,\tau}(k+2j-m-1)w_j(\tau)+e_{\rm geo}
    +\frac1{D_0}\sum_{j=1}^m\sum_{w\in\mathcal S}\ell_w
          \operatorname{disc}_w(\Pi_{j,w}).
 \]
-Here $\log\Omega$, $c_\kappa$, the signatures $(k_j^+,k_j^-)$ and
+Here $\log\Omega$, $c_\kappa$, the signatures $(k+j-1,m-j)$ and
 the nodes $w_j(\tau)$, $\tau\in\Phi$, are those of \S\ref{sec:heights}.
 \end{hypothesis}
 

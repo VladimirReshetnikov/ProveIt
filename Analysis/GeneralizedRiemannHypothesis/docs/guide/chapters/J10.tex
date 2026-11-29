@@ -17,9 +17,9 @@ $\alpha^{\mathrm{ev}}_v=\sum_{s\ {\rm even}}\alpha_s$ at $v$. This last sum is
 independent of $j$ by \eqref{eq:chain-weights}. Fix a coefficient place
 $w\mid p$ and use the corresponding discretely
 valued coefficient field in $\mathbb C_p$, with valuation ring
-$\mathcal O_w$ and uniformizer $\pi_w$, where $v_p(\pi_w)=1/e_w$.
+$\mathcal O_w$ and uniformizer $\pi_w$, where $v_p(\pi_w)=1/\mathrm{ram}_w$.
 For a lattice $D$ and a real $z$ put
-$p^zD=\pi_w^{\lceil e_wz\rceil}D$. Then
+$p^zD=\pi_w^{\lceil \mathrm{ram}_wz\rceil}D$. Then
 $p^{z'}(p^zD)\subseteq p^{z'+z}D$.
 
 At level $j$ write $H_j(L)$ for the coefficient lattice in the frame
@@ -96,8 +96,8 @@ p^{\sum_{j,v}g_{vj}(0)-\sum_j \mathrm{stab}_j}I_m$.
 For $i_v>0$ take $\mathbf J=[i_v]$. A height-one column at an even top contributes one
 to $\mathrm{edge}_v$ exactly when its index lies outside $\mathbf J$. The other even
 contributions are nonnegative, and all odd contributions are
-$|\mathbf I\cap\mathbf J|$. Hence $\mathrm{edge}_v\ge N_{\mathbf J}$. For $i_v=0$ we have $\mathrm{edge}_v=0$ and
-$N_\varnothing=\alpha^{\mathrm{ev}}_v$. Corollary~\ref{cor:inert-chain-jets} now
+$|\mathbf I\cap\mathbf J|$. Hence $\mathrm{edge}_v\ge \mathrm{cnt}_{\mathbf J}$. For $i_v=0$ we have $\mathrm{edge}_v=0$ and
+$\mathrm{cnt}_\varnothing=\alpha^{\mathrm{ev}}_v$. Corollary~\ref{cor:inert-chain-jets} now
 gives $v_p(c_{\mathrm{fr}})+\sum_v \mathrm{edge}_v\ge\sum_v g_{vj}(i_v)$ for this same product
 of jets. Apply \eqref{eq:chain-entry-inclusion} to each term of the
 edge sums and \eqref{eq:chain-class-sum}. Each term has one stabilizer
@@ -119,7 +119,7 @@ The residue field $\mathbb F_{\mathfrak P}$ has $p^{2\nu_v}$ elements,
 where $2\nu_v$ is the number of positions on the orbit $v$. Set
 \[
  \mathcal D_{vj}(X)=\sum_{i=0}^{r_{\rm He}}
-      p^{-\nu_vi(N_j-i)}T^{\rm raw,(j)}_{v,i}X^i .
+      p^{-\nu_vi(k_j-i)}T^{\rm raw,(j)}_{v,i}X^i .
 \]
 
 \begin{hypothesis}[\openinput]\label{hyp:chain-hecke}
@@ -147,7 +147,7 @@ $v_p(\theta_0)\ge\alpha^{\mathrm{ev}}_v$, such that
 \[
  y^{(j)}_v\mathcal K_j=\lambda_{vj}\mathcal K_j y_v,\qquad
  v_p(\lambda_{vj})=\delta_{vj}
-      :=n^{(j)}_{v,r_{\rm He}}-n^{(0)}_v+\nu_v r_{\rm He}(N_j-N_0).
+      :=n^{(j)}_{v,r_{\rm He}}-n^{(0)}_v+\nu_v r_{\rm He}(k_j-k_0).
 \]
 \end{lemma}
 
@@ -163,13 +163,13 @@ modulo $X^{r_{\rm He}+1}$.
 Since $\bar\Pi_{vj}(0)=1$, multiply by $\bar\Pi_{vj}^{-1}$ and take the
 coefficient of $X^{r_{\rm He}}$.
 After multiplication by
-$p^{n^{(j)}_{v,r_{\rm He}}}p^{\nu_vr_{\rm He}(N_j-r_{\rm He})}$ the coefficients are
+$p^{n^{(j)}_{v,r_{\rm He}}}p^{\nu_vr_{\rm He}(k_j-r_{\rm He})}$ the coefficients are
 \[
  \theta_i=([X^{r_{\rm He}-i}]\bar\Pi_{vj}^{-1})\,
         p^{n^{(j)}_{v,r_{\rm He}}-n^{(j)}_{v,i}}
-        p^{\nu_v(r_{\rm He}(N_j-r_{\rm He})-i(N_j-i))},\qquad
+        p^{\nu_v(r_{\rm He}(k_j-r_{\rm He})-i(k_j-i))},\qquad
  \lambda_{vj}=\bar\epsilon_{vj}^{\,r_{\rm He}}
-        p^{n^{(j)}_{v,r_{\rm He}}-n^{(0)}_v}p^{\nu_vr_{\rm He}(N_j-N_0)} .
+        p^{n^{(j)}_{v,r_{\rm He}}-n^{(0)}_v}p^{\nu_vr_{\rm He}(k_j-k_0)} .
 \]
 The coefficient estimate of \citep[Theorem~11.33]{adriazola-grh}
 gives $v_p(\theta_i)\ge0$ and $v_p(\theta_0)\ge\alpha^{\mathrm{ev}}_v$. Its hypotheses are

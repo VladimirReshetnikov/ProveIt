@@ -15,8 +15,8 @@ digit error. We compute how much of the difference survives at a top.
 
 On one Frobenius orbit $v$, with $2\nu_v$ positions, write
 $s\in\mathbb Z/2\nu_v\mathbb Z$ for its
-positions. Let $\mathsf X_s=(\mathsf X_{s,\iota,\kappa})$ be an $N_-\times N_+$ matrix and
-$\mathsf Z_s$ an $N_-\times N_-$ matrix of frame variables. For a sequence
+positions. Let $\mathsf X_s=(\mathsf X_{s,\iota,\kappa})$ be a $k_-\times k_+$ matrix and
+$\mathsf Z_s$ a $k_-\times k_-$ matrix of frame variables. For a sequence
 $\mathbf I$ of distinct column indices consider the minor
 \[
  \det (\mathsf Z_s\mathsf X_s)_{[|\mathbf I|],\mathbf I},\qquad [i]=\{1,\ldots,i\}.
@@ -31,8 +31,8 @@ Thus $D=\deg_{\mathsf X} P=\sum_s(\alpha_s+C^{\mathrm{ht}}_s)$. Write
 $\operatorname{dig}_p(0)=0$ and $\operatorname{dig}_p(z)=1+\lfloor\log_p z\rfloor$
 for integers $z\ge1$, the number of digits in base $p$. Put
 \[
- \Delta_v=\sum_s\{N_+\operatorname{dig}_p(\alpha_s)
-                  +N_-N_+\operatorname{dig}_p(C^{\mathrm{ht}}_s)\}
+ \Delta_v=\sum_s\{k_+\operatorname{dig}_p(\alpha_s)
+                  +k_-k_+\operatorname{dig}_p(C^{\mathrm{ht}}_s)\}
              +\sum_{s\in\mathcal T}\operatorname{dig}_p(\alpha_s)^2 .
 \]
 
@@ -52,10 +52,10 @@ Set $(z)_+=\max(z,0)$ and define
 The position $s+l$ is cyclic. The exclusion $l\in \mathrm{Ex}_s$ uses the
 integer $l$ itself.
 
-For $\mathbf J\subset[N_+]$ let $N_{\mathbf J}$ be the number of removed columns with index
+For $\mathbf J\subset[k_+]$ let $\mathrm{cnt}_{\mathbf J}$ be the number of removed columns with index
 outside $\mathbf J$ at even tops or inside $\mathbf J$ at odd tops, plus
 the sum of $|\mathbf I\cap\mathbf J|$ over the remaining minors at odd positions.
-In particular $N_\varnothing=\sum_{s\in\mathcal T_{\rm ev}}\alpha_s$.
+In particular $\mathrm{cnt}_\varnothing=\sum_{s\in\mathcal T_{\rm ev}}\alpha_s$.
 
 For coefficients $\upsilon_s\in\mathcal O_{\mathbb C_p}$ put
 \[
@@ -75,14 +75,14 @@ Suppose $\Theta(\varpi\mathsf X)\in\mathcal C(h_\upsilon)$. Every coefficient
 $c_{\mathrm{fr}}$ in the frame variables of $\langle P,\Theta\rangle
 :=(P(\partial_{\mathsf X})\Theta)(0)$ satisfies
 \begin{equation}\label{eq:inert-valuation}
-       v_p(c_{\mathrm{fr}})\ge g_A,\qquad v_p(c_{\mathrm{fr}})+N_{\mathbf J}\ge g_B
-       \quad(\mathbf J\subset[N_+]).
+       v_p(c_{\mathrm{fr}})\ge g_A,\qquad v_p(c_{\mathrm{fr}})+\mathrm{cnt}_{\mathbf J}\ge g_B
+       \quad(\mathbf J\subset[k_+]).
 \end{equation}
 \end{theorem}
 
 Taking $\mathbf J=\varnothing$ gives
 $v_p(c_{\mathrm{fr}})\ge g_B-\sum_{s\ {\rm even}}\alpha_s$.
-For a term \rev{with} a factor $p^z$ with $z\ge N_{\mathbf J}$, the second bound
+For a term \rev{with} a factor $p^z$ with $z\ge \mathrm{cnt}_{\mathbf J}$, the second bound
 gives $v_p(p^z c_{\mathrm{fr}})\ge g_B$.
 
 \begin{proof}
@@ -161,7 +161,7 @@ valuation at least
 Legendre's formula gives $v_p(z!)\ge z/(p-1)-\operatorname{dig}_p(z)$
 for integers $z\ge0$.
 At $s$ the entries of $\boldsymbol\alpha$ sum to $\alpha_s$, and $\mathbf n$ has at most
-$N_-N_+$ entries there. Also $\prod_{s,l} i_{\mathrm{li}}(s,l)!$ divides $i_{\mathrm{li}}!$.
+$k_-k_+$ entries there. Also $\prod_{s,l} i_{\mathrm{li}}(s,l)!$ divides $i_{\mathrm{li}}!$.
 The available $\mathsf t$-degree gives $p^l\,i_{\mathrm{li}}(s,l)\le\alpha_s$, so at each
 top at most $\operatorname{dig}_p(\alpha_s)$ of these factorials are nontrivial and
 each loses at most $\operatorname{dig}_p(\alpha_s)$. The three factorials therefore
@@ -203,14 +203,14 @@ $\mathsf t$. \revp{The corresponding entries of $\boldsymbol\alpha$ bound their 
 Each remaining linear factor, from an even top with $\kappa\in\mathbf J$, acts on
 a column indexed by $\kappa$ at an odd position. A minor there absorbs at
 most $|\mathbf I\cap\mathbf J|$ such factors by multilinearity in those columns.
-Hence $i_{\mathrm{pu}}+\sum_{s\ {\rm even},l}i_{\mathrm{li}}(s,l)\le N_{\mathbf J}$.
+Hence $i_{\mathrm{pu}}+\sum_{s\ {\rm even},l}i_{\mathrm{li}}(s,l)\le \mathrm{cnt}_{\mathbf J}$.
 Substitution in \eqref{eq:inert-term-bound} gives the second bound.
 \end{proof}
 
 \subsection{Application to the chosen shift}
 
 Fix a lift $1\le j\le m$ and an auxiliary word $u$ at the shift $t_\circ$
-of \S\ref{sec:theta-chain}. Take $N_-=N_{j-1}$ and $N_+=N_j$.
+of \S\ref{sec:theta-chain}. Take $k_-=k_{j-1}$ and $k_+=k_j$.
 For a place $v$ of the maximal real subfield above $p$ split in $E$,
 choose a place $\mathfrak P$ above $v$ and an embedding $E_{\mathfrak P}\hookrightarrow
 W_p[1/p]$ inducing the fixed embedding on $K$. Write
@@ -223,7 +223,7 @@ At $s$ use the partition
    \lambda^{(j)}_{\tau_s}+w_j(\tau_s)\,(1,\ldots,1).
 \]
 Its last $t_r+1$ entries vanish by \eqref{eq:chain-weights}, so
-every column has height at most $N_-$. At a top,
+every column has height at most $k_-$. At a top,
 $\alpha_s=\lambda^{(j)}_{\tau_s}(1)-\lambda^{(j)}_{\tau_s}(2)
 =a_t-\lambda^{(0)}_{\tau_s}(2)$
 and $\mathrm{col}_s=\lambda^{(j)}_{\tau_s}(2)+w_j(\tau_s)$. Elsewhere
@@ -260,7 +260,7 @@ integral, so the rescaled formal parameters preserve integrality of $\Psi_v$.
 \begin{corollary}\label{cor:inert-chain-jets}
 Assume Hypothesis~\ref{hyp:inert-kernel-integrality}.
 For each split $v$ choose a minor product $P^{(v)}$ as above and a set
-$\mathbf J_v\subset[N_+]$. In the additive coordinates, every frame coefficient
+$\mathbf J_v\subset[k_+]$. In the additive coordinates, every frame coefficient
 $c_{\mathrm{fr}}$ of $\langle\prod_v P^{(v)},\Theta_{j,u,p}\rangle$ satisfies
 \[
  v_p(c_{\mathrm{fr}})\ge\sum_v\max\{g_{A,v},\,g_{B,v}-N_{\mathbf J_v}\}.
