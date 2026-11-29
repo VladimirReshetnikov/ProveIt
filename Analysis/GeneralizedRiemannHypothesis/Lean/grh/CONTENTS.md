@@ -11,7 +11,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **From a one-sided bound to the zeros**
 
 - `New/Reduction/Zeros/PrimeCutoff` (50): Signed cutoffs for the smoothed prime remainder
-- `New/Reduction/Zeros/PrimeError` (366): A weighted prime-counting error term and its poles at zeros of L-functions
+- `New/Reduction/Zeros/PrimeError` (361): A weighted prime-counting error term and its poles at zeros of L-functions
 - `New/Reduction/Zeros/Criterion` (53): The one-sided criterion for a zero-free half-plane
 - `New/Reduction/Zeros/PrimeNumberTheorem` (81): The prime number theorem for the remainders `R_q`
 
