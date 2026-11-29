@@ -1,0 +1,65 @@
+--- a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/CM/Integrality/IntegralSections.lean
++++ b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/CM/Integrality/IntegralSections.lean
+@@ -105,47 +105,26 @@
+     · refine ⟨0, .monomial k c, by simp, by grind [Polynomial.coeff_monomial], fun z hz ↦ ?_⟩
+       simp [C.monomialSection_eq _ z hz, mul_comm, mul_assoc]
+ 
+-lemma exists_translatedX_eq (c : ℂ) : ∃ z : ℂ, z + C.t ∉ C.Λ ∧ C.translatedX z = c := by
+-  let a : ℂ := c + C.weierstrassP C.t
+-  obtain ⟨b, hb⟩ : ∃ b : ℂ, b ^ 2 = 4 * a ^ 3 - C.g₂ * a - C.g₃ :=
+-    IsSepClosed.exists_pow_nat_eq _ 2
+-  obtain ⟨w, hw, hw_eq, -⟩ := C.exists_weierstrassP_eq_of_cubic a b hb
+-  exact ⟨w - C.t, by simpa using hw, by simp [translatedX, hw_eq, a]⟩
+-
+-/-- If an even function `f` is `θ ^ m (P₀(x) + y P₁(x))` off `t + Λ`, where `x = translatedX` and
+-`y = translatedY`, then `P₁ = 0`. -/
+-lemma eq_zero_of_even_of_eq_theta_pow_mul_eval {P₀ P₁ : Polynomial ℂ} (hf_even : f.Even)
+-    (h_eq : ∀ z : ℂ, z + C.t ∉ C.Λ → f z = C.θ z ^ m *
+-      (P₀.eval (C.translatedX z) + C.translatedY z * P₁.eval (C.translatedX z))) : P₁ = 0 := by
+-  -- As `θ` and `x` are even, the odd part `x' P₁(x) / 2` of the bracket vanishes.
+-  have h_odd (z : ℂ) (hz : z + C.t ∉ C.Λ) :
+-      deriv C.translatedX z * P₁.eval (C.translatedX z) = 0 := by
+-    have h_neg : f z = C.θ z ^ m * (P₀.eval (C.translatedX z) +
+-        C.translatedY (-z) * P₁.eval (C.translatedX z)) := by
+-      simpa only [hf_even z, theta_neg, translatedX_neg] using
+-        h_eq (-z) (by rwa [← theta_eq_zero_iff, theta_neg, theta_eq_zero_iff])
+-    refine mul_left_cancel₀ (pow_ne_zero m (mt C.theta_eq_zero_iff.1 hz)) ?_
+-    rw [← translatedY_sub_translatedY_neg]
+-    linear_combination h_neg - h_eq z hz
+-  -- Multiply by `x'`, whose square is `x Q(x)`; as `x` takes every value, `X Q P₁ = 0`.
+-  let Q : Polynomial ℂ := 4 * .X ^ 2 + .C (C.a₁ ^ 2) * .X + 4
+-  have hQ (c : ℂ) : Q.eval c = 4 * c ^ 2 + C.a₁ ^ 2 * c + 4 := by simp [Q]
+-  have hQ_ne : Q ≠ 0 := fun h ↦ by simpa [h] using hQ 0
+-  have h_prod : Polynomial.X * Q * P₁ = 0 := by
+-    refine Polynomial.funext fun c ↦ ?_
+-    obtain ⟨z, hz, rfl⟩ := C.exists_translatedX_eq c
+-    rw [Polynomial.eval_mul, Polynomial.eval_mul, Polynomial.eval_X, hQ, Polynomial.eval_zero,
+-      ← C.deriv_translatedX_sq hz, sq, mul_assoc, h_odd z hz, mul_zero]
+-  exact (mul_eq_zero_iff_left (mul_ne_zero Polynomial.X_ne_zero hQ_ne)).1 h_prod
+-
+ /-- An even section of degree `m` is `θ ^ m P(x)` off `t + Λ`, with `x = translatedX` and
+ `2 i ≤ m` for every term `x ^ i` of `P`. -/
+ lemma exists_eq_theta_pow_mul_eval_of_even (hf : f ∈ C.sections m) (hf_even : f.Even) :
+     ∃ P : Polynomial ℂ, (∀ i : ℕ, P.coeff i ≠ 0 → 2 * i ≤ m) ∧
+       ∀ z : ℂ, z + C.t ∉ C.Λ → f z = C.θ z ^ m * P.eval (C.translatedX z) := by
+-  obtain ⟨P₀, P₁, h_deg, -, h_eq⟩ := C.exists_eq_theta_pow_mul_eval hf
+-  obtain rfl : P₁ = 0 := C.eq_zero_of_even_of_eq_theta_pow_mul_eval hf_even h_eq
+-  exact ⟨P₀, h_deg, fun z hz ↦ by simpa using h_eq z hz⟩
++  obtain ⟨A, B, hA, hB, he⟩ := C.exists_eq_theta_pow_mul_eval hf
++  refine ⟨A - Polynomial.C (C.a₁/2) * (Polynomial.X * B), fun i hi ↦ ?_, fun z hz ↦ ?_⟩
++  · by_contra! hlt
++    have hAz : A.coeff i = 0 := by by_contra h; exact hlt.not_ge (hA i h)
++    cases i with
++    | zero => omega
++    | succ i =>
++      have hBz : B.coeff i = 0 := by by_contra h; have := hB i h; omega
++      simp [Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_X_mul, hAz, hBz] at hi
++  · have hn := he (-z) (by rwa [← theta_eq_zero_iff, theta_neg, theta_eq_zero_iff])
++    rw [hf_even z, theta_neg, translatedX_neg] at hn
++    have hy : C.translatedY z + C.translatedY (-z) = -C.a₁ * C.translatedX z := by
++      linear_combination -(C.translatedY_sub_translatedY_neg z) - C.deriv_translatedX z
++    simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
++    linear_combination (he z hz + hn + C.θ z ^ m * B.eval (C.translatedX z) * hy) / 2
+ 
+ lemma monomialDeg_sub_sub {i e : ℕ} (h_le : 2 * i + 3 * e ≤ m) :
+     monomialDeg (m - 2 * i - 3 * e, i, e) = m := by

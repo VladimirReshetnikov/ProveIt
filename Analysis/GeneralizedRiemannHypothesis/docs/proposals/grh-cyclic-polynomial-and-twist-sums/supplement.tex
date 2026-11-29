@@ -1,0 +1,67 @@
+\section{An independent shortening of the quadratic-twist estimate}
+\label{sec:fejer}
+The proof needs an auxiliary prime whose quadratic twists have no zero in a fixed rectangle. The current analytic argument detects bad primes using theta integrals. Its mean-square estimate is the one place where it bounds incomplete Jacobi sums by the P\'olya--Vinogradov inequality. We can instead average over a larger finite set whose distribution modulo every relevant period is exactly uniform. Positivity lets us pass back to the original interval. The result also supplies the short-block estimate used in two earlier proposals.
+
+\subsection{One finite weight for all the periods}
+Let $I$ consist of $X\ge1$ consecutive integers, with left endpoint $a$. Let $D_0\ge1$ and $H=\max(X,D_0)$ be integers. Take $M$ to be any common multiple of $1,\ldots,D_0$, let $B=16HM$, and write $e_B(z)=\exp(2\pi iz/B)$. Define on $\mathbb Z/B\mathbb Z$
+\[
+ \mu(v)=\frac{1}{BM}\left|\sum_{p=0}^{M-1}e_B(p(v-a))\right|^2 .
+\]
+Two properties suffice.
+\begin{enumerate}
+\item For $v\in I$ each phase has argument in $[0,\pi/8]$ using the indicated representatives. Its real part is at least $1/2$, so $\mu(v)\ge M/(4B)=1/(64H)$.
+\item For every $D\le D_0$ and residue $b\bmod D$ one has
+\[
+                  \sum_{v\equiv b\bmod D}\mu(v)=1/D.
+\]
+Indeed, write $v=b+Dt$ with $t$ modulo $N=B/D$. Expanding the square gives the inner sum $\sum_{t\bmod N}e_N((p-q)t)$. Since $N\ge M$, this equals $N$ on the diagonal $p=q$ and zero elsewhere. The surviving $M$ terms give $NM/(BM)=1/D$. The case $D=1$ normalizes the probability.
+\end{enumerate}
+Consequently, $\sum_{v\in I} F(v)\le64H\sum_{v\bmod B}\mu(v) F(v)$ for any nonnegative function on the cyclic group, and the $\mu$-average of any $D$-periodic function with $D\le D_0$ equals its complete-period average. The size of the common multiple affects neither constant. It is a proof device.
+
+\subsection{The finite Jacobi estimate}
+Write $n^\circ$ for the odd part of a positive integer. For $J\subseteq[K,2K)$ with integral $K\ge1$, coefficients $|a_n|\le A$, and any interval $I$ as above, set
+\[
+ S_v=\sum_{n\in J} a_n\left(\frac{-v}{n^\circ}\right).
+\]
+We claim
+\begin{equation}
+ \left(\sum_{v\in I}|S_v|^2\right)^{1/2}
+ \ll A\,(\sqrt X+K)\sqrt{K\log(2K)} . \tag{F}\label{eq:fejerjac}
+\end{equation}
+Take $D_0=4K^2$. The function $S_v$ is well-defined on $\mathbb Z/B\mathbb Z$ since each constituent period divides $B$. Majorize its squared norm on $I$ first. Then the $(n,m)$ term of the expansion contains the exact complete-period mean of $(-v/D)$ at $D=(nm)^\circ\le D_0$. An odd nonsquare $D$ defines a nonprincipal Jacobi character. Multiplication of residues by a unit where the character is $-1$ negates the complete sum, so its mean vanishes. This applies to imprimitive characters too. For square $D$, the absolute value of the mean is at most one, including $D=1$.
+
+Write $t(n)$ for the odd squarefree part obtained by retaining the odd primes of odd valuation. The surviving pairs satisfy $t(n)=t(m)$. For fixed $t$, each positive $n$ in that class is $t h^2$ or $2t h^2$. Thus there are at most $2\sqrt{2K/t}$ possible $n<2K$, and the total number of pairs is at most
+\[
+ 8K\sum_{t\le2K}t^{-1}\le 8K(1+\log(2K)).
+\]
+Multiplying by $64H A^2$ and taking square roots proves \eqref{eq:fejerjac}. The square and twice-a-square alternatives account for the repository's removal of the $2$-part. A common progression constraint on the original discriminants only restricts the initial sum of nonnegative squares.
+
+\subsection{Recovering the existing theta theorem with the same exponents}
+Fix $\delta>0$ and $j\in\{0,1\}$. Write $w_j(z)=z^j e^{-\pi z^2}$,
+$T>0$, $u\ge1/T$, and
+\[
+ \theta_v(u)=\sqrt u\sum_{n\ge1}\alpha_n
+                     \left(\frac{-v}{n^\circ}\right) w_j(nu),\qquad |\alpha_n|\le1 .
+\]
+If $T<1$ the target interval is empty. Otherwise let $I=[1,\lfloor T^2\rfloor]$. Choose $b>3/2+\delta$. On a dyadic block $K=2^h$, $K\le n<2K$, the coefficient size is bounded by $C_b\min(1,(Ku)^{-b})$. For every $0<s<b$ one has
+\[
+ \sum_{h\ge0}(2^h)^s\min(1,(2^hu)^{-b})\ll_{s,b} u^{-s}.
+\]
+Split at $2^h u=1$. On the left, the terms increase geometrically; on the right they decrease geometrically. This bound includes $u>1$, when the left sum is empty. Taking $\log(2K)^{1/2}\ll_\delta K^\delta$ in \eqref{eq:fejerjac}, and summing block norms by the triangle inequality in $\ell^2(I)$, yields
+\[
+ \|\theta(u)\|_2
+ \ll_{j,\delta} \sqrt u\big(T u^{-(1/2+\delta)}
+                                +u^{-(3/2+\delta)}\big)
+ \ll_{j,\delta} T u^{-\delta}.
+\]
+The convergent sum of block norms justifies passing to the infinite series. Squaring recovers exactly the interface of \texttt{sum\_sq\_thetaSeries\_jacobiSym\_le}. Cauchy--Schwarz gives $\sum_{v\in I}|\theta_v(u)|\ll T^2 u^{-\delta}$. Integrating against $du/u$ from $1/T$ to infinity costs $T^\delta/\delta$, giving the required $O_{j,\delta}(T^{2+\delta})$ estimate for the next theorem. The same bound applies with $\alpha_n$ multiplied by the M\"obius function. This is the exact arithmetic input to the existing zero detector.
+
+\subsection{Increment over the earlier selectors and source boundaries}
+Two historical proposals have especially close interfaces. Section 3 of \href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/docs/proposals/shorter-theta-lift-proof/shorter_theta_proof.tex\#L75-L96}{\emph{Shorter theta-lift proof}} proves its short interval estimate (S) by P\'olya--Vinogradov, then completes long sums by Poisson summation. The insert \href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/docs/proposals/proof_simplifications/fourier.tex\#L3-L13}{\emph{Selecting the twist by elementary Fourier completion}} makes the same arithmetic estimate at (C1), before completing the character sum over its summation index. Our change concerns the distribution of the discriminant in their short mean square. For their odd-denominator convention, extend the numerator $w=nm$ character by zero on even denominators. Quadratic reciprocity gives it a period at most $8w$, with complete-period mean zero for nonsquare $w$, as shown in those reports. Taking $D_0=32K^2$ in the same calculation gives (S) on $[K,2K)$; splitting $[K,4K]$ into a bounded number of blocks covers its stated range. For (C1) one may take $D_0=8V^2$ on $[1,V]$ directly. Its surviving square-pair count is $O(V\log(2V))$. All later completion steps can use this estimate. On a route taking the full quadratic large sieve as an external theorem, (F) instead gives a self-contained proof for these bounded-coefficient short blocks. The separate prime-windows proposal concerns primes in logarithmic intervals. The quadratic-descent proposal concerns matrix square roots over coefficient rings.
+
+At the inspected source, \texttt{Lib/Analytic/PolyaVinogradov.lean} lines 43--205 contain the incomplete-sum estimates and their supporting lemmas. Preserve the primitive Gauss-sum norm at line 29 because \texttt{DirichletTheta.lean} calls it at line 412. In \texttt{Lib/Analytic/QuadraticTwist.lean} lines 358--575 the candidates are the incomplete Jacobi bounds, the infinite square-pair majorants, and the expanded Gaussian second moment. Keep the odd-nonsquare nonprincipality lemma at line 324. Keep or reuse the Gaussian decay lemma at line 389. The two windows contain 381 physical lines in total, including statements, comments, and reusable lemmas. A net Lean line saving requires a compiled implementation of the block estimate and dyadic adapter. With (S) or (C1) already implemented, count only the arithmetic estimate replaced inside that proof.
+
+The companion \texttt{FejerFiber.lean} checks the actual unnormalized mass $NM$ on each residue fibre $b+Dt$ for $B=DN$, $M\le N$, and proves $M^2/4$ as a lower bound on the interval whenever $6M(v-a)\le B$ for $v\ge a$. The Jacobi application, the dyadic passage and the upstream GRH build remain outside that check. The companion \texttt{check\_fejer.py} checks residue masses and the interval lower bound on small cyclic groups, verifies the square-pair criterion over the indicated sample, and tests the finite bound.
+
+\paragraph{Source links.}
+The current implementation contains the \href{\rooturl/Lean/grh/src/Lib/Analytic/QuadraticTwist.lean\#L536}{theta second moment}, the \href{\rooturl/Lean/grh/src/Lib/Analytic/PolyaVinogradov.lean\#L182}{incomplete character-sum bound}, and the \href{\rooturl/Lean/grh/src/Lib/Analytic/DirichletTheta.lean\#L412}{separate Gauss-sum use}. The two historical selectors are identified in the \href{\rooturl/docs/proposals/grh_simplification_proposal_2e2be247/grh_simplification_report/audit/proposal_exclusions.md}{repository's exclusions index}. The finite Fej\'er kernel is classical. The proposed contribution is its use on the discriminant variable at this specific estimate.
