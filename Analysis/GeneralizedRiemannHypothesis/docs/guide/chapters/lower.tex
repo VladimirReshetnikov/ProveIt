@@ -70,10 +70,12 @@ The comparisons use a height for a family $(v_\iota)$, indexed by the pairs $\io
 \]
 for every complex field automorphism $\sigma$ and every sufficiently large cutoff $M$. The local exponents $e_\ell$ may have either sign, which is why the sum is taken over all primes below a large cutoff and not over an arbitrary finite set: a negative exponent from a gain is available only when its prime is included. Different primes may use different twists. A negative bound is meaningful. For instance take $v_\iota=2$ at $\ell=2$ and $v_\iota=1$ elsewhere. Then $B=1/2$ and all $e_\ell=0$ give $A=-\log2$. For the constant family $1$ the product formula forces $A\ge0$. The multipliers multiply, so upper bounds on family heights add.\footnote{\srcline{New/Reduction/Lattices/Heights}{41}{Family height}.}
 
-For a regular family $\eta=\xi_\iota^j$ there are local allowances $\beta_\ell$ with every finite subsum at most
+The twists come from a \emph{regular} family $(\xi_\iota)$, one twist for each pair $\iota$, and $\eta=\xi_\iota^j$ at the stage $j\le m$. Regularity consists of three conditions. First, the conductor of $\xi_\iota$ is prime to the prime $\ell$ of $\iota$. Second, for every ramified pair, every stage $j$ and either sign, the inverse ratios of Hecke values at $\xi_\iota^{\pm j}$ form a family of height at most $x_1$. The pairs are introduced below. Third, for every stage $j$ there are local allowances $\beta_\ell$, which may depend on $j$, with every finite subsum at most
 \[
-                        B_{\rm den}=\frac{fa(\log b)^3}{mk}.
+                        B_{\rm den}=\frac{fa(\log b)^3}{mk},
 \]
+such that two quantities at $\eta$ are bounded at $\iota$ in terms of $\beta_\ell$: the denominator of the projection $P$, in the sense of the next sentence, and for each main pair the projected pairing of two test forms, which is at most $e^{\beta_\ell}$. The same allowance serves both, so the budget $B_{\rm den}$ is spent once for each stage. A regular family is constructed in Section~\ref{sec:regular-family}.\footnote{\srcline{New/Determinant/Twist/FitTwists}{229}{Regular families}.}
+
 A linear operator $\Lambda$ clears $P$ on integral forms orthogonal to false lifts, with $|\iota(\det\Lambda)|_\ell\ge e^{-d_T r\beta_\ell}$. Thus $\Lambda PU_\eta|_Z$ preserves the integral gauge. Its determinant has $\ell$-adic norm at most one, as is seen by taking eigenvectors scaled to unit gauge. It follows that $|\iota(\Delta_\eta)|_\ell\le e^{d_T r\beta_\ell}$. Meanwhile every conjugate of $\Delta_1$ is bounded by $\exp(3d_Tfmb(\log b)^2)$. Taking $B=\Delta_1$ in the height definition controls the first factor in \eqref{eq:compression-ratio-new}.\footnote{\srcline{New/OneLift/LiftVolumeHeight}{526}{Compression determinant bound}.}
 
 For the second factor, each of the three exchanges contributes values at consecutive positive integers. Their upper endpoints are $(7m+k)/2$, $m$, and $m/2$. In the first list the last $k/2$ values form the main pairs. The remaining $5m$ entries carry a coarser height estimate $x_1$ for their inverse ratios. For a pair $p=(\nu,z)$ let $r_p(\eta)$ be the absolute twisted partial Hecke value divided by its untwisted counterpart, with the local factors omitted as prescribed. Up to a power of the conductor, $\rho_\eta$ is the \emph{square} of the product of these ratios, with $\eta$ or $\eta^{-1}$ as appropriate. A rational power of the conductor costs zero at $\ell$ because the chosen conductor is prime to $\ell$.
@@ -158,7 +160,7 @@ Their respective height bounds are $B_{\rm den}$ minus the archimedean cost, $B_
              \le d_T\left(\frac{L}{m}-kD_{\rm ord}\right).
 \]
 
-\subsection{Clearing a projection at all stages of one twist}
+\subsection{Clearing a projection at all stages of one twist}\label{sec:regular-family}
 The obstruction to integrality is visible in rank two. Let $M=\mathbb Z_\ell^2$, with its standard inner product, and project onto the line of $(1,a)$. The projection sends $(1,0)$ to $(1,a)/(1+a^2)$. If $\ell\mid1+a^2$ it misses the integral lattice on the line. The spectral gap is nonzero over the coefficient field, yet at this prime the lines approach one another arithmetically.
 
 \emph{JustRH}, Section 17, translates this into an exact invariant. Over a splitting discrete valuation ring $O$ take a lattice $M$, the desired eigenspace $V_G$, and its complementary spectral space $V_B$. The defect is the length of $Q=\pi_G M/(M\cap V_G)$. Suppose an integral endomorphism $P$ has kernel $V_G$ and image $V_B$ over the fraction field. Set $d_B=\dim V_B$ and let $I_{d_B}(P)$ be the ideal of its $d_B$-rowed minors. Then
