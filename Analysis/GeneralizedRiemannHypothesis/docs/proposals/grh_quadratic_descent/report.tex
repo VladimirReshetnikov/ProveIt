@@ -1,0 +1,244 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.88in,top=0.8in,bottom=0.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tabularx,xcolor,fancyhdr,enumitem}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{163744}
+\definecolor{teal}{HTML}{17655F}
+\definecolor{pale}{HTML}{EAF3F1}
+\newcommand{\code}[1]{{\small\texttt{\detokenize{#1}}}}
+\newcommand{\src}[3]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/666230aaf3f280e9ad5ecb6e81fb88de834e47b3/Analysis/GeneralizedRiemannHypothesis/#1\#L#2}{#3}}
+\newcommand{\unitfile}{Lean/grh/src/Lib/GaloisRep/Hilbert90/UnitaryGroups.lean}
+\newcommand{\tamefile}{Lean/grh/src/Lib/GaloisRep/Hilbert90/TameActions.lean}
+\newcommand{\matchfile}{Lean/grh/src/Lib/GaloisRep/BaseChange/CongruenceLevelMatching.lean}
+\newcommand{\normof}{\operatorname{N}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\GL}{\mathrm{GL}}
+\pagestyle{fancy}\fancyhf{}\setlength{\headheight}{15pt}
+\lhead{\small\sffamily\color{teal}DIRICHLET GRH}\rhead{\small\sffamily\color{ink}Arithmetic descent}
+\cfoot{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 0.35pt}
+\setlist{nosep,leftmargin=1.4em}
+\newcommand{\hd}[1]{\section*{\color{ink}#1}}
+\newcommand{\smallhd}[1]{\par\medskip{\large\bfseries\color{teal}#1}\par}
+\newcommand{\callout}[1]{\par\smallskip\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\smallskip #1\smallskip}}\par}
+\hypersetup{pdftitle={A quadratic equation for the unitary descent step in Dirichlet GRH},pdfauthor={ChatGPT}}
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\small\bfseries\color{teal}PROOF SIMPLIFICATION\quad /\quad NOVEMBER 28, 2026}\par\vspace{6pt}
+{\raggedright\fontsize{28}{31}\selectfont\bfseries\color{ink} A quadratic equation for the unitary descent step in Dirichlet GRH\par}
+\vspace{8pt}
+The arithmetic base-change argument needs one polynomial correction that works at every matrix root of a given characteristic polynomial, including matrices of different sizes. The current construction expresses the adjoint of a normalized root $t$ as $-t/(1+mt)$. It builds an involution on the characteristic-polynomial quotient, proves that the fraction defines an endomorphism there, and tracks its interaction with a second action on coefficients.
+
+\callout{\textbf{Proposal.} Introduce the self-adjoint coordinate $s=t^2/(1+mt)$. Then $t$ and its adjoint are the two roots of
+\[
+                  Z^2-msZ-s=0.
+\]
+Conjugation exchanges the roots by $t\mapsto ms-t$. A relative Hilbert 90 theorem already in the repository supplies the required unit on this quadratic algebra. One specialization gives a common correction at all the original roots.}
+
+The change has an arithmetic consequence. The polynomial used to construct the correction can be any monic polynomial coprime to $1+mX$. By multiplying the coefficient orbits of a finite family, one obtains a \emph{single} correction for the entire family. In particular, choosing the correction for a congruence class no longer requires proving that its characteristic polynomial is fixed by the coefficient action.
+
+\smallhd{Where it enters the proof}
+The guide organizes the main comparison into short forms (A), enough independent forms (B), and a lower bound on their determinant (C). Hadamard's inequality and a bound on the integral index give the upper estimate. The lower estimate uses norms of theta lifts with auxiliary twists and arithmetic control of the denominators. Matching at congruence level enters the base-change and Galois-representation input on this lower-bound route. After the main terms cancel, a one-sided prime-remainder estimate excludes zeros to the right of $1/2$. The functional equation gives the critical-line formulations. \src{docs/guide/chapters/overview.tex}{1}{Guide}; \src{Lean/grh/src/New/Reduction/MainInequality.lean}{85}{main inequality}; \src{Lean/grh/src/New/Reduction/OneSidedBound.lean}{230}{half-plane theorem}.
+
+\textbf{Scope.} This is a local simplification of that proof. Six declarations in the current twisted-root construction occupy 209 physical lines. The proposal replaces the mathematical construction and strengthens its statement. The archive contains kernel-checked components and finite-ring tests. A complete project build with a replacement installed, and the resulting net line count, are outstanding.
+
+\newpage
+\hd{1. The precise replacement}
+Let $O$ be a commutative profinite ring in the sense used in the source. Let $a\mapsto\bar a$ be an involution and $\tau$ a ring endomorphism commuting with it. Assume $\tau$ is tame at level zero with period $p>0$. Put $D=O^\tau$. Fix $c,m\in D$ with $c-\bar c$ a unit and $\bar m=m$. The first unit condition also holds in $D$, since the inverse of a fixed unit is fixed. The coefficient ring acts centrally in every target algebra.
+
+For a monic $q\in D[X]$, put $A_0=D[X]/(q)$, $x=X\bmod q$, and assume $u=1+mx$ is invertible. Fix $k=0$ or $1$. There exist $y\in D[X]$ and $z,z'\in O[X]$ with the following properties, simultaneously for every compatible associative star-$O$-algebra $H$ and every $B\in H$ with $q(B)=0$. Write $U_B=1+mB$ and
+\[
+ G_B=\begin{cases}1+mB y(B),&k=0,\\1+m y(B),&k=1.\end{cases}
+\]
+\begin{enumerate}
+\item The polynomial $y$ itself has $\tau$-fixed coefficients.
+\item If $\tau$ is tame at level $m$, the two elements $1+m z(B)$ and $1+m z'(B)$ are inverse to one another.
+\item Under the same level hypothesis,
+\[
+            \left(\prod_{i=0}^{p-1}\tau^i(1+m z)\right)(B)=G_B .
+\]
+Here $\tau$ acts on coefficients. This notation requires no action of $\tau$ on $H$.
+\item At roots satisfying the indicated adjoint relation, one has
+\[
+\begin{array}{c@{\qquad}l@{\quad\Longrightarrow\quad}l}
+ k=0 & B^*=B &G_B U_B G_B^*=1,\\
+ k=1 & B^*U_B=-B &U_B G_B^*=G_B .
+\end{array}
+\]
+\end{enumerate}
+These are the four fields of the source's root certificate, with the first strengthened to coefficientwise invariance. The inverse and norm conditions apply even at roots that fail the adjoint relation. The choices of $y,z,z'$ precede the choices of $H,B$. \src{\unitfile}{249}{Formal certificate}; \src{\unitfile}{270}{current existence theorem}.
+
+\smallhd{The source input implies the new hypotheses}
+The source takes $Q=\operatorname{charpoly}(Y)$ over $O$, assumes $Q^\tau=Q$ and $I+mY$ invertible, and imposes an adjoint identity on $Y$. The criterion \code{isUnit_aeval_iff_isCoprime} gives $(Q,1+mX)=1$ over $O$. Monicity gives unique representatives of degree less than $\deg Q$ in $O[X]/Q$. The inverse of $1+mx$ is $\tau$-fixed. Uniqueness of its representative makes its coefficients fixed, so it comes from $A_0$. Reduction by a monic polynomial also makes $A_0\to O[X]/Q$ injective. The new input follows before using the adjoint of $Y$. For $q=1$ the quotient is the zero ring and the conclusion at its roots is immediate. \src{Lean/grh/src/Lib/General/LinearAlgebra/MatrixPolynomials.lean}{177}{Matrix unit criterion}.
+
+\newpage
+\hd{2. The unitary branch}
+First work in $A_0$ and define $s_0=x^2u^{-1}$. This element is integral over $D$ because $A_0$ is finite free. Choose a monic annihilator $P_0(S)$ and set $P=P_0\overline{P_0}$. Thus $P$ is monic, $P(s_0)=0$, and its coefficients are invariant under the bar. For the size bound choose the characteristic polynomial of multiplication by $s_0$ as $P_0$.
+
+Introduce two finite free algebras
+\[
+       F=D[S]/P(S),\qquad C=F[t]/(t^2-mSt-S).
+\]
+Coefficient conjugation fixes $S$ in $F$. Extend it to $C$ by $\rho(t)=mS-t$. The substitution preserves the defining equation because
+\[
+      (mS-t)^2-mS(mS-t)-S=t^2-mSt-S .
+\]
+It squares to the identity on coefficients and on $t$. In $C$ the sum of the two roots is $mS$ and their product is $-S$. Consequently the element $U=1+mt$ satisfies
+\[
+                 U\rho(U)=1+m(mS)+m^2(-S)=1.             \tag{1}
+\]
+This calculation proves both that $U$ is invertible and that its norm is one. All identities have integral coefficients.
+
+\smallhd{Use the existing relative descent theorem}
+The source proves that $D=O^\tau$ is profinite and that profiniteness passes along an additive isomorphism with a finite power of a profinite ring. The monic bases for $F$ and $C$ therefore give profiniteness of $C$. The element $c-\rho(c)$ is a unit there. Since $\rho^2=1$ and $\rho(m)=m$, the source's tameness criterion applies at $m$. Now (1) and $U\equiv 1\pmod m$ give
+\[
+            g\in C^\times,\qquad g=1+mh,\qquad U\rho(g)=g .       \tag{2}
+\]
+This is relative Hilbert 90 for a unit in a commutative ring. It is an input already proved at the pinned revision. \src{\tamefile}{127}{Order-two criterion}; \src{\tamefile}{194}{finite powers}; \src{\tamefile}{215}{fixed ring}; \src{\tamefile}{612}{relative Hilbert 90}.
+
+\smallhd{Push one solution to all roots}
+There is a surjection $\pi:C\to A_0$ given by $S\mapsto s_0$, $t\mapsto x$. Indeed, $P(s_0)=0$ and $x^2=s_0(1+mx)$. Its image contains $D$ and $x$. Choose $y\in D[X]$ representing $\pi(h)$. Then $1+my(x)=\pi(g)$ is a unit in $A_0$ and hence in $A=O[X]/q$. For an arbitrary root of $q$ one can already evaluate this same $y$. The next page identifies the adjoint when the root has the required property.
+
+If $n=\deg q>0$, $F$ can have rank at most $2n$ and $C$ at most $4n$ over $D$. These are bounds on a proof auxiliary. Choosing an arbitrary monic annihilator without a degree bound also proves existence.
+
+\newpage
+\hd{3. Specialization and the other branch}
+For a root $B$ with $B^* U_B=-B$, the inverse of $U_B$ is a polynomial in $B$. Thus $B$, $U_B$ and its inverse commute. Right multiplication by $U_B^{-1}$ gives
+\[
+ B^*=-BU_B^{-1},\qquad
+ S_B=B^2 U_B^{-1}=-BB^*,\qquad S_B^*=S_B .
+\]
+Also
+\[
+              m S_B-B=B(mB-U_B)U_B^{-1}=-BU_B^{-1}=B^*.    \tag{3}
+\]
+The composite $C\to A_0\to A\to H$ sends the coefficients to their given images, $S$ to $S_B$ and $t$ to $B$. Equations (3) show it respects conjugation on generators. To extend to products in a noncommutative target, use that the image of the commutative algebra $C$ is commutative. Thus evaluating (2) gives $U_B G_B^*=G_B$. No map from $F$ into the \emph{center} of $H$ is needed.
+
+The normalized root condition matters when $m$ is a zero divisor. For example, take $O=(\Z/8)^2$ with the swap involution, $c=(1,0)$, $m=(4,4)$, $\tau=\id$, and $B=(1,1)$. Then $U_B=(5,5)$ has norm one, whereas $B^*U_B=(5,5)\ne(7,7)=-B$. The source asks for the stronger normalized equation. The construction uses it exactly once in the first equality above.
+
+\smallhd{Hermitian roots}
+For $k=0$ use $C_0=D[t]/(q\bar q)$ with conjugation on coefficients fixing $t$. Since $1+mX$ is coprime to $q$ and to $\bar q$, its class $U=1+mt$ is invertible in $C_0$. It is fixed under conjugation and equals $1$ modulo $mt$. The order-two action is tame at the fixed level $mt$ by the same criterion. Apply the repository's relative norm theorem. It produces a unit $v$ with $v\bar v=U$ and $v^{-1}\equiv1\pmod {mt}$. Put $g=v^{-1}=1+mt h$. Then $gU\bar g=1$. Reducing $h$ modulo $q$ gives a polynomial $y$ over $D$. At a root $B^*=B$, evaluating the identity gives $G_B U_B G_B^*=1$. If $q$ is already fixed by conjugation one can work with $D[t]/q$ directly. \src{\tamefile}{695}{Relative norm theorem}.
+
+\smallhd{Recover the polynomial norm and its inverse}
+In either branch let $G=1+m x^{1-k}y(x)$ in $A$. It is a $\tau$-fixed unit congruent to one modulo $m$. Extend $\tau$ to $A$ by acting on coefficients. Its period divides $p$, and tameness at $m$ descends along $O\to A$ by the source's semiconjugacy lemma. The norm theorem now gives a unit $v\in A$ with $\prod_{i<p}\tau^i v=G$ and $v,v^{-1}\equiv1\pmod m$. Lift the two cofactors of $m$ to polynomials $z,z'$. The inverse and norm equalities hold in $A$ and therefore at \emph{every} root. If tameness at $m$ is absent, take $z=z'=0$ for the two conditional clauses. This finishes the theorem of page 2. \src{\unitfile}{87}{Tameness on the quotient}; \src{\unitfile}{304}{source norm step}.
+
+\newpage
+\hd{4. A common correction for a finite family}
+Take monic $q_1,\ldots,q_r\in O[X]$ such that each is coprime to $1+mX$. Their coefficients can move under $\tau$. Set
+\[
+                 Q=\prod_{j=1}^{r}\prod_{i=0}^{p-1}\tau^i(q_j).
+                                                               \tag{4}
+\]
+The action of $\tau$ cyclically permutes each inner product. Hence $Q$ is monic over $D$ and divisible by each $q_j$. Applying $\tau^i$ to a B\'ezout identity shows that every factor is coprime to $1+mX$. Multiplicativity of coprimality makes $1+mX$ a unit modulo $Q$ over $O$. It descends to the fixed-coefficient quotient by monic normal forms as on page 2. Apply the construction just once to $Q$.
+
+This proves more than separate existence for each member of the list. The same $y,z,z'$ work for every $Q$-root in every compatible algebra, including a matrix with different invariant summands coming from different factors. Repeated factors and common roots cause no difficulty. The argument uses divisibility and retains the multiplicities of the input polynomials. If some input is already $\tau$-fixed, one copy suffices for that orbit. The unsimplified bound from (4) is $4p\sum_j\deg q_j$ for the unitary auxiliary algebra.
+
+\smallhd{Effect on the current matching proof}
+At \src{\matchfile}{136}{the normalized-matrix lemma}, the program starts with matrices satisfying $Y\mapsto v(g-I)$ over an extension ring and $I+mY$ invertible. It establishes both $Y^*(I+mY)=-Y$ and $\tau(\operatorname{charpoly}Y)=\operatorname{charpoly}Y$. The new theorem takes $q_1=\operatorname{charpoly}Y$ in (4). Neither verification is needed to construct the correction. The existing characteristic-polynomial transfer lemma shows that if $B$ is a root of $\operatorname{charpoly}g$, then $v(B-I)$ is a root of $q_1$. The adjoint condition is checked when the matching identity is applied at that target. \src{\matchfile}{89}{Root transfer}; \src{\matchfile}{153}{current construction}; \src{\matchfile}{240}{its consumer}.
+
+For the first lemma at line 136, the extension-ring action $\sigma$, its compatibility with the coefficient map, integral closedness, and the scalar assumptions used to transport the adjoint of the input matrix cease to be inputs to the root construction. The relationship $Y\mapsto v(g-I)$ and unitness of $I+mY$ are still used. One level higher, the fixed-characteristic-polynomial hypothesis at line 231 enters through that construction and can also be dropped. Integral closedness there still proves a determinant is integral. Equivariance there still identifies the twisted norm after substitution. Taking (4) over finitely many $Y_j$ gives a common polynomial for all the corresponding local matching problems, with the same level data. \src{\matchfile}{181}{Determinants}; \src{\matchfile}{212}{norm-root and membership theorem}.
+
+This generalization concerns choice of the local polynomial. The final matching-pair interface still has its own stable-characteristic-polynomial quantifier, and the theorem also proves cocycle splitting using unitary frames. Its other arguments continue to have mathematical content. \src{\matchfile}{294}{Matching-pair theorem}.
+
+\newpage
+\hd{5. A calculation in characteristic two}
+Let $K=\F_4=\F_2[\omega]/(\omega^2+\omega+1)$, with $\bar a=a^2$. In the nonreduced ring $A_0=K[x]/((x+\omega)^2)$ take $m=1$. Thus $x^2=\omega^2$. One can take
+\[
+                      g=1+\omega x,\qquad
+                      g^{-1}=\omega+\omega^2 x .
+\]
+Direct multiplication gives $gg^{-1}=1$. At adjoint-compatible matrix roots the same $g(B)$ satisfies $(1+B)g(B)^*=g(B)$. The finite test enumerates all sixteen $2\times2$ matrix roots of $(X+\omega)^2$ over $K$. Four satisfy $B^*(1+B)=-B$, three of them nonscalar. The test checks invertibility also at the other twelve. It verifies multiplication for both the involution and the specialization map on all $256^2$ ordered pairs in the example cover.
+
+For a moving family, take $O=K\times K$, with $\tau$ interchanging coordinates and bar acting componentwise. Use the pair of polynomials whose components are $(X+\omega)^2$ and $(X+\omega^2)^2$. Their two-term orbit product has equal components
+\[
+                Q=X^4+X^2+1 .
+\]
+The common unit correction in each fixed component is $G=1+X+X^3$. Reduction at the first factor gives $1+\omega X$, and at the second it gives $1+\omega^2X$. Thus the same polynomial handles both Jordan spectra and their mixtures. The script also constructs $1+mz$ and $1+mz'$ with swapped-coefficient norm $G$, and tests the Hermitian branch separately. Of the 52 matrix roots of the product, 20 satisfy neither individual factor. Two of those 20 satisfy the adjoint condition and the computed correction works at both. Chinese remaindering is a convenient way of computing this particular small example. Formula (4) establishes existence for the general case even when the factors are not relatively prime.
+
+\smallhd{What the independent computations test}
+The file \code{checks/check_quadratic_cover.py} uses only the Python standard library and enumerates the finite rings directly. Alongside the characteristic-two example it evaluates $2\times2$ matrices over $\Z/n$ for $n=2,4,6,8,9$ at seven choices of $(n,m)$. It checks the unitary quadratic identities in all 12,279 cases with $I+mB$ invertible. It records a further 1,498 cases where that hypothesis fails. The inputs include $m=0$ and nonzero zero divisors. The Hermitian checks, the swapped coefficient norm and the counts for the moving family are recorded separately in \code{checks/finite_checks.json}.
+
+\smallhd{A cost of the generalization}
+Replacing a degree-$n$ polynomial by an orbit product can multiply its degree by $p$. For a single already stable input, keep its original polynomial. The quadratic method trades additional finite-free rank for a uniform equation and weaker hypotheses. Dimension is a cost for an explicit polynomial algorithm. In this use the witnesses are existential and the downstream bound concerns determinants and congruence levels, so the construction only needs finite rank. The original congruence $g\equiv1\pmod m$ is preserved.
+
+\newpage
+\hd{6. What is gained by weakening the input?}
+The stronger theorem accepts a monic polynomial when no matrix with that characteristic polynomial could satisfy the unitary input relation. The following example keeps the adjoint clause nonvacuous.
+
+Take $O=\F_{25}$, $\bar a=a^5$, $\tau=\id$, $p=1$, $m=1$, and
+\[
+                 q=(X-1)(X-3).
+\]
+The two values of $1+X$ at the roots are $2$ and $4$, both units. If $Y$ were a matrix with characteristic polynomial $q$ and $Y^*(I+Y)=-Y$, then $I+Y$ would be unitary. But
+\[
+        \det(I+Y)=(1+1)(1+3)=3\quad\text{in }\F_5,
+        \qquad \overline{3}\,3=4\ne1.
+\]
+Thus no such $Y$ has this characteristic polynomial. At $B=3$ the normalized adjoint relation does hold, since $3\cdot4=-3$ in $\F_5$. A valid correction there is any nonzero trace-zero element $h$ of $\F_{25}$, with $4\bar h=h$. At $B=1$ the root still requires an invertible correction. The single polynomial $G=1+(h-1)(X-1)/2$ gives $G(1)=1$ and $G(3)=h$. Since $m=1$ we can take $y=G-1$. The archive checks both values. The general theorem also supplies the all-matrix and inverse clauses.
+
+\smallhd{An implementation possible before the full port}
+For matrices that already satisfy the original adjoint hypothesis, the finite-family improvement has a second short proof. Given the normalized matrices $Y_j$, form the block diagonal matrix
+\[
+               \widetilde Y=\bigoplus_{j=1}^r
+                       \bigoplus_{i=0}^{p-1}\tau^i Y_j .
+\]
+Its characteristic polynomial is precisely the product (4) with $q_j=\operatorname{charpoly}Y_j$. The blockwise invertibility of $I+m\widetilde Y$ follows from that of $I+mY_j$. Since $\tau$ preserves $m$ and commutes with the adjoint, the same normalized adjoint equation holds blockwise, and the characteristic polynomial is fixed. The existing matrix theorem now yields one correction simultaneously for every root of the product.
+
+This gives two implementation choices with different payoffs. The block diagonal construction immediately removes the need to transport fixedness of individual characteristic polynomials at the matching caller; it still uses the current twisted-root implementation and needs compatible input matrices. The quadratic construction also simplifies that implementation and admits the polynomial of the $\F_{25}$ example directly. Neither argument requires removing the stable-class condition from the public definition of a matching pair.
+
+\smallhd{The limit of the simplification}
+The separate global-root theorem corrects an adelic norm root by a rational multiplier and imposes an idele-character condition. A local polynomial alone does not choose that multiplier. The one-sided split-place construction likewise fixes support on a specified member of a conjugate pair. These additional outputs account for keeping those parts of the base-change proof. \src{Lean/grh/src/Lib/GaloisRep/BaseChange/GlobalRoot.lean}{1}{Global-root theorem}; \src{Lean/grh/src/Lib/GaloisRep/BaseChange/StepMatchingPairs.lean}{1}{step matching}.
+
+\newpage
+\hd{7. What a port would remove}
+The six affected declarations below are disjoint physical source ranges at commit \texttt{666230aa}. The counts include declarations and bodies and exclude preceding documentation. Names are abbreviated for legibility. \src{\unitfile}{64}{Pinned source}; see \code{checks/source_audit.json} for the full names and exact SHA-256.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l r X@{}}\toprule
+Source lines & Lines & Present role and proposed treatment \\ \midrule
+64--74 & 11 & Evaluate the inverse-polynomial substitution at a compatible root. Use the normalized identity (3).\\
+104--115 & 12 & Show the substituted conjugate characteristic polynomial vanishes modulo the original polynomial. The cover is defined independently of that divisibility.\\
+120--135 & 16 & Prove the coefficient action commutes with the variable substitution. Construct the correction over $O^\tau$.\\
+139--164 & 26 & Iterate the substitution and its inverse polynomial. The two roots of the monic quadratic exchange.\\
+171--243 & 73 & Handle both values of $k$ inside the fixed subring of the characteristic algebra. Apply relative descent separately in $C$ and $C_0$.\\
+270--340 & 71 & Construct polynomial witnesses and transport them. Reuse the final relative norm step and its public interface.\\ \midrule
+Total & 209 & Gross review scope within \code{UnitaryGroups.lean}.\\ \bottomrule
+\end{tabularx}\end{center}
+
+In the matching caller, \src{\matchfile}{52}{lines 52--65} prove invariance of the rescaled characteristic polynomial, and \src{\matchfile}{158}{lines 158--162} transport the adjoint identity back to $Y$. Both obligations disappear when (4) is used. The existing matrix norm criterion, the finite/profinite Hilbert 90 theorems, and the determinant integrality lemma are inputs. Their lines have no place in a deletion estimate.
+
+\smallhd{A port with compatible public declarations}
+\begin{enumerate}
+\item Introduce the monic-polynomial version of the four-field certificate. Keep the old matrix theorem as a wrapper using the existing unit criterion and the inclusion of fixed coefficients.
+\item In the two branches, build the finite free algebras over $D$. Supply the repository's profiniteness and tameness lemmas to its relative norm and Hilbert 90 calls. Map the witnesses down and apply the last norm theorem in $O[X]/Q$.
+\item Add (4) as a corollary; specialize it at the normalized-matrix caller and keep the externally required matching-pair statement. Build \code{UnitaryGroups}, \code{CongruenceLevelMatching}, \code{WittTheorem} and then \code{Main}.
+\item Inspect the axiom closures of the five exports and measure the entire diff, including new helper declarations. Report any net saving only after that build. The six standalone Lean files occupy 604 physical lines, including independent checks and general auxiliary declarations. An integrated diff will give the net count.
+\end{enumerate}
+
+\newpage
+\hd{8. Verification and comparison with prior proposals}
+The supplied Lean modules were checked with Lean 4.35.0 and Mathlib \texttt{56a005855ea1}, pinned by this GRH project. Their declarations check the free quadratic algebra and involution, specialization even to noncommutative rings, descent of a unit inverse to the fixed scalars, the surjective map onto the original monogenic algebra, transfer of inverse and norm identities to every root, and the fixed orbit product with its divisibility and coprimality properties. The companion replay instructions and log list the exact theorems. Relative norm surjectivity is an explicit premise of the transport certificate and a proved theorem in \code{TameActions.lean}. The mathematical argument above identifies its hypotheses at each application. The complete four-field replacement has not been compiled inside the GRH dependency graph.
+
+\smallhd{Novelty relative to the requested directory}
+I compared the nine live proposal packages, 42 Markdown/TeX files, and the mechanism index for 56 historical packages carried in one of the live reviews. The historical comparison used that index. The current snapshot and closest neighbors matter because a proposal can share an algebraic term while changing an entirely different argument.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{0.34\linewidth}X@{}}\toprule
+Earlier proposal areas & Mechanisms already covered \\ \midrule
+Prime windows; analytic and arithmetic simplifications & A signed real test for primes, Hecke continuation, a Selmer determinant and Frobenius weights.\\
+Tuple packing; adelic minima and CM periods & Generator counts, a real principal-minor estimate, translated lattice counts, and a Mellin evaluation of a CM constant.\\
+Cup transgression; flag densities & Additive homotopies for cochains and factorization of a Haar measure on a flag cell.\\
+Local shells; integral Shimura models & Bessel shell bounds and a tangent-dimension calculation from Frobenius and primitive torsion.\\
+Finite Heisenberg model; compact characters & An integral section of a Heisenberg extension, a vacuum line, and torus Fourier reconstruction.\\
+Finite Hecke operators; glued lattices & Symmetrizers, a Gram recurrence, residue projectors and square-zero gauges.\\ \bottomrule
+\end{tabularx}\end{center}
+In particular, a trace-one scalar in the Heisenberg construction cancels an additive cocycle. The scalar $c$ here proves an order-two action is tame. Neither that earlier construction nor the residue projector in the lattice-gluing proposal supplies a polynomial unit at every root of a family. I found no occurrence of the present quadratic construction for the twisted-root theorem in the reviewed material. This is a claim about the repository comparison; the algebra of conjugate quadratic roots and Hilbert 90 are classical.
+
+\smallhd{Source and attribution}
+The Lean proof is credited to Levent Alp\"oge with Claude; the ProveIt edition and guide document their provenance, including Ye Yu's readable account and Jimmie Adriazola's separate zeta reconstruction. The analysis here follows the Dirichlet route in the supplied sources. All source locations in this report are pinned. \src{Lean/grh/ATTRIBUTION.md}{1}{Source attribution}; \src{docs/guide/chapters/overview.tex}{25}{guide provenance}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/666230aaf3f280e9ad5ecb6e81fb88de834e47b3/Analysis/GeneralizedRiemannHypothesis/docs/proposals}{proposal collection}.
+\end{document}

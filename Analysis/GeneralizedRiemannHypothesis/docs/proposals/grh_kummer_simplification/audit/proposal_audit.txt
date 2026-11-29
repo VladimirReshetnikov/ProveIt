@@ -1,0 +1,76 @@
+# Nonduplication audit at the pinned source
+
+Repository: `VladimirReshetnikov/ProveIt`.
+
+Commit: `42fef19fc350f962f2764d4f969997453437fe61`.
+
+Scope: `Analysis/GeneralizedRiemannHypothesis/docs/proposals`.
+
+The pinned directory contains **12 live packages and 244 files**, including 232 non-PDF files. The live papers also preserve historical exclusion inventories. Conservatively combining the 56 names in `grh_simplification/audit/novelty_summary.json`, all 12 current names, and two later names documented by current comparators gives **62 distinct directory labels**. This is not a count of 62 independent proposals: names were reused, most notably `grh_simplification`, and packages bundle more than one change.
+
+This audit identifies occupied mechanisms and checks whether the proposed Kummer-first factoring of the Kolyvagin construction duplicates them. It does not certify every proposal's mathematics, and it does not inherit an earlier report's claimed primary reading as our own. Detailed read depths, primary file hashes, and the complete 244-file manifest are in `proposal_audit.json`.
+
+## Live proposals and the mechanisms to exclude
+
+| Live directory | Already proposed mathematical change |
+|---|---|
+| `grh-tuple-packing-and-minors` | Partition finite tuples by their exact generated submodule; bound local generation probabilities to control ideal and sublattice sums. Independently use two-crossing matrix-word estimates and a trace-log bound for the archimedean principal minor. |
+| `grh-two-simplifications` | Identify the additive Fourier transform of the conjugacy-averaged finite Bessel character with a Krylov-vector count, obtaining the moment bound by Plancherel; an upper-fibre-only version is already suggested. Independently encode fixed-Gram definite genus classes by inverse-frame residues in a discriminant group. |
+| `grh_adaptive_far_cutoff` | Fix arithmetic data before choosing a favorable signed distant cutoff, using Gamma averages, local Laplace holomorphy, Cauchy bounds and tail estimates. A Gaussian version of the same selector is included. |
+| `grh_adelic_minima_and_cm_periods` | Count lattice differences by dyadic residues in a greedy number-field flag, then derive the adelic Minkowski bound from a round ball or a phase-adjusted polydisc. Independently replace the CM Kronecker-limit derivation by a common Gaussian Poisson/Mellin remainder. |
+| `grh_cup_transgression_review` | Use a quotient-valued cup homotopy, explicit potentials on safe moves, path concatenation and a Frobenius-difference correction to produce a cup primitive. It retains period-ring exactness, continuity and construction of the arithmetic safe path. |
+| `grh_finite_jet` | Within the adaptive-cutoff architecture, widen the logarithmic cutoff window and replace growing-order Gamma/Cauchy data by fixed-order binomial-exponential averaging, finitely many positive real Laplace samples and a fixed Taylor jet. |
+| `grh_flag_density_simplification` | Replace signature-specific Jacobians by a determinant on matrices modulo a triangular real-diagonal subspace; use complementary Haar factors, one cutoff and uniqueness of positive QR for the real flag integrals. |
+| `grh_rows_and_couplings` | Evaluate the primitive-row mean of the inverse image-index power exactly and sum lattices inside the row kernel at fixed span, retaining a convergent zeta exponent and yielding a logarithmic height refinement. Independently use a Hasse-derivative coefficient witness for inert theta sharpness, avoiding doubled-variable mixed jets. |
+| `grh_simplification` | Define neighbour lattices directly by congruences, evaluate zero terms with an integral isometric section and its adjoint, and identify the self-dual vacuum line by compact averaging. Independently reconstruct a compact class function through its Weyl denominator and ordinary torus Fourier coefficients. |
+| `grh_simplification_proposal_2e2be247` | Use a normalized finite affine-Hecke interface for spherical symmetrizer reconstruction, minuscule Satake eigenvalues and the tail-parahoric operator-times-adjoint identity. Independently build glued lattices from a lifted residue projector and square-zero graph gauge. |
+| `shorter-theta-lift-proof` | Choose auxiliary twists through short quadratic-character estimates, Jacobi Gram/Poisson completion or the quadratic large sieve; work directly on ramified forms for spanning; simplify two classical prime-distribution inputs. |
+| `signed_theta_gain_simplification` | Separate signed local divisibility from colength losses and apply a product formula to one fixed determinant, eliminating rounded rational normalization. Its explicit further directions include rank-weighted loss and exterior-power/colength variants. |
+
+The live mathematical reports were inspected at the depths recorded in the JSON, including complete mathematical readings of the tuple/minor, row/coupling, finite Fourier/genus, adelic-minima/CM, and central cup-transgression arguments. Every live package's recommendation and full section structure was inspected. For the remaining packages, the audit uses their primary README, source-specific recommendations and existing primary comparison discussions, without claiming an independent complete-proof review.
+
+## Historical mechanisms remain exclusions
+
+The current cumulative audit also occupies the following families. These are secondary historical evidence unless a particular primary text is named below.
+
+- **Rank and determinant assembly:** centered orbit covariance, rank-aware completion, direct exterior-power height, signed normalization, scalar-cost calculus, exact mixed-Gram chains and Gram adjoints.
+- **Local arithmetic modules:** Ribet module duality, relative Fitting costs, specialized determinant lifts, full matrix-span cyclic intertwiners, ordinary-Frobenius determinant discrepancy, two-precision tied Selmer descent and fixed-precision Frobenius prefixes.
+- **Theta and formal-group derivatives:** CM norm-balanced products, raw Frobenius jets, inert-prime polynomial coefficient witnesses, finite grids, Newton torsion shells and mixed-radius cyclotomic interpolation.
+- **Lattice and finite group counts:** residue-row annihilator sums, trace-lattice packing, Green characters/socles, projective incidence moments, signed real flag extrema and link stabilization by corrected isotropic lifts.
+- **Hecke and Fourier constructions:** discrete power counts, edge-Hecke tensors, finite Hecke symmetrizers, finite Weil columns, coherent Fock kernels, compact localization, false-lift Reynolds averages, orbital theta exchange and coefficient contraction.
+- **Real analytic representation theory:** canonical/Hua frames, stationary real flags, direct period groups, block-flow minor estimates, flag Haar factorization, direct scalar convolution and torus Fourier reconstruction.
+- **Analytic endpoint:** large-sieve twist selection, direct Perron, real-sample/nearest-pole criteria, sparse cutoff meshes, adaptive signed cutoff and finite-jet selection.
+
+Explicit further directions in these papers are excluded where they state the same mechanism, even if not implemented. Generic phrases such as a desire to simplify local arithmetic are not treated as occupying every possible local argument.
+
+## Focused check: ordinary Kummer homomorphisms before the commutator construction
+
+### Candidate being checked
+
+The source currently constructs its Kolyvagin cocycles for an arbitrary fixed Galois element `gamma` by taking individual roots of a Jacobi family, defining `commutatorLog`, applying derivative sums, and proving the cocycle and local relations for the resulting exponents. Its only external constructor call is in `Lib/Cyclotomic/Kolyvagin/ReciprocityComponentBounds.lean`, where the caller already has `IsUnit (chi gamma - 1)`.
+
+The recommended replacement first forms ordinary Kummer homomorphisms on the subgroup fixing all roots of unity. Their distribution defects vanish exactly on that subgroup. The finite derivative and character sum then produces one equivariant homomorphism c_S. One generic commutator identity constructs `kappa_S(g)=theta(gamma)^(-1)c_S([gamma,g])`, preserving the source's theorem for arbitrary gamma. This is a change in proof organization, not a new property of its output. The existing source already requires vanishing at gamma.
+
+The invertible character displacement at the actual caller gives an optional stronger interpretation: division by `chi(gamma)-1` yields the unique normalized cocycle extension of c_S. A separate finite-level eigenlift, proved in the companion note and Lean component, may help a future local rewrite. Neither the division nor the tensor/eigenlift infrastructure is necessary for the recommended first implementation.
+
+### Search and semantic comparison
+
+A case-insensitive search of the current TeX, Markdown, plain-text, TSV, CSV and Lean content found **no occurrences** of `Kolyvagin`, `DerivativeCocycles`, `commutatorLog`, `ReciprocityComponentBounds`, `exists_detecting_points_component` or `Euler system` in the substantive proposal corpus. All returned Kummer/normalized-cocycle mentions were inspected. They concern period-ring lift ideals, cup transgression, its counterexamples, or a finite Heisenberg normalization check. The exact search patterns and hits are retained in the JSON. This search supports the mechanism audit; it is not the sole basis for nonduplication.
+
+### Closest existing proposal: cup transgression
+
+The current `grh_cup_transgression_review` works in the target quotient of a biadditive cup pairing, usually `M/smallPart`. A safe path supplies an explicit potential; a surjective Frobenius-difference map corrects a cup primitive and descends it to fixed constants. Its source boundary is `New/Congruences/Lifting/CupProductBound.lean` and `SafeMoves.lean`.
+
+That construction concerns a degree-two cup primitive and a period-ring Frobenius action. It does not form Euler-system derivative classes, does not use an invertible value of the one-dimensional Galois character at a fixed element, and does not replace the root-by-root commutator-log calculation in `Lib/Cyclotomic/Kolyvagin/DerivativeCocycles.lean`. Both changes can coexist.
+
+### Closest historical proposal: two-precision Selmer descent
+
+The complete historical primary `grh-two-precision-descent/two-precision-descent.tex` was retrieved and read at commit `8a46c237166c8473d6dfac37fe998cd14fe3ff5e`, Git blob `b852f9815d929e087b74596df8039600502bfacb`. A local research copy is `historical_two_precision.tex`.
+
+It replaces all-precision tied-prime selection by two tests: the top precision and the current least killing exponent. A lexicographic finite-length measure terminates the selection, and a fixed prime-to-ell root of unity simplifies coefficient-ring growth. The text explicitly retains detection, one-level tilting and the initial prime. Its coefficientwise cocycle lift is the injection identifying a torsion truncation of an existing Selmer cocycle module. It is not a Jacobi-family or Kolyvagin derivative constructor.
+
+### Verdict and limits
+
+No matching mechanism was found in the twelve current packages or the conservatively retained historical mechanism corpus. The proposed Kummer-first, denominator-free Kolyvagin construction is therefore a credible nonduplicating direction at the reviewed pin. Its optional normalized unit-displacement version is also separate from those mechanisms.
+
+This verdict does not by itself prove that the integrated code is shorter. A replacement must preserve all `IsKolyvaginSystem` fields: the exact ramification condition, local constancy, vanishing at the selected element, the Frobenius/inertia recursion, and the bottom Stickelberger implication. The exact pointwise bridge to the old local arithmetic remains available; local unramified values must not be inferred from restriction to the full-cyclotomic subgroup. The derivative, Kummer and local comparison adapters must all be charged to any net source budget. No integrated saving or independent kernel validation follows from this novelty audit.

@@ -1,0 +1,192 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,mathtools,booktabs,array,xcolor,fancyhdr,titlesec}
+\usepackage[letterpaper,margin=0.88in,top=0.83in,bottom=0.81in,headheight=15pt,headsep=15pt]{geometry}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\definecolor{navy}{HTML}{12334A}\definecolor{teal}{HTML}{116765}
+\definecolor{muted}{HTML}{476273}
+\hypersetup{pdftitle={Counting lattice intersections in the unramified Rallis series},pdfauthor={OpenAI}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt plus 0.5pt minus 0.4pt}
+\setlength{\emergencystretch}{1.8em}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{muted}ProveIt\enspace /\enspace Dirichlet GRH}
+\fancyhead[R]{\footnotesize\sffamily\color{muted}The unramified Rallis series}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}Research note\quad\textbullet\quad 28 November 2026}
+\fancyfoot[R]{\small\sffamily\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\normalfont\Large\bfseries\sffamily\color{navy}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{3pt}{8pt}
+\newcommand{\subh}[1]{\par\smallskip{\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\id}[1]{{\small\texttt{\detokenize{#1}}}}
+\newcommand{\R}{\mathcal O}
+\newcommand{\Loc}{\mathcal L}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\len}{\operatorname{length}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\grhbase}{https://github.com/VladimirReshetnikov/ProveIt/blob/666230aaf3f280e9ad5ecb6e81fb88de834e47b3/Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\src}[3]{\href{\grhbase/Lean/grh/src/#1.lean\#L#2}{#3}}
+\newcommand{\guide}[3]{\href{\grhbase/docs/guide/chapters/#1.tex\#L#2}{#3}}
+\newcommand{\repo}{\href{https://github.com/VladimirReshetnikov/ProveIt/commit/666230aaf3f280e9ad5ecb6e81fb88de834e47b3}{\texttt{666230aaf3f2}}}
+\newcommand{\vfile}{Lib/SiegelWeil/UnramifiedSeries/VacuumCoefficients}
+\newcommand{\rfile}{Lib/SiegelWeil/UnramifiedSeries/RallisSeries}
+\newcommand{\nfile}{Lib/SiegelWeil/NeighbourLattices}
+\newcommand{\sfile}{Lib/SiegelWeil/RallisInner/SharpData}
+\newcommand{\adr}{New/Determinant/Norms/AdjointThetaLift}
+\begin{document}
+{\small\sffamily\bfseries\color{teal}PROOF SIMPLIFICATION\hfill SOURCE REVISION \repo}\par\vspace{4pt}
+{\fontsize{26}{29}\selectfont\sffamily\bfseries\color{navy}Counting lattice intersections\\in the unramified Rallis series\par}
+\vspace{3pt}
+The proposed change concerns the single-lift norm calculation in the supplied Lean proof of Dirichlet GRH. Its unramified series must converge absolutely and act injectively on bounded functions of the stated level. The current argument moves each nonstandard lattice toward the standard lattice by a unitary transformation, then bounds the number and weight of the resulting walks. Both conclusions follow by fixing the intersection of the two lattices and counting the lattices above it.
+
+\subh{The replacement theorem}
+Let $n$ be the source rank, $M$ the second rank, and $M\ge 2n+1$. Group the finite places of the CM field into conjugation orbits $v$. Let $q$ be the residue cardinality upstairs at one place of $v$. Write $t_v$ for the sum of the absolute values of the unramified vacuum coefficients over all nonidentity cosets supported on $v$. At every orbit allowed by the source, $q\ge4$. We prove
+\[
+ \begin{array}{lcl}
+ v\text{ split} & t_v\le 11/25, & t_v=O(q^{-3/2}),\\[2pt]
+ v\text{ inert} & t_v\le 20/41, & t_v=O(q^{-1}).
+ \end{array}
+\]
+Both bounds are strictly below $1/2$, uniformly in the two ranks. At an inert place, the essential fact is an exact count. If $D=L/(L\cap\Lambda)$ has elementary divisors $\lambda_i$, each nonempty fibre of self-dual lattices with that fixed intersection has cardinality
+\[
+ q^{\frac12\sum_{i,j}\min(\lambda_i,\lambda_j)}.
+\]
+This exponent pays for the fibre at the smallest admissible rank gap. The split calculation uses ordinary sublattice zeta factors.
+
+\subh{Where the saving occurs}
+The formal proof establishes the half-plane theorem \id{New.grh} from a comparison of short integral forms, their span, and a determinant lower bound. The latter uses injectivity and a norm identity for single theta lifts. In the sharp-data argument, absolute convergence permits termwise pairing. If a lift vanishes, the Petersson norm of its Rallis transform vanishes. Injectivity of the series then kills the original form. The simplification supplies exactly those local estimates on which the two uses depend. See the \guide{lower}{26}{guide to the lower bound}, \src{\sfile}{367}{sharp-data norm calculation}, \src{\adr}{903}{single-lift injectivity}, and \src{Main}{5}{public theorem statements}.
+
+The affected neighbour construction and walk estimates occupy 1,019 physical lines at \repo. The next four sections prove the alternative. The last two identify the source changes, compare earlier proposals, and give the verification status.
+
+\newpage\section{Cosets, indices, and the split calculation}
+Write $L$ for the standard integral lattice. The absolute value of the coefficient at $g$, with $\Lambda=gL$, is
+\begin{equation}
+ |c_M(g)|=[\Lambda:\Lambda\cap L]^{-M/2}.
+ \tag{1}
+\end{equation}
+Indeed, the character on $\det g$ has modulus one, and the square of the modulus of the finite multiplier is $[L:L\cap g^{-1}L]$. Transport by $g$ gives (1). The index is a product of local indices, with finitely many factors different from one. Two matrices have the same image lattice precisely when their quotient on the right stabilizes $L$. For cosets supported on a conjugation orbit we may therefore count image lattices. At an inert place it suffices to upper-bound their number by the number of all self-dual lattices of the prescribed intersection. See \src{Lib/Weil/Construction/FiniteMultiplier}{949}{the multiplier identity} and \src{\vfile}{191}{the absolute value of the vacuum coefficient}.
+
+\subh{Two indices at a split orbit}
+Fix one of the two places. A unitary translate there gives an ordinary full lattice $\Lambda$ in the $n$-dimensional local space. At the conjugate place it gives the dual lattice, after identification of the two completions. Put $I=L\cap\Lambda$, $a=\len(L/I)$ and $b=\len(\Lambda/I)$. The first index contributes $q^b$ in (1). The dual index contributes $q^a$, since $L^\vee\cap\Lambda^\vee=(L+\Lambda)^\vee$ and $(L+\Lambda)/\Lambda\simeq L/I$. The weight of this one orbit is consequently $q^{-s(a+b)}$, where $s=M/2$. Using just one of the two indices would give the wrong bound.
+
+For a free rank-$n$ lattice over a discrete valuation ring of residue size $q$, let $Z_n(s)=\sum_{I\subseteq L}q^{-s\len(L/I)}$, summing over full sublattices. Project onto the first $n-1$ coordinates. For a fixed projected lattice and kernel $\pi^e\R$, the last coordinates of the lifts of its basis can be chosen in $q^{(n-1)e}$ ways. The two colengths add, so induction from $Z_0=1$ gives
+\[
+ Z_n(s)=\prod_{i=0}^{n-1}(1-q^{i-s})^{-1}.
+\]
+For each $I$, count all overlattices of $I$ with weight $q^{-sb}$. Duality identifies this count with $Z_n(s)$. Dropping the intersection condition after fixing $I$ yields $1+t_v\le Z_n(s)^2$.
+
+Since $s\ge n+\tfrac12$, the sum of the $q^{i-s}$ is at most
+$x=q^{-3/2}/(1-q^{-1})\le 1/6$. The elementary inequality $\prod(1-x_i)\ge1-\sum x_i$ for $0\le x_i\le1$ gives
+\[
+ t_v\le (1-x)^{-2}-1\le \frac{11}{25},\qquad
+ t_v\le \frac{96}{25}q^{-3/2}.
+\]
+For the second bound use $(1-x)^{-2}-1\le 2x/(1-x)^2$ and $x\le(4/3)q^{-3/2}$.
+
+\newpage\section{The inert fibre is a set of skew-Hermitian forms}
+Let $K/F$ be the unramified quadratic extension at an inert place, with integer rings $\R$ and $\R_F$. Choose a uniformizer $\pi$ of $F$. The residue sizes are $q=Q^2$ in $K$ and $Q$ in $F$. Write $\#$ for Hermitian duality with respect to $\R$. The standard lattice is self-dual, as is each unitary translate. The source obtains unramifiedness from its primitive-root hypothesis. See \src{Lib/Adelic/Adeles/Basic}{405}{the arithmetic of the CM field}.
+
+Fix a full sublattice $I\subseteq L$ and write $D=L/I$. The finite module $H=I^\#/I$ has a perfect Hermitian pairing taking values in $K/\R$. It contains $D$ as a totally isotropic submodule. Its perpendicular inside $H$ is $L^\#/I=D$. Suppose at least one self-dual lattice $\Lambda_0$ has $I=L\cap\Lambda_0$. Then
+\[
+ (L+\Lambda_0)^\#=I,\qquad
+ H=D\oplus B,\qquad B=\Lambda_0/I.
+\]
+Indeed dualizing the first equality gives $L+\Lambda_0=I^\#$. Both summands are isotropic, and their cross-pairing is perfect. Thus $B$ is the conjugate dual of $D$ with values in $K/\R$. In particular $B$ has the same elementary divisors and the same cardinality as $D$.
+
+Any other self-dual lattice over this $I$ gives an isotropic complement to $D$ inside $H$. Conversely such a complement $C$ lifts to a self-dual lattice. Its inverse image contains $I$, intersects $L$ in $I$, and is self-dual because $C=C^\perp$. This last equality follows from isotropy and $|C|^2=|H|$ in a finite perfect pairing. The unitary orbit may be counted by this larger set without having to construct a unitary for each lift.
+
+Projection onto $B$ identifies every complement with the graph of a unique $f:B\to D$. Under the perfect cross-pairing, $f$ defines a sesquilinear form $u$ on $B$. Pairing two graph vectors gives $u(x,y)+\overline{u(y,x)}$. Consequently isotropic complements correspond bijectively to skew-Hermitian forms on $B$.
+
+\subh{Counting the entries}
+Write $D\simeq\bigoplus_{i=1}^r\R/\pi^{\lambda_i}$, with $\lambda_1\ge\cdots\ge\lambda_r>0$. For $i<j$, one entry is arbitrary in $\pi^{-\min(\lambda_i,\lambda_j)}\R/\R$ and the opposite entry is determined. A diagonal entry of exponent $e$ must have trace zero in $\pi^{-e}\R/\R$. This trace kernel has size $Q^e$. The trace onto $\pi^{-e}\R_F/\R_F$ is surjective because the unramified quadratic residue trace is surjective and an integral lift of a trace unit can be rescaled to trace one. This also proves the assertion in residue characteristic two. Multiplication of the independent counts gives
+\begin{equation}
+ \#\{\Lambda=\Lambda^\#:\ L\cap\Lambda=I\}=Q^h
+ \quad\text{if the fibre is nonempty},\qquad
+ h=\sum_{i,j}\min(\lambda_i,\lambda_j).
+ \tag{2}
+\end{equation}
+An empty fibre contributes zero. No choice of $\Lambda_0$ is needed in that case.
+
+\newpage\section{Summing over intersection types}
+Let $a=\sum_i\lambda_i$, $m_e=\#\{i:\lambda_i=e\}$, and $r$ be the number of parts. The number $N_n(\lambda)$ of sublattices $I$ with $L/I\simeq D$ is zero for $r>n$. For $r\le n$ it is
+\begin{equation}
+ N_n(\lambda)=q^{na-h}\,
+ \frac{\prod_{j=0}^{r-1}(1-q^{j-n})}
+ {\prod_{e\ge1}\prod_{j=1}^{m_e}(1-q^{-j})}.
+ \tag{3}
+\end{equation}
+To prove (3), count surjections $\R^n\to D$ and divide by $|\Aut D|$. There are $q^{na}$ maps, and surjectivity is equivalent to spanning $D/\pi D$. The fraction that span is the numerator of (3), by counting $r$ independent rows. Endomorphisms of $D$ have $q^h$ choices of entries. On $D/\pi D$, reduction gives a block triangular matrix when cyclic summands are ordered by exponent. A map from a shorter summand to a longer one has entry divisible by $\pi$. The diagonal blocks of sizes $m_e$ are independent and uniformly distributed over all matrices. A lift is invertible precisely when each such block is invertible, giving the denominator of (3).
+
+At fixed $I$ in a nonempty fibre, $[\Lambda:I]=q^a$. Multiplying (3), (2) and the weight $q^{-Ma/2}$ shows that the contribution of type $\lambda$ is at most
+\[
+ (1-q^{-1})^{-r}\,q^{-(a+h)/2}
+   =(1-q^{-1})^{-r}\,q^{-\sum_{i=1}^r i\lambda_i}.
+\]
+Here $M\ge 2n+1$ gives $na-Ma/2\le-a/2$, the numerator of (3) is at most one, and the denominator has $r$ factors each at least $1-q^{-1}$. The displayed identity holds because a decreasing list has $h=\sum_{i=1}^r(2i-1)\lambda_i$. This is where the exact fibre exponent matters.
+
+For each $r\ge1$, enlarge the sum over partitions to independent integers $\lambda_i\ge1$. The resulting product of geometric series bounds the rank-$r$ contribution by $\prod_{i=1}^{r}c_i(q)$, where
+\[
+ c_i(q)=\frac{1}{(1-q^{-1})(q^i-1)}.
+\]
+For $q\ge4$, $c_1(q)\le4/9$ and $c_i(q)\le c_2(q)\le4/45$ for $i\ge2$. The rank-zero term is the identity lattice. Summing all positive ranks gives
+\[
+ \boxed{\displaystyle
+ t_v\le\frac{c_1(q)}{1-c_2(q)}\le \frac{20}{41}<\frac12 .}
+\]
+Since $c_1(q)=q/(q-1)^2\le16/(9q)$, the same estimate yields $t_v\le 80/(41q)$. For example, type $(2,1)$ has $a=3$ and $h=5$. All maps between the paired modules have $q^5$ possibilities, but a nonempty fibre has only $Q^5$. Using all $q^5$ maps would lose the decay this proof needs.
+
+\newpage\section{From one orbit to the global operator}
+For each conjugation orbit $v$ choose the explicit majorant $u_v$ from Section 1 or 3, keeping its dependence on $q$. Thus $t_v\le u_v<1/2$. These numbers are summable. Above a rational prime $p$ there are at most $[E:\mathbb Q]$ places. At a split orbit $q\ge p$ and at an inert orbit $q\ge p^2$ because the local residue extension over the real subfield has degree two. The two bounds compare with convergent sums of $p^{-3/2}$ and $p^{-2}$. The source already makes this arithmetic comparison for its step weights. See \src{\vfile}{542}{the existing summability argument}.
+
+\subh{An arbitrary set of places}
+For any set $A$ of finite places, use the orbits meeting $A$. The supported representatives are integral outside a finite set of orbits. On disjoint supports the coefficients multiply and the coset spaces factor. For a finite family of orbits the absolute mass is the product of its one-orbit masses. Every finite collection of global cosets is accounted for by such a finite family. Monotone summation now gives
+\[
+ \sum_{gK_A}|c_M(g)|\ \le\ \prod_{v\,\cap\,A\ne\varnothing}(1+u_v)<\infty.
+\]
+The product is finite since $\log(1+u_v)\le u_v$. This proves the absolute convergence needed even before putting any level condition on the character. A chosen representative may acquire a phase when changed by an integral element. Its modulus is unaffected. For the operator identity below one uses the source's unramifiedness and level hypotheses. See the \src{\vfile}{326}{coset-product bijection}, \src{\vfile}{345}{coefficient factorization}, and \src{\rfile}{365}{operator factorization}.
+
+\subh{Injectivity with the existing contraction constant}
+Set $s_v=u_v/(1+u_v)$. Each $s_v<1/3$ and $\sum_v s_v<\infty$. On a block $B$ with $\sum_{v\in B}s_v\le1/3$, the same finite-product inequality as on page 2 gives
+\[
+ \prod_{v\in B}(1+u_v)
+ =\prod_{v\in B}(1-s_v)^{-1}
+ \le (1-\textstyle\sum_{v\in B}s_v)^{-1}\le\tfrac32 .
+\]
+The identity coefficient acts as the identity on bounded functions fixed by the indicated integral group, with character unramified on the block. Thus $R_B=1+E_B$ with $\|E_B y\|_\infty\le\tfrac12\|y\|_\infty$. If $R_B y=0$, this forces $y=0$. No Banach-space inverse has to be constructed.
+
+Take one block containing all but finitely many orbits of $A$ with sum $\le1/3$, and take each exception as a singleton block. The singleton result applies because $s_v<1/3$. Operators for disjoint blocks compose to $R_A$ and preserve the other blocks' level conditions. Their composition is injective. This proves the contracts \id{summable_norm_vacuumCoeff} and \id{eq_zero_of_rallisSeries_eq_zero} with the same rank and level hypotheses as in the source. See \src{\rfile}{430}{the sup-norm argument} and \src{\rfile}{477}{the global injectivity theorem}.
+
+\newpage\section{Source changes and expected proof economy}
+The target is the proof of two inputs to the unramified series. In the current source, one first constructs a family of unitary transformations from residue lines and neighbour classes. A nonidentity coset admits a transformation that decreases its index by a local factor. Two general walk lemmas bound the resulting sum. Induction over places gives summability and injectivity. The proposed argument uses the index itself as the counting variable. It requires neither a unitary transporter for each possible intersection nor a descent path.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.53\linewidth}rr@{}}\toprule
+Existing source region & Physical lines & Code-bearing lines\\\midrule
+\src{\nfile}{1}{\id{NeighbourLattices.lean}}, whole module & 696 & 472\\
+\src{\vfile}{211}{\id{VacuumCoefficients.lean}}, 211--279, walk lemmas & 69 & 58\\
+\src{\vfile}{407}{\id{VacuumCoefficients.lean}}, 407--660, steps and estimates & 254 & 201\\\midrule
+Gross scope before the replacement & \textbf{1,019} & \textbf{731}\\\bottomrule
+\end{tabular}
+\end{center}
+The second column counts inclusive source ranges. The third excludes blank and comment-only lines. A scan across 808 project modules finds one direct importer of the neighbour module, \id{VacuumCoefficients}. General-purpose walk lemmas may be kept elsewhere. A separate upper-bound module declares its own similarly named neighbour-vector structure. The audit lists these homonyms and the other public consumers. Net source savings require an integrated port and build.
+
+\subh{Implementation order}
+\textbf{1. Establish the local input.} Use elementary divisors for $L/I$, the sizes of cyclic quotients, and Hermitian linking duality. Prove the injection from local cosets to image lattices with the local index formula (1). In the inert case identify the entries in the perfect cross-pairing with the cyclic groups in (2). In the split case insert the sublattice product bound from Section 1. The rank assumption matters in practice. The all-ranks Galois construction chooses target rank $2n+1$. See \src{Lib/GaloisRep/Main/AllRanks}{472}{the chosen lift rank} and \src{Lib/ClassField/Places/LocalFields}{276}{a cyclic-quotient cardinality lemma}.
+
+\textbf{2. Use only the automorphism estimate needed on page 4.} Split off one cyclic summand, $D=A\oplus C$. In a block endomorphism $\left(\begin{smallmatrix}g&u\\v&z\end{smallmatrix}\right)$ choose $g$ invertible and $u,v$ arbitrarily. Block elimination makes the matrix invertible whenever $z-vg^{-1}u$ is a unit. As $z$ varies in $\operatorname{End}(C)=\R/\pi^e$, exactly a fraction $1-q^{-1}$ works. Induction gives $|\Aut D|/|\operatorname{End}D|\ge(1-q^{-1})^r$. Together with the upper bound $q^{na}$ for surjections, this establishes the inequality needed from (3). The full block triangular count can be omitted from the Lean port.
+
+\textbf{3. Reconnect the two theorems.} Use $s_v$ in the finite-exception induction. On the original index set of individual places, divide each $s_v$ evenly over its orbit before summing on the conjugation closure. Retain the modulus-one character calculation, the bounded-function contraction, the disjoint-support product, and the form-production arguments. Rebuild \id{SharpData}, its callers, and \id{Main} after removing the walk import and compare the resulting dependency closure.
+
+\newpage\section{Novelty comparison and verification}
+The comparison covers all nine folders and all 22 TeX sources in the linked proposals directory at \repo. The nearest active proposal is \emph{Direct neighbour lattices}. It constructs the particular lattice and integral section used for a translated vacuum zero term in the upper-bound seesaw argument. Here the proof needs a sum over every admissible local lattice, and the new count is the number of extensions above each fixed $I$ in the unramified Rallis series. These changes can be applied together.
+
+\emph{Counting sublattices by their generators} and \emph{Summing the Bessel bounds over their denominator ideals} already give methods for other sublattice and weighted sums. The ordinary sublattice factor on page 2 is standard and could reuse such work. The new step relative to those proposals is (2) together with the cancellation of the exponent $h$ between the number of intersections and the number of lifts in (3). An archived definite-genus proposal also uses a discriminant group, there to distinguish global double cosets with a fixed Gram matrix. The archive's comparison table records each live proposal and the closest older items. See the \href{https://github.com/VladimirReshetnikov/ProveIt/tree/666230aaf3f280e9ad5ecb6e81fb88de834e47b3/Analysis/GeneralizedRiemannHypothesis/docs/proposals}{pinned proposal collection}.
+
+\subh{What has been checked}
+Four standalone Lean files elaborate with Lean 4.35.0 and the project's Mathlib revision \texttt{56a005855ea1}. The first proves the graph equivalence for all isotropic complements in a chosen splitting. The second proves an upper-triangle parametrization with mixed entry restrictions, its cardinality formula, and a trace-zero coordinate bijection valid at $2$. The third proves the partition exponent identity, the bounds on $c_1,c_i$, the finite geometric estimate, and the finite-product inequality. The fourth proves the block-automorphism injection used in the shorter proof on page 6 and the resulting product lower bound for automorphism proportions. The printed axiom lists are subsets of \id{propext}, \id{Classical.choice}, and \id{Quot.sound}.
+
+The independent finite checks work with $\mathbb Z_2[\omega]/2^e$ where $\omega^2+\omega+1=0$. In type $(2,1)$ they find 32 skew maps among 1,024 maps. They enumerate all 33 submodules of $(\R/4)^2$ and all 44 subspaces of $\mathbb F_4^3$ to check (3). For the standard rank-two Hermitian form, exhaustive enumeration between $2L$ and $\tfrac12 L$ gives five index-four intersections with fibre sizes $0,0,2,2,2$. This checks the empty-fibre qualification in (2). An odd test over $\mathbb Q_3(i)$ gives four nonempty index-nine fibres of size three and six empty ones. In a split rank-two box at $q=4$, $M=5$, the measured nonidentity mass is $171/512$. The dyadic inert examples exercise the general local lemma. In the actual CM fields, places over $2$ split over the real subfield.
+
+The complete mathematical replacement is given on pages 2--5. The remaining formal work includes the local lattice/coset and duality identifications, the general intersection count bound, and its assembly with the adelic series. The archive includes the Lean sources and logs, finite checks, the exact source ranges and callers, and reproduction instructions. An end-to-end Lean build of the proposed replacement remains open. A later check at \href{https://github.com/VladimirReshetnikov/ProveIt/commit/f44e30bb3f62ad9472834c8fc0af22373d3e25e4}{\texttt{f44e30bb3f62}} found the same target modules, guide, and proposal collection.
+\end{document}

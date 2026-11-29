@@ -1,0 +1,47 @@
+{
+  "scope": "Independent algebraic components only. No complete ProveIt build or arithmetic adapter validation.",
+  "lean_version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "lake_version": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+  "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "commands": [
+    {
+      "command": "lake --no-cache check-build",
+      "exit_code": 0,
+      "log": "lake_configuration.log"
+    },
+    {
+      "command": "lake --no-cache build",
+      "exit_code": 0,
+      "log": "lake_build.log"
+    },
+    {
+      "command": "lake env lean CommutatorDescent.lean",
+      "exit_code": 0,
+      "log": "CommutatorDescent.log"
+    },
+    {
+      "command": "lake env lean TorsionEigenlift.lean",
+      "exit_code": 0,
+      "log": "TorsionEigenlift.log"
+    }
+  ],
+  "default_targets": [
+    "CommutatorDescent",
+    "TorsionEigenlift"
+  ],
+  "build_note": "Used temporary local symlinks to the pinned Mathlib checkout and its cached transitive dependencies, avoiding any dependency redownload. The symlinks and .lake build directory were removed from the deliverable after validation.",
+  "warning_note": "Lake build emits module-system advisories for these traditional-style source headers. Both targets compile successfully; direct compiler logs list their axiom inventories.",
+  "file_sha256": {
+    "CommutatorDescent.lean": "f8bb5f79431275f6f7efafd55c578ab8f3ede3ca2a7bb15e2f9ab1b4aba94e28",
+    "README.txt": "6dabade8c59458fdd0ac5895fc06170eeca743521896a5678ebd5f15ab592698",
+    "TorsionEigenlift.lean": "87d0cff6357bb631abbd235134e5fb022b7fee58f9341641268f593f25a0024f",
+    "lake-manifest.json": "d3d70215009497f6711ccf8f87263a8305fc3e0142b668ff5e3ec9936c58ee54",
+    "lakefile.lean": "eacba8586fd2bdec85a5f87ab00030672df314a240024415411565ebad418e9f",
+    "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+    "run.sh": "1516272bbb413ccc69f2230dac859b62af2c0da8be7a787e06ef489347aebd37"
+  },
+  "source_lines": {
+    "CommutatorDescent.lean": 143,
+    "TorsionEigenlift.lean": 102
+  }
+}

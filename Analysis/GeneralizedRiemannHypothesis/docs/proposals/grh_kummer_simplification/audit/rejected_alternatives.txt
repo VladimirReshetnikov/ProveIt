@@ -1,0 +1,58 @@
+Supporting source review at ProveIt 42fef19fc350f962f2764d4f969997453437fe61
+
+## Negative audit: directions not recommended
+
+Several promising-looking support reductions were checked and rejected. They
+should not be sold as new simplifications or included in estimated deletions.
+
+* **Profinite Hilbert 90 by compactness.**
+  `src/Lib/GaloisRep/Hilbert90/TameActions.lean`, especially the algebra-homomorphism
+  limit-map construction around lines 264--301 and the finite/profinite transition
+  at lines 562 onward, already packages the limit step compactly. A replacement
+  by finite-intersection compactness has the same mathematical content and no
+  established meaningful net saving.
+
+* **Direct unitary Hilbert 90 by Gram--Schmidt or a polar correction.**
+  `src/Lib/GaloisRep/Hilbert90/UnitaryGroups.lean` already obtains a GL frame and
+  corrects its Gram matrix by a fixed polynomial norm root. Its polynomial
+  machinery is not private to the Hilbert 90 consumer: the universal
+  `exists_isTwistedRoot_of_charpoly_eq` is used in
+  `BaseChange/CongruenceLevelMatching.lean:163`, and the fixed orthonormal frame is
+  used in `Adelic/Witt/WittTheorem.lean:331`. A new proof of only
+  `unitary_hilbert90_at_level` would leave those parts live. The obvious finite
+  local ring classification or smooth-lifting argument also requires substantial
+  new formal infrastructure. No valid deletion claim was established.
+
+* **Build pseudorepresentations from the trace-pairing quotient.**
+  `src/Lib/GaloisRep/Pseudocharacter/Pseudorepresentations.lean`, approximately
+  lines 431--655, already uses Newton identities, the radical of the trace
+  pairing, finite-dimensionality from minors, semiprimeness, and Wedderburn
+  decomposition. Recommending this would simply restate the current proof.
+
+* **Use only odd-rank Galois representations.**
+  The determinant grid needs the even-rank definite auxiliary spaces `V_j` as
+  well as odd-rank `W_j`. Changing the parity of the jump `t` disrupts the source
+  parities in `Sizes` and the associated theta data. One cannot delete the
+  two-theta-lift cancellation in `Main/AllRanks.lean` merely because the target
+  rank `r` is odd. One lifted representation alone also does not justify
+  removing a known string of characters from every Frobenius polynomial.
+
+* **Specialize the determinant period at z=1 to rank two.**
+  `src/New/OneLift/HeckeValues/PeriodAtOne.lean` is used at rank two by
+  `New/Congruences/Selmer/ClassSums.lean`, but its generic proof is already only
+  about 300 lines. Its central identity is the q-binomial invertibility
+  indicator; specialization alone does not remove the surrounding datum,
+  kernel-invariance, and class-integral bookkeeping. No justified large saving
+  follows. Nor was a cancellation of the z=1 values from the final determinant
+  expression established.
+
+* **Replace Cartan-map reduction by a tensor/augmentation argument.**
+  `src/Lib/General/Algebra/CartanMap.lean` already gives a compact affine
+  hyperplane argument without Brauer characters. The apparent alternative
+  augmentation-filtration argument reproduces its devissage of the translation
+  subgroup. No net simplification has been demonstrated.
+
+The exhaustive existing-proposal audit supplied by the proposal agent also
+excludes the obvious UpperBound lattice packing, residue-row annihilator,
+Spanning covariance/projective incidence, principal-minor flow, and finite
+Hecke recurrence routes. They were not pursued as novel proposals.
