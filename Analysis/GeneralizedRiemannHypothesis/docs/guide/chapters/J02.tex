@@ -30,8 +30,8 @@ G'(x)
 \]
 so $G'$ is bounded by an absolute constant. Partitioning a finite interval at its integer points and applying the mean value theorem on each piece gives an absolute constant $c_{\rm Lip}$ such that
 \[
-|G(x)-G(y)|\leq c_{\rm Lip}|x-y|
-\qquad(x,y\geq 1).
+|G(x)-G(x')|\leq c_{\rm Lip}|x-x'|
+\qquad(x,x'\geq 1).
 \]
 Since $G(1)=1+\gamma$, there is also an absolute constant $c_{\rm lin}>0$ with
 \begin{equation}\label{eq:linear-growth}
@@ -98,22 +98,22 @@ the first term on the right of \eqref{eq:mellin-transform} has principal part
 \]
 The two correction terms cancel this principal part. Thus $\widehat G$ extends meromorphically to $\mathbb C$ and is holomorphic at $s=1$.
 
-Let $\rho$ be a zero of $\zeta$ with $\operatorname{Re}\rho>0$, of multiplicity $\operatorname{ord}_\rho\zeta$. Since $(s-\rho)^{-\operatorname{ord}_\rho\zeta}\zeta(s)$ is holomorphic and nonzero at $s=\rho$, the function $\widehat G$ has a simple pole at $\rho$, with residue
+Let $\rho$ be a zero of $\zeta$ with $\operatorname{Re}\rho>0$, of multiplicity $\operatorname{mult}_\rho\zeta$. Since $(s-\rho)^{-\operatorname{mult}_\rho\zeta}\zeta(s)$ is holomorphic and nonzero at $s=\rho$, the function $\widehat G$ has a simple pole at $\rho$, with residue
 \begin{equation}\label{eq:pole-residue}
 \operatorname*{Res}_{s=\rho}\widehat G(s)
 =
--\frac{\operatorname{ord}_\rho\zeta}{\rho(\rho-1)}.
+-\frac{\operatorname{mult}_\rho\zeta}{\rho(\rho-1)}.
 \end{equation}
 In particular, the residue is nonzero even when the zero is multiple. These are all the poles of $\widehat G$ in $\operatorname{Re}s>0$.
 
-\revp{The function $\widehat G$ does not have positive real poles.} For real $0<t<1$, the alternating representation of $\zeta$~\cite[Eq.~(25.2.3)]{dlmf-zeta} gives
+\revp{The function $\widehat G$ does not have positive real poles.} For real $0<s<1$, the alternating representation of $\zeta$~\cite[Eq.~(25.2.3)]{dlmf-zeta} gives
 \[
-(1-2^{1-t})\zeta(t)
+(1-2^{1-s})\zeta(s)
 =
-\sum_{j\geq 1}
-\left((2j-1)^{-t}-(2j)^{-t}\right)>0.
+\sum_{i\geq 1}
+\left((2i-1)^{-s}-(2i)^{-s}\right)>0.
 \]
-Since $1-2^{1-t}<0$, it follows that $\zeta(t)<0$. The point $s=1$ is removable for $\widehat G$, and $\widehat G$ is holomorphic in $\operatorname{Re}s>1$ by its integral representation. Finally, because $G$ is real,
+Since $1-2^{1-s}<0$, it follows that $\zeta(s)<0$. The point $s=1$ is removable for $\widehat G$, and $\widehat G$ is holomorphic in $\operatorname{Re}s>1$ by its integral representation. Finally, because $G$ is real,
 \[
 \widehat G(\overline{s})=\overline{\widehat G(s)}.
 \]
@@ -123,64 +123,64 @@ Its poles therefore occur in conjugate pairs, with conjugate residues.
 
 The first lemma bounds the portions of an exponential integral outside a prescribed interval. Put
 \[
-\mathrm{tail}(t)=t-1-\log t
-\qquad(t>0).
+\mathrm{tail}(y)=y-1-\log y
+\qquad(y>0).
 \]
-Then $\mathrm{tail}(t)\geq 0$, \revp{with equality exactly at $t=1$}. Moreover,
+Then $\mathrm{tail}(y)\geq 0$, \revp{with equality exactly at $y=1$}. Moreover,
 \[
-\mathrm{tail}'(t)=1-\frac1t,
+\mathrm{tail}'(y)=1-\frac1y,
 \]
 so $\mathrm{tail}$ decreases on $(0,1)$ and increases on $(1,\infty)$.
 
 \begin{lemma}\label{thm:exponential-tails}
-Let $\nu\geq 1$ be an integer, let $\omega,y>0$, and put $z=\omega y/\nu$. If $z\leq 1$, then
+Let $\nu\geq 1$ be an integer, let $\omega,y'>0$, and put $z=\omega y'/\nu$. If $z\leq 1$, then
 \[
-\int_0^y e^{-\omega u}\frac{u^{\nu-1}}{(\nu-1)!}\,du
+\int_0^{y'} e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,dy
 \leq
 \omega^{-\nu}e^{-\nu \mathrm{tail}(z)}.
 \]
 If $z\geq 1$, then
 \[
-\int_y^\infty e^{-\omega u}\frac{u^{\nu-1}}{(\nu-1)!}\,du
+\int_{y'}^\infty e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,dy
 \leq
 \omega^{-\nu}e^{-\nu \mathrm{tail}(z)}.
 \]
 \end{lemma}
 
 \begin{proof}
-Put $\omega'=\nu/y$. When $z\leq 1$, we have $\omega'\geq\omega$, and for $0\leq u\leq y$,
+Put $\omega'=\nu/y'$. When $z\leq 1$, we have $\omega'\geq\omega$, and for $0\leq y\leq y'$,
 \[
-e^{-\omega u}
+e^{-\omega y}
 =
-e^{-\omega'u}e^{(\omega'-\omega)u}
+e^{-\omega'y}e^{(\omega'-\omega)y}
 \leq
-e^{(\omega'-\omega)y}e^{-\omega'u}.
+e^{(\omega'-\omega)y'}e^{-\omega'y}.
 \]
 Hence
 \[
-\int_0^y e^{-\omega u}\frac{u^{\nu-1}}{(\nu-1)!}\,du
+\int_0^{y'} e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,dy
 \leq
-e^{(\omega'-\omega)y}
-\int_0^\infty e^{-\omega'u}\frac{u^{\nu-1}}{(\nu-1)!}\,du
+e^{(\omega'-\omega)y'}
+\int_0^\infty e^{-\omega'y}\frac{y^{\nu-1}}{(\nu-1)!}\,dy
 =
-e^{(\omega'-\omega)y}\omega'^{-\nu}.
+e^{(\omega'-\omega)y'}\omega'^{-\nu}.
 \]
-Since $\omega y=\nu z$ and $\omega'=\omega/z$, the last expression equals
+Since $\omega y'=\nu z$ and $\omega'=\omega/z$, the last expression equals
 \[
 \omega^{-\nu}\exp\!\bigl(\nu(1-z+\log z)\bigr)
 =
 \omega^{-\nu}e^{-\nu \mathrm{tail}(z)}.
 \]
 
-When $z\geq 1$, we have $\omega'\leq\omega$, and the same comparison holds for $u\geq y$:
+When $z\geq 1$, we have $\omega'\leq\omega$, and the same comparison holds for $y\geq y'$:
 \[
-e^{-\omega u}
+e^{-\omega y}
 =
-e^{-\omega'u}e^{(\omega'-\omega)u}
+e^{-\omega'y}e^{(\omega'-\omega)y}
 \leq
-e^{(\omega'-\omega)y}e^{-\omega'u}.
+e^{(\omega'-\omega)y'}e^{-\omega'y}.
 \]
-Integration over $[y,\infty)$ gives the second inequality.
+Integration over $[y',\infty)$ gives the second inequality.
 \end{proof}
 
 The next lemma ensures that the contribution of a conjugate pair of poles is positive at bounded gaps.
@@ -190,9 +190,9 @@ Let $0<\mathrm{ang}<\pi/2$, and let $\mathrm{ang}_0\in\mathbb R$. Every block of
 \[
 \left\lceil\frac{2\pi}{\mathrm{ang}}\right\rceil
 \]
-consecutive integers contains an integer $j$ such that
+consecutive integers contains an integer $i$ such that
 \[
-\cos(\mathrm{ang}_0+j\mathrm{ang})\geq \frac12.
+\cos(\mathrm{ang}_0+i\mathrm{ang})\geq \frac12.
 \]
 \end{lemma}
 
@@ -292,7 +292,7 @@ G(x)\leq c_\theta x^\theta
 
 The proof compares two expressions for the Taylor coefficients of $\widehat G$ at a fixed real point $\beta>1$. The nearest conjugate pair of poles makes some of these coefficients positive and large. To bound the same coefficients from above, we split their integral representations at $\log Y$ and $J\log Y$. After applying \eqref{eq:linear-growth}, the outer integrals have kernel
 \[
-e^{-(\beta-1)u}\frac{u^{\nu-1}}{(\nu-1)!}.
+e^{-(\beta-1)y}\frac{y^{\nu-1}}{(\nu-1)!}.
 \]
 Lemma~\ref{thm:exponential-tails} makes both outer integrals exponentially small when $\nu/(\beta-1)$ lies strictly inside the logarithmic window. The upper bound for $G$ controls the middle integral.
 
@@ -345,8 +345,8 @@ All these quantities remain fixed as $Y$ varies.
 \frac{(-1)^{\nu-1}}{(\nu-1)!}\widehat G^{(\nu-1)}(\beta)
 =
 \int_0^\infty
-G(e^u)e^{-\beta u}
-\frac{u^{\nu-1}}{(\nu-1)!}\,du.
+G(e^y)e^{-\beta y}
+\frac{y^{\nu-1}}{(\nu-1)!}\,dy.
 \end{equation}
 \revp{The bound \eqref{eq:linear-growth} justifies differentiation under the integral.}
 
@@ -372,9 +372,9 @@ c_{\rm reg}=\max_{|s-\beta|=\mathrm{rad}}|\widehat G_{\rm reg}(s)|.
 
 Write
 \[
-\beta-\rho_*=\mathrm{dist}e^{-i\mathrm{ang}},
+\beta-\rho_*=\mathrm{dist}e^{-\mathrm i\mathrm{ang}},
 \qquad
-\mathrm{res}_*=|\mathrm{res}_*|e^{i\mathrm{ang}_0},
+\mathrm{res}_*=|\mathrm{res}_*|e^{\mathrm i\mathrm{ang}_0},
 \]
 where $0<\mathrm{ang}<\pi/2$. Substituting $\widehat G=\widehat G_{\rm reg}+\mathrm{res}_*/(s-\rho_*)+\overline{\mathrm{res}_*}/(s-\overline{\rho_*})$ into the first equality of \eqref{eq:coefficient-integral} and differentiating, we obtain
 \begin{equation}\label{eq:coefficient-poles}
@@ -421,10 +421,10 @@ The monotonicity of $\mathrm{tail}$ gives
 Applying Lemma~\ref{thm:exponential-tails} at the two ends of the window,
 \begin{equation}\label{eq:tail-estimate}
 \begin{aligned}
-&\int_0^{\log Y} e^{-\omega u}\frac{u^{\nu-1}}{(\nu-1)!}\,du
+&\int_0^{\log Y} e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,dy
 +
 \int_{J\log Y}^\infty
-e^{-\omega u}\frac{u^{\nu-1}}{(\nu-1)!}\,du\\
+e^{-\omega y}\frac{y^{\nu-1}}{(\nu-1)!}\,dy\\
 &\hspace{4em}\leq
 2\omega^{-\nu}e^{-c_{\rm tail}\nu}
 =
@@ -435,25 +435,25 @@ e^{-\omega u}\frac{u^{\nu-1}}{(\nu-1)!}\,du\\
 \end{equation}
 On these outer intervals, \eqref{eq:linear-growth} gives
 \[
-|G(e^u)|e^{-\beta u}\leq c_{\rm lin}e^{-\omega u}.
+|G(e^y)|e^{-\beta y}\leq c_{\rm lin}e^{-\omega y}.
 \]
 
 On the middle interval, \eqref{eq:window-bound} gives
 \[
-G(e^u)e^{-\beta u}
+G(e^y)e^{-\beta y}
 \leq
-c_\theta e^{-(\beta-\theta)u}.
+c_\theta e^{-(\beta-\theta)y}.
 \]
 Since $c_\theta>0$,
 \[
 \begin{aligned}
 \int_{\log Y}^{J\log Y}
-G(e^u)e^{-\beta u}
-\frac{u^{\nu-1}}{(\nu-1)!}\,du
+G(e^y)e^{-\beta y}
+\frac{y^{\nu-1}}{(\nu-1)!}\,dy
 &\leq
 c_\theta\int_0^\infty
-e^{-(\beta-\theta)u}
-\frac{u^{\nu-1}}{(\nu-1)!}\,du\\
+e^{-(\beta-\theta)y}
+\frac{y^{\nu-1}}{(\nu-1)!}\,dy\\
 &=
 c_\theta(\beta-\theta)^{-\nu}
 =

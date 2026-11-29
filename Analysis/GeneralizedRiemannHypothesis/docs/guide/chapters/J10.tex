@@ -14,11 +14,11 @@ Let $\mathcal V$ be the places $v\mid p$ of the maximal real subfield $E^+$ of $
 Write $\mathrm{gain}^{\rm I}_{vj},\mathrm{gain}^{\rm II}_{vj}$ for \eqref{eq:inert-base-gain} and
 \eqref{eq:inert-parity-gain} at lift $j$, $\mathrm{derr}_{vj}$ for the digit
 error $\mathrm{derr}_v$ there, and
-$\alpha^{\mathrm{ev}}_v=\sum_{s\ {\rm even}}\alpha_s$ at $v$. This last sum is
+$\nu^{\mathrm{ev}}_v=\sum_{\mathsf s\ {\rm even}}\nu_{\mathsf s}$ at $v$. This last sum is
 independent of $j$ by \eqref{eq:chain-weights}. Fix a coefficient place
 $w\mid p$ and use the corresponding discretely
 valued coefficient field in $\mathbb C_p$, with valuation ring
-$\mathcal O_w$ and uniformizer $\pi_w$, where $v_p(\pi_w)=1/\mathrm{ram}_w$.
+$\mathcal O_w$ and uniformizer $\pi_w$, where $\mathrm v_p(\pi_w)=1/\mathrm{ram}_w$.
 For a lattice $D$ and a real $z$ put
 $p^zD=\pi_w^{\lceil \mathrm{ram}_wz\rceil}D$. Then
 $p^{z'}(p^zD)\subseteq p^{z'+z}D$.
@@ -37,12 +37,12 @@ $\mathbb F_{\mathfrak P}$ is the residue field at $\mathfrak P$, and takes the
 dual lattice at $\bar{\mathfrak P}$.
 Let the raw edge sum $\mathrm{He}^{\mathrm{raw},(j)}_{v,i}$ at level $j$ sum over these
 edges. Type zero is the identity.
-The embeddings $\tau_s$ belong to the orbit $v$, which is suppressed in
-$\lambda^{(0)}_{\tau_s}$ and $\kappa_j(\tau_s)$.
+The embeddings $\tau_{\mathsf s}$ belong to the orbit $v$, which is suppressed in
+$\lambda^{(0)}_{\tau_{\mathsf s}}$ and $\kappa_j(\tau_{\mathsf s})$.
 For $j\ge1$ put the normalizing exponent and the normalized edge sum
 \[
- \mathrm{norm}^{(j)}_{v,i}=\sum_{s\ {\rm even}}\sum_{l=1}^{i}\lambda^{(0)}_{\tau_s}(l)
-                   +i\sum_{s\ {\rm odd}}\kappa_j(\tau_s),\qquad
+ \mathrm{norm}^{(j)}_{v,i}=\sum_{\mathsf s\ {\rm even}}\sum_{l=1}^{i}\lambda^{(0)}_{\tau_{\mathsf s}}(l)
+                   +i\sum_{\mathsf s\ {\rm odd}}\kappa_j(\tau_{\mathsf s}),\qquad
  \mathrm{He}^{(j)}_{v,i}=p^{\mathrm{norm}^{(j)}_{v,i}}\,\mathrm{He}^{\mathrm{raw},(j)}_{v,i}.
 \]
 
@@ -50,8 +50,8 @@ For a choice of types $\mathbf i=(i_v)_v$, let \revp{$L''$ be the lattice that t
 of height $|\mathbf I|$ and column set $\mathbf I$ in \S\ref{sec:inert-divisibility} the exponent
 \[
  \begin{cases}
- \min(|\mathbf I|,i_v)-|\mathbf I\cap[i_v]|,&s\ \text{even},\\
- |\mathbf I\cap[i_v]|,&s\ \text{odd}.
+ \min(|\mathbf I|,i_v)-|\mathbf I\cap[i_v]|,&\mathsf s\ \text{even},\\
+ |\mathbf I\cap[i_v]|,&\mathsf s\ \text{odd}.
  \end{cases}
 \]
 Here $[0]=\varnothing$. Write $\mathrm{edge}_v$ for the sum of these exponents at $v$.
@@ -62,7 +62,7 @@ lattices $\mathrm{Coef}_j(L)$. For every $j,u,L,L',L''$ as above, use the prescr
 kernel of Hypothesis~\ref{hyp:inert-kernel-integrality} in the adapted
 frames. If every frame coefficient $\mathrm{frc}$ of every product of jets in
 Corollary~\ref{cor:inert-chain-jets} satisfies
-$v_p(\mathrm{frc})+\sum_v \mathrm{edge}_v\ge z$,
+$\mathrm v_p(\mathrm{frc})+\sum_v \mathrm{edge}_v\ge z$,
 then the summands $\mathrm{jet}_j$ of \eqref{eq:chain-class-sum} satisfy
 \begin{equation}\label{eq:chain-entry-inclusion}
  p^{\sum_v \mathrm{norm}^{(j)}_{v,i_v}} \mathrm{jet}_j(L'',L)\,\mathrm{Coef}_{j-1}(L)
@@ -74,14 +74,14 @@ At even positions Cauchy--Binet gives the transfer from bounds for
 the individual row minors. \revp{Section~\ref{sec:integral-lifts} examines their relation to the frame coefficients.} At odd positions the transfer
 uses the complementary minors in the dual
 representation and the determinant factor
-$(\det\mathsf g/\det\mathsf g')^{-\kappa_j(\tau_s)}$ for the matrices
+$(\det\mathsf g/\det\mathsf g')^{-\kappa_j(\tau_{\mathsf s})}$ for the matrices
 $\mathsf g,\mathsf g'$ of the two changes of frame
 \citep[Theorem~11.35, Lemma~11.37 and Hypothesis~11.38]{adriazola-grh}.
 
-Set $\mathrm{stab}_j=\max_{[L]}v_p(|\operatorname{Stab}_{\mathbf G_{k_{j-1}}}(L)|)$ over the
+Set $\mathrm{stab}_j=\max_{[L]}\mathrm v_p(|\operatorname{Stab}_{\mathbf G_{k_{j-1}}}(L)|)$ over the
 source classes in \eqref{eq:chain-class-sum}, and put, for each type, the gain
 \[
- \mathrm{gain}_{vj}(0)=\max\{\mathrm{gain}^{\rm I}_{vj},\mathrm{gain}^{\rm II}_{vj}-\alpha^{\mathrm{ev}}_v\},\qquad
+ \mathrm{gain}_{vj}(0)=\max\{\mathrm{gain}^{\rm I}_{vj},\mathrm{gain}^{\rm II}_{vj}-\nu^{\mathrm{ev}}_v\},\qquad
  \mathrm{gain}_{vj}(i)=\mathrm{gain}^{\rm II}_{vj}\quad(1\le i\le r_{\rm He}).
 \]
 \begin{lemma}\label{lem:chain-one-step}
@@ -100,8 +100,8 @@ For $i_v>0$ take $\mathbf J=[i_v]$. A height-one column at an even top contribut
 to $\mathrm{edge}_v$ exactly when its index lies outside $\mathbf J$. The other even
 contributions are nonnegative, and all odd contributions are
 $|\mathbf I\cap\mathbf J|$. Hence $\mathrm{edge}_v\ge \mathrm{cnt}_{\mathbf J}$. For $i_v=0$ we have $\mathrm{edge}_v=0$ and
-$\mathrm{cnt}_\varnothing=\alpha^{\mathrm{ev}}_v$. Corollary~\ref{cor:inert-chain-jets} now
-gives $v_p(\mathrm{frc})+\sum_v \mathrm{edge}_v\ge\sum_v \mathrm{gain}_{vj}(i_v)$ for this same product
+$\mathrm{cnt}_\varnothing=\nu^{\mathrm{ev}}_v$. Corollary~\ref{cor:inert-chain-jets} now
+gives $\mathrm v_p(\mathrm{frc})+\sum_v \mathrm{edge}_v\ge\sum_v \mathrm{gain}_{vj}(i_v)$ for this same product
 of jets. Apply \eqref{eq:chain-entry-inclusion} to each term of the
 edge sums and \eqref{eq:chain-class-sum}. Each term has one stabilizer
 denominator. Taking every type zero and iterating gives the last inclusion.
@@ -112,8 +112,8 @@ denominator. Taking every type zero and iterating gives the last inclusion.
 At level zero put the normalizing exponent $\mathrm{norm}^{(0)}_v$ and the Hecke operator
 $\mathrm{Hk}_v$ at $v$, the raw edge sum of the top type $r_{\rm He}$ so normalized:
 \[
- \mathrm{norm}^{(0)}_v=\sum_{s\ {\rm even}}\sum_{l=1}^{r_{\rm He}}\lambda^{(0)}_{\tau_s}(l)
-        -\sum_{s\ {\rm odd}}\sum_{l=1}^{r_{\rm He}}\lambda^{(0)}_{\tau_s}(k+1-l),
+ \mathrm{norm}^{(0)}_v=\sum_{\mathsf s\ {\rm even}}\sum_{l=1}^{r_{\rm He}}\lambda^{(0)}_{\tau_{\mathsf s}}(l)
+        -\sum_{\mathsf s\ {\rm odd}}\sum_{l=1}^{r_{\rm He}}\lambda^{(0)}_{\tau_{\mathsf s}}(k+1-l),
  \qquad \mathrm{Hk}_v=p^{\mathrm{norm}^{(0)}_v}\,\mathrm{He}^{\mathrm{raw},(0)}_{v,r_{\rm He}}.
 \]
 The $\mathrm{Hk}_v$ commute since their edges are at distinct places. In the
@@ -131,7 +131,7 @@ normalized edge sums $\mathrm{He}^{(j)}_{v,i}$.
 \begin{hypothesis}[\openinput]\label{hyp:chain-hecke}
 For the same word and frames, at every lift and orbit there are
 $\epsilon_{vj}\in\mathcal O_w^\times$ and $c_{vj}$ with
-$v_p(c_{vj})=\sum_{s\ {\rm even}}\kappa_j(\tau_s)-\sum_{s\ {\rm odd}}\kappa_j(\tau_s)$
+$\mathrm v_p(c_{vj})=\sum_{\mathsf s\ {\rm even}}\kappa_j(\tau_{\mathsf s})-\sum_{\mathsf s\ {\rm odd}}\kappa_j(\tau_{\mathsf s})$
 such that, modulo $\mathsf X^{r_{\rm He}+1}$,
 \begin{equation}\label{eq:chain-one-hecke}
  \mathrm{HP}^{(j)}_v(\mathsf X)\,\mathrm{lift}_j =
@@ -150,10 +150,10 @@ controls the series for each pair separately.
 Assume Hypothesis~\ref{hyp:chain-hecke}. There is an operator
 $\mathrm{Hk}^{(j)}_v=\sum_{i=0}^{r_{\rm He}}\upsilon_i \mathrm{He}^{(j)}_{v,i}$ at level $j$, the transport of
 $\mathrm{Hk}_v$, with $\upsilon_i\in\mathcal O_w$ and
-$v_p(\upsilon_0)\ge\alpha^{\mathrm{ev}}_v$, such that
+$\mathrm v_p(\upsilon_0)\ge\nu^{\mathrm{ev}}_v$, such that
 \[
  \mathrm{Hk}^{(j)}_v\,\mathrm{lift}_{\le j}=c^{\mathrm{He}}_{vj}\,\mathrm{lift}_{\le j} \mathrm{Hk}_v,\qquad
- v_p(c^{\mathrm{He}}_{vj})=\mathrm{val}_{vj}
+ \mathrm v_p(c^{\mathrm{He}}_{vj})=\mathrm{val}_{vj}
       :=\mathrm{norm}^{(j)}_{v,r_{\rm He}}-\mathrm{norm}^{(0)}_v+\nu_v r_{\rm He}(k_j-k_0).
 \]
 \end{lemma}
@@ -179,7 +179,7 @@ $p^{\mathrm{norm}^{(j)}_{v,r_{\rm He}}}p^{\nu_vr_{\rm He}(k_j-r_{\rm He})}$ the 
         p^{\mathrm{norm}^{(j)}_{v,r_{\rm He}}-\mathrm{norm}^{(0)}_v}p^{\nu_vr_{\rm He}(k_j-k_0)} .
 \]
 The coefficient estimate of \citep[Theorem~11.33]{adriazola-grh}
-gives $v_p(\upsilon_i)\ge0$ and $v_p(\upsilon_0)\ge\alpha^{\mathrm{ev}}_v$. Its hypotheses are
+gives $\mathrm v_p(\upsilon_i)\ge0$ and $\mathrm v_p(\upsilon_0)\ge\nu^{\mathrm{ev}}_v$. Its hypotheses are
 $2r_{\rm He}\le k$, the weight bounds and increasing nodes of \S\ref{sec:theta-chain},
 and the displayed valuation of $c_{vj}$ in Hypothesis~\ref{hyp:chain-hecke}.
 The formula for $\mathrm{val}_{vj}$ follows since $\bar\epsilon_{vj}$ is a unit.
@@ -213,8 +213,8 @@ chosen $T,t_\circ$,
 \begin{proof}
 For $B'\subseteq\mathcal V$, expand $\prod_{v\in B'} \mathrm{Hk}^{(j)}_v$.
 At $v\in B'$ a positive edge gives $\mathrm{gain}^{\rm II}_{vj}$ by Lemma~\ref{lem:chain-one-step}.
-The identity edge gives at least $\mathrm{gain}^{\rm II}_{vj}-\alpha^{\mathrm{ev}}_v$, and its coefficient
-\rev{adds} $\alpha^{\mathrm{ev}}_v$ by Lemma~\ref{lem:chain-hecke-price}. Thus
+The identity edge gives at least $\mathrm{gain}^{\rm II}_{vj}-\nu^{\mathrm{ev}}_v$, and its coefficient
+\rev{adds} $\nu^{\mathrm{ev}}_v$ by Lemma~\ref{lem:chain-hecke-price}. Thus
 \[
  \Big(\prod_{v\in B'}\mathrm{Hk}^{(j)}_v\Big)\,\mathrm{lift}_j \mathrm{Int}_{j-1}
  \subseteq p^{\sum_{v\in B'}\mathrm{gain}^{\rm II}_{vj}+\sum_{v\notin B'}\mathrm{gain}^{\rm I}_{vj}-\mathrm{stab}_j}\,\mathrm{Int}_j .

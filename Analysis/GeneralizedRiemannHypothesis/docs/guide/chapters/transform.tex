@@ -1,16 +1,16 @@
 \section{The transform of the remainder}\label{sec:transform}
 We now have a bound on \(R_Q(y)\) for every fixed admissible pair \(Q,d\). The zero to be excluded belongs to a particular \(L\)-function and can have any ordinate. To connect these statements we must recover complex information from a bound on one real-valued function. We first calculate exactly which zeros its transform records.
 
-Consider the function \(v\mapsto R_{Q'}(e^v)\) for \(v\ge0\), with \(Q'=1\) or \(Q\). If \(n\le e^v\), the contribution of \(n\) to the uncentered sum is \(\Lambda_{d,Q'}(n)(1/n-e^{-v})\). For \(\Re s>2\) one may integrate term by term. A single term has transform
+Consider the function \(y\mapsto R_{Q'}(e^y)\) for \(y\ge0\), with \(Q'=1\) or \(Q\). If \(n\le e^y\), the contribution of \(n\) to the uncentered sum is \(\Lambda_{d,Q'}(n)(1/n-e^{-y})\). For \(\Re s>2\) one may integrate term by term. A single term has transform
 \[
- \int_{\log n}^{\infty}(n^{-1}-e^{-v})e^{(1-s)v}\,dv
+ \int_{\log n}^{\infty}(n^{-1}-e^{-y})e^{(1-s)y}\,dy
  =n^{-s}\left(\frac1{s-1}-\frac1s\right)
  =\frac{n^{-s}}{s(s-1)}.
 \]
-The terms \(-v/\varphi(Q')\) and \(-c_{Q'}\) have transforms \(-1/[\varphi(Q')(s-1)^2]\) and \(-c_{Q'}/(s-1)\). Substitution of the Dirichlet series computed in Section~\ref{sec:observable} cancels the double pole. With continuation understood, the result is
+The terms \(-y/\varphi(Q')\) and \(-c_{Q'}\) have transforms \(-1/[\varphi(Q')(s-1)^2]\) and \(-c_{Q'}/(s-1)\). Substitution of the Dirichlet series computed in Section~\ref{sec:observable} cancels the double pole. With continuation understood, the result is
 \begin{equation}\label{eq:transform}
  \widehat R_{d,Q'}(s)
-   =\int_0^\infty R_{Q'}(e^v)e^{(1-s)v}\,dv
+   =\int_0^\infty R_{Q'}(e^y)e^{(1-s)y}\,dy
    =\frac{\mathrm{ld}_{Q'}(s)/s-c_{Q'}}{s-1}.
 \end{equation}
 The integral initially defines the function on the right half-plane of absolute convergence. The right-hand expression supplies its meromorphic continuation. At \(s=1\) its numerator vanishes, by the reality of \(\mathrm{ld}_{Q'}(1)\) and the choice of \(c_{Q'}\). This point is removable.
@@ -18,8 +18,8 @@ The integral initially defines the function on the right half-plane of absolute 
 At a zero \(\rho\) of order \(\nu\), an entire function is \((s-\rho)^\nu\) times a holomorphic factor that does not vanish at \(\rho\), so its logarithmic derivative has residue \(\nu\) there. Consequently for \(\Re\rho>0,\ \rho\ne1\), the only possible singularities of \eqref{eq:transform} are simple poles, and the residue at \(\rho\) is
 \begin{equation}\label{eq:residues}
  \mathrm{res}_d(\rho)=
- \frac{\displaystyle\sum_{\psi\bmod Q'}\ord_\rho L^\natural_\psi-
-       \displaystyle\sum_{\psi\bmod Q'}\ord_\rho L^\natural_{\psi\chi_d}}
+ \frac{\displaystyle\sum_{\psi\bmod Q'}\operatorname{mult}_\rho L^\natural_\psi-
+       \displaystyle\sum_{\psi\bmod Q'}\operatorname{mult}_\rho L^\natural_{\psi\chi_d}}
       {\varphi(Q')\rho(1-\rho)}.
 \end{equation}
 The denominator has the sign shown because the order of an \emph{untwisted} zero enters \(\mathrm{ld}_{Q'}\) with a minus sign while the transform divides by \(s-1\). For a real zero \(0<\rho<1\) that sign will be decisive. A zero of a twisted factor could cancel the residue of an untwisted one. The choice of \(d\) in the quadratic character \(\chi_d\) is still available to rule this out.
@@ -32,29 +32,29 @@ Let \(c_{\rm exp}\) be a positive integer. For all sufficiently large \(W_0\) an
 \end{named}
 We give the proof here. It uses the transform \eqref{eq:transform} in a neighbourhood of the single point \(s=1\).
 
-Two facts about the function \(v\mapsto R_{Q'}(e^v)\) are elementary. First, \(|R_{Q'}(e^v)|\le \mathrm{const}_1(1+v)\) for \(v\ge0\), by the bound \(\sum_{n\le y}\Lambda(n)/n\le2\log y\) of Mertens type. Hence the integral in \eqref{eq:transform} converges absolutely for \(\Re s>1\), and \eqref{eq:transform}, derived above for \(\Re s>2\), holds there by analytic continuation. Secondly, \(\widehat R_{d,Q'}\) is holomorphic at \(s=1\). Indeed every \(L^\natural_\psi\) and every \(L^\natural_{\psi\chi_d}\) is nonzero at \(1\), so \(\mathrm{ld}_{Q'}\) is holomorphic there, and the choice of \(c_{Q'}\) makes the numerator of \eqref{eq:transform} vanish at \(1\). In the variable \(z=s-1\) this says that the Laplace transform
+Two facts about the function \(y\mapsto R_{Q'}(e^y)\) are elementary. First, \(|R_{Q'}(e^y)|\le \mathrm{const}_1(1+y)\) for \(y\ge0\), by the bound \(\sum_{n\le y'}\Lambda(n)/n\le2\log y'\) of Mertens type. Hence the integral in \eqref{eq:transform} converges absolutely for \(\Re s>1\), and \eqref{eq:transform}, derived above for \(\Re s>2\), holds there by analytic continuation. Secondly, \(\widehat R_{d,Q'}\) is holomorphic at \(s=1\). Indeed every \(L^\natural_\psi\) and every \(L^\natural_{\psi\chi_d}\) is nonzero at \(1\), so \(\mathrm{ld}_{Q'}\) is holomorphic there, and the choice of \(c_{Q'}\) makes the numerator of \eqref{eq:transform} vanish at \(1\). In the variable \(z=s-1\) this says that the Laplace transform
 \[
-        \widehat R_{d,Q'}(1+z)=\int_0^\infty R_{Q'}(e^v)e^{-zv}\,dv\qquad(\Re z>0)
+        \widehat R_{d,Q'}(1+z)=\int_0^\infty R_{Q'}(e^y)e^{-zy}\,dy\qquad(\Re z>0)
 \]
 continues holomorphically to a neighbourhood of \(z=0\). No statement about zeros away from \(1\) is involved.
 
 Fix an integer \(l\). For real \(z>0\), differentiation under the integral gives
 \[
-   \widehat R_{d,Q'}^{(l)}(1+z)=(-1)^l\int_0^\infty R_{Q'}(e^v)\,v^le^{-zv}\,dv ,
+   \widehat R_{d,Q'}^{(l)}(1+z)=(-1)^l\int_0^\infty R_{Q'}(e^y)\,y^le^{-zy}\,dy ,
 \]
-and the left side stays bounded as \(z\to0\): it is the \(l\)th derivative at \(1+z\) of a function holomorphic near \(1\), which is continuous there. The bound obtained is therefore one for small \(z\). Substituting \(v=u/z\),
+and the left side stays bounded as \(z\to0\): it is the \(l\)th derivative at \(1+z\) of a function holomorphic near \(1\), which is continuous there. The bound obtained is therefore one for small \(z\). Substituting \(y=y'/z\),
 \begin{equation}\label{eq:gamma-moment}
-   \int_0^\infty R_{Q'}(e^{u/z})\,u^le^{-u}\,du=(-z)^l\,z\,\widehat R_{d,Q'}^{(l)}(1+z)=O_l(z^{l+1}).
+   \int_0^\infty R_{Q'}(e^{y'/z})\,y'^le^{-y'}\,dy'=(-z)^l\,z\,\widehat R_{d,Q'}^{(l)}(1+z)=O_l(z^{l+1}).
 \end{equation}
-The weight \(u^le^{-u}\) is a gamma density up to the factor \(l!\). It is positive, and most of its mass lies where \(u\) is comparable to \(l\). So \eqref{eq:gamma-moment} says that a positive average of \(R_{Q'}(e^v)\) over the scales \(v\) near \(1/z\) is extremely small. An average cannot be small unless the function is small, or negative, somewhere.
+The weight \(y'^le^{-y'}\) is a gamma density up to the factor \(l!\). It is positive, and most of its mass lies where \(y'\) is comparable to \(l\). So \eqref{eq:gamma-moment} says that a positive average of \(R_{Q'}(e^y)\) over the scales \(y\) near \(1/z\) is extremely small. An average cannot be small unless the function is small, or negative, somewhere.
 
-To make this quantitative, take \(X\ge2\), so that \([1,2]\subset[1/X,X]\), and \(z=X^{-3}\), a coefficient \(0\le\theta\le X^{12}\), and the combination \(R_Q-\theta R_1\). By \eqref{eq:gamma-moment} for \(Q'=Q\) and \(Q'=1\), the integral of \((R_Q-\theta R_1)(e^{X^3u})\,u^le^{-u}\) over \(u>0\) is \(O_l(X^{12-3(l+1)})\). Let \(\alpha>0\) and suppose that \((R_Q-\theta R_1)(e^v)>\alpha\) for every \(v\in[X^2,X^4]\), that is, for every \(u\in[1/X,X]\). On that range the integrand exceeds \(\alpha\,u^le^{-u}\), and the part \(1\le u\le2\) alone contributes more than \(\alpha\int_1^2u^le^{-u}\,du\), in which the integral is positive. Outside the range use the linear bound \(|(R_Q-\theta R_1)(e^{X^3u})|\le \mathrm{const}_1(1+\theta)X^3(1+u)\) together with
+To make this quantitative, take \(X\ge2\), so that \([1,2]\subset[1/X,X]\), and \(z=X^{-3}\), a coefficient \(0\le\theta\le X^{12}\), and the combination \(R_Q-\theta R_1\). By \eqref{eq:gamma-moment} for \(Q'=Q\) and \(Q'=1\), the integral of \((R_Q-\theta R_1)(e^{X^3y'})\,y'^le^{-y'}\) over \(y'>0\) is \(O_l(X^{12-3(l+1)})\). Let \(\alpha>0\) and suppose that \((R_Q-\theta R_1)(e^y)>\alpha\) for every \(y\in[X^2,X^4]\), that is, for every \(y'\in[1/X,X]\). On that range the integrand exceeds \(\alpha\,y'^le^{-y'}\), and the part \(1\le y'\le2\) alone contributes more than \(\alpha\int_1^2y'^le^{-y'}\,dy'\), in which the integral is positive. Outside the range use the linear bound \(|(R_Q-\theta R_1)(e^{X^3y'})|\le \mathrm{const}_1(1+\theta)X^3(1+y')\) together with
 \[
-        u^le^{-u}\le X^{-l}\,(1+u^{2l})e^{-u}\qquad(u\le1/X\ \text{or}\ u\ge X).
+        y'^le^{-y'}\le X^{-l}\,(1+y'^{2l})e^{-y'}\qquad(y'\le1/X\ \text{or}\ y'\ge X).
 \]
-The two tails therefore contribute at most a constant times \(X^{15-l}\) in absolute value. Altogether \(\alpha\int_1^2u^le^{-u}\,du=O_l(X^{15-l})\). With \(l=2c_{\rm exp}+16\) and \(\alpha=X^{-2c_{\rm exp}}\) this fails for large \(X\). Hence some \(v\in[X^2,X^4]\) has \((R_Q-\theta R_1)(e^v)\le X^{-2c_{\rm exp}}\), uniformly in \(\theta\le X^{12}\). Writing \(W_0=X^2\) gives the proposition, and with \(\theta=c\) it is \eqref{eq:bridge-window}.
+The two tails therefore contribute at most a constant times \(X^{15-l}\) in absolute value. Altogether \(\alpha\int_1^2y'^le^{-y'}\,dy'=O_l(X^{15-l})\). With \(l=2c_{\rm exp}+16\) and \(\alpha=X^{-2c_{\rm exp}}\) this fails for large \(X\). Hence some \(y\in[X^2,X^4]\) has \((R_Q-\theta R_1)(e^y)\le X^{-2c_{\rm exp}}\), uniformly in \(\theta\le X^{12}\). Writing \(W_0=X^2\) gives the proposition, and with \(\theta=c\) it is \eqref{eq:bridge-window}.
 
 Three features of this argument are worth isolating. It is one-sided, and that is all \eqref{eq:bridge-distant} asks. It is uniform in the coefficient \(\theta\) up to a fixed power of the scale, which is why the ratio \(c\) of the place counts had to be fixed before the cutoff. And it uses no zero-free region for the functions in \(\mathrm{ld}_{Q'}\): the earlier treatment of this step bounded \(|R_{Q'}(y)|\) by a power of \(1/\log y\) through a Tauberian argument, and needed nonvanishing in a region adjoining the whole line \(\Re s=1\).
 
-A classical zero-free statement is still used once, in the construction of the data rather than in the comparison. Section~\ref{sec:setup} needs a prime \(p\equiv1\) modulo a power of a fixed modulus with \(\log p\) in a prescribed window of length \(\mathrm{wlen}\). The moduli are the powers \(Q_0^{j_0}\), \(j_0\ge2\), of a fixed multiple \(Q_0\) of \(4\). The proof takes a disk about \(s=1\) free of zeros of the \(L\)-functions modulo \(Q_0^{j_0}\), of radius a fixed multiple of \((\log \mathrm{wlen})^{-25}\). For a character \(\chi\) with \(\chi^2\ne1\) the disk follows from the inequality \(3+4\cos\mathrm{ang}+\cos2\mathrm{ang}\ge0\) at a single real point. That inequality gives nothing when \(\chi^2=1\), which is the case of a possible exceptional real zero. Here the shape of the moduli is used: every unit congruent to \(1\) modulo \(Q_0^2\) is a square modulo \(Q_0^{j_0}\), so a character modulo \(Q_0^{j_0}\) with trivial square comes from the modulus \(Q_0^2\). These are finitely many functions, the same for all \(j_0\), and each is nonzero at \(1\) once the pole of the principal one is removed, so continuity gives them a common disk. Newman's contour argument is then applied on the smaller circle \(|s-1|=\mathrm{wlen}^{-1/2}\), inside the disk.
+A classical zero-free statement is still used once, in the construction of the data rather than in the comparison. Section~\ref{sec:setup} needs a prime \(p\equiv1\) modulo a power of a fixed modulus with \(\log p\) in a prescribed window of length \(\mathrm{wlen}\). The moduli are the powers \(Q_0^{l_0}\), \(l_0\ge2\), of a fixed multiple \(Q_0\) of \(4\). The proof takes a disk about \(s=1\) free of zeros of the \(L\)-functions modulo \(Q_0^{l_0}\), of radius a fixed multiple of \((\log \mathrm{wlen})^{-25}\). For a character \(\chi\) with \(\chi^2\ne1\) the disk follows from the inequality \(3+4\cos\mathrm{ang}+\cos2\mathrm{ang}\ge0\) at a single real point. That inequality gives nothing when \(\chi^2=1\), which is the case of a possible exceptional real zero. Here the shape of the moduli is used: every unit congruent to \(1\) modulo \(Q_0^2\) is a square modulo \(Q_0^{l_0}\), so a character modulo \(Q_0^{l_0}\) with trivial square comes from the modulus \(Q_0^2\). These are finitely many functions, the same for all \(l_0\), and each is nonzero at \(1\) once the pole of the principal one is removed, so continuity gives them a common disk. Newman's contour argument is then applied on the smaller circle \(|s-1|=\mathrm{wlen}^{-1/2}\), inside the disk.
 \sources{\src{src/Lib/Analytic/LaplaceMoments.lean}{Derivatives of a Laplace transform}, \src{src/Lib/Analytic/SignedLaplaceCutoff.lean}{the gamma window}, \src{src/New/Reduction/Zeros/PrimeCutoff.lean}{application to the two remainders}, \src{src/Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion.lean}{the zero-free disk at \(1\)}, \src{src/Lib/Analytic/Primes.lean}{a prime in a logarithmic window}.}

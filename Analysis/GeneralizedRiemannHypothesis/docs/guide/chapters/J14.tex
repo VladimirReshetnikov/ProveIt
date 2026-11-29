@@ -10,7 +10,7 @@ to $(\mathfrak N_u)_\sigma$.
 \subsection{Unfolding the period}
 
 Let $\mathbb A$ denote the adeles of $E^+$ and
-$\mathbb A_f=\mathbb A_{E^+,f}$ the finite adeles. Let $\mathbf G$ be the
+$\mathbb A_{\mathrm{f}}=\mathbb A_{E^+,\mathrm{f}}$ the finite adeles. Let $\mathbf G$ be the
 unitary group on the Bessel side of the theta correspondence over $E^+$.
 Put $[\mathbf P]=\mathbf P(E^+)\backslash\mathbf P(\mathbb A)$ for an
 algebraic group $\mathbf P$.
@@ -20,31 +20,31 @@ unitary group
 and $\chi_{\mathbf N}$ is an $\mathbf H_0(\mathbb A)$-invariant unitary character of
 $\mathbf N(\mathbb A)$ trivial on $\mathbf N(E^+)$. Use compatible Haar
 and quotient
-measures, the measure on $\mathbf S(\mathbb A)$ being $d\mathsf n\,dh$ for
+measures, the measure on $\mathbf S(\mathbb A)$ being $d\mathsf n\,dg_0$ for
 $\mathsf n\in\mathbf N(\mathbb A)$ and
-$h\in\mathbf H_0(\mathbb A)$. The quotients $[\mathbf N]$ and
+$g_0\in\mathbf H_0(\mathbb A)$. The quotients $[\mathbf N]$ and
 $[\mathbf H_0]$ are compact
 \citep[Lemma~14.4]{adriazola-grh}.
 
 Fix a compact open level $\mathcal U$ with unitary character $\chi_{\mathcal U}$ and a
 finite adelic representative $\mathbf t_u$. A column $\mathsf C$ assigns to a vector
 $\mathbf z$ in its archimedean coefficient space a function $\mathsf C(\mathbf z)$ on
-$[\mathbf H_0]$, linearly, with $|\mathsf C(\mathbf z)(h)|\le c_{\mathsf C}\|\mathbf z\|$.
+$[\mathbf H_0]$, linearly, with $|\mathsf C(\mathbf z)(g_0)|\le c_{\mathsf C}\|\mathbf z\|$.
 Take a left $\mathbf S(E^+)$-invariant seed function $\mathrm{seed}_{u,\mathsf C}$, right
 $(\mathcal U,\chi_{\mathcal U})$-equivariant, supported at finite places on
-$\mathbf S(\mathbb A_f)\mathbf t_u\mathcal U$, with
+$\mathbf S(\mathbb A_{\mathrm{f}})\mathbf t_u\mathcal U$, with
 \[
- \mathrm{seed}_{u,\mathsf C}\bigl(\mathsf n h(g_\infty,\mathbf t_u)\bigr)
-      =\chi_{\mathbf N}(\mathsf n)\,\mathsf C(\mathrm{seed}^\infty_u(g_\infty))(h),\qquad
+ \mathrm{seed}_{u,\mathsf C}\bigl(\mathsf n g_0(g_\infty,\mathbf t_u)\bigr)
+      =\chi_{\mathbf N}(\mathsf n)\,\mathsf C(\mathrm{seed}^\infty_u(g_\infty))(g_0),\qquad
  \int_{\mathbf S_\infty\backslash\mathbf G_\infty}
       \|\mathrm{seed}^\infty_u(g_\infty)\|\,dg_\infty<\infty .
 \]
 \revp{We take the seed and the norm in the integral with the equivariance of \citep[\S14.2.1]{adriazola-grh}.} Put
 \[
- \mathcal P_u\mathsf C(g)=\sum_{\gamma\in\mathbf S(E^+)\backslash\mathbf G(E^+)}
-                         \mathrm{seed}_{u,\mathsf C}(\gamma g),\qquad
- c_u=\operatorname{vol}\bigl(\mathbf S(\mathbb A_f)\backslash
-                \mathbf S(\mathbb A_f)\mathbf t_u\mathcal U\bigr).
+ \mathcal P_u\mathsf C(g)=\sum_{g'\in\mathbf S(E^+)\backslash\mathbf G(E^+)}
+                         \mathrm{seed}_{u,\mathsf C}(g'g),\qquad
+ c_u=\operatorname{vol}\bigl(\mathbf S(\mathbb A_{\mathrm{f}})\backslash
+                \mathbf S(\mathbb A_{\mathrm{f}})\mathbf t_u\mathcal U\bigr).
 \]
 The image of $\mathbf t_u\mathcal U$ in the quotient is compact and open, so
 $0<c_u<\infty$.
@@ -58,8 +58,8 @@ $(\mathcal U,\chi_{\mathcal U})$,
  \int_{[\mathbf G]}\overline{\mathrm{row}}\,\mathcal P_u \mathsf C
  =c_u\int_{\mathbf S_\infty\backslash\mathbf G_\infty}
      \int_{[\mathbf H_0]}\int_{[\mathbf N]}
-     \overline{\mathrm{row}(\mathsf n h(g_\infty,\mathbf t_u))}
-     \,\chi_{\mathbf N}(\mathsf n)\,\mathsf C(\mathrm{seed}^\infty_u(g_\infty))(h)\,d\mathsf n\,dh\,dg_\infty .
+     \overline{\mathrm{row}(\mathsf n g_0(g_\infty,\mathbf t_u))}
+     \,\chi_{\mathbf N}(\mathsf n)\,\mathsf C(\mathrm{seed}^\infty_u(g_\infty))(g_0)\,d\mathsf n\,dg_0\,dg_\infty .
 \end{equation}
 \end{lemma}
 
@@ -90,16 +90,16 @@ number of columns retained at $q_u$.
 \begin{hypothesis}[\openinput]\label{hyp:bessel-transfer}
 At the chosen embedding the words have seeds as above, with
 $\mathcal P_u(\mathrm{ColSp}_u)\subseteq\mathfrak H$. There is one
-conjugate-linear embedding $y\mapsto\mathrm{row}_y$ of $\mathfrak R_\sigma$ into
+conjugate-linear embedding $\phi'\mapsto\mathrm{row}_{\phi'}$ of $\mathfrak R_\sigma$ into
 $\mathfrak H$ with bounded
 rows, and for each word a linear identification
 $\iota_u:(\mathfrak N_u)_\sigma\to
 \mathrm{ColSp}_u$ onto its prescribed type at $q_u$. These identifications
 include the translations and normalizations of the theta chain.
 For each $u$, every linear relation among the values
-$(\mathsf B_{u,\sigma}\phi)(y)$ transfers by the theta seesaw identity to the same
+$(\mathsf B_{u,\sigma}\phi)(\phi')$ transfers by the theta seesaw identity to the same
 relation among the inner Bessel periods in \eqref{eq:bessel-unfold},
-with $\mathsf C=\iota_u\phi$ and $\mathrm{row}=\mathrm{row}_y$, for almost every $g_\infty$.
+with $\mathsf C=\iota_u\phi$ and $\mathrm{row}=\mathrm{row}_{\phi'}$, for almost every $g_\infty$.
 \end{hypothesis}
 
 Choose coordinates $\widetilde{\mathrm{fr}}_u:\mathbb C^{d_u}\to(\mathfrak N_u)_\sigma$ for which
@@ -107,11 +107,11 @@ $\iota_u\widetilde{\mathrm{fr}}_u$
 is an isometry in the column norm. Define
 \[
  \mathsf A_u=c_u^{-1/2}\mathcal P_u\iota_u\widetilde{\mathrm{fr}}_u,\qquad
- \operatorname{pr}(\,\cdot\,)(y)
-     =\langle\mathrm{row}_y,\,\cdot\,\rangle_{\mathfrak H}.
+ \operatorname{pr}(\,\cdot\,)(\phi')
+     =\langle\mathrm{row}_{\phi'},\,\cdot\,\rangle_{\mathfrak H}.
 \]
 The map $\operatorname{pr}:\mathfrak H\to C_\sigma$ is linear and onto
-since $y\mapsto\mathrm{row}_y$ is
+since $\phi'\mapsto\mathrm{row}_{\phi'}$ is
 conjugate linear and injective. Use orthonormal coordinates on $\mathfrak H$.
 
 \begin{proposition}\label{prop:bessel-rows}
@@ -127,9 +127,9 @@ Hypothesis~\ref{hyp:period-maps}, for every real $\mu_0$ this gives
 
 \begin{proof}
 On $(\mathfrak N_u)_\sigma\otimes \mathfrak R_\sigma$ consider the two linear functionals
-$\phi\otimes y\mapsto(\mathsf B_{u,\sigma}\phi)(y)$ and
-$\phi\otimes y\mapsto
-c_u^{-1/2}\langle\mathrm{row}_y,\mathcal P_u\iota_u\phi\rangle$.
+$\phi\otimes\phi'\mapsto(\mathsf B_{u,\sigma}\phi)(\phi')$ and
+$\phi\otimes\phi'\mapsto
+c_u^{-1/2}\langle\mathrm{row}_{\phi'},\mathcal P_u\iota_u\phi\rangle$.
 Lemma~\ref{lem:bessel-unfold} integrates the transferred relations,
 so the kernel of the first lies in the kernel of the second. Thus the
 second is $\upsilon_u$ times the first, also when the first is zero.

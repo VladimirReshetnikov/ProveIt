@@ -42,7 +42,7 @@ Recall that $n$ is a power of two, and put
 $\nu=\lfloor\log_2(x^{1+7\varepsilon})\rfloor$. For large $x$,
 $2^\nu<n$ and $4n/2^\nu\ge4x^{1+\varepsilon}$.
 The image of $[5]$ modulo $4n/2^\nu$, up to sign, has order $n/2^\nu$
-by $v_2(5^{2^i}-1)=i+2$. Hence $\operatorname{ord}_{\mathcal H}(h_p)\le2^\nu$
+by $\mathrm v_2(5^{2^i}-1)=i+2$. Hence $\operatorname{ord}_{\mathcal H}(h_p)\le2^\nu$
 precisely when $p\equiv\pm1\bmod 4n/2^\nu$. Summing over all integers
 congruent to $\pm1$ modulo $4n/2^\nu$ between $2$ and $2xnZ$ gives
 \[
@@ -57,25 +57,25 @@ Now $\mathfrak s_p\le mA\,p/(p^2-1)$ and $A\le2n_Txb$.
 Suppose $\operatorname{ord}_{\mathcal H}(h_p)>x^{1+7\varepsilon}$.
 Every $v\mid p$ of $E^+$ splits in $E$. Indeed complex conjugation
 $\mathsf c=(1,1,0)$ could be a power of $\mathrm{Frob}_p$ only at an odd exponent $l$
-with $lh_p=0$. At a top $\tau_s=(0,0,t)$ and odd $l$, the orbit
+with $lh_p=0$. At a top $\tau_{\mathsf s}=(0,0,t)$ and odd $l$, the orbit
 convention of \S\ref{sec:inert-divisibility} gives
-$\tau_{s+l}=\tau_s+l\,\mathrm{Frob}_p+\mathsf c=(0,1+i_p,t+lh_p)$.
+$\tau_{\mathsf s+l}=\tau_{\mathsf s}+l\,\mathrm{Frob}_p+\mathsf c=(0,1+i_p,t+lh_p)$.
 Write $\mathcal T_v$ and $\mathcal T_{v,{\rm ev}}$ for the tops and the
 even tops on the orbit $v$, and $\mathrm{derr}_{vj}$ for the digit error
 $\mathrm{derr}_v$ of \S\ref{sec:inert-divisibility} at lift $j$.
-For a fixed $v,j$ write $a_s=a_t$ at that top and put
+For a fixed $v,j$ write $a_{\mathsf s}=a_t$ at that top and put
 \[
- \mathfrak s_{sl}=(a_sp^{-l}-\kappa_j(\tau_{s+l}))_+,\qquad
- \mathfrak s_{vj}=\sum_{s\in\mathcal T_v}\sum_{l\ {\rm odd}}\mathfrak s_{sl}.
+ \mathfrak s_{\mathsf s l}=(a_{\mathsf s}p^{-l}-\kappa_j(\tau_{\mathsf s+l}))_+,\qquad
+ \mathfrak s_{vj}=\sum_{\mathsf s\in\mathcal T_v}\sum_{l\ {\rm odd}}\mathfrak s_{\mathsf s l}.
 \]
 All sums over $l$ use positive integers. Then
 $\mathfrak s_p=\sum_{v,j}\mathfrak s_{vj}$.
-The excluded displacements $\mathrm{Ex}_s$ of \S\ref{sec:inert-divisibility}
+The excluded displacements $\mathrm{Ex}_{\mathsf s}$ of \S\ref{sec:inert-divisibility}
 and the even tops give the two quantities
 \[
- \mathfrak s^{\rm Ex}_{vj}=\sum_{s\in\mathcal T_v}\sum_{l\in \mathrm{Ex}_s}\mathfrak s_{sl},\qquad
- \mathrm{cap}_{vj}=\sum_{s\in\mathcal T_{v,{\rm ev}}}\sum_{l\ {\rm odd}}
-                    \min(a_sp^{-l},\kappa_j(\tau_{s+l})).
+ \mathfrak s^{\rm Ex}_{vj}=\sum_{\mathsf s\in\mathcal T_v}\sum_{l\in \mathrm{Ex}_{\mathsf s}}\mathfrak s_{\mathsf s l},\qquad
+ \mathrm{cap}_{vj}=\sum_{\mathsf s\in\mathcal T_{v,{\rm ev}}}\sum_{l\ {\rm odd}}
+                    \min(a_{\mathsf s}p^{-l},\kappa_j(\tau_{\mathsf s+l})).
 \]
 Let $n_p$ count the odd $l$ with $p^l\le 2xnZ$, and put
 $\operatorname{err}_{vj}=\mathrm{derr}_{vj}+\mathrm{const}_0|\mathcal T_v|(\omega_p+n_p)$, with the constant $\mathrm{const}_0$
@@ -90,16 +90,16 @@ For the two exponents of \S\ref{sec:inert-divisibility},
 \end{lemma}
 
 \begin{proof}
-The column counts give $a_s-\alpha_s\le \mathrm{const}_0$ and
-$\mathrm{col}_{s+l}-\kappa_j(\tau_{s+l})\le \mathrm{const}_0$. For $\mathfrak s_{sl}>0$,
+The column counts give $a_{\mathsf s}-\nu_{\mathsf s}\le \mathrm{const}_0$ and
+$\mathrm{col}_{\mathsf s+l}-\kappa_j(\tau_{\mathsf s+l})\le \mathrm{const}_0$. For $\mathfrak s_{\mathsf s l}>0$,
 \[
- \mathfrak s_{sl}\le(\alpha_s p^{-l}-\mathrm{col}_{s+l})_++\mathrm{const}_0(p^{-l}+1).
+ \mathfrak s_{\mathsf s l}\le(\nu_{\mathsf s} p^{-l}-\mathrm{col}_{\mathsf s+l})_++\mathrm{const}_0(p^{-l}+1).
 \]
 There are at most $n_p$ such $l$ per top, and $\sum_{l\ {\rm odd}}p^{-l}
-=\omega_p$. Omitting $\mathrm{Ex}_s$ and restoring $\mathfrak s^{\rm Ex}_{vj}$ gives the first
+=\omega_p$. Omitting $\mathrm{Ex}_{\mathsf s}$ and restoring $\mathfrak s^{\rm Ex}_{vj}$ gives the first
 bound by \eqref{eq:inert-base-gain}. For the second, use this comparison
 at the odd tops. At each even top sum the identity
-$\mathfrak s_{sl}=a_sp^{-l}-\min(a_sp^{-l},\kappa_j(\tau_{s+l}))$.
+$\mathfrak s_{\mathsf s l}=a_{\mathsf s}p^{-l}-\min(a_{\mathsf s}p^{-l},\kappa_j(\tau_{\mathsf s+l}))$.
 Equation~\eqref{eq:inert-parity-gain} gives the result.
 \end{proof}
 

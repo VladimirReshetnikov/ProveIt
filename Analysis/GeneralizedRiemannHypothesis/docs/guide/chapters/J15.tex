@@ -44,13 +44,13 @@ Write $\mathbb E_\sigma$ for the average over all embeddings of the
 coefficient field $F$. All operator norms below use the frames of the
 factorization $\mathsf B_u=\mathrm{pair}_u\,\mathrm{lift}_{m,u}\cdots\mathrm{lift}_{1,u}$ into the
 lifts and the pairing. On $\mathfrak R_\sigma$ take a
-reference form and an orthogonal decomposition into base types $z$.
-In the true form let the squared norm on type $z$ be the reference
-squared norm times $\mathrm{nf}_\sigma\prod_j\mathrm{nf}_{jz\sigma}$, with
+reference form and an orthogonal decomposition into base types, indexed by $l$.
+In the true form let the squared norm on type $l$ be the reference
+squared norm times $\mathrm{nf}_\sigma\prod_j\mathrm{nf}_{jl\sigma}$, with
 positive norm factors and the same orthogonal decomposition. Put
 \[
  c_{\rm nf}=\mathbb E_\sigma\log\mathrm{nf}_\sigma,\qquad
- c_{\rm type}=\mathbb E_\sigma\min_z\sum_j\log\mathrm{nf}_{jz\sigma},
+ c_{\rm type}=\mathbb E_\sigma\min_l\sum_j\log\mathrm{nf}_{jl\sigma},
 \]
 where the minimum uses nonzero types. Submultiplicativity and the
 inverse factors on $\mathfrak R_\sigma^\vee$ give, for $\mathsf B_u\ne0$,
@@ -203,10 +203,11 @@ $p_1$ and $q_u$ are congruent to $1$ modulo $4nqd$ by
 Proposition~\ref{prop:height-prime}, and $E$ lies in
 $\mathbb Q(\zeta_{4nqd})$. The number $n_u$ of full columns is the
 dimension of the space of functions $\phi$ on
-$\mathbf G_k(\mathbb A_{E^+,f})/\mathcal U_u$ with values in
+$\mathbf G_k(\mathbb A^\infty_{E^+})/\mathcal U_u$, where $\mathbb A^\infty_{E^+}$ is the ring of
+finite adeles of $E^+$, with values in
 $\mathbb V_u=\bigotimes_\tau\mathbb V_{\lambda^{\rm col}_{u,\tau}}$
 such that
-$\phi(\mathsf g g)=\mathsf g\phi(g)$ for $\mathsf g\in\mathbf G_k(E^+)$. The
+$\phi(g'g)=g'\phi(g)$ for $g'\in\mathbf G_k(E^+)$. The
 target group
 $\mathbf G$ is the unitary group of a hermitian space of rank $r$ over
 $E$ that
@@ -232,7 +233,7 @@ space put
 \]
 the sum running over
 $\mathbf G_{\rm def}(E^+)\backslash
-\mathbf G_{\rm def}(\mathbb A_{E^+,f})/\mathcal U'$. Then
+\mathbf G_{\rm def}(\mathbb A^\infty_{E^+})/\mathcal U'$. Then
 $\operatorname{mass}(\nu)$ is this mass for the stabilizer of
 $\mathcal O_E^\nu$.
 
@@ -353,30 +354,30 @@ not depend on the measure, and
 we use the Tamagawa measure, marked by a superscript ${\rm Tam}$. The standard positive definite
 space $E^r$ is isometric to the target space at every finite place, so
 its unitary group $\mathbf G'$ is an inner form of $\mathbf G$ with
-$\mathbf G'(\mathbb A_{E^+,f})=\mathbf G(\mathbb A_{E^+,f})$, and
+$\mathbf G'(\mathbb A^\infty_{E^+})=\mathbf G(\mathbb A^\infty_{E^+})$, and
 $\mathbf G'(E^+\otimes\mathbb R)$ is
-the compact form $\mathbf G_c$ of $\mathbf G(E^+\otimes\mathbb R)$.
+the compact form $\mathbf G_{\rm cpt}$ of $\mathbf G(E^+\otimes\mathbb R)$.
 Unitary groups have
 Tamagawa number $2$ \citep{kottwitz-tamagawa}, so
 $\operatorname{vol}^{\rm Tam}([\mathbf G])
 =\operatorname{vol}^{\rm Tam}([\mathbf G'])$.
 Harish-Chandra's formula for the formal degree \citep{harish-chandra-ds},
 with the measure on $\mathbf G(E^+\otimes\mathbb R)$ that corresponds to
-the measure on $\mathbf G_c$, gives
+the measure on $\mathbf G_{\rm cpt}$, gives
 \[
  \operatorname{fdeg}^{\rm Tam}_\infty
-   =\frac1{\operatorname{vol}^{\rm Tam}(\mathbf G_c)}
-   \prod_{\tau\in\Phi}\prod_{\alpha>0}
-   \frac{\langle\lambda^{\rm row}_\tau,\alpha\rangle}
-        {\langle(r-1,\ldots,0),\alpha\rangle}
-   =\frac1{\operatorname{vol}^{\rm Tam}(\mathbf G_c)}
+   =\frac1{\operatorname{vol}^{\rm Tam}(\mathbf G_{\rm cpt})}
+   \prod_{\tau\in\Phi}\prod_{1\le i<i'\le r}
+   \frac{\langle\lambda^{\rm row}_\tau,\mathbf e_i-\mathbf e_{i'}\rangle}
+        {\langle(r-1,\ldots,0),\mathbf e_i-\mathbf e_{i'}\rangle}
+   =\frac1{\operatorname{vol}^{\rm Tam}(\mathbf G_{\rm cpt})}
    \prod_{\tau\in\Phi}\dim(\lambda^{\rm row}_\tau),
 \]
-since the positive roots $\alpha$ of $\mathrm U(r)$ are
+since the positive roots of $\mathrm U(r)$ are the
 $\mathbf e_i-\mathbf e_{i'}$ with $i<i'$, where the $\mathbf e_i$ are the
 standard basis vectors. The double coset space of $\mathbf G'$ is
 finite and every $\operatorname{Stab}(g)$ is finite, so unfolding gives
-$\operatorname{vol}^{\rm Tam}([\mathbf G'])=\operatorname{vol}^{\rm Tam}(\mathbf G_c)
+$\operatorname{vol}^{\rm Tam}([\mathbf G'])=\operatorname{vol}^{\rm Tam}(\mathbf G_{\rm cpt})
 \operatorname{vol}^{\rm Tam}(\mathcal U)\operatorname{mass}(\mathcal U)$. Multiplying,
 \[
  \mathrm{FD}^\ast=\operatorname{mass}(\mathcal U)\prod_{\tau\in\Phi}\dim(\lambda^{\rm row}_\tau).
@@ -428,7 +429,7 @@ $\kappa^\circ_{l'}(\tau)-\kappa^\circ_l(\tau)\le m\,\mathrm{gap}$, so
 For $1\le i<i'\le k$ the interlacing gives
 $\mathrm{wd}_i(\tau)-\mathrm{wd}_{i'}(\tau)\ge\max\{1,4\Delta(i'-i-1)\}$, and the product
 of these lower bounds over the pairs with $i'-i\ge2$ is
-$\prod_{\delta=1}^{k-2}(4\Delta\delta)^{k-1-\delta}
+$\prod_{l=1}^{k-2}(4\Delta l)^{k-1-l}
 =\operatorname{vand}(\mathrm{sep}_1,\ldots,\mathrm{sep}_{k-1})$. Hence
 $\operatorname{vand}(\lambda^{\rm col}_{u,\tau})
 \ge\operatorname{vand}(\mathrm{sep}_1,\ldots,\mathrm{sep}_{k-1})$.
@@ -461,9 +462,9 @@ $\log q_u\le\log\mathrm{targ}_u+1\le22m\log b$.
 (vi) Let $g$ represent a double coset of $\mathbf G_k$. The group
 $\operatorname{Stab}(g)=\mathbf G_k(E^+)\cap g\mathcal U_ug^{-1}$ is
 finite because $\mathbf G_k$ is definite.
-Let $\mathsf g\in\operatorname{Stab}(g)$ have prime order $\ell$. An
+Let $g'\in\operatorname{Stab}(g)$ have prime order $\ell$. An
 eigenvalue of
-$\mathsf g$ is a primitive $\ell$-th root of unity of degree at most $k$ over
+$g'$ is a primitive $\ell$-th root of unity of degree at most $k$ over
 $E$, so $\ell-1\le[E(\zeta_\ell):\mathbb Q]\le4nk$. At a place $v$ above
 $p_0$, $\operatorname{Stab}(g)$ embeds in a conjugate of the component
 of $\mathcal U_u$ at

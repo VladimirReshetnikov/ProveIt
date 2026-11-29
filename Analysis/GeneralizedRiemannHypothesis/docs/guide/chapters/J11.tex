@@ -5,7 +5,7 @@ Keep $T,t_\circ,u,p$ and the coefficient place $w$ as in
 in $E$. We check the two local assertions used in
 Theorem~\ref{thm:chain-divisibility}. Fix a lift $j$ and an orbit $v$.
 Write $k_-=k_{j-1}$ and $k_+=k_j$,
-and let $s$ be a position on the orbit, with its node $\kappa_j(\tau_s)$.
+and let $\mathsf s$ be a position on the orbit, with its node $\kappa_j(\tau_{\mathsf s})$.
 
 \subsection{The edge and the two polynomial transfers}
 
@@ -32,9 +32,9 @@ the sum of the first $i$ entries of $\lambda^+$ clears the denominator.
 At level zero this gives $\mathrm{Hk}_v \mathrm{Int}_0\subseteq \mathrm{Int}_0$ for the Hecke operator
 $\mathrm{Hk}_v$ of \S\ref{sec:chain-divisibility}, with the exponent $\mathrm{norm}^{(0)}_v$.
 
-Write $\lambda=\lambda^{(j-1)}_{\tau_s}$ and consider the partition
-$\tilde\lambda=(\lambda(1)+\kappa_j(\tau_s),\ldots,\lambda(k_-)+\kappa_j(\tau_s),0,\ldots,0)$
-of length $k_+$. It has $\tilde\lambda(1)=\lambda(1)+\kappa_j(\tau_s)$ columns. Let
+Write $\lambda=\lambda^{(j-1)}_{\tau_{\mathsf s}}$ and consider the partition
+$\tilde\lambda=(\lambda(1)+\kappa_j(\tau_{\mathsf s}),\ldots,\lambda(k_-)+\kappa_j(\tau_{\mathsf s}),0,\ldots,0)$
+of length $k_+$. It has $\tilde\lambda(1)=\lambda(1)+\kappa_j(\tau_{\mathsf s})$ columns. Let
 $\tilde\lambda'(l)$ be the height of its $l$-th column, so that
 $|\tilde\lambda|=\sum_l\tilde\lambda'(l)$. Let $\mathsf D$ be an
 $k_-\times k_+$ matrix of differential symbols and $\mathsf Y$ an $k_+\times k_+$
@@ -63,18 +63,18 @@ are those of \S\ref{sec:chain-divisibility} at both parities.
 \begin{proof}
 At an even position the transfer substitutes the first $k_-$ columns of
 $\mathsf D\mathsf Y$ into a source generator $\Pi$, and multiplies by the determinant
-of that block to the power $\tilde\lambda(k_-)=\lambda(k_-)+\kappa_j(\tau_s)\ge0$.
+of that block to the power $\tilde\lambda(k_-)=\lambda(k_-)+\kappa_j(\tau_{\mathsf s})\ge0$.
 These extra columns
 have height $k_-$. Apply Cauchy--Binet to each column of $\tilde\lambda$.
-The target bottom weight is $-\kappa_j(\tau_s)$, and the even normalization is
-$\sum_{l'\le i}\lambda(l')=-i\kappa_j(\tau_s)+\sum_l\min(\tilde\lambda'(l),i)$.
+The target bottom weight is $-\kappa_j(\tau_{\mathsf s})$, and the even normalization is
+$\sum_{l'\le i}\lambda(l')=-i\kappa_j(\tau_{\mathsf s})+\sum_l\min(\tilde\lambda'(l),i)$.
 Formula~\eqref{eq:true-edge-factor} leaves
 $\sum_l(\min(\tilde\lambda'(l),i)-|\mathbf I_l\cap[i]|)$.
 
 At an odd position the source and target use the dual weights.
 Their column heights are respectively $k_--\tilde\lambda'(l)$ and
 $k_+-\tilde\lambda'(l)$ in reverse
-order, allowing empty columns. Write $[z]^\ast$ for the last $z$ indices
+order, allowing empty columns. Write $[\nu]^\ast$ for the last $\nu$ indices
 in the ambient row set. The adjugate substitution is \citep{alpoge-local-symbol}
 \[
  \mathsf U=(\operatorname{adj}\mathsf Y)_{[k_-]^\ast,:}\mathsf D^{\top},\qquad
@@ -97,10 +97,10 @@ The exponents sum to $k_-\tilde\lambda(1)-|\tilde\lambda|-\tilde\lambda(1)$ for 
 and $|\tilde\lambda|-\tilde\lambda(1)$
 for $\det\mathsf Y$. Both cancel. The resulting polynomial identity over
 $\mathbb Z$ includes the empty minors.
-Now $\lambda^+(k_+)=-\lambda(1)$ and the odd normalization is $i\kappa_j(\tau_s)$. By
+Now $\lambda^+(k_+)=-\lambda(1)$ and the odd normalization is $i\kappa_j(\tau_{\mathsf s})$. By
 \eqref{eq:true-edge-factor} the remaining exponent is
 \[
- i\kappa_j(\tau_s)+i\lambda(1)-\sum_l|\mathbf I_l^{\mathrm c}\cap[i]|
+ i\kappa_j(\tau_{\mathsf s})+i\lambda(1)-\sum_l|\mathbf I_l^{\mathrm c}\cap[i]|
       =\sum_l|\mathbf I_l\cap[i]| .\qedhere
 \]
 \end{proof}
@@ -130,11 +130,11 @@ The $\tilde\lambda(k_-)$ additional full-height minors each \rev{give} one $\det
 
 At an odd position
 $\mathsf Z\operatorname{adj}\mathsf U=(\det\mathsf Z)\operatorname{adj}(\mathsf U\mathsf Z^{-1})$.
-For a column of height $k_--z$, Jacobi's identity therefore gives
+For a column of height $k_--\nu$, Jacobi's identity therefore gives
 \[
- \operatorname{det}_{[k_--z]}(\mathsf Z\operatorname{adj}\mathsf U)
-    =(\det\mathsf Z)(\det\mathsf U)^{k_--z-1}
-      \det (\mathsf U\mathsf Z^{-1})_{[z]^\ast,[z]^\ast}.
+ \operatorname{det}_{[k_--\nu]}(\mathsf Z\operatorname{adj}\mathsf U)
+    =(\det\mathsf Z)(\det\mathsf U)^{k_--\nu-1}
+      \det (\mathsf U\mathsf Z^{-1})_{[\nu]^\ast,[\nu]^\ast}.
 \]
 Let $\mathsf J$ reverse the $k_-$ rows. Expand as in Proposition~\ref{prop:true-polynomials},
 now with $\mathsf Z^{-\top}\mathsf D$ in place of $\mathsf D$. Multiplying the transfer
@@ -174,11 +174,11 @@ $\deg\Pi=k_-\tilde\lambda(1)-|\tilde\lambda|$, substitution
 gives $(\det\mathsf g'/\det\mathsf g)^{\tilde\lambda(1)}$ times the transfer of $\mathsf g\Pi$.
 Including the source and target twists gives, respectively,
 \begin{gather*}
- (\det\mathsf g)^{-\lambda(k_-)}(\det\mathsf g)^{\lambda(k_-)+\kappa_j(\tau_s)}
- (\det\mathsf g')^{-\kappa_j(\tau_s)}
-      =(\det\mathsf g/\det\mathsf g')^{\kappa_j(\tau_s)},\\
+ (\det\mathsf g)^{-\lambda(k_-)}(\det\mathsf g)^{\lambda(k_-)+\kappa_j(\tau_{\mathsf s})}
+ (\det\mathsf g')^{-\kappa_j(\tau_{\mathsf s})}
+      =(\det\mathsf g/\det\mathsf g')^{\kappa_j(\tau_{\mathsf s})},\\
  (\det\mathsf g/\det\mathsf g')^{\lambda(1)-\tilde\lambda(1)}
-      =(\det\mathsf g/\det\mathsf g')^{-\kappa_j(\tau_s)}.
+      =(\det\mathsf g/\det\mathsf g')^{-\kappa_j(\tau_{\mathsf s})}.
 \end{gather*}
 The series uses the inverse transpose of the substitution on symbols,
 by the chain rule for the pairing $(\Pi(\partial_{\mathsf X})\,\mathrm{Th})(0)$.
@@ -195,8 +195,8 @@ the transfer on the full source lattice in the adapted frames.
 
 One sufficient check for the last assertion is
 \[
- v_p\!\left(\left\langle\prod_{v,s,l}
-     \det\mathsf D_{v,s;\mathbf R_l,\mathbf I_l},\mathrm{Th}_{j,u,p}\right\rangle\right)
+ \mathrm v_p\!\left(\left\langle\prod_{v,\mathsf s,l}
+     \det\mathsf D_{v,\mathsf s;\mathbf R_l,\mathbf I_l},\mathrm{Th}_{j,u,p}\right\rangle\right)
                      +\sum_v \mathrm{edge}_v\ge z
 \]
 for the row choices in Proposition~\ref{prop:true-polynomials}, using
@@ -205,11 +205,11 @@ prescribed kernel and $z$ is the shared-frame bound.
 
 \subsection{The split Hecke relation}
 
-Write $\operatorname{len}(L)=-v_p(\det\mathsf g)$ at a place $\mathfrak P\mid v$ of $E$.
+Write $\operatorname{len}(L)=-\mathrm v_p(\det\mathsf g)$ at a place $\mathfrak P\mid v$ of $E$.
 The length exponent $\mathrm{lexp}_v$ is the same at every lift,
 \[
- \mathrm{lexp}_v=\sum_{s\ {\rm even}}\kappa_j(\tau_s)-\sum_{s\ {\rm odd}}\kappa_j(\tau_s)
-          =\sum_{s\ {\rm even}}b_1(\tau_s)-\sum_{s\ {\rm odd}}b_1(\tau_s).
+ \mathrm{lexp}_v=\sum_{\mathsf s\ {\rm even}}\kappa_j(\tau_{\mathsf s})-\sum_{\mathsf s\ {\rm odd}}\kappa_j(\tau_{\mathsf s})
+          =\sum_{\mathsf s\ {\rm even}}b_1(\tau_{\mathsf s})-\sum_{\mathsf s\ {\rm odd}}b_1(\tau_{\mathsf s}).
 \]
 Indeed \eqref{eq:chain-nodes} adds the same constant at the
 $\nu_v$ positions of each parity.
@@ -304,7 +304,7 @@ satisfies the unit condition of
 \eqref{eq:true-step} is its condition at infinity. The orbit has as
 many even as odd positions, so $c_\psi$ cancels in
 \citep[Lemma~11.25]{adriazola-grh}, which gives
-$v_p(\psi_j(\mathbf a_{\mathfrak P}))=\mathrm{lexp}_v$. The number
+$\mathrm v_p(\psi_j(\mathbf a_{\mathfrak P}))=\mathrm{lexp}_v$. The number
 $\chi((\mathbf a_{\mathfrak P}))$ is a
 unit by \citep[Lemma~11.30]{adriazola-grh}. Hence $\epsilon_-$ and $\epsilon_+$ are
 units. At a prime not dividing the level, the level data away from $v$ stay
@@ -363,7 +363,7 @@ $i-l$, scaled as in the Hecke polynomial $\mathrm{HP}^{(j-1)}_v$, the coefficien
 By the Gaussian binomial theorem, the product following
 $(p^{\mathrm{lexp}_v}\epsilon_-)^l$ is the elementary symmetric polynomial of degree
 $l$ in $p^{\nu_v\,\mathrm{inc}},p^{\nu_v(\mathrm{inc}-2)},\ldots,p^{-\nu_v\,\mathrm{inc}}$. Summing in $i$ gives
-\eqref{eq:chain-one-hecke} modulo $X^{r_{\rm He}+1}$.
+\eqref{eq:chain-one-hecke} modulo $\mathsf X^{r_{\rm He}+1}$.
 \end{proof}
 
 \subsection{The prescribed lattices}
@@ -403,7 +403,7 @@ exponent $z_{uw}$.
 For this realization the source inclusion holds with
 $e_{\mathrm{src}}=\max(0,\lfloor \mathrm{ram}_w z_{uw}\rfloor/\mathrm{ram}_w)$.
 The target inclusion is equivalent to
-$v_p(\mathrm{pair}_u(\phi)(\phi'))\ge-e_{\mathrm{tgt}}$ on generators $\phi$ of $\mathrm{Int}_m$ and $\phi'$ of
+$\mathrm v_p(\mathrm{pair}_u(\phi)(\phi'))\ge-e_{\mathrm{tgt}}$ on generators $\phi$ of $\mathrm{Int}_m$ and $\phi'$ of
 $\mathfrak R_w$. Identifying this source and controlling the two
 losses for the prescribed period map remain the endpoint input
 of Hypothesis~\ref{hyp:chain-endpoints}.

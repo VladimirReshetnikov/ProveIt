@@ -6,8 +6,8 @@ Fix admissible data. The Taylor series to be differentiated comes from a theta k
 
 Identify the infinite places \(\Phi\) of \(E=K(\zeta_{Q_1})\) by choosing the embedding over a fixed embedding of \(K=\mathbb Q(\sqrt{-d})\) in each conjugate pair. Write \(-p^l\tau\) for the partner of \(\tau\) specified by the cyclotomic class of \(-p^l\). At a nonsplit prime the class is a unit. Put \(\pi_p=p\) at an inert prime and \(\pi_d=\sqrt{-d}\) at the ramified prime. At the chosen \(p\)-adic embedding, the congruence
 \[
-     \tau(\alpha)^{p^l}\equiv\overline{\tau'(\alpha)}\pmod{\pi_p},
-     \qquad \tau'=-p^l\tau,\quad \alpha\in\mathcal O_E ,
+     \tau(\upsilon)^{p^l}\equiv\overline{\tau'(\upsilon)}\pmod{\pi_p},
+     \qquad \tau'=-p^l\tau,\quad \upsilon\in\mathcal O_E ,
 \]
 can be checked on the cyclotomic and quadratic generators. On roots of unity, taking the \(p^l\)-th power multiplies the exponent by \(p^l\), and conjugation changes its sign. In the inert quadratic residue field, the odd powers of Frobenius give conjugation. At \(d\), conjugation acts trivially on the residue of the quadratic generator. Thus the allowed positive exponents \(I_p\) are all positive odd integers at an inert prime and all positive integers at \(d\). We set \(I_p=\varnothing\) at a split prime. The ramified normal form also has an exponent zero, which requires its own correction at the derivative stage.
 \sources{\src{src/New/Derivatives/FormalGroup/ThetaProducts.lean}{Frobenius at partner places}.}
@@ -22,11 +22,11 @@ A normal form for the Taylor series makes this congruence effective. A collectio
 Here the series \(\mathrm{Tay}_0\) and the numbers \(\mathrm{Tay}_{ll'}\) are integral, \(\varpi\) is the prescribed local scale, and \(I_p^\circ\) includes zero only at \(p=d\). For a fixed degree the expression involves finitely many terms. To see the force of the identity resolution, reduce \(\sum_{\mathbf v}\operatorname{mult}(\mathbf v)(\mathbf v^\dagger z)^{p^l}(\mathbf v^\dagger z)\) modulo \(\pi_p\). Frobenius distributes over the first factor's sum. The congruence just proved replaces its coefficient by the conjugate coefficient at the partner place, and the resolution contracts the remaining sum to \(\Pi_l\). This explains how the complicated translated test function leaves a uniform list of possible denominators.
 \sources{\src{src/New/Derivatives/Vacuum/Divisibility.lean}{Normal form for standard data}.}
 
-For an integral polynomial \(P\), the jet of \(\mathrm{Tay}\) is \(P(\partial)\mathrm{Tay}(0)\). Taking a column of a Young diagram means taking a minor of the matrix of derivatives with as many rows as the column has boxes. Products of such minors give the operators for the weights in the lifts. For a monomial derivative the coefficient is multiplied by a product of factorials. Legendre's formula for the factorial valuation has layers indexed by \(p^l\). The denominator from a term \(z_{\tau,i}^{p^l}z_{-p^l\tau,i}\) can use one unit of the second degree for every \(p^l\) units of the first. If the available degrees are \(y\) and \(y'\), the unpaired part of \(y/p^l\) is \((y/p^l-y')_+\), where the subscript \(+\) denotes the positive part of a real number.
+For an integral polynomial \(\Pi\), the jet of \(\mathrm{Tay}\) is \(\Pi(\partial)\mathrm{Tay}(0)\). Taking a column of a Young diagram means taking a minor of the matrix of derivatives with as many rows as the column has boxes. Products of such minors give the operators for the weights in the lifts. For a monomial derivative the coefficient is multiplied by a product of factorials. Legendre's formula for the factorial valuation has layers indexed by \(p^l\). The denominator from a term \(z_{\tau,i}^{p^l}z_{-p^l\tau,i}\) can use one unit of the second degree for every \(p^l\) units of the first. If the available degrees are \(y\) and \(y'\), the unpaired part of \(y/p^l\) is \((y/p^l-y')_+\), where the subscript \(+\) denotes the positive part of a real number.
 
 Here is the corresponding estimate for actual diagrams. At a place \(\tau\), let \(n^{\rm one}_\tau\) count the height-one columns below the row cutoff, \(n^{\rm tall}_\tau\) the other columns below it, and \(n^{\rm box}_\tau\) their boxes (those in the latter columns). Write \(n_{\rm row}\) for the row cutoff and \(n_{\rm tot}\) for the total number of boxes of columns below it. For each \(l\in I_p\) and \(\tau'=-p^l\tau\), the predicted valuation includes
 \[
-  v_p(\pi_p)\left\{
+  \mathrm v_p(\pi_p)\left\{
        (n^{\rm one}_\tau/p^l-n^{\rm one}_{\tau'}-n^{\rm tall}_{\tau'})_+
        +(n^{\rm box}_\tau/p^l-n^{\rm box}_{\tau'})_+-n^{\rm tall}_\tau/p^l\right\}.
 \]
@@ -38,10 +38,10 @@ At the ramified prime one subtracts the half-weighted contribution of the zero-e
 
 Write \(\kappa(\tau)=a/x=b\) on \(\Phi_b\) and \(\kappa(\tau)=a/x_1\) elsewhere. The divisibility at \(p\) requested from a row of length \(y\), with \(0\le y\le a\), is
 \[
- \mathrm{div}_p(y,\tau)=v_p(\pi_p)\sum_{l\in I_p}
+ \mathrm{div}_p(y,\tau)=\mathrm v_p(\pi_p)\sum_{l\in I_p}
                   (y/p^l-\kappa(-p^l\tau))_+.
 \]
-Use \(v_p(p)=1\), so \(v_d(\pi_d)=1/2\). At any contributing prime, \(2v_p(\pi_p)\,\mathbf 1_{l\in I_p}=1-\chi_d(p^l)\) for \(l\ge1\), where \(\chi_d\) denotes the quadratic character of \(K\). The factor two comes from comparing squared complex lengths. It follows term by term that
+Use \(\mathrm v_p(p)=1\), so \(\mathrm v_d(\pi_d)=1/2\). At any contributing prime, \(2\mathrm v_p(\pi_p)\,\mathbf 1_{l\in I_p}=1-\chi_d(p^l)\) for \(l\ge1\), where \(\chi_d\) denotes the quadratic character of \(K\). The factor two comes from comparing squared complex lengths. It follows term by term that
 \begin{equation}\label{eq:bridge-finsum}
  \mathrm{div}_{\rm fin}(y,\tau):=2\sum_p \mathrm{div}_p(y,\tau)\log p
  =\sum_{1\le n\le a}\Lambda(n)(1-\chi_d(n))(y/n-\kappa(-n\tau))_+ .

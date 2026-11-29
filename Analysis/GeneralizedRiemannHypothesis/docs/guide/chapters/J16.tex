@@ -17,13 +17,13 @@ The cutoff for the finite exponents is $xnZ$. The prime sum in
 Take the coefficient field $F$ containing $E$. In $K=\mathbb Q(\sqrt{-d})$
 write $p_i=\pi_i\bar\pi_i$ and $q_u=\varpi_u\bar\varpi_u$ for distinct
 principal split primes $p_0,p_1,q_u$. The generators are integral.
-For $z\in\mathcal O_K$ write $\mathbf1_{w\mid z}$ for the
-indicator that $w$ divides $(z)$.
+Write $\mathbf1_{w\mid\bar\pi_i}$ and $\mathbf1_{w\mid\varpi_u}$ for the
+indicators that $w$ divides $(\bar\pi_i)$ and $(\varpi_u)$.
 
 Take the common stabilizer
 denominator $\mathrm{den}_{\rm st}$ of
 \citep[Definition~11.12 and Theorem~11.13]{adriazola-grh}, the integer
-with $v_p(\mathrm{den}_{\rm st})=\sum_{l\ge0}\lfloor2fk_m/(p^l(p-1))\rfloor$ at
+with $\mathrm v_p(\mathrm{den}_{\rm st})=\sum_{l\ge0}\lfloor2fk_m/(p^l(p-1))\rfloor$ at
 every rational prime $p$.
 Write \rev{$\mathcal N_{uj}$ for the row degree of the word $u$, $\mathcal D_j$
 for the Fock degree at lift $j$, and $\vartheta^{\rm lev}_j\ge0$ for its level
@@ -41,16 +41,16 @@ ramified exponent. The local formula of
  \mathrm{fc}_{uj}(w)=
  \begin{cases}
    \vartheta^{\rm aux}_u\mathbf1_{w\mid\varpi_u},&p=q_u,\\
-   v_p(\mathrm{den}_{\rm st})-\mathcal D_j/2+\vartheta^{\rm lev}_j+
+   \mathrm v_p(\mathrm{den}_{\rm st})-\mathcal D_j/2+\vartheta^{\rm lev}_j+
                   \mathcal N_{uj}\mathbf1_{w\mid\bar\pi_i},&p=p_i,\\
-   v_p(\mathrm{den}_{\rm st})+\vartheta^{\rm ram}_j,&p=d,\\
-   v_p(\mathrm{den}_{\rm st})+\vartheta_{jp},&p\in\mathcal I_Z,\\
-   v_p(\mathrm{den}_{\rm st}),&\text{otherwise},
+   \mathrm v_p(\mathrm{den}_{\rm st})+\vartheta^{\rm ram}_j,&p=d,\\
+   \mathrm v_p(\mathrm{den}_{\rm st})+\vartheta_{jp},&p\in\mathcal I_Z,\\
+   \mathrm v_p(\mathrm{den}_{\rm st}),&\text{otherwise},
  \end{cases}\qquad w\mid p .
 \end{equation}
 Here $p$ is the rational prime below $w$, and in the second row it is
 one of the two level primes $p_0,p_1$. Each $\tau\in\Phi$ fixes $K$, so
-$v_w(\tau(\bar\pi_i))/\mathrm{ram}_w=\mathbf1_{w\mid\bar\pi_i}$ at $p_i$.
+$\mathrm v_w(\tau(\bar\pi_i))/\mathrm{ram}_w=\mathbf1_{w\mid\bar\pi_i}$ at $p_i$.
 
 For a word $u$ and place $\tau$, let $\mathrm{wmax}_u(\tau)$ be the maximum of
 $|\lambda^{(j)}_\tau(i)-\lfloor j(\mathrm{inc}+1)/2\rfloor|$ over levels
@@ -125,7 +125,7 @@ above $d$, an orbit term above the inert primes $p\le xnZ$, and zero
 elsewhere. This manuscript does not yet state the orbit term.}
 
 \begin{lemma}\label{lem:finite-place-sum}
-Put $\mathrm{den}_{\rm st}^{(u)}=\mathrm{den}_{\rm st}/q_u^{v_{q_u}(\mathrm{den}_{\rm st})}$ and
+Put $\mathrm{den}_{\rm st}^{(u)}=\mathrm{den}_{\rm st}/q_u^{\mathrm v_{q_u}(\mathrm{den}_{\rm st})}$ and
 $\mathrm{fin}_{uj}=2\sum_w\mathrm{lN}_w\,\mathrm{ram}_w\,\mathrm{fc}_{uj}(w)$, with
 $\mathrm{lN}_w$ as in \S\ref{sec:inert-gain}. Then
 \begin{align}
@@ -163,13 +163,13 @@ $\Phi_p=\{(0,0,h):h\in\mathcal H\}$ when $i_p=1$ and $\Phi_p=\varnothing$ otherw
 Put $\Phi'_p=\Phi\setminus\Phi_p$, and let $\Phi'_{p,T}$ be the top places in $\Phi'_p$.
 
 For an orbit starting at $\tau\in\Phi_p$, write its successive places as
-$\tau_s$, $s\in\mathbb Z/\mathrm{orb}_p\mathbb Z$. Its loss is
+$\tau_{\mathsf s}$, $\mathsf s\in\mathbb Z/\mathrm{orb}_p\mathbb Z$. Its loss is
 \[
- \vartheta^{\rm orb}_\tau=\omega_p(k-1)\sum_s \kappa_j(\tau_s)-\max\sum_{s,l} y_{sl},
+ \vartheta^{\rm orb}_\tau=\omega_p(k-1)\sum_{\mathsf s} \kappa_j(\tau_{\mathsf s})-\max\sum_{\mathsf s,l} y_{\mathsf sl},
  \qquad \omega_p=\frac p{p^2-1}.
 \]
 Here $l$ runs through the positive odd integers below $\mathrm{orb}_p$,
-$y_{sl}\ge0$, and $\sum_l(p^ly_{sl}+y_{s-l,l})\le(k-1)\kappa_j(\tau_s)$ for each $s$.
+$y_{\mathsf sl}\ge0$, and $\sum_l(p^ly_{\mathsf sl}+y_{\mathsf s-l,l})\le(k-1)\kappa_j(\tau_{\mathsf s})$ for each $\mathsf s$.
 \rev{In the next formula $\beta$ is the number of
 Definition~\ref{hyp:finite-realization} and $\Delta$ is the integer of
 \S\ref{sec:theta-chain}.} Writing $(\cdot)_+=\max(\cdot,0)$ for the
@@ -208,8 +208,8 @@ $\kappa_j(\tau)\le2b$ and $\sum_{p}\log p/(p^2-1)<\infty$.
 
 When $\Phi_p$ is nonempty its orbits stay in $\Phi_p$. All their nodes are
 at most $2b'$ by Lemma~\ref{lem:chain-nodes}. Since $b'=xb/Z$ and
-$k$ is polynomial in $x$, one has $(k-1)\kappa_j(\tau_s)\ll b$. The zero array is
-feasible, so $\vartheta^{\rm orb}_\tau\le\omega_p\,\mathrm{orb}_p\,(k-1)\max_s \kappa_j(\tau_s)$. As
+$k$ is polynomial in $x$, one has $(k-1)\kappa_j(\tau_{\mathsf s})\ll b$. The zero array is
+feasible, so $\vartheta^{\rm orb}_\tau\le\omega_p\,\mathrm{orb}_p\,(k-1)\max_{\mathsf s} \kappa_j(\tau_{\mathsf s})$. As
 $\omega_p\le2/p$ and $|\Phi_p|,|\Phi'_p|\le f$, the first three terms in
 \eqref{eq:finite-inert-i} are $O_\varepsilon(fb/p)$. For $p\ge2$
 the displayed digit terms satisfy $0\le\vartheta^{\rm dig}_{jp}\le fx^{c_{\rm dig}}$ for a
@@ -283,11 +283,11 @@ $\sum_tb_t\le2nb'$. Since $b'=xb/Z$, it follows that
 $|\mathcal N_{uj}-\mathcal D_j-A|\le2nb=fb$.
 
 \emph{The ramified exponent.} Let $h\in T$ and $\tau=(0,0,h)$. Since
-$\mathrm{rdeg}_{j\tau}(1)-\mathrm{rdeg}_{j\tau}(2)=\mathrm{wd}_1(\tau)-u_2(\tau)-1$,
+$\mathrm{rdeg}_{j\tau}(1)-\mathrm{rdeg}_{j\tau}(2)=\mathrm{wd}_1(\tau)-\mathrm{wd}_2(\tau)-1$,
 \eqref{eq:finite-row} gives
 \[
  \mathcal N_{uj}(\tau)-(\mathrm{rdeg}_{j\tau}(1)-\mathrm{rdeg}_{j\tau}(2))
-  =2u_2(\tau)+1+\sum_{i=3}^{k-1}\mathrm{wd}_i(\tau)-b_h-\tfrac{k-1}2
+  =2\,\mathrm{wd}_2(\tau)+1+\sum_{i=3}^{k-1}\mathrm{wd}_i(\tau)-b_h-\tfrac{k-1}2
    +k\kappa_j(\tau)+\mathcal N^\circ_j ,
 \]
 in which $a_h$ has cancelled. Its absolute value is at most
@@ -326,7 +326,7 @@ Thus \eqref{eq:finite-aux} gives $\vartheta^{\rm aux}_u\ll fb$.
 Now $\log q_u\ll_\varepsilon m\log b$ by \rev{Proposition~\ref{prop:height-prime}(v)}.
 At $d$ use $\log d\le\log b$ from Proposition~\ref{prop:field-window}.
 At a rational prime $p$ the exponent
-$v_p(\mathrm{den}_{\rm st})=\sum_{l\ge0}\lfloor2fk_m/(p^l(p-1))\rfloor$ is at most
+$\mathrm v_p(\mathrm{den}_{\rm st})=\sum_{l\ge0}\lfloor2fk_m/(p^l(p-1))\rfloor$ is at most
 $2fk_mp/(p-1)^2\le4fk_m$
 and vanishes for $p>2fk_m+1$. Hence
 $\log\mathrm{den}_{\rm st}^{(u)}\le\log\mathrm{den}_{\rm st}\ll(2fk_m)^2\log(4fk_m)=o(b)$.
