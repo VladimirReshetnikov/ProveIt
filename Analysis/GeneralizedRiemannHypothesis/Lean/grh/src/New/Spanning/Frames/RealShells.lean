@@ -409,8 +409,7 @@ lemma two_mul_div_pow_le_of_pow_le {n : ℕ} (hn : n ≠ 0) {L τ H : ℝ} (two_
 
 /-- Let `F` be a cut Bessel function and `p`, `q` heads of length `j ≤ ϱ` for the gauge of size `L`,
 whose `loss` is L². The dyadic shell of index `i` is a shell of height H = `2 ^ i` for this gauge.
-It is covered by the positions `x` with `x - 1` of size 1 for at most 2 H ^ (9 n) gauges of loss at
-most L² H². If σ < 1 and L ^ (2400 n²) ≤ σ ^ (400 n²) H, then at each of its positions every active
+One gauge of loss at most L² H² covers the shell. If σ < 1 and L ^ (2400 n²) ≤ σ ^ (400 n²) H, then at each of its positions every active
 point has a vector e_a, `a ≥ j`, of depth at least σ⁻². -/
 lemma isShell_dyadicShell [Nonempty I]
     (hF : IsCutBessel F rep ρ s b F₀ f) (hj : j ≤ 𝔰.ϱ) {hL : ρ ≤ L}
@@ -429,8 +428,7 @@ lemma isShell_dyadicShell [Nonempty I]
         (h_bound a c).trans (le_mul_of_one_le_left (by positivity) one_le_L)
     have h_scale : (hF.gauge ρ_le).loss ≤ (hF.gauge hL).loss * (2 ^ i) ^ 2 := by
       simp [RealPlaceSizes.gauge, ofReal_mul (zero_le_one.trans one_le_L), mul_pow]
-    refine ⟨{hF.gauge ρ_le}, ?_, by simpa using h_cover, by simpa using h_scale⟩
-    simpa using one_le_mul one_le_two (one_le_pow₀ (one_le_pow₀ one_le_two))
+    exact ⟨hF.gauge ρ_le, h_cover, h_scale⟩
   -- Pass to real numbers: `L ^ (2400 n²) ≤ τ ^ (400 n²) 2 ^ i` with `0 < τ < 1`.
   lift σ to NNReal using hσ_lt.ne_top with τ
   have τ_lt : (τ : ℝ) < 1 := by exact_mod_cast hσ_lt
@@ -491,10 +489,18 @@ lemma formConst_mul_lintegral_le [Nonempty I]
   have r_le : 9 * 10 ^ 7 * 𝔰.n ^ 4 + r ≤ hF.complexData.volumeExponent := by
     rw [hF.volumeExponent_eq]
     lia
+  have hsum : ∑' i : ℕ, ((2 : ℝ≥0∞) ^ i)⁻¹ ^ (9 * 𝔰.n) ≤ 2 := by
+    calc _ ≤ ∑' i : ℕ, ((2 : ℝ≥0∞) ^ i)⁻¹ := by
+           apply ENNReal.tsum_le_tsum
+           intro i
+           have hinv : ((2 : ℝ≥0∞) ^ i)⁻¹ ≤ 1 := ENNReal.inv_le_one.2 (one_le_pow₀ one_le_two)
+           have hn : 0 < 𝔰.n := Nat.succ_pos _
+           simpa using pow_le_pow_right_of_le_one' hinv (show 1 ≤ 9 * 𝔰.n by lia)
+         _ ≤ 2 := by simp [ENNReal.inv_pow, ENNReal.tsum_geometric]
   have h_shells : hF.complexData.headDensity j p q * ∫⁻ x, φ x ∂hF.complexData.groupMeasure ≤
       .ofReal V * min 1 (.ofReal t⁻¹) ^ r * (hF.gauge hL).loss ^ (4 * 10 ^ 8 * 𝔰.n ^ 4) *
         hF.complexData.shellNormalization F :=
-    (hF.gauge hL).lintegral_le_of_shells (hF.isShell_dyadicShell hj hp hq) h_cover
+    (hF.gauge hL).lintegral_le_of_shells (hF.isShell_dyadicShell hj hp hq) h_cover hsum
       hF.isCut_complexData hj hp hq (hF.floorMassLe hj) hF.one_le_massBound hφ_le h_gain r_le
   -- At the place ℂ the level is `1`, `kernelBound` is `π ^ 2` and the `loss` is `L ^ 2`.
   have unit_le : hF.complexData.shellNormalization F ≤

@@ -254,14 +254,15 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Spanning/Frames/Densities` (445): The densities as integrals over pairs of frames
 - `New/Spanning/Frames/OneFrame` (552): One frame
 - `New/Spanning/Frames/Gains` (777): Two frames: separation and the gains at one position
-- `New/Spanning/Frames/Shells` (192): The sum over the shells
+- `New/Spanning/Frames/Shells` (89): The sum over the shells
+- `New/Spanning/Frames/WeightedShells` (66): Estimates for a weighted cover of local shells
 - `New/Spanning/Frames/RealPlaceGauge` (837): Floor measures at the complex place: Haar measure, place datum and gauge
-- `New/Spanning/Frames/RealShells` (528): Cut Bessel functions at ℂ: integration of the local estimates over shells
+- `New/Spanning/Frames/RealShells` (535): Cut Bessel functions at ℂ: integration of the local estimates over shells
 - `New/Spanning/Frames/RealBandLimits` (540): The normalized cell integral Ξ and the local bounds at ℂ for cut Bessel functions
 - `New/Spanning/Frames/StandardLevel` (712): Place data and gauges at a finite place from the lattice of integral vectors
 - `New/Spanning/Frames/BesselVector` (456): The Bessel vector at the finite places
 - `New/Spanning/Frames/FiniteDepth` (394): Depth, heads and far positions at the finite places
-- `New/Spanning/Frames/FiniteShells` (529): Shells, decay and mass at the finite places
+- `New/Spanning/Frames/FiniteShells` (483): Shells, decay and mass at the finite places
 - `New/Spanning/Frames/FiberMeasures` (366): Fiber measures of the standard form, and the top quadric by its last entry
 - `New/Spanning/Frames/TopCorrelation` (550): Scaled orbital integrals of the finite Bessel vector on the floor group
 - `New/Spanning/Frames/TopFloor` (536): The density at the last entry
