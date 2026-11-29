@@ -5,10 +5,7 @@ import New.Spanning.Unfolding.TermStructure
 # The vectors `z⁺` and `Υ_γ⁻¹ z⁺`
 
 Let `γ` be an element of the unitary group, with the link isometry `Υ_γ` of the positive space
-`X₀ ⊥ E z⁺`. Let `z` be the last vector of the frame and let `A` be spanned by the others. The
-vectors of the lattice `Λ` of a class `c` that are orthogonal to `A` and `γ A` have as their image a
-lattice `L¹` in `X₀ ⊥ E z⁺`. It contains the lattice `L⁺_γ` of the vectors whose part in `A` is
-divisible by the level `M = S.M`, so what lies in the dual of `L¹` lies in the dual of `L⁺_γ`.
+`X₀ ⊥ E z⁺`. Let `z` be the last vector of the frame and let `A` be spanned by the others.
 
 * `New.Filling.linkVectors_mulVec_eq_zero_iff`: the orthogonal complement of the two vectors is
   `X₀^γ = X₀ ∩ Υ_γ⁻¹ X₀`.
@@ -25,7 +22,6 @@ Notions from other files:
 * `linkIsometry γ`: the isometry `Υ_γ` of `X₀ ⊥ E z⁺`.
 * `S.HasCellRank j γ`: the term `γ` has the cell rank `j`, the order of a distinguished leading
   minor of the products of the frame with its image under `γ`.
-* `perpToPositive γ`: the map from `isotropicPerp γ = (A + γ A)^⊥` to `X₀ ⊥ E z⁺`.
 -/
 
 noncomputable section

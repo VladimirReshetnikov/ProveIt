@@ -31,9 +31,8 @@ Notions from other files:
 ## Relation to the literature
 
 Known result: a function obeying the trace identities is the trace of a representation
-(pseudocharacters), and the lattice stable under a family spanning the matrix algebra is unique up
-to scalars. Here all polynomial identities among traces are assumed, not only the Frobenius
-identity, so no invariant theory is needed.
+(pseudocharacters). Here all polynomial identities among traces are assumed, not only the
+Frobenius identity, so no invariant theory is needed.
 Semisimple means a non-degenerate trace form on the span of the image, in characteristic 0. The file
 also proves that a limit of traces of continuous representations is the trace of a continuous
 representation. Source: R. Taylor, Galois representations associated to Siegel modular forms of low

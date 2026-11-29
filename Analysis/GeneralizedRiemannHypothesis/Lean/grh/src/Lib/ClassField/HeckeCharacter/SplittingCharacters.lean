@@ -4,12 +4,10 @@ import Lib.ClassField.HeckeCharacter.SplitTameCharacters
 # Splitting characters
 
 Here a pair of spaces is indexed by two characters `ν_S`, `ν_T` of `[U(1)]`; one can also use
-splitting characters `χ_S`, `χ_T`. The two descriptions agree: `ν ↦ ν.spaceChar k`, the Hecke
-character `y ↦ ν(y / ȳ) υ(y)⁻ᵏ` (with `υ` the splitting character from `WeilData`), is a bijection
-onto the splitting characters of rank `k`. Here `divStar` is the map `y ↦ y / ȳ` from the ideles
-onto the norm-one ideles `unitary (𝔸 E)`. The file also gives the rules for products, inverses and
-hyperbolic planes, the character of `[U(1)]` that gives the power of `υ` by minus the signature of a
-space, and the splitting characters of a pair with one character.
+splitting characters `χ_S`, `χ_T`. A character `ν` gives the Hecke character `ν.spaceChar k`,
+`y ↦ ν(y / ȳ) υ(y)⁻ᵏ` (with `υ` the splitting character from `WeilData`). The file gives the
+rules for products and hyperbolic planes, and the splitting characters of a pair with one
+character.
 
 ## Relation to the literature
 

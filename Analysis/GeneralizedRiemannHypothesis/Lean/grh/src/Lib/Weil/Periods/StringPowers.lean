@@ -19,9 +19,6 @@ Notions from other files:
 * `New.Grading V N X s`: an identification `X ⊕ Fin s ≃ ι` under which string vector `i` pairs only
   with string vector `s - 1 - i`, to `1` (to `-N` in the middle), a constant `c = star c ≠ 0`, and
   the fact `N = star N ≠ 0`;
-* `New.Grading.shift`: the matrix, with entries in `E` seen as adeles by the diagonal embedding
-  `toAdele`, that kills `X` and the last string vector and raises the number of any other string
-  vector by one, up to a factor;
 * `New.Grading.stringMap`, `New.Grading.stringMapFin`: the map that kills `X` and the string vector
   `s - 1` and keeps the number of any other string vector, up to a factor, and its part at the
   finite adeles;
