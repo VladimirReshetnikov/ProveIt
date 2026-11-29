@@ -28,14 +28,14 @@ G'(x)
 =
 \sum_{n\leq x}\frac{\Lambda(n)}{n}-\log x+\gamma,
 \]
-so $G'$ is bounded by an absolute constant. Partitioning a finite interval at its integer points and applying the mean value theorem on each piece gives an absolute constant $K$ such that
+so $G'$ is bounded by an absolute constant. Partitioning a finite interval at its integer points and applying the mean value theorem on each piece gives an absolute constant $C_1$ such that
 \[
-|G(x)-G(y)|\leq K|x-y|
+|G(x)-G(y)|\leq C_1|x-y|
 \qquad(x,y\geq 1).
 \]
-Since $G(1)=1+\gamma$, there is also an absolute constant $B>0$ with
+Since $G(1)=1+\gamma$, there is also an absolute constant $C_2>0$ with
 \begin{equation}\label{eq:linear-growth}
-|G(x)|\leq Bx
+|G(x)|\leq C_2x
 \qquad(x\geq 1).
 \end{equation}
 
@@ -52,10 +52,10 @@ For every integer $n\geq 1$,
 =
 \frac{n^{-s}}{s(s-1)}.
 \]
-\revp{Absolute convergence justifies the interchange of summation and integration.} Indeed, if $\sigma=\operatorname{Re}s>1$, the sum of the corresponding absolute integrals is bounded by
+\revp{Absolute convergence justifies the interchange of summation and integration.} Indeed, if $\operatorname{Re}s>1$, the sum of the corresponding absolute integrals is bounded by
 \[
-\frac{1}{\sigma(\sigma-1)}
-\sum_{n\geq 1}\frac{\Lambda(n)}{n^\sigma}<\infty.
+\frac{1}{\operatorname{Re}s\,(\operatorname{Re}s-1)}
+\sum_{n\geq 1}\frac{\Lambda(n)}{n^{\operatorname{Re}s}}<\infty.
 \]
 Also,
 \[
@@ -70,7 +70,7 @@ Also,
 Consequently
 \begin{equation}\label{eq:mellin-transform}
 \begin{aligned}
-F(s)
+\mathcal F_G(s)
 &:=\int_1^\infty G(x)x^{-s-1}\,dx\\
 &=
 -\frac{\zeta'(s)}{\zeta(s)}\frac{1}{s(s-1)}
@@ -96,33 +96,26 @@ the first term on the right of \eqref{eq:mellin-transform} has principal part
 \[
 \frac{1}{(s-1)^2}-\frac{1+\gamma}{s-1}.
 \]
-The two correction terms cancel this principal part. Thus $F$ extends meromorphically to $\mathbb C$ and is holomorphic at $s=1$.
+The two correction terms cancel this principal part. Thus $\mathcal F_G$ extends meromorphically to $\mathbb C$ and is holomorphic at $s=1$.
 
-Let $\rho$ be a zero of $\zeta$ with $\operatorname{Re}\rho>0$, of multiplicity $m_\rho$. Writing
-\[
-\zeta(s)=(s-\rho)^{m_\rho}h(s),
-\qquad h(\rho)\ne 0,
-\]
-shows that $F$ has a simple pole at $\rho$, with residue
+Let $\rho$ be a zero of $\zeta$ with $\operatorname{Re}\rho>0$, of multiplicity $m_\rho$. Since $(s-\rho)^{-m_\rho}\zeta(s)$ is holomorphic and nonzero at $s=\rho$, the function $\mathcal F_G$ has a simple pole at $\rho$, with residue
 \begin{equation}\label{eq:pole-residue}
-R_\rho
-:=
-\operatorname*{Res}_{s=\rho}F(s)
+\operatorname*{Res}_{s=\rho}\mathcal F_G(s)
 =
 -\frac{m_\rho}{\rho(\rho-1)}.
 \end{equation}
-In particular, the residue is nonzero even when the zero is multiple. These are all the poles of $F$ in $\operatorname{Re}s>0$.
+In particular, the residue is nonzero even when the zero is multiple. These are all the poles of $\mathcal F_G$ in $\operatorname{Re}s>0$.
 
-\revp{The function $F$ does not have positive real poles.} For real $0<t<1$, the alternating representation of $\zeta$~\cite[Eq.~(25.2.3)]{dlmf-zeta} gives
+\revp{The function $\mathcal F_G$ does not have positive real poles.} For real $0<t<1$, the alternating representation of $\zeta$~\cite[Eq.~(25.2.3)]{dlmf-zeta} gives
 \[
 (1-2^{1-t})\zeta(t)
 =
 \sum_{j\geq 1}
 \left((2j-1)^{-t}-(2j)^{-t}\right)>0.
 \]
-Since $1-2^{1-t}<0$, it follows that $\zeta(t)<0$. The point $s=1$ is removable for $F$, and $F$ is holomorphic in $\operatorname{Re}s>1$ by its integral representation. Finally, because $G$ is real,
+Since $1-2^{1-t}<0$, it follows that $\zeta(t)<0$. The point $s=1$ is removable for $\mathcal F_G$, and $\mathcal F_G$ is holomorphic in $\operatorname{Re}s>1$ by its integral representation. Finally, because $G$ is real,
 \[
-F(\overline{s})=\overline{F(s)}.
+\mathcal F_G(\overline{s})=\overline{\mathcal F_G(s)}.
 \]
 Its poles therefore occur in conjugate pairs, with conjugate residues.
 
@@ -140,80 +133,80 @@ I'(t)=1-\frac1t,
 so $I$ decreases on $(0,1)$ and increases on $(1,\infty)$.
 
 \begin{lemma}\label{thm:exponential-tails}
-Let $n\geq 1$ be an integer, let $a,U>0$, and put $z=aU/n$. If $z\leq 1$, then
+Let $\nu\geq 1$ be an integer, let $\omega,X>0$, and put $z=\omega X/\nu$. If $z\leq 1$, then
 \[
-\int_0^U e^{-au}\frac{u^{n-1}}{(n-1)!}\,du
+\int_0^X e^{-\omega u}\frac{u^{\nu-1}}{(\nu-1)!}\,du
 \leq
-a^{-n}e^{-nI(z)}.
+\omega^{-\nu}e^{-\nu I(z)}.
 \]
 If $z\geq 1$, then
 \[
-\int_U^\infty e^{-au}\frac{u^{n-1}}{(n-1)!}\,du
+\int_X^\infty e^{-\omega u}\frac{u^{\nu-1}}{(\nu-1)!}\,du
 \leq
-a^{-n}e^{-nI(z)}.
+\omega^{-\nu}e^{-\nu I(z)}.
 \]
 \end{lemma}
 
 \begin{proof}
-Put $b=n/U$. When $z\leq 1$, we have $b\geq a$, and for $0\leq u\leq U$,
+Put $\omega'=\nu/X$. When $z\leq 1$, we have $\omega'\geq\omega$, and for $0\leq u\leq X$,
 \[
-e^{-au}
+e^{-\omega u}
 =
-e^{-bu}e^{(b-a)u}
+e^{-\omega'u}e^{(\omega'-\omega)u}
 \leq
-e^{(b-a)U}e^{-bu}.
+e^{(\omega'-\omega)X}e^{-\omega'u}.
 \]
 Hence
 \[
-\int_0^U e^{-au}\frac{u^{n-1}}{(n-1)!}\,du
+\int_0^X e^{-\omega u}\frac{u^{\nu-1}}{(\nu-1)!}\,du
 \leq
-e^{(b-a)U}
-\int_0^\infty e^{-bu}\frac{u^{n-1}}{(n-1)!}\,du
+e^{(\omega'-\omega)X}
+\int_0^\infty e^{-\omega'u}\frac{u^{\nu-1}}{(\nu-1)!}\,du
 =
-e^{(b-a)U}b^{-n}.
+e^{(\omega'-\omega)X}\omega'^{-\nu}.
 \]
-Since $aU=nz$ and $b=a/z$, the last expression equals
+Since $\omega X=\nu z$ and $\omega'=\omega/z$, the last expression equals
 \[
-a^{-n}\exp\!\bigl(n(1-z+\log z)\bigr)
+\omega^{-\nu}\exp\!\bigl(\nu(1-z+\log z)\bigr)
 =
-a^{-n}e^{-nI(z)}.
+\omega^{-\nu}e^{-\nu I(z)}.
 \]
 
-When $z\geq 1$, we have $b\leq a$, and the same comparison holds for $u\geq U$:
+When $z\geq 1$, we have $\omega'\leq\omega$, and the same comparison holds for $u\geq X$:
 \[
-e^{-au}
+e^{-\omega u}
 =
-e^{-bu}e^{(b-a)u}
+e^{-\omega'u}e^{(\omega'-\omega)u}
 \leq
-e^{(b-a)U}e^{-bu}.
+e^{(\omega'-\omega)X}e^{-\omega'u}.
 \]
-Integration over $[U,\infty)$ gives the second inequality.
+Integration over $[X,\infty)$ gives the second inequality.
 \end{proof}
 
 The next lemma ensures that the contribution of a conjugate pair of poles is positive at bounded gaps.
 
 \begin{lemma}\label{thm:cosine-blocks}
-Let $0<\varphi<\pi/2$, and let $\alpha\in\mathbb R$. Every block of
+Let $0<\vartheta<\pi/2$, and let $\alpha\in\mathbb R$. Every block of
 \[
-N_\varphi=\left\lceil\frac{2\pi}{\varphi}\right\rceil
+\left\lceil\frac{2\pi}{\vartheta}\right\rceil
 \]
 consecutive integers contains an integer $j$ such that
 \[
-\cos(\alpha+j\varphi)\geq \frac12.
+\cos(\alpha+j\vartheta)\geq \frac12.
 \]
 \end{lemma}
 
 \begin{proof}
 The intervals on which the cosine is less than $1/2$ have length $4\pi/3$. \revp{Intervals of length $2\pi/3$, on which the cosine is at least $1/2$, separate them.} Since the successive angles advance by
 \[
-\varphi<\frac{\pi}{2}<\frac{2\pi}{3},
+\vartheta<\frac{\pi}{2}<\frac{2\pi}{3},
 \]
 they cannot pass from one of the former intervals to the next without entering a latter interval.
 
-If all $N_\varphi$ angles had cosine less than $1/2$, they would therefore lie in one interval of length $4\pi/3$. But their span is
+If all $\lceil 2\pi/\vartheta\rceil$ angles had cosine less than $1/2$, they would therefore lie in one interval of length $4\pi/3$. But their span is
 \[
-(N_\varphi-1)\varphi
-\geq 2\pi-\varphi
+\left(\left\lceil\frac{2\pi}{\vartheta}\right\rceil-1\right)\vartheta
+\geq 2\pi-\vartheta
 >
 \frac{4\pi}{3}.
 \]
@@ -229,57 +222,57 @@ P\subset\{s\in\mathbb C:\operatorname{Re}s\leq 1\}
 \]
 be a closed discrete set stable under complex conjugation, and suppose that $P$ \revp{does not contain a positive real point}. Let $0\leq\theta<1$, and suppose that
 \[
-\rho_0=\beta_0+i\gamma_0\in P,
-\qquad \beta_0>\theta.
+\rho_0\in P,
+\qquad \operatorname{Re}\rho_0>\theta.
 \]
 Put
 \[
-\theta'=\frac{\theta+\beta_0}{2}.
+\theta'=\frac{\theta+\operatorname{Re}\rho_0}{2}.
 \]
-For arbitrarily large real $\sigma>1$, the points of $P$ nearest to $\sigma$ form one conjugate pair $\rho,\overline{\rho}$, with $\operatorname{Im}\rho>0$. Their common distance $r$ satisfies
+For arbitrarily large real $\beta>1$, the points of $P$ nearest to $\beta$ form one conjugate pair $\rho_*,\overline{\rho_*}$, with $\operatorname{Im}\rho_*>0$. Their common distance $D$ satisfies
 \[
-\sigma-1<r<\sigma-\theta'.
+\beta-1<D<\beta-\theta'.
 \]
-In particular, $r/(\sigma-1)$ tends to $1$ as $\sigma$ tends to infinity through these choices.
+In particular, $D/(\beta-1)$ tends to $1$ as $\beta$ tends to infinity through these choices.
 \end{lemma}
 
 \begin{proof}
-For all sufficiently large real $\sigma$,
+For all sufficiently large real $\beta$,
 \[
 \begin{aligned}
-(\sigma-\theta')^2-|\sigma-\rho_0|^2
+(\beta-\theta')^2-|\beta-\rho_0|^2
 &=
-2\sigma(\beta_0-\theta')
+2\beta(\operatorname{Re}\rho_0-\theta')
 +\theta'^2-|\rho_0|^2\\
 &>0.
 \end{aligned}
 \]
-\revp{Some point of $P$ attains the distance from $\sigma$ to $P$, because a bounded closed disc contains finitely many points of $P$.} Thus
+\revp{Some point of $P$ attains the distance from $\beta$ to $P$, because a bounded closed disc contains finitely many points of $P$.} Thus
 \[
-r\leq|\sigma-\rho_0|<\sigma-\theta'.
+D\leq|\beta-\rho_0|<\beta-\theta'.
 \]
-\rev{Every nearest point $p$ consequently has $\operatorname{Re}p>\theta'$, since otherwise}
+\rev{Every nearest point $\rho'$ consequently has $\operatorname{Re}\rho'>\theta'$, since otherwise}
 \[
-|\sigma-p|
-\geq \sigma-\operatorname{Re}p
-\geq \sigma-\theta'.
+|\beta-\rho'|
+\geq \beta-\operatorname{Re}\rho'
+\geq \beta-\theta'.
 \]
 Such a point is nonreal, since $\theta'>0$.
 
-For distinct $p,q\in P$, equality of their distances from a real $\sigma$ is equivalent to
+For distinct $\rho',\rho''\in P$, equality of their distances from a real $\beta$ is equivalent to
 \[
-2\sigma(\operatorname{Re}q-\operatorname{Re}p)
+2\beta(\operatorname{Re}\rho''-\operatorname{Re}\rho')
 =
-|q|^2-|p|^2.
+|\rho''|^2-|\rho'|^2.
 \]
-If their real parts differ, this equation holds for at most one value of $\sigma$. If their real parts agree, equality of their absolute values forces $q=\overline p$. Since $P$ is countable, we may exclude a countable set of real centers and arrange that the nearest points form one conjugate pair.
+If their real parts differ, this equation holds for at most one value of $\beta$. If their real parts agree, equality of their absolute values forces $\rho''=\overline{\rho'}$. Since $P$ is countable, we may exclude a countable set of real centers and arrange that the nearest points form one conjugate pair.
 
-Every point of $P$ has real part at most $1$, and $1\notin P$. Hence its distance from $\sigma>1$ is strictly greater than $\sigma-1$. We have proved
+Every point of $P$ has real part at most $1$, and $1\notin P$. Hence its distance from $\beta>1$ is strictly greater than $\beta-1$. We have proved
 \[
 1<
-\frac{r}{\sigma-1}
+\frac{D}{\beta-1}
 <
-\frac{\sigma-\theta'}{\sigma-1},
+\frac{\beta-\theta'}{\beta-1},
 \]
 whose right side tends to $1$.
 \end{proof}
@@ -287,212 +280,210 @@ whose right side tends to $1$.
 \subsection{The window criterion}\label{subsec:window-criterion}
 
 \begin{theorem}\label{thm:window-criterion}
-Let $0\leq\theta<1$. Suppose that there are constants $\lambda>1$ and $C>0$ such that, for arbitrarily large $Y$,
+Let $0\leq\theta<1$. Suppose that there are constants $\lambda>1$ and $C_\theta>0$ such that, for arbitrarily large $Y$,
 \begin{equation}\label{eq:window-bound}
-G(x)\leq Cx^\theta
+G(x)\leq C_\theta x^\theta
 \qquad(Y\leq x\leq Y^\lambda).
 \end{equation}
 \revp{Then $\zeta$ does not have zeros in the half-plane} $\operatorname{Re}s>\theta$.
 \end{theorem}
 
-\revp{Here we fix $C$ and $\lambda$ before choosing the windows.} The hypothesis means that for every $Y_0>1$, there is a $Y\geq Y_0$ for which \eqref{eq:window-bound} holds throughout the indicated interval.
+\revp{Here we fix $C_\theta$ and $\lambda$ before choosing the windows.} The hypothesis means that for every $Y_*>1$, there is a $Y\geq Y_*$ for which \eqref{eq:window-bound} holds throughout the indicated interval.
 
-The proof compares two expressions for the Taylor coefficients of $F$ at a fixed real point $\sigma>1$. The nearest conjugate pair of poles makes some of these coefficients positive and large. To bound the same coefficients from above, we split their integral representations at $\log Y$ and $\lambda\log Y$. After applying \eqref{eq:linear-growth}, the outer integrals have kernel
+The proof compares two expressions for the Taylor coefficients of $\mathcal F_G$ at a fixed real point $\beta>1$. The nearest conjugate pair of poles makes some of these coefficients positive and large. To bound the same coefficients from above, we split their integral representations at $\log Y$ and $\lambda\log Y$. After applying \eqref{eq:linear-growth}, the outer integrals have kernel
 \[
-e^{-(\sigma-1)u}\frac{u^{n-1}}{(n-1)!}.
+e^{-(\beta-1)u}\frac{u^{\nu-1}}{(\nu-1)!}.
 \]
-Lemma~\ref{thm:exponential-tails} makes both outer integrals exponentially small when $n/(\sigma-1)$ lies strictly inside the logarithmic window. The upper bound for $G$ controls the middle integral.
+Lemma~\ref{thm:exponential-tails} makes both outer integrals exponentially small when $\nu/(\beta-1)$ lies strictly inside the logarithmic window. The upper bound for $G$ controls the middle integral.
 
 \begin{proof}
 Suppose that $\zeta$ has a zero $\rho_0$ with
 \[
-\beta_0:=\operatorname{Re}\rho_0>\theta.
+\operatorname{Re}\rho_0>\theta.
 \]
-By \eqref{eq:pole-residue}, this is a pole of $F$. Let $P$ be the set of all poles of $F$, and put
+By \eqref{eq:pole-residue}, this is a pole of $\mathcal F_G$. Let $P$ be the set of all poles of $\mathcal F_G$, and put
 \[
-\theta'=\frac{\theta+\beta_0}{2}.
+\theta'=\frac{\theta+\operatorname{Re}\rho_0}{2}.
 \]
 
 \emph{The base point.} Choose real numbers
 \[
-1<c_1<c_2<\lambda,
+1<\lambda'<\lambda''<\lambda,
 \]
 and put
 \[
-d=
+c_I=
 \min\left\{
-I(1/c_1),\,
-I(\lambda/c_2)
+I(1/\lambda'),\,
+I(\lambda/\lambda'')
 \right\}>0.
 \]
-The positivity follows from $1/c_1<1<\lambda/c_2$.
+The positivity follows from $1/\lambda'<1<\lambda/\lambda''$.
 
-The pole set $P$ satisfies the hypotheses of Lemma~\ref{thm:nearest-poles}. We may therefore choose a real $\sigma>1$, with nearest poles $\rho,\overline{\rho}$, such that, on writing
+The pole set $P$ satisfies the hypotheses of Lemma~\ref{thm:nearest-poles}. We may therefore choose a real $\beta>1$, with nearest poles $\rho_*,\overline{\rho_*}$, such that, on writing
 \[
-a=\sigma-1,
+\omega=\beta-1,
 \qquad
-r=|\sigma-\rho|,
+D=|\beta-\rho_*|,
 \]
 we have
 \[
-a<r<\sigma-\theta',
+\omega<D<\beta-\theta',
 \qquad
-\log\frac ra<\frac d2.
+\log\frac D\omega<\frac{c_I}2.
 \]
-Fix this choice, and put
+Fix this choice. Then
 \[
-q=\frac{r}{\sigma-\theta}.
+0<\frac{D}{\beta-\theta}<1.
 \]
-Then $0<q<1$. All these quantities remain fixed as $Y$ varies.
+All these quantities remain fixed as $Y$ varies.
 
-\emph{The coefficients from the poles.} For an integer $n\geq 1$, define
+\emph{The coefficients from the poles.} For an integer $\nu\geq 1$, define
 \begin{equation}\label{eq:coefficient-integral}
-T_{n-1}
+\psi_{\nu-1}
 =
-\frac{(-1)^{n-1}}{(n-1)!}F^{(n-1)}(\sigma)
+\frac{(-1)^{\nu-1}}{(\nu-1)!}\mathcal F_G^{(\nu-1)}(\beta)
 =
 \int_0^\infty
-G(e^u)e^{-\sigma u}
-\frac{u^{n-1}}{(n-1)!}\,du.
+G(e^u)e^{-\beta u}
+\frac{u^{\nu-1}}{(\nu-1)!}\,du.
 \end{equation}
 \revp{The bound \eqref{eq:linear-growth} justifies differentiation under the integral.}
 
-Let $R_\rho\ne 0$ be the residue of $F$ at $\rho$. Subtracting the two principal parts gives
+Let $c_*\ne 0$ be the residue of $\mathcal F_G$ at $\rho_*$. Subtracting the two principal parts gives
 \[
-Q(s)
+\mathcal F_{\rm reg}(s)
 =
-F(s)
--\frac{R_\rho}{s-\rho}
--\frac{\overline{R_\rho}}{s-\overline{\rho}}.
+\mathcal F_G(s)
+-\frac{c_*}{s-\rho_*}
+-\frac{\overline{c_*}}{s-\overline{\rho_*}}.
 \]
-\revp{Because the nearest poles are exactly $\rho$ and $\overline{\rho}$} and $P$ is discrete, there is a radius $R_*>r$ such that $Q$ is holomorphic on a neighborhood of the closed disc
+\revp{Because the nearest poles are exactly $\rho_*$ and $\overline{\rho_*}$} and $P$ is discrete, there is a radius $D_+>D$ such that $\mathcal F_{\rm reg}$ is holomorphic on a neighborhood of the closed disc
 \[
-|s-\sigma|\leq R_*.
+|s-\beta|\leq D_+.
 \]
 Cauchy's estimate gives
 \[
-\frac{|Q^{(n-1)}(\sigma)|}{(n-1)!}
-\leq M R_*^{1-n},
+\frac{|\mathcal F_{\rm reg}^{(\nu-1)}(\beta)|}{(\nu-1)!}
+\leq C_3 D_+^{1-\nu},
 \qquad
-M=\max_{|s-\sigma|=R_*}|Q(s)|.
+C_3=\max_{|s-\beta|=D_+}|\mathcal F_{\rm reg}(s)|.
 \]
 
 Write
 \[
-\sigma-\rho=re^{-i\varphi},
+\beta-\rho_*=De^{-i\vartheta},
 \qquad
-R_\rho=|R_\rho|e^{i\alpha},
+c_*=|c_*|e^{i\alpha},
 \]
-where $0<\varphi<\pi/2$. Substituting $F=Q+R_\rho/(s-\rho)+\overline{R_\rho}/(s-\overline\rho)$ into the first equality of \eqref{eq:coefficient-integral} and differentiating, we obtain
+where $0<\vartheta<\pi/2$. Substituting $\mathcal F_G=\mathcal F_{\rm reg}+c_*/(s-\rho_*)+\overline{c_*}/(s-\overline{\rho_*})$ into the first equality of \eqref{eq:coefficient-integral} and differentiating, we obtain
 \begin{equation}\label{eq:coefficient-poles}
-T_{n-1}
+\psi_{\nu-1}
 =
-2|R_\rho|r^{-n}\cos(\alpha+n\varphi)+E_n,
-\qquad
-|E_n|\leq M R_*^{1-n}.
+2|c_*|D^{-\nu}\cos(\alpha+\nu\vartheta)
++\frac{(-1)^{\nu-1}}{(\nu-1)!}\mathcal F_{\rm reg}^{(\nu-1)}(\beta).
 \end{equation}
-Since $r<R_*$,
+Since $D<D_+$, Cauchy's estimate bounds the last term:
 \[
-r^n|E_n|
+D^\nu\frac{|\mathcal F_{\rm reg}^{(\nu-1)}(\beta)|}{(\nu-1)!}
 \leq
-M R_*\left(\frac{r}{R_*}\right)^n,
-\qquad
-\lim_{n\to\infty}r^n|E_n|=0.
+C_3 D_+\left(\frac{D}{D_+}\right)^\nu
+\xrightarrow{\nu\to\infty}0.
 \]
 
-Call an integer $n$ good if
+Call an integer $\nu$ good if
 \[
-\cos(\alpha+n\varphi)\geq \frac12.
+\cos(\alpha+\nu\vartheta)\geq \frac12.
 \]
-Lemma~\ref{thm:cosine-blocks} gives a fixed integer $N_\varphi$ such that every block of $N_\varphi$ consecutive integers contains a good integer. It follows from \eqref{eq:coefficient-poles} that there is an $n_0$ such that every good $n\geq n_0$ satisfies
+By Lemma~\ref{thm:cosine-blocks}, every block of $\lceil 2\pi/\vartheta\rceil$ consecutive integers contains a good integer, and this block length is fixed. It follows from \eqref{eq:coefficient-poles} that there is a $\nu_0$ such that every good $\nu\geq\nu_0$ satisfies
 \begin{equation}\label{eq:coefficient-lower-bound}
-T_{n-1}
+\psi_{\nu-1}
 \geq
-\frac{|R_\rho|}{2}\,r^{-n}.
+\frac{|c_*|}{2}\,D^{-\nu}.
 \end{equation}
 
-\emph{The coefficients from a window.} Let $Y>1$ be one of the values in the hypothesis, and put $L=\log Y$. Consider integers $n$ in the interval
+\emph{The coefficients from a window.} Let $Y>1$ be one of the values in the hypothesis. Consider integers $\nu$ in the interval
 \begin{equation}\label{eq:index-window}
-c_1aL\leq n\leq c_2aL.
+\lambda'\omega\log Y\leq\nu\leq\lambda''\omega\log Y.
 \end{equation}
 For these integers,
 \[
-\frac{aL}{n}\leq\frac1{c_1}<1,
+\frac{\omega\log Y}{\nu}\leq\frac1{\lambda'}<1,
 \qquad
-\frac{a\lambda L}{n}\geq\frac{\lambda}{c_2}>1.
+\frac{\omega\lambda\log Y}{\nu}\geq\frac{\lambda}{\lambda''}>1.
 \]
 The monotonicity of $I$ gives
 \[
-I(aL/n)\geq I(1/c_1)\geq d,
+I\!\left(\frac{\omega\log Y}{\nu}\right)\geq I(1/\lambda')\geq c_I,
 \qquad
-I(a\lambda L/n)\geq I(\lambda/c_2)\geq d.
+I\!\left(\frac{\omega\lambda\log Y}{\nu}\right)\geq I(\lambda/\lambda'')\geq c_I.
 \]
 Applying Lemma~\ref{thm:exponential-tails} at the two ends of the window,
 \begin{equation}\label{eq:tail-estimate}
 \begin{aligned}
-&\int_0^L e^{-au}\frac{u^{n-1}}{(n-1)!}\,du
+&\int_0^{\log Y} e^{-\omega u}\frac{u^{\nu-1}}{(\nu-1)!}\,du
 +
-\int_{\lambda L}^\infty
-e^{-au}\frac{u^{n-1}}{(n-1)!}\,du\\
+\int_{\lambda\log Y}^\infty
+e^{-\omega u}\frac{u^{\nu-1}}{(\nu-1)!}\,du\\
 &\hspace{4em}\leq
-2a^{-n}e^{-dn}
+2\omega^{-\nu}e^{-c_I\nu}
 =
-2r^{-n}\exp\!\left(n\log\frac ra-dn\right)
+2D^{-\nu}\exp\!\left(\nu\log\frac D\omega-c_I\nu\right)
 \leq
-2r^{-n}e^{-dn/2}.
+2D^{-\nu}e^{-c_I\nu/2}.
 \end{aligned}
 \end{equation}
 On these outer intervals, \eqref{eq:linear-growth} gives
 \[
-|G(e^u)|e^{-\sigma u}\leq Be^{-au}.
+|G(e^u)|e^{-\beta u}\leq C_2e^{-\omega u}.
 \]
 
 On the middle interval, \eqref{eq:window-bound} gives
 \[
-G(e^u)e^{-\sigma u}
+G(e^u)e^{-\beta u}
 \leq
-Ce^{-(\sigma-\theta)u}.
+C_\theta e^{-(\beta-\theta)u}.
 \]
-Since $C>0$,
+Since $C_\theta>0$,
 \[
 \begin{aligned}
-\int_L^{\lambda L}
-G(e^u)e^{-\sigma u}
-\frac{u^{n-1}}{(n-1)!}\,du
+\int_{\log Y}^{\lambda\log Y}
+G(e^u)e^{-\beta u}
+\frac{u^{\nu-1}}{(\nu-1)!}\,du
 &\leq
-C\int_0^\infty
-e^{-(\sigma-\theta)u}
-\frac{u^{n-1}}{(n-1)!}\,du\\
+C_\theta\int_0^\infty
+e^{-(\beta-\theta)u}
+\frac{u^{\nu-1}}{(\nu-1)!}\,du\\
 &=
-C(\sigma-\theta)^{-n}
+C_\theta(\beta-\theta)^{-\nu}
 =
-Cq^n r^{-n}.
+C_\theta\left(\frac{D}{\beta-\theta}\right)^{\nu}D^{-\nu}.
 \end{aligned}
 \]
 Together with \eqref{eq:tail-estimate}, this proves the upper bound
 \begin{equation}\label{eq:coefficient-upper-bound}
-T_{n-1}
+\psi_{\nu-1}
 \leq
-r^{-n}\left(2Be^{-dn/2}+Cq^n\right)
-\qquad(c_1aL\leq n\leq c_2aL).
+D^{-\nu}\left(2C_2e^{-c_I\nu/2}+C_\theta\left(\frac{D}{\beta-\theta}\right)^{\nu}\right)
+\qquad(\lambda'\omega\log Y\leq\nu\leq\lambda''\omega\log Y).
 \end{equation}
 
 \emph{The contradiction.} The length of the interval in \eqref{eq:index-window} satisfies
 \[
-(c_2-c_1)a\log Y \xrightarrow{Y\to\infty} \infty.
+(\lambda''-\lambda')\omega\log Y \xrightarrow{Y\to\infty} \infty.
 \]
-For every sufficiently large admissible $Y$, it therefore contains $N_\varphi$ consecutive integers, all at least $n_0$. Choose a good integer $n$ among them. Comparing \eqref{eq:coefficient-lower-bound} and \eqref{eq:coefficient-upper-bound} gives
+For every sufficiently large admissible $Y$, it therefore contains $\lceil 2\pi/\vartheta\rceil$ consecutive integers, all at least $\nu_0$. Choose a good integer $\nu$ among them. Comparing \eqref{eq:coefficient-lower-bound} and \eqref{eq:coefficient-upper-bound} gives
 \[
-\frac{|R_\rho|}{2}
+\frac{|c_*|}{2}
 \leq
-2Be^{-dn/2}+Cq^n.
+2C_2e^{-c_I\nu/2}+C_\theta\left(\frac{D}{\beta-\theta}\right)^{\nu}.
 \]
-The bound $n\geq c_1a\log Y$ makes $n$ arbitrarily large. Since $d>0$ and $0<q<1$, the right side tends to zero as $n\to\infty$, contradicting $R_\rho\ne 0$.
+The bound $\nu\geq\lambda'\omega\log Y$ makes $\nu$ arbitrarily large. Since $c_I>0$ and $0<D/(\beta-\theta)<1$, the right side tends to zero as $\nu\to\infty$, contradicting $c_*\ne 0$.
 \end{proof}
 
-In contrapositive form, Theorem~\ref{thm:window-criterion} says that a zero with real part greater than $\theta$ \revp{forces the following behavior. For} every fixed $\lambda>1$ and $C>0$, every sufficiently large window $[Y,Y^\lambda]$ contains a point $x$ with
+In contrapositive form, Theorem~\ref{thm:window-criterion} says that a zero with real part greater than $\theta$ \revp{forces the following behavior. For} every fixed $\lambda>1$ and $C_\theta>0$, every sufficiently large window $[Y,Y^\lambda]$ contains a point $x$ with
 \[
-G(x)>Cx^\theta.
+G(x)>C_\theta x^\theta.
 \]
 This is the obstruction that the arithmetic estimate must exclude.
 
@@ -501,7 +492,7 @@ This is the obstruction that the arithmetic estimate must exclude.
 The arithmetic argument will allow a small loss in the exponent. The relevant requirement is that the coefficient of that loss remain fixed as the exponent approaches $1/2$.
 
 \begin{corollary}\label{thm:rh-criterion}
-\revp{Fix $c>0$.} Suppose that, for every sufficiently small $\varepsilon>0$, there are constants
+\revp{Fix $c_0>0$.} Suppose that, for every sufficiently small $\varepsilon>0$, there are constants
 \[
 \lambda_\varepsilon>1,
 \qquad
@@ -511,7 +502,7 @@ such that, for arbitrarily large $Y$,
 \begin{equation}\label{eq:rh-window-bound}
 G(x)
 \leq
-C_\varepsilon x^{1/2+c\varepsilon}
+C_\varepsilon x^{1/2+c_0\varepsilon}
 \qquad
 (Y\leq x\leq Y^{\lambda_\varepsilon}).
 \end{equation}
@@ -525,17 +516,17 @@ Suppose that $\zeta$ has a zero $\rho$ with
 \]
 Choose $\varepsilon>0$ small enough that the hypothesis applies and
 \[
-\frac12+c\varepsilon
+\frac12+c_0\varepsilon
 <
 \min\{\operatorname{Re}\rho,1\}.
 \]
 Theorem~\ref{thm:window-criterion}, with
 \[
-\theta=\frac12+c\varepsilon,
+\theta=\frac12+c_0\varepsilon,
 \qquad
 \lambda=\lambda_\varepsilon,
 \qquad
-C=C_\varepsilon,
+C_\theta=C_\varepsilon,
 \]
 excludes this zero. \revp{Thus $\zeta$ does not have zeros with real part greater than $1/2$.}
 
@@ -548,19 +539,19 @@ The functional equation~\cite[Eqs.~(25.4.3)--(25.4.4)]{dlmf-zeta}
 sends every nontrivial zero $\rho$ to the nontrivial zero $1-\rho$, whose real part is $1-\operatorname{Re}\rho$. \revp{Hence every nontrivial zero has real part at least $1/2$, and all nontrivial zeros lie on that line.}
 \end{proof}
 
-For each fixed $\varepsilon$, the constants in \eqref{eq:rh-window-bound} must work throughout an unbounded family of windows. The constants, the starting threshold, and the windows themselves may depend on $\varepsilon$. \revp{We fix the coefficient $c$ before choosing $\varepsilon$.}
+For each fixed $\varepsilon$, the constants in \eqref{eq:rh-window-bound} must work throughout an unbounded family of windows. The constants, the starting threshold, and the windows themselves may depend on $\varepsilon$. \revp{We fix the coefficient $c_0$ before choosing $\varepsilon$.}
 
 It therefore suffices to construct, for every sufficiently small $\varepsilon>0$, arbitrarily large windows $[Y,Y^{3/2}]$ on which
 \[
-G(x)\le C_\varepsilon x^{1/2+c\varepsilon}
+G(x)\le C_\varepsilon x^{1/2+c_0\varepsilon}
 \]
-with one fixed $c$. Sections J3--J6 reduce this estimate to a bound for the excess attached to an arithmetic chain.
+with one fixed $c_0$. Sections J3--J6 reduce this estimate to a bound for the excess attached to an arithmetic chain.
 
 \rev{\begin{remark}[Source trace]\label{rem:source-trace}
-The released formal source \citep{alpoge-archive} contains a window comparison which, at the character of conductor one, bounds the function $G$ of \eqref{eq:prime-sum}. If one accepts the arithmetic and geometric theorems that the source proves before that comparison, the source statements give, for every $\delta>0$ and every $Y_*>1$, a number $Y\ge Y_*$ with
+The released formal source \citep{alpoge-archive} contains a window comparison which, at the character of conductor one, bounds the function $G$ of \eqref{eq:prime-sum}. If one accepts the arithmetic and geometric theorems that the source proves before that comparison, the source statements give, for every $\varepsilon>0$ and every $Y_*>1$, a number $Y\ge Y_*$ with
 \[
-G(x)\le x^{1/2+\delta}
+G(x)\le x^{1/2+\varepsilon}
 \qquad(Y\le x\le Y^{3/2}).
 \]
-This is the hypothesis of Corollary~\ref{thm:rh-criterion} with $c=1$, $\lambda_\varepsilon=3/2$ and $C_\varepsilon=1$. The bound is a reading of the source declarations at the cited revision. \revp{The source does not contain it as a separate formal corollary, and this manuscript does not prove it.}
+This is the hypothesis of Corollary~\ref{thm:rh-criterion} with $c_0=1$, $\lambda_\varepsilon=3/2$ and $C_\varepsilon=1$. The bound is a reading of the source declarations at the cited revision. \revp{The source does not contain it as a separate formal corollary, and this manuscript does not prove it.}
 \end{remark}}

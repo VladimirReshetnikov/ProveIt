@@ -7,22 +7,24 @@ every translate contains nearly the same number of them.
 \subsection{Counts on translates}
 
 Fix $0<\varepsilon<1/52$ and use the field at $x$ from
-Proposition~\ref{prop:field-window}. Fix the set $T_2\subset H$ of
-thick indices before choosing the weight indices $T\subset H$.
+Proposition~\ref{prop:field-window}. Fix the set $T_2\subset\mathcal H$
+of thick indices before choosing the weight indices
+$T\subset\mathcal H$.
 \rev{The count uses $T_2$ only through the size bound $N_2=|T_2|\ge n x^{-\varepsilon}$.}
 The construction in \citep[Proposition~5.17]{adriazola-grh} gives
 such a set. Write
 \[
-  \delta_2=N_2/n,\qquad p=x^{-\varepsilon/8},\qquad
-  N_T=|T|,\qquad C_s=|T\cap(T_2+s)|.
+  \delta_2=N_2/n,\qquad N_\ast=x^{-\varepsilon/8}N_2,\qquad
+  N_T=|T|,\qquad N_{T,h}=|T\cap(T_2+h)|\quad(h\in\mathcal H).
 \]
 
 \begin{lemma}\label{lem:weight-count}
 For sufficiently large $x$ there is a set $T$ with
-$pn/2\le N_T\le 2pn$ and
+$\tfrac12nx^{-\varepsilon/8}\le N_T\le 2nx^{-\varepsilon/8}$ and
 \begin{equation}\label{eq:weight-count}
-   \max_{s\in H}\left|\frac{C_s}{N_T\delta_2}-1\right|\le4\kappa,
-   \qquad \kappa=\left(\frac{12\log n}{pN_2}\right)^{1/2}.
+   \max_{h\in\mathcal H}\left|\frac{N_{T,h}}{N_T\delta_2}-1\right|
+   \le4\vartheta,
+   \qquad \vartheta=\left(\frac{12\log n}{N_\ast}\right)^{1/2}.
 \end{equation}
 Given prime and orbit data as in \citep[Proposition~5.20]{adriazola-grh},
 one choice of $T$ satisfies both \eqref{eq:weight-count} and the
@@ -30,17 +32,19 @@ weighted bound on exceptional Frobenius orbits in that proposition.
 \end{lemma}
 
 \begin{proof}
-Include each $t\in H$ independently with probability $p$. For fixed
-$s$, the count $C_s$ has binomial law with mean $\mu=pN_2$.
-Since $\mu\ge x^{2+55\varepsilon/8}$, we have $\kappa\le1/2$ for
+Include each $t\in\mathcal H$ independently with probability
+$x^{-\varepsilon/8}$. For fixed
+$h$, the count $N_{T,h}$ has binomial law with mean $N_\ast$.
+Since $N_\ast\ge x^{2+55\varepsilon/8}$, we have $\vartheta\le1/2$ for
 large $x$. The Chernoff bound gives
 \[
-  \Pr\!\left(\max_{s\in H}|C_s-\mu|>\kappa\mu\right)
-  \le 2n\exp(-\kappa^2\mu/3)=2n^{-3}.
+  \Pr\!\left(\max_{h\in\mathcal H}|N_{T,h}-N_\ast|>\vartheta N_\ast\right)
+  \le 2n\exp(-\vartheta^2N_\ast/3)=2n^{-3}.
 \]
 Each $t\in T$ occurs in $N_2$ translates, so
-$n^{-1}\sum_s C_s=N_T\delta_2$. On the complementary event both
-$C_s$ and $N_T\delta_2$ lie in $[(1-\kappa)\mu,(1+\kappa)\mu]$.
+$n^{-1}\sum_h N_{T,h}=N_T\delta_2$. On the complementary event both
+$N_{T,h}$ and $N_T\delta_2$ lie in
+$[(1-\vartheta)N_\ast,(1+\vartheta)N_\ast]$.
 This gives the size bound and \eqref{eq:weight-count}. For the trivial
 target character the proof of the cited proposition uses the same
 Bernoulli law. For large $x$ its size and orbit bounds hold together with
@@ -51,15 +55,16 @@ $2n^{-3}$ above, so some $T$ meets all the requirements.
 \subsection{The excess at one shift}
 
 Put $b=\exp(x^\varepsilon)$, $Z=\exp(x^{\varepsilon/3})$ and
-$\omega=\exp(-x^{\varepsilon/8})$. For $u_0\in H$ call the places
-$(0,1,s)$ with $s\in T_2+u_0$ thick and all other places in $\Phi$
-thin. Let $m\ge1$ and write $w_j(\rho)>0$ for the nodes at this shift,
+$\omega=\exp(-x^{\varepsilon/8})$. For $t_\circ\in\mathcal H$ call the
+places
+$(0,1,h)$ with $h\in T_2+t_\circ$ thick and all other places in $\Phi$
+thin. Let $m\ge1$ and write $w_j(\tau)>0$ for the nodes at this shift,
 $1\le j\le m$. Assume
 \begin{equation}\label{eq:weight-ranges}
   |a_t/b-x|\le x^{-1},\qquad
   \begin{cases}
-    b\le w_j(\rho)\le b(1+x^{-2}) & \text{at thick places},\\
-    w_j(\rho)\le 2xb/Z & \text{at thin places}.
+    b\le w_j(\tau)\le b(1+x^{-2}) & \text{at thick places},\\
+    w_j(\tau)\le 2xb/Z & \text{at thin places}.
   \end{cases}
 \end{equation}
 These inequalities follow from the numerical ranges in
@@ -67,96 +72,104 @@ These inequalities follow from the numerical ranges in
 
 \begin{proposition}\label{prop:one-shift}
 Take $T$ as in Lemma~\ref{lem:weight-count} and put
-$Q=N_Tmb\delta_2/2$. For any shift $u_0$ and weights and nodes
+$\mathcal Q=N_Tmb\delta_2/2$. For any shift $t_\circ$ and weights and
+nodes
 satisfying \eqref{eq:weight-ranges}, the excess of
 \S\ref{sec:accounting} satisfies
 \begin{equation}\label{eq:one-shift}
-  \frac{D_{u_0}}{Q}=4\sum_{h\in H}F_x(1,0,h)+o(1).
+  \frac{\mathcal X_{t_\circ}}{\mathcal Q}
+    =4\sum_{h\in\mathcal H}F_x(1,0,h)+o(1).
 \end{equation}
 For fixed $\varepsilon$ and window exponent $J$, the error tends to
 zero uniformly in these choices as $x\to\infty$.
 \end{proposition}
 
 \begin{proof}
-Write $K_y(g)=F_y(g)/y$ and let $\mu_r(g)$ be the probability
-in \eqref{eq:field-frobenius} for the prime power $r$. These $\mu_r$
-are not related to the mean $\mu=pN_2$ in the proof of
-Lemma~\ref{lem:weight-count}. From the
+Write $\tilde F_y(g)=F_y(g)/y$ and let $\beta_r(g)$ be the probability
+in \eqref{eq:field-frobenius} for the prime power $r$. From the
 definition of $F_y$,
 \[
-  K_y(g)=c_g-\frac{\log y}{4n}
-     +\sum_{r\ \mathrm{prime\ power}}\Lambda(r)\mu_r(g)
+  \tilde F_y(g)=c_g-\frac{\log y}{4n}
+     +\sum_{r\ \mathrm{prime\ power}}\Lambda(r)\beta_r(g)
           \left(\frac1r-\frac1y\right)_+ ,
 \]
 where $c_g$ collects the terms independent of $y$. Conjugate
-characters pair in $F_y$, so $K_y$ is real. Put
-$\|K_y\|_1=\sum_{g\in\mathcal G}|K_y(g)|$. Between consecutive
-integers, $\sum_g\mu_r(g)=1$ and Chebyshev's bound give
+characters pair in $F_y$, so $\tilde F_y$ is real. Put
+$\|\tilde F_y\|_1=\sum_{g\in\mathcal G}|\tilde F_y(g)|$. Between
+consecutive
+integers, $\sum_g\beta_r(g)=1$ and Chebyshev's bound give
 \[
-  \|K'_y\|_1\le\frac1y+\frac1{y^2}\sum_{r\le y}\Lambda(r)
+  \|\tilde F'_y\|_1\le\frac1y+\frac1{y^2}\sum_{r\le y}\Lambda(r)
     \ll \frac1y.
 \]
 Each summand is continuous at $y=r$. Integrating from $x$ to $Z$
 and applying \eqref{eq:field-large-arguments} at $Z$ gives
 \begin{equation}\label{eq:weight-variation}
-  \|K_x\|_1\ll 4n\omega+\log(Z/x)\ll 1+\log Z.
+  \|\tilde F_x\|_1\ll 4n\omega+\log(Z/x)\ll 1+\log Z.
 \end{equation}
 
-For $g\notin\Phi$ put $y_{jtg}=a_t/w_j(p_tg)$. Here $p_t$ is the
-translation of \S\ref{sec:auxiliary-field}, not the inclusion
-probability $p=x^{-\varepsilon/8}$ of Lemma~\ref{lem:weight-count}.
+For $g\notin\Phi$ put $y_{jtg}=a_t/w_j(\varsigma_tg)$. Here
+$\varsigma_t$ is the
+translation of \S\ref{sec:auxiliary-field}.
 The finite-place sum
 in \S\ref{sec:accounting} gives the identity
 \begin{equation}\label{eq:weight-excess}
-  D_{u_0}=2\sum_{j,t}a_t\sum_{g\notin\Phi}K_{y_{jtg}}(g).
+  \mathcal X_{t_\circ}
+    =2\sum_{j,t}a_t\sum_{g\notin\Phi}\tilde F_{y_{jtg}}(g).
 \end{equation}
 For each $j,t$ the prime-power terms sum to the finite-place
 contribution \citep[Proposition~3.3]{adriazola-grh}
 \[
-   S_{jt}=2\sum_{g\notin\Phi}\ \sum_{r\ \mathrm{prime\ power}}
-        \Lambda(r)\mu_r(g)\bigl(a_t/r-w_j(p_tg)\bigr)_+ .
+   \mathfrak S_{jt}=2\sum_{g\notin\Phi}\ \sum_{r\ \mathrm{prime\ power}}
+        \Lambda(r)\beta_r(g)\bigl(a_t/r-w_j(\varsigma_tg)\bigr)_+ .
 \]
-The map $p_t$ sends the complement of $\Phi$ bijectively onto $\Phi$,
+The map $\varsigma_t$ sends the complement of $\Phi$ bijectively onto
+$\Phi$,
 so the logarithms contribute $-a_t\log(a_t/\bar w_j)$ for each $j,t$.
 Summing the characters over that complement gives $f$ for the trivial
-character, $-f$ for $\chi_{-d}$ and zero for the others.
+character, $-f$ for $\chi_d$ and zero for the others.
 Thus $2\sum_{g\notin\Phi}c_g=1+\gamma-\lambda_1$, as in
 \eqref{eq:account-main}.
 
 At a thin place $y_{jtg}\ge Z/3$ and hence
-$|K_{y_{jtg}}(g)|\le\omega$ by \eqref{eq:field-large-arguments}.
+$|\tilde F_{y_{jtg}}(g)|\le\omega$ by \eqref{eq:field-large-arguments}.
 At a thick place $y_{jtg}$ lies in $I=[x-2/x,x+2/x]$ by
 \eqref{eq:weight-ranges}. For fixed $j,t$ the derivative estimate gives
 \[
- \sum_{p_tg\ \mathrm{thick}}
-   |K_{y_{jtg}}(g)-K_x(g)|
- \le \int_I\|K'_v\|_1\,dv\ll x^{-2}.
+ \sum_{\varsigma_tg\ \mathrm{thick}}
+   |\tilde F_{y_{jtg}}(g)-\tilde F_x(g)|
+ \le \int_I\|\tilde F'_y\|_1\,dy\ll x^{-2}.
 \]
 Discard the thin terms in \eqref{eq:weight-excess} and replace
-$a_t K_{y_{jtg}}(g)$ at the thick places by $bxK_x(g)=bF_x(g)$.
-After division by $Q$, the total error is
+$a_t\tilde F_{y_{jtg}}(g)$ at the thick places by
+$bx\tilde F_x(g)=bF_x(g)$.
+After division by $\mathcal Q$, the total error is
 \[
   \ll \delta_2^{-1}\bigl(fx\omega+x^{-1}
-                      +x^{-1}\|K_x\|_1\bigr)=o(1)
+                      +x^{-1}\|\tilde F_x\|_1\bigr)=o(1)
 \]
 by \eqref{eq:weight-variation} and $\delta_2\ge x^{-\varepsilon}$.
 
-Now $p_t(1,i,h)=(0,i+1,h+t)$ is thick just when $i=0$ and
-$t\in T_2+u_0-h$. The thick terms therefore give
+Now $\varsigma_t(1,i_2,h)=(0,i_2+1,h+t)$ is thick just when $i_2=0$ and
+$t\in T_2+t_\circ-h$. The thick terms therefore give
 \[
-  \frac{D_{u_0}}{Q}
-    =4\sum_{h\in H}\frac{C_{u_0-h}}{N_T\delta_2}F_x(1,0,h)+o(1).
+  \frac{\mathcal X_{t_\circ}}{\mathcal Q}
+    =4\sum_{h\in\mathcal H}\frac{N_{T,t_\circ-h}}{N_T\delta_2}
+       F_x(1,0,h)+o(1).
 \]
-Replacing each ratio by $1$ costs at most $16\kappa x\|K_x\|_1$.
-Since $pN_2\ge x^{2+55\varepsilon/8}$ and $\log Z=x^{\varepsilon/3}$,
-\eqref{eq:weight-variation} gives $\kappa x\|K_x\|_1=o(1)$.
+Replacing each ratio by $1$ costs at most
+$16\vartheta x\|\tilde F_x\|_1$.
+Since $N_\ast\ge x^{2+55\varepsilon/8}$ and $\log Z=x^{\varepsilon/3}$,
+\eqref{eq:weight-variation} gives $\vartheta x\|\tilde F_x\|_1=o(1)$.
 \end{proof}
 
 Equations \eqref{eq:field-projection}, \eqref{eq:field-window-bound}
 and \eqref{eq:one-shift} give
 \[
-  G(x)\le \frac{D_{u_0}}{Q}+3x^{1/2+\varepsilon}+o(1).
+  G(x)\le \frac{\mathcal X_{t_\circ}}{\mathcal Q}
+          +3x^{1/2+\varepsilon}+o(1).
 \]
-To bound $D_{u_0}$ by Proposition~\ref{prop:accounting}, the arithmetic
+To bound $\mathcal X_{t_\circ}$ by Proposition~\ref{prop:accounting},
+the arithmetic
 construction must realize its seven inequalities for this $T$ and one
-shift $u_0$ with the weights and nodes in \eqref{eq:weight-ranges}.
+shift $t_\circ$ with the weights and nodes in \eqref{eq:weight-ranges}.

@@ -1,6 +1,6 @@
 \section{The theta kernel at an inert prime}\label{sec:inert-kernel}
 
-Fix the weight set $T$, the shift $u_0$ and the chain of
+Fix the weight set $T$, the shift $t_\circ$ and the chain of
 \S\ref{sec:theta-chain}. At a prime $p$ inert in $K=\mathbb Q(\sqrt{-d})$,
 we express the kernel of each lift in the formal parameters of one CM
 elliptic curve. \revp{Every step uses the same differential.}
@@ -9,16 +9,19 @@ elliptic curve. \revp{Every step uses the same differential.}
 
 Take the ideal $\mathfrak c$ of \S\ref{sec:theta-chain} prime to $2d$ and
 supported above split primes of $K$ \revp{(possibly the unit ideal)}.
-For a complex lattice $\Lambda$ write
-$\Delta(\Lambda)=g_2(\Lambda)^3-27g_3(\Lambda)^2$.
-Choose $\delta$ once with $\delta^{12}=\Delta(\mathfrak c)$ and put
-$\Lambda=\delta\mathfrak c$. Homogeneity gives
+Choose $\delta_{\rm CM}$ once with
+$\delta_{\rm CM}^{12}=g_2(\mathfrak c)^3-27g_3(\mathfrak c)^2$, the discriminant
+of the lattice $\mathfrak c$ in its Weierstrass invariants, and put
+$\Lambda=\delta_{\rm CM}\mathfrak c$. Homogeneity gives
 \[
-  \Delta(\Lambda)=1,\qquad
-  A(\Lambda)=\tfrac12\sqrt d\,|\delta|^2 N\mathfrak c ,
+  g_2(\Lambda)^3-27g_3(\Lambda)^2=1,\qquad
+  \operatorname{area}(\Lambda)=\tfrac12\sqrt d\,|\delta_{\rm CM}|^2\,\mathrm N\mathfrak c ,
 \]
-where $A$ denotes area. On the curve
-$Y^2=4X^3-g_2(\Lambda)X-g_3(\Lambda)$ the differential $dX/Y$ pulls
+where $\operatorname{area}(\Lambda)$ is the area of $\mathbb C/\Lambda$.
+On the curve
+$(\wp'_\Lambda)^2=4\wp_\Lambda^3-g_2(\Lambda)\wp_\Lambda-g_3(\Lambda)$,
+with affine coordinates $(\wp_\Lambda,\wp'_\Lambda)$, the differential
+$d\wp_\Lambda/\wp'_\Lambda$ pulls
 back to $dz$ under $z\mapsto(\wp_\Lambda(z),\wp'_\Lambda(z))$.
 
 \begin{lemma}\label{lem:inert-model}
@@ -32,129 +35,142 @@ Its formal group has height two.
 Section~\ref{sec:auxiliary-field} gives $p\ge5$ on every sufficiently
 large window and $p\nmid 2qd$. Fix an embedding
 $\overline{\mathbb Q}\hookrightarrow\mathbb C_p$.
-Write $g_i=g_i(\Lambda)$. Since $j(\Lambda)$ is an algebraic integer,
-$g_2^3=j(\Lambda)/1728$ and $27g_3^2=g_2^3-1$ are integral at $p$.
+Write $g_i=g_i(\Lambda)$. Since the modular invariant $1728g_2^3$ of
+$\Lambda$ is an algebraic integer,
+$g_2^3$ and $27g_3^2=g_2^3-1$ are integral at $p$.
 For descent to $W_p$, the good CM model
 \citep[Proposition~8.4]{adriazola-grh} has coefficients
-$G_2=\eta_p^4g_2$, $G_3=\eta_p^6g_3$ in $W_p$ and unit discriminant.
+$\eta_p^4g_2$, $\eta_p^6g_3$ in $W_p$ and unit discriminant.
 Thus
 \[
-  \eta_p^{12}=G_2^3-27G_3^2\in W_p^\times,\qquad
-  \frac{d(\eta_p^2 X)}{\eta_p^3Y}=\eta_p^{-1}\,dz .
+  \eta_p^{12}=(\eta_p^4g_2)^3-27(\eta_p^6g_3)^2\in W_p^\times,\qquad
+  \frac{d(\eta_p^2\wp_\Lambda)}{\eta_p^3\wp'_\Lambda}=\eta_p^{-1}\,dz .
 \]
-The CM action extends to this model. On its special fibre write
-$[p](t)=a t^{p^h}+\cdots$, $a\ne0$, with $h\in\{1,2\}$.
-Commuting $[p]$ with the CM endomorphisms gives $b^{p^h}=b$
-for every tangent scalar $b\in\mathcal O_K/p=\mathbb F_{p^2}$.
-Hence $h=2$.
+The CM action extends to this model. On its special fibre the height
+is $1$ or $2$, and the leading term of $[p](X)$ is a nonzero multiple
+of $X^{p}$ or of $X^{p^2}$ accordingly.
+Commuting $[p]$ with the CM endomorphisms shows that raising to this
+power, $p$ or $p^2$, fixes
+every tangent scalar in $\mathcal O_K/p=\mathbb F_{p^2}$.
+Hence the height is $2$.
 \end{proof}
 
 The period in Proposition~\ref{prop:accounting} uses this same $\Lambda$.
-Let $D_E=|\operatorname{disc}(E)|^{1/[E:\mathbb Q]}=2v$ and take a
-number field $M$ containing $E,g_2,g_3$. In this paragraph $M$ is
-this field, not the integer $M=4n$ of \S\ref{sec:auxiliary-field},
-and it is not related to the lattices $M_j$ defined later in this
-section. For $s\colon M\hookrightarrow
-\mathbb C$ let $\Lambda^s$ have invariants $s(g_2),s(g_3)$. The coordinate
-line at $\rho\in\Phi$ is $\rho(\bar{\mathfrak b})\mathcal O_M$, with
-squared norm $\pi|s(a)|^2/A(\Lambda^s)$ on a section $a$ at $s$
+Let $\mathrm{rd}_E=|\operatorname{disc}(E)|^{1/[E:\mathbb Q]}=2\varrho$ and take a
+number field $E'$ containing $E,g_2,g_3$. For $\iota\colon E'\hookrightarrow
+\mathbb C$ let $\Lambda^\iota$ have invariants $\iota(g_2),\iota(g_3)$. The coordinate
+line at $\tau\in\Phi$ is $\tau(\bar{\mathfrak b})\mathcal O_{E'}$, with
+squared norm $\pi|\iota(\alpha)|^2/\operatorname{area}(\Lambda^\iota)$
+on a section $\alpha$ at $\iota$
 \citep[Lemma~15.4 and Definition~15.5]{adriazola-grh}.
 Since $|\operatorname{disc}(E)|=d^{[E:K]}
-N_{E/\mathbb Q}(\mathfrak b\bar{\mathfrak b})$, its finite contribution
-is $-2\log N_{E/\mathbb Q}(\mathfrak b)/[E:\mathbb Q]
-=-\log(D_E/\sqrt d)$. The CM area formula
+\mathrm N_{E/\mathbb Q}(\mathfrak b\bar{\mathfrak b})$, its finite contribution
+is $-2\log \mathrm N_{E/\mathbb Q}(\mathfrak b)/[E:\mathbb Q]
+=-\log(\mathrm{rd}_E/\sqrt d)$. The CM area formula
 \citep[Propositions~15.3 and~15.6]{adriazola-grh} gives
 \begin{align*}
  \log\Omega
- &=\frac1{[M:\mathbb Q]}\sum_s\log\frac{A(\Lambda^s)}{\pi}
-       -\log\frac{D_E}{\sqrt d}\\
+ &=\frac1{[E':\mathbb Q]}\sum_\iota
+       \log\frac{\operatorname{area}(\Lambda^\iota)}{\pi}
+       -\log\frac{\mathrm{rd}_E}{\sqrt d}\\
  &=\gamma+\log\frac{2\pi}{\sqrt d}-\lambda_1
-       -\log\frac{D_E}{\sqrt d}
-  =\gamma+\log\frac{\pi}{v}-\lambda_1 .
+       -\log\frac{\mathrm{rd}_E}{\sqrt d}
+  =\gamma+\log\frac{\pi}{\varrho}-\lambda_1 .
 \end{align*}
 
 \subsection{The kernel in formal coordinates}
 
-On the model of Lemma~\ref{lem:inert-model} use the parameter $t=-2X'/Y'$,
-where $(X',Y')=(\eta_p^2X,\eta_p^3Y)$. Its formal logarithm $\ell$ has
-$\ell'(0)=1$ and $z=\eta_p\ell(t)$. Put
+On the model of Lemma~\ref{lem:inert-model}, with coordinates
+$(\eta_p^2\wp_\Lambda,\eta_p^3\wp'_\Lambda)$, use the parameter
+$\nu=-2\eta_p^2\wp_\Lambda/(\eta_p^3\wp'_\Lambda)$. Its formal
+logarithm with derivative one at $\nu=0$ is $z/\eta_p$, expanded as a
+series in $\nu$. Put
 \[
-  L_p(X)=\sum_{r\ge0}\frac{X^{p^{2r}}}{p^r},\qquad
-  F(X,Y)=L_p^{-1}\bigl(L_p(X)+L_p(Y)\bigr).
+  L_p(X)=\sum_{i\ge0}\frac{X^{p^{2i}}}{p^i},\qquad
+  \mathcal F(X,Y)=L_p^{-1}\bigl(L_p(X)+L_p(Y)\bigr).
 \]
 Here $K_p=\mathbb Q_{p^2}$ is unramified quadratic over $\mathbb Q_p$.
 The completed CM action makes the formal group of the curve an
-$\mathcal O_{K_p}$-module of relative height one, as is $F$.
+$\mathcal O_{K_p}$-module of relative height one, as is $\mathcal F$.
 Over $W_p$ they are isomorphic
 \citep[Propositions~1.7 and~4.2]{drinfeld-elliptic-modules}.
-Choose such an isomorphism $\kappa$ to $F$. Write $e_p=\kappa'(0)$ and
-$a_p=\eta_p/e_p$. Then
+Choose such an isomorphism $\psi$ to $\mathcal F$ and write
+$\tilde\eta_p=\eta_p/\psi'(0)$. Then
 \begin{equation}\label{eq:inert-coordinate}
-   L_p(\kappa(t))=e_p\ell(t),\qquad z=a_p L_p(\kappa(t)),\qquad
-   |a_p|_p=1 .
+   L_p(\psi(\nu))=\psi'(0)\,z/\eta_p,\qquad
+   z=\tilde\eta_p L_p(\psi(\nu)),\qquad
+   |\tilde\eta_p|_p=1 .
 \end{equation}
 
-Let $\theta(z)=\sigma_\Lambda(z)\exp(-s_2z^2/2)$ be the reduced
-theta function, where the Weierstrass quasi-period at
-$\omega\in\Lambda$ is $s_2\omega+\pi\bar\omega/A(\Lambda)$.
-Thus $\theta'(0)=1$. Define
+Let $\theta(z)$ be the reduced theta function, the product of the
+Weierstrass sigma function of $\Lambda$ and $\exp(-c_\Lambda z^2/2)$,
+where the Weierstrass quasi-period at
+$\omega\in\Lambda$ is
+$c_\Lambda\omega+\pi\bar\omega/\operatorname{area}(\Lambda)$.
+Thus $\theta'(0)=1$. With $z$ expanded in $\nu$ as above, define
 \[
- H(\kappa(t))=-\log\frac{\theta(\eta_p\ell(t))}{\eta_p t},
- \qquad \beta(X,Y)=H(F(X,Y))-H(X)-H(Y).
+ h_\theta(\psi(\nu))=-\log\frac{\theta(z)}{\eta_p\nu},
+ \qquad \beta(X,Y)=h_\theta(\mathcal F(X,Y))-h_\theta(X)-h_\theta(Y).
 \]
 These series have coefficients in $W_p[1/p]$
-\citep[\S\S8.2, 8.5]{adriazola-grh}. Write $B\equiv_\theta B'$ if
-$\exp(B-B')$ is an integral series with constant term one.
+\citep[\S\S8.2, 8.5]{adriazola-grh}. Write $P\equiv_\theta P'$ if
+$\exp(P-P')$ is an integral series with constant term one.
 The pairing $\beta$ vanishes on either axis and satisfies
 \begin{align*}
- \beta(F(X,X'),Y)&\equiv_\theta\beta(X,Y)+\beta(X',Y),\\
- \beta([b]_F X,Y)&\equiv_\theta\beta(X,[\sigma b]_F Y)
+ \beta(\mathcal F(X,X'),Y)&\equiv_\theta\beta(X,Y)+\beta(X',Y),\\
+ \beta([b]_{\mathcal F} X,Y)&\equiv_\theta\beta(X,[\sigma_p b]_{\mathcal F} Y)
         \qquad(b\in\mathcal O_{K_p}^\times),
 \end{align*}
-by \citep[Theorem~8.12]{adriazola-grh}. Here $\sigma$ is arithmetic
+by \citep[Theorem~8.12]{adriazola-grh}. Here $\sigma_p$ is arithmetic
 Frobenius, which induces conjugation on $K_p$, and
-$[b]_F X=L_p^{-1}(bL_p(X))$. Symmetry gives additivity in $Y$.
+$[b]_{\mathcal F} X=L_p^{-1}(bL_p(X))$. Symmetry gives additivity in $Y$.
 
-For $L\in\mathcal L_{j-1}$ and $L'\in\mathcal L_j$ put
+For $L\in\mathcal L_{j-1}$ and $L'\in\mathcal L_j$ give the lattice
+$\mathfrak b^{-1}\operatorname{Hom}_{\mathcal O_E}(L,L')$ the hermitian
+form
 \[
-  M_j=\mathfrak b^{-1}\operatorname{Hom}_{\mathcal O_E}(L,L'),\qquad
-  h(B,C)=\operatorname{Tr}_{E/K}\operatorname{tr}(BC^*).
+  (\alpha\mid\alpha')
+     =\operatorname{Tr}_{E/K}\operatorname{tr}\bigl(\alpha(\alpha')^*\bigr).
 \]
-The period lattice in \S\ref{sec:theta-chain} is $M_j\otimes_{\mathcal O_K}
-\Lambda$ in its CM coordinates, with complex hermitian form $h/A(\Lambda)$.
+The period lattice in \S\ref{sec:theta-chain} is
+$\mathfrak b^{-1}\operatorname{Hom}_{\mathcal O_E}(L,L')
+\otimes_{\mathcal O_K}\Lambda$ in its CM coordinates, with complex
+hermitian form $(\cdot\mid\cdot)/\operatorname{area}(\Lambda)$.
 At $p$ the relative different is a unit.
 Self-duality of $L,L'$ and perfection of the unramified trace pairing
 therefore give a unimodular $\mathcal O_{K_p}$-lattice. At each place
 of the maximal real subfield above $p$ that splits in $E$, the two
 Hom summands are isotropic and
 in perfect duality. Take a basis in one and its dual in the other,
-obtaining pairs $f_i,f'_i$ with $h(f_i,f'_k)=\delta_{ik}$.
+obtaining pairs $f_i,f'_i$ with $(f_i\mid f'_l)=\mathbf 1_{i=l}$.
 The orthogonal complement admits an orthonormal basis
 \citep[Lemma~11.43]{adriazola-grh}. Set its variables to zero.
 
 \begin{proposition}\label{prop:inert-kernel}
-Let $G$ be a theta function for the preceding hermitian form, with
+Let $\Theta$ be a theta function for the preceding hermitian form, with
 algebraic Taylor coefficients in a $K$-basis and period lattice
-commensurable with $M_j\otimes\Lambda$ through indices prime to $p$.
+commensurable with
+$\mathfrak b^{-1}\operatorname{Hom}_{\mathcal O_E}(L,L')\otimes\Lambda$
+through indices prime to $p$.
 Assume its semicharacter takes values in $\{\pm1\}$. In the paired
-variables put
+variables $x_i,y_i$ put
 \[
- \Theta_{G,p}(x,y)=
- G\!\left(a_p\sum_i\bigl(f_i L_p(x_i)+f'_i L_p(y_i)\bigr)\right).
+ \Theta_p=
+ \Theta\!\left(\tilde\eta_p\sum_i\bigl(f_i L_p(x_i)+f'_i L_p(y_i)\bigr)\right).
 \]
-There exist $c\in\mathbb C_p^\times$ and
-$U\in\mathcal O_{\mathbb C_p}[[x,y]]$ such that
+There exist $c_0\in\mathbb C_p^\times$ and
+$\Theta_p^\circ\in\mathcal O_{\mathbb C_p}[[x_i,y_i]]$ such that
 \begin{equation}\label{eq:inert-kernel}
- \Theta_{G,p}(x,y)=c\,\exp\!\left(-\sum_i\beta(x_i,y_i)\right)U(x,y).
+ \Theta_p=c_0\,\exp\!\left(-\sum_i\beta(x_i,y_i)\right)\Theta_p^\circ.
 \end{equation}
 \end{proposition}
 
 \begin{proof}
-In an orthonormal basis, multiplication by $\exp(\sum_i H(X_i))$
+In an orthonormal basis, multiplication by $\exp(\sum_i h_\theta(X_i))$
 gives bounded coefficients \citep[Theorem~8.19]{adriazola-grh}.
 In a hyperbolic basis the diagonal terms vanish by isotropy and the
-mixed terms have coefficients $h(f_i,f'_k)=\delta_{ik}$.
-Thus $\sum_i H(X_i)\equiv_\theta\sum_i\beta(x_i,y_i)$ after
+mixed terms have coefficients $(f_i\mid f'_l)=\mathbf 1_{i=l}$.
+Thus $\sum_i h_\theta(X_i)\equiv_\theta\sum_i\beta(x_i,y_i)$ after
 the integral change of formal coordinates
 \citep[Proposition~8.16 and Theorem~8.21]{adriazola-grh}.
 Clearing the common bound gives \eqref{eq:inert-kernel}.
@@ -164,23 +180,23 @@ At level prime to $p$, the translates in \S\ref{sec:theta-chain}
 have prime-to-$p$ order modulo the period lattice. On a common
 sublattice of prime-to-$p$ index their semicharacters agree, so the
 proposition applies to their sum once its Taylor coefficients are
-algebraic. In the additive coordinates $Z=L_p(x)$ of
-\eqref{eq:inert-coordinate}, a derivative of total order $r$ acquires
-the factor $a_p^r$, a unit for every $r$.
+algebraic. In the additive coordinates $L_p(x_i)$, $L_p(y_i)$ of
+\eqref{eq:inert-coordinate}, a derivative of total order $l$ acquires
+the factor $\tilde\eta_p^{\,l}$, a unit for every $l$.
 
 \begin{hypothesis}[\openinput]\label{hyp:inert-kernel-integrality}
-For the fixed $T,u_0$, let $\Theta_{j,u,p}$ be the kernel of the
+For the fixed $T,t_\circ$, let $\Theta_{j,u,p}$ be the kernel of the
 $j$th lift for the auxiliary word $u$, with its prescribed level data,
 frame and determinant factors, and local length factor
 \citep[Definition~11.9]{adriazola-grh}. For every contributing inert
 $p$, every $j,u$ and every lattice pair in the class sum, its expansion
 in the coordinates \eqref{eq:inert-coordinate} satisfies
 \[
-   \exp\!\left(\sum_i\beta(x_i,y_i)\right)\Theta_{j,u,p}(x,y)
-       \in\mathcal O_{\mathbb C_p}[[x,y]] .
+   \exp\!\left(\sum_i\beta(x_i,y_i)\right)\Theta_{j,u,p}
+       \in\mathcal O_{\mathbb C_p}[[x_i,y_i]] .
 \]
 \end{hypothesis}
 
 This is the open normalization in \citep[Hypothesis~11.42]{adriazola-grh}.
-It requires that one can take $c=1$ in \eqref{eq:inert-kernel} for the
+It requires that one can take $c_0=1$ in \eqref{eq:inert-kernel} for the
 prescribed lifts.

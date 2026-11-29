@@ -3,7 +3,7 @@
 It suffices to bound the excess at points spaced $O(x^{3/4})$ apart.
 The convexity of $G(y)+y\log y$ controls the error between them.
 
-At a point $x$ put $a=xb$ and keep $Q=N_Tmb\delta_2/2$ from
+At a point $x$ put $a=xb$ and keep $\mathcal Q=N_Tmb\delta_2/2$ from
 \S\ref{sec:weights}. Let $m$ be the number of lifts and $k$ the
 positive index of the first hermitian space. The rank choices in
 \citep[Proposition~5.15]{adriazola-grh} satisfy
@@ -18,22 +18,24 @@ Write
 
 \begin{hypothesis}[\openinput]\label{hyp:one-shift-arithmetic}
 For arbitrarily small $0<\varepsilon<1/52$ there are constants
-$J\ge3/2$ and $K>0$ with the following property for arbitrarily
+$J\ge3/2$ and $c_{\rm mesh}>0$ with the following property for
+arbitrarily
 large $Y$. There are primes $q,d$ as in
 Proposition~\ref{prop:field-window} on a window $[U,U^J]$ containing
 $[Y,Y^{3/2}]$, and there is a finite mesh
 \[
   Y=x_0<\cdots<x_\nu=Y^{3/2},\qquad
-  x_{i+1}-x_i\le Kx_i^{3/4}\quad(0\le i<\nu).
+  x_{i+1}-x_i\le c_{\rm mesh}x_i^{3/4}\quad(0\le i<\nu).
 \]
 At each mesh point $x$ there are ranks satisfying
 \eqref{eq:arithmetic-ranks}, a set $T_2$ with $N_2\ge nx^{-\varepsilon}$,
 and a weight set $T$ satisfying the size and translate bounds of
-Lemma~\ref{lem:weight-count}. For this $T$ there are a shift $u_0\in H$,
+Lemma~\ref{lem:weight-count}. For this $T$ there are a shift
+$t_\circ\in\mathcal H$,
 weights $(a_t)_{t\in T}$ and nodes satisfying \eqref{eq:weight-ranges}
 such that
 \begin{equation}\label{eq:arithmetic-bound}
-  D_{u_0}\le x^{5\varepsilon}\mathcal B .
+  \mathcal X_{t_\circ}\le x^{5\varepsilon}\mathcal B .
 \end{equation}
 \end{hypothesis}
 
@@ -53,9 +55,10 @@ Hypothesis~\ref{hyp:one-shift-arithmetic} implies the Riemann hypothesis.
 
 \begin{proof}
 Fix an $\varepsilon$ from the hypothesis and write
-$\theta=1/2+8\varepsilon<1$. At a mesh point, division by $Q$ gives
+$\theta=1/2+8\varepsilon<1$. At a mesh point, division by $\mathcal Q$
+gives
 \[
-  \frac{\mathcal B}{Q}
+  \frac{\mathcal B}{\mathcal Q}
    =\frac{2x}{\delta_2}\left(\frac1m+\frac m k\right)
      +\frac{4nm x^\varepsilon}{N_T\delta_2}.
 \]
@@ -68,27 +71,31 @@ Since $\delta_2\ge x^{-\varepsilon}$ and $n/N_T\le2x^{\varepsilon/8}$,
 By \eqref{eq:one-shift}, \eqref{eq:field-projection} and
 \eqref{eq:field-window-bound}, the chosen shift therefore gives
 \[
-  G(x)\le\frac{D_{u_0}}{Q}+3x^{1/2+\varepsilon}+o(1)
+  G(x)\le\frac{\mathcal X_{t_\circ}}{\mathcal Q}
+       +3x^{1/2+\varepsilon}+o(1)
        \le C_\varepsilon x^\theta ,
 \]
 with a constant $C_\varepsilon>0$ independent of the mesh point and of the window.
 Here \eqref{eq:arithmetic-bound} bounds the first term, and
 Proposition~\ref{prop:one-shift} bounds the error uniformly on the mesh.
 
-Take consecutive mesh points $u<v$ and let $L$ denote affine
-interpolation at $u,v$. Put $f(y)=y\log y$. By \eqref{eq:prime-sum},
+Take consecutive mesh points $x_i<x_{i+1}$ and let $I$ denote affine
+interpolation at $x_i,x_{i+1}$. Put $\alpha(y)=y\log y$. By
+\eqref{eq:prime-sum},
 \[
-  G(y)+f(y)=(1+\gamma)y+\sum_{r\ge1}\Lambda(r)(y/r-1)_+
+  G(y)+\alpha(y)=(1+\gamma)y+\sum_{r\ge1}\Lambda(r)(y/r-1)_+
 \]
-is convex. Thus $G(y)\le LG(y)+Lf(y)-f(y)$ on $[u,v]$.
+is convex. Thus $G(y)\le IG(y)+I\alpha(y)-\alpha(y)$ on
+$[x_i,x_{i+1}]$.
 The mesh estimate and concavity of $y^\theta$ give
-$LG(y)\le C_\varepsilon y^\theta$. Since $f''(y)=1/y\le1/u$,
-the function $f(y)-y^2/(2u)$ is concave, whence
+$IG(y)\le C_\varepsilon y^\theta$. Since $\alpha''(y)=1/y\le1/x_i$,
+the function $\alpha(y)-y^2/(2x_i)$ is concave, whence
 \[
-  Lf(y)-f(y)\le\frac{(y-u)(v-y)}{2u}
-        \le\frac{(v-u)^2}{8u}\le\frac{K^2}{8}\sqrt y .
+  I\alpha(y)-\alpha(y)\le\frac{(y-x_i)(x_{i+1}-y)}{2x_i}
+        \le\frac{(x_{i+1}-x_i)^2}{8x_i}
+        \le\frac{c_{\rm mesh}^2}{8}\sqrt y .
 \]
-Consequently $G(y)\le(C_\varepsilon+K^2/8)y^\theta$ throughout
+Consequently $G(y)\le(C_\varepsilon+c_{\rm mesh}^2/8)y^\theta$ throughout
 $[Y,Y^{3/2}]$, with one constant for all the chosen windows.
 
 Theorem~\ref{thm:window-criterion} now excludes zeros of $\zeta$ in

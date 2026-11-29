@@ -1,13 +1,13 @@
 \section{The slopes of the period maps}\label{sec:period-slopes}
 
-Fix the weight set $T$, its weights and the shift $u_0$ at a mesh point of
+Fix the weight set $T$, its weights and the shift $t_\circ$ at a mesh point of
 Hypothesis~\ref{hyp:one-shift-arithmetic}. Let $N_u$ be the source
 of \eqref{eq:loss-source} and $C=R^\vee$ the common target. Put
 \[
- d_u=\operatorname{rk}N_u,\qquad \Delta=\sum_{u\in W}d_u,\qquad
- D=\operatorname{rk}C,\qquad s=\langle\mu(N_u)-h_u\rangle .
+ d_u=\operatorname{rk}N_u,\qquad d_{\mathcal W}=\sum_{u\in\mathcal W}d_u,\qquad
+ d_C=\operatorname{rk}C,\qquad \bar\mu=\langle\mu(N_u)-h_u\rangle .
 \]
-Inequality~\eqref{eq:acct-mean} asks how far $\mu(C)$ can fall below $s$.
+Inequality~\eqref{eq:acct-mean} asks how far $\mu(C)$ can fall below $\bar\mu$.
 At each slope threshold we count the target directions missed by the
 period maps, then integrate the count.
 
@@ -16,10 +16,10 @@ period maps, then integrate the count.
 Use the doubled slopes of \S\ref{sec:accounting}. For a hermitian
 lattice $L$ over the coefficient field $F$, write $\lambda_i(L)$ for
 its Harder--Narasimhan slopes, repeated by rank. Their mean is
-$\mu(L)$. The saturated sublattice $L_{\ge a}$ has rank
-$\#\{i:\lambda_i(L)\ge a\}$. Its nonzero quotients by saturated
-sublattices have slope at least $a$, and every nonzero sublattice of
-$L/L_{\ge a}$ has slope strictly below $a$
+$\mu(L)$. For a real $\mu_0$ the saturated sublattice $L_{\ge\mu_0}$ has rank
+$\#\{i:\lambda_i(L)\ge\mu_0\}$. Its nonzero quotients by saturated
+sublattices have slope at least $\mu_0$, and every nonzero sublattice of
+$L/L_{\ge\mu_0}$ has slope strictly below $\mu_0$
 \citep[\S5]{gaudron-pentes}. Give sublattices and quotients the
 induced and quotient norms, respectively. For a nonzero rational map
 $B$ put
@@ -46,107 +46,111 @@ Hypothesis~\ref{hyp:chain-endpoints} on the rescaled source.
 
 \begin{lemma}\label{lem:period-filtration}
 Under Hypothesis~\ref{hyp:period-maps},
-$B_u((N_u)_{\ge a+h_u})\subseteq C_{\ge a}$ for every real $a$.
+$B_u((N_u)_{\ge\mu_0+h_u})\subseteq C_{\ge\mu_0}$ for every real $\mu_0$.
 \end{lemma}
 
 \begin{proof}
-Project the indicated source to $C/C_{\ge a}$ by $B_u$. If its image
-$I$ is nonzero, the quotient $L$ of the source by the kernel has
-$\mu(L)\ge a+h_u$. The map $L\to I$ has operator norm at most
+Project the indicated source to $C/C_{\ge\mu_0}$ by $B_u$. If its image
+$L'$ is nonzero, the quotient $L$ of the source by the kernel has
+$\mu(L)\ge\mu_0+h_u$. The map $L\to L'$ has operator norm at most
 $\|B_{u,\sigma}\|_{\rm op}$ at each embedding. Taking determinants gives
-$\mu(I)\ge\mu(L)-\operatorname{ht}(B_u)\ge a$, contradicting the
-slope bound for sublattices of $C/C_{\ge a}$.
+$\mu(L')\ge\mu(L)-\operatorname{ht}(B_u)\ge\mu_0$, contradicting the
+slope bound for sublattices of $C/C_{\ge\mu_0}$.
 \end{proof}
 
 \subsection{The rank estimate}
 
-At one complex embedding $v$ of $F$, let
-$A_u:\mathbb C^{d_u}\to\mathbb C^{D'}$ be linear maps, both spaces carrying their standard
-hermitian norms, with $D'\ge D\ge1$. To represent the period maps they
+At one complex embedding $\sigma$ of $F$, let
+$A_u:\mathbb C^{d_u}\to\mathbb C^{d'_C}$ be linear maps, both spaces carrying their standard
+hermitian norms, with $d'_C\ge d_C\ge1$. To represent the period maps they
 must satisfy
 \begin{equation}\label{eq:period-rows}
- \rho A_u=B_{u,v}J_u \qquad (u\in W)
+ \operatorname{pr}A_u=B_{u,\sigma}J_u \qquad (u\in\mathcal W)
 \end{equation}
-for one surjection $\rho:\mathbb C^{D'}\to C_v$ and isomorphisms
-$J_u:\mathbb C^{d_u}\to (N_u)_v$. Here $L_v=L\otimes_{\mathcal O_F,v}
-\mathbb C$. Put $\delta=1-D/D'$ and $Q=\sum_u A_uA_u^*$.
-For $0\le e\le1/4$ and $\eta\ge0$ consider the bounds
+for one surjection $\operatorname{pr}:\mathbb C^{d'_C}\to C_\sigma$ and isomorphisms
+$J_u:\mathbb C^{d_u}\to (N_u)_\sigma$. Here $L_\sigma=L\otimes_{\mathcal O_F,\sigma}
+\mathbb C$. Put $\delta_C=1-d_C/d'_C$ and $\Xi=\sum_u A_uA_u^*$.
+For $0\le e_{\rm Gr}\le1/4$ and $e_{\rm mom}\ge0$ consider the bounds
 \begin{equation}\label{eq:period-gram}
- \sum_u\|A_u^*A_u-I_{d_u}\|_{\rm HS}^2\le e\Delta,\qquad
- \operatorname{tr}(Q^2)\le(1+\eta)\frac{(\operatorname{tr}Q)^2}{D'} .
+ \sum_u\|A_u^*A_u-I_{d_u}\|_{\rm HS}^2\le e_{\rm Gr}d_{\mathcal W},\qquad
+ \operatorname{tr}(\Xi^2)\le(1+e_{\rm mom})\frac{(\operatorname{tr}\Xi)^2}{d'_C} .
 \end{equation}
-The square of the Hilbert--Schmidt norm is $\|A\|_{\rm HS}^2
-=\operatorname{tr}(A^*A)$.
+The square of the Hilbert--Schmidt norm is $\|X\|_{\rm HS}^2
+=\operatorname{tr}(X^*X)$.
 
 \begin{lemma}\label{lem:period-rank}
 Assume \eqref{eq:period-gram}. For subspaces
-$V_u\subseteq\mathbb C^{d_u}$ put $p=\Delta^{-1}\sum_u\operatorname{codim}V_u$.
+$\mathcal Y_u\subseteq\mathbb C^{d_u}$ put
+$\psi=d_{\mathcal W}^{-1}\sum_u\operatorname{codim}\mathcal Y_u$.
 Then
 \[
- \frac1{D'}\operatorname{codim}\sum_u A_uV_u
-       \le \eta+4\sqrt e+4p .
+ \frac1{d'_C}\operatorname{codim}\sum_u A_u\mathcal Y_u
+       \le e_{\rm mom}+4\sqrt{e_{\rm Gr}}+4\psi .
 \]
 \end{lemma}
 
 \begin{proof}
-Let $P$ project orthogonally onto $(\sum_u A_uV_u)^\perp$ and put
-$y=\operatorname{tr}P/D'$, $t=\operatorname{tr}Q$. By Cauchy--Schwarz,
-$|t-\Delta|\le\Delta\sqrt e$, so $t\ge\Delta/2$. Since $PA_u$ kills
-$V_u$, the same trace estimate on the orthogonal complements gives
+Let $\Pi$ project orthogonally onto $(\sum_u A_u\mathcal Y_u)^\perp$ and put
+$y=\operatorname{tr}\Pi/d'_C$. By Cauchy--Schwarz,
+$|\operatorname{tr}\Xi-d_{\mathcal W}|\le d_{\mathcal W}\sqrt{e_{\rm Gr}}$,
+so $\operatorname{tr}\Xi\ge d_{\mathcal W}/2$. Since $\Pi A_u$ kills
+$\mathcal Y_u$, the same trace estimate on the orthogonal complements gives
 \[
- \operatorname{tr}(PQ)=\sum_u\|PA_u\|_{\rm HS}^2
- \le \sum_u\|A_u|_{V_u^\perp}\|_{\rm HS}^2
- \le \Delta(p+\sqrt{pe}).
+ \operatorname{tr}(\Pi\Xi)=\sum_u\|\Pi A_u\|_{\rm HS}^2
+ \le \sum_u\|A_u|_{\mathcal Y_u^\perp}\|_{\rm HS}^2
+ \le d_{\mathcal W}(\psi+\sqrt{\psi e_{\rm Gr}}).
 \]
-On the other hand $\|Q-tI/D'\|_{\rm HS}^2\le\eta t^2/D'$ by
-\eqref{eq:period-gram}. Hence $\operatorname{tr}(PQ)/t\ge
-y-\sqrt{\eta y}$. Combining the bounds and using
-$2\sqrt{\eta y}\le y+\eta$ and $p\le1$ gives the claim.
+On the other hand
+$\|\Xi-(\operatorname{tr}\Xi)I_{d'_C}/d'_C\|_{\rm HS}^2
+\le e_{\rm mom}(\operatorname{tr}\Xi)^2/d'_C$ by
+\eqref{eq:period-gram}. Hence $\operatorname{tr}(\Pi\Xi)/\operatorname{tr}\Xi\ge
+y-\sqrt{e_{\rm mom} y}$. Combining the bounds and using
+$2\sqrt{e_{\rm mom} y}\le y+e_{\rm mom}$ and $\psi\le1$ gives the claim.
 \end{proof}
 
 \subsection{The mean slope}
 
-Set $U=\max_u(\mu_{\max}(N_u)-h_u)-s\ge0$ and take
-$H\ge(s+\mu_{\max}(R))_+$. By duality $\mu_{\min}(C)=-\mu_{\max}(R)$.
+Set $V_N=\max_u(\mu_{\max}(N_u)-h_u)-\bar\mu\ge0$ and take
+$\mu_{\rm cut}\ge(\bar\mu+\mu_{\max}(R))_+$. By duality $\mu_{\min}(C)=-\mu_{\max}(R)$.
 
 \begin{theorem}\label{thm:period-mean}
 Under Hypothesis~\ref{hyp:period-maps} and
 \eqref{eq:period-rows}--\eqref{eq:period-gram}, inequality
 \eqref{eq:acct-mean} holds with
 \begin{equation}\label{eq:period-error}
- e_3=\frac{(\eta+4\sqrt e)H+4\min\{U,H\}}{1-\delta}.
+ e_3=\frac{(e_{\rm mom}+4\sqrt{e_{\rm Gr}})\mu_{\rm cut}+4\min\{V_N,\mu_{\rm cut}\}}{1-\delta_C}.
 \end{equation}
 \end{theorem}
 
 \begin{proof}
-Write $a_{ui}=\lambda_i(N_u)-h_u$ and
-$p(t)=\Delta^{-1}\#\{(u,i):a_{ui}<s-t\}$. Apply
+For real $\theta$ write
+$\psi(\theta)=d_{\mathcal W}^{-1}\#\{(u,i):\lambda_i(N_u)-h_u<\bar\mu-\theta\}$. Apply
 Lemma~\ref{lem:period-rank} to the inverse images under $J_u$ of
-$((N_u)_{\ge s-t+h_u})_v$. By Lemma~\ref{lem:period-filtration}
-and \eqref{eq:period-rows}, $\rho$ sends their combined image into
-$(C_{\ge s-t})_v$. \rev{A surjection does not increase codimension, so}
+$((N_u)_{\ge\bar\mu-\theta+h_u})_\sigma$. By Lemma~\ref{lem:period-filtration}
+and \eqref{eq:period-rows}, $\operatorname{pr}$ sends their combined image into
+$(C_{\ge\bar\mu-\theta})_\sigma$. \rev{A surjection does not increase codimension, so}
 \[
- \frac{\#\{i:\lambda_i(C)<s-t\}}D
-     \le\frac{\eta+4\sqrt e+4p(t)}{1-\delta}.
+ \frac{\#\{i:\lambda_i(C)<\bar\mu-\theta\}}{d_C}
+     \le\frac{e_{\rm mom}+4\sqrt{e_{\rm Gr}}+4\psi(\theta)}{1-\delta_C}.
 \]
-The mean of the $a_{ui}$ is $s$. Thus
+The mean of the $\lambda_i(N_u)-h_u$ is $\bar\mu$. Thus
 \[
- \int_0^H p(t)\,dt
- \le\frac1\Delta\sum_{u,i}(s-a_{ui})_+
- =\frac1\Delta\sum_{u,i}(a_{ui}-s)_+\le U .
+ \int_0^{\mu_{\rm cut}}\psi(\theta)\,d\theta
+ \le\frac1{d_{\mathcal W}}\sum_{u,i}\bigl(\bar\mu-\lambda_i(N_u)+h_u\bigr)_+
+ =\frac1{d_{\mathcal W}}\sum_{u,i}\bigl(\lambda_i(N_u)-h_u-\bar\mu\bigr)_+\le V_N .
 \]
-The integral is also at most $H$. Every target slope is at least $s-H$.
+The integral is also at most $\mu_{\rm cut}$. Every target slope is at least $\bar\mu-\mu_{\rm cut}$.
 Integrating the target count therefore bounds
-$D^{-1}\sum_i(s-\lambda_i(C))_+$ by \eqref{eq:period-error}.
-Since $s-\mu(C)$ is at most this mean, the result follows.
+$d_C^{-1}\sum_i(\bar\mu-\lambda_i(C))_+$ by \eqref{eq:period-error}.
+Since $\bar\mu-\mu(C)$ is at most this mean, the result follows.
 \end{proof}
 
-The rescaling in \S\ref{sec:inert-gain} also bounds $U$. At $w\mid p$
-we have $\Lambda_{uw}\subseteq p^{\tau_p}M_{u,w}$, with
-$\tau_p=0$ off $\mathcal P$. Hence $N_u\subseteq\mathfrak b_u M_u$ for
-the fractional ideal $\mathfrak b_u$ with orders
-$e_w\tau_p-\lfloor e_wz_{uw}\rfloor$. Twisting each sublattice by
-$\mathfrak b_u$ adds $-2\sum_w\ell_w\operatorname{ord}_w(\mathfrak b_u)$
+The rescaling in \S\ref{sec:inert-gain} also bounds $V_N$. At $w\mid p$
+we have $\Lambda_{uw}\subseteq p^{\varkappa_p}M_{u,w}$, with
+$\varkappa_p=0$ off $\mathcal I$. Hence $N_u\subseteq\mathfrak n_u M_u$ for
+the fractional ideal $\mathfrak n_u$ with orders
+$e_w\varkappa_p-\lfloor e_wz_{uw}\rfloor$. Twisting each sublattice by
+$\mathfrak n_u$ adds $-2\sum_w\ell_w\operatorname{ord}_w(\mathfrak n_u)$
 to its slope. With the rounding term $R_u$ of Theorem~\ref{thm:loss-source},
 \[
  \mu_{\max}(N_u)\le\mu_{\max}(M_u)+\Gamma+\mathcal L-E_u-R_u .
@@ -155,15 +159,15 @@ Subtract the average of \eqref{eq:loss-second-error} after deducting
 $h_u$ from each source slope. The common $\Gamma+\mathcal L$ cancels,
 giving, under the hypotheses of Theorem~\ref{thm:loss-source},
 \begin{equation}\label{eq:period-spread}
- U\le \max_u\bigl(\mu_{\max}(M_u)-E_u-h_u-R_u\bigr)
-        -\langle\mu^M-E-h\rangle+\langle e_{2,u}\rangle .
+ V_N\le \max_u\bigl(\mu_{\max}(M_u)-E_u-h_u-R_u\bigr)
+        -\langle\mu^M_u-E_u-h_u\rangle+\langle e_{2,u}\rangle .
 \end{equation}
 
 \begin{hypothesis}[\openinput]\label{hyp:period-frame}
 At each required mesh point the normalized Bessel period columns of the
-same words, restricted to the prescribed type at $T_u$, realize
+same words, restricted to the prescribed type at $q_u$, realize
 \eqref{eq:period-rows} at one embedding. Their Gram matrices satisfy
-\eqref{eq:period-gram}. The bounds for $e,\eta,\delta,H$ and the source
+\eqref{eq:period-gram}. The bounds for $e_{\rm Gr},e_{\rm mom},\delta_C,\mu_{\rm cut}$ and the source
 spread in \eqref{eq:period-spread} put \eqref{eq:period-error} within
 the $e_3$ allowance of \S\ref{sec:arithmetic-bound}, uniformly on the
 chosen windows.
@@ -172,10 +176,11 @@ chosen windows.
 For the Bessel periods of \citep[\S13]{adriazola-grh}, the second
 bound in \eqref{eq:period-gram} uses all pairs, since
 \[
- \operatorname{tr}(Q^2)=\sum_{u,u'\in W}\|A_u^*A_{u'}\|_{\rm HS}^2,
- \qquad \operatorname{tr}Q=\sum_{u\in W}\|A_u\|_{\rm HS}^2 .
+ \operatorname{tr}(\Xi^2)=\sum_{u,u'\in\mathcal W}\|A_u^*A_{u'}\|_{\rm HS}^2,
+ \qquad \operatorname{tr}\Xi=\sum_{u\in\mathcal W}\|A_u\|_{\rm HS}^2 .
 \]
 Under Hypotheses~\ref{hyp:period-maps} and~\ref{hyp:period-frame},
 Theorem~\ref{thm:period-mean} gives \eqref{eq:acct-mean} at the chosen
-shift. In particular, $D\ge D'/2$ and $(\eta+4\sqrt e)H\le6b$ give
-$e_3\le8U+12b$.
+shift. In particular, $d_C\ge d'_C/2$ and
+$(e_{\rm mom}+4\sqrt{e_{\rm Gr}})\mu_{\rm cut}\le6b$ give
+$e_3\le8V_N+12b$.
