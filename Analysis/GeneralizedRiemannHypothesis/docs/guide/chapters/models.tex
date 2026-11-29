@@ -1,6 +1,6 @@
 \section{Four calculations behind the proof}\label{sec:worked-guide}
 
-The ProveIt guide develops two finite models of the arithmetic construction and a quantitative consequence of the analytic criterion. The models explain why composing maps and differentiating a theta kernel are plausible operations. The final calculation describes the prediction an off-line zero would make for a count of ordinary primes. We begin with actual prime powers for one admissible modulus, then turn to the two finite models and the prediction for ordinary primes.
+This section is adapted from the earlier ProveIt guide, \emph{Theta lifts and the zeros of Dirichlet $L$-functions}. It develops two finite models of the arithmetic construction and a quantitative consequence of the analytic criterion. Its letters are local to the section. The models explain why composing maps and differentiating a theta kernel are plausible operations. The final calculation describes the prediction an off-line zero would make for a count of ordinary primes. We begin with actual prime powers for one admissible modulus, then turn to the two finite models and the prediction for ordinary primes.
 
 \subsection{A progression in the actual admissible range}
 For the level-one application choose $Q=18480$. The number $d=9239=Q/2-1$ is prime, so this is an admissible pair for the arithmetic estimate. A particular analytic argument may select a different $d$ to avoid the zeros in its specified box. At this example pair consider only the coefficient $\lambda_{d,Q}(p^e)$, before multiplication by $(1/p^e-1/x)_+$. The following values follow by modular arithmetic.
@@ -15,7 +15,7 @@ $21121$  & $2641$ & $-1$ & The residue has order three. A power contributes prec
 $9239$ & $9239$ & $0$ & The prime is ramified and its residue has order two. Precisely the even powers contribute, each with weight $\log d$.\\
 \bottomrule
 \end{tabularx}\end{center}
-For example $2641^2\equiv7921$ and $2641^3\equiv1\pmod{18480}$, while $21121^{4619}\equiv-1\pmod{9239}$. Thus the prime $21121$ first appears at its cube. For an arithmetic long row, multiplying the whole fibre $\Phi_a$ by $-p^3$ makes exactly $N_b=|\Phi_b|$ partners land in $\Phi_b$. At exponent six the same congruence holds, but inert Frobenius has even exponent and contributes no valuation layer. At the ramified prime the positive exponents all occur locally, the valuation $v_d(\sqrt{-d})=1/2$ halves their coefficient, and the progression admits the even ones. This calculation keeps separate three operations that are easy to conflate: selecting the Frobenius layer, selecting a residue of a prime power, and applying the smoothing cutoff.
+For example $2641^2\equiv7921$ and $2641^3\equiv1\pmod{18480}$, while $21121^{4619}\equiv-1\pmod{9239}$. Thus the prime $21121$ first appears in $\lambda_{d,Q}$ at its cube. In the unrestricted weight $\lambda_{d,1}$, which governs the distant cutoff, it counts already at the first power. For an arithmetic long row, multiplying the whole fibre $\Phi_a$ by $-p^3$ makes exactly $N_b=|\Phi_b|$ partners land in $\Phi_b$. At exponent six the same congruence holds, but inert Frobenius has even exponent and contributes no valuation layer. At the ramified prime the positive exponents all occur locally, the valuation $v_d(\sqrt{-d})=1/2$ halves their coefficient, and the progression admits the even ones. This calculation keeps separate three operations that are easy to conflate: selecting the Frobenius layer, selecting a residue of a prime power, and applying the smoothing cutoff.
 \sources{\src{src/New/Reduction/Zeros/PrimeError.lean}{weight of a prime power},
 \src{src/New/Reduction/PrimeSums.lean}{partner-place count}.}
 
@@ -75,7 +75,7 @@ gives a continuation of $D_C$. If its abscissa of absolute convergence were $u>\
 \]
 As $t\downarrow0$ the right side tends to $C-r(\sigma)$. For $\tau\ne0$ the left side tends to $|r(\rho)|$. For $\tau=0$, positivity already gives $C\ge r(\sigma)$. Every finite eventual bound therefore satisfies $C\ge c_\rho$.
 
-To see the sign in the underlying prime count, put $B(t)=\sum_{n\le t}\lambda_{d,Q}(n)-t/h$. Partial summation and fixed-modulus centering give
+To see the sign in the underlying prime count, put $B(t)=\sum_{n\le t}\lambda_{d,Q}(n)-t/h$. Partial summation gives $R(x)=\int_1^xB(t)t^{-2}\,dt-c_Q$. Since $R(x)\to0$, by the prime number theorem for progressions, the constant is $c_Q=\int_1^\infty B(t)t^{-2}\,dt$, and
 \[
  R(x)=-\int_x^\infty B(t)t^{-2}\,dt.
 \]
@@ -84,4 +84,4 @@ If $B(t)\ge b_0 t^\sigma$ eventually, then $x^{1-\sigma}R(x)\le-b_0/(1-\sigma)$ 
  \liminf_{t\to\infty}\frac{2\vartheta^-_{Q,d}(t)-t/h}{t^\sigma}
  \le -(1-\sigma)c_\rho .
 \]
-Thus the same hypothetical zero would predict an upward excursion of a smoothed count and a downward excursion of the ordinary inert-prime sum. Their observation scales can differ. The formal theorem uses the qualitative Landau contradiction. The calculation of the excursion constant is an additional deduction in the ProveIt guide, \S19.
+Thus the same hypothetical zero would predict an upward excursion of a smoothed count and a downward excursion of the ordinary inert-prime sum. Their observation scales can differ. The formal theorem uses the qualitative Landau contradiction. The calculation of the excursion constant is an additional deduction, taken from Section 19 of the earlier guide.

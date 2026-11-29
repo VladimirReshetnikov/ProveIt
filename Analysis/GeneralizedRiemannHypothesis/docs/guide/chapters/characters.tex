@@ -9,7 +9,7 @@ The class of $d_0$ is invertible modulo $Q$. Indeed $Q=2(d_0+1)$ and $d_0$ is od
 \begin{equation}\label{eq:dir-upper}
  R_{d,Q}(x)\le x^{-1/2+\varepsilon}\qquad(x\text{ sufficiently large}).
 \end{equation}
-Write $h=\varphi(Q)$, $\kappa_d=(\cdot/d)$, $F=\mathcal F_{d,Q}$, and $r$ for its residues in \eqref{eq:residues}. The threshold may depend on $Q,d,\varepsilon$. This freedom is important. We will specify a putative zero, then select one $d$, and only then let $x$ tend to infinity.
+Write $\kappa_d=(\cdot/d)$, $F=\mathcal F_{d,Q}$, and $r$ for its residues in \eqref{eq:residues}. The threshold may depend on $Q,d,\varepsilon$. This freedom is important. We will specify a putative zero, then select one $d$, and only then let $x$ tend to infinity.
 
 \subsection{Selecting a twist that leaves the zero visible}
 
@@ -28,14 +28,14 @@ Write $\beta=1/2+9\delta$. The selection rests on two estimates for the same non
 where $\mu$ is the M\"obius function and $T^2\ge D$. Let $g_j(s)$ be the Mellin transform of $w_j$. Integration term by term shows that the Mellin transform of $\theta_b$ at $s-1/2$ is $g_j(s)L(s,b)$. The corresponding transform for $\mu b$ equals $g_j(s)/L(s,b)$ in its half-plane of absolute convergence. Write $M_T(s)$ for this second integral restricted to $u\ge1/T$.
 
 \paragraph{What a zero costs.}
-On $\operatorname{Re}s=1/2$, theta inversion folds the absolute integral for $b$ at $u=D^{-1/2}$. Since $1/T\le D^{-1/2}$, this gives $|g_j L|\le2J$ there, and directly $|M_T|\le J$. On $\operatorname{Re}s=2$, the omitted interval $0<u<1/T$ in $M_T$ contributes $O(1/T)$, uniformly in height, to $g_j L M_T-g_j^2$. If $J\le T^{2\delta}$, the respective boundary bounds for this holomorphic expression are $O(T^{4\delta})$ and $O(T^{-1})$. At a point of real part at least $1/2+9\delta$ and at most $1$, the right-hand boundary receives weight at least $6\delta$ in the three-lines bound. The resulting exponent is at most $4\delta-6\delta=-2\delta$. At a zero, however, the expression equals $-g_j(s)^2$. In the indicated compact rectangle $|g_j|$ has a strictly positive minimum, since
+On $\operatorname{Re}s=1/2$, theta inversion folds the absolute integral for $b$ at $u=D^{-1/2}$. Since $1/T\le D^{-1/2}$, this gives $|g_j L|\le2J$ there, and directly $|M_T|\le J$. On $\operatorname{Re}s=2$, the omitted interval $0<u<1/T$ in $M_T$ contributes $O(1/T)$, uniformly in height, to $g_j L M_T-g_j^2$. If $J\le T^{2\delta}$, the respective boundary bounds for this holomorphic expression are $O(T^{4\delta})$ and $O(T^{-1})$. At a point of real part at least $1/2+9\delta$ and at most $1$, the right-hand boundary receives weight at least $6\delta$ in the three-lines bound. The resulting exponent is at most $4\delta-6\delta=-2\delta$. At a zero, however, the expression equals $-g_j(s)^2$. The three-lines theorem applies because the expression is bounded on the closed strip $1/2\le\operatorname{Re}s\le2$. There are no zeros with $\operatorname{Re}s>1$, so only the compact rectangle $1/2+9\delta\le\operatorname{Re}s\le1$, $|\operatorname{Im}s|\le H$ has to be considered. On it $|g_j|$ has a strictly positive minimum, since
 \[
  g_j(s)=\tfrac12\pi^{-(s+j)/2}\Gamma\bigl((s+j)/2\bigr).
 \]
-For all sufficiently large $T$ it follows that a zero in the box forces $J(b,T)>T^{2\delta}$.
+For all sufficiently large $T$ it follows that a zero in the box forces $J(b,T)>T^{2\delta}$. How large $T$ must be depends on $\delta$, $H$ and $j$ only, and not on the character $b$ or its conductor. The count over $d$ below relies on this uniformity.
 
 \paragraph{How many twists can pay this cost.}
-Fix a primitive character $\psi$ of conductor $M\mid Q$. For our primes $d$, the twist $b=\psi\kappa_d$ is primitive of conductor $Md$ and has the parity opposite to $\psi$. Writing $n^\circ$ for the odd part of $n$, quadratic reciprocity gives $(n/d)=(-d/n^\circ)$. The right side is a Jacobi symbol, so the prime sum of the nonnegative integrals can be majorized by summing over all integers $v\le T^2$, using the coefficients $a_v(n)=\psi(n)(-v/n^\circ)$.
+Fix a primitive character $\psi$ of conductor $M\mid Q$. For our primes $d$, the twist $b=\psi\kappa_d$ is primitive of conductor $Md$ and has the parity opposite to $\psi$. Writing $n^\circ$ for the odd part of $n$, quadratic reciprocity gives $(n/d)=(-d/n^\circ)$. This is where the congruence $d\equiv7\pmod8$, a consequence of $d\equiv Q/2-1\pmod Q$, is used: it gives $(2/d)=1$ and $d\equiv3\pmod4$. The same congruence gives the opposite parity just mentioned. The right side is a Jacobi symbol, so the prime sum of the nonnegative integrals can be majorized by summing over all integers $v\le T^2$, using the coefficients $a_v(n)=\psi(n)(-v/n^\circ)$.
 
 To see why this works, expand $\sum_{v\le T^2}|\theta_{a_v}(u)|^2$. For a pair $n,m$ the sum over $v$ involves the Jacobi character with denominator $(nm)^\circ$. If this denominator is a square, the two odd parts share their squarefree part. Writing $n=2^e r k^2$, $m=2^{e'}r l^2$ then shows that the sum of $(nm)^{-1/2-\delta}$ over these terms converges. If the denominator is a nonsquare, P\'olya--Vinogradov bounds the inner sum by $O_\delta((nm)^{1/2+\delta/2})$. Applying $w_j(t)\ll_A t^{-A}$ with $A=1/2+\delta$ in the first group and $A=3/2+\delta$ in the second, one obtains
 \[
