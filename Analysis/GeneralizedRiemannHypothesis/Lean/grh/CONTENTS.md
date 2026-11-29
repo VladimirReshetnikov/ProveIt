@@ -552,7 +552,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 ### CM: Complex multiplication
 
 - `Lib/CM/KroneckerLimit` (283): Kronecker's first limit formula
-- `Lib/CM/GoodReduction` (541): CM lattices as multiples of fractional ideals, and good reduction of CM curves
+- `Lib/CM/GoodReduction` (500): CM lattices as multiples of fractional ideals, and good reduction of CM curves
 - `Lib/CM/ConjugateCurve` (488): Galois conjugates of CM curves: conjugate sections, isogenies and translates of θ
 - `Lib/CM/FiniteLattices` (52): Uniform bounds for translated CM theta sections
 - `Lib/CM/ChowlaSelberg` (510): Odd class number, ζ_K = ζ·L(s, χ), theta functions with CM and Chowla–Selberg
