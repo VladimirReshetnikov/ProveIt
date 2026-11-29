@@ -21,15 +21,15 @@ For example $2641^2\equiv7921$ and $2641^3\equiv1\pmod{18480}$, while $21121^{46
 
 \subsection{A path on which composition saves a square root}
 
-Fix a prime $p$ and choose functions $\theta_j:\mathbb F_p\to\mathbb C$ of absolute value at most one, for $1\le j\le l$ with $l\ge2$. Give a point $z=(z_1,\ldots,z_l)$ of $\mathbb F_p^l$ the weight $\prod_j\theta_j(z_j)$. Let $\mathrm{cnt}_\theta$ be the weighted count of solutions to $z_1z_2+\cdots+z_{l-1}z_l=0$, and for a frequency $\omega\in\mathbb F_p$ put
+Fix a prime $p$ and choose functions $\mathrm{wt}_j:\mathbb F_p\to\mathbb C$ of absolute value at most one, for $1\le j\le l$ with $l\ge2$. Give a point $z=(z_1,\ldots,z_l)$ of $\mathbb F_p^l$ the weight $\prod_j\mathrm{wt}_j(z_j)$. Let $\mathrm{cnt}_\theta$ be the weighted count of solutions to $z_1z_2+\cdots+z_{l-1}z_l=0$, and for a frequency $\omega\in\mathbb F_p$ put
 \[
- \mathcal S_\omega=\sum_z\,\prod_{j=1}^{l}\theta_j(z_j)\,\exp\!\left(\frac{2\pi i\,\omega}{p}\sum_{j=1}^{l-1}z_jz_{j+1}\right).
+ \mathcal S_\omega=\sum_z\,\prod_{j=1}^{l}\mathrm{wt}_j(z_j)\,\exp\!\left(\frac{2\pi i\,\omega}{p}\sum_{j=1}^{l-1}z_jz_{j+1}\right).
 \]
-Summing over $\omega$ detects the equation and gives $p\,\mathrm{cnt}_\theta=\prod_j(\sum_u\theta_j(u))+\sum_{\omega\ne0}\mathcal S_\omega$. To estimate an individual $\mathcal S_\omega$ for $\omega\ne0$, keep the middle variables of the path as matrix indices. The Fourier matrix $\mathfrak F_\omega(u,v)=p^{-1/2}\exp(2\pi i\,\omega uv/p)$ is unitary, since two different rows have scalar product zero. With $\operatorname{diag}(\theta_j)$ the diagonal matrix of the values of $\theta_j$, ordinary matrix multiplication yields
+Summing over $\omega$ detects the equation and gives $p\,\mathrm{cnt}_\theta=\prod_j(\sum_u\mathrm{wt}_j(u))+\sum_{\omega\ne0}\mathcal S_\omega$. To estimate an individual $\mathcal S_\omega$ for $\omega\ne0$, keep the middle variables of the path as matrix indices. The Fourier matrix $\mathfrak F_\omega(u,v)=p^{-1/2}\exp(2\pi i\,\omega uv/p)$ is unitary, since two different rows have scalar product zero. With $\operatorname{diag}(\mathrm{wt}_j)$ the diagonal matrix of the values of $\mathrm{wt}_j$, ordinary matrix multiplication yields
 \[
- \mathcal S_\omega=p^{(l-1)/2}\,\theta_1^{\mathsf T}\,\mathfrak F_\omega\operatorname{diag}(\theta_2)\,\mathfrak F_\omega\cdots\operatorname{diag}(\theta_{l-1})\,\mathfrak F_\omega\,\theta_l .
+ \mathcal S_\omega=p^{(l-1)/2}\,\mathrm{wt}_1^{\mathsf T}\,\mathfrak F_\omega\operatorname{diag}(\mathrm{wt}_2)\,\mathfrak F_\omega\cdots\operatorname{diag}(\mathrm{wt}_{l-1})\,\mathfrak F_\omega\,\mathrm{wt}_l .
 \]
-Each diagonal matrix is a contraction and the norm of either end vector is at most $\sqrt p$. Thus $|\mathcal S_\omega|\le p^{(l+1)/2}$, while taking absolute values in the defining sum would give $p^l$. For $l=3$ and $\theta_j=1$, the equation is $z_2(z_1+z_3)=0$, so $\mathrm{cnt}_\theta=2p^2-p$. Summing over $z_1$ in $\mathcal S_\omega$ forces $z_2=0$, and $\mathcal S_\omega=p^2$ at each $\omega\ne0$. Both computations give the same count. The bound in this example is an equality.
+Each diagonal matrix is a contraction and the norm of either end vector is at most $\sqrt p$. Thus $|\mathcal S_\omega|\le p^{(l+1)/2}$, while taking absolute values in the defining sum would give $p^l$. For $l=3$ and $\mathrm{wt}_j=1$, the equation is $z_2(z_1+z_3)=0$, so $\mathrm{cnt}_\theta=2p^2-p$. Summing over $z_1$ in $\mathcal S_\omega$ forces $z_2=0$, and $\mathcal S_\omega=p^2$ at each $\omega\ne0$. Both computations give the same count. The bound in this example is an equality.
 
 The number-field proof also composes maps and reads the result in two orders. Each edge now has a nontrivial norm and a possible denominator. The extra information supplied by the global determinant is a lower bound with a definite sign. Unitarity in the finite example alone would give no such inequality for a signed prime remainder.
 

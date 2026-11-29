@@ -35,32 +35,32 @@ $\Sigma$ is the split ramification support, with the corresponding conjugate fac
 
 To see why a triangle of such squares appears, label each intermediate space by the consecutive blocks it contains. A forward map adjoins a block at the right, and a descent deletes the block at the left. Commute a descent back across all the later forward maps until it reaches the first block. Repeat on the shorter interval. For three blocks this gives the crossings $(1,2),(1,3),(2,3)$. Powers of the original twist are attached to block labels, hence a crossing $(i,j)$ contributes a quotient character involving $\xi^{j-i}$. At the stem of each row the groups have ranks $r$ and $r+\mathrm{inc}$, so the Rallis calculation is valid. In the doubling proof, the relevant isotropic graphs identify two copies of the rank-$r$ space. Unfolding along those graphs gives a Hecke operator on the smaller space. Equality of multiplicities transfers its determinant between the good forms of equal rank used in the different rows. The triangle induction simultaneously establishes the adjoint identities and injectivity. Consequently the full Gram determinant and all single-lift Gram determinants are positive.
 
-Let $\mathcal Z_j(\xi')=\det(\theta_{j,\xi'}^*\theta_{j,\xi'})$, where $\theta_{j,\xi'}$ is the single lift at the stem of row $j$ for a twist $\xi'$. The assembled identity gives a function $c_{\rm ex}(\xi)$ such that
+Let $\mathcal Z_j(\xi')=\det(\mathrm{lift}_{j,\xi'}^*\mathrm{lift}_{j,\xi'})$, where $\mathrm{lift}_{j,\xi'}$ is the single lift at the stem of row $j$ for a twist $\xi'$. The assembled identity gives a function $c_{\rm ex}(\xi)$ such that
 \[
  \mathcal Z(\xi)=|c_{\rm ex}(\xi)|^{d_V}\prod_{j=1}^m \mathcal Z_j(\xi^j).
 \]
 The scalar is raised to $d_V$ because its Gram action is on $V$. All $m$ powers of an admissible twist have the same ramification support. Their common level factor cancels in the formula. In $|c_{\rm ex}(1)/c_{\rm ex}(\xi)|$ the remaining variable factors are a rational power of the conductor norm and at most $m^2$ groups of $\mathrm{inc}$ ramified Hecke-value ratios. The twists constructed below have small Hecke-value ratios, and this makes the family height of this scalar at most $m^2\,\mathrm{inc}\,x_1\le b$.\footnote{\srcline{New/Determinant/Exchange/TheoremForPartners}{1051}{Exchange identity}, \srcline{New/Determinant/Chain/NormOfChain}{236}{chain determinant}.}
 
 \subsection{The compression identity and the critical-value count}
-Fix $j$ and a twist $\xi'$. Write $\theta=\theta_{j,\xi'}$ and $P$ for orthogonal projection onto the image $\operatorname{im}\theta$. For every ambient endomorphism $\mathfrak U$,
+Fix $j$ and a twist $\xi'$. Write $\mathrm{lift}=\mathrm{lift}_{j,\xi'}$ and $P$ for orthogonal projection onto the image $\operatorname{im}\mathrm{lift}$. For every ambient endomorphism $\mathfrak U$,
 \[
-       \det(\theta^*\theta)\det(P\mathfrak U|_{\operatorname{im}\theta})=\det(\theta^*\mathfrak U\theta).
+       \det(\mathrm{lift}^*\mathrm{lift})\det(P\mathfrak U|_{\operatorname{im}\mathrm{lift}})=\det(\mathrm{lift}^*\mathfrak U\mathrm{lift}).
 \]
-Indeed $\theta$ identifies its source with $\operatorname{im}\theta$ and $\theta^*=\theta^*P$. Conjugating $P\mathfrak U|_{\operatorname{im}\theta}$ back to the source and multiplying by $\theta^*\theta$ proves the identity.
+Indeed $\mathrm{lift}$ identifies its source with $\operatorname{im}\mathrm{lift}$ and $\mathrm{lift}^*=\mathrm{lift}^*P$. Conjugating $P\mathfrak U|_{\operatorname{im}\mathrm{lift}}$ back to the source and multiplying by $\mathrm{lift}^*\mathrm{lift}$ proves the identity.
 
-The special $\mathfrak U_{\xi'}$ is $c_{\rm stab}c_{\rm hook}^2\,\mathrm{glue}_{\xi'}\,\mathrm{glue}_{\xi'}^*$. The map $\mathrm{glue}_{\xi'}$ glues forms on a smaller definite unitary group. Its adjoint takes periods, $c_{\rm stab}$ clears the finite stabilizer orders in the sums, and $c_{\rm hook}$ is the hook product of the relevant weight diagram at the stage $j$. Three exchanges compare the maps $\mathrm{glue}_{\xi'}^*\theta_{j,\xi'}$ for different twists. After scalar normalization they give a fixed injective map. In particular there is a positive definite $\mathfrak U_0^\circ$ on the domain with
+The special $\mathfrak U_{\xi'}$ is $c_{\rm stab}c_{\rm hook}^2\,\mathrm{glue}_{\xi'}\,\mathrm{glue}_{\xi'}^*$. The map $\mathrm{glue}_{\xi'}$ glues forms on a smaller definite unitary group. Its adjoint takes periods, $c_{\rm stab}$ clears the finite stabilizer orders in the sums, and $c_{\rm hook}$ is the hook product of the relevant weight diagram at the stage $j$. Three exchanges compare the maps $\mathrm{glue}_{\xi'}^*\mathrm{lift}_{j,\xi'}$ for different twists. After scalar normalization they give a fixed injective map. In particular there is a positive definite $\mathfrak U_0^\circ$ on the domain with
 \[
- \theta^*\mathfrak U_{\xi'}\theta=\mathfrak r_{\xi'}\mathfrak U_0^\circ,
+ \mathrm{lift}^*\mathfrak U_{\xi'}\mathrm{lift}=\mathfrak r_{\xi'}\mathfrak U_0^\circ,
  \qquad \mathfrak r_{\xi'}=\frac{\text{Hecke-value product at }\xi'}
                            {\text{Hecke-value product at }1}.
 \]
-Put $\mathrm{cdet}_{\xi'}=\det(P\mathfrak U_{\xi'}|_{\operatorname{im}\theta})$. Cancellation of the fixed determinant gives
+Put $\mathrm{cdet}_{\xi'}=\det(P\mathfrak U_{\xi'}|_{\operatorname{im}\mathrm{lift}})$. Cancellation of the fixed determinant gives
 \begin{equation}
  \frac{\mathcal Z_j(1)}{\mathcal Z_j(\xi')}=
            \frac{\mathrm{cdet}_{\xi'}}{\mathrm{cdet}_1}\mathfrak r_{\xi'}^{-d_V}.
  \label{eq:compression-ratio-new}
 \end{equation}
-Two properties permit arithmetic estimates on $\mathrm{cdet}_{\xi'}$. The operator preserves integral forms away from the conductor. Its values on $\operatorname{im}\theta$ pair to zero with the false lifts. These are the forms of the designated good local type in $(\operatorname{im}\theta)^\perp$ killed by a test Hecke polynomial at a split place off the level. First-descent and hyperplane-sum vanishing propagate up an auxiliary tower. Reading a Fourier coefficient there gives vanishing of the block periods entering $\mathrm{glue}_{\xi'}^*$. This is the precise orthogonality used when clearing $P$ below.\footnote{\srcline{New/OneLift/LiftVolumeHeight}{172}{Comparison operator and its five properties}.}
+Two properties permit arithmetic estimates on $\mathrm{cdet}_{\xi'}$. The operator preserves integral forms away from the conductor. Its values on $\operatorname{im}\mathrm{lift}$ pair to zero with the false lifts. These are the forms of the designated good local type in $(\operatorname{im}\mathrm{lift})^\perp$ killed by a test Hecke polynomial at a split place off the level. First-descent and hyperplane-sum vanishing propagate up an auxiliary tower. Reading a Fourier coefficient there gives vanishing of the block periods entering $\mathrm{glue}_{\xi'}^*$. This is the precise orthogonality used when clearing $P$ below.\footnote{\srcline{New/OneLift/LiftVolumeHeight}{172}{Comparison operator and its five properties}.}
 
 The comparisons use a height for a family $\lambda=(\lambda_\iota)$ of numbers, indexed by the pairs $\iota=(\ell,\mathbb C\simeq\overline{\mathbb Q}_\ell)$. Write $\operatorname{fht}(\lambda)\le\alpha$ to mean that a single $\upsilon\ne0$ and real numbers $\alpha_\infty,\alpha_\ell$ satisfy
 \[
@@ -76,7 +76,7 @@ The twists come from a \emph{regular} family $(\xi_\iota)$, one twist for each p
 \]
 such that two quantities at $\xi'$ are bounded at $\iota$ in terms of $e_{{\rm den},\ell}$: the denominator of the projection $P$, in the sense of the next sentence, and for each main pair the projected pairing of two test forms, which is at most $\exp(e_{{\rm den},\ell})$. The same allowance serves both, so the budget $\mathcal B_{\rm den}$ is spent once for each stage. A regular family is constructed in Section~\ref{sec:regular-family}.\footnote{\srcline{New/Determinant/Twist/FitTwists}{229}{Regular families}.}
 
-A linear operator $D$ clears $P$ on integral forms orthogonal to false lifts, with $|\iota(\det D)|_\ell\ge\exp(-d_V r\,e_{{\rm den},\ell})$. Thus $DP\mathfrak U_{\xi'}|_{\operatorname{im}\theta}$ preserves the integral gauge. Its determinant has $\ell$-adic norm at most one, as is seen by taking eigenvectors scaled to unit gauge. It follows that $|\iota(\mathrm{cdet}_{\xi'})|_\ell\le\exp(d_V r\,e_{{\rm den},\ell})$. Meanwhile every conjugate of $\mathrm{cdet}_1$ is bounded by $\exp(3d_Vfmb(\log b)^2)$. Taking $\upsilon=\mathrm{cdet}_1$ in the height definition controls the first factor in \eqref{eq:compression-ratio-new}.\footnote{\srcline{New/OneLift/LiftVolumeHeight}{526}{Compression determinant bound}.}
+A linear operator $D$ clears $P$ on integral forms orthogonal to false lifts, with $|\iota(\det D)|_\ell\ge\exp(-d_V r\,e_{{\rm den},\ell})$. Thus $DP\mathfrak U_{\xi'}|_{\operatorname{im}\mathrm{lift}}$ preserves the integral gauge. Its determinant has $\ell$-adic norm at most one, as is seen by taking eigenvectors scaled to unit gauge. It follows that $|\iota(\mathrm{cdet}_{\xi'})|_\ell\le\exp(d_V r\,e_{{\rm den},\ell})$. Meanwhile every conjugate of $\mathrm{cdet}_1$ is bounded by $\exp(3d_Vfmb(\log b)^2)$. Taking $\upsilon=\mathrm{cdet}_1$ in the height definition controls the first factor in \eqref{eq:compression-ratio-new}.\footnote{\srcline{New/OneLift/LiftVolumeHeight}{526}{Compression determinant bound}.}
 
 For the second factor, each of the three exchanges contributes values at consecutive positive integers. Their upper endpoints are $(7m+k)/2$, $m$, and $m/2$. In the first list the last $k/2$ values form the main pairs. The remaining $5m$ entries carry a coarser height estimate $x_1$ for their inverse ratios. For a pair $(\chi,i)$ of a character and a positive integer let $\mathfrak r_{\chi,i}(\xi')$ be the absolute twisted partial Hecke value divided by its untwisted counterpart, with the local factors omitted as prescribed. Up to a power of the conductor, $\mathfrak r_{\xi'}$ is the \emph{square} of the product of these ratios, with $\xi'$ or $(\xi')^{-1}$ as appropriate. A rational power of the conductor costs zero at $\ell$ because the chosen conductor is prime to $\ell$.
 
@@ -111,9 +111,9 @@ where $\mathrm N\mathfrak p$ is the norm of a prime $\mathfrak p$ of $K$ above $
 \]
 At an inert prime this is the rate $p/(p^2-1)$ of Katz.
 
-\emph{Several places.} Fix a tight frame, that is, the resolution of the identity of Section~\ref{sec:bridge-jets} with integral vectors and multiplicities, and let $\vartheta(z)$ be the product of the one-variable theta functions along the linear forms of the frame, each raised to the multiplicity of its vector. The variable $z$ has one coordinate for each place $\tau\in\Phi$. For a multidegree $\nu$, with entry $\nu(\tau)$ at the place $\tau$, and a number $n_{\rm cp}$ of copies, let $\operatorname{val}_{n_{\rm cp}}(\nu)$ be the least valuation of a coefficient of degree $\nu$ in a product
+\emph{Several places.} Fix a tight frame, that is, the resolution of the identity of Section~\ref{sec:bridge-jets} with integral vectors and multiplicities, and let $\mathrm{Th}(z)$ be the product of the one-variable theta functions along the linear forms of the frame, each raised to the multiplicity of its vector. The variable $z$ has one coordinate for each place $\tau\in\Phi$. For a multidegree $\nu$, with entry $\nu(\tau)$ at the place $\tau$, and a number $n_{\rm cp}$ of copies, let $\operatorname{val}_{n_{\rm cp}}(\nu)$ be the least valuation of a coefficient of degree $\nu$ in a product
 \[
- \prod_{i=1}^{n_{\rm cp}}(\mathfrak f_i\vartheta)(z_i)
+ \prod_{i=1}^{n_{\rm cp}}(\mathfrak f_i\mathrm{Th})(z_i)
 \]
 over $n_{\rm cp}$ copies $z_1,\ldots,z_{n_{\rm cp}}$ of the variables, where the $\mathfrak f_i$ are integral series in the functions $\tilde z$ of the linear forms of the frame and the degree at $\tau$ is summed over the copies. A coefficient of the product is a product of coefficients of the factors, so
 \[
@@ -122,7 +122,7 @@ over $n_{\rm cp}$ copies $z_1,\ldots,z_{n_{\rm cp}}$ of the variables, where the
 \]
 In particular, further copies cost nothing. Three facts are combined, with $\nu!=\prod_\tau\nu(\tau)!$ and $|\nu|=\sum_\tau\nu(\tau)$.
 \begin{enumerate}[label=(\roman*),leftmargin=2.2em]
-\item If one form of the frame has unit coefficients at $p$, then $v_p(\nu!)+\operatorname{val}_5(\nu)\le\omega_p|\nu|$ for every $\nu$. Five rescaled copies of $\vartheta$ have a product that is a unit among the integral series, so the theta factor can be cancelled, and the series of the one-curve step, composed with the unit form, supplies the derivative.
+\item If one form of the frame has unit coefficients at $p$, then $v_p(\nu!)+\operatorname{val}_5(\nu)\le\omega_p|\nu|$ for every $\nu$. Five rescaled copies of $\mathrm{Th}$ have a product that is a unit among the integral series, so the theta factor can be cancelled, and the series of the one-curve step, composed with the unit form, supplies the derivative.
 \item At an inert prime the exponential in the normal form of Section~\ref{sec:bridge-jets} carries the factor $p^{-1}\varpi^{p+1}$, of absolute value greater than one, in front of a double sum built from the couplings $z_\tau^{p^e}z_{-p^e\tau}$. Each derivative that falls on the exponential brings down this factor. Select for some places $\tau$ one odd exponent $e(\tau)$ and a number $n_\tau$ of uses of the coupling $z_\tau^{p^{e(\tau)}}z_{-p^{e(\tau)}\tau}$, where $e(\tau)$ is the strictly lowest exponent among the selected couplings with the same partner. Let $\nu'$ and $\nu''$ be the degrees $n_\tau p^{e(\tau)}$ at $\tau$ and $n_\tau$ at the partner. Then
 \[
  v_p(\nu'!\,\nu''!)+\operatorname{val}_5(\nu'+\nu'')\le\omega_p|\nu'+\nu''|-\sum_\tau n_\tau .
@@ -138,7 +138,7 @@ By (iii), reaching $\mathrm{Div}_p$ means gaining the right side of (iii) over t
  v_p(l!)+\operatorname{val}_{10}(l)\le \mathrm{Div}_p+2\sum_\tau v_p(\mathfrak B_\tau).
 \]
 
-\emph{Back to forms.} The product of $\vartheta$ with monomials in the functions $\tilde z$ along the frame is the Taylor series of a vector with integral values. Finite Fourier inversion expands this vector in translates of the vacuum, and each translate is a sum of indicator data multiplied by roots of unity. The ultrametric inequality then passes the bound for $\operatorname{val}$, with two more copies, to one of the indicator data. The losses $\mathfrak B_\tau$ do not depend on $p$, so they can be put into a single global scalar.
+\emph{Back to forms.} The product of $\mathrm{Th}$ with monomials in the functions $\tilde z$ along the frame is the Taylor series of a vector with integral values. Finite Fourier inversion expands this vector in translates of the vacuum, and each translate is a sum of indicator data multiplied by roots of unity. The ultrametric inequality then passes the bound for $\operatorname{val}$, with two more copies, to one of the indicator data. The losses $\mathfrak B_\tau$ do not depend on $p$, so they can be put into a single global scalar.
 \begin{named}{Proposition (the forced divisibility is attained)}
 Let the multidegree $l$ satisfy $\kappa(\tau)\le l(\tau)\le\kappa(\tau)+x^{42}$ for all $\tau\in\Phi$. There is a complex number $c_\sharp\ne0$, all of whose conjugates have absolute value at most $\exp(fmb/k)$, with the following property. For every prime $p$ and every embedding of $\mathbb C$ in $\mathbb C_p$ there are an indicator datum of modulus $(\pi_M)$ on twelve copies of the variables and a Taylor coefficient $\mathrm{coef}_l$ of it, of total degree $l(\tau)$ at each place $\tau$, such that
 \[

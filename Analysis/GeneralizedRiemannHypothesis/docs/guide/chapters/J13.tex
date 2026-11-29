@@ -38,7 +38,7 @@ $\mathsf B_u\ne0$, with the metrics and $\mathrm{ht}_u$ of \eqref{eq:acct-height
 
 By \eqref{eq:loss-source} the integral inclusion is equivalent to
 \[
- \mathsf B_u(\Lambda_{uw})\subseteq
+ \mathsf B_u(\mathfrak L_{uw})\subseteq
        \pi_w^{\lfloor \mathrm{ram}_wz_{uw}\rfloor}C_w
        \qquad\text{at every finite place }w.
 \]
@@ -82,11 +82,11 @@ The square of the Hilbert--Schmidt norm is $\|X\|_{\rm HS}^2
 \begin{lemma}\label{lem:period-rank}
 Assume \eqref{eq:period-gram}. For subspaces
 $\mathfrak Y_u\subseteq\mathbb C^{d_u}$ put
-$\psi=d_{\mathcal W}^{-1}\sum_u\operatorname{codim}\mathfrak Y_u$.
+$\mathrm{cf}=d_{\mathcal W}^{-1}\sum_u\operatorname{codim}\mathfrak Y_u$.
 Then
 \[
  \frac1{d'_C}\operatorname{codim}\sum_u \mathsf A_u\mathfrak Y_u
-       \le e_{\rm mom}+4\sqrt{e_{\rm Gr}}+4\psi .
+       \le e_{\rm mom}+4\sqrt{e_{\rm Gr}}+4\mathrm{cf} .
 \]
 \end{lemma}
 
@@ -99,14 +99,14 @@ $\mathfrak Y_u$, the same trace estimate on the orthogonal complements gives
 \[
  \operatorname{tr}(\operatorname{pr}_\perp\Xi)=\sum_u\|\operatorname{pr}_\perp \mathsf A_u\|_{\rm HS}^2
  \le \sum_u\|\mathsf A_u|_{\mathfrak Y_u^\perp}\|_{\rm HS}^2
- \le d_{\mathcal W}(\psi+\sqrt{\psi e_{\rm Gr}}).
+ \le d_{\mathcal W}(\mathrm{cf}+\sqrt{\mathrm{cf} e_{\rm Gr}}).
 \]
 On the other hand
 $\|\Xi-(\operatorname{tr}\Xi)\,\mathrm{id}_{d'_C}/d'_C\|_{\rm HS}^2
 \le e_{\rm mom}(\operatorname{tr}\Xi)^2/d'_C$ by
 \eqref{eq:period-gram}. Hence $\operatorname{tr}(\operatorname{pr}_\perp\Xi)/\operatorname{tr}\Xi\ge
 y-\sqrt{e_{\rm mom} y}$. Combining the bounds and using
-$2\sqrt{e_{\rm mom} y}\le y+e_{\rm mom}$ and $\psi\le1$ gives the claim.
+$2\sqrt{e_{\rm mom} y}\le y+e_{\rm mom}$ and $\mathrm{cf}\le1$ gives the claim.
 \end{proof}
 
 \subsection{The mean slope}
@@ -125,18 +125,18 @@ Under Hypothesis~\ref{hyp:period-maps} and
 
 \begin{proof}
 For real $\theta$ write
-$\psi(\theta)=d_{\mathcal W}^{-1}\#\{(u,i):\mu_i(\mathfrak N_u)-\mathrm{ht}_u<\bar\mu-\theta\}$. Apply
+$\mathrm{cf}(\theta)=d_{\mathcal W}^{-1}\#\{(u,i):\mu_i(\mathfrak N_u)-\mathrm{ht}_u<\bar\mu-\theta\}$. Apply
 Lemma~\ref{lem:period-rank} to the inverse images under $\mathrm{fr}_u$ of
 $((\mathfrak N_u)_{\ge\bar\mu-\theta+\mathrm{ht}_u})_\sigma$. By Lemma~\ref{lem:period-filtration}
 and \eqref{eq:period-rows}, $\operatorname{pr}$ sends their combined image into
 $(C_{\ge\bar\mu-\theta})_\sigma$. \rev{A surjection does not increase codimension, so}
 \[
  \frac{\#\{i:\mu_i(C)<\bar\mu-\theta\}}{d_C}
-     \le\frac{e_{\rm mom}+4\sqrt{e_{\rm Gr}}+4\psi(\theta)}{1-\mathrm{codim}_C}.
+     \le\frac{e_{\rm mom}+4\sqrt{e_{\rm Gr}}+4\mathrm{cf}(\theta)}{1-\mathrm{codim}_C}.
 \]
 The mean of the $\mu_i(\mathfrak N_u)-\mathrm{ht}_u$ is $\bar\mu$. Thus
 \[
- \int_0^{\mu_{\rm cut}}\psi(\theta)\,d\theta
+ \int_0^{\mu_{\rm cut}}\mathrm{cf}(\theta)\,d\theta
  \le\frac1{d_{\mathcal W}}\sum_{u,i}\bigl(\bar\mu-\mu_i(\mathfrak N_u)+\mathrm{ht}_u\bigr)_+
  =\frac1{d_{\mathcal W}}\sum_{u,i}\bigl(\mu_i(\mathfrak N_u)-\mathrm{ht}_u-\bar\mu\bigr)_+\le \mathrm{spr}_{\mathfrak N} .
 \]
@@ -147,7 +147,7 @@ Since $\bar\mu-\mu(C)$ is at most this mean, the result follows.
 \end{proof}
 
 The rescaling in \S\ref{sec:inert-gain} also bounds $\mathrm{spr}_{\mathfrak N}$. At $w\mid p$
-we have $\Lambda_{uw}\subseteq p^{\varkappa_p}\mathfrak M_{u,w}$, with
+we have $\mathfrak L_{uw}\subseteq p^{\varkappa_p}\mathfrak M_{u,w}$, with
 $\varkappa_p=0$ off $\mathcal I$. Hence $\mathfrak N_u\subseteq\mathfrak n_u \mathfrak M_u$ for
 the fractional ideal $\mathfrak n_u$ with orders
 $\mathrm{ram}_w\varkappa_p-\lfloor \mathrm{ram}_wz_{uw}\rfloor$. Twisting each sublattice by

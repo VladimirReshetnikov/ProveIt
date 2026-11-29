@@ -62,7 +62,7 @@ inverse factors on $\mathfrak R_\sigma^\vee$ give, for $\mathsf B_u\ne0$,
 Indeed the true squared dual norm of a functional is the sum of its
 reference squared norms on the types divided by the respective factors.
 
-Let $\psi(y)=y\log y-y$ for $y>0$ and $\psi(0)=0$.
+Let $\mathrm{ent}(y)=y\log y-y$ for $y>0$ and $\mathrm{ent}(0)=0$.
 For a word $u$, let $\mathrm{rdeg}_{j\tau}(i)$ be the nonnegative row degrees
 of the kernel polynomial and $\mathrm{hook}_{j\tau}$ the logarithmic hook factors
 of its frame. Write $a_\tau^\circ=a_t$ at a top $(0,0,t)$ and zero
@@ -71,9 +71,9 @@ $\mathrm{hook}_{j\tau}$, put
 \begin{align*}
  \mathcal N_{uj}(\tau)&=\sum_i\mathrm{rdeg}_{j\tau}(i),&
  \mathrm{dev}^{\mathcal N}_u&=\sum_{j,\tau}(\mathcal N_{uj}(\tau)-a_\tau^\circ-k \kappa_j(\tau)),\\
- \mathrm{dev}^\psi_u&=\sum_{j,\tau}
-       \left(\sum_i\psi(\mathrm{rdeg}_{j\tau}(i))-\mathrm{hook}_{j\tau}
-                                      -\psi(a_\tau^\circ)\right).
+ \mathrm{dev}^{\mathrm{ent}}_u&=\sum_{j,\tau}
+       \left(\sum_i\mathrm{ent}(\mathrm{rdeg}_{j\tau}(i))-\mathrm{hook}_{j\tau}
+                                      -\mathrm{ent}(a_\tau^\circ)\right).
 \end{align*}
 
 \begin{hypothesis}[\openinput]\label{hyp:height-norms}
@@ -82,7 +82,7 @@ For the prescribed kernels and the pairing on the lattices of
 bounds with nonnegative allowances whenever $\mathsf B_u\ne0$.
 \begin{align*}
  \mathbb E_\sigma\log\|\mathrm{lift}_{j,u,\sigma}\|^2
- &\le \sum_\tau\left(\sum_i\psi(\mathrm{rdeg}_{j\tau}(i))
+ &\le \sum_\tau\left(\sum_i\mathrm{ent}(\mathrm{rdeg}_{j\tau}(i))
                                -\mathcal N_{uj}(\tau)\log\Omega\right)
            +e_{{\rm lift},j,u},\\
  \mathbb E_\sigma\log\|\mathrm{pair}_{u,\sigma}\|_{\rm ref}^2
@@ -98,7 +98,7 @@ with the finite correction $\mathcal L$ of \S\ref{sec:inert-gain}.
 \revp{We specify the row degrees, hook factors and allowances for all words}, with
 \[
  e_{\mathfrak R}+e_{{\rm pair},u}+e_{{\rm fr},u}+\sum_j e_{{\rm lift},j,u}
-                +\mathrm{dev}^\psi_u+|\log\Omega|\,(\mathrm{dev}^{\mathcal N}_u-\mathrm{sig})_+
+                +\mathrm{dev}^{\mathrm{ent}}_u+|\log\Omega|\,(\mathrm{dev}^{\mathcal N}_u-\mathrm{sig})_+
        \ll_\varepsilon\mathcal B\log b
 \]
 uniformly on the windows.
@@ -122,16 +122,16 @@ $e_4\ll_\varepsilon\mathcal B\log b$.
 Put $e_{\infty,u}=e_{{\rm pair},u}+e_{{\rm fr},u}+\sum_j e_{{\rm lift},j,u}$ and
 \[
  \widetilde{\mathrm{ht}}_u=-A\log q_u-c_{\rm nf}+e_{\infty,u}+
-      \sum_{j,\tau}\left(\sum_i\psi(\mathrm{rdeg}_{j\tau}(i))-\mathrm{hook}_{j\tau}
+      \sum_{j,\tau}\left(\sum_i\mathrm{ent}(\mathrm{rdeg}_{j\tau}(i))-\mathrm{hook}_{j\tau}
                                       -\mathcal N_{uj}(\tau)\log\Omega\right).
 \]
 By \eqref{eq:height-product}, $\operatorname{ht}(\mathsf B_u)\le\widetilde{\mathrm{ht}}_u$ for
 each nonzero $\mathsf B_u$. Add the bound for $\mu(C)-c_{\rm nf}-\mathcal L$.
-The top terms give $m\sum_t(\psi(a_t)-a_t\log\Omega)=H_\Omega$, and
+The top terms give $m\sum_t(\mathrm{ent}(a_t)-a_t\log\Omega)=H_\Omega$, and
 \eqref{eq:height-signature} gives exactly
 \[
  \mu(C)+\widetilde{\mathrm{ht}}_u-\mathcal L+A\log q_u-H_\Omega
- \le e_{\mathfrak R}+e_{\infty,u}+\mathrm{dev}^\psi_u
+ \le e_{\mathfrak R}+e_{\infty,u}+\mathrm{dev}^{\mathrm{ent}}_u
        +(\mathrm{sig}-\mathrm{dev}^{\mathcal N}_u)\log\Omega .
 \]
 As $\log\Omega<0$, the last term is at most
@@ -156,7 +156,7 @@ the two auxiliary level primes, and put
 \[
  n^*_u=\operatorname{mass}(k)\,\mathrm{ind}_{\rm col}
        \prod_{\tau\in\Phi}\dim(\lambda^{\rm col}_{u,\tau}),\qquad
- \hat q_u=(d^\ast/n^*_u)^{1/(fk)} .
+ \mathrm{targ}_u=(d^\ast/n^*_u)^{1/(fk)} .
 \]
 \rev{Here $\operatorname{mass}(\nu)$ is the mass of the unimodular
 hermitian genus of rank $\nu$, $\mathrm{ind}_{\rm col}$ and $\mathrm{ind}_{\rm row}$ are the column and
@@ -278,17 +278,17 @@ and every word $u$ the following hold.
 \item With $\mathrm{const}_2$ depending on $\varepsilon$ and $c_{\rm m}$, and the
 geometric means $\bar\kappa_j$ of the nodes of lift $j$,
 \[
- \Bigl|\log\hat q_u-\sum_{j=1}^m\log\frac{\bar\kappa_j\varrho}{\pi}
+ \Bigl|\log\mathrm{targ}_u-\sum_{j=1}^m\log\frac{\bar\kappa_j\varrho}{\pi}
        -m\log M\Bigr|
      \le \mathrm{const}_2\Bigl(\log b+\frac{m^2\log b}k\Bigr),
 \]
-and $8m\log b\le\log\hat q_u\le21m\log b$.
+and $8m\log b\le\log\mathrm{targ}_u\le21m\log b$.
 \item There is a prime $q_u=\varpi_u\bar\varpi_u$ with
 $\varpi_u\in\mathcal O_K$, $\varpi_u\equiv1$ modulo
 $4nqd(p_0p_1)^2$ and
 \[
- \hat q_u\,\mathrm{Orb}_0^{-2/(fk)}<q_u\le\Bigl(1+\frac1{fk}\Bigr)
-                     \hat q_u\,\mathrm{Orb}_0^{-2/(fk)} .
+ \mathrm{targ}_u\,\mathrm{Orb}_0^{-2/(fk)}<q_u\le\Bigl(1+\frac1{fk}\Bigr)
+                     \mathrm{targ}_u\,\mathrm{Orb}_0^{-2/(fk)} .
 \]
 It satisfies $q_u\ge b$ and $\log q_u\le22m\log b$, \revp{and one can choose it different from any two given primes.}
 \item $n_u=n^*_u(q_u^k-1)^f$, $d^\ast/(2\,\mathrm{Orb}_0^2)\le n_u$ and
@@ -441,22 +441,22 @@ follows. Finally $1\le \kappa_j(\tau)\le2b$ and $\pi\le\varrho\le b$ give
 $0\le\log(\bar\kappa_j\varrho/\pi)\le2\log b$, while
 $16\log b\le \log M\le18\log b$. Since
 $m^2\le k$ and $m\to\infty$, the error is at most $m\log b$ for large
-$x$, and the two bounds for $\log\hat q_u$ follow.
+$x$, and the two bounds for $\log\mathrm{targ}_u$ follow.
 
-(v) Put $\check q_u=\hat q_u\,\mathrm{Orb}_0^{-2/(fk)}$ and $Q_{\rm aux}=4nqd(p_0p_1)^2$, where
+(v) Put $\mathrm{targ}^-_u=\mathrm{targ}_u\,\mathrm{Orb}_0^{-2/(fk)}$ and $Q_{\rm aux}=4nqd(p_0p_1)^2$, where
 $4n$ is the part of the conductor of $E$ prime to
-$qd$. By (i) and (iv), $\log\check q_u\ge8m\log b-2$. Since
+$qd$. By (i) and (iv), $\log\mathrm{targ}^-_u\ge8m\log b-2$. Since
 $\log q\le\log b$, $\log d\le\log b$ and $\log M\le18\log b$, we have
 $\log(4dQ_{\rm aux}^2)\le78\log b$. As $m\ge x^{1/2-\varepsilon}$ and
 $\varepsilon<1/52$, the conditions
-$\log(4dQ_{\rm aux}^2)\le c_9\sqrt{\log\check q_u}$
-and $e^{-c_9\sqrt{\log\check q_u}}\le1/(fk)$ of (C9) hold for large $x$. Here
+$\log(4dQ_{\rm aux}^2)\le c_9\sqrt{\log\mathrm{targ}^-_u}$
+and $e^{-c_9\sqrt{\log\mathrm{targ}^-_u}}\le1/(fk)$ of (C9) hold for large $x$. Here
 $c_9$, $c_9'$ and $c_9''$ are the constants of statement (C9). Statement
 (C9) then gives at least
-$c_9'\check q_u(4dQ_{\rm aux}^2)^{-c_9''}/(fk\log\check q_u)\ge3$ primes of
+$c_9'\mathrm{targ}^-_u(4dQ_{\rm aux}^2)^{-c_9''}/(fk\log\mathrm{targ}^-_u)\ge3$ primes of
 the required form in the interval. Each satisfies
-$q_u>\check q_u\ge b^{8m}e^{-2}\ge b$ and
-$\log q_u\le\log\hat q_u+1\le22m\log b$.
+$q_u>\mathrm{targ}^-_u\ge b^{8m}e^{-2}\ge b$ and
+$\log q_u\le\log\mathrm{targ}_u+1\le22m\log b$.
 
 (vi) Let $y$ represent a double coset of $\mathbf G_k$. The group
 $\operatorname{Stab}(y)=\mathbf G_k(E^+)\cap y\mathcal U_uy^{-1}$ is
@@ -485,11 +485,11 @@ nonzero vectors in $\mathbb F_{q_u}^k$. Weyl's dimension formula gives
 $\dim\mathbb V_u=\prod_\tau\dim(\lambda^{\rm col}_{u,\tau})$, so
 $n_u=n^*_u(q_u^k-1)^f$. Since $q_u\ge b$,
 $(1-q_u^{-k})^f\ge\tfrac12$, and (v) gives
-$n_u\ge\tfrac12n^*_u\check q_u^{kf}=\tfrac12d^\ast\mathrm{Orb}_0^{-2}$ and
-$n_u\le n^*_u\check q_u^{kf}(1+\tfrac1{fk})^{fk}\le ed^\ast\mathrm{Orb}_0^{-2}$.
+$n_u\ge\tfrac12n^*_u(\mathrm{targ}^-_u)^{kf}=\tfrac12d^\ast\mathrm{Orb}_0^{-2}$ and
+$n_u\le n^*_u(\mathrm{targ}^-_u)^{kf}(1+\tfrac1{fk})^{fk}\le ed^\ast\mathrm{Orb}_0^{-2}$.
 
-(vii) By (v) and (i), $\log q_u\ge\log\hat q_u-2\log\mathrm{Orb}_0/(fk)\ge
-\log\hat q_u-2$. The lower bound in (iv) gives \eqref{eq:acct-prime} with
+(vii) By (v) and (i), $\log q_u\ge\log\mathrm{targ}_u-2\log\mathrm{Orb}_0/(fk)\ge
+\log\mathrm{targ}_u-2$. The lower bound in (iv) gives \eqref{eq:acct-prime} with
 $e_6\le \mathrm{const}_2(\log b+m^2\log b/k)+2$.
 \end{proof}}
 
