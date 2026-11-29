@@ -13,7 +13,6 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Reduction/Zeros/PrimeCutoff` (50): Signed cutoffs for the smoothed prime remainder
 - `New/Reduction/Zeros/PrimeError` (361): A weighted prime-counting error term and its poles at zeros of L-functions
 - `New/Reduction/Zeros/Criterion` (53): The one-sided criterion for a zero-free half-plane
-- `New/Reduction/Zeros/PrimeNumberTheorem` (11): The prime number theorem for the remainders `R_q`
 
 **Lattices, colength and heights**
 
@@ -504,7 +503,6 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Adelic/TraceFormula/LineCount` (193): Lines and hyperplanes over a field
 - `Lib/Adelic/TraceFormula/TestFunction` (150): Test functions and the two local conditions of the comparison of traces
 - `Lib/Adelic/TraceFormula/CuspidalType` (177): An irreducible label in a tuple gives a cuspidal test function
-- `Lib/Adelic/TraceFormula/FibreIntegral` (58): Integration over the fibres of a conjugation map
 - `Lib/Adelic/TraceFormula/IsotropicStabiliser` (149): The stabiliser of an isotropic subspace
 - `Lib/Adelic/TraceFormula/LineStabiliser` (547): The stabiliser of a line at a finite place
 - `Lib/Adelic/TraceFormula/OffPlace` (81): Test functions with a deeper level at an auxiliary place
@@ -549,7 +547,6 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **PrimeNumberTheorem**: The prime number theorem in progressions
 
 - `Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth` (286): Growth of Dirichlet L-functions near the line `re s = 1`
-- `Lib/Analytic/PrimeNumberTheorem/Tauberian` (272): A Tauberian theorem with a power of the logarithm
 - `Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion` (142): A zero-free region for Dirichlet L-functions
 
 ### CM: Complex multiplication

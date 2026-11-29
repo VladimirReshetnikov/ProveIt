@@ -101,11 +101,9 @@ The citations of 122 other files were not part of this check, nor were further c
 | Grinberg, An Introduction to Algebraic Combinatorics | compared, place confirmed | `Lib/GLn/Dual` |
 | Gross, Algebraic modular forms, Israel J. Math. 113 (1999) | work found, no place given | `Lib/Weil/CompactLift/DefiniteThetaLift` |
 | Gross, Algebraic modular forms, Israel J. Math. 113 (1999) 61-93 | place confirmed at second hand | `Lib/Adelic/AutomorphicForms/SmoothAlgebraicForms` |
-| H. L. Montgomery and R. C. Vaughan, Multiplicative number theory I. Classical theory (2007) | compared, place confirmed | `Lib/Analytic/PrimeNumberTheorem/Tauberian` |
 | H. Weyl, The Classical Groups (1939) | place confirmed at second hand | `Lib/DiscreteSeries/Character/WeylCharacterFormula` |
 | Harish-Chandra (no work named) | work found, no place given | `New/Appendix/DiscreteSeries/GaussianShape`, `New/Appendix/DiscreteSeries/OneMinor` |
 | Harish-Chandra, Representations of semisimple Lie groups IV-VI | work found, no place given | `Lib/DiscreteSeries/Holomorphic/HighestVectorExtension` |
-| Harish-Chandra, descent of invariant distributions (no title given) | not compared, no place given | `Lib/Adelic/TraceFormula/FibreIntegral` |
 | Harris and Labesse (2004) | compared, place confirmed | `Lib/Adelic/TraceFormula/TraceComparison` |
 | Harris, Kudla, Sweet, Theta dichotomy for unitary groups, JAMS 9 (1996) | compared, place confirmed | `Lib/Weil/DualPair/KernelDecay` |
 | Harris-Kudla-Sweet (1996) | compared, place confirmed | `Lib/ClassField/HeckeCharacter/SplittingCharacters` |
@@ -166,7 +164,6 @@ The citations of 122 other files were not part of this check, nor were further c
 | Milne, Étale Cohomology | work found, no place given | `Lib/Cohomology/ProjectiveLine/TiltedLineFormula` |
 | Montgomery, Vaughan, Multiplicative Number Theory I | compared, place confirmed | `Lib/Analytic/DirichletTheta`, `Lib/Analytic/PolyaVinogradov` |
 | Montgomery, Vaughan, Multiplicative Number Theory I, 2007 | compared, place confirmed | `Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth`, `Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion`, `Lib/Analytic/Primes` |
-| Montgomery–Vaughan, Multiplicative Number Theory I, 2007 | compared, place confirmed | `New/Reduction/Zeros/PrimeNumberTheorem` |
 | Muić, Smooth cuspidal automorphic forms and integrable discrete series | work found, no place given | `Lib/Adelic/AutomorphicForms/Cuspidality` |
 | Mumford, On the equations defining abelian varieties II, Invent. Math. 3 (1967) 75–135 | place confirmed at second hand | `Lib/Shimura/IntegralModel/UniversalFamily`, `Lib/Shimura/ThetaModuli/UniversalFamily` |
 | Mumford, Tata lectures on theta I | work found, no place given | `Lib/Weil/Construction/FourierInversion` |

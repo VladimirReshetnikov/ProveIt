@@ -4,7 +4,7 @@
 
 This sorting is a working classification. `REFERENCES.md` lists the citations and says which were compared with their sources.
 
-`Lib` has 499 files and 175,392 lines of code. `New`, `Main` and `Statements` have 309 files and 118,657 lines. The tables below are read from the heads of the files. The head of the file in the column "file" has the full note.
+`Lib` has 497 files and 175,062 lines of code. `New`, `Main` and `Statements` have 308 files and 118,646 lines. The tables below are read from the heads of the files. The head of the file in the column "file" has the full note.
 
 ## The last step
 
@@ -22,7 +22,7 @@ Names omit `New.`; `D` is the data. The head of `New/Reduction/MainInequality` g
 | `LFunction_ne_zero_of_primeRemainder_le` | `New/Reduction/Zeros/Criterion` | A one-sided bound gives a zero-free half-plane. |
 | `grh` | `New/Reduction/OneSidedBound` | No Dirichlet L-function vanishes in re s > 1/2 (s ≠ 1 for a principal character). |
 
-The independent quantitative prime number theorem in `New/Reduction/Zeros/PrimeNumberTheorem` uses the zero-free region and the Tauberian theorem. The cutoff in the table uses bounded Laplace moments near zero.
+The cutoff in the table uses bounded Laplace moments near zero.
 
 ## Steps of the argument
 
@@ -114,7 +114,6 @@ The independent quantitative prime number theorem in `New/Reduction/Zeros/PrimeN
 
 | result | file | further files | sources |
 |---|---|---|---|
-| Prime number theorem in arithmetic progressions with an error term that saves every power of the logarithm | `New/Reduction/Zeros/PrimeNumberTheorem` |  | Montgomery and Vaughan, Multiplicative Number Theory I, 2007, Cor. 11.19. Form here: the modulus is fixed, and the count is the smoothed sum `∑_{n ≤ y} λ(n) (1/n - 1/y)` over the prime powers `n ≡ 1` mod `q`; for `d ≡ 3` mod `4` the primes that split in `ℚ(√-d)` have weight zero |
 | Behrend's construction for several equations at once | `New/Reduction/Data/Existence` |  | Shapira, Behrend-type constructions for sets of linear equations, Acta Arith. 2006 (after Behrend, PNAS 32, 1946); compare Alon–Shapira, A characterization of easily testable induced subgraphs (2006), Lemma 4.1 (preprint numbering). Form here: all weights up to a given bound are avoided at once, modulo an integer, with a fixed number of digits and the explicit count of points on a sphere. This concerns `exists_three_term_free` |
 | The Schur algebra, and that group elements span it in degrees below the size of the field | `New/UpperBound/ElementaryDivisors/InvariantAverage` |  | Green, Polynomial representations of GL_n, 1980; Benson–Doty, Schur–Weyl duality over finite fields, 2009 |
 | Smoothness and Schur's orthogonality relations for vectors of a discrete series representation (Harish-Chandra) | `New/Spanning/Bessel/SchurBound` |  |  |
@@ -139,7 +138,6 @@ The independent quantitative prime number theorem in `New/Reduction/Zeros/PrimeN
 | Integral over Λ\(R×G) computed over R×(Λ\G) or (Λ\R)×G, independent of cutoff | `Lib/Adelic/QuotientMeasure/MovingTheQuotient` |  |  |
 | Transference theorem for the covering radius of a lattice against its dual's first minimum | `Lib/Adelic/Reduction/FirstMinimumShortBases` |  | Lagarias-Lenstra-Schnorr, Korkin-Zolotarev bases and successive minima of a lattice and its reciprocal lattice, Combinatorica 10 (1990); sharp forms in Banaszczyk, Math. Ann. 296 (1993), and Miller-Stephens-Davidowitz, Kissing numbers and transference theorems from generalized tail bounds, SIAM J. Discrete Math. 33 (2019) |
 | The elements of a group algebra that keep the vectors fixed by a subgroup, and their action on these vectors | `Lib/Adelic/TraceFormula/LevelAlgebra` |  |  |
-| Descent of invariant distributions to a slice, after Harish-Chandra | `Lib/Adelic/TraceFormula/FibreIntegral` |  |  |
 | Test functions with a deeper level at an auxiliary split place, by removing the components there | `Lib/Adelic/TraceFormula/OffPlace` |  |  |
 | Invariant distributions on coprime-factor classes kill test functions cuspidal at a split place | `Lib/Adelic/TraceFormula/CoprimeFactors` |  | Deligne and Kazhdan |
 | Traces of A^l T⁺^m at the line-stabiliser level determine the trace of A at maximal level K | `Lib/Adelic/TraceFormula/LevelCut` |  |  |
@@ -156,7 +154,6 @@ The independent quantitative prime number theorem in `New/Reduction/Zeros/PrimeN
 | Zero density for quadratic twists by mean values over real characters | `Lib/Analytic/QuadraticTwist` |  | Jutila, On mean values of Dirichlet polynomials with real characters, Acta Arith. 27 (1975); Heath-Brown, A mean value estimate for real character sums, Acta Arith. 72 (1995). Form here: a weak density bound for the twists of the characters of a fixed modulus, by a smoothed mean square of Jacobi symbol sums |
 | Primes congruent to `1` modulo `M ^ k` with logarithm in a prescribed window | `Lib/Analytic/Primes` |  | Montgomery and Vaughan, Multiplicative Number Theory I, 2007, Cor. 11.19 |
 | The bound `L(s, χ) ≪ log (N \|s\|)` near `re s = 1` and away from the pole | `Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth` |  | Montgomery and Vaughan, Multiplicative Number Theory I, 2007, Lemma 10.15 |
-| The passage from a zero-free region to the error term of the prime number theorem | `Lib/Analytic/PrimeNumberTheorem/Tauberian` |  | Montgomery and Vaughan, Multiplicative Number Theory I, 2007, Section 6.2, where a contour integral is used in place of the Taylor coefficient |
 | The classical zero-free region, in the crude form with a power of the logarithm that the 3-4-1 inequality gives directly | `Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion` |  | Montgomery and Vaughan, Multiplicative Number Theory I, 2007, ch. 11 |
 | Kronecker's first limit formula | `Lib/CM/KroneckerLimit` |  | C. L. Siegel, Lectures on Advanced Analytic Number Theory (1961), Chapter I, Theorem 1; for a proof of this shape, F. Chamizo, A simple evaluation of a theta value, the Kronecker limit formula and a formula of Ramanujan, Ramanujan J. (2022), Prop. 3.1 |
 | Lattices stable under `𝓞 K` are the multiples of fractional ideals | `Lib/CM/GoodReduction` |  | Silverman, Advanced topics in the arithmetic of elliptic curves |
