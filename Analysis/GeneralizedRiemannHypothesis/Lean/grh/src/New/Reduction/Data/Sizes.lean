@@ -41,29 +41,6 @@ variable {P : Parameters} (D : Data P)
 
 /-! ### Scales and the exponent of the tower -/
 
-/-- The scales `x = exp logX` (the length of the prime sum) and `x₁ = exp logX₁` of admissible data
-satisfy `x ^ 10⁶ ≤ x₁`. -/
-lemma x_pow_le_x₁ : D.x ^ 1000000 ≤ D.x₁ := by
-  rw [← exp_nat_mul, exp_le_exp]
-  push_cast
-  linarith [D.logX_le_logX₁]
-
-/-- The scales `x₁ = exp logX₁` and `b = exp logB` of admissible data satisfy `x₁ ^ 10⁶ ≤ b`. -/
-lemma x₁_pow_le_b : D.x₁ ^ 1000000 ≤ D.b := by
-  rw [← exp_nat_mul, exp_le_exp]
-  push_cast
-  linarith [D.logX₁_le_logB]
-
-/-- The scales `x₁` and `b` of admissible data satisfy `(log x₁) ^ 6 ≤ log b`. -/
-lemma logX₁_pow_le_logB : D.logX₁ ^ 6 ≤ D.logB := by
-  rw [← log_le_log_iff (HasLogBound.pos D) (HasLogBound.pos D), log_pow]
-  exact_mod_cast D.log_logX₁_le_log_logB
-
-/-- The scales `x` and `b` of admissible data satisfy `(log b) ^ 100 ≤ x`. -/
-lemma logB_pow_le_x : D.logB ^ 100 ≤ D.x := by
-  rw [← log_le_iff_le_exp (HasLogBound.pos D), log_pow]
-  exact_mod_cast D.mul_log_logB_le_logX
-
 /-- The number `m` of admissible data has the size of `√x`, for the scale `x = exp logX`:
 `x ≤ m² ≤ 4 x`. -/
 lemma m_sq_mem_Icc : (D.m : ℝ) ^ 2 ∈ Icc D.x (4 * D.x) := by
