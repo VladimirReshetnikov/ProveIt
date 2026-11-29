@@ -1,7 +1,7 @@
 \section{The heights of the period maps}\label{sec:heights}
 
 Fix the weights, nodes and shift of \S\ref{sec:theta-chain}. The same
-$h_u$ must bound the height of $B_u$ in \S\ref{sec:period-slopes} and
+$\mathrm{ht}_u$ must bound the height of the period map $\mathsf B_u$ in \S\ref{sec:period-slopes} and
 satisfy \eqref{eq:acct-height}. We compute the contribution of the CM
 period to this bound, then treat the auxiliary prime and the base
 lattice in \eqref{eq:acct-prime} and \eqref{eq:acct-base}.
@@ -12,7 +12,7 @@ Recall that $\log b=x^\varepsilon$ and $a=xb$, and let $\mathrm{rd}_E$
 denote the root discriminant of $E$. For the differential of
 \S\ref{sec:inert-kernel}, the doubled slope of each CM coordinate line is
 \[
- \log\Omega=\gamma+\log(\pi/\varrho)-\lambda_1,\qquad
+ \log\Omega=\gamma+\log(\pi/\varrho)-\mathrm{ld}_d,\qquad
  \varrho=\mathrm{rd}_E/2.
 \]
 This includes the finite contribution $-\log(\mathrm{rd}_E/\sqrt d)$.
@@ -21,82 +21,84 @@ large $x$ and $|\log\Omega|=o(\log b)$. Indeed
 $\sqrt d\le\mathrm{rd}_E\le4nqd$ by the
 discriminant formula in the towers through $K$ and through
 $\mathbb Q(\zeta_{4nqd})$. In the proof of that proposition
-$|\lambda_1|\ll J\log U$, while $\log d\gg U^{\varepsilon/5}\log^2 U$
+$|\mathrm{ld}_d|\ll J\log U$, while $\log d\gg U^{\varepsilon/5}\log^2 U$
 and $\log(4nqd)=o(\log b)$ on $[U,U^J]$ for fixed $J$.
 
 At lift $j$ the prescribed signature is
 $(k+j-1,m-j)$
-\citep[\S15.14]{adriazola-grh}. Then
+\citep[\S15.14]{adriazola-grh}. For the nodes $\kappa_j(\tau)$ of
+\eqref{eq:chain-nodes}, with the gap $\mathrm{gap}$ between consecutive nodes,
 \begin{equation}\label{eq:height-signature}
- \sum_{j,\tau}(2j-m-1)w_j(\tau)
-      =\frac{f h_0m(m^2-1)}6=:\mathcal S .
+ \sum_{j,\tau}(2j-m-1)\kappa_j(\tau)
+      =\frac{f\,\mathrm{gap}\,m(m^2-1)}6=:\mathrm{sig} .
 \end{equation}
 Here $2j-m-1=(k+j-1)-(m-j)-k$ is the difference of the two entries
 of the signature, less $k$. It has sum zero over $1\le j\le m$.
 In \eqref{eq:chain-nodes} the term $b_1(\tau)$ drops out, and
 $\sum_j(2j-m-1)(j-\tfrac12)=m(m^2-1)/6$. In particular
-$\mathcal S\log\Omega\le0$ on these windows.
+$\mathrm{sig}\log\Omega\le0$ on these windows.
 
 \subsection{The height and the target slope}
 
 Write $\mathbb E_\sigma$ for the average over all embeddings of the
 coefficient field $F$. All operator norms below use the frames of the
-factorization $B_u=P_uK_{m,u}\cdots K_{1,u}$. On $R_\sigma$ take a
+factorization $\mathsf B_u=\mathrm{pair}_u\,\mathrm{lift}_{m,u}\cdots\mathrm{lift}_{1,u}$ into the
+lifts and the pairing. On $\mathfrak R_\sigma$ take a
 reference form and an orthogonal decomposition into base types $z$.
 In the true form let the squared norm on type $z$ be the reference
-squared norm times $\kappa_\sigma\prod_j\lambda_{jz\sigma}$, with
-positive factors and the same orthogonal decomposition. Put
+squared norm times $\mathrm{nf}_\sigma\prod_j\mathrm{nf}_{jz\sigma}$, with
+positive norm factors and the same orthogonal decomposition. Put
 \[
- c_\kappa=\mathbb E_\sigma\log\kappa_\sigma,\qquad
- b_{\rm fr}=\mathbb E_\sigma\min_z\sum_j\log\lambda_{jz\sigma},
+ c_{\rm nf}=\mathbb E_\sigma\log\mathrm{nf}_\sigma,\qquad
+ c_{\rm fr}=\mathbb E_\sigma\min_z\sum_j\log\mathrm{nf}_{jz\sigma},
 \]
 where the minimum uses nonzero types. Submultiplicativity and the
-inverse factors on $R_\sigma^\vee$ give, for $B_u\ne0$,
+inverse factors on $\mathfrak R_\sigma^\vee$ give, for $\mathsf B_u\ne0$,
 \begin{equation}\label{eq:height-product}
- \operatorname{ht}(B_u)\le
- \mathbb E_\sigma\log\|P_{u,\sigma}\|_{\rm ref}^2+
- \sum_j\mathbb E_\sigma\log\|K_{j,u,\sigma}\|^2-b_{\rm fr}-c_\kappa .
+ \operatorname{ht}(\mathsf B_u)\le
+ \mathbb E_\sigma\log\|\mathrm{pair}_{u,\sigma}\|_{\rm ref}^2+
+ \sum_j\mathbb E_\sigma\log\|\mathrm{lift}_{j,u,\sigma}\|^2-c_{\rm fr}-c_{\rm nf} .
 \end{equation}
 Indeed the true squared dual norm of a functional is the sum of its
 reference squared norms on the types divided by the respective factors.
 
 Let $\psi(y)=y\log y-y$ for $y>0$ and $\psi(0)=0$.
-For a word $u$, let $\nu_{j\tau i}$ be the nonnegative row degrees
-of the kernel polynomial and $b_{j\tau}$ the logarithmic hook factors
+For a word $u$, let $\mathrm{rdeg}_{j\tau}(i)$ be the nonnegative row degrees
+of the kernel polynomial and $\mathrm{hook}_{j\tau}$ the logarithmic hook factors
 of its frame. Write $a_\tau^\circ=a_t$ at a top $(0,0,t)$ and zero
-elsewhere. Suppressing $u$ in the subscripts of $\nu_{j\tau i}$ and
-$b_{j\tau}$, put
+elsewhere. Suppressing $u$ in the subscripts of $\mathrm{rdeg}_{j\tau}(i)$ and
+$\mathrm{hook}_{j\tau}$, put
 \begin{align*}
- \mathcal N_{uj}(\tau)&=\sum_i\nu_{j\tau i},&
- \Delta_u^{\mathcal N}&=\sum_{j,\tau}(\mathcal N_{uj}(\tau)-a_\tau^\circ-k w_j(\tau)),\\
- \Delta_u^\psi&=\sum_{j,\tau}
-       \left(\sum_i\psi(\nu_{j\tau i})-b_{j\tau}
+ \mathcal N_{uj}(\tau)&=\sum_i\mathrm{rdeg}_{j\tau}(i),&
+ \mathrm{dev}^{\mathcal N}_u&=\sum_{j,\tau}(\mathcal N_{uj}(\tau)-a_\tau^\circ-k \kappa_j(\tau)),\\
+ \mathrm{dev}^\psi_u&=\sum_{j,\tau}
+       \left(\sum_i\psi(\mathrm{rdeg}_{j\tau}(i))-\mathrm{hook}_{j\tau}
                                       -\psi(a_\tau^\circ)\right).
 \end{align*}
 
 \begin{hypothesis}[\openinput]\label{hyp:height-norms}
 For the prescribed kernels and the pairing on the lattices of
 \S\ref{sec:inert-gain}, the frames above realize the following
-bounds with nonnegative allowances whenever $B_u\ne0$.
+bounds with nonnegative allowances whenever $\mathsf B_u\ne0$.
 \begin{align*}
- \mathbb E_\sigma\log\|K_{j,u,\sigma}\|^2
- &\le \sum_\tau\left(\sum_i\psi(\nu_{j\tau i})
+ \mathbb E_\sigma\log\|\mathrm{lift}_{j,u,\sigma}\|^2
+ &\le \sum_\tau\left(\sum_i\psi(\mathrm{rdeg}_{j\tau}(i))
                                -\mathcal N_{uj}(\tau)\log\Omega\right)
-           +e_{K,j,u},\\
- \mathbb E_\sigma\log\|P_{u,\sigma}\|_{\rm ref}^2
- &\le -A\log q_u+e_{P,u},\qquad
- b_{\rm fr}\ge\sum_{j,\tau}b_{j\tau}-e_{{\rm fr},u}.
+           +e_{{\rm lift},j,u},\\
+ \mathbb E_\sigma\log\|\mathrm{pair}_{u,\sigma}\|_{\rm ref}^2
+ &\le -A\log q_u+e_{{\rm pair},u},\qquad
+ c_{\rm fr}\ge\sum_{j,\tau}\mathrm{hook}_{j\tau}-e_{{\rm fr},u}.
 \end{align*}
-For the common target $C=R^\vee$ in the same metric one has
+For the common target $C=\mathfrak R^\vee$ in the same metric one has
 \[
- \mu(C)-c_\kappa-\mathcal L\le
-       \log\Omega\sum_{j,\tau}(k+2j-m-1)w_j(\tau)+e_R,
+ \mu(C)-c_{\rm nf}-\mathcal L\le
+       \log\Omega\sum_{j,\tau}(k+2j-m-1)\kappa_j(\tau)+e_{\mathfrak R},
 \]
 with the finite correction $\mathcal L$ of \S\ref{sec:inert-gain}.
 \revp{We specify the row degrees, hook factors and allowances for all words}, with
 \[
- e_R+e_{P,u}+e_{{\rm fr},u}+\sum_j e_{K,j,u}
-                +\Delta_u^\psi+|\log\Omega|\,(\Delta_u^{\mathcal N}-\mathcal S)_+
+ e_{\mathfrak R}+e_{{\rm pair},u}+e_{{\rm fr},u}+\sum_j e_{{\rm lift},j,u}
+                +\mathrm{dev}^\psi_u+|\log\Omega|\,(\mathrm{dev}^{\mathcal N}_u-\mathrm{sig})_+
        \ll_\varepsilon\mathcal B\log b
 \]
 uniformly on the windows.
@@ -104,71 +106,71 @@ uniformly on the windows.
 
 The kernel comparison uses the normalized theta derivatives in the CM
 coordinate lines. The target comparison requires the signed covolume
-bound for the base types and their passage to $R$. The upper bound for
-$\mu_{\max}(R)$ used in the cutoff of \S\ref{sec:period-slopes} controls
+bound for the base types and their passage to $\mathfrak R$. The upper bound for
+$\mu_{\max}(\mathfrak R)$ used in the cutoff of \S\ref{sec:period-slopes} controls
 a different slope \citep[Hypotheses~15.10--15.12, 15.16, 15.18
 and Theorem~15.70]{adriazola-grh}.
 
 \begin{theorem}\label{thm:height-account}
-Under Hypothesis~\ref{hyp:height-norms} there are $h_u$ with
-$h_u+A\log q_u$ independent of $u$ and $\operatorname{ht}(B_u)\le h_u$
-whenever $B_u\ne0$. They satisfy \eqref{eq:acct-height} with
+Under Hypothesis~\ref{hyp:height-norms} there are height bounds $\mathrm{ht}_u$ with
+$\mathrm{ht}_u+A\log q_u$ independent of $u$ and $\operatorname{ht}(\mathsf B_u)\le \mathrm{ht}_u$
+whenever $\mathsf B_u\ne0$. They satisfy \eqref{eq:acct-height} with
 $e_4\ll_\varepsilon\mathcal B\log b$.
 \end{theorem}
 
 \begin{proof}
-Put $e_{\infty,u}=e_{P,u}+e_{{\rm fr},u}+\sum_j e_{K,j,u}$ and
+Put $e_{\infty,u}=e_{{\rm pair},u}+e_{{\rm fr},u}+\sum_j e_{{\rm lift},j,u}$ and
 \[
- \tilde h_u=-A\log q_u-c_\kappa+e_{\infty,u}+
-      \sum_{j,\tau}\left(\sum_i\psi(\nu_{j\tau i})-b_{j\tau}
+ \widetilde{\mathrm{ht}}_u=-A\log q_u-c_{\rm nf}+e_{\infty,u}+
+      \sum_{j,\tau}\left(\sum_i\psi(\mathrm{rdeg}_{j\tau}(i))-\mathrm{hook}_{j\tau}
                                       -\mathcal N_{uj}(\tau)\log\Omega\right).
 \]
-By \eqref{eq:height-product}, $\operatorname{ht}(B_u)\le\tilde h_u$ for
-each nonzero $B_u$. Add the bound for $\mu(C)-c_\kappa-\mathcal L$.
+By \eqref{eq:height-product}, $\operatorname{ht}(\mathsf B_u)\le\widetilde{\mathrm{ht}}_u$ for
+each nonzero $\mathsf B_u$. Add the bound for $\mu(C)-c_{\rm nf}-\mathcal L$.
 The top terms give $m\sum_t(\psi(a_t)-a_t\log\Omega)=H_\Omega$, and
 \eqref{eq:height-signature} gives exactly
 \[
- \mu(C)+\tilde h_u-\mathcal L+A\log q_u-H_\Omega
- \le e_R+e_{\infty,u}+\Delta_u^\psi
-       +(\mathcal S-\Delta_u^{\mathcal N})\log\Omega .
+ \mu(C)+\widetilde{\mathrm{ht}}_u-\mathcal L+A\log q_u-H_\Omega
+ \le e_{\mathfrak R}+e_{\infty,u}+\mathrm{dev}^\psi_u
+       +(\mathrm{sig}-\mathrm{dev}^{\mathcal N}_u)\log\Omega .
 \]
 As $\log\Omega<0$, the last term is at most
-$|\log\Omega|(\Delta_u^{\mathcal N}-\mathcal S)_+$.
-Take $h_*=\max_u(\tilde h_u+A\log q_u)$ and $h_u=h_*-A\log q_u$.
-These dominate the $\tilde h_u$ and give the same maximum on the left.
+$|\log\Omega|(\mathrm{dev}^{\mathcal N}_u-\mathrm{sig})_+$.
+Take $\mathrm{ht}_*=\max_u(\widetilde{\mathrm{ht}}_u+A\log q_u)$ and $\mathrm{ht}_u=\mathrm{ht}_*-A\log q_u$.
+These dominate the $\widetilde{\mathrm{ht}}_u$ and give the same maximum on the left.
 The positive part of that maximum is an admissible $e_4$.
 \end{proof}
 
 With this choice the spread required in \eqref{eq:period-error} is
 \[
- V_N=\max_u\bigl(\mu_{\max}(N_u)+A\log q_u\bigr)
-                      -\langle\mu(N_u)+A\log q_u\rangle.
+ \mathrm{spr}_{\mathfrak N}=\max_u\bigl(\mu_{\max}(\mathfrak N_u)+A\log q_u\bigr)
+                      -\langle\mu(\mathfrak N_u)+A\log q_u\rangle.
 \]
-The common $h_*$ cancels. \revp{These lattices still need the integral inclusions and the frame estimates of \S\S\ref{sec:period-slopes}--\ref{sec:bessel-periods}.}
+The common $\mathrm{ht}_*$ cancels. \revp{These lattices still need the integral inclusions and the frame estimates of \S\S\ref{sec:period-slopes}--\ref{sec:bessel-periods}.}
 
 \subsection{The auxiliary prime}\label{sec:heights-prime}
 
-Use the full column dimension $n_u$ and the formal degree budget $D^*$
-of \S\ref{sec:bessel-periods}. Put $r=k+m-1$, $g_\ast=\log(g_0g_1)$ for
-the two auxiliary level primes, and
+Use the full column dimension $n_u$ and the formal degree budget $d^\ast$
+of \S\ref{sec:bessel-periods}. Put $r=k+m-1$, let $M=p_0p_1$ be the product of
+the two auxiliary level primes, and put
 \[
- d_u^*=\operatorname{mass}(k)I_\Pi
+ n^*_u=\operatorname{mass}(k)\,\mathrm{ind}_{\rm col}
        \prod_{\tau\in\Phi}\dim(\lambda^{\rm col}_{u,\tau}),\qquad
- X_u=(D^*/d_u^*)^{1/(fk)} .
+ \hat q_u=(d^\ast/n^*_u)^{1/(fk)} .
 \]
 \rev{Here $\operatorname{mass}(\nu)$ is the mass of the unimodular
-hermitian genus of rank $\nu$, $I_\Pi$ and $I_\Sigma$ are the column and
+hermitian genus of rank $\nu$, $\mathrm{ind}_{\rm col}$ and $\mathrm{ind}_{\rm row}$ are the column and
 row level indices, and $\dim$ is Weyl's formula on the shifted highest
 weight \citep[\S15.6]{adriazola-grh}. The column weight of a word $u$
 is $\lambda^{\rm col}_{u,\tau}=(u_1(\tau),\ldots,u_k(\tau))$, with the
-numbers $u_i(\tau)$ of \S\ref{sec:theta-chain}. With the row parameters
-$w^\circ_l(\tau)=b_1(\tau)+lh_0$ for $0\le l\le m-1$, so that
-$w_j(\tau)=w^\circ_{j-1}(\tau)+\tfrac12h_0$, the row weight is
+numbers $u_i(\tau)$ and the separators $\mathrm{sep}_i$ of \S\ref{sec:theta-chain}. With the row parameters
+$\kappa^\circ_l(\tau)=b_1(\tau)+l\,\mathrm{gap}$ for $0\le l\le m-1$, so that
+$\kappa_j(\tau)=\kappa^\circ_{j-1}(\tau)+\tfrac12\,\mathrm{gap}$, the row weight is
 \[
- \lambda^{\rm row}_\tau=\bigl(v_1,\ldots,v_{k-1},
-        -w^\circ_0(\tau),\ldots,-w^\circ_{m-1}(\tau)\bigr).
+ \lambda^{\rm row}_\tau=\bigl(\mathrm{sep}_1,\ldots,\mathrm{sep}_{k-1},
+        -\kappa^\circ_0(\tau),\ldots,-\kappa^\circ_{m-1}(\tau)\bigr).
 \]
-Put $\Gamma_0=\exp(C_\Gamma m^5f\log b)$ with the constant $C_\Gamma$ of
+Put $\mathrm{Orb}_0=\exp(\mathrm{const}_{\rm Orb}\,m^5f\log b)$ with the constant $\mathrm{const}_{\rm Orb}$ of
 \citep[Remark~15.27]{adriazola-grh}.
 
 Let $E^+$ be the maximal real subfield of $E$, so that
@@ -184,19 +186,19 @@ $-d\mathcal O_{E^+}$.
 These ideals are coprime, so the relative discriminant is
 $\mathcal O_{E^+}$. Hence the absolute discriminants satisfy
 $\mathrm{disc}_E=\mathrm{disc}_{E^+}^2$,
-and $\varrho=\tfrac12\mathrm{disc}_E^{1/(2f)}=\tfrac12\mathrm{disc}_{E^+}^{1/f}$.
+and $\varrho=\tfrac12\,\mathrm{disc}_E^{1/(2f)}=\tfrac12\,\mathrm{disc}_{E^+}^{1/f}$.
 
 The groups and levels are those of
 \citep[\S\S5.8, 11.1 and 15.6]{adriazola-grh}. The source group of a
 word $u$ is the unitary group $\mathbf G_k$ of $\mathcal O_E^k$ with its
 standard positive definite form. Its level $\mathcal U_u$ is the
 stabilizer of
-$\mathcal O_E^k$ at the places of $E^+$ prime to $g_0g_1q_u$. At a place
-$v$ above $g_0$ or $g_1$ it is the preimage in
+$\mathcal O_E^k$ at the places of $E^+$ prime to $p_0p_1q_u$. At a place
+$v$ above $p_0$ or $p_1$ it is the preimage in
 $\mathrm{GL}_k(\mathcal O_{E^+_v})$ of the upper unitriangular group over
 the residue field, and at a place above $q_u$ it is the stabilizer of a
-nonzero vector modulo $v$. These places split in $E$, because $g_0$,
-$g_1$ and $q_u$ are congruent to $1$ modulo $4nqd$ by
+nonzero vector modulo $v$. These places split in $E$, because $p_0$,
+$p_1$ and $q_u$ are congruent to $1$ modulo $4nqd$ by
 \citep[condition (D5)]{adriazola-grh} and
 Proposition~\ref{prop:height-prime}, and $E$ lies in
 $\mathbb Q(\zeta_{4nqd})$. The number $n_u$ of full columns is the
@@ -210,13 +212,13 @@ $\mathbf G$ is the unitary group of a hermitian space of rank $r$ over
 $E$ that
 is isometric at every finite place to the standard space with a
 self-dual lattice and has the same signature at every
-$\tau\in\Phi$. Its level $\mathcal U$ has index $I_\Sigma$ in the
+$\tau\in\Phi$. Its level $\mathcal U$ has index $\mathrm{ind}_{\rm row}$ in the
 stabilizer
 $\mathcal U_0$ of a self-dual lattice. As in \S\ref{sec:bessel-periods},
-$D^*=\operatorname{fdeg}(\Pi_\infty)\operatorname{vol}([\mathbf G])
-\operatorname{vol}(\mathcal U)^{-1}$, where $\Pi_\infty$
-is the discrete series with Harish-Chandra parameters
-$\lambda^{\rm row}_\tau$, $\operatorname{fdeg}$ is the formal degree,
+$d^\ast=\operatorname{fdeg}_\infty\operatorname{vol}([\mathbf G])
+\operatorname{vol}(\mathcal U)^{-1}$, where $\operatorname{fdeg}_\infty$
+is the formal degree of the discrete series with Harish-Chandra parameters
+$\lambda^{\rm row}_\tau$,
 the last factor is the value at the identity of the idempotent
 $\operatorname{vol}(\mathcal U)^{-1}\mathbf 1_{\mathcal U}$,
 \revp{and we take the three volumes in one Haar measure.} For a compact open
@@ -262,7 +264,7 @@ Assume Hypothesis~\ref{hyp:height-dimensions} and statement (C9) of
 \citep[\S5.8]{adriazola-grh}. For every sufficiently large mesh point
 and every word $u$ the following hold.
 \begin{enumerate}[label=\textup{(\roman*)},nosep]
-\item $\log\Gamma_0\le fk$.
+\item $\log\mathrm{Orb}_0\le fk$.
 \item For $k<\nu\le r$,
 \[
  \frac{\operatorname{mass}(\nu)}{\operatorname{mass}(\nu-1)}
@@ -271,25 +273,26 @@ and every word $u$ the following hold.
    \qquad|\log\mathsf L(\nu)|\le
        f\bigl(\log\zeta(\nu)+|1-c_{\rm m}|\log2\bigr).
 \]
-\item $D^*=\operatorname{mass}(r)\,I_\Sigma
+\item $d^\ast=\operatorname{mass}(r)\,\mathrm{ind}_{\rm row}
         \prod_{\tau\in\Phi}\dim(\lambda^{\rm row}_\tau)$.
-\item With $C_2$ depending on $\varepsilon$ and $c_{\rm m}$,
+\item With $\mathrm{const}_2$ depending on $\varepsilon$ and $c_{\rm m}$, and the
+geometric means $\bar\kappa_j$ of the nodes of lift $j$,
 \[
- \Bigl|\log X_u-\sum_{j=1}^m\log\frac{\bar w_j\varrho}{\pi}
-       -mg_\ast\Bigr|
-     \le C_2\Bigl(\log b+\frac{m^2\log b}k\Bigr),
+ \Bigl|\log\hat q_u-\sum_{j=1}^m\log\frac{\bar\kappa_j\varrho}{\pi}
+       -m\log M\Bigr|
+     \le \mathrm{const}_2\Bigl(\log b+\frac{m^2\log b}k\Bigr),
 \]
-and $8m\log b\le\log X_u\le21m\log b$.
+and $8m\log b\le\log\hat q_u\le21m\log b$.
 \item There is a prime $q_u=\varpi_u\bar\varpi_u$ with
 $\varpi_u\in\mathcal O_K$, $\varpi_u\equiv1$ modulo
-$Q_Sqd(g_0g_1)^2$ and
+$4nqd(p_0p_1)^2$ and
 \[
- X_u\Gamma_0^{-2/(fk)}<q_u\le\Bigl(1+\frac1{fk}\Bigr)
-                     X_u\Gamma_0^{-2/(fk)} .
+ \hat q_u\,\mathrm{Orb}_0^{-2/(fk)}<q_u\le\Bigl(1+\frac1{fk}\Bigr)
+                     \hat q_u\,\mathrm{Orb}_0^{-2/(fk)} .
 \]
 It satisfies $q_u\ge b$ and $\log q_u\le22m\log b$, \revp{and one can choose it different from any two given primes.}
-\item $n_u=d^*_u(q_u^k-1)^f$, $D^*/(2\Gamma_0^2)\le n_u$ and
-$n_u\Gamma_0^2\le3D^*$.
+\item $n_u=n^*_u(q_u^k-1)^f$, $d^\ast/(2\,\mathrm{Orb}_0^2)\le n_u$ and
+$n_u\,\mathrm{Orb}_0^2\le3d^\ast$.
 \item Inequality \eqref{eq:acct-prime} holds with
 $e_6\ll_\varepsilon(1+m^2/k)\log b$.
 \end{enumerate}
@@ -299,7 +302,7 @@ $e_6\ll_\varepsilon(1+m^2/k)\log b$.
 (i) By \eqref{eq:arithmetic-ranks}, $m\le x^{1/2+\varepsilon/2}$, and
 the rank choice cited in \S\ref{sec:theta-chain} gives
 $k\ge x^{9/2+10\varepsilon}$. As $\log b=x^\varepsilon$, it follows that
-$C_\Gamma m^5\log b\le C_\Gamma x^{5/2+7\varepsilon/2}\le k$ for large
+$\mathrm{const}_{\rm Orb}\,m^5\log b\le\mathrm{const}_{\rm Orb}\,x^{5/2+7\varepsilon/2}\le k$ for large
 $x$.
 
 (ii) Dividing the formula of Hypothesis~\ref{hyp:height-dimensions} at
@@ -342,12 +345,12 @@ since at most $f$ places of $E^+$ lie above a rational prime $p$ and
 each has norm at least $p$.
 
 (iii) Scaling the archimedean Haar measure by a constant divides
-$\operatorname{fdeg}(\Pi_\infty)$ and multiplies
+$\operatorname{fdeg}_\infty$ and multiplies
 $\operatorname{vol}([\mathbf G])$ by it, and
 scaling the finite measure multiplies $\operatorname{vol}([\mathbf G])$
-and divides $\operatorname{vol}(\mathcal U)^{-1}$ by it. So $D^*$ does
+and divides $\operatorname{vol}(\mathcal U)^{-1}$ by it. So $d^\ast$ does
 not depend on the measure, and
-we use the Tamagawa measure $\omega$. The standard positive definite
+we use the Tamagawa measure, marked by a superscript ${\rm Tam}$. The standard positive definite
 space $E^r$ is isometric to the target space at every finite place, so
 its unitary group $\mathbf G'$ is an inner form of $\mathbf G$ with
 $\mathbf G'(\mathbb A_{E^+,f})=\mathbf G(\mathbb A_{E^+,f})$, and
@@ -355,40 +358,41 @@ $\mathbf G'(E^+\otimes\mathbb R)$ is
 the compact form $\mathbf G_c$ of $\mathbf G(E^+\otimes\mathbb R)$.
 Unitary groups have
 Tamagawa number $2$ \citep{kottwitz-tamagawa}, so
-$\operatorname{vol}_\omega([\mathbf G])
-=\operatorname{vol}_\omega([\mathbf G'])$.
+$\operatorname{vol}^{\rm Tam}([\mathbf G])
+=\operatorname{vol}^{\rm Tam}([\mathbf G'])$.
 Harish-Chandra's formula for the formal degree \citep{harish-chandra-ds},
 with the measure on $\mathbf G(E^+\otimes\mathbb R)$ that corresponds to
 the measure on $\mathbf G_c$, gives
 \[
- \operatorname{fdeg}_\omega(\Pi_\infty)
-   =\frac1{\operatorname{vol}_\omega(\mathbf G_c)}
+ \operatorname{fdeg}^{\rm Tam}_\infty
+   =\frac1{\operatorname{vol}^{\rm Tam}(\mathbf G_c)}
    \prod_{\tau\in\Phi}\prod_{\alpha>0}
    \frac{\langle\lambda^{\rm row}_\tau,\alpha\rangle}
         {\langle(r-1,\ldots,0),\alpha\rangle}
-   =\frac1{\operatorname{vol}_\omega(\mathbf G_c)}
+   =\frac1{\operatorname{vol}^{\rm Tam}(\mathbf G_c)}
    \prod_{\tau\in\Phi}\dim(\lambda^{\rm row}_\tau),
 \]
 since the positive roots $\alpha$ of $\mathrm U(r)$ are
 $\mathbf e_i-\mathbf e_{i'}$ with $i<i'$, where the $\mathbf e_i$ are the
 standard basis vectors. The double coset space of $\mathbf G'$ is
 finite and every $\operatorname{Stab}(y)$ is finite, so unfolding gives
-$\operatorname{vol}_\omega([\mathbf G'])=\operatorname{vol}_\omega(\mathbf G_c)
-\operatorname{vol}_\omega(\mathcal U)\operatorname{mass}(\mathcal U)$. Multiplying,
+$\operatorname{vol}^{\rm Tam}([\mathbf G'])=\operatorname{vol}^{\rm Tam}(\mathbf G_c)
+\operatorname{vol}^{\rm Tam}(\mathcal U)\operatorname{mass}(\mathcal U)$. Multiplying,
 \[
- D^*=\operatorname{mass}(\mathcal U)\prod_{\tau\in\Phi}\dim(\lambda^{\rm row}_\tau).
+ d^\ast=\operatorname{mass}(\mathcal U)\prod_{\tau\in\Phi}\dim(\lambda^{\rm row}_\tau).
 \]
 Finally $\operatorname{mass}(\mathcal U)=[\mathcal U_0:\mathcal U]\operatorname{mass}(\mathcal U_0)
-=I_\Sigma\operatorname{mass}(r)$.
+=\mathrm{ind}_{\rm row}\operatorname{mass}(r)$.
 
 (iv) \emph{The conditions (P1)--(P4).} Condition (P1) is the
-definition of the $v_i$, and (P2) and (P3) are the definition of a
+definition of the $\mathrm{sep}_i$, and (P2) and (P3) are the definition of a
 word in \S\ref{sec:theta-chain} with $a_t\le2a$. For (P4), consecutive
-row parameters and nodes differ by $\tfrac12h_0\ge x^{402}\ge
-\tfrac12(t_r+3)$ \citep[Lemma~16.10]{adriazola-grh}. Since
+row parameters and nodes differ by $\tfrac12\,\mathrm{gap}$, and
+$\tfrac12\,\mathrm{gap}\ge x^{402}\ge\tfrac12(\mathrm{inc}+3)$ for the rank
+increment $\mathrm{inc}$ \citep[Lemma~16.10]{adriazola-grh}. Since
 $b_1(\tau)\ge b'/(xn)$ exceeds every power of $x$, one has
-$xh_0\le w^\circ_l(\tau)$ and $xS_c\le w^\circ_0(\tau)$, and
-Lemma~\ref{lem:chain-nodes} gives $w_m(\tau)\le2b$.
+$x\,\mathrm{gap}\le \kappa^\circ_l(\tau)$ and $4xk\Delta\le \kappa^\circ_0(\tau)$, and
+Lemma~\ref{lem:chain-nodes} gives $\kappa_m(\tau)\le2b$.
 
 \emph{The lower bound.} Proposition~15.25 of \citep{adriazola-grh}
 applies with these parameters, with (ii), and with (iii), whose factor
@@ -396,11 +400,11 @@ $1$ exceeds the factor $(2/3)^f$ assumed there. Its proof uses the
 lower bound $\log\mathsf L(\nu)\ge-f$, and with (ii) the same argument
 runs with $-f(1+|1-c_{\rm m}|)$ in its place.
 
-\emph{The upper bound.} By (iii) and the definition of $d^*_u$,
+\emph{The upper bound.} By (iii) and the definition of $n^*_u$,
 \[
- \log\frac{D^*}{d^*_u}=
+ \log\frac{d^\ast}{n^*_u}=
    \log\frac{\operatorname{mass}(r)}{\operatorname{mass}(k)}
-   +\log\frac{I_\Sigma}{I_\Pi}
+   +\log\frac{\mathrm{ind}_{\rm row}}{\mathrm{ind}_{\rm col}}
    +\sum_{\tau\in\Phi}\Bigl(\log\dim(\lambda^{\rm row}_\tau)
        -\log\dim(\lambda^{\rm col}_{u,\tau})\Bigr).
 \]
@@ -410,83 +414,83 @@ $\sum_{\nu=k+1}^r\bigl(f\log(\nu-1)!+f\nu\log\tfrac\varrho\pi
 $\sum_\nu\nu\le(m-1)(k+m)$, $\log(2\varrho)\ge0$ and
 $\sum_\nu\log\mathsf L(\nu)\le fm(1+|1-c_{\rm m}|)$. The bounds of
 \citep[Lemma~15.21]{adriazola-grh} for the two indices give
-$I_\Sigma/I_\Pi\le2^{2f}(g_0g_1)^{fm(2k+m-1)/2}$. The factorials in the
+$\mathrm{ind}_{\rm row}/\mathrm{ind}_{\rm col}\le2^{2f}(p_0p_1)^{fm(2k+m-1)/2}$. The factorials in the
 two Weyl dimensions cancel the terms $f\log(\nu-1)!$ exactly. The
 remaining factors are the products of differences of entries. The
 differences of the entries of $\lambda^{\rm row}_\tau$ are
-$v_i-v_{i'}$, $v_i+w^\circ_l(\tau)$ and
-$w^\circ_{l'}(\tau)-w^\circ_l(\tau)\le mh_0$, so
+$\mathrm{sep}_i-\mathrm{sep}_{i'}$, $\mathrm{sep}_i+\kappa^\circ_l(\tau)$ and
+$\kappa^\circ_{l'}(\tau)-\kappa^\circ_l(\tau)\le m\,\mathrm{gap}$, so
 \[
  \operatorname{vand}(\lambda^{\rm row}_\tau)\le
-   \operatorname{vand}(v_1,\ldots,v_{k-1})\prod_{l=0}^{m-1}
-   \bigl(w^\circ_l(\tau)+S_c\bigr)^{k-1}(mh_0)^{m^2/2}.
+   \operatorname{vand}(\mathrm{sep}_1,\ldots,\mathrm{sep}_{k-1})\prod_{l=0}^{m-1}
+   \bigl(\kappa^\circ_l(\tau)+4k\Delta\bigr)^{k-1}(m\,\mathrm{gap})^{m^2/2}.
 \]
 For $1\le i<i'\le k$ the interlacing gives
 $u_i(\tau)-u_{i'}(\tau)\ge\max\{1,4\Delta(i'-i-1)\}$, and the product
 of these lower bounds over the pairs with $i'-i\ge2$ is
 $\prod_{l=1}^{k-2}(4\Delta l)^{k-1-l}
-=\operatorname{vand}(v_1,\ldots,v_{k-1})$. Hence
+=\operatorname{vand}(\mathrm{sep}_1,\ldots,\mathrm{sep}_{k-1})$. Hence
 $\operatorname{vand}(\lambda^{\rm col}_{u,\tau})
-\ge\operatorname{vand}(v_1,\ldots,v_{k-1})$.
-Since $S_c\le w^\circ_0(\tau)/x$, we have
-$w^\circ_l(\tau)+S_c\le(1+\tfrac1x)w_{l+1}(\tau)$. Divide by $fk$.
+\ge\operatorname{vand}(\mathrm{sep}_1,\ldots,\mathrm{sep}_{k-1})$.
+Since $4k\Delta\le \kappa^\circ_0(\tau)/x$, we have
+$\kappa^\circ_l(\tau)+4k\Delta\le(1+\tfrac1x)\kappa_{l+1}(\tau)$. Divide by $fk$.
 With $\log(\varrho/\pi)\le\log b$ from \S\ref{sec:heights-period},
-$g_\ast\le18\log b$ from
-$g_i\le2(kb)^8$, $m\le x$ and $\log(mh_0)\le\log b$, the upper bound
-follows. Finally $1\le w_j(\tau)\le2b$ and $\pi\le\varrho\le b$ give
-$0\le\log(\bar w_j\varrho/\pi)\le2\log b$, while
-$16\log b\le g_\ast\le18\log b$. Since
+$\log M\le18\log b$ from
+$p_i\le2(kb)^8$, $m\le x$ and $\log(m\,\mathrm{gap})\le\log b$, the upper bound
+follows. Finally $1\le \kappa_j(\tau)\le2b$ and $\pi\le\varrho\le b$ give
+$0\le\log(\bar\kappa_j\varrho/\pi)\le2\log b$, while
+$16\log b\le \log M\le18\log b$. Since
 $m^2\le k$ and $m\to\infty$, the error is at most $m\log b$ for large
-$x$, and the two bounds for $\log X_u$ follow.
+$x$, and the two bounds for $\log\hat q_u$ follow.
 
-(v) Put $X=X_u\Gamma_0^{-2/(fk)}$ and $Q_{\rm aux}=Q_Sqd(g_0g_1)^2$, where
-$Q_S$ is the part of the conductor of $E$ prime to
-$qd$, which is $4n$. By (i) and (iv), $\log X\ge8m\log b-2$. Since
-$\log q\le\log b$, $\log d\le\log b$ and $g_\ast\le18\log b$, we have
+(v) Put $\check q_u=\hat q_u\,\mathrm{Orb}_0^{-2/(fk)}$ and $Q_{\rm aux}=4nqd(p_0p_1)^2$, where
+$4n$ is the part of the conductor of $E$ prime to
+$qd$. By (i) and (iv), $\log\check q_u\ge8m\log b-2$. Since
+$\log q\le\log b$, $\log d\le\log b$ and $\log M\le18\log b$, we have
 $\log(4dQ_{\rm aux}^2)\le78\log b$. As $m\ge x^{1/2-\varepsilon}$ and
 $\varepsilon<1/52$, the conditions
-$\log(4dQ_{\rm aux}^2)\le c_9\sqrt{\log X}$
-and $e^{-c_9\sqrt{\log X}}\le1/(fk)$ of (C9) hold for large $x$. Here
+$\log(4dQ_{\rm aux}^2)\le c_9\sqrt{\log\check q_u}$
+and $e^{-c_9\sqrt{\log\check q_u}}\le1/(fk)$ of (C9) hold for large $x$. Here
 $c_9$, $c_9'$ and $c_9''$ are the constants of statement (C9). Statement
 (C9) then gives at least
-$c_9'X(4dQ_{\rm aux}^2)^{-c_9''}/(fk\log X)\ge3$ primes of
+$c_9'\check q_u(4dQ_{\rm aux}^2)^{-c_9''}/(fk\log\check q_u)\ge3$ primes of
 the required form in the interval. Each satisfies
-$q_u>X\ge b^{8m}e^{-2}\ge b$ and
-$\log q_u\le\log X_u+1\le22m\log b$.
+$q_u>\check q_u\ge b^{8m}e^{-2}\ge b$ and
+$\log q_u\le\log\hat q_u+1\le22m\log b$.
 
 (vi) Let $y$ represent a double coset of $\mathbf G_k$. The group
 $\operatorname{Stab}(y)=\mathbf G_k(E^+)\cap y\mathcal U_uy^{-1}$ is
 finite because $\mathbf G_k$ is definite.
-Let $\theta\in\operatorname{Stab}(y)$ have prime order $p$. An
+Let $\theta\in\operatorname{Stab}(y)$ have prime order $\ell$. An
 eigenvalue of
-$\theta$ is a primitive $p$-th root of unity of degree at most $k$ over
-$E$, so $p-1\le[E(\zeta_p):\mathbb Q]\le4nk$. At a place $v$ above
-$g_0$, $\operatorname{Stab}(y)$ embeds in a conjugate of the component
+$\theta$ is a primitive $\ell$-th root of unity of degree at most $k$ over
+$E$, so $\ell-1\le[E(\zeta_\ell):\mathbb Q]\le4nk$. At a place $v$ above
+$p_0$, $\operatorname{Stab}(y)$ embeds in a conjugate of the component
 of $\mathcal U_u$ at
-$v$, which is a pro-$g_0$ group because the kernel of reduction is
-pro-$g_0$ and the unitriangular group has $g_0$-power order. Hence
-$p=g_0$, which contradicts $g_0\ge(kb)^8>4nk+1$. So every
+$v$, which is a pro-$p_0$ group because the kernel of reduction is
+pro-$p_0$ and the unitriangular group has $p_0$-power order. Hence
+$\ell=p_0$, which contradicts $p_0\ge(kb)^8>4nk+1$. So every
 $\operatorname{Stab}(y)$
 is trivial. \revp{Arbitrary values in $\mathbb V_u$ at the double coset representatives then determine a function in the definition of $n_u$}, so
 $n_u$ is $\dim\mathbb V_u$ times the number of double cosets, which is
 $\operatorname{mass}(\mathcal U_u)
 =[\mathcal U_0':\mathcal U_u]\operatorname{mass}(k)$ for the
-stabilizer $\mathcal U_0'$ of $\mathcal O_E^k$. The places above $g_0$
+stabilizer $\mathcal U_0'$ of $\mathcal O_E^k$. The places above $p_0$
 and
-$g_1$ contribute the indices $\lvert\mathrm{GL}_k(\mathbb F_{g_i})\rvert/
-\lvert\mathrm{UT}_k(\mathbb F_{g_i})\rvert$ of the upper unitriangular
-groups $\mathrm{UT}_k$, whose product is $I_\Pi$, and each
+$p_1$ contribute the indices $\lvert\mathrm{GL}_k(\mathbb F_{p_i})\rvert/
+\lvert\mathrm{UT}_k(\mathbb F_{p_i})\rvert$ of the upper unitriangular
+groups $\mathrm{UT}_k$, whose product is $\mathrm{ind}_{\rm col}$, and each
 of the $f$ places above $q_u$ contributes the number $q_u^k-1$ of
 nonzero vectors in $\mathbb F_{q_u}^k$. Weyl's dimension formula gives
 $\dim\mathbb V_u=\prod_\tau\dim(\lambda^{\rm col}_{u,\tau})$, so
-$n_u=d^*_u(q_u^k-1)^f$. Since $q_u\ge b$,
+$n_u=n^*_u(q_u^k-1)^f$. Since $q_u\ge b$,
 $(1-q_u^{-k})^f\ge\tfrac12$, and (v) gives
-$n_u\ge\tfrac12d^*_uX^{kf}=\tfrac12D^*\Gamma_0^{-2}$ and
-$n_u\le d^*_uX^{kf}(1+\tfrac1{fk})^{fk}\le eD^*\Gamma_0^{-2}$.
+$n_u\ge\tfrac12n^*_u\check q_u^{kf}=\tfrac12d^\ast\mathrm{Orb}_0^{-2}$ and
+$n_u\le n^*_u\check q_u^{kf}(1+\tfrac1{fk})^{fk}\le ed^\ast\mathrm{Orb}_0^{-2}$.
 
-(vii) By (v) and (i), $\log q_u\ge\log X_u-2\log\Gamma_0/(fk)\ge
-\log X_u-2$. The lower bound in (iv) gives \eqref{eq:acct-prime} with
-$e_6\le C_2(\log b+m^2\log b/k)+2$.
+(vii) By (v) and (i), $\log q_u\ge\log\hat q_u-2\log\mathrm{Orb}_0/(fk)\ge
+\log\hat q_u-2$. The lower bound in (iv) gives \eqref{eq:acct-prime} with
+$e_6\le \mathrm{const}_2(\log b+m^2\log b/k)+2$.
 \end{proof}}
 
 \subsection{The base lattice}
@@ -494,51 +498,51 @@ $e_6\le C_2(\log b+m^2\log b/k)+2$.
 Write
 $\lambda^{(0)}_\tau=(\lambda^{(0)}_\tau(1),\ldots,\lambda^{(0)}_\tau(k))$
 for the dominant level-zero weight of a word and
-$\vartheta_\tau=\lambda^{(0)}_\tau-\lambda^{(0)}_\tau(k)\,(1,\ldots,1)$.
-For a weight $\lambda$, write $|\lambda|=\sum_i\lambda_i$, including
+$\lambda^\flat_\tau=\lambda^{(0)}_\tau-\lambda^{(0)}_\tau(k)\,(1,\ldots,1)$.
+For a weight $\lambda$, write $|\lambda|=\sum_i\lambda(i)$, including
 its signs.
 
 \rev{Two integral forms of a Schur functor enter here. For a rank-$k$
-lattice $P$ and a weight $\lambda$ let $\mathbb V_\lambda(P)$ be the
+lattice $L$ and a weight $\lambda$ let $\mathbb V_\lambda(L)$ be the
 integral
 Weyl lattice, generated from the highest weight vector by the divided
 powers of the operators
 $\mathsf X_{i'\cdot}\,\partial/\partial\mathsf X_{i\cdot}$, and
-let $\mathbb W_\lambda(P)$ be the span of products of minors of
+let $\mathbb W_\lambda(L)$ be the span of products of minors of
 \S\ref{sec:integral-lifts} with its determinant twist, which is the
-lattice of the forms $H_j(L)$. The span of products of minors is
+lattice of the forms $\mathrm{Coef}_j(L)$. The span of products of minors is
 stable under $\mathrm{GL}_k$ over every ring by the Cauchy--Binet
 formula, hence under the divided powers, and it contains the highest
 weight vector. Hence
-$\mathbb V_\lambda(P)\subseteq\mathbb W_\lambda(P)$. The two
+$\mathbb V_\lambda(L)\subseteq\mathbb W_\lambda(L)$. The two
 lattices differ. For $\lambda=(2,0,\ldots,0)$ and a $k\times k$ matrix
 $\mathsf X$ of indeterminates, \revp{the products $\mathsf X_{i1}\mathsf X_{i'1}$ span $\mathbb W_\lambda$, and the $\mathsf X_{i1}^2$ and the $2\mathsf X_{i1}\mathsf X_{i'1}$ with $i<i'$ span $\mathbb V_\lambda$}, so $[\mathbb W_\lambda:\mathbb V_\lambda]=2^{k(k-1)/2}$.
 This corrects the identification of the two spans in
 \citep[Definition~11.1]{adriazola-grh}.}
 
 \begin{hypothesis}[\openinput]\label{hyp:height-base}
-\rev{The actual $M_u$ of \S\ref{sec:inert-gain} is the orthogonal sum
-over lattice classes $\beta$ of the invariants of the stabilizer
-$\operatorname{Stab}(\beta)$ in
+\rev{The actual $\mathfrak M_u$ of \S\ref{sec:inert-gain} is the orthogonal sum
+over lattice classes $[L]$ of the invariants of the stabilizer
+$\operatorname{Stab}(L)$ in
 $\bigotimes_{\tau\in\Phi}
-\mathbb W_{\lambda^{(0)}_\tau}(L_{\beta,\tau})$,
+\mathbb W_{\lambda^{(0)}_\tau}(L_\tau)$,
 with the Fock norms normalized at the highest weight vector, and each
 invariant lattice has slope at least the slope of
 $\bigotimes_{\tau\in\Phi}
-\mathbb W_{\lambda^{(0)}_\tau}(L_{\beta,\tau})$. The
-$L_{\beta,\tau}$ are metrized base changes of rank-$k$ hermitian
-$\mathcal O_E$-lattices $L_\beta\subseteq L_\beta^\#$ whose hermitian
-duals satisfy $[L_\beta^\#:L_\beta]=q_u^{2f}$. The
+\mathbb W_{\lambda^{(0)}_\tau}(L_\tau)$. The
+$L_\tau$ are metrized base changes of rank-$k$ hermitian
+$\mathcal O_E$-lattices $L\subseteq L^\#$ whose hermitian
+duals satisfy $[L^\#:L]=q_u^{2f}$. The
 $\lambda^{(0)}_\tau$ are
 the level-zero weights of the word $u$ in \S\ref{sec:theta-chain}.}
 \end{hypothesis}
 
 \rev{The slope condition holds when the stabilizers are trivial. If
-the classes $\beta$ are the double cosets of the level $\mathcal U_u$ of
+the classes $[L]$ are the double cosets of the level $\mathcal U_u$ of
 \S\ref{sec:heights-prime}, the argument in the proof of
 Proposition~\ref{prop:height-prime}(vi) shows that every stabilizer is
 trivial, and the slope condition holds. The manuscript does not yet
-state the level of $M_u$.}
+state the level of $\mathfrak M_u$.}
 
 \begin{proposition}\label{prop:height-base}
 Under Hypotheses~\ref{hyp:height-dimensions} and~\ref{hyp:height-base},
@@ -549,36 +553,36 @@ $e_7\ll_\varepsilon n_Ta(1+m/k)\log b$.
 \begin{proof}
 Duality negates the slope. The index contributes
 $2\log(q_u^{2f})/([E:\mathbb Q]k)$ to the slope difference, hence
-$\mu(L_{\beta,\tau})=-\log q_u/k$. The determinant character of
+$\mu(L_\tau)=-\log q_u/k$. The determinant character of
 $\mathbb S_\lambda$ in rank $k$ is
 $\det^{|\lambda|\dim(\mathbb S_\lambda)/k}$, as one sees on scalar
 matrices. \rev{Taking determinants and then tensor products
-gives, for every class $\beta$,
+gives, for every class $[L]$,
 \[
  \mu\Bigl(\bigotimes_\tau
-     \mathbb V_{\lambda^{(0)}_\tau}(L_{\beta,\tau})\Bigr)
+     \mathbb V_{\lambda^{(0)}_\tau}(L_\tau)\Bigr)
    =-\frac{\log q_u}{k}\sum_\tau|\lambda^{(0)}_\tau|
-                       +\sum_\tau\mu_{\rm std}(\vartheta_\tau).
+                       +\sum_\tau\mu_{\rm std}(\lambda^\flat_\tau).
 \]
 The lattice
-$\bigotimes_\tau\mathbb W_{\lambda^{(0)}_\tau}(L_{\beta,\tau})$
+$\bigotimes_\tau\mathbb W_{\lambda^{(0)}_\tau}(L_\tau)$
 contains
 this lattice in the same space with the same metric, so its slope is
 at least as large. By Hypothesis~\ref{hyp:height-base} each summand of
-$M_u$ has slope at least that, and the slope of an orthogonal sum is a
+$\mathfrak M_u$ has slope at least that, and the slope of an orthogonal sum is a
 weighted mean of the slopes of its summands. Hence
 \[
- \mu(M_u)\ge-\frac{\log q_u}{k}\sum_\tau|\lambda^{(0)}_\tau|
-                       +\sum_\tau\mu_{\rm std}(\vartheta_\tau).
+ \mu(\mathfrak M_u)\ge-\frac{\log q_u}{k}\sum_\tau|\lambda^{(0)}_\tau|
+                       +\sum_\tau\mu_{\rm std}(\lambda^\flat_\tau).
 \]}
-Here $\mu_{\rm std}(\vartheta)$ is the slope of the Weyl module of
+Here $\mu_{\rm std}(\lambda^\flat)$ is the slope of the Weyl module of
 weight
-$\vartheta$ on the standard rank-$k$ lattice with its normalized Fock
+$\lambda^\flat$ on the standard rank-$k$ lattice with its normalized Fock
 norm.
 Its lower bound is
 \[
- \mu_{\rm std}(\vartheta)\ge
-       -|\vartheta|\log k-\tfrac12k(k-1)\log(\vartheta_1+k)
+ \mu_{\rm std}(\lambda^\flat)\ge
+       -|\lambda^\flat|\log k-\tfrac12k(k-1)\log(\lambda^\flat(1)+k)
 \]
 by the hook determinant and the integral Gram bound
 \citep[Lemma~15.29 and Proposition~15.30]{adriazola-grh}.
@@ -587,7 +591,7 @@ At a top, the first entry is $a_t$ and the last is $-b_t$. All other
 entries there and all entries elsewhere are $O(b')$, since the common
 bound in \S\ref{sec:theta-chain} is at most the first node at any top,
 which is $O(b')$. Thus both $\sum_\tau(|\lambda^{(0)}_\tau|)_+$ and
-$\sum_\tau|\vartheta_\tau|$ are $O(n_Ta+fkb')=O(n_Ta)$, since
+$\sum_\tau|\lambda^\flat_\tau|$ are $O(n_Ta+fkb')=O(n_Ta)$, since
 $b'=a/Z$ and $Z$ dominates every fixed power of $x$. Likewise
 $fk^2\log(a+k)\ll n_Ta\log b$. Insert these estimates and
 $\log q_u\ll_\varepsilon m\log b$ in the determinant formula.
@@ -604,4 +608,4 @@ estimates give
  e_4+A e_6+e_7\ll_\varepsilon\mathcal B\log b
 \]
 under Hypotheses~\ref{hyp:height-norms}, \ref{hyp:height-dimensions}
-and~\ref{hyp:height-base}. \revp{It remains to estimate the finite correction $E_u$ in \eqref{eq:acct-local} for the same words.}
+and~\ref{hyp:height-base}. \revp{It remains to estimate the finite correction $\mathrm{fin}_u$ in \eqref{eq:acct-local} for the same words.}

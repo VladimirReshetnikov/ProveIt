@@ -1,15 +1,15 @@
 \section{From the prime remainder to all Dirichlet zeros}
 \label{sec:all-characters}
 
-Fix a positive modulus $q_\chi$ and a character $\chi$ modulo $q_\chi$. The arithmetic estimate is available for moduli divisible by $18480$. To use it, put
+Fix a positive modulus $Q_\chi$ and a character $\chi$ modulo $Q_\chi$. The arithmetic estimate is available for moduli divisible by $18480$. To use it, put
 \[
- Q=18480q_\chi,\qquad\text{so that}\qquad Q/2-1=9240q_\chi-1.
+ Q=18480Q_\chi,\qquad\text{so that}\qquad Q/2-1=9240Q_\chi-1.
 \]
 The class of $Q/2-1$ is invertible modulo $Q$. Indeed a common divisor of $Q/2-1$ and $Q=2(Q/2-1)+2$ divides $2$, and $Q/2-1$ is odd. Also $Q/2-1\equiv7\pmod8$. For every prime $d\equiv Q/2-1\pmod Q$, the arithmetic result supplies, for each $\varepsilon>0$,
 \begin{equation}\label{eq:dir-upper}
  R_{d,Q}(x)\le x^{-1/2+\varepsilon}\qquad(x\text{ sufficiently large}).
 \end{equation}
-As before $\chi_d=(\cdot/d)$, and $r_d$ denotes the residues in \eqref{eq:residues} of the transform $\mathcal F_{d,Q}$, the case $Q'=Q$ of \eqref{eq:transform}. The threshold may depend on $Q,d,\varepsilon$. This freedom is important. We will specify a putative zero, then select one $d$, and only then let $x$ tend to infinity.
+As before $\chi_d=(\cdot/d)$, and $\mathrm{res}_d$ denotes the residues in \eqref{eq:residues} of the transform $\widehat R_{d,Q}$, the case $Q'=Q$ of \eqref{eq:transform}. The threshold may depend on $Q,d,\varepsilon$. This freedom is important. We will specify a putative zero, then select one $d$, and only then let $x$ tend to infinity.
 
 \subsection{Selecting a twist that leaves the zero visible}
 
@@ -19,22 +19,22 @@ Let $\rho$ be a candidate zero of an untwisted character at level $Q$, with $1/2
 \]
 A choice that removes cancellation only at $\rho$ would leave open the signs of residues on the real axis. The bounded-height condition handles both requirements, even when $\operatorname{Im}\rho=0$.
 
-Write $\beta=1/2+9\lambda$. The selection rests on two estimates for the same nonnegative integral. For a primitive nonprincipal character $\omega$ of conductor $D$, choose $l\in\{0,1\}$ by $\omega(-1)=(-1)^l$. For a coefficient sequence $\alpha$ put
+Write $\beta=1/2+9\lambda$. The selection rests on two estimates for the same nonnegative integral. For a primitive nonprincipal character $\chi'$ of conductor $Q_{\chi'}$, choose $l\in\{0,1\}$ by $\chi'(-1)=(-1)^l$. For a coefficient sequence $\alpha$ put
 \[
  \theta_\alpha(u)=\sqrt u\sum_{n\ge1}\alpha(n)\,(nu)^l e^{-\pi(nu)^2},\qquad
- I(\omega,y)=\int_{1/y}^{\infty}(|\theta_\omega(u)|+|\theta_{\mu\omega}(u)|)\frac{du}{u},
+ I(\chi',y)=\int_{1/y}^{\infty}(|\theta_{\chi'}(u)|+|\theta_{\mu\chi'}(u)|)\frac{du}{u},
 \]
-where $\mu$ is the M\"obius function and $y^2\ge D$. Let $\mathfrak g_l(s)$ be the Mellin transform of $u^le^{-\pi u^2}$. Integration term by term shows that the Mellin transform of $\theta_\omega$ at $s-1/2$ is $\mathfrak g_l(s)L(s,\omega)$. The corresponding transform for $\mu\omega$ equals $\mathfrak g_l(s)/L(s,\omega)$ in its half-plane of absolute convergence. Write $\mathfrak M_y(s)$ for this second integral restricted to $u\ge1/y$.
+where $\mu$ is the M\"obius function and $y^2\ge Q_{\chi'}$. Let $\mathfrak g_l(s)$ be the Mellin transform of $u^le^{-\pi u^2}$. Integration term by term shows that the Mellin transform of $\theta_{\chi'}$ at $s-1/2$ is $\mathfrak g_l(s)L(s,\chi')$. The corresponding transform for $\mu\chi'$ equals $\mathfrak g_l(s)/L(s,\chi')$ in its half-plane of absolute convergence. Write $\mathfrak M_y(s)$ for this second integral restricted to $u\ge1/y$.
 
 \paragraph{What a zero costs.}
-On $\operatorname{Re}s=1/2$, theta inversion folds the absolute integral for $\omega$ at $u=D^{-1/2}$. Since $1/y\le D^{-1/2}$, this gives $|\mathfrak g_l L|\le2I$ there, and directly $|\mathfrak M_y|\le I$. On $\operatorname{Re}s=2$, the omitted interval $0<u<1/y$ in $\mathfrak M_y$ contributes $O(1/y)$, uniformly in height, to $\mathfrak g_l L\mathfrak M_y-\mathfrak g_l^2$. If $I\le y^{2\lambda}$, the respective boundary bounds for this holomorphic expression are $O(y^{4\lambda})$ and $O(y^{-1})$. At a point of real part at least $1/2+9\lambda$ and at most $1$, the right-hand boundary receives weight at least $6\lambda$ in the three-lines bound. The resulting exponent is at most $4\lambda-6\lambda=-2\lambda$. At a zero, however, the expression equals $-\mathfrak g_l(s)^2$. The three-lines theorem applies because the expression is bounded on the closed strip $1/2\le\operatorname{Re}s\le2$. There are no zeros with $\operatorname{Re}s>1$, so only the compact rectangle $1/2+9\lambda\le\operatorname{Re}s\le1$, $|\operatorname{Im}s|\le|\operatorname{Im}\rho|$ has to be considered. On it $|\mathfrak g_l|$ has a strictly positive minimum, since
+On $\operatorname{Re}s=1/2$, theta inversion folds the absolute integral for $\chi'$ at $u=Q_{\chi'}^{-1/2}$. Since $1/y\le Q_{\chi'}^{-1/2}$, this gives $|\mathfrak g_l L|\le2I$ there, and directly $|\mathfrak M_y|\le I$. On $\operatorname{Re}s=2$, the omitted interval $0<u<1/y$ in $\mathfrak M_y$ contributes $O(1/y)$, uniformly in height, to $\mathfrak g_l L\mathfrak M_y-\mathfrak g_l^2$. If $I\le y^{2\lambda}$, the respective boundary bounds for this holomorphic expression are $O(y^{4\lambda})$ and $O(y^{-1})$. At a point of real part at least $1/2+9\lambda$ and at most $1$, the right-hand boundary receives weight at least $6\lambda$ in the three-lines bound. The resulting exponent is at most $4\lambda-6\lambda=-2\lambda$. At a zero, however, the expression equals $-\mathfrak g_l(s)^2$. The three-lines theorem applies because the expression is bounded on the closed strip $1/2\le\operatorname{Re}s\le2$. There are no zeros with $\operatorname{Re}s>1$, so only the compact rectangle $1/2+9\lambda\le\operatorname{Re}s\le1$, $|\operatorname{Im}s|\le|\operatorname{Im}\rho|$ has to be considered. On it $|\mathfrak g_l|$ has a strictly positive minimum, since
 \[
  \mathfrak g_l(s)=\tfrac12\pi^{-(s+l)/2}\Gamma\bigl((s+l)/2\bigr).
 \]
-For all sufficiently large $y$ it follows that a zero in the box forces $I(\omega,y)>y^{2\lambda}$. How large $y$ must be depends on $\lambda$, $|\operatorname{Im}\rho|$ and $l$ only, and not on the character $\omega$ or its conductor. The count over $d$ below relies on this uniformity.
+For all sufficiently large $y$ it follows that a zero in the box forces $I(\chi',y)>y^{2\lambda}$. How large $y$ must be depends on $\lambda$, $|\operatorname{Im}\rho|$ and $l$ only, and not on the character $\chi'$ or its conductor. The count over $d$ below relies on this uniformity.
 
 \paragraph{How many twists can pay this cost.}
-Fix a primitive character $\psi$ of conductor $Q_\psi\mid Q$. For our primes $d$, the twist $\omega=\psi\chi_d$ is primitive of conductor $Q_\psi d$ and has the parity opposite to $\psi$. Writing $n^\circ$ for the odd part of $n$, quadratic reciprocity gives $(n/d)=(-d/n^\circ)$. This is where the congruence $d\equiv7\pmod8$, a consequence of $d\equiv Q/2-1\pmod Q$, is used: it gives $(2/d)=1$ and $d\equiv3\pmod4$. The same congruence gives the opposite parity just mentioned. The right side is a Jacobi symbol, so the prime sum of the nonnegative integrals can be majorized by summing over all integers $v\le y^2$, using the coefficients $\psi_v(n)=\psi(n)(-v/n^\circ)$.
+Fix a primitive character $\psi$ of conductor $Q_\psi\mid Q$. For our primes $d$, the twist $\chi'=\psi\chi_d$ is primitive of conductor $Q_\psi d$ and has the parity opposite to $\psi$. Writing $n^\circ$ for the odd part of $n$, quadratic reciprocity gives $(n/d)=(-d/n^\circ)$. This is where the congruence $d\equiv7\pmod8$, a consequence of $d\equiv Q/2-1\pmod Q$, is used: it gives $(2/d)=1$ and $d\equiv3\pmod4$. The same congruence gives the opposite parity just mentioned. The right side is a Jacobi symbol, so the prime sum of the nonnegative integrals can be majorized by summing over all integers $v\le y^2$, using the coefficients $\psi_v(n)=\psi(n)(-v/n^\circ)$.
 
 To see why this works, expand $\sum_{v\le y^2}|\theta_{\psi_v}(u)|^2$. For a pair $n,m$ the sum over $v$ involves the Jacobi character with denominator $(nm)^\circ$. If this denominator is a square, the two odd parts share their squarefree part. Writing $n^\circ=zk^2$, $m^\circ=zk'^2$ with $z$ squarefree then shows that the sum of $(nm)^{-1/2-\lambda}$ over these terms converges; the powers of two in $n$ and $m$ contribute only a convergent geometric factor. If the denominator is a nonsquare, P\'olya--Vinogradov bounds the inner sum by $O_\lambda((nm)^{1/2+\lambda/2})$. Bounding each factor $(nu)^le^{-\pi(nu)^2}$ by $O_\lambda((nu)^{-1/2-\lambda})$ in the first group and by $O_\lambda((nu)^{-3/2-\lambda})$ in the second, one obtains
 \[
@@ -48,19 +48,19 @@ For an imprimitive character, passage to the inducing character removes finitely
 
 \subsection{The sign argument and the original character}\label{sec:landau}
 
-With this $d$, formula~\eqref{eq:residues} has numerator $\nu(s)=\sum_{\psi\bmod Q}\operatorname{ord}_sE_\psi$ throughout the box away from $1$. In particular $\nu(\rho)>0$. On $\beta<s<1$ real, $s(1-s)>0$, thus $r_d(s)\ge0$. At $1$ the residue is zero, and on $s>1$ the Euler products have no zeros. Equation~\eqref{eq:dir-upper} with $\varepsilon=\beta-1/2$ gives the eventual upper bound $R_{d,Q}(e^v)\le e^{(\beta-1)v}$. Take $C_1>0$ large enough that
+With this $d$, formula~\eqref{eq:residues} has numerator $\nu(s)=\sum_{\psi\bmod Q}\operatorname{ord}_sL^\natural_\psi$ throughout the box away from $1$. In particular $\nu(\rho)>0$. On $\beta<s<1$ real, $s(1-s)>0$, thus $\mathrm{res}_d(s)\ge0$. At $1$ the residue is zero, and on $s>1$ the Euler products have no zeros. Equation~\eqref{eq:dir-upper} with $\varepsilon=\beta-1/2$ gives the eventual upper bound $R_{d,Q}(e^v)\le e^{(\beta-1)v}$. Take $\mathrm{const}_\beta>0$ large enough that
 \[
- C_1 e^{\beta v}-e^vR_{d,Q}(e^v)\ge0\qquad(v\ge0).
+ \mathrm{const}_\beta e^{\beta v}-e^vR_{d,Q}(e^v)\ge0\qquad(v\ge0).
 \]
-The Laplace transform of this positive density continues as $C_1/(s-\beta)-\mathcal F_{d,Q}(s)$. If its abscissa of convergence exceeded $\beta$, Landau's theorem for a positive measure would force a real singularity there. Continuation allows at most a simple pole, whose residue must be positive by approach from the right along the real axis. But the residue at a real point $s>\beta$ is $-r_d(s)\le0$. Thus the transform converges and is holomorphic on $\operatorname{Re}s>\beta$. It follows that $r_d(\rho)=0$, contradicting $\nu(\rho)>0$. For a real candidate the same proof applies with a box of height zero. For a nonreal candidate the positivity test is still made on the real axis, while holomorphy rules out the specified complex pole.
+The Laplace transform of this positive density continues as $\mathrm{const}_\beta/(s-\beta)-\widehat R_{d,Q}(s)$. If its abscissa of convergence exceeded $\beta$, Landau's theorem for a positive measure would force a real singularity there. Continuation allows at most a simple pole, whose residue must be positive by approach from the right along the real axis. But the residue at a real point $s>\beta$ is $-\mathrm{res}_d(s)\le0$. Thus the transform converges and is holomorphic on $\operatorname{Re}s>\beta$. It follows that $\mathrm{res}_d(\rho)=0$, contradicting $\nu(\rho)>0$. For a real candidate the same proof applies with a box of height zero. For a nonreal candidate the positivity test is still made on the real axis, while holomorphy rules out the specified complex pole.
 
 For completeness, Landau's singularity assertion follows directly from positivity. If the transform extended holomorphically through a finite real abscissa, choose a nearby real $z$ to the right of the abscissa whose Taylor disk crosses it. For real $s<z$ in that disk expand $e^{(z-s)v}$. After multiplication by $e^{-zv}$ each term is nonnegative. Their integrals are the Taylor terms, by differentiation in the original half-plane. Monotone convergence identifies the sum with the Laplace integral at $s$. Taking $s$ to the left of the abscissa gives convergence strictly to the left of the abscissa, a contradiction. This proof explains why a pointwise upper bound can eliminate a pole with nonzero imaginary part: subtraction from an exponential produces a positive measure, whose first obstruction to convergence must be real.
 \sources{\src{src/Lib/Analytic/Landau.lean}{the positive-measure argument}.}
 
-We now return to the original $\chi\bmod q_\chi$. Inflate to $\tilde\chi\bmod Q$. At $s\ne1$ one has
+We now return to the original $\chi\bmod Q_\chi$. Inflate to $\tilde\chi\bmod Q$. At $s\ne1$ one has
 \[
  L(s,\tilde\chi)=L(s,\chi)
- \prod_{\substack{p\mid Q\\p\nmid q_\chi}}(1-\chi(p)p^{-s}).
+ \prod_{\substack{p\mid Q\\p\nmid Q_\chi}}(1-\chi(p)p^{-s}).
 \]
 Nonvanishing of the left side forces nonvanishing of $L(s,\chi)$. Classical nonvanishing handles $\operatorname{Re}s\ge1$, allowing the pole of the principal character at $s=1$ as the sole exception in the half-plane statement. We have therefore proved the half-plane conclusion at every positive modulus, uniformly in the sense of a universal quantifier over characters. The proof requires no common effective threshold for all of them. The \srcline{New/Reduction/Zeros/Criterion}{37}{one-sided criterion} and its \srcline{New/Reduction/OneSidedBound}{230}{application at the enlarged modulus} give the half-plane theorem.
 

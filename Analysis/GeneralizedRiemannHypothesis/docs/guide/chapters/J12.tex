@@ -8,32 +8,32 @@ paid for using $D_B$ at the source.
 
 \subsection{Primes of small order}
 
-For an unramified prime $p$ inert in $K$, write
-$\sigma_p=(1,i_p,h_p)$. Its contribution to $\mathfrak S$ is
-$2\mathfrak S_p\log p$, where
+For an unramified prime $p$ inert in $K$, write its Frobenius as
+$\mathrm{Frob}_p=(1,i_p,h_p)$. Its contribution to $\mathfrak S$ is
+$2\mathfrak s_p\log p$, where
 \[
- \mathfrak S_p=\sum_{j,t}\sum_{\substack{l\ge1\\l\ {\rm odd}}}
- \bigl(a_t p^{-l}-w_j(0,1+i_p,t+lh_p)\bigr)_+ .
+ \mathfrak s_p=\sum_{j,t}\sum_{\substack{l\ge1\\l\ {\rm odd}}}
+ \bigl(a_t p^{-l}-\kappa_j(0,1+i_p,t+lh_p)\bigr)_+ .
 \]
 By \eqref{eq:field-frobenius} and \S\ref{sec:weights}, $2$ and $q$
 contribute zero. At $d$ exactly half the Frobenius coset lies outside
 $\Phi$. Thus, writing $\mathfrak S^{(d)}$ for its contribution and $A=\sum_ta_t$,
 \begin{equation}\label{eq:loss-prime-sum}
- \mathfrak S=\mathfrak S^{(d)}+2\sum_p\mathfrak S_p\log p,\qquad
+ \mathfrak S=\mathfrak S^{(d)}+2\sum_p\mathfrak s_p\log p,\qquad
  0\le\mathfrak S^{(d)}\le mA\,\frac{\log d}{d-1}.
 \end{equation}
 In this prime sum $p$ runs over the unramified inert primes. For the $d$
 of Proposition~\ref{prop:field-window}, $x\log d/(d-1)$ tends to zero
 faster than any fixed negative power of $x$, uniformly on a fixed power window.
 Let $Z=\exp(x^{\varepsilon/3})$ as in \S\ref{sec:weights}.
-By the choice of $a_t$ and $b_1$ in \S\ref{sec:theta-chain} and by \eqref{eq:chain-nodes}, $\min w_j\ge b/(nZ)$ and $\max a_t\le2xb$.
-Hence $\mathfrak S_p=0$ for $p>2xnZ$.
+By the choice of $a_t$ and $b_1$ in \S\ref{sec:theta-chain} and by \eqref{eq:chain-nodes}, $\min \kappa_j\ge b/(nZ)$ and $\max a_t\le2xb$.
+Hence $\mathfrak s_p=0$ for $p>2xnZ$.
 
 \begin{proposition}\label{prop:loss-short}
 Uniformly in the chosen shift and weights,
 \[
  2\sum_{\operatorname{ord}_{\mathcal H}(h_p)\le x^{1+7\varepsilon}}
-       \mathfrak S_p\log p\ll_\varepsilon mn_T b\,x^{-\varepsilon/3}.
+       \mathfrak s_p\log p\ll_\varepsilon mn_T b\,x^{-\varepsilon/3}.
 \]
 \end{proposition}
 
@@ -49,95 +49,95 @@ congruent to $\pm1$ modulo $4n/2^\nu$ between $2$ and $2xnZ$ gives
  \sum_{\substack{p\le 2xnZ\\p\equiv\pm1\bmod 4n/2^\nu}}\frac{\log p}{p}
  \ll\frac{2^\nu\log^2(4xnZ)}{4n}\ll_\varepsilon x^{-1-\varepsilon/3}.
 \]
-Now $\mathfrak S_p\le mA\,p/(p^2-1)$ and $A\le2n_Txb$.
+Now $\mathfrak s_p\le mA\,p/(p^2-1)$ and $A\le2n_Txb$.
 \end{proof}
 
 \subsection{The gain at a remaining prime}
 
 Suppose $\operatorname{ord}_{\mathcal H}(h_p)>x^{1+7\varepsilon}$.
 Every $v\mid p$ of $E^+$ splits in $E$. Indeed complex conjugation
-$\mathsf c=(1,1,0)$ could be a power of $\sigma_p$ only at an odd exponent $l$
+$\mathsf c=(1,1,0)$ could be a power of $\mathrm{Frob}_p$ only at an odd exponent $l$
 with $lh_p=0$. At a top $\tau_s=(0,0,t)$ and odd $l$, the orbit
 convention of \S\ref{sec:inert-divisibility} gives
-$\tau_{s+l}=\tau_s+l\sigma_p+\mathsf c=(0,1+i_p,t+lh_p)$.
+$\tau_{s+l}=\tau_s+l\,\mathrm{Frob}_p+\mathsf c=(0,1+i_p,t+lh_p)$.
 Write $\mathcal T_v$ and $\mathcal T_{v,{\rm ev}}$ for the tops and the
-even tops on the orbit $v$, and $\Delta_{vj}$ for the digit error
-$\Delta_v$ of \S\ref{sec:inert-divisibility} at lift $j$.
+even tops on the orbit $v$, and $\mathrm{derr}_{vj}$ for the digit error
+$\mathrm{derr}_v$ of \S\ref{sec:inert-divisibility} at lift $j$.
 For a fixed $v,j$ write $a_s=a_t$ at that top and put
 \[
- \mathfrak s_{sl}=(a_sp^{-l}-w_j(\tau_{s+l}))_+,\qquad
- \mathfrak S_{vj}=\sum_{s\in\mathcal T_v}\sum_{l\ {\rm odd}}\mathfrak s_{sl}.
+ \mathfrak s_{sl}=(a_sp^{-l}-\kappa_j(\tau_{s+l}))_+,\qquad
+ \mathfrak s_{vj}=\sum_{s\in\mathcal T_v}\sum_{l\ {\rm odd}}\mathfrak s_{sl}.
 \]
 All sums over $l$ use positive integers. Then
-$\mathfrak S_p=\sum_{v,j}\mathfrak S_{vj}$.
+$\mathfrak s_p=\sum_{v,j}\mathfrak s_{vj}$.
 The excluded displacements $\mathrm{Ex}_s$ of \S\ref{sec:inert-divisibility}
 and the even tops give the two quantities
 \[
- X_{vj}=\sum_{s\in\mathcal T_v}\sum_{l\in \mathrm{Ex}_s}\mathfrak s_{sl},\qquad
- \psi_{vj}=\sum_{s\in\mathcal T_{v,{\rm ev}}}\sum_{l\ {\rm odd}}
-                    \min(a_sp^{-l},w_j(\tau_{s+l})).
+ \mathfrak s^{\rm Ex}_{vj}=\sum_{s\in\mathcal T_v}\sum_{l\in \mathrm{Ex}_s}\mathfrak s_{sl},\qquad
+ \mathrm{cap}_{vj}=\sum_{s\in\mathcal T_{v,{\rm ev}}}\sum_{l\ {\rm odd}}
+                    \min(a_sp^{-l},\kappa_j(\tau_{s+l})).
 \]
-Let $l_p$ count the odd $l$ with $p^l\le 2xnZ$, and put
-$\operatorname{err}_{vj}=\Delta_{vj}+C_0|\mathcal T_v|(\omega_p+l_p)$, with $C_0$
+Let $n_p$ count the odd $l$ with $p^l\le 2xnZ$, and put
+$\operatorname{err}_{vj}=\mathrm{derr}_{vj}+\mathrm{const}_0|\mathcal T_v|(\omega_p+n_p)$, with the constant $\mathrm{const}_0$
 from \S\ref{sec:theta-chain} and $\omega_p=p/(p^2-1)$.
 
 \begin{lemma}\label{lem:loss-orbit}
 For the two exponents of \S\ref{sec:inert-divisibility},
 \[
- \mathfrak S_{vj}\le g_{A,vj}+\operatorname{err}_{vj}+X_{vj},\qquad
- \mathfrak S_{vj}\le g_{B,vj}+\operatorname{err}_{vj}-\psi_{vj}.
+ \mathfrak s_{vj}\le \mathrm{gain}^{\rm I}_{vj}+\operatorname{err}_{vj}+\mathfrak s^{\rm Ex}_{vj},\qquad
+ \mathfrak s_{vj}\le \mathrm{gain}^{\rm II}_{vj}+\operatorname{err}_{vj}-\mathrm{cap}_{vj}.
 \]
 \end{lemma}
 
 \begin{proof}
-The column counts give $a_s-\alpha_s\le C_0$ and
-$\mathrm{col}_{s+l}-w_j(\tau_{s+l})\le C_0$. For $\mathfrak s_{sl}>0$,
+The column counts give $a_s-\alpha_s\le \mathrm{const}_0$ and
+$\mathrm{col}_{s+l}-\kappa_j(\tau_{s+l})\le \mathrm{const}_0$. For $\mathfrak s_{sl}>0$,
 \[
- \mathfrak s_{sl}\le(\alpha_s p^{-l}-\mathrm{col}_{s+l})_++C_0(p^{-l}+1).
+ \mathfrak s_{sl}\le(\alpha_s p^{-l}-\mathrm{col}_{s+l})_++\mathrm{const}_0(p^{-l}+1).
 \]
-There are at most $l_p$ such $l$ per top, and $\sum_{l\ {\rm odd}}p^{-l}
-=\omega_p$. Omitting $\mathrm{Ex}_s$ and restoring $X_{vj}$ gives the first
+There are at most $n_p$ such $l$ per top, and $\sum_{l\ {\rm odd}}p^{-l}
+=\omega_p$. Omitting $\mathrm{Ex}_s$ and restoring $\mathfrak s^{\rm Ex}_{vj}$ gives the first
 bound by \eqref{eq:inert-base-gain}. For the second, use this comparison
 at the odd tops. At each even top sum the identity
-$\mathfrak s_{sl}=a_sp^{-l}-\min(a_sp^{-l},w_j(\tau_{s+l}))$.
+$\mathfrak s_{sl}=a_sp^{-l}-\min(a_sp^{-l},\kappa_j(\tau_{s+l}))$.
 Equation~\eqref{eq:inert-parity-gain} gives the result.
 \end{proof}
 
 If $i_p=0$, every odd displacement from a top lands at $(0,1,h)$,
-so $X_{vj}=0$. For $p\ge Z$ it also vanishes, since an excluded
+so $\mathfrak s^{\rm Ex}_{vj}=0$. For $p\ge Z$ it also vanishes, since an excluded
 displacement lands at a top, whose node in \eqref{eq:chain-nodes}
 exceeds $\max_t a_t/Z$.
 
 Let $\mathcal I$ be the finite set of inert primes at which
 the family uses a chain gain. At $p\in\mathcal I$ choose the orbit
 set $B$ of \S\ref{sec:chain-divisibility} for each word $u$ and
-coefficient place $w\mid p$. Write $G_{uw}$ for its exponent $G_B$ and
-$g_p=\min_{u,w\mid p}G_{uw}$. Let $\varkappa_p\ge0$ be the common integer
-depth used in the source lattice below. Set $g_p=\varkappa_p=0$ off
+coefficient place $w\mid p$. Write $\mathrm{gain}_{uw}$ for its exponent $\mathrm{gain}_B$ and
+$\mathrm{gain}_p=\min_{u,w\mid p}\mathrm{gain}_{uw}$. Let $\varkappa_p\ge0$ be the common integer
+depth used in the source lattice below. Set $\mathrm{gain}_p=\varkappa_p=0$ off
 $\mathcal I$ and define
 \begin{equation}\label{eq:loss-net-gain}
-             \Gamma=2\sum_p(g_p-\varkappa_p)\log p .
+             \Gamma=2\sum_p(\mathrm{gain}_p-\varkappa_p)\log p .
 \end{equation}
 At a retained prime of large order as above put
 \[
- \beta_{uw}=\sum_j \mathrm{stab}_j+\sum_{v,j}\operatorname{err}_{vj}
-       +\sum_{j,v\notin B}X_{vj}
-       +\sum_{j,v\in B}\min\{X_{vj},\,\delta_{vj}-\psi_{vj}\}.
+ \mathrm{loss}_{uw}=\sum_j \mathrm{stab}_j+\sum_{v,j}\operatorname{err}_{vj}
+       +\sum_{j,v\notin B}\mathfrak s^{\rm Ex}_{vj}
+       +\sum_{j,v\in B}\min\{\mathfrak s^{\rm Ex}_{vj},\,\mathrm{val}_{vj}-\mathrm{cap}_{vj}\}.
 \]
-Here $\mathrm{stab}_j$ and $\delta_{vj}$ belong to this word and place.
-Lemma~\ref{lem:loss-orbit} gives $\mathfrak S_p-G_{uw}\le\beta_{uw}$. Indeed
-each $v\in B$ contributes $\max(g_{A,vj},g_{B,vj}-\delta_{vj})$ to
-$G_{uw}$, and each stabilizer costs $\mathrm{stab}_j$ once per lift.
+Here $\mathrm{stab}_j$ and $\mathrm{val}_{vj}$ belong to this word and place.
+Lemma~\ref{lem:loss-orbit} gives $\mathfrak s_p-\mathrm{gain}_{uw}\le\mathrm{loss}_{uw}$. Indeed
+each $v\in B$ contributes $\max(\mathrm{gain}^{\rm I}_{vj},\mathrm{gain}^{\rm II}_{vj}-\mathrm{val}_{vj})$ to
+$\mathrm{gain}_{uw}$, and each stabilizer costs $\mathrm{stab}_j$ once per lift.
 
-Put $\beta_p=\max_{u,w\mid p}\beta_{uw}$ at these primes and
-$\beta_p=\mathfrak S_p-g_p$ at all others. Then \eqref{eq:loss-prime-sum} gives
+Put $\mathrm{loss}_p=\max_{u,w\mid p}\mathrm{loss}_{uw}$ at these primes and
+$\mathrm{loss}_p=\mathfrak s_p-\mathrm{gain}_p$ at all others. Then \eqref{eq:loss-prime-sum} gives
 \begin{equation}\label{eq:loss-first-error}
  \mathfrak S\le\Gamma+e_1,\qquad
- e_1=\mathfrak S^{(d)}+2\sum_p(\varkappa_p+\beta_p)_+\log p .
+ e_1=\mathfrak S^{(d)}+2\sum_p(\varkappa_p+\mathrm{loss}_p)_+\log p .
 \end{equation}
-At a prime of small order $\beta_p=\mathfrak S_p-g_p$, so its term is at most
-$\mathfrak S_p+(\varkappa_p-g_p)_+$. Proposition~\ref{prop:loss-short} bounds the sum
-of the $\mathfrak S_p$. The term $(\varkappa_p-g_p)_+$ vanishes off $\mathcal I$. At
+At a prime of small order $\mathrm{loss}_p=\mathfrak s_p-\mathrm{gain}_p$, so its term is at most
+$\mathfrak s_p+(\varkappa_p-\mathrm{gain}_p)_+$. Proposition~\ref{prop:loss-short} bounds the sum
+of the $\mathfrak s_p$. The term $(\varkappa_p-\mathrm{gain}_p)_+$ vanishes off $\mathcal I$. At
 $p\in\mathcal I$ it is determined by the gain and the depth of the
 chosen lattices, and it stays in $e_1$.
 
@@ -145,107 +145,108 @@ chosen lattices, and it stays in $e_1$.
 
 Fix $p\in\mathcal I$, $u$ and $w\mid p$. Let $\mathcal O_w$ be the
 coefficient valuation ring, $\pi_w$ a uniformizer and $\mathrm{ram}_w$ its
-ramification index. Let $M_{u,w}\subseteq I_0$ be the base
-lattice and suppose the $y_v$ preserve $M_{u,w}$. For $v\in B$ take
-integers $S'_v\ge S_v$ with the thresholds $S_v$ of
-\S\ref{sec:chain-divisibility}. Set $S'_*=\max_{v\in B}S'_v$, zero
-for $B=\varnothing$, and put
+ramification index. Let $\mathfrak M_{u,w}\subseteq \mathrm{Int}_0$ be the base
+lattice in the lattice $\mathrm{Int}_0$ of integral forms of level zero, and suppose the Hecke operators $\mathrm{Hk}_v$ preserve $\mathfrak M_{u,w}$. For $v\in B$ take
+integers $\mathrm{thr}'_v\ge \mathrm{thr}_v$ with the thresholds $\mathrm{thr}_v$ of
+\S\ref{sec:chain-divisibility}. Set $\mathrm{thr}'_*=\max_{v\in B}\mathrm{thr}'_v$, zero
+for $B=\varnothing$, and define the Hecke image
 \[
- P(M_{u,w})=\sum_{B_\circ\subseteq B} y_{B_\circ}^m
-         \bigl(p^{\sum_{v\in B\setminus B_\circ}S'_v}M_{u,w}\bigr).
+ \mathrm{HkIm}(\mathfrak M_{u,w})=\sum_{B_\circ\subseteq B} \mathrm{Hk}_{B_\circ}^m
+         \bigl(p^{\sum_{v\in B\setminus B_\circ}\mathrm{thr}'_v}\mathfrak M_{u,w}\bigr).
 \]
-Then $P(M_{u,w})\subseteq M_{u,w}\cap D_B$ and
-$p^{\sum_v S'_v}M_{u,w}\subseteq P(M_{u,w})$.
+Then $\mathrm{HkIm}(\mathfrak M_{u,w})\subseteq \mathfrak M_{u,w}\cap D_B$ and
+$p^{\sum_v \mathrm{thr}'_v}\mathfrak M_{u,w}\subseteq \mathrm{HkIm}(\mathfrak M_{u,w})$.
 Let $V^{\rm ram}$ be the subspace of the prescribed type at $q_u$.
-Put $L_{u,w}=M_{u,w}\cap V^{\rm ram}$ and
-$\Lambda_{uw}=P(M_{u,w})\cap p^{\varkappa_p}L_{u,w}$.
-Write $d^M_u=\operatorname{rk}M_{u,w}$, $d_u=\operatorname{rk}L_{u,w}$.
+Put $L_{u,w}=\mathfrak M_{u,w}\cap V^{\rm ram}$ and
+$\Lambda_{uw}=\mathrm{HkIm}(\mathfrak M_{u,w})\cap p^{\varkappa_p}L_{u,w}$.
+Write $d^{\mathfrak M}_u=\operatorname{rk}\mathfrak M_{u,w}$, $d_u=\operatorname{rk}L_{u,w}$.
 
 \begin{hypothesis}[\openinput]\label{hyp:loss-hecke-layers}
-For the prescribed $M_{u,w},y_v$ and the shares $0\le\kappa_v\le1$ used
-in the loss estimate, there are sets $\mathcal C_i$ for $0\le i<|B|$ with
-\[
- p^{\varkappa_p+iS'_*}M_{u,w}\subseteq P(M_{u,w})+\operatorname{span}_{\mathcal O_w}\mathcal C_i,
- \qquad |\mathcal C_i|\le d^M_u m^{i+1}\sum_{B'\subseteq B,\ |B'|=i+1}\ \prod_{v\in B'}\kappa_v,\qquad \mathcal C_i\subset M_{u,w} .
-\]
-The powers $S'_v$
+For the prescribed $\mathfrak M_{u,w},\mathrm{Hk}_v$ and the shares $0\le\mathrm{share}_v\le1$ used
+in the loss estimate, there are sets $\mathrm{Gen}_i$ for $0\le i<|B|$ with
+\begin{gather*}
+ p^{\varkappa_p+i\,\mathrm{thr}'_*}\mathfrak M_{u,w}\subseteq \mathrm{HkIm}(\mathfrak M_{u,w})+\operatorname{span}_{\mathcal O_w}\mathrm{Gen}_i,
+ \qquad \mathrm{Gen}_i\subset \mathfrak M_{u,w},\\
+ |\mathrm{Gen}_i|\le d^{\mathfrak M}_u m^{i+1}\sum_{B'\subseteq B,\ |B'|=i+1}\ \prod_{v\in B'}\mathrm{share}_v .
+\end{gather*}
+The powers $\mathrm{thr}'_v$
 and the shares use this same choice of weights, Hecke operators and shift.
 \end{hypothesis}
 
 This is the consequence of local Hecke nondegeneracy used in
 \citep[Proposition~12.16 and Theorem~12.18]{adriazola-grh}.
-If the inclusions hold on a larger Hecke-stable lattice $M^0_{u,w}$ with
-the same $S'_v$ and $p^{c_0}M^0_{u,w}\subseteq M_{u,w}\subseteq M^0_{u,w}$
+If the inclusions hold on a larger Hecke-stable lattice $\mathfrak M^0_{u,w}$ with
+the same $\mathrm{thr}'_v$ and $p^{c_0}\mathfrak M^0_{u,w}\subseteq \mathfrak M_{u,w}\subseteq \mathfrak M^0_{u,w}$
 for an integer $c_0\ge0$, multiplication by $p^{c_0}$ gives them on
-$M_{u,w}$ with the depth increased by $c_0$.
+$\mathfrak M_{u,w}$ with the depth increased by $c_0$.
 
 \begin{proposition}\label{prop:loss-length}
 Under Hypothesis~\ref{hyp:loss-hecke-layers},
 \[
  \frac{\operatorname{length}_{\mathcal O_w}(L_{u,w}/\Lambda_{uw})}{\mathrm{ram}_w}
- \le d_u\varkappa_p+d^M_u\lambda_{uw},\qquad
- \lambda_{uw}=S'_*\left(\prod_{v\in B}(1+m\kappa_v)-1\right).
+ \le d_u\varkappa_p+d^{\mathfrak M}_u\,e^{\rm He}_{uw},\qquad
+ e^{\rm He}_{uw}=\mathrm{thr}'_*\left(\prod_{v\in B}(1+m\,\mathrm{share}_v)-1\right).
 \]
-If $m\sum_v\kappa_v\le1/2$, then $\lambda_{uw}\le2S'_*m\sum_v\kappa_v$.
+If $m\sum_v\mathrm{share}_v\le1/2$, then $e^{\rm He}_{uw}\le2\,\mathrm{thr}'_*m\sum_v\mathrm{share}_v$.
 \end{proposition}
 
 \begin{proof}
-Filter $M_{u,w}/P(M_{u,w})$ by
-$\operatorname{Fil}^i=(P(M_{u,w})+p^{\varkappa_p+iS'_*}M_{u,w})/P(M_{u,w})$
+Filter $\mathfrak M_{u,w}/\mathrm{HkIm}(\mathfrak M_{u,w})$ by
+$\operatorname{Fil}^i=(\mathrm{HkIm}(\mathfrak M_{u,w})+p^{\varkappa_p+i\,\mathrm{thr}'_*}\mathfrak M_{u,w})/\mathrm{HkIm}(\mathfrak M_{u,w})$
 for $0\le i\le |B|$.
-Since $|B|S'_*\ge\sum_v S'_v$, the last term vanishes. \revp{The power $p^{S'_*}$ annihilates the quotient $\operatorname{Fil}^i/\operatorname{Fil}^{i+1}$.} By Hypothesis~\ref{hyp:loss-hecke-layers},
-$\operatorname{Fil}^i$ is a submodule of a module generated by $|\mathcal C_i|$ elements.
+Since $|B|\,\mathrm{thr}'_*\ge\sum_v \mathrm{thr}'_v$, the last term vanishes. \revp{The power $p^{\mathrm{thr}'_*}$ annihilates the quotient $\operatorname{Fil}^i/\operatorname{Fil}^{i+1}$.} By Hypothesis~\ref{hyp:loss-hecke-layers},
+$\operatorname{Fil}^i$ is a submodule of a module generated by $|\mathrm{Gen}_i|$ elements.
 Over a discrete valuation ring it has at most that many generators.
-Thus $\operatorname{length}\operatorname{Fil}^0\le \mathrm{ram}_wS'_*\sum_i|\mathcal C_i|
-\le \mathrm{ram}_wd^M_u\lambda_{uw}$, by expanding the product.
+Thus $\operatorname{length}\operatorname{Fil}^0\le \mathrm{ram}_w\,\mathrm{thr}'_*\sum_i|\mathrm{Gen}_i|
+\le \mathrm{ram}_wd^{\mathfrak M}_u\,e^{\rm He}_{uw}$, by expanding the product.
 
 Now $p^{\varkappa_p}L_{u,w}/\Lambda_{uw}$ injects into $\operatorname{Fil}^0$, while
 $L_{u,w}/p^{\varkappa_p}L_{u,w}$ has length exactly $\mathrm{ram}_w d_u\varkappa_p$.
 Adding the lengths proves the bound, including $B=\varnothing$.
 The last assertion follows from
-$\prod_v(1+m\kappa_v)\le\exp\bigl(m\sum_v\kappa_v\bigr)\le1+2m\sum_v\kappa_v$.
+$\prod_v(1+m\,\mathrm{share}_v)\le\exp\bigl(m\sum_v\mathrm{share}_v\bigr)\le1+2m\sum_v\mathrm{share}_v$.
 \end{proof}
 
 \subsection{Rescaling the source}
 
 Let $F$ be the common coefficient field. At a finite place $w$ with
 prime ideal $\mathfrak p_w$ put
-$\ell_w=\log\mathrm N\mathfrak p_w/[F:\mathbb Q]$. Use $g_p=\varkappa_p=0$
+$\mathrm{lN}_w=\log\mathrm N\mathfrak p_w/[F:\mathbb Q]$. Use $\mathrm{gain}_p=\varkappa_p=0$
 also at rational primes outside the inert sum. In the notation of
 \S\ref{sec:accounting} write the finite local corrections as
 \[
- \mathcal L=2\sum_w\ell_w\mathrm{ram}_w f(w),\qquad
- E_u=2\sum_w\ell_w\mathrm{ram}_w f_u(w),\qquad
- z_{uw}=g_p+f(w)-f_u(w)\quad(w\mid p).
+ \mathcal L=2\sum_w\mathrm{lN}_w\,\mathrm{ram}_w\,\mathrm{fc}(w),\qquad
+ \mathrm{fin}_u=2\sum_w\mathrm{lN}_w\,\mathrm{ram}_w\,\mathrm{fc}_u(w),\qquad
+ z_{uw}=\mathrm{gain}_p+\mathrm{fc}(w)-\mathrm{fc}_u(w)\quad(w\mid p).
 \]
-The functions have finite support. Let $L_u=M_u^{\rm ram}$ be saturated
-in $M_u$ with the induced metrics and positive rank $d_u$.
+The functions have finite support. Let $L_u=\mathfrak M_u^{\rm ram}$ be saturated
+in $\mathfrak M_u$ with the induced metrics and positive rank $d_u$.
 At $w\mid p\in\mathcal I$ take $\Lambda_{uw}$ as above. At $w\mid q_u$ take
 the prescribed sublattice of $L_{u,w}$, and elsewhere take $L_{u,w}$.
 The auxiliary prime is separate from $\mathcal I$.
 Gluing these local lattices and rescaling gives the candidate source
 of \citep[Definition~12.20]{adriazola-grh},
 \begin{equation}\label{eq:loss-source}
-       N_{u,w}=\pi_w^{-\lfloor \mathrm{ram}_w z_{uw}\rfloor}\Lambda_{uw}.
+       \mathfrak N_{u,w}=\pi_w^{-\lfloor \mathrm{ram}_w z_{uw}\rfloor}\Lambda_{uw}.
 \end{equation}
 Use the same archimedean metrics throughout.
 
 \begin{theorem}\label{thm:loss-source}
 Suppose the source is \eqref{eq:loss-source} and
 Hypothesis~\ref{hyp:loss-hecke-layers} holds above $\mathcal I$.
-Put $r_u=\operatorname{rk}(M_u)/d_u$
+Recall that $d^{\mathfrak M}_u=\operatorname{rk}\mathfrak M_{u,w}=\operatorname{rk}\mathfrak M_u$,
 and define
 \[
- e^{\rm aux}_{2,u}=\frac2{d_u}\sum_{w\mid q_u}\ell_w
+ e^{\rm aux}_{2,u}=\frac2{d_u}\sum_{w\mid q_u}\mathrm{lN}_w
        \operatorname{length}(L_{u,w}/\Lambda_{uw}),\qquad
- \mathrm{rnd}_u=2\sum_w\ell_w\{\mathrm{ram}_w z_{uw}\},
+ \mathrm{rnd}_u=2\sum_w\mathrm{lN}_w\{\mathrm{ram}_w z_{uw}\},
 \]
 where $\{y\}=y-\lfloor y\rfloor$. Then
 \begin{align}
- \mu^M_u+\Gamma+\mathcal L-E_u&\le\mu(N_u)+e_{2,u},
+ \mu(\mathfrak M_u)+\Gamma+\mathcal L-\mathrm{fin}_u&\le\mu(\mathfrak N_u)+e_{2,u},
        \label{eq:loss-second-error}\\
- e_{2,u}&=(\mu^M_u-\mu(L_u))_++2r_u\sum_{p\in\mathcal I}\sum_{w\mid p}
-        \ell_w\mathrm{ram}_w\lambda_{uw}+e^{\rm aux}_{2,u}+\mathrm{rnd}_u .\notag
+ e_{2,u}&=(\mu(\mathfrak M_u)-\mu(L_u))_++\frac{2d^{\mathfrak M}_u}{d_u}\sum_{p\in\mathcal I}\sum_{w\mid p}
+        \mathrm{lN}_w\,\mathrm{ram}_w\,e^{\rm He}_{uw}+e^{\rm aux}_{2,u}+\mathrm{rnd}_u .\notag
 \end{align}
 \end{theorem}
 
@@ -253,18 +254,18 @@ where $\{y\}=y-\lfloor y\rfloor$. Then
 Write $\mathrm{len}_{uw}=\operatorname{length}(L_{u,w}/\Lambda_{uw})$.
 Taking determinants in \eqref{eq:loss-source} gives the exact identity
 \[
- \mu(N_u)-\mu(L_u)=
-     2\sum_w\ell_w\left(\lfloor \mathrm{ram}_w z_{uw}\rfloor-\frac{\mathrm{len}_{uw}}{d_u}\right).
+ \mu(\mathfrak N_u)-\mu(L_u)=
+     2\sum_w\mathrm{lN}_w\left(\lfloor \mathrm{ram}_w z_{uw}\rfloor-\frac{\mathrm{len}_{uw}}{d_u}\right).
 \]
 Indeed a length-one quotient costs $\log\mathrm N\mathfrak p_w$ in the
 logarithmic index. The scalar $\pi_w^{-1}$ adds $d_u$ units of length
 to the determinant. The metrics cancel \citep[Lemma~12.19]{adriazola-grh}.
 Above $\mathcal I$, Proposition~\ref{prop:loss-length} gives
-$\mathrm{len}_{uw}/d_u\le \mathrm{ram}_w(\varkappa_p+r_u\lambda_{uw})$.
-Since $\sum_{w\mid p}\ell_w \mathrm{ram}_w=\log p$,
+$\mathrm{len}_{uw}/d_u\le \mathrm{ram}_w(\varkappa_p+d^{\mathfrak M}_u\,e^{\rm He}_{uw}/d_u)$.
+Since $\sum_{w\mid p}\mathrm{lN}_w\,\mathrm{ram}_w=\log p$,
 \[
- 2\sum_{p}\sum_{w\mid p}\ell_w\mathrm{ram}_w(z_{uw}-\varkappa_p)
-       =\Gamma+\mathcal L-E_u ,
+ 2\sum_{p}\sum_{w\mid p}\mathrm{lN}_w\,\mathrm{ram}_w(z_{uw}-\varkappa_p)
+       =\Gamma+\mathcal L-\mathrm{fin}_u ,
 \]
 where this sum includes all rational primes. Subtraction of the
 rounding and auxiliary-prime losses gives \eqref{eq:loss-second-error}.
@@ -285,8 +286,8 @@ with the two errors from \eqref{eq:loss-first-error} and
 \S\ref{sec:arithmetic-bound} for that family.
 \end{hypothesis}
 
-Corollary~\ref{cor:true-integral-chain} gives the exponent $g_p$ on
-each $P(M_{u,w})$ under its stated hypotheses. For the lattices of
+Corollary~\ref{cor:true-integral-chain} gives the exponent $\mathrm{gain}_p$ on
+each $\mathrm{HkIm}(\mathfrak M_{u,w})$ under its stated hypotheses. For the lattices of
 Hypothesis~\ref{hyp:loss-realization}, \eqref{eq:loss-first-error} and
 Theorem~\ref{thm:loss-source} give \eqref{eq:acct-gain} and
 \eqref{eq:acct-source} with $e_2=\max_u e_{2,u}$ under

@@ -2,34 +2,35 @@
 
 Fix a mesh point $x$, the sets $T_2,T$, the shift $t_\circ$ and the
 nodes of \S\ref{sec:theta-chain}. Average over a nonempty set of words
-$\mathcal W$ with weights $d_u=\operatorname{rk}N_u>0$. Recall that
+$\mathcal W$ with weights $d_u=\operatorname{rk}\mathfrak N_u>0$. Recall that
 $b=\exp(x^\varepsilon)$, so $\log b=x^\varepsilon$.
 The source-index loss of \eqref{eq:loss-second-error} enters the
-excess through its mean. Write
+excess through its mean $\bar e_2$, and the base slopes through their
+spread $\mathrm{spr}_{\mathfrak M}$ above the mean. Write
 \[
  \bar e_2=\langle e_{2,u}\rangle,\qquad
- V_M=\max_{u\in\mathcal W}\bigl(\mu_{\max}(M_u)+A\log q_u\bigr)
-              -\langle\mu^M_u+A\log q_u\rangle .
+ \mathrm{spr}_{\mathfrak M}=\max_{u\in\mathcal W}\bigl(\mu_{\max}(\mathfrak M_u)+A\log q_u\bigr)
+              -\langle\mu(\mathfrak M_u)+A\log q_u\rangle .
 \]
 
 \subsection{The loss at a mesh point}
 
 \begin{lemma}\label{lem:assembly-spread}
 Suppose the source lattices satisfy the hypotheses of
-Theorem~\ref{thm:loss-source}. Take $h_u=h_*-A\log q_u$ and
-$|E_u-mAg_\ast|\le e_5$ for every word. The source spread $V_N$ of
+Theorem~\ref{thm:loss-source}. Take $\mathrm{ht}_u=\mathrm{ht}_*-A\log q_u$ and
+$|\mathrm{fin}_u-mA\log M|\le e_5$ for every word. The source spread $\mathrm{spr}_{\mathfrak N}$ of
 \S\ref{sec:period-slopes} satisfies
 \[
-                     V_N\le V_M+\bar e_2+2e_5 .
+                     \mathrm{spr}_{\mathfrak N}\le \mathrm{spr}_{\mathfrak M}+\bar e_2+2e_5 .
 \]
 \end{lemma}
 
 \begin{proof}
 In \eqref{eq:period-spread} the constants
-$h_*$ and $mAg_\ast$ cancel. Since $\mathrm{rnd}_u\ge0$,
+$\mathrm{ht}_*$ and $mA\log M$ cancel. Since $\mathrm{rnd}_u\ge0$,
 \[
- V_N\le V_M+\bar e_2+\langle E_u-mAg_\ast\rangle-\min_u(E_u-mAg_\ast)
-      \le V_M+\bar e_2+2e_5 .\qedhere
+ \mathrm{spr}_{\mathfrak N}\le \mathrm{spr}_{\mathfrak M}+\bar e_2+\langle \mathrm{fin}_u-mA\log M\rangle-\min_u(\mathrm{fin}_u-mA\log M)
+      \le \mathrm{spr}_{\mathfrak M}+\bar e_2+2e_5 .\qedhere
 \]
 \end{proof}
 
@@ -43,7 +44,7 @@ $\Gamma,e_1$ of \eqref{eq:loss-net-gain} and \eqref{eq:loss-first-error}.
 Their source lattices satisfy the hypotheses of Theorem~\ref{thm:loss-source}.
 \item The period maps and their metrics satisfy the hypotheses of
 Theorem~\ref{thm:height-account} and Corollary~\ref{cor:bessel-mean},
-with $h_u=h_*-A\log q_u$ from the height theorem.
+with $\mathrm{ht}_u=\mathrm{ht}_*-A\log q_u$ from the height theorem.
 \item The auxiliary primes and base lattices satisfy the hypotheses
 of Propositions~\ref{prop:height-prime} and~\ref{prop:height-base}.
 The finite exponents of these kernels satisfy the hypotheses of
@@ -51,54 +52,54 @@ Theorem~\ref{thm:finite-correction}.
 \end{enumerate}
 With uniform constants in these estimates,
 \begin{equation}\label{eq:assembly-excess}
- \mathcal X_{t_\circ}\le e_1+9\bar e_2+8V_M+O_\varepsilon(\mathcal B\log b).
+ \mathcal X_{t_\circ}\le e_1+9\bar e_2+8\,\mathrm{spr}_{\mathfrak M}+O_\varepsilon(\mathcal B\log b).
 \end{equation}
 \end{proposition}
 
 \begin{proof}
-Average \eqref{eq:loss-second-error} and use $\mu^M_u\ge-e_7$.
+Average \eqref{eq:loss-second-error} and use $\mu(\mathfrak M_u)\ge-e_7$.
 Corollary~\ref{cor:bessel-mean} gives
-$\langle\mu^N_u-h_u\rangle\le\mu^C+e_3$ with $e_3\le8V_N+12b$. Hence
+$\langle\mu(\mathfrak N_u)-\mathrm{ht}_u\rangle\le\mu(C)+e_3$ with $e_3\le8\,\mathrm{spr}_{\mathfrak N}+12b$. Hence
 \[
- \Gamma\le \mu^C+\langle h_u+E_u\rangle-\mathcal L+\bar e_2+e_3+e_7 .
+ \Gamma\le \mu(C)+\langle \mathrm{ht}_u+\mathrm{fin}_u\rangle-\mathcal L+\bar e_2+e_3+e_7 .
 \]
 Use \eqref{eq:acct-height} for each word. In
-$E_u-A\log q_u$ the terms $mAg_\ast$ from \eqref{eq:acct-local}
+$\mathrm{fin}_u-A\log q_u$ the terms $mA\log M$ from \eqref{eq:acct-local}
 and \eqref{eq:acct-prime} cancel. The identity for $\mathcal M$ in
 Proposition~\ref{prop:accounting} and \eqref{eq:loss-first-error} give
 \[
  \mathcal X_{t_\circ}\le e_1+\bar e_2+e_3+e_4+e_5+Ae_6+e_7 .
 \]
 By Lemma~\ref{lem:assembly-spread},
-$e_3\le8V_M+8\bar e_2+16e_5+12b$.
+$e_3\le8\,\mathrm{spr}_{\mathfrak M}+8\bar e_2+16e_5+12b$.
 Sections~\ref{sec:heights} and~\ref{sec:finite-correction} give
 $e_4+Ae_6+e_7\ll_\varepsilon\mathcal B\log b$ and
 $e_5\ll_\varepsilon\mathcal B$. Since $b\le\mathcal B$, this proves
 \eqref{eq:assembly-excess}.
 \end{proof}
 
-To estimate $V_M$ on the base lattices, write
+To estimate $\mathrm{spr}_{\mathfrak M}$ on the base lattices, write
 \[
- V_M\le \max_u\mu_{\max}(M_u)-\langle\mu^M_u\rangle
+ \mathrm{spr}_{\mathfrak M}\le \max_u\mu_{\max}(\mathfrak M_u)-\langle\mu(\mathfrak M_u)\rangle
                  +A\log\frac{\max_u q_u}{\min_u q_u}.
 \]
-By Proposition~\ref{prop:height-base}, $-\langle\mu^M_u\rangle\le e_7$.
+By Proposition~\ref{prop:height-base}, $-\langle\mu(\mathfrak M_u)\rangle\le e_7$.
 Since $A\le2n_Ta$ and $\log k\ll_\varepsilon\log b$, it suffices for
-$V_M\ll_\varepsilon\mathcal B\log b$ to verify the bounds of
+$\mathrm{spr}_{\mathfrak M}\ll_\varepsilon\mathcal B\log b$ to verify the bounds of
 \citep[Definition~18.9, (K7)--(K8)]{adriazola-grh} on these words,
 \[
- \max_u\mu_{\max}(M_u)\ll_\varepsilon n_Ta\log b,\qquad
+ \max_u\mu_{\max}(\mathfrak M_u)\ll_\varepsilon n_Ta\log b,\qquad
  \log\frac{\max_u q_u}{\min_u q_u}\ll_\varepsilon\log k .
 \]
 
 \subsection{Selection on the windows}
 
-Suppose the base frame at $t_\circ$ has rank $D_0\ge\max_j d_j^0$,
-$D_0>0$. \rev{Under the hypotheses of
+Suppose the base frame at $t_\circ$ has rank $d_{\rm row}\ge\max_j d_j^0$,
+$d_{\rm row}>0$. \rev{Under the hypotheses of
 Corollary~\ref{cor:twisted-target}, the twisted term in
 Hypothesis~\ref{hyp:height-norms} is $O_\varepsilon(\mathcal B\log b)$.} The Bessel cutoff still requires a
-bound on $\bar\mu+\mu_{\max}(R)$ in this metric, with the mean reduced
-source slope $\bar\mu=\langle\mu^N_u-h_u\rangle$ of
+bound on $\bar\mu+\mu_{\max}(\mathfrak R)$ in this metric, with the mean reduced
+source slope $\bar\mu=\langle\mu(\mathfrak N_u)-\mathrm{ht}_u\rangle$ of
 \S\ref{sec:period-slopes}.
 
 \begin{hypothesis}[\openinput]\label{hyp:assembly-windows}
@@ -118,14 +119,14 @@ For these choices there are weights, nodes and lifts as in
 \S\ref{sec:theta-chain} for which
 Proposition~\ref{prop:assembly-excess} applies and
 \begin{equation}\label{eq:assembly-budget}
- e_1+9\bar e_2+8V_M
+ e_1+9\bar e_2+8\,\mathrm{spr}_{\mathfrak M}
        \le (1-c_{\rm marg})x^{5\varepsilon}\mathcal B .
 \end{equation}
 All constants are uniform over the points and windows for this
 $\varepsilon$. Every word and every lift at $x$ uses this $T,t_\circ$.
 \end{hypothesis}
 
-Any uniform estimate $e_1+\bar e_2+V_M\ll_\varepsilon
+Any uniform estimate $e_1+\bar e_2+\mathrm{spr}_{\mathfrak M}\ll_\varepsilon
 x^{4\varepsilon}\mathcal B$ suffices for \eqref{eq:assembly-budget}
 at large $x$. Lemma~\ref{lem:weight-count} gives the translate counts at all shifts.
 If the lattices come from a family indexed by shifts, one selects
@@ -140,16 +141,16 @@ Hypothesis~\ref{hyp:one-shift-arithmetic} and the Riemann hypothesis.
 
 \begin{proof}
 Fix $\varepsilon$ from Hypothesis~\ref{hyp:assembly-windows}. Let
-$C_{\rm exc}$, depending only on $\varepsilon$, bound the error in
+$c_{\rm exc}$, depending only on $\varepsilon$, bound the error in
 \eqref{eq:assembly-excess} in
 units of $\mathcal B\log b=x^\varepsilon\mathcal B$. Choose $Y$ large enough that
-$C_{\rm exc}Y^{-4\varepsilon}\le c_{\rm marg}$.
+$c_{\rm exc}Y^{-4\varepsilon}\le c_{\rm marg}$.
 At every mesh point, \eqref{eq:assembly-excess}
 and \eqref{eq:assembly-budget} give $\mathcal X_{t_\circ}\le x^{5\varepsilon}\mathcal B$.
 Lemma~\ref{lem:chain-nodes} gives \eqref{eq:weight-ranges}, completing
 Hypothesis~\ref{hyp:one-shift-arithmetic}.
 
-With $\mathcal Q=n_Tmb\delta_2/2$, Proposition~\ref{prop:one-shift} and
+With $\mathcal Q=n_Tmb\,\mathrm{dens}_2/2$, Proposition~\ref{prop:one-shift} and
 the estimate $\mathcal B/\mathcal Q\ll x^{1/2+3\varepsilon}$ of
 \S\ref{sec:arithmetic-bound} give $G(x)\ll_\varepsilon
 x^{1/2+8\varepsilon}$ on the mesh by \eqref{eq:field-window-bound}

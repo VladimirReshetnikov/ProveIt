@@ -8,38 +8,38 @@ $t\in T$, and the thick places $(0,1,h)$, $h\in T_2+t_\circ$.
 
 \subsection{The nodes and the highest weights}
 
-Choose even $k,m$ and odd $t_r>0$ as in
+Choose even $k,m$ and an odd rank increment $\mathrm{inc}>0$ as in
 \citep[Proposition~5.15]{adriazola-grh}, so that $k,m$ satisfy
 \eqref{eq:arithmetic-ranks}. Two further properties of this cited
 choice are used later and are quoted where they are needed: the bound
 $k\ge x^{9/2+10\varepsilon}$ in \S\ref{sec:heights}, and a lower bound
-for $t_r$ in the proof of Proposition~\ref{prop:twisted-strings}. Put $b'=xb/Z$, with $b,Z$ as in
-\S\ref{sec:weights}\rev{. Fix an exponent $c_h\ge402$ and set
-$h_0=2\lceil x^{c_h}\rceil$.}
+for $\mathrm{inc}$ in the proof of Proposition~\ref{prop:twisted-strings}. Put $b'=xb/Z$, with $b,Z$ as in
+\S\ref{sec:weights}\rev{. Fix an exponent $c_{\rm gap}\ge402$ and set the node gap
+$\mathrm{gap}=2\lceil x^{c_{\rm gap}}\rceil$.}
 
 \rev{\begin{remark}[The node gap in the source record]\label{rem:spacing-compatibility}
-The earlier reconstruction takes $c_h=402$
+The earlier reconstruction takes $c_{\rm gap}=402$
 \citep[\S18]{adriazola-grh}. Its node estimates hold for every fixed
 exponent \citep[Proposition~5.16]{adriazola-grh}, and its separation
 of the archimedean parameters uses the lower bound
-$h_0/2\ge x^{402}$. The standard record in the released source uses
+$\mathrm{gap}/2\ge x^{402}$. The standard record in the released source uses
 the parameter $\lceil x^{377}\rceil$ and requires
 \[
-                4\lceil x^{377}\rceil^2+2t_r\le h_0.
+                4\lceil x^{377}\rceil^2+2\,\mathrm{inc}\le \mathrm{gap}.
 \]
-For $c_h\le754$ and $x\ge2$ this requirement fails, since the left
-side is at least $4x^{754}$ and $h_0\le2(x^{754}+1)<4x^{754}$. For
-$c_h\ge755$ it holds at all large $x$, since $t_r\le x^{401}$
+For $c_{\rm gap}\le754$ and $x\ge2$ this requirement fails, since the left
+side is at least $4x^{754}$ and $\mathrm{gap}\le2(x^{754}+1)<4x^{754}$. For
+$c_{\rm gap}\ge755$ it holds at all large $x$, since $\mathrm{inc}\le x^{401}$
 \citep[Lemma~16.10]{adriazola-grh} gives
 \[
- 4\lceil x^{377}\rceil^2+2t_r\le4(x^{377}+1)^2+2x^{401}\le2x^{755}\le h_0 .
+ 4\lceil x^{377}\rceil^2+2\,\mathrm{inc}\le4(x^{377}+1)^2+2x^{401}\le2x^{755}\le \mathrm{gap} .
 \]
 An identification of the chain below with the standard source record
-therefore requires $c_h>754$, equivalently $c_h\ge755$ for integer exponents. Conversely, the requirement holds at all large $x$ for each fixed real $c_h>754$, since the ratio of the left side to $2x^{c_h}$ tends to zero. Lemma~\ref{lem:chain-nodes} holds for
-every fixed $c_h$. The lifts, period maps and heights change with
-$c_h$ through the nodes \eqref{eq:chain-nodes}, and each hypothesis of
+therefore requires $c_{\rm gap}>754$, equivalently $c_{\rm gap}\ge755$ for integer exponents. Conversely, the requirement holds at all large $x$ for each fixed real $c_{\rm gap}>754$, since the ratio of the left side to $2x^{c_{\rm gap}}$ tends to zero. Lemma~\ref{lem:chain-nodes} holds for
+every fixed $c_{\rm gap}$. The lifts, period maps and heights change with
+$c_{\rm gap}$ through the nodes \eqref{eq:chain-nodes}, and each hypothesis of
 Sections J8--J18 refers to the chain for the one fixed exponent. The zeta
-manuscript has not verified those hypotheses for any value of $c_h$.
+manuscript has not verified those hypotheses for any value of $c_{\rm gap}$.
 \end{remark}}
 
 For each $t\in T$ choose integers $a_t,b_t$ in the intervals
@@ -59,23 +59,23 @@ start with
  \end{cases}
 \]
 If $\sum_\tau b_1(\tau)$ is odd, increase $b_1$ by one at a single
-thick place. Set
+thick place. Set the nodes
 \begin{equation}\label{eq:chain-nodes}
-    w_j(\tau)=b_1(\tau)+(j-\tfrac12)h_0,\qquad 1\le j\le m .
+    \kappa_j(\tau)=b_1(\tau)+(j-\tfrac12)\,\mathrm{gap},\qquad 1\le j\le m .
 \end{equation}
 
 \begin{lemma}\label{lem:chain-nodes}
-The weights $a_t$ and nodes $w_j$ satisfy \eqref{eq:weight-ranges}.
+The weights $a_t$ and nodes $\kappa_j$ satisfy \eqref{eq:weight-ranges}.
 For every root of unity $\zeta\in E$ and every $j$,
-$\prod_{\tau\in\Phi}\tau(\zeta)^{w_j(\tau)}=1$.
+$\prod_{\tau\in\Phi}\tau(\zeta)^{\kappa_j(\tau)}=1$.
 \end{lemma}
 
 \begin{proof}
 We have $0\le a_t/b-x\le 1/(kx^{12})$. Both $b$ and $b'$ grow faster
-than every fixed power of $x$, while $mh_0$ grows at most polynomially.
-At a thick place $b\le w_j\le b+2+mh_0\le b(1+x^{-2})$. At every
+than every fixed power of $x$, while $m\,\mathrm{gap}$ grows at most polynomially.
+At a thick place $b\le \kappa_j\le b+2+m\,\mathrm{gap}\le b(1+x^{-2})$. At every
 other place, including the top places,
-$w_j\le(1+x^{-1}+x^{-2})b'+1+mh_0\le2b'$.
+$\kappa_j\le(1+x^{-1}+x^{-2})b'+1+m\,\mathrm{gap}\le2b'$.
 
 \revp{Here the roots of unity in $E$ are $\pm1$.} Indeed, an odd prime
 $\ell$ dividing the order of a root of unity would ramify in $E$,
@@ -86,105 +86,106 @@ $q$ and $d$. If $\sqrt{-1}$ belonged to $E$, the two inertia groups would fix
 it. Their common fixed field is the totally real field
 $\mathbb Q(\zeta_{4n})^+$ of
 \S\ref{sec:auxiliary-field}. Finally $|\Phi|=2n$ is even, so
-\eqref{eq:chain-nodes} gives an even sum $\sum_\tau w_j(\tau)$ for
+\eqref{eq:chain-nodes} gives an even sum $\sum_\tau \kappa_j(\tau)$ for
 every $j$.
 \end{proof}
 
-The definite group at level $j$ has rank $k_j=k+j(t_r+1)$ for
+The definite group at level $j$ has rank $k_j=k+j(\mathrm{inc}+1)$ for
 $0\le j\le m$. \rev{The level-zero weights depend on an auxiliary
 word, and we fix them as in \citep[\S15.6, (P1)--(P4)]{adriazola-grh}.
-Fix $c_\Delta\ge0$ and an integer $1\le\Delta\le x^{c_\Delta}$, put
-$S_c=4k\Delta$, and let $v_i=4\Delta(k-1-i)$ for $1\le i\le k-1$. A
+Fix $c_\Delta\ge0$ and an integer $1\le\Delta\le x^{c_\Delta}$,
+and let the separators be $\mathrm{sep}_i=4\Delta(k-1-i)$ for $1\le i\le k-1$. A
 word $u$ assigns to each $\tau\in\Phi$ numbers
 $u_1(\tau)>\cdots>u_k(\tau)$ in $\tfrac12+\mathbb Z$ with
-$v_i<u_i(\tau)<v_{i-1}$ for $2\le i\le k-1$. At a top $\tau=(0,0,t)$
+$\mathrm{sep}_i<u_i(\tau)<\mathrm{sep}_{i-1}$ for $2\le i\le k-1$. At a top $\tau=(0,0,t)$
 they satisfy $u_1(\tau)=a_t+\tfrac{k-1}2$ and
 $u_k(\tau)=-b_t-\tfrac{k-1}2$. At every other place
-$4k\Delta\le u_1(\tau)-v_1\le8k\Delta$ and $u_k(\tau)=-\tfrac12$. The
+$4k\Delta\le u_1(\tau)-\mathrm{sep}_1\le8k\Delta$ and $u_k(\tau)=-\tfrac12$. The
 level-zero weight of $u$ at $\tau$ is
 \[
  \lambda^{(0)}_\tau(i)=u_i(\tau)-\tfrac{k+1}2+i\qquad(1\le i\le k).
 \]
-Since $v_i\in\mathbb Z$ and $u_i(\tau)\in\tfrac12+\mathbb Z$, the
-inequalities give $u_i(\tau)\ge v_i+\tfrac12$ and
-$u_{i+1}(\tau)\le v_i-\tfrac12$ for $1\le i\le k-1$, where $i=1$ uses
-$u_1(\tau)>v_1$ and $i=k-1$ uses $u_k(\tau)<0=v_{k-1}$. Hence
+Since $\mathrm{sep}_i\in\mathbb Z$ and $u_i(\tau)\in\tfrac12+\mathbb Z$, the
+inequalities give $u_i(\tau)\ge \mathrm{sep}_i+\tfrac12$ and
+$u_{i+1}(\tau)\le \mathrm{sep}_i-\tfrac12$ for $1\le i\le k-1$, where $i=1$ uses
+$u_1(\tau)>\mathrm{sep}_1$ and $i=k-1$ uses $u_k(\tau)<0=\mathrm{sep}_{k-1}$. Hence
 $u_i(\tau)-u_{i+1}(\tau)\ge1$, so $\lambda^{(0)}_\tau$ is dominant,
 and it is integral because $k$ is even. At $(0,0,t)$ its first and
 last entries are $a_t$ and $-b_t$. Its other entries, and all its
 entries away from the tops, have absolute value at most
-$C_0=3S_c+k$. Since $w_1(\tau)\ge b'/(xn)$ grows faster than every
-power of $x$, $C_0\le\min_\tau w_1(\tau)$ for large $x$.} The $j$th
+$\mathrm{const}_0=12k\Delta+k$. Since $\kappa_1(\tau)\ge b'/(xn)$ grows faster than every
+power of $x$, $\mathrm{const}_0\le\min_\tau \kappa_1(\tau)$ for large $x$.} The $j$th
 lift uses the weight
 \begin{equation}\label{eq:chain-weights}
   \lambda^{(j)}_\tau=
   \bigl(\lambda^{(j-1)}_\tau,
-       \underbrace{-w_j(\tau),\ldots,-w_j(\tau)}_{t_r+1}\bigr)
+       \underbrace{-\kappa_j(\tau),\ldots,-\kappa_j(\tau)}_{\mathrm{inc}+1}\bigr)
        \qquad(1\le j\le m).
 \end{equation}
-At a top place $w_1(0,0,t)\ge b_t$, and \eqref{eq:chain-nodes}
+At a top place $\kappa_1(0,0,t)\ge b_t$, and \eqref{eq:chain-nodes}
 increases with $j$. Thus each weight in \eqref{eq:chain-weights} is
 dominant. These are the definite ranks and weights of
 \citep[\S11.1.2]{adriazola-grh}. For $g=(1,i_2,h)$, the node in
-\eqref{eq:weight-excess} is $w_j(\varsigma_tg)=w_j(0,i_2+1,h+t)$.
+\eqref{eq:weight-excess} is $\kappa_j(\varsigma_tg)=\kappa_j(0,i_2+1,h+t)$.
 
 \subsection{The lift and the period map}
 
 Give $E^{k_j}$ its standard positive definite hermitian form and write
-$U_j=\{\alpha\in\mathrm{GL}_{k_j}(E):\alpha^*\alpha=1\}$.
-For fixed finite level, let $\mathcal L_j$ denote the self-dual
-$\mathcal O_E$-lattices with level structure, and write $(V_j,\pi_j)$
-for the coefficient representation of weight
-$(\lambda^{(j)}_\tau)_{\tau\in\Phi}$. A form of level $j$ is a
-function $\phi\colon\mathcal L_j\to V_j$ with
-$\phi(\alpha L)=\pi_j(\alpha)\phi(L)$ for $\alpha\in U_j$.
+$\mathbf G_{k_j}=\{\alpha\in\mathrm{GL}_{k_j}(E):\alpha^*\alpha=1\}$ for its unitary group.
+For fixed finite level, let $\mathrm{Lat}_j$ denote the self-dual
+$\mathcal O_E$-lattices with level structure, and write
+$\mathbb V_{\lambda^{(j)}}$ for the coefficient representation of weight
+$\lambda^{(j)}=(\lambda^{(j)}_\tau)_{\tau\in\Phi}$, on which $\mathbf G_{k_j}$ acts.
+A form of level $j$ is a
+function $\phi\colon\mathrm{Lat}_j\to\mathbb V_{\lambda^{(j)}}$ with
+$\phi(\alpha L)=\alpha\,\phi(L)$ for $\alpha\in \mathbf G_{k_j}$.
 Write $\mathcal A_j$ for the space of these forms.
 
-For $L\in\mathcal L_{j-1}$ and $L'\in\mathcal L_j$, the complex
+For $L\in\mathrm{Lat}_{j-1}$ and $L'\in\mathrm{Lat}_j$, the complex
 variables of the theta kernel lie in
 $\prod_{\tau\in\Phi}\mathbb C^{k_j\times k_{j-1}}$.
 Write $K=\mathbb Q(\sqrt{-d})$. Choose a period lattice
-$\delta_{\rm CM}\mathfrak c$ of a CM elliptic curve, with $\mathfrak c$ an
-ideal of $\mathcal O_K$. Factor the relative different as
+$\mathrm{sc}_{\rm CM}\,\mathfrak c$ of a CM elliptic curve, with a scalar
+$\mathrm{sc}_{\rm CM}\in\mathbb C^\times$ and $\mathfrak c$ an ideal of $\mathcal O_K$. Factor the relative different as
 $\mathfrak d_{E/K}=\mathfrak b\bar{\mathfrak b}$ using
 \citep[Lemma~7.1]{adriazola-grh}. The period lattice for the two
 hermitian lattices is
 \[
- \left\{\delta_{\rm CM}\bigl(\tau(z)\bigr)_{\tau\in\Phi}:
+ \left\{\mathrm{sc}_{\rm CM}\bigl(\tau(z)\bigr)_{\tau\in\Phi}:
  z\in\mathfrak c\mathfrak b^{-1}
            \operatorname{Hom}_{\mathcal O_E}(L,L')\right\}.
 \]
 The level data specify a finite linear combination of Heisenberg
 translates of the theta function. In the polynomial model, substitute
 $\mathsf X=\mathsf Y\mathsf D$ in the input polynomial times
-$\prod_\tau\det(\mathsf X_\tau)^{\mathrm{ex}_\tau}$,
+$\prod_\tau\det(\mathsf X_\tau)^{\mathrm{dex}_\tau}$,
 replace each monomial in $\mathsf D$ by the corresponding normalized derivative of the
-kernel at zero, and project to $V_j$. \rev{With the frames of unit determinant, the
+kernel at zero, and project to $\mathbb V_{\lambda^{(j)}}$. \rev{With the frames of unit determinant, the
 determinant ideles and the frame scalar of
 \citep[Definition~11.23]{adriazola-grh}, whose step characters
 Proposition~\ref{hyp:true-frame-scalar} constructs,} denote the
 resulting map by
-$\mathrm{jet}_j(L',L)\colon V_{j-1}\to V_j$.
-The integers $\mathrm{ex}_\tau$ are parameters of this substitution, and the
+$\mathrm{jet}_j(L',L)\colon\mathbb V_{\lambda^{(j-1)}}\to\mathbb V_{\lambda^{(j)}}$.
+The determinant exponents $\mathrm{dex}_\tau\in\mathbb Z$ are parameters of this substitution, and the
 hypothesis of the next proposition fixes them. There $\det^{-\mathrm{tw}_\tau}$
-and $\det^{-\mathrm{tw}'_\tau}$ are the determinant twists by which $V_{j-1}$
-and $V_j$ differ from their polynomial models. The second identity
-determines the infinity type $\mathrm{inf}_\tau$. Since $k_j-k_{j-1}=t_r+1$, the
-first then gives $\mathrm{ex}_\tau=\mathrm{tw}_\tau-\mathrm{tw}'_\tau-(t_r+1)/2$
+and $\det^{-\mathrm{tw}'_\tau}$ are the determinant twists by which
+$\mathbb V_{\lambda^{(j-1)}}$ and $\mathbb V_{\lambda^{(j)}}$ differ from their polynomial models. The second identity
+determines the infinity type $\mathrm{ity}_\tau$. Since $k_j-k_{j-1}=\mathrm{inc}+1$, the
+first then gives $\mathrm{dex}_\tau=\mathrm{tw}_\tau-\mathrm{tw}'_\tau-(\mathrm{inc}+1)/2$
 \citep[\S7.3 and Proposition~7.9(iii)]{adriazola-grh}.
 
 \begin{proposition}\label{prop:chain-lift}
 Take compatible level data and a Hecke character of infinity type
-$(\mathrm{inf}_\tau)$ trivial on $E^\times$. Suppose the source and target
+$(\mathrm{ity}_\tau)$ trivial on $E^\times$. Suppose the source and target
 determinant twists are $\det^{-\mathrm{tw}_\tau}$ and $\det^{-\mathrm{tw}'_\tau}$, where
-$\mathrm{tw}_\tau=\mathrm{ex}_\tau+k_j/2-\mathrm{inf}_\tau$ and $\mathrm{tw}'_\tau=k_{j-1}/2-\mathrm{inf}_\tau$ at
+$\mathrm{tw}_\tau=\mathrm{dex}_\tau+k_j/2-\mathrm{ity}_\tau$ and $\mathrm{tw}'_\tau=k_{j-1}/2-\mathrm{ity}_\tau$ at
 each $\tau\in\Phi$. The class sum
 \begin{equation}\label{eq:chain-class-sum}
- (K_j\phi)(L')=
- \sum_{[L]\in U_{j-1}\backslash\mathcal L_{j-1}}
- \frac{\mathrm{jet}_j(L',L)\phi(L)}{|\operatorname{Stab}_{U_{j-1}}(L)|}
+ (\mathrm{lift}_j\phi)(L')=
+ \sum_{[L]\in \mathbf G_{k_{j-1}}\backslash\mathrm{Lat}_{j-1}}
+ \frac{\mathrm{jet}_j(L',L)\phi(L)}{|\operatorname{Stab}_{\mathbf G_{k_{j-1}}}(L)|}
 \end{equation}
-defines a linear map $K_j\colon\mathcal A_{j-1}\to\mathcal A_j$.
+defines a linear map $\mathrm{lift}_j\colon\mathcal A_{j-1}\to\mathcal A_j$.
 \end{proposition}
 
 \begin{proof}
@@ -194,21 +195,24 @@ determinant identities give the covariance formula
 \citep[Proposition~7.9(iii)]{adriazola-grh}
 \[
  \mathrm{jet}_j(\alpha'L',\alpha L)
-    =\pi_j(\alpha')\,\mathrm{jet}_j(L',L)\,\pi_{j-1}(\alpha)^{-1}.
+    =\alpha'\,\mathrm{jet}_j(L',L)\,\alpha^{-1},
 \]
+in which $\alpha'\in \mathbf G_{k_j}$ acts on $\mathbb V_{\lambda^{(j)}}$ and
+$\alpha\in \mathbf G_{k_{j-1}}$ on $\mathbb V_{\lambda^{(j-1)}}$.
 Replacing $L$ by $\alpha L$ cancels the last factor against the action
 on $\phi(L)$ and conjugates the stabilizer. Replacing $L'$ by $\alpha'L'$
-multiplies the sum by $\pi_j(\alpha')$.
+applies $\alpha'$ to the sum.
 \end{proof}
 
 For the arithmetic application the form spaces and lifts must admit
 models over a number field. For each auxiliary word $u$, write
-$K_{j,u}$ for the lift with its level data and $P_u$ for the final
-pairing with the base forms. On the source lattice $N_u$ the required
-factorization is \citep[Eq.~(15.5)]{adriazola-grh}
+$\mathrm{lift}_{j,u}$ for the lift with its level data and $\mathrm{pair}_u$ for the final
+pairing with the base forms, with values in the dual $\mathfrak R^\vee$ of
+their lattice $\mathfrak R$. On the source lattice $\mathfrak N_u$ the required
+factorization of the period map $\mathsf B_u$ is \citep[Eq.~(15.5)]{adriazola-grh}
 \[
-    B_u=\left.(P_u\circ K_{m,u}\circ\cdots\circ K_{1,u})\right|_{N_u},
-    \qquad B_u\colon N_u\to R^\vee .
+    \mathsf B_u=\left.(\mathrm{pair}_u\circ \mathrm{lift}_{m,u}\circ\cdots\circ \mathrm{lift}_{1,u})\right|_{\mathfrak N_u},
+    \qquad \mathsf B_u\colon \mathfrak N_u\to \mathfrak R^\vee .
 \]
 The open arithmetic step is to realize these nonzero maps on the
 integral lattices of \S\ref{sec:accounting} and prove its seven

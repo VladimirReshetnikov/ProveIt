@@ -5,17 +5,17 @@ Keep $T,t_\circ,u,p$ and the coefficient place $w$ as in
 in $E$. We check the two local assertions used in
 Theorem~\ref{thm:chain-divisibility}. Fix a lift $j$ and an orbit $v$.
 Write $k_-=k_{j-1}$ and $k_+=k_j$,
-and let $s$ be a position on the orbit, with its node $w_j(\tau_s)$.
+and let $s$ be a position on the orbit, with its node $\kappa_j(\tau_s)$.
 
 \subsection{The edge and the two polynomial transfers}
 
-For a dominant weight $\beta$ of length $k_+$, put
-$\bar\beta=\beta-\beta(k_+)\cdot(1,\ldots,1)$. In the standard frame take the
+For a dominant weight $\lambda^+$ of length $k_+$, put
+$\bar\lambda^+=\lambda^+-\lambda^+(k_+)\cdot(1,\ldots,1)$. In the standard frame take the
 $\mathcal O_w$-span of the products
 $\prod_l\operatorname{det}_{\mathbf I_l}(\mathsf Y)$, where
 $\operatorname{det}_{\mathbf I}(\mathsf Y)=\det\mathsf Y_{\mathbf I,[|\mathbf I|]}$
 and $|\mathbf I_l|$ are the column heights
-of $\bar\beta$. Include the determinant twist of
+of $\bar\lambda^+$. Include the determinant twist of
 \citep[Definition~11.3]{adriazola-grh}. Changes of integral basis preserve
 the span by Cauchy--Binet in both directions. In an adapted basis an
 edge of type $i$ has matrix $\operatorname{diag}(p,\ldots,p,1,\ldots,1)$
@@ -23,19 +23,20 @@ with $i$ entries $p$.
 Expressing such a product from the smaller lattice in the larger frame
 gives the factor
 \begin{equation}\label{eq:true-edge-factor}
-                 p^{-i\beta(k_+)-\sum_l|\mathbf I_l\cap[i]|}.
+                 p^{-i\lambda^+(k_+)-\sum_l|\mathbf I_l\cap[i]|}.
 \end{equation}
-The twist contributes $p^{-i\beta(k_+)}$ and a row in $[i]$
+The twist contributes $p^{-i\lambda^+(k_+)}$ and a row in $[i]$
 contributes $p^{-1}$ at each occurrence. Since
-$\sum_l\min(|\mathbf I_l|,i)=\sum_{l'\le i}(\beta(l')-\beta(k_+))$,
-the sum of the first $i$ entries of $\beta$ clears the denominator.
-At level zero this gives $y_v I_0\subseteq I_0$ with the exponent $n^{(0)}_v$.
+$\sum_l\min(|\mathbf I_l|,i)=\sum_{l'\le i}(\lambda^+(l')-\lambda^+(k_+))$,
+the sum of the first $i$ entries of $\lambda^+$ clears the denominator.
+At level zero this gives $\mathrm{Hk}_v \mathrm{Int}_0\subseteq \mathrm{Int}_0$ for the Hecke operator
+$\mathrm{Hk}_v$ of \S\ref{sec:chain-divisibility}, with the exponent $\mathrm{norm}^{(0)}_v$.
 
 Write $\lambda=\lambda^{(j-1)}_{\tau_s}$ and consider the partition
-$\vartheta=(\lambda(1)+w_j(\tau_s),\ldots,\lambda(k_-)+w_j(\tau_s),0,\ldots,0)$
-of length $k_+$. It has $\vartheta(1)=\lambda(1)+w_j(\tau_s)$ columns. Let
-$\vartheta'(l)$ be the height of its $l$-th column, so that
-$|\vartheta|=\sum_l\vartheta'(l)$. Let $\mathsf D$ be an
+$\tilde\lambda=(\lambda(1)+\kappa_j(\tau_s),\ldots,\lambda(k_-)+\kappa_j(\tau_s),0,\ldots,0)$
+of length $k_+$. It has $\tilde\lambda(1)=\lambda(1)+\kappa_j(\tau_s)$ columns. Let
+$\tilde\lambda'(l)$ be the height of its $l$-th column, so that
+$|\tilde\lambda|=\sum_l\tilde\lambda'(l)$. Let $\mathsf D$ be an
 $k_-\times k_+$ matrix of differential symbols and $\mathsf Y$ an $k_+\times k_+$
 target frame. Complements of index sets use the dimension of the
 corresponding row or column space.
@@ -46,39 +47,39 @@ has the form
 \[
           \prod_l\det\mathsf D_{\mathbf R_l,\mathbf I_l}\
           \prod_l\operatorname{det}_{\mathbf I_l}(\mathsf Y),
-               \qquad |\mathbf R_l|=|\mathbf I_l|=\vartheta'(l) .
+               \qquad |\mathbf R_l|=|\mathbf I_l|=\tilde\lambda'(l) .
 \]
 Each term of the odd adjugate transfer has the form
 \[
        \pm\prod_l\det\mathsf D_{\mathbf R_l^{\mathrm c},\mathbf I_l}\
           \prod_l\operatorname{det}_{\mathbf I_l^{\mathrm c}}(\mathsf Y),
-               \qquad |\mathbf R_l|=k_--\vartheta'(l),\quad
-               |\mathbf I_l|=\vartheta'(l) .
+               \qquad |\mathbf R_l|=k_--\tilde\lambda'(l),\quad
+               |\mathbf I_l|=\tilde\lambda'(l) .
 \]
-With the normalization $p^{n^{(j)}_{v,i}}$, the edge exponents
+With the normalization $p^{\mathrm{norm}^{(j)}_{v,i}}$, the edge exponents
 are those of \S\ref{sec:chain-divisibility} at both parities.
 \end{proposition}
 
 \begin{proof}
 At an even position the transfer substitutes the first $k_-$ columns of
 $\mathsf D\mathsf Y$ into a source generator $\Pi$, and multiplies by the determinant
-of that block to the power $\vartheta(k_-)=\lambda(k_-)+w_j(\tau_s)\ge0$.
+of that block to the power $\tilde\lambda(k_-)=\lambda(k_-)+\kappa_j(\tau_s)\ge0$.
 These extra columns
-have height $k_-$. Apply Cauchy--Binet to each column of $\vartheta$.
-The target bottom weight is $-w_j(\tau_s)$, and the even normalization is
-$\sum_{l'\le i}\lambda(l')=-iw_j(\tau_s)+\sum_l\min(\vartheta'(l),i)$.
+have height $k_-$. Apply Cauchy--Binet to each column of $\tilde\lambda$.
+The target bottom weight is $-\kappa_j(\tau_s)$, and the even normalization is
+$\sum_{l'\le i}\lambda(l')=-i\kappa_j(\tau_s)+\sum_l\min(\tilde\lambda'(l),i)$.
 Formula~\eqref{eq:true-edge-factor} leaves
-$\sum_l(\min(\vartheta'(l),i)-|\mathbf I_l\cap[i]|)$.
+$\sum_l(\min(\tilde\lambda'(l),i)-|\mathbf I_l\cap[i]|)$.
 
 At an odd position the source and target use the dual weights.
-Their column heights are respectively $k_--\vartheta'(l)$ and
-$k_+-\vartheta'(l)$ in reverse
+Their column heights are respectively $k_--\tilde\lambda'(l)$ and
+$k_+-\tilde\lambda'(l)$ in reverse
 order, allowing empty columns. Write $[z]^\ast$ for the last $z$ indices
 in the ambient row set. The adjugate substitution is \citep{alpoge-local-symbol}
 \[
  \mathsf U=(\operatorname{adj}\mathsf Y)_{[k_-]^\ast,:}\mathsf D^{\top},\qquad
- (\det\mathsf Y)^{\vartheta(1)-|\vartheta|}
- (\det\mathsf U)^{\vartheta(1)-k_-\vartheta(1)+|\vartheta|}\,
+ (\det\mathsf Y)^{\tilde\lambda(1)-|\tilde\lambda|}
+ (\det\mathsf U)^{\tilde\lambda(1)-k_-\tilde\lambda(1)+|\tilde\lambda|}\,
  \Pi(\operatorname{adj}\mathsf U).
 \]
 For $|\mathbf R|=k_--|\mathbf I|$, Jacobi's identity at the two matrices gives
@@ -92,40 +93,40 @@ For $|\mathbf R|=k_--|\mathbf I|$, Jacobi's identity at the two matrices gives
 Between these identities, Cauchy--Binet expands
 $\det\mathsf U_{[|\mathbf I|]^\ast,\mathbf R^{\mathrm c}}$
 in the minors $\det\mathsf D_{\mathbf R^{\mathrm c},\mathbf I}$.
-The exponents sum to $k_-\vartheta(1)-|\vartheta|-\vartheta(1)$ for $\det\mathsf U$
-and $|\vartheta|-\vartheta(1)$
+The exponents sum to $k_-\tilde\lambda(1)-|\tilde\lambda|-\tilde\lambda(1)$ for $\det\mathsf U$
+and $|\tilde\lambda|-\tilde\lambda(1)$
 for $\det\mathsf Y$. Both cancel. The resulting polynomial identity over
 $\mathbb Z$ includes the empty minors.
-Now $\beta(k_+)=-\lambda(1)$ and the odd normalization is $iw_j(\tau_s)$. By
+Now $\lambda^+(k_+)=-\lambda(1)$ and the odd normalization is $i\kappa_j(\tau_s)$. By
 \eqref{eq:true-edge-factor} the remaining exponent is
 \[
- iw_j(\tau_s)+i\lambda(1)-\sum_l|\mathbf I_l^{\mathrm c}\cap[i]|
+ i\kappa_j(\tau_s)+i\lambda(1)-\sum_l|\mathbf I_l^{\mathrm c}\cap[i]|
       =\sum_l|\mathbf I_l\cap[i]| .\qedhere
 \]
 \end{proof}
 
 \subsection{What the shared frame detects}
 
-For a normalized source partition $\omega$ of either parity put
-$\Pi_\omega(\mathsf X)=\prod_l\operatorname{det}_{[\omega'(l)]}(\mathsf X)$,
-where $l$ runs over its columns and $\omega'(l)$ is the height of the
-$l$-th column. Let $\mathcal S_\omega$ be the span of the
-coefficients in $\mathsf Z$ of $\Pi_\omega(\mathsf Z\mathsf X)$ for one matrix
+For a normalized source partition $\lambda^-$ of either parity put
+$\Pi_{\lambda^-}(\mathsf X)=\prod_l\operatorname{det}_{[(\lambda^-)'(l)]}(\mathsf X)$,
+where $l$ runs over its columns and $(\lambda^-)'(l)$ is the height of the
+$l$-th column. Let $\mathcal S_{\lambda^-}$ be the span of the
+coefficients in $\mathsf Z$ of $\Pi_{\lambda^-}(\mathsf Z\mathsf X)$ for one matrix
 $\mathsf Z$ of indeterminates.
 
 \begin{lemma}\label{lem:true-common-frame}
 At either parity the corrected shared-frame bounds give the transfer
-bound on $\mathcal S_\omega$.
+bound on $\mathcal S_{\lambda^-}$.
 \end{lemma}
 
 \begin{proof}
-At an even position apply the transfer to $\Pi_\omega(\mathsf Z\mathsf X)$.
-After multiplying by $(\det\mathsf Z)^{\vartheta(k_-)}$, the coefficient attached in the
+At an even position apply the transfer to $\Pi_{\lambda^-}(\mathsf Z\mathsf X)$.
+After multiplying by $(\det\mathsf Z)^{\tilde\lambda(k_-)}$, the coefficient attached in the
 Cauchy--Binet expansion to a column choice $(\mathbf I_l)_l$ is the pairing with
 \[
-             \prod_l\det (\mathsf Z\mathsf D)_{[\vartheta'(l)],\mathbf I_l}.
+             \prod_l\det (\mathsf Z\mathsf D)_{[\tilde\lambda'(l)],\mathbf I_l}.
 \]
-The $\vartheta(k_-)$ additional full-height minors each \rev{give} one $\det\mathsf Z$.
+The $\tilde\lambda(k_-)$ additional full-height minors each \rev{give} one $\det\mathsf Z$.
 
 At an odd position
 $\mathsf Z\operatorname{adj}\mathsf U=(\det\mathsf Z)\operatorname{adj}(\mathsf U\mathsf Z^{-1})$.
@@ -137,7 +138,7 @@ For a column of height $k_--z$, Jacobi's identity therefore gives
 \]
 Let $\mathsf J$ reverse the $k_-$ rows. Expand as in Proposition~\ref{prop:true-polynomials},
 now with $\mathsf Z^{-\top}\mathsf D$ in place of $\mathsf D$. Multiplying the transfer
-by $(\det\mathsf Z)^{|\vartheta|-\vartheta(1)}$ gives, up to signs, the shared-frame pairings
+by $(\det\mathsf Z)^{|\tilde\lambda|-\tilde\lambda(1)}$ gives, up to signs, the shared-frame pairings
 with $\mathsf Z$ replaced by $\mathsf J(\operatorname{adj}\mathsf Z)^{\top}$.
 This substitution is integral. At either parity the edge correction \rev{is a
 function of} $(\mathbf I_l)_l$. A power of $\det\mathsf Z$ preserves the minimum coefficient
@@ -145,13 +146,13 @@ valuation by Gauss's lemma. Taking coefficients in $\mathsf Z$ proves the claim.
 \end{proof}
 
 The full lattice can be larger. For a single row of length $p$ and
-two source indices, take $\Theta(\mathsf X)=\mathsf X_{11}^{p-1}\mathsf X_{21}$.
+two source indices, take $\mathrm{Th}(\mathsf X)=\mathsf X_{11}^{p-1}\mathsf X_{21}$.
 With every column
 index equal to $1$ the shared-frame jet is
 \[
- (\mathsf z_1\partial_{11}+\mathsf z_2\partial_{21})^p\,\Theta(0)
+ (\mathsf z_1\partial_{11}+\mathsf z_2\partial_{21})^p\,\mathrm{Th}(0)
      =p!\,\mathsf z_1^{p-1}\mathsf z_2,\qquad
- \partial_{11}^{p-1}\partial_{21}\Theta(0)=(p-1)! .
+ \partial_{11}^{p-1}\partial_{21}\,\mathrm{Th}(0)=(p-1)! .
 \]
 Every choice involving another column vanishes. Thus divisibility of
 all shared-frame coefficients by $p$ does not imply divisibility of
@@ -164,23 +165,23 @@ $\mathsf Y'=(\mathsf g')^{\top}\mathsf Y$ and
 $(\mathsf g\Pi)(\mathsf X)=\Pi(\mathsf g^{\top}\mathsf X)$. At an even
 position take $\mathsf D'=\mathsf g^{\top}\mathsf D(\mathsf g')^{-\top}$. Then
 $\mathsf D'\mathsf Y'=\mathsf g^{\top}\mathsf D\mathsf Y$ and the extra determinant gives
-$(\det\mathsf g)^{\vartheta(k_-)}$ times the transfer of $\mathsf g\Pi$.
+$(\det\mathsf g)^{\tilde\lambda(k_-)}$ times the transfer of $\mathsf g\Pi$.
 At an odd position take $\mathsf D'=\mathsf g^{-1}\mathsf D\mathsf g'$. The matrix
 $\mathsf U$ in the proof
 of Proposition~\ref{prop:true-polynomials} changes to
 $(\det\mathsf g')\mathsf U\mathsf g^{-\top}$. Since
-$\deg\Pi=k_-\vartheta(1)-|\vartheta|$, substitution
-gives $(\det\mathsf g'/\det\mathsf g)^{\vartheta(1)}$ times the transfer of $\mathsf g\Pi$.
+$\deg\Pi=k_-\tilde\lambda(1)-|\tilde\lambda|$, substitution
+gives $(\det\mathsf g'/\det\mathsf g)^{\tilde\lambda(1)}$ times the transfer of $\mathsf g\Pi$.
 Including the source and target twists gives, respectively,
 \begin{gather*}
- (\det\mathsf g)^{-\lambda(k_-)}(\det\mathsf g)^{\lambda(k_-)+w_j(\tau_s)}
- (\det\mathsf g')^{-w_j(\tau_s)}
-      =(\det\mathsf g/\det\mathsf g')^{w_j(\tau_s)},\\
- (\det\mathsf g/\det\mathsf g')^{\lambda(1)-\vartheta(1)}
-      =(\det\mathsf g/\det\mathsf g')^{-w_j(\tau_s)}.
+ (\det\mathsf g)^{-\lambda(k_-)}(\det\mathsf g)^{\lambda(k_-)+\kappa_j(\tau_s)}
+ (\det\mathsf g')^{-\kappa_j(\tau_s)}
+      =(\det\mathsf g/\det\mathsf g')^{\kappa_j(\tau_s)},\\
+ (\det\mathsf g/\det\mathsf g')^{\lambda(1)-\tilde\lambda(1)}
+      =(\det\mathsf g/\det\mathsf g')^{-\kappa_j(\tau_s)}.
 \end{gather*}
 The series uses the inverse transpose of the substitution on symbols,
-by the chain rule for the pairing $(\Pi(\partial_{\mathsf X})\Theta)(0)$.
+by the chain rule for the pairing $(\Pi(\partial_{\mathsf X})\,\mathrm{Th})(0)$.
 
 \begin{hypothesis}[\openinput]\label{hyp:true-jet-model}
 On one local coefficient model for the prescribed lifts at $T,t_\circ$,
@@ -195,25 +196,25 @@ the transfer on the full source lattice in the adapted frames.
 One sufficient check for the last assertion is
 \[
  v_p\!\left(\left\langle\prod_{v,s,l}
-     \det\mathsf D_{v,s;\mathbf R_l,\mathbf I_l},\Theta_{j,u,p}\right\rangle\right)
+     \det\mathsf D_{v,s;\mathbf R_l,\mathbf I_l},\mathrm{Th}_{j,u,p}\right\rangle\right)
                      +\sum_v \mathrm{edge}_v\ge z
 \]
 for the row choices in Proposition~\ref{prop:true-polynomials}, using
-the complementary source rows at odd positions. Here $\Theta_{j,u,p}$ is the
+the complementary source rows at odd positions. Here $\mathrm{Th}_{j,u,p}$ is the
 prescribed kernel and $z$ is the shared-frame bound.
 
 \subsection{The split Hecke relation}
 
-Write $\ell(L)=-v_p(\det\mathsf g)$ at a place $\mathfrak P\mid v$ of $E$.
-The length exponent is the same at every lift,
+Write $\operatorname{len}(L)=-v_p(\det\mathsf g)$ at a place $\mathfrak P\mid v$ of $E$.
+The length exponent $\mathrm{lexp}_v$ is the same at every lift,
 \[
- \theta_v=\sum_{s\ {\rm even}}w_j(\tau_s)-\sum_{s\ {\rm odd}}w_j(\tau_s)
+ \mathrm{lexp}_v=\sum_{s\ {\rm even}}\kappa_j(\tau_s)-\sum_{s\ {\rm odd}}\kappa_j(\tau_s)
           =\sum_{s\ {\rm even}}b_1(\tau_s)-\sum_{s\ {\rm odd}}b_1(\tau_s).
 \]
 Indeed \eqref{eq:chain-nodes} adds the same constant at the
 $\nu_v$ positions of each parity.
-Remove $p^{\theta_v(\ell(L)-\ell(L'))}$ from the local step map as in
-\citep[Definition~11.9]{adriazola-grh}, and write $\Sigma_j(L,L')$ for
+Remove $p^{\mathrm{lexp}_v(\operatorname{len}(L)-\operatorname{len}(L'))}$ from the local step map as in
+\citep[Definition~11.9]{adriazola-grh}, and write $\mathrm{sc}_j(L,L')$ for
 the remaining frame scalar multiplying the character-normalized theta series.
 
 \rev{Let $\mathbb A^1_{E,\mathrm{fin}}$ be the group of finite ideles $y$ of $E$ with
@@ -226,7 +227,7 @@ character, a continuous homomorphism
 $\psi_j\colon\mathbb A^1_{E,\mathrm{fin}}\to\overline{\mathbb Q}^\times$ trivial on
 $\widehat{\mathcal O}^1_E$ with
 \begin{equation}\label{eq:true-step}
- \psi_j(z)=\prod_{\tau\in\Phi}\tau(z)^{w_j(\tau)+c_\psi}
+ \psi_j(z)=\prod_{\tau\in\Phi}\tau(z)^{\kappa_j(\tau)+c_\psi}
        \qquad(z\in E^1)
 \end{equation}
 for an integer $c_\psi$. Let $\varpi_{\mathfrak P}\in\mathbb A^1_{E,\mathrm{fin}}$ have
@@ -242,17 +243,17 @@ For every integer $c_\psi$ there is a step character $\psi_j$ with
 be a prime unramified in $E$ and prime to the level, let $v$ be a
 place of $E^+$ above $p$ that splits in $E$ as $\mathfrak P\bar{\mathfrak P}$, and put
 \[
- \alpha=p^{-\theta_v}\psi_j(\varpi_{\mathfrak P})
-        \chi((\varpi_{\mathfrak P}))^{(j-1)(t_r+1)/2},\qquad
- \alpha'=p^{\theta_v}\psi_j(\varpi_{\mathfrak P})^{-1}
-        \chi((\varpi_{\mathfrak P}))^{-j(t_r+1)/2}
+ \epsilon_-=p^{-\mathrm{lexp}_v}\psi_j(\varpi_{\mathfrak P})
+        \chi((\varpi_{\mathfrak P}))^{(j-1)(\mathrm{inc}+1)/2},\qquad
+ \epsilon_+=p^{\mathrm{lexp}_v}\psi_j(\varpi_{\mathfrak P})^{-1}
+        \chi((\varpi_{\mathfrak P}))^{-j(\mathrm{inc}+1)/2}
 \]
-in the fixed coefficient embedding. Then $\alpha,\alpha'\in\mathcal O_w^\times$,
+in the fixed coefficient embedding. Then $\epsilon_-,\epsilon_+\in\mathcal O_w^\times$,
 and for every word $u$ and all lattice pairs $(L,L')$ and
 $(L_0,L'_0)$ in the class sum that agree away from $v$,
 \[
- \frac{\Sigma_j(L,L')}{\Sigma_j(L_0,L'_0)}
-       =\alpha^{\ell(L)-\ell(L_0)}(\alpha')^{\ell(L')-\ell(L'_0)} .
+ \frac{\mathrm{sc}_j(L,L')}{\mathrm{sc}_j(L_0,L'_0)}
+       =\epsilon_-^{\operatorname{len}(L)-\operatorname{len}(L_0)}\epsilon_+^{\operatorname{len}(L')-\operatorname{len}(L'_0)} .
 \]
 \end{proposition}
 
@@ -261,9 +262,9 @@ $(L_0,L'_0)$ in the class sum that agree away from $v$,
 conjugates all have absolute value one, hence a root of unity by
 Kronecker's theorem. The roots of unity $\zeta$ of $E$ are $\pm1$,
 Lemma~\ref{lem:chain-nodes} gives
-$\prod_\tau\tau(\zeta)^{w_j(\tau)}=1$ for them, and
+$\prod_\tau\tau(\zeta)^{\kappa_j(\tau)}=1$ for them, and
 $\prod_\tau(\pm1)^{c_\psi}=1$ because $f$ is even. The formula
-$\psi^\circ(zy)=\prod_\tau\tau(z)^{w_j(\tau)+c_\psi}$ for $z\in E^1$ and
+$\psi^\circ(zy)=\prod_\tau\tau(z)^{\kappa_j(\tau)+c_\psi}$ for $z\in E^1$ and
 $y\in\widehat{\mathcal O}^1_E$ therefore defines a homomorphism $\psi^\circ$
 on $E^1\widehat{\mathcal O}^1_E$.
 
@@ -277,10 +278,10 @@ $E^1\widehat{\mathcal O}^1_E/\widehat{\mathcal O}^1_E$ with
 $\operatorname{Pr}^1_E=\{(z):z\in E^1\}$. The principal ideals in
 $\operatorname{Id}^1_E$ have finite
 index in $\operatorname{Id}^1_E$, bounded by the class number. If
-$(\upsilon)\in\operatorname{Id}^1_E$,
-then $\upsilon\bar\upsilon$ is a totally positive unit of $E^+$, and
-$(\upsilon)\in\operatorname{Pr}^1_E$ exactly when $\upsilon\bar\upsilon$ is the norm of a
-unit of $E$. The class of $\upsilon\bar\upsilon$ modulo norms of units
+$(z')\in\operatorname{Id}^1_E$,
+then $z'\bar z'$ is a totally positive unit of $E^+$, and
+$(z')\in\operatorname{Pr}^1_E$ exactly when $z'\bar z'$ is the norm of a
+unit of $E$. The class of $z'\bar z'$ modulo norms of units
 does not change with the generator, and the totally positive units
 modulo norms of units embed in
 $\mathcal O_{E^+}^\times/\mathrm N_{E/E^+}(\mathcal O_E^\times)$, a quotient of
@@ -303,9 +304,9 @@ satisfies the unit condition of
 \eqref{eq:true-step} is its condition at infinity. The orbit has as
 many even as odd positions, so $c_\psi$ cancels in
 \citep[Lemma~11.25]{adriazola-grh}, which gives
-$v_p(\psi_j(\varpi_{\mathfrak P}))=\theta_v$. The number
+$v_p(\psi_j(\varpi_{\mathfrak P}))=\mathrm{lexp}_v$. The number
 $\chi((\varpi_{\mathfrak P}))$ is a
-unit by \citep[Lemma~11.30]{adriazola-grh}. Hence $\alpha$ and $\alpha'$ are
+unit by \citep[Lemma~11.30]{adriazola-grh}. Hence $\epsilon_-$ and $\epsilon_+$ are
 units. At a prime not dividing the level, the level data away from $v$ stay
 fixed under the edges, and the lattice indicator at $v$ is unramified
 \citep[Definition~11.5 and Proposition~11.20]{adriazola-grh}.
@@ -313,55 +314,55 @@ Proposition~11.27 of \citep{adriazola-grh} at level $j-1$ gives the
 ratio.
 \end{proof}
 
-Every contributing inert prime is prime to the level, since the level primes $g_0$,
-$g_1$ of \S\ref{sec:heights} and $q_u$ split in $K$ and $d$ ramifies in $K$.}
+Every contributing inert prime is prime to the level, since the level primes $p_0$,
+$p_1$ of \S\ref{sec:heights} and $q_u$ split in $K$ and $d$ ramifies in $K$.}
 
 \begin{proposition}\label{prop:true-hecke}
 \rev{With the frame scalar of Proposition~\ref{hyp:true-frame-scalar},} the lift satisfies
 \eqref{eq:chain-one-hecke} with
-$\epsilon_{vj}=(\alpha\alpha')^{-1}$ and $\eta_{vj}=p^{\theta_v}\alpha$.
+$\epsilon_{vj}=(\epsilon_-\epsilon_+)^{-1}$ and $c_{vj}=p^{\mathrm{lexp}_v}\epsilon_-$.
 \end{proposition}
 
 \begin{proof}
-Recall that $k_+-k_-=t_r+1$ and that the residue field at $\mathfrak P$ has
+Recall that $k_+-k_-=\mathrm{inc}+1$ and that the residue field at $\mathfrak P$ has
 $p^{2\nu_v}$ elements. For the split theta kernel the
 character-normalized theta series of the pair $(L,L')$, multiplied by
 $\operatorname{vol}(\operatorname{Hom}(L,L'))^{1/2}$, depends linearly on the indicator
-$\mathbf1_{\{\mathsf xL\subseteq L'\}}$ of the homomorphisms
-$\mathsf x\in\operatorname{Hom}(L,L')$, \revp{with the other data fixed}
+$\mathbf1_{\{\mathsf fL\subseteq L'\}}$ of the homomorphisms
+$\mathsf f\in\operatorname{Hom}(L,L')$, \revp{with the other data fixed}
 \citep[Proposition~11.20]{adriazola-grh}. The volume is
-$p^{2\nu_v(k_-\ell(L')-k_+\ell(L))}$ by change of basis. Thus the local step map is
+$p^{2\nu_v(k_-\operatorname{len}(L')-k_+\operatorname{len}(L))}$ by change of basis. Thus the local step map is
 a fixed linear function of this indicator multiplied by
 \[
-      p^{\theta_v(\ell(L)-\ell(L'))}\alpha^{\ell(L)}(\alpha')^{\ell(L')}
-      p^{\nu_v(k_+\ell(L)-k_-\ell(L'))}.
+      p^{\mathrm{lexp}_v(\operatorname{len}(L)-\operatorname{len}(L'))}\epsilon_-^{\operatorname{len}(L)}\epsilon_+^{\operatorname{len}(L')}
+      p^{\nu_v(k_+\operatorname{len}(L)-k_-\operatorname{len}(L'))}.
 \]
 Shrinking the target by $i$ multiplies this scalar by
-$p^{\theta_vi}(\alpha')^{-i}p^{\nu_vk_-i}$. Enlarging the source by $i'$ multiplies
-it by $p^{\theta_vi'}\alpha^{i'}p^{\nu_vk_+i'}$.
+$p^{\mathrm{lexp}_v i}\epsilon_+^{-i}p^{\nu_vk_-i}$. Enlarging the source by $i'$ multiplies
+it by $p^{\mathrm{lexp}_v i'}\epsilon_-^{i'}p^{\nu_vk_+i'}$.
 
-If $\mathsf xL\subseteq L'$, write $\bar{\mathsf x}$ for its reduction modulo
-$p$. \revp{The Gaussian binomial coefficient $\genfrac{[}{]}{0pt}{}{k_+-\operatorname{rk}\bar{\mathsf x}}{i}_{p^{2\nu_v}}$ counts the target sublattices of type $i$ containing $\mathsf xL$, where the brackets count subspaces over $\mathbb F_{p^{2\nu_v}}$.} \revp{The coefficient $\genfrac{[}{]}{0pt}{}{k_--\operatorname{rk}\bar{\mathsf x}}{i'}_{p^{2\nu_v}}$ counts the source overlattices of type $i'$ that $\mathsf x$ maps into $L'$.} Both counts vanish
-if $\mathsf xL\not\subseteq L'$. Splitting the subspace count by intersection
+If $\mathsf fL\subseteq L'$, write $\bar{\mathsf f}$ for its reduction modulo
+$p$. \revp{The Gaussian binomial coefficient $\genfrac{[}{]}{0pt}{}{k_+-\operatorname{rk}\bar{\mathsf f}}{i}_{p^{2\nu_v}}$ counts the target sublattices of type $i$ containing $\mathsf fL$, where the brackets count subspaces over $\mathbb F_{p^{2\nu_v}}$.} \revp{The coefficient $\genfrac{[}{]}{0pt}{}{k_--\operatorname{rk}\bar{\mathsf f}}{i'}_{p^{2\nu_v}}$ counts the source overlattices of type $i'$ that $\mathsf f$ maps into $L'$.} Both counts vanish
+if $\mathsf fL\not\subseteq L'$. Splitting the subspace count by intersection
 dimension gives
 \[
- \genfrac{[}{]}{0pt}{}{k_+-\operatorname{rk}\bar{\mathsf x}}{i}_{p^{2\nu_v}}
- =\sum_{l=0}^{\min(t_r+1,i)}
- p^{2\nu_v(i-l)(t_r+1-l)}\genfrac{[}{]}{0pt}{}{t_r+1}{l}_{p^{2\nu_v}}
- \genfrac{[}{]}{0pt}{}{k_--\operatorname{rk}\bar{\mathsf x}}{i-l}_{p^{2\nu_v}} .
+ \genfrac{[}{]}{0pt}{}{k_+-\operatorname{rk}\bar{\mathsf f}}{i}_{p^{2\nu_v}}
+ =\sum_{l=0}^{\min(\mathrm{inc}+1,i)}
+ p^{2\nu_v(i-l)(\mathrm{inc}+1-l)}\genfrac{[}{]}{0pt}{}{\mathrm{inc}+1}{l}_{p^{2\nu_v}}
+ \genfrac{[}{]}{0pt}{}{k_--\operatorname{rk}\bar{\mathsf f}}{i-l}_{p^{2\nu_v}} .
 \]
 In the class sum one may sum the source edges from either end. Each
 edge orbit has weight the inverse order of its stabilizer.
 Insert the two scalar ratios with $i'=i-l$ and multiply by
-$p^{-\nu_vi(k_+-i)}$. Relative to the normalized source operator of degree
-$i-l$, the coefficient is
+$p^{-\nu_vi(k_+-i)}$. Relative to the source edge sum of type
+$i-l$, scaled as in the Hecke polynomial $\mathrm{HP}^{(j-1)}_v$, the coefficient is
 \[
- (\alpha\alpha')^{-i}(p^{\theta_v}\alpha)^l
- p^{-\nu_vl(t_r+1-l)}\genfrac{[}{]}{0pt}{}{t_r+1}{l}_{p^{2\nu_v}}.
+ (\epsilon_-\epsilon_+)^{-i}(p^{\mathrm{lexp}_v}\epsilon_-)^l
+ p^{-\nu_vl(\mathrm{inc}+1-l)}\genfrac{[}{]}{0pt}{}{\mathrm{inc}+1}{l}_{p^{2\nu_v}}.
 \]
 By the Gaussian binomial theorem, the product following
-$(p^{\theta_v}\alpha)^l$ is the elementary symmetric polynomial of degree
-$l$ in $p^{\nu_vt_r},p^{\nu_v(t_r-2)},\ldots,p^{-\nu_vt_r}$. Summing in $i$ gives
+$(p^{\mathrm{lexp}_v}\epsilon_-)^l$ is the elementary symmetric polynomial of degree
+$l$ in $p^{\nu_v\,\mathrm{inc}},p^{\nu_v(\mathrm{inc}-2)},\ldots,p^{-\nu_v\,\mathrm{inc}}$. Summing in $i$ gives
 \eqref{eq:chain-one-hecke} modulo $X^{r_{\rm He}+1}$.
 \end{proof}
 
@@ -371,12 +372,12 @@ $l$ in $p^{\nu_vt_r},p^{\nu_v(t_r-2)},\ldots,p^{-\nu_vt_r}$. Summing in $i$ give
 \rev{Assume Hypotheses~\ref{hyp:inert-kernel-integrality}
 and~\ref{hyp:true-jet-model}, and let the lifts use the frame scalar of
 Proposition~\ref{hyp:true-frame-scalar}.} For the same
-$T,t_\circ$ and each word $u$, $\mathcal K_m D_B\subseteq p^{G_B}I_m$.
+$T,t_\circ$ and each word $u$, $\mathrm{lift}_{\le m} D_B\subseteq p^{\mathrm{gain}_B}\,\mathrm{Int}_m$.
 \end{corollary}
 
 \begin{proof}
 In the frames of Hypothesis~\ref{hyp:true-jet-model} the determinant
-ratios have total valuation $\sum_v\theta_v(\ell(L''_v)-\ell(L_v))$.
+ratios have total valuation $\sum_v\mathrm{lexp}_v(\operatorname{len}(L''_v)-\operatorname{len}(L_v))$.
 This cancels the length factor of the step map. Proposition~\ref{prop:true-polynomials}
 and the full-lattice assertion of Hypothesis~\ref{hyp:true-jet-model}
 give \eqref{eq:chain-entry-inclusion}. Hypothesis~\ref{hyp:inert-kernel-integrality}
@@ -387,20 +388,22 @@ Apply Theorem~\ref{thm:chain-divisibility}.
 
 For the source comparison in Hypothesis~\ref{hyp:chain-endpoints},
 consider a contributing $p\ne q_u$ and a base lattice
-$M_{u,w}\subseteq I_0$. If
-$S'_v\ge S_v$ for $v\in B$, the corresponding source module satisfies
+$\mathfrak M_{u,w}\subseteq \mathrm{Int}_0$. If
+$\mathrm{thr}'_v\ge \mathrm{thr}_v$ for $v\in B$, with the thresholds $\mathrm{thr}_v$ of
+\S\ref{sec:chain-divisibility}, the corresponding source module, the Hecke image of
+$\mathfrak M_{u,w}$, satisfies
 \[
- P(M_{u,w})=\sum_{B_\circ\subseteq B}y_{B_\circ}^m
-        \bigl(p^{\sum_{v\in B\setminus B_\circ}S'_v}M_{u,w}\bigr)\subseteq D_B .
+ \mathrm{HkIm}(\mathfrak M_{u,w})=\sum_{B_\circ\subseteq B}\mathrm{Hk}_{B_\circ}^m
+        \bigl(p^{\sum_{v\in B\setminus B_\circ}\mathrm{thr}'_v}\mathfrak M_{u,w}\bigr)\subseteq D_B .
 \]
 The construction of \citep[Theorem~12.18 and Definition~12.20]{adriazola-grh}
-takes an intersection $\Lambda_{uw}\subseteq P(M_{u,w})$ and then sets
-$N_{u,w}=\pi_w^{-\lfloor \mathrm{ram}_w z_{uw}\rfloor}\Lambda_{uw}$ for a rescaling
+takes an intersection $\Lambda_{uw}\subseteq \mathrm{HkIm}(\mathfrak M_{u,w})$ and then sets
+$\mathfrak N_{u,w}=\pi_w^{-\lfloor \mathrm{ram}_w z_{uw}\rfloor}\Lambda_{uw}$ for a rescaling
 exponent $z_{uw}$.
 For this realization the source inclusion holds with
-$l_{\mathrm{src}}=\max(0,\lfloor \mathrm{ram}_w z_{uw}\rfloor/\mathrm{ram}_w)$.
+$e_{\mathrm{src}}=\max(0,\lfloor \mathrm{ram}_w z_{uw}\rfloor/\mathrm{ram}_w)$.
 The target inclusion is equivalent to
-$v_p(P_u(\phi)(\phi'))\ge-l_{\mathrm{tgt}}$ on generators $\phi$ of $I_m$ and $\phi'$ of
-$R_w$. Identifying this source and controlling the two
+$v_p(\mathrm{pair}_u(\phi)(\phi'))\ge-e_{\mathrm{tgt}}$ on generators $\phi$ of $\mathrm{Int}_m$ and $\phi'$ of
+$\mathfrak R_w$. Identifying this source and controlling the two
 losses for the prescribed period map remain the endpoint input
 of Hypothesis~\ref{hyp:chain-endpoints}.
