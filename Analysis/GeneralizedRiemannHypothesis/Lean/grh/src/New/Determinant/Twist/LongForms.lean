@@ -8,7 +8,8 @@ import New.UpperBound.Size.ArchimedeanSize
 # Theorem C: integral forms are long
 
 The main result `New.Data.integral_forms_long` bounds from below the covolume plus twice the index
-of a family of target forms that spans almost all of the target. The target forms are a twisted
+of a family of target forms that spans almost all of the target. The lower bound includes the
+weighted sum of its local rescaling exponents. The target forms are a twisted
 lattice, and the bound follows from `New.TwistedLattice.covolume_add_index_nonneg` with four inputs:
 auxiliary forms that complete a family to a basis, a family of twists `ξ_ι`, the injectivity of the
 lifts `Θ_ξ`, and the height of `Z(1) / Z(ξ_ι)`.
@@ -30,7 +31,7 @@ Notions from other files:
 
 namespace New.Data
 
-open Submodule Module Real Finset Matrix LevelPlaces.LevelForm LinearMap
+open Submodule Module Real Finset Filter Matrix LevelPlaces.LevelForm LinearMap
 
 variable {P : Parameters} {D : Data P}
 
@@ -134,11 +135,14 @@ Suppose that `y` has index at most `δ`: there are `δ_l ≥ 0` with
 `∑ δ_l log l ≤ δ` such that for each `ι` an `ι`-integral matrix, with determinant of valuation at
 most `δ_l`, takes `y` to forms integral at `ι`. Suppose that `y` has covolume at most `c`: the Gram
 determinant of every conjugate of the untwisted lift `D.Θ 1 y` is at most `exp c` in absolute value.
-Then `c + 2 δ ≥ d (D.mainAmount - 3 f a log⁴ b)`. -/
+If the weighted sum of the local gains is at least `g`, then
+`c + 2 δ ≥ d (D.mainAmount - 3 f a log⁴ b) + 2 n g`. -/
 theorem integral_forms_long {n : ℕ} {y : Fin n → D.targetForms} {δ c : ℝ}
     (hy : LinearIndependent ℂ y) (hn : ((1 : ℝ) - (2 * D.x₁ ^ 2 * D.b + 1)⁻¹) * D.targetDim ≤ n)
-    (hδ : D.targetLattice.IndexLe y δ) (hc : D.targetLattice.CovolumeLe y c) :
-    D.targetDim * (D.mainAmount - 3 * (D.f * D.a * D.logB ^ 4)) ≤ c + 2 * δ := by
+    {k : ℕ → ℤ} {g : ℝ} (hδ : D.targetLattice.IndexLe y δ k)
+    (hg : ∀ᶠ M : ℕ in atTop, g ≤ ∑ p ∈ range M with p.Prime, (k p : ℝ) * log p)
+    (hc : D.targetLattice.CovolumeLe y c) :
+    D.targetDim * (D.mainAmount - 3 * (D.f * D.a * D.logB ^ 4)) + 2 * n * g ≤ c + 2 * δ := by
   -- Complete `y` to a basis by auxiliary forms `z` and take a twist for each prime.
   obtain ⟨θ, hθ, h_single⟩ := D.exists_hasSmallRatios_heightLe_liftDeterminant_div
   obtain ⟨γ, hγ_ne, -, hγ_height, h_span⟩ := D.exists_span_isAuxiliaryForm_eq_top
@@ -154,10 +158,10 @@ theorem integral_forms_long {n : ℕ} {y : Fin n → D.targetForms} {δ c : ℝ}
       fun ι : PrimePadicIso ↦ D.targetLattice.volume 1 / D.targetLattice.volume (θ ι) := by
     simp only [volume_targetLattice]
     exact heightLe_chainDeterminant_one_div hθ h_single
-  have h_nonneg : 0 ≤ c + 2 * δ + n' * (2 * D.x₁ ^ 2 * D.b ^ 2 + D.b) +
+  have h_nonneg : 0 ≤ c + (2 * δ - 2 * n * g) + n' * (2 * D.x₁ ^ 2 * D.b ^ 2 + D.b) +
       D.targetDim * (D.b + D.f * D.a * D.logB ^ 4 - D.mainAmount) :=
     TwistedLattice.covolume_add_index_nonneg injective_lift_targetLattice h_indep h_card hθ.coprime
-      hc hδ hγ_ne hz_int hz_short (hγ_height hθ) h_volume
+      hc hδ hg hγ_ne hz_int hz_short (hγ_height hθ) h_volume
   have h_completion : n' * (2 * D.x₁ ^ 2 * D.b ^ 2 + D.b) ≤ D.targetDim * D.b := by
     have h_dim : (D.targetDim : ℝ) = n + n' := mod_cast h_card
     let K : ℝ := 2 * D.x₁ ^ 2 * D.b + 1

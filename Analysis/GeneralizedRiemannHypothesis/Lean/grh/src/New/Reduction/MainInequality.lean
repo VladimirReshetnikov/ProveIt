@@ -8,12 +8,11 @@ One covolume, corrected by an index, is bounded from both sides. Write `dim` for
 the target (`targetDim`), `mainAmount` for the main amount and `rem` for the total remainder
 (`totalRemainder`), weighted sums over primes less their expected values. Theorems A and B give a
 family of `n ≤ dim` target forms, a bound `V` for the logarithm of the squared covolume of its lifts
-(`TwistedLattice.CovolumeLe`) and a bound `δ` for its index (`TwistedLattice.IndexLe`). Up to
-errors,
+(`TwistedLattice.CovolumeLe`) and a bound `δ` for its index after local rescaling
+(`TwistedLattice.IndexLe`). Write `G` for the lower bound `D.gainBudget` on the rounded gains.
+Up to errors, Theorem C and the short-form bound give
 
-    mainAmount ≤ (V + 2 δ) / dim ≤ mainAmount - (n / dim) m rem,
-
-where the lower bound is Theorem C. The main amount cancels.
+    mainAmount ≤ (V + 2 δ - 2 n G) / dim ≤ mainAmount - (n / dim) m rem.
 
 Notions from other files:
 
@@ -21,14 +20,14 @@ Notions from other files:
   scales `x`, `x₁`, `b` in prescribed ranges (`D.logB = log b`), the number `D.m` of lifts, a set
   of places of the CM field `D.E`, the `b`-places, which carry the weight `b`, and primes for the
   levels. `D.a = x b`, and `D.f` is the number of infinite places of `D.E`.
-* `D.normalizedPoincare g`: the translate `g 𝔭` by `g : D.chosenGL` of a fixed linear map `𝔭` from
+* `D.projectedPoincare g`: the translate `g 𝔭` by `g : D.chosenGL` of a fixed linear map `𝔭` from
   the source `D.ramifiedSourceForms` to the target `D.targetForms`.
 * `D.integralRamified`: the source forms that are integral at every `ι : PrimePadicIso`.
 * `D.errorUnit`: the unit of loss `f a log³ b`.
 
 ## The inputs
 
-* Theorem A: (a) `span_short_integralRamified_eq_top` (size) and (b) `indexLe_normalizedPoincare`
+* Theorem A: (a) `span_short_integralRamified_eq_top` (size) and (b) `indexLe_projectedPoincare`
   (index).
 * Theorem B: `enough_forms`.
 * Theorem C: `integral_forms_long`, from a twist for each prime
@@ -41,8 +40,8 @@ Notions from other files:
 
 * The main amount, between the upper and the lower bound: the comparison step of
   `star_inequality`.
-* The gains `∑ gain_l log l` in the size of the chain, against `log c_B`:
-  `span_short_integralRamified_eq_top`.
+* The rounded gains `2 n G` in the size of the chain and in the lower bound from the product
+  formula cancel in `star_inequality`.
 * The constant `c₁ = (logDerivMean d 1 1).re`, between the period and the expected value
   `a (log (a / κ̄) + c₁)` of the prime sums:
   `jetSize_sub_mainPrimeSum_le`.
@@ -89,21 +88,21 @@ theorem star_inequality {P : Parameters} (D : Data P) :
   -- above, and compare with the lower bound `integral_forms_long`.
   obtain ⟨h_dim_pos, t, ht_card, h_fill⟩ : 0 < D.targetDim ∧ ∃ t : Finset D.chosenGL,
       #t * finrank ℂ D.ramifiedSourceForms ≤ 3 * D.targetDim * D.logB ∧
-      ((1 : ℝ) - (2 * D.x₁ ^ 2 * D.b + 1)⁻¹) * D.targetDim ≤ finrank ℂ ↥(⨆ g ∈ t, (D.normalizedPoincare g).range) :=
+      ((1 : ℝ) - (2 * D.x₁ ^ 2 * D.b + 1)⁻¹) * D.targetDim ≤ finrank ℂ ↥(⨆ g ∈ t, (D.projectedPoincare g).range) :=
     D.enough_forms
   let loss : ℝ := D.f * D.a * D.logB ^ 4
-  let logNormSq : ℝ := D.mainAmount - D.m * D.totalRemainder + loss
+  let logNormSq : ℝ := D.mainAmount - D.m * D.totalRemainder + loss + 2 * D.gainBudget
   let short : Set D.ramifiedSourceForms :=
     {φ ∈ D.integralRamified | ∀ (g : D.chosenGL) (σ : ℂ ≃+* ℂ),
-      (D.Θ 1 (D.normalizedPoincare g φ)).normSqAt σ ≤ exp logNormSq}
+      (D.Θ 1 (D.projectedPoincare g φ)).normSqAt σ ≤ exp logNormSq}
   have h_span : span ℂ short = ⊤ := D.span_short_integralRamified_eq_top
-  -- The family: among the forms `D.normalizedPoincare g φ` with `g ∈ t` and `φ` short, a basis of
+  -- The family: among the forms `D.projectedPoincare g φ` with `g ∈ t` and `φ` short, a basis of
   -- their span.
   obtain ⟨n, y, h_indep, h_many, hy⟩ : ∃ (n : ℕ) (y : Fin n → D.targetForms),
       LinearIndependent ℂ y ∧ ((1 : ℝ) - (2 * D.x₁ ^ 2 * D.b + 1)⁻¹) * D.targetDim ≤ n ∧
-      ∀ i : Fin n, ∃ g ∈ t, y i ∈ D.normalizedPoincare g '' short := by
-    let images : Set D.targetForms := ⋃ g ∈ t, D.normalizedPoincare g '' short
-    have span_eq : span ℂ images = ⨆ g ∈ t, (D.normalizedPoincare g).range := by
+      ∀ i : Fin n, ∃ g ∈ t, y i ∈ D.projectedPoincare g '' short := by
+    let images : Set D.targetForms := ⋃ g ∈ t, D.projectedPoincare g '' short
+    have span_eq : span ℂ images = ⨆ g ∈ t, (D.projectedPoincare g).range := by
       simp only [images, span_iUnion₂, span_image, h_span, Submodule.map_top]
     obtain ⟨y, hy_mem, -, h_indep⟩ := exists_fun_fin_finrank_span_eq ℂ images
     refine ⟨finrank ℂ (span ℂ images), y, h_indep, by rwa [span_eq], fun i ↦ ?_⟩
@@ -116,20 +115,21 @@ theorem star_inequality {P : Parameters} (D : Data P) :
     rw [normSqAt_targetLattice, ← hφ_eq]
     exact hφ_short g σ
   -- Index: each translate in `t` contributes `errorUnit` per dimension of the source.
-  have h_index : D.targetLattice.IndexLe y (D.targetDim * (3 * loss)) := by
+  have h_index : D.targetLattice.IndexLe y (D.targetDim * (3 * loss)) D.gainExponent := by
     have h_errorUnit_nonneg : 0 ≤ D.errorUnit := (HasLogBound.pos D).le
-    have hy_int (i : Fin n) : ∃ g ∈ t, y i ∈ D.normalizedPoincare g '' D.integralRamified := by
+    have hy_int (i : Fin n) : ∃ g ∈ t, y i ∈ D.projectedPoincare g '' D.integralRamified := by
       obtain ⟨g, hg, φ, ⟨hφ_int, -⟩, hφ_eq⟩ := hy i
       exact ⟨g, hg, φ, hφ_int, hφ_eq⟩
-    refine (D.indexLe_normalizedPoincare t hy_int).mono ?_
+    refine (D.indexLe_projectedPoincare t hy_int).mono ?_
     calc #t * finrank ℂ D.ramifiedSourceForms * D.errorUnit
         ≤ 3 * D.targetDim * D.logB * D.errorUnit := by grw [ht_card]
       _ = D.targetDim * (3 * loss) := by dsimp [loss, errorUnit]; ring
   -- Comparison: as `mainAmount + loss ≥ 0` and `n ≤ targetDim`, the terms `targetDim · mainAmount`
   -- cancel.
   have h_long :
-      D.targetDim * (D.mainAmount - 3 * loss) ≤ n * logNormSq + 2 * (D.targetDim * (3 * loss)) :=
-    integral_forms_long h_indep h_many h_index h_cov
+      D.targetDim * (D.mainAmount - 3 * loss) + 2 * n * D.gainBudget ≤
+        n * logNormSq + 2 * (D.targetDim * (3 * loss)) :=
+    integral_forms_long h_indep h_many h_index D.eventually_gainBudget_le h_cov
   have h_loss_pos : 0 < loss := HasLogBound.pos D
   have h_main : n * (D.mainAmount + loss) ≤ D.targetDim * (D.mainAmount + loss) :=
     mul_le_mul_of_nonneg_right hn_le (add_nonneg D.mainAmount_nonneg h_loss_pos.le)

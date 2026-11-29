@@ -4,7 +4,7 @@
 
 This sorting is a working classification. `REFERENCES.md` lists the citations and says which were compared with their sources.
 
-`Lib` has 499 files and 176,619 lines of code. `New`, `Main` and `Statements` have 309 files and 119,738 lines. The tables below are read from the heads of the files. The head of the file in the column "file" has the full note.
+`Lib` has 499 files and 176,619 lines of code. `New`, `Main` and `Statements` have 309 files and 119,728 lines. The tables below are read from the heads of the files. The head of the file in the column "file" has the full note.
 
 ## The last step
 
@@ -12,10 +12,10 @@ Names omit `New.`; `D` is the data. The head of `New/Reduction/MainInequality` g
 
 | theorem | file | content |
 |---|---|---|
-| `D.span_short_integralRamified_eq_top`, `D.indexLe_normalizedPoincare` | `New/Reduction/ShortAndEnough` | Theorem A: a multiple of the projected Poincaré series has short lifts and small index. |
+| `D.span_short_integralRamified_eq_top`, `D.indexLe_projectedPoincare` | `New/Reduction/ShortAndEnough` | The projected Poincaré series has short lifts and small index after local rescaling. |
 | `D.enough_forms` | `New/Reduction/ShortAndEnough` | Theorem B: few translates span almost all of the target forms. |
 | `TwistedLattice.covolume_add_index_nonneg` | `New/Reduction/Lattices/TwistedLattice` | A twist for each prime: the product formula for a Gram determinant, with sizes read untwisted and valuations twisted. |
-| `D.integral_forms_long` | `New/Determinant/Twist/LongForms` | Theorem C, the lower bound: covolume and twice the index together are at least about the main amount. |
+| `D.integral_forms_long` | `New/Determinant/Twist/LongForms` | The lower bound on covolume and twice the index includes the sum of the local gains. |
 | `star_inequality` | `New/Reduction/MainInequality` | The main inequality: the main amount cancels and the remainder is bounded above. |
 | `eventually_exists_primeRemainder_signed_window` | `New/Reduction/Zeros/PrimeCutoff` | A bound on the signed combination of remainders at one cutoff, with the ratio of place counts fixed. |
 | `eventually_primeRemainder_le_rpow` | `New/Reduction/OneSidedBound` | The one-sided bound x^(−1/2 + ε) for the remainder of the prime sum. |
