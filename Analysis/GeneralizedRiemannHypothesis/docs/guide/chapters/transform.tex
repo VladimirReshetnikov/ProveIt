@@ -26,7 +26,11 @@ The denominator has the sign shown because the order of an \emph{untwisted} zero
 \sources{\src{src/New/Reduction/Zeros/PrimeError.lean}{Dirichlet series, transform, and residues}, \src{src/Lib/Analytic/EntireLFunction.lean}{pole removal and the meromorphic transform}.}
 
 \subsection{Choosing the distant cutoff from one Laplace moment}\label{sec:far-window}
-The arithmetic comparison used two very different estimates for \(R\). At \(x\) it needed a power of \(x\). At the distant cutoff it needed only \eqref{eq:bridge-window}: for every fixed \(B\), all large \(A\) and all \(0\le c\le A^6\), some \(W\in[A,A^2]\) has \(R_Q(e^W)-cR_1(e^W)\le A^{-B}\). We give the analytic reason here. It uses the transform \eqref{eq:transform} in a neighbourhood of the single point \(s=1\).
+The arithmetic comparison used two very different estimates for \(R\). At \(x\) it needed a power of \(x\). At the distant cutoff it needed only \eqref{eq:bridge-window}.
+\begin{named}{Proposition (a signed window)}
+Let \(B\) be a positive integer. For all sufficiently large \(A\) and every \(c\) with \(0\le c\le A^6\) there is \(W\in[A,A^2]\) with \(R_Q(e^W)-c\,R_1(e^W)\le A^{-B}\).
+\end{named}
+We give the proof here. It uses the transform \eqref{eq:transform} in a neighbourhood of the single point \(s=1\).
 
 Write \(V_q(v)=R_q(e^v)\). Two facts about it are elementary. First, \(|V_q(v)|\le C(1+v)\) for \(v\ge0\), by Chebyshev's bound \(\sum_{n\le N}\Lambda(n)/n\le2\log N\). Secondly, \(\mathcal F_{d,q}\) is holomorphic at \(s=1\). Indeed every \(E_\psi\) and every \(E_{\psi\chi_d}\) is nonzero at \(1\), so \(G_q\) is holomorphic there, and the choice of \(c_q\) makes the numerator of \eqref{eq:transform} vanish at \(1\). In the variable \(z=s-1\) this says that the Laplace transform
 \[

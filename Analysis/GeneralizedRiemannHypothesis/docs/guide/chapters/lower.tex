@@ -12,15 +12,16 @@ Here $\Omega$ is the period at the chosen level of the CM tower and $s_{\rm fin}
 \]
 The arithmetic question is how small the volume of a system of nearly integral vectors can be in the untwisted form. In the source, an index bound $\delta$ measures the determinant cost of clearing the vectors at every prime $\ell$, after they have been divided by a prescribed power $\ell^{\gamma_\ell}$, for all twists allowed there. A twist is allowed at $\ell$ if the norm of its modulus is prime to $\ell$. The clearing matrix does not depend on the twist. A covolume bound $c$ measures the logarithm of their \emph{squared} volume, uniformly over conjugates of the untwisted lifted vectors.
 
-\paragraph{Theorem C.}
-Suppose $y_1,\ldots,y_n$ are independent in $V$, with covolume bound $c$ and with index bound $\delta$ relative to integers $\gamma_\ell$. Let $\mathcal G$ be a real number with $\mathcal G\le\sum_{\ell<M}\gamma_\ell\log\ell$ for all sufficiently large $M$. The theorem \texttt{integral\_forms\_long} proves
+\begin{named}{Theorem C (long forms)}
+Suppose $y_1,\ldots,y_n$ are independent in $V$, with covolume bound $c$ and with index bound $\delta$ relative to integers $\gamma_\ell$. Let $\mathcal G$ be a real number with $\mathcal G\le\sum_{\ell<M}\gamma_\ell\log\ell$ for all sufficiently large $M$. Then
 \begin{equation}
  n\ge \left(1-\frac{1}{2x_1^2 b+1}\right)d_T
  \quad\Longrightarrow\quad
               c+2\delta\ge d_T(H-3L)+2n\mathcal G.
  \label{eq:newC}
 \end{equation}
-In Section~\ref{sec:bridge-closure} it is applied with the rounded gains $\gamma_\ell$ and the number $\mathcal G$ of Theorem A. The case $\gamma_\ell=0$, $\mathcal G=0$ is the statement for vectors that are integral as they stand. The allowed codimension is exactly the number of missing directions the final completion estimate can pay for, and Theorem B supplies exactly this rank. We derive \eqref{eq:newC} in four steps.\footnote{\srcline{New/Determinant/Twist/LongForms}{140}{Exact rank hypothesis}.}
+\end{named}
+This is the theorem \texttt{integral\_forms\_long} of the source. In Section~\ref{sec:bridge-closure} it is applied with the rounded gains $\gamma_\ell$ and the number $\mathcal G$ of Theorem A. The case $\gamma_\ell=0$, $\mathcal G=0$ is the statement for vectors that are integral as they stand. The allowed codimension is exactly the number of missing directions the final completion estimate can pay for, and Theorem B supplies exactly this rank. We derive \eqref{eq:newC} in four steps.\footnote{\srcline{New/Determinant/Twist/LongForms}{140}{Exact rank hypothesis}.}
 
 \subsection{Computing a chain determinant by exchanges}
 The spaces $Y_i$ have ranks $r+it$, with $t=5r$. The version of the Rallis inner-product formula used here applies to a map from rank $s$ to rank $s'$ under $2s<s'$. For a chain arrow this inequality reads $r+it<t$, which already fails at $i=1$. There is a second difficulty even for finite matrices. In a composite $BA$, the form that intervenes in the determinant is the restriction of $B^*B$ to the image of $A$. A product of determinants for arbitrary rectangular maps loses this information.
