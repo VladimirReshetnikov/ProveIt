@@ -28,7 +28,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Reduction/Data/Magnitudes` (332): Logarithmic bounds for the sizes of the data
 - `New/Reduction/Data/Existence` (670): Admissible data exist at every large x
 - `New/Reduction/Data/LevelAndTwists` (177): Weight bounds, the level N, and twists and m-fold twists for chains of lifts
-- `New/Reduction/Data/Sizes` (97): Sizes of the data
+- `New/Reduction/Data/Sizes` (83): Sizes of the data
 
 **Three theorems and the main inequality**
 
