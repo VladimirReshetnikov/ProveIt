@@ -4,7 +4,7 @@
 
 This sorting is a working classification. `REFERENCES.md` lists the citations and says which were compared with their sources.
 
-`Lib` has 499 files and 175,452 lines of code. `New`, `Main` and `Statements` have 310 files and 118,782 lines. The tables below are read from the heads of the files. The head of the file in the column "file" has the full note.
+`Lib` has 499 files and 175,452 lines of code. `New`, `Main` and `Statements` have 309 files and 118,778 lines. The tables below are read from the heads of the files. The head of the file in the column "file" has the full note.
 
 ## The last step
 
