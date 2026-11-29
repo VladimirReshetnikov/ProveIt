@@ -18,8 +18,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **Lattices, colength and heights**
 
 - `New/Reduction/Lattices/Colength` (147): Colength of modules, and endomorphisms surjective up to a bounded colength
-- `New/Reduction/Lattices/Heights` (128): The height of a family over all places: products, monotonicity and the product formula
-- `New/Reduction/Lattices/TwistedLattice` (283): Twisted lattices
+- `New/Reduction/Lattices/Heights` (123): The height of a family over all places: products, monotonicity and the product formula
+- `New/Reduction/Lattices/TwistedLattice` (312): Twisted lattices
 
 **The data**
 
@@ -34,8 +34,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `New/Reduction/PrimeSums` (185): Prime sums: main amount, expected value and total remainder
 - `New/Reduction/IntegralTargetForms` (51): The target forms as a twisted lattice
-- `New/Reduction/ShortAndEnough` (256): Theorem A (short forms) and Theorem B (enough forms)
-- `New/Reduction/MainInequality` (57): The main inequality
+- `New/Reduction/ShortAndEnough` (219): Theorem A (short forms) and Theorem B (enough forms)
+- `New/Reduction/MainInequality` (58): The main inequality
 - `New/Reduction/OneSidedBound` (211): The one-sided bound, and the theorem in half-plane form
 
 ### Derivatives of theta functions
@@ -272,7 +272,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **A twist for each prime**
 
 - `New/Determinant/Twist/FitTwists` (76): The ratio of twisted to untwisted Hecke L-values, main pairs and regular families of twists
-- `New/Determinant/Twist/LongForms` (107): Theorem C: integral forms are long
+- `New/Determinant/Twist/LongForms` (109): Theorem C: integral forms are long
 
 **Norms of theta lifts**
 
