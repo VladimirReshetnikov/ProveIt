@@ -1,5 +1,5 @@
 \section{The theorem and the source of the half power}\label{sec:opening}
-For a Dirichlet character \(\chi\) of positive modulus \(q\), extend \(\chi\) periodically to the integers, taking value zero away from integers coprime to \(q\). In \(\Re s>1\) its \(L\)-function is the sum of \(\chi(n)n^{-s}\). Elsewhere \(L(s,\chi)\) denotes its meromorphic continuation. Throughout this article GRH means the generalized Riemann hypothesis for these functions, including characters induced from smaller moduli.
+For a Dirichlet character \(\chi\) of positive modulus, extend \(\chi\) periodically to the integers, taking value zero away from integers coprime to the modulus. In \(\Re s>1\) its \(L\)-function is the sum of \(\chi(n)n^{-s}\). Elsewhere \(L(s,\chi)\) denotes its meromorphic continuation. Throughout this article GRH means the generalized Riemann hypothesis for these functions, including characters induced from smaller moduli.
 
 \begin{statement}[Half-plane and critical-line forms]\label{thm:main}
 For every such \(\chi\), if \(\Re s>1/2\) and either \(\chi\) is nonprincipal or \(s\ne1\), then \(L(s,\chi)\ne0\). Consequently every zero of \(L(s,\chi)\) in \(0<\Re s<1\) has real part \(1/2\). Every zero of the Riemann zeta function other than the trivial zeros at \(-2,-4,\dots\), with its pole at \(1\) excluded, has real part \(1/2\).
@@ -17,7 +17,7 @@ B. Enough forms & A set of translates, few enough that their sources have total 
 C. Long forms & For any independent family that large, its log squared covolume plus twice its denominator allowance is bounded below in terms of \(H\) and of the same credited prime powers.\\ \bottomrule
 \end{tabularx}
 \end{center}
-The factor of two in C can already be read off from the Gram matrix \(U^*U\) of a family of vectors, the columns of \(U\). A change of basis multiplies a Gram determinant by the product of a determinant and its conjugate. The near-full dimension in B matters twice. It lets us compare an upper bound on actual columns to a lower bound on volume, and it limits how many auxiliary forms C must add to obtain a square determinant.
+The factor of two in C can already be read off from the Gram matrix \(D^*D\) of a family of vectors, the columns of \(D\). A change of basis multiplies a Gram determinant by the product of a determinant and its conjugate. The near-full dimension in B matters twice. It lets us compare an upper bound on actual columns to a lower bound on volume, and it limits how many auxiliary forms C must add to obtain a square determinant.
 
 One might try to get the half power from a square-root cancellation estimate for primes. Here the square root first enters as an integer we choose. For every large \(x\) we can build a chain of \(m\) lifts, \(\sqrt x\le m\le2\sqrt x\). Its upper bound accumulates the same prime excess \(m\) times. Its lower bound pays for the ordinary directions of all \(m\) lifts, up to a loss which, after division by the relevant dimension and weight, grows only as a power of \(\log b\). The scales give \(\log b\le2x^\eta\) for any fixed sufficiently small \(\eta>0\). The resulting \(1/m\) survives in the final estimate.
 
@@ -25,30 +25,30 @@ There are two different uses of twisting. Inside C one chooses finite-order char
 \sources{\src{src/Statements.lean}{Public statements}, \src{src/Main.lean}{five exported theorems}, \src{src/New/Reduction/MainInequality.lean}{comparison}, and \src{src/New/Reduction/Zeros/Criterion.lean}{one-sided criterion}.}
 
 \subsection{The arithmetic observable}\label{sec:observable}
-Fix a positive modulus \(Q\) divisible by \(18480\) and a prime \(d\equiv Q/2-1\pmod Q\). Thus \(d\equiv7\pmod8\) and \((d,Q)=1\). Write \(\chi_d(n)=(n/d)\) for the quadratic character of \(K=\mathbb Q(\sqrt{-d})\). For \(q=Q\) or \(1\) put
+Fix a positive modulus \(Q\) divisible by \(18480\) and a prime \(d\equiv Q/2-1\pmod Q\). Thus \(d\equiv7\pmod8\) and \((d,Q)=1\). Write \(\chi_d(n)=(n/d)\) for the quadratic character of \(K=\mathbb Q(\sqrt{-d})\). For \(Q'=Q\) or \(1\) put
 \[
- \lambda_{d,q}(n)=\mathbf1_{n\equiv1\bmod q}\,\Lambda(n)(1-\chi_d(n)),\qquad
- R_q(y)=\sum_{n\le y}\lambda_{d,q}(n)
- \left(\frac1n-\frac1y\right)-\frac{\log y}{\varphi(q)}-c_q.
+ \lambda_{d,Q'}(n)=\mathbf1_{n\equiv1\bmod Q'}\,\Lambda(n)(1-\chi_d(n)),\qquad
+ R_{Q'}(y)=\sum_{n\le y}\lambda_{d,Q'}(n)
+ \left(\frac1n-\frac1y\right)-\frac{\log y}{\varphi(Q')}-c_{Q'}.
 \]
-Here \(\Lambda(p^e)=\log p\) for \(e\ge1\) and is zero elsewhere. At a split prime the weight vanishes. At an inert prime it is \(2\log p\) at odd powers and zero at even powers, subject in each case to the congruence on the \emph{power}. At the ramified prime \(d\) it is \(\log d\) at every power allowed by the congruence. The constants \(c_q\) are fixed below by an analytic regularization. This is important because an arbitrary additive constant would be larger than the upper bound we intend to prove.
+Here \(\Lambda(p^e)=\log p\) for \(e\ge1\) and is zero elsewhere. At a split prime the weight vanishes. At an inert prime it is \(2\log p\) at odd powers and zero at even powers, subject in each case to the congruence on the \emph{power}. At the ramified prime \(d\) it is \(\log d\) at every power allowed by the congruence. The constants \(c_{Q'}\) are fixed below by an analytic regularization. This is important because an arbitrary additive constant would be larger than the upper bound we intend to prove.
 
 Let \(E_\psi(s)\) be \(L(s,\psi)\) for a nonprincipal character and the entire continuation of \((s-1)L(s,\psi)\) for a principal character. Define
 \begin{equation}\label{eq:Gmean}
- G_q(s)=\frac1{\varphi(q)}
- \left[\sum_{\psi\bmod q}
+ G_{Q'}(s)=\frac1{\varphi(Q')}
+ \left[\sum_{\psi\bmod Q'}
  \left(\frac{E'_{\psi\chi_d}}{E_{\psi\chi_d}}(s)
        -\frac{E'_\psi}{E_\psi}(s)\right)-1\right],
- \qquad c_q=\Re G_q(1).
+ \qquad c_{Q'}=G_{Q'}(1).
 \end{equation}
-The character sum commutes with complex conjugation on the real axis, so \(G_q(1)\) is real. The principal character has been regularized and no twist is principal. Logarithmically differentiating the Euler products, and summing characters to pick out the residue \(1\), yields
+The character sum commutes with complex conjugation on the real axis, so \(G_{Q'}(1)\) is real. The principal character has been regularized and no twist is principal. Logarithmically differentiating the Euler products, and summing characters to pick out the residue \(1\), yields
 \[
-   \sum_{n\ge1}\frac{\lambda_{d,q}(n)}{n^s}
-        =\frac{s}{\varphi(q)(s-1)}+G_q(s) \qquad(\Re s>1).
+   \sum_{n\ge1}\frac{\lambda_{d,Q'}(n)}{n^s}
+        =\frac{s}{\varphi(Q')(s-1)}+G_{Q'}(s) \qquad(\Re s>1).
 \]
-In particular, for \(Z(s)=(s-1)\zeta(s)\) one has \(Z(1)=1\), \(Z'(1)=\gamma\), and
+In particular, the function \((s-1)\zeta(s)\) has value \(1\) and derivative \(\gamma\) at \(s=1\), and
 \[
-                c_1=-1-\gamma+\Re\frac{L'}{L}(1,\chi_d).
+                c_1=-1-\gamma+\frac{L'}{L}(1,\chi_d).
 \]
 An elliptic period in the construction will recover exactly this constant. The remaining sections prove that for each fixed \(Q,d\) and every \(\varepsilon>0\),
 \begin{equation}\label{eq:target}
@@ -59,7 +59,7 @@ Only an upper bound appears here. A negative discrepancy can make an arithmetic 
 \sources{\src{src/New/Reduction/Zeros/PrimeError.lean}{Weights, regularization and Dirichlet series}, \src{src/New/Reduction/OneSidedBound.lean}{eventual real-variable estimate}.}
 
 \subsection{Notation on the Dirichlet route}\label{sec:notation}
-The symbols below keep their meaning in the sections that carry out the theta construction, Sections~\ref{sec:setup}, \ref{sec:bridge-jets}, \ref{sec:bridge-enough-section}, \ref{sec:lower-volume} and~\ref{sec:bridge-closure}. Each is introduced again where it is first used; the table is for reference. The sections on normalization, on the transform and on the models use some of these letters for local purposes.
+The symbols below keep their meaning in the sections that carry out the theta construction, Sections~\ref{sec:setup}, \ref{sec:bridge-jets}, \ref{sec:bridge-enough-section}, \ref{sec:lower-volume} and~\ref{sec:bridge-closure}. Each is introduced again where it is first used; the table is for reference. The letters of this table and of the zeta-route table that follows it keep one meaning throughout the guide.
 {\small
 \renewcommand{\arraystretch}{1.12}
 \begin{longtable}{@{}p{.19\linewidth}p{.77\linewidth}@{}}
@@ -67,29 +67,70 @@ The symbols below keep their meaning in the sections that carry out the theta co
 Symbol & Meaning\\ \midrule
 \endhead
 \(Q,\ d\) & The modulus, a multiple of \(18480\), and a prime \(d\equiv Q/2-1\pmod Q\); \(K=\mathbb Q(\sqrt{-d})\) and \(\chi_d=(\cdot/d)\).\\
-\(\lambda_{d,q},\ R_q,\ c_q\) & The prime weights in the class \(1\bmod q\), the centered remainder and its constant, for \(q=1\) or \(Q\) (Section~\ref{sec:observable}).\\
+\(\lambda_{d,Q'},\ R_{Q'},\ c_{Q'}\) & The prime weights in the class \(1\bmod Q'\), the centered remainder and its constant, for \(Q'=1\) or \(Q\) (Section~\ref{sec:observable}).\\
 \(x,\ \eta\) & The large integer at which \(R_Q\) is bounded, and a fixed small exponent, \(0<\eta<1/100\).\\
-\(m,\ r,\ k,\ t\) & The number of lifts, a power of two with \(\sqrt x\le m\le2\sqrt x\); the rank \(r\) of the target space \(Y_0\), a power of three with \(x^5\le r\le3x^5\); the rank \(k=r+1-m\) of the source space \(X_0\); and \(t=5r\).\\
+\(m,\ r,\ k,\ t_r\) & The number of lifts, a power of two with \(\sqrt x\le m\le2\sqrt x\); the rank \(r\) of the target space \(Y_0\), a power of three with \(x^5\le r\le3x^5\); the rank \(k=r+1-m\) of the source space \(X_0\); and \(t_r=5r\).\\
 \(X_0,\ Y_0\) & The hermitian spaces of ranks \(k\) and \(r\) at the two ends of the chain of lifts.\\
-\(s_0,\ l_0,\ T_0\) & The exponent with \(2^{s_0}=m^{22}\), the least power of three above \(27s_0\), and \(T_0=3l_0\,2^{s_0}\).\\
-\(q_1,\ q_2\) & The order \(q_1=QT_0\) of the root of unity generating \(E\) over \(K\), and the modulus \(q_2=(Qd)^{s_0+6}\).\\
+\(s_0,\ l_0,\ n_a\) & The exponent with \(2^{s_0}=m^{22}\), the least power of three above \(27s_0\), and \(n_a=3l_0\,2^{s_0}\).\\
+\(q_1,\ q_2\) & The order \(q_1=Qn_a\) of the root of unity generating \(E\) over \(K\), and the modulus \(q_2=(Qd)^{s_0+6}\).\\
 \(E,\ \Phi,\ f\) & The CM field \(K(\zeta_{q_1})\), its \(f\) infinite places, identified with \((\mathbb Z/q_1)^\times\).\\
-\(\Phi_a,\ \Phi_b\) & The places in the class \(1\bmod Q\), and the marked places, a subset of the class \(-1\); \(N_a=|\Phi_a|=T_0\), \(N_b=|\Phi_b|\), \(c=N_a/N_b\), and \(f=\varphi(Q)N_a\).\\
+\(\Phi_a,\ \Phi_b\) & The places in the class \(1\bmod Q\), and the marked places, a subset of the class \(-1\); \(n_a=|\Phi_a|\), \(n_b=|\Phi_b|\), \(c=n_a/n_b\), and \(f=\varphi(Q)n_a\).\\
 \(W,\ x_1\) & The parameter of the distant cutoff, \(x^{\eta/12}\le W\le x^{\eta/6}\), and \(x_1=\lfloor e^W\rfloor\).\\
 \(b,\ a,\ \kappa\) & The weight \(b\), a multiple of \(q_1x_1\) with \(W^6\le\log b\le W^6+1\); the long order \(a=xb\); the weight \(\kappa(\tau)\) of a place, \(b\) on \(\Phi_b\) and \(a/x_1\) elsewhere.\\
 \(M,\ N,\ \Omega\) & The level \(M=p_0p_1\), a product of two level primes, the level prime \(N\) in the window \eqref{eq:Nlevel}, and the period of Section~\ref{sec:setup}.\\
-\(S,\ S_{\rm ram}\) & The source forms on \(X_0\) and the ramified source; \(h=\dim S\), \(h'=\dim S_{\rm ram}\).\\
+\(S,\ S_{\rm ram}\) & The source forms on \(X_0\) and the ramified source; \(d_S=\dim S\), \(d_{\rm ram}=\dim S_{\rm ram}\).\\
 \(V,\ d_T\) & The target, the good forms on \(Y_0\), and its dimension.\\
-\(G,\ e_0,\ \mathcal P_s\) & The finite group at the level primes, its good central projector, and the translate by \(s\in G\) of the map from \(S_{\rm ram}\) to \(V\).\\
+\(\mathfrak G,\ \mathrm{pr}_0,\ \mathcal P_s\) & The finite group at the level primes, its good central projector, and the translate by \(s\in\mathfrak G\) of the map from \(S_{\rm ram}\) to \(V\).\\
 \(\Theta_\xi\) & The chain of \(m\) theta lifts of target forms for the twist \(\xi\); \(\Theta_1\) is the untwisted chain.\\
 \(s_{\rm fin},\ s_\infty\) & The prime sum \eqref{eq:bridge-finsum} for the divisibility of a derivative, and the archimedean size of a derivative of given order.\\
 \(g_p,\ e_p,\ \gamma_p\) & The divisibility requested at the prime \(p\), the error allowed in it, and the integer \(\lfloor g_p-e_p\rfloor\) (Section~\ref{sec:bridge-short}).\\
 \(K_z,\ \bar\kappa,\ s_{\rm main}\) & The kernel \(K_z(n)=(1/n-1/z)_+\); the geometric mean of the weights; and the main term \(a\{\log(a/\bar\kappa)+c_1\}\) of a prime sum at a place of \(\Phi_a\).\\
-\(\mathcal E,\ L\) & The units of loss \(fa(\log b)^3\) and \(fa(\log b)^4\).\\
+\(\mathcal E\) & The unit of loss \(fa(\log b)^3\); the larger unit \(fa(\log b)^4\) is written \(\mathcal E\log b\).\\
 \(B_{\rm den}\) & The denominator budget \(\mathcal E/(mk)\) of a regular family of twists (Section~\ref{sec:lower-volume}).\\
-\(\omega_p,\ S_p\) & The rate \(v(\pi_p)\sum_{e\in I_p}p^{-e}\) of derivatives on one CM curve, and the forced divisibility \(\sum_\tau s_p(\kappa(\tau),\tau)\) at the weights (Section~\ref{sec:lower-volume}).\\
-\(\mathcal G\) & The number \(\sum_pg_p\log p-\mathcal E-b\), a lower bound for \(\sum_p\gamma_p\log p\).\\
+\(\omega_p,\ S_p\) & The rate \(v_p(\pi_p)\sum_{e\in I_p}p^{-e}\) of derivatives on one CM curve, and the forced divisibility \(\sum_\tau s_p(\kappa(\tau),\tau)\) at the weights (Section~\ref{sec:lower-volume}).\\
+\(\Gamma\) & The number \(\sum_pg_p\log p-\mathcal E-b\), a lower bound for \(\sum_p\gamma_p\log p\).\\
 \(H,\ \mathcal R\) & The main amount, the cost of the \(mk\) ordinary directions, and the total remainder \eqref{eq:bridge-remainder}.\\
-\(K\) (in Sections~\ref{sec:bridge-enough-section}--\ref{sec:bridge-closure}) & The number \(2x_1^2b+1\); a family may miss the fraction \(1/K\) of the target.\\
+\(\Upsilon\) & The number \(2x_1^2b+1\); a family may miss the fraction \(1/\Upsilon\) of the target.\\
+\bottomrule
+\end{longtable}}
+\subsection{Notation on the zeta route}\label{sec:notation-zeta}
+The symbols below keep their meaning in Sections~\ref{sec:accounting}--\ref{sec:assembly} and in the two bridging sections. Where the two routes build the same object they use the same letter: \(x\), \(d\), \(K\), \(E\), \(\Phi\), \(f\), \(\tau\), \(m\), \(k\), \(r\), \(t_r\), \(a\), \(b\), \(p\), \(\Omega\), \(\mathrm{rd}_E\), \(\omega_p\), \(g_p\), \(\Gamma\) and \(\chi_d\) appear in both tables or in both texts with corresponding meanings. A symbol of one table is not used with another meaning on the other route. Section~\ref{sec:notation-differs} lists the places where these symbols differ from those of the sources.
+{\small
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}p{.19\linewidth}p{.77\linewidth}@{}}
+\toprule
+Symbol & Meaning\\ \midrule
+\endhead
+\(G,\ G_\chi\) & The smoothed prime sum \eqref{eq:prime-sum} and its twist by a character \(\chi\) (Sections~\ref{sec:criterion} and~\ref{sec:accounting}).\\
+\(x,\ \varepsilon\) & The mesh point at which \(G\) is bounded, and a fixed exponent, \(0<\varepsilon<1/52\).\\
+\(Y,\ U,\ J\) & The window \([Y,Y^{3/2}]\) of the criterion, and the power window \([U,U^J]\) on which the auxiliary primes are fixed.\\
+\(q,\ d,\ K\) & The auxiliary primes, \(q\equiv3\pmod8\), \(d\equiv7\pmod{16}\), \(d\equiv-1\pmod q\); \(K=\mathbb Q(\sqrt{-d})\); \(\chi_q\), \(\chi_d\) are the two Legendre symbols.\\
+\(n,\ E,\ E^+\) & A power of two, the CM field \(E=\mathbb Q(\zeta_{4n})^+(\sqrt{-d},\sqrt{-q})\) of degree \(4n\), and its maximal real subfield.\\
+\(\mathcal G,\ \mathcal H,\ \mathsf c\) & The Galois group \((\mathbb Z/2)^2\times\mathcal H\) of \(E\) with coordinates \((i_1,i_2,h)\), the cyclic group \((\mathbb Z/4n)^\times/\{\pm1\}\) of order \(n\), and complex conjugation \((1,1,0)\); \(g\) is an element of \(\mathcal G\), and \(h\), \(t\) are elements of \(\mathcal H\).\\
+\(\Phi,\ f,\ \tau,\ \varsigma_t\) & The CM type \(\{(0,i_2,h)\}\), its size \(f=2n\), a place in \(\Phi\), and the translation \((1,i_2,h)\mapsto(0,i_2+1,h+t)\) of the complement onto \(\Phi\).\\
+\(\lambda_1,\ \varrho,\ \Omega\) & The number \(L'(1,\chi_d)/L(1,\chi_d)\); \(\varrho=\mathrm{rd}_E/2\) with \(\mathrm{rd}_E\) the root discriminant of \(E\); and the period, \(\log\Omega=\gamma+\log(\pi/\varrho)-\lambda_1\).\\
+\(T,\ T_2,\ t_\circ\) & The set of indices of the top weights and the set of thick indices, both in \(\mathcal H\), of sizes \(n_T\) and \(n_2=\delta_2n\); and the shift of the nodes (Section~\ref{sec:weights}).\\
+\(b,\ a,\ Z\) & The numbers \(b=\exp(x^\varepsilon)\), \(a=xb\) and \(Z=\exp(x^{\varepsilon/3})\); thus \(x^\varepsilon=\log b\).\\
+\(a_t,\ A\) & The top weight of \(t\in T\), with \(|a_t/b-x|\le1/x\), and \(A=\sum_{t\in T}a_t\).\\
+\(m,\ k,\ r,\ t_r,\ k_j\) & The number of lifts; the rank of the first hermitian space; \(r=k+m-1\); the rank increment; and the rank \(k_j=k+j(t_r+1)\) of the definite group at level \(j\) (Section~\ref{sec:theta-chain}).\\
+\(w_j(\tau),\ \bar w_j,\ h_0\) & The node of lift \(j\) at \(\tau\), \eqref{eq:chain-nodes}; the geometric mean of the nodes of lift \(j\); and the gap between consecutive nodes.\\
+\(\mathcal W,\ u,\ \lambda^{(j)}_\tau\) & The finite set of auxiliary words, a word, and the weight of level \(j\) at \(\tau\), \eqref{eq:chain-weights}.\\
+\(\mathfrak S,\ \mathcal M,\ \mathcal X\) & The finite-place sum of the accounting inequality, its main term \eqref{eq:account-main}, and the excess \(\mathcal X=\mathfrak S-\mathcal M\); \(\mathcal X_{t_\circ}\) is the excess at the shift \(t_\circ\).\\
+\(\mathcal Q,\ \mathcal B\) & The normalizer \(n_Tmb\delta_2/2\) of the excess, and the unit \(n_Ta(1+m^2/k)+2nm^2bx^\varepsilon\) in which its bound is measured (Section~\ref{sec:arithmetic-bound}).\\
+\(\Gamma,\ \mathcal L\) & The total net divisibility gain \eqref{eq:loss-net-gain} at the inert primes, and the finite correction common to two of the seven inequalities.\\
+\(e_1,\dots,e_7\) & The errors allowed in the seven inequalities of Proposition~\ref{prop:accounting}; \(e_{2,u}\), \(\bar e_2\), \(e_{\rm Gr}\), \(e_{\rm mom}\) and \(e_R\) belong to the same family.\\
+\(B_u,\ N_u,\ M_u\) & The period map of the word \(u\), its source lattice of rank \(d_u\), and the base lattice.\\
+\(R,\ C\) & The lattice of base forms and the common target \(C=R^\vee\) of the period maps.\\
+\(\mu,\ \mu_{\max},\ h_u\) & The slope of a hermitian lattice (twice the normalized degree divided by the rank), the largest slope of its filtration, and the height bound for \(B_u\).\\
+\(q_u,\ g_\ast,\ E_u\) & The auxiliary prime of the word \(u\); the number \(\log(g_0g_1)\) for the two level primes \(g_0,g_1\); and the finite local term of \(u\) in the accounting.\\
+\(H_\Omega\) & The amount \(m\sum_{t\in T}a_t(\log(a_t/\Omega)-1)\); it corresponds to \(H\) on the Dirichlet route.\\
+\(p,\ v,\ \mathfrak P\) & A rational prime, inert in \(K\) in Sections~\ref{sec:inert-kernel}--\ref{sec:inert-gain}; a place of \(E^+\) above \(p\), which is also a Frobenius orbit in \(\Phi\); and a place of \(E\).\\
+\(s,\ \tau_s\) & A position on a Frobenius orbit and the embedding at that position (Section~\ref{sec:inert-divisibility}).\\
+\(F,\ w,\ \sigma\) & The coefficient field, a finite place of it, with \(\mathcal O_w\), \(\pi_w\), \(\mathrm{ram}_w\) and \(\ell_w\), and a complex embedding of it.\\
+\(\omega_p,\ g_p,\ \varkappa_p\) & The rate \(\sum_{l\ {\rm odd}}p^{-l}=p/(p^2-1)\) at an inert prime; the gain of the chain at \(p\); and the depth of the source lattice at \(p\) (Section~\ref{sec:inert-gain}).\\
+\(\phi,\ \mathcal A_j,\ K_j\) & A form of level \(j\), the space of such forms, and the theta lift \(\mathcal A_{j-1}\to\mathcal A_j\); \(L\), \(L'\) are the lattices at the two ends of a lift.\\
+\(B,\ D_B,\ G_B\) & A set of orbits that use a Hecke gain, the intermediate lattice it defines, and the divisibility exponent on that lattice (Section~\ref{sec:chain-divisibility}).\\
+\(\bar\mu,\ V_N,\ V_M\) & The mean \(\langle\mu(N_u)-h_u\rangle\) over the words, and the spreads of the source and base slopes above their means (Sections~\ref{sec:period-slopes} and~\ref{sec:assembly}).\\
+\(d_C,\ d_{\mathcal W},\ \Xi\) & The rank of \(C\), the total rank \(\sum_ud_u\), and the Gram operator \(\sum_uA_uA_u^*\) of the matrices \(A_u\) of the period maps (Section~\ref{sec:period-slopes}).\\
 \bottomrule
 \end{longtable}}

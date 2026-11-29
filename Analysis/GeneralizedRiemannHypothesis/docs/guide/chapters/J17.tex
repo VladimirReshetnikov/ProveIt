@@ -1,67 +1,84 @@
 \section{The twisted congruence defect}\label{sec:twisted-defect}
 
-Fix a mesh point $x$, the weight set $T$ and the shift $u_0$ of
+Fix a mesh point $x$, the weight set $T$ and the shift $t_\circ$ of
 \S\ref{sec:theta-chain}. At a twisted place the projection of an
 integral form onto the lifted eigenspaces can have a denominator.
 The period comparison needs the length of this projection lattice
 modulo its integral part. Put
 \[
- y=x^\varepsilon,\qquad B_0=fmby,\qquad mB_0\le\mathcal B .
+ B_0=fmb\log b,\qquad mB_0\le\mathcal B ,
 \]
+where $\log b=x^\varepsilon$.
 All words and all $m$ lifts below belong to this shift. Write
-$d_E=[E:\mathbb Q]$ and $\Delta_E=|\operatorname{disc}E|$. In this
-section $d_E$ is the degree, not the absolute discriminant denoted
-$d_E$ in \S\ref{sec:heights}.
+$\mathrm{disc}_E=|\operatorname{disc}E|$ for the absolute discriminant of $E$, as
+in \S\ref{sec:heights}, and recall that $[E:\mathbb Q]=2f=4n$.
 
-\subsection{Projection and trimming}
+\subsection{Projection and trimming}\label{sec:twisted-projection}
 
 Let $w$ be a place of the coefficient field $F$ of residue
-characteristic $l$. Use $\ell_w=\log N\mathfrak p_w/[F:\mathbb Q]$
-and $e_w=v_w(l)$ as in \S\ref{sec:inert-gain}. At a twisted place,
+characteristic $l$. Use $\ell_w=\log\mathrm N\mathfrak p_w/[F:\mathbb Q]$
+and $\mathrm{ram}_w=v_w(l)$ as in \S\ref{sec:inert-gain}. At a twisted place,
 localize the integral Hecke lattice of lift $j$ at a maximal ideal of
-its Hecke algebra. Write $M$ for this lattice over a complete splitting
-discrete valuation ring $O$, $K$ for its fraction field, $v$ for its
-integer valuation, and $e_O=v(l)$. In the split semisimple space
-$KM=\bigoplus_{a\in X}V_a$, let $G\subseteq X$ consist of the
-eigensystems that occur in the lift. For any subset $S$ write
-$V_S=\bigoplus_{a\in S}V_a$ and let $\pi_S$ be its spectral projection.
+its Hecke algebra. Write $\mathbf M_O$ for this lattice over a complete
+splitting discrete valuation ring $O$, $\mathbb K$ for the fraction
+field of $O$, $v_O$ for the integer valuation of $O$, and
+$\mathrm{ram}_O=v_O(l)$. In the split semisimple space
+$\mathbb K\mathbf M_O=\bigoplus_{\vartheta\in X}\mathbf V_\vartheta$,
+let $\Sigma\subseteq X$ consist of the
+eigensystems that occur in the lift. For any subset $X'\subseteq X$ write
+$\mathbf V_{X'}=\bigoplus_{\vartheta\in X'}\mathbf V_\vartheta$ and let
+$\operatorname{pr}_{X'}$ be its spectral projection.
 Define
 \[
- Q(M,G)=\frac{\pi_G M}{M\cap V_G},\qquad
- \eta(M,G)=\frac{\operatorname{length}_O Q(M,G)}{e_O}.
+ \mathcal C(\mathbf M_O,\Sigma)
+   =\frac{\operatorname{pr}_\Sigma\mathbf M_O}{\mathbf M_O\cap\mathbf V_\Sigma},\qquad
+ \operatorname{def}(\mathbf M_O,\Sigma)
+   =\frac{\operatorname{length}_O\mathcal C(\mathbf M_O,\Sigma)}{\mathrm{ram}_O}.
 \]
-Both lattices span $V_G$. Flat extension to a larger splitting ring
-multiplies the length and $e_O$ by its relative ramification index.
-At $w$ sum $\eta(M,G)$ over the local components to obtain $\eta_j(w)$.
+Both lattices span $\mathbf V_\Sigma$. Flat extension to a larger splitting ring
+multiplies the length and $\mathrm{ram}_O$ by its relative ramification index.
+At $w$ sum $\operatorname{def}(\mathbf M_O,\Sigma)$ over the local
+components to obtain $\operatorname{def}_j(w)$.
 Use zero at untwisted places. On the finite twisted support put
 \begin{equation}\label{eq:twisted-sum}
- H_j=\sum_w\ell_we_w\eta_j(w),\qquad
- H_{j,l}=\sum_{w\mid l}\ell_we_w\eta_j(w).
+ \mathfrak D_j=\sum_w\ell_w\mathrm{ram}_w\operatorname{def}_j(w),\qquad
+ \mathfrak D_{j,l}=\sum_{w\mid l}\ell_w\mathrm{ram}_w\operatorname{def}_j(w).
 \end{equation}
 These are the normalizations of \citep[Definition~17.1]{adriazola-grh}.
 
 \begin{lemma}\label{lem:twisted-trim}
-For any $S\subseteq X$, projection induces a surjection
-$Q(M,G)\to Q(\pi_S M,G\cap S)$. If $G\subseteq S$ and an integral
-endomorphism acts as $a$ on $V_G$ and as zero on $V_{X\setminus S}$,
-where $a$ is a positive integer, then
+For any $X'\subseteq X$, projection induces a surjection
+$\mathcal C(\mathbf M_O,\Sigma)\to
+\mathcal C(\operatorname{pr}_{X'}\mathbf M_O,\Sigma\cap X')$.
+If $\Sigma\subseteq X'$ and an integral
+endomorphism acts as $a_\ast$ on $\mathbf V_\Sigma$ and as zero on
+$\mathbf V_{X\setminus X'}$,
+where $a_\ast$ is a positive integer, then
 \[
- 0\le\eta(M,G)-\eta(\pi_S M,G)\le v_l(a)\dim_K V_G .
+ 0\le\operatorname{def}(\mathbf M_O,\Sigma)
+     -\operatorname{def}(\operatorname{pr}_{X'}\mathbf M_O,\Sigma)
+  \le v_l(a_\ast)\dim_{\mathbb K}\mathbf V_\Sigma .
 \]
 \end{lemma}
 
 \begin{proof}
-The map $\pi_{G\cap S}$ sends $\pi_G M$ onto
-$\pi_{G\cap S}\pi_S M$ and sends $M\cap V_G$ into $\pi_S M\cap V_{G\cap S}$.
-If $G\subseteq S$, the two numerator lattices agree. For
-$z\in\pi_S M\cap V_G$ choose $z+b\in M$ with $b\in V_{X\setminus S}$.
-The endomorphism sends $z+b$ to $az\in M\cap V_G$. The difference
-of the lengths is the length of $(\pi_S M\cap V_G)/(M\cap V_G)$,
-at most $v(a)\dim_K V_G$. Divide by $e_O$.
+The map $\operatorname{pr}_{\Sigma\cap X'}$ sends
+$\operatorname{pr}_\Sigma\mathbf M_O$ onto
+$\operatorname{pr}_{\Sigma\cap X'}\operatorname{pr}_{X'}\mathbf M_O$ and
+sends $\mathbf M_O\cap\mathbf V_\Sigma$ into
+$\operatorname{pr}_{X'}\mathbf M_O\cap\mathbf V_{\Sigma\cap X'}$.
+If $\Sigma\subseteq X'$, the two numerator lattices agree. For
+$y\in\operatorname{pr}_{X'}\mathbf M_O\cap\mathbf V_\Sigma$ choose
+$y+y'\in\mathbf M_O$ with $y'\in\mathbf V_{X\setminus X'}$.
+The endomorphism sends $y+y'$ to
+$a_\ast y\in\mathbf M_O\cap\mathbf V_\Sigma$. The difference
+of the lengths is the length of
+$(\operatorname{pr}_{X'}\mathbf M_O\cap\mathbf V_\Sigma)/(\mathbf M_O\cap\mathbf V_\Sigma)$,
+at most $v_O(a_\ast)\dim_{\mathbb K}\mathbf V_\Sigma$. Divide by $\mathrm{ram}_O$.
 \end{proof}
 
-Write $d_j^0=\dim\operatorname{im}\theta_j^*$ for the dimension of
-the lifted space of standard type, where $\theta_j$ is the standard
+Write $d_j^0$ for the dimension of the lifted space of standard type,
+that is, of the image of the adjoint of the standard
 theta map to the level-$j$ row space. We use the following trim on
 the actual lattices \citep[Propositions~17.32--17.35]{adriazola-grh}
 \citep{kimi-defect,kimi-generator}.
@@ -69,47 +86,52 @@ the actual lattices \citep[Propositions~17.32--17.35]{adriazola-grh}
 \begin{hypothesis}[\openinput]\label{hyp:twisted-lattices}
 The integral lattices for the period maps have the components, good
 eigenspaces and support in \eqref{eq:twisted-sum}. For every $j,w$,
-the sum of $\dim V_G$ over its components is at most $d_j^0$.
-There are trims retaining $G$ and endomorphisms as in
+the sum of $\dim\mathbf V_\Sigma$ over its components is at most $d_j^0$.
+There are trims retaining $\Sigma$ and endomorphisms as in
 Lemma~\ref{lem:twisted-trim}, with a common positive integer $a_0$
 at the mesh point and $\log a_0\ll_\varepsilon x^{C_\varepsilon}$.
 All size constants in this section are uniform on the chosen windows.
 \end{hypothesis}
 
-Denote the trimmed sums by $H_j^{\rm cut},H_{j,l}^{\rm cut}$, with
+Denote the trimmed sums by
+$\mathfrak D_j^{\rm cut},\mathfrak D_{j,l}^{\rm cut}$, with
 the places and weights of \eqref{eq:twisted-sum}. Since
-$\sum_{w\mid l}\ell_we_w=\log l$ over all places above $l$,
+$\sum_{w\mid l}\ell_w\mathrm{ram}_w=\log l$ over all places above $l$,
 Hypothesis~\ref{hyp:twisted-lattices} and the lemma give
 \begin{equation}\label{eq:twisted-trim}
-  H_j^{\rm cut}\le H_j\le H_j^{\rm cut}+d_j^0\log a_0,\qquad
-  H_{j,l}^{\rm cut}\le H_{j,l}.
+  \mathfrak D_j^{\rm cut}\le\mathfrak D_j
+     \le\mathfrak D_j^{\rm cut}+d_j^0\log a_0,\qquad
+  \mathfrak D_{j,l}^{\rm cut}\le\mathfrak D_{j,l}.
 \end{equation}
 The prime divisors of $a_0$ together cost $\log a_0$ once per unit of rank.
 
 \subsection{The two generator primes}
 
-For $e\ge1$ let $\operatorname{Sha}_l(E,e)$ consist of the classes in
-$H^1(E,\mathbb Q_l/\mathbb Z_l(-e))$ which vanish on inertia at all
+For $i\ge1$ let $\operatorname{Sha}_l(E,i)$ consist of the classes in
+$H^1(E,\mathbb Q_l/\mathbb Z_l(-i))$ which vanish on inertia at all
 finite places and on the decomposition group at every place above $l$.
-Put $t=t_r$. For $l=g_0,g_1$ define, when the lengths are finite,
+For $l=g_0,g_1$ and the odd integer $t_r$ of \S\ref{sec:theta-chain}
+define, when the lengths are finite,
 \[
- V_l=\log l\sum_{e=1}^{t-1}
-                 \operatorname{length}_{\mathbb Z_l}\operatorname{Sha}_l(E,e).
+ \mathrm{sha}_l=\log l\sum_{i=1}^{t_r-1}
+                 \operatorname{length}_{\mathbb Z_l}\operatorname{Sha}_l(E,i).
 \]
-The field and the two primes belong to the mesh point. Neither $V_l$
-depends on the lift $j$.
+The field and the two primes belong to the mesh point. Neither
+$\mathrm{sha}_l$ depends on the lift $j$.
 
 \begin{hypothesis}[\openinput]\label{hyp:twisted-generators}
-The distinct generator primes satisfy $\log(g_0g_1)\ll y$, as in
+The distinct generator primes satisfy $\log(g_0g_1)\ll\log b$, as in
 \S\ref{sec:finite-correction}. At $l=g_0,g_1$ the groups above are finite.
 The original lattices satisfy
 the generator-prime comparison of \citep[Hypothesis~17.36]{adriazola-grh}
 in the summed form of \citep[\S3]{kimi-generator},
 \[
- H_{j,l}\le d_j^0\left[
-  \bigl(Cx^C\eta_{\rm sz}+2/l^2+v_l(h_E)\bigr)\log l+V_l\right].
+ \mathfrak D_{j,l}\le d_j^0\left[
+  \bigl(C_1x^{C_1}\eta_{\rm sz}+2/l^2+v_l(|\operatorname{Cl}(E)|)\bigr)\log l
+  +\mathrm{sha}_l\right].
 \]
-Here $h_E$ is the class number, $C$ is fixed, and the size parameter
+Here $|\operatorname{Cl}(E)|$ is the class number of $E$, $C_1$ is
+fixed, and the size parameter
 satisfies $\log(2+\eta_{\rm sz})\ll_\varepsilon \log x+x^{\varepsilon/4}$.
 \end{hypothesis}
 
@@ -117,34 +139,37 @@ satisfies $\log(2+\eta_{\rm sz})\ll_\varepsilon \log x+x^{\varepsilon/4}$.
 Under Hypothesis~\ref{hyp:twisted-generators}, the trimmed generator
 contribution is at most
 \[
- H_{j,g_0}^{\rm cut}+H_{j,g_1}^{\rm cut}
-       \le d_j^0\bigl(V_{g_0}+V_{g_1}+O_\varepsilon(b)\bigr).
+ \mathfrak D_{j,g_0}^{\rm cut}+\mathfrak D_{j,g_1}^{\rm cut}
+       \le d_j^0\bigl(\mathrm{sha}_{g_0}+\mathrm{sha}_{g_1}+O_\varepsilon(b)\bigr).
 \]
 \end{proposition}
 
 \begin{proof}
 Apply the surjection of Lemma~\ref{lem:twisted-trim} at each original
-place. As $\log(g_0g_1)\ll y$ and $b=\exp(y)$, their polynomial and size terms total
+place. As $\log(g_0g_1)\ll\log b=x^\varepsilon$, their polynomial and size terms total
 $o(b)$. The two terms $2\log l/l^2$ are bounded.
 The primes are distinct, so their class-number terms sum to at most
-$\log h_E$.
+$\log|\operatorname{Cl}(E)|$.
 Minkowski's bound represents each ideal class by an integral ideal
-of norm at most $X=(4/\pi)^{d_E/2}\sqrt{\Delta_E}$. In this proof $X$
-is this real number, not the index set $X$ of the eigensystems.
+of norm at most $(4/\pi)^{2n}\sqrt{\mathrm{disc}_E}$.
 Counting such ideals
-gives $h_E\le X^2\zeta_E(2)\le X^2\zeta(2)^{d_E}$.
-The degree and $\log\Delta_E$ grow polynomially in $x$ by
-\S\ref{sec:heights}, so $\log h_E=o(b)$.
+gives $|\operatorname{Cl}(E)|\le(4/\pi)^{4n}\mathrm{disc}_E\,\zeta_E(2)
+\le(4/\pi)^{4n}\mathrm{disc}_E\,\zeta(2)^{4n}$.
+The degree and $\log \mathrm{disc}_E$ grow polynomially in $x$ by
+\S\ref{sec:heights}, so $\log|\operatorname{Cl}(E)|=o(b)$.
 \end{proof}
 
 \subsection{The other coefficient primes}
 
 Fix $l\notin\{g_0,g_1\}$ and a trimmed component. Write $r=k+m-1$,
-$n_V=r+t$ and $\epsilon_l$ for the cyclotomic character. A string of
-length $s$ in a Galois representation is a sum of the twists
-$\sigma\epsilon_l^{-a}$, $0\le a<s$, of one irreducible seed $\sigma$.
-The good character string has terms $C_h=\chi\epsilon_l^{-h}$,
-$0\le h<t$, for the designated character $\chi$ of the component.
+$\epsilon_{\rm cyc}$ for the $l$-adic cyclotomic character, and
+$\operatorname{Gal}_{E'}$ for the absolute Galois group of a number
+field $E'$. A string of
+length $z$ in a Galois representation is a sum of the twists
+$\beta\epsilon_{\rm cyc}^{-i}$, $0\le i<z$, of one irreducible seed $\beta$.
+The good character string has terms
+$\chi^{(i)}=\chi\epsilon_{\rm cyc}^{-i}$,
+$0\le i<t_r$, for the designated character $\chi$ of the component.
 
 \begin{hypothesis}[\openinput]\label{hyp:twisted-attachments}
 For the retained eigensystems the semisimple Hecke--Galois
@@ -156,18 +181,19 @@ at the level primes belong to the integral Hecke algebra. The
 representations are tame there, crystalline with common labelled
 weights above $l$, and unramified outside the prescribed exceptional
 places and $l$. At the exceptional inertia groups away from $l,g_0,g_1$
-the eigencharacters are $1$ ($r$ times) and $\chi$ ($t$ times).
+the eigencharacters are $1$ ($r$ times) and $\chi$ ($t_r$ times).
 \item Good labels contain the designated string. A retained label
 with a global $\chi$-line is good. At a place above $g_0$ the residual
 complement of a good string avoids the value of $\chi$ on a tame
 generator. In each component meeting the good set the common residual
-semisimplification is $\bar\rho\oplus\bigoplus_{h=0}^{t-1}\bar C_h$,
+semisimplification is
+$\bar\rho\oplus\bigoplus_{i=0}^{t_r-1}\bar\chi^{(i)}$,
 with $\bar\rho$ absolutely irreducible of rank $r>1$.
-\item At admissible split places of norm $q$ the integral Hecke
+\item At admissible split places of norm $p$ the integral Hecke
 polynomial is the Frobenius polynomial in a common normalization.
-After removing the common twist, $C_0$ has modulus $q^{(t-1)/2}$.
-The roots of a length-$u$ string are $\alpha q^{(u-1)/2-a}$,
-$0\le a<u$, with $q^{-1/2}<|\alpha|<q^{1/2}$ and $|\alpha|=1$
+After removing the common twist, $\chi^{(0)}$ has modulus $p^{(t_r-1)/2}$.
+The roots of a length-$z$ string are $\alpha p^{(z-1)/2-i}$,
+$0\le i<z$, with $p^{-1/2}<|\alpha|<p^{1/2}$ and $|\alpha|=1$
 for rank-one seeds. For every finite Galois extension of $\mathbb Q$
 containing $E$, one may take all places of $E$ over some rational
 prime splitting completely in that extension as test places.
@@ -176,24 +202,26 @@ prime splitting completely in that extension as test places.
 
 Assume Hypotheses~\ref{hyp:twisted-lattices}
 and~\ref{hyp:twisted-attachments} and the size bound
-$\log(g_0g_1)\ll y$ of Hypothesis~\ref{hyp:twisted-generators}.
+$\log(g_0g_1)\ll\log b$ of Hypothesis~\ref{hyp:twisted-generators}.
 A summand is potentially abelian if it splits into characters over a
-finite extension. Write $m(c)$ for the multiplicity of a residual
-character $c$ in the sum of the summands that are not potentially abelian. A projection costs
-at most $a$ if the defect sum in \eqref{eq:twisted-sum} before projection
-is at most the sum after projection plus $a$.
+finite extension. Write $\operatorname{mult}(\bar\nu)$ for the multiplicity of a residual
+character $\bar\nu$ in the sum of the summands that are not potentially abelian. A projection has
+cost at most a given real number if the defect sum in \eqref{eq:twisted-sum} before projection
+is at most the sum after projection plus that number.
 
 \begin{proposition}\label{prop:twisted-strings}
 At cost $O_\varepsilon(d_j^0b)$ one may separate the tame inertia
 classes and delete all bad full-length strings. On each surviving
-bad label of longest length $s<t$,
+bad label of longest length $\lambda<t_r$,
 \[
- I_s=\{0\le h<t:|t-1-2h|\ge s\},\qquad
- m(c)\ge\#\{h\in I_s:\bar C_h=c\}\quad\text{for every }c .
+ I_\lambda=\{0\le i<t_r:|t_r-1-2i|\ge\lambda\},\qquad
+ \operatorname{mult}(\bar\nu)\ge\#\{i\in I_\lambda:\bar\chi^{(i)}=\bar\nu\}
+ \quad\text{for every }\bar\nu .
 \]
-If $s>t/2$, then $t-s$ is even. A surviving label has at most one
+If $\lambda>t_r/2$, then $t_r-\lambda$ is even. A surviving label has at most one
 rank-one string, of odd length and with centered residual characters.
-At $s=t-2$ the long string consists of $C_1,\ldots,C_{t-2}$ in
+At $\lambda=t_r-2$ the long string consists of
+$\chi^{(1)},\ldots,\chi^{(t_r-2)}$ in
 characteristic zero, and the two outer residual characters occur in
 one irreducible summand of rank $2$ or $r+2$.
 \end{proposition}
@@ -202,222 +230,252 @@ one irreducible summand of rank $2$ or $r+2$.
 \newtheorem{twistedtest}{Lemma}[theorem]
 \renewcommand{\thetwistedtest}{\thetheorem\alph{twistedtest}}
 
-For a number field $L$ of degree $d$ and absolute discriminant
-$\Delta$, put
+For a number field $E'$ with absolute discriminant $\mathrm{disc}_{E'}$, put
 \[
- J(L,n)=(n!)^d\Delta^n
- \left(\prod_{\substack{p\ {\rm prime}\\p\le n+d\ {\rm or}\ p\mid\Delta}}p\right)^n .
+ \operatorname{den}(E',D)=(D!)^{[E':\mathbb Q]}\mathrm{disc}_{E'}^{\,D}
+ \left(\prod_{\substack{p\ {\rm prime}\\p\le D+[E':\mathbb Q]\ {\rm or}\ p\mid \mathrm{disc}_{E'}}}p\right)^D .
 \]
 This integer clears the denominators of coefficient extraction from unit
-values of polynomials of total degree $\le n$ in embedding coordinates
+values of polynomials of total degree $\le D$ in embedding coordinates
 \citep[section on integral coefficient extraction]{nongenerator-note}.
-Indeed, for $l>n+d$, $l\nmid\Delta$, a polynomial vanishing on residue
+Indeed, for $l>D+[E':\mathbb Q]$, $l\nmid \mathrm{disc}_{E'}$, a polynomial vanishing on residue
 units times the norm polynomial vanishes on the entire residue grid.
 Its degree is $<l$, so evaluation has a unit maximal minor. At all other
-primes interpolate on $1+l\sum_i j_i\beta_i$, $0\le j_i\le n$, in
-an integral basis. Interpolation costs $(n!)^d$ and the inverse
-coordinate change costs at most $l^n\Delta^n$.
+primes interpolate on the points $1+ly$, where the coordinates of $y$ in
+an integral basis are integers in $[0,D]$. Interpolation costs
+$(D!)^{[E':\mathbb Q]}$ and the inverse
+coordinate change costs at most $l^D\mathrm{disc}_{E'}^{\,D}$.
 
 \begin{twistedtest}[Inertia and exact characters]\label{lem:twisted-exact}
-Put $q_v=Nv$, $N_v=\prod_{a=1}^{n_V}(q_v^a-1)$, and
+For a place $\mathfrak P$ of $E$ put
+$a_{\mathfrak P}=\prod_{i=1}^{r+t_r}\bigl((\mathrm N\mathfrak P)^i-1\bigr)$, and
 \[
- a_I=\prod_{v\mid g_0g_1}N_v^{n_V},\qquad
- B'=h_EJ(E,2d_E n_V).
+ a_{\rm in}=\prod_{\mathfrak P\mid g_0g_1}a_{\mathfrak P}^{\,r+t_r},\qquad
+ a_E=|\operatorname{Cl}(E)|\operatorname{den}(E,8n(r+t_r)).
 \]
-At cost $d_j^0\log\bigl(a_I\,t!(B')^t\bigr)$ one may split the
+At cost $d_j^0\log\bigl(a_{\rm in}\,t_r!\,a_E^{t_r}\bigr)$ one may split the
 inertia classes and require every line of a rank-one string of length
-$u>r$ to equal some $C_h$.
+$z>r$ to equal some $\chi^{(i)}$.
 \end{twistedtest}
 
 \begin{proof}
-Frobenius permutes the tame roots by $z\mapsto z^{q_v}$, so they lie
-in $\mu_{N_v}$. For $\xi,z\in\mu_{N_v}$,
+Frobenius permutes the tame roots by
+$\zeta\mapsto\zeta^{\mathrm N\mathfrak P}$, so they lie
+in $\mu_{a_{\mathfrak P}}$. For $\zeta,\zeta'\in\mu_{a_{\mathfrak P}}$,
 \[
- \sum_{i=0}^{N_v-1}(z/\xi)^i=N_v\,\mathbf1_{z=\xi}.
+ \sum_{i=0}^{a_{\mathfrak P}-1}(\zeta/\zeta')^i
+   =a_{\mathfrak P}\,\mathbf1_{\zeta=\zeta'}.
 \]
 Multiply over the roots, sum over distinct orderings of each prescribed
-multiset, and multiply over $v$. The resulting symmetric polynomials
-in the inertia roots give $a_I\pi_H$ integrally for every class $H$
+multiset, and multiply over $\mathfrak P$. The resulting symmetric polynomials
+in the inertia roots give $a_{\rm in}\operatorname{pr}_{X'}$ integrally
+for every class $X'\subseteq X$
 after adjoining the roots of unity. The length normalization descends.
-For $M'=\bigoplus_H\pi_HM$ one has $a_I M'\subset M\subset M'$.
+For $\mathbf M_O^{\rm in}=\bigoplus_{X'}\operatorname{pr}_{X'}\mathbf M_O$
+one has
+$a_{\rm in}\mathbf M_O^{\rm in}\subset\mathbf M_O\subset\mathbf M_O^{\rm in}$.
 The indices on the good projection and on the good intersection
-each have length at most $v(a_I)\dim V_G$. Their difference gives the
+each have length at most $v_O(a_{\rm in})\dim\mathbf V_\Sigma$. Their difference gives the
 change in defect.
 
-In a class meeting $G$, let $\tau$ be the chosen tame generator over
-$g_0$. The factor $(X-\chi(\tau))^t$ is coprime over $O$ to its
-complement, giving a rank-$t$ projector $P$. Each line $\nu$ in a
-rank-one string of length $u>r$ lies in its image. At every exceptional
-inertia group the common value on these $u$ lines must equal $\chi$,
-since at most $r$ roots differ. Thus $\lambda=\nu/C_h$ is unramified
-away from $l$. The intervals of $u$ and $t$ labelled weights overlap
-in a multiset of size $n_V$, so its exponents satisfy $|k_\tau|\le n_V$.
-In $k_\tau$ and in the next paragraph $\tau$ runs over the embeddings
-that label the weights and is no longer the tame generator.
+In a class meeting $\Sigma$, let $\sigma_{\rm tame}$ be the chosen tame
+generator over
+$g_0$. The factor $(\mathsf X-\chi(\sigma_{\rm tame}))^{t_r}$ is coprime over $O$ to its
+complement, giving a rank-$t_r$ projector $\operatorname{pr}_\chi$. Each line $\nu$ in a
+rank-one string of length $z>r$ lies in its image. At every exceptional
+inertia group the common value on these $z$ lines must equal $\chi$,
+since at most $r$ roots differ. Thus $\omega=\nu/\chi^{(i)}$ is unramified
+away from $l$. The intervals of $z$ and $t_r$ labelled weights overlap
+in a multiset of size $r+t_r$, so its exponents satisfy
+$|\theta_\tau|\le r+t_r$.
+Here and in the next paragraph $\tau$ runs over the embeddings
+that label the weights.
 
-On local units $\lambda(v)=\prod_\tau\tau(v)^{k_\tau}$
-\citep[Proposition~B.4]{conrad-local-characters}. In this paragraph
-$v$ denotes a local unit, whereas $v$ is a place in the statement of
-the lemma and $v(a_I)$ above is the valuation of $O$. In
-$\mathrm N(v)^{n_V}\lambda(v)$ extract the monomial
-$\prod_\tau\tau(v)^{n_V}$ with denominator $J(E,2d_E n_V)$.
+On local units $\omega(\upsilon)=\prod_\tau\tau(\upsilon)^{\theta_\tau}$
+\citep[Proposition~B.4]{conrad-local-characters}. In
+$\mathrm N(\upsilon)^{r+t_r}\omega(\upsilon)$ extract the monomial
+$\prod_\tau\tau(\upsilon)^{r+t_r}$ with denominator
+$\operatorname{den}(E,8n(r+t_r))$.
 \rev{The remaining ratios are everywhere unramified.} Summing their values over
 $\operatorname{Cl}(E)$ keeps the trivial ratio. Twisting each unit
-and class representative by $C_h^{-1}$ thus gives $D_h\in O[G_E]$
+and class representative by $(\chi^{(i)})^{-1}$ thus gives
+$\mathcal Y_i\in O[\operatorname{Gal}_E]$
 with
 \[
- D_h|_\nu=B'\,\mathbf1_{\nu=C_h}
+ \mathcal Y_i|_\nu=a_E\,\mathbf1_{\nu=\chi^{(i)}}
  \qquad(\nu\text{ a good line or a line as above}).
 \]
-On a good label $P(\sum_h D_h)P$ equals $B'P$. A line unmatched
-by all $C_h$ lowers its rank below $t$. By Newton's identities,
-$t!$ times its $t$-th elementary symmetric function is an integral
-Hecke operator. Its good value is $t!(B')^t$. Apply
+On a good label
+$\operatorname{pr}_\chi(\sum_i\mathcal Y_i)\operatorname{pr}_\chi$ equals
+$a_E\operatorname{pr}_\chi$. A line unmatched
+by all $\chi^{(i)}$ lowers its rank below $t_r$. By Newton's identities,
+$t_r!$ times its $t_r$-th elementary symmetric function is an integral
+Hecke operator. Its good value is $t_r!\,a_E^{t_r}$. Apply
 Lemma~\ref{lem:twisted-trim}.
 \end{proof}
 
 \begin{twistedtest}[Position of a character]\label{lem:twisted-position}
-Put $B=J(\mathbb Q,4d_Et)$. There are $Z_h\in O[G_E]$ with
-$Z_h|_{C_a}=B\,\mathbf1_{a=h}$. On a potentially abelian irreducible
-summand of a short label, each $Z_h$ acts as $0$ or $B$.
-At most one position gives $B$, and none in $I_s$ does.
+Put $a_{\mathbb Q}=\operatorname{den}(\mathbb Q,16nt_r)$. There are
+$\mathcal Z_i\in O[\operatorname{Gal}_E]$ with
+$\mathcal Z_i|_{\chi^{(i')}}=a_{\mathbb Q}\,\mathbf1_{i'=i}$. On a potentially abelian irreducible
+summand of a short label, each $\mathcal Z_i$ acts as $0$ or $a_{\mathbb Q}$.
+At most one position gives $a_{\mathbb Q}$, and none in $I_\lambda$ does.
 \end{twistedtest}
 
 \begin{proof}
-Choose a common Galois splitting field $L/\mathbb Q$, unramified over
-$E$ above $l$. Indeed, if $U$ splits into lines over $L'/E$ Galois,
-the finite conjugation action on $\operatorname{End}_{G_{L'}}U$ is
+Choose a common Galois splitting field $\tilde E/\mathbb Q$, unramified over
+$E$ above $l$. Indeed, if a summand splits into lines over a Galois
+extension $E'/E$,
+the finite conjugation action on its endomorphisms over
+$\operatorname{Gal}_{E'}$ is
 crystalline above $l$ and hence unramified there. Its kernel acts by
 scalars on each isotypic space. Take the compositum of the resulting
 fields and their conjugates.
 
-For a constituent line $\nu$ over $L$, set $\lambda=\nu/C_h|_{G_L}$.
+For a constituent line $\nu$ over $\tilde E$, set
+$\omega=\nu/\chi^{(i)}|_{\operatorname{Gal}_{\tilde E}}$.
 The unit theorem makes the sum of conjugate labelled exponents of
-$\lambda$ a constant $W$. At a completely split test prime $p$,
+$\omega$ a constant $\theta$. At a completely split test prime $p$,
 reciprocity gives
 \[
- p^{-[L:\mathbb Q]W/2}
-    =\prod_{v\mid p}|\lambda(\operatorname{Frob}_v)|,\qquad |W|<2t .
+ p^{-[\tilde E:\mathbb Q]\theta/2}
+    =\prod_{\mathfrak Q\mid p}|\omega(\operatorname{Frob}_{\mathfrak Q})|,
+    \qquad |\theta|<2t_r ,
 \]
+where $\mathfrak Q$ runs over the places of $\tilde E$ above $p$.
 Indeed all normalized short roots have modulus in
-$(p^{-s/2},p^{s/2})$, and $C_h$ has modulus $p^{(t-1-2h)/2}$.
-For $h\in I_s$ every ratio is on the same side of $1$, hence $W\ne0$.
+$(p^{-\lambda/2},p^{\lambda/2})$, and $\chi^{(i)}$ has modulus $p^{(t_r-1-2i)/2}$.
+For $i\in I_\lambda$ every ratio is on the same side of $1$, hence $\theta\ne0$.
 
 In the fixed field of complex conjugation the unit character is the
-norm to the power $W$. At a place above $l$ of ramification index
-$e\le d_E$, choose a unit of norm $z\in\mathbb Z_l^\times$ in its
-maximal unramified subfield. Its full norm is $z^e$. Lift the
-corresponding Artin element to $g_z\in G_L$ and put $A=2d_Et$.
+norm to the power $\theta$. At a place above $l$ of ramification index
+$\mathrm{ram}_\ast\le4n$, choose a unit of norm $\upsilon\in\mathbb Z_l^\times$ in its
+maximal unramified subfield. Its full norm is $\upsilon^{\mathrm{ram}_\ast}$. Lift the
+corresponding Artin element to
+$\sigma_\upsilon\in\operatorname{Gal}_{\tilde E}$.
 Coefficient extraction from the group-algebra samples
-$z^AC_h(g_z)^{-1}[g_z]$ acts on $\nu$ by
+$\upsilon^{8nt_r}\chi^{(i)}(\sigma_\upsilon)^{-1}[\sigma_\upsilon]$ acts on $\nu$ by
 \[
- B[z^A]z^{A+eW}=B\,\mathbf1_{W=0}.
+ a_{\mathbb Q}[\upsilon^{8nt_r}]\upsilon^{8nt_r+\mathrm{ram}_\ast\theta}
+   =a_{\mathbb Q}\,\mathbf1_{\theta=0}.
 \]
-This gives $Z_h$. Conjugate lines of an irreducible summand have the
-same $W$. \revp{Consecutive good weights differ by two}, so at most one $h$
-matches. On $C_a$ this occurs precisely at $h=a$.
+This gives $\mathcal Z_i$. Conjugate lines of an irreducible summand have the
+same $\theta$. \revp{Consecutive good weights differ by two}, so at most one $i$
+matches. On $\chi^{(i')}$ this occurs precisely at $i=i'$.
 \end{proof}
 
 \begin{twistedtest}[Residual multiplicities]\label{lem:twisted-multiplicities}
-Put $I_c=\{h:\bar C_h=c\}$ and $D=t!B^t$. At cost
-$d_j^0\log D^{2t}$ every one-dimensional residual factor of a
+Put $I_{\bar\nu}=\{i:\bar\chi^{(i)}=\bar\nu\}$ and
+$a_{\rm res}=t_r!\,a_{\mathbb Q}^{t_r}$. At cost
+$d_j^0\log a_{\rm res}^{2t_r}$ every one-dimensional residual factor of a
 potentially abelian summand occupies a distinct matching position
 of its own type. This includes $l=2$.
 \end{twistedtest}
 
 \begin{proof}
-Lift the idempotent for $c$ in the semisimple residual group-algebra
+Lift the idempotent for $\bar\nu$ in the semisimple residual group-algebra
 image. Hensel factorization of the product of the characteristic
-polynomials of the lift gives an integral projector $P_c$ onto the
+polynomials of the lift gives an integral projector
+$\operatorname{pr}_{\bar\nu}$ onto the
 $1$-primary part on every label. Its rank on each summand equals
-the multiplicity of $c$ there. For $\varnothing\ne I\subset I_c$ put
+the multiplicity of $\bar\nu$ there. For
+$\varnothing\ne I\subset I_{\bar\nu}$ put
 \[
- k=|I|,\qquad U_I=P_c\Big(\sum_{h\in I}Z_h\Big)P_c,\qquad
- T_I=k!\operatorname{tr}\bigl(\textstyle\bigwedge^k U_I\bigr).
+ \mathcal Z_I^{\bar\nu}=\operatorname{pr}_{\bar\nu}
+   \Big(\sum_{i\in I}\mathcal Z_i\Big)\operatorname{pr}_{\bar\nu}.
 \]
-In this proof $k$ is the size of $I$, not the rank $k$ in $r=k+m-1$.
-Newton's identities give $T_I$ in the integral Hecke algebra. Its
-good value is $k!B^k$. It vanishes whenever $\operatorname{rank}U_I<k$.
+Newton's identities give
+$|I|!\operatorname{tr}\bigl(\textstyle\bigwedge^{|I|}\mathcal Z_I^{\bar\nu}\bigr)$
+in the integral Hecke algebra. Its
+good value is $|I|!\,a_{\mathbb Q}^{|I|}$. It vanishes whenever
+$\operatorname{rank}\mathcal Z_I^{\bar\nu}<|I|$.
 
-Take $I=I_c$. An unmatched copy of $c$ gives rank $<|I_c|$.
-Next omit $a\in I_c$. If two copies match $a$, the rank is at most
-$|I_c|-2$ \revp{(for $|I_c|=1$ there is one copy to begin with)}.
-There are at most $2t$ tests, and every $k!B^k$ divides $D$.
+Take $I=I_{\bar\nu}$. An unmatched copy of $\bar\nu$ gives rank $<|I_{\bar\nu}|$.
+Next omit $i\in I_{\bar\nu}$. If two copies match $i$, the rank is at most
+$|I_{\bar\nu}|-2$ \revp{(for $|I_{\bar\nu}|=1$ there is one copy to begin with)}.
+There are at most $2t_r$ tests, and every $|I|!\,a_{\mathbb Q}^{|I|}$
+divides $a_{\rm res}$.
 Multiply the rescaled tests and pad with constant factors to good
-value $D^{2t}$, then apply Lemma~\ref{lem:twisted-trim}.
-For the endpoint bound alone the sets $I_c\cap I_s$ give at most
-$t^2$ tests and good value $D^{t^2}$.
+value $a_{\rm res}^{2t_r}$, then apply Lemma~\ref{lem:twisted-trim}.
+For the endpoint bound alone the sets $I_{\bar\nu}\cap I_\lambda$ give at most
+$t_r^2$ tests and good value $a_{\rm res}^{t_r^2}$.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:twisted-strings}]
 The three lemmas cost $O_\varepsilon(d_j^0b)$ since
-$\log a_I\ll n_V^3d_E\log(g_0g_1)$ and the logarithms of $B',B,t!$
-grow polynomially in $x$. \revp{A potentially abelian factor does not occupy a position in $I_s$}, which gives the bound for $m(c)$ with multiplicity.
+$\log a_{\rm in}\ll n(r+t_r)^3\log(g_0g_1)$ and the logarithms of
+$a_E,a_{\mathbb Q},t_r!$
+grow polynomially in $x$. \revp{A potentially abelian factor does not occupy a position in $I_\lambda$}, which gives the bound for $\operatorname{mult}(\bar\nu)$ with multiplicity.
 
-A string of length $s\ge2$ repeats each residual seed constituent
-$s$ times up to twist. \rev{Exactly one} constituent has rank $>1$. Thus
-$s\dim\sigma\le t$, and $s>t/2$ forces rank one. For a length-$t$
-string Lemma~\ref{lem:twisted-exact} gives $t$ distinct good lines.
-One is $\chi$, so the label is good. For a short length $s>t/2$,
+A string of length $\lambda\ge2$ repeats each residual seed constituent
+$\lambda$ times up to twist. \rev{Exactly one} constituent has rank $>1$. Thus
+$\lambda\dim\beta\le t_r$, and $\lambda>t_r/2$ forces rank one. For a length-$t_r$
+string Lemma~\ref{lem:twisted-exact} gives $t_r$ distinct good lines.
+One is $\chi$, so the label is good. For a short length $\lambda>t_r/2$,
 \[
- s+|I_s|=s+2\lceil(t-s)/2\rceil\le t .
+ \lambda+|I_\lambda|=\lambda+2\lceil(t_r-\lambda)/2\rceil\le t_r .
 \]
-Hence $t-s$ is even. \revp{In particular $s\ne t-1$.}
+Hence $t_r-\lambda$ is even. \revp{In particular $\lambda\ne t_r-1$.}
 
-In a rank-one string of any length $u$, line $a$ has modulus
-$p^{(u-1)/2-a}$, so its position is $h=(t-u)/2+a$.
-As $t$ is odd, $u$ is odd and \revp{the string occupies the middle position.}
+In a rank-one string of any length $z$, line $i'$ has modulus
+$p^{(z-1)/2-i'}$, so its position is $i=(t_r-z)/2+i'$.
+As $t_r$ is odd, $z$ is odd and \revp{the string occupies the middle position.}
 Lemma~\ref{lem:twisted-multiplicities} allows it \rev{at most} once.
 
-At $s=t-2>r$ the exact lines are therefore $C_1,\ldots,C_{t-2}$.
+At $\lambda=t_r-2>r$ the exact lines are therefore
+$\chi^{(1)},\ldots,\chi^{(t_r-2)}$.
 The two outer factors lie in non-potentially-abelian summands.
 If they lay in separate summands each would need the unique
 $\bar\rho$ to have rank greater than one. Their common summand has
-rank $2$ or $r+2$. Here $t\ge r+5$ and $t>4$ by the rank choice cited in \S\ref{sec:theta-chain}.
+rank $2$ or $r+2$. Here $t_r\ge r+5$ and $t_r>4$ by the rank choice cited in \S\ref{sec:theta-chain}.
 \end{proof}
 
-A short label whose distinguished $t$-dimensional inertia space is
-a global sum of character lines has $m(c)=0$ for every $c$.
-The endpoint bound deletes it even if $\bar C_0=\bar C_{t-1}$.
+A short label whose distinguished $t_r$-dimensional inertia space is
+a global sum of character lines has $\operatorname{mult}(\bar\nu)=0$
+for every $\bar\nu$.
+The endpoint bound deletes it even if $\bar\chi^{(0)}=\bar\chi^{(t_r-1)}$.
 
 \begin{corollary}\label{cor:twisted-ray}
-In the length-$(t-2)$ case of Proposition~\ref{prop:twisted-strings},
-suppose $l>2$ is unramified in $E$ and $\bar C_0\ne\bar C_{t-1}$.
+In the length-$(t_r-2)$ case of Proposition~\ref{prop:twisted-strings},
+suppose $l>2$ is unramified in $E$ and
+$\bar\chi^{(0)}\ne\bar\chi^{(t_r-1)}$.
 At every place over $l$ suppose a common crystalline twist puts the
 good and bad weights in one Fontaine--Laffaille interval of width
-at most $l-2$. Let $S$ be a finite set of primes of $E$, disjoint
+at most $l-2$. Let $\mathcal S_E$ be a finite set of primes of $E$, disjoint
 from those above $l$, containing every other allowed ramified prime.
-Put $E_1=E(\mu_l)$, $\Gamma_1=\operatorname{Gal}(E_1/E)$, and let
-$\mathfrak m$ be the product of the primes of $E_1$ above $S$.
+Write $\operatorname{Gal}(E(\mu_l)/E)$ for the Galois group of $E(\mu_l)$ over $E$, and let
+$\mathfrak f$ be the product of the primes of $E(\mu_l)$ above $\mathcal S_E$.
 If the summand \rev{containing} the endpoints has rank two, then, for the
 splitting residue field $\mathbb F$,
 \[
- \operatorname{Hom}_{\mathbb F_l[\Gamma_1]}\!\left(
- \frac{\operatorname{Cl}_{\mathfrak m}(E_1)}
- {l\operatorname{Cl}_{\mathfrak m}(E_1)+\langle[v]:v\mid l\rangle},
- \mathbb F(\bar\epsilon_l^{\,1-t})\right)\ne0 .
+ \operatorname{Hom}_{\mathbb F_l[\operatorname{Gal}(E(\mu_l)/E)]}\!\left(
+ \frac{\operatorname{Cl}_{\mathfrak f}(E(\mu_l))}
+ {l\operatorname{Cl}_{\mathfrak f}(E(\mu_l))
+  +\langle[\mathfrak Q]:\mathfrak Q\mid l\rangle},
+ \mathbb F(\bar\epsilon_{\rm cyc}^{\,1-t_r})\right)\ne0 ,
 \]
+where $\mathfrak Q$ runs over the primes of $E(\mu_l)$ above $l$.
 \end{corollary}
 
 \begin{proof}
 The rank-two lattice lemma gives a stable lattice whose reduction
-is a nonsplit extension of $\bar C_0$ by $\bar C_{t-1}$
+is a nonsplit extension of $\bar\chi^{(0)}$ by $\bar\chi^{(t_r-1)}$
 \citep[Theorem~1]{bellaiche-ribet}. Its coefficient character is
-$\bar C_{t-1}/\bar C_0=\bar\epsilon_l^{\,1-t}$.
+$\bar\chi^{(t_r-1)}/\bar\chi^{(0)}=\bar\epsilon_{\rm cyc}^{\,1-t_r}$.
 In the covariant Fontaine--Laffaille convention
-$\epsilon_l$ has weight $-1$. After the common twist, the filtration
-jumps of the subline and quotient at $\tau$ are $h_\tau+t-1$ and
-$h_\tau$. The exact, fully faithful torsion functor identifies
+$\epsilon_{\rm cyc}$ has weight $-1$. After the common twist, the filtration
+jumps of the subline and quotient at $\tau$ are $\iota_\tau+t_r-1$ and
+$\iota_\tau$. The exact, fully faithful torsion functor identifies
 these lines with the reductions of the good characters
 \citep[Fact~4.10 and Remark~4.11]{booher-fl}. In the torsion module
-$\varphi^{h_\tau}$ kills the higher subline. Its image on any lift of
+$\varphi^{\iota_\tau}$ kills the higher subline. Its image on any lift of
 the lower line maps isomorphically to the quotient at the next
 embedding. These image lines form a filtered Frobenius-stable
 complement, so the extension splits at every place over $l$.
 
-Since $|\Gamma_1|$ is prime to $l$, restriction to $E_1$ preserves
+Since $|\operatorname{Gal}(E(\mu_l)/E)|$ is prime to $l$, restriction to $E(\mu_l)$ preserves
 the nonzero class. There it is an additive character, trivial at
-the places over $l$. At each prime over $S$ it kills the principal
+the places over $l$. At each prime over $\mathcal S_E$ it kills the principal
 units, whose residue characteristic differs from $l$. Artin
 reciprocity gives the indicated homomorphism. Vanishing of this
 space would exclude the rank-two summand at that component.
@@ -425,39 +483,50 @@ space would exclude the rank-two summand at that component.
 
 \subsection{The remaining integral matrices}
 
-After the deletions, let $M'$ be the projected lattice of a mixed
-component and write $KM'=V_G\oplus V_B$ for its good and surviving
-bad spaces. Choose an admissible split unramified test place $v_0$.
+After the deletions, let $\mathbf M'_O$ be the projected lattice of a mixed
+component and write
+$\mathbb K\mathbf M'_O=\mathbf V_\Sigma\oplus\mathbf V_{\rm bad}$ for its good and surviving
+bad spaces, with $\operatorname{pr}_{\rm bad}$ the projection onto the
+second summand. Choose an admissible split unramified test place
+$\mathfrak P_0$ of $E$, of norm $p$.
 Evaluate the integral Hecke polynomial there at
-$\chi(\operatorname{Frob}_{v_0})$ in the matching normalization,
-and denote the endomorphism of $M'$ by $P$. Each good label has this
-root. Every surviving bad label has longest string of length $s<t$,
+$\chi(\operatorname{Frob}_{\mathfrak P_0})$ in the matching normalization,
+and denote the endomorphism of $\mathbf M'_O$ by $P$. Each good label has this
+root. Every surviving bad label has longest string of length $\lambda<t_r$,
 and the modulus of every normalized root is strictly smaller than
-the modulus $q^{(t-1)/2}$ of the good endpoint. Thus
-$\ker_K P=V_G$ and $\operatorname{im}_K P=V_B$.
+the modulus $p^{(t_r-1)/2}$ of the good endpoint. Thus
+$\ker_{\mathbb K}P=\mathbf V_\Sigma$ and
+$\operatorname{im}_{\mathbb K}P=\mathbf V_{\rm bad}$.
 
 \begin{lemma}\label{lem:twisted-smith}
-Let $d_B=\dim_K V_B$ and $I_{d_B}(P)$ be the ideal of $d_B$-rowed
-minors of $P$ on $M'$. Then
+Let $d_{\rm bad}=\dim_{\mathbb K}\mathbf V_{\rm bad}$ and let
+$\mathfrak I(P)$ be the ideal of $d_{\rm bad}$-rowed
+minors of $P$ on $\mathbf M'_O$. Then
 \begin{equation}\label{eq:twisted-smith}
- e_O\eta(M',G)=v(\det(P|_{V_B}))-v(I_{d_B}(P)).
+ \mathrm{ram}_O\operatorname{def}(\mathbf M'_O,\Sigma)
+   =v_O(\det(P|_{\mathbf V_{\rm bad}}))-v_O(\mathfrak I(P)).
 \end{equation}
-For $d_B=0$ take the determinant and the ideal generator to be $1$.
+For $d_{\rm bad}=0$ take the determinant and the ideal generator to be $1$.
 \end{lemma}
 
 \begin{proof}
-Write $L_B=M'\cap V_B$. Projection on either space identifies the
-defect module with $M'/((M'\cap V_G)+L_B)$. On the bad space it
-therefore equals $\pi_B M'/L_B\simeq PM'/P L_B$. In
-$P L_B\subseteq PM'\subseteq L_B$ the outer index has length
-$v(\det(P|_{V_B}))$. The saturation of $PM'$ in $M'$ is $L_B$, so
-Smith normal form gives $\operatorname{length}_O(L_B/PM')=v(I_{d_B}(P))$.
+Write $\mathbf M_{\rm bad}=\mathbf M'_O\cap\mathbf V_{\rm bad}$. Projection on either space identifies the
+defect module with
+$\mathbf M'_O/((\mathbf M'_O\cap\mathbf V_\Sigma)+\mathbf M_{\rm bad})$. On the bad space it
+therefore equals
+$\operatorname{pr}_{\rm bad}\mathbf M'_O/\mathbf M_{\rm bad}
+\simeq P\mathbf M'_O/P\mathbf M_{\rm bad}$. In
+$P\mathbf M_{\rm bad}\subseteq P\mathbf M'_O\subseteq\mathbf M_{\rm bad}$ the outer index has length
+$v_O(\det(P|_{\mathbf V_{\rm bad}}))$. The saturation of $P\mathbf M'_O$ in
+$\mathbf M'_O$ is $\mathbf M_{\rm bad}$, so
+Smith normal form gives
+$\operatorname{length}_O(\mathbf M_{\rm bad}/P\mathbf M'_O)=v_O(\mathfrak I(P))$.
 Subtracting proves \eqref{eq:twisted-smith}.
 \end{proof}
 
 For each lift let $R_j^{\rm tw}$ be the sum of the right side of
 \eqref{eq:twisted-smith} over the surviving mixed components at
-$l\ne g_0,g_1$, with weight $\ell_we_w/e_O$ for each. Pure
+$l\ne g_0,g_1$, with weight $\ell_w\mathrm{ram}_w/\mathrm{ram}_O$ for each. Pure
 components have zero defect. At each component one split test place
 suffices. The difference of valuations computes the length for any
 such choice. In particular $R_j^{\rm tw}$ includes the surviving
@@ -468,8 +537,8 @@ hypotheses, and its vanishing on the selected family is unknown.
 On the chosen mesh points there are constants independent of the
 window, point, shift and lift, after fixing $\varepsilon$, such that
 \[
- V_{g_0}+V_{g_1}\ll_\varepsilon yB_0,\qquad
- R_j^{\rm tw}\ll_\varepsilon d_j^0\, yB_0\quad(1\le j\le m).
+ \mathrm{sha}_{g_0}+\mathrm{sha}_{g_1}\ll_\varepsilon B_0\log b,\qquad
+ R_j^{\rm tw}\ll_\varepsilon d_j^0\,B_0\log b\quad(1\le j\le m).
 \]
 \end{hypothesis}
 
@@ -478,12 +547,12 @@ Under Hypotheses~\ref{hyp:twisted-lattices},
 \ref{hyp:twisted-generators} and~\ref{hyp:twisted-attachments}, at
 the chosen shift one has
 \[
- H_j\le R_j^{\rm tw}
-          +d_j^0\bigl(V_{g_0}+V_{g_1}+O_\varepsilon(b)\bigr)
+ \mathfrak D_j\le R_j^{\rm tw}
+          +d_j^0\bigl(\mathrm{sha}_{g_0}+\mathrm{sha}_{g_1}+O_\varepsilon(b)\bigr)
                        \qquad(1\le j\le m).
 \]
 Under Hypothesis~\ref{hyp:twisted-residual} it follows that
-$H_j\ll_\varepsilon d_j^0\,yB_0$ uniformly on the windows.
+$\mathfrak D_j\ll_\varepsilon d_j^0\,B_0\log b$ uniformly on the windows.
 \end{theorem}
 
 \begin{proof}
@@ -493,36 +562,37 @@ Proposition~\ref{prop:twisted-strings} bounds the cost of passing to
 the other projected lattices, and Lemma~\ref{lem:twisted-smith}
 computes their remaining lengths. The term $\log a_0$ and every
 logarithmic deletion cost are $O_\varepsilon(b)$ since $b=\exp(x^\varepsilon)$.
-Finally $b\le yB_0$.
+Finally $b\le B_0\log b$.
 \end{proof}
 
 \rev{\begin{remark}[The sums at the two generator primes]\label{rem:twisted-generator-sum}
 Let $l\in\{g_0,g_1\}$. Condition (D5) of
 \citep[Definition~6.1]{adriazola-grh} gives $l\ge(kb)^8$, so $l$ is
 odd. The group $\mathcal G$ of Proposition~\ref{prop:aux-field} acts
-on $\operatorname{Sha}_l(E,e)$. Its order $4n$ is a unit at $l$, and
+on $\operatorname{Sha}_l(E,i)$. Its order $4n$ is a unit at $l$, and
 its characters have values in $\mu_n$. Let $O_l$ be the ring of
 integers of $\mathbb Q_l(\mu_n)$, which is unramified over
-$\mathbb Z_l$. For $\psi\in\widehat{\mathcal G}$ write $h_{l,e}(\psi)$
+$\mathbb Z_l$. For $\psi\in\widehat{\mathcal G}$ write
+$\mathrm{len}_{l,i}(\psi)$
 for the $O_l$-length of the $\psi$-isotypic part of
-$\operatorname{Sha}_l(E,e)\otimes_{\mathbb Z_l}O_l$. The idempotents of
+$\operatorname{Sha}_l(E,i)\otimes_{\mathbb Z_l}O_l$. The idempotents of
 $O_l[\mathcal G]$ split this module into its isotypic parts, and an
 unramified extension of scalars preserves length. When the lengths are
 finite, therefore,
 \begin{equation}\label{eq:twisted-characters}
- V_l=\log l\sum_{e=1}^{t-1}\ \sum_{\psi\in\widehat{\mathcal G}}
-                                        h_{l,e}(\psi).
+ \mathrm{sha}_l=\log l\sum_{i=1}^{t_r-1}\ \sum_{\psi\in\widehat{\mathcal G}}
+                                        \mathrm{len}_{l,i}(\psi).
 \end{equation}
 Research notes of 27 November contain arguments that bound three parts
-of $V_{g_0}+V_{g_1}$ in \eqref{eq:twisted-characters} by $o(b)$. The
+of $\mathrm{sha}_{g_0}+\mathrm{sha}_{g_1}$ in \eqref{eq:twisted-characters} by $o(b)$. The
 first part consists of the characters of critical parity,
-$\psi(c)=(-1)^{e+1}$, and the second of the pairs with
-$e\operatorname{ord}(\psi)\le x^{\varepsilon/8}$
+$\psi(\mathsf c)=(-1)^{i+1}$, and the second of the pairs with
+$i\operatorname{ord}(\psi)\le x^{\varepsilon/8}$
 \citep[\S\S1--2]{generator-note}. The third is the character
-$\chi_{-q}$ at odd $e\le y^{2/5}/5$, for which
+$\chi_q$ at odd $i\le(\log b)^{2/5}/5$, for which
 \citep{deep-powers-note} derives
 \[
- h_{g_0,e}(\chi_{-q})\log g_0+h_{g_1,e}(\chi_{-q})\log g_1\le b^{1/3}.
+ \mathrm{len}_{g_0,i}(\chi_q)\log g_0+\mathrm{len}_{g_1,i}(\chi_q)\log g_1\le b^{1/3}.
 \]
 \revp{These arguments are new, and an independent reader has not yet checked them. The manuscript does not use them, and it states the first inequality of Hypothesis~\ref{hyp:twisted-residual} for the full sums.}
 \end{remark}}
@@ -533,156 +603,199 @@ The target bound in Hypothesis~\ref{hyp:height-norms} contains the
 local discriminants of the period lattices at the twisted places. On a
 frame whose rows are the lifted eigenspaces and whose lattices are the
 integral Hecke lattices of \S\ref{sec:twisted-defect}, these
-discriminants are the defects $H_j$ plus a term that measures how far
+discriminants are the defects $\mathfrak D_j$ plus a term that measures how far
 the Hecke lattices are from being self-dual. We prove this and then
 deduce the twisted part of the target allowance from the bounds of
 this section.
 
-Let $x\mapsto\bar x$ be complex conjugation on the coefficient field
+Let $\alpha\mapsto\bar\alpha$ be complex conjugation on the coefficient field
 $F$. A hermitian space over $F$ is a finite-dimensional $F$-vector
-space $V$ with a nondegenerate form $h$ that is linear in the second
-variable and satisfies $h(y,x)=\overline{h(x,y)}$. A lattice in $V$ is
-a finitely generated $\mathcal O_F$-submodule that spans $V$, and the
-dual of a lattice $A$ is
+space $\mathbf V$ with a nondegenerate form $\langle\cdot,\cdot\rangle$
+that is linear in the second
+variable and satisfies $\langle y',y\rangle=\overline{\langle y,y'\rangle}$.
+A lattice in $\mathbf V$ is
+a finitely generated $\mathcal O_F$-submodule that spans $\mathbf V$, and the
+dual of a lattice $\mathbf M$ is
 \[
- A^\#=\{v\in V:h(v,a)\in\mathcal O_F\ \text{for all}\ a\in A\}.
+ \mathbf M^\#=\{y\in\mathbf V:\langle y,y'\rangle\in\mathcal O_F\
+     \text{for all}\ y'\in\mathbf M\}.
 \]
 At a finite place $w$ of $F$ write $\operatorname{length}_w$ for the
 length after localization at $w$ and $v_w$ for the normalized
-valuation. For lattices $A,B$ in one space put
+valuation. For lattices $\mathbf M,\mathbf M'$ in one space put
 \[
- [A:B]_w=\operatorname{length}_w\frac{A}{A\cap B}
-        -\operatorname{length}_w\frac{B}{A\cap B},\qquad
- \operatorname{disc}_w(A)=[A:A^\#]_w .
+ [\mathbf M:\mathbf M']_w
+   =\operatorname{length}_w\frac{\mathbf M}{\mathbf M\cap\mathbf M'}
+    -\operatorname{length}_w\frac{\mathbf M'}{\mathbf M\cap\mathbf M'},\qquad
+ \operatorname{disc}_w(\mathbf M)=[\mathbf M:\mathbf M^\#]_w .
 \]
-For every lattice $N\subseteq A\cap B$ the index equals
-$\operatorname{length}_w(A/N)-\operatorname{length}_w(B/N)$, so
-$[A:B]_w+[B:C]_w=[A:C]_w$. An integral lattice $A\subseteq A^\#$ has
-$\operatorname{disc}_w(A)=-\operatorname{length}_w(A^\#/A)\le0$.
+For every lattice $\mathbf M_\flat\subseteq\mathbf M\cap\mathbf M'$ the index equals
+$\operatorname{length}_w(\mathbf M/\mathbf M_\flat)
+-\operatorname{length}_w(\mathbf M'/\mathbf M_\flat)$, so
+$[\mathbf M:\mathbf M']_w+[\mathbf M':\mathbf M'']_w=[\mathbf M:\mathbf M'']_w$
+for a third lattice $\mathbf M''$. An integral lattice
+$\mathbf M\subseteq\mathbf M^\#$ has
+$\operatorname{disc}_w(\mathbf M)
+=-\operatorname{length}_w(\mathbf M^\#/\mathbf M)\le0$.
 
 \begin{lemma}\label{lem:twisted-dual}
-Let $(V,h)$ be a hermitian space over $F$, let $W\subseteq V$ be a
-subspace on which $h$ is nondegenerate, let $\pi$ be the orthogonal
-projection onto $W$, and let $M$ be a lattice in $V$. Then $\pi(M)$
-is a lattice in $W$, and its dual in $W$ is $M^\#\cap W$.
+Let $(\mathbf V,\langle\cdot,\cdot\rangle)$ be a hermitian space over $F$,
+let $\mathbf W\subseteq\mathbf V$ be a
+subspace on which the form is nondegenerate, let
+$\operatorname{pr}_{\mathbf W}$ be the orthogonal
+projection onto $\mathbf W$, and let $\mathbf M$ be a lattice in $\mathbf V$.
+Then $\operatorname{pr}_{\mathbf W}(\mathbf M)$
+is a lattice in $\mathbf W$, and its dual in $\mathbf W$ is
+$\mathbf M^\#\cap\mathbf W$.
 \end{lemma}
 
 \begin{proof}
-The module $\pi(M)$ is finitely generated and spans $\pi(V)=W$. For
-$v\in W$ and $a\in M$ the vector $a-\pi(a)$ is orthogonal to $W$,
-so $h(v,\pi(a))=h(v,a)$. Hence $h(v,\pi(M))\subseteq\mathcal O_F$
-exactly when $v\in M^\#$.
+The module $\operatorname{pr}_{\mathbf W}(\mathbf M)$ is finitely generated
+and spans $\operatorname{pr}_{\mathbf W}(\mathbf V)=\mathbf W$. For
+$y\in\mathbf W$ and $y'\in\mathbf M$ the vector
+$y'-\operatorname{pr}_{\mathbf W}(y')$ is orthogonal to $\mathbf W$,
+so $\langle y,\operatorname{pr}_{\mathbf W}(y')\rangle=\langle y,y'\rangle$.
+Hence
+$\langle y,\operatorname{pr}_{\mathbf W}(\mathbf M)\rangle\subseteq\mathcal O_F$
+exactly when $y\in\mathbf M^\#$.
 \end{proof}
 
 \begin{lemma}\label{lem:twisted-split}
 In the setting of Lemma~\ref{lem:twisted-dual} put
-$\Pi=\pi(M)$ and $\Pi^\circ=M\cap W$, and write $\Pi^\#=M^\#\cap W$
-for the dual of $\Pi$ in $W$. At every finite place $w$,
+$\Pi=\operatorname{pr}_{\mathbf W}(\mathbf M)$ and
+$\Pi^\circ=\mathbf M\cap\mathbf W$, and write
+$\Pi^\#=\mathbf M^\#\cap\mathbf W$
+for the dual of $\Pi$ in $\mathbf W$. At every finite place $w$,
 $\Pi^\circ\subseteq\Pi$ and
 \begin{equation}\label{eq:twisted-split}
  \operatorname{disc}_w(\Pi)
    =\operatorname{length}_w(\Pi/\Pi^\circ)+[\Pi^\circ:\Pi^\#]_w .
 \end{equation}
-If a positive integer $a$ satisfies $aM\subseteq M^\#$, then
-$[\Pi^\circ:\Pi^\#]_w\le\dim W\cdot v_w(a)$.
+If a positive integer $a_\#$ satisfies
+$a_\#\mathbf M\subseteq\mathbf M^\#$, then
+$[\Pi^\circ:\Pi^\#]_w\le\dim\mathbf W\cdot v_w(a_\#)$.
 \end{lemma}
 
 \begin{proof}
-The projection fixes $W$, so $\Pi^\circ=\pi(\Pi^\circ)\subseteq\Pi$
+The projection fixes $\mathbf W$, so
+$\Pi^\circ=\operatorname{pr}_{\mathbf W}(\Pi^\circ)\subseteq\Pi$
 and $[\Pi:\Pi^\circ]_w=\operatorname{length}_w(\Pi/\Pi^\circ)$.
 Lemma~\ref{lem:twisted-dual} identifies $\Pi^\#$ as the dual of $\Pi$,
 and additivity of the index gives
 $[\Pi:\Pi^\#]_w=[\Pi:\Pi^\circ]_w+[\Pi^\circ:\Pi^\#]_w$, which is
-\eqref{eq:twisted-split}. If $aM\subseteq M^\#$, then
-$a\Pi^\circ\subseteq\Pi^\#$ and
+\eqref{eq:twisted-split}. If $a_\#\mathbf M\subseteq\mathbf M^\#$, then
+$a_\#\Pi^\circ\subseteq\Pi^\#$ and
 \[
- [\Pi^\circ:\Pi^\#]_w=[\Pi^\circ:a\Pi^\circ]_w-[\Pi^\#:a\Pi^\circ]_w
-       \le[\Pi^\circ:a\Pi^\circ]_w=\dim W\cdot v_w(a),
+ [\Pi^\circ:\Pi^\#]_w=[\Pi^\circ:a_\#\Pi^\circ]_w-[\Pi^\#:a_\#\Pi^\circ]_w
+       \le[\Pi^\circ:a_\#\Pi^\circ]_w=\dim\mathbf W\cdot v_w(a_\#),
 \]
-since $\Pi^\circ$ has rank $\dim W$.
+since $\Pi^\circ$ has rank $\dim\mathbf W$.
 \end{proof}
 
-The next two lemmas use the notation of \S J17.1 for a hermitian space
-$(V,h)$ with a lattice $M$ and a commutative ring $\mathbb T$ of
-endomorphisms of $V$ that preserves $M$ and acts semisimply. Fix a
-finite place $w$ above $l$, put $e_w=v_w(l)$, and take $O$, $K$,
-$v$, $e_O$, the eigenspaces $V_a$ for $a\in X$, and the projections
-$\pi_G$ for $G\subseteq X$ as there. The $O$-algebra $\mathbb T_O$
-generated by $\mathbb T$ in $\operatorname{End}_O(M\otimes O)$ is a
+The next two lemmas use the notation of
+\S\ref{sec:twisted-projection} for a hermitian space
+$(\mathbf V,\langle\cdot,\cdot\rangle)$ with a lattice $\mathbf M$ and a
+commutative ring $\mathbb T$ of
+endomorphisms of $\mathbf V$ that preserves $\mathbf M$ and acts semisimply. Fix a
+finite place $w$ above $l$, put $\mathrm{ram}_w=v_w(l)$, and take $O$, $\mathbb K$,
+$v_O$, $\mathrm{ram}_O$, the eigenspaces $\mathbf V_\vartheta$ for $\vartheta\in X$,
+and the projections
+$\operatorname{pr}_{X'}$ for $X'\subseteq X$ as there. The $O$-algebra $\mathbb T_O$
+generated by $\mathbb T$ in $\operatorname{End}_O(\mathbf M\otimes O)$ is a
 product of local rings $\mathbb T_{\mathfrak m}$, and
-$M\otimes O=\bigoplus_{\mathfrak m}M_{\mathfrak m}$.
+$\mathbf M\otimes O=\bigoplus_{\mathfrak m}\mathbf M_{\mathfrak m}$.
 
 \begin{lemma}\label{lem:twisted-eigen}
-Let $W\subseteq V$ be a subspace on which $h$ is nondegenerate, and
-let $G\subseteq X$ satisfy $W\otimes_FK=V_G$ and
-$W^\perp\otimes_FK=V_{X\setminus G}$. With $\Pi$ and $\Pi^\circ$ as
+Let $\mathbf W\subseteq\mathbf V$ be a subspace on which the form is
+nondegenerate, and
+let $\Sigma\subseteq X$ satisfy
+$\mathbf W\otimes_F\mathbb K=\mathbf V_\Sigma$ and
+$\mathbf W^\perp\otimes_F\mathbb K=\mathbf V_{X\setminus\Sigma}$.
+With $\Pi$ and $\Pi^\circ$ as
 in Lemma~\ref{lem:twisted-split},
 \[
  \operatorname{length}_w(\Pi/\Pi^\circ)
-     =e_w\sum_{\mathfrak m}\eta(M_{\mathfrak m},G).
+     =\mathrm{ram}_w\sum_{\mathfrak m}\operatorname{def}(\mathbf M_{\mathfrak m},\Sigma).
 \]
 \end{lemma}
 
 \begin{proof}
-The two conditions give $\pi\otimes1=\pi_G$. The ring $O$ is flat
-over $\mathcal O_F$, and $\Pi^\circ$ is the kernel of $M\to V/W$, so
+The two conditions give
+$\operatorname{pr}_{\mathbf W}\otimes1=\operatorname{pr}_\Sigma$.
+The ring $O$ is flat
+over $\mathcal O_F$, and $\Pi^\circ$ is the kernel of
+$\mathbf M\to\mathbf V/\mathbf W$, so
 \[
- \Pi\otimes O=\pi_G(M\otimes O),\qquad
- \Pi^\circ\otimes O=(M\otimes O)\cap V_G .
+ \Pi\otimes O=\operatorname{pr}_\Sigma(\mathbf M\otimes O),\qquad
+ \Pi^\circ\otimes O=(\mathbf M\otimes O)\cap\mathbf V_\Sigma .
 \]
-Each idempotent of $\mathbb T_O$ acts on each $V_a$ by $0$ or $1$, so
-it commutes with $\pi_G$. Both lattices therefore split along the
+Each idempotent of $\mathbb T_O$ acts on each $\mathbf V_\vartheta$ by $0$ or $1$, so
+it commutes with $\operatorname{pr}_\Sigma$. Both lattices therefore split along the
 local components, and
 \[
  \operatorname{length}_O\bigl((\Pi/\Pi^\circ)\otimes O\bigr)
    =\sum_{\mathfrak m}\operatorname{length}_O
-      \frac{\pi_GM_{\mathfrak m}}{M_{\mathfrak m}\cap V_G}
-   =e_O\sum_{\mathfrak m}\eta(M_{\mathfrak m},G).
+      \frac{\operatorname{pr}_\Sigma\mathbf M_{\mathfrak m}}
+           {\mathbf M_{\mathfrak m}\cap\mathbf V_\Sigma}
+   =\mathrm{ram}_O\sum_{\mathfrak m}\operatorname{def}(\mathbf M_{\mathfrak m},\Sigma).
 \]
-Let $e$ be the ramification index of $O$ over the completion of
-$\mathcal O_F$ at $w$, so that $e_O=ee_w$. A finite
-$\mathcal O_F$-module $N$ satisfies
-$\operatorname{length}_O(N\otimes O)=e\operatorname{length}_w(N)$.
-Division by $e$ proves the lemma.
+The ramification index of $O$ over the completion of
+$\mathcal O_F$ at $w$ is $\mathrm{ram}_O/\mathrm{ram}_w$, so the $O$-length of the base
+change to $O$ of a finite $\mathcal O_F$-module is $\mathrm{ram}_O/\mathrm{ram}_w$ times its
+length at $w$.
+Division by $\mathrm{ram}_O/\mathrm{ram}_w$ proves the lemma.
 \end{proof}
 
 \begin{lemma}\label{lem:twisted-adjoint}
-Let $W\subseteq V$ be a subspace on which $h$ is nondegenerate, and
-let $G\subseteq X$ satisfy $W\otimes_FK=V_G$. If $\mathbb T$ is
-stable under the adjoint for $h$, then $W^\perp\otimes_FK=V_{X\setminus G}$.
+Let $\mathbf W\subseteq\mathbf V$ be a subspace on which the form is
+nondegenerate, and
+let $\Sigma\subseteq X$ satisfy
+$\mathbf W\otimes_F\mathbb K=\mathbf V_\Sigma$. If $\mathbb T$ is
+stable under the adjoint for the form, then
+$\mathbf W^\perp\otimes_F\mathbb K=\mathbf V_{X\setminus\Sigma}$.
 \end{lemma}
 
 \begin{proof}
-The subspace $W$ is $\mathbb T$-stable because $V_G$ is. For
-$t\in\mathbb T$, $v\in W$ and $u\in W^\perp$,
-$h(v,tu)=h(t^*v,u)=0$, so $W^\perp$ is $\mathbb T$-stable. The
-projection $P$ onto $W\otimes K$ along $W^\perp\otimes K$ therefore
-commutes with $\mathbb T$ and preserves each $V_a$. For $a\notin G$,
-$PV_a\subseteq V_G\cap V_a=0$, hence $V_a\subseteq W^\perp\otimes K$.
-Thus $V_{X\setminus G}\subseteq W^\perp\otimes K$. Both spaces have
-dimension $\dim V-\dim W$, so they are equal.
+The subspace $\mathbf W$ is $\mathbb T$-stable because $\mathbf V_\Sigma$ is. For
+$\alpha\in\mathbb T$, $y\in\mathbf W$ and $y'\in\mathbf W^\perp$,
+$\langle y,\alpha y'\rangle=\langle\alpha^*y,y'\rangle=0$, so
+$\mathbf W^\perp$ is $\mathbb T$-stable. The
+projection $\operatorname{pr}_{\mathbf W}\otimes1$ onto
+$\mathbf W\otimes\mathbb K$ along $\mathbf W^\perp\otimes\mathbb K$ therefore
+commutes with $\mathbb T$ and preserves each $\mathbf V_\vartheta$. For
+$\vartheta\notin\Sigma$,
+$(\operatorname{pr}_{\mathbf W}\otimes1)\mathbf V_\vartheta
+\subseteq\mathbf V_\Sigma\cap\mathbf V_\vartheta=0$, hence
+$\mathbf V_\vartheta\subseteq\mathbf W^\perp\otimes\mathbb K$.
+Thus $\mathbf V_{X\setminus\Sigma}\subseteq\mathbf W^\perp\otimes\mathbb K$. Both spaces have
+dimension $\dim\mathbf V-\dim\mathbf W$, so they are equal.
 \end{proof}
 
-Let $S$ be the finite twisted support in \eqref{eq:twisted-sum} and
+Let $\mathcal S$ be the finite twisted support in \eqref{eq:twisted-sum} and
 let $D_0>0$ be the number of base rows of the target of
 \S\ref{sec:heights}.
 
 \begin{hypothesis}[\openinput]\label{hyp:twisted-frame}
-For every lift $j$ and every $w\in S$ there are a hermitian space
-$(V_{j,w},h_{j,w})$ over $F$, a lattice $M_{j,w}$ in it and a
+For every lift $j$ and every $w\in\mathcal S$ there are a hermitian space
+$(\mathbf V_{j,w},\langle\cdot,\cdot\rangle_{j,w})$ over $F$, a lattice
+$\mathbf M_{j,w}$ in it and a
 commutative ring $\mathbb T_{j,w}$ of endomorphisms, stable under
-the adjoint for $h_{j,w}$, which together form the integral Hecke
-lattice of lift $j$ at $w$ whose components define $\eta_j(w)$ in
-\eqref{eq:twisted-sum}. There is a subspace $W_{j,w}\subseteq V_{j,w}$
-of dimension $D_0$ on which $h_{j,w}$ is nondegenerate, with
-$W_{j,w}\otimes_FK=V_G$ for the set $G$ of eigensystems that occur in
+the adjoint for $\langle\cdot,\cdot\rangle_{j,w}$, which together form the integral Hecke
+lattice of lift $j$ at $w$ whose components define
+$\operatorname{def}_j(w)$ in
+\eqref{eq:twisted-sum}. There is a subspace
+$\mathbf W_{j,w}\subseteq\mathbf V_{j,w}$
+of dimension $D_0$ on which $\langle\cdot,\cdot\rangle_{j,w}$ is nondegenerate, with
+$\mathbf W_{j,w}\otimes_F\mathbb K=\mathbf V_\Sigma$ for the set $\Sigma$
+of eigensystems that occur in
 the lift. The data may depend on $w$ through the type prescribed at
 $w$.
 \end{hypothesis}
 
-Write $\Pi_{j,w}$ for the orthogonal projection of $M_{j,w}$ to
-$W_{j,w}$. The condition $W_{j,w}\otimes K=V_G$ does not by itself make
-$h_{j,w}$ nondegenerate on $W_{j,w}$, so the hypothesis states
+Write $\Pi_{j,w}$ for the orthogonal projection of $\mathbf M_{j,w}$ to
+$\mathbf W_{j,w}$. The condition
+$\mathbf W_{j,w}\otimes\mathbb K=\mathbf V_\Sigma$ does not by itself make
+$\langle\cdot,\cdot\rangle_{j,w}$ nondegenerate on $\mathbf W_{j,w}$, so the hypothesis states
 nondegeneracy separately. Under Hypothesis~\ref{hyp:twisted-lattices}
 the dimension condition gives $D_0\le d_j^0$. When the level-$j$ row
 spaces have dimension $D_0$, the definition of $d_j^0$ as the
@@ -691,43 +804,49 @@ and the lifted eigenspace fills the row space at every twisted place.
 
 \begin{proposition}\label{prop:twisted-disc}
 Assume Hypothesis~\ref{hyp:twisted-frame}, and let $a_\#$ be a
-positive integer with $a_\#M_{j,w}\subseteq M_{j,w}^\#$ for every $j$
-and every $w\in S$. Then
+positive integer with
+$a_\#\mathbf M_{j,w}\subseteq\mathbf M_{j,w}^\#$ for every $j$
+and every $w\in\mathcal S$. Then
 \begin{equation}\label{eq:twisted-disc}
- \frac1{D_0}\sum_{j=1}^m\sum_{w\in S}\ell_w
+ \frac1{D_0}\sum_{j=1}^m\sum_{w\in\mathcal S}\ell_w
       \operatorname{disc}_w(\Pi_{j,w})
-   \le\frac1{D_0}\sum_{j=1}^mH_j+m\log a_\# .
+   \le\frac1{D_0}\sum_{j=1}^m\mathfrak D_j+m\log a_\# .
 \end{equation}
 \end{proposition}
 
 \begin{proof}
-Fix $j$ and $w\in S$. Lemma~\ref{lem:twisted-adjoint} gives
-$W_{j,w}^\perp\otimes K=V_{X\setminus G}$. At the same place,
+Fix $j$ and $w\in\mathcal S$. Lemma~\ref{lem:twisted-adjoint} gives
+$\mathbf W_{j,w}^\perp\otimes\mathbb K=\mathbf V_{X\setminus\Sigma}$.
+At the same place,
 Lemma~\ref{lem:twisted-eigen} gives
-\[\operatorname{length}_w(\Pi_{j,w}/\Pi^\circ_{j,w})=e_w\eta_j(w).\]
+\[\operatorname{length}_w(\Pi_{j,w}/\Pi^\circ_{j,w})
+   =\mathrm{ram}_w\operatorname{def}_j(w).\]
 Lemma~\ref{lem:twisted-split} then gives
 \[
  \operatorname{disc}_w(\Pi_{j,w})
-   =e_w\eta_j(w)+[\Pi^\circ_{j,w}:\Pi^\#_{j,w}]_w
-   \le e_w\eta_j(w)+D_0v_w(a_\#).
+   =\mathrm{ram}_w\operatorname{def}_j(w)+[\Pi^\circ_{j,w}:\Pi^\#_{j,w}]_w
+   \le \mathrm{ram}_w\operatorname{def}_j(w)+D_0v_w(a_\#).
 \]
-Multiply by $\ell_w/D_0$ and sum over $w\in S$. By
-\eqref{eq:twisted-sum} the first terms give $H_j/D_0$. For a prime
-$l$ and $w\mid l$ one has $v_w(a_\#)=e_wv_l(a_\#)$, and
-$\sum_{w\mid l}\ell_we_w=\log l$, so
+Multiply by $\ell_w/D_0$ and sum over $w\in\mathcal S$. By
+\eqref{eq:twisted-sum} the first terms give $\mathfrak D_j/D_0$. For a prime
+$l$ and $w\mid l$ one has $v_w(a_\#)=\mathrm{ram}_wv_l(a_\#)$, and
+$\sum_{w\mid l}\ell_w\mathrm{ram}_w=\log l$, so
 \[
- \sum_{w\in S}\ell_wv_w(a_\#)\le\sum_lv_l(a_\#)\log l=\log a_\# .
+ \sum_{w\in\mathcal S}\ell_wv_w(a_\#)\le\sum_lv_l(a_\#)\log l=\log a_\# .
 \]
 Summing over the $m$ lifts proves \eqref{eq:twisted-disc}.
 \end{proof}
 
 \revp{The bound needs the term $m\log a_\#$.} For $F=\mathbb Q$,
-$V=W=\mathbb Q$, $h(u,v)=uv/2$ and $M=\mathbb Z$, one has
-$M^\#=2\mathbb Z$, every defect vanishes, and
-$\operatorname{disc}_2(\Pi)=[\mathbb Z:2\mathbb Z]_2=1$. If $M$ is
+$\mathbf V=\mathbf W=\mathbb Q$, $\langle y,y'\rangle=yy'/2$ and
+$\mathbf M=\mathbb Z$, one has
+$\mathbf M^\#=2\mathbb Z$, every defect vanishes, and
+$\operatorname{disc}_2(\Pi)=[\mathbb Z:2\mathbb Z]_2=1$. If $\mathbf M$ is
 unimodular, then $\Pi^\circ=\Pi^\#$ and \eqref{eq:twisted-split}
 identifies $\operatorname{disc}_w(\Pi)$ with the length of the
-congruence module $\pi(M)/(M\cap W)$ of the lifted eigenspaces, so
+congruence module
+$\operatorname{pr}_{\mathbf W}(\mathbf M)/(\mathbf M\cap\mathbf W)$
+of the lifted eigenspaces, so
 congruences raise the target slope. This description of congruences
 between eigenforms goes back to Hida \citep{hida-congruences} and
 Ribet \citep{ribet-mod-p}, and the congruence modules in the work of
@@ -746,24 +865,27 @@ For the lattices of Hypothesis~\ref{hyp:twisted-frame} there is
 $e_{\rm geo}\ge0$ such that the common target $C=R^\vee$ in the
 metric of Hypothesis~\ref{hyp:height-norms} satisfies
 \[
- \mu(C)-c-\mathcal L\le
-   \ell\sum_{j,\rho}(p_j-q_j)w_{j\rho}+e_{\rm geo}
-   +\frac1{D_0}\sum_{j=1}^m\sum_{w\in S}\ell_w
+ \mu(C)-c_\kappa-\mathcal L\le
+   \log\Omega\sum_{j,\tau}(k+2j-m-1)w_j(\tau)+e_{\rm geo}
+   +\frac1{D_0}\sum_{j=1}^m\sum_{w\in\mathcal S}\ell_w
          \operatorname{disc}_w(\Pi_{j,w}).
 \]
+Here $\log\Omega$, $c_\kappa$, the signatures $(k+j-1,m-j)$ and
+the nodes $w_j(\tau)$, $\tau\in\Phi$, are those of \S\ref{sec:heights}.
 \end{hypothesis}
 
 The number $e_{\rm geo}$ contains every term of the comparison other
 than the twisted discriminants, including the relative indices of the
-theta images and all local terms at finite places outside $S$. In the
+theta images and all local terms at finite places outside $\mathcal S$. In the
 formal source these local terms vanish by hypothesis. At places of the
 support outside the twisted set, the two theta-image indices and the
 discriminant exponent sum to zero, and outside the support the whole
 weighted local term is zero \citep{alpoge-archive}. These vanishing
 statements are not automatic, because a congruence at a place outside
-$S$ raises the slope. For $F=\mathbb Q$, $V=\mathbb Q^2$ with the
-standard form, $M=\mathbb Z^2$, the Hecke ring generated by
-$(u_1,u_2)\mapsto(u_2,u_1)$ and $W=\mathbb Q(1,1)$, the lattice $M$ is
+$\mathcal S$ raises the slope. For $F=\mathbb Q$, $\mathbf V=\mathbb Q^2$ with the
+standard form, $\mathbf M=\mathbb Z^2$, the Hecke ring generated by
+$(y_1,y_2)\mapsto(y_2,y_1)$ and $\mathbf W=\mathbb Q(1,1)$, the lattice
+$\mathbf M$ is
 unimodular, $\Pi=\tfrac12\mathbb Z(1,1)$,
 $\Pi^\circ=\Pi^\#=\mathbb Z(1,1)$, and
 $\operatorname{disc}_2(\Pi)=1$.
@@ -774,25 +896,26 @@ Assume Hypotheses~\ref{hyp:twisted-lattices},
 \ref{hyp:twisted-residual}, \ref{hyp:twisted-frame}
 and~\ref{hyp:twisted-base-side} at the chosen shift, with
 $d_j^0\le D_0$ for every $j$. Suppose a positive integer $a_\#$ with
-$a_\#M_{j,w}\subseteq M_{j,w}^\#$ for every $j$ and every $w\in S$
-satisfies $\log a_\#\le C_\varepsilon yB_0$, with $C_\varepsilon$
+$a_\#\mathbf M_{j,w}\subseteq\mathbf M_{j,w}^\#$ for every $j$ and every
+$w\in\mathcal S$
+satisfies $\log a_\#\le C_\varepsilon B_0\log b$, with $C_\varepsilon$
 independent of the mesh point and the window. Then the target bound of
 Hypothesis~\ref{hyp:height-norms} holds with
-$e_R\le e_{\rm geo}+C'_\varepsilon y\mathcal B$, where
+$e_R\le e_{\rm geo}+C'_\varepsilon\mathcal B\log b$, where
 $C'_\varepsilon$ is independent of the mesh point and the window.
 \end{corollary}
 
 \begin{proof}
 Theorem~\ref{thm:twisted-defect} gives
-$H_j\le C''_\varepsilon d_j^0yB_0$ for every lift. Since
+$\mathfrak D_j\le C''_\varepsilon d_j^0B_0\log b$ for every lift. Since
 $d_j^0\le D_0$ and $mB_0\le\mathcal B$,
 \[
- \frac1{D_0}\sum_{j=1}^mH_j\le C''_\varepsilon y\mathcal B,\qquad
- m\log a_\#\le C_\varepsilon y\mathcal B .
+ \frac1{D_0}\sum_{j=1}^m\mathfrak D_j\le C''_\varepsilon\mathcal B\log b,\qquad
+ m\log a_\#\le C_\varepsilon\mathcal B\log b .
 \]
 Proposition~\ref{prop:twisted-disc} bounds the twisted sum in
 Hypothesis~\ref{hyp:twisted-base-side} by
-$(C_\varepsilon+C''_\varepsilon)y\mathcal B$. Take $e_R$ to be
+$(C_\varepsilon+C''_\varepsilon)\mathcal B\log b$. Take $e_R$ to be
 $e_{\rm geo}$ plus the positive part of that sum.
 \end{proof}
 

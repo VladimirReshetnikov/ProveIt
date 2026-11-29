@@ -1,58 +1,58 @@
 \section{The determinant inequality and the square-root exponent}\label{sec:bridge-closure}
-Choose the translates in Theorem B. By A the images of the short source vectors span the same space as all the images of the ramified source. Choose a basis $y_1,\ldots,y_n$ of that space from this spanning family. Passing from a spanning set to an independent subfamily preserves the bound on each column, and the index estimate of A applies to this very tuple. Write $d_T$ for the target dimension, $h'$ for the dimension of the ramified source, $H$ for the main amount, $\mathcal R$ for the long-row excess, and $L=fa(\log b)^4$.
+Choose the translates in Theorem B. By A the images of the short source vectors span the same space as all the images of the ramified source. Choose a basis $y_1,\ldots,y_{n_y}$ of that space from this spanning family. Passing from a spanning set to an independent subfamily preserves the bound on each column, and the index estimate of A applies to this very tuple. Write $d_T$ for the target dimension, $d_{\rm ram}$ for the dimension of the ramified source, $H$ for the main amount, $\mathcal R$ for the long-row excess, and $\mathcal E=fa(\log b)^3$.
 
 One more quantity travels through the comparison. Recall from Section~\ref{sec:bridge-short} that the divisibility requested at a prime $p$ is a real number $g_p$ and that an error $e_p$ is allowed in it, while a vector can be divided only by an integral power of $p$. The exponents that are used, and the lower bound for their weighted sum, are
 \[
    \gamma_p=\lfloor g_p-e_p\rfloor,\qquad
-   \mathcal G=\sum_{p}g_p\log p-fa(\log b)^3-b\ \le\ \sum_p \gamma_p\log p .
+   \Gamma=\sum_{p}g_p\log p-\mathcal E-b\ \le\ \sum_p \gamma_p\log p .
 \]
-The inequality holds because $\sum_pe_p\log p\le fa(\log b)^3$ and rounding down costs at most $\sum_p\log p\le b$ over the primes concerned. The vectors $y_i$ are not divided by $\prod_p p^{\gamma_p}$. The exponents are instead recorded on both sides of the comparison. The size bound of A is stated for the undivided vectors and is therefore larger by $2\mathcal G$ in the logarithm of the squared length. The index of A measures integrality after the rescaling by $p^{-\gamma_p}$ at the places above $p$. Theorem C is stated for a family with such a rescaling and credits $2\mathcal G$ for each vector. The gains thus enter with their signs and cancel exactly, and none of the three theorems needs them to be nonnegative.
+The inequality holds because $\sum_pe_p\log p\le\mathcal E$ and rounding down costs at most $\sum_p\log p\le b$ over the primes concerned. The vectors $y_i$ are not divided by $\prod_p p^{\gamma_p}$. The exponents are instead recorded on both sides of the comparison. The size bound of A is stated for the undivided vectors and is therefore larger by $2\Gamma$ in the logarithm of the squared length. The index of A measures integrality after the rescaling by $p^{-\gamma_p}$ at the places above $p$. Theorem C is stated for a family with such a rescaling and credits $2\Gamma$ for each vector. The gains thus enter with their signs and cancel exactly, and none of the three theorems needs them to be nonnegative.
 
-Hadamard's inequality at each coefficient conjugation gives an allowance $V$ for the logarithm of the squared covolume. The number of translates gives an allowance $\delta$ for the index. With $J$ the set of translates, their usable values are
+Hadamard's inequality at each coefficient conjugation gives an allowance $c_{\rm vol}$ for the logarithm of the squared covolume. The number of translates gives an allowance $\delta$ for the index. With $\mathcal J$ the set of translates, their usable values are
 \[
-      V=n(H-m\mathcal R+L+2\mathcal G),\qquad
-      \delta\le |J|\,h'\,fa(\log b)^3\le 3d_T L .
+      c_{\rm vol}=n_y(H-m\mathcal R+\mathcal E\log b+2\Gamma),\qquad
+      \delta\le |\mathcal J|\,d_{\rm ram}\,\mathcal E\le 3d_T\mathcal E\log b .
 \]
-The last step is the count $|J|h'\le3d_T\log b$ from Theorem B. Theorem C applies because $n\ge(1-1/K)d_T$ with $K=2x_1^2b+1$. It yields
+The last step is the count $|\mathcal J|d_{\rm ram}\le3d_T\log b$ from Theorem B. Theorem C applies because $n_y\ge(1-1/\Upsilon)d_T$ with $\Upsilon=2x_1^2b+1$. It yields
 \[
-       d_T(H-3L)+2n\mathcal G\le V+2\delta
-                  \le n(H-m\mathcal R+L+2\mathcal G)+6d_T L .
+       d_T(H-3\mathcal E\log b)+2n_y\Gamma\le c_{\rm vol}+2\delta
+                  \le n_y(H-m\mathcal R+\mathcal E\log b+2\Gamma)+6d_T\mathcal E\log b .
 \]
-The terms $2n\mathcal G$ cancel. Both occurrences of $H$ count the $mk$ ordinary derivative directions with the same local and archimedean normalization. Since $n\le d_T$ and $H+L\ge0$, one has $n(H+L)\le d_T(H+L)$. Hence
+The terms $2n_y\Gamma$ cancel. Both occurrences of $H$ count the $mk$ ordinary derivative directions with the same local and archimedean normalization. Since $n_y\le d_T$ and $H+\mathcal E\log b\ge0$, one has $n_y(H+\mathcal E\log b)\le d_T(H+\mathcal E\log b)$. Hence
 \[
-        nm\mathcal R\le n(H+L)-d_T(H-3L)+6d_TL\le10d_T L .
+        n_y\,m\mathcal R\le n_y(H+\mathcal E\log b)-d_T(H-3\mathcal E\log b)+6d_T\mathcal E\log b\le10d_T\mathcal E\log b .
 \]
-The scales give $K\ge11$, so $11n\ge10d_T$ and $n>0$. Division gives the comparison theorem,
+The scales give $\Upsilon\ge11$, so $11n_y\ge10d_T$ and $n_y>0$. Division gives the comparison theorem,
 \begin{equation}\label{eq:bridge-star}
            \boxed{\displaystyle m\mathcal R\le 11fa(\log b)^4.}
 \end{equation}
-This short computation combines three quite different errors. In units of $d_TL$ the individual columns cost $1$, the doubled finite index costs $6$, and the lower bound costs $3$. Passing from $n$ to $d_T$ costs a factor of at most $11/10$. The sign of $\mathcal R$ was unrestricted throughout.
+This short computation combines three quite different errors. In units of $d_T\mathcal E\log b$ the individual columns cost $1$, the doubled finite index costs $6$, and the lower bound costs $3$. Passing from $n_y$ to $d_T$ costs a factor of at most $11/10$. The sign of $\mathcal R$ was unrestricted throughout.
 \sources{\src{src/New/Reduction/MainInequality.lean}{the comparison and the three errors}, \src{src/New/Reduction/ShortAndEnough.lean}{the rounded gains and their lower bound}.}
 
 \subsection{Extracting the near cutoff}\label{sec:near-cutoff}
-The fibre identity \eqref{eq:bridge-remainder} is exact. Write $N_a=|\Phi_a|$, $N_b=|\Phi_b|$ and $c=N_a/N_b$. Divide \eqref{eq:bridge-star} by $maN_b$ and use $f=\varphi(Q)N_a$. The two remainders at the distant cutoff keep their signs:
+The fibre identity \eqref{eq:bridge-remainder} is exact. Write $n_a=|\Phi_a|$, $n_b=|\Phi_b|$ and $c=n_a/n_b$. Divide \eqref{eq:bridge-star} by $man_b$ and use $f=\varphi(Q)n_a$. The two remainders at the distant cutoff keep their signs:
 \begin{equation}\label{eq:bridge-distant}
  R_Q(x)\le \frac{11\varphi(Q)\,c\,(\log b)^4}{m}
                +R_Q(x_1)-c\,R_1(x_1).
 \end{equation}
 The first term is the price of the comparison. The other two concern fixed characters at the very large scale $x_1$. One could bound each in absolute value by a power of $1/\log x_1$, at the cost of a prime number theorem with an error term for the characters that enter $G_Q$ and $G_1$. Less is needed. Only the signed combination $R_Q(x_1)-cR_1(x_1)$ has to be small, and only from above. Moreover the construction leaves the distant cutoff free in a window, so it is enough that the combination is small \emph{somewhere} in that window.
 
-Fix $0<\eta<1/100$, and for a large integer $x$ put $A=x^{\eta/12}$. The fields and the two sets of places are chosen first. They determine a single ratio $c$ with $0<c\le A^6$. For every $W$ in the window $A\le W\le A^2$ there are then admissible data with the near cutoff $x$, the distant cutoff $x_1=\lfloor e^W\rfloor$, this ratio $c$, and a weight $b$ with $W^6\le\log b\le W^6+1$. Section~\ref{sec:far-window} proves that for every fixed integer $B$ and all sufficiently large $A$, uniformly in $0\le c\le A^6$, some $W$ in the window satisfies
+Fix $0<\eta<1/100$, and for a large integer $x$ put $W_0=x^{\eta/12}$. The fields and the two sets of places are chosen first. They determine a single ratio $c$ with $0<c\le W_0^6$. For every $W$ in the window $W_0\le W\le W_0^2$ there are then admissible data with the near cutoff $x$, the distant cutoff $x_1=\lfloor e^W\rfloor$, this ratio $c$, and a weight $b$ with $W^6\le\log b\le W^6+1$. Section~\ref{sec:far-window} proves that for every fixed integer $\varkappa$ and all sufficiently large $W_0$, uniformly in $0\le c\le W_0^6$, some $W$ in the window satisfies
 \begin{equation}\label{eq:bridge-window}
-            R_Q(e^W)-c\,R_1(e^W)\le A^{-B}.
+            R_Q(e^W)-c\,R_1(e^W)\le W_0^{-\varkappa}.
 \end{equation}
-Use that $W$. Passing from $e^W$ to its integer part changes the left side by at most $2(1+12c)e^{-W}$, which is also at most $A^{-B}$. This follows from the elementary increment bounds, valid for $0<y\le z$ and $u=1,Q$,
+Use that $W$. Passing from $e^W$ to its integer part changes the left side by at most $2(1+12c)e^{-W}$, which is also at most $W_0^{-\varkappa}$. This follows from the elementary increment bounds, valid for $0<y\le z$ and $Q'=1,Q$,
 \begin{equation}\label{eq:bridge-increment}
-        -\frac{z-y}{y}\ \le\ R_u(z)-R_u(y)\ \le\ \frac{12(z-y)}{y}.
+        -\frac{z-y}{y}\ \le\ R_{Q'}(z)-R_{Q'}(y)\ \le\ \frac{12(z-y)}{y}.
 \end{equation}
-Indeed, raising the cutoff increases every prime weight by at most the change $1/y-1/z$ in the reciprocal cutoff, and Chebyshev's bound gives $\sum_{n\le z}\lambda(n)\le12z$. Only the centering term $\log z/\varphi(u)$ can decrease the remainder, by at most $\log(z/y)\le(z-y)/y$.
+Indeed, raising the cutoff increases every prime weight by at most the change $1/y-1/z$ in the reciprocal cutoff, and Chebyshev's bound gives $\sum_{n\le z}\lambda(n)\le12z$. Only the centering term $\log z/\varphi(Q')$ can decrease the remainder, by at most $\log(z/y)\le(z-y)/y$.
 
-The data give $m\ge\sqrt x$. In the window, $\log b\le W^6+1\le2x^\eta$ and $c\le A^6\le x^\eta$. Choose $B\ge12/\eta$, so that $A^{-B}\le x^{-1}$. Then \eqref{eq:bridge-distant} and \eqref{eq:bridge-window} give
+The data give $m\ge\sqrt x$. In the window, $\log b\le W^6+1\le2x^\eta$ and $c\le W_0^6\le x^\eta$. Choose $\varkappa\ge12/\eta$, so that $W_0^{-\varkappa}\le x^{-1}$. Then \eqref{eq:bridge-distant} and \eqref{eq:bridge-window} give
 \begin{equation}\label{eq:bridge-integer}
         R_Q(x)\le (176\varphi(Q)+2)x^{-1/2+5\eta}
         \qquad\text{for all sufficiently large integers }x .
 \end{equation}
-Here $176=11\cdot 2^4$. The five powers $x^\eta$ come from the four logarithms and the ratio $c$, which pays for the density of the marked places. For real $y\ge1$ apply the left inequality in \eqref{eq:bridge-increment} to $y$ and the next integer. It gives $R_Q(y)\le R_Q(\lceil y\rceil)+1/y$. Choose $6\eta\le\varepsilon$, with $\eta$ small as above. The exponent $t=-1/2+5\eta$ lies in $[-1,0]$, so $\lceil y\rceil^t\le y^t$ and $1/y\le y^t$; one spare power $y^\eta$ absorbs the constant. This proves
+Here $176=11\cdot 2^4$. The five powers $x^\eta$ come from the four logarithms and the ratio $c$, which pays for the density of the marked places. For real $y\ge1$ apply the left inequality in \eqref{eq:bridge-increment} to $y$ and the next integer. It gives $R_Q(y)\le R_Q(\lceil y\rceil)+1/y$. Choose $6\eta\le\varepsilon$, with $\eta$ small as above. The exponent $-1/2+5\eta$ lies in $[-1,0]$, so $\lceil y\rceil^{-1/2+5\eta}\le y^{-1/2+5\eta}$ and $1/y\le y^{-1/2+5\eta}$; one spare power $y^\eta$ absorbs the constant. This proves
 \begin{equation}\label{eq:bridge-onesided}
                  R_{d,Q}(y)\le y^{-1/2+\varepsilon}
              \qquad (y\text{ sufficiently large for }d,Q,\varepsilon).

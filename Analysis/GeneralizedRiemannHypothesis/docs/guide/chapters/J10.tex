@@ -1,6 +1,6 @@
 \section{Divisibility along the chain}\label{sec:chain-divisibility}
 
-Fix the mesh point, $T$ and $u_0$ of \S\ref{sec:theta-chain}, an
+Fix the mesh point, $T$ and $t_\circ$ of \S\ref{sec:theta-chain}, an
 auxiliary word $u$, and an inert prime $p$ as in \S\ref{sec:inert-divisibility}.
 Write $K_j=K_{j,u}$ and $\mathcal K_j=K_j\cdots K_1$, with
 $\mathcal K_0=1$. The bounds of Corollary~\ref{cor:inert-chain-jets}
@@ -11,51 +11,59 @@ lattice of the next.
 
 Let $\mathcal V$ be the places $v\mid p$ of the maximal real subfield $E^+$ of $E$ that split in $E$.
 Write $g_{A,vj},g_{B,vj}$ for \eqref{eq:inert-base-gain} and
-\eqref{eq:inert-parity-gain} at lift $j$, and
-$\alpha_v=\sum_{s\ {\rm even}}\alpha_s$ at $v$. This last sum is
-independent of $j$ by \eqref{eq:chain-weights}. Use a discretely
-valued coefficient field in $\mathbb C_p$ with valuation ring
-$\mathcal O$ and uniformizer $\pi$, where $v_p(\pi)=1/e$.
-For a lattice $H$ put $p^bH=\pi^{\lceil eb\rceil}H$. Then
-$p^a(p^bH)\subseteq p^{a+b}H$.
+\eqref{eq:inert-parity-gain} at lift $j$, $\Delta_{vj}$ for the digit
+error $\Delta_v$ there, and
+$\alpha^{\mathrm{ev}}_v=\sum_{s\ {\rm even}}\alpha_s$ at $v$. This last sum is
+independent of $j$ by \eqref{eq:chain-weights}. Fix a coefficient place
+$w\mid p$ and use the corresponding discretely
+valued coefficient field in $\mathbb C_p$, with valuation ring
+$\mathcal O_w$ and uniformizer $\pi_w$, where $v_p(\pi_w)=1/\mathrm{ram}_w$.
+For a lattice $D$ and a real $z$ put
+$p^zD=\pi_w^{\lceil \mathrm{ram}_wz\rceil}D$. Then
+$p^{z'}(p^zD)\subseteq p^{z'+z}D$.
 
 At level $j$ write $H_j(L)$ for the coefficient lattice in the frame
-of $L$, and $I_j$ for the forms with $F(L)\in H_j(L)$ at every $L$.
+of $L$, and $I_j$ for the forms $\phi$ with $\phi(L)\in H_j(L)$ at every $L$.
 The model uses products of minors of the highest weight at even
 positions and of its dual at odd positions, with the determinant
-twists of \citep[Definition~11.3]{adriazola-grh}. Fix $1\le r\le k/2$.
-At $v$ a Hecke edge of type $i\le r$ replaces $L_w$ by $\Lambda$ with
-$pL_w\subseteq\Lambda\subseteq L_w$ and
-$\dim_{\kappa(w)}L_w/\Lambda=i$, and takes the dual lattice at $\bar w$.
+twists of \citep[Definition~11.3]{adriazola-grh}. Fix $1\le r_{\rm He}\le k/2$.
+At $v=\mathfrak P\bar{\mathfrak P}$ a Hecke edge of type $i\le r_{\rm He}$
+replaces $L_{\mathfrak P}$ by a lattice $D$ with
+$pL_{\mathfrak P}\subseteq D\subseteq L_{\mathfrak P}$ and
+$\dim_{\mathbb F_{\mathfrak P}}L_{\mathfrak P}/D=i$, where
+$\mathbb F_{\mathfrak P}$ is the residue field at $\mathfrak P$, and takes the
+dual lattice at $\bar{\mathfrak P}$.
 Let $T^{\rm raw,(j)}_{v,i}$ sum over these edges. Type zero is the identity.
-Suppress $v$ in $\lambda_s=\lambda^{(0)}_{\tau_s}$ and $w_j(s)=w_j(\tau_s)$.
+The embeddings $\tau_s$ belong to the orbit $v$, which is suppressed in
+$\lambda^{(0)}_{\tau_s}$ and $w_j(\tau_s)$.
 For $j\ge1$ put
 \[
- n^{(j)}_{v,i}=\sum_{s\ {\rm even}}\sum_{a=1}^{i}\lambda_s(a)
-                   +i\sum_{s\ {\rm odd}}w_j(s),\qquad
+ n^{(j)}_{v,i}=\sum_{s\ {\rm even}}\sum_{l=1}^{i}\lambda^{(0)}_{\tau_s}(l)
+                   +i\sum_{s\ {\rm odd}}w_j(\tau_s),\qquad
  T^{(j)}_{v,i}=p^{n^{(j)}_{v,i}}T^{\rm raw,(j)}_{v,i}.
 \]
 
 For a choice of types $\mathbf i=(i_v)_v$, let \revp{$L''$ be the lattice that these edges reach from $L'$}. In the frames of $L,L''$, assign to each minor
-of height $h$ and column set $I$ in \S\ref{sec:inert-divisibility} the exponent
+of height $|\mathbf I|$ and column set $\mathbf I$ in \S\ref{sec:inert-divisibility} the exponent
 \[
  \begin{cases}
- \min(h,i_v)-|I\cap[i_v]|,&s\ \text{even},\\
- |I\cap[i_v]|,&s\ \text{odd}.
+ \min(|\mathbf I|,i_v)-|\mathbf I\cap[i_v]|,&s\ \text{even},\\
+ |\mathbf I\cap[i_v]|,&s\ \text{odd}.
  \end{cases}
 \]
-Here $[0]=\varnothing$. Write $E_v$ for the sum of these exponents at $v$.
+Here $[0]=\varnothing$. Write $\mathrm{edge}_v$ for the sum of these exponents at $v$.
 
 \begin{hypothesis}[\openinput]\label{hyp:chain-lattice-transfer}
-The lifts at $T,u_0$ have a common coefficient model with equivariant
+The lifts at $T,t_\circ$ have a common coefficient model with equivariant
 lattices $H_j(L)$. For every $j,u,L,L',L''$ as above, use the prescribed
 kernel of Hypothesis~\ref{hyp:inert-kernel-integrality} in the adapted
-frames. If every frame coefficient $c$ of every product of jets in
-Corollary~\ref{cor:inert-chain-jets} satisfies $v_p(c)+\sum_v E_v\ge b$,
-then the summands $A_j$ of \eqref{eq:chain-class-sum} satisfy
+frames. If every frame coefficient $c_{\mathrm{fr}}$ of every product of jets in
+Corollary~\ref{cor:inert-chain-jets} satisfies
+$v_p(c_{\mathrm{fr}})+\sum_v \mathrm{edge}_v\ge z$,
+then the summands $\mathrm{jet}_j$ of \eqref{eq:chain-class-sum} satisfy
 \begin{equation}\label{eq:chain-entry-inclusion}
- p^{\sum_v n^{(j)}_{v,i_v}} A_j(L'',L)H_{j-1}(L)
-          \subseteq p^b H_j(L').
+ p^{\sum_v n^{(j)}_{v,i_v}} \mathrm{jet}_j(L'',L)H_{j-1}(L)
+          \subseteq p^z H_j(L').
 \end{equation}
 \end{hypothesis}
 
@@ -63,33 +71,34 @@ At even positions Cauchy--Binet gives the transfer from bounds for
 the individual row minors. \revp{Section~\ref{sec:integral-lifts} examines their relation to the frame coefficients.} At odd positions the transfer
 uses the complementary minors in the dual
 representation and the determinant factor
-$(\det g/\det g')^{-w_j(s)}$ for the two changes of frame
+$(\det\mathsf g/\det\mathsf g')^{-w_j(\tau_s)}$ for the matrices
+$\mathsf g,\mathsf g'$ of the two changes of frame
 \citep[Theorem~11.35, Lemma~11.37 and Hypothesis~11.38]{adriazola-grh}.
 
-Set $d_j=\max_{[L]}v_p(|\operatorname{Stab}_{U_{j-1}}(L)|)$ over the
+Set $\mathrm{stab}_j=\max_{[L]}v_p(|\operatorname{Stab}_{U_{j-1}}(L)|)$ over the
 source classes in \eqref{eq:chain-class-sum}, and put
 \[
- b_{vj}(0)=\max\{g_{A,vj},g_{B,vj}-\alpha_v\},\qquad
- b_{vj}(i)=g_{B,vj}\quad(1\le i\le r).
+ g_{vj}(0)=\max\{g_{A,vj},g_{B,vj}-\alpha^{\mathrm{ev}}_v\},\qquad
+ g_{vj}(i)=g_{B,vj}\quad(1\le i\le r_{\rm He}).
 \]
 \begin{lemma}\label{lem:chain-one-step}
 Assume Hypotheses~\ref{hyp:inert-kernel-integrality}
 and~\ref{hyp:chain-lattice-transfer}. For each choice of types,
 \[
  \Big(\prod_v T^{(j)}_{v,i_v}\Big)K_j I_{j-1}
-       \subseteq p^{\sum_v b_{vj}(i_v)-d_j} I_j .
+       \subseteq p^{\sum_v g_{vj}(i_v)-\mathrm{stab}_j} I_j .
 \]
 In particular $\mathcal K_m I_0\subseteq
-p^{\sum_{j,v}b_{vj}(0)-\sum_j d_j}I_m$.
+p^{\sum_{j,v}g_{vj}(0)-\sum_j \mathrm{stab}_j}I_m$.
 \end{lemma}
 
 \begin{proof}
-For $i_v>0$ take $J=[i_v]$. A height-one column at an even top contributes one
-to $E_v$ exactly when its index lies outside $J$. The other even
+For $i_v>0$ take $\mathbf J=[i_v]$. A height-one column at an even top contributes one
+to $\mathrm{edge}_v$ exactly when its index lies outside $\mathbf J$. The other even
 contributions are nonnegative, and all odd contributions are
-$|I\cap J|$. Hence $E_v\ge N_J$. For $i_v=0$ we have $E_v=0$ and
-$N_\varnothing=\alpha_v$. Corollary~\ref{cor:inert-chain-jets} now
-gives $v_p(c)+\sum_v E_v\ge\sum_v b_{vj}(i_v)$ for this same product
+$|\mathbf I\cap\mathbf J|$. Hence $\mathrm{edge}_v\ge \mathrm{cnt}_{\mathbf J}$. For $i_v=0$ we have $\mathrm{edge}_v=0$ and
+$\mathrm{cnt}_\varnothing=\alpha^{\mathrm{ev}}_v$. Corollary~\ref{cor:inert-chain-jets} now
+gives $v_p(c_{\mathrm{fr}})+\sum_v \mathrm{edge}_v\ge\sum_v g_{vj}(i_v)$ for this same product
 of jets. Apply \eqref{eq:chain-entry-inclusion} to each term of the
 edge sums and \eqref{eq:chain-class-sum}. Each term has one stabilizer
 denominator. Taking every type zero and iterating gives the last inclusion.
@@ -99,132 +108,139 @@ denominator. Taking every type zero and iterating gives the last inclusion.
 
 At level zero put
 \[
- A_v=\sum_{s\ {\rm even}}\sum_{a=1}^r\lambda_s(a)
-        -\sum_{s\ {\rm odd}}\sum_{a=1}^r\lambda_s(k+1-a),
- \qquad y_v=p^{A_v}T^{\rm raw,(0)}_{v,r}.
+ n^{(0)}_v=\sum_{s\ {\rm even}}\sum_{l=1}^{r_{\rm He}}\lambda^{(0)}_{\tau_s}(l)
+        -\sum_{s\ {\rm odd}}\sum_{l=1}^{r_{\rm He}}\lambda^{(0)}_{\tau_s}(k+1-l),
+ \qquad y_v=p^{n^{(0)}_v}T^{\rm raw,(0)}_{v,r_{\rm He}}.
 \]
 The $y_v$ commute since their edges are at distinct places. In the
 stated lattice model $y_v I_0\subseteq I_0$ by the edge inclusion
 of \citep[Lemmas~11.4 and~11.8]{adriazola-grh}.
-Write $q_v=p^{\nu_v}$, so $\#\kappa(w)=q_v^2$, and set
+The residue field $\mathbb F_{\mathfrak P}$ has $p^{2\nu_v}$ elements,
+where $2\nu_v$ is the number of positions on the orbit $v$. Set
 \[
- D_{vj}(X)=\sum_{i=0}^r q_v^{-i(N_j-i)}T^{\rm raw,(j)}_{v,i}X^i .
+ \mathcal D_{vj}(X)=\sum_{i=0}^{r_{\rm He}}
+      p^{-\nu_vi(k_j-i)}T^{\rm raw,(j)}_{v,i}X^i .
 \]
 
 \begin{hypothesis}[\openinput]\label{hyp:chain-hecke}
 For the same word and frames, at every lift and orbit there are
-$\epsilon_{vj}\in\mathcal O^\times$ and $\eta_{vj}$ with
-$v_p(\eta_{vj})=\sum_{s\ {\rm even}}w_j(s)-\sum_{s\ {\rm odd}}w_j(s)$
-such that, modulo $X^{r+1}$,
+$\epsilon_{vj}\in\mathcal O_w^\times$ and $\eta_{vj}$ with
+$v_p(\eta_{vj})=\sum_{s\ {\rm even}}w_j(\tau_s)-\sum_{s\ {\rm odd}}w_j(\tau_s)$
+such that, modulo $X^{r_{\rm He}+1}$,
 \begin{equation}\label{eq:chain-one-hecke}
- D_{vj}(X)K_j =
- \prod_{a=0}^{t_r}(1+\epsilon_{vj}\eta_{vj}q_v^{t_r-2a}X)
- \,K_jD_{v,j-1}(\epsilon_{vj}X).
+ \mathcal D_{vj}(X)K_j =
+ \prod_{l=0}^{t_r}(1+\epsilon_{vj}\eta_{vj}p^{\nu_v(t_r-2l)}X)
+ \,K_j\mathcal D_{v,j-1}(\epsilon_{vj}X).
 \end{equation}
 \end{hypothesis}
 
 The split-lattice count gives \eqref{eq:chain-one-hecke} once the
-frame and determinant factors of $A_j$ vary with the two lattices by
+frame and determinant factors of $\mathrm{jet}_j$ vary with the two lattices by
 the prescribed length factors \citep[Proposition~10.13 and
 Hypothesis~11.22]{adriazola-grh}. Hypothesis~\ref{hyp:inert-kernel-integrality}
 controls the series for each pair separately.
 
 \begin{lemma}\label{lem:chain-hecke-price}
 Assume Hypothesis~\ref{hyp:chain-hecke}. There is an operator
-$Z_{vj}=\sum_{i=0}^r c_i T^{(j)}_{v,i}$ with $c_i\in\mathcal O$ and
-$v_p(c_0)\ge\alpha_v$, such that
+$y^{(j)}_v=\sum_{i=0}^{r_{\rm He}}\theta_i T^{(j)}_{v,i}$ with $\theta_i\in\mathcal O_w$ and
+$v_p(\theta_0)\ge\alpha^{\mathrm{ev}}_v$, such that
 \[
- Z_{vj}\mathcal K_j=\rho_{vj}\mathcal K_j y_v,\qquad
- v_p(\rho_{vj})=\delta_{vj}
-      :=n^{(j)}_{v,r}-A_v+\nu_v r(N_j-N_0).
+ y^{(j)}_v\mathcal K_j=\lambda_{vj}\mathcal K_j y_v,\qquad
+ v_p(\lambda_{vj})=\delta_{vj}
+      :=n^{(j)}_{v,r_{\rm He}}-n^{(0)}_v+\nu_v r_{\rm He}(k_j-k_0).
 \]
 \end{lemma}
 
 \begin{proof}
-Fix $v$ and suppress it. Write $P_j(X)$ for the scalar product in
-\eqref{eq:chain-one-hecke}, set $Q_0=1$,
-$Q_j(X)=P_j(X)Q_{j-1}(\epsilon_jX)$, and put $U_j=\prod_{\ell=1}^j\epsilon_\ell$.
+Fix $v$. Write $\Pi_{vj}(X)$ for the scalar product in
+\eqref{eq:chain-one-hecke}, set $\bar\Pi_{v,0}=1$,
+$\bar\Pi_{vj}(X)=\Pi_{vj}(X)\bar\Pi_{v,j-1}(\epsilon_{vj}X)$, and put
+$\bar\epsilon_{vj}=\prod_{l=1}^j\epsilon_{vl}$.
 Iteration gives
-$D_j(X)\mathcal K_j=Q_j(X)\mathcal K_jD_0(U_jX)$ modulo $X^{r+1}$.
-Since $Q_j(0)=1$, multiply by $Q_j^{-1}$ and take the coefficient of $X^r$.
-After multiplication by $p^{n^{(j)}_r}q^{r(N_j-r)}$ the coefficients are
+$\mathcal D_{vj}(X)\mathcal K_j
+=\bar\Pi_{vj}(X)\mathcal K_j\mathcal D_{v,0}(\bar\epsilon_{vj}X)$
+modulo $X^{r_{\rm He}+1}$.
+Since $\bar\Pi_{vj}(0)=1$, multiply by $\bar\Pi_{vj}^{-1}$ and take the
+coefficient of $X^{r_{\rm He}}$.
+After multiplication by
+$p^{n^{(j)}_{v,r_{\rm He}}}p^{\nu_vr_{\rm He}(k_j-r_{\rm He})}$ the coefficients are
 \[
- c_i=([X^{r-i}]Q_j^{-1})\,p^{n^{(j)}_r-n^{(j)}_i}
-              q^{r(N_j-r)-i(N_j-i)},\qquad
- \rho_j=U_j^r p^{n^{(j)}_r-A}q^{r(N_j-N_0)} .
+ \theta_i=([X^{r_{\rm He}-i}]\bar\Pi_{vj}^{-1})\,
+        p^{n^{(j)}_{v,r_{\rm He}}-n^{(j)}_{v,i}}
+        p^{\nu_v(r_{\rm He}(k_j-r_{\rm He})-i(k_j-i))},\qquad
+ \lambda_{vj}=\bar\epsilon_{vj}^{\,r_{\rm He}}
+        p^{n^{(j)}_{v,r_{\rm He}}-n^{(0)}_v}p^{\nu_vr_{\rm He}(k_j-k_0)} .
 \]
 The coefficient estimate of \citep[Theorem~11.33]{adriazola-grh}
-gives $v_p(c_i)\ge0$ and $v_p(c_0)\ge\alpha_v$. Its hypotheses are
-$2r\le k$, the weight bounds and increasing nodes of \S\ref{sec:theta-chain},
+gives $v_p(\theta_i)\ge0$ and $v_p(\theta_0)\ge\alpha^{\mathrm{ev}}_v$. Its hypotheses are
+$2r_{\rm He}\le k$, the weight bounds and increasing nodes of \S\ref{sec:theta-chain},
 and the displayed valuation of $\eta_{vj}$ in Hypothesis~\ref{hyp:chain-hecke}.
-The formula for $\delta_{vj}$ follows since $U_j$ is a unit.
+The formula for $\delta_{vj}$ follows since $\bar\epsilon_{vj}$ is a unit.
 \end{proof}
 
 \subsection{The composite}
 
-Let $B\subseteq\mathcal V$ and $y_C=\prod_{v\in C}y_v$, with
+Let $B\subseteq\mathcal V$ and $y_{B_\circ}=\prod_{v\in B_\circ}y_v$ for $B_\circ\subseteq B$, with
 $y_\varnothing=1$. Put
 \[
  h_{vj}=(g_{B,vj}-\delta_{vj}-g_{A,vj})_+,\qquad
  S_v=\sum_{j=1}^m h_{vj},\qquad
- D_B=\sum_{C\subseteq B} y_C^m
-       \bigl(p^{\sum_{v\in B\setminus C}S_v} I_0\bigr).
+ D_B=\sum_{B_\circ\subseteq B} y_{B_\circ}^m
+       \bigl(p^{\sum_{v\in B\setminus B_\circ}S_v} I_0\bigr).
 \]
 Thus an orbit in $C$ \rev{gives} a Hecke factor for each lift. An orbit
-in $B\setminus C$ \rev{gives} the corresponding divisibility at the source.
+in $B\setminus B_\circ$ \rev{gives} the corresponding divisibility at the source.
 
 \begin{theorem}\label{thm:chain-divisibility}
 Assume Hypotheses~\ref{hyp:inert-kernel-integrality},
 \ref{hyp:chain-lattice-transfer} and~\ref{hyp:chain-hecke}. At the
-chosen $T,u_0$,
+chosen $T,t_\circ$,
 \[
  \mathcal K_m D_B\subseteq p^{G_B} I_m,\qquad
- G_B=\sum_{j=1}^m\left(\sum_{v\in\mathcal V}g_{A,vj}-d_j\right)
+ G_B=\sum_{j=1}^m\left(\sum_{v\in\mathcal V}g_{A,vj}-\mathrm{stab}_j\right)
           +\sum_{v\in B}S_v .
 \]
 \end{theorem}
 
 \begin{proof}
-For $V\subseteq\mathcal V$, expand $\prod_{v\in V} Z_{vj}$.
-At $v\in V$ a positive edge gives $g_{B,vj}$ by Lemma~\ref{lem:chain-one-step}.
-The identity edge gives at least $g_{B,vj}-\alpha_v$, and its coefficient
-\rev{adds} $\alpha_v$ by Lemma~\ref{lem:chain-hecke-price}. Thus
+For $B'\subseteq\mathcal V$, expand $\prod_{v\in B'} y^{(j)}_v$.
+At $v\in B'$ a positive edge gives $g_{B,vj}$ by Lemma~\ref{lem:chain-one-step}.
+The identity edge gives at least $g_{B,vj}-\alpha^{\mathrm{ev}}_v$, and its coefficient
+\rev{adds} $\alpha^{\mathrm{ev}}_v$ by Lemma~\ref{lem:chain-hecke-price}. Thus
 \[
- \Big(\prod_{v\in V}Z_{vj}\Big)K_j I_{j-1}
- \subseteq p^{\sum_{v\in V}g_{B,vj}+\sum_{v\notin V}g_{A,vj}-d_j}I_j .
+ \Big(\prod_{v\in B'}y^{(j)}_v\Big)K_j I_{j-1}
+ \subseteq p^{\sum_{v\in B'}g_{B,vj}+\sum_{v\notin B'}g_{A,vj}-\mathrm{stab}_j}I_j .
 \]
-Fix $C\subseteq B$. Set $V_j=\{v\in C:h_{vj}>0\}$ and
-$a_j=\sum_v g_{A,vj}-d_j+\sum_{v\in C}h_{vj}$.
-We prove $\mathcal K_j y_C^j I_0\subseteq p^{\sum_{\ell\le j}a_\ell}I_j$
-by induction from $j=0$. For $F\in I_0$ put
-$W=y_C^{j-1}y_{C\setminus V_j}F$. The last factor preserves $I_0$.
-Commuting $y_{V_j}$ through the composite gives
+Fix $B_\circ\subseteq B$. Set $B^+_j=\{v\in B_\circ:h_{vj}>0\}$ and
+$G_{B_\circ,j}=\sum_v g_{A,vj}-\mathrm{stab}_j+\sum_{v\in B_\circ}h_{vj}$.
+We prove $\mathcal K_j y_{B_\circ}^j I_0\subseteq p^{\sum_{l\le j}G_{B_\circ,l}}I_j$
+by induction from $j=0$. For $\phi\in I_0$ put
+$\phi'=y_{B_\circ}^{j-1}y_{B_\circ\setminus B^+_j}\phi$. The last factor preserves $I_0$.
+Commuting $y_{B^+_j}$ through the composite gives
 \[
- \mathcal K_j y_C^j F
-   =\Big(\prod_{v\in V_j}\rho_{vj}^{-1}\Big)
-     \Big(\prod_{v\in V_j}Z_{vj}\Big)K_j\mathcal K_{j-1}W .
+ \mathcal K_j y_{B_\circ}^j \phi
+   =\Big(\prod_{v\in B^+_j}\lambda_{vj}^{-1}\Big)
+     \Big(\prod_{v\in B^+_j}y^{(j)}_v\Big)K_j\mathcal K_{j-1}\phi' .
 \]
-The induction hypothesis applies to $\mathcal K_{j-1}W$. The last
-lift adds $\sum_{v\in V_j}(g_{B,vj}-\delta_{vj})
-+\sum_{v\notin V_j}g_{A,vj}-d_j=a_j$. This proves the induction.
+The induction hypothesis applies to $\mathcal K_{j-1}\phi'$. The last
+lift adds $\sum_{v\in B^+_j}(g_{B,vj}-\delta_{vj})
++\sum_{v\notin B^+_j}g_{A,vj}-\mathrm{stab}_j=G_{B_\circ,j}$. This proves the induction.
 For the summand indexed by $C$ in $D_B$, the initial scalar adds
-$\sum_{v\in B\setminus C}S_v$, giving $G_B$ in every summand.
+$\sum_{v\in B\setminus B_\circ}S_v$, giving $G_B$ in every summand.
 \end{proof}
 
-For the period map of \S\ref{sec:theta-chain}, fix a coefficient place
-$\mathfrak p\mid p$ and local loss allowances $a,b\ge0$. These
-exponents $a,b$ are not the quantities $b=\exp(x^\varepsilon)$ of
-\S\ref{sec:weights} and $a=xb$ of \S\ref{sec:arithmetic-bound}.
+For the period map of \S\ref{sec:theta-chain}, keep the coefficient place
+$w\mid p$ and fix local loss allowances $l_{\mathrm{src}},l_{\mathrm{tgt}}\ge0$.
 
 \begin{hypothesis}[\openinput]\label{hyp:chain-endpoints}
 At the chosen shift the source lattice and final pairing satisfy
 \[
- N_{u,\mathfrak p}\subseteq p^{-a}D_B,\qquad
- P_u(I_m)\subseteq p^{-b}R^\vee_{\mathfrak p}.
+ N_{u,w}\subseteq p^{-l_{\mathrm{src}}}D_B,\qquad
+ P_u(I_m)\subseteq p^{-l_{\mathrm{tgt}}}R^\vee_w.
 \]
 \end{hypothesis}
 
 Under Hypothesis~\ref{hyp:chain-endpoints}, Theorem~\ref{thm:chain-divisibility}
-gives $B_u(N_{u,\mathfrak p})\subseteq p^{G_B-a-b}R^\vee_{\mathfrak p}$
+gives $B_u(N_{u,w})\subseteq p^{G_B-l_{\mathrm{src}}-l_{\mathrm{tgt}}}R^\vee_w$
 by $B_u=P_u\mathcal K_m|_{N_u}$. Thus the local bound for the period
-map depends on the two lattice losses at this same $u_0$.
+map depends on the two lattice losses at this same $t_\circ$.

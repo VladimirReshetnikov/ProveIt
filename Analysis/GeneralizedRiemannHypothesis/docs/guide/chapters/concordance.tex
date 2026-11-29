@@ -1,9 +1,9 @@
 \section{Comparing the hypotheses and the source revisions}\label{sec:concordance}
 \subsection{Which objects can be identified?}
 
-There is a literal identity between the two normalized observables at level one, \eqref{eq:justbridge}. There is also a precise analogy between their two second-moment estimates. In either construction, the trace of a positive sum of rank-one operators measures total mass, and the trace of its square measures concentration. For a positive matrix $A$,
+There is a literal identity between the two normalized observables at level one, \eqref{eq:justbridge}. There is also a precise analogy between their two second-moment estimates. In either construction, the trace of a positive sum of rank-one operators measures total mass, and the trace of its square measures concentration. For a positive matrix $P$,
 \[
-        (\operatorname{tr}A)^2\le \operatorname{rank}(A)\operatorname{tr}(A^2).
+        (\operatorname{tr}P)^2\le \operatorname{rank}(P)\operatorname{tr}(P^2).
 \]
 This follows immediately by Cauchy--Schwarz on the nonzero eigenvalues. J13--J14 use estimates for restricted period rows to bound slope deficits. In Sections~\ref{sec:bridge-enough-section} and~\ref{sec:lower-volume}, the source first spreads the ranges of translates and then completes a basis for a Gram determinant. The elementary inequality explains why a second moment is relevant on both sides. Identifying specific operators would require equality of their domains, coefficient lattices and test data.
 
@@ -12,10 +12,10 @@ This follows immediately by Cauchy--Schwarz on the nonzero eigenvalues. J13--J14
 \begin{tabularx}{\linewidth}{@{}p{.18\linewidth}XX@{}}
 \toprule
 Datum & ProveIt Lean & Adriazola's zeta reconstruction \\ \midrule
-Field and choice of places & $\mathbb Q(\sqrt{-d},\zeta_{q_1})$; one full residue fibre and one sparse marked subset; $i\in E$. & Two quadratic factors over a real $2$-power cyclotomic field; a CM type of size $2n$ and thick places set by a shift; $i\notin E$.\\
+Field and choice of places & $\mathbb Q(\sqrt{-d},\zeta_{q_1})$; one full residue fibre and one sparse marked subset; the CM field of this route contains $\sqrt{-1}$. & Two quadratic factors over a real $2$-power cyclotomic field; a CM type of size $2n$ and thick places set by a shift; the CM field of this route does not contain $\sqrt{-1}$.\\
 Prime sum identity & Exact weighted identity \eqref{eq:bridge-remainder} with two cutoffs. & Exact Fourier projection \eqref{eq:field-projection}; realization by a chosen shift has an $o(1)$ error after normalization.\\
 Arithmetic inputs & A short family on a fixed ramified source, the size and cost of its translates, and a height bound on twisted determinant ratios. & Maps $B_u:N_u\to R^\vee$ of one common family. Uniform height, realization, coverage and finite correction at each selected shift.\\
-Rank and loss & $n\ge(1-K^{-1})d_T$ and $|J|h'\le3d_T\log b$; missing columns are supplied by auxiliary forms. & Mean source slopes are compared to a target slope by integrating a deficit in the rank of restricted period rows.\\
+Rank and loss & $n_y\ge(1-\Upsilon^{-1})d_T$ and $|\mathcal J|d_{\rm ram}\le3d_T\log b$; missing columns are supplied by auxiliary forms. & Mean source slopes are compared to a target slope by integrating a deficit in the rank of restricted period rows.\\
 Varying parameters & The tower, levels and weights can depend on each large integer. One quadratic Dirichlet twist can be fixed after choosing a putative zero. & The quadratic primes persist through a window. A new shift and weights may be chosen at a mesh point, but all words at that point must use them.\\
 \bottomrule
 \end{tabularx}
@@ -34,10 +34,10 @@ J15.1, J15.3, J15.5 & Bounds for norms and the target slope, hypotheses for the 
 J18.3 & Simultaneous choice on unbounded windows with a uniform margin in the explicit error budget. For a single $\varepsilon$, all constants must work on an unbounded sequence of windows.\\
 \bottomrule
 \end{tabularx}\end{center}
-J17 gives a conditional route into one part of J15.1. Its Corollary J17.19 uses J17.2, J17.3, J17.5, J17.9, J17.16 and J17.18, a rank condition and a common integral multiplier $a_\#$. It achieves a target loss of at most $e_{\rm geo}+C_\varepsilon x^\varepsilon\mathcal B$. A quantitative estimate for the geometric remainder is still needed if this is to supply the whole target allowance. An integral frame can have a nontrivial projection index even at a place outside the selected twisted set; J17 gives a two-dimensional example at $2$.
+J17 gives a conditional route into one part of J15.1. Its Corollary J17.19 uses J17.2, J17.3, J17.5, J17.9, J17.16 and J17.18, a rank condition and a common integral multiplier $a_\#$. It achieves a target loss of at most $e_{\rm geo}+O_\varepsilon(x^\varepsilon\mathcal B)$. A quantitative estimate for the geometric remainder is still needed if this is to supply the whole target allowance. An integral frame can have a nontrivial projection index even at a place outside the selected twisted set; J17 gives a two-dimensional example at $2$.
 
 
-A finite example makes the uniformity issue concrete. At the coefficient prime $3$ compare the trivial character and the $k$th power of the cyclotomic character, with $k=2\cdot3^{h-1}$ for an integer $h\ge1$. At any prime $p\ne3$ their two values $1,p^k$ agree modulo $3^h$. This follows from Euler's theorem on the units modulo $3^h$. The two columns $(1,2^k)$ and $(1,17^k)$ separate the characters over $\mathbb Q_3$, but their determinant has valuation exactly $h$. Indeed $v_3(4-1)=1$, $v_3(17^2-1)=2$, and cubing raises each valuation by one. Their difference consequently has the smaller valuation, $h$. Thus the existence of test primes distinguishing two characters leaves the integral cost arbitrarily large as $h$ varies. This example from the reconstruction's supplementary notes explains why the denominator theorem asks for a numerical length bound uniform in its parameters. \justsrc{docs/Non_Generator_Hecke_Congruences.md}{Non-generator Hecke congruences}.
+A finite example makes the uniformity issue concrete. At the coefficient prime $3$ compare the trivial character and the $l$th power of the cyclotomic character, with $l=2\cdot3^{\nu-1}$ for an integer $\nu\ge1$. At any prime $p\ne3$ their two values $1,p^l$ agree modulo $3^\nu$. This follows from Euler's theorem on the units modulo $3^\nu$. The two columns $(1,2^l)$ and $(1,17^l)$ separate the characters over $\mathbb Q_3$, but their determinant has valuation exactly $\nu$. Indeed $v_3(4-1)=1$, $v_3(17^2-1)=2$, and cubing raises each valuation by one. Their difference consequently has the smaller valuation, $\nu$. Thus the existence of test primes distinguishing two characters leaves the integral cost arbitrarily large as $\nu$ varies. This example from the reconstruction's supplementary notes explains why the denominator theorem asks for a numerical length bound uniform in its parameters. \justsrc{docs/Non_Generator_Hecke_Congruences.md}{Non-generator Hecke congruences}.
 
 A second test uses the nodes. The readable code puts $\Delta=2r^8$ in its own admissible datum. J7 discusses the separate spacing condition $4\lceil x^{377}\rceil^2+2t_r\le2\lceil x^{c_h}\rceil$ in the \emph{original} source record. The choice $c_h=402$ fails. If $t_r\le x^{401}$, any fixed real $c_h>754$ meets this one inequality eventually, and no $c_h\le754$ does. Thus $755$ is the first usable integer exponent. Changing the nodes changes the kernel, its endpoints and the period map. The unsupplied step is the uniform simultaneous realization for the new data. The proof of the Dirichlet statement in the readable edition supplies its own compatible family.
 \sources{\justsrc{sec18_assembly.tex}{current conditional theorem}, \justsrc{sec17_twisted_defect.tex}{projection defects and target remainder}, \justsrc{docs/Landmine_Triage.tex}{author's hypothesis inventory}, \src{src/New/Reduction/Data/AdmissibleData.lean}{readable gap and ranks}.}
@@ -46,8 +46,8 @@ A second test uses the nodes. The readable code puts $\Delta=2r^8$ in its own ad
 The first ProveIt guide used the Lean source at \texttt{7a5bb1e0}. Its near-full rank threshold and its costs suffice to obtain $m\mathcal R\le fa(\log b)^5$. Three later changes to the source are reflected in the proof above and in the accompanying declaration index.
 \begin{itemize}
 \item Theorem B now stops when the missing dimension fits the precise auxiliary completion budget, and C accepts that same threshold. This improves the translate cost used in A and gives the fourth logarithmic power in \eqref{eq:bridge-star}.
-\item The local gains are carried through the comparison with their signs. The vectors of Theorem A are no longer multiplied by a rational normalizing factor; the rounded exponents are recorded in the index, and a lower bound for their weighted sum appears in the size bound of A and in the conclusion of C, where it cancels. The index bound of A lost its factor two. The three errors are now $1$, $6$ and $3$ in units of $d_TL$, and the constant in \eqref{eq:bridge-star} fell from $17$ to $11$.
-\item The distant cutoff is chosen inside a window by a Laplace-moment argument, Section~\ref{sec:far-window}. This replaces a bound for $|R_u(x_1)|$ by an inverse power of $\log x_1$, which needed a zero-free region adjoining the line $\Re s=1$ and a Tauberian argument. The remainders at the distant cutoff now enter \eqref{eq:bridge-distant} with their signs, the fifth logarithm is replaced by the ratio of the place counts, and the constant in \eqref{eq:bridge-integer} is $176\varphi(Q)+2$.
+\item The local gains are carried through the comparison with their signs. The vectors of Theorem A are no longer multiplied by a rational normalizing factor; the rounded exponents are recorded in the index, and a lower bound for their weighted sum appears in the size bound of A and in the conclusion of C, where it cancels. The index bound of A lost its factor two. The three errors are now $1$, $6$ and $3$ in units of $d_T\mathcal E\log b$ with $\mathcal E=fa(\log b)^3$, and the constant in \eqref{eq:bridge-star} fell from $17$ to $11$.
+\item The distant cutoff is chosen inside a window by a Laplace-moment argument, Section~\ref{sec:far-window}. This replaces a bound for $|R_{Q'}(x_1)|$, $Q'\in\{1,Q\}$, by an inverse power of $\log x_1$, which needed a zero-free region adjoining the line $\Re s=1$ and a Tauberian argument. The remainders at the distant cutoff now enter \eqref{eq:bridge-distant} with their signs, the fifth logarithm is replaced by the ratio of the place counts, and the constant in \eqref{eq:bridge-integer} is $176\varphi(Q)+2$.
 \end{itemize}
 The half exponent is unchanged because it arises from $m$.
 
@@ -60,3 +60,93 @@ The half exponent is unchanged because it arises from $m$.
 \item The ProveIt exposition incorporates Ye Yu's earlier outline. Parts of the setup, the upper bound, the moment calculation, the transform and the worked examples have been adapted from the ProveIt guide. The current comparison, the bridge of normalized observables, and the correspondence of the two constructions were prepared for this edition. The original Lean proof is credited to Levent Alpöge with Claude. The upstream readable text and documentation are credited to Claude. Original notices and the applicable licenses accompany the source. \href{https://alpo.ge/remark.pdf}{Alpöge's account}; \href{https://github.com/sdyy1990/riemann-hypothesis/tree/5edf43ce39c068fec64e0cc122e9cbdcec343b24}{Ye Yu's account}; \src{ATTRIBUTION.md}{readable-edition attribution}.
 \item Andrew Sutherland's record reports successful kernel replays, independent checker acceptance and challenge comparisons for the upstream readable and compact editions at \texttt{72fead10}. That record lists propositional extensionality, classical choice and quotient soundness for the five public theorems. Comparing Git blobs across the two source trees, 527 of the 805 Lean paths under \texttt{src} are byte-identical, 272 differ, and six have no upstream counterpart; four upstream files have been removed. The two files exporting the statements and conclusions, \texttt{Statements.lean} and \texttt{Main.lean}, are identical, as are the toolchain, dependency manifest and challenge file. The accompanying table records the two hashes for every source. For this edition the source index matched 243 formal declarations in 99 ProveIt files, and a second index matched 186 LaTeX anchors in the 18 chapters of the zeta reconstruction. We checked the finite calculations and compiled the exposition. We did not perform a new Lean build or kernel replay of the ProveIt revision. \href{https://math.mit.edu/~drew/shortgrh/}{Sutherland's verification record}; \src{README.md}{toolchain and build instructions}.
 \end{itemize}
+
+\subsection{Notation that differs from the sources}\label{sec:notation-differs}
+In this guide a symbol that is used in more than one section has one meaning on both routes, and within a section no symbol has two meanings. Where a source uses a letter that is taken here, the guide writes another symbol. The table lists the main cases. The left column gives the symbol of this guide, the right column the symbol of the source and its meaning. For the zeta route the source is Adriazola's manuscript. For the Dirichlet route the sources are the ProveIt guide and the Lean documentation. Where the guide writes an expression and no letter, the row says so.
+{\small
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}p{.30\linewidth}p{.64\linewidth}@{}}
+\toprule
+This guide & Source, and meaning\\ \midrule
+\endhead
+\multicolumn{2}{@{}l@{}}{\emph{Zeta route (Adriazola's manuscript)}}\\
+\(\mathcal H\) & \(H\): the cyclic group \((\mathbb Z/4n)^\times/\{\pm1\}\) of order \(n\).\\
+\(4n,\ \zeta_{4n}\) & \(M\), \(\zeta_M\): the integer \(4n\) and a root of unity of that order. The guide uses no letter; \(Mqd\) of the source is \(4nqd\).\\
+\(n\); \(\mathbb Q(\zeta_{4n})^+\) & \(n=2^e\); \(K_e\): the guide uses no letter for the exponent and says that \(n\ge2\) is a power of two. \(K_e\) is the real cyclotomic field.\\
+\(\mathsf c\) & \(c=(1,1,0)\): complex conjugation in \(\mathcal G\).\\
+\(\varsigma_t\) & \(p_t\): the translation \((1,i_2,h)\mapsto(0,i_2+1,h+t)\).\\
+\(t_\circ\) & \(u_0\): the shift of the nodes, an element of \(\mathcal H\).\\
+\(\mathcal X,\ \mathcal X_{t_\circ}\) & \(D\), \(D_{u_0}\): the excess \(\mathfrak S-\mathcal M\).\\
+\(\mathcal Q\) & \(Q\): the normalizer \(n_Tmb\delta_2/2\) of the excess.\\
+\(\mathfrak S,\ \mathfrak S_{jt}\) & \(S\), \(S_{jt}\): the finite-place sum of the accounting, a sum over primes.\\
+\(\mathcal W\) & \(W\): the finite set of auxiliary words.\\
+\(q_u\) & \(T_u\): the auxiliary prime of the word \(u\).\\
+\(g_\ast\) & \(g\): the real \(\log(g_0g_1)\) of the accounting inequality.\\
+\(\varrho,\ \mathrm{rd}_E\) & \(v\), \(D_E\): the root discriminant \(\mathrm{rd}_E\) of \(E\), and \(\varrho=\mathrm{rd}_E/2\).\\
+\(\tau\in\Phi\) & \(\rho\in\Phi\): a place in \(\Phi\), as in \(w_j(\tau)\), \(\lambda^{(j)}_\tau\), \(b_1(\tau)\). The guide keeps \(\rho\) for zeros.\\
+\(\varkappa_p\) & \(\tau_p\): the common integer depth of the source lattice at \(p\).\\
+\(\omega_p,\ \omega_p/p\) & \(\gamma_p=p/(p^2-1)\), \(\rho_p=1/(p^2-1)\): the sum \(\omega_p=\sum_{l\ \mathrm{odd}}p^{-l}\) at an inert prime, written as on the Dirichlet route.\\
+\(\log b\) & \(L=x^\varepsilon\), \(y=x^\varepsilon\): since \(b=\exp(x^\varepsilon)\), the guide writes \(\log b\) and uses no letter; \(e^L\) of the source is \(b\).\\
+\(\phi\) & \(F\), \(F(L)\): a form of level \(j\), an element of \(\mathcal A_j\). The guide keeps \(F\) for the coefficient field.\\
+\(E^+\) & \(F=E^+\) (J15): the maximal real subfield of \(E\). The guide uses no second letter and writes \(\mathcal O_{E^+}\), \(d_{E^+}\), \(L_{E^+}\), \(\mathbb A_{E^+,f}\), \(E^+_v\).\\
+\(w\) & \(\mathfrak p\) (J10, J11): a finite place of the coefficient field \(F\), as in \(N_{u,w}\), \(R_w\), \(R^\vee_w\). Its ramification index is \(\mathrm{ram}_w\); the source writes \(e\) and \(e_w\), and the guide keeps \(e_1,\dots,e_7\) and their relatives for the errors.\\
+\(\mathfrak P\) & \(w\) (J9--J11): a place of \(E\) above a place \(v\) of \(E^+\), so that \(v=\mathfrak P\bar{\mathfrak P}\).\\
+\(v\) & \(w\) (J15): a place of \(E^+\).\\
+\(\mathcal I\) & \(\mathcal P\) (J12, J13): the set of inert primes with a chain gain.\\
+\(V_N\) & \(U\) (J13--J15, J18): the spread \(\max_u(\mu_{\max}(N_u)-h_u)-\bar\mu\).\\
+\(\bar\mu\) & \(s\) (J13, J14, J18): the mean reduced source slope \(\langle\mu(N_u)-h_u\rangle\).\\
+\(\mu_{\rm cut}\) & \(H\) (J13, J14): the slope cutoff.\\
+\(d_C,\ d'_C\) & \(D\), \(D'\) (J13, J14): the rank of \(C\), and the number of rows of the \(A_u\).\\
+\(\delta_C\) & \(\delta\) (J13, J14): the number \(1-d_C/d'_C\).\\
+\(d_{\mathcal W}\) & \(\Delta\) (J13, J14): the total rank \(\sum_ud_u\).\\
+\(\Xi\) & \(Q\) (J13, J14): the Gram operator \(\sum_uA_uA_u^*\).\\
+\(e_{\rm Gr}\) & \(e\) (J13, J14): the Gram distortion.\\
+\(\sigma\) & \(v\) (J13, J14): a complex embedding of \(F\), as in \((N_u)_\sigma\), \(C_\sigma\).\\
+\(\mathbf G,\ \mathbf G_k,\ \mathbf G',\ \mathbf G_c\) & \(G\), \(G_k\), \(G'\), \(G_c\) (J14, J15): the unitary groups.\\
+\((k+j-1,\,m-j)\) & \((p_j,q_j)\), \((p,q)\) (J15, J17): the signature at lift \(j\). The guide writes it out and uses no letter.\\
+\(k_j,\ k_-,\ k_+\) & \(N_j\); \(n\), \(d\) or \(r_0\), \(r_1\) (J7, J9--J11, J16): the rank \(k_j=k+j(t_r+1)\) of the definite group at level \(j\), with \(k_0=k\), and \(k_-=k_{j-1}\), \(k_+=k_j\) at a fixed lift. \(N_u\) is the source lattice.\\
+\(n_T,\ n_2\) & \(N_T\), \(N_2\) (J5, J6, J12, J15, J16, J18): the sizes of \(T\) and \(T_2\). Sizes and dimensions are written with \(n\): \(n=|\mathcal H|\), \(n_u\), \(n_{\mathcal W}\).\\
+\(\mathrm{cnt}_{\mathbf J}\) & \(N_J\) (J9, J10): the count of columns and minor entries charged to a set \(\mathbf J\) of columns.\\
+\(\mathrm{ex}_\tau,\ \mathrm{inf}_\tau,\ \mathrm{tw}_\tau\) & \(n_\rho\), \(e_\rho\), \(d_\rho\) (J7): the determinant exponents of the lift, the infinity type of the Hecke character, and the determinant twists.\\
+\(\mathrm{disc}_E\) & \(d_E\), \(\Delta_E\) (J15, J17): the absolute discriminant of \(E\); likewise \(\mathrm{disc}_{E^+}\).\\
+\(c_\kappa\) & \(c\) (J15, J17): the mean \(\mathbb E_\sigma\log\kappa_\sigma\).\\
+\(c_{\rm mesh}\) & \(K\) (J6, J18): the constant in the mesh spacing.\\
+\(U\) & \(U_0\) (J18): the lower end of the window \([U,U^J]\), as in J4 and J6.\\
+\(\varpi_u\) & \(\theta_u\) (J16): an element of \(\mathcal O_K\) with \(q_u=\varpi_u\bar\varpi_u\), as in J15.\\
+\(\chi_d,\ \chi_q,\ \chi_\ell\) & \(\chi_{-d}\), \(\chi_{-q}\), \(\chi_{-\ell}\): the quadratic characters \((\cdot/d)\), \((\cdot/q)\), \((\cdot/\ell)\), written as on the Dirichlet route.\\
+\(\mathsf D,\ \mathsf Y,\ \mathsf X,\ \mathsf Z,\ \mathsf U\) & \(D\), \(Y\), \(X\), \(Z\), \(U\) (J7, J11): matrices of indeterminates or of differential symbols.\\
+\(p^{\nu_v}\) & \(q_v\), \(q\) (J10, J11): the number \(p^{\nu_v}\). The guide uses no letter.\\
+\(\sigma_p\) & \(\sigma\) (J8, J9): the Frobenius at \(p\).\\
+\(r_{\rm He}\) & \(r\) (J10, J11): the bound for the Hecke types.\\
+\(h_\theta\) & \(H\) (J8): the one-variable series with \(\beta(X,Y)=h_\theta(\mathcal F(X,Y))-h_\theta(X)-h_\theta(Y)\), where \(\mathcal F\) is the formal group law.\\
+\(\mathfrak H\) & \(\mathcal H\) (J14): the finite-dimensional space of forms with the Petersson product.\\
+\(n_{T,h}\) & \(C_s\) (J5): the count \(\lvert T\cap(T_2+h)\rvert\) for \(h\in\mathcal H\).\\
+\(\tilde F_y(g)\) & \(K_y(g)\) (J5): the quotient \(F_y(g)/y\).\\
+\(\delta_{\rm CM}\) & \(\delta\) (J7, J8): the scalar of the CM period lattice \(\delta_{\rm CM}\mathfrak c\). The guide keeps \(\delta\) for the index bound of the Dirichlet route.\\
+\(e_{\rm mom}\) & \(\eta\) (J13, J14): the second-moment excess. The guide keeps \(\eta\) for the fixed exponent of the Dirichlet route.\\
+\(\mathrm{jet}_j(L',L)\) & \(A_j(L',L)\) (J7, J10, J11): the jet map of a pair of lattices. \(A\) is the total weight and \(A_u\) a period matrix.\\
+\(\mathrm{Ex}_s,\ \mathrm{col}_s\) & \(E_s\), \(C_s\) (J9, J12): the set of excluded odd displacements at the position \(s\), and the number of remaining columns there.\\
+\(\mathrm{edge}_v,\ n^{(0)}_v\) & \(E_v\), \(A_v\) (J10, J11): the sum of the edge exponents at \(v\), and the exponent that normalizes \(y_v\) at level zero.\\
+\(\mathrm{stab}_j\) & \(d_j\) (J10, J12): the largest \(p\)-adic valuation of a stabilizer order at lift \(j\).\\
+\(B_\circ\) & \(C\) (J10--J12): a subset of the set \(B\) of orbits, as in \(y_{B_\circ}\).\\
+\(\mathrm{rnd}_u,\ \mathrm{len}_{uw}\) & \(R_u\), \(k_{uw}\) (J12, J13, J18): the rounding term of the source lattice, and the length of \(L_{u,w}/\Lambda_{uw}\).\\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{Dirichlet route (ProveIt guide and Lean documentation)}}\\
+\(d_S,\ d_{\rm ram}\) & \(h\), \(h'\): the dimensions of \(S\) and of \(S_{\rm ram}\).\\
+\(t_r\) & \(t\): the rank increment per lift, \(t_r=5r\).\\
+\(\mathcal E\log b\) & \(L=fa(\log b)^4\): the unit of loss. With \(\mathcal E=fa(\log b)^3\) the guide uses no letter.\\
+\(\Gamma\) & \(\mathcal G\): the gain budget \(\sum_pg_p\log p-\mathcal E-b\).\\
+\(\mathfrak G,\ K_{\mathfrak G}\) & \(G\), \(K_G\): the finite group at the level primes, and the operator obtained by averaging over it.\\
+\(\mathcal J\) & \(J\): the set of translates.\\
+\(\Upsilon\) & \(K\): the number \(2x_1^2b+1\); a family may miss the fraction \(1/\Upsilon\) of the target.\\
+\(Q'\) & \(q\), and \(u\) in \(c_u\), \(R_u\): the progression modulus, \(Q'\in\{1,Q\}\), as in \(\lambda_{d,Q'}\), \(R_{Q'}\), \(c_{Q'}\), \(G_{Q'}(s)\).\\
+\(n_y\) & \(n\): the number of vectors \(y_1,\dots,y_{n_y}\).\\
+\(c_{\rm vol}\) & \(c\), \(V\): the covolume bound.\\
+\(\Phi_b\) & \(B=\Phi_b\): the set of marked places. The guide uses no second letter.\\
+\(W_0,\ \varkappa\) & \(A=x^{\eta/12}\), \(B\): the lower end of the window for \(W\), and the exponent in \(W_0^{-\varkappa}\).\\
+\(\chi_d\) & \(\kappa_d\): the quadratic character \((\cdot/d)\).\\
+\(n_a,\ n_b\) & \(N_a=T_0\), \(N_b\): the sizes of \(\Phi_a\) and \(\Phi_b\), with \(n_a=3l_0\,2^{s_0}\). \(N\) is the level prime.\\
+\(\mathrm{pr}_0\) & \(e_0\): the good central projector of \(\mathfrak G\). The guide keeps \(e_p\) for the error allowed at \(p\).\\
+\(\omega^\circ_p\) & \(\varrho_p\): the valuation \(v_p(\pi_p)/(\mathrm N\mathfrak p-1)\), with \(\omega_p=1/(p-1)-\omega^\circ_p\). The guide keeps \(\varrho\) for \(\mathrm{rd}_E/2\).\\
+\bottomrule
+\end{longtable}}
