@@ -156,24 +156,14 @@ lemma coord_mul_gen_pow (pb : PowerBasis K B) (z : B →ₐ[K] K)
     intro j
     change pb.basis.coord i (pb.gen ^ (i : ℕ) * pb.basis j) = z (pb.basis j)
     simp only [pb.coe_basis, ← pow_add, map_pow, ht]
-    by_cases hj : (j : ℕ) = 0
-    · simp only [hj, add_zero, pow_zero]
-      rw [← pb.basis_eq_pow i, Basis.coord_apply, Basis.repr_self_apply]
-      simp
-    · rw [zero_pow hj]
-      by_cases hij : (i : ℕ) + j < pb.dim
-      · rw [← pb.basis_eq_pow ⟨(i : ℕ) + j, hij⟩]
-        have hne : (⟨(i : ℕ) + j, hij⟩ : Fin pb.dim) ≠ i := by
-          intro he
-          have he' := congrArg Fin.val he
-          simp at he'
-          omega
-        rw [Basis.coord_apply, Basis.repr_self_apply]
-        simp [hne]
-      · rw [pow_eq_zero_of_le (Nat.le_of_not_gt hij) hd, map_zero]
+    by_cases hij : (i : ℕ) + j < pb.dim
+    · rw [← pb.basis_eq_pow ⟨(i : ℕ) + j, hij⟩, Basis.coord_apply, Basis.repr_self_apply]
+      simp [Fin.ext_iff, zero_pow_eq]
+    · have hj : (j : ℕ) ≠ 0 := by omega
+      rw [pow_eq_zero_of_le (Nat.le_of_not_gt hij) hd, map_zero, zero_pow hj]
   exact LinearMap.congr_fun he b
 
-/-- A nonzero element has a first nonzero power-basis coordinate, and is divisible by that power of the generator. -/
+/-- A nonzero element is divisible by the power of the generator at its first nonzero coordinate. -/
 lemma exists_first_power (pb : PowerBasis K B) {v : B} (hv : v ≠ 0) :
     ∃ (i : Fin pb.dim) (g : B), v = pb.gen ^ (i : ℕ) * g ∧ pb.basis.coord i v ≠ 0 := by
   classical
@@ -445,8 +435,11 @@ lemma finrank_le_of_placeTorsion (hw : D.IsGoodAt (RingHom.ker x.baseHom)) {V : 
     have hi : (i : ℕ) = 1 := by simpa [Nat.eq_zero_of_le_zero hz] using hj.symm
     have h0 := hf_tangent (placeTorsionMap s u) (by rw [hT.val_eq, hL_fst])
     simpa [h0, hfac, hi, hT.fst_eq_zero, hT.snd_ne_zero, hg] using congrArg TrivSqZeroExt.snd (hf s u l)
-  have hi : τ ^ (q ^ j) ≠ 0 := by rw [hj, ← hp, ← pb.basis_eq_pow i]; exact pb.basis.ne_zero i
+  have hi : τ ^ (q ^ j) ≠ 0 := by
+    rw [hj, ← hp, ← pb.basis_eq_pow i]
+    exact pb.basis.ne_zero i
   have hkill := congrFun (congrArg Prod.snd hl) (⟨⟨j, h_lt hi⟩, hj_pos⟩ : Set.Ioi (Fin.mk 0 h_pos))
-  exact hlead (by simpa [Φ, γ, hj, i.isLt] using hkill)
+  change γ (q ^ j) (f B u l) = 0 at hkill
+  exact hlead (by simpa [γ, hj, i.isLt] using hkill)
 
 end New.Variety
