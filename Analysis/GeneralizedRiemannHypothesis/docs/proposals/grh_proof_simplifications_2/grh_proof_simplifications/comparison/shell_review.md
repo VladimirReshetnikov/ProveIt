@@ -1,0 +1,25 @@
+# Comparison of shell summation with earlier arguments
+
+The source revision is `42fef19fc350f962f2764d4f969997453437fe61`. All references below to the current Lean tree are relative to `Analysis/GeneralizedRiemannHypothesis/Lean/grh/src`.
+
+## Dependencies and normalization
+
+The guide's `docs/guide/chapters/rank.tex`, lines 27–38, distinguishes the local positive kernels in the main-term sieve from the remaining-term count of pairs of lattice frames. The proposed shell integration acts on the former. In `New/Spanning/Frames/FiniteShells.lean`, lines 75, 133, and 161 construct the denominator ideal, the height-to-depth bound with exponent 990 n², and the one-gauge cover of each ideal shell. Lines 187–249 introduce dyadic ideal families and estimate their cardinality by zeta. In `New/Spanning/Frames/RealShells.lean`, lines 415–456 already prove the one-gauge cover and the criterion with exponent 1200 n² in the gauge loss (2400 n² in the underlying real size L). These results supply the inputs. `New/Spanning/Frames/Shells.lean`, lines 174–237, already spends surplus decay to pay for height and takes a minimum of the external and geometric gains on remote shells. The new operations are (i) a common continuous depth threshold for the whole height range and (ii) direct summation over the ideal index, keeping its height visible through the single-gauge estimate.
+
+The ideal zeta function at `Lib/SiegelWeil/Mass.lean:231` sums precisely over ideals with nonzero `cardQuot`. Lines 248–253 derive countability of that type from finiteness of the zeta sum. The summation in the proposal uses countable subadditivity of the nonnegative integral with per-shell integral bounds. The distinct lemma `lintegral_le_idealZeta_mul` in this source has a pointwise hypothesis involving the mass of the shell.
+
+## Historical comparisons
+
+| Earlier report and immutable source | Scope | Relationship |
+|---|---|---|
+| [Quadric density](https://github.com/VladimirReshetnikov/ProveIt/blob/065d677592940df3a48762d427d3efa6bd3acdef/Analysis/GeneralizedRiemannHypothesis/docs/proposals/grh_quadric_density/quadric_density.tex) | The hyperbolic half-coordinate integral conditions on a content ideal. Its mean index enters a centered-box density for a single-vector Hermitian quadric in `Lib/SiegelWeil/OneVector/StandardQuadrics`. | Both computations sum ideal-based quantities. Here the ideal encodes denominators of a group position and its inverse index pays for the gauge cost with Bessel depth. |
+| [Corank lattice count](https://github.com/VladimirReshetnikov/ProveIt/blob/6c90b6a0fe1b66d2bcba0545fff3f4599725ecf7/Analysis/GeneralizedRiemannHypothesis/docs/proposals/grh_lattice_count/lattice_count.tex) | Finite residue-row annihilators and sublattice kernel indices in `New/Spanning/RemainingTerms/LatticesOfCorank`, with a product of ideal zeta values. | This is the remaining-term estimate in the guide. The single shell is a subset of the local unitary group bearing the main-term integral. |
+| [Archimedean depth and Haar measure](https://github.com/VladimirReshetnikov/ProveIt/blob/f05a07be3bda29ddd100931fdb4bb28aeeaaa52b/Analysis/GeneralizedRiemannHypothesis/docs/proposals/grh_archimedean_simplification/report/report.tex) | Its section on a missing point bounds the area of a balanced set of stable products. This supplies real-position depth from the omission of a scalar. | The current real adapter invokes this input. The direct sum begins after that depth estimate. |
+
+The primary source blobs, in table order, are `608e3628f1eaef3213375c597c063bada26eb2b7`, `20f5b1b3d00da170eec04333c737b8fbae79956f` and `35666749771a31f7be3917d6d17f10dacb1e20b5`. The twelve current folders include three other nearby constructions. The tuple-packing and primitive-row reports bound sublattices or their row multiplicities in the remaining terms. The flag-density report changes the factorization of Haar measures used by local geometric estimates. They do not sum Bessel-position integrals at each denominator ideal.
+
+## Budget check
+
+For n ≥ 1, set a = 400 n², d = 50,000 n², and s = 9n. The height-to-depth relation uses Λ ≥ 2 and H ≥ 1. Taking σ = Λ³ H^(−1/a) gives σ^a H = Λ^(1200 n²). If σ ≥ 1, the unconditional gain at 1 suffices. If σ < 1, either local depth criterion applies. Combining this with the external gain E ≤ 1 gives g = min(E,σ); it obeys g^a H ≤ Λ^(3a). Under v ≥ r + a(d+s), g^v ≤ E^r g^[a(d+s)], which gives the requisite H^(−s) after spending H^d on the gauge. When g=0 the multiplicative inequalities remain valid with 0⁰=1; for logarithms one treats zero separately.
+
+The reserve is at most 20,003,600 n⁴ and the gauge exponent, including the factor 2 paid from Λ, is at most 61,535,802 n⁴. Both comparisons are equalities at n=1 before rounding up constants. The finite sum of H^(−s) is at most the assumed ideal zeta value at m < 9n. The real sum over H = 2^i is at most the geometric sum 2 because s ≥ 1. No disjointness or measurable shell is needed for the upper bound by countable subadditivity.
