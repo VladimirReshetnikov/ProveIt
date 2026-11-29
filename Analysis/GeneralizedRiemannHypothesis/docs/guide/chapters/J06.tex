@@ -81,20 +81,20 @@ Here \eqref{eq:arithmetic-bound} bounds the first term, and
 Proposition~\ref{prop:one-shift} bounds the error uniformly on the mesh.
 
 Take consecutive mesh points $x<x'$ and let $\operatorname{aff}$ denote
-affine interpolation at $x,x'$. Put $\alpha(y)=y\log y$. By
+affine interpolation at $x,x'$. Put $\mathrm{ylog}(y)=y\log y$. By
 \eqref{eq:prime-sum}, with $p^l$ running over the prime powers,
 \[
-  G(y)+\alpha(y)=(1+\gamma)y+\sum_{p^l}\Lambda(p^l)(y/p^l-1)_+
+  G(y)+\mathrm{ylog}(y)=(1+\gamma)y+\sum_{p^l}\Lambda(p^l)(y/p^l-1)_+
 \]
 is convex. Thus
-$G(y)\le\operatorname{aff}G(y)+\operatorname{aff}\alpha(y)-\alpha(y)$ on
+$G(y)\le\operatorname{aff}G(y)+\operatorname{aff}\mathrm{ylog}(y)-\mathrm{ylog}(y)$ on
 $[x,x']$.
 The mesh estimate and concavity of $y^\theta$ give
 $\operatorname{aff}G(y)\le c_\varepsilon y^\theta$. Since
-$\alpha''(y)=1/y\le1/x$,
-the function $\alpha(y)-y^2/(2x)$ is concave, whence
+$\mathrm{ylog}''(y)=1/y\le1/x$,
+the function $\mathrm{ylog}(y)-y^2/(2x)$ is concave, whence
 \[
-  \operatorname{aff}\alpha(y)-\alpha(y)\le\frac{(y-x)(x'-y)}{2x}
+  \operatorname{aff}\mathrm{ylog}(y)-\mathrm{ylog}(y)\le\frac{(y-x)(x'-y)}{2x}
         \le\frac{(x'-x)^2}{8x}
         \le\frac{c_{\rm mesh}^2}{8}\sqrt y .
 \]

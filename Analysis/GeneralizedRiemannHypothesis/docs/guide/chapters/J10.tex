@@ -60,9 +60,9 @@ Here $[0]=\varnothing$. Write $\mathrm{edge}_v$ for the sum of these exponents a
 The lifts at $T,t_\circ$ have a common coefficient model with equivariant
 lattices $\mathrm{Coef}_j(L)$. For every $j,u,L,L',L''$ as above, use the prescribed
 kernel of Hypothesis~\ref{hyp:inert-kernel-integrality} in the adapted
-frames. If every frame coefficient $c_{\mathrm{fr}}$ of every product of jets in
+frames. If every frame coefficient $\mathrm{frc}$ of every product of jets in
 Corollary~\ref{cor:inert-chain-jets} satisfies
-$v_p(c_{\mathrm{fr}})+\sum_v \mathrm{edge}_v\ge z$,
+$v_p(\mathrm{frc})+\sum_v \mathrm{edge}_v\ge z$,
 then the summands $\mathrm{jet}_j$ of \eqref{eq:chain-class-sum} satisfy
 \begin{equation}\label{eq:chain-entry-inclusion}
  p^{\sum_v \mathrm{norm}^{(j)}_{v,i_v}} \mathrm{jet}_j(L'',L)\,\mathrm{Coef}_{j-1}(L)
@@ -101,7 +101,7 @@ to $\mathrm{edge}_v$ exactly when its index lies outside $\mathbf J$. The other 
 contributions are nonnegative, and all odd contributions are
 $|\mathbf I\cap\mathbf J|$. Hence $\mathrm{edge}_v\ge \mathrm{cnt}_{\mathbf J}$. For $i_v=0$ we have $\mathrm{edge}_v=0$ and
 $\mathrm{cnt}_\varnothing=\alpha^{\mathrm{ev}}_v$. Corollary~\ref{cor:inert-chain-jets} now
-gives $v_p(c_{\mathrm{fr}})+\sum_v \mathrm{edge}_v\ge\sum_v \mathrm{gain}_{vj}(i_v)$ for this same product
+gives $v_p(\mathrm{frc})+\sum_v \mathrm{edge}_v\ge\sum_v \mathrm{gain}_{vj}(i_v)$ for this same product
 of jets. Apply \eqref{eq:chain-entry-inclusion} to each term of the
 edge sums and \eqref{eq:chain-class-sum}. Each term has one stabilizer
 denominator. Taking every type zero and iterating gives the last inclusion.
@@ -122,8 +122,8 @@ of \citep[Lemmas~11.4 and~11.8]{adriazola-grh}.
 The residue field $\mathbb F_{\mathfrak P}$ has $p^{2\nu_v}$ elements,
 where $2\nu_v$ is the number of positions on the orbit $v$. Set the Hecke polynomial
 \[
- \mathrm{HP}^{(j)}_v(X)=\sum_{i=0}^{r_{\rm He}}
-      p^{-\nu_vi(k_j-i)}\,\mathrm{He}^{\mathrm{raw},(j)}_{v,i}X^i .
+ \mathrm{HP}^{(j)}_v(\mathsf X)=\sum_{i=0}^{r_{\rm He}}
+      p^{-\nu_vi(k_j-i)}\,\mathrm{He}^{\mathrm{raw},(j)}_{v,i}\mathsf X^i .
 \]
 Its coefficients are the raw edge sums scaled by $p^{-\nu_vi(k_j-i)}$, not the
 normalized edge sums $\mathrm{He}^{(j)}_{v,i}$.
@@ -132,11 +132,11 @@ normalized edge sums $\mathrm{He}^{(j)}_{v,i}$.
 For the same word and frames, at every lift and orbit there are
 $\epsilon_{vj}\in\mathcal O_w^\times$ and $c_{vj}$ with
 $v_p(c_{vj})=\sum_{s\ {\rm even}}\kappa_j(\tau_s)-\sum_{s\ {\rm odd}}\kappa_j(\tau_s)$
-such that, modulo $X^{r_{\rm He}+1}$,
+such that, modulo $\mathsf X^{r_{\rm He}+1}$,
 \begin{equation}\label{eq:chain-one-hecke}
- \mathrm{HP}^{(j)}_v(X)\,\mathrm{lift}_j =
- \prod_{l=0}^{\mathrm{inc}}(1+\epsilon_{vj}c_{vj}p^{\nu_v(\mathrm{inc}-2l)}X)
- \,\mathrm{lift}_j\,\mathrm{HP}^{(j-1)}_v(\epsilon_{vj}X).
+ \mathrm{HP}^{(j)}_v(\mathsf X)\,\mathrm{lift}_j =
+ \prod_{l=0}^{\mathrm{inc}}(1+\epsilon_{vj}c_{vj}p^{\nu_v(\mathrm{inc}-2l)}\mathsf X)
+ \,\mathrm{lift}_j\,\mathrm{HP}^{(j-1)}_v(\epsilon_{vj}\mathsf X).
 \end{equation}
 \end{hypothesis}
 
@@ -159,20 +159,20 @@ $v_p(\upsilon_0)\ge\alpha^{\mathrm{ev}}_v$, such that
 \end{lemma}
 
 \begin{proof}
-Fix $v$. Write $\Pi_{vj}(X)$ for the product of scalar factors in
+Fix $v$. Write $\Pi_{vj}(\mathsf X)$ for the product of scalar factors in
 \eqref{eq:chain-one-hecke}, set $\bar\Pi_{v,0}=1$,
-$\bar\Pi_{vj}(X)=\Pi_{vj}(X)\bar\Pi_{v,j-1}(\epsilon_{vj}X)$, and put
-$\bar\epsilon_{vj}=\prod_{l=1}^j\epsilon_{vl}$.
+$\bar\Pi_{vj}(\mathsf X)=\Pi_{vj}(\mathsf X)\bar\Pi_{v,j-1}(\epsilon_{vj}\mathsf X)$, and put
+$\bar\epsilon_{vj}=\prod_{j'=1}^j\epsilon_{vj'}$.
 Iteration gives
-$\mathrm{HP}^{(j)}_v(X)\,\mathrm{lift}_{\le j}
-=\bar\Pi_{vj}(X)\,\mathrm{lift}_{\le j}\,\mathrm{HP}^{(0)}_v(\bar\epsilon_{vj}X)$
-modulo $X^{r_{\rm He}+1}$.
+$\mathrm{HP}^{(j)}_v(\mathsf X)\,\mathrm{lift}_{\le j}
+=\bar\Pi_{vj}(\mathsf X)\,\mathrm{lift}_{\le j}\,\mathrm{HP}^{(0)}_v(\bar\epsilon_{vj}\mathsf X)$
+modulo $\mathsf X^{r_{\rm He}+1}$.
 Since $\bar\Pi_{vj}(0)=1$, multiply by $\bar\Pi_{vj}^{-1}$ and take the
-coefficient of $X^{r_{\rm He}}$.
+coefficient of $\mathsf X^{r_{\rm He}}$.
 After multiplication by
 $p^{\mathrm{norm}^{(j)}_{v,r_{\rm He}}}p^{\nu_vr_{\rm He}(k_j-r_{\rm He})}$ the coefficients are
 \[
- \upsilon_i=([X^{r_{\rm He}-i}]\bar\Pi_{vj}^{-1})\,
+ \upsilon_i=([\mathsf X^{r_{\rm He}-i}]\bar\Pi_{vj}^{-1})\,
         p^{\mathrm{norm}^{(j)}_{v,r_{\rm He}}-\mathrm{norm}^{(j)}_{v,i}}
         p^{\nu_v(r_{\rm He}(k_j-r_{\rm He})-i(k_j-i))},\qquad
  c^{\mathrm{He}}_{vj}=\bar\epsilon_{vj}^{\,r_{\rm He}}
@@ -221,7 +221,7 @@ The identity edge gives at least $\mathrm{gain}^{\rm II}_{vj}-\alpha^{\mathrm{ev
 \]
 Fix $B_\circ\subseteq B$. Set $B^+_j=\{v\in B_\circ:\mathrm{gain}^{\rm He}_{vj}>0\}$ and
 $\mathrm{gain}_{B_\circ,j}=\sum_v \mathrm{gain}^{\rm I}_{vj}-\mathrm{stab}_j+\sum_{v\in B_\circ}\mathrm{gain}^{\rm He}_{vj}$.
-We prove $\mathrm{lift}_{\le j} \mathrm{Hk}_{B_\circ}^j \mathrm{Int}_0\subseteq p^{\sum_{l\le j}\mathrm{gain}_{B_\circ,l}}\,\mathrm{Int}_j$
+We prove $\mathrm{lift}_{\le j} \mathrm{Hk}_{B_\circ}^j \mathrm{Int}_0\subseteq p^{\sum_{j'\le j}\mathrm{gain}_{B_\circ,j'}}\,\mathrm{Int}_j$
 by induction from $j=0$. For $\phi\in \mathrm{Int}_0$ put
 $\phi'=\mathrm{Hk}_{B_\circ}^{j-1}\,\mathrm{Hk}_{B_\circ\setminus B^+_j}\phi$. The last factor preserves $\mathrm{Int}_0$.
 Commuting $\mathrm{Hk}_{B^+_j}$ through the composite gives

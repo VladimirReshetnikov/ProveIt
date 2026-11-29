@@ -123,27 +123,27 @@ Its poles therefore occur in conjugate pairs, with conjugate residues.
 
 The first lemma bounds the portions of an exponential integral outside a prescribed interval. Put
 \[
-I(t)=t-1-\log t
+\mathrm{tail}(t)=t-1-\log t
 \qquad(t>0).
 \]
-Then $I(t)\geq 0$, \revp{with equality exactly at $t=1$}. Moreover,
+Then $\mathrm{tail}(t)\geq 0$, \revp{with equality exactly at $t=1$}. Moreover,
 \[
-I'(t)=1-\frac1t,
+\mathrm{tail}'(t)=1-\frac1t,
 \]
-so $I$ decreases on $(0,1)$ and increases on $(1,\infty)$.
+so $\mathrm{tail}$ decreases on $(0,1)$ and increases on $(1,\infty)$.
 
 \begin{lemma}\label{thm:exponential-tails}
 Let $\nu\geq 1$ be an integer, let $\omega,y>0$, and put $z=\omega y/\nu$. If $z\leq 1$, then
 \[
 \int_0^y e^{-\omega u}\frac{u^{\nu-1}}{(\nu-1)!}\,du
 \leq
-\omega^{-\nu}e^{-\nu I(z)}.
+\omega^{-\nu}e^{-\nu \mathrm{tail}(z)}.
 \]
 If $z\geq 1$, then
 \[
 \int_y^\infty e^{-\omega u}\frac{u^{\nu-1}}{(\nu-1)!}\,du
 \leq
-\omega^{-\nu}e^{-\nu I(z)}.
+\omega^{-\nu}e^{-\nu \mathrm{tail}(z)}.
 \]
 \end{lemma}
 
@@ -169,7 +169,7 @@ Since $\omega y=\nu z$ and $\omega'=\omega/z$, the last expression equals
 \[
 \omega^{-\nu}\exp\!\bigl(\nu(1-z+\log z)\bigr)
 =
-\omega^{-\nu}e^{-\nu I(z)}.
+\omega^{-\nu}e^{-\nu \mathrm{tail}(z)}.
 \]
 
 When $z\geq 1$, we have $\omega'\leq\omega$, and the same comparison holds for $u\geq y$:
@@ -218,22 +218,22 @@ The last lemma selects a conjugate pair that determines the leading Taylor coeff
 \begin{lemma}\label{thm:nearest-poles}
 Let
 \[
-P\subset\{s\in\mathbb C:\operatorname{Re}s\leq 1\}
+\mathsf P\subset\{s\in\mathbb C:\operatorname{Re}s\leq 1\}
 \]
-be a closed discrete set stable under complex conjugation, and suppose that $P$ \revp{does not contain a positive real point}. Let $0\leq\theta<1$, and suppose that
+be a closed discrete set stable under complex conjugation, and suppose that $\mathsf P$ \revp{does not contain a positive real point}. Let $0\leq\theta<1$, and suppose that
 \[
-\rho_0\in P,
+\rho_0\in \mathsf P,
 \qquad \operatorname{Re}\rho_0>\theta.
 \]
 Put
 \[
 \theta'=\frac{\theta+\operatorname{Re}\rho_0}{2}.
 \]
-For arbitrarily large real $\beta>1$, the points of $P$ nearest to $\beta$ form one conjugate pair $\rho_*,\overline{\rho_*}$, with $\operatorname{Im}\rho_*>0$. Their common distance $D$ satisfies
+For arbitrarily large real $\beta>1$, the points of $\mathsf P$ nearest to $\beta$ form one conjugate pair $\rho_*,\overline{\rho_*}$, with $\operatorname{Im}\rho_*>0$. Their common distance $\mathrm{dist}$ satisfies
 \[
-\beta-1<D<\beta-\theta'.
+\beta-1<\mathrm{dist}<\beta-\theta'.
 \]
-In particular, $D/(\beta-1)$ tends to $1$ as $\beta$ tends to infinity through these choices.
+In particular, $\mathrm{dist}/(\beta-1)$ tends to $1$ as $\beta$ tends to infinity through these choices.
 \end{lemma}
 
 \begin{proof}
@@ -247,9 +247,9 @@ For all sufficiently large real $\beta$,
 &>0.
 \end{aligned}
 \]
-\revp{Some point of $P$ attains the distance from $\beta$ to $P$, because a bounded closed disc contains finitely many points of $P$.} Thus
+\revp{Some point of $\mathsf P$ attains the distance from $\beta$ to $\mathsf P$, because a bounded closed disc contains finitely many points of $\mathsf P$.} Thus
 \[
-D\leq|\beta-\rho_0|<\beta-\theta'.
+\mathrm{dist}\leq|\beta-\rho_0|<\beta-\theta'.
 \]
 \rev{Every nearest point $\rho'$ consequently has $\operatorname{Re}\rho'>\theta'$, since otherwise}
 \[
@@ -259,18 +259,18 @@ D\leq|\beta-\rho_0|<\beta-\theta'.
 \]
 Such a point is nonreal, since $\theta'>0$.
 
-For distinct $\rho',\rho''\in P$, equality of their distances from a real $\beta$ is equivalent to
+For distinct $\rho',\rho''\in \mathsf P$, equality of their distances from a real $\beta$ is equivalent to
 \[
 2\beta(\operatorname{Re}\rho''-\operatorname{Re}\rho')
 =
 |\rho''|^2-|\rho'|^2.
 \]
-If their real parts differ, this equation holds for at most one value of $\beta$. If their real parts agree, equality of their absolute values forces $\rho''=\overline{\rho'}$. Since $P$ is countable, we may exclude a countable set of real centers and arrange that the nearest points form one conjugate pair.
+If their real parts differ, this equation holds for at most one value of $\beta$. If their real parts agree, equality of their absolute values forces $\rho''=\overline{\rho'}$. Since $\mathsf P$ is countable, we may exclude a countable set of real centers and arrange that the nearest points form one conjugate pair.
 
-Every point of $P$ has real part at most $1$, and $1\notin P$. Hence its distance from $\beta>1$ is strictly greater than $\beta-1$. We have proved
+Every point of $\mathsf P$ has real part at most $1$, and $1\notin \mathsf P$. Hence its distance from $\beta>1$ is strictly greater than $\beta-1$. We have proved
 \[
 1<
-\frac{D}{\beta-1}
+\frac{\mathrm{dist}}{\beta-1}
 <
 \frac{\beta-\theta'}{\beta-1},
 \]
@@ -301,7 +301,7 @@ Suppose that $\zeta$ has a zero $\rho_0$ with
 \[
 \operatorname{Re}\rho_0>\theta.
 \]
-By \eqref{eq:pole-residue}, this is a pole of $\widehat G$. Let $P$ be the set of all poles of $\widehat G$, and put
+By \eqref{eq:pole-residue}, this is a pole of $\widehat G$. Let $\mathsf P$ be the set of all poles of $\widehat G$, and put
 \[
 \theta'=\frac{\theta+\operatorname{Re}\rho_0}{2}.
 \]
@@ -312,29 +312,29 @@ By \eqref{eq:pole-residue}, this is a pole of $\widehat G$. Let $P$ be the set o
 \]
 and put
 \[
-c_I=
+c_{\rm tail}=
 \min\left\{
-I(1/J'),\,
-I(J/J'')
+\mathrm{tail}(1/J'),\,
+\mathrm{tail}(J/J'')
 \right\}>0.
 \]
 The positivity follows from $1/J'<1<J/J''$.
 
-The pole set $P$ satisfies the hypotheses of Lemma~\ref{thm:nearest-poles}. We may therefore choose a real $\beta>1$, with nearest poles $\rho_*,\overline{\rho_*}$, such that, on writing
+The pole set $\mathsf P$ satisfies the hypotheses of Lemma~\ref{thm:nearest-poles}. We may therefore choose a real $\beta>1$, with nearest poles $\rho_*,\overline{\rho_*}$, such that, on writing
 \[
 \omega=\beta-1,
 \qquad
-D=|\beta-\rho_*|,
+\mathrm{dist}=|\beta-\rho_*|,
 \]
 we have
 \[
-\omega<D<\beta-\theta',
+\omega<\mathrm{dist}<\beta-\theta',
 \qquad
-\log\frac D\omega<\frac{c_I}2.
+\log\frac{\mathrm{dist}}\omega<\frac{c_{\rm tail}}2.
 \]
 Fix this choice. Then
 \[
-0<\frac{D}{\beta-\theta}<1.
+0<\frac{\mathrm{dist}}{\beta-\theta}<1.
 \]
 All these quantities remain fixed as $Y$ varies.
 
@@ -358,21 +358,21 @@ Let $\mathrm{res}_*\ne 0$ be the residue of $\widehat G$ at $\rho_*$. Subtractin
 -\frac{\mathrm{res}_*}{s-\rho_*}
 -\frac{\overline{\mathrm{res}_*}}{s-\overline{\rho_*}}.
 \]
-\revp{Because the nearest poles are exactly $\rho_*$ and $\overline{\rho_*}$} and $P$ is discrete, there is a radius $D'>D$ such that $\widehat G_{\rm reg}$ is holomorphic on a neighborhood of the closed disc
+\revp{Because the nearest poles are exactly $\rho_*$ and $\overline{\rho_*}$} and $\mathsf P$ is discrete, there is a radius $\mathrm{rad}>\mathrm{dist}$ such that $\widehat G_{\rm reg}$ is holomorphic on a neighborhood of the closed disc
 \[
-|s-\beta|\leq D'.
+|s-\beta|\leq \mathrm{rad}.
 \]
 Cauchy's estimate gives
 \[
 \frac{|\widehat G_{\rm reg}^{(\nu-1)}(\beta)|}{(\nu-1)!}
-\leq c_{\rm reg} D'^{1-\nu},
+\leq c_{\rm reg} \mathrm{rad}^{1-\nu},
 \qquad
-c_{\rm reg}=\max_{|s-\beta|=D'}|\widehat G_{\rm reg}(s)|.
+c_{\rm reg}=\max_{|s-\beta|=\mathrm{rad}}|\widehat G_{\rm reg}(s)|.
 \]
 
 Write
 \[
-\beta-\rho_*=De^{-i\mathrm{ang}},
+\beta-\rho_*=\mathrm{dist}e^{-i\mathrm{ang}},
 \qquad
 \mathrm{res}_*=|\mathrm{res}_*|e^{i\mathrm{ang}_0},
 \]
@@ -380,14 +380,14 @@ where $0<\mathrm{ang}<\pi/2$. Substituting $\widehat G=\widehat G_{\rm reg}+\mat
 \begin{equation}\label{eq:coefficient-poles}
 \mathrm{coef}_{\nu-1}
 =
-2|\mathrm{res}_*|D^{-\nu}\cos(\mathrm{ang}_0+\nu\mathrm{ang})
+2|\mathrm{res}_*|\mathrm{dist}^{-\nu}\cos(\mathrm{ang}_0+\nu\mathrm{ang})
 +\frac{(-1)^{\nu-1}}{(\nu-1)!}\widehat G_{\rm reg}^{(\nu-1)}(\beta).
 \end{equation}
-Since $D<D'$, Cauchy's estimate bounds the last term:
+Since $\mathrm{dist}<\mathrm{rad}$, Cauchy's estimate bounds the last term:
 \[
-D^\nu\frac{|\widehat G_{\rm reg}^{(\nu-1)}(\beta)|}{(\nu-1)!}
+\mathrm{dist}^\nu\frac{|\widehat G_{\rm reg}^{(\nu-1)}(\beta)|}{(\nu-1)!}
 \leq
-c_{\rm reg} D'\left(\frac{D}{D'}\right)^\nu
+c_{\rm reg} \mathrm{rad}\left(\frac{\mathrm{dist}}{\mathrm{rad}}\right)^\nu
 \xrightarrow{\nu\to\infty}0.
 \]
 
@@ -399,7 +399,7 @@ By Lemma~\ref{thm:cosine-blocks}, every block of $\lceil 2\pi/\mathrm{ang}\rceil
 \begin{equation}\label{eq:coefficient-lower-bound}
 \mathrm{coef}_{\nu-1}
 \geq
-\frac{|\mathrm{res}_*|}{2}\,D^{-\nu}.
+\frac{|\mathrm{res}_*|}{2}\,\mathrm{dist}^{-\nu}.
 \end{equation}
 
 \emph{The coefficients from a window.} Let $Y>1$ be one of the values in the hypothesis. Consider integers $\nu$ in the interval
@@ -412,11 +412,11 @@ For these integers,
 \qquad
 \frac{\omega J\log Y}{\nu}\geq\frac{J}{J''}>1.
 \]
-The monotonicity of $I$ gives
+The monotonicity of $\mathrm{tail}$ gives
 \[
-I\!\left(\frac{\omega\log Y}{\nu}\right)\geq I(1/J')\geq c_I,
+\mathrm{tail}\!\left(\frac{\omega\log Y}{\nu}\right)\geq \mathrm{tail}(1/J')\geq c_{\rm tail},
 \qquad
-I\!\left(\frac{\omega J\log Y}{\nu}\right)\geq I(J/J'')\geq c_I.
+\mathrm{tail}\!\left(\frac{\omega J\log Y}{\nu}\right)\geq \mathrm{tail}(J/J'')\geq c_{\rm tail}.
 \]
 Applying Lemma~\ref{thm:exponential-tails} at the two ends of the window,
 \begin{equation}\label{eq:tail-estimate}
@@ -426,11 +426,11 @@ Applying Lemma~\ref{thm:exponential-tails} at the two ends of the window,
 \int_{J\log Y}^\infty
 e^{-\omega u}\frac{u^{\nu-1}}{(\nu-1)!}\,du\\
 &\hspace{4em}\leq
-2\omega^{-\nu}e^{-c_I\nu}
+2\omega^{-\nu}e^{-c_{\rm tail}\nu}
 =
-2D^{-\nu}\exp\!\left(\nu\log\frac D\omega-c_I\nu\right)
+2\mathrm{dist}^{-\nu}\exp\!\left(\nu\log\frac{\mathrm{dist}}\omega-c_{\rm tail}\nu\right)
 \leq
-2D^{-\nu}e^{-c_I\nu/2}.
+2\mathrm{dist}^{-\nu}e^{-c_{\rm tail}\nu/2}.
 \end{aligned}
 \end{equation}
 On these outer intervals, \eqref{eq:linear-growth} gives
@@ -457,14 +457,14 @@ e^{-(\beta-\theta)u}
 &=
 c_\theta(\beta-\theta)^{-\nu}
 =
-c_\theta\left(\frac{D}{\beta-\theta}\right)^{\nu}D^{-\nu}.
+c_\theta\left(\frac{\mathrm{dist}}{\beta-\theta}\right)^{\nu}\mathrm{dist}^{-\nu}.
 \end{aligned}
 \]
 Together with \eqref{eq:tail-estimate}, this proves the upper bound
 \begin{equation}\label{eq:coefficient-upper-bound}
 \mathrm{coef}_{\nu-1}
 \leq
-D^{-\nu}\left(2c_{\rm lin}e^{-c_I\nu/2}+c_\theta\left(\frac{D}{\beta-\theta}\right)^{\nu}\right)
+\mathrm{dist}^{-\nu}\left(2c_{\rm lin}e^{-c_{\rm tail}\nu/2}+c_\theta\left(\frac{\mathrm{dist}}{\beta-\theta}\right)^{\nu}\right)
 \qquad(J'\omega\log Y\leq\nu\leq J''\omega\log Y).
 \end{equation}
 
@@ -476,9 +476,9 @@ For every sufficiently large admissible $Y$, it therefore contains $\lceil 2\pi/
 \[
 \frac{|\mathrm{res}_*|}{2}
 \leq
-2c_{\rm lin}e^{-c_I\nu/2}+c_\theta\left(\frac{D}{\beta-\theta}\right)^{\nu}.
+2c_{\rm lin}e^{-c_{\rm tail}\nu/2}+c_\theta\left(\frac{\mathrm{dist}}{\beta-\theta}\right)^{\nu}.
 \]
-The bound $\nu\geq J'\omega\log Y$ makes $\nu$ arbitrarily large. Since $c_I>0$ and $0<D/(\beta-\theta)<1$, the right side tends to zero as $\nu\to\infty$, contradicting $\mathrm{res}_*\ne 0$.
+The bound $\nu\geq J'\omega\log Y$ makes $\nu$ arbitrarily large. Since $c_{\rm tail}>0$ and $0<\mathrm{dist}/(\beta-\theta)<1$, the right side tends to zero as $\nu\to\infty$, contradicting $\mathrm{res}_*\ne 0$.
 \end{proof}
 
 In contrapositive form, Theorem~\ref{thm:window-criterion} says that a zero with real part greater than $\theta$ \revp{forces the following behavior. For} every fixed $J>1$ and $c_\theta>0$, every sufficiently large window $[Y,Y^J]$ contains a point $x$ with
@@ -492,7 +492,7 @@ This is the obstruction that the arithmetic estimate must exclude.
 The arithmetic argument will allow a small loss in the exponent. The relevant requirement is that the coefficient of that loss remain fixed as the exponent approaches $1/2$.
 
 \begin{corollary}\label{thm:rh-criterion}
-\revp{Fix $c_0>0$.} Suppose that, for every sufficiently small $\varepsilon>0$, there are constants
+\revp{Fix $c_{\rm crit}>0$.} Suppose that, for every sufficiently small $\varepsilon>0$, there are constants
 \[
 J(\varepsilon)>1,
 \qquad
@@ -502,7 +502,7 @@ such that, for arbitrarily large $Y$,
 \begin{equation}\label{eq:rh-window-bound}
 G(x)
 \leq
-c_\varepsilon x^{1/2+c_0\varepsilon}
+c_\varepsilon x^{1/2+c_{\rm crit}\varepsilon}
 \qquad
 (Y\leq x\leq Y^{J(\varepsilon)}).
 \end{equation}
@@ -516,13 +516,13 @@ Suppose that $\zeta$ has a zero $\rho$ with
 \]
 Choose $\varepsilon>0$ small enough that the hypothesis applies and
 \[
-\frac12+c_0\varepsilon
+\frac12+c_{\rm crit}\varepsilon
 <
 \min\{\operatorname{Re}\rho,1\}.
 \]
 Theorem~\ref{thm:window-criterion}, with
 \[
-\theta=\frac12+c_0\varepsilon,
+\theta=\frac12+c_{\rm crit}\varepsilon,
 \qquad
  J=J(\varepsilon),
 \qquad
@@ -539,13 +539,13 @@ The functional equation~\cite[Eqs.~(25.4.3)--(25.4.4)]{dlmf-zeta}
 sends every nontrivial zero $\rho$ to the nontrivial zero $1-\rho$, whose real part is $1-\operatorname{Re}\rho$. \revp{Hence every nontrivial zero has real part at least $1/2$, and all nontrivial zeros lie on that line.}
 \end{proof}
 
-For each fixed $\varepsilon$, the constants in \eqref{eq:rh-window-bound} must work throughout an unbounded family of windows. The constants, the starting threshold, and the windows themselves may depend on $\varepsilon$. \revp{We fix the coefficient $c_0$ before choosing $\varepsilon$.}
+For each fixed $\varepsilon$, the constants in \eqref{eq:rh-window-bound} must work throughout an unbounded family of windows. The constants, the starting threshold, and the windows themselves may depend on $\varepsilon$. \revp{We fix the coefficient $c_{\rm crit}$ before choosing $\varepsilon$.}
 
 It therefore suffices to construct, for every sufficiently small $\varepsilon>0$, arbitrarily large windows $[Y,Y^{3/2}]$ on which
 \[
-G(x)\le c_\varepsilon x^{1/2+c_0\varepsilon}
+G(x)\le c_\varepsilon x^{1/2+c_{\rm crit}\varepsilon}
 \]
-with one fixed $c_0$. Sections J3--J6 reduce this estimate to a bound for the excess attached to an arithmetic chain.
+with one fixed $c_{\rm crit}$. Sections J3--J6 reduce this estimate to a bound for the excess attached to an arithmetic chain.
 
 \rev{\begin{remark}[Source trace]\label{rem:source-trace}
 The released formal source \citep{alpoge-archive} contains a window comparison which, at the character of conductor one, bounds the function $G$ of \eqref{eq:prime-sum}. If one accepts the arithmetic and geometric theorems that the source proves before that comparison, the source statements give, for every $\varepsilon>0$ and every $Y'>1$, a number $Y\ge Y'$ with
@@ -553,5 +553,5 @@ The released formal source \citep{alpoge-archive} contains a window comparison w
 G(x)\le x^{1/2+\varepsilon}
 \qquad(Y\le x\le Y^{3/2}).
 \]
-This is the hypothesis of Corollary~\ref{thm:rh-criterion} with $c_0=1$, $J(\varepsilon)=3/2$ and $c_\varepsilon=1$. The bound is a reading of the source declarations at the cited revision. \revp{The source does not contain it as a separate formal corollary, and this manuscript does not prove it.}
+This is the hypothesis of Corollary~\ref{thm:rh-criterion} with $c_{\rm crit}=1$, $J(\varepsilon)=3/2$ and $c_\varepsilon=1$. The bound is a reading of the source declarations at the cited revision. \revp{The source does not contain it as a separate formal corollary, and this manuscript does not prove it.}
 \end{remark}}

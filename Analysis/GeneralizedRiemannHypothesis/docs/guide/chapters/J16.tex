@@ -67,12 +67,12 @@ $\kappa^\circ_l(\tau)=b_1(\tau)+l\,\mathrm{gap}$ be the row parameters of
 \S\ref{sec:heights}, with the nodes $\kappa_j(\tau)$ of \eqref{eq:chain-nodes}
 and their gap $\mathrm{gap}$.
 \begin{enumerate}[label=\textup{(\roman*)},nosep]
-\item For $1\le i\le k_{j-1}$ put $\tilde u_i(\tau)=u_i(\tau)$ when $i\le k$,
-and $\tilde u_i(\tau)=-\kappa_{l+1}(\tau)+\tfrac12(\mathrm{inc}+2-2i')$ when
+\item For $1\le i\le k_{j-1}$ put $\widetilde{\mathrm{wd}}_i(\tau)=\mathrm{wd}_i(\tau)$ when $i\le k$,
+and $\widetilde{\mathrm{wd}}_i(\tau)=-\kappa_{l+1}(\tau)+\tfrac12(\mathrm{inc}+2-2i')$ when
 $i=k+l(\mathrm{inc}+1)+i'$ with $0\le l\le j-2$ and $1\le i'\le \mathrm{inc}+1$. The row
 degrees are
 \[
- \mathrm{rdeg}_{j\tau}(i)=\tilde u_i(\tau)+\kappa_j(\tau)-\tfrac12\bigl(k_{j-1}+k_j+1-2i\bigr),
+ \mathrm{rdeg}_{j\tau}(i)=\widetilde{\mathrm{wd}}_i(\tau)+\kappa_j(\tau)-\tfrac12\bigl(k_{j-1}+k_j+1-2i\bigr),
 \]
 and $\mathcal N_{uj}(\tau)=\sum_i\mathrm{rdeg}_{j\tau}(i)$,
 $\mathcal N_{uj}=\sum_\tau\mathcal N_{uj}(\tau)$.
@@ -244,7 +244,7 @@ $\tfrac12(\mathrm{inc}+2-2i')$ sum to zero over $1\le i'\le \mathrm{inc}+1$, and
 $\sum_{i=1}^{k_{j-1}}\tfrac12(k_{j-1}+k_j+1-2i)=\tfrac12k_{j-1}k_j$.
 With $k_{j-1}=k+(j-1)(\mathrm{inc}+1)$ and $\kappa_j(\tau)-\kappa_l(\tau)=(j-l)\,\mathrm{gap}$,
 \begin{equation}\label{eq:finite-row}
- \mathcal N_{uj}(\tau)=\sum_{i\le k}u_i(\tau)+k\kappa_j(\tau)+\mathcal N^\circ_j,\qquad
+ \mathcal N_{uj}(\tau)=\sum_{i\le k}\mathrm{wd}_i(\tau)+k\kappa_j(\tau)+\mathcal N^\circ_j,\qquad
  \mathcal N^\circ_j=\tfrac12(\mathrm{inc}+1)\,\mathrm{gap}\,j(j-1)-\tfrac12k_{j-1}k_j .
 \end{equation}
 
@@ -268,9 +268,9 @@ is a function of $j,k,m,\mathrm{inc},\mathrm{gap}$. Both $|\mathcal N^\circ_j|$ 
 $|\mathcal D^\circ_j|$ are at most a fixed power $x^{c_\circ}$.
 
 \emph{The degree identity.} At a top,
-$\sum_{i\le k}u_i(\tau)=a_t-b_t+\sum_{i=2}^{k-1}u_i(\tau)$ with the
+$\sum_{i\le k}\mathrm{wd}_i(\tau)=a_t-b_t+\sum_{i=2}^{k-1}\mathrm{wd}_i(\tau)$ with the
 middle terms in $(0,4k\Delta)$. At every other place
-$|\sum_{i\le k}u_i(\tau)|\le(k+2)4k\Delta$. Summing \eqref{eq:finite-row}
+$|\sum_{i\le k}\mathrm{wd}_i(\tau)|\le(k+2)4k\Delta$. Summing \eqref{eq:finite-row}
 over $\tau$ and subtracting the Fock degree,
 \[
  \Bigl|\mathcal N_{uj}-\mathcal D_j-A
@@ -283,11 +283,11 @@ $\sum_tb_t\le2nb'$. Since $b'=xb/Z$, it follows that
 $|\mathcal N_{uj}-\mathcal D_j-A|\le2nb=fb$.
 
 \emph{The ramified exponent.} Let $h\in T$ and $\tau=(0,0,h)$. Since
-$\mathrm{rdeg}_{j\tau}(1)-\mathrm{rdeg}_{j\tau}(2)=u_1(\tau)-u_2(\tau)-1$,
+$\mathrm{rdeg}_{j\tau}(1)-\mathrm{rdeg}_{j\tau}(2)=\mathrm{wd}_1(\tau)-u_2(\tau)-1$,
 \eqref{eq:finite-row} gives
 \[
  \mathcal N_{uj}(\tau)-(\mathrm{rdeg}_{j\tau}(1)-\mathrm{rdeg}_{j\tau}(2))
-  =2u_2(\tau)+1+\sum_{i=3}^{k-1}u_i(\tau)-b_h-\tfrac{k-1}2
+  =2u_2(\tau)+1+\sum_{i=3}^{k-1}\mathrm{wd}_i(\tau)-b_h-\tfrac{k-1}2
    +k\kappa_j(\tau)+\mathcal N^\circ_j ,
 \]
 in which $a_h$ has cancelled. Its absolute value is at most

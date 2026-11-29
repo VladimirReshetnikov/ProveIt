@@ -110,13 +110,13 @@ Now $\lambda^+(k_+)=-\lambda(1)$ and the odd normalization is $i\kappa_j(\tau_s)
 For a normalized source partition $\lambda^-$ of either parity put
 $\Pi_{\lambda^-}(\mathsf X)=\prod_l\operatorname{det}_{[(\lambda^-)'(l)]}(\mathsf X)$,
 where $l$ runs over its columns and $(\lambda^-)'(l)$ is the height of the
-$l$-th column. Let $\mathcal S_{\lambda^-}$ be the span of the
+$l$-th column. Let $\mathrm{Span}_{\lambda^-}$ be the span of the
 coefficients in $\mathsf Z$ of $\Pi_{\lambda^-}(\mathsf Z\mathsf X)$ for one matrix
 $\mathsf Z$ of indeterminates.
 
 \begin{lemma}\label{lem:true-common-frame}
 At either parity the corrected shared-frame bounds give the transfer
-bound on $\mathcal S_{\lambda^-}$.
+bound on $\mathrm{Span}_{\lambda^-}$.
 \end{lemma}
 
 \begin{proof}
@@ -217,20 +217,20 @@ Remove $p^{\mathrm{lexp}_v(\operatorname{len}(L)-\operatorname{len}(L'))}$ from 
 \citep[Definition~11.9]{adriazola-grh}, and write $\mathrm{sc}_j(L,L')$ for
 the remaining frame scalar multiplying the character-normalized theta series.
 
-\rev{Let $\mathbb A^1_{E,\mathrm{fin}}$ be the group of finite ideles $y$ of $E$ with
-$y\bar y=1$, let $\widehat{\mathcal O}^1_E\subseteq\mathbb A^1_{E,\mathrm{fin}}$ be the
+\rev{Let $\mathbb A^1_{E,\mathrm{fin}}$ be the group of finite ideles $\mathbf a$ of $E$ with
+$\mathbf a\bar{\mathbf a}=1$, let $\widehat{\mathcal O}^1_E\subseteq\mathbb A^1_{E,\mathrm{fin}}$ be the
 subgroup of ideles that are
 units at every finite place, and put
-$E^1=\{z\in E^\times:z\bar z=1\}$. The frame scalar of
+$E^1=\{\mathbf b\in E^\times:\mathbf b\bar{\mathbf b}=1\}$. The frame scalar of
 \citep[Definition~11.23]{adriazola-grh} at lift $j$ uses a step
 character, a continuous homomorphism
 $\psi_j\colon\mathbb A^1_{E,\mathrm{fin}}\to\overline{\mathbb Q}^\times$ trivial on
 $\widehat{\mathcal O}^1_E$ with
 \begin{equation}\label{eq:true-step}
- \psi_j(z)=\prod_{\tau\in\Phi}\tau(z)^{\kappa_j(\tau)+c_\psi}
-       \qquad(z\in E^1)
+ \psi_j(\mathbf b)=\prod_{\tau\in\Phi}\tau(\mathbf b)^{\kappa_j(\tau)+c_\psi}
+       \qquad(\mathbf b\in E^1)
 \end{equation}
-for an integer $c_\psi$. Let $\varpi_{\mathfrak P}\in\mathbb A^1_{E,\mathrm{fin}}$ have
+for an integer $c_\psi$. Let $\mathbf a_{\mathfrak P}\in\mathbb A^1_{E,\mathrm{fin}}$ have
 components $p$ at
 $\mathfrak P$, $p^{-1}$ at $\bar{\mathfrak P}$ and $1$ elsewhere, let $\chi$
 be the function
@@ -243,10 +243,10 @@ For every integer $c_\psi$ there is a step character $\psi_j$ with
 be a prime unramified in $E$ and prime to the level, let $v$ be a
 place of $E^+$ above $p$ that splits in $E$ as $\mathfrak P\bar{\mathfrak P}$, and put
 \[
- \epsilon_-=p^{-\mathrm{lexp}_v}\psi_j(\varpi_{\mathfrak P})
-        \chi((\varpi_{\mathfrak P}))^{(j-1)(\mathrm{inc}+1)/2},\qquad
- \epsilon_+=p^{\mathrm{lexp}_v}\psi_j(\varpi_{\mathfrak P})^{-1}
-        \chi((\varpi_{\mathfrak P}))^{-j(\mathrm{inc}+1)/2}
+ \epsilon_-=p^{-\mathrm{lexp}_v}\psi_j(\mathbf a_{\mathfrak P})
+        \chi((\mathbf a_{\mathfrak P}))^{(j-1)(\mathrm{inc}+1)/2},\qquad
+ \epsilon_+=p^{\mathrm{lexp}_v}\psi_j(\mathbf a_{\mathfrak P})^{-1}
+        \chi((\mathbf a_{\mathfrak P}))^{-j(\mathrm{inc}+1)/2}
 \]
 in the fixed coefficient embedding. Then $\epsilon_-,\epsilon_+\in\mathcal O_w^\times$,
 and for every word $u$ and all lattice pairs $(L,L')$ and
@@ -264,8 +264,8 @@ Kronecker's theorem. The roots of unity $\zeta$ of $E$ are $\pm1$,
 Lemma~\ref{lem:chain-nodes} gives
 $\prod_\tau\tau(\zeta)^{\kappa_j(\tau)}=1$ for them, and
 $\prod_\tau(\pm1)^{c_\psi}=1$ because $f$ is even. The formula
-$\psi^\circ(zy)=\prod_\tau\tau(z)^{\kappa_j(\tau)+c_\psi}$ for $z\in E^1$ and
-$y\in\widehat{\mathcal O}^1_E$ therefore defines a homomorphism $\psi^\circ$
+$\psi^\circ(\mathbf b\mathbf a)=\prod_\tau\tau(\mathbf b)^{\kappa_j(\tau)+c_\psi}$ for $\mathbf b\in E^1$ and
+$\mathbf a\in\widehat{\mathcal O}^1_E$ therefore defines a homomorphism $\psi^\circ$
 on $E^1\widehat{\mathcal O}^1_E$.
 
 The subgroup $E^1\widehat{\mathcal O}^1_E$ has finite index in
@@ -275,13 +275,13 @@ $\mathfrak a\bar{\mathfrak a}=\mathcal O_E$. Taking ideals identifies
 $\mathbb A^1_{E,\mathrm{fin}}/\widehat{\mathcal O}^1_E$ with a subgroup of
 $\operatorname{Id}^1_E$, and
 $E^1\widehat{\mathcal O}^1_E/\widehat{\mathcal O}^1_E$ with
-$\operatorname{Pr}^1_E=\{(z):z\in E^1\}$. The principal ideals in
+$\operatorname{Pr}^1_E=\{(\mathbf b):\mathbf b\in E^1\}$. The principal ideals in
 $\operatorname{Id}^1_E$ have finite
 index in $\operatorname{Id}^1_E$, bounded by the class number. If
-$(z')\in\operatorname{Id}^1_E$,
-then $z'\bar z'$ is a totally positive unit of $E^+$, and
-$(z')\in\operatorname{Pr}^1_E$ exactly when $z'\bar z'$ is the norm of a
-unit of $E$. The class of $z'\bar z'$ modulo norms of units
+$(\mathbf b')\in\operatorname{Id}^1_E$,
+then $\mathbf b'\bar{\mathbf b}'$ is a totally positive unit of $E^+$, and
+$(\mathbf b')\in\operatorname{Pr}^1_E$ exactly when $\mathbf b'\bar{\mathbf b}'$ is the norm of a
+unit of $E$. The class of $\mathbf b'\bar{\mathbf b}'$ modulo norms of units
 does not change with the generator, and the totally positive units
 modulo norms of units embed in
 $\mathcal O_{E^+}^\times/\mathrm N_{E/E^+}(\mathcal O_E^\times)$, a quotient of
@@ -290,9 +290,9 @@ Dirichlet's unit theorem. Hence
 $\operatorname{Id}^1_E/\operatorname{Pr}^1_E$ is finite.
 
 Since $\mathbb C^\times$ is divisible, $\psi^\circ$ extends to a
-homomorphism $\psi_j$ on $\mathbb A^1_{E,\mathrm{fin}}$. With $l$ the index of
+homomorphism $\psi_j$ on $\mathbb A^1_{E,\mathrm{fin}}$. With $\mathrm{ind}^1_E$ the index of
 $E^1\widehat{\mathcal O}^1_E$, the
-value $\psi_j(y)^l=\psi^\circ(y^l)$ is algebraic, so $\psi_j$ has
+value $\psi_j(\mathbf a)^{\mathrm{ind}^1_E}=\psi^\circ(\mathbf a^{\mathrm{ind}^1_E})$ is algebraic, so $\psi_j$ has
 algebraic values. Its kernel contains the open subgroup
 $\widehat{\mathcal O}^1_E$, so
 $\psi_j$ is continuous.
@@ -304,8 +304,8 @@ satisfies the unit condition of
 \eqref{eq:true-step} is its condition at infinity. The orbit has as
 many even as odd positions, so $c_\psi$ cancels in
 \citep[Lemma~11.25]{adriazola-grh}, which gives
-$v_p(\psi_j(\varpi_{\mathfrak P}))=\mathrm{lexp}_v$. The number
-$\chi((\varpi_{\mathfrak P}))$ is a
+$v_p(\psi_j(\mathbf a_{\mathfrak P}))=\mathrm{lexp}_v$. The number
+$\chi((\mathbf a_{\mathfrak P}))$ is a
 unit by \citep[Lemma~11.30]{adriazola-grh}. Hence $\epsilon_-$ and $\epsilon_+$ are
 units. At a prime not dividing the level, the level data away from $v$ stay
 fixed under the edges, and the lattice indicator at $v$ is unramified

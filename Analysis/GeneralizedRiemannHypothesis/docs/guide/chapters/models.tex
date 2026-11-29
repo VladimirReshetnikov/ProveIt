@@ -21,15 +21,15 @@ For example $2641^2\equiv7921$ and $2641^3\equiv1\pmod{18480}$, while $21121^{46
 
 \subsection{A path on which composition saves a square root}
 
-Fix a prime $p$ and choose functions $\mathrm{wt}_j:\mathbb F_p\to\mathbb C$ of absolute value at most one, for $1\le j\le l$ with $l\ge2$. Give a point $z=(z_1,\ldots,z_l)$ of $\mathbb F_p^l$ the weight $\prod_j\mathrm{wt}_j(z_j)$. Let $\mathrm{cnt}_\theta$ be the weighted count of solutions to $z_1z_2+\cdots+z_{l-1}z_l=0$, and for a frequency $\omega\in\mathbb F_p$ put
+Fix a prime $p$ and choose functions $\mathrm{wt}_j:\mathbb F_p\to\mathbb C$ of absolute value at most one, for $1\le j\le l$ with $l\ge2$. Give a point $z=(z_1,\ldots,z_l)$ of $\mathbb F_p^l$ the weight $\prod_j\mathrm{wt}_j(z_j)$. Let $\mathrm{cnt}_\theta$ be the weighted count of solutions to $z_1z_2+\cdots+z_{l-1}z_l=0$, and for a frequency $\mathrm{fq}\in\mathbb F_p$ put
 \[
- \mathcal S_\omega=\sum_z\,\prod_{j=1}^{l}\mathrm{wt}_j(z_j)\,\exp\!\left(\frac{2\pi i\,\omega}{p}\sum_{j=1}^{l-1}z_jz_{j+1}\right).
+ \mathrm{esum}_{\mathrm{fq}}=\sum_z\,\prod_{j=1}^{l}\mathrm{wt}_j(z_j)\,\exp\!\left(\frac{2\pi i\,\mathrm{fq}}{p}\sum_{j=1}^{l-1}z_jz_{j+1}\right).
 \]
-Summing over $\omega$ detects the equation and gives $p\,\mathrm{cnt}_\theta=\prod_j(\sum_u\mathrm{wt}_j(u))+\sum_{\omega\ne0}\mathcal S_\omega$. To estimate an individual $\mathcal S_\omega$ for $\omega\ne0$, keep the middle variables of the path as matrix indices. The Fourier matrix $\mathfrak F_\omega(u,v)=p^{-1/2}\exp(2\pi i\,\omega uv/p)$ is unitary, since two different rows have scalar product zero. With $\operatorname{diag}(\mathrm{wt}_j)$ the diagonal matrix of the values of $\mathrm{wt}_j$, ordinary matrix multiplication yields
+Summing over $\mathrm{fq}$ detects the equation and gives $p\,\mathrm{cnt}_\theta=\prod_j(\sum_u\mathrm{wt}_j(u))+\sum_{\mathrm{fq}\ne0}\mathrm{esum}_{\mathrm{fq}}$. To estimate an individual $\mathrm{esum}_{\mathrm{fq}}$ for $\mathrm{fq}\ne0$, keep the middle variables of the path as matrix indices. The Fourier matrix $\mathfrak F_{\mathrm{fq}}(u,u')=p^{-1/2}\exp(2\pi i\,\mathrm{fq}uu'/p)$ is unitary, since two different rows have scalar product zero. With $\operatorname{diag}(\mathrm{wt}_j)$ the diagonal matrix of the values of $\mathrm{wt}_j$, ordinary matrix multiplication yields
 \[
- \mathcal S_\omega=p^{(l-1)/2}\,\mathrm{wt}_1^{\mathsf T}\,\mathfrak F_\omega\operatorname{diag}(\mathrm{wt}_2)\,\mathfrak F_\omega\cdots\operatorname{diag}(\mathrm{wt}_{l-1})\,\mathfrak F_\omega\,\mathrm{wt}_l .
+ \mathrm{esum}_{\mathrm{fq}}=p^{(l-1)/2}\,\mathrm{wt}_1^{\mathsf T}\,\mathfrak F_{\mathrm{fq}}\operatorname{diag}(\mathrm{wt}_2)\,\mathfrak F_{\mathrm{fq}}\cdots\operatorname{diag}(\mathrm{wt}_{l-1})\,\mathfrak F_{\mathrm{fq}}\,\mathrm{wt}_l .
 \]
-Each diagonal matrix is a contraction and the norm of either end vector is at most $\sqrt p$. Thus $|\mathcal S_\omega|\le p^{(l+1)/2}$, while taking absolute values in the defining sum would give $p^l$. For $l=3$ and $\mathrm{wt}_j=1$, the equation is $z_2(z_1+z_3)=0$, so $\mathrm{cnt}_\theta=2p^2-p$. Summing over $z_1$ in $\mathcal S_\omega$ forces $z_2=0$, and $\mathcal S_\omega=p^2$ at each $\omega\ne0$. Both computations give the same count. The bound in this example is an equality.
+Each diagonal matrix is a contraction and the norm of either end vector is at most $\sqrt p$. Thus $|\mathrm{esum}_{\mathrm{fq}}|\le p^{(l+1)/2}$, while taking absolute values in the defining sum would give $p^l$. For $l=3$ and $\mathrm{wt}_j=1$, the equation is $z_2(z_1+z_3)=0$, so $\mathrm{cnt}_\theta=2p^2-p$. Summing over $z_1$ in $\mathrm{esum}_{\mathrm{fq}}$ forces $z_2=0$, and $\mathrm{esum}_{\mathrm{fq}}=p^2$ at each $\mathrm{fq}\ne0$. Both computations give the same count. The bound in this example is an equality.
 
 The number-field proof also composes maps and reads the result in two orders. Each edge now has a nontrivial norm and a possible denominator. The extra information supplied by the global determinant is a lower bound with a definite sign. Unitarity in the finite example alone would give no such inequality for a signed prime remainder.
 
@@ -65,23 +65,23 @@ Then $c_\rho>0$ and $\limsup_{x\to\infty} x^{1-\alpha}R_Q(x)\ge c_\rho$.
 
 Indeed, any finite eventual upper bound $\mathrm{const}_\ast$ for $e^{(1-\alpha)v}R_Q(e^v)$ gives a nonnegative function $\mathrm{const}_\ast-e^{(1-\alpha)v}R_Q(e^v)$ for $v\ge X$ with some $X$. If no such bound exists the assertion follows at once. For large $\operatorname{Re}s$, the Laplace integral
 \[
- I(s)=\int_X^\infty \bigl(\mathrm{const}_\ast-e^{(1-\alpha)v}R_Q(e^v)\bigr)e^{-(s-\alpha)v}\,dv
+ \mathrm{Lap}(s)=\int_X^\infty \bigl(\mathrm{const}_\ast-e^{(1-\alpha)v}R_Q(e^v)\bigr)e^{-(s-\alpha)v}\,dv
  = \frac{\mathrm{const}_\ast e^{-(s-\alpha)X}}{s-\alpha}-\widehat R_{d,Q}(s)
  +\int_0^X R_Q(e^v)e^{(1-s)v}\,dv
 \]
-gives a continuation of $I$. If its abscissa of absolute convergence were a real number $s>\alpha$, the residue at $s$ would be $-\mathrm{res}_d(s)\le0$. Positivity forces this residue to be nonnegative by approach from the right along the real axis. Its vanishing would make the singularity removable, since poles are at most simple. Landau's theorem excludes removability at a finite abscissa. Thus the integral converges absolutely throughout $\operatorname{Re}s>\alpha$. For every real $s>\alpha$ we can compare the oscillating and nonoscillating integrals there:
+gives a continuation of $\mathrm{Lap}$. If its abscissa of absolute convergence were a real number $s>\alpha$, the residue at $s$ would be $-\mathrm{res}_d(s)\le0$. Positivity forces this residue to be nonnegative by approach from the right along the real axis. Its vanishing would make the singularity removable, since poles are at most simple. Landau's theorem excludes removability at a finite abscissa. Thus the integral converges absolutely throughout $\operatorname{Re}s>\alpha$. For every real $s>\alpha$ we can compare the oscillating and nonoscillating integrals there:
 \[
- |(s-\alpha)\,I(s+i\operatorname{Im}\rho)|\le(s-\alpha)\,I(s).
+ |(s-\alpha)\,\mathrm{Lap}(s+i\operatorname{Im}\rho)|\le(s-\alpha)\,\mathrm{Lap}(s).
 \]
 As $s\downarrow\alpha$ the right side tends to $\mathrm{const}_\ast-\mathrm{res}_d(\alpha)$. For $\operatorname{Im}\rho\ne0$ the left side tends to $|\mathrm{res}_d(\rho)|$. For $\operatorname{Im}\rho=0$, positivity already gives $\mathrm{const}_\ast\ge \mathrm{res}_d(\alpha)$. Every finite eventual bound therefore satisfies $\mathrm{const}_\ast\ge c_\rho$.
 
-To see the sign in the underlying prime count, put $P(y)=\sum_{n\le y}\Lambda_{d,Q}(n)-y/\varphi(Q)$. Partial summation gives $R_Q(x)=\int_1^xP(y)y^{-2}\,dy-c_Q$. Since $R_Q(x)\to0$, by the prime number theorem for progressions, the constant is $c_Q=\int_1^\infty P(y)y^{-2}\,dy$, and
+To see the sign in the underlying prime count, put $\mathrm{err}(y)=\sum_{n\le y}\Lambda_{d,Q}(n)-y/\varphi(Q)$. Partial summation gives $R_Q(x)=\int_1^x\mathrm{err}(y)y^{-2}\,dy-c_Q$. Since $R_Q(x)\to0$, by the prime number theorem for progressions, the constant is $c_Q=\int_1^\infty \mathrm{err}(y)y^{-2}\,dy$, and
 \[
- R_Q(x)=-\int_x^\infty P(y)y^{-2}\,dy.
+ R_Q(x)=-\int_x^\infty \mathrm{err}(y)y^{-2}\,dy.
 \]
-If $P(y)\ge c_P y^\alpha$ eventually, then $x^{1-\alpha}R_Q(x)\le-c_P/(1-\alpha)$ for all large $x$. Hence $\liminf P(y)/y^\alpha\le-(1-\alpha)c_\rho$. Split primes contribute zero. For inert primes the first proper power of nonzero weight is a cube, so the total higher-power contribution is $O(y^{1/3}\log y)$ by Chebyshev's bound. All powers of the ramified prime together cost $O(\log y)$. On writing $\vartheta^-_{Q,d}(y)=\sum_{p\le y,\,p\equiv1\, (Q),\,(p/d)=-1}\log p$, with the sum over primes, we obtain
+If $\mathrm{err}(y)\ge c_{\rm err} y^\alpha$ eventually, then $x^{1-\alpha}R_Q(x)\le-c_{\rm err}/(1-\alpha)$ for all large $x$. Hence $\liminf \mathrm{err}(y)/y^\alpha\le-(1-\alpha)c_\rho$. Split primes contribute zero. For inert primes the first proper power of nonzero weight is a cube, so the total higher-power contribution is $O(y^{1/3}\log y)$ by Chebyshev's bound. All powers of the ramified prime together cost $O(\log y)$. On writing $\mathrm{Cheb}^-_{Q,d}(y)=\sum_{p\le y,\,p\equiv1\, (Q),\,(p/d)=-1}\log p$, with the sum over primes, we obtain
 \[
- \liminf_{y\to\infty}\frac{2\vartheta^-_{Q,d}(y)-y/\varphi(Q)}{y^\alpha}
+ \liminf_{y\to\infty}\frac{2\mathrm{Cheb}^-_{Q,d}(y)-y/\varphi(Q)}{y^\alpha}
  \le -(1-\alpha)c_\rho .
 \]
 Thus the same hypothetical zero would predict an upward excursion of a smoothed count and a downward excursion of the ordinary inert-prime sum. Their observation scales can differ. The formal theorem uses the qualitative Landau contradiction. The calculation of the excursion constant is an additional deduction, taken from Section 19 of the earlier guide.

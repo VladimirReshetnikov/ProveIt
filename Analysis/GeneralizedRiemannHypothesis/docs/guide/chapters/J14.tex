@@ -20,29 +20,29 @@ unitary group
 and $\chi_{\mathbf N}$ is an $\mathbf H_0(\mathbb A)$-invariant unitary character of
 $\mathbf N(\mathbb A)$ trivial on $\mathbf N(E^+)$. Use compatible Haar
 and quotient
-measures, the measure on $\mathbf S(\mathbb A)$ being $d\nu\,dh$ for
-$\nu\in\mathbf N(\mathbb A)$ and
+measures, the measure on $\mathbf S(\mathbb A)$ being $d\mathsf n\,dh$ for
+$\mathsf n\in\mathbf N(\mathbb A)$ and
 $h\in\mathbf H_0(\mathbb A)$. The quotients $[\mathbf N]$ and
 $[\mathbf H_0]$ are compact
 \citep[Lemma~14.4]{adriazola-grh}.
 
-Fix a compact open level $\mathcal U$ with unitary character $\chi$ and a
-finite adelic representative $\mathbf t_u$. A column $X$ assigns to a vector
-$z$ in its archimedean coefficient space a function $X(z)$ on
-$[\mathbf H_0]$, linearly, with $|X(z)(h)|\le c_X\|z\|$.
-Take a left $\mathbf S(E^+)$-invariant seed function $\mathrm{seed}_{u,X}$, right
-$(\mathcal U,\chi)$-equivariant, supported at finite places on
+Fix a compact open level $\mathcal U$ with unitary character $\chi_{\mathcal U}$ and a
+finite adelic representative $\mathbf t_u$. A column $\mathsf C$ assigns to a vector
+$\mathbf z$ in its archimedean coefficient space a function $\mathsf C(\mathbf z)$ on
+$[\mathbf H_0]$, linearly, with $|\mathsf C(\mathbf z)(h)|\le c_{\mathsf C}\|\mathbf z\|$.
+Take a left $\mathbf S(E^+)$-invariant seed function $\mathrm{seed}_{u,\mathsf C}$, right
+$(\mathcal U,\chi_{\mathcal U})$-equivariant, supported at finite places on
 $\mathbf S(\mathbb A_f)\mathbf t_u\mathcal U$, with
 \[
- \mathrm{seed}_{u,X}\bigl(\nu h(g_\infty,\mathbf t_u)\bigr)
-      =\chi_{\mathbf N}(\nu)\,X(\mathrm{seed}^\infty_u(g_\infty))(h),\qquad
+ \mathrm{seed}_{u,\mathsf C}\bigl(\mathsf n h(g_\infty,\mathbf t_u)\bigr)
+      =\chi_{\mathbf N}(\mathsf n)\,\mathsf C(\mathrm{seed}^\infty_u(g_\infty))(h),\qquad
  \int_{\mathbf S_\infty\backslash\mathbf G_\infty}
       \|\mathrm{seed}^\infty_u(g_\infty)\|\,dg_\infty<\infty .
 \]
 \revp{We take the seed and the norm in the integral with the equivariance of \citep[\S14.2.1]{adriazola-grh}.} Put
 \[
- \mathcal P_uX(g)=\sum_{\gamma\in\mathbf S(E^+)\backslash\mathbf G(E^+)}
-                         \mathrm{seed}_{u,X}(\gamma g),\qquad
+ \mathcal P_u\mathsf C(g)=\sum_{\gamma\in\mathbf S(E^+)\backslash\mathbf G(E^+)}
+                         \mathrm{seed}_{u,\mathsf C}(\gamma g),\qquad
  c_u=\operatorname{vol}\bigl(\mathbf S(\mathbb A_f)\backslash
                 \mathbf S(\mathbb A_f)\mathbf t_u\mathcal U\bigr).
 \]
@@ -52,14 +52,14 @@ $0<c_u<\infty$.
 \begin{lemma}\label{lem:bessel-unfold}
 The series converges absolutely almost everywhere and is integrable on
 $[\mathbf G]$.
-For a bounded row $\theta$ on $[\mathbf G]$ of right type
-$(\mathcal U,\chi)$,
+For a bounded row $\mathrm{row}$ on $[\mathbf G]$ of right type
+$(\mathcal U,\chi_{\mathcal U})$,
 \begin{equation}\label{eq:bessel-unfold}
- \int_{[\mathbf G]}\overline{\theta}\,\mathcal P_u X
+ \int_{[\mathbf G]}\overline{\mathrm{row}}\,\mathcal P_u \mathsf C
  =c_u\int_{\mathbf S_\infty\backslash\mathbf G_\infty}
      \int_{[\mathbf H_0]}\int_{[\mathbf N]}
-     \overline{\theta(\nu h(g_\infty,\mathbf t_u))}
-     \,\chi_{\mathbf N}(\nu)\,X(\mathrm{seed}^\infty_u(g_\infty))(h)\,d\nu\,dh\,dg_\infty .
+     \overline{\mathrm{row}(\mathsf n h(g_\infty,\mathbf t_u))}
+     \,\chi_{\mathbf N}(\mathsf n)\,\mathsf C(\mathrm{seed}^\infty_u(g_\infty))(h)\,d\mathsf n\,dh\,dg_\infty .
 \end{equation}
 \end{lemma}
 
@@ -67,14 +67,14 @@ $(\mathcal U,\chi)$,
 Unfold the sum of absolute values over a fundamental domain for
 $\mathbf G(E^+)$. Its integral equals
 $\int_{\mathbf S(E^+)\backslash\mathbf G(\mathbb A)}
-|\mathrm{seed}_{u,X}|$. Integrate first over $[\mathbf S]$, then over
+|\mathrm{seed}_{u,\mathsf C}|$. Integrate first over $[\mathbf S]$, then over
 $\mathbf S(\mathbb A)\backslash\mathbf G(\mathbb A)$. The finite orbit
 contributes
 $c_u$, and the integral is at most
-$c_u\operatorname{vol}[\mathbf N]\operatorname{vol}[\mathbf H_0]\,c_X
+$c_u\operatorname{vol}[\mathbf N]\operatorname{vol}[\mathbf H_0]\,c_{\mathsf C}
 \int\|\mathrm{seed}^\infty_u(g_\infty)\|\,dg_\infty$.
 Multiplication by a bounded row preserves integrability. The two right
-characters in $\overline{\theta}\,\mathrm{seed}_{u,X}$ cancel, so unfolding this
+characters in $\overline{\mathrm{row}}\,\mathrm{seed}_{u,\mathsf C}$ cancel, so unfolding this
 product gives \eqref{eq:bessel-unfold}.
 \end{proof}
 
@@ -99,7 +99,7 @@ include the translations and normalizations of the theta chain.
 For each $u$, every linear relation among the values
 $(\mathsf B_{u,\sigma}\phi)(y)$ transfers by the theta seesaw identity to the same
 relation among the inner Bessel periods in \eqref{eq:bessel-unfold},
-with $X=\iota_u\phi$ and $\theta=\mathrm{row}_y$, for almost every $g_\infty$.
+with $\mathsf C=\iota_u\phi$ and $\mathrm{row}=\mathrm{row}_y$, for almost every $g_\infty$.
 \end{hypothesis}
 
 Choose coordinates $\widetilde{\mathrm{fr}}_u:\mathbb C^{d_u}\to(\mathfrak N_u)_\sigma$ for which
@@ -145,15 +145,15 @@ through} \eqref{eq:bessel-filtered-rows}, which also holds for $\upsilon_u=0$.
 
 Put $\mathfrak K_{uu'}=(c_uc_{u'})^{-1/2}\mathcal P_u^*\mathcal P_{u'}$
 and $n_{\mathcal W}=\sum_u n_u$.
-Let $d^\ast>0$ be the product of the archimedean formal degree, the
+Let $\mathrm{FD}^\ast>0$ be the product of the archimedean formal degree, the
 volume of $[\mathbf G]$ and the value at the identity of the level idempotent.
 The full column estimates used below are
 \begin{align}
  \sum_u\|\mathfrak K_{uu}-\mathrm{id}_{n_u}\|_{\rm HS}^2
     &\le e_{\rm diag}^2n_{\mathcal W},\label{eq:bessel-diag}\\
  \sum_{u\ne u'}\|\mathfrak K_{uu'}\|_{\rm HS}^2
-    &\le (1+e_{\rm mix})n_{\mathcal W}^2/d^\ast,\qquad
-       d'_C\le(1+e_{\rm dim})d^\ast .\label{eq:bessel-mixed}
+    &\le (1+e_{\rm mix})n_{\mathcal W}^2/\mathrm{FD}^\ast,\qquad
+       d'_C\le(1+e_{\rm dim})\mathrm{FD}^\ast .\label{eq:bessel-mixed}
 \end{align}
 The mixed sum counts ordered pairs. Take $e_{\rm diag},e_{\rm mix},e_{\rm dim}\ge0$.
 
@@ -163,7 +163,7 @@ $e_{\rm Gr}=e_{\rm diag}^2n_{\mathcal W}/d_{\mathcal W}\le1/4$. Then \eqref{eq:p
 \begin{equation}\label{eq:bessel-eta}
  1+e_{\rm mom}=\frac{1+e_{\rm dim}}{(1-\sqrt{e_{\rm Gr}})^2}
  \left(\frac{(1+e_{\rm mix})n_{\mathcal W}^2}{d_{\mathcal W}^2}
-          +\frac{d^\ast(1+\sqrt{e_{\rm Gr}})^2}{d_{\mathcal W}}\right).
+          +\frac{\mathrm{FD}^\ast(1+\sqrt{e_{\rm Gr}})^2}{d_{\mathcal W}}\right).
 \end{equation}
 \end{lemma}
 
@@ -187,14 +187,14 @@ $\mathfrak K_{uu}=\mathrm{id}_{n_u}+\mathfrak K^{(1)}_{uu}+\mathfrak K^{(2)}_{uu
 where $\mathfrak K^{(2)}_{uu}$ is the degenerate contribution, and that for
 $\mathrm{Orb}_0>0$, $e_{\rm dgn}\ge0$ and $c_{\rm col}\ge1$ one has
 \[
- \|\mathfrak K^{(1)}_{uu}\|_{\rm HS}^2\le\mathrm{Orb}_0 n_u^2/d^\ast,\qquad
+ \|\mathfrak K^{(1)}_{uu}\|_{\rm HS}^2\le\mathrm{Orb}_0 n_u^2/\mathrm{FD}^\ast,\qquad
  \|\mathfrak K^{(2)}_{uu}\|_{\rm HS}^2\le e_{\rm dgn} n_u,\qquad
- n_u\,\mathrm{Orb}_0^2\le c_{\rm col} d^\ast .
+ n_u\,\mathrm{Orb}_0^2\le c_{\rm col} \mathrm{FD}^\ast .
 \]
 Then \eqref{eq:bessel-diag} holds with
 $e_{\rm diag}=\sqrt{c_{\rm col}/\mathrm{Orb}_0}+\sqrt{e_{\rm dgn}}$ by the triangle inequality.
 For $u\ne u'$, the pair bound
-$\|\mathfrak K_{uu'}\|_{\rm HS}^2\le(1+e_{\rm mix})n_un_{u'}/d^\ast$ gives the mixed sum
+$\|\mathfrak K_{uu'}\|_{\rm HS}^2\le(1+e_{\rm mix})n_un_{u'}/\mathrm{FD}^\ast$ gives the mixed sum
 in \eqref{eq:bessel-mixed} by summation. On the theta family these
 estimates require control of the main, loop, nongeneric and degenerate
 orbital terms in the Gram expansion
@@ -208,16 +208,16 @@ $c_{\rm cut}>0$, their row and column multiplicities and the
 cutoff $\mu_{\rm cut}$ of \S\ref{sec:period-slopes} satisfy
 \[
  d_C\ge d'_C/2,\qquad \mu_{\rm cut}\le bx^{c_{\rm cut}},\qquad
- d^\ast/n_{\mathcal W}\le x^{-c_{\rm cut}},\qquad
+ \mathrm{FD}^\ast/n_{\mathcal W}\le x^{-c_{\rm cut}},\qquad
  e_{\rm diag}+e_{\rm mix}+e_{\rm dim}+1-d_{\mathcal W}/n_{\mathcal W}=o(x^{-c_{\rm cut}})
 \]
 as $x$ increases, uniformly over the required mesh points.
 \end{hypothesis}
 
 Two counts suffice for the column conditions. If
-$n_u\ge d^\ast/(c_{\rm col}\,\mathrm{Orb}_0^2)$ for every word and
+$n_u\ge \mathrm{FD}^\ast/(c_{\rm col}\,\mathrm{Orb}_0^2)$ for every word and
 $|\mathcal W|\ge c_{\rm col}\,\mathrm{Orb}_0^2x^{c_{\rm cut}}$, summation gives
-$d^\ast/n_{\mathcal W}\le x^{-c_{\rm cut}}$.
+$\mathrm{FD}^\ast/n_{\mathcal W}\le x^{-c_{\rm cut}}$.
 If $q_u\ge b$ and $d_u\ge(1-2f/q_u)n_u$, then
 $1-d_{\mathcal W}/n_{\mathcal W}\le2f/b=o(x^{-c_{\rm cut}})$ since $f=2n$ grows polynomially in $x$
 \citep[Lemmas~13.12 and~13.19]{adriazola-grh}.
@@ -232,7 +232,7 @@ large mesh points.
 \begin{proof}
 We have $\sqrt{e_{\rm Gr}}=o(x^{-c_{\rm cut}})$ and
 $d_{\mathcal W}/n_{\mathcal W}=1-o(x^{-c_{\rm cut}})$. Expanding
-\eqref{eq:bessel-eta} gives $e_{\rm mom}\le d^\ast/n_{\mathcal W}+o(x^{-c_{\rm cut}})$ uniformly.
+\eqref{eq:bessel-eta} gives $e_{\rm mom}\le \mathrm{FD}^\ast/n_{\mathcal W}+o(x^{-c_{\rm cut}})$ uniformly.
 Hence $(e_{\rm mom}+4\sqrt{e_{\rm Gr}})\mu_{\rm cut}\le6b$ for large $x$. Use
 \eqref{eq:bessel-filtered-rows} on the subspaces in the proof of
 Theorem~\ref{thm:period-mean}. Since $1-\mathrm{codim}_C=d_C/d'_C\ge1/2$,
