@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 from urllib.parse import quote
 
-COMMIT = "2e2be247561b157e0c6fe9d2ac061a444865c54b"
+COMMIT = "7f0d549035024e20b7b87690f46ed9ac0880bfe3"
 BASE = ("https://github.com/VladimirReshetnikov/ProveIt/blob/" + COMMIT +
         "/Analysis/GeneralizedRiemannHypothesis/Lean/grh/")
 FIELDS = ("topic", "mathematical_role", "declaration_as_written", "path_from_grh",

@@ -12,9 +12,9 @@ The universal half-plane theorem is the arithmetic output. Apply it to a zero of
 \begin{tabularx}{.97\linewidth}{@{}p{.21\linewidth}X@{}}
 \toprule
 Result & What is carried into the comparison\\ \midrule
-A. Short forms & A spanning supply of integral source forms with short normalized images after the untwisted lift, and a separate bound on the index of finite families of images.\\
+A. Short forms & A spanning supply of integral source forms whose images are short after the untwisted lift, once the prime powers dividing them are credited, and a separate bound on the index of finite families of images.\\
 B. Enough forms & A small set of translates whose images of the ramified source together cover at least a fraction $1-(2x_1^2b+1)^{-1}$ of the target dimension.\\
-C. Long forms & For any independent family that large, its log squared covolume plus twice its denominator allowance is bounded below in terms of \(H\).\\ \bottomrule
+C. Long forms & For any independent family that large, its log squared covolume plus twice its denominator allowance is bounded below in terms of \(H\) and of the same credited prime powers.\\ \bottomrule
 \end{tabularx}
 \end{center}
 The factor of two in C can already be read off from \(U^*U\). A change of basis multiplies a Gram determinant by the product of a determinant and its conjugate. The near-full dimension in B matters twice. It lets us compare an upper bound on actual columns to a lower bound on volume, and it limits how many auxiliary forms C must add to obtain a square determinant.
@@ -57,3 +57,33 @@ An elliptic period in the construction will recover exactly this constant. The r
 \end{equation}
 Only an upper bound appears here. A negative discrepancy can make an arithmetic vector longer and does not lead to a determinant contradiction. The analytic conclusion in Section~\ref{sec:landau} shows why this is the correct direction for excluding zeros.
 \sources{\src{src/New/Reduction/Zeros/PrimeError.lean}{Weights, regularization and Dirichlet series}, \src{src/New/Reduction/OneSidedBound.lean}{eventual real-variable estimate}.}
+
+\subsection{Notation on the Dirichlet route}\label{sec:notation}
+The symbols below keep their meaning in all sections with ordinary numbers. Each is introduced again where it is first used; the table is for reference.
+{\small
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}p{.19\linewidth}p{.77\linewidth}@{}}
+\toprule
+Symbol & Meaning\\ \midrule
+\endhead
+\(Q,\ d\) & The modulus, a multiple of \(18480\), and a prime \(d\equiv Q/2-1\pmod Q\); \(K=\mathbb Q(\sqrt{-d})\) and \(\chi_d=(\cdot/d)\).\\
+\(\lambda_{d,q},\ R_q,\ c_q\) & The prime weights in the class \(1\bmod q\), the centered remainder and its constant, for \(q=1\) or \(Q\) (Section~\ref{sec:observable}).\\
+\(x,\ \eta\) & The large integer at which \(R_Q\) is bounded, and a fixed small exponent, \(0<\eta<1/100\).\\
+\(m,\ r,\ k,\ t\) & The number of lifts, \(\sqrt x\le m\le2\sqrt x\); the rank \(r\) of the target space \(Y_0\); the rank \(k=r+1-m\) of the source space \(X_0\); and \(t=5r\).\\
+\(E,\ \Phi,\ f\) & The CM field \(K(\zeta_{q_1})\), its \(f\) infinite places, identified with \((\mathbb Z/q_1)^\times\).\\
+\(\Phi_a,\ \Phi_b\) & The places in the class \(1\bmod Q\), and the marked places, a subset of the class \(-1\); \(N_a=|\Phi_a|\), \(N_b=|\Phi_b|\), \(c=N_a/N_b\).\\
+\(W,\ x_1\) & The parameter of the distant cutoff, \(x^{\eta/12}\le W\le x^{\eta/6}\), and \(x_1=\lfloor e^W\rfloor\).\\
+\(b,\ a,\ \kappa\) & The weight \(b\), with \(W^6\le\log b\le W^6+1\); the long order \(a=xb\); the weight \(\kappa(\tau)\) of a place, \(b\) on \(\Phi_b\) and \(a/x_1\) elsewhere.\\
+\(M,\ N,\ \Omega\) & The level \(M=p_0p_1\), the level prime \(N\) in the window \eqref{eq:Nlevel}, and the period of Section~\ref{sec:setup}.\\
+\(S,\ S_{\rm ram}\) & The source forms on \(X_0\) and the ramified source; \(h=\dim S\), \(h'=\dim S_{\rm ram}\).\\
+\(V,\ d_T\) & The target, the good forms on \(Y_0\), and its dimension.\\
+\(G,\ e_0,\ \mathcal P_s\) & The finite group at the level primes, its good central projector, and the translate by \(s\in G\) of the map from \(S_{\rm ram}\) to \(V\).\\
+\(\Theta_\xi\) & The chain of \(m\) theta lifts of target forms for the twist \(\xi\); \(\Theta_1\) is the untwisted chain.\\
+\(s_{\rm fin},\ s_\infty\) & The prime sum \eqref{eq:bridge-finsum} for the divisibility of a derivative, and the archimedean size of a derivative of given order.\\
+\(g_p,\ e_p,\ \gamma_p\) & The divisibility requested at the prime \(p\), the error allowed in it, and the integer \(\lfloor g_p-e_p\rfloor\) (Section~\ref{sec:bridge-short}).\\
+\(\mathcal E,\ L\) & The units of loss \(fa(\log b)^3\) and \(fa(\log b)^4\).\\
+\(\mathcal G\) & The number \(\sum_pg_p\log p-\mathcal E-b\), a lower bound for \(\sum_p\gamma_p\log p\).\\
+\(H,\ \mathcal R\) & The main amount, the cost of the \(mk\) ordinary directions, and the total remainder \eqref{eq:bridge-remainder}.\\
+\(K\) (in Sections~\ref{sec:bridge-enough-section}--\ref{sec:bridge-closure}) & The number \(2x_1^2b+1\); a family may miss the fraction \(1/K\) of the target.\\
+\bottomrule
+\end{longtable}}

@@ -51,9 +51,9 @@ def check_rank_budget():
         for d in (K-1,K,K+1,2*K,5*K+3):
             n = d - d//K
             assert (d-n)*(2*x1*x1*b*b+b) <= b*d
-            assert 16*d <= 17*n
-            assert Q(16*d,n) <= 17
-    assert 12+3+1 == 16 and 17*2**5 == 544
+            assert 10*d <= 11*n
+            assert Q(10*d,n) <= 11
+    assert 6+3+1 == 10 and 11*2**4 == 176
 
 def check_congruence_depth():
     # Deep congruence of distinct eigencharacters; exact at two test primes.

@@ -1,6 +1,5 @@
 \section{From the prime remainder to all Dirichlet zeros}
 \label{sec:all-characters}
-\providecommand{\dirref}[3]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1.lean\#L#2}{#3}}
 
 Fix a positive modulus $q$ and a character $\chi$ modulo $q$. The arithmetic estimate is available for moduli divisible by $18480$. To use it, put
 \[
@@ -46,7 +45,7 @@ To see why this works, expand $\sum_{v\le T^2}|\theta_{a_v}(u)|^2$. For a pair $
 \]
 The argument uses only $|\psi(n)|\le1$ and therefore also applies with the additional coefficient $\mu(n)$. Cauchy--Schwarz over $v$ and integration in $u$ give $\sum_{v\le T^2}J(a_v,T)\ll_\delta T^{2+\delta}$, with $J$ defined by the same pair of integrals for a coefficient sequence. The number of exceptional primes with $Md\le T^2$ is consequently $O(T^{2-\delta})$.
 
-For an imprimitive character, passage to the inducing character removes finitely many Euler factors, each nonzero on $\operatorname{Re}s>0$. Take $T^2=QX$, so $Md\le T^2$ for every $d\le X$ under consideration, and sum over the finitely many characters modulo $Q$. The number of exceptional primes up to $X$ for which \emph{some} twist has \emph{some} zero in the box is $O_{Q,\beta,H}(X^{1-\delta/2})$. The bound counts a conductor once, however many zeros it produces. By partial summation those primes contribute a finite sum of $(\log d)/d$. The sum over the entire invertible progression diverges. This supplies a prime $d$ clearing the box, and in fact the same comparison permits arbitrarily large choices. Only one is used. The source gives the \dirref{Lib/Analytic/QuadraticTwist}{206}{three-lines bound}, the \dirref{Lib/Analytic/QuadraticTwist}{536}{theta mean square} and the \dirref{Lib/Analytic/QuadraticTwist}{796}{simultaneous selection}.
+For an imprimitive character, passage to the inducing character removes finitely many Euler factors, each nonzero on $\operatorname{Re}s>0$. Take $T^2=QX$, so $Md\le T^2$ for every $d\le X$ under consideration, and sum over the finitely many characters modulo $Q$. The number of exceptional primes up to $X$ for which \emph{some} twist has \emph{some} zero in the box is $O_{Q,\beta,H}(X^{1-\delta/2})$. The bound counts a conductor once, however many zeros it produces. By partial summation those primes contribute a finite sum of $(\log d)/d$. The sum over the entire invertible progression diverges. This supplies a prime $d$ clearing the box, and in fact the same comparison permits arbitrarily large choices. Only one is used. The source gives the \srcline{Lib/Analytic/QuadraticTwist}{206}{three-lines bound}, the \srcline{Lib/Analytic/QuadraticTwist}{536}{theta mean square} and the \srcline{Lib/Analytic/QuadraticTwist}{765}{simultaneous selection}.
 
 \subsection{The sign argument and the original character}\label{sec:landau}
 
@@ -64,7 +63,7 @@ We now return to the original $\chi\bmod q$. Inflate to $\chi_Q\bmod Q$. At $s\n
  L(s,\chi_Q)=L(s,\chi)
  \prod_{\substack{p\mid Q\\p\nmid q}}(1-\chi(p)p^{-s}).
 \]
-Nonvanishing of the left side forces nonvanishing of $L(s,\chi)$. Classical nonvanishing handles $\operatorname{Re}s\ge1$, allowing the pole of the principal character at $s=1$ as the sole exception in the half-plane statement. We have therefore proved the half-plane conclusion at every positive modulus, uniformly in the sense of a universal quantifier over characters. The proof requires no common effective threshold for all of them. The \dirref{New/Reduction/Zeros/Criterion}{37}{one-sided criterion} and its \dirref{New/Reduction/OneSidedBound}{239}{application at the enlarged modulus} give the half-plane theorem.
+Nonvanishing of the left side forces nonvanishing of $L(s,\chi)$. Classical nonvanishing handles $\operatorname{Re}s\ge1$, allowing the pole of the principal character at $s=1$ as the sole exception in the half-plane statement. We have therefore proved the half-plane conclusion at every positive modulus, uniformly in the sense of a universal quantifier over characters. The proof requires no common effective threshold for all of them. The \srcline{New/Reduction/Zeros/Criterion}{37}{one-sided criterion} and its \srcline{New/Reduction/OneSidedBound}{230}{application at the enlarged modulus} give the half-plane theorem.
 
 \subsection{Reflection, imprimitive factors, and the zeta specialization}
 
@@ -78,4 +77,4 @@ The open strip in the all-character conclusion is essential even in a small exam
 
 For zeta the public statement is stronger in form. Take any zero $s$ other than $-2,-4,\ldots$, with $s\ne1$. Since $\zeta(0)=-1/2$, we also have $s\ne0$. It follows that $\pi^{-s/2}\Gamma(s/2)$ is finite and nonzero there. The completed zeta function vanishes at $s$ and by symmetry at $1-s$. Multiplication at the reflected point by the entire reciprocal of the gamma factor gives $\zeta(1-s)=0$. Both $s$ and $1-s$ avoid $1$. As zeta is the $L$-function at modulus $1$, the two half-plane inequalities above apply again, without having to assume in advance that the original zero lay inside the strip.
 
-The source treats the \dirref{Lib/Analytic/ZeroSymmetry}{61}{passage through the primitive character}, then the \dirref{New/Main}{29}{two reflections} and the \dirref{Main}{4}{public theorem statements}.
+The source treats the \srcline{Lib/Analytic/ZeroSymmetry}{61}{passage through the primitive character}, then the \srcline{New/Main}{29}{two reflections} and the \srcline{Main}{4}{public theorem statements}.

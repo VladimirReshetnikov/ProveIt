@@ -4,30 +4,31 @@ Open **riemann.pdf** for the complete merged exposition. It follows the public D
 
 ## Rebuild the PDF
 
-The main file is **riemann.tex**. Keep it next to **chapters/**, **references.bib**, and **riemann.bbl**. In this directory, with a standard TeX Live distribution including pdfLaTeX, mathpazo, Latin Modern, PGF/TikZ, natbib, and latexmk, run
+The main file is **riemann.tex**. Keep it next to **chapters/** and **references.bib**. In this directory, with a TeX Live or MiKTeX distribution including pdfLaTeX, BibTeX, mathpazo, Latin Modern, PGF/TikZ, natbib, and latexmk, run
 
     latexmk -pdf -interaction=nonstopmode -halt-on-error riemann.tex
 
-The generated bibliography is included. Two or three runs of pdfLaTeX can therefore rebuild the PDF without BibTeX. After editing the bibliography use pdfLaTeX, BibTeX, pdfLaTeX, pdfLaTeX, or use latexmk.
+latexmk runs BibTeX and repeats pdfLaTeX as often as needed. Without latexmk use pdfLaTeX, BibTeX, pdfLaTeX, pdfLaTeX. The build writes its auxiliary files, among them **riemann.bbl**, next to the source; they are not kept in the repository.
 
 ## Consult the sources and reproduce the checks
 
-- **notes/source-map.tsv** indexes 245 Lean declaration locations in 98 files from the ProveIt snapshot. Each entry gives its role, declaration name, file, line, Git blob hash, and immutable link.
-- **notes/upstream-comparison.tsv** lists all 803 Lean paths under **src/** in the ProveIt snapshot and the independently checked upstream readable edition at **72fead102f663d5c7a407964a13dc0cf9d977207**. Git blob IDs match for 722 files and differ for 81. The statement and conclusion files (**Statements.lean** and **Main.lean**), toolchain, dependency manifest and challenge file match exactly.
+- **notes/source-map.tsv** indexes 243 Lean declaration locations in 99 files from the ProveIt snapshot. Each entry gives its role, declaration name, file, line, Git blob hash, and immutable link.
+- **notes/upstream-comparison.tsv** lists all 805 Lean paths under **src/** in the ProveIt snapshot, each with the Git blob ID of the same path in the independently checked upstream readable edition at **72fead102f663d5c7a407964a13dc0cf9d977207**. The blob IDs match for 527 files and differ for 272; six files have no upstream counterpart, and four upstream files are no longer present. The statement and conclusion files (**Statements.lean** and **Main.lean**), toolchain, dependency manifest and challenge file match exactly.
 - **notes/reconstruction-map.tsv** gives 186 labeled statements, equations, sections, and other LaTeX anchors across all 18 chapters of the JustRH source. **notes/zeta-concordance.txt** gives a chapter-by-chapter mathematical comparison and the source's own qualifications.
 - **notes/check_examples.py** checks the residue fibre, finite Fourier path, elliptic derivatives, rank-one projection, and exceptional-prime exponent. **notes/check_comparison.py** checks the prime-sum centering coefficients, an admissible prime progression, the numerical rank budget and a congruence-depth example. These scripts need only Python 3.9 or later.
 - **notes/check_sources.py** and **notes/check_reconstruction.py** check declaration and LaTeX anchors against unaltered source files in the two repositories. Each can be run from any directory.
+- **notes/repin.py** moves the guide to a later ProveIt revision. It relocates the rows of the declaration index and the line anchors in the chapters, recomputes the comparison table, and replaces the revision in the files that quote it. It does not edit prose: passages describing declarations that have changed still have to be revised by hand.
 
     python3 notes/check_examples.py
     python3 notes/check_comparison.py
     python3 notes/check_sources.py /path/to/ProveIt/Analysis/GeneralizedRiemannHypothesis/Lean/grh
     python3 notes/check_reconstruction.py /path/to/RH-Alpoge-Reconstruction/JustRH
 
-The expected commits are ProveIt **2e2be247561b157e0c6fe9d2ac061a444865c54b** and RH-Alpoge-Reconstruction **c062bca17a28940ea2d203b3c629f784158457ed**. To obtain only the relevant subdirectories:
+The expected commits are ProveIt **7f0d549035024e20b7b87690f46ed9ac0880bfe3** and RH-Alpoge-Reconstruction **c062bca17a28940ea2d203b3c629f784158457ed**. To obtain only the relevant subdirectories:
 
     git clone --filter=blob:none --sparse https://github.com/VladimirReshetnikov/ProveIt.git
     git -C ProveIt sparse-checkout set Analysis/GeneralizedRiemannHypothesis/Lean/grh Analysis/GeneralizedRiemannHypothesis/docs/guide
-    git -C ProveIt checkout --detach 2e2be247561b157e0c6fe9d2ac061a444865c54b
+    git -C ProveIt checkout --detach 7f0d549035024e20b7b87690f46ed9ac0880bfe3
 
     git clone --filter=blob:none --sparse https://github.com/jimjamzola/RH-Alpoge-Reconstruction.git
     git -C RH-Alpoge-Reconstruction sparse-checkout set JustRH
@@ -41,4 +42,4 @@ The underlying mathematical proof is by Levent Alpöge with Claude. The readable
 
 This edition adapts the guide’s explanations of the setup, upper bound, moments, transform, and worked examples. It interleaves the mathematical chapters J2–J18 of Adriazola’s manuscript, revises the framing of the open inputs, clarifies the spacing exponent, and adds a source-based account of the current determinant and zero arguments. The centering identity, matched error calculation, admissible-prime example, and comparison of hypotheses explain the relation between the accounts. Adriazola’s material is licensed under Creative Commons Attribution 4.0. Notices for the ProveIt, Ye Yu, and readable Lean sources, the CC BY 4.0 license and Adriazola’s acknowledgments are included in **attribution/**.
 
-[ProveIt guide](https://github.com/VladimirReshetnikov/ProveIt/tree/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/docs/guide) · [Readable Lean](https://github.com/VladimirReshetnikov/ProveIt/tree/2e2be247561b157e0c6fe9d2ac061a444865c54b/Analysis/GeneralizedRiemannHypothesis/Lean/grh) · [JustRH](https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/c062bca17a28940ea2d203b3c629f784158457ed/JustRH) · [Independent upstream verification record](https://math.mit.edu/~drew/shortgrh/).
+[ProveIt guide](https://github.com/VladimirReshetnikov/ProveIt/tree/7f0d549035024e20b7b87690f46ed9ac0880bfe3/Analysis/GeneralizedRiemannHypothesis/docs/guide) · [Readable Lean](https://github.com/VladimirReshetnikov/ProveIt/tree/7f0d549035024e20b7b87690f46ed9ac0880bfe3/Analysis/GeneralizedRiemannHypothesis/Lean/grh) · [JustRH](https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/c062bca17a28940ea2d203b3c629f784158457ed/JustRH) · [Independent upstream verification record](https://math.mit.edu/~drew/shortgrh/).
