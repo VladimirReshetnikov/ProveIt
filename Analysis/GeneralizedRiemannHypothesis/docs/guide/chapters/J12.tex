@@ -107,7 +107,8 @@ the family uses a chain gain. At $p\in\mathcal P$ choose the orbit
 set $B$ of \S\ref{sec:chain-divisibility} for each word $u$ and
 coefficient place $w\mid p$. Write $G_{uw}$ for its exponent $G_B$ and
 $g_p=\min_{u,w\mid p}G_{uw}$. Let $\tau_p\ge0$ be the common integer
-depth used in the source lattice below. Set $g_p=\tau_p=0$ off
+depth used in the source lattice below. It is indexed by the prime
+$p$ and is not one of the embeddings $\tau_s$. Set $g_p=\tau_p=0$ off
 $\mathcal P$ and define
 \begin{equation}\label{eq:loss-net-gain}
              \Gamma=2\sum_p(g_p-\tau_p)\log p .
@@ -137,7 +138,9 @@ chosen lattices.
 Fix $p\in\mathcal P$, $u$ and $w\mid p$. Let $\mathcal O_w$ be the
 coefficient valuation ring, $\pi_w$ a uniformizer and $e_w$ its
 ramification index. Write $M=M_{u,w}\subseteq I_0$ for the base
-lattice and suppose the $y_v$ preserve $M$. For $v\in B$ take
+lattice and suppose the $y_v$ preserve $M$. This lattice $M$ is not
+the modulus $M=2^{e+2-s}$ in the proof of
+Proposition~\ref{prop:loss-short}. For $v\in B$ take
 integers $s_v\ge S_v$ with the thresholds $S_v$ of
 \S\ref{sec:chain-divisibility}. Set $s_*=\max_{v\in B}s_v$, zero
 for $B=\varnothing$, and put
@@ -177,6 +180,9 @@ Under Hypothesis~\ref{hyp:loss-hecke-layers},
 \]
 If $\sigma=m\sum_v\kappa_v\le1/2$, then $J_{uw}\le2s_*\sigma$.
 \end{proposition}
+
+In this proposition and its proof $\sigma$ is the real number just
+defined, not the Frobenius element $\sigma_p$ of the first subsection.
 
 \begin{proof}
 Filter $M/P$ by $Q_k=(P+p^{\tau_p+ks_*}M)/P$ for $0\le k\le |B|$.
