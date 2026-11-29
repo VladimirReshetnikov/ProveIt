@@ -1,0 +1,59 @@
+\section{A secondary refactor: prefix heads and height moments}
+\label{sec:height}
+
+This is included as a reusable calculation, not as the requested major
+shortening. Its isolated net source saving may be zero or negative. The
+inverse-cubic height moment itself is already prior work and is already
+available in the source.
+
+In \src{New/Spanning/MainTerm/GlobalSieve.lean}{\code{GlobalSieve.lean}},
+encode a head $(t_0,\ldots,t_{i-1})$ by its prefix products
+\[
+                       \delta_j=t_0t_1\cdots t_j.
+\]
+This encoding is injective: successive quotients recover the $t_j$.
+The source already proves injectivity and the relevant weight
+factorization. Write $f$ for the number of complex places, $p=n^6$,
+$U=b^{60n^2}$ and $R=U^2=b^{120n^2}$. The factored nonnegative weights
+$W_j(\delta)$ have the following bounds on their support, using the
+existing integrality, scale and product-formula estimates:
+\[
+ W_j(\delta)\le R^{pf},\qquad
+ 1\le H(\delta)\le R^{2f}.
+\]
+Here $H$ is the source height \code{mulHeight_1}. Consequently
+\[
+                  W_j(\delta)\le R^{(p+6)f}H(\delta)^{-3}.
+\]
+The bound is automatic off the support. The existing
+\src{New/Spanning/MainTerm/Frequencies.lean}
+{\code{sum_height_inv_cube_le}} bounds a finite scalar height sum by
+$96^f$. Enlarge the injective image of the heads to the Cartesian product
+of its coordinate projections. Nonnegativity permits this enlargement;
+no independence of the actual head coordinates is assumed. Factoring the
+larger sum gives
+\begin{equation}\label{eq:prefix-moment}
+ \sum_{\text{heads}}\mathrm{globalWeight}
+                     \le\left(96^f R^{(p+6)f}\right)^i.
+\end{equation}
+
+The archive's \code{PrefixHeightMoments.lean} checks the general finite-sum
+inequality, conversion of a bound on $W H^3$ into an inverse-cube
+majorant, and the uniform-coordinate specialization. The arithmetic and
+adelic specialization is not compiled.
+
+For $96\le b$, $i\le n$ and $n\ge3$, \eqref{eq:prefix-moment} is at most
+\[
+ b^{fi(120n^8+720n^2+1)}\le b^{121n^9f},
+\]
+so it satisfies the existing $b^{130n^9f}$ interface. This is
+\emph{not} a genuine improvement in the numerical estimate: the current
+maximum-times-count argument already yields the stronger finer exponent
+$fi(120n^8+240n^2+2)$, which also fits the constant $121$.
+The possible benefit is the reusable product-of-moments interface.
+
+The historical \code{grh-fourier-frames} proposal already derives the
+scalar inverse-cubic height moment, even with a $54^f$ constant, and uses
+it for an earlier frequency sum. Only its additional application to the
+late prefix-head sum is new relative to the inspected corpus. No new
+shortening of \code{Frequencies.lean} is claimed.

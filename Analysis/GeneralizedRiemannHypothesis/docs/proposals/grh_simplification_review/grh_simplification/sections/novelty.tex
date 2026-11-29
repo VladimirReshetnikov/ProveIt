@@ -1,0 +1,108 @@
+\section{Comparison with existing proposals}
+\label{sec:novelty}
+
+The exclusion rule used here is stronger than checking the current
+directory names. A proposal does not become new because its directory was
+deleted, renamed, or its implementation is incomplete. All recorded prior
+mechanisms were treated as likely to be implemented, as requested.
+
+\subsection{Closest overlaps and the precise additional step}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.27\linewidth}YY@{}}
+\toprule
+Prior mechanism & Already supplied & Additional step proposed here\\
+\midrule
+Finite elliptic theta samples & Recover a Gauss norm/integrality from
+values on a Weierstrass cubic by a norm polynomial and residue root count
+& Schur reconstruction of an invariant higher-dimensional theta norm;
+finite valuation Gauss basis and attained-radius free balls.\\
+Full-matrix intertwiner / row-Morita Fitting arguments & Matrix units,
+cyclic intertwiner modules, determinant-length bounds & No new claim for
+matrix units. The consumer is theta norm determination and reduction,
+not Selmer relations.\\
+Maximal-minor arguments & Existing determinant proof of
+\code{New.exists_auerbach}; historical DVR extremal minors & Finite
+valuation interface without topology, composed with the Schur norm
+identity.\\
+Scalar height moments & Existing inverse-cubic height sum and early
+frequency-sum application & A second application to late prefix products;
+no new moment theorem or numerical gain.\\
+CM period / norm-balanced theta constructions & Period constants,
+elliptic integral products and related field presentations & Direct
+restriction of a splitting character to finite real-subfield ideles;
+elimination of its full norm-kernel detour.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Primary historical references.}
+The finite elliptic precedent is
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/9728890ff07679e97537b5c8ff90a9c948f867b7/Analysis/GeneralizedRiemannHypothesis/docs/proposals/grh-green-socle-simplifications/cm/cm-section.tex}
+{\code{grh-green-socle-simplifications/cm/cm-section.tex}}
+at \code{9728890f}. It explicitly proves a finite evaluation formula for
+sections $A(x)+yB(x)$ on $Y^2+cXY=X^3+X$. Its mechanism is the
+Weierstrass norm and a degree/root count, with an optimized version using
+an elliptic divisor criterion. Therefore the slogan ``use finite samples
+for theta integrality'' is not a new recommendation.
+
+The primary
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e1b236f34f7840c014fac93343746acfa69223b/Analysis/GeneralizedRiemannHypothesis/docs/proposals/grh-fourier-frames/fourier-frames.tex}
+{\code{grh-fourier-frames}} report at \code{6e1b236f} supplies the scalar
+height moment and arithmetic short frames. The historical
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/065d677592940df3a48762d427d3efa6bd3acdef/Analysis/GeneralizedRiemannHypothesis/docs/proposals/grh_simplifications/sections/arithmetic.tex}
+{full-span intertwiner proposal} and
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/eb9042632abb817da924f5cf64164ef02d7750b0/Analysis/GeneralizedRiemannHypothesis/docs/proposals/grh_dual_fitting/report.tex}
+{row-Morita Fitting proposal} concern Selmer consumers. The
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/82133e18e1418c9cab0bd785857bdbe0b4aa15ba/Analysis/GeneralizedRiemannHypothesis/docs/proposals/grh-signed-flag-extrema/grh-shorter/report.tex}
+{signed-flag/extremal-minor proposal} at \code{82133e18} uses DVR
+specialization minors for a determinant length. None of those inspected
+sources supplies the full Schur-to-finite-norm-to-free-ball interface used
+here. The comparison is an application/interface distinction, not a claim
+that the underlying classical linear algebra is unprecedented.
+
+\subsection{Current proposal inventory}
+
+The full inventory in \code{evidence/current_proposals.json} gives primary
+file paths, hashes and reading depth. Its 13 current packages are:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.43\linewidth}Y@{}}
+\toprule
+Package & Mechanisms excluded from new recommendations\\
+\midrule
+\code{dirichlet-grh-prime-windows} & Prime windows from real-anchor disks
+and signed sine tests.\\
+\code{grh-cartan-translation} & Cyclic translation exactness and Cartan
+descent.\\
+\code{grh-proof-simplifications} & Bordered Selmer determinant, Hecke
+continuation and corrected Frobenius weights.\\
+\code{grh-tuple-packing-and-minors} & Generating tuple probabilities and
+two-crossing matrix-word bounds.\\
+\code{grh_adelic_minima_and_cm_periods} & First-minimum lattice packing and
+Gaussian/Mellin CM periods.\\
+\code{grh_cup_transgression_review} & Safe-chart cup homotopies and
+Frobenius descent.\\
+\code{grh_kummer_simplification} & Full cyclotomic-kernel characters,
+finite derivatives and commutator descent.\\
+\code{grh_quadratic_descent} & Quadratic algebra, Hilbert 90 and norm
+specialization.\\
+\code{grh_simplification} & Direct neighbour-lattice sections and torus
+Fourier/Weyl reconstruction.\\
+\code{grh_simplification_42fef19f} & Widened ranks, double-sublattice zeta
+count and Bessel coordinate changes.\\
+\code{grh_simplification_proposal_2e2be247} & Hecke symmetrizers, parahoric
+chain identity and residue-projector gluing.\\
+\code{grh_weighted_cover_review} & One-gauge weighted covers and clipped
+root interpolation.\\
+\code{rallis-intersection-count} & Selfdual-lattice fibres as skew-Hermitian
+forms and double-zeta counting.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The 56 labels in the secondary historical inventory are not a count of 56
+independent mathematical ideas. Some directory names were reused. The
+inventory is retained as conservative evidence of mechanisms to avoid,
+with primary reads for the closest overlaps. This is the appropriate
+limit on the report's nonduplication claim.

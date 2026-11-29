@@ -1,0 +1,227 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=25mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{xcolor,enumitem,fancyhdr}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{xurl}
+\definecolor{ink}{HTML}{163A4A}
+\definecolor{accent}{HTML}{187C80}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=accent,citecolor=ink,
+  pdftitle={Finite sampling and direct CM symbols: a simplification review of the ProveIt GRH development},
+  pdfauthor={ChatGPT}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}ProveIt GRH: simplification review}
+\fancyhead[R]{\small 9f4baafe}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{topsep=3pt,itemsep=2pt,parsep=1pt}
+\setcounter{tocdepth}{2}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\Adeles}{\mathbb A}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Art}{\operatorname{Art}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\val}[1]{\lvert #1\rvert_v}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\pin}{9f4baafefb9e7b63eddc520f55747daf0ed20623}
+\newcommand{\src}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/9f4baafefb9e7b63eddc520f55747daf0ed20623/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1}{#2}}
+\newcommand{\docsrc}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/9f4baafefb9e7b63eddc520f55747daf0ed20623/Analysis/GeneralizedRiemannHypothesis/docs/#1}{#2}}
+\newcommand{\smallpath}[1]{{\small\path{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\vspace*{15mm}
+{\color{accent}\large MATHEMATICAL AND SOURCE REVIEW\par}
+\vspace{9mm}
+{\color{ink}\Huge\bfseries Finite sampling\\[3pt] and direct CM symbols\par}
+\vspace{7mm}
+{\Large Two local simplifications of the\\ProveIt RH and Dirichlet GRH development\par}
+\vspace{10mm}
+{\large November 28, 2026\par}
+\vspace{12mm}
+\hrule
+\vspace{4mm}
+\textbf{Principal recommendation.} Replace the theta-ball comparison layer by
+finite Schur reconstruction followed by a maximal-minor Gauss basis. This
+turns several existential lattice arguments into one exact finite-coordinate
+model, and proves finite freeness of the attained-radius balls without a
+finite-generation assumption on a presenting module.
+
+\textbf{Most concrete deletion opportunity.} Compute the restriction of the CM
+splitting character to finite ideles of the real subfield directly. Its local
+consumer then avoids a full-idele norm-kernel construction.
+
+\textbf{Accounting.} These are substantial changes of interface in particular
+components. A significant net shortening of the entire development has
+\emph{not} been established. The theta proposal may initially be line-neutral;
+the CM proposal has 219 physical lines of old replacement surface before
+charging the new argument. This report does not disguise those limits.
+\vspace{4mm}
+\hrule
+\vfill
+\textbf{Reproducible source pin}\par
+\smallpath{9f4baafefb9e7b63eddc520f55747daf0ed20623}\par
+\smallskip
+\textbf{Included evidence}\par
+Three independently checkable Lean component files; full mathematical
+arguments; source and proposal inventories; exact rational examples;
+source-audit scripts; integration boundaries and verification logs.
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{Conclusion and scope}
+
+The best new structural simplification found in this review is an exact
+finite-coordinate model for the theta norm. The key observation is that the
+finite Schur identity already proved in the repository determines any
+compatible ultrametric norm up to a scalar. A largest determinant minor then
+turns the finite sampling norm into a Gauss norm. The resulting basis makes
+ball membership, radial scaling, finite freeness and reduction rank parts of
+one calculation.
+
+There is also a more direct, smaller source simplification in class field
+theory: evaluate the CM splitting character on finite real-subfield ideles
+using the existing sign-refined norm decomposition. This avoids identifying
+its entire full-idele norm kernel merely to extract a local value of $-1$.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}p{.19\linewidth}YY@{}}
+\toprule
+Proposal & Mathematical gain & Size and implementation status\\
+\midrule
+Finite theta sampling & One exact norm model; finite-free attained-radius
+balls; stronger reduction-rank interface & Generic reconstruction and
+Gauss-basis lemmas Lean checked. Source adapters not integrated. Net saving
+not measured.\\
+Direct finite CM symbol & Explicit restriction formula replaces a global
+norm-kernel detour & Full mathematical proof and lexical consumer audit.
+219 physical / 175 nonblank code lines of gross old surface.\\
+Prefix height moments & Reuses an existing scalar moment for the final
+prefix-head sum & Finite-sum kernel Lean checked. A modest secondary refactor,
+not a major shortening claim.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{What was reviewed}
+
+All source references and counts use the commit \code{9f4baafe}, whose full
+hash is on the title page. The source tree contains 809 Lean files and
+470,971 physical lines. These physical-line counts include comments and
+blank lines; they must not be compared directly with the smaller ``code
+lines'' reported by the repository index. The import scan puts 806 local
+modules in the transitive closure of \code{Main}; merely pruning unreachable
+files is therefore not a major new opportunity. The three unreachable files
+are already covered by earlier simplification work.
+
+The review followed the proof's main interfaces, inspected the proposed
+replacement sites and their consumers, and compared mechanisms against the
+13 current proposal packages. The inventory records 22 primary TeX files,
+their hashes and the depth of reading. A secondary historical inventory was
+used conservatively as an exclusion list; especially close precedents were
+read in their primary historical sources. This is neither a claim to have
+independently replayed every proof in those proposals nor a literature
+novelty claim.
+
+A final freshness check found three subsequent commits through
+\href{https://github.com/VladimirReshetnikov/ProveIt/commit/9578cc305e08a5bc1af6e501c3ed7f6b938bbb65}{\code{9578cc30}}.
+They leave the proposal corpus and the five main replacement/prerequisite
+files unchanged. The archive records that comparison; all counts and
+source locations below remain at the original pin.
+
+\subsection{The precise theorem under discussion}
+
+The repository's \src{Statements.lean}{\code{Statements.lean}} defines
+the standard Mathlib zeta-zero statement and half-plane/critical-strip
+statements for all Dirichlet characters. Its
+\src{Main.lean}{\code{Main.lean}} exports RH and these Dirichlet GRH
+statements. In this report, ``GRH'' means that stated Dirichlet scope; it is
+not an assertion about every automorphic or Artin $L$-function.
+
+I did not rebuild or independently audit all 809 files. The checked
+artifacts here certify the new generic components against the pinned
+Mathlib environment. They do not certify that the proposed source adapters
+have been integrated, nor constitute an independent verification of the
+entire RH proof. This distinction matters when interpreting the deliverable.
+
+\section{Where the proof's complexity sits}
+
+The unprefixed Dirichlet route in the
+\docsrc{guide/chapters/overview.tex}{guide's overview} and the source's
+\src{New/Reduction/MainInequality.lean}{main inequality} compare the same
+index-corrected covolume from above and below. The core architecture is:
+
+\begin{enumerate}
+\item \textbf{Short forms and local indices (A).} Construct enough integral
+source forms with controlled archimedean size, then control the index of
+their translated images.
+\item \textbf{Near-full rank (B).} A second-moment/spanning argument selects
+a family of $n$ independent target forms occupying almost all of the target
+dimension $D$.
+\item \textbf{The determinant lower bound (C).} Auxiliary twists, theta
+inner products and integral Galois congruences bound the same covolume from
+below.
+\item \textbf{Cancellation and the analytic endgame.} The main amounts and
+rounded gains cancel. A one-sided prime-remainder bound then excludes
+Dirichlet zeros to the right of $1/2$; the functional equation gives the
+critical-line form.
+\end{enumerate}
+
+Writing $L=f a(\log b)^4$, the source obtains
+\[
+ n\,m\,\mathrm{rem}\le 10 D L,\qquad 10D\le11n,
+ \qquad\text{hence}\qquad m\,\mathrm{rem}\le11L.
+\]
+The ability to take $m$ of order $\sqrt{x}$ produces the decisive exponent.
+The final source cancellation is already compact. The difficult work is
+establishing the three inputs with matching normalizations, not performing
+the final scalar inequality. The
+\src{New/Reduction/OneSidedBound.lean}{one-sided deduction} and
+\src{New/Main.lean}{functional-equation step} make that boundary explicit.
+
+The proposed theta change sits inside the integral geometric infrastructure
+needed for those inputs. The CM change simplifies a character identity
+used by that infrastructure. Neither replaces A, B or C, changes the prime
+remainder, or weakens the final theorem.
+
+\paragraph{Why not recommend the obvious broad cuts?}
+The inspected proposal corpus already occupies adaptive distant cutoffs,
+quadratic twist selection, Hecke symmetrizers, neighbour-lattice counts,
+Kummer descent, Selmer/Fitting replacements, tangent/Frobenius bounds,
+weighted covers, and several archimedean integral reductions. Replacing a
+consumer-specific theorem by a named general theorem also gives no saving
+unless its general proof can actually be removed. These exclusions are
+recorded in the accompanying audit rather than presented again as new work.
+
+\input{sections/finite_sampling.tex}
+\input{sections/cm_symbol.tex}
+\input{sections/integration.tex}
+
+\appendix
+\input{sections/height_moments.tex}
+\input{sections/novelty.tex}
+\input{sections/reproduction.tex}
+
+\end{document}

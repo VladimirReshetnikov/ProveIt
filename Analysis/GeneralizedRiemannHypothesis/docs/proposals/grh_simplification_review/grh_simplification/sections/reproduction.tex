@@ -1,0 +1,90 @@
+\section{Artifacts, verification and reproduction}
+\label{sec:reproduction}
+
+\subsection{What has actually been checked}
+
+The three Lean files were checked in an unmodified Mathlib checkout at
+\smallpath{56a005855ea17e0b0958f73ec801ae140b0a1679}, matching the source
+manifest, with Lean 4.35.0. The eight printed main declarations report
+only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+There is no \code{sorryAx} in those reports. Successful process results,
+the exact source hashes, and the theorem lists are in the verification
+evidence.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.38\linewidth}Y@{}}
+\toprule
+Artifact & Exact checked scope\\
+\midrule
+\code{FiniteFrameNorm.lean} & Norm proportionality from a finite
+reconstruction by contractions; closed-ball comparison.\\
+\code{FiniteValuationAuerbach.lean} & Maximal-minor basis, entrywise
+valuation bound and exact Gauss norm for a finite separating family.\\
+\code{PrefixHeightMoments.lean} & Injective finite-sum enlargement,
+inverse-cube majorant and product of coordinate moments.\\
+\code{check_finite_sampling.py} & Exact rational Weyl-system examples,
+including a bad-residue-characteristic failure test.\\
+\code{audit_cft.py} & Pinned declaration spans and absence of external
+lexical references to the nine proposed removals.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The CFT scan removes nested comments and strings before looking for
+identifiers. It is not an elaborated Lean dependency graph: notation,
+metaprogramming and inference are outside that guarantee. The proposed
+deletions must still pass a full build after integration.
+
+The theta adapters, free-ball quotient/reduction specialization, direct CM
+formula and adelic prefix-weight specialization have mathematical proofs
+and port notes, but have not been compiled into ProveIt. There is no patch
+presented as an already integrated proof. No upstream file was modified.
+
+\subsection{Reproduction commands}
+
+The archive includes a small Lake project in \code{lean/}, pinned to the
+same Lean and Mathlib versions. On a machine with the toolchain available,
+run from that directory:
+\begin{verbatim}
+lake update
+lake exe cache get
+lake env lean FiniteFrameNorm.lean
+lake env lean FiniteValuationAuerbach.lean
+lake env lean PrefixHeightMoments.lean
+\end{verbatim}
+Alternatively run \code{lake env lean} on the three absolute file paths
+from a checkout of that Mathlib commit, as was done for the recorded checks.
+The commands may download dependencies; the archive does not bundle
+Mathlib or compiled objects.
+
+From the archive root, reproduce the finite examples with
+\begin{verbatim}
+python3 checks/check_finite_sampling.py
+\end{verbatim}
+For the source audit, check out ProveIt at the title-page pin and run
+\begin{verbatim}
+python3 checks/audit_cft.py /path/to/grh/src \
+  --output evidence/cft_source_audit.json
+python3 checks/audit_sources.py /path/to/grh/src \
+  --output evidence/source_metrics.json
+\end{verbatim}
+The scripts check and report the relevant source hash. The source metrics
+also record the exact target spans used in the report.
+
+Rebuild this document with two passes of
+\begin{verbatim}
+pdflatex -interaction=nonstopmode -halt-on-error report.tex
+\end{verbatim}
+All section files are included. The distributed PDF was rendered and
+visually inspected after compilation. The archive includes verification
+logs, not the transient TeX auxiliary files or the entire upstream source.
+
+\subsection{How to evaluate the proposal}
+
+The decisive next evidence is a port preserving the unchanged downstream
+statements, followed by an exact new-minus-old source count. The
+mathematical value of the theta route is already visible in the explicit
+formula and the removal of the finite-$W$ hypothesis. The CM route has the
+clearest prospect of deleting code because the stronger old global kernel
+interface has no external textual consumers. Neither observation licenses
+a numerical whole-proof saving before the adapters are written and built.

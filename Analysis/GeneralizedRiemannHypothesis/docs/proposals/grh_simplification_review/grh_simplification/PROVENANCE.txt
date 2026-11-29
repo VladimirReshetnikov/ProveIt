@@ -1,0 +1,32 @@
+Source snapshot reviewed:
+  https://github.com/VladimirReshetnikov/ProveIt
+  commit 9f4baafefb9e7b63eddc520f55747daf0ed20623
+
+FiniteValuationAuerbach.lean adapts the determinant/Cramer argument in:
+  Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/General/LinearAlgebra/MatrixNormBounds.lean
+  New.exists_auerbach (lines 38-84 in the pinned snapshot).
+The adapted file replaces compact-topological maximum selection by a finite
+valuation maximum and adds the exact Gauss-norm conclusion. The source project's
+Apache 2.0 license is reproduced in LICENSE-ProveIt-Apache-2.0.txt.
+
+FiniteFrameNorm.lean formalizes the finite reconstruction norm comparison
+described in report.pdf and sections/finite_sampling.tex. Its input is an explicit algebraic
+frame identity; it does not import the GRH proof or certify its theta adapter.
+
+Checked environment:
+  Lean 4.35.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc
+  mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+This mathlib revision exactly matches the pinned ProveIt lake-manifest.json.
+
+Commands, run inside a matching mathlib project:
+  lake env lean /absolute/path/to/FiniteFrameNorm.lean
+  lake env lean /absolute/path/to/FiniteValuationAuerbach.lean
+
+Both final commands exited 0. The outputs are included as .check.log files.
+All five printed declarations depend only on:
+  propext, Classical.choice, Quot.sound
+No full ProveIt/GRH target was compiled as part of these component checks.
+
+PrefixHeightMoments.lean formalizes the generic finite-sum kernel described in
+Appendix A; its adelic specialization is not compiled. The scalar height moment
+is prior work, explicitly credited in the report and novelty notes.
