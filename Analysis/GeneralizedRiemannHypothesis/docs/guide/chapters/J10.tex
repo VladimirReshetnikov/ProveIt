@@ -51,7 +51,7 @@ of height $|\mathbf I|$ and column set $\mathbf I$ in \S\ref{sec:inert-divisibil
  |\mathbf I\cap[i_v]|,&s\ \text{odd}.
  \end{cases}
 \]
-Here $[0]=\varnothing$. Write $E_v$ for the sum of these exponents at $v$.
+Here $[0]=\varnothing$. Write $\mathrm{edge}_v$ for the sum of these exponents at $v$.
 
 \begin{hypothesis}[\openinput]\label{hyp:chain-lattice-transfer}
 The lifts at $T,t_\circ$ have a common coefficient model with equivariant
@@ -59,10 +59,10 @@ lattices $H_j(L)$. For every $j,u,L,L',L''$ as above, use the prescribed
 kernel of Hypothesis~\ref{hyp:inert-kernel-integrality} in the adapted
 frames. If every frame coefficient $c_{\mathrm{fr}}$ of every product of jets in
 Corollary~\ref{cor:inert-chain-jets} satisfies
-$v_p(c_{\mathrm{fr}})+\sum_v E_v\ge z$,
-then the summands $A_j$ of \eqref{eq:chain-class-sum} satisfy
+$v_p(c_{\mathrm{fr}})+\sum_v \mathrm{edge}_v\ge z$,
+then the summands $\mathrm{jet}_j$ of \eqref{eq:chain-class-sum} satisfy
 \begin{equation}\label{eq:chain-entry-inclusion}
- p^{\sum_v n^{(j)}_{v,i_v}} A_j(L'',L)H_{j-1}(L)
+ p^{\sum_v n^{(j)}_{v,i_v}} \mathrm{jet}_j(L'',L)H_{j-1}(L)
           \subseteq p^z H_j(L').
 \end{equation}
 \end{hypothesis}
@@ -75,7 +75,7 @@ $(\det\mathsf g/\det\mathsf g')^{-w_j(\tau_s)}$ for the matrices
 $\mathsf g,\mathsf g'$ of the two changes of frame
 \citep[Theorem~11.35, Lemma~11.37 and Hypothesis~11.38]{adriazola-grh}.
 
-Set $d_j=\max_{[L]}v_p(|\operatorname{Stab}_{U_{j-1}}(L)|)$ over the
+Set $\mathrm{stab}_j=\max_{[L]}v_p(|\operatorname{Stab}_{U_{j-1}}(L)|)$ over the
 source classes in \eqref{eq:chain-class-sum}, and put
 \[
  g_{vj}(0)=\max\{g_{A,vj},g_{B,vj}-\alpha^{\mathrm{ev}}_v\},\qquad
@@ -86,19 +86,19 @@ Assume Hypotheses~\ref{hyp:inert-kernel-integrality}
 and~\ref{hyp:chain-lattice-transfer}. For each choice of types,
 \[
  \Big(\prod_v T^{(j)}_{v,i_v}\Big)K_j I_{j-1}
-       \subseteq p^{\sum_v g_{vj}(i_v)-d_j} I_j .
+       \subseteq p^{\sum_v g_{vj}(i_v)-\mathrm{stab}_j} I_j .
 \]
 In particular $\mathcal K_m I_0\subseteq
-p^{\sum_{j,v}g_{vj}(0)-\sum_j d_j}I_m$.
+p^{\sum_{j,v}g_{vj}(0)-\sum_j \mathrm{stab}_j}I_m$.
 \end{lemma}
 
 \begin{proof}
 For $i_v>0$ take $\mathbf J=[i_v]$. A height-one column at an even top contributes one
-to $E_v$ exactly when its index lies outside $\mathbf J$. The other even
+to $\mathrm{edge}_v$ exactly when its index lies outside $\mathbf J$. The other even
 contributions are nonnegative, and all odd contributions are
-$|\mathbf I\cap\mathbf J|$. Hence $E_v\ge N_{\mathbf J}$. For $i_v=0$ we have $E_v=0$ and
+$|\mathbf I\cap\mathbf J|$. Hence $\mathrm{edge}_v\ge N_{\mathbf J}$. For $i_v=0$ we have $\mathrm{edge}_v=0$ and
 $N_\varnothing=\alpha^{\mathrm{ev}}_v$. Corollary~\ref{cor:inert-chain-jets} now
-gives $v_p(c_{\mathrm{fr}})+\sum_v E_v\ge\sum_v g_{vj}(i_v)$ for this same product
+gives $v_p(c_{\mathrm{fr}})+\sum_v \mathrm{edge}_v\ge\sum_v g_{vj}(i_v)$ for this same product
 of jets. Apply \eqref{eq:chain-entry-inclusion} to each term of the
 edge sums and \eqref{eq:chain-class-sum}. Each term has one stabilizer
 denominator. Taking every type zero and iterating gives the last inclusion.
@@ -108,9 +108,9 @@ denominator. Taking every type zero and iterating gives the last inclusion.
 
 At level zero put
 \[
- A_v=\sum_{s\ {\rm even}}\sum_{l=1}^{r_{\rm He}}\lambda^{(0)}_{\tau_s}(l)
+ n^{(0)}_v=\sum_{s\ {\rm even}}\sum_{l=1}^{r_{\rm He}}\lambda^{(0)}_{\tau_s}(l)
         -\sum_{s\ {\rm odd}}\sum_{l=1}^{r_{\rm He}}\lambda^{(0)}_{\tau_s}(k+1-l),
- \qquad y_v=p^{A_v}T^{\rm raw,(0)}_{v,r_{\rm He}}.
+ \qquad y_v=p^{n^{(0)}_v}T^{\rm raw,(0)}_{v,r_{\rm He}}.
 \]
 The $y_v$ commute since their edges are at distinct places. In the
 stated lattice model $y_v I_0\subseteq I_0$ by the edge inclusion
@@ -135,7 +135,7 @@ such that, modulo $X^{r_{\rm He}+1}$,
 \end{hypothesis}
 
 The split-lattice count gives \eqref{eq:chain-one-hecke} once the
-frame and determinant factors of $A_j$ vary with the two lattices by
+frame and determinant factors of $\mathrm{jet}_j$ vary with the two lattices by
 the prescribed length factors \citep[Proposition~10.13 and
 Hypothesis~11.22]{adriazola-grh}. Hypothesis~\ref{hyp:inert-kernel-integrality}
 controls the series for each pair separately.
@@ -147,7 +147,7 @@ $v_p(\theta_0)\ge\alpha^{\mathrm{ev}}_v$, such that
 \[
  y^{(j)}_v\mathcal K_j=\lambda_{vj}\mathcal K_j y_v,\qquad
  v_p(\lambda_{vj})=\delta_{vj}
-      :=n^{(j)}_{v,r_{\rm He}}-A_v+\nu_v r_{\rm He}(N_j-N_0).
+      :=n^{(j)}_{v,r_{\rm He}}-n^{(0)}_v+\nu_v r_{\rm He}(N_j-N_0).
 \]
 \end{lemma}
 
@@ -169,7 +169,7 @@ $p^{n^{(j)}_{v,r_{\rm He}}}p^{\nu_vr_{\rm He}(N_j-r_{\rm He})}$ the coefficients
         p^{n^{(j)}_{v,r_{\rm He}}-n^{(j)}_{v,i}}
         p^{\nu_v(r_{\rm He}(N_j-r_{\rm He})-i(N_j-i))},\qquad
  \lambda_{vj}=\bar\epsilon_{vj}^{\,r_{\rm He}}
-        p^{n^{(j)}_{v,r_{\rm He}}-A_v}p^{\nu_vr_{\rm He}(N_j-N_0)} .
+        p^{n^{(j)}_{v,r_{\rm He}}-n^{(0)}_v}p^{\nu_vr_{\rm He}(N_j-N_0)} .
 \]
 The coefficient estimate of \citep[Theorem~11.33]{adriazola-grh}
 gives $v_p(\theta_i)\ge0$ and $v_p(\theta_0)\ge\alpha^{\mathrm{ev}}_v$. Its hypotheses are
@@ -197,7 +197,7 @@ Assume Hypotheses~\ref{hyp:inert-kernel-integrality},
 chosen $T,t_\circ$,
 \[
  \mathcal K_m D_B\subseteq p^{G_B} I_m,\qquad
- G_B=\sum_{j=1}^m\left(\sum_{v\in\mathcal V}g_{A,vj}-d_j\right)
+ G_B=\sum_{j=1}^m\left(\sum_{v\in\mathcal V}g_{A,vj}-\mathrm{stab}_j\right)
           +\sum_{v\in B}S_v .
 \]
 \end{theorem}
@@ -209,10 +209,10 @@ The identity edge gives at least $g_{B,vj}-\alpha^{\mathrm{ev}}_v$, and its coef
 \rev{adds} $\alpha^{\mathrm{ev}}_v$ by Lemma~\ref{lem:chain-hecke-price}. Thus
 \[
  \Big(\prod_{v\in B'}y^{(j)}_v\Big)K_j I_{j-1}
- \subseteq p^{\sum_{v\in B'}g_{B,vj}+\sum_{v\notin B'}g_{A,vj}-d_j}I_j .
+ \subseteq p^{\sum_{v\in B'}g_{B,vj}+\sum_{v\notin B'}g_{A,vj}-\mathrm{stab}_j}I_j .
 \]
 Fix $B_\circ\subseteq B$. Set $B^+_j=\{v\in B_\circ:h_{vj}>0\}$ and
-$G_{B_\circ,j}=\sum_v g_{A,vj}-d_j+\sum_{v\in B_\circ}h_{vj}$.
+$G_{B_\circ,j}=\sum_v g_{A,vj}-\mathrm{stab}_j+\sum_{v\in B_\circ}h_{vj}$.
 We prove $\mathcal K_j y_{B_\circ}^j I_0\subseteq p^{\sum_{l\le j}G_{B_\circ,l}}I_j$
 by induction from $j=0$. For $\phi\in I_0$ put
 $\phi'=y_{B_\circ}^{j-1}y_{B_\circ\setminus B^+_j}\phi$. The last factor preserves $I_0$.
@@ -224,7 +224,7 @@ Commuting $y_{B^+_j}$ through the composite gives
 \]
 The induction hypothesis applies to $\mathcal K_{j-1}\phi'$. The last
 lift adds $\sum_{v\in B^+_j}(g_{B,vj}-\delta_{vj})
-+\sum_{v\notin B^+_j}g_{A,vj}-d_j=G_{B_\circ,j}$. This proves the induction.
++\sum_{v\notin B^+_j}g_{A,vj}-\mathrm{stab}_j=G_{B_\circ,j}$. This proves the induction.
 For the summand indexed by $C$ in $D_B$, the initial scalar adds
 $\sum_{v\in B\setminus B_\circ}S_v$, giving $G_B$ in every summand.
 \end{proof}

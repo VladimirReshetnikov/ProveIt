@@ -25,7 +25,7 @@ Let $P$ be a product of such minors, one for each column of the weight
 diagram at $s$, with $|\mathbf I|$ the height of the column. Fix a set $\mathcal T$ of tops,
 and write $\mathcal T_{\rm ev}$ and $\mathcal T_{\rm odd}$ for the tops at even and at odd positions.
 Let $\alpha_s$ count the height-one columns at $s\in\mathcal T$, and
-put $\alpha_s=0$ elsewhere. After removing these columns let $C_s$
+put $\alpha_s=0$ elsewhere. After removing these columns let $\mathrm{col}_s$
 be the number of remaining columns and $C^{\mathrm{ht}}_s$ their total height.
 Thus $D=\deg_{\mathsf X} P=\sum_s(\alpha_s+C^{\mathrm{ht}}_s)$. Write
 $\operatorname{dig}_p(0)=0$ and $\operatorname{dig}_p(z)=1+\lfloor\log_p z\rfloor$
@@ -36,20 +36,20 @@ for integers $z\ge1$, the number of digits in base $p$. Put
              +\sum_{s\in\mathcal T}\operatorname{dig}_p(\alpha_s)^2 .
 \]
 
-For $s\in\mathcal T$ let $E_s\subset\{1,3,\ldots,2\nu_v-1\}$ consist
+For $s\in\mathcal T$ let $\mathrm{Ex}_s\subset\{1,3,\ldots,2\nu_v-1\}$ consist
 of the least positive displacements from $s$ to tops of opposite parity.
 Set $(z)_+=\max(z,0)$ and define
 \begin{align}
  g_A&=\sum_{s\in\mathcal T}
-       \sum_{\substack{l\ge1\ {\rm odd}\\l\notin E_s}}
-       (\alpha_s p^{-l}-C_{s+l})_+-\Delta_v ,
+       \sum_{\substack{l\ge1\ {\rm odd}\\l\notin \mathrm{Ex}_s}}
+       (\alpha_s p^{-l}-\mathrm{col}_{s+l})_+-\Delta_v ,
        \label{eq:inert-base-gain}\\
  g_B&=\omega_p\sum_{s\in\mathcal T_{\rm ev}}\alpha_s
        +\sum_{s\in\mathcal T_{\rm odd}}\ \sum_{l\ge1\ {\rm odd}}
-       (\alpha_s p^{-l}-C_{s+l})_+-\Delta_v .
+       (\alpha_s p^{-l}-\mathrm{col}_{s+l})_+-\Delta_v .
        \label{eq:inert-parity-gain}
 \end{align}
-The position $s+l$ is cyclic. The exclusion $l\in E_s$ uses the
+The position $s+l$ is cyclic. The exclusion $l\in \mathrm{Ex}_s$ uses the
 integer $l$ itself.
 
 For $\mathbf J\subset[N_+]$ let $N_{\mathbf J}$ be the number of removed columns with index
@@ -177,11 +177,11 @@ Assign each pure $\mathsf t$ factor to the top \rev{with} its larger exponent.
 The exponents are $p^l$ and $p^{2l'}$ with opposite parities of $l,2l'$.
 From the assigned top $s$ the other top lies a positive odd distance
 $|l-2l'|$ forward, modulo $2\nu_v$. Its least positive residue $\bar l$
-lies in $E_s$ and the exponent at $s$ is at least $p^{\bar l}$.
+lies in $\mathrm{Ex}_s$ and the exponent at $s$ is at least $p^{\bar l}$.
 Write $i_{\mathrm{pu}}(s,\bar l)$ for the resulting counts. For every positive odd $l$,
 \[
    i_{\mathrm{pu}}(s,l)+i_{\mathrm{li}}(s,l)\le \alpha_s p^{-l},\qquad
-   i_{\mathrm{pu}}(s,l)=0\ (l\notin E_s),\qquad i_{\mathrm{li}}(s,l)\le C_{s+l}.
+   i_{\mathrm{pu}}(s,l)=0\ (l\notin \mathrm{Ex}_s),\qquad i_{\mathrm{li}}(s,l)\le \mathrm{col}_{s+l}.
 \]
 The first bound counts $\mathsf t$-degree. For the last, hold $(s,l)$ fixed in
 the translation of $\tilde P$. At $s+l$ each changed column is a multiple of
@@ -194,7 +194,7 @@ $\sum_{l\ge1\ {\rm odd}}p^{-l}
 from \eqref{eq:inert-term-bound}.
 
 For the second inequality retain the bounds
-$i_{\mathrm{li}}(s,l)\le\min(\alpha_s p^{-l},C_{s+l})$ at odd tops. It remains to
+$i_{\mathrm{li}}(s,l)\le\min(\alpha_s p^{-l},\mathrm{col}_{s+l})$ at odd tops. It remains to
 pay for $i_{\mathrm{pu}}+\sum_{s\ {\rm even},l}i_{\mathrm{li}}(s,l)$. A pure factor uses one
 index $\kappa$ at both parities. It uses at least one counted $\mathsf t$ at the
 even top if $\kappa\notin\mathbf J$, and at the odd top if $\kappa\in\mathbf J$.
@@ -226,8 +226,8 @@ Its last $t_r+1$ entries vanish by \eqref{eq:chain-weights}, so
 every column has height at most $N_-$. At a top,
 $\alpha_s=\lambda^{(j)}_{\tau_s}(1)-\lambda^{(j)}_{\tau_s}(2)
 =a_t-\lambda^{(0)}_{\tau_s}(2)$
-and $C_s=\lambda^{(j)}_{\tau_s}(2)+w_j(\tau_s)$. Elsewhere
-$C_s=\lambda^{(j)}_{\tau_s}(1)+w_j(\tau_s)$.
+and $\mathrm{col}_s=\lambda^{(j)}_{\tau_s}(2)+w_j(\tau_s)$. Elsewhere
+$\mathrm{col}_s=\lambda^{(j)}_{\tau_s}(1)+w_j(\tau_s)$.
 These are the shapes of the differential operators at both parities
 \citep[Lemma~11.36]{adriazola-grh}.
 

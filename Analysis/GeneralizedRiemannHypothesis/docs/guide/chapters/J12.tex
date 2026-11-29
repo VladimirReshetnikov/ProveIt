@@ -70,10 +70,10 @@ For a fixed $v,j$ write $a_s=a_t$ at that top and put
 \]
 All sums over $l$ use positive integers. Then
 $\mathfrak S_p=\sum_{v,j}\mathfrak S_{vj}$.
-The excluded displacements $E_s$ of \S\ref{sec:inert-divisibility}
+The excluded displacements $\mathrm{Ex}_s$ of \S\ref{sec:inert-divisibility}
 and the even tops give the two quantities
 \[
- X_{vj}=\sum_{s\in\mathcal T_v}\sum_{l\in E_s}\mathfrak s_{sl},\qquad
+ X_{vj}=\sum_{s\in\mathcal T_v}\sum_{l\in \mathrm{Ex}_s}\mathfrak s_{sl},\qquad
  \psi_{vj}=\sum_{s\in\mathcal T_{v,{\rm ev}}}\sum_{l\ {\rm odd}}
                     \min(a_sp^{-l},w_j(\tau_{s+l})).
 \]
@@ -91,12 +91,12 @@ For the two exponents of \S\ref{sec:inert-divisibility},
 
 \begin{proof}
 The column counts give $a_s-\alpha_s\le C_0$ and
-$C_{s+l}-w_j(\tau_{s+l})\le C_0$. For $\mathfrak s_{sl}>0$,
+$\mathrm{col}_{s+l}-w_j(\tau_{s+l})\le C_0$. For $\mathfrak s_{sl}>0$,
 \[
- \mathfrak s_{sl}\le(\alpha_s p^{-l}-C_{s+l})_++C_0(p^{-l}+1).
+ \mathfrak s_{sl}\le(\alpha_s p^{-l}-\mathrm{col}_{s+l})_++C_0(p^{-l}+1).
 \]
 There are at most $l_p$ such $l$ per top, and $\sum_{l\ {\rm odd}}p^{-l}
-=\omega_p$. Omitting $E_s$ and restoring $X_{vj}$ gives the first
+=\omega_p$. Omitting $\mathrm{Ex}_s$ and restoring $X_{vj}$ gives the first
 bound by \eqref{eq:inert-base-gain}. For the second, use this comparison
 at the odd tops. At each even top sum the identity
 $\mathfrak s_{sl}=a_sp^{-l}-\min(a_sp^{-l},w_j(\tau_{s+l}))$.
@@ -120,14 +120,14 @@ $\mathcal I$ and define
 \end{equation}
 At a retained prime of large order as above put
 \[
- \beta_{uw}=\sum_j d_j+\sum_{v,j}\operatorname{err}_{vj}
+ \beta_{uw}=\sum_j \mathrm{stab}_j+\sum_{v,j}\operatorname{err}_{vj}
        +\sum_{j,v\notin B}X_{vj}
        +\sum_{j,v\in B}\min\{X_{vj},\,\delta_{vj}-\psi_{vj}\}.
 \]
-Here $d_j$ and $\delta_{vj}$ belong to this word and place.
+Here $\mathrm{stab}_j$ and $\delta_{vj}$ belong to this word and place.
 Lemma~\ref{lem:loss-orbit} gives $\mathfrak S_p-G_{uw}\le\beta_{uw}$. Indeed
 each $v\in B$ contributes $\max(g_{A,vj},g_{B,vj}-\delta_{vj})$ to
-$G_{uw}$, and each stabilizer costs $d_j$ once per lift.
+$G_{uw}$, and each stabilizer costs $\mathrm{stab}_j$ once per lift.
 
 Put $\beta_p=\max_{u,w\mid p}\beta_{uw}$ at these primes and
 $\beta_p=\mathfrak S_p-g_p$ at all others. Then \eqref{eq:loss-prime-sum} gives
@@ -238,29 +238,29 @@ and define
 \[
  e^{\rm aux}_{2,u}=\frac2{d_u}\sum_{w\mid q_u}\ell_w
        \operatorname{length}(L_{u,w}/\Lambda_{uw}),\qquad
- R_u=2\sum_w\ell_w\{e_w z_{uw}\},
+ \mathrm{rnd}_u=2\sum_w\ell_w\{e_w z_{uw}\},
 \]
 where $\{y\}=y-\lfloor y\rfloor$. Then
 \begin{align}
  \mu^M_u+\Gamma+\mathcal L-E_u&\le\mu(N_u)+e_{2,u},
        \label{eq:loss-second-error}\\
  e_{2,u}&=(\mu^M_u-\mu(L_u))_++2r_u\sum_{p\in\mathcal I}\sum_{w\mid p}
-        \ell_we_w\lambda_{uw}+e^{\rm aux}_{2,u}+R_u .\notag
+        \ell_we_w\lambda_{uw}+e^{\rm aux}_{2,u}+\mathrm{rnd}_u .\notag
 \end{align}
 \end{theorem}
 
 \begin{proof}
-Write $k_{uw}=\operatorname{length}(L_{u,w}/\Lambda_{uw})$.
+Write $\mathrm{len}_{uw}=\operatorname{length}(L_{u,w}/\Lambda_{uw})$.
 Taking determinants in \eqref{eq:loss-source} gives the exact identity
 \[
  \mu(N_u)-\mu(L_u)=
-     2\sum_w\ell_w\left(\lfloor e_w z_{uw}\rfloor-\frac{k_{uw}}{d_u}\right).
+     2\sum_w\ell_w\left(\lfloor e_w z_{uw}\rfloor-\frac{\mathrm{len}_{uw}}{d_u}\right).
 \]
 Indeed a length-one quotient costs $\log\mathrm N\mathfrak p_w$ in the
 logarithmic index. The scalar $\pi_w^{-1}$ adds $d_u$ units of length
 to the determinant. The metrics cancel \citep[Lemma~12.19]{adriazola-grh}.
 Above $\mathcal I$, Proposition~\ref{prop:loss-length} gives
-$k_{uw}/d_u\le e_w(\varkappa_p+r_u\lambda_{uw})$.
+$\mathrm{len}_{uw}/d_u\le e_w(\varkappa_p+r_u\lambda_{uw})$.
 Since $\sum_{w\mid p}\ell_w e_w=\log p$,
 \[
  2\sum_{p}\sum_{w\mid p}\ell_we_w(z_{uw}-\varkappa_p)
