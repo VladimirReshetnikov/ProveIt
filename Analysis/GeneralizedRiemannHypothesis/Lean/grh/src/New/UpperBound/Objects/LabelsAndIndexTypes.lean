@@ -205,18 +205,12 @@ lemma BlockIndex.nonempty_equiv_sum {S T α : Type} (ν : S ≃ α) (j : ℕ) :
       _ ≃ α ⊕ Fin (j + 1) × T := Equiv.sumCongr (.refl α) split_last⟩
 
 /-- A bijection from `BlockIndex S T j`, the union of `S` and `j` copies of `T`, to
-`α ⊕ Fin j × T`, for a bijection `ν : S ≃ α`. For `j = 0` it is given by `ν`
-(`New.BlockIndex.equivSum_zero_apply`); for `j > 0` it is an arbitrary such bijection, chosen from
-`New.BlockIndex.nonempty_equiv_sum`, and need not respect the blocks. -/
+`α ⊕ Fin j × T`, for a bijection `ν : S ≃ α`. For `j = 0` it is given by `ν`; for `j > 0` it is an
+arbitrary such bijection, chosen from `New.BlockIndex.nonempty_equiv_sum`, and need not respect the
+blocks. -/
 def BlockIndex.equivSum (ν : S ≃ α) : (j : ℕ) → BlockIndex S T j ≃ α ⊕ Fin j × T
   | 0 => ν.trans (Equiv.sumEmpty α (Fin 0 × T)).symm
   | j + 1 => (nonempty_equiv_sum ν (j + 1)).some
-
-/-- For `j = 0` the bijection `equivSum ν 0` from `BlockIndex S T 0` to `α ⊕ Fin 0 × T` sends `x` to
-`Sum.inl (ν x)`, that is, it is `ν` followed by the left inclusion. -/
-lemma BlockIndex.equivSum_zero_apply (ν : S ≃ α) (x : S) :
-    (equivSum ν 0 : BlockIndex S T 0 ≃ α ⊕ Fin 0 × T) x = Sum.inl (ν x) :=
-  rfl
 
 variable [Fintype S] [Fintype T]
 

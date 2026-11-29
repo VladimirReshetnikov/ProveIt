@@ -243,7 +243,7 @@ lemma roots_map_eq_map_numberedRoots {t : E →+* ℂ} {P : E[X]}
 open scoped Classical in
 /-- The matrix that describes the signature at `v₀`, written as a polynomial in `Φ v₀ (y)`. The
 proposition `ε` chooses the case. In the marked case (`ε` holds) it is `markedReflection y i`. In
-the definite case (`ε` fails) it is the identity. See `eigenReflection_eq_ite`. -/
+the definite case (`ε` fails) it is the identity. -/
 def eigenReflection (ε : Prop) (y : GL n E) (i : n) : Matrix n n ℂ :=
   aeval (y.val.map (Φ v₀))
     (if ε then
@@ -263,12 +263,6 @@ lemma markedReflection_eq_aeval (y : GL n E) (i : n) :
       (Lagrange.interpolate Finset.univ (numberedRoots (Φ v₀) y.val.charpoly)
         fun j : n ↦ if j = i then 1 else -1) := by
   simp [markedReflection, eigenReflection]
-
-open scoped Classical in
-/-- The matrix `eigenReflection ε y i` is `markedReflection y i` if ε holds and `1` otherwise. -/
-lemma eigenReflection_eq_ite (ε : Prop) (y : GL n E) (i : n) :
-    eigenReflection ε y i = if ε then markedReflection y i else 1 := by
-  by_cases hε : ε <;> simp [markedReflection, eigenReflection, hε]
 
 section
 

@@ -762,60 +762,6 @@ lemma natCast_dvd_pow_sub_galOfPlaceInt_star (hp_inert : chiK P.d p = -1) {n : �
   rw [starRingAut_apply, star_star, ← map_pow] at h_frob
   exact Ideal.mem_span_singleton.1 (Ideal.Quotient.eq.1 h_frob.symm)
 
-/-- A finite place of `E` that is its own complex conjugate does not contain `β_K β̄_K`, where
-`β_K = betaKInE = (1 + √-d) / 2`. -/
-lemma betaKInE_mul_star_notMem_of_star_eq (h_star : star w = w) :
-    P.betaKInE s * star (P.betaKInE s) ∉ w.asIdeal := by
-  -- otherwise `w` contains both factors, and their sum is `1`
-  intro h_norm
-  have h_iff : star (P.betaKInE s) ∈ w.asIdeal ↔ P.betaKInE s ∈ w.asIdeal := by
-    rw [← mem_star_place, h_star]
-  have h_mem : P.betaKInE s ∈ w.asIdeal := by simpa [h_iff] using w.isPrime.mem_or_mem h_norm
-  exact w.isPrime.one_notMem (by simpa [star_betaKInE] using add_mem (h_iff.2 h_mem) h_mem)
-
-/-- A prime `p` below a finite place of `E` that is its own complex conjugate does not divide
-`q₁`. -/
-lemma not_dvd_q₁_of_star_eq (hp_mem : (p : 𝓞 (P.E s)) ∈ w.asIdeal) (h_star : star w = w) :
-    ¬p ∣ P.q₁ s := by
-  -- a prime that divides `q₁` divides `(d + 1) / 4 = betaKInE * star betaKInE`
-  refine fun h_dvd ↦ betaKInE_mul_star_notMem_of_star_eq h_star ?_
-  rw [star_betaKInE, betaKInE_mul_one_sub, w.natCast_mem_iff_dvd hp_mem]
-  exact P.dvd_d_add_one_div_four_of_dvd_q₁ hp.out h_dvd
-
-/-- Let `w` be a finite place of `E = P.E s` above the prime `p`, i.e. `p ∈ w.asIdeal`. If `w`
-equals its complex conjugate `star w`, then `p ≡ -1` modulo `2 ^ (s + 1)`. -/
-lemma natCast_eq_neg_one_of_star_eq (hp_mem : (p : 𝓞 (P.E s)) ∈ w.asIdeal) (h_star : star w = w) :
-    (p : ZMod (2 ^ (s + 1))) = -1 := by
-  have : CharP (𝓞 (P.E s) ⧸ w.asIdeal) p := w.charP_quotient hp_mem
-  have h_one : (1 : P.Φ s) • w = star w := by
-    simp [HeightOneSpectrum.ext_iff, Ideal.ext_iff, h_star, galOfPlaceInt]
-  have hp_not_dvd_q₁ : ¬p ∣ P.q₁ s := not_dvd_q₁_of_star_eq hp_mem h_star
-  -- Conjugation acts on the residue field by a power of Frobenius. Evaluating at ζ gives
-  -- p ^ n = -1 modulo every divisor of its order, including 4 and 2 ^ (s + 1).
-  let π := Ideal.Quotient.mk w.asIdeal
-  obtain ⟨n, hf⟩ := exists_mk_galOfPlaceInt_eq_pow_of_smul_eq (v := 1) (c := starRingAut) hp_mem h_one
-  have hζ := ((forall_map_galOfPlaceInt_eq_pow_iff hp_not_dvd_q₁ π n
-    isIdOrConjWithSign_star).1 hf).1
-  have h_place : (1 : P.Φ s) = P.placeOfInt s (-p ^ n) := by
-    simpa using (map_galOfPlaceInt_zetaInt_inj π hp_not_dvd_q₁ _).1 hζ
-  have h_pow {k : ℕ} (hk : k ∣ P.q₁ s) : (p : ZMod k) ^ n = -1 := by
-    have h_class : ((-p ^ n : ℤ) : ZMod k) = 1 := by
-      rw [← placeClass_placeOfInt (isCoprime_q₀_of_not_dvd hp_not_dvd_q₁).pow_left.neg_left
-        (h_dvd := hk), ← h_place, map_one, Units.val_one]
-    simpa [neg_eq_iff_eq_neg] using h_class
-  have hn : Odd n := by
-    refine Nat.not_even_iff_odd.1 fun ⟨m, hm⟩ ↦ ?_
-    have h₄ := h_pow ((show 4 ∣ 18480 by norm_num).trans (P.dvd_q₀.mul_right (towerDeg s)))
-    exact (show ∀ u : ZMod 4, u * u ≠ -1 by decide) _ (by simpa [hm, pow_add] using h₄)
-  let u := P.placeClass two_pow_dvd_q₁ (P.placeOfInt s (-p))
-  have hu : (u : ZMod (2 ^ (s + 1))) = (-p : ℤ) :=
-    placeClass_placeOfInt (isCoprime_q₀_of_not_dvd hp_not_dvd_q₁).neg_left
-  have h_unit : u = 1 := by
-    refine (pow_eq_one_iff_of_coprime (hn.coprime_two_right.pow_right s)).1 ⟨Units.ext ?_, ?_⟩
-    · simp [hu, hn.neg_pow, h_pow two_pow_dvd_q₁]
-    · simpa [Nat.totient_prime_pow_succ Nat.prime_two] using ZMod.pow_totient u
-  simpa [h_unit, eq_neg_iff_add_eq_zero, add_comm] using hu
-
 /-- Let `p` be a prime with Legendre symbol `(p/d) = -1` and `w` a place of `E` above `p`. Then the
 norm `w.q` of `w` is `p ^ lcm o 2`, where `o` is the order of the infinite place named by `-p`, that
 is of the class of `-p` in `(ℤ/q₁)ˣ`. -/

@@ -20,10 +20,9 @@ by a Heisenberg representation `ρ`. The file proves superposition and Schur's l
 * `New.Heisenberg.IsVacuum.Model`: integrable v with v x = ∫ v y β(y, x) e(x - y), a Banach space
   for the L¹ norm, with the representation `New.Heisenberg.IsVacuum.heisenbergRep`, the vector
   `New.Heisenberg.IsVacuum.vacElem` and the form `New.Heisenberg.IsVacuum.modelInner`.
-* `New.Heisenberg.IsVacuum.form_eq_mul_modelInner`,
-  `New.Heisenberg.IsVacuum.eq_smul_one_of_commute`: Schur's lemma. An invariant form is a multiple
-  of the inner product, and a bounded operator that commutes with the representation is a scalar.
-  `New.Heisenberg.IsVacuum.integral_form_eq_mul_modelInner` treats a form given as an integral.
+* `New.Heisenberg.IsVacuum.eq_smul_one_of_commute`: Schur's lemma. A bounded operator that commutes
+  with the representation is a scalar. `New.Heisenberg.IsVacuum.integral_form_eq_mul_modelInner`
+  shows that an invariant form given as an integral is a multiple of the inner product.
 
 ## Relation to the literature
 
@@ -721,15 +720,6 @@ lemma integral_form_eq_mul_modelInner [LocallyCompactSpace W] {Z : Type*} {m : M
     rw [h_right, h_move, h_vac]
     simp [← conj_modelInner (heisenbergOp y vacElem)]
   rw [← h_right v w, h_form, _root_.smul_apply, smul_eq_mul]
-
-/-- Schur's lemma for a single form: if W is locally compact, a bounded sesquilinear form B on the
-reproducing space that is invariant under all ρ(x) is B(vac, vac) times the inner product. -/
-lemma form_eq_mul_modelInner [LocallyCompactSpace W] (B : Model H →L⋆[ℂ] Model H →L[ℂ] ℂ)
-    (hB_inv : ∀ (x : W) (f g : Model H), B (heisenbergOp x f) (heisenbergOp x g) = B f g)
-    (v w : Model H) : B v w = B vacElem vacElem * modelInner v w := by
-  -- A single form is the integral of a constant family against a point mass.
-  simpa using integral_form_eq_mul_modelInner (ν := .dirac ()) (fun _ : Unit ↦ B)
-    (fun f g ↦ integrable_const (B f g)) (by simpa using hB_inv) v w
 
 end IsVacuum
 

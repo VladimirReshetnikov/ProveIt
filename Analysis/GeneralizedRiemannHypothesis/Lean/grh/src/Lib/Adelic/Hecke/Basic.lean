@@ -128,35 +128,9 @@ lemma eq_and_eq_one_of_doubleCoset_rep {e : Δ →* G}
 
 /-- The class sum of f: the sum over the double cosets c in Γ\G/K of f(g_c)/#(Γ ∩ g_c K g_c⁻¹), g_c
 a chosen representative. For f left invariant under Γ and right invariant under K the choice of
-representatives does not matter (`New.classSum_eq_finsum_of_rep`). -/
+representatives does not matter. -/
 def classSum [Module ℚ W] (Γ K : Subgroup G) (f : G → W) : W :=
   ∑ᶠ c : DoubleCoset.Quotient (Γ : Set G) K, (Nat.card (classAut Γ K c.out) : ℚ)⁻¹ • f c.out
-
-/-- The order of the stabiliser Γ ∩ gKg⁻¹ depends only on the double coset ΓgK. -/
-lemma card_classAut_mul_mul {γ k : G} (hγ : γ ∈ Γ) (hk : k ∈ K) (g : G) :
-    Nat.card (classAut Γ K (γ * g * k)) = Nat.card (classAut Γ K g) := by
-  -- Conjugation `δ ↦ γ⁻¹ * δ * γ` carries the first stabiliser onto the second.
-  refine Nat.card_congr ((MulAut.conj γ⁻¹).toEquiv.subtypeEquiv fun δ ↦ ?_)
-  change δ ∈ classAut Γ K (γ * g * k) ↔ γ⁻¹ * δ * γ⁻¹⁻¹ ∈ classAut Γ K g
-  have h_left : γ⁻¹ * δ * γ ∈ Γ ↔ δ ∈ Γ := by
-    rw [mul_mem_cancel_right hγ, mul_mem_cancel_left (inv_mem hγ)]
-  have h_conj : (γ * g * k)⁻¹ * δ * (γ * g * k) = k⁻¹ * (g⁻¹ * (γ⁻¹ * δ * γ) * g) * k := by group
-  rw [inv_inv, mem_classAut, mem_classAut, h_left, h_conj, mul_mem_cancel_right hk,
-    mul_mem_cancel_left (inv_mem hk)]
-
-/-- For f left invariant under Γ and right invariant under K, the class sum can be computed with
-any system of representatives r of Γ\G/K. -/
-lemma classSum_eq_finsum_of_rep [Module ℚ W] {f : G → W}
-    (hf_left : ∀ γ ∈ Γ, ∀ g : G, f (γ * g) = f g) (hf_right : ∀ k ∈ K, ∀ g : G, f (g * k) = f g)
-    {r : DoubleCoset.Quotient (Γ : Set G) K → G}
-    (hr : ∀ c : DoubleCoset.Quotient (Γ : Set G) K, DoubleCoset.mk Γ K (r c) = c) :
-    classSum Γ K f = ∑ᶠ c : DoubleCoset.Quotient (Γ : Set G) K,
-      (Nat.card (classAut Γ K (r c)) : ℚ)⁻¹ • f (r c) := by
-  refine finsum_congr fun c ↦ ?_
-  -- The chosen representative of `c` lies in the double coset of `r c`.
-  obtain ⟨γ, hγ, k, hk, h_out⟩ : ∃ γ ∈ Γ, ∃ k ∈ K, c.out = γ * r c * k :=
-    (DoubleCoset.eq ..).1 (by rw [hr c, out_eq'])
-  rw [h_out, card_classAut_mul_mul hγ hk, hf_right k hk, hf_left γ hγ]
 
 variable [TopologicalSpace G] [IsTopologicalGroup G]
 

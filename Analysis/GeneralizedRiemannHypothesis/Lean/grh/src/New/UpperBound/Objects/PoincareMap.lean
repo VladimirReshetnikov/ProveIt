@@ -184,7 +184,7 @@ lemma besselPeriod_apply (φ : D.SourceForm) (y : D.principalForms (D.spaceY 0))
 /-- The Poincaré map `𝒫 : 𝒜(X₀) → 𝒜(Y₀)` for an archimedean point `g` of `G₀` and a linear form
 `t`: the form `𝒫 φ` represents the Bessel period of `φ`. The measure on `[R₀]` is `besselMeasure`;
 another Haar measure on `R₀(𝔸)` would multiply `𝒫` by a positive constant, which can be absorbed
-in `t` by `poincareAt_smul`. -/
+in `t`. -/
 def poincareAt (g : GInf D.E (D.signsY 0)) (t : (WeylIndex (D.X 0) D.columnCount → ℂ) →ₗ[ℂ] ℂ) :
     D.SourceForm →ₗ[ℂ] D.principalForms (D.spaceY 0) :=
   rieszMap (D.besselPeriod g t)
@@ -200,14 +200,6 @@ theorem inner_poincareAt (φ : D.SourceForm) (y : D.principalForms (D.spaceY 0))
         (D.gradingY 0).sourceFn t φ.1 r * conj (y.1 (r.1 * (g, 1)))
         ∂(D.gradingY 0).besselMeasure := by
   rw [poincareAt, inner_rieszMap, besselPeriod_apply]
-
-/-- Scaling the linear form `t` scales the Poincaré map `𝒫 = D.poincareAt g t` by the same factor,
-so that a change of the Haar measure can be absorbed in `t`. -/
-theorem poincareAt_smul (c : ℂ) : D.poincareAt g (c • t) = c • D.poincareAt g t := by
-  refine LinearMap.ext fun φ ↦ ext_inner_left ℂ fun y ↦ ?_
-  rw [LinearMap.smul_apply, inner_smul_right, inner_poincareAt, inner_poincareAt,
-    ← integral_const_mul]
-  simp only [Grading.sourceFn_smul_left, mul_assoc]
 
 /-- Let `z` be a form on `G₀`, right invariant under `J`, whose archimedean type is conjugate to
 that of the values of `𝒫 = D.poincareAt g t`. Then `[J_M : J ∩ J_M] ∫_{[G₀]} z · 𝒫 φ` is the sum

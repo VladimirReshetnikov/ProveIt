@@ -14,7 +14,7 @@ with signs ε. On this space U(ε) acts by the Weil representation ω₀ = `New.
   `New.Fock.raiseOp`, `New.Fock.lowerOp` (multiplication by X_a or differentiation, according to
   the sign ε_a) move across ω₀(u) in a matrix coefficient `New.Fock.fockMatrixCoeff`.
 * `New.Fock.fockInner_X_mul`, `New.Fock.fockInner_polyVector`: X_i is adjoint to ∂_i, so ⟨v_P, v_Q⟩
-  is the Fischer pairing (P̄(∂)Q)(0). For monomials see `New.Fock.fockInner_polyVector_monomial`.
+  is the Fischer pairing (P̄(∂)Q)(0).
 * `New.Fock.denseRange_polyVector`: the vectors v_P are dense.
 * `New.Fock.hasDerivAt_realWeil`: along a curve in U(ε) through 1 with velocity Y, ω₀ has derivative
   v_Q on v_P, where Q = `New.Fock.weilDeriv` ε Y P.
@@ -167,23 +167,6 @@ lemma fockInner_polyVector (P Q : MvPolynomial ι ℂ) :
       _ = fockPairing ℂ (MvPolynomial.map conj P) (pderiv i Q) := hP (pderiv i Q)
       _ = fockPairing ℂ (MvPolynomial.map conj (P * X i)) Q := by
           rw [map_mul, MvPolynomial.map_X, fockPairing_mul_X]
-
-open scoped Nat in
-/-- The Fock vectors of monomials are orthogonal, and the vector of the monomial `X ^ μ` has
-squared norm `μ! = ∏ i, (μ i)!`. -/
-lemma fockInner_polyVector_monomial {ι : Type} [Fintype ι] [DecidableEq ι] (ε : ι → ℤˣ)
-    (μ μ' : ι →₀ ℕ) :
-    fockInner (polyVector ε (monomial μ 1)) (polyVector ε (monomial μ' 1)) =
-      if μ = μ' then ∏ i ∈ μ.support, ((μ i)! : ℂ) else 0 := by
-  -- The inner product is the Fischer pairing, which reads off the coefficient of `X ^ μ`.
-  calc
-    fockInner (polyVector ε (monomial μ 1)) (polyVector ε (monomial μ' 1))
-        = fockPairing ℂ (monomial μ (1 : ℂ)) (monomial μ' (1 : ℂ)) := by
-      rw [fockInner_polyVector, map_monomial, map_one]
-    _ = (∏ i ∈ μ.support, ((μ i)! : ℂ)) * if μ' = μ then 1 else 0 := by
-      rw [fockPairing_monomial, one_mul, coeff_monomial, Finsupp.prod, Nat.cast_prod]
-    _ = if μ = μ' then ∏ i ∈ μ.support, ((μ i)! : ℂ) else 0 := by
-      simp only [mul_ite, mul_one, mul_zero, eq_comm]
 
 /-- The Fock vectors v_P of the polynomials P are dense in the Fock space with signs ε. -/
 lemma denseRange_polyVector : DenseRange (polyVector ε) := by

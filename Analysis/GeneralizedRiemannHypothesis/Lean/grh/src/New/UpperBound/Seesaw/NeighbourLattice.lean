@@ -577,7 +577,7 @@ def latticeUnitary (hπ : IsSplitSquarefree P (N : E) π) (hκ : IsScalingAtM N 
   kroneckerOne X' (PairIndex X X'') (neighbourUnitary X X'' hπ * scalingUnitary hκ)
 
 /-- The image of the standard lattice under `latticeUnitary`. For a pair of edges it is the lattice
-`zeroTermLattice` of their splitting, by `DoubleLiftData.zeroTermLattice_splitting_eq`. -/
+`zeroTermLattice` of their splitting. -/
 def neighbourLattice (hπ : IsSplitSquarefree P (N : E) π) (hκ : IsScalingAtM N β δ κ) :
     AddSubgroup (PairIndex X X'' × X' → 𝔸f E) :=
   (stdLattice E (PairIndex X X'' × X')).map

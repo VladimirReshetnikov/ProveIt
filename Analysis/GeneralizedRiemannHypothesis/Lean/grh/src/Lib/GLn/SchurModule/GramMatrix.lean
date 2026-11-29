@@ -170,17 +170,6 @@ lemma fockPairing_toPoly_toPoly :
   simp [← nablaCombination_weylGramOver_mulVec η, mul_rotate', linearCombination_apply, dotProduct,
     mul_sum]
 
-/-- The orthogonal projection of an integral tensor `v` to the Weyl module becomes integral after
-multiplication by the hook number: some integral vector has the same pairings with the Weyl module
-as that multiple of `v`. -/
-lemma exists_weylGram_mulVec_eq_hookNumber_smul (v : ColumnFilling n κ → ℤ) :
-    ∃ η : WeylIndexFamily n κ → ℤ,
-      weylGram n κ *ᵥ η = hookNumber κ (rankAt n) • ((fillingMatrix n κ)ᵀ *ᵥ v) := by
-  -- The matrix of Fock pairings is the hook number times the inverse of the Gram matrix.
-  refine ⟨(of fun i j ↦ fockPairing ℤ (nablaBasis ℤ n κ i) (nablaBasis ℤ n κ j)) *ᵥ
-    (fillingMatrix n κ)ᵀ *ᵥ v, ?_⟩
-  rw [mulVec_mulVec, weylGram_mul_fockPairing, smul_mulVec, one_mulVec]
-
 end New
 
 end FockForm
@@ -262,9 +251,6 @@ end OneRow
 * `New.weylNormSq`: the squared norm `re (ξ* G ξ)` of a complex coordinate vector `ξ`.
 * `New.GL.weylNormSq_weylEval_permArray`: the evaluation vector `New.weylEval` at the permutation
   array of enumerations of the rows has norm `1`.
-* `New.GL.exists_tightFrame`: the hook number times the orthogonal projections of the basis tensors
-  to the Weyl module form a tight frame of integral vectors; `New.GL.card_columnFilling_le` bounds
-  the number of basis tensors.
 -/
 
 namespace New
@@ -340,73 +326,6 @@ lemma weylNormSq_weylEval_permArray (e : ∀ τ : Φ, n τ ≃ Fin (rankAt n τ)
     exact eval_weylKernel_permArray e
   show re (star (weylEval n κ y) ⬝ᵥ weylGramOver *ᵥ weylEval n κ y) = 1
   rw [h_form, one_re]
-
-/-- A tight frame of integral vectors. Let `hk` be the hook number and `⟨ξ, ξ'⟩ = ξ* G ξ'` the form
-of the Gram matrix. There are integral vectors `η T`, one for each basis tensor `T`
-(`New.ColumnFilling`), with `∑ T, ⟨η T, ξ⟩ η T = hk² ξ` for all `ξ` and of norm at most `hk`. -/
-lemma exists_tightFrame : ∃ η : ColumnFilling n κ → WeylIndexFamily n κ → ℤ,
-    (∀ ξ : WeylIndexFamily n κ → ℂ,
-      ∑ T : ColumnFilling n κ, (star (Int.cast ∘ η T) ⬝ᵥ weylGramOver *ᵥ ξ) • (Int.cast ∘ η T) =
-        (hookNumber κ (rankAt n) : ℂ) ^ 2 • ξ) ∧
-    ∀ T : ColumnFilling n κ,
-      weylNormSq (Int.cast ∘ η T) ≤ (hookNumber κ (rankAt n) : ℝ) ^ 2 := by
-  -- Take for `η T` the hook number times the orthogonal projection of `T` to the Weyl module.
-  -- With `F` the embedding into tensors and `G = Fᵀ F`, this means `G (η T) = hk Fᵀ T`, so
-  -- `⟨η T, ξ⟩` is `hk` times the coordinate `T` of the tensor `F ξ`.
-  classical
-  set hk : ℤ := hookNumber κ (rankAt n)
-  let F : Matrix (ColumnFilling n κ) (WeylIndexFamily n κ) ℂ := fillingMatrixOver ℂ n κ
-  have h_exists (T : ColumnFilling n κ) :
-      ∃ η : WeylIndexFamily n κ → ℤ, weylGram n κ *ᵥ η = hk • fillingMatrix n κ T := by
-    simpa [hk, row] using exists_weylGram_mulVec_eq_hookNumber_smul (Pi.single T 1)
-  choose η hη using h_exists
-  refine ⟨η, fun ξ ↦ ?_, fun T ↦ ?_⟩
-  · have h_gram (T : ColumnFilling n κ) : weylGramOver *ᵥ (Int.cast ∘ η T) = (hk : ℂ) • F T := by
-      funext i
-      simpa [F, mulVec, dotProduct] using congrArg (Int.cast : ℤ → ℂ) (congrFun (hη T) i)
-    have h_pair (T : ColumnFilling n κ) :
-        star (Int.cast ∘ η T) ⬝ᵥ weylGramOver *ᵥ ξ = hk * F T ⬝ᵥ ξ := by
-      have h_real : star (Int.cast ∘ η T : WeylIndexFamily n κ → ℂ) = Int.cast ∘ η T :=
-        funext fun i ↦ by simp
-      rw [h_real, dotProduct_mulVec, ← mulVec_transpose, (weylGram_isSymm.map _).eq, h_gram,
-        smul_dotProduct, smul_eq_mul]
-    refine mulVec_injective_iff_isUnit.2 weylGramOver_posDef.isUnit ?_
-    calc weylGramOver *ᵥ ∑ T : ColumnFilling n κ,
-          (star (Int.cast ∘ η T) ⬝ᵥ weylGramOver *ᵥ ξ) • (Int.cast ∘ η T : WeylIndexFamily n κ → ℂ)
-      _ = ∑ T : ColumnFilling n κ, (hk * F T ⬝ᵥ ξ) • (hk : ℂ) • F T := by
-        simp only [mulVec_sum, mulVec_smul, h_pair, h_gram]
-      _ = (hk : ℂ) ^ 2 • Fᵀ *ᵥ F *ᵥ ξ := by
-        rw [mulVec_transpose, vecMul_eq_sum, Finset.smul_sum]
-        simp only [smul_smul, mul_right_comm (hk : ℂ), ← sq, mulVec]
-      _ = weylGramOver *ᵥ ((hk : ℂ) ^ 2 • ξ) := by
-        rw [mulVec_smul, mulVec_mulVec, ← weylGramOver_eq_transpose_mul]
-  · -- The squared norm is `hk * w T` and also `w ⬝ᵥ w ≥ w T ^ 2`, for the tensor `w` of `η T`.
-    let w : ColumnFilling n κ → ℤ := fillingMatrix n κ *ᵥ η T
-    have h_coord : η T ⬝ᵥ weylGram n κ *ᵥ η T = hk * w T := by
-      rw [hη, dotProduct_smul, smul_eq_mul, dotProduct_comm]
-      rfl
-    have h_sum : η T ⬝ᵥ weylGram n κ *ᵥ η T = w ⬝ᵥ w := by
-      rw [← fillingMatrix_transpose_mul_self, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
-    have h_single : w T * w T ≤ w ⬝ᵥ w :=
-      Finset.single_le_sum (fun S _ ↦ mul_self_nonneg (w S)) (Finset.mem_univ T)
-    have h_le : η T ⬝ᵥ weylGram n κ *ᵥ η T ≤ hk ^ 2 := by nlinarith [sq_nonneg (hk - w T)]
-    simpa [weylNormSq, dotProduct, mulVec] using (Int.cast_le (R := ℝ)).2 h_le
-
-omit [DecidableEq Φ] [∀ τ : Φ, DecidableEq (n τ)] in
-/-- If all ranks are at most `t ≥ 1` and the diagrams have at most `L` boxes in total, there are at
-most `t ^ L` basis tensors (`New.ColumnFilling`). -/
-lemma card_columnFilling_le {t L : ℕ} (ht : 1 ≤ t) (h_rank : ∀ τ : Φ, rankAt n τ ≤ t)
-    (h_degree : ∑ τ : Φ, ∑ h ∈ Finset.range (rankAt n τ), h * κ τ h ≤ L) :
-    Nat.card (ColumnFilling n κ) ≤ t ^ L := by
-  have h_column (τ : Φ) (h : ℕ) : Nat.card (IncreasingMap (rankAt n τ) h) ≤ t ^ h := by
-    grw [Finite.card_subtype_le, Nat.card_fun, Nat.card_fin, Nat.card_fin, h_rank]
-  calc Nat.card (ColumnFilling n κ)
-    _ = ∏ τ : Φ, ∏ h : Fin (rankAt n τ), Nat.card (IncreasingMap (rankAt n τ) h) ^ κ τ h := by
-      simp only [Nat.card_pi, Finset.prod_const, Finset.card_fin]
-    _ ≤ t ^ ∑ τ : Φ, ∑ h ∈ Finset.range (rankAt n τ), h * κ τ h := by
-      grw [h_column]
-      simp only [← pow_mul, Finset.prod_pow_eq_pow_sum, Finset.sum_range, le_refl]
-    _ ≤ t ^ L := Nat.pow_le_pow_right ht h_degree
 
 /-- Over any commutative ring, let f be a Borel semi-invariant of the weight given by κ
 (`New.nablaFamily`). Then the hook number times f is `toPoly n κ ζ` for some coordinate vector ζ,

@@ -221,28 +221,8 @@ lemma selfDualAddChar_congr {a b o : 𝔸f E} (t : 𝔸f E) (ho : o ∈ Ô E)
 /-! ### The vacuum and the Heisenberg datum -/
 
 /-- For a finite adelic vector x, the complex number ψ₀(c₀ x* x / 2). It equals ψ_f(−y* y / 4) at
-y = αx (`New.stdLattice.semichar_eq_ψf`) and is a sign on the lattice Ô^ι. -/
+y = αx and is a sign on the lattice Ô^ι. -/
 def semichar (x : ι → 𝔸f E) : ℂ := selfDualAddChar E (traceOneAdele * half * star x ⬝ᵥ x)
-
-/-- Let E be a CM field with Weil data and x a finite adelic vector indexed by ι. Then `semichar x`,
-defined as ψ₀(c₀ x* x / 2), equals `ψf (-y* y / 4)` at the rescaled vector `y = α x`. Here `ψf` is
-the standard additive character of the finite adeles, α is the finite idele from the Weil data, and
-¼ is written as `half * half`. -/
-lemma semichar_eq_ψf (x : ι → 𝔸f E) :
-    semichar x = ψf E (-(half * half * star ((α.val : 𝔸f E) • x) ⬝ᵥ ((α.val : 𝔸f E) • x))) := by
-  set N : 𝔸f E := half * half * star ((α.val : 𝔸f E) • x) ⬝ᵥ ((α.val : 𝔸f E) • x) with hN
-  set J : 𝔸f E := algebraMap E (𝔸f E) j with hJ
-  have h_field : (j : E) * WeilData.traceOne = 2⁻¹ * (j - 1) := by grind [WeilData.traceOne]
-  have h_traceOne : J * traceOneAdele = half * (J - 1) := by
-    simpa [traceOneAdele, half] using congrArg (algebraMap E (𝔸f E)) h_field
-  have h_arg : J * α.val * star α.val * (traceOneAdele * half * star x ⬝ᵥ x) = -N + J * N := by
-    rw [hN, star_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul]
-    linear_combination (α.val * star α.val * half * star x ⬝ᵥ x) * h_traceOne
-  have h_real : star N = N := by rw [hN, star_mul', star_mul', star_half, ← star_dotProduct]
-  have h_imaginary : ψf E (J * N) = 1 := by
-    rw [← ψf_inv_two_mul_add_star]
-    simp [hJ, h_real]
-  rw [semichar, selfDualAddChar_apply, h_arg, map_add_eq_mul, h_imaginary, mul_one]
 
 lemma isOfFinOrder_semichar (x : ι → 𝔸f E) : IsOfFinOrder (semichar x) := by
   simpa only [semichar, selfDualAddChar_apply] using isOfFinOrder_ψf _

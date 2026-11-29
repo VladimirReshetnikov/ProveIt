@@ -25,8 +25,8 @@ properties.
 * `New.Grading.constTerm_mul_of_mem_ratBessel`, `New.Grading.constTerm_mul_of_mem_unipotent` (both
   cases together: `New.Grading.constTerm_mul`), `New.Grading.constTerm_congr_rat`,
   `New.Grading.constTerm_eq_homBicharacter_mul`: its transformation laws.
-* `New.Grading.hasSum_constTerm_out`, `New.Grading.exists_tsum_enorm_constTerm_le` (both together:
-  `New.Grading.hasSum_constTerm`): Fourier expansion of `f 0` in constant terms, with a bound.
+* `New.Grading.hasSum_constTerm_out`, `New.Grading.exists_tsum_enorm_constTerm_le`: Fourier
+  expansion of `f 0` in constant terms, with a bound.
 * `New.Grading.unfoldStep`: the unfolded function `𝒲'`. The laws of the constant term and the
   following properties are proved for `s' = s - 1`. `New.Grading.continuous_unfoldStep`: it is
   continuous if `W` is equivariant. `New.Grading.unfoldStep_rat_mul`: it is left invariant under the
@@ -559,20 +559,6 @@ lemma exists_tsum_enorm_constTerm_le (hd : ∀ b : ι', d (Y'.stringReversal b) 
       simp only [← e.tsum_eq, term_eq]
     _ ≤ ‖U.θ‖ₑ * (M * ‖f‖ₑ) := by grw [U.θ.le_opENorm, ENNReal.tsum_mul_left, hM]
     _ = (‖U.θ‖₊ * M : NNReal) * ‖f‖ₑ := by rw [ENNReal.coe_mul, mul_assoc, enorm_eq_nnnorm]
-
-/-- Let `d` be weights on the indices of `V'` that change sign under the string reversal of `Y'`.
-Take rational matrices modulo `Y.nonnegMaps d`, the ones whose entry `(b, a)` vanishes whenever
-`d b` is less than the grade of `a`. (a) The constant terms `Y.constTerm d f` along maps of positive
-degree, taken at representatives of these classes, sum to `f 0`; (b) there is a constant `M` such
-that for every `f` the sum of their norms is at most `M * ‖f‖`. This corollary joins
-`hasSum_constTerm_out` and `exists_tsum_enorm_constTerm_le`. -/
-lemma hasSum_constTerm (hd : ∀ b : ι', d (Y'.stringReversal b) = -d b) :
-    -- (a)
-    HasSum (fun x : ratMatrices E ι' ι ⧸ Y.nonnegMaps d ↦ Y.constTerm d f x.out) (f 0) ∧
-    -- (b)
-    ∃ M : NNReal, ∀ f : 𝒮 (V.hom V'),
-      ∑' x : ratMatrices E ι' ι ⧸ Y.nonnegMaps d, ‖Y.constTerm d f x.out‖ₑ ≤ M * ‖f‖ₑ :=
-  ⟨hasSum_constTerm_out hd, exists_tsum_enorm_constTerm_le hd⟩
 
 variable (Y) in
 /-- The set `𝒞` of classes whose chosen representative agrees with `T = Y.stringMap Y'`

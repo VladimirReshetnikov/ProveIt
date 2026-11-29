@@ -20,11 +20,11 @@ of `Ω`: finite type, good, Hodge–Tate jumps, and polynomials killing an eleme
   `New.GaloisRep.JumpsRelAt` (Hodge–Tate jumps) and `New.GaloisRep.PolyKillsAt` (a polynomial kills
   an element) behave when a representation is multiplied by a character. It collects the four
   lemmas `IsFiniteTypeAt.twist`, `IsGoodAt.twist`, `JumpsRelAt.twist` and `PolyKillsAt.twist`.
-* `New.Period.isPotentiallyCrystalline_of_unramified_char`: take a continuous `p`-adic character `ν`
+* `New.Period.IsPotentiallyCrystalline.of_unramified_char`: take a continuous `p`-adic character `ν`
   of an open subgroup of `G_p`, trivial on inertia near `1`. An algebra on which `ν` acts by scalars
-  is potentially crystalline (`IsPotentiallyCrystalline.of_unramified_char`) with the jumps of the
-  trivial action (`jump_eq_jump_one_of_unramified_char`). Weil elements act on its Weil–Deligne
-  representation through `ν` (`isKilledBy_X_sub_C_of_unramified_char`).
+  is potentially crystalline, with the jumps of the trivial action
+  (`jump_eq_jump_one_of_unramified_char`). Weil elements act on its Weil–Deligne representation
+  through `ν` (`isKilledBy_X_sub_C_of_unramified_char`).
 * `New.GaloisRep.localConditions_char_of_finite_image_inertia`: the conditions for a character with
   finite image on inertia, collected from `IsFiniteTypeAt.scalar_of_finite_image_inertia`,
   `hasJumpsAt_zero_of_finite_image_inertia` and `polyKillsAt_X_sub_C_of_finite_image_inertia`.
@@ -854,26 +854,6 @@ lemma isKilledBy_X_sub_C_of_unramified_char (h_emb : IsOpenEmbedding 𝒥.toGp) 
     simp [linearFrob_apply h_pcr hs, tensorAction_one_tmul_mul_toBmaxTensor hρ _ s,
       one_tmul_mul_toBmaxTensor_mem_dpcris hρ h_near x, h_weil (toGp s) k hs]
   exact ⟨h_pcr, by simp [h_frob]⟩
-
-/-- Let `𝒥.toGp` be an open embedding and `ν` a continuous character of `Γ`, trivial on inertia near
-`1`, and let `ρ` act on a commutative `ℚ̄_p`-algebra `T` by the scalars `ν g`. Then `ρ` is
-potentially crystalline, has the jumps of the trivial action, and for every Weil pair `(toGp s, k)`
-the polynomial `X - ν s` kills `linearFrob ρ s k`.
-
-A case of the fact that potentially unramified characters are potentially crystalline of weight 0
-(Caruso). -/
-lemma isPotentiallyCrystalline_of_unramified_char (h_emb : IsOpenEmbedding 𝒥.toGp)
-    (hν : Continuous ν) (hν_inertia : ∀ᶠ g : Γ in 𝓝 1, IsWeilPair (toGp g) 0 → ν g = 1)
-    {ρ : Γ →* End (PadicAlgCl p) T} (hρ : ∀ (g : Γ) (x : T), ρ g x = (ν g).val • x) :
-    -- (a) potentially crystalline
-    IsPotentiallyCrystalline ρ ∧
-    -- (b) the jumps of the trivial representation
-    jump ρ = jump (1 : Γ →* End (PadicAlgCl p) T) ∧
-    -- (c) a Weil element `s` acts by the scalar `ν s`
-    ∀ (s : Γ) (k : ℕ), IsWeilPair (toGp s) k → IsKilledBy ρ s k (X - C (ν s).val) :=
-  ⟨.of_unramified_char h_emb hν hν_inertia hρ,
-    jump_eq_jump_one_of_unramified_char h_emb hν hν_inertia hρ,
-    fun _ _ hs ↦ isKilledBy_X_sub_C_of_unramified_char h_emb hν hν_inertia hρ hs⟩
 
 end New.Period
 

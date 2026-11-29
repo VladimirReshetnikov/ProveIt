@@ -215,9 +215,8 @@ def HasJumps (J : Multiset ℤ) : Prop := ∀ u : ℤ, jump ρ γ u = Multiset.c
 
 /-- A chosen `Bmax`-linear endomorphism of `Bmax ⊗ T` that agrees on `Dpcris ρ` with the map
 `φ ^ m s ⊗ ρ s`, where `φ` is Frobenius, if one exists (`linearFrob_eq_tensorAction_of_exists`);
-otherwise the value is unspecified. If `ρ` is potentially crystalline, there is at most one such map
-(`IsPotentiallyCrystalline.linearFrob_eq`), and there is one when `toGp s` and `m` form a Weil pair
-(`linearFrob_apply`).
+otherwise the value is unspecified. If `ρ` is potentially crystalline, there is at most one such
+map, and there is one when `toGp s` and `m` form a Weil pair (`linearFrob_apply`).
 
 This operator plays the role of Fontaine's Weil–Deligne representation: it extends the action of a
 Weil pair on `Dpcris ρ` linearly to `Bmax ⊗ T`. -/
@@ -232,16 +231,6 @@ lemma linearFrob_eq_tensorAction_of_exists (s : Γ) (m : ℕ)
       β d = tensorAction Bmax (⟨.ofAdd m, toGp s⟩ : FrobGal) (ρ s) d) :
     ∀ d ∈ Dpcris ρ, linearFrob ρ s m d = tensorAction Bmax (⟨.ofAdd m, toGp s⟩ : FrobGal) (ρ s) d :=
   Classical.epsilon_spec h_exists
-
-/-- For potentially crystalline `ρ`, a `Bmax`-linear map that agrees with `φ ^ m s ⊗ ρ s` on
-`Dpcris ρ` is `linearFrob ρ s m`. -/
-lemma IsPotentiallyCrystalline.linearFrob_eq {ρ : Representation R Γ T}
-    (h_potCrys : IsPotentiallyCrystalline ρ) {s : Γ} {m : ℕ} {β : End Bmax (Bmax ⊗[ℤ_[p]] T)}
-    (hβ : ∀ d ∈ Dpcris ρ, β d = tensorAction Bmax (⟨.ofAdd m, toGp s⟩ : FrobGal) (ρ s) d) :
-    linearFrob ρ s m = β := by
-  -- Both maps are linear and agree on `Dpcris ρ`, which spans.
-  refine LinearMap.ext_on (s := Dpcris ρ) h_potCrys fun d hd ↦ ?_
-  rw [linearFrob_eq_tensorAction_of_exists ρ s m ⟨β, hβ⟩ d hd, hβ d hd]
 
 variable (R T) in
 /-- The ring homomorphism from `R` to the `Bmax`-linear endomorphisms of `Bmax ⊗ T` (tensor over

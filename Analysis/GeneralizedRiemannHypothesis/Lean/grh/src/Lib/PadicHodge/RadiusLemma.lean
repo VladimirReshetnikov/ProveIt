@@ -8,7 +8,6 @@ The radius lemma for a chart (`New.Lift.Chart`): a subring S of A_inf, the image
 an associate of ξ. Further A = `New.Period.Amax`, B⁺ = A[1/p] = `New.Period.BPlus`, φ is the
 Frobenius, and t is a Galois element with `c.FixesThetaZ t`.
 
-* `New.Lift.Chart.exists_E_pow_mul_eq_tau_pow_mul_iff`: A_inf[1/τ] ∩ S_B[1/E] = S.
 * `New.Lift.Chart.tau_mul_z_dvd_smul_sub`: τz divides ty − y in B⁺ for every y in S_B.
 * `New.Lift.Chart.radius_lemma`: if tz = [ε]z, Z has entries in S_B with Z'·Z = E^h and tZ = Z·G for
   some G over A_inf, and 3e ≤ p^l, then φ^l(Z) = φ^l(E)^b·C·V with C constant and V invertible over
@@ -20,7 +19,7 @@ Notions from other files:
 * `New.Lift.Chart.ainfToBPlus`: the structure ring homomorphism from A_inf to B⁺.
 * `New.Lift.Chart.bicommutant`: the S-subalgebra S_B of the y in B⁺ whose multiplication commutes
   with every S-linear endomorphism of B⁺ that preserves the image of A. It contains p⁻¹ and is the
-  p-adic closure of S[E/p] with p inverted (`New.Lift.Chart.adjoinEDivPClosure_eq_bicommutant`).
+  p-adic closure of S[E/p] with p inverted.
 * `New.Lift.Chart.FixesThetaZ`: `c.FixesThetaZ t` says that t fixes the constants Λ and θ(z).
 
 ## Relation to the literature
@@ -98,38 +97,6 @@ lemma tau_pow_dvd_of_dvd_E_pow_mul {m h : ℕ} {a : Ainf}
     (h_dvd : ainfToBPlus (tau ^ m) ∣ ainfToBPlus (c.E ^ h * a)) : tau ^ m ∣ a := by
   rw [← mul_one (tau ^ m), ← pow_zero (c.z : Ainf)] at h_dvd ⊢
   exact tau_pow_mul_z_pow_dvd_of_dvd_E_pow_mul h_dvd
-
-/-- Let `c` be a chart with ring S = `c.S` (the image of Λ⟦X⟧ in A_inf), E = `c.E` and
-S_B = `c.bicommutant` (the p-adic closure of S[E/p] in `BPlus`, with p inverted). If E^h·a lies in
-S_B, for a in `Ainf`, then a lies in S. -/
-lemma mem_S_of_E_pow_mul_mem_bicommutant {h : ℕ} {a : Ainf}
-    (h_mem : ainfToBPlus (c.E ^ h * a) ∈ c.bicommutant) : a ∈ c.S := by
-  -- Cancel `E ^ h` in `S_B`; the projection onto `S_B` then fixes `a` and sends it into `S`.
-  have hE_ne : ainfToBPlus c.E ^ h ≠ 0 := by simp [c.E_ne_zero']
-  have ha_mem : ainfToBPlus a ∈ c.bicommutant :=
-    c.mem_bicommutant_of_mul (pow_mem (ainfToBPlus_mem_bicommutant c.E) h) hE_ne
-      (by simpa using h_mem)
-  have h_coord : ainfToBPlus (c.adicBasis.coord c.oneIndex a) = ainfToBPlus a :=
-    (c.extendToBPlus_ainfToBPlus _ a).symm.trans (c.extendedCoord_oneIndex_eq_self ha_mem)
-  rw [← FaithfulSMul.algebraMap_injective Ainf BPlus h_coord]
-  exact (c.adicBasis.coord c.oneIndex a).property
-
-/-- The equality A_inf[1/τ] ∩ S_B[1/E] = S, with denominators cleared. Let `c` be a chart with ring
-S = `c.S` (the image of Λ⟦X⟧ in A_inf), E = `c.E` and S_B = `c.bicommutant` (the p-adic closure of
-S[E/p] in `BPlus`, with p inverted), and let τ = [ε^{1/p}] − 1. For a in `Ainf`, the fraction a/τ^m
-equals y/E^h for some h and some y in S_B if and only if a = τ^m·s for some s in S. -/
-theorem exists_E_pow_mul_eq_tau_pow_mul_iff {m : ℕ} {a : Ainf} :
-    (∃ h : ℕ, ∃ y ∈ c.bicommutant, ainfToBPlus (c.E ^ h * a) = ainfToBPlus (tau ^ m) * y) ↔
-      ∃ s : c.S, a = tau ^ m * s := by
-  refine ⟨fun ⟨h, y, hy_mem, h_eq⟩ ↦ ?_, fun ⟨s, hs⟩ ↦
-    ⟨0, ainfToBPlus s, ainfToBPlus_mem_bicommutant s, by simp [hs]⟩⟩
-  -- The fraction `a / tau ^ m` is an element `b` of `Ainf`, and `E ^ h * b = y` lies in `S_B`.
-  obtain ⟨b, rfl⟩ : tau ^ m ∣ a := tau_pow_dvd_of_dvd_E_pow_mul ⟨y, h_eq⟩
-  have h_quotient : ainfToBPlus (c.E ^ h * b) = y := by
-    rw [mul_left_comm, map_mul] at h_eq
-    exact mul_left_cancel₀ (by simp) h_eq
-  have hb_mem : b ∈ c.S := mem_S_of_E_pow_mul_mem_bicommutant (h := h) (by rwa [h_quotient])
-  exact ⟨⟨b, hb_mem⟩, rfl⟩
 
 /-- `φ ^ l` on `BPlus` restricts on `S` to the Frobenius `c.φ ^ l` of the chart. -/
 lemma frobEnd_pow_ainfToBPlus (l : ℕ) (s : c.S) :

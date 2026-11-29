@@ -11,8 +11,6 @@ be at most `2`. No uniformizer is assumed: the Gauss sums are summed over the id
 * `New.Floors.IntegralPlace.measure_residueClass_le_idealZeta`: for a unimodular hermitian form of
   rank at least `2 μ + 1`, a class modulo `g L` has mass at most `ζ_R(μ) (modulus g)⁻¹` times its
   volume on each quadric.
-* `New.Floors.IntegralPlace.one_add_enorm_measure_intVectors_sub_one_le`: on an integral quadric the
-  mass of `L` differs from `1` by at most `ζ_R(μ) - 1`.
 
 Notions from other files:
 * `IntegralPlace A`: the data `integers`, `ψ`, `element`, `skewUnit`, `skewMeasure` and `modulus` of
@@ -171,67 +169,5 @@ theorem measure_residueClass_le_idealZeta (h : P.IsDisintegration volume J l)
   have hJ_herm : Jᴴ = J := hJ.left
   grw [measure_residueClass_le_lintegral h hJ_herm hψ,
     lintegral_enorm_classGaussSum_le_idealZeta hJ hψ hμ h_rank, volume_residueClass, mul_assoc]
-
-/-- At the unit class, the Gauss sum at an integral frequency is `1`: let `J` be unimodular, let `α`
-and `b` be integral, and recall that `classGaussSum J 1 0 α b` is the integral of
-`ψ (element b (x* J x - α))` over the integral vectors `x`. Then this integral is `1`. -/
-lemma classGaussSum_one_zero_eq_one (hJ : IsUnimodular P.integers J) {α b : A} (hα : α ∈ P.integers)
-    (hb : b ∈ P.integers) : classGaussSum J 1 0 α b = 1 := by
-  obtain ⟨-, V, hV : V ∈ intGL κ P.integers, rfl⟩ := hJ
-  have h_phase (y : κ → A) (hy : y ∈ latticeMultiple κ (1 : Aˣ)) :
-      P.ψ (P.element * b * (star (0 + y) ⬝ᵥ V.val *ᵥ (0 + y) - α)) = 1 := by
-    have hy_int : y ∈ intVectors P.integers κ := fun i ↦ by simpa using mem_latticeMultiple.1 hy i
-    have h_norm : star y ⬝ᵥ V.val *ᵥ y ∈ P.integers :=
-      sum_mem fun i _ ↦ mul_mem (P.isAdelic.star_mem (hy_int i)) (hV.isIntMatrix.mulVec hy_int i)
-    rw [zero_add]
-    exact (P.self_dual _).2 (sub_mem h_norm hα) (P.element * b) (mul_mem P.element_mem hb)
-  rw [classGaussSum, setIntegral_congr_fun (isOpen_latticeMultiple 1).measurableSet h_phase]
-  simp [Measure.real, volume_latticeMultiple]
-
-/-- The mass of the lattice on an integral quadric. Let `ζ_R(μ) ≤ 2`, where
-`ζ_R(μ) = idealZeta R μ` is the sum of `[R : I] ^ (-μ)` over the ideals of finite index. Let `J` be
-unimodular of rank at least `2 μ + 1`, let the measures `l t`, on the quadrics
-`x* J x = skewUnit⁻¹ t` for skew `t`, disintegrate Haar measure, and let `ψ` be trivial on traces.
-For integral `t`, the mass of the lattice `intVectors R κ` of integral vectors for `l t` differs
-from `1` by at most `ζ_R(μ) - 1`. -/
-theorem one_add_enorm_measure_intVectors_sub_one_le (h : P.IsDisintegration volume J l)
-    (hJ : IsUnimodular P.integers J) (hψ : ∀ x : A, P.ψ (x + star x) = 1)
-      (hμ : idealZeta P.integers μ ≤ 2)
-    (h_rank : 2 * μ + 1 ≤ card κ) {t : skewAdjoint A} (ht : t.val ∈ P.integers) :
-    1 + ‖(l t (intVectors P.integers κ : Set (κ → A))).toReal - 1‖ₑ ≤ idealZeta P.integers μ := by
-  -- The mass of the lattice is the integral of its Gauss sums `G b` over all skew `b`. The integral
-  -- `b` contribute exactly `1`, both to the mass and to the bound.
-  have hJ_herm : Jᴴ = J := hJ.left
-  let α : A := P.skewUnit⁻¹.val * t
-  let G (b : skewAdjoint A) : ℂ := classGaussSum J 1 0 α b
-  let S : Set (skewAdjoint A) := {b : skewAdjoint A | b.val ∈ P.integers}
-  have hS : MeasurableSet S := isOpen_O.measurableSet.preimage (by fun_prop)
-  have h_total : ∫⁻ b : skewAdjoint A, ‖G b‖ₑ ∂P.skewMeasure ≤ idealZeta P.integers μ := by
-    simpa using lintegral_enorm_classGaussSum_le_idealZeta hJ hψ hμ h_rank 1 0 α
-  have hG_int : Integrable G P.skewMeasure :=
-    integrable_classGaussSum (h_total.trans_lt (hμ.trans_lt ofNat_lt_top))
-  have hG_one (b : skewAdjoint A) (hb : b ∈ S) : G b = 1 :=
-    classGaussSum_one_zero_eq_one hJ (mul_mem P.skewUnit_inv_mem ht) hb
-  have h_head : ∫ b : skewAdjoint A in S, G b ∂P.skewMeasure = 1 := by
-    rw [setIntegral_congr_fun hS hG_one]
-    simp [Measure.real, S, P.skewMeasure_setOf_mem]
-  have h_class : (intVectors P.integers κ : Set (κ → A)) = residueClass 1 0 := by
-    simp [residueClass, mem_latticeMultiple, intVectors]
-  have h_tail : (((l t (intVectors P.integers κ : Set (κ → A))).toReal - 1 : ℝ) : ℂ) =
-      ∫ b : skewAdjoint A in Sᶜ, G b ∂P.skewMeasure := by
-    rw [Complex.ofReal_sub, Complex.ofReal_one, h_class,
-      ← integral_classGaussSum h hJ_herm hψ 1 0 t hG_int, ← integral_add_compl hS hG_int, h_head,
-      add_sub_cancel_left]
-  have h_norm_tail : ‖(l t (intVectors P.integers κ : Set (κ → A))).toReal - 1‖ₑ =
-      ‖∫ b : skewAdjoint A in Sᶜ, G b ∂P.skewMeasure‖ₑ := by
-    rw [← h_tail, ← ofReal_norm, ← ofReal_norm, Complex.norm_real]
-  calc 1 + ‖(l t (intVectors P.integers κ : Set (κ → A))).toReal - 1‖ₑ
-    _ = ‖∫ b : skewAdjoint A in S, G b ∂P.skewMeasure‖ₑ +
-        ‖∫ b : skewAdjoint A in Sᶜ, G b ∂P.skewMeasure‖ₑ := by
-      rw [h_head, enorm_one, h_norm_tail]
-    _ ≤ ∫⁻ b : skewAdjoint A, ‖G b‖ₑ ∂P.skewMeasure := by
-      grw [enorm_integral_le_lintegral_enorm, enorm_integral_le_lintegral_enorm,
-        lintegral_add_compl _ hS]
-    _ ≤ idealZeta P.integers μ := h_total
 
 end New.Floors.IntegralPlace

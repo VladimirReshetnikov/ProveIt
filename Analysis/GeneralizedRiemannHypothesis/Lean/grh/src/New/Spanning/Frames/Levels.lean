@@ -214,9 +214,8 @@ def stableProducts (a : Fin 𝔰.ϱ) (x y : T.G) : Set A :=
 
 /-- The depth of the vector e_a at the points x and x y: the inverse of the volume of 𝔡_a. In the
 place data that are used it is as follows. At the finite places it is the index of the ideal 𝔡_a if
-x is near at a + 1 (`New.Floors.IntegralPlace.IsLargeLatticeData.exists_ideal_depth_eq`). At a real
-place the product set is balanced, so omitting a scalar bounds its area
-(`New.Floors.RealPlaceSizes.stableProducts_balanced`). -/
+x is near at a + 1. At a real place the product set is balanced, so omitting a scalar bounds its
+area (`New.Floors.RealPlaceSizes.stableProducts_balanced`). -/
 def depth (a : Fin 𝔰.ϱ) (x y : T.G) : ℝ≥0∞ := (volume (F.stableProducts a x y))⁻¹
 
 /-- The exponent s of the depths in `depthWeight`: the rank of X' minus (3 n + 1 + m). -/

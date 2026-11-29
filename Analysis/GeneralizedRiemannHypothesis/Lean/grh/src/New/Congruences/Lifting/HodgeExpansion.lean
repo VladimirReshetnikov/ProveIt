@@ -20,10 +20,6 @@ parts with raised exponents. The line `u` of a system `c` of exponents is the fa
   `New.Lift.KummerChart.stdOrders l` cut out, at the letter, the span
   `New.Lift.KummerChart.JumpLattice.frobKisinAinf l`, the image of `L.kisinAinf` under `φ^l`.
   On the line `u` these exponents are `0` below level `l` and `-u` from level `l` on.
-* `New.Lift.KummerChart.JumpLattice.prod_frobEUnit_zpow_smul_mem_kisinLoc_and_withOrders_iff`:
-  for a product `F` of integer powers of the `φ^a(E)`, the module `F` times the `S`-span of the
-  image under `φ^l` of the Kisin module `L.kisinModule` is cut out in `L.kisinLoc`, at the letter,
-  by the standard exponents raised by those of `F`.
 * `New.Lift.KummerChart.JumpLattice.wittPairing_mem_withOrders`: exponents add under an
   equivariant bilinear map of lattices.
 * `New.Lift.KummerChart.JumpLattice.raiseOrder`, `New.Lift.KummerChart.JumpLattice.raiseOrdersAt`:
@@ -384,24 +380,6 @@ lemma mem_stdOrdersPart_iff :
     exact ⟨⟨h_frob, h_value⟩, h_letter⟩
   · have h_std := mem_withOrders_stdOrders_iff.2 ⟨h_frob, h_letter⟩
     exact ⟨⟨withOrders_le_kisinLocAinf h_std, h_value⟩, h_std⟩
-
-/-- Let `F = ∏_{b ∈ s} p_b ^ r b` be a product of integer powers of the units `p_b = φ^b E`
-(`k.frobEUnit b`), and put `r a = 0` for `a ∉ s`. Then `F • x` lies in `L.kisinLoc`, the Kisin
-module with all `p_a` inverted, and has at the letter `i` the exponents `r a` at the levels `a < l`
-and `r a - u` at the levels `a ≥ l`, if and only if `x` lies in `L.letterPart i` (where `ζ` acts by
-the Teichmüller lift of `i`) and in the `k.S`-span of the image of the Kisin module `L.kisinModule`
-under `φ ^ l`. To have exponents `c` at `i` means to lie in `L.kisinLocAinf` and `L.letterPart i`
-and to be sent by `μ ∘ φ^(-a)` into `t^(c a u) B_dR⁺` for every level `a`, every `u` in
-`L.jumpSet (i.stepBack a)` and every form `μ` of type `u` at `i.stepBack a`. -/
-lemma prod_frobEUnit_zpow_smul_mem_kisinLoc_and_withOrders_iff (s : Finset ℕ) (r : ℕ → ℤ) :
-    (∏ b ∈ s, k.frobEUnit b ^ r b) • x ∈ L.kisinLoc ∧
-        (∏ b ∈ s, k.frobEUnit b ^ r b) • x ∈ L.withOrders i
-          (fun (a : ℕ) (u : ℤ) ↦ stdOrders l a u + if a ∈ s then r a else 0) ↔
-      x ∈ span k.S ((fun y : L.Ambient ↦ φ ^ l • y) '' (L.kisinModule : Set L.Ambient)) ∧
-        x ∈ L.letterPart i := by
-  rw [prod_frobEUnit_zpow_smul_mem_kisinLoc_iff, prod_frobEUnit_zpow_smul_mem_withOrders_add_iff,
-    ← valueFieldPoints_frobKisinAinf_eq_span, ← mem_stdOrdersPart_iff, mem_inf,
-    restrictScalars_mem]
 
 /-- The projection to the letter `i` of an element of `L.frobKisinAinf l` has the standard
 exponents `stdOrders l` at `i`. -/

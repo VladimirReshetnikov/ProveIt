@@ -19,9 +19,8 @@ A chart (`New.Lift.Chart`) is a `Λ`-algebra map `Λ⟦X⟧ → A_inf`, with `Λ
 to a non-unit Teichmüller lift `z = [ϖ^♭]`. It sends some `X^e V + p`, with `V` a unit, to a
 generator `E` of `ker θ`. `S` is its image. `B⁺` (`New.Period.BPlus`) receives `A_inf` and maps to
 `B_max` (`New.Period.Bmax`) and `B_dR`. Its `S`-subalgebra `S_B` (`New.Lift.Chart.bicommutant`) is
-the `p`-adic closure of `S[E/p]` with `p` inverted
-(`New.Lift.Chart.adjoinEDivPClosure_eq_bicommutant`). Put `μ = [ε] - 1`, with `ε` a compatible
-system of `p`-power roots of unity, and `τ = φ⁻¹ μ`.
+the `p`-adic closure of `S[E/p]` with `p` inverted. Put `μ = [ε] - 1`, with `ε` a compatible system
+of `p`-power roots of unity, and `τ = φ⁻¹ μ`.
 
 * Let `K` be the field fixed by an open subgroup `G_K` of `Gal(ℚ̄_p/ℚ_p)`. There is a Kummer chart
   (`New.Lift.KummerChart`) with `Λ` and `θ z` fixed by `G_K` and `e f = [K : ℚ_p]`
@@ -58,9 +57,6 @@ frame. `KummerChartDeRham`: the different, and values in `B_dR`. `Modules`: `M`,
 * `New.Lift.KummerChart.JumpLattice.frame_theorem`: a relation `∑ c i • v i = 0` among vectors of
   `L.valueFieldPoints L.fracSpan` still holds after applying any `k.S`-linear `f : Ainf → k.S` to
   the coefficients (`New.Lift.KummerChart.JumpLattice.FrameProperties`).
-* `New.Lift.KummerChart.JumpLattice.valueFieldPoints_frobKisinAinf_eq_span`: the vectors of
-  `φ ^ l (L.kisinAinf)` on which all forms in `L.forms` take values in `k.valueField 0` form the
-  `S`-span of `φ ^ l N`.
 * `New.Lift.KummerChart.JumpLattice.smul_mem_kisinAinf`: an element `g` that conjugates `Γ'` into
   itself preserves the module `New.Lift.KummerChart.JumpLattice.kisinAinf`. The reason is that
   conjugation by `g` keeps forms `Γ'`-equivariant
@@ -802,23 +798,6 @@ lemma exists_span_eq_kisinModule_linearIndependent :
       LinearIndependent Ainf v :=
   frame_theorem.exists_span_eq_kisinModule_linearIndependent
 
-/-- For a jump lattice `L` (a finite free `O`-module with a `Γ`-action, crystalline over `Γ'`), the
-vectors of `L.frobKisinAinf l`, the image of `kisinAinf` under `φ ^ l`, on which all forms in
-`L.forms` take values in the field `valueField 0` ⊂ B_dR form the `S`-span of the image of the Kisin
-module `L.kisinModule` under `φ ^ l`. -/
-lemma valueFieldPoints_frobKisinAinf_eq_span (l : ℕ) :
-    L.valueFieldPoints (L.frobKisinAinf l) =
-      span k.S ((fun y : L.Ambient ↦ φ ^ l • y) '' (L.kisinModule : Set L.Ambient)) := by
-  -- Both sides are spanned by the vectors `φ ^ l • F.n i` of a frame `F`, as `φ` preserves `S`.
-  obtain ⟨F⟩ : Nonempty (Frame L) := nonempty_frame
-  rw [← F.span_phi_pow_smul_n_eq_valueFieldPoints l, ← F.span_n_eq_kisinModule]
-  refine le_antisymm (span_mono (range_subset_iff.mpr fun i ↦ ?_)) (span_le.2 ?_)
-  · exact ⟨F.n i, subset_span ⟨i, rfl⟩, rfl⟩
-  · rintro _ ⟨y, hy, rfl⟩
-    obtain ⟨c, rfl⟩ := (mem_span_range_iff_exists_fun k.S).mp hy
-    refine (mem_span_range_iff_exists_fun k.S).mpr ⟨fun i ↦ (k.φ ^ l) (c i), ?_⟩
-    simp only [smul_sum, smul_eq_val_smul, frobGroup_smul_smul, Chart.coe_phi_pow, phi_pow_smul]
-
 private lemma mem_kisinAinf_of_mem_kisinModule {x : L.Ambient} (hx : x ∈ L.kisinModule) :
     x ∈ L.kisinAinf :=
   hx.left
@@ -928,8 +907,7 @@ some power of `tau` = [ε^{1/p}] − 1 multiplies `x` into `ainfLattice`, the A_
 with y in L. Second, for some `n` and every `μ` in `crysForms` (the invariant A_inf-linear
 functionals to B_dR whose restriction to 1 ⊗ L comes from a Z_p-linear map L → B_max), `E ^ n • μ x`
 is the image in `BdR` of an element of `bicommutant`, the elements of B^+ = A_max[1/p] whose
-multiplication commutes with every S-linear endomorphism of B^+ preserving the image of A_max, which
-equals `adjoinEDivPClosure` by `Chart.adjoinEDivPClosure_eq_bicommutant`. -/
+multiplication commutes with every S-linear endomorphism of B^+ preserving the image of A_max. -/
 theorem mem_kisinModule_iff_crysForms {x : L.Ambient} :
     x ∈ L.kisinModule ↔ x ∈ saturateBy (Submonoid.powers tau) L.ainfLattice ∧
       ∃ n : ℕ, ∀ μ ∈ L.crysForms, ∃ s ∈ k.bicommutant,

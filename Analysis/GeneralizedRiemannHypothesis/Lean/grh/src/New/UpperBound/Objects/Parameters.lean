@@ -150,7 +150,7 @@ def gridWeight (c : Bool) (l : ℕ) (n : Type) [Fintype n] (τ : D.Φ) : ℤ :=
 polynomials (`New.jointHarmonic`) for the nodes `(a, b)` and `(i, j)` of grid `z` with offset `o`.
 The weights are `D.gridWeight c l`, where `l` gives the centre `±w_{l+1}` of the step and `c` the
 rounding. The parameters are negated (`negIf`) if `d` is true, as for the step from `(i, j)` to
-`(i + 1, j)` (see `paramsCorrespond_grid`). -/
+`(i + 1, j)`. -/
 def gridHarmonic (o : ℕ) (d c : Bool) (l : ℕ) (z : Bool) (a b i j : ℕ) :
     MvPolynomial (NumberField.InfinitePlace D.E × D.GridIndex z i j × D.GridIndex z a b) ℂ :=
   jointHarmonic (D.gridWeight c l (D.GridIndex z a b)) (D.gridWeight c l (D.GridIndex z i j))
@@ -902,25 +902,6 @@ lemma paramsCorrespond_grid_succ_right (z : Bool) (o i j : ℕ) (hi : i ≤ D.m)
     (gridBlocks_succ_right o i j) (D.isSeparated_gridCentres τ z)
     (D.gridBlocks_subset τ z hi (by omega)) h_centre (by simp [gridBlocks, add_comm])
     (D.mul_card_gridIndex_add_pow_three_le hi (by omega) hi (by omega)) rfl
-
-/-- Both kinds of step in one statement, for arguments that treat them together: `isLeft = true` is
-`paramsCorrespond_grid_succ_left` and `isLeft = false` is `paramsCorrespond_grid_succ_right`. The
-equation `h_step` fixes the target `(i', j')` and the weights: at a node of rank `N` the weight
-`D.gridWeight weightGrid weightIdx` is `N / 2`, rounded down if `weightGrid` is true and up
-otherwise, less `w_(weightIdx+1)`. The target satisfies `i' ≤ m` and `j' + o ≤ m`, and it lies in a
-grid (`o = 0`) or in a triangle (`i' = 0`). -/
-lemma paramsCorrespond_grid (isLeft z : Bool) (o i j : ℕ) {weightGrid : Bool} {weightIdx i' j' : ℕ}
-    (h_step : (weightGrid, weightIdx, i', j') =
-      bif isLeft then (z, i, i + 1, j) else (!z, j + o, i, j + 1))
-    (hi : i' ≤ D.m) (hj : j' + o ≤ D.m) (h_zero : o = 0 ∨ i' = 0) :
-    ParamsCorrespond (D.gridWeight weightGrid weightIdx (D.GridIndex z i j))
-      (D.gridWeight weightGrid weightIdx (D.GridIndex z i' j'))
-      (negIf isLeft (D.gridParam z o i j)) (negIf isLeft (D.gridParam z o i' j'))
-      (D.gridSigns z o i j) (D.gridSigns z o i' j') := by
-  cases isLeft <;> cases h_step
-  · exact D.paramsCorrespond_grid_succ_right z o i j hi hj h_zero
-  · obtain rfl : o = 0 := h_zero.resolve_right i.succ_ne_zero
-    exact D.paramsCorrespond_grid_succ_left z i j hi hj
 
 end Steps
 

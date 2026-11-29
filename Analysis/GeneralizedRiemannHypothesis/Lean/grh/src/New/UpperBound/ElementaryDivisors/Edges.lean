@@ -15,8 +15,6 @@ monomials `w ^ (-depth β) z ^ β`, where the depth is the degree in the deep va
 file works with coefficient vectors in the normalized monomials, so the halfway lattice is the
 module of all vectors.
 
-* `New.monomialLattice`, `New.dividedPowerLattice`: the spans `H ⊇ H°` of the monomials `z ^ β` and
-  of the `(n! ^ N / β!) z ^ β`; both are stable under `GL_k(W)`.
 * `New.FrobeniusCycle.allEdgesForms`: the forms that lie in the halfway lattices of all edges from
   `L'`.
 * `New.FrobeniusCycle.IsEdgePairing`: weights of a pairing for which `ρ(g)` and `ρ(gᵀ)` are adjoint;
@@ -136,34 +134,6 @@ lemma pow_sub_dvd_of_pow_dvd_pow_mul {O : Type} [CommRing O] [IsDomain O] {w x :
   · rwa [← Nat.add_sub_cancel' hdm, pow_add, mul_dvd_mul_iff_left (pow_ne_zero d hw)] at h_dvd
 
 /-! ### The two lattices of forms -/
-
-section Lattices
-
-open Nat
-
-variable {N k n : ℕ} [NeZero N] (O K : Type) [CommRing O] [CommRing K] [Algebra O K]
-
-/-- The number `n! ^ N / β!` for an exponent `β` of degree `n` in each of the `N` letters, where
-`β!` is the product of the factorials of all entries of `β`. -/
-def dividedPowerCoeff (β : Exponents N k n) : ℕ :=
-  n ! ^ N / ∏ s : ZMod N, ∏ b : Fin k, ((β s).val b)!
-
-variable (N k n) in
-/-- The lattice `H` of forms with coefficients in `O`: the `O`-span, in the polynomials over the
-`O`-algebra `K`, of the monomials `z ^ β` of degree `n` in each of the `N` letters, with `k`
-variables in each letter. -/
-def monomialLattice : Submodule O (MvPolynomial (Fin k × ZMod N) K) :=
-  Submodule.span O (Set.range fun β : Exponents N k n ↦ monomial (exponentOf β) (1 : K))
-
-variable (N k n) in
-/-- The lattice `H°` of divided powers: the `O`-span, in the polynomials over the `O`-algebra `K`,
-of the `(n! ^ N / β!) z ^ β`, for the monomials `z ^ β` of degree `n` in each of the `N` letters,
-with `k` variables in each letter. -/
-def dividedPowerLattice : Submodule O (MvPolynomial (Fin k × ZMod N) K) :=
-  Submodule.span O
-    (Set.range fun β : Exponents N k n ↦ monomial (exponentOf β) (dividedPowerCoeff β : K))
-
-end Lattices
 
 namespace FrobeniusCycle
 

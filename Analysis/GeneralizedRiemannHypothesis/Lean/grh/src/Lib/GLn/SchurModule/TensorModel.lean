@@ -16,8 +16,6 @@ a function on the column fillings `New.ColumnFilling`, which index the basis ten
   dual is the Weyl module.
 * `New.exists_fillingMatrix_leftInverse`: the Weyl module is a direct summand of the integral
   tensors.
-* `New.exists_fillingMatrix_mulVec_eq_iff_mem_span`: the Weyl module over `ℤ` consists of the
-  integral tensors in the span over `ℚ` of the tensors of rational matrices.
 
 Notions from other files:
 * A `Tableau` lists the entries of each column; `tableauPoly R e T` is the product, over the columns
@@ -283,54 +281,6 @@ lemma exists_fillingMatrix_leftInverse :
     rfl
   rw [h_row, nablaCombination_transpose_mulVec, hv]
   simp [one_apply, Fintype.linearCombination_apply]
-
-variable (n κ) in
-/-- Over an infinite field `K`, the image of the Weyl module in tensors under `fillingMatrixOver`
-is the span of the tensors of the arrays `y` over `K`. The coordinate of the tensor of `y` at a
-column filling `T` is the value at `y` of the product of minors `fillingPoly K T`. -/
-lemma range_fillingMatrixOver_eq_span (K : Type) [Field K] [Infinite K] :
-    LinearMap.range (fillingMatrixOver K n κ).mulVecLin =
-      Submodule.span K (Set.range fun (y : (Σ τ : Φ, n τ) × ℕ → K) (T : ColumnFilling n κ) ↦
-        eval y (fillingPoly K T)) := by
-  apply le_antisymm
-  · -- A tensor `c` orthogonal to the tensors of all arrays gives the zero combination of products
-    -- of minors, so it is orthogonal to the image.
-    rintro _ ⟨ξ, rfl⟩
-    refine (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff _ _).mp fun φ hφ ↦ ?_
-    obtain ⟨c, rfl⟩ := (dotProductEquiv K (ColumnFilling n κ)).surjective φ
-    have h_poly : ∑ T : ColumnFilling n κ, c T • fillingPoly K T = 0 :=
-      MvPolynomial.funext fun y ↦ by
-        simpa [dotProduct, smul_eval] using
-          (Submodule.mem_dualAnnihilator _).mp hφ _ (Submodule.subset_span ⟨y, rfl⟩)
-    have h_ker : (fillingMatrixOver K n κ)ᵀ *ᵥ c = 0 :=
-      nablaCombination_injective (by simp [nablaCombination_transpose_mulVec, h_poly])
-    simp [dotProduct_mulVec, ← mulVec_transpose, h_ker]
-  · rw [Submodule.span_le, Set.range_subset_iff]
-    exact fun y ↦ ⟨weylEval n κ y, funext (fillingMatrixOver_mulVec_weylEval y)⟩
-
-/-- The Weyl lattice inside the tensors. An integral tensor `v` is the image of an integral vector
-of the Weyl module under the embedding `fillingMatrix` if and only if it lies in the span over `ℚ`
-of the tensors of rational arrays `y`, whose coordinates are the values at `y` of the products of
-minors `fillingPoly`. -/
-lemma exists_fillingMatrix_mulVec_eq_iff_mem_span (v : ColumnFilling n κ → ℤ) :
-    (∃ ξ : WeylIndexFamily n κ → ℤ, fillingMatrix n κ *ᵥ ξ = v) ↔
-      (fun T : ColumnFilling n κ ↦ (v T : ℚ)) ∈
-        Submodule.span ℚ (Set.range fun (y : (Σ τ : Φ, n τ) × ℕ → ℚ) (T : ColumnFilling n κ) ↦
-          eval y (fillingPoly ℚ T)) := by
-  rw [← range_fillingMatrixOver_eq_span]
-  constructor
-  · rintro ⟨ξ, rfl⟩
-    exact ⟨fun i ↦ ξ i, funext fun T ↦ by simp [mulVec, dotProduct]⟩
-  · -- A rational preimage `η` is `Q v` for an integral left inverse `Q`, hence integral.
-    rintro ⟨η, hη : fillingMatrixOver ℚ n κ *ᵥ η = _⟩
-    obtain ⟨Q, hQ⟩ := exists_fillingMatrix_leftInverse (n := n) (κ := κ)
-    have hQ_rat : Q.map (Int.cast : ℤ → ℚ) * fillingMatrixOver ℚ n κ = 1 :=
-      (Matrix.map_mul (f := Int.castRingHom ℚ)).symm.trans (by simp [hQ])
-    have h_integral : η = fun i : WeylIndexFamily n κ ↦ ((Q *ᵥ v) i : ℚ) := by
-      rw [← one_mulVec η, ← hQ_rat, ← mulVec_mulVec, hη]
-      simp [funext_iff, mulVec, dotProduct]
-    exact ⟨Q *ᵥ v, funext fun T ↦ Int.cast_injective (α := ℚ) <|
-      by simp [← congrFun hη T, h_integral, mulVec, dotProduct]⟩
 
 end Embedding
 

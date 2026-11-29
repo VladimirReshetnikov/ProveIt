@@ -21,8 +21,7 @@ and a function modulo an ideal at the finite places.
   from `New.Ô E`.
 * `New.modDatum`: the vector in the data space of `New.Space.hom S T` with real part `v`, with `Ψ`
   at the primes dividing `𝔪` (`New.Space.schrodingerOp`) and the vacuum elsewhere.
-* `New.modKernel`: its theta kernel `New.pairTheta`, for `v` the Fock vector of a polynomial;
-  `New.stdKernel`: this kernel for the standard characters `New.stdChar` of `S` and `T`.
+* `New.modKernel`: its theta kernel `New.pairTheta`, for `v` the Fock vector of a polynomial.
 
 Notions from other files:
 * `New.Space`: a hermitian space over a CM field E with `CMType E` (a chosen embedding at each
@@ -155,20 +154,8 @@ def rankTwist (n : Type*) [Fintype n] : AutChar E := a * upsilonU1 ^ (Fintype.ca
 /-- The standard character of a space with signs s: the character υ^{n₋} of [U(1)], where υ is
 restricted to the norm-one ideles (`upsilonU1`) and n₋ is the number of signs −1. Its Hecke
 character `spaceChar` at the rank n₊ + n₋ of the space is υ^{−(n₊ − n₋)}, the power of υ by minus
-the signature (`New.AutChar.spaceChar_stdChar`). -/
+the signature. -/
 def stdChar {n : Type*} [Fintype n] (s : n → ℤˣ) : AutChar E := upsilonU1 ^ Exchange.negCount s
-
-/-- The standard character of a sum of spaces is the product of their standard characters. -/
-lemma stdChar_sum {n₁ n₂ : Type*} [Fintype n₁] [Fintype n₂] (s₁ : n₁ → ℤˣ) (s₂ : n₂ → ℤˣ) :
-    (stdChar (s₁ ⊕ᵥ s₂) : AutChar E) = stdChar s₁ * stdChar s₂ := by
-  simp [stdChar, Exchange.negCount_sumElim, pow_add]
-
-/-- The standard character of the negated space is the inverse of the standard character times
-υⁿ, where υ is restricted to the norm-one ideles (`upsilonU1`) and n is the rank: negation
-exchanges the numbers of signs 1 and −1, which add up to n. -/
-lemma stdChar_neg {n : Type*} [Fintype n] (s : n → ℤˣ) :
-    (stdChar (-s) : AutChar E) = (stdChar s)⁻¹ * upsilonU1 ^ Fintype.card n := by
-  rw [stdChar, stdChar, ← Exchange.negCount_neg_add s, add_comm, pow_add, inv_mul_cancel_left]
 
 /-- For characters a, b of [U(1)], the complex character (g, h) ↦ a(det h) b(det g)⁻¹ of
 G(s) × G(s′). -/
@@ -275,12 +262,6 @@ def modKernel (a b : AutChar E) (𝔪 : Modulus E) (Ψ : Matrix n' n 𝔪.Residu
     (P : MvPolynomial (InfinitePlace E × n' × n) ℂ) : G E s → G E s' → ℂ :=
   fun g h ↦
     pairTheta S T a b (modDatum S T 𝔪 Ψ (Fock.polyVector (realSigns E (homSigns s s')) P)) (g, h)
-
-/-- The theta kernel θ^{S,T}[Ψ, P]: the kernel `New.modKernel` of a function Ψ on n′ × n matrices
-modulo 𝔪 and a polynomial P, for the standard characters (`New.stdChar`) of S and T. -/
-abbrev stdKernel (𝔪 : Modulus E) (Ψ : Matrix n' n 𝔪.ResidueRing → ℂ)
-    (P : MvPolynomial (InfinitePlace E × n' × n) ℂ) : G E s → G E s' → ℂ :=
-  modKernel S T (stdChar s) (stdChar s') 𝔪 Ψ P
 
 end ModulusKernel
 

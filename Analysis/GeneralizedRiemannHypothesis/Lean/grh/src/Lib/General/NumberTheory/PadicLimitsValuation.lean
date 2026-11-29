@@ -300,8 +300,7 @@ variable (O) in
 lemma irreducible_uniformizer : Irreducible O.uniformizer := (exists_irreducible O).choose_spec
 
 /-- Normalised length: the additive map sending n to n·v(ϖ) and ∞ to ∞, where ϖ is the chosen
-uniformiser `O.uniformizer` and v(ℓ) = 1. The value does not depend on the choice of ϖ
-(`normLength_natCast_of_irreducible`). -/
+uniformiser `O.uniformizer` and v(ℓ) = 1. The value does not depend on the choice of ϖ. -/
 noncomputable def normLength : ℕ∞ →+ ℝ≥0∞ :=
   AddMonoidHom.ENatMap
     { toFun n := n * (-logb ℓ ‖O.uniformizer.val‖).toNNReal
@@ -331,12 +330,6 @@ lemma normLength_addVal (x : ↑O) : O.normLength (addVal O x) = ellVal x.val :=
       n * ENNReal.ofReal (-logb ℓ ‖O.uniformizer.val‖) := by
     simp [← mul_neg, hϖ.ne_zero, hu_norm, ellVal, logb_pow]
   rw [addVal_def' u hϖ n, h_ellVal, normLength_natCast]
-
-/-- The normalised length of `n` is `n v(ϖ)` for every uniformiser `ϖ` of `O`, where v = `ellVal`
-is the normalised valuation on ℚ̄_ℓ. -/
-lemma normLength_natCast_of_irreducible {ϖ : ↑O} (hϖ : Irreducible ϖ) (n : ℕ) :
-    O.normLength n = n * ellVal ϖ.val := by
-  rw [← hϖ.addVal_pow n, normLength_addVal, SubmonoidClass.coe_pow, ellVal_pow]
 
 @[simp]
 lemma normLength_natCast_mul (k : ℕ) (g : ℕ∞) : O.normLength (k * g) = k * O.normLength g := by

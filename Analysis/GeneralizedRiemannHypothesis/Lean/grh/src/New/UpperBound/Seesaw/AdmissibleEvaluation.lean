@@ -336,27 +336,6 @@ lemma isIntMatrix_latticeLift (hP : IsSplitLevel P N) (hπ : IsSplitSquarefree P
   exact mul_mem h_entry
     (Y'.isIntMatrix_gradeZeroRows hL (Nat.not_odd_iff_even.2 D.even_length_middle) j.2 i.2)
 
-/-- Let `P` contain one place of each conjugate pair above the prime `N` (`hP`), let `N = π π̄`
-with `π` a uniformiser at the places of `P` and a unit elsewhere (`hπ`), and let `κ` be scaling
-factors with values `1` or `δ`, trivial above `N`, with denominators bounded by the integral adele
-`β` and its conjugate (`hκ`).
-Let `D` be the data of two consecutive lifts between the graded hermitian spaces `V`, `V'`,
-`V''`, and let `V⁻` be `V` with the form negated. Suppose that the point of `V'` spans the
-lattice of `gradedLatticeBasis` for `a`, `π`, `u'` (`hL`) and that every solution of the
-congruences `IsNeighbourVector` lifts to the lattice of `V⁻ ⊕ V''` (`h_lift`). Let `L` be the
-standard integral lattice of `Hom (V', V⁻ ⊕ V'')` and `I` the isotropic subspace of the splitting
-of `D`. Then the image of `L ∩ I^⊥` in `I^⊥ / I` is `neighbourLattice`, the image of the standard
-lattice under `latticeUnitary`. -/
-lemma zeroTermLattice_splitting_eq (hP : IsSplitLevel P N)
-    (hπ : IsSplitSquarefree P (N : E) π) (hκ : IsScalingAtM N β δ κ) {u' : unitary (𝔸f E)}
-    (hL : Y'.SpansLattice a π u') (h_lift : D.LiftsNeighbours π u κ δ) :
-    zeroTermLattice D.splitting = neighbourLattice (X' ⊕ Unit) hπ hκ := by
-  let g := latticeUnitary (X' ⊕ Unit) hπ hκ
-  have hB := D.latticeLift_eq_latticeUnitary_add_isotropic (u := u) hP hπ hκ
-  have hint := D.isIntMatrix_latticeLift hP hπ hκ hL h_lift
-  exact le_antisymm (fun w hw ↦ ⟨g⁻¹ • w, (mem_zeroTermLattice_iff hB hint).1 hw,
-    smul_inv_smul g w⟩) (map_stdLattice_le_zeroTermLattice hB hint)
-
 section
 
 omit [Fintype X']

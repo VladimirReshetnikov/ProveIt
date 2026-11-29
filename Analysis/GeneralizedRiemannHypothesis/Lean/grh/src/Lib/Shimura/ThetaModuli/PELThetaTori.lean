@@ -191,8 +191,7 @@ def IsGoodAt (w : Ideal (𝓞 E)) : Prop :=
 /-- The laws of a class `c` in the Picard group of `A`, for all points `x`, `y` of `A` with values
 in a scheme `T` over `S`: (a) the parallelogram law `New.Pic.ParallelogramLaw`; (b)
 `⟨β x, y⟩ = ⟨x, (1 - β) y⟩` for the pairing `New.Pic.pairing`, where `1 - β = star β`; (c) the
-pull-back of `c` along `y` is `⟨β y, y⟩` plus its pull-back along `0` (`x` plays no part here). The
-three laws are read with `HasClassLaws.parallelogramLaw`, `pairing_smul_beta` and `atPoint_eq`. -/
+pull-back of `c` along `y` is `⟨β y, y⟩` plus its pull-back along `0` (`x` plays no part here). -/
 def HasClassLaws {S : AlgebraicGeometry.Scheme} {A : CategoryTheory.Over S} [AddObj (S := S) A]
     [ModuleObj (𝓞 E) A] (c : Pic A.left) : Prop :=
   -- (a) the parallelogram law
@@ -202,26 +201,6 @@ def HasClassLaws {S : AlgebraicGeometry.Scheme} {A : CategoryTheory.Over S} [Add
     c.pairing (D.β • x) y = c.pairing x ((1 - D.β) • y) ∧
     -- (c) the pairing determines the class up to its value at `0`
     c.atPoint y = c.pairing (D.β • y) y + c.atPoint 0
-
-namespace HasClassLaws
-
-variable {D : PEL E} {S : AlgebraicGeometry.Scheme} {A : CategoryTheory.Over S} [AddObj (S := S) A]
-  [ModuleObj (𝓞 E) A] {c : Pic A.left}
-
-lemma parallelogramLaw (h_laws : D.HasClassLaws c) : c.ParallelogramLaw := h_laws.1
-
-/-- For a class with the laws `New.PEL.HasClassLaws`, `1 - β` is adjoint to `β` for the pairing. -/
-lemma pairing_smul_beta (h_laws : D.HasClassLaws c) {T : CategoryTheory.Over S} (x y : T ⟶ A) :
-    c.pairing (D.β • x) y = c.pairing x ((1 - D.β) • y) :=
-  (h_laws.right x y).left
-
-/-- For a class with the laws `New.PEL.HasClassLaws`, the pull-back along `y` is `⟨β y, y⟩` plus the
-pull-back along `0`. -/
-lemma atPoint_eq (h_laws : D.HasClassLaws c) {T : CategoryTheory.Over S} (y : T ⟶ A) :
-    c.atPoint y = c.pairing (D.β • y) y + c.atPoint 0 :=
-  (h_laws.right y y).right
-
-end HasClassLaws
 
 end PEL
 

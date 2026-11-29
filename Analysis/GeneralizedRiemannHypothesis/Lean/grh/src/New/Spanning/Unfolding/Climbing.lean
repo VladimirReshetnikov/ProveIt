@@ -18,11 +18,8 @@ contribute. Common vectors of two flags are moved up the flags by elementary lin
   `New.Filling.InScalarCoset`: the meeting places, and the subsets of the finite group.
 * `New.Filling.amplitudeSum_eq_zero_of_not_charsAgree`: a stable set of terms none of which agrees
   contributes `0`.
-* `New.Filling.mul_star_eq_and_pairOccursAt_of_le`,
-  `New.Filling.exists_pairOccursInColumnsAt_top_of_meetsAt`: when the characters agree, the leading
-  coefficients of a common vector of two flags have equal norms and recur at all higher indices over
-  `E`; modulo a place above `M` where the flags meet, some pair not both zero occurs at the top
-  index.
+* `New.Filling.exists_pairOccursInColumnsAt_top_of_meetsAt`: when the characters agree, some pair
+  not both zero occurs at the top index modulo a place above `M` where the flags meet.
 * `New.Filling.CharsAgree.exists_hasCellRank`: a term with agreeing characters and discriminant `0`
   has a cell rank.
 
@@ -755,15 +752,6 @@ lemma CharsAgree.mul_star_eq_of_pairOccursAt (h_agree : S.CharsAgree γ) {μ μ'
   obtain ⟨x, y, hxy, rfl, rfl, -⟩ : PairOccursAt γ μ μ' 𝔰.top :=
     h_agree.pairOccursAt_mono h_occurs j.le_last
   rw [mul_comm, star_mul_last_eq_of_frameImage_eq hxy, mul_comm]
-
-/-- Let the characters of `γ` agree. If `μ`, `μ'` are the coefficients at `j` of a common vector of
-the flags of the frame `f` and of `γ f`, then `μ μ̄ = μ' μ̄'`, and `μ`, `μ'` are the coefficients of
-a common vector at every index `l ≥ j`. -/
-lemma mul_star_eq_and_pairOccursAt_of_le (h_agree : S.CharsAgree γ) (j : Fin (𝔰.ϱ + 1)) (μ μ' : E)
-    (h_occurs : PairOccursAt γ μ μ' j) :
-    μ * star μ = μ' * star μ' ∧ ∀ l ≥ j, PairOccursAt γ μ μ' l :=
-  ⟨h_agree.mul_star_eq_of_pairOccursAt h_occurs,
-    fun _ hl ↦ h_agree.pairOccursAt_mono h_occurs hl⟩
 
 /-- Let the characters of `γ` agree, and let a common vector, with coordinates `x` in the frame `f`
 and `y` in `γ f`, have the top index `j` (the least index above which `x` and `y` vanish). Then

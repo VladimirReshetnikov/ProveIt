@@ -6,7 +6,7 @@ import Lib.Weil.Construction.VacuumProjections
 This file forms the product f₁ ⊠ f₂ = `New.Space.boxProd` of data along a splitting of the
 coordinates that is compatible with the signs. It also defines the block diagonal embedding
 `New.G.blockEmb` of the two unitary groups. It shows that the product is compatible with the
-Heisenberg operators, the vacua, the inner products, the insertion of real Fock vectors and the
+Heisenberg operators, the vacua, the insertion of real Fock vectors and the
 Weil representation of block diagonal elements. It defines the changes of coordinates
 `New.CoordChange` that keep the vacuum, and the transport `New.CoordChange.map` of data along them.
 It shows that the transport preserves norms and respects the Heisenberg operators, the vacuum,
@@ -14,10 +14,9 @@ the insertion of a real vector, and the Weil representation up to a scalar.
 
 ## Main definitions and results
 
-* `New.Space.rho_boxProd`, `New.Space.boxProd_vacElem`, `New.Space.dataInner_boxProd`,
-  `New.Space.omega_boxProd`, `New.Space.boxProd_integrated`: the product respects the Heisenberg
-  operators, the vacua, the inner products, the Weil representation of block diagonal elements and
-  the insertion of real Fock vectors.
+* `New.Space.rho_boxProd`, `New.Space.boxProd_vacElem`, `New.Space.omega_boxProd`,
+  `New.Space.boxProd_integrated`: the product respects the Heisenberg operators, the vacua, the
+  Weil representation of block diagonal elements and the insertion of real Fock vectors.
 * `New.CoordChange.map_rho`, `New.CoordChange.map_vacElem`, `New.CoordChange.map_omega`,
   `New.CoordChange.map_integrated`: transport respects the Heisenberg operators, the vacuum, the
   Weil representation (up to a scalar) and the insertion of a real vector.
@@ -48,7 +47,7 @@ by `s₂`.
 * `New.G.blockEmb`: the block diagonal embedding of the two unitary groups; it is a closed embedding
   and, for the definite spaces `New.stdSpace`, detects rational points.
 * `New.Space.boxProd`: the bounded bilinear product f₁ ⊠ f₂ of data, the product of the underlying
-  functions. It respects the Heisenberg operators, the vacua, the inner products, the insertion of
+  functions. It respects the Heisenberg operators, the vacua, the insertion of
   real Fock vectors and the Weil representation of block diagonal elements. A renaming of the
   coordinates is the case of an empty second summand.
 * `New.weilMultiplier_fromBlocks`: the multiplier `New.weilMultiplier` of the Weil representation is
@@ -173,14 +172,6 @@ functions. It sends the pair of vacua of `V₁` and `V₂` (each a Gaussian time
 indicator) to the vacuum `V.vacElem` of `V`. -/
 @[simp]
 lemma boxProd_vacElem : boxProd hs V₁.vacElem V₂.vacElem = V.vacElem := tmul_vacElem _
-
-/-- For a splitting of the coordinates of V into those of V₁ and V₂ compatible with the signs,
-the product of data is multiplicative for the inner products:
-⟨f₁ ⊠ f₂, f₁′ ⊠ f₂′⟩ = ⟨f₁, f₁′⟩ ⟨f₂, f₂′⟩. -/
-lemma dataInner_boxProd (f₁ f₁' : 𝒮 V₁) (f₂ f₂' : 𝒮 V₂) :
-    V.dataInner (boxProd hs f₁ f₂) (boxProd hs f₁' f₂') =
-      V₁.dataInner f₁ f₁' * V₂.dataInner f₂ f₂' :=
-  modelInner_tmul _ f₁ f₁' f₂ f₂'
 
 /-- The product respects the insertion of real vectors:
 (v₁ ⊗ f₁) ⊠ (v₂ ⊗ f₂) = (v₁ ⊠ v₂) ⊗ (f₁ ⊠ f₂). Here v ⊗ f = `New.Space.integrated` v f inserts a
