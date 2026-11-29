@@ -290,16 +290,6 @@ lemma primeRemainder_sub_bounds {y z : ℝ} (hy : 0 < y) (hyz : y ≤ z) :
   rw [sub_div] at h_log_zero h_log_upper
   constructor <;> linarith only [h_nonneg, h_upper, h_log_zero, h_log_upper]
 
-/-- Let `d` be a prime and `q ≠ 0`, and let `λ(n) = lambdaKResidueClass d q n` be `Λ(n) (1 - (n/d))`
-for `n ≡ 1` mod `q` and `0` otherwise. The remainder `R_q = primeRemainder d q`, that is
-`R_q(y) = ∑_{n ≤ y} λ(n) (1/n - 1/y) - log y / φ(q) - c_q`, varies slowly:
-`|R_q(z) - R_q(y)| ≤ 13 (z - y) / y` for `1 ≤ y ≤ z`. -/
-lemma abs_primeRemainder_sub_le {y z : ℝ} (hy : 1 ≤ y) (hyz : y ≤ z) :
-    |primeRemainder d q z - primeRemainder d q y| ≤ 13 * ((z - y) / y) := by
-  obtain ⟨h_lower, h_upper⟩ := primeRemainder_sub_bounds (d := d) (q := q) (one_pos.trans_le hy) hyz
-  have hδ := div_nonneg (sub_nonneg.mpr hyz) (zero_le_one.trans hy)
-  exact abs_le.mpr ⟨by linarith, by linarith⟩
-
 /-! ### The Dirichlet series and the Laplace transform -/
 
 omit [NeZero q] in
