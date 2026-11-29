@@ -58,7 +58,7 @@ open NumberField Polynomial IsCyclotomicExtension jacobiSym InfinitePlace IsAlgC
 `d ≡ q₀/2 - 1 mod q₀`. The congruence is stated as: `q₀` divides `2 (d + 1)` but not `d + 1`.
 The first part forces `q₀ ≠ 0`; as `q₀` is even, it says that `q₀/2` divides `d + 1`, and the
 second part says that the quotient is odd. The exponent `ε` of the scales is not a field: it enters
-only the existence of admissible data (`New.eventually_exists_data`). -/
+only the existence of admissible data. -/
 @[local grind]
 structure New.Parameters where
   /-- The modulus `q₀`. -/

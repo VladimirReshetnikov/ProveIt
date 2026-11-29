@@ -105,7 +105,7 @@ Some comments, names and file names use other words: column for source form (als
 
 ## 3. Sizes
 
-q₀ and d are fixed, and x → ∞; x is the point at which R_{q₀} is bounded above. The numbers q₁ = q₀T, q₂ = (q₀d)^(s+6) and Ω = exp(γ − Re L′/L(1, χ_K))·2π/rd_E depend on x, although `P.q₂` and `P.bigOmega` carry the prefix P. The primes p₀, p₁, N are ≡ 1 mod q₂², and κ_j(τ) = κ(τ) + (j + 1/2)Δ. The scales x, x₁ and b are integers, stored with their logarithms (`D.logX`, `D.logX₁`, `D.logB`). The lemma `D.scale_inequalities` collects five bounds: (log b)¹⁰⁰ ≤ x, x^(10⁶) ≤ x₁, x₁^(10⁶) ≤ b, (log x₁)⁶ ≤ log b and log log b ≥ 10¹²·`P.constantBound`. Here `P.constantBound` bounds the constants that depend on q₀ and d only. With the table below, log b, x, x₁, b, M, N increase in this order. For 0 < ε < 1/100, `eventually_exists_data` takes x₁ = ⌊exp(x^(ε/6))⌋ and log b in [x^ε, x^ε + 1].
+q₀ and d are fixed, and x → ∞; x is the point at which R_{q₀} is bounded above. The numbers q₁ = q₀T, q₂ = (q₀d)^(s+6) and Ω = exp(γ − Re L′/L(1, χ_K))·2π/rd_E depend on x, although `P.q₂` and `P.bigOmega` carry the prefix P. The primes p₀, p₁, N are ≡ 1 mod q₂², and κ_j(τ) = κ(τ) + (j + 1/2)Δ. The scales x, x₁ and b are integers, stored with their logarithms (`D.logX`, `D.logX₁`, `D.logB`). The lemma `D.scale_inequalities` collects five bounds: (log b)¹⁰⁰ ≤ x, x^(10⁶) ≤ x₁, x₁^(10⁶) ≤ b, (log x₁)⁶ ≤ log b and log log b ≥ 10¹²·`P.constantBound`. Here `P.constantBound` bounds the constants that depend on q₀ and d only. With the table below, log b, x, x₁, b, M, N increase in this order.
 
 | Letter | Role | Size |
 |---|---|---|

@@ -13,7 +13,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Reduction/Zeros/PrimeCutoff` (50): Signed cutoffs for the smoothed prime remainder
 - `New/Reduction/Zeros/PrimeError` (361): A weighted prime-counting error term and its poles at zeros of L-functions
 - `New/Reduction/Zeros/Criterion` (53): The one-sided criterion for a zero-free half-plane
-- `New/Reduction/Zeros/PrimeNumberTheorem` (76): The prime number theorem for the remainders `R_q`
+- `New/Reduction/Zeros/PrimeNumberTheorem` (11): The prime number theorem for the remainders `R_q`
 
 **Lattices, colength and heights**
 
@@ -26,9 +26,9 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Reduction/Data/FieldsAndPlaces` (267): The parameters q₀ and d, the field E = K(ζ), its infinite places and its roots of unity
 - `New/Reduction/Data/AdmissibleData` (162): Admissible data
 - `New/Reduction/Data/Magnitudes` (332): Logarithmic bounds for the sizes of the data
-- `New/Reduction/Data/Existence` (670): Admissible data exist at every large x
+- `New/Reduction/Data/Existence` (622): Admissible data exist at every large x
 - `New/Reduction/Data/LevelAndTwists` (177): Weight bounds, the level N, and twists and m-fold twists for chains of lifts
-- `New/Reduction/Data/Sizes` (83): Sizes of the data
+- `New/Reduction/Data/Sizes` (75): Sizes of the data
 
 **Three theorems and the main inequality**
 
@@ -549,8 +549,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **PrimeNumberTheorem**: The prime number theorem in progressions
 
 - `Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth` (286): Growth of Dirichlet L-functions near the line `re s = 1`
-- `Lib/Analytic/PrimeNumberTheorem/Tauberian` (296): A Tauberian theorem with a power of the logarithm
-- `Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion` (150): A zero-free region for Dirichlet L-functions
+- `Lib/Analytic/PrimeNumberTheorem/Tauberian` (272): A Tauberian theorem with a power of the logarithm
+- `Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion` (142): A zero-free region for Dirichlet L-functions
 
 ### CM: Complex multiplication
 
@@ -738,7 +738,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/DiscreteSeries/Character/WeylCharacterFormula` (644): Laurent polynomials on the torus and Weyl's character and dimension formulas
 - `Lib/DiscreteSeries/Character/MultiplicityOrbitalIntegral` (589): K-type multiplicities of the discrete series and orbital integrals as Laurent polynomials
 - `Lib/DiscreteSeries/Character/OpenOrbitIntegral` (408): Orbital integrals of discrete series coefficients and Weyl characters of U(n)
-- `Lib/DiscreteSeries/Character/FormalDegree` (391): Harish-Chandra's formula for formal degrees and stable orbital integrals
+- `Lib/DiscreteSeries/Character/FormalDegree` (369): Harish-Chandra's formula for formal degrees and stable orbital integrals
 
 **FlenstedJensen**: Flensted-Jensen's construction of discrete series
 
@@ -1182,7 +1182,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **DualPair**: Dual pairs of unitary groups and their theta kernels
 
 - `Lib/Weil/DualPair/Kronecker` (25): The action x ↦ hxg⁻¹ on matrices as a map of unitary groups
-- `Lib/Weil/DualPair/Defs` (353): Hom(S,T), the Weil representation and theta kernel of a pair, and data modulo an ideal
+- `Lib/Weil/DualPair/Defs` (352): Hom(S,T), the Weil representation and theta kernel of a pair, and data modulo an ideal
 - `Lib/Weil/DualPair/ShortIsotropicVectors` (406): Short isotropic vectors and means of theta functionals over isotropic subspaces
 - `Lib/Weil/DualPair/WeilAction` (412): Laws of the Weil action of a pair: translations, real points, levels, rational maps
 - `Lib/Weil/DualPair/FiniteAction` (297): Weil representation of unitary pairs: finite action, sums, negation and change of point

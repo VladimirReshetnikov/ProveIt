@@ -345,33 +345,4 @@ lemma eventually_atTop_of_four_mul_pow {P : ℝ → Prop} (m : ℕ) (hm : m ≠ 
   change P ((4 * (u ^ (m⁻¹ : ℝ) / 4)) ^ m) at hu
   rwa [show 4 * (u ^ (m⁻¹ : ℝ) / 4) = u ^ (m⁻¹ : ℝ) by ring, Real.rpow_inv_natCast_pow hu₀ hm] at hu
 
-/-- **Tauberian theorem.** Let `R` be measurable and Lipschitz on `v ≥ 0` (it suffices to test steps
-of length at most `1`), with transform `∫₀^∞ R(v) e^{(1 - s) v} dv = (F s - F 1) / (s - 1)` in
-`re s > 2`. Suppose that for all large `l` the function `F` is holomorphic and at most `l ^ A` on
-`re s ≥ 1 - l ^ (-A)`, `|s| ≤ e ^ l`. Then `|R(u)| ≤ u ^ (-B)` for every `B` and all large `u`. -/
-theorem eventually_abs_le_inv_pow_of_transform (hR : Measurable R)
-    (h_lip : ∀ u v : ℝ, 0 ≤ u → u ≤ v → v ≤ u + 1 → |R v - R u| ≤ L * (v - u))
-    (h_transform : ∀ s : ℂ, 2 < s.re →
-      (F s - F 1) / (s - 1) = ∫ v in Ioi (0 : ℝ), R v * cexp ((1 - s) * v)) {A : ℕ}
-    (hF : ∀ᶠ l : ℝ in atTop, ∀ s : ℂ, 1 - 1 / l ^ A ≤ s.re → ‖s‖ ≤ rexp l →
-      DifferentiableAt ℂ F s ∧ ‖F s‖ ≤ l ^ A) (B : ℕ) :
-    ∀ᶠ u : ℝ in atTop, |R u| ≤ 1 / u ^ B := by
-  let m := max 4 A
-  have hF' : ∀ᶠ l : ℝ in atTop, ∀ s : ℂ, 1 - 1 / l ^ m ≤ s.re → ‖s‖ ≤ rexp l →
-      DifferentiableAt ℂ F s ∧ ‖F s‖ ≤ l ^ m := by
-    filter_upwards [hF, eventually_ge_atTop 1] with l hl hl₁ s hs hnorm
-    have hm : l ^ A ≤ l ^ m := pow_le_pow_right₀ hl₁ (le_max_right _ _)
-    have hl₀ : 0 < l := one_pos.trans_le hl₁
-    have h := hl s (by linarith [one_div_le_one_div_of_le (pow_pos hl₀ A) hm]) hnorm
-    exact ⟨h.1, h.2.trans hm⟩
-  apply eventually_atTop_of_four_mul_pow (m + 1) (by omega)
-  filter_upwards [eventually_abs_le_exp_of_transform hR h_lip h_transform (le_max_left 4 A) hF',
-    eventually_const_mul_pow_le_exp ((1 + 2 * L) * 4 ^ ((m + 1) * B)) ((m + 1) * B) (a := 4 / 3) (by norm_num),
-    eventually_ge_atTop 1] with v hv hp hv₁
-  refine hv.trans ?_
-  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_div_iff₀ (Real.exp_pos _) (by positivity), one_mul,
-    ← pow_mul, mul_pow, ← mul_assoc]
-  convert hp using 2
-  ring
-
 end New

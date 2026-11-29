@@ -55,8 +55,6 @@ namespace New
   divided by the `k`-th power of the fixed splitting character `υ` of `New.WeilData`.
 * `New.rankTwist`: the product of `a` with the `⌊n/2⌋`-th power of `υ` on norm-one ideles, for an
   index type of size `n`.
-* `New.stdChar`: the standard character of a space, the power of `υ` on `[U(1)]` by the number
-  of negative signs.
 -/
 
 section PairDefs
@@ -150,12 +148,6 @@ def AutChar.spaceChar (k : ℕ) : HeckeChar E := a.baseChange * υ⁻¹ ^ k
 /-- For a character a of [U(1)] and a finite index set of size n, the character a·υ^⌊n/2⌋ of [U(1)],
 where υ is restricted to the norm-one ideles (`upsilonU1`). -/
 def rankTwist (n : Type*) [Fintype n] : AutChar E := a * upsilonU1 ^ (Fintype.card n / 2)
-
-/-- The standard character of a space with signs s: the character υ^{n₋} of [U(1)], where υ is
-restricted to the norm-one ideles (`upsilonU1`) and n₋ is the number of signs −1. Its Hecke
-character `spaceChar` at the rank n₊ + n₋ of the space is υ^{−(n₊ − n₋)}, the power of υ by minus
-the signature. -/
-def stdChar {n : Type*} [Fintype n] (s : n → ℤˣ) : AutChar E := upsilonU1 ^ Exchange.negCount s
 
 /-- For characters a, b of [U(1)], the complex character (g, h) ↦ a(det h) b(det g)⁻¹ of
 G(s) × G(s′). -/

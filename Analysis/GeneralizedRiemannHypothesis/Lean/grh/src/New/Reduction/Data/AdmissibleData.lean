@@ -22,9 +22,8 @@ Letters used in comments, and the names in the code:
 
 * `New.Data`: the data; `New.Parameters.IsSparse` is the condition on the `b`-places. The scales and
   ranks are asked to lie in ranges only. The data with the exact values are
-  `New.Parameters.IsAdmissibleData`; they are admissible for large `x`
-  (`New.eventually_exists_data_of_isAdmissibleData`). Sizes are compared in the files `Magnitudes`
-  and `Sizes` of this folder.
+  `New.Parameters.IsAdmissibleData`. Sizes are compared in the files `Magnitudes` and `Sizes` of
+  this folder.
 * `New.Parameters.logLevelMin_mem_Icc`: the lower end `N₋` of the range for the level has logarithm
   between `m log b` and `24 m log b`.
 
@@ -72,8 +71,7 @@ def New.Parameters.logLevelMin (P : Parameters) (s m : ℕ) (κ : P.Φ s → ℕ
 the exponent `s` of the field `E = P.E s`, a sparse set of `b`-places with the weights that it
 determines, and primes `p₀`, `p₁`, `N` with integers of `K` and of `E` whose products with their
 conjugates are `p₀ p₁` and `N`. The scales, `m` and `r` are not fixed: they lie in ranges, `m` and
-`r` are powers of `2` and `3`, and `q₁ x₁` divides `b`. `New.eventually_exists_data` constructs data
-with explicit `x₁`, `b`, `m`, `r` for every large integer `x`. -/
+`r` are powers of `2` and `3`, and `q₁ x₁` divides `b`. -/
 structure New.Data (P : Parameters) where
   /-- The length `x` of the prime sum, an integer. -/
   natX : ℕ

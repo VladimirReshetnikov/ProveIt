@@ -41,17 +41,6 @@ variable {P : Parameters} (D : Data P)
 
 /-! ### Scales and the exponent of the tower -/
 
-/-- The number `m` of admissible data has the size of `√x`, for the scale `x = exp logX`:
-`x ≤ m² ≤ 4 x`. -/
-lemma m_sq_mem_Icc : (D.m : ℝ) ^ 2 ∈ Icc D.x (4 * D.x) := by
-  have h_sq : exp (D.logX / 2) ^ 2 = D.x := by rw [sq, ← exp_add, add_halves, x]
-  obtain ⟨h_lower, h_upper⟩ : exp (D.logX / 2) ≤ D.m ∧ D.m ≤ 2 * exp (D.logX / 2) := D.m_mem
-  constructor
-  · calc D.x = exp (D.logX / 2) ^ 2 := h_sq.symm
-      _ ≤ (D.m : ℝ) ^ 2 := by gcongr
-  · calc (D.m : ℝ) ^ 2 ≤ (2 * exp (D.logX / 2)) ^ 2 := by gcongr
-      _ = 4 * D.x := by linear_combination 4 * h_sq
-
 /-- The exponent `s = D.towerExp` of the tower of admissible data `D`, for which `2 ^ s = m ^ 22`
 with `m = D.m ≥ 2`, is not zero. -/
 lemma towerExp_ne_zero : D.towerExp ≠ 0 := by
