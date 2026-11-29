@@ -43,9 +43,8 @@ Source: Silverman, *The Arithmetic of Dynamical Systems* (GTM 241, Springer, 200
 /-!
 ## Doubling formulas for θ and σ
 
-The formula `θ(2 z) = θ ^ 4 - σ ^ 4` is the addition formula for `θ` on the diagonal. The formula
-`σ(2 z) = x' θ ^ 4` is the duplication formula of `σ` at `z + t`; it uses that the number
-`c₀ = (T_t σ)(0)` is a fourth root of unity.
+The theta formula follows on the diagonal of its addition law. The sigma formula follows by
+differentiating the sigma addition law on the diagonal.
 -/
 
 section Doubling
@@ -60,72 +59,6 @@ variable {d : ℕ} (C : CMLattice d)
 lemma isIsogeny_two : C.IsIsogeny C.periodPair 2 4 := by
   refine ⟨fun x hx ↦ by simpa only [two_mul] using add_mem hx hx, ?_⟩
   norm_num [map_ofNat]
-
-/-- For a CM lattice with point `t` of order two, the number `c₀ = (T_t σ)(0)` is nonzero. -/
-lemma twistedTranslate_t_sigma_zero_ne_zero : C.twistedTranslate 1 C.t C.σ 0 ≠ 0 := by
-  simp [thetaShift_apply, C.t_notMem]
-
-/-- The identity `T_t σ = c₀ θ` with `c₀ = (T_t σ)(0)`, with the exponential factor of the twisted
-translation `T_t` written out. -/
-lemma sigma_add_t (z : ℂ) :
-    C.σ (z + C.t) = exp (C.hermitianForm C.t z + C.hermitianForm C.t C.t / 2) *
-      (C.twistedTranslate 1 C.t C.σ 0 * C.θ z) := by
-  rw [θ, mul_div_cancel₀ _ C.twistedTranslate_t_sigma_zero_ne_zero, twistedTranslate,
-    thetaShift_apply_apply, one_smul, ← mul_assoc, ← exp_add, add_neg_cancel, exp_zero, one_mul]
-
-/-- The identity `c₀ T_t θ = -σ` with `c₀ = (T_t σ)(0)`, with the exponential factor of the twisted
-translation `T_t` written out. -/
-lemma theta_add_t (z : ℂ) :
-    C.twistedTranslate 1 C.t C.σ 0 * C.θ (z + C.t) =
-      -exp (C.hermitianForm C.t z + C.hermitianForm C.t C.t / 2) * C.σ z := by
-  have h_exponent : -(C.hermitianForm C.t (z + C.t) + C.hermitianForm C.t C.t / 2) +
-      (2 * C.hermitianForm C.t z + 2 * C.hermitianForm C.t C.t) =
-      C.hermitianForm C.t z + C.hermitianForm C.t C.t / 2 := by
-    simp only [map_add]
-    ring
-  rw [θ, mul_div_cancel₀ _ C.twistedTranslate_t_sigma_zero_ne_zero, twistedTranslate,
-    thetaShift_apply_apply, one_smul, add_assoc z, C.sigma_add_two_t, ← h_exponent]
-  simp only [exp_add]
-  ring
-
-/-- For a CM lattice `C` with point `t` of order two, the number `c₀ = (T_t σ)(0)` is a fourth root
-of unity: `c₀ ^ 4 = 1`. Here `T_t` is the twisted translation of degree `1` by `t`, so
-`c₀ = exp(−π |t|² / (2A)) σ(t)`, where `A` is the area of `Λ`. -/
-lemma twistedTranslate_t_sigma_zero_pow_four : C.twistedTranslate 1 C.t C.σ 0 ^ 4 = 1 := by
-  -- Translation by `t` turns `x θ² = σ²` into `x(z + t) σ² = c₀ ^ 4 θ²`, so that
-  -- `c₀ ^ 4 = x(z) x(z + t) = 1`. We take `z = t / 2`.
-  set c₀ : ℂ := C.twistedTranslate 1 C.t C.σ 0
-  let z : ℂ := C.t / 2
-  have hz : z ∉ C.Λ := fun h ↦ C.t_notMem (by simpa only [z, add_halves] using add_mem h h)
-  have hzt : z + C.t ∉ C.Λ := fun h ↦ C.t_notMem <| by
-    have ht : C.t = z + C.t + (z + C.t) - (C.t + C.t) := by
-      simp only [z]
-      ring
-    rw [ht]
-    exact sub_mem (add_mem h h) C.two_t_mem
-  have hztt : z + C.t + C.t ∉ C.Λ := by rwa [add_assoc, add_mem_cancel_right C.two_t_mem]
-  set e : ℂ := exp (C.hermitianForm C.t z + C.hermitianForm C.t C.t / 2)
-  have h_translate : C.translatedX (z + C.t) * C.σ z ^ 2 = c₀ ^ 4 * C.θ z ^ 2 := by
-
-    have h_sq : C.σ (z + C.t) ^ 2 = C.translatedX (z + C.t) * C.θ (z + C.t) ^ 2 :=
-      C.sigma_sq_eq_translatedX_mul_theta_sq hztt
-    have hσ : C.σ (z + C.t) = e * (c₀ * C.θ z) := C.sigma_add_t z
-    have hθ : c₀ * C.θ (z + C.t) = -e * C.σ z := C.theta_add_t z
-    refine mul_left_cancel₀ (pow_ne_zero 2 (exp_ne_zero _ : e ≠ 0)) ?_
-    calc e ^ 2 * (C.translatedX (z + C.t) * C.σ z ^ 2)
-        = C.translatedX (z + C.t) * (-e * C.σ z) ^ 2 := by ring
-      _ = c₀ ^ 2 * (C.translatedX (z + C.t) * C.θ (z + C.t) ^ 2) := by
-        rw [← hθ]
-        ring
-      _ = e ^ 2 * (c₀ ^ 4 * C.θ z ^ 2) := by
-        rw [← h_sq, hσ]
-        ring
-  have hθ_ne : C.θ z ≠ 0 := mt C.theta_eq_zero_iff.1 hzt
-  refine mul_right_cancel₀ (pow_ne_zero 2 hθ_ne) ?_
-  calc c₀ ^ 4 * C.θ z ^ 2 = C.translatedX z * C.translatedX (z + C.t) * C.θ z ^ 2 := by
-        rw [← h_translate, C.sigma_sq_eq_translatedX_mul_theta_sq hzt]
-        ring
-    _ = 1 * C.θ z ^ 2 := by rw [C.translatedX_mul_translatedX_add_t hz hzt]
 
 /-- Doubling for the normalised twisted translate `θ` of the sigma function `σ` of `C`:
 `θ(2 z) = θ(z) ^ 4 - σ(z) ^ 4`. -/
@@ -145,26 +78,28 @@ lemma theta_two_mul (z : ℂ) : C.θ (2 * z) = C.θ z ^ 4 - C.σ z ^ 4 := by
 `t + Λ` of `x(z) = ℘(z + t) - ℘(t)`, where `θ` is the normalised twisted translate of `σ` by `t`. -/
 lemma sigma_two_mul_eq {z : ℂ} (hz : z + C.t ∉ C.Λ) :
     C.σ (2 * z) = deriv C.translatedX z * C.θ z ^ 4 := by
-  -- This is the duplication formula `σ(2 w) = -℘'(w) σ(w) ^ 4` at `w = z + t`. The exponential
-  -- factors cancel, the period `2 t` gives a sign, and `c₀ ^ 4 = 1` for `c₀ = (T_t σ)(0)`.
-  set e : ℂ := exp (C.hermitianForm C.t z + C.hermitianForm C.t C.t / 2)
-  have h_period : C.σ (2 * (z + C.t)) = -e ^ 4 * C.σ (2 * z) := by
-    have h_exponent : 2 * C.hermitianForm C.t (2 * z) + 2 * C.hermitianForm C.t C.t =
-        (4 : ℕ) * (C.hermitianForm C.t z + C.hermitianForm C.t C.t / 2) := by
-      rw [two_mul z, map_add]
-      push_cast
-      ring
-    rw [mul_add, two_mul C.t, C.sigma_add_two_t, h_exponent, exp_nat_mul]
-  have h_fourth : C.σ (z + C.t) ^ 4 = e ^ 4 * C.θ z ^ 4 := by
-    rw [C.sigma_add_t, mul_pow, mul_pow, C.twistedTranslate_t_sigma_zero_pow_four, one_mul]
-  have h_deriv : deriv C.translatedX z = ℘'[C.periodPair] (z + C.t) := by
-    rw [deriv_translatedX, translatedY]
+  have addition : ∀ a b : ℂ, C.σ (a+b) * C.σ (a-b) =
+      C.σ a ^ 2 * C.θ b ^ 2 - C.θ a ^ 2 * C.σ b ^ 2 := by
+    intro a b
+    revert a
+    refine C.eq_of_eq_off_lattice 0 (by fun_prop) (by fun_prop) fun a ha ↦ ?_
+    rw [add_zero] at ha
+    revert b
+    refine C.eq_of_eq_off_lattice 0 (by fun_prop) (by fun_prop) fun b hb ↦ ?_
+    rw [add_zero] at hb
+    rw [sigma_add_mul_sigma_sub ha hb, C.theta_sq ha, C.theta_sq hb]
     ring
-  have h_double : C.σ (2 * (z + C.t)) = -℘'[C.periodPair] (z + C.t) * C.σ (z + C.t) ^ 4 :=
-    sigma_two_mul C.periodPair hz
-  rw [h_period, h_fourth, ← h_deriv] at h_double
-  refine mul_left_cancel₀ (pow_ne_zero 4 (exp_ne_zero _ : e ≠ 0)) ?_
-  linear_combination -h_double
+  have hd := congrArg (fun f : ℂ → ℂ ↦ deriv f z) (funext (addition z))
+  have hw : -C.σ (z+z) = C.σ z ^ 2 * (2 * C.θ z * deriv C.θ z) -
+      C.θ z ^ 2 * (2 * C.σ z * deriv C.σ z) := by
+    simpa (disch := fun_prop) [deriv_fun_mul, deriv_fun_sub, deriv_fun_pow, deriv_comp_const_sub]
+      using hd
+  have hs := C.mul_sigma_mul_deriv_sigma_eq_of_mul_sigma_sq_eq
+    (K := 1) (fun w h ↦ by simpa using C.sigma_sq_eq_translatedX_mul_theta_sq h) hz
+  rw [one_mul, ← C.deriv_translatedX] at hs
+  rw [two_mul]
+  linear_combination -hw + (C.θ z)^2 * hs -
+    (2 * C.θ z * deriv C.θ z) * C.sigma_sq_eq_translatedX_mul_theta_sq hz
 
 /-- Doubling for the sigma function `σ` of `C`, in terms of `σ` and its normalised twisted translate
 `θ` by `t`: `σ(2 z)² = θ² σ² (4 θ ^ 4 + a₁² θ² σ² + 4 σ ^ 4)` at `z`. -/

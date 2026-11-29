@@ -566,16 +566,16 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **Integrality**: Integrality of expansions of theta functions
 
-- `Lib/CM/Integrality/Doubling` (218): Doubling formulas for θ and σ and the quartic forms of doubling
+- `Lib/CM/Integrality/Doubling` (171): Doubling formulas for θ and σ and the quartic forms of doubling
 - `Lib/CM/Integrality/TorsionValues` (261): Integrality of values of sections at torsion points
-- `Lib/CM/Integrality/IntegralSections` (342): The integrality principle in one variable
+- `Lib/CM/Integrality/IntegralSections` (327): The integrality principle in one variable
 - `Lib/CM/Integrality/IsogenyIntegrality` (75): Isogenies and translates act integrally on expansions
 - `Lib/CM/Integrality/LogTheta` (445): The logarithm of the theta function of a CM lattice and the integral group law
 
 **Sigma**: Sigma, theta and Weierstrass functions of lattices
 
 - `Lib/CM/Sigma/Basic` (589): Sigma and Weierstrass functions, lattice invariants and lattices with complex multiplication
-- `Lib/CM/Sigma/ThetaSections` (559): Theta functions of a CM elliptic curve: Weierstrass equation and spanning monomials
+- `Lib/CM/Sigma/ThetaSections` (541): Theta functions of a CM elliptic curve: Weierstrass equation and spanning monomials
 
 ### ClassField: Class field theory and Galois cohomology
 

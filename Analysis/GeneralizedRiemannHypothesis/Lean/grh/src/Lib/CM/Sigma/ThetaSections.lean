@@ -290,43 +290,6 @@ point `t` of order two of the CM lattice `C`, has derivative `1` at `0`. -/
 lemma deriv_translatedY_zero : deriv C.translatedY 0 = 1 := by
   simp [deriv_translatedY_eq, translatedX, t_notMem]
 
-/-- Let `C` be a lattice `Λ` with a point `t` of order two modulo `Λ` (with the normalisations of
-`CMLattice d`). Let `σ` be the sigma function of `Λ`, and let `θ` (`C.θ`) be the translate of `σ` by
-`t` multiplied by an exponential factor, normalised so that `θ(0) = 1`. Then there is a constant `K`
-with `K σ(z)² = x(z) θ(z)²` for all `z ∉ Λ − t`, where `x(z) = ℘(z + t) − ℘(t)`. -/
-lemma exists_mul_sigma_sq_eq_translatedX_mul_theta_sq :
-    ∃ K : ℂ, ∀ z : ℂ, z + C.t ∉ C.Λ → K * C.σ z ^ 2 = C.translatedX z * C.θ z ^ 2 := by
-  -- The elliptic function xθ²/σ² has at most double poles on Λ, so it is a℘ + K; as x(0) = 0 it has
-  -- no pole at 0, so a = 0. Without denominators: up to the constant c², xθ² is the translate by t
-  -- of P = (℘ − ℘(t))σ², and the theta functions of this type are spanned by ℘σ² and σ².
-  let P : ℂ → ℂ := C.weierstrassPMulSq C.σ - ℘[C.periodPair] C.t • C.σ ^ 2
-  let c : ℂ := C.twistedTranslate 1 C.t C.σ 0
-  have hc_ne : c ≠ 0 := by simp [c, thetaShift_apply, t_notMem]
-  have hP : P ∈ (2 • C.hermitianForm).thetaSpace (sigmaSign C.periodPair ^ 2) :=
-    thetaSpace_two_eq_span_sigma.ge
-      (Submodule.mem_span_pair.2 ⟨1, -℘[C.periodPair] C.t, by module⟩)
-  have h_dual : C.t ∈ (2 • C.hermitianForm).dualLattice := ThetaTori.mem_dualLattice_nsmul.2
-    (isAppellHumbert_hermitianForm.le_dualLattice (by simpa only [two_smul] using C.two_t_mem))
-  have h_translate {z : ℂ} (hz : z + C.t ∉ C.Λ) :
-      C.twistedTranslate 2 C.t P z = c ^ 2 * (C.translatedX z * C.θ z ^ 2) := by
-    have h_sq : C.twistedTranslate 2 C.t (C.σ ^ 2) z = (c * C.θ z) ^ 2 := by
-      rw [θ, mul_div_cancel₀ _ hc_ne, twistedTranslate, twistedTranslate, one_smul, thetaShift_pow,
-        Pi.pow_apply]
-    have h_value : P (z + C.t) = C.translatedX z * (C.σ ^ 2) (z + C.t) := by
-      simp [P, weierstrassPMulSq_of_notMem hz, translatedX, sub_mul]
-    rw [twistedTranslate, thetaShift_apply_apply] at h_sq ⊢
-    linear_combination C.translatedX z * h_sq + cexp (-((2 • C.hermitianForm) C.t z +
-      (2 • C.hermitianForm) C.t C.t / 2)) * h_value
-  obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.1
-    (thetaSpace_two_eq_span_sigma.le (IsAppellHumbert.thetaShift_mem_of_mem_dualLattice h_dual hP))
-  have ha : a = 0 := by
-    simpa [h_translate (z := 0) (by simpa using C.t_notMem),
-      weierstrassPMulSq_of_mem (zero_mem C.Λ), translatedX] using congrFun hab 0
-  refine ⟨b / c ^ 2, fun z hz ↦ ?_⟩
-  have h_value : b * C.σ z ^ 2 = c ^ 2 * (C.translatedX z * C.θ z ^ 2) := by
-    simpa [ha, h_translate hz] using congrFun hab z
-  rw [div_mul_eq_mul_div, h_value, mul_div_cancel_left₀ _ (pow_ne_zero 2 hc_ne)]
-
 /-- The complement of t + Λ, the set on which x and y are holomorphic, is open. -/
 lemma isOpen_setOf_add_t_notMem : IsOpen {w : ℂ | w + C.t ∉ C.Λ} :=
   C.isClosed_lattice.isOpen_compl.preimage_of_continuous
@@ -349,28 +312,32 @@ x(z) = ℘(z + t) − ℘(t) the function `translatedX`. For z with z + t ∉ Λ
 σ(z)² = x(z)·θ(z)². -/
 lemma sigma_sq_eq_translatedX_mul_theta_sq {z : ℂ} (hz : z + C.t ∉ C.Λ) :
     C.σ z ^ 2 = C.translatedX z * C.θ z ^ 2 := by
-  -- Kσ² = xθ² for a constant K. The second derivatives at 0, where σ = x = y = 0 and
-  -- σ′ = θ = y′ = 1, are 2K and 2.
-  obtain ⟨K, hK⟩ := C.exists_mul_sigma_sq_eq_translatedX_mul_theta_sq
-  have h_second : deriv (fun w ↦ K * (2 * C.σ w * deriv C.σ w)) 0 =
-      deriv (fun w ↦ (2 * C.translatedY w + C.a₁ * C.translatedX w) * C.θ w ^ 2 +
-        C.translatedX w * (2 * C.θ w * deriv C.θ w)) 0 :=
-    EqOn.deriv (fun w ↦ C.mul_sigma_mul_deriv_sigma_eq_of_mul_sigma_sq_eq hK)
-      C.isOpen_setOf_add_t_notMem (show (0 : ℂ) + C.t ∉ C.Λ by simpa using C.t_notMem)
-  have h_two : K * 2 = 2 := by
-    simpa (disch := fun_prop) [show C.translatedX 0 = 0 by simp [translatedX]] using h_second
-  linear_combination hK z hz - C.σ z ^ 2 / 2 * h_two
-
-/-- Let ℘ be the Weierstrass function of the lattice `Λ` of `C`, and let `t` be its point of order
-two modulo `Λ`, normalised so that ℘''(t) = 2. For `x(z) = ℘(z + t) - ℘(t)`, the identity
-`x(z) x(z + t) = 1` holds away from the zeros `Λ` and the poles `t + Λ` of `x`. -/
-lemma translatedX_mul_translatedX_add_t {z : ℂ} (hz : z ∉ C.Λ) (hzt : z + C.t ∉ C.Λ) :
-    C.translatedX z * C.translatedX (z + C.t) = 1 := by
-  -- Multiply θ² = x(z + t)σ² and σ² = x(z)θ².
-  have hθ : C.θ z ^ 2 = C.translatedX (z + C.t) * C.σ z ^ 2 := by
-    rw [C.theta_sq hz, translatedX, add_assoc, C.weierstrassP_add_coe z ⟨C.t + C.t, C.two_t_mem⟩]
-  refine mul_right_cancel₀ (pow_ne_zero 2 (mt C.theta_eq_zero_iff.1 hzt)) ?_
-  linear_combination -hθ - C.translatedX (z + C.t) * C.sigma_sq_eq_translatedX_mul_theta_sq hzt
+  let A := C.translatedX z * C.θ z ^ 2
+  let B := C.σ z ^ 2
+  have h : EqOn (fun w ↦ A * C.σ w ^ 2) (fun w ↦ B * (C.translatedX w * C.θ w ^ 2))
+      {w : ℂ | w + C.t ∉ C.Λ} := by
+    intro w hw
+    have hs := C.theta_add_mul_theta_sub hw z
+    rw [add_comm w z, ← neg_sub z w, C.theta_neg] at hs
+    dsimp [A, B]
+    linear_combination C.theta_add_mul_theta_sub hz w - hs
+  have h' : EqOn (fun w ↦ A * (2 * C.σ w * deriv C.σ w))
+      (fun w ↦ B * ((2 * C.translatedY w + C.a₁ * C.translatedX w) * C.θ w ^ 2 +
+        C.translatedX w * (2 * C.θ w * deriv C.θ w))) {w : ℂ | w + C.t ∉ C.Λ} := by
+    intro w hw
+    change w + C.t ∉ C.Λ at hw
+    have hx : DifferentiableAt ℂ C.translatedX w := by fun_prop [translatedX]
+    simpa (disch := fun_prop) [deriv_fun_mul, deriv_fun_pow] using
+      h.deriv C.isOpen_setOf_add_t_notMem hw
+  have h_second := h'.deriv C.isOpen_setOf_add_t_notMem
+    (show (0 : ℂ) + C.t ∉ C.Λ by simpa using C.t_notMem)
+  have hx0 : DifferentiableAt ℂ C.translatedX 0 := by
+    fun_prop (disch := simp [C.t_notMem]) [translatedX]
+  have hab : A * 2 = B * 2 := by
+    simpa (disch := fun_prop) [deriv_fun_mul, deriv_fun_pow, deriv_fun_add,
+      show C.translatedX 0 = 0 by simp [translatedX]] using h_second
+  change B = A
+  linear_combination -hab / 2
 
 /-- Let t be the point of order two of C, a₁ the chosen square root of 12℘(t), σ the sigma function
 of Λ, and θ its normalised translate by t. For z with z + t ∉ Λ, the entire function
