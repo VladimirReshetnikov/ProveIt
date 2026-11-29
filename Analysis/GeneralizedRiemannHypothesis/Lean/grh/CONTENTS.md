@@ -600,7 +600,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/ClassField/Global/AlbertBrauerHasseNoether` (472): Real place symbols, the second inequality and Albert–Brauer–Hasse–Noether
 - `Lib/ClassField/Global/ArtinReciprocity` (366): Artin's reciprocity law and the sign law. Its head has an overview of the theory.
 - `Lib/ClassField/Global/NormTheorems` (143): Surjectivity of the Artin map, Hasse's norm theorem and norm groups of cyclic extensions
-- `Lib/ClassField/Global/CMSplittingCharacters` (584): CM fields: complex conjugation, invariant ideles and splitting characters
+- `Lib/ClassField/Global/CMSplittingCharacters` (469): CM fields: complex conjugation, invariant ideles and splitting characters
 - `Lib/ClassField/Global/Chebotarev` (64): Chebotarev: Frobenii at primes of degree one in every nonempty open set
 - `Lib/ClassField/Global/ExistenceTheorem` (706): Kummer characters, power indices and the existence theorem for totally complex fields
 
