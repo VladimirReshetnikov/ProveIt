@@ -1055,7 +1055,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **Deformation**: First-order deformations and the tangent space bound
 
-- `Lib/Shimura/Deformation/TangentCount` (368): Counting w-torsion points bounds a space of natural semilinear functions by n − 1
+- `Lib/Shimura/Deformation/TangentCount` (360): Counting w-torsion points bounds a space of natural semilinear functions by n − 1
 - `Lib/Shimura/Deformation/TangentBound` (572): Drinfeld lifting over k[ε] and a bound on the tangent space of the moduli scheme
 
 **GoodReduction**: Good reduction of theta tori

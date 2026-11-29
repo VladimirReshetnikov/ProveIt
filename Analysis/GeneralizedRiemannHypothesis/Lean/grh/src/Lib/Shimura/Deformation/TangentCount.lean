@@ -273,24 +273,14 @@ lemma exists_isLocalParameter {p : NumberField.RingOfIntegers E} (hp : x.baseHom
       val_map_eq := hs_map, fst_eq_zero := hτ_fst, snd_ne_zero := hτ_snd, pow_eq_zero := hN,
       dvd_of_fst_eq_zero := h_dvd, exists_lift := h_lift }⟩
 
-/-- Let `u`, `s`, `τ` satisfy `IsLocalParameter` for the tangent line `L`, and let `f` be natural
-in `C` (`hf`). On a point `y` over `B` that `s` sends to the tangent vector `L a`, the coefficient
-of `τ ^ i` is multiplied by `a ^ i`: if `f B u l = τ ^ i * g`, `γ` reads the coefficient of
-`τ ^ i` (`hγ`) and `(s g).fst ≠ 0`, then `a ^ i = γ (f B y l) / (s g).fst`. -/
-lemma pow_eq_div_of_isLocalParameter {L : k →+ (specOver k (DualNumber k) ⟶ x.groupScheme)}
-    (hL_fst : ∀ m : k, specOver.map (fstHom k k k) ≫ L m = 0)
+/-- A point on the tangent ray `L a` comes from an endomorphism whose first coefficient is `a`. -/
+lemma IsLocalParameter.exists_ray_map {L : k →+ (specOver k (DualNumber k) ⟶ x.groupScheme)}
+    (hL_fst : ∀ a, specOver.map (fstHom k k k) ≫ L a = 0)
     {N : ℕ} {B : Type} [CommRing B] [Algebra k B] [IsLocalRing B] {u : placeTorsion x B}
-    {s : B →ₐ[k] TrivSqZeroExt k k} {τ : B} (hT : IsLocalParameter L N u s τ) {i : ℕ}
-    {γ : Dual k B} (hγ : ∀ b : B, γ (τ ^ i * b) = (s b).fst)
-    {W : Type*} [AddCommGroup W] [Module k W]
-    (f : ∀ (C : Type) [CommRing C] [Algebra k C] [IsLocalRing C],
-      placeTorsion x C →ₛₗ[x.baseHom] W →ₗ[k] C)
-    (hf : ∀ {C C' : Type} [CommRing C] [Algebra k C] [CommRing C'] [Algebra k C'] [IsLocalRing C]
-      [IsLocalRing C'] (ψ : C →ₐ[k] C') (z : ↥(placeTorsion x C)) (l : W),
-      f C' (placeTorsionMap ψ z) l = ψ (f C z l))
-    {l : W} {g : B} (h_factor : f B u l = τ ^ i * g) (hg : (s g).fst ≠ 0) {y : placeTorsion x B}
-    {a : k} (hy : (placeTorsionMap s y).val = L a) :
-    a ^ i = γ (f B y l) / (s g).fst := by
+    {s : B →ₐ[k] TrivSqZeroExt k k} {τ : B} (hT : IsLocalParameter L N u s τ)
+    {y : placeTorsion x B} {a : k} (hy : (placeTorsionMap s y).val = L a) :
+    ∃ (ψ : B →ₐ[k] B) (b : B), placeTorsionMap ψ u = y ∧ ψ τ = τ * b ∧ (s b).fst = a ∧
+      ∀ g : B, (s (ψ g)).fst = (s g).fst := by
   let z : B →ₐ[k] k := (fstHom k k k).comp s
   have hy_fst : specOver.map (fstHom k k k) ≫ (placeTorsionMap s y).val = 0 := by rw [hy, hL_fst]
   obtain ⟨ψ, rfl⟩ := hT.exists_map_eq z y ((placeTorsionMap_comp ..).trans (Subtype.ext hy_fst))
@@ -302,12 +292,7 @@ lemma pow_eq_div_of_isLocalParameter {L : k →+ (specOver k (DualNumber k) ⟶ 
   obtain ⟨b, hb⟩ : τ ∣ ψ τ := hT.dvd_of_fst_eq_zero _ (by simp [hψ, hT.fst_eq_zero])
   have hb_fst : (s b).fst = a := by
     simpa [hb, hT.fst_eq_zero, hT.snd_ne_zero, mul_comm] using congrArg TrivSqZeroExt.snd (hψ τ)
-  -- `ψ` sends `τ ^ i * g` to `τ ^ i * (b ^ i * ψ g)`, whose coefficient of `τ ^ i` is
-  -- `a ^ i * (s g).fst`.
-  have h_apply : f B (placeTorsionMap ψ u) l = τ ^ i * (b ^ i * ψ g) := by
-    rw [hf, h_factor, map_mul, map_pow, hb, mul_pow, mul_assoc]
-  rw [h_apply, hγ, eq_div_iff hg]
-  simp [hψ, hb_fst]
+  exact ⟨ψ, b, rfl, hb, hb_fst, fun g ↦ by simp [hψ]⟩
 
 /-- Let `u` be a point over the local `k`-algebra `B` through which every point that reduces to `0`
 factors (`h_fac`), and let `f` be natural in `C` (`hf`). If `f B u l = 0` and `l` gives `0` at every
@@ -384,8 +369,10 @@ lemma eq_zero_of_isLocalParameter (h_ker : RingHom.ker x.baseHom ≠ ⊥)
     by_contra hg
     -- On a lift of `L a` the coefficient of `τ ^ i` is multiplied by `a ^ i`.
     have h_pow_eq_div (y : placeTorsion x B) (a : k) (hy : (placeTorsionMap s y).val = L a) :
-        a ^ i = γ i (f B y l) / (s g).fst :=
-      pow_eq_div_of_isLocalParameter hL_fst hT (hγ i hi) f hf h_factor hg hy
+        a ^ i = γ i (f B y l) / (s g).fst := by
+      obtain ⟨ψ, b, rfl, hb, ha, hψ⟩ := hT.exists_ray_map hL_fst hy
+      rw [hf, h_factor, map_mul, map_pow, hb, mul_pow, mul_assoc, hγ i hi, eq_div_iff hg]
+      simp [hψ, ha]
     -- `f` vanishes on tangent vectors, which excludes a linear term.
     have hi_ne : i ≠ 1 := by
       rintro rfl
