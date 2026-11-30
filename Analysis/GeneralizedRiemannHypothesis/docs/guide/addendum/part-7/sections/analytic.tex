@@ -1,0 +1,134 @@
+\section[Critical characters and local sharpness in Theorem C]{The critical characters and the local sharpness estimate in Theorem C}
+\label{sec:audit-new-c}
+\providecommand{\cauroot}{https://github.com/VladimirReshetnikov/ProveIt/blob/e3e0eb6b52a7fbe3a7c9545b91852cf7d5c960a1/Analysis/GeneralizedRiemannHypothesis}
+\providecommand{\causrc}[4]{\href{\cauroot/Lean/grh/src/#1.lean\#L#2-L#3}{#4}}
+\providecommand{\cauguide}[3]{\href{\cauroot/docs/guide/chapters/lower.tex\#L#1-L#2}{#3}}
+The lower volume estimate uses a special value of a Hecke $L$-function for each of a list of characters and positive integers. A local estimate for derivatives of theta functions pays for part of each value. Two substitutions in the main text require correction. The exchange character carries an extra power of the splitting character, and the estimate for large inert primes uses an exact factorial inequality. The corrections preserve the coefficient $-kH_{\rm dir}$ per stage.
+
+\subsection{The actual characters in the three exchanges}
+
+In \cauguide{77}{92}{the definition of the pairs and the first list of values}, fix a stage $1\le j\le m$. Set $t=5r$, $k=r+1-m$ and $w_j(\tau)=\kappa(\tau)+(2j+1)r^8$. Here $w_j(\tau)$ is positive. The character $\mu_j^0$ of the untwisted lift has weight $-w_j(\tau)$, and $\upsilon$ denotes the splitting character on the norm-one group, of weight $+1$. Write $\chi_M$ for the weight-zero character with prescribed tame part $\omega$. The guide identifies the character of the list ending at $(7m+k)/2$ with the character of the $j$th lift. Their weights differ by
+\[
+                 n_j=j+\frac{t-11m-1}{2}.
+\]
+This is a positive integer. The source has even $m,k$, odd $r$, $m\ge 10^4$, and $k\ge100m$. In particular $t-11m-1>0$ is even. The definitions give the following table. The sign in the last column is the exponent of the varying twist $\vartheta$ at this stage.
+\[
+\begin{array}{c|c|c|c|c}
+\text{upper point}&\text{fixed character }\nu&\text{weight at }\tau&
+                  \text{tame part}&s\\ \hline
+z_*=(7m+k)/2&\mu_j^0\upsilon^{n_j}&-(w_j(\tau)-n_j)&\omega^j&+1\\
+m&\upsilon^{-m}\chi_M^j&-m&\omega^j&+1\\
+m/2&\upsilon^{-m/2}\chi_M^{-j}&-m/2&\omega^{-j}&-1
+\end{array}
+\]
+For instance, restriction to a circle at one infinite place distinguishes $\mu_j^0\upsilon^{n_j}$ and $\mu_j^0$. Their quotient has weight $n_j\ne0$. Agreement on the level subgroup or on tame parameters would therefore miss the difference. The table orders the lists as in the guide. In the construction the row with $z_*$ comes from the third exchange. See
+\causrc{New/OneLift/ComparisonOperator/ThreeExchanges}{84}{109}{the endpoints and rank conditions},
+\causrc{New/OneLift/ComparisonOperator/ThreeExchanges}{120}{183}{the three characters and twist signs}, and
+\causrc{New/Reduction/Data/Magnitudes}{133}{138}{the lift weight}.
+
+A critical pair $(\nu,z)$ carries the signed infinity type $-c_\tau$ with $z\le c_\tau\le 4b$ at every $\tau$. Specifying only the absolute values, as in the guide, loses a hypothesis. Already $\nu^{-1}$ has the same absolute weights as $\nu$ and has positive weight at every place. The row length is $c_\tau-z$. In each table row there is one pair for each $1\le z\le z_{\rm top}$ with the fixed character shown. The main pairs selected from the first row use $7m/2<z\le z_*$, and their actual jet degrees are
+\[
+                  l_\tau=w_j(\tau)-n_j-z .
+\]
+This formula gives a direct test when a kernel coefficient is substituted for a main-pair value. Replacing $\nu$ by $\mu_j^0$ would change every $l_\tau$ by $n_j$. To see why the correct degrees still fall in the range of the sharpness theorem, recall $w_j+r-t\le c_\tau\le w_j$, $z\le r$, and $\kappa(\tau)+t\le w_j(\tau)\le\kappa(\tau)+x^{42}$. Thus
+\[
+           \kappa(\tau)\le w_j(\tau)-t\le c_\tau-z
+             \le w_j(\tau)\le\kappa(\tau)+x^{42}.
+\]
+The additional rank predicate for a main pair asks that $z\ge2$ and that its definite index have cardinality $2z$. Here the prescribed four blocks have sizes $12,4,4,2z-20$, and $z>m\ge10^4$ supplies both conditions. See
+\causrc{New/Derivatives/Field/ChosenPlaces}{268}{290}{the signed critical-pair definition},
+\causrc{New/Determinant/Twist/FitTwists}{97}{136}{the main-pair requirements}, and
+\causrc{New/OneLift/HeckeValues/AlgebraicPartSize}{443}{459}{the degree comparison}.
+
+For precision, let $S_0$ be the chosen finite places and $S_\vartheta=S_0\cup\operatorname{supp}\vartheta$, retaining one prime of each conjugate pair in these sets. Write $L^S$ with the factors at $S\cup\overline S$ omitted. For the pair at point $z$ the factor in the normalized product is
+\[
+ R_{\nu,z,s}(\vartheta)=
+ \frac{|L^{S_\vartheta}(z,(\nu\vartheta^s)^{-1})|}
+      {|L^{S_0}(z,\nu^{-1})|}.
+\]
+The numerator and denominator are nonzero for these pairs, by \causrc{New/OneLift/HeckeValues/TwistedRatio}{259}{268}{nonvanishing of the omitted-factor values}. If $\Gamma_j$ denotes the product of the three exchange values including the norm factors, and $N_\vartheta$ the norm of the twist modulus, then
+\[
+ \frac{\Gamma_j(\vartheta)}{\Gamma_j(1)}
+ =N_\vartheta^{\,z_*^2+m^2+(m/2)^2}
+       \left(\prod_{\text{three rows}}\ \prod_{z=1}^{z_{\rm top}}
+                         R_{\nu,z,s}(\vartheta)\right)^2 .
+\]
+Indeed each endpoint contributes its norm to the square of that endpoint and one squared ratio for each lower point. The common places in the norm product cancel in the quotient. At the coefficient prime $\ell$ the chosen twist has $(N_\vartheta,\ell)=1$, so the explicit extra integer factor has local norm one. For the height conclusion take the regular family of $m$-fold twists selected in Theorem C. At stage $j$ use $\vartheta=\theta_\iota^j$ for each coefficient embedding $\iota$. Regularity includes height control on the ramified pairs and the common budget on projection denominators, in addition to coprimality. Under those hypotheses the last $k/2$ first-row factors may each use the main-pair inverse-height estimate $6\mathcal B_{\rm den}-H_{\rm dir}$. There are $7m/2+m+m/2=5m$ remaining factors. Each may use the weaker inverse-height estimate $x_1$. Multiplying height witnesses and accounting for the square gives
+\[
+        k(6\mathcal B_{\rm den}-H_{\rm dir})+10mx_1.
+\]
+This calculation identifies the $L$-values and recovers the numerical term in the guide. See
+\causrc{New/Determinant/Twist/FitTwists}{74}{80}{the ratio and its omitted factors} and
+\causrc{New/OneLift/HeckeValues/TwistedValueHeights}{966}{1046}{the main index set, exact product and factor count}, and 
+\causrc{New/OneLift/HeckeValues/TwistedValueHeights}{1057}{1086}{the regular-family height conclusion}.
+
+\subsection{Why an unrecovered minimum need not fit the loss product}
+
+At \cauguide{137}{145}{the passage to ten copies} the guide assigns the partner-minimum terms unrecovered by the couplings to $v_p(\mathfrak B_\tau)$ in every case. Fix the admissible datum and the degrees $l_\tau$. Put
+\[
+ N=\lceil6b/k\rceil,\qquad d_\tau=(l_\tau-N)_+,\qquad
+ B_\tau=(d_\tau+1)\cdots(d_\tau+N).
+\]
+Choose an inert prime $p$ larger than $k$, all $l_\tau$ and $N$. Such primes are arbitrarily large by Dirichlet's theorem applied to a nonsquare class modulo the quadratic conductor. Every factor of every $B_\tau$ is at most $\max(l_\tau,N)<p$. Thus $v_p(B_\tau)=0$, and all the coupling-use counts are zero. Yet, even for $e=1$,
+\[
+          \min\{\kappa(\tau)/p,\kappa(-p\tau)\}>0.
+\]
+Both possible weights, $b$ and $a/x_1$, are positive. This contradicts the proposed intermediate comparison on the admissible data themselves. The same example gives $v_p(l_\tau!)=0$, which indicates how the finite derivative estimate can still be true. The actual bound uses the valuation of the factorial directly.
+
+\paragraph{The factorial inequality for $p>k$.}
+A nonsplit $p>k$ is inert since the ramified prime is at most $k$. Put $\tau^+=-p\tau$, the permutation of the CM places, and define
+\[
+       i_\tau=\left\lfloor d_\tau/p\right\rfloor,\qquad
+       j_\tau=\min\{i_\tau,l_{\tau^+}\},\qquad J=\sum_\tau j_\tau.
+\]
+Admissibility gives $l_\tau\le 2b$, $l_\tau-\kappa(\tau)\le x^{42}\le N$, so $i_\tau\le N$ and $d_\tau\le\kappa(\tau)$. Since $N!$ divides the product of $N$ consecutive positive integers, $i_\tau!\mid B_\tau$. Also $l_\tau!\mid d_\tau! B_\tau$. Legendre's formula, in the exact recursive form $v_p(d!)=\lfloor d/p\rfloor+v_p(\lfloor d/p\rfloor!)$, gives
+\[
+ v_p(l_\tau!)\le i_\tau+2v_p(B_\tau).
+\]
+Writing $S_{p,\tau}$ for the predicted nonnegative local divisibility, its first odd-exponent summand in the inert case yields
+\[
+ i_\tau-j_\tau=(i_\tau-l_{\tau^+})_+
+ \le(\kappa(\tau)/p-\kappa(\tau^+))_+\le S_{p,\tau}.
+\]
+Consequently
+\[
+             v_p(l_\tau!)-j_\tau\le S_{p,\tau}+2v_p(B_\tau).
+             \tag{C1}
+\]
+This inequality allows the individual $B_\tau$ to be units.
+See \causrc{New/Derivatives/Sharpness/Cases}{299}{358}{the exact factorial recursion and comparison with the first positive-part term}.
+
+\paragraph{The coefficient to which (C1) applies.}
+Use the first odd-exponent coupling from $\tau$ to $\tau^+$ exactly $j_\tau$ times. The degree consumed at $\tau$ is $p j_\tau+j_{P^{-1}(\tau)}$, where $P(\tau)=\tau^+$ and $P^{-1}(\tau)$ is its unique predecessor. Indeed $pj_\tau\le(l_\tau-N)_+$, and the incoming multiplicity is at most $\min(N,l_\tau)$. Their sum is at most $l_\tau$. Write $\eta$ for the remaining nonnegative multidegree.
+
+The five-copy estimate needed here concerns raw Taylor coefficients. Write $v_5(\nu)$ for the least allowed coefficient valuation at the consumed multidegree $\nu$. The reduced lowest-monomial calculation in \cauguide{292}{342}{the sharpness supplement} gives
+\[
+ v_p(\nu''!)+v_5(\nu)
+ \le J\left(\frac{1}{p-1}-1\right)-\frac{|\nu|}{p^2-1},
+\]
+where $\nu''$ counts the partner degrees. Here $|\nu|=(p+1)J$. Hence $v_5(\nu)\le-J$. This is the other conclusion of the coupling theorem, different from its bound after inserting both factorials.
+
+One further copy supplies a coefficient of degree $\eta$ of valuation zero. For completeness, let $\mu_i(z)$ be the normalized frame forms. At an inert prime the tight-frame identity gives integral $a_{\tau i}$ and a unit $s$ with $\sum_i a_{\tau i}\mu_i(z)=s z_\tau$. The translated elliptic parameter has expansion $y(T)=T+O(T^2)$. Thus the degree-one part of $G_\tau(z)=\sum_i a_{\tau i}y(\mu_i(z))$ is exactly $s z_\tau$. In $(\prod_\tau G_\tau^{\eta_\tau})\mathrm{Th}(z)$ the degree-$|\eta|$ part is $s^{|\eta|}z^\eta$, since $\mathrm{Th}(0)=1$. Its desired coefficient is a unit. Four copies in degree zero finish the ten-copy product. Summing (C1) now gives the intended estimate
+\[
+ v_p\!\left(\prod_\tau l_\tau!\right)+v_{10}(l)
+       \le \sum_\tau S_{p,\tau}+2\sum_\tau v_p(B_\tau).
+\]
+See \causrc{New/Derivatives/Sharpness/Couplings}{476}{518}{both five-copy inequalities},
+\causrc{New/Derivatives/Sharpness/LeastValuation}{399}{432}{the residual degree in one copy}, and
+\causrc{New/Derivatives/Sharpness/Cases}{528}{564}{the ten-copy assembly}.
+
+\paragraph{Scope of the small-prime argument.}
+In applying the uniform theorem to a split or small inert prime, keep its tight-frame hypothesis: there is a single form index at which every indexed coordinate coefficient is a unit at the given prime. The index may depend on the prime. The construction supplies it in \causrc{New/Derivatives/Sharpness/BoundAttained}{395}{416}{the application of the tight-frame theorem}. For nonsplit $p\le k$ the partner-minimum argument quoted in the prose does apply. If $R_\tau$ denotes the sum of all the minima, the sparseness and tail bounds give
+\[
+ R_\tau\le j_\tau+1+L_0a/x_1+2b/(kp)
+\]
+with $L_0$ the near-place separation parameter. The small-prime scale inequality bounds $3(\log b+2)+x^{42}+1+L_0a/x_1+2b/(kp)$ by $v_p(B_\tau)$. This pays simultaneously for replacing the weights by the degrees, the factorial splitting error, and the lost minima. In the ramified case there are no near pairs. In the split case the original five-copy estimate applies with $S_p=\omega_p=0$, with degree-zero padding. These three branches explain why the same global scalar $\prod_\tau B_\tau^2$ works for all primes. See \causrc{New/Derivatives/Sharpness/NearPairs}{417}{468}{the small-prime comparison}, \causrc{New/Derivatives/Sharpness/Cases}{379}{423}{the losses at small primes}, and \causrc{New/Derivatives/Sharpness/Cases}{656}{673}{the case split}.
+
+\subsection{The scale prescribing a residue of one}
+
+The one-curve paragraph at \cauguide{103}{118}{the normalized special coefficient} fixes the valuation of a scaling parameter and uses a coefficient congruent to one. To specify which scale has that residue, let $q$ be the local prime norm, $T$ the projected formal parameter and $\pi$ the local CM prime element. In the integral endomorphism series expressing $T(\pi z)$ in $T(z)$, let $b_1$ be the unit coefficient of degree $q$. Choose $\varpi$ with
+\[
+                      \varpi^{q-1}=-\pi/b_1 .
+\]
+This root exists in $\mathbb C_p$. In the normalized series $Y(z)=T(\varpi z)/\varpi$, the formal-group theorem gives integrality and $Y-Y^q\equiv z\pmod\pi$. Since the quotient has characteristic $p$ and $q$ is a power of $p$, comparison of coefficients in increasing degree gives $Y\equiv\sum_{j\ge0}z^{q^j}\pmod\pi$. This is the asserted congruence. For a unit $u$, the equally valued scale $u\varpi$ instead gives $u^{-1}Y(uz)$. Its degree-$q$ coefficient reduces modulo the maximal ideal to $\bar u^{q-1}$. The residue field is $\overline{\mathbb F}_p$, so this can differ from $1$. Thus the valuation fixes the norm of the desired coefficient, while the stronger normalization specifies its residue. In particular $v_p([z^{q^j}]T)=-(q^j-1)v_p(\varpi)$, as required for the one-curve derivative estimate.
+See \causrc{Lib/CM/FormalGroup/FormalParameter}{216}{248}{the root choice and normalization} and \causrc{New/Derivatives/Sharpness/OneCurve}{252}{285}{the derivative estimate}.

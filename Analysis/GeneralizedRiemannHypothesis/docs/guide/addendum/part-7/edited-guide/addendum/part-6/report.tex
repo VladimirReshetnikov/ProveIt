@@ -1,0 +1,70 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[letterpaper,top=.88in,bottom=.86in,left=.94in,right=.94in,headheight=14pt]{geometry}
+\usepackage{array,booktabs,tabularx,longtable,enumitem,xcolor,fancyhdr}
+\usepackage[hyphens]{url}
+\definecolor{linkteal}{HTML}{16585B}
+\definecolor{headingink}{HTML}{17353F}
+\definecolor{rulegrey}{HTML}{9DB1AD}
+\usepackage[bookmarksnumbered,colorlinks,linkcolor=linkteal,urlcolor=linkteal]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{headingink}}{\thesection}{.60em}{}
+\titleformat{\subsection}{\large\bfseries\color{headingink}}{\thesubsection}{.60em}{}
+\titlespacing*{\section}{0pt}{2.1ex plus .5ex minus .2ex}{.9ex}
+\titlespacing*{\subsection}{0pt}{1.9ex plus .3ex minus .2ex}{.7ex}
+\setlist{leftmargin=*,topsep=4pt,itemsep=2pt,parsep=0pt}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}[proposition]{Lemma}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{.18em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{headingink}The Dirichlet GRH guide}
+\fancyhead[R]{\small\color{headingink}Mathematical audit}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\newcommand{\rooturl}{https://github.com/VladimirReshetnikov/ProveIt/blob/30d212aab5bd05fdba328f864339b907886b5841/Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\gref}[3]{\href{\rooturl/docs/guide/chapters/#1.tex\#L#2-L#3}{\texttt{#1}, lines #2--#3}}
+\newcommand{\jnote}[2]{\href{https://github.com/jimjamzola/RH-Alpoge-Reconstruction/blob/c062bca17a28940ea2d203b3c629f784158457ed/JustRH/docs/notes/#1.tex}{#2}}
+\hypersetup{pdftitle={Gaps and repairs in the Dirichlet GRH guide},pdfsubject={An audit of the merged guide and its fifth addendum},pdfauthor={ChatGPT}}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\sffamily\bfseries\small\color{linkteal}MATHEMATICAL AUDIT \hfill 30 NOVEMBER 2026}\par
+\vspace{.75cm}
+\noindent{\fontsize{29}{34}\selectfont\bfseries\color{headingink}Gaps and repairs in the\\ Dirichlet GRH guide\par}
+\vspace{.30cm}
+\noindent{\large The merged exposition and its fifth addendum}\par
+\vspace{.36cm}
+\noindent{\color{rulegrey}\rule{\linewidth}{.65pt}}
+\vspace{.12cm}
+\noindent\textbf{Finding.} The numbered Dirichlet argument can use the same rank and determinant inequality after the repairs below. The printed explanation of the rounded gain confuses an exact rescaling with a lower budget. The second moment needs a summable global majorant and a separate estimate for a singular pair with equal links. The invocation of a block period needs pointwise recovery from the unfolded integrals. We give the intervening arguments and identify the Lean results they use.
+
+\noindent The zeta-specific construction in J2--J18 has a different status. Its local frame proposition overstates its range of primes. The corrected inert-prime version suffices in J12. Two arithmetic estimates flagged for review in J17 can be justified for their advertised ranges. This removes part of the required generator-prime loss. The joint existence of the integral period maps, endpoint, ranks and heights at the moving mesh remains a hypothesis.
+
+\vspace{.12cm}
+\noindent\textbf{Source edition.} \href{\rooturl/docs/guide/README.md}{ProveIt, \texttt{30d212aab5bd}}, with Parts I--IV incorporated and Part V read separately. Theorem A without a J refers to the Dirichlet short-forms theorem. J18 uses that name for its own conditional zeta theorem. Bounds obtained in one host field apply to the other only after a proved comparison.
+\vspace{.15cm}
+\begingroup\small
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0em}{1.7em}}
+\makeatother
+\tableofcontents
+\endgroup
+\clearpage
+\input{sections/orientation}
+\input{sections/spectral}
+\input{sections/analytic}
+\input{sections/geometry}
+\input{sections/classsum}
+\input{sections/generators}
+\input{sections/quadratic}
+\input{sections/ray}
+\input{sections/closure}
+\input{sections/coverage}
+\input{sections/record}
+\end{document}

@@ -1,0 +1,62 @@
+\section{Discharging part of the generator-prime hypothesis in J17}\label{sec:generator}
+\noindent\textit{Placement.} The guide assumes finiteness, bounds one parity, and reports two estimates in the other parity as awaiting independent review. For the specified prime pair, finiteness for \emph{every} twist follows from classical comparison theorems. The first quoted bound holds for a larger set of characters. The second needs an estimate uniform in the homological degree with control of its leading constant. We give its proof in the next section. The comparison from the integral Hecke lattice to these strict Selmer groups remains a separate input. \gref{J17}{110}{164}; \gref{J17}{587}{719}. The underlying research notes are \jnote{Generator_Primes_and_Residual_Minors}{Two generator primes}, pp.~1--3, and \jnote{Deep_Powers_at_the_Two_Generators}{Deep powers}, pp.~1--4.
+
+\subsection{Strict local conditions and even algebraic K-groups}
+Write $y=x^{\varepsilon}$, $b=e^y$, $t=\mathrm{inc}$, $g\in\{p_0,p_1\}$ and $N=4nqd$. Here $g\ge(kb)^8$, the two $g$ are distinct, $E$ is abelian of degree $4n$, and $n,k,t$ grow at most polynomially in $x$ for fixed $\varepsilon$. The field $E$ is unramified at $g$ (indeed it splits there in the specified construction). The same holds for its subfields. For $1\le i<t$ we have $i<g-1$ at sufficiently large mesh points. Put
+\[
+ A=\mathbb Q_g/\mathbb Z_g(-i),\qquad
+ S_g(F,i)=\ker\!\left(H^1(G_{F,S},A)\longrightarrow
+                   \bigoplus_{v\mid g}H^1(F_v,A)\right),
+\]
+where $S$ consists of the infinite places and the places over $g$. This is J17's group when $F=E$. Inertia away from $g$ acts trivially on $A$. Vanishing of a class on each such inertia group means its cocycles vanish on the group itself. They therefore vanish on the closed normal subgroup these groups generate, giving the displayed $G_{F,S}$ description. Archimedean places contribute no positive-degree obstruction at an odd prime.
+
+\begin{proposition}
+For $F=E$ and every subfield used below, the strict group is finite. Its Pontryagin dual is isomorphic to $K_{2i}(\mathcal O_F)\otimes\mathbb Z_g$ under the preceding conditions.
+\end{proposition}
+\begin{proof}
+Poitou--Tate duality for $A$ and $\mathbb Z_g(i+1)$ identifies the dual of the displayed kernel with the kernel of degree-two localization for $\mathbb Z_g(i+1)$. This is the pairing of the two localization kernels, obtained by passing to the discrete direct and compact inverse limits in finite-coefficient duality. At $v\mid g$ the local target is dual to $H^0(F_v,A)$. As $F_v/\mathbb Q_g$ is unramified and $\mathbb Q_g(\mu_g)/\mathbb Q_g$ is totally ramified, some local inertia element has cyclotomic value a generator modulo $g$. Its action on $A$ differs from the identity by a $g$-adic unit because $0<i<g-1$. Thus $H^0(F_v,A)=0$ and the global kernel is all of $H^2(\mathcal O_F[1/g],\mathbb Z_g(i+1))$.
+
+The odd-primary Quillen--Lichtenbaum isomorphism identifies this last group with $K_{2i}(\mathcal O_F[1/g])\otimes\mathbb Z_g$. In localization the neighboring finite-field groups are $K_{2i}(k_v)=0$ and $K_{2i-1}(k_v)$ of order $|k_v|^i-1$, prime to $g$. Inverting $g$ thus preserves the primary group. Finite generation and the zero Borel rank in positive even degree give finiteness. The strict condition at $g$ is used in the first step. For the comparison and local conditions see \href{https://www.unibw.de/timor/mitarbeiter/nickel/wild-kernels.pdf}{Nickel, Theorem 2.2 and \S2.7}, and \href{https://www.numdam.org/item/JTNB_2009__21_2_439_0/}{Validire, \S2}.
+\end{proof}
+
+\subsection{Descent to the character field}
+For $\psi\in\widehat{\operatorname{Gal}(E/\mathbb Q)}$ put $F=E^{\ker\psi}$ and $h=[F:\mathbb Q]=\operatorname{ord}\psi$. Denote the conductor of this cyclic field by $N_\psi$ (take $1$ for $\mathbb Q$). Choose embeddings of the character values into the unramified splitting rings at the two primes and write $l_{g,i}(\psi)$ for J17's length. The individual length is at most the $\mathbb Z_g$-length of $S_g(F,i)$.
+
+Indeed restriction identifies $H^1(F,A)$ with $H^1(E,A)^{\operatorname{Gal}(E/F)}$ by inflation--restriction since $[E:F]$ is a power of two. Restriction to a local inertia or decomposition subgroup of prime-to-$g$ index is injective in first cohomology by restriction--corestriction. Thus the strict conditions descend and ascend, including at ramified primes of $E/F$ away from $g$. Extending coefficients to the unramified splitting ring preserves length over its own uniformizer $g$. The $\psi$-idempotent cuts out a direct summand of the $\ker\psi$-invariants. This proves the asserted bound. Using the full group downstairs also avoids a convention about dualizing $\psi$. For both prescribed primes together,
+\begin{equation}\label{eq:weightedK}
+  \sum_{g\in\{p_0,p_1\}} l_{g,i}(\psi)\log g
+       \le \log |K_{2i}(\mathcal O_F)_{>B}|
+       \quad \text{if }B<\min(p_0,p_1).
+\end{equation}
+The subscript $>B$ retains the primary components at primes greater than $B$. The two contributions are bounded by distinct primary parts of the same finite group.
+
+\paragraph{A terminating check at a fixed mesh datum.}
+Finiteness gives an additional interpretation of the finite class-group tests at \gref{J17}{1175}{1211}. For any fixed collection of twists and allowed character components let $T$ be their direct sum in the strict groups, over the appropriate unramified coefficient ring. If the plus-field formula is used, choose only the components of the parity for which J17 proves that formula. Let $L_a=\operatorname{length}(T[g^a])$, with $L_0=0$. The guide computes this number from a finite cokernel at each depth. If the elementary divisors of $T$ have exponents $s_1,\ldots,s_r$, then
+\[
+ L_a=\sum_j\min(a,s_j),\qquad
+ L_{a+1}-L_a=\#\{j:s_j>a\}.
+\]
+Consequently the first equality $L_{a+1}=L_a$ certifies the full length $L_a$. Finiteness proves that such a depth exists for each fixed datum. For instance the exponents $(1,3,3)$ give lengths $0,3,5,7,7$. Length $5$ at depth two would underestimate the charge, while the equality at depths three and four certifies it. Comparing successive computed lengths only requires compatible underlying twists; presentations of the class groups may be chosen independently. This termination argument gives no useful uniform depth for the changing data, which is precisely where a quantitative bound enters.
+
+\subsection{A prime cutoff and a uniform range for both parities}
+With matrix size $u=4i+1$, a bound valid for all $F$ on the primes occurring in finite stabilizers of $\mathrm{GL}_u(\mathcal O_F)$ is $hu+1$. An element of prime order $p$ has a primitive $p$th root as an eigenvalue, so $p-1\le hu$. The smaller cutoff $\max(h,u)+1$ in the first research note's cited argument needs a cyclotomic intersection argument in general. For $F=\mathbb Q(\sqrt{13})$ the minimal polynomial of $\zeta_{13}$ has degree six over $F$. Its companion matrix is integral and invertible. Adjoining three identity directions gives an element in $\mathrm{GL}_9(\mathcal O_F)$ of order $13>\max(2,9)+1$. At the mesh, $hu$ grows polynomially in $x$ and each $g$ exceeds $hu+1$ eventually. Thus the repaired cutoff retains both generator primes. See \href{https://arxiv.org/pdf/2611.06300}{de la Torre Dur\'an, Lemma 4.3 and Remark 4.4}.
+
+For $F\ne\mathbb Q$ the estimate of \href{https://arxiv.org/pdf/1406.5953}{Bayer-Fluckiger, Emery and Houriet, Theorem 1.1}, using the larger cutoff in its stabilizer argument, gives
+\[
+ \log\big(2+\log |K_{2i}(\mathcal O_F)_{>hu+1}|\big)
+ \ll (ih)^5\{\log(2ih)+\log(2N_\psi)\}.
+\]
+Take the logarithm of their bound on the logarithm of the torsion order and use $\log|D_F|\le h\log(2N_\psi)$ from the conductor--discriminant formula. For $F=\mathbb Q$ one can first restrict to $\mathbb Q(\sqrt2)$ by the same prime-to-$g$ argument, using degree $2$ and conductor $8$ in the estimate. Now $N_\psi\mid4nqd$ and $\log N\ll_\varepsilon y^{1/5}(\log x)^2$. For $ih\le y^{1/8}$ the last upper bound is $O_\varepsilon(y^{5/8+1/5}(\log x)^2+y^{5/8}\log x)=o(y)$. There are at most $4nt$ pairs, so their combined cost is at most $4nt\exp(o(y))=o(b)$. This proves the first estimate reported at \gref{J17}{706}{719}.
+
+One can discharge a larger range with the improved degree dependence in a subsequent theorem. Every cyclic subfield $F$ here is totally real or CM: complex conjugation is central, and either fixes $F$ pointwise or gives a quadratic extension of its totally real fixed field. Apply \href{https://arxiv.org/pdf/2611.06300}{de la Torre Dur\'an, Theorem 4.5, v2}, as an external theorem, with $m=2i$, $u=2m+1$ and cutoff $hu+1$. Its estimate, including $F=\mathbb Q$, gives
+\begin{align}
+ \log\big(2+\log |K_{2i}(\mathcal O_F)_{>hu+1}|\big)
+ &\ll u^2h\log(2uh)+u^2\log(2|D_F|)\notag\\
+ &\ll i^2h\{\log(2ih)+\log(2N_\psi)\}.\label{eq:degreebound}
+\end{align}
+The constants here are independent of the family. For any sets of pairs for which the rightmost quantity is uniformly $o(y)$, the total two-prime loss is $o(b)$. In particular every range
+\[
+                   i^2\operatorname{ord}(\psi)\le y^{4/5-\delta},
+             \qquad 0<\delta<4/5\ \text{fixed},
+\]
+has this property, since $\log(2ih)=O(\log x)$ and $y^{-\delta}(\log x)^2\to0$. The bound holds on the pair used by the geometric construction. Keeping $N_\psi$ in \eqref{eq:degreebound} also takes advantage of smaller conductors. This enlargement uses the cited preprint; the older estimate alone supplies the originally quoted range.

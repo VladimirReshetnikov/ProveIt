@@ -1,0 +1,125 @@
+\providecommand{\spbase}{https://github.com/VladimirReshetnikov/ProveIt/blob/30d212aab5bd05fdba328f864339b907886b5841/Analysis/GeneralizedRiemannHypothesis}
+\providecommand{\spcode}[4]{\href{\spbase/Lean/grh/src/#1.lean\#L#2-L#3}{#4}}
+\providecommand{\sptext}[4]{\href{\spbase/docs/guide/#1.tex\#L#2-L#3}{#4}}
+\section{The good projector on the lifted forms}
+\label{sec:six-projector}
+
+\sptext{chapters/jets-and-seesaw}{265}{275}{Theorem A's normalization} clears the coefficients of the projector on the \emph{source side of the lower chain}. The known valuations and pointwise norms are on the \emph{terminal space}. The factor $|G|$ in this assertion and the charge $x^{99}$ in \sptext{chapters/jets-and-seesaw}{307}{321}{the statement and explanation of A} therefore require a transformation law for the entire chain. Part V proves a different transfer for marked Hecke operators in the upper tower. The following insertion gives the link for the lower tower.
+
+Write $G=\mathfrak G$, $e=e_0\in\mathbb C[G]$ for the central good projector and $L_\xi$ for the raw lower chain. Fix $z=c_{\rm ss}^{-1}\mathcal P\phi$ on $Y_0$. The seesaw gives, for each locally allowed twist $\xi$, a permitted definite chain acting on $\phi$ whose output is $L_\xi z$. All the local estimates obtained for that output can be transported to $L_\xi(|G|e s z)$, for each $s\in G$, as follows.
+
+\paragraph{Clearing the coefficients.}
+Let $D$ be the set of good irreducible complex representations and write $d_\pi=\dim\pi$. In the convention for left multiplication the coefficient at $t$ is given by
+\[
+  a_t=|G|e(t)=\sum_{\pi\in D}d_\pi\chi_\pi(t^{-1}).
+\]
+Indeed the right side is the trace of $t^{-1}$ on the direct sum of $d_\pi$ copies of $\pi$ over $D$. Character orthogonality, applied on each irreducible summand of the regular representation, gives the central projector after division by $|G|$. Every eigenvalue of $t^{-1}$ on that representation is a root of unity. Hence $a_t$ is an algebraic integer. Under every field automorphism $\sigma$ of $\mathbb C$, roots of unity remain roots of unity, giving $|\sigma(a_t)|\le d$, where $d=\sum_{\pi\in D}d_\pi^2\le |G|$. These assertions also cover primes dividing $|G|$.
+
+\paragraph{Transport at the selected level.}
+For $u\in G$ choose a lift $h_\xi(u)$ in the standard integral level group on $Y_m$ reducing to $\operatorname{diag}(u,I)$ at the selected places and to the identity at the twist places. In the transformation law for the chain, the determinant of every diagonal block after the first is then one. All tame-character factors there disappear. The first block acts on the input by $u$, giving $L_\xi(uz)(g)=(L_\xi z)(g h_\xi(u))$. This holds for each $u$ separately and does not require the chosen lifts to form a homomorphism. Thus the full identity to use is
+\[
+  L_\xi(|G|e s z)(g)=\sum_{t\in G} a_t (L_\xi z)(g h_\xi(ts)).
+\]
+The level and character identities appear in \spcode{New/UpperBound/Objects/RowChain}{409}{452}{RowChain, lines 409--452}, and the group-algebra expansion in \spcode{New/UpperBound/Size/ArchimedeanSize}{470}{488}{ArchimedeanSize, lines 470--488}.
+
+Fix a coefficient place over $p$ and write $g_p^\flat$ for the rounded gain. Suppose that $p^{-g_p^\flat} L_\xi z$ is integral at every adelic point in its moving Weyl lattice. The lattice at $g h_\xi(ts)$ gives the same gauge as the one at $g$, since $h_\xi(ts)$ and its inverse preserve the standard integral lattice. Each $a_t$ has local norm at most one. The ultrametric triangle inequality applied to the last display proves integrality of $p^{-g_p^\flat} L_\xi(|G|e s z)$ at $g$. This argument applies to every combination already supplied by the single local clearing matrix. Although $h_\xi$ may vary with $\xi$, no further matrix has been chosen. This preserves the simultaneous-twist quantifier in A(b). See \spcode{New/UpperBound/Size/ArchimedeanSize}{490}{517}{the integral gauge calculation} and \spcode{New/Reduction/ShortAndEnough}{225}{257}{the application to the rounded gain}.
+
+For the untwisted archimedean estimate suppose $\|(L_1z)(g)^{\sigma}\|^2\le e^B$ at every $g$ and every $\sigma$, with $\sigma$ acting on the coordinates before the Weyl norm is taken. The expansion gives a norm bound $|G|^2e^{B/2}$ on the projected pointwise values. The squared norm on the target is a sum over terminal double cosets, weighted by reciprocals of stabilizer orders. Each weight is at most one. The untwisted level contains the indicated principal congruence level, so the class-count bound gives at most $e^{x^{30}}$ cosets. The projected squared norm is at most $e^{B+x^{30}}|G|^4\le e^{B+x^{99}}$, by the group-order scale bound. This explains both the power of $|G|$ and the separate class count in the source. See \spcode{Lib/Adelic/AutomorphicForms/PAdicGauge}{653}{660}{the definition of the conjugate squared norm} and \spcode{New/UpperBound/Size/ArchimedeanSize}{526}{563}{the pointwise-to-global estimate}.
+
+A sharper check on this step is available. Character orthogonality gives $\sum_t|\sigma(a_t)|^2=|G|d$: $\sigma$ permutes the irreducible characters and preserves their degrees. Hence $\sum_t|\sigma(a_t)|\le |G|\sqrt d$. In the preceding proof the squared group factor can be replaced by $|G|^2 d$. The coarser $|G|^4$ already fits the guide's allowance.
+
+\subsection{The strict precision in the exceptional-prime index}
+\label{sec:six-nakayama}
+
+The edge pairing in \sptext{chapters/jets-and-seesaw}{359}{385}{the merged exceptional-prime index argument} is said to have a near inverse modulo a power of $\sqrt p$. The particular power matters. If $AB\equiv aI\pmod{a}$, this congruence holds even for $A=B=0$. It gives no inclusion of $aO^R$ in the image when $a\ne0$. Here is the missing argument and the margin that makes it work.
+
+Let $O$ be a valuation domain, $\mathfrak m$ its maximal ideal and $\kappa$ its residue field. In the edge coordinates let $M=O^R$, $E=(O^I)^X$, where $X$ indexes the edge and multiplicity coordinates and $I$ indexes the monomials. Write $Q:M\to E$ for the split inclusion of the origin functions, $Q_0 Q=1$, $A:E\to M$ for the pairing and $B:M\to E$ for its near inverse. Suppose $a,u\ne0$, $u\in a\mathfrak m$, and $AB\equiv aI\pmod{u}$. Here $R$ is a finite rank and $X,I$ are finite sets. The images of $Q,B$ satisfy an edge condition given by an $O$-submodule $C\subset O^I$ at each $x\in X$. The residual estimate is on a subspace $S\subset\kappa^I$ such that
+\[
+               u h\in C\ \Longrightarrow\ \bar h\in S .
+\]
+Then one may adjoin at most $|X|\dim_\kappa S-R$ vectors to $AQ M$ to obtain a submodule containing $aM$.
+
+To prove this, project $BM$ to $\ker Q_0$ along $QM$. The finitely many projected columns have a diagonal presentation $\sum_j O t_j v_j$ with $v_j$ part of a basis of the complementary summand and $t_j\ne0$. Indeed $Q$ splits, the two summands are finite free over the local ring, and a finite rectangular matrix over a valuation domain can be diagonalized by choosing an entry dividing all entries as first pivot, clearing its row and column, and repeating on the smaller matrix. This argument requires no least positive valuation in $O$. Thus $QM+BM=QM+\sum_j O t_j v_j$. Retain the indices $J=\{j:t_j\mid u\}$. Their vectors satisfy $uv_j\in QM+BM$, hence each of their $X$ residual slices lies in $S$. The same holds for columns of $Q$, by closure of the edge condition under multiplication by $u$. The $R$ columns of $Q$ and the $v_j$ for $j\in J$ are independent after reduction, since they come from a split integral basis. They lie in $S^X$, proving $R+|J|\le |X|\dim S$.
+
+Set $G=AQM+\sum_{j\in J}O A v_j$. For $j\notin J$ total divisibility gives $u\mid t_j$. Applying $A$ to the displayed sum shows $ABM\subseteq G+uM$. The congruence now gives $aM\subseteq G+uM$. The module $L=(aM+G)/G$ is finitely generated, being an image of $M$. Writing $u=aw$ with $w\in\mathfrak m$ gives $L=wL$, so Nakayama implies $L=0$. This proves the inclusion without imposing a finiteness assumption on any intermediate kernel.
+
+In the actual edge construction put $w^2=p$, $h=N_c c_0'$ in the notation of the guide, where $N_c$ is the cycle length. The near inverse is accurate modulo $w^c$ for $c=5h$ and scalar $a=p^{2h}$. The residue estimate uses $u=w^{c-1}$. Since $h\ge2$, we have $c-1=5h-1\ge4h+1$ and $aw=w^{4h+1}\mid u$. Thus the reduction has the strict precision required above. The edge count and the residue-dimension bound give $|X|\dim S\le(1+\theta)R$. The resulting $\le\theta R$ extra vectors are precisely the ones charged $j$ units of valuation at precision $p^j$ in the determinant bound. The exponent $c$ is independent of this separate truncation index $j$. See \spcode{New/UpperBound/ElementaryDivisors/ElementaryDivisorTheorem}{111}{167}{the local-ring lemma and residue criterion}, \spcode{New/UpperBound/ElementaryDivisors/ElementaryDivisorTheorem}{168}{245}{the generator and determinant arguments}, \spcode{New/UpperBound/ElementaryDivisors/ElementaryDivisorTheorem}{398}{409}{the precision}, and \spcode{New/UpperBound/ElementaryDivisors/ElementaryDivisorTheorem}{1027}{1060}{its application to the edge data}.
+
+\subsection{Which signed quantity cancels in the determinant}
+
+In \sptext{chapters/jets-and-seesaw}{295}{321}{the chain-size bound and its interpretation} and \sptext{chapters/comparison}{4}{19}{the comparison of A and C}, the cost of physically rescaling a nonzero column is described using $2\,\mathrm{gain}$. Let $S$ contain the finite support of both the requested gains $g_p$ and the losses $e_p$, taking the set of small nonsplit primes and $N$ from the proof. Put
+\[
+  g_p^\flat=\lfloor g_p-e_p\rfloor,\qquad
+  G_* =\sum_{p\in S} g_p\log p-\mathcal E-b,\qquad
+  R_* =\sum_{p\in S}g_p^\flat\log p .
+\]
+There is an exact slack identity
+\[
+ R_*-G_*=
+ \left(\mathcal E-\sum_{p\in S}e_p\log p\right)
+ +\left(b-\sum_{p\in S}\{g_p-e_p\}\log p\right)\ge 0 .
+\]
+It follows by substituting $\lfloor u\rfloor=u-\{u\}$, also for negative $u$. The two brackets are nonnegative by the established loss and support estimates. In fact the second is strictly positive for nonempty $S$, since each fractional part is strictly less than one and all $\log p>0$. The support contains $N$.
+
+Writing $q=\prod_{p\in S}p^{g_p^\flat}>0$, one has
+$\log\|v/q\|_\sigma^2=\log\|v\|_\sigma^2-2R_*$ precisely. Theorem A already gives an allowance $A_0+2G_*$ on $\log\|v\|_\sigma^2$ for its undivided vectors. Physical division would thus give $A_0-2(R_*-G_*)$. The proof instead retains the undivided columns, and C uses the inequality $-2nR_*\le-2nG_*$ for $n$ such columns. The common terms $2nG_*$ in the resulting two bounds cancel exactly. This explains the two equalities that could otherwise be conflated. The proof and the constant $11$ in the comparison are preserved. See \spcode{New/Reduction/ShortAndEnough}{96}{128}{the rounded lower budget} and \spcode{New/Reduction/MainInequality}{105}{146}{the common budget in the comparison}.
+
+\section{Absolute convergence behind the second moment}
+\label{sec:six-besseltail}
+
+\sptext{chapters/rank}{27}{47}{Theorem B's expansion} passes from a locally truncated Bessel function to a squared sum over rational elements. \sptext{chapters/rank}{434}{454}{The open-cell sieve} and \sptext{addendum/part-5/sections/spectral}{62}{79}{Part V's fully fixed branch} use the perturbation bound after the summation. A small $L^2$ error for one local function alone cannot justify this operation. For example $f_M=M^{-1}\mathbf1_{[0,M)}$ on $\mathbb R$, for positive integers $M$, has $\|f_M\|_2=M^{-1/2}$, but $\sum_{n\in\mathbb Z}f_M(x+n)=1$ on $[0,1)$. The missing ingredient for the automorphic sums is a weighted count of the rational translates, together with decay uniform in that count.
+
+Use $n=\varrho+1$ for the number of frame vectors, $k$ for the source rank, $r$ for the ambient rank, $f$ for the number of infinite places, and $i=r^3 f$. Let $c,d$ denote definite classes, $s$ a finite level reduction, $\beta_c,\beta_d$ their nonnegative unipotent cutoffs and $\nu$ the common unipotent covolume. Fix $c,s$ throughout a row. Its rational terms $\gamma$ can be restricted to any specified subset. For $y=(y_v)_v$ at infinity put
+\[
+ U(y)=\prod_{v\mid\infty}\max\left(1,\frac{\ell(y_v)}{b^{6n}}\right),
+ \qquad \ell(y_v)=\inf_{h\in S_{\rm Bess}}(1+\|h y_v\|).
+\]
+Write $z=\gamma^{-1}y$. For $R\ge1$, the packing theorem gives
+\[
+ N_y(R)=\sum_{d,\gamma:\,U(z)\le R}\beta_d(z)
+       \le (b^{6n^2}R^2)^{D},\qquad D=2nrf .
+\]
+Here $D$ counts the real coordinates of $n$ frame vectors in $\mathbb C^r$ at each of $f$ places. With $\rho=b^{37n}R$, the arithmetic separation lemma puts the distinct translated frames, after subtraction of a fixed one, in a ball of radius $2\rho$ with mutual distances at least $(N\rho)^{-1}$, where $N$ is the level prime. Comparing disjoint balls of half this separation with an enclosing ball bounds their number by the stated expression at the permitted scales. Terms with one frame lie over one class and differ by elements of its unipotent group. Their cutoffs sum to at most one by the partition of unity. Counting raw representatives as distinct frames would lose this bound. See \spcode{New/Spanning/Unfolding/Packing}{331}{360}{the arithmetic packing statement}, \spcode{New/Spanning/Unfolding/Packing}{423}{476}{its weighted application}, and \spcode{New/Spanning/Unfolding/AmplitudeSums}{221}{274}{the dimension and sublevel estimate}.
+
+Since $U\ge1$, the identity $u^{-i}=\int_u^\infty i R^{-i-1}\,dR$ and Tonelli's theorem give
+\[
+ \sum_{d,\gamma}\beta_d(z)U(z)^{-i}
+ \le b^{6n^2D}\int_1^\infty iR^{2D-i-1}\,dR
+ =\frac{i}{i-2D}b^{12n^3rf}\le2b^{12n^3rf}.
+\]
+In the last inequality $i>4D$ follows from $r^2>8n$. This estimate is uniform in $y$ and in the permitted subset of rational terms.
+
+For the full and cut functions $W_v^\tau$, the archimedean majorant theorem supplies functions $w_v$ invariant under the unipotent group, and constants $a_v$, with
+\[
+  \max(1,\ell(y_v)/b^{6n})^{3i}\|W_v^\tau(y_v)\|
+   \le w_v(y_v)\le a_v,\qquad
+  a_v\int w_v\,d\dot y_v\le b^{400r^2}d_v .
+\]
+The measure here is the unipotent quotient measure and $d_v$ is the local number of Bessel coordinates. These local estimates are proved in \spcode{New/Spanning/Bessel/CutTailBound}{336}{394}{CutTailBound, lines 336--394}. Put $w(y)=\prod_v w_v(y_v)$ and $a=\prod_v a_v$. For $W^\tau=\bigotimes_v W_v^\tau$, the kernel $K_\tau=W^\tau(y)\otimes W^\tau(z)^*$ satisfies
+\[
+ \|K_\tau\|\le w(y)a\,U(y)^{-3i}U(z)^{-3i}.
+\]
+The weighted count just proved absorbs $U(z)^{-i}$. The remaining factors are at most one. Unfolding the unipotent variable gives
+$\int\beta_c(y)w(y)\,dy=\nu\prod_v\int w_v\,d\dot y_v$. This proves absolute convergence of the sum of the integrals of the block norms. It justifies the exchange of the countable sum with integration, and the expansion of the squared block into a double sum: for an absolutely summable family of vectors the sum of the absolute values of its paired terms is at most the square of its norm-sum.
+
+Where the two kernels differ, the cut acted at $y_v$ or at $z_v$ for some $v$. There $\ell>b^{6n+2}/2$ and hence the scaled length is at least $b$, as $b\ge2$. Thus $U(y)U(z)\ge b$. Use $2i$ powers of this product for the cutoff saving and retain $i$ powers at $z$ for the rational count. The triangle inequality gives
+\[
+ \|K_{\rm full}-K_{\rm cut}\|
+  \le 2b^{-2i} w(y)a\, U(z)^{-i}.
+\]
+Summing and integrating with $\beta_c(y)\beta_d(z)$ now gives the row error
+\[
+ 4\nu b^{-2r^3 f+12n^3rf+400r^2 f}\prod_v d_v
+    \le \tfrac12\nu b^{-k^3 f}.
+\]
+Indeed $\prod_v d_v\le b^{2kf}$, $8\le b$, and
+\[
+  12n^3rf+1+400r^2 f+2kf+k^3 f\le2r^3 f.
+\]
+For the last relation use $12n^3+500\le k<r$, whence $12n^3r\le r^2$, $2k+1\le r^2$, $402r^2\le r^3$ and $k^3\le r^3$. The factor $\nu$ and the two saved powers enter before squaring. See \spcode{New/Spanning/Unfolding/AmplitudeSums}{371}{422}{the pointwise difference and exponent}, \spcode{New/Spanning/Unfolding/AmplitudeSums}{487}{519}{the size of the coefficient factor}, and \spcode{New/Spanning/Unfolding/AmplitudeSums}{575}{633}{absolute convergence and the row estimate}.
+
+Finally let $\eta=\nu b^{-k^3 f}/2$. In each row the sum over $d$ of the norms of block differences is at most $\eta$. Therefore the sum over $d$ of their squared norms is at most $\eta^2$. The number of $c$ is at most the identity moment $D_{\rm id}$ and admissibility gives $|G|b^{40}\le(2b^{k^3 f})^2$. After division by $\nu^2$, the total squared difference over any subset of reductions is bounded by
+\[
+       D_{\rm id}|G|\eta^2/\nu^2\le b^{-40}D_{\rm id}.
+\]
+The triangle inequality for the direct sum of Hilbert--Schmidt spaces therefore costs $b^{-20}\sqrt{D_{\rm id}}$ in the square root of the moment. The extra $b^{-kf}D_{\rm id}$ from different-link or degenerate pairs is a separate term in the cut moment. Using $kf\ge40$ yields in total at most $2b^{-20}\sqrt{D_{\rm id}}\le b^{-15}\sqrt{D_{\rm id}}$ in addition to the square root of the common-link bound. This is the error needed in both cited branches of the Dirichlet rank argument. See \spcode{New/Spanning/RemainingTerms/Size}{124}{214}{the row and reduction counts} and \spcode{New/Spanning/Unfolding/SquareExpansion}{549}{592}{the final perturbation inequality}.
