@@ -1,20 +1,21 @@
 \section{Formal artifacts}\label{ch:formal}
 
-The arguments of the preceding sections are ordinary mathematics unless a proof object is named. This section describes every proof object that accompanies the report, what each one checks, and what it leaves to be proved. There are three kinds.
+The arguments of the preceding sections are ordinary mathematics unless a proof object is named. This section describes every proof object that accompanies the report, what each one checks, and what it leaves to be proved. There are four kinds.
 \begin{itemize}
-\item \emph{Native scalar proofs} (\code{formal/native/}): raw derivations in the repository's equational presentation of $\ipra$, checked by the unmodified upstream checker, each with damaged negative controls.
-\item \emph{Standalone Lean files} (\code{formal/lean/}): a source slice of the pinned repository rebuilt on Lean~4.32.0 and its bundled \code{Std}. They check the compiled packet in the standard model, the classical-to-intuitionistic adapter, and object derivations in \code{Prf PRAAx} that reduce the closed judgment to two signed inequalities.
-\item \emph{The Lake-project adapter} \code{formal/lean/GRHEndpointAdapter.lean}: the same adapter written against the repository's own modules. It was matched against the pinned declarations but has not been compiled here.
+\item \emph{Native scalar proofs} (\codepath{formal/native/}): raw derivations in the repository's equational presentation of $\ipra$, checked by the unmodified upstream checker, each with damaged negative controls.
+\item \emph{Standalone Lean files} (\codepath{formal/lean/}): a source slice of the pinned repository rebuilt on Lean~4.32.0 and its bundled \code{Std}. They check the compiled packet in the standard model, the classical-to-intuitionistic adapter, and object derivations in \code{Prf PRAAx} that reduce the closed judgment to two signed inequalities.
+\item \emph{The Lake-project adapter} \codepath{formal/lean/GRHEndpointAdapter.lean}: the same adapter written against the repository's own modules. The unmodified file was rebuilt in the root Lake project at \code{ccf0d9a58827} (\codepath{artifacts/part-5/integration/}).
+\item \emph{Object-derivation modules} (\codepath{artifacts/part-2/} to \codepath{artifacts/part-6/}): further Lean~4.32.0 builds, each with its own pinned sources, replay script and recorded transcript. They derive in \code{Prf PRAAx} identities about the packet's logarithm, division, digit, convolution, power and prime-product programs, culminating in the closed first-layer theorem $C_p(m)=\gcd(m,p-1)$ at every accepted prime, a prime-guarded receiver for the higher-layer degree budget, and the complete degree-one product (Sections~\ref{sec:formal-floors}--\ref{frm:degree-one}, Table~\ref{frm:tab-modules}).
 \end{itemize}
-The \texttt{\#print axioms} reports quoted below describe dependencies of the Lean \emph{metatheory}. The object theory of a result is determined by its indexed conclusion \code{Prf PRAAx} (or \code{Prf CPRAAx}) and its context. None of the artifacts derives the closed judgment \code{Prf PRAAx [] RiemannIPRA.GRH}; Section~\ref{ch:status} lists what is still required. Replay instructions are in \code{formal/README.md}; the top-level \code{python3 -B verify.py} replays the native proofs and \code{python3 -B verify.py --lean} also elaborates the Lean files. The recorded outputs are in \code{provenance/replay-logs/}.
+The \texttt{\#print axioms} reports quoted below describe dependencies of the Lean \emph{metatheory}. The object theory of a result is determined by its indexed conclusion \code{Prf PRAAx} (or \code{Prf CPRAAx}) and its context. None of the artifacts derives the closed judgment \code{Prf PRAAx [] RiemannIPRA.GRH}; Section~\ref{ch:status} lists what is still required. Replay instructions are in \codepath{formal/README.md}; the top-level \code{python3 -B verify.py} replays the native proofs and \code{python3 -B verify.py --lean} also elaborates the Lean files. The recorded outputs are in \codepath{provenance/replay-logs/}. Each object-derivation directory under \codepath{artifacts/} carries its own replay script and recorded build transcript; the bundles' \code{README.md} files give the replay instructions.
 
 \subsection{Native scalar proofs}\label{frm:native}
 \paragraph{The checker and its syntax.}
-\code{formal/native/raw_checker.py} is the unmodified upstream \src{Logic/PrimitiveRecursiveArithmetic/ConciseIPRA/Artifacts/full_normalization/goal_checker/code/raw_checker.py}{goal-directed raw normal-form checker}; its input format is specified in the upstream \src{Logic/PrimitiveRecursiveArithmetic/ConciseIPRA/Artifacts/full_normalization/goal_checker/FORMAT.md}{format description}. Its Git blob is \code{54420de88335c456325f583e8522083798afb300} at both \code{dfc7589a651a} and \code{dfb23ca4949d}, and its SHA-256 is \code{6af3134ce7c917d54b77ce552038ac23bac359b2b77ef78b181ddde291848556}; every replay script refuses to run if the digest differs. It imports only \code{json} and \code{sys}, and acceptance means exit status zero and exactly \code{ACCEPT} on standard output. It accepts certificates for a scalar presentation of $\ipra$: de Bruijn terms built from $0$, successor and the iterator, a submitted goal sequent with a hypothesis context, and proofs using numerical variables, hypotheses, iterator equations, transport and induction. Write $I(n,t;u.h)$ for iterating the operation given by the body $h$ (in the bound variable $u$) on the seed $t$ through $n$ steps, and set
+\codepath{formal/native/raw_checker.py} is the unmodified upstream \src{Logic/PrimitiveRecursiveArithmetic/ConciseIPRA/Artifacts/full_normalization/goal_checker/code/raw_checker.py}{goal-directed raw normal-form checker}; its input format is specified in the upstream \src{Logic/PrimitiveRecursiveArithmetic/ConciseIPRA/Artifacts/full_normalization/goal_checker/FORMAT.md}{format description}. Its Git blob is \code{54420de88335c456325f583e8522083798afb300} at both \code{dfc7589a651a} and \code{dfb23ca4949d}, and its SHA-256 is \code{6af3134ce7c917d54b77ce552038ac23bac359b2b77ef78b181ddde291848556}; every replay script refuses to run if the digest differs. It imports only \code{json} and \code{sys}, and acceptance means exit status zero and exactly \code{ACCEPT} on standard output. It accepts certificates for a scalar presentation of $\ipra$: de Bruijn terms built from $0$, successor and the iterator, a submitted goal sequent with a hypothesis context, and proofs using numerical variables, hypotheses, iterator equations, transport and induction. Write $I(n,t;u.h)$ for iterating the operation given by the body $h$ (in the bound variable $u$) on the seed $t$ through $n$ steps, and set
 \[
  \mathrm{plus}(x,y)=I(y,x;u.\,Su),\qquad \mathrm{times}(p,x)=I(x,0;v.\,\mathrm{plus}(v,p)).
 \]
-Addition iterates successor on the first argument for the number of steps given by the second; multiplication by $p$ iterates adding $p$ on the seed $0$. All free variables range over the natural numbers. The Python generators (\code{make_prime_certificate.py}, \code{build_blocks.py}, \code{build_packet.py}) use named syntax only as an untrusted convenience for producing well-scoped de Bruijn terms; only the checker decides whether a tree proves its sequent. Each replay script regenerates the proof, compares it with the distributed JSON, and runs the checker in a fresh process on the proof and on its damaged controls. The upstream root license is distributed as \code{formal/UPSTREAM-LICENSE.txt}.
+Addition iterates successor on the first argument for the number of steps given by the second; multiplication by $p$ iterates adding $p$ on the seed $0$. All free variables range over the natural numbers. The Python generators (\code{make_prime_certificate.py}, \code{build_blocks.py}, \code{build_packet.py}) use named syntax only as an untrusted convenience for producing well-scoped de Bruijn terms; only the checker decides whether a tree proves its sequent. Each replay script regenerates the proof, compares it with the distributed JSON, and runs the checker in a fresh process on the proof and on its damaged controls. The upstream root license is distributed as \codepath{formal/UPSTREAM-LICENSE.txt}.
 
 \paragraph{Exponent aggregation (four variables, no hypotheses).}
 The free variables are, in order, $p,a,b,s$. With $P(p,k,s)=I(k,s;u.\,\mathrm{times}(p,u))$ the checked goal is
@@ -38,7 +39,7 @@ Write $2x=x+x$. These sequents carry the signed cancellation and the squaring us
 \item \code{square_budget.json}: from $D+u=hA$ and $h^2+v=n$ derive
  $D^2+\big[(Du+u(D+u))+vA^2\big]=nA^2$.
 \end{itemize}
-In the first two the witness adds twice the slack from the nearby cutoff and permutes the summands; in the third the slack is a displayed term in nonnegative quantities. The checker constructs the required semiring rearrangements from iterator equations and native inductions. The SHA-256 digests are \code{bedeffa8}\ldots, \code{eb0b5e3d}\ldots{} and \code{3527c7c4}\ldots (full values in \code{formal/README.md}). Deleting either hypothesis from each proof, or incrementing the right side of its conclusion, was rejected in all nine tests.
+In the first two the witness adds twice the slack from the nearby cutoff and permutes the summands; in the third the slack is a displayed term in nonnegative quantities. The checker constructs the required semiring rearrangements from iterator equations and native inductions. The SHA-256 digests are \code{bedeffa8}\ldots, \code{eb0b5e3d}\ldots{} and \code{3527c7c4}\ldots (full values in \codepath{formal/README.md}). Deleting either hypothesis from each proof, or incrementing the right side of its conclusion, was rejected in all nine tests.
 
 \paragraph{What the native proofs do not do.}
 They are independent object-calculus checks of the displayed universal identities and implications. A further term-correspondence proof would be needed to identify these iteration programs with the packet's particular compiled multiplication and power codes. The full counting identity, the production of the actual prime exponents and the analytic estimates each require further derivations. The native replays perform no Lean elaboration and no translation of the global proof of GRH. The same signed cancellation and squaring are derived inside \code{Prf PRAAx} for arbitrary terms in Section~\ref{frm:object}.
@@ -69,10 +70,10 @@ Take $1\le m\le n$ and use the finite prime-power identity underlying the endpoi
 $|\psi(y,\chi)-\delta_\chi y|\le6500\sqrt y\,L^2$, with $\delta_\chi=1$ for principal and $0$ for nonprincipal $\chi$. There are $m$ characters counted with their divisor moduli and $\tau(m)$ principal linear contributions, so the natural-log error is at most $6500m\sqrt y\,L^2$ at each cutoff. Put $c=\tau(m)n/\log 2$. Take a nonnegative rational approximation to $c$ with error at most $1/4$ and round it to a nearest integer $M$; then $|M-c|\le3/4$, ties included. This avoids deciding the exact floor of a general real. Each binary floor costs less than one, and $1/\log2\le2$ since $\log2=\int_1^2dx/x\ge1/2$. Here $h=\lfloor\sqrt n\rfloor\ge10$, hence $\sqrt n<h+1\le11h/10$ and $\sqrt{2n}<33h/20$. Consequently the errors at $n$ and $2n$ are bounded by $14300X+2$ and $21450X+3$ respectively. As $X\ge1$, both fit the hypotheses of Theorem~\ref{frm:thm-receiver}. This computation shows precisely how an analytic estimate in natural logarithms feeds four inequalities about integers. It is a statement about the standard natural-number interpretation and carries no internal $\ipra$ sequent claiming GRH; the object-level counterpart is Section~\ref{frm:object}.
 
 \paragraph{Verification boundary of the standalone slice.}
-\code{formal/lean/PinnedPacket.lean} retains the pinned repository namespaces and the literal source text of the PR constructors, the compiled packet programs, the evaluator, the compiler-correctness proof and the binary-log semantics, from seven upstream files (\code{ConciseIPRA/PR.lean}, \code{ConciseIPRA/Syntax.lean}, and \obj{AnalyticNumberTheory/Riemann/PacketLanguage.lean}{\code{PacketLanguage}}, \obj{AnalyticNumberTheory/Riemann/CompilerSemantics.lean}{\code{CompilerSemantics}}, \obj{AnalyticNumberTheory/Riemann/PolynomialCode.lean}{\code{PolynomialCode}}, \obj{AnalyticNumberTheory/Riemann/Hypotheses.lean}{\code{Hypotheses}} and \obj{AnalyticNumberTheory/Riemann/ArithmeticReading.lean}{\code{ArithmeticReading}}). It replaces the project import graph by \code{Std} imports, one numerical notation, a simplification lemma proved by reflexivity, namespace delimiters and the new endpoint argument. The two numerical cutoffs are exactly $n$ and $2n$, with $n=t+100$, degree $m=d+1$ and level parameters $0,0,1$; the compiler evaluator and the floor-log reading are checked in the same file. The manifest \code{source-ranges.json} records, for each excerpt, the upstream path, Git blob, line interval, local line interval and SHA-256; \code{check_source.py} compares all seven excerpts and parent blobs with an external checkout at the pin. No project-wide rebuild is needed for this replay.
+\codepath{formal/lean/PinnedPacket.lean} retains the pinned repository namespaces and the literal source text of the PR constructors, the compiled packet programs, the evaluator, the compiler-correctness proof and the binary-log semantics, from seven upstream files (\codepath{ConciseIPRA/PR.lean}, \codepath{ConciseIPRA/Syntax.lean}, and \obj{AnalyticNumberTheory/Riemann/PacketLanguage.lean}{\code{PacketLanguage}}, \obj{AnalyticNumberTheory/Riemann/CompilerSemantics.lean}{\code{CompilerSemantics}}, \obj{AnalyticNumberTheory/Riemann/PolynomialCode.lean}{\code{PolynomialCode}}, \obj{AnalyticNumberTheory/Riemann/Hypotheses.lean}{\code{Hypotheses}} and \obj{AnalyticNumberTheory/Riemann/ArithmeticReading.lean}{\code{ArithmeticReading}}). It replaces the project import graph by \code{Std} imports, one numerical notation, a simplification lemma proved by reflexivity, namespace delimiters and the new endpoint argument. The two numerical cutoffs are exactly $n$ and $2n$, with $n=t+100$, degree $m=d+1$ and level parameters $0,0,1$; the compiler evaluator and the floor-log reading are checked in the same file. The manifest \code{source-ranges.json} records, for each excerpt, the upstream path, Git blob, line interval, local line interval and SHA-256; \code{check_source.py} compares all seven excerpts and parent blobs with an external checkout at the pin. No project-wide rebuild is needed for this replay.
 
 \subsection{The classical-to-intuitionistic adapter}\label{frm:adapter}
-\code{formal/lean/ClosedAdapter.lean} rebuilds, on \code{Std} alone, the pinned scoped syntax with simultaneous substitution, the formulas \code{Fm}, natural deduction \code{Prf}, the primitive-recursion axioms \code{PRAAx} and \code{CPRAAx}, the atom-preserving negative translation \code{trN} with its \code{proof_translation}, and the literal formula $G=\code{RiemannIPRA.GRH}$ with its hierarchy and PR programs unchanged. For a core-only build it expresses short vectors by \code{Fin.cases}, proves the unit and two-element finite-case splits with \code{omega}, and uses core conversion syntax. The negative translation needs decidability of atomic equations; the file supplies a direct object derivation of it from the pinned monus laws. It decides whether each of $s\mathbin{\dot-}t$ and $t\mathbin{\dot-}s$ is zero. If both are zero, the monus maximum law proves $s=t$; a nonzero difference rules out equality by substitution and the self-monus law.
+\codepath{formal/lean/ClosedAdapter.lean} rebuilds, on \code{Std} alone, the pinned scoped syntax with simultaneous substitution, the formulas \code{Fm}, natural deduction \code{Prf}, the primitive-recursion axioms \code{PRAAx} and \code{CPRAAx}, the atom-preserving negative translation \code{trN} with its \code{proof_translation}, and the literal formula $G=\code{RiemannIPRA.GRH}$ with its hierarchy and PR programs unchanged. For a core-only build it expresses short vectors by \code{Fin.cases}, proves the unit and two-element finite-case splits with \code{omega}, and uses core conversion syntax. The negative translation needs decidability of atomic equations; the file supplies a direct object derivation of it from the pinned monus laws. It decides whether each of $s\mathbin{\dot-}t$ and $t\mathbin{\dot-}s$ is zero. If both are zero, the monus maximum law proves $s=t$; a nonzero difference rules out equality by substitution and the self-monus law.
 
 \begin{theorem}[Adapter; checked in Lean]\label{frm:thm-adapter}
 \code{GRHPort.matrix_unchanged} proves $\code{trN}\,G=G$ by reflexivity, and
@@ -85,7 +86,8 @@ The theorem has exactly one hypothesis, an empty-context classical object deriva
 
 The two universal binders and the numerical equality are fixed by the translation, so its conclusion reduces to the original formula. Lean checks the proof bodies in this standalone build. The production of the classical derivation on the left is the remaining proof-theoretic obligation (F1 and F5 in Section~\ref{ch:status}).
 
-\code{GRHEndpointAdapter.lean} states the same two declarations against the repository's \obj{Foundations/NegativeTranslation.lean}{negative translation} and \obj{AnalyticNumberTheory/Riemann/Hypotheses.lean}{literal arithmetic definitions}, for the root Lake project at \code{dfb23ca4949d} with its \code{lean-toolchain} (Lean~4.32.0). It was checked against the source interfaces but has not been compiled here; the commands for that build are in \code{formal/README.md}. Rebuilding the full external Lake project with Mathlib is a separate operation from the standalone replay. The analytic Lean project uses its own toolchain and is not involved.
+\code{GRHEndpointAdapter.lean} states the same two declarations against the repository's \obj{Foundations/NegativeTranslation.lean}{negative translation} and \obj{AnalyticNumberTheory/Riemann/Hypotheses.lean}{literal arithmetic definitions}, for the root Lake project with its \code{lean-toolchain} (Lean~4.32.0). The original unmodified file was rebuilt in the actual root Lake project at \code{ccf0d9a58827}, including its two authoritative imports and all nine locked external package revisions; \codepath{artifacts/part-5/integration/replay.py} verifies 24 project blob identities (adapter, imports and configuration, pinned in \code{pins.json}) and the nine package revisions before building, and its transcript is \code{replay.txt} there. The matrix identity checks by definitional equality, and the host audit of the receiver \code{classicalPRA_to_iPRA} in that build is \code{propext}, \code{Classical.choice} and \code{Quot.sound}; its output is an object proof with axiom family \code{PRAAx}. The required classical PRA derivation is still missing. This root-project build is a separate operation from the standalone replay. The analytic Lean project uses its own toolchain and is not involved.
+\refs{\rsrc{\pinE}{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/formal/lean/GRHEndpointAdapter.lean}{packet specialization}, \rsrc{\pinE}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Foundations/NegativeTranslation.lean}{object negative translation}}
 
 \subsection{Object derivations at the literal endpoint}\label{frm:object}
 The files \code{ObjectEndpoint.lean}, \code{PacketEndpoint.lean} and \code{OptionalRoot.lean} import \code{ClosedAdapter} in that order and work in the same \code{Prf PRAAx} judgment as the final goal. Table~\ref{frm:tab} summarizes them.
@@ -133,7 +135,7 @@ The price $hA$ suffices, and for nonsquare $n$ it is stricter than the squared t
  |a-2b|\le45501\,m\sqrt n\,L^2
    \le (45501\cdot 11/10)\,mhL^2 <64000\,mhL^2\le hA .
 \]
-For $m>n$ the positive prime product gives $|a-2b|\le 2mnL$; since $n<m$, $h,L\ge1$ and $2m^2\le4000(m+1)^4$, this too is at most $hA$. These two sentences use the finite-field reading of the compiled product and the reading of the compiled allowance on paper. The project still needs proofs of those readings usable in the object calculus (F2), and a uniform proof of the analytic bound. The assembler itself is independent of how the two signed proofs are produced.
+For $m>n$ the positive prime product gives $|a-2b|\le 2mnL$; since $n<m$, $h,L\ge1$ and $2m^2\le4000(m+1)^4$, this too is at most $hA$. These two sentences use the finite-field reading of the compiled product and the reading of the compiled allowance on paper. The project still needs proofs of those readings usable in the object calculus (F2), and a uniform proof of the analytic bound. The assembler itself is independent of how the two signed proofs are produced. Section~\ref{sec:formal-floors} derives the floor calibration of the compiled products in the object calculus, and Sections~\ref{sec:exact-division}--\ref{frm:degree-one} record the object derivations obtained so far for the exponents inside those products.
 
 \begin{table}[ht]\centering\small\renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\linewidth}{@{}p{.265\linewidth}p{.29\linewidth}X@{}}\toprule
@@ -143,7 +145,571 @@ For $m>n$ the positive prime product gives $|a-2b|\le 2mnL$; since $n<m$, $h,L\g
 \code{ObjectEndpoint.lean} & \code{object_endpoint} & Six enclosures imply $D^2\mathbin{\dot-}nA^2=0$ in any context. \code{propext}, \code{Quot.sound}.\\
 \code{PacketEndpoint.lean} & \code{readExcess}, \code{packet_from_enclosures} & Unconditional reading of the compiled excess; closed judgment from six empty-context premises. \code{propext}, \code{Quot.sound}.\\
 \code{OptionalRoot.lean} & \code{isqrt_le}, \code{lt_isqrt_succ_sq}, \code{packet_from_signed_bounds} & Theorem~\ref{frm:thm-signed}; two premises. \code{propext}, \code{Quot.sound}.\\
-\code{GRHEndpointAdapter.lean} & \code{matrix_unchanged}, \code{classicalPRA_to_iPRA} & Lake-project form of the adapter; not compiled here.\\\bottomrule
+\code{GRHEndpointAdapter.lean} & \code{matrix_unchanged}, \code{classicalPRA_to_iPRA} & Lake-project form of the adapter; rebuilt unmodified in the root Lake project at \code{ccf0d9a58827} (\codepath{artifacts/part-5/integration/}); in that build the audit of \code{classicalPRA_to_iPRA} is \code{propext}, \code{Classical.choice}, \code{Quot.sound}, and \code{matrix_unchanged} holds by definitional equality.\\\bottomrule
 \end{tabularx}
-\caption{Lean files in \code{formal/lean/}. All but the last were elaborated with Lean~4.32.0; their axiom reports are recorded in \code{provenance/replay-logs/}.}\label{frm:tab}
+\caption{Lean files in \code{formal/lean/}. All but the last were elaborated standalone with Lean~4.32.0; their axiom reports are recorded in \code{provenance/replay-logs/}. The last was built in the root Lake project with the same Lean version; its report is in \code{artifacts/part-5/integration/replay.txt}.}\label{frm:tab}
+\end{table}
+
+\subsection{Binary floors and the raw prime products}\label{sec:formal-floors}
+Section~\ref{end:floors} pays for the binary floors on paper, and their object form, the binary-log floor inequalities on the original products, was among the F2 tasks of Section~\ref{frm:object}. The modules \code{LogFloor.lean} and \code{RawEndpoint.lean} discharge this obligation and supply a direct interface from two integer inequalities to the closed packet. Throughout this subsection and the following ones inequalities denote object formulas: $a\le b$ abbreviates $a\mathbin{\dot-}b=0$, and $a<b$ abbreviates $Sa\le b$, where $S$ is successor.
+
+\paragraph{An unconditional object theorem.}
+Let $T$ be any vector of five scoped $\ipra$ terms, in the repository's order $(d,H,u,v,x)$. Write $\Pi(T)=\mathtt{primeProduct}(T)$ and $a(T)=\mathtt{logProduct}(T)$. Then for every object context $\Gamma$ there are derivations
+\[
+ \Gamma\vdash_{\ipra} 1\le \Pi(T),\qquad
+ \Gamma\vdash_{\ipra}
+    \big(2^{a(T)}\le \Pi(T)\big)\ \wedge\ \big(S\Pi(T)\le 2^{Sa(T)}\big).
+\]
+The symbols for exponentiation, the logarithm and both products are the actual compiled primitive-recursive programs. No assumptions on the input degree, size, coefficients, primality or cutoff occur in these theorems (\code{primeProductPositive}, \code{primeProductFloors}). For the general scalar logarithm $\mathtt{logCode}(x)$ the lower inequality holds on $x=St$. The upper inequality holds for every $x$, and the proof also gives $\mathtt{logCode}(0)=0$ (\code{logFloorLower}, \code{logFloorUpper}, \code{logFloorZero}).
+
+\paragraph{A quantifier-free invariant for the maximum scan.}
+Put $P(i)=2^i$ and let $M_i(x)$ be the compiled maximum of $j[2^j\le x]$ for $0\le j<i$, with $M_0=0$. One object induction gives $M_i\le i$. When $P(i)\le x$, the next row is $i$, and the new maximum is exactly $i$. In the other branch the row is zero, hence $M_{i+1}=M_i$. The branches come from the object-theory disjunction that $P(i)\mathbin{\dot-}x$ is zero or a successor. For $x>0$, induction now gives $P(M_i)\le x$. For the upper bound the induction invariant is
+\[
+   M_{i+1}(x)=i \quad\lor\quad Sx\le P\big(SM_{i+1}(x)\big).
+\]
+The initial row is zero. A successful next row establishes the first alternative. After a failed row, an earlier strict upper bound persists. If the preceding successful index was $i$, failure at $i+1$ gives $Sx\le P(i+1)$, exactly the second alternative. At the terminal prefix $i=x$, the exceptional first alternative is discharged by $Sx\le P(Sx)$. The needed growth lemma $Sj\le P(j)$ follows from $P(0)=1$ and $P(Sj)=P(j)+P(j)$. This uses quantifier-free induction on a disjunction inside $\ipra$, with no induction over functions or sets. The same maximum-scan pattern gives the division bounds of Section~\ref{frm:division}.
+
+\paragraph{Why the integer product is positive on arbitrary terms.}
+Both bounded products start at one. The proof establishes a general object rule that positivity of every row gives positivity of every prefix. In a selected inner row the base is $p$ and the exponent is the literal \code{rootDegree}. If $p$ is a successor, exponentiation preserves positivity for every exponent, by quantifier-free induction. At $p=0$, the $2\le p$ test inside \code{rootDegree} fails, giving exponent zero and the value $0^0=1$ under the compiled recursion. All branches with value one are immediate. This proof bypasses the need to infer a field structure from \code{primeCode} for the specific purpose of positive-product certification.
+
+\paragraph{A sufficient pair of inequalities without floor logarithms.}
+For any two parameter vectors $T,U$, put $\Pi_T=\Pi(T)$, $\Pi_U=\Pi(U)$, $a=a(T)$, $b=a(U)$, and let $e$ be any $\ipra$ term. The derivation \code{rawSigned} gives the implication at the level of object proofs
+\[
+   2\Pi_T\le \Pi_U^2\, 2^e,\qquad \Pi_U^2\le \Pi_T\,2^e
+       \quad\Longrightarrow\quad
+   a\le 2b+e,\qquad 2b\le a+e .
+\]
+Indeed, the upper and lower floor bounds yield
+\[
+  2^{a+1}\le 2\Pi_T\le \Pi_U^2\, 2^e <2^{2b+2+e},
+  \qquad
+  2^{2b}\le \Pi_U^2\le \Pi_T\,2^e < 2^{a+1+e}.
+\]
+Every strict comparison is an integer successor bound, and the compiled exponential satisfies $2^{c+d}=2^c2^d$. Order reflection uses the decidable cases $c\le d$ or $Sd\le c$ and excludes $S(2^c)\le2^c$. In particular the first strict inequality yields $a+1\le 2b+1+e$, exactly the required forward bound. The factor of two in front of $\Pi_T$ pays for the two lower-cutoff floors: in general $\Pi_U<2^{b+1}$ allows $\Pi_U^2$ to come arbitrarily close to $2^{2b+2}$. The resulting criterion is sufficient and can be stronger than the original signed statement. For example $\Pi_T=\Pi_U=1$ and $e=0$ satisfy both signed statements, while $2\Pi_T\le \Pi_U^2 2^e$ fails.
+
+\paragraph{Specialization to the pinned closed formula.}
+Take $T=(m,0,0,1,2n)$ and $U=(m,0,0,1,n)$, where $m=d+1$ and $n=t+100$ are built from the same two free object variables $d,t$ as in the repository. Take $e=\mathtt{priceAt}$, the compiled product of the integer square root of $n$ and the packet allowance, that is the price $hA$ of Theorem~\ref{frm:thm-signed}. \code{packet_from_raw_products} accepts empty-hypothesis object derivations of the two raw-product inequalities at these free variables, applies \code{rawSigned}, and returns \code{Prf PRAAx [] RiemannIPRA.GRH} using the signed assembler \code{packet_from_signed_bounds}. Providing those inputs remains a uniform number-theoretic task; Section~\ref{frm:buffered} reduces them to two buffered bit-log inequalities. Positivity, floor calibration and this final change of inequality are discharged object-theoretically.
+
+\paragraph{Artifacts.}
+\codepath{artifacts/part-3/formal_artifacts/} contains \code{LogFloor.lean}, \code{RawEndpoint.lean} and \code{UnitDegree.lean} (Section~\ref{sec:zeta-degree}), all imported project modules, and Git blob pins of the copied inputs at \code{29644a22c50a} (\codepath{upstream/pins.json}). Its \code{replay.py} verifies the imported Git blobs and the compiler namespaces before building in a temporary directory with Lean~4.32.0, and records the output in \code{replay.txt}. The Lean axiom audit of the twelve new public theorems reports \code{propext} and \code{Quot.sound}. These are host dependencies of metatheorems whose conclusions assert object derivability in the explicitly defined calculus. The two input proof objects of the final adapter are hypotheses in its Lean type.
+
+\subsubsection{Buffered bit-log bounds and the two raw comparisons}\label{frm:buffered}
+The first-layer theorem of Section~\ref{frm:first-layer} fixes the leading prime weight of the literal product. To see what a complete F2 buys, assume a proof of $0\le c(p,k)\le m$ for $k\ge2$ for the original monic-word program (Section~\ref{frm:budget}), in the notation $c$, $g(p,k)=\gcd(m,p^k-1)$, $P_c$, $D_c$ of Section~\ref{sec:packet-envelopes}. The first layers of $c$ and $g$ then agree, so the dyadic stability theorem (Theorem~\ref{thm:high-power}) bounds $|D_c-D_g|$ by $m\lfloor\sqrt{2n}\rfloor L+2$, and Corollary~\ref{cor:packet-signed} turns the comparator bound $|D_g|\le45501\,m\sqrt n\,L^2$ of the one-sided contour argument, which holds under the margin hypothesis of Theorem~\ref{end:thm-oneside}, (Corollary~\ref{end:cor-G}, through the character identity of Section~\ref{end:characters}) into $|D_c|<51000\,mhL^2$ for $m\le n$, with $h=\lfloor\sqrt n\rfloor\ge10$. On this route no extension-field point counting remains in the object proof. As $(m+1)^4\ge16m$, the price $e=hA=4000(m+1)^4hL^2$ of Theorem~\ref{frm:thm-signed} leaves at least two spare binary units. For $m>n$ the same degree budget bounds $\log_2P_c(y)\le myL$ by grouping the powers at each $p\le y$. Both $b(X)$ and $2b(Y)$ are then at most $2mnL$, also strictly inside $e-2$. The transfer at $m>n$ is independent of any zero-free margin.
+
+For any positive integers $X,Y$ write $a=b(X)$ and $b_0=b(Y)$. If $a+2\le2b_0+e$ and $2b_0+2\le a+e$, the bit-log enclosures give
+\[
+    2X<2^{a+2}\le2^{2b_0+e}\le Y^2 2^e,\qquad
+    Y^2<2^{2b_0+2}\le2^{a+e}\le X2^e.
+\]
+This is precisely the direction into the raw-product receiver \code{rawSigned}. The spare units matter: $X=3$, $Y=1$, $e=1$ obey $|b(X)-2b(Y)|\le e$ and fail the first raw inequality. Thus the quantified slack must be carried when moving from the contour theorem to the stronger raw interface.
+
+\paragraph{The buffered inequality is an object theorem.}
+Three object derivations carry out this comparison with the original arithmetic syntax. The theorem \code{bufferedEnclosures} takes, for arbitrary terms $X,Y,a,b,e$ and $P(j)=2^j$, the enclosures $P(a)\le X<2P(a)$ and $P(b)\le Y<2P(b)$ together with the two buffered exponent inequalities $a+2\le2b+e$ and $2b+2\le a+e$. It derives both raw inequalities $2X\le Y^2P(e)$ and $Y^2\le XP(e)$ by monotonicity and the integer power laws. The theorem \code{bufferedProducts} supplies those enclosures from the closed object derivation \code{primeProductFloors} for two arbitrary input vectors. Finally \code{packet_from_buffered_budgets} instantiates the two cutoffs of the GRH sentence and calls \code{packet_from_raw_products}. With $a,b$ the literal compiled \code{logProduct} terms at $2n$ and $n$ and $hA$ the compiled \code{priceAt}, it maps empty-context derivations
+\[
+ \code{Prf PRAAx []}\ \big(a+2\le (b+b)+hA\big),\qquad
+ \code{Prf PRAAx []}\ \big((b+b)+2\le a+hA\big)
+\]
+to \code{Prf PRAAx [] RiemannIPRA.GRH}. The remaining inputs of obligation E1 (Section~\ref{st:ledger}) may therefore be stated directly as these two buffered bit-log inequalities, in empty context with the two input variables. The two input inequalities remain premises.
+
+The buffer of two is separately sharp using only general bit-log information. At $X=3$, $Y=1$, $e=2$, the positive hypothesis weakened to $a+1\le2b_0+e$ and the full negative hypothesis both hold, while $2X=6>4$. At $X=2$, $Y=3$, $e=2$ the full positive hypothesis and $2b_0+1\le a+e$ hold, while $Y^2=9>8$. Actual prime products can have additional structure.
+
+The modules \code{FloorBudget.inc.lean} and \code{EndpointBudget.lean} are in \codepath{artifacts/part-6/bit_art/}. Its \code{replay.py} verifies twelve pinned inputs as Git blobs at \code{d97f9ca4d863} and compiles thirteen modules in a fresh directory with Lean~4.32.0. It appends \code{FloorBudget.inc.lean} to the unchanged \code{LogFloor} source bytes, so that the private power-doubling, addition and monotonicity proofs of that namespace are reused, and \code{EndpointBudget.lean} imports the original \code{RawEndpoint} module. The three new audits list \code{propext} and \code{Quot.sound} (\code{replay.txt}).
+\refs{\rsrc{\pinF}{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-4/native/upstream/RawEndpoint.lean}{raw receiver}}
+
+\subsection{Euclidean division and the literal convolution test}\label{sec:exact-division}
+The first-power specialization of Section~\ref{sec:first-power-native} reduces $\mathtt{rootDegree}(m,0,0,1,p,1)$ to a count of monic linear divisors of the encoded $X^m-1$. Its divisibility test enumerates possible quotient words and compares every convolution coefficient. A literal translation needs a proof that the digit decoder and this test implement the intended equations. The object derivations of this subsection and of Sections~\ref{frm:positive}--\ref{sec:literalrootsum} resolve the division, digit and linear-convolution parts of that obligation uniformly in the degree and the coefficient index. Each displayed judgement uses the inductive object relation \code{Prf PRAAx}. The context and all scoped object terms in the statements may be arbitrary.
+
+\subsubsection{Division and positional digits}\label{frm:division}
+Write $Q(a,b)$ for \code{quotientR} and set $R(a,b)=a\mathbin{\dot-}Q(a,b)b$. Order means truncated subtraction to zero, and strict order means $Sx\le y$. For $b>0$ the theorems \code{quotientBounds} and \code{euclidean} give
+\[
+ Q(a,b)b\le a<(Q(a,b)+1)b,\qquad
+ a=Q(a,b)b+R(a,b),\quad R(a,b)<b .
+\]
+The variable denominator $b=Ss$ covers every positive denominator. \code{divideZero} proves $Q(a,0)=0$ and $R(a,0)=a$ in the same calculus. For arbitrary $b$, the rule \code{witness} takes object proofs of $a=cb+r$ and $r<b$ and returns object proofs of $Q(a,b)=c$ and $R(a,b)=r$. These are equations of the original maximum scan.
+
+For the proof let $M_i$ be the maximum after candidates $0,\ldots,i-1$. Two quantifier-free inductions establish $M_i\le i$ and $M_i b\le a$. In a successful row the next maximum is exactly the candidate $i$. In a failed row it stays $M_i$. A third induction establishes
+\[
+ M_{i+1}=i\quad\lor\quad a<(M_{i+1}+1)b .
+\]
+If candidate $i+1$ fails after $i$ succeeded, its failed test gives the second alternative immediately. If the previous upper bound was already known, it persists. At the final index $i=a$, the successful-last-row alternative gives $a<(a+1)b$ since $b\ge1$. The lower inequality gives the reconstruction identity. Cancelling $Q(a,b)b$ from the strict upper inequality bounds the remainder. For uniqueness, if two fitting candidates $c,d$ each have the strict upper cutoff, the case $d+1\le c$ would force $a<(d+1)b\le cb\le a$. Order totality in the object calculus gives equality.
+
+Suppose a base-$p$ word has the following decomposition for an arbitrary index $j$:
+\[
+ W=(Hp+u)p^j+L,\qquad L<p^j,\quad u<p.
+\]
+The theorem \code{digitWitness} proves that the original expression \code{digitE} at $(W,p,j)$ returns $u$. Its first exhaustive quotient recovers $Hp+u$, and its outer remainder then recovers $u$. The bound on $L$ supplies positivity of the divisor without a separate power-positivity premise. This is the positional identity required when inserting a candidate quotient word in the enumerator.
+
+\subsubsection{A Boolean equivalence for all coefficients at once}\label{frm:horner}
+Let $K(p,h,b,j)$ denote the original \code{monicAt} coefficient of the degree-$h$ quotient with word $b$. Its leading coefficient is $1$, its coefficients above $h$ vanish, and those below $h$ are the original digits. For $0\le a<p$ the constant coefficient of the monic linear factor with word $a$ is $a$. Fix $q_j=K(p,h,b,j)$ and $t_j=K(p,1+h,w,j)$. The theorem \code{productHorner} proves equality of the two compiled PR bits
+\[
+ \mathtt{productEquals}(p,1,a,h,b,w)=\mathtt{hornerCode}(p,1,a,h,b,w).
+\]
+The right-hand predicate uses the following coefficient tests:
+\[
+ aq_0\bmod p=t_0,\qquad
+ (a q_{j+1}+q_j)\bmod p=t_{j+1}\quad(0\le j\le h).
+\]
+It scans coefficients $0$ through $h+1$ inclusive, exactly as the original code does. The only domain assumptions are $p>0$ and $a<p$. Neither the quotient word $b$ nor the target word $w$ needs a bound.
+
+The proof calculates the coefficient of the linear factor at indices $0,1,i+2$ as $a,1,0$. At a positive output index, quantifier-free induction on the convolution-prefix length shows that all rows after the first two leave the sum unchanged. At index zero the sum has length one. The clipped-product prefix of the old coefficient tests is then proved equal to that of the new tests at every length by a further quantifier-free induction, guarded by $a<p$. This last step is what changes the actual decision program used for every candidate quotient word. Equality applies in both directions, including when a bad coefficient rejects the candidate.
+
+\subsection{The first-power scan as a count of modular roots}\label{sec:first-power-native}
+The first equality required by F2 concerns a six-argument PR program, \code{rootDegree}; Lemma~\ref{tgt:gcd} identifies its intended value by an ordinary finite-field argument. At $k=1$ both nested scans over degrees and irreducibility can be removed within the object theory itself. This gives a \code{Prf PRAAx} derivation with arbitrary input terms, in the same syntax in which the final arithmetic sentence is written. Sections~\ref{frm:positive}--\ref{sec:literalrootsum} then turn the resulting count of linear divisors into a count of modular roots of unity.
+
+\paragraph{The exact identity.}
+Let $p=S(Su)$, $d=Si$, where $S$ is the successor symbol and $u,i$ are arbitrary scoped terms. Let $H,U,V$ be three more such terms and put $w=\mathtt{residueWord}(d,H,U,V,p)$. Define the right-hand side by the exclusive sum with the repository's original monic-divisibility predicate. The theorem \code{GRHPort.Scan.rootOne} constructs, for every context $\Gamma$, an object proof of
+\begin{equation}\label{frm:eq-rootone}
+\mathtt{rootDegree}(d,H,U,V,p,1)
+ \doteq \sum_{0\leq a<p}\mathtt{divides}(p,1,a,d,w).
+\end{equation}
+Here $\doteq$ is the object formula for equality. The displayed sum is a term constructed by the same PR recursion used by \code{PacketLanguage.program}. There is no hypothesis of primality, degree bound on $w$, field semantics or numerical testing in the proof. The successor presentation of $p,d$ covers the relevant inputs $p\geq2$, $d\geq1$. In particular, the result specializes at $H=U=0$, $V=1$.
+
+\paragraph{Why the original code is delicate.}
+The outer counter is $t=e-1$, and the weight of the degree-$e$ word scan is $[1\bmod e=0]e$. In this language the remainder uses a quotient computed by scanning all possible answers. At numerator 1 there are exactly two candidates, 0 and 1. The zero candidate always contributes zero. The candidate 1 contributes 1 for denominator 1 and zero for denominator $S(Sj)$. Unfolding the actual maximum twice proves in \code{Prf PRAAx} that $1/1=1$ and $1/S(Sj)=0$. Interpreting the zero tests, clipping, products and truncated subtractions then proves that the weight at $t=0$ is 1 and all weights at $t=Sj$ are zero. Reduction at the first step followed by quantifier-free induction over the remaining prefix gives \code{factorOne}, with the original word scan at the head.
+
+The test \code{irred} at degree 1 multiplies the true positive-degree bit by a universal scan of length $1\mathbin{\dot-}1=0$. Its value is 1 for every candidate word and every $p$ (\code{irredOne}). The upper bound computed by the original word scan is $p^{0+1}$, which the recursion equations identify with $p$. A second object induction over the word counter therefore replaces each product of two bits by the single original \code{divides} bit. The outer guard $2\leq p$ succeeds and the zero-exponent guard fails. Composing these equalities proves \eqref{frm:eq-rootone}.
+
+\paragraph{An unconditional bound.}
+The checked theorem \code{firstPowerBound} proves, with no further hypothesis, the bound $\mathtt{rootDegree}(d,H,U,V,p,1)\leq p$. The original \code{divides} code is a product of a comparison bit and a bounded existential bit. At an empty prefix the second bit is zero; at a successor prefix the original compiler clips its value to zero or one. Quantifier-free induction therefore bounds the count at every prefix by its length. This gives the $k=1$ degree budget throughout $p\leq d$ without any polynomial algebra. At the packet inputs $(m,0,0,1)$ Section~\ref{frm:families} sharpens the bound to $p-1$.
+
+\paragraph{The cyclotomic coefficient word.}
+Write $p=S(Ss)$. At the actual GRH inputs, the theorem \code{residueCyclo} gives
+\[
+ \Gamma\vdash_{\ipra}\mathtt{residueWord}(d,0,0,1,p)\doteq Ss .
+\]
+The hardest reductions are caused by the exhaustive definition of integer division. Two inductions on the maximum-scan prefix give $b/(b+1)=0$ and $(b+1)/(b+1)=1$. In the first scan the candidate $j+1$ fails since $(j+1)(b+1)-b=j(b+1)+1$. In the second scan the candidate 1 succeeds and every candidate $j+2$ fails because $(j+2)(b+1)-(b+1)=(j+1)(b+1)>0$. The proof also derives positivity of the compiled powers of 2 by induction, and exhibits each $2^{j+1}$ in the form $S(St)$. Thus the binary word 1 has digit 1 at zero and digit 0 at successors. In the residue sum the constant term becomes $(p-1)\bmod p=p-1$ and each later coefficient becomes $p\bmod p=0$. One last prefix induction handles every positive degree. The composed object theorem \code{cycloFirst} has the exact right side $\sum_{a<p}\mathtt{divides}(p,1,a,d,p-1)$.
+
+\paragraph{Artifacts.}
+The modules \code{FactorScan}, \code{UnitMask}, \code{FirstLayer}, \code{LinearDivisors}, \code{GuardedBudget}, \code{CountBudget}, \code{QuotientEdge} and \code{ResidueWord} are in \codepath{artifacts/part-2/native/}, with copies of the four files of \codepath{formal/lean/} they import and comparison sources at \code{b668b4bd86d0} (listed in its README). Its \code{replay.py} builds in a fresh directory with Lean~4.32.0, checks six upstream Git blob identities, and compares the complete packet-language and polynomial namespaces in the standalone adapter with the original repository modules. The new proofs compile against that adapter and its object arithmetic library. The reported Lean axiom dependencies of all eight audited new theorems (\code{rootOne}, \code{factorOne}, \code{irredOne}, \code{residueCyclo}, \code{cycloFirst}, \code{firstPowerBound}, and \code{factorBound} and \code{primeFactorBound} of Section~\ref{frm:budget}) are precisely \code{propext} and \code{Quot.sound}. Those are dependencies of the Lean proofs about syntax and derivability; each conclusion has type \code{Prf PRAAx} in the object calculus. The same build re-checks the two-premise receiver \code{packet_from_signed_bounds} in \code{OptionalRoot.lean}. The replay checks these specific modules, independently of the full analytic Lean project; its transcript is \code{replay.txt}.
+
+\subsubsection{A successful word for every positive degree}\label{frm:positive}
+Set $m=h+1$ and take $a=p-1$, so the selected linear factor is $X-1$. The theorem \code{positiveCycloAll} gives the unconditional object derivation
+\[
+ \Gamma\vdash_{\ipra} 1\le \mathtt{rootDegree}(m,0,0,1,p,k)
+ \qquad (m\ge1,\ p\ge2,\ k\ge0).
+\]
+Here $m=Sh$ and $p=S(Ss)$ are object terms. The proof works for composite bases as well as primes. Its witness is a single compiled PR program $Y_p(0)=0$, $Y_p(i+1)=pY_p(i)+1$. The implicit leading coefficient of a degree-$h$ quotient is one, so the lower-digit word is $Y_p(h)$, including the empty word for $h=0$.
+
+Two quantifier-free inductions give
+\[
+ Y_p(k+i)=Y_p(k)p^i+Y_p(i),\qquad Y_p(i)<p^i .
+\]
+For $j<h$, put $u=h-j-1$. The displayed identities exhibit $Y_p(h)$ as $(Y_p(u)p+1)p^j+Y_p(j)$. The digit rule \code{digitWitness} of Section~\ref{frm:division} returns $1$ at that position. The monic decoder supplies $1$ at $j=h$ and $0$ above $h$. For the target with word $p-1$, the constant coefficient is $p-1$; the interior coefficients vanish since $p^{j+1}\ge p$, and the leading coefficient is $1$. Thus the original product comparison sees $p-1$ at index zero, $p\equiv0\pmod p$ at every interior index, and $1$ at the top. Induction on the clipped-product prefix proves success of \emph{the whole} original \code{productEquals} call at this word.
+
+The numerical inequality $Y_p(h)<p^h$ places the word inside the actual existential search. A general derived rule \code{someWitness} proves that a clipped existential scan with a successful row $j$ has value one at each prefix of length $i>j$. Its induction formula is the quantifier-free implication $j<i\to f(j)=1\to B_i=1$. Applying the rule gives the object equation
+\[
+ \mathtt{divides}(p,1,p-1,h+1,p-1)=1 .
+\]
+The candidate $p-1$ is exactly the last row in the length-$p$ enumeration of monic linear words. The degree-one irreducibility bit is one there. For every $k$ the mask $[k\bmod 1=0]$ is one. The nonnegative degree-one summand therefore contributes at least one to the complete degree scan. When $k=0$ the separate guard returns $m$. This proves the stated lower bound on the six-argument compiler term for all its admissible input layers.
+
+\subsubsection{A certified quotient for an arbitrary linear candidate}\label{frm:linear-witness}
+For $X^d-1$ there is a direct quotient witness, which avoids generic finite-field factorization. For prime $p$ represent all coefficients by their residues in $[0,p)$, and for a candidate $a<p$ put $r=(-a)\bmod p$. The only possible monic quotient by $X+a=X-r$ is
+\[
+ Q_a(X)=\sum_{j=0}^{d-1}r^{d-1-j}X^j,
+ \qquad
+ b_a=\sum_{j=0}^{d-2}(r^{d-1-j}\bmod p)p^j.
+\]
+The leading coefficient is implicit, so $0\leq b_a<p^{d-1}$ is in the exact search range, including $d=1$. The coefficient comparison in \code{productEquals} gives $(X-r)Q_a=X^d-r^d$ by cancellation of adjacent terms. Conversely any quotient accepted by that comparison has leading coefficient 1 and, from degree $d-1$ down through degree 1, the recurrence $q_{j-1}=rq_j\bmod p$. Its constant equation forces $r^d\equiv1\pmod p$. Thus the inner quotient search has one explicit possible successful word. This calculation works over any residue ring. Over a prime field, Fermat's identity and the squarefree factorization of $X^{p-1}-1$ identify the number of these words with $\gcd(d,p-1)$ by polynomial Euclid; Sections~\ref{sec:countroots} and~\ref{frm:power-sum} give paper proofs of this count in a form suited to bounded scans, and Section~\ref{frm:first-layer} derives it in the object calculus. The explicit quotient witness uses only bounded word operations. The derivations below carry out both directions of the calculation in the object calculus for the literal scan.
+
+Let $0\le a<p$, $p\ge2$, and write $[z]_p$ for the canonical remainder. Define PR functions with the following recursions:
+\[
+ D_0=1,\quad D_{t+1}=[-[aD_t]_p]_p,\qquad
+ W_0=0,\quad W_{t+1}=pW_t+D_{t+1}.
+\]
+The negative remainder is implemented on natural numbers as $[p\mathbin{\dot-}[aD_t]_p]_p$. The result \code{divisorOfRoot} constructs, within the object calculus, the rule
+\[
+ [aD_h]_p=p-1\quad\Longrightarrow\quad
+ \mathtt{divides}(p,1,a,h+1,p-1)=1.
+\]
+For this uniform result the quotient word in the original finite enumeration is $W_h$. It works for composite $p$ as well.
+
+The input equation occurs only at the constant coefficient. To certify every other coefficient, first observe that for $u<p$ and $P=p^j$ the Euclidean decomposition $w=qP+r$ gives $pw+u=q(pP)+(pr+u)$ with $pr+u<pP$. Thus the compiler digit at $j+1$ of $pw+u$ equals the digit at $j$ of $w$. Theorems \code{shiftDigit}, \code{wordFits} and \code{decode} turn this calculation into the following three object facts:
+\[
+ \operatorname{digit}_{j+1}(pw+u)=\operatorname{digit}_j(w),\qquad
+ W_h<p^h,\qquad K(p,h,W_h,j)=D_{h-j}\quad(0\le j\le h).
+\]
+To respect quantifier-free induction, fix a difference $v+1$ and induct on $j$ in $\operatorname{digit}_{j}(W_{v+1+j})=D_{v+1}$. The base case is a single division with small remainder. Each successor case discards a low digit by the shift rule. The $j=h$ boundary is the implicit leading one. These proofs do not require an induction hypothesis quantified over the digits of the word.
+
+The complementary remainder satisfies $[z+[-z]_p]_p=0$ by the two cases $[z]_p=0$ and $[z]_p>0$. In the latter case the complementary digit is $p-[z]_p<p$, and addition raises the quotient by one. The two-term convolution of Section~\ref{frm:horner} now gives zero for every interior target coefficient, and the leading one succeeds at the top. \code{candidateProduct} checks the conjunction of all coefficient rows. The range bound for $W_h$ and \code{someWitness} close the original existential scan. Mathematically $D_t\equiv(-a)^t\pmod p$, so the single constant condition is exactly $(-a)^{h+1}\equiv1\pmod p$. The factor-witness theorem uses the displayed PR recursion $D$; the power comparison of Section~\ref{sec:literalrootsum} identifies it with the original exponentiation code.
+
+\subsubsection{The converse is an object derivation}\label{sec:divisorequivalence}
+For every $a<p$, $p=S(Ss)$, and $m=h+1$, the replayed theorem \code{linearDivisorEquivalence} constructs both implications in the object language:
+\[
+ \Gamma\vdash_{\ipra}
+ \left(\mathtt{divides}(p,1,a,m,p-1)=1\right)
+ \ \longleftrightarrow\ \left([aD_h]_p=p-1\right).
+\]
+The two sides here are the original existential divisor scan and the single recursively computed residue, respectively. The kernel derivation requires no primality assumption.
+
+To recover a word from a positive existential, compute a running last successful index $z_i$. Initialize $z_0=0$, and on row $i$ set $z_{i+1}=i$ when the row is nonzero, leaving $z_i$ in the zero case. If $B_i$ is the original clipped existential prefix, the object induction invariant is
+\[
+ (B_i=0)\ \lor\ \left(B_i=1\ \land\ z_i<i\ \land\
+       \operatorname{clip}(f(z_i))=1\right).
+\]
+This uniform PR selector applies to an arbitrary compiled row program $f$. The initialization $z_0=0$ never claims that an empty prefix contains a witness. For the universal coefficient scan, a failed row forces every later product prefix to vanish by a second induction. A successful full product therefore gives success of each individual row in range. The equalities of compared coefficients follow by checking the two truncated differences in the literal equality test.
+
+The leading row of an accepted monic word $b$ gives $q_h=1$. The positive rows force $q_{j-1}=[-a q_j]_p$. Indeed, if $0\le u,v<p$, $z+u=cp$ and $z+v=dp$, then $z+v<z+p\le (c+1)p$ and likewise $z+u<(d+1)p$. Hence $d\le c\le d$, and addition cancellation gives $u=v$. Applying \code{uniqueComplement} to $u=q_{j-1}$ and the canonical complement gives the predecessor.
+
+Finally fix $p,a,h,b$ and induct on $t$ in the quantifier-free implication that acceptance, $a<p$ and $t\le h$ imply $K(p,h,b,h\mathbin{\dot-}t)=D_t$. At a successor put $j=h\mathbin{\dot-}(t+1)$. Then $h=(j+1)+t$, the previous coefficient is at $j+1$, and the interior row recovers the one at $j$. At $t=h$ the constant row gives $[aD_h]_p=p-1$. \code{rootOfDivisor} applies this argument to the PR-selected quotient and composes it with the two scan rules. The complete reverse implication, including witness recovery, is kernel checked.
+
+\subsubsection{The original first-power scan counts modular powers}\label{sec:literalrootsum}
+Put $r_a=[p\mathbin{\dot-}a]_p$. For every $a<p$ the theorem \code{dPower} proves $D_t=[\mathtt{powR}(r_a,t)]_p$ in the object calculus. First, adding a multiple of $p$ leaves the original remainder unchanged, by two applications of Euclidean reconstruction and uniqueness. Multiplying a residue by $v$ therefore commutes with prior reduction of the first factor. Since $a+(p-a)=p$, $[(p-a)D_t]_p$ is the unique small modular complement of $aD_t$. This identifies the successor recursion with multiplication by $r_a$ modulo $p$. Quantifier-free induction now identifies it with the literal power code at every index, including zero. Finally $[z]_p=p-1$ if and only if the canonical complement of $z$ is one. Both directions follow from complement uniqueness and $1+(p-1)=p$. Thus the exact per-word test for divisibility is $[\mathtt{powR}(r_a,m)]_p=1$.
+
+The theorem \code{cycloFirstRootSum} in \code{RootIndicator.lean} gives the unconditional object derivation
+\[
+ \boxed{\displaystyle
+ \Gamma\vdash_{\ipra}\;
+ \mathtt{rootDegree}(m,0,0,1,p,1)
+ =
+ \sum_{a=0}^{p-1}\mathbf{1}\bigl\{[\mathtt{powR}(r_a,m)]_p=1\bigr\}.
+ }
+\]
+Every displayed operation denotes a concrete object term, $m=Sh$ and $p=S(Ss)$. The indicator is the object equality bit. Its inputs use the original two-argument power and remainder programs. The change to this final sum uses the inherited theorem that every literal divisibility bit is at most one, the two directed object implications, and induction on the length of a prefix bounded by $p$. Indices carry the sign $r_a=-a\bmod p$ because the enumerated polynomial is $X+a$. The theorem also holds for composite $p$. Section~\ref{sec:packet-arithmetic} evaluates this sum further at a prime.
+
+\paragraph{Artifacts.}
+The modules \code{Division}, \code{Horner}, \code{LinearTest}, \code{RadixWitness}, \code{RootOfUnity}, \code{FactorWitness}, \code{VariableWord}, \code{LinearWitness}, \code{BoolElim}, \code{Backward}, \code{Descent}, \code{FactorEquivalence}, \code{PowerCriterion} and \code{RootIndicator} of Sections~\ref{sec:exact-division}--\ref{sec:literalrootsum} are in \codepath{artifacts/part-4/native/}. Its \codepath{upstream/} folder pins the exact proof calculus, the arithmetic definitions and the prior scan lemmas at \code{b2958fc80bbc} (\code{pins.json}, with the upstream license). The replay builds all included modules from these pinned sources in a fresh temporary directory with Lean~4.32.0, using Lean's bundled standard library. The axiom audit of the new public results reports \code{propext} and \code{Quot.sound} in host Lean (\code{replay.txt}). No theorem about the soundness of all of $\ipra$ is an assumption of these certificates. The results hold at every integer base $p\ge2$.
+\refs{\rsrc{\pinE}{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-4/native/RootIndicator.lean}{original root indicator}}
+
+\subsection{The first-layer exponent at every prime}\label{sec:packet-arithmetic}
+For a base $p\ge2$ and $m\ge1$ write
+\[
+ C_p(m,k)=\mathtt{rootDegree}(m,0,0,1,p,k),\qquad C_p(m)=C_p(m,1).
+\]
+The theorem \code{cycloFirstRootSum} of Section~\ref{sec:literalrootsum} identifies $C_p(m)$ with a sum of equality bits. The $a$th bit compares $r_a^m\bmod p$ to one, where $r_a=(-a)\bmod p$. This sign enters because the tested monic linear factor is $X+a$. The following object derivations work with the same original exponentiation, remainder and packet symbols. All judgments below are in \code{Prf PRAAx}, with arbitrary well-scoped input terms and arbitrary contexts when stated as rules. They reduce $C_p(m)$ at an accepted prime to $C_p(\gcd(m,p-1))$. The remaining value $C_p(d)=d$ for $d\mid p-1$ has two paper proofs (Sections~\ref{sec:countroots} and~\ref{frm:power-sum}). The scalar steps of the second are derived in Sections~\ref{sec:geometric-filter} and~\ref{sec:prime-field}, and Sections~\ref{sec:risingmoments} and~\ref{frm:first-layer} derive the whole count. The result is the closed object theorem $C_p(m)=\gcd(m,p-1)$ for every $m\ge1$ and every $p$ accepted by the packet's prime test (Theorem~\ref{frm:thm-first-layer}). In this subsection $\ell$ denotes a period or the group order $p-1$, not the cutoff length $L$ of Section~\ref{frm:receiver}.
+
+\subsubsection{Exponent descent and a common-root count}\label{frm:descent}
+Let $[x]$ denote the packet remainder modulo $p$ and put $V_b(i)=[b^i]$. At every base $p\ge2$ the module \code{ExponentDescent} constructs object derivations of
+\[
+\begin{aligned}
+ V_b(i)=1&\ \Longrightarrow\ V_b(i+j)=V_b(j),\quad V_b(ik)=1,\\
+ V_b(\ell)=1,\quad \ell>0&\ \Longrightarrow\ V_b(m)=V_b(m\bmod \ell).
+\end{aligned}
+\]
+The second remainder uses the packet's original exhaustive quotient search. To prove the first rule, quantifier-free induction on $j$ gives the exact integer identity $b^{i+j}=b^i b^j$. A Euclidean decomposition $u=qp+r$ gives $[uv]=[rv]$ by division uniqueness. Substitution of $[b^i]=1$ now removes $i$ from the exponent. A second quantifier-free induction on $k$ gives the multiple rule. Writing $m=\ell q+r$ and applying both rules proves the last equality. These deductions do not use field division.
+
+\begin{theorem}[Intersection of two root tests]\label{frm:thm-intersection}
+Suppose $m,\ell,d$ are positive and the object context proves
+\[
+             m=du,\qquad \ell=dv,\qquad mA=\ell B+d .
+\]
+At every prefix $N$, with no restriction on the modulus beyond $p\ge2$,
+\[
+ \sum_{a<N}\mathbf{1}_{V_{r_a}(m)=1}\mathbf{1}_{V_{r_a}(\ell)=1}
+       =\sum_{a<N}\mathbf{1}_{V_{r_a}(d)=1}.
+\]
+At $N=p$ the right side is the literal $C_p(d)$. These equalities are replayed in \code{intersectionPrefix} and \code{intersectionPacket}.
+\end{theorem}
+\begin{proof}
+If both left predicates hold, exponent multiplication gives $V_b(mA)=V_b(\ell B)=1$. The signed identity makes the first value $V_b(\ell B+d)$, which equals $V_b(d)$ by absorption. Conversely a $d$th root is an $m$th and an $\ell$th root by the two multiple identities. For each equality the object calculus proves decidability. Splitting on the first two equality tests therefore changes this logical equivalence into equality of their product bit with the third bit. Equality of the prefix sums follows by quantifier-free induction. In the general rule \code{prefixCongr} the row equality may use the shifted object context under a fresh row variable. Its induction formula is simply equality of the prefix terms. Thus even quantified hypotheses in that context do not require quantified induction.
+\end{proof}
+
+Only the usual Frobenius equality is needed to drop the second indicator. Suppose $V_b(\ell+1)=V_b(1)$. Multiplying the two represented powers by $b^h$ gives $V_b(\ell+m)=V_b(m)$ for $m=h+1$. If $V_b(m)=1$, absorption on the left also gives $V_b(\ell+m)=V_b(\ell)$. Thus each successful $m$th root has $V_b(\ell)=1$, including when the residue under examination was initially allowed to be zero. This argument avoids extracting an inverse of the input residue. The theorem \code{packetReduction} accepts either sign of the natural B\'ezout equality,
+\[
+                mA=\ell B+d\qquad\text{or}\qquad \ell B=mA+d .
+\]
+For the reverse sign one interchanges $m$ and $\ell$ inside the common-root argument. Given the quotients $u,v$, these equations and a derivation of Frobenius for the fresh row $b=r_a$, the theorem returns the object equation $C_p(m)=C_p(d)$. For example $m=10$, $\ell=12$, $d=2$ admit $A=B=1$ with the reverse sign. At $p=13$ the two accepted residues are $1$ and $12$.
+
+\subsubsection{Unconditional bounds and the field certificates}\label{frm:families}
+The code proves, without field or B\'ezout premises,
+\[
+ 1\le C_p(m)\le p-1,\qquad C_2(m)=1,\qquad
+ C_p(1,k)=1\quad(p\ge2,\ m\ge1,\ k\ge0).
+\]
+The lower bound is Section~\ref{frm:positive}. For the sharper upper bound the zero word decodes to $r_0=0$. The defining successor equation of power makes its bit zero at every positive exponent. Every other bit is at most one. The quantifier-free induction invariant is $\sum_{a<j+1}\mathrm{bit}(a)\le j$. For $p=2$ this and the lower bound coincide. The degree-one family and its proofs are described in Section~\ref{sec:zeta-degree}. The modules \code{PacketEdges} and \code{OneDegree} check all these steps. Together with the Frobenius and B\'ezout rule this gives \code{coprimePacket}, with value exactly one whenever the stated period and a signed certificate for $d=1$ are supplied.
+
+The combined build discharges both the Frobenius interface and the Euclidean interface in the original object calculus. In \code{StockFermat}, \code{powersAgree} proves $\mathrm{power}(b,j)=\mathrm{pw}(b,j)$ by quantifier-free induction on $j$. Both sides start at one and multiply by $b$ on a successor. For \code{remaindersAgree}, the library's Euclidean division supplies its quotient, reconstruction and strict remainder bound to the packet's division uniqueness rule. The theorem \code{primeAccepted} opens the library's universal prime predicate at a fresh divisor $e$. Its bounds $2\le e<p$ give a scan index $i=e-2<p-2$. If $e$ divided $p$, the quotient coming from the library's division would reject the literal prime bit at $i$. This contradicts the accepted bit. Applying the original \code{fermat_at} and composing these identities gives \code{packetFrobenius} for every input term $b$ from acceptance of the literal prime bit alone. The original Euclidean algorithm supplies both B\'ezout signs and quotient witnesses. In particular the root filter at a nonunit representative $y\ne1$ needs only primality, range and its root equation, as detailed in Section~\ref{sec:prime-field}. All eight stand-alone packet arithmetic modules also compile against the original project.
+
+In particular, \code{ProjectReduction.packetGcdAtPrime} takes a sole object premise that the packet prime bit at $p=s+2$ is one. With $m=h+1$ it returns the literal equality
+\[
+                        C_p(m)=C_p(\gcd(m,p-1)).
+\]
+The shifted row under the count receives Frobenius by weakening the same prime premise. The Euclidean algorithm of the original library supplies the divisor, both quotient witnesses and the signed B\'ezout equality. Its positivity lemma justifies the degree offset $\operatorname{pred}(\gcd(m,p-1))$ in the compiled syntax. The companion \code{packetCoprimeAtPrime} concludes $C_p(m)=1$ under the additional equality $\gcd(m,p-1)=1$.
+\refs{\rsrc{\pinE}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/Bezout.lean}{Signed B\'ezout identity}, \rsrc{\pinE}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/Gcd.lean}{Euclidean state and divisibility}, \rsrc{\pinE}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Fermat.lean}{object Frobenius theorem}}
+
+\subsubsection{Counting the roots without a primitive-root search (paper proof)}\label{sec:countroots}
+The count of the first layer at a prime has a short finite proof suitable for an implementation on residue words. The proof below is in ordinary mathematics and has no object derivation; the count itself is derived in the object calculus along the power-sum route instead (Section~\ref{frm:first-layer}). Its residual invariant is the one behind the higher-layer budget of Section~\ref{frm:budget}.
+
+For example, at $p=7$, $m=3$, the residue $r=2$ corresponds to $a=5$. Its quotient is $X^2+2X+4$, with word $2\cdot7+4=18<7^2$. Multiplication by $X+5$ produces $X^3-1$ modulo seven. This is one of three accepted residues, namely $1,2,4$.
+
+For a prime $p$, put $\ell=p-1$ and $g=\gcd(m,\ell)$. Let $C$ count the nonzero residues with $r^m=1$. Multiplication by $r\ne0$ permutes $1,\ldots,\ell$: its inverse is multiplication by a B\'ezout inverse of $r$. Taking the product and cancelling $\ell!$ in the field gives $r^\ell=1$. When $u\ge v>0$, the two equations $r^u=r^v=1$ are equivalent to $r^v=r^{u\bmod v}=1$ by the division identity and cancellation. Iterating at most $\ell+1$ steps, starting at $(\ell,m\bmod \ell)$ after reducing the first exponent $m$ modulo $\ell$, identifies $C$ with the number of roots of $A(X)=X^g-1$ among these residues. This also works for $p=2$ and for $\ell\mid m$.
+
+Form the monic polynomial
+\[
+             J(X)=\sum_{i=0}^{\ell/g-1}X^{ig},\qquad A(X)J(X)=X^\ell-1.
+\]
+Every one of the $\ell-C$ nonroots of $A$ is a root of $J$. The elementary bound on distinct roots of a monic polynomial, applied twice, gives $C\le g$ and $\ell-C\le \ell-g$. Thus $C=g$, including $g=\ell$ when $J=1$. The coefficient word $a$ for $X+a$ corresponds to the residue $r=[-a]_p$ by a permutation of the $p$ words. The zero residue fails for $m>0$. This transfers the count directly to the first layer using the checked two directions of the factor test (Section~\ref{sec:divisorequivalence}) and the corresponding scan sums (Section~\ref{sec:literalrootsum}), after the field-count identities have been internalized.
+
+For the root bound, scan the residues once with a monic residual $Q$ and product $P$ of distinct linear factors already removed. Start with $Q=F$, $P=1$. Maintain $F=PQ$ and $\deg Q+c=\deg F$, where $c$ counts the roots removed. At a new root $s$, every removed factor has nonzero value at $s$. Thus $Q(s)=0$ and descending synthetic division of $Q$ by $X-s$ returns a monic quotient with zero remainder. Multiply $P$ by $X-s$, replace $Q$ by the quotient, and increment $c$. At a nonroot leave the state fixed. The degree-zero case cannot trigger division because the monic residual is $1$. A word for a monic polynomial of degree $j$ is bounded by $p^j$; the leading coefficient is implicit. Equality of coefficients can be stored as a clipped Boolean scan. For a fixed future residue the product of the preceding nonzero differences stays nonzero by quantifier-free induction. This gives both degree bounds using ordinary field arithmetic, without a supplied generator of the multiplicative group. The script \codepath{artifacts/part-4/checks/root_count.py} independently checks the counting argument, both degree bounds and the linear quotient criterion on finite examples. The same residual invariant gives the higher-power budget of Section~\ref{frm:budget}.
+
+\subsubsection{A power-sum proof of the field count}\label{frm:power-sum}
+Section~\ref{sec:countroots} uses two variable-degree polynomial root bounds to compute $C_p(d)$ for $d\mid p-1$. The following alternative computes the count with residue sums, the binomial theorem and one division in the prime field. It has no variable-degree polynomial division. The proof below is mathematical. Its statement is derived in the object calculus: Sections~\ref{sec:geometric-filter} and~\ref{sec:prime-field} derive scalar steps of the same kind as separate modules, and Sections~\ref{sec:risingmoments} and~\ref{frm:first-layer} derive the moments and the complete count without importing those modules, with the binomial recursion for the moments replaced by a change of basis to rising factorials.
+
+\begin{theorem}[Residue-sum certificate; paper proof, derived in Section~\ref{frm:first-layer}]\label{thm:residue-sum-packet}
+Let $p$ be prime, $\ell=p-1$, $d\mid \ell$, $d>0$, and $t=\ell/d$. Then the number $C$ of $d$th roots of unity modulo $p$ satisfies
+\[
+                   tC\equiv \ell\pmod p,\qquad C=d .
+\]
+\end{theorem}
+\begin{proof}
+For $0\le e\le p-2$ put $S_e=\sum_{x=0}^{p-1}x^e$ in $\mathbb F_p$, taking $x^0=1$. Thus $S_0=0$. For $1\le e\le p-2$, translation by one permutes the residues. Expand the difference of the two sums of $(e+1)$st powers. The top-degree terms cancel and
+\[
+ 0=\sum_{j=0}^{e}\binom{e+1}{j}S_j=(e+1)S_e ,
+\]
+where induction gives the last equality. Since $0<e+1<p$, this proves $S_e=0$. Only the positive exponents will be used on the nonzero residues, on which dropping zero leaves $S_e$ unchanged.
+
+For $r\ne0$ set $y=r^d$ and $J(r)=1+y+\cdots+y^{t-1}$. Fermat gives $y^t=1$. If $y=1$ then $J=t$. Otherwise $(y-1)J=y^t-1=0$ forces $J=0$ in the field. Thus $tC=\sum_{r=1}^{p-1}J(r)$ in $\mathbb F_p$. Interchange the two bounded sums. The exponent $0$ contributes $\ell$. Every other exponent $dj$ for $0<j<t$ satisfies $1\le dj<\ell$, so its contribution is zero by the preceding calculation. This gives $tC\equiv \ell\equiv td\pmod p$. Since $1\le t\le \ell$, cancellation gives $C\equiv d\pmod p$. Both $C$ and $d$ are between $0$ and $p-1$, hence equal as integers. The proof covers $p=2$ and $d=\ell$, when no positive inner exponent occurs. Finally the packet enumerates $r_a=[-a]$, which fixes zero and reverses the positive residues, so it has the same count.
+\end{proof}
+For instance $p=13$, $d=4$ gives $t=3$ and $J=1+r^4+r^8$. The two positive power sums vanish, so $3C\equiv12\pmod{13}$ and lifting the small residue gives $C=4$. For a composite modulus the field step can fail. At $p=15$ the divisor $d=2$ of $14$ has four square roots of unity, namely $1,4,11,14$. The intersection and prefix theorems of Section~\ref{frm:descent} remain valid for that base.
+
+A direct object implementation of the binomial step would keep a clipped product of the equalities $S_j=0$ up to the current $e$, starting from $S_0=p\bmod p=0$, with the coefficient row $\binom{e+1}{j}$ from Pascal recursion and all stores reduced modulo $p$. The derivation of Section~\ref{sec:risingmoments} avoids the binomial rows altogether. The geometric loop has the two state entries $U=y^j$ and $J=\sum_{i<j}y^i$ with the sign-free invariant $yJ+1=J+U$ modulo $p$. The update $J\leftarrow J+U$, $U\leftarrow yU$ preserves it. Both loops have explicit primitive-recursive bounds.
+
+Two pieces of this implementation are checked object derivations. The theorem \codepath{RectangularSums.interchange} checks the interchange for an arbitrary PR summand $f(j,i,\vec x)$, arbitrary object limits $I,J$, and arbitrary parameters. For $T(I,J)=\sum_{i<I}\sum_{j<J}f(j,i,\vec x)$ the outer successor adds one column by primitive recursion. Induction on $I$ proves that the inner successor adds one row, using $(a+b)+(c+d)=(a+c)+(b+d)$. Another quantifier-free induction identifies $T(I,J)$ with the rectangular sum in reversed order, including $I=0$ or $J=0$. Reversing the nonzero words may be handled by the identity for the prefix plus its complementary suffix. The theorem \code{traceToCount} checks the final lift from the trace to the literal integer packet count for any $p\ge2$. If $t=k+1$ and $td=p-1$, its modular inverse is the explicit $p-d$, since $t(p-d)=kp+1$. Thus equality of the two remainders $[tC_p(m)]=[td]$ implies $[C_p(m)]=[d]$ by multiplying by $p-d$ and removing the multiple of $p$. The checked upper bound $C_p(m)\le p-1$ and the factorization bound $d\le p-1$ identify these small remainders with the integers themselves. The geometric-filter module of Section~\ref{sec:geometric-filter} supplies the recurrence and its algebraic evaluations. The script \codepath{artifacts/part-5/checks/residue_trace.py} checks the moments, the geometric identity, the filtered row counts and both B\'ezout orientations on explicit bases. The variable-exponent moments and their row-by-row connection to the literal root-count sum are derived in Sections~\ref{sec:risingmoments} and~\ref{frm:first-layer}, which use \code{traceToCount} for the final lift. The higher-degree irreducible-factor budget is treated in Section~\ref{frm:budget}.
+
+\subsubsection{Both values of the geometric filter}\label{sec:geometric-filter}
+The module \code{GeometricFilter.lean} implements the scalar geometric loop in the proof of Theorem~\ref{thm:residue-sum-packet}. With $p=s+2$, write $[a]=R(a,p)$ for the literal packet remainder and $J(y,j)=\sum_{i<j}y^i$. The code constructs $J$ using the packet prefix sum and the packet's own power symbol, and derives $J(y,0)=0$ and $J(y,j+1)=J(y,j)+y^j$ from their defining equations. It checks five theorems as object judgments in \code{Prf PRAAx} for arbitrary input terms and object contexts:
+\[
+\begin{aligned}
+  yJ(y,j)+1 &= J(y,j)+y^j,\\
+  J(1,j)&=j,\\
+  {[y]}=1 &\ \Longrightarrow\ [J(y,j)]=[j],\\
+  zJ(z+1,j)+1 &=(z+1)^j,\\
+  {[(z+1)^t]}=1,\quad[zw]=1
+      &\ \Longrightarrow\ [J(z+1,t)]=0 .
+\end{aligned}
+\]
+The first identity is an equality of natural numbers. Quantifier-free induction on $j$ adds the term $y^{j+1}$ to both sides after distributing the product. The equality at $y=1$ uses a simultaneous induction for $1^j=1$ and $J(1,j)=j$. For a general residue-one representative, the exponent-multiple rule of Section~\ref{frm:descent} gives $[y^i]=1$ for every $i$ under the stated hypothesis. Euclidean reconstruction proves $[a+b]=[[a]+b]$. These two facts propagate $[J(y,j)]=[j]$ through one prefix step.
+
+The last two assertions justify the zero contribution with a marked inverse. Substituting $y=z+1$ in the first identity and cancelling $J$ gives $zJ+1=(z+1)^t$ at $j=t$. From $[(z+1)^t]=1$ the quotient program gives $(z+1)^t=qp+1$. Integer cancellation and division uniqueness give $[zJ]=0$. Reducing the same triple product first as $(zw)J$ and then as $(zJ)w$ proves $[J]=0$. Every rule also holds at composite moduli because the proof uses the explicit equation $[zw]=1$. In the prime-field application $y=z+1$ is the positive representative of the residue under test, and Section~\ref{sec:prime-field} constructs the inverse of $z$ from the prime and Euclidean data when $y\ne1$.
+
+The replay verifies both scalar values under their stated premises. The summed identities over the actual rows $y=r^d$ are derived in Section~\ref{frm:first-layer}. The module and its replay script are in \codepath{artifacts/part-5/filter/}; the build uses Lean~4.32.0, and the five proof audits report only \code{propext} and \code{Quot.sound} in the Lean metatheory.
+
+\subsubsection{From the literal prime bit to the Fermat inverse}\label{sec:prime-field}
+Write $p=s+2$ and $P(s)$ for the packet's compiled primality test. A fresh residue $y$ with $2\le y<p$ has $y=x+1$ with $1\le x<p$. The geometric filter at $y$ uses the inverse of $x$. The six derivations in \codepath{artifacts/part-5/field/PrimeField.lean} construct the explicit inverse $x^{p-2}$ from represented Frobenius and Euclidean certificates. They accept arbitrary terms and object contexts.
+
+The trial-division test in $P(s)$ scans exactly $0\le i<s$, rejecting when $i+2$ divides $p$. The theorem \code{properDivisorRejected} derives $P(s)=0$ from $i+1\le s$ and $p=(i+2)v$. Division uniqueness gives the tested remainder zero. The two nested equality bits turn this into a zero scan row, hence a zero universal scan. Suppose now that $P(s)=1$, $x=du$ and $p=dv$, with $1\le x<p$. The equation for $x$ rules out $u=0$ and $d=0$, and multiplication by $1\le u$ gives $d\le x$. If $d\ge 2$, the index $i=d-2$ lies in the rejecting scan. The theorem \code{commonDivisorOne} concludes $d=1$.
+
+Let $A,B$ be the natural coefficients of the Euclidean algorithm, so that $xA=pB+1$ or $pB=xA+1$. In the first case $A$ gives an inverse. In the second, write $u=[A]$ and $v=p-u$. Then $A+v=(\lfloor A/p\rfloor+1)p$. Multiplication by $x$ and substitution of $pB=xA+1$ give
+\[
+ Bp+xv=x(\lfloor A/p\rfloor+1)p+1.
+\]
+Euclidean uniqueness on both sides shows $[xv]=1$, also when a coefficient has zero residue. In either case multiply the represented Frobenius equality $[x^p]=[x]$ by the inverse just constructed. Cancellation gives $[x^{p-1}]=1$. The checked theorem \code{fermatInverse} therefore produces $[x\,x^{p-2}]=1$ in the actual packet power and remainder symbols. The rule \code{offOneFromEuclid} uses this inverse and $[y^t]=1$ to conclude $[J(y,t)]=0$. The inputs to this last rule are $P(s)=1$, $1\le x<p$, the two quotient equations, the signed B\'ezout equation for their common divisor, the represented Frobenius equality at $x$, and the root equation at $y$. The shorter rule \code{offOneFromBezout} eliminates the two branches of \code{bezoutUnits} directly in the geometric filter. It needs no Frobenius equality at $x$. The standalone replay (\codepath{artifacts/part-5/field/replay.txt}, Lean~4.32.0) reports \code{propext} and \code{Quot.sound} for all six.
+
+In the build with the original project, \code{ProjectBezout.stockSigns} supplies the two witnesses of the signed equation from the Euclidean algorithm. The companion theorem \code{gcdAtPrime} computes the two quotients using its positive gcd and proves that the gcd is one. Thus \code{offOneAtPrime} concludes $[J(y,t)]=0$ from $P(s)=1$, $2\le y\le p$ and $[y^t]=1$. The endpoint $y=p$ is harmless since the inference retains the root hypothesis. The theorem \code{canonicalInverseAtPrime} also proves $[x\,x^{p-2}]=1$ from just $P(s)=1$ and $1\le x<p$. This applies, in particular, to the factors $e+1$ cancelled in the moment recurrence when $0\le e\le p-2$.
+\refs{\rsrc{\pinE}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/EuclidLemma.lean}{Original Euclidean and signed B\'ezout rules}}
+
+\paragraph{Artifacts and what remains.}
+The eight modules \code{ExponentDescent}, \code{PacketIntersection}, \code{PacketEdges}, \code{OneDegree}, \code{FrobeniusReduction}, \code{TraceLift}, \code{RHProduct} and \code{RectangularSums} are in \codepath{artifacts/part-5/native/}, with their source paths and pinned commit \code{ccf0d9a58827} in \code{sources.json}. Its replay checks the source Git blob identities, rebuilds the dependency closure in a fresh directory with Lean~4.32.0, and checks all 21 public axiom audits; each reports \code{propext} and \code{Quot.sound}. The variable-modulus Frobenius and B\'ezout interfaces of these modules take object premises. \codepath{artifacts/part-5/integration/} holds \code{ProjectBezout.lean}, \code{StockFermat.lean} and \code{ProjectReduction.lean}, which discharge those premises from the original library. Its script \codepath{artifacts/part-5/integration/packet_replay.py} rebuilds the packet, geometric-filter, prime-field and bounded-witness modules against the original project definitions in the root Lake project. That combined run compiled 43 supplemental modules, including the disk-witness modules of Section~\ref{ch:disks}, and audited 49 new declarations; its per-declaration transcript \codepath{artifacts/part-5/integration/packet_replay.txt} lists \code{Classical.choice}, \code{Quot.sound} and \code{propext} as the host axioms of that build.
+
+At an accepted prime the literal first-layer count for degree $m$ thus equals the count for $\gcd(m,p-1)$ by an object derivation whose only premise is the literal prime bit. The two following subsections derive the remaining value $C_p(d)=d$ at a general divisor degree $d\mid p-1$.
+
+\subsubsection{Rising-factorial moments in the object calculus}\label{sec:risingmoments}
+The derivations above stop at the variable-degree power moments. The module \code{RisingMoments.lean} derives all these moments inside the repository's intuitionistic calculus, for an arbitrary prime term $p$ and an arbitrary exponent term $e$. Its only direct import is the repository's object derivation of Fermat's theorem. The exponent never occurs as a parameter controlling the construction of a different metatheorem for each numeral.
+
+\paragraph{The change of basis.}
+For $x,k,N,e\in\mathbb N$, use the rising factorial and its mixed moments
+\[
+ R(x,0)=1,\quad R(x,k+1)=R(x,k)(x+k),\qquad
+ M_N(e,k)=\sum_{x=1}^N x^e R(x,k).
+\]
+The endpoint $x=N$ is included. Empty sums are zero and $x^0=1$ throughout. The implementation uses \code{rec2} for $R$ and \code{sumF} with the pair $(e,k)$ for $M$. These are primitive-recursive symbols of the existing syntax. Three identities drive the proof:
+\begin{align}
+ R(x,k+1)&=xR(x+1,k),\label{eq:rise-front}\\
+ (k+1)M_N(0,k)&=R(N,k+1),\label{eq:rise-base}\\
+ M_N(e+1,k)+kM_N(e,k)&=M_N(e,k+1).\label{eq:rise-step}
+\end{align}
+For \eqref{eq:rise-front}, induct on $k$ and use the defining recursion at the two bases $x$ and $x+1$. For \eqref{eq:rise-base}, the initial value on the right is zero by \eqref{eq:rise-front}. In the successor step the difference between $R(N+1,k+1)$ and $R(N,k+1)$ is $(k+1)R(N+1,k)$, by the back and front recursions. For \eqref{eq:rise-step} multiply $R(x,k+1)=(x+k)R(x,k)$ by $x^e$ and sum. The object derivation checks the equality of the two prefixes by induction on $N$. All three induction formulas are equations (\code{rise_front}, \code{mixed_base_identity}, \code{triangular_identity}).
+
+\paragraph{Divisibility across the full triangular range.}
+For a prime $p=s+1$,
+\[
+                  k+e<s \quad\Longrightarrow\quad p\mid M_p(e,k).
+\]
+When $e=0$, equations \eqref{eq:rise-front} and \eqref{eq:rise-base} give $(k+1)M_p(0,k)=pR(p+1,k)$. Euclid's lemma in the project then gives the required divisibility since $1\le k+1<p$. At the next exponent, divisibility of the two entries at $(e,k)$ and $(e,k+1)$ implies divisibility of the entry at $(e+1,k)$, by \eqref{eq:rise-step} and subtraction of multiples. To make this a legal \emph{quantifier-free} induction with variable $p$, define
+\[
+ T_s(e,L)=\sum_{k<L}\bigl(M_{s+1}(e,k)\bmod (s+1)\bigr).
+\]
+The induction formula is the single equality $T_s(i,s\mathbin{\dot-}i)=0$, with the truncated subtraction of the object language. The nonnegative summands let one extract either lower-row hypothesis from a zero prefix. If $i<s$, write $s=i+1+r$ to obtain $s\mathbin{\dot-}i=1+(s\mathbin{\dot-}(i+1))$. Thus both cells needed for a new entry are available at the previous width, even in the last column. Universal introduction and the bounded-sum lemma assemble the smaller zero prefix. At zero width no cell is read. This proves the asserted divisibility by extracting the $k$th entry. The mechanism is implemented by \code{extract_cell}, \code{full_row} and \code{field_mixed}.
+
+\paragraph{The exact range for the geometric filter.}
+Putting $k=0$ gives the sum of $e$th powers from $1$ through $p$. For $1\le e<p-1$ the final summand $p^e$ is a multiple of $p$. The two checked conclusions are therefore
+\[
+ \sum_{x=1}^{p-1}x^e\equiv0\pmod p\quad(1\le e<p-1),
+ \qquad \sum_{x=1}^{p-1}x^0=p-1.
+\]
+At $p=2$ the positive-exponent range is empty. At $e=p-1$ the sum of the nonzero powers is $p-1$ modulo $p$, so the strict inequality matters. These conclusions are \code{nonzero_power_moment} and \code{zeroth_power_moment}. Every numerical input is an object term, and the theorem conclusions have type \code{Prf PRAAx}. The Lean axiom audits are listed with the artifacts in Section~\ref{frm:first-layer}.
+
+\subsubsection{The complete first layer at every accepted prime}\label{frm:first-layer}
+For $d,t>0$ with $dt=p-1$, let $C$ count the positive residue representatives $x<p$ with $[x^d]_p=1$. Put $J(y,t)=\sum_{j<t}y^j$ and let
+\[
+ U(N,d,t)=\sum_{x=1}^N J(x^d,t).
+\]
+The proof in \code{FieldTrace.lean} has two independent evaluations of $U$. The column recurrence
+\[
+ U(N,d,t+1)=U(N,d,t)+\sum_{x=1}^N x^{dt}
+\]
+follows by induction on $N$ and the power-of-a-power law. At $N=p-1$ the first column has sum $p-1$. Every further column through the specified limit has exponent $dj$ with $1\le dj<p-1$, hence its sum is zero modulo $p$ by Section~\ref{sec:risingmoments}. This gives $U(p-1,d,t)\equiv p-1\pmod p$ by bounded induction, including $t=1$ (\code{trace_mod}).
+
+For the row calculation, first derive $x^{p-1}\equiv1$ when $1\le x<p$. Fermat gives $x\cdot x^{p-1}\equiv x$. If $b\ge1$ and $ab\equiv a$, then $p\mid a(b-1)$. Apply Euclid's lemma at $a=x$ and use the strict bound on $x$. Set $y=x^d$ and hence $y^t\equiv1$. If $y\equiv1$ then $y^j\equiv1$ and $J(y,t)\equiv t$ by simultaneous quantifier-free induction. In the other case, the natural-number identity
+\[
+             yJ(y,t)+1=J(y,t)+y^t
+\]
+of Section~\ref{sec:geometric-filter}, re-derived inside \code{FieldTrace.lean}, gives $p\mid(y-1)J(y,t)$. If $p\mid(y-1)$ one has $y\equiv1$. Euclid's lemma therefore gives $p\mid J(y,t)$. This handles the unreduced positive integer $y=x^d$ directly, using the original Fermat and Euclid theorems rather than an explicit inverse (\code{root_filter}). Induction on the residue prefix adds these row identities to obtain $U(p-1,d,t)\equiv tC\pmod p$. This is the object rule \code{FieldTrace.root_trace}.
+
+The actual monic-factor scan in the target uses a different enumeration. Its word $a$ represents $X+a$, so the tested residue is $[-a]_p$. The root-indicator sum of Section~\ref{sec:literalrootsum} has the zero row at $a=0$ followed by decreasing positive residues. For $a=i+1$ with $0\le i<p-1$, the canonical representative is
+\[
+        p-(i+1)=1+\bigl((p-1)\mathbin{\dot-}(i+1)\bigr).
+\]
+Modulo reduction leaves this small representative fixed. The module \code{PacketRootCount.lean} identifies the packet power and remainder with those in the library, using \code{powersAgree} and \code{remaindersAgree} of Section~\ref{frm:families}. It then proves by bounded prefix induction that the scan after $j+1$ words equals the first $j$ terms of the reflected list. At $j=0$ this uses the failed zero row. At $j=p-1$ the original \code{Core.SumReflect} identity identifies the reflected sum with $C$. This proves \code{count_agrees}, including at $p=2$.
+
+Write $C_p(m)=\mathtt{rootDegree}(m,0,0,1,p,1)$ as in Section~\ref{sec:packet-arithmetic}. Combining $tC\equiv p-1=td$ with the small-residue cancellation rule \code{traceToCount} of Section~\ref{frm:power-sum} gives $C_p(d)=d$ under $dt=p-1$ (\code{divisor_count}); the packet prime bit is converted to the library's prime predicate by \code{primeAccepted} (Section~\ref{frm:families}). Explicitly, $t(p-d)=(t-1)p+1$ makes $p-d$ a modular inverse, and $C_p(d),d<p$ removes the modulus. For any $m>0$, use the checked $C_p(m)=C_p(\gcd(m,p-1))$ of \code{packetGcdAtPrime}. The Euclidean library supplies an actual quotient $t>0$ for $p-1$ by this gcd, so the divisibility premise costs no assumption.
+
+\begin{theorem}[First layer at every accepted prime; checked in Lean]\label{frm:thm-first-layer}
+The declaration \code{PacketRootCount.first_layer_closed} is an empty-context derivation in \code{PRAAx} of the closed sentence
+\[
+ \vdash_{\ipra}\ \forall s\,\forall h\,
+  \left(\mathtt{primeCode}(s+2)=1\ \longrightarrow\
+  C_{s+2}(h+1)=\gcd(h+1,s+1)\right).
+\]
+Its companion rule \code{packet_gcd} instantiates the same argument in any context at arbitrary terms, with exactly one object premise, acceptance of the prime mask. The displayed offsets are those of the literal predicate.
+\end{theorem}
+
+For instance $p=13$, $m=8$ yield the four accepted residues $1,5,8,12$. The formula is for the first layer $k=1$, and its proof is independent of Dirichlet GRH. This first layer now needs no unproved field-count premise: the finite-field counting clause, proved on paper in Sections~\ref{sec:countroots} and~\ref{frm:power-sum}, is a checked object derivation.
+
+\paragraph{Artifacts.}
+The modules \code{RisingMoments.lean}, \code{FieldTrace.lean} and \code{PacketRootCount.lean} are in \codepath{artifacts/part-6/arithmetic_art/}. Its \code{replay.py} works on a checkout of the repository at the snapshot \code{d97f9ca4d863} with its root Lean~4.32.0 toolchain and locked Lake packages. It validates the consumed project and supplemental sources (\code{current_git_blobs.json} records the 49 root files), invokes the original project targets, compiles the required compatibility modules of \codepath{artifacts/part-5/} and the three new modules into a fresh temporary directory, and rejects a proof placeholder. The recorded run (\code{current_replay.txt}) rebuilt all 40 supplemental modules and passed twelve kernel axiom audits, of \code{nonzero_power_moment}, \code{zeroth_power_moment}, \code{triangular_identity}, \code{mixed_base_identity}, \code{field_mixed}, \code{trace_mod}, \code{root_filter}, \code{root_trace}, \code{first_layer_closed}, \code{count_agrees}, \code{divisor_count} and \code{packet_gcd}; each lists \code{propext}, \code{Classical.choice} and \code{Quot.sound}. These host axioms describe the Lean construction of the object proof; the object axiom family is \code{PRAAx}. The program also replays at the earlier commit \code{ccf0d9a58827} with the files of \codepath{artifacts/part-5/} supplied separately (\code{replay.txt}); the two commits differ at two of the 49 root inputs, the proof bodies in \code{Fermat.lean} and \code{Primes.lean}, and agree on the endpoint, the PR symbols and the object calculus.
+\refs{\rsrc{\pinF}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Fermat.lean}{object Fermat theorem}, \rsrc{\pinF}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/SumReflect.lean}{reflected sums}}
+
+At an accepted prime the whole first-layer exponent is therefore derived. The higher layers need the degree budget of Section~\ref{frm:budget}, and the analytic estimate remains open.
+
+\subsection{The degree budget for higher layers}\label{frm:budget}
+For general $k$ the shorter transfer to the literal packet needs only an upper degree budget for the exponent (Section~\ref{sec:packet-envelopes}). This subsection records the checked receivers for that budget, a composite-modulus test showing that the unguarded receiver cannot be fed, a checked prime-guarded rule (Section~\ref{sec:higher-interface}), and two paper proofs of the budget itself: the residual argument below and a proof by bounded annihilator searches and pigeonhole (Section~\ref{frm:budget-injection}). The budget itself has no object derivation yet. Write $f(j,x)$ for the actual degree-$(j+1)$ summand in \code{factorSum}, including its mask and all the candidate tests; $x=(p,k,d,w)$. Suppose a PR symbol $R(j,x)$ has two empty-context object proofs at arbitrary variables,
+\begin{equation}\label{frm:eq-residual}
+ R(0,x)\doteq d,\qquad f(j,x)+R(Sj,x)\doteq R(j,x).
+\end{equation}
+The theorem \code{factorBound} produces
+\[
+ \Gamma\vdash_{\ipra}\;
+    \mathtt{factorSum}(p,k,d,w)\mathbin{\dot-}d\doteq0
+\]
+at arbitrary terms. Its more general lemma \code{residual} proves that the compiled prefix plus its residual equals the initial budget, at every prefix and for every bound. Its induction formula is a single equality. The proposed polynomial residual uses the degree remaining after removing all selected irreducibles. A caller still needs its PR code and the two derivations \eqref{frm:eq-residual}; the rule gives an exact receiver for those derivations. The field argument needs this rule only at prime $p$. The further checked theorem \code{primeFactorBound} takes both derivations in \eqref{frm:eq-residual} under the single hypothesis $\mathtt{primeCode}(p)\doteq1$. It proves the degree bound under the same hypothesis by inducing on the quantifier-free implication
+\[
+ [\mathtt{primeCode}(p)\doteq1]\;\longrightarrow\;
+ [\operatorname{sumPrefix}(f,j,x)+R(j,x)\doteq d].
+\]
+The prime guard depends only on the fixed parameters. A caller can therefore restrict all polynomial algebra, including cancellation, to its valid domain. The step premise as written is uniform even for $j\geq d$; there all candidate degrees exceed the target and the residual can be held constant. Both rules are in \codepath{artifacts/part-2/native/} (Section~\ref{sec:first-power-native}).
+
+\paragraph{The residual on paper.}
+The following argument in ordinary mathematics specifies the residual; it has no object derivation yet. Use the pair $(P,Q)$ of Section~\ref{sec:countroots} with the enumeration in \code{factorSum}. On accepting an irreducible monic $f$ of degree $e\mid k$, the invariant $\gcd(f,P)=1$ follows by pairwise coprimality with the earlier distinct monic irreducibles. Iteration of the polynomial Euclidean algorithm and its B\'ezout identity then gives $f\mid Q$ from $f\mid PQ$. Remove it once and increment the degree counter by $e$. Fixed-length scans for quotient, residual and coefficients suffice since all these degrees are at most $m$. The original irreducibility bits have to be related to these polynomial operations, in particular to the monic proper divisors returned by the Euclidean algorithm. No irreducible factorization routine or enumeration of extension fields is required for this inequality. The object derivations of this section stop before these general polynomial operations. A literal word-scan check in \codepath{artifacts/part-4/checks/factor_budget.py} replays the higher-power degree invariant through $k=7$ for thirteen small prime-and-degree inputs, including repeated factors in positive characteristic.
+
+\subsubsection{A composite-modulus test and the guarded rule}\label{sec:higher-interface}
+The receiver \code{factorBound} is a valid conditional rule with premises too strong for this application. Its initial equation sets $R(0,p,k,d,w)=d$ for all four parameters. Its consumption equation requests
+\[
+    f(t,p,k,d,w)+R(t+1,p,k,d,w)=R(t,p,k,d,w)
+\]
+for all five parameters, where $f(t,\cdot)$ is the packet's literal degree-$(t+1)$ layer as in \eqref{frm:eq-residual}. Both premises require empty-context derivations. At $(p,k,d,w)=(8,1,2,7)$ the first layer alone is $4$. The same holds at $k=3$. In $(\mathbb Z/8\mathbb Z)[X]$ the four accepted lower words and their quotient words are
+\[
+ (a,b)=(1,7),(3,5),(5,3),(7,1),\qquad (X+a)(X+b)=X^2+7.
+\]
+Both words have the mandated width one. Every linear monic has an empty proper-divisor test. The coefficient equations are $ab=7$, $a+b=0$ modulo $8$ and $1=1$. Conversely $b=-a$ forces $a^2=1$ modulo $8$, true precisely for the four odd words. Degree two is masked out for either odd $k$. The Lean theorem \code{CompositeWitness.rawComposite} certifies both values $\mathrm{value}(\mathrm{factorSum},[8,k,2,7])=4$, $k\in\{1,3\}$, in the standard semantics of the frozen PR syntax. It derives the equations for all four nested polynomial programs from the repository's proved semantic compiler equation \code{value_program}, then computes the two instances by kernel reduction (\code{decide +kernel}). These are standard-model computations, not object derivations. Thus the initial and consumption equations together give $4+R(1,8,k,2,7)=2$ in the standard model. Consequently no natural-valued $R$ meets them jointly. The missing prime guard therefore also affects $k\ge2$.
+
+The checked rule \code{GRHPort.GuardedBudget.factorBoundGuarded} restricts initialization and row consumption to proofs of the original \code{primeCode} mask at $p$. Consumption is required only when $t<d$; the rule \code{primeFactorBound} above carries the same prime hypothesis but asks for consumption at every row. The conclusion of \code{factorBoundGuarded} is the object judgement $\Gamma\vdash\mathrm{factorSum}(p,k,d,w)\le d$ under that prime mask and the supplied residual certificates. Its sole induction formula is the equation $\mathrm{prefix}(t)+R(t,p,k,d,w)=d$, instantiated at the object bound $d$ by \code{qfIndUpTo}. This repairs the rule's domain. Constructing its residual certificates still requires the field argument. Equally, the cofactor injection of Section~\ref{frm:budget-injection} can target the final inequality directly, without supplying any residual.
+
+\code{GuardedBudget.lean} and \code{CompositeWitness.lean} are in \codepath{artifacts/part-6/higher_art/}. Its \code{replay.py} works at the repository snapshot \code{d97f9ca4d863} with Lean~4.32.0, the frozen package manifest and the pin files of \codepath{artifacts/part-6/arithmetic_art/}, verifies the source blobs, and builds six supplemental modules in a new temporary directory. The audits of \code{factorBoundGuarded} and \code{rawComposite} list \code{propext}, \code{Classical.choice} and \code{Quot.sound} (\code{replay.txt}).
+\refs{\rsrc{\pinF}{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-5/native/kernel/FactorScan.lean}{original residual-degree rule}}
+
+\subsubsection{A degree proof by bounded annihilator searches (paper proof)}\label{frm:budget-injection}
+For $k\ge1$, the literal higher-layer count sums $e$ over distinct marked pairs $(e,a)$, $1\le e\le m$, for which $e\mid k$ and $a<p^e$ encodes a monic irreducible divisor $g$ of $F=X^m-1$. The following argument is an alternative to the iterated coprimality certificates of the residual argument above. It and the numerical certificates below do not yet constitute a \code{Prf PRAAx} derivation of the higher-layer rule.
+
+\begin{theorem}[Higher-layer degree budget; paper proof]\label{frm:thm-budget}
+Let $p$ be prime and $F$ a monic polynomial of degree $m$ over $\mathbb F_p$, possibly with repeated factors. For any finite list of distinct monic irreducible divisors $g$ of $F$,
+\[
+                           D:=\sum_g\deg g \ \le\ m .
+\]
+\end{theorem}
+\begin{proof}
+Form the finite coefficient words $V_g=\mathbb F_p[X]/g$ and $A=\mathbb F_p[X]/F$. Each admitted label comes with a monic quotient $q_g$ with $gq_g=F$. Define
+\[
+ I_g(v)=vq_g\pmod F,\qquad
+ B((v_g)_g)=\sum_g I_g(v_g)\pmod F .
+\]
+Multiplication by $X$ in each source commutes with its target action, since replacing $v$ by $v+ug$ changes $vq_g$ by $uF$. On representatives of degree below $\deg g$, $I_g$ is injective. Indeed, the highest nonzero coefficient of $v$ survives in $vq_g$, whose degree is strictly less than $m$.
+
+A finite test explains why different labels cannot cancel. For $0\ne v\in V_g$, scan the monic polynomials in increasing degree until finding a least-degree $b$ with $b(X)v=0$ in $V_g$. The scan ends by degree $\deg g$ since $g$ annihilates $v$. Its degree is positive because $1$ fails. If $h$ also annihilates $v$, divide $h=qb+r$ with $\deg r<\deg b$. This is ordinary monic long division. The remainder annihilates $v$. A nonzero $r$ could be multiplied by the inverse of its leading coefficient to give a smaller monic annihilator. Thus $r=0$. In particular $b\mid g$, so $b=g$ by irreducibility. For a different irreducible label $h$, it follows that $h(X)v\ne0$ since otherwise $g\mid h$. Distinct monic irreducible labels cannot divide one another: equal degrees force equality, and smaller positive degree contradicts the proper-divisor test.
+
+If a kernel tuple had nonzero $g$-coordinate, apply each other label $h(X)$ in sequence, on every coordinate and on $A$. After each step the kernel relation stays true, the $g$-coordinate stays nonzero, the $h$-coordinate is killed, and previous zeros persist. At the end $I_g$ kills a nonzero vector. This contradicts its injectivity. Subtracting two tuples now proves injectivity of $B$. Fixed-width concatenation gives precisely $p^D$ possible inputs and $p^m$ target words. If $D>m$, the inputs $0,\ldots,p^m$ alone violate finite pigeonhole. The repository's \code{Pigeonhole.pigeonhole} supplies the pair of colliding indices once the range premise for the encoded $B$ is proved.
+\end{proof}
+
+\paragraph{Search limits.}
+All search limits can be fixed before the proof of $D\le m$. At most $mp^m$ monic candidates are inspected, so $D\le H:=m^2p^m$ is an a priori bound. Tuple words can be stored below $p^H$. The annihilator scan for a factor of degree $e$ inspects at most $1+\sum_{j=1}^ep^j$ words; each monic division takes at most $2m+1$ leading cancellations on products used in the elimination loop, with coefficient representatives below $p$. A nonzero leading scalar $c$ has inverse $[c^{p-2}]_p$. Degree, coefficient equality, annihilation, and membership in an index range can all be tested by bounded scans. Coefficient equalities in a moving prefix can be conjoined by a sum of failure bits. This gives quantifier-free induction invariants for the kernel elimination. The outstanding object work is to derive the monic word arithmetic, its compatibility with the actual multiplication and irreducibility masks, and the encoded injection and range rules. No search for a prime extension field, polynomial gcd, or factorization of $F$ is used in the construction.
+
+\paragraph{Certificates on examples.}
+For explicit instances, the $m\times D$ coefficient matrix of $B$ has columns $X^j q_g$ for $0\le j<\deg g$. The program \codepath{artifacts/part-6/arithmetic_art/higher_budget.py} records a $D\times m$ left inverse and verifies its product with the reconstructed matrix entry by entry. It recomputes all selected labels by monic division and inspects all monic proper-divisor candidates for each dividing polynomial. The file \code{budget_examples.json} there holds 28 complete scans across seven prime/degree pairs and the four layers $k=1,2,3,6$, including $X^{12}-1$ over $\mathbb F_2$, where multiple factors are essential. Run without arguments the program generates and checks all 28 certificates afresh; a damaged witness with a zero first row is rejected. These computations check the finite certificates independently of the general injectivity proof.
+
+\paragraph{Literal interfaces for the injection.}
+The declarations below are in the repository's \codepath{AnalyticNumberTheory/Riemann/PolynomialCode.lean} and the modules of \codepath{artifacts/part-5/native/kernel/}. All variables in the following interfaces are intended as object terms. These are the four remaining derivations for this route.
+\begin{enumerate}
+\item Recover coefficient equations from acceptance. Use \code{residueCyclo} for $m>0$ and $p\ge2$ to read the lower-coefficient word $w=p-1$. From \code{divides}$(p,e,a,m,w)=1$ obtain $e\le m$ and a word $b<p^{m-e}$ satisfying \code{productEquals}$(p,e,a,m-e,b,w)=1$. Instantiate \code{BoolElim.anyAcceptedRow} on the actual quotient search and \code{allAcceptedRow} on its coefficient search; each coefficient must match the literal truncated convolution through $j=m$, including the leading monomial. Conversely a successful bounded witness must set the bit via \code{FactorWitness.someWitness}. Unpacking \code{irred}$(p,e,a)=1$ must exclude all \code{divides}$(p,j,c,e,a)=1$ for $0<j<e$, $c<p^j$.
+\item Connect polynomial operations to these bits. Encode arbitrary coefficient words of width $r$ below $p^r$, permitting leading zeros. Prove reconstruction from the digits, modular coefficientwise addition, and the monic division invariant $U=Qg+E$ with $\deg E<\deg g$. For monic inputs this invariant equates zero remainder with the preceding bounded \code{productEquals} witness. Prove that for canonical $v\ne0$ of width $e$, reduction of $vh$ modulo an accepted irreducible $g$ stays nonzero for any other accepted irreducible $h$. The least-annihilator proof above uses only monic division and inverses of nonzero scalars modulo a prime.
+\item Form the tuple code from the same scan. Iterate $1\le e\le m$ and $0\le a<p^e$ in the packet order. Skip rejected $(e,a)$; append $e$ digits for each label satisfying the degree mask, irreducibility and divisibility. Prove by prefix induction that the cumulative width is the weighted sum of precisely the accepted labels. At the final prefix it equals $D=\mathrm{factorSum}(p,k,m,w)$ by \code{Scan.factorRead}. Each accepted label has a unique position and disjoint digit interval. This identifies inputs below $p^D$ with all canonical tuples without using the desired bound.
+\item Define a single binary object term $S(u,x)$, with all field and polynomial parameters packed in $x$. For $u<p^D$ it outputs the canonical $m$-digit word of the cofactor map $B$ above. Set it to $0$ outside that domain. Prove the literal \code{Permutation.rangeAll} $S\,(p^m)\,x$, whose quantifier ranges over \emph{all} $u$, and the implication $u,v<p^D\ \wedge\ S(u,x)=S(v,x)\Rightarrow u=v$. The object theorem \code{Pigeonhole.pigeonhole} returns explicit terms $i<j\le p^m$ with equal outputs. Under $D>m$ strict growth of $p^e$ gives $p^m<p^D$ and hence contradiction. Decidable order yields $D\le m$.
+\end{enumerate}
+The root theorem \code{finite_root_bound} in \codepath{Algebra/PolynomialFiniteRoots.lean} quantifies over codes for rational roots at a fixed Lean natural degree. The matrix size of \code{cayley_hamilton} in \codepath{Algebra/CayleyHamiltonGeneral.lean} is likewise a Lean natural, and \codepath{Core/LinearAlgebra.lean} uses matrices of signed terms. Substituting the variable packet degree or its modulus into these types does not discharge the four interfaces. In contrast, the $K$ argument of \codepath{Core/Pigeonhole.lean}'s collision theorem is already an object term, so the final cardinality step has the required uniformity.
+\refs{\rsrc{\pinF}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/PolynomialCode.lean}{literal polynomial operations}, \rsrc{\pinF}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/Pigeonhole.lean}{pigeonhole with an object-term bound}, \rsrc{\pinF}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Algebra/PolynomialFiniteRoots.lean}{fixed-degree rational root bound}, \rsrc{\pinF}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Algebra/CayleyHamiltonGeneral.lean}{matrix size parameter}, \rsrc{\pinF}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/LinearAlgebra.lean}{signed matrix terms}}
+
+\subsection{The degree-one specialization}\label{frm:degree-one}
+At degree one every layer of the exponent and the whole prime product have derived values in the object calculus.
+
+\subsubsection{All prime-power exponents at degree one}\label{sec:zeta-degree}
+The literal polynomial at $m=1$ is $X-1$. For all scoped object terms $s,j$, put $p=S(Ss)$ and $k=Sj$. The theorem \code{zetaRootDegree} constructs the derivation
+\[
+ \Gamma\vdash_{\ipra}
+ \mathtt{rootDegree}(1,0,0,1,p,k)=1 .
+\]
+The further theorem \code{zetaRootDegreeAll} also includes the totalized $k=0$ branch, where the code returns the input degree, one. It covers every admissible prime in every prime-power layer and works for composite bases $p\ge2$ as well. Thus the original $\ipra$ factor-count program at the zeta specialization has its intended value uniformly. The analytic estimate for the zeta packet at all cutoffs remains a separate problem.
+
+The monic polynomial $X-1$ has coefficient word $w=p-1$ by the checked \code{residueCyclo}. At degree one the entire scan consists of the row $e=1$, with mask $[k\bmod 1=0]$. The proof first analyzes the exhaustive quotient code. Before testing position $i$, its maximum is at most $i$. At denominator one the final candidate $i=k$ succeeds and yields $k/1=k$. If $a<p$, every positive candidate $i$ at denominator $p$ fails because $p\le ip$. One guarded quantifier-free induction gives $a/p=0$. Applying these identities twice to the literal digit expression yields that the least significant digit of the word $a$ equals $a$ whenever $a<p$.
+
+The only monic quotient in the degree-zero quotient search has word zero and represents 1. The original convolution on the row for $X+a$ has constant coefficient $a\cdot1=a$ and leading coefficient $a\cdot0+1\cdot1=1$. The analogous coefficients of the target are $w$ and $1$. Thus the two original coefficient tests reject a word $a<w$ and accept $a=w$. The irreducibility test accepts every degree-one word. Finally the quantifier-free induction invariant
+\[
+ i\le w\ \longrightarrow\ \text{the original word-scan prefix of length }i
+ \text{ equals }0
+\]
+pays for all $w$ earlier candidates. At the last candidate $w$ the sum increases to one. The outer masks and the residue word reduce by object equalities, giving the stated six-argument formula. The proof uses neither field factorization nor a test for primality. Its auxiliary theorems \code{quotientOne}, \code{quotientBelow} and \code{factorUnit} are in \code{UnitDegree.lean} (\codepath{artifacts/part-3/formal_artifacts/}, Section~\ref{sec:formal-floors}).
+
+The modules \code{PacketEdges} and \code{OneDegree} (\codepath{artifacts/part-5/native/}) check the same family $C_p(1,k)=1$ for $p\ge2$, $k\ge0$ along a second route. For degree one the per-divisor equivalence of Section~\ref{sec:divisorequivalence} demands $[aD_0]=p-1$, where $D_0=1$. For $a<p$ this means $a=p-1$, by uniqueness of small remainders. An induction up to $p-1$ proves the prefix before this last word is zero, and the known successful last word contributes one. For arbitrary $k>0$ the degree scan for $X-1$ consists of a single row. Its mask $[k\bmod 1=0]$ is one. The inner word summand is independent of $k$, as proved by expanding both actual compiled calls in a fresh row and applying prefix congruence. The separate $k=0$ branch returns the degree. At arbitrary $m$ the first layer is derived in Section~\ref{frm:first-layer}; the higher layers still require the polynomial arithmetic of Section~\ref{frm:budget}.
+
+\subsubsection{The entire ordinary-RH prime product}\label{frm:rh-product}
+A query about $m=1$ in the packet has two different literal arguments. The polynomial degree in \code{primeProduct} is one, and the degree offset in \code{excess} and in the closed \code{RiemannIPRA.RH} is zero. The unary primitive-recursive symbol \code{chebyshev} multiplies the base $p$ itself on every successful row. Write its value as $H(x)$. The outer scan visits $0\le p\le x$ with the original prime mask, and for each accepted $p$ the inner scan visits $0\le j<\mathtt{logCode}(x)$ with guard $p^{j+1}\le x$. Each rejected row contributes one. Its ordinary mathematical value is $\prod_{p^k\le x,\ k\ge1}p$, equal to $\operatorname{lcm}(1,\ldots,x)$ with the empty least common multiple set to one. The native comparison uses the original mask and guard on both sides, so it requires no separate primality or floor-logarithm bridge.
+
+\begin{theorem}[Exact ordinary-RH specialization in $\ipra$]\label{frm:thm-rh}
+For every $x$, \code{primeProductDegreeOne} gives the unconditional object equation
+\[
+          \mathtt{primeProduct}(1,0,0,1,x)=H(x).
+\]
+Put $n=t+100$, $b(x)=\mathtt{logCode}(H(x))$, $g=|b(2n)-2b(n)|$ and $A=\mathtt{allowance}(1,0,n)$. The replayed theorem \code{rhEquivalence} proves in the object calculus
+\[
+         \mathtt{RiemannIPRA.RH}\ \longleftrightarrow\
+            \forall t\,\bigl(g^2\mathbin{\dot-}nA^2=0\bigr).
+\]
+\end{theorem}
+\begin{proof}
+For $p\ge2$, replace the exponent at the arbitrary fresh $j$ row by one using \code{allLayers} and evaluate $p^1=p$ by the literal recursion. If $p<2$ the first factor in \code{primeCode} is zero, so each outer branch contributes one. The general product-prefix rule has induction formula equality of the two prefix products. Apply it first to $j$ at the common log-code bound, then to $p$ at the common $x+1$ bound. The compiler's existing expansion of \code{excess} (Section~\ref{frm:object}) identifies the gap, the two squares and the truncated subtraction. Congruence replaces the two old log-products by $b(2n)$ and $b(n)$. At offset zero, $0+1=1$ sets the allowance degree as well. Universal introduction and elimination give both implications of the displayed closed equivalence.
+\end{proof}
+This closes the finite product-comparison step for ordinary RH. Its remaining right-hand estimate is still a universal number-theoretic assertion. For $m>1$, the literal higher layers continue to require separate control. The module is \code{RHProduct} in \codepath{artifacts/part-5/native/}; \code{excessRH} is its audited intermediate step.
+
+\begin{table}[ht]\centering\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.25\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}X@{}}\toprule
+\textbf{Directory} & \textbf{Main declarations} & \textbf{Content; section}\\\midrule
+\codepath{artifacts/part-2/native/} & \code{rootOne}, \code{factorOne}, \code{irredOne}, \code{residueCyclo}, \code{cycloFirst}, \code{firstPowerBound}, \code{factorBound}, \code{primeFactorBound} & First-power scan as a linear-divisor count; budget receiver. Sections~\ref{sec:first-power-native}, \ref{frm:budget}.\\
+\codepath{artifacts/part-3/formal_artifacts/} & \code{logFloorLower}, \code{logFloorUpper}, \code{primeProductFloors}, \code{rawSigned}, \code{packet_from_raw_products}, \code{zetaRootDegreeAll} & Binary floors, raw-product receiver, degree one at every layer. Sections~\ref{sec:formal-floors}, \ref{sec:zeta-degree}.\\
+\codepath{artifacts/part-4/native/} & \code{euclidean}, \code{witness}, \code{digitWitness}, \code{productHorner}, \code{positiveCycloAll}, \code{divisorOfRoot}, \code{linearDivisorEquivalence}, \code{dPower}, \code{cycloFirstRootSum} & Division, digits, convolution test, both directions of the linear factor test, root-indicator sum. Sections~\ref{sec:exact-division}--\ref{sec:literalrootsum}.\\
+\codepath{artifacts/part-5/native/} & \code{intersectionPacket}, \code{packetReduction}, \code{coprimePacket}, \code{allLayers}, \code{interchange}, \code{traceToCount}, \code{primeProductDegreeOne}, \code{rhEquivalence} & Exponent descent, common roots, edge values, trace lift, ordinary-RH product. Sections~\ref{sec:packet-arithmetic}, \ref{frm:rh-product}.\\
+\codepath{artifacts/part-5/filter/} & five \code{GeometricFilter} theorems & Section~\ref{sec:geometric-filter}.\\
+\codepath{artifacts/part-5/field/} & \code{properDivisorRejected}, \code{commonDivisorOne}, \code{fermatInverse}, \code{offOneFromEuclid}, \code{offOneFromBezout}, \code{bezoutUnits} & Section~\ref{sec:prime-field}.\\
+\codepath{artifacts/part-5/integration/} & \code{packetFrobenius}, \code{offOneAtPrime}, \code{canonicalInverseAtPrime}, \code{packetGcdAtPrime}, \code{packetCoprimeAtPrime}; \code{classicalPRA_to_iPRA} & Root-project builds: original-library certificates (Sections~\ref{frm:families}, \ref{sec:prime-field}) and the unmodified Lake-project adapter (Section~\ref{frm:adapter}).\\
+\codepath{artifacts/part-6/arithmetic_art/} & \code{nonzero_power_moment}, \code{zeroth_power_moment}, \code{field_mixed}, \code{root_trace}, \code{count_agrees}, \code{divisor_count}, \code{packet_gcd}, \code{first_layer_closed} & Root-project build: rising-factorial moments, geometric trace and the closed first-layer theorem (Theorem~\ref{frm:thm-first-layer}). Sections~\ref{sec:risingmoments}, \ref{frm:first-layer}.\\
+\codepath{artifacts/part-6/higher_art/} & \code{factorBoundGuarded}; \code{rawComposite} & Root-project build: prime-guarded budget receiver; standard-model values of \code{factorSum} at modulus $8$ (not an object derivation). Section~\ref{sec:higher-interface}.\\
+\codepath{artifacts/part-6/bit_art/} & \code{bufferedEnclosures}, \code{bufferedProducts}, \code{packet_from_buffered_budgets} & Buffered bit-log bounds to the raw products and the closed judgment. Section~\ref{frm:buffered}.\\\bottomrule
+\end{tabularx}
+\caption{Object-derivation modules under \code{artifacts/}. All were built with Lean~4.32.0. The standalone audits report \code{propext} and \code{Quot.sound}; the root-project builds of \code{artifacts/part-5/integration/}, \code{artifacts/part-6/arithmetic_art/} and \code{artifacts/part-6/higher_art/} list \code{Classical.choice}, \code{Quot.sound} and \code{propext}. Every conclusion except that of \code{rawComposite} (a standard-model computation) is a \code{Prf PRAAx} judgment; none is the closed judgment \code{Prf PRAAx [] RiemannIPRA.GRH} without premises.}\label{frm:tab-modules}
 \end{table}

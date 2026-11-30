@@ -10,7 +10,11 @@ window of the one-sided prime estimate (part of S2), and a positive Laplace
 continuation that converts the one-sided estimate and the twist into a lower
 margin on a compact box to the right of $1/2$ (Z3). The route avoids selecting
 the rightmost real pole of a meromorphic function and avoids extracting a
-complex zero from a positive-winding contour.
+complex zero from a positive-winding contour. The one-sided estimate may enter
+the continuation either pointwise or as a signed bound on prefix sums over
+near scales (Section~\ref{sec:averages}); for one fixed box either form is
+needed only on a bounded, computable range of near scales
+(Section~\ref{sec:horizon}).
 
 Throughout, for $q\ge1$ and a Dirichlet character $\chi$ modulo $q$, write
 $F_\chi=L(\cdot,\chi)$ if $\chi$ is nonprincipal and
@@ -122,7 +126,7 @@ Passing from conductor $f$ to modulus $q$ multiplies either bound by at least
 $\prod_{p\mid q}(1-1/p)\ge1/q$. For the principal character the regularized
 value is $\varphi(q)/q$. This finishes the proof of \eqref{ana:individual-margin}.
 
-The program \code{code/analytic/cyclotomic_margin.py} performs the exact
+The program \codepath{code/analytic/cyclotomic_margin.py} performs the exact
 unit-trace or signed-sum calculation for nineteen real characters. It also
 checks their full Gaussian character Fourier tables and Gauss norms in
 cyclotomic quotient rings, and checks the corresponding identities for a
@@ -148,6 +152,132 @@ polynomial in a varying modulus would give too narrow a disk there.
 Theorem~\ref{ana:thm-point-one} and the collar are proved on paper for all
 characters. A coded proof must formalize the bounded Taylor positivity, the
 finite cyclotomic identities and the reduction from conductor to modulus.
+
+\subsubsection{A conductor-free real proof with a smaller constant}\label{sec:positive-point-one}
+The argument above treats a real nonprincipal character by detecting
+nonvanishing, then separating a cyclotomic integer or a unit trace. The
+following alternative gives the required power of the modulus directly. Its
+inputs for a real character are its periodic table, its mean zero, and
+multiplicativity. It works at the modulus itself, without passing to the
+conductor. Its smaller absolute constant enlarges several explicit thresholds, as
+detailed below.
+
+\begin{theorem}[Conductor-free real margin]\label{ana:thm-real-margin}
+For every real nonprincipal Dirichlet character $\chi$ of modulus $q$,
+including imprimitive characters,
+\[
+ L(1,\chi)\ge 2^{-72}q^{-4}.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $S(x)=\sum_{n\le x}\chi(n)$. The mean over a period vanishes
+(multiply the unit residues by one on which $\chi=-1$), so $|S(x)|\le q$.
+Put $z=s-2$, $u=15/8$. For a series $P=\sum p_j z^j$ put
+$\|P\|_u=\sum |p_j|u^j$. This norm is submultiplicative by the
+triangle inequality for convolution. Write $L(z+2)=L(z+2,\chi)$.
+The two Abel formulas are
+\[
+ L(s)=s\int_1^\infty S(x)x^{-s-1}\,dx,\qquad
+ Z(s)=\zeta(s)-\frac1{s-1}
+      =1+s\int_1^\infty(\lfloor x\rfloor-x)x^{-s-1}\,dx .
+\]
+They follow by partial summation at $s>1$; the integrals on the right
+also define their real Taylor series wherever used below.
+Expanding $x^{-z}=\exp(-z\log x)$ under the integral, its absolute
+coefficient sum at $u$ is $x^u$. Hence
+\[
+ \|L(2+z)\|_u\le q(2+u)/(2-u)=31q,\qquad
+ \|Z(2+z)\|_u\le32 .
+\]
+Since $u>1$, the value of the first series at $z=-1$ is $L(1)$.
+Define the series
+\[
+ \Delta(z)=\frac{L(2+z)-L(1)}{z+1},\qquad
+ \Phi(z)=Z(2+z)L(2+z)+\Delta(z).
+\]
+For $j\ge1$ the quotient $(z^j-(-1)^j)/(z+1)$ is a polynomial of
+norm $(u^j-1)/(u-1)$. Thus $\|\Delta\|_u\le31q/(u-1)<36q$ and
+$\|\Phi\|_u<1028q$. This argument uses real power-series majorants.
+It requires no zero test or contour integral.
+
+Define $T_J[P]=\sum_{j=0}^J [z^j]P(z)(-u)^j$, including when $P$ is
+only given as a series near zero.
+Let $n$ be the least integer with $2^{3n}\ge 2^{14}q$ and put
+$K=2^{4n}$, $J=14n$. The Dirichlet coefficients of
+$D(s)=\zeta(s)L(s)$ are $a_l=\sum_{d\mid l}\chi(d)$. Each is
+nonnegative and $a_{k^2}\ge1$: the prime-power factors are
+$1+\chi(p)+\cdots+\chi(p)^e$, with $\chi(p)\in\{-1,0,1\}$.
+Termwise finite differentiation at $2$ therefore gives
+\[
+ T_J[D(2+z)]=
+ \sum_{l\ge1}\frac{a_l}{l^2}
+       \sum_{j=0}^J\frac{(u\log l)^j}{j!}
+ \ \ge\ \sum_{k\le K} k^{-4}\sum_{j=0}^J
+       \frac{(2u\log k)^j}{j!}.
+\]
+For $t\ge0$ the tail of $e^t$ after degree $J$ is at most
+$t e^t/(J+1)$, by multiplying each tail term by its index divided
+by $J+1$. Here $t\le15n\log 2<10.5n$ using $\log 2<7/10$.
+The retained fraction is at least $1/4$. The displayed sum is
+thus at least $\tfrac14\sum_{k\le K} k^{-1/4}\ge 2^{3n}/4$.
+
+As series near $z=0$ one has $D(2+z)=\Phi(z)+L(1)/(1+z)$ by the
+two Abel formulas. Equating the finite Taylor segments gives
+\[
+ L(1)\sum_{j=0}^J u^j
+ \ \ge\ 2^{3n}/4-1028q\ \ge\ 2^{3n}/8 .
+\]
+This finite identity remains valid at the chosen displacement even
+though the pole term's \emph{infinite} series does not converge there.
+Since $\sum_{j=0}^J u^j<2^{14n+1}$,
+$L(1)\ge2^{-11n-4}\ge2^{-12n-4}\ge2^{-72}q^{-4}$, using
+$2^{3n}<2^{17}q$ by minimality.
+\end{proof}
+
+\paragraph{Numerical moduli for the conductor-free proof.}
+For $u'=31/16$, the same estimates give
+$\|L\|_{u'}\le63q$, $\|Z\|_{u'}\le64$ and
+$\|\Phi\|_{u'}<4100q$ (using $63/(u'-1)=67.2$).
+For the last inequality the sum is $4032+67.2<4100$ in units of $q$.
+At radius $u$, the norm of the terms above degree $h$ is therefore at
+most $4100q(30/31)^{h+1}$. The Abel integral for $L$, cut after $X$,
+has discarded norm at radius $u'$ at most $63qX^{-1/16}$;
+that for $Z$ costs at most $63X^{-1/16}$. On a bounded integration
+interval split at its integer points; the step values of $S$ and the
+floor are then exact. In the differentiated Dirichlet sum at $2$ the
+tail in the $j$th derivative after $N$ is again at most
+$9(4\max(1,j))^j N^{-1/4}$, with the justification given above for the
+primitive case: $a_l\le(1*1)(l)$, $\zeta(3/2)^2\le9$ and
+$(\log l)^j\le (4\max(1,j))^j l^{1/4}$. These give finite cutoffs before rounding elementary
+functions. The proof is an ordinary mathematical derivation of Z1 with
+explicit bounds.
+
+\paragraph{Using the smaller margin throughout the translation.}
+If the conductor-free proof replaces the cyclotomic separation, the constants
+change as follows. For a principal character the regularized value is
+$\varphi(q)/q$. For a nonreal character the Euler-product estimate above gives
+$|L(1,\chi)|\ge 1/(2048q^4)$ directly. Thus a single lower bound for every
+regularized factor is $\alpha'_q=2^{-72}q^{-4}=2^{-61}\alpha_q$. With
+$L_q=8(q+1)$ the collar radius $r_q=\alpha_q/(64L_q)$ can be divided by
+$2^{61}$ and the logarithmic-derivative bound $K_q=8L_q/\alpha_q$ multiplied
+by the same factor. Recalculate the auxiliary-prime search integer $k$ of
+Theorem~\ref{ana:thm-twist} with those two new values for $Q$, and then use
+its original formula $2^{16k^3}$. In the level-prime theorem
+(Theorem~\ref{ari:thm-pwin}), retain the fixed real-character period
+$m_0=M^2$ and use $v'_0=(2^{81}m_0^5)^{-1}$ in the defining maximum for $X_*$
+and then in $W_*=16X_*^2$. This rescales the old $v_0$ by exactly $2^{-61}$
+and preserves the coefficient-inversion bound. In the CM scale constant of
+Section~\ref{cm:vacuum} replace $4096d^5$ by $2^{73}d^5$, because
+$|L'(1,\chi_d)|\le2d$. In every later invocation use the modified collar at
+both $Q$ and $Qd$, recomputing thresholds after their inputs are chosen. These
+replacements affect only explicit primitive recursive initial constants;
+$\beta-1/2$ and the exponent savings used at growing scale are unchanged.
+
+\paragraph{Status of the alternative.}
+Theorem~\ref{ana:thm-real-margin} is a paper
+proof; its internalization still requires the finite-sum, integral and
+power-series identities of the coded real calculus.
 
 % ---------------------------------------------------------------------------
 \subsection{The auxiliary twist}\label{ana:twist}
@@ -406,7 +536,7 @@ there are at most $\log_2(Qd)$ of them.
 
 This gives a quantitative selection theorem on paper, including the Fourier,
 mean and supply arguments. It is a primitive recursive search cap in the
-certified input bounds. The program \code{code/analytic/twist_budget.py}
+certified input bounds. The program \codepath{code/analytic/twist_budget.py}
 computes integer exponents $E,M$ satisfying $d\le2^E$ and $|T_0|\ge2^{-M}$
 uniformly over the box. If $g_*=2^{-G}$, $E=16k^3$, $l=\lceil\log_2 Q\rceil$
 and $t=l+\lceil E/2\rceil$, a valid choice is $M=h[2G+t+5+2(l+E)]$. Indeed
@@ -609,6 +739,474 @@ conditional on the one-sided estimate (S2) and on the twist
 coded analytic identity and the quantitative moment estimates have not been
 verified in either formalism. A coded Cauchy calculus, its agreement with the
 prime transform, and the unconditional one-sided input remain prerequisites.
+Section~\ref{sec:averages} replaces the pointwise one-sided input by a signed
+prefix bound, and Section~\ref{sec:horizon} bounds the range of near scales on
+which either input is used for one box.
+
+% ---------------------------------------------------------------------------
+\subsection{A signed average suffices for positive continuation}\label{sec:averages}
+
+The one-sided input of Section~\ref{ana:continuation} is pointwise: the
+selected integer of each dyadic block (Theorem~\ref{thm:selector}) carries an
+upper bound for the remainder, and Corollary~\ref{cor:det} spreads it to all
+large real cutoffs. The determinant has another sufficient target: the sum of
+the signed remainders over a whole prefix. One can choose the hardest prefix
+in each dyadic block by exact arithmetic. The new hypothesis permits
+cancellation across near scales. This changes what a uniform determinant
+producer would have to prove.
+
+Fix the inflated modulus $Q=18480q$ and one of the auxiliary primes $d$ used
+for the current height box. Write $h=\varphi(Q)$,
+$b_a=\Lambda(a)\mathbf 1_{a\equiv1\pmod Q}(1-\chi_d(a))$,
+$P_0(y)=\sum_{a\le y}b_a$, and retain the source's real constant $c$ at this
+pair. Put
+\[
+ R(y)=\sum_{a\le y}b_a(1/a-1/y)-h^{-1}\log y-c,
+ \qquad M(y)=\frac1y\int_1^y R(t)\,dt .
+\]
+Every hypothesis below concerns the same $Q,d,c$ throughout a prefix.
+Distinct near scales in a prefix may have different admissible fields and far
+cutoffs in their individual determinant arguments.
+
+\begin{theorem}[A signed prefix criterion]\label{thm:cesaro}
+Fix $1/2<\beta<1$. Suppose that for some $1/2\le\gamma<\beta$ and constants
+$K,N_0$, at all integers $N\ge N_0$,
+\begin{equation}
+ \sum_{k=1}^N R(k)\ \le K N^{\gamma}. \label{eq:prefix}
+\end{equation}
+Assume the source's transform identity, its point-one collar
+(Section~\ref{ana:point-one}), and the auxiliary-twist lower margin
+(Theorem~\ref{ana:thm-twist}) on an enlarged box containing the target box
+and the real segment from its left edge to $2$. Choose the enlarged left edge
+strictly between $\beta$ and the target's left edge. Then the untwisted
+regularized product has a positive lower margin on the target box. Thus signed
+prefix bounds for each required box, with $\gamma<\beta$ arbitrarily close to
+$1/2$, suffice for the repository's right-half-plane argument.
+\end{theorem}
+
+\begin{proof}
+Off the integers, $R'(t)=(P_0(t)-t/h)/t^2$. Since $0\le b_a\le2\log a$,
+$|R'(t)|\le(2\log(2t)+1)/t$. The finite-sum expression gives
+$|R(t)|\le |c|+\log(2t)+2\log(2t)(1+\log t)$. For $N=\lfloor y\rfloor$,
+compare $\int_1^yR$ with $\sum_{k=1}^{N}R(k)$ on each unit interval using the
+derivative bound; the last partial interval costs at most the displayed bound
+on $|R|$ and its local variation. The error is
+$O((1+|c|)(1+\log(2y))^2)$, by summing $(2\log(2k+2)+1)/k$. Consequently
+$M(y)\le C y^{\beta-1}$ for all $y\ge1$, after increasing $C\ge1$ to handle
+the initial interval.
+
+Use the convention $\widehat f(s)=\int_1^\infty f(y)y^{-s}\,dy$. Initially
+$\Re s>1$. Fubini gives $\widehat M(s)=\widehat R(s)/s$ by integrating
+$y^{-s-1}$ from $t$ to infinity. Absolute convergence follows from the
+logarithmic growth bound. Let $P=\prod_{\chi\bmod Q}F_\chi$ and
+$T_0=\prod_{\chi\bmod Q}F_{\chi\chi_d}$. Define
+\[
+ H(s)=\frac C{s-\beta}-\widehat M(s)
+     =\int_0^\infty \big(C e^{\beta v}-e^v M(e^v)\big)e^{-sv}\,dv .
+\]
+The integrand before $e^{-sv}$ is nonnegative. The source's differentiated
+product identity becomes
+\begin{equation}
+ \frac{P'}P=\frac{T_0'}{T_0}-1-hsc
+       +h s^2(1-s)\left(\frac C{s-\beta}-H(s)\right).\label{eq:ode}
+\end{equation}
+In particular the extra factor from averaging, compared with
+\eqref{ana:ode}, is $s$, with positive sign on the real continuation interval.
+
+Here is a classical proof that the right side of \eqref{eq:ode} extends
+through the required region. Let $b$ be an enlarged left edge with
+$\beta<b<\inf\Re K_0$ for the target compact box $K_0$. If the real abscissa
+of convergence $a$ of the positive transform lies above $b$, then $a\le1$ and
+$H$ must be singular at $a$. Indeed if $H$ were analytic in a disk about $a$,
+a Taylor expansion at $a+u$ with radius greater than $u$ would converge at
+$a-u'$ for small $u'>0$. Its terms there are the nonnegative moments of the
+integrand times $(u+u')^j/j!$. The monotone limit of the integrated Taylor
+polynomials gives convergence at $a-u'$, a contradiction. The source chooses
+$c=G(1)$ for its regularized germ $G$, so its numerator $G(s)/s-c$ vanishes
+at $1$. This cancellation and the point-one collar make $\widehat R/s$ regular
+there, excluding $a=1$. On $(b,1)$ the formula for $H$ from \eqref{eq:ode} is
+meromorphic near $a$, and $T_0$ has no zero there. Its agreement on the right
+follows by the meromorphic identity theorem and the initial overlap. Thus a
+singularity would require a zero of $P$ of order $m\ge1$. It would give a pole
+of $H$ with residue $-m/[h a^2(1-a)]<0$. This would force $H(x)<0$ for $x>a$
+sufficiently close to $a$, contrary to positivity. Hence the transform
+converges for $\Re s>b$.
+
+On the target rectangle the right side of \eqref{eq:ode} is holomorphic. Call
+it $A$. The identity $P'=AP$ extends from the original overlap. Integrating the
+scalar differential equation along a segment, or along finitely many segments
+inside the enlarged box starting at $2$, gives
+$|P(z)|\ge |P(2)|e^{-L\sup|A|}$, where $L$ bounds the path length. The initial
+Euler products give $|P(2)|\ge4^{-h}$. The passage from a product margin to the
+individual character bounds after Theorem~\ref{ana:thm-margin} applies
+unchanged.
+\end{proof}
+
+\paragraph{The two forms of the one-sided input.}
+Both routes fix $Q$, $d$, the centering constant $c$ and $\beta$, and both use
+the same analytic inputs: the transform identity, the point-one collar at
+levels $Q$ and $Qd$, and the twist lower margin on an enlarged box whose left
+edge lies strictly right of $\beta$. The pointwise route of
+Theorem~\ref{ana:thm-margin} needs $R(e^v)\le e^{(\beta-1)v}$ beyond a
+threshold; by Corollary~\ref{cor:det} it suffices that
+$R(x)\le Kx^{-1/2+\eta}+x^{-1}$ at the selected integers $x=x_*(Q,d,j)$ for
+all large $j$, with $0<\eta<\beta-1/2$. The
+signed-average route of Theorem~\ref{thm:cesaro} needs only the prefix bound
+\eqref{eq:prefix} with some $\gamma<\beta$, and its differential equation
+\eqref{eq:ode} carries the coefficient $hs^2(1-s)$ in place of $hs(1-s)$.
+Section~\ref{sec:horizon} shows that, for one box, either input is used only on
+a bounded range of near scales.
+
+\paragraph{Numerical moduli for the weak-system route.}
+The classical abscissa argument has a finite alternative once numerical input
+bounds are available. In the positive Taylor step of Lemma~\ref{ana:lem-step}
+replace the nonnegative density there by $C e^{\beta v}-e^vM(e^v)$. The moment
+estimate and the exponential tail bound involve only its positivity and an
+upper bound on the analytic germ on a disk. At the collar divide the regular
+germ for $\widehat R$ by $s$, permitted on disks separated from zero. On the
+real segment $[b,x_0]\subset(\beta,1)$, $0\le x^2(1-x)\le1$ gives
+\[
+ (\log|P(x)|)'\le \sup|T_0'/T_0|+1+h|c|+hC/(b-\beta)
+\]
+wherever the step has reached and the quotient is defined. The same
+lower-margin integration and disk enlargement as in
+Section~\ref{ana:continuation} now propagate the real chain. In computing disk
+bounds for $H$ from the two products, the additional factor $1/s$ is bounded by
+the reciprocal of the left edge of the disk. On the complex part, the
+coefficient of $H$ is bounded using $h|s|^2|1-s|$. These substitutions preserve
+finite Taylor degrees and a primitive recursive precision budget when the
+original constants and the thresholds in \eqref{eq:prefix} are supplied with
+such moduli. Evaluating $M$ on a finite interval can use its one-dimensional
+integral, split at integers with the derivative estimate above and rational
+mesh refinement. Neither this adaptation nor the quantitative integral
+identities have been checked in the object calculus.
+
+\subsubsection{Choosing one prefix exactly}\label{ana:prefix-choice}
+
+Set $N=2^j$ and $D=\operatorname{lcm}(1,\dots,2N)$. For $1\le k\le2N$ define
+the positive rational
+\[
+ V_k=k^{-D}\!
+ \prod_{\substack{a=p^e\le k\\a\equiv1\pmod Q}}
+ p^{h(1-\chi_d(a))(D/a-D/k)},\qquad Z_L=\prod_{k=1}^{L}V_k .
+\]
+All exponents in the product over prime powers are integers. Then
+\[
+ \frac1L\sum_{k=1}^L R(k)=\frac{\log Z_L}{hDL}-c.
+\]
+For $A,B\in[N,2N]$, the comparison of the means at $A$ and $B$ is exactly the
+comparison of $Z_A^B$ and $Z_B^A$. The least maximizer $L_*$ is a primitive
+recursive function of $Q,d,j$ by cross-multiplication and a bounded scan. It
+requires neither the regularized constant nor a real equality test. A bound
+$\sum_{k\le L_*}R(k)\le K L_*^\gamma$ on every large block implies
+\eqref{eq:prefix} with at most a factor $2^{1-\gamma}$ in $K$ (choose
+$K\ge0$). Indeed the selected mean dominates all the other means, and
+$L_*/L\in[1/2,2]$. There is still a whole prefix of contributions in the test
+at $L_*$. Theorem~\ref{thm:selector} chooses the maximum of a single
+\emph{value} $R(k)$, which is a different task.
+
+For a calculation with smaller integers exchange the finite sums. With
+$H_m=\sum_{i=1}^m1/i$, $H_0=0$,
+\[
+ \sum_{k=1}^L(R(k)+c)
+ =\sum_{a\le L} b_a\left(\frac{L-a+1}{a}-H_L+H_{a-1}\right)
+       -h^{-1}\log(L!).
+\]
+The program \codepath{artifacts/part-2/checks/averaged_selector.py} compares the
+two resulting rational coefficient vectors on the prime logarithms exactly.
+It orders them using certified logarithm intervals or equality of the vectors.
+For an example with $Q=1,d=5$, the maximizing prefixes on the five blocks
+starting at $2,4,8,16,32$ are respectively $2,4,8,16,64$.
+
+\paragraph{How the determinant can enter the sum.}
+For a fixed $Q,d$ suppose a valid comparison at a scale $k$ gives an upper
+bound $r_k$ on $R(k)$; the original comparison has
+$r_k=176h\,k^{-1/2+5\epsilon}+k^{-1}$. One can retain tighter signed upper
+bounds where the determinant has a surplus. For a scale without a comparison
+one can always use the upper bound on $|R(k)|$ in the proof of
+Theorem~\ref{thm:cesaro}. If these certified prices satisfy
+$\sum_{k\le L_*} r_k\le K L_*^\gamma$ for every selected prefix, the theorem
+applies. Within each scale every rank, lift and local gain used to prove
+$R(k)\le r_k$ must still refer to its own common data. There is no condition
+identifying the chains for different $k$. Summation only follows after each
+contribution or an independent aggregate bound is justified. The inequalities
+obtained by taking the crude $|R(k)|$ at all scales fall far short of this
+target.
+
+\subsubsection{What stationarity at the selected maximum implies}\label{sec:stationary}
+
+At an interior dyadic maximum the selector gives
+$hP_0(x_*)=x_*+O(1)$ by \eqref{eq:stationary}. One may ask whether this gives
+quantitative leverage. The following sharp comparison isolates the information
+supplied by positivity and the shape of the prime remainder. Write
+$R_+=\max(R,0)$.
+
+\begin{proposition}[Height of a positive peak]\label{prop:peak}
+For $y_0\in[N,2N]$ with $R(y_0)=a>0$,
+\[
+ \int_{N/2}^{4N} R_+(y)\,dy\ \ge\ \frac{Na}{8}
+       \min\{1/8,\sqrt{ha}/4\}.
+\]
+In particular a positive-part mass bound $O(\sqrt N)$ implies a pointwise bound
+$R(y)\le O_h(N^{-1/3})$ on the block. The exponent $-1/3$ is sharp for positive
+discrete weights, even at interior jump-free maxima satisfying the
+stationarity inequalities \eqref{eq:stationary}.
+\end{proposition}
+
+\begin{proof}
+In the variable $u=1/y$, the summands $b_k(1/k-u)_+$ are convex and the only
+concave term is $h^{-1}\log u$. Its second derivative is at least $-16N^2/h$ on
+$[1/(4N),2/N]$. At $u_0=1/y_0$, a supporting line to $R(1/u)+(8N^2/h)u^2$
+therefore gives $R(1/u)\ge a+s(u-u_0)-(8N^2/h)(u-u_0)^2$ for some $s$. On the
+side with $s(u-u_0)\ge0$ the lower bound is at least $a/2$ up to distance
+$N^{-1}\min\{1/8,\sqrt{ha}/4\}$. This interval lies inside the stated domain,
+and $|dy/du|\ge N^2/4$. Integration gives the inequality. If its left side is
+$O(\sqrt N)$, first $a=o(1)$ uniformly and then $Na^{3/2}=O_h(\sqrt N)$.
+
+For sharpness let $N$ run through sufficiently large powers $2^{6j}$, put
+$W=N^{5/6}$ and $x=3N/2$, and place one bump
+\[
+ R_N(y)=\kappa(W/N)^2\big(1-((y-x)/W)^2\big)_+^3,
+ \qquad \kappa=(1000h)^{-1},
+\]
+on each such dyadic block. Their supports are disjoint. The sum $R^*$ is twice
+continuously differentiable. Set $P^*(y)=y/h+y^2(R^*)'(y)$. For
+$\psi(z)=(1-z^2)_+^3$ one has $|\psi'|\le6$, $|\psi''|\le30$. On a support,
+$|2yR_N'+y^2R_N''|\le144\kappa$, so $1/(2h)\le(P^*)'\le2/h$ everywhere. This
+gives a positive counting measure and at every bump maximum $hP^*(x)=x$. Each
+peak has height $\kappa N^{-1/3}$, and its total area is exactly
+$(32/35)\kappa\sqrt N$ by polynomial integration. Geometric summation bounds
+the mass of all earlier peaks by $O_h(\sqrt N)$.
+
+To get integer atoms, sample $P^*$ on one fixed arithmetic grid
+$1+L\mathbb Z_{\ge0}$, $L$ a multiple of $Q$ with $L\ge2h$, and keep it
+constant up to the next grid point. Beyond the initial point each jump is at
+least $1$. The new cumulative mass differs from $P^*$ by at most $2L/h$. The
+corresponding remainders have derivative difference $O_{Q,h,L}(y^{-2})$, hence
+after choosing the centering constant their difference is $O_{Q,h,L}(1/y)$.
+Integrality of the sampling locations and this last bound preserve the peak
+order and the positive-part estimate. More explicitly, summing a single bump
+over integers differs from its integral by at most its total variation, twice
+its height. The perturbation contributes $O(\log N)$ to a prefix. Each
+representative block has an interior integer maximizer because its endpoints
+have remainder $O(1/N)$ and its integer center is of order $N^{-1/3}$. The
+adjacent differences of $R$ at this maximizer $k$ give
+$k-1<hP_0(k-1)\le hP_0(k)<k+1$ as in \eqref{eq:stationary}. For $h\ge4$ no
+jump of size at least one occurs at $k$. This proves sharpness with the extra
+local information.
+\end{proof}
+
+These constructed weights lie on a single progression and need not be von
+Mangoldt weights of prime powers. Thus the proposition identifies the point at
+which prime arithmetic or automorphic information must enter an improvement
+based on stationarity. Theorem~\ref{thm:cesaro} obtains the right-half-plane
+conclusion from a weaker \emph{signed} prefix bound by using the exact
+Dirichlet transform; a square-root pointwise estimate for $R$ is unnecessary
+for that argument.
+
+% ---------------------------------------------------------------------------
+\subsection{How many near scales does one zero-free box need?}\label{sec:horizon}
+
+The remaining determinant estimate (Section~\ref{ch:status}) bounds a prime
+remainder at a growing sequence of near scales. For an individual target box
+the analytic deduction can be made from a \emph{finite} prefix with a
+computable terminal scale. We describe the order of choices, which matters
+because increasing the allowed constant can increase the required length of
+the prefix. For positive rational $x$, let $\ell(x)$ be the least nonnegative
+integer $k$ with $2^k\ge x$.
+
+\subsubsection{One finite step of positive continuation}\label{ana:finite-step}
+
+For a locally integrable real density $g$ put
+$H_L(s)=\int_0^L g(v)e^{-sv}\,dv$. This is entire for finite $L$. The two
+cutoffs in the following lemma let us use positivity while retaining an
+approximation to a holomorphic germ. The germ need only be supplied on the
+current disk. In contrast to Lemma~\ref{ana:lem-step}, positivity of $g$ is
+used only on a finite interval.
+
+\begin{lemma}[Finite positive step]\label{lem:finite-step}
+Let $w>0$ be rational, $r=w/8$, and suppose $H_*$ is holomorphic on the closed
+radius-$8w$ disk about $x\in\mathbb R$, with supremum at most the integer
+$B\ge1$. Given $k\ge1$ and an integer lower bound $L_{\min}$, there are
+prescribed integers $L'\ge L_{\min}$ and $p$ with this property. If $L\ge L'$,
+$g\ge0$ on $[0,L]$, and
+\[
+ |H_L-H_*|\le 2^{-p}\quad (|s-x|\le2r),
+\]
+then
+\begin{align*}
+ |H_{L'}(s)|&\le4(B+1) &&(\Re s\ge x-2w),\\
+ |H_{L'}-H_*|&\le2^{-k} &&(|s-(x-w)|\le2r).
+\end{align*}
+The latter estimate also holds on the real interval $[x-w,x]$.
+\end{lemma}
+
+\begin{proof}
+Let $M=5(B+1)$ and $T(j)=2j+\ell(M)+5$. Put $t=T^9(k)$, where the superscript
+denotes nine iterations. Take
+\[
+ L'=\max\{L_{\min},1,\lceil(t+\ell(B+1)+3)/r\rceil\},\quad
+ J=\lceil8wL'\rceil+\ell(B+1)+4,\quad
+ p=\max\{t+3,4(J+1)+3\}.
+\]
+Compare the degree-$J$ Taylor polynomial of $\exp(2wv)$ integrated against
+$g e^{-xv}$ on $[0,L']$ with the same polynomial on $[0,L]$. Positivity bounds
+the first by the second. Each term of the second differs from the
+corresponding term of the Taylor expansion of $H_*(x-2w)$ by at most
+$2^{-p}8^j$, by Cauchy on the radius-$2r$ disk and differentiation of the
+finite integral. The total error is below one. The sum of the absolute values
+of the analytic Taylor terms is at most $4B/3$, by Cauchy on the $8w$ disk. The
+discarded exponential terms on $[0,L']$ cost at most
+$(B+1)2^{-J}e^{4wL'}<1$, since $0\le H_{L'}(x)\le H_L(x)\le B+1$. Thus
+$H_{L'}(x-2w)\le4(B+1)$, and positivity bounds $|H_{L'}|$ on the full
+half-plane indicated.
+
+On $|s-x|\le r$ the tail between $L'$ and $L$ is bounded by
+$e^{-rL'}H_L(x-2r)\le(B+1)e^{-rL'}$. Hence $|H_{L'}-H_*|\le2^{-t}$ on that
+disk. On every radius-$4r$ disk along $[x-w,x]$ the difference is bounded by
+$M$. The two-radius Taylor estimate of Lemma~\ref{ana:lem-identity}, also used
+in Section~\ref{sec:reverse}, propagates accuracy $T(j)$ on radius $r$ to
+accuracy $j$ on radius $2r$. Use eight shifts of length $r$ and one final
+enlargement. This gives the stated disk bound and covers the real interval.
+\end{proof}
+
+The program \codepath{artifacts/part-3/checks/positive_step.py} evaluates these
+clocks $L'$, $J$, $p$ and $t$ in exact arithmetic for a grid of small
+parameters, checks the inequalities between them used in the proof, and
+composes them backwards over a few steps.
+
+\subsubsection{Application to the determinant input}\label{ana:horizon-application}
+
+Fix $Q=18480q$ and an admissible auxiliary prime $d$ with the twist-box margin
+of Theorem~\ref{ana:thm-twist} and the point-one estimates of
+Section~\ref{ana:point-one}. Here $P,T_0$ denote the products of regularized
+factors at the untwisted and twisted levels, $h=\varphi(Q)$ and $c$ is the
+source's centering constant. For a chosen $1/2<\beta<b$ to the left of the
+target box put
+\[
+ g(v)=C e^{\beta v}-e^v R(e^v),\qquad C\ge1 ,
+\]
+where $R$ is the source prime remainder (the pointwise route). Alternatively
+replace $R(y)$ by its average $M(y)=y^{-1}\int_1^yR(u)\,du$ throughout (the
+signed-average route of Section~\ref{sec:averages}). Write $D(s)=hs(1-s)$ in the
+first case and $D(s)=hs^2(1-s)$ in the second. In both cases, on the Euler side
+the source transform gives
+\begin{equation}
+ P'=\left[\frac{T_0'}{T_0}-1-hsc+
+                   D(s)\left(\frac C{s-\beta}-H_*(s)\right)\right]P,
+ \qquad H_*(s)=\int_0^\infty g(v)e^{-sv}\,dv .
+ \label{eq:positiveode}
+\end{equation}
+This is \eqref{ana:ode} in the first case and \eqref{eq:ode} in the second.
+Off $s=1$, away from zeros of $P,T_0$ and the other displayed denominators, the
+same equation defines the local analytic germ $H_*$ algebraically from the
+products and their derivatives. At $1$ the source's centering cancels the
+apparent pole. Bounds on a slightly larger point-one collar give a bound on
+this divided difference by Cauchy. These facts about the germ use no bound for
+the prime remainder at distant scales.
+
+\begin{theorem}[Finite prefix for one box]\label{thm:horizon}
+Fix the box, a rational $C\ge1$, and numerical inputs for the two regularized
+products, the twist lower margin on an enlargement, the point-one collar, and
+the Euler transform identity \eqref{eq:positiveode}. Assume bounds for values
+and first derivatives on the indicated boxes from the source Abel formulas.
+There is a primitive recursive integer $V$ in these inputs such that
+$g(v)\ge0$ for $0\le v\le V$ implies a computable positive margin for $|P|$ on
+the target box. In particular the determinant producer for this particular use
+need only pay the remainder on a bounded range of near scales.
+\end{theorem}
+
+\begin{proof}
+We detail the construction to exclude dependence of a stopping bound on an
+unknown minimum of $|P|$. Choose rational $x_s>1>x_0>b$ so that the closed
+segment $[x_0,x_s]$ and a rational neighborhood lie in the point-one collar. On
+overlaps the germs agree by the same product formula and its removable value
+at one. Choose the enlarged twist box to contain $[b,2]$, the target and a
+rational neighborhood of their convex hull, lying strictly right of $\beta$.
+Bounds may be rounded upwards to integers.
+
+Let $p_0>0$ bound $|P(x_0)|$ below from the collar. On the real segment
+$[b,x_0]$, whenever $P\ne0$ and $H_*\ge-1$, \eqref{eq:positiveode} gives
+$(\log|P|)'\le M_0$, where one may take
+\[
+ M_0=\left\lceil\sup|T_0'/T_0|+1+h|c|+h(C/(b-\beta)+1)\right\rceil .
+\]
+Here $0\le D(x)\le h$. Set $p_*=p_0 4^{-M_0-1}$. Partition the real segment from
+$x_s$ to $b$ with a common rational step $w$, with $x_0$ a grid point.
+Subdivide until the following explicit conditions hold. Disks of radius $8w$ on
+the collar portion stay inside its known domain. Disks on $[b,x_0]$ stay in the
+enlarged twist box and a known positive distance from $0,1,\beta$, and
+$8w\sup|P'|<p_*/2$. The initial disk of radius $w/4$ lies in $\Re s>1$. A
+common denominator of the three rational endpoints followed by integer
+subdivision below the minimum of the indicated clearances and derivative ratio
+gives such a mesh by bounded arithmetic.
+
+At any reached centre of the lower segment with $|P(x)|\ge p_*$, its $8w$ disk
+has $|P|\ge p_*/2$. Substitution into the formula for $H_*$ in
+\eqref{eq:positiveode} gives a uniform $B$ for that disk from the
+product/derivative bounds, the twist margin and the distances to the
+denominators. Increase $B$ to cover the collar. Lemma~\ref{lem:finite-step}
+guarantees $H_*\ge-1$ on the next real segment, since $H_{L'}$ there is
+nonnegative and the germ real there. Integrating the displayed differential
+inequality from $x_0$ across the already covered segments gives $|P|\ge p_*$
+at the new centre. This proves the induction invariant. On the collar itself
+$P$ and the germ are controlled from the start. At the last step, from $b+w$ to
+$b$, the lemma bounds the final truncated transform by $4(B+1)$ on
+$\Re s\ge b-w$.
+
+To prescribe the \emph{last} accuracy in the real chain, replace $H_*$ by this
+final $H_{L'}$ on the right of \eqref{eq:positiveode}, and call the bracket
+$A$. Both $A$ and $E=P'-AP$ have uniform upper bounds on a rational
+neighborhood of the convex hull of $b$, $2$ and the target, of width at most
+$w/2$. These bounds follow by substitution of $4(B+1)$, the twist lower bound
+and the given upper bounds. Near $b$, on the disk of radius $w/4$,
+$|E|\le \sup|DP|2^{-k}$. From this disk propagate a small defect to any point
+of the hull using disks of radius $r_1\le w/16$ with $4r_1$ within the known
+neighborhood. The rule $j\mapsto 2j+\ell(\sup|E|+1)+5$ and
+$1+\lceil\operatorname{diam}/r_1\rceil$ steps give a required initial
+precision from any desired final precision. For a path of length $L_0\ge1$
+from $2$, choose the final defect below
+\[
+ 4^{-h}\,4^{-2\lceil L_0\sup|A|\rceil}/(4L_0).
+\]
+Since $|P(2)|\ge4^{-h}$, variation of constants as in
+Section~\ref{sec:reverse} gives
+$|P|\ge (4^{-h}/2)4^{-\lceil L_0\sup|A|\rceil}$. This fixes a sufficient $k$
+for the last real step by arithmetic on known bounds.
+
+Now run the instructions of Lemma~\ref{lem:finite-step} \emph{backwards} over
+the real grid, starting from this $k$ and $L_{\min}=1$. At each step its
+returned $p,L'$ are the required output accuracy and minimum cutoff for the
+preceding step. At the initial Euler-side disk about $x_s$ there is an
+unconditional bound $|g(v)|\le K(1+v)^2e^v$, by the elementary logarithmic
+growth of $R$ (and of its average). For a rational $d_0>0$ with
+$\Re s\ge1+d_0$ there, its tail after $V$ is at most
+\[
+ K e^{-d_0 V/2}\int_0^\infty (1+v)^2 e^{-d_0 v/2}dv.
+\]
+The integral is $2/d_0+8/d_0^2+16/d_0^3$. Choose $V$ above the first required
+cutoff and large enough that this bound is at most $2^{-p}$. The nonnegativity
+now used by every real step is confined to $[0,V]$. All loops have the finite
+mesh lengths specified above, and every clock uses bounded arithmetic or
+primitive recursion. This proves the theorem.
+\end{proof}
+
+For the pointwise route it suffices to control $1\le y\le 4^V$. On the averaged
+route the unit-interval quadrature and initial-interval allowances in the proof
+of Theorem~\ref{thm:cesaro} convert bounds on signed integer prefixes through
+$\lceil4^V\rceil+1$ into the corresponding bound for the averaged remainder on
+$[1,e^V]$, using the same reserve in the exponent as there. In either use the
+constant $C$ and collar data are fixed \emph{before} computing $V$. The theorem
+permits different finite horizons for different boxes.
+
+\paragraph{Status.}
+Theorems~\ref{thm:cesaro} and~\ref{thm:horizon},
+Proposition~\ref{prop:peak} and Lemma~\ref{lem:finite-step} are paper proofs.
+The prefix selector and its fixture are checked by exact arithmetic, and the
+clocks of Lemma~\ref{lem:finite-step} are evaluated exactly. Proving that all
+these finite tests pass, uniformly across inputs, still needs number theory.
+Applying unbounded exhaustive checks separately at externally chosen boxes
+would supply no uniform proof object.
 
 % ---------------------------------------------------------------------------
 \subsection{An effective signed cutoff from finitely many Laplace samples}\label{ana:window}
@@ -664,7 +1262,7 @@ $m_n a^{-2b}/4$, contradicting the last bound. Every threshold displayed is
 primitive recursive on integer codes of the rational data.
 \end{proof}
 
-The program \code{code/analytic/window_bounds.py} evaluates this threshold
+The program \codepath{code/analytic/window_bounds.py} evaluates this threshold
 (together with the rounding threshold below) in exact arithmetic and checks the
 forward-difference identities on which the proof rests.
 

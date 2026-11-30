@@ -9,24 +9,36 @@ any finite multiplicity. The universal arithmetic sentence
  \forall n\;\mathrm{BadDisk}(n)=0
 \]
 says that no code is an accepted certificate. This chapter presents the
-checker, its evaluator, its classical correctness, and a proof that an
-accepted disk yields a coded zero, so that a coded zero-free theorem gives the
-no-disk equation.
+checker and its evaluator with a uniform error bound, the checker compiled as
+a primitive recursive symbol, its classical correctness, two finite extractions
+of a small value from an accepted disk, a proof that an accepted disk yields a
+coded zero (so that a coded zero-free theorem gives the no-disk equation), an
+inverse-polynomial witness, and then the two implications between the disk
+sentence and the literal packet: bounded witness maps in ordinary mathematics in
+both directions, the corresponding rules of the object calculus, and explicit
+primitive recursive witness terms for them. It closes with a primitive recursive
+Cauchy name for a zero, built from an accepted disk by successively nested
+accepted certificates without weak K\"onig's lemma, and with the
+object-language iteration rule that such a construction would use.
 
 The disk sentence is an optional alternative endpoint. It is a different PR
 formula from the literal sentence \eqref{eq:G}; a proof ending in the no-disk
 equation is a classically equivalent but different arithmetic formulation, and
 does not by itself deliver \eqref{eq:G}. Transferring such a proof to
 \eqref{eq:G} would need a connecting implication in a system adequate for the
-descent, which the classical converse does not provide. The route of
+descent, which the classical converse does not provide. Sections~\ref{sec:disk}
+and~\ref{sec:reverse} give bounded witness transformations for both
+implications in ordinary mathematics, and Section~\ref{sec:clocks} gives
+explicit object terms for them; the object-level coverage derivations that
+would complete either implication remain open. The route of
 Section~\ref{ch:target} derives \eqref{eq:G} directly from the reconstructed
 analytic theorem (Section~\ref{ch:endpoint}), and the disk sentence is not
-needed for it (obligation Z4 is unnecessary for that route). If a disk
-endpoint is wanted, the checker must be introduced as a PR symbol and
-compiled, and the negative-translation adapter applies in the same way to its
-closed universal equality. Only the forward bridges are needed; an internal
-equivalence of the two tests would require both directions, including
-detection and completeness.
+needed for it (obligation Z4 is unnecessary for that route). For a disk
+endpoint the checker has been introduced as a PR symbol and compiled
+(Section~\ref{sec:disk-compiled}), and the negative-translation adapter applies
+in the same way to its closed universal equality. Only the forward bridges are
+needed; an internal equivalence of the two tests would require both directions,
+including detection and completeness.
 
 % ---------------------------------------------------------------------------
 \subsection{The certificate and its evaluator}\label{dsk:certificate}
@@ -40,67 +52,144 @@ $F(1)=h/q$. For every other character take $F=L(\cdot,\chi)$. This includes the
 modulus-one zeta case and tests nonprincipal characters even at $1$.
 
 \paragraph{The evaluator.}
-Write $a_n=\chi(n)$, let $\mu=h/q$ in the principal case and $0$ otherwise,
-and let $B(x)=\sum_{n\leq x}a_n-\mu x$. Periodicity gives $|B(x)|\leq 2q$, and a
-validated positive multiple $N$ of $q$ has $B(N)=0$. The character sum over a
-whole period is zero in the nonprincipal case, by multiplying the residues by a
-unit of nontrivial character; since the table records an exponent modulo $h$,
-such a character value has distance at least $2\sin(\pi/h)\ge4/h$ from $1$ when
-it occurs. Partial summation gives
+Write $a_n=\chi(n)$, with zero at nonunits, let $\mu=h/q$ in the principal
+case and $0$ otherwise, and let $B(x)=\sum_{n\leq x}a_n-\mu x$. On each complete
+period $B$ returns to zero, and on the remainder of a period $|B(x)|\leq 2q$,
+including nonintegral $x$; a validated positive multiple $N$ of $q$ has
+$B(N)=0$. The character sum over a whole period is zero in the nonprincipal
+case: multiplication by a unit at which the character value is $u\ne1$ permutes
+the unit entries and multiplies their sum by $u$, and such a unit is found by a
+scan of length $q$. Since the table records an exponent modulo $h$, such a
+value $u$ is a nontrivial $h$th root of unity and has distance
+$|1-u|\ge2\sin(\pi/h)\ge4/h$ from $1$, by concavity of sine on $[0,\pi/2]$, so
+the cancellation also has an explicit apartness bound. The principal case
+follows by counting units.
+
+For $\sigma=\Re s\ge1/2$ put $I(s)=\int_1^\infty B(x)x^{-s-1}\,dx$. Finite
+summation by parts, followed by the tail limit (first at $\sigma>1$), gives
+\[
+ F(s)=sI(s)\quad(\chi\text{ nonprincipal}),\qquad
+ F(s)=\mu s+s(s-1)I(s)\quad(\chi\text{ principal}),
+\]
+and these formulas themselves define the continuation across $1$.
+Equivalently, partial summation at the cutoff $N$ gives
 \[
  L(s,\chi)=\sum_{n\leq N}a_nn^{-s}
    +\frac{\mu N^{1-s}}{s-1}
    +s\int_N^\infty B(x)x^{-s-1}\,dx ,
 \]
 the middle term being absent if $\mu=0$. The evaluator therefore uses the
-nonprincipal finite sum $\sum_{n\le N}\chi(n)n^{-s}$ and, in the principal case,
-the finite expression
+finite approximation
 \[
- (s-1)\sum_{n\le N}\chi(n)n^{-s}+\mu N^{1-s}.
+ U_N(s)=
+ \begin{cases}
+ \displaystyle\sum_{n\le N}a_n n^{-s}, & \chi\text{ nonprincipal},\\[2pt]
+ \displaystyle(s-1)\sum_{n\le N}a_n n^{-s}+\mu N^{1-s},
+                  & \chi\text{ principal}.
+ \end{cases}
 \]
-The discarded terms are respectively $s\int_N^\infty B(x)x^{-s-1}\,dx$ and
-$(s-1)$ times this. With $M\ge\max(1,|s|,|s-1|)$ and $\Re s\ge1/2$, the error is
+Summation by parts on $[1,N]$ cancels the endpoint $B(N)=0$. Thus $F-U_N$ is
+$s\int_N^\infty B(x)x^{-s-1}\,dx$ in the first case and $(s-1)$ times this in
+the second; in particular the formula holds at $s=1$. With
+$M(s)=\max(1,\|s\|_1,\|s-1\|_1)$ the respective bounds are
+$4qM(s)N^{-\sigma}$ and $4qM(s)^2N^{-\sigma}$. The rational decay factor used by
+the test is $1/N$ for $\sigma\ge1$ and $1/\lfloor\sqrt N\rfloor$ for
+$1/2\le\sigma<1$; it majorizes the required power throughout both ranges. In
+particular, with $M\ge\max(1,|s|,|s-1|)$ and $\Re s\ge1/2$, the error is
 $\le 4qM^2/\lfloor\sqrt N\rfloor$ in both cases. The same summation by parts on
 $[N,N']$ bounds the difference of two exact finite expressions by this bound at
 the smaller cutoff. This gives a Cauchy code even before an analytic limit is
-named. On a box, take $M$ to bound the same quantities throughout.
-Differentiating the integral from $1$ on $\Re s\ge1/2$ bounds the first
-derivative by $D=1+8qM+8qM^2$, since the two kernel integrals are $1/\sigma$ and
-$\int_1^\infty(\log x)x^{-\sigma-1}dx=1/\sigma^2$; integration on segments gives
-the corresponding Lipschitz inequality.
+named.
+
+On a box, take $M$ to bound the same quantities throughout: for a circle of
+centre $c$ and radius $r$, let $M$ be the maximum of $M(s)$ at the four corners
+of the circumscribed square; coordinate convexity bounds $M(s)$ on its
+interior. Direct integration of $1$ and $\log x$ against $2qx^{-1-\sigma}$
+gives $|I|\le4q$ and $|I'|\le8q$ (the two kernel integrals from $1$ are
+$1/\sigma$ and $\int_1^\infty(\log x)x^{-\sigma-1}dx=1/\sigma^2$).
+Differentiating the two formulas for $F$ bounds the first derivative on
+$\Re s\ge1/2$ by $D=1+8qM+8qM^2$, and integration on segments gives the
+corresponding Lipschitz inequality. On the unit disk $f(w)=F(c+rw)$ is
+Lipschitz with constant $L=rD$.
+
+\paragraph{Derivatives of every order.}
+There is a common rational cutoff for every derivative order. For $j\ge0$,
+\[
+ \left|\int_N^\infty B(x)(-\log x)^j x^{-s-1}\,dx\right|
+       \le 8q\,4^j j!\,N^{-1/4}.
+\]
+Indeed $e^{y/4}\ge (y/4)^j/j!$ for $y=\log x$, and
+$\int_N^\infty x^{-5/4}\,dx=4N^{-1/4}$. In a rational implementation the fourth
+power of the ceiling of $8q4^jj!/\lambda$ suffices as cutoff for error
+$\lambda$. On each unit subinterval up to this cutoff the one-sided derivative
+in $x$ of the integrand is bounded by $[1+2q(j+\|s+1\|_1)](1+N)^j$; here
+$B'=-\mu$ inside a unit interval, and for $j=0$ the derivative of the
+logarithmic factor vanishes. Compute left-endpoint rectangle sums using the
+right limit at each integer. If the last displayed bound is $V$, mesh spacing
+at most $\lambda/[N(V+1)]$ gives quadrature error at most $\lambda$, since the
+total interval length is at most $N$. Additional point-evaluation error
+$\lambda/N$ adds at most $\lambda$. Logarithms at positive rational arguments
+can be evaluated by subtracting the integer logarithms of numerator and
+denominator. These bounds specify finite real and imaginary Cauchy names for $I$
+and its derivatives. For the first differentiation under the integral one can
+use $|e^z-1-z|\le |z|^2e^{|z|}/2$ with $z=-h\log x$ and $|h|\le1/8$; the extra
+factor $\log^2(x)x^{1/8}$ is integrable against $x^{-3/2}$. Thus the derivative
+is the integral with $j=1$, with an effective difference-quotient error bounded
+by $1024q|h|/27$, from integrating $q|h|(\log x)^2x^{-1-3/8}$.
 
 \paragraph{Error invariants of the literal evaluator.}
-Let the working tolerance be $0<\eta\le1$ and $t=\eta/((3M+1)N)$, with $M$ taken
-using the rational coordinate $1$-norm bound. Each approximation to $\chi(n)$
-and to $n^{-s}$ has absolute error at most $t$. Since both exact factors have
-modulus at most $1$, each product costs $2t+t^2\le3t$. Principal multiplication
-and its correction cost at most $(3M+1)Nt=\eta$ in total. A request for
-absolute error $\xi\le1$ on a rational square is met, for example, by taking
-$2^{-b}\le\xi/2$ and
-\[
- N=q\left\lceil(2+8qM^2/\xi)^2\right\rceil
-\]
-with $M$ for the whole square. Thus two such rational answers approximate the
-same value with difference at most the sum of their tolerances. The
-regularized principal value at $s=1$ is $\varphi(q)/q$, including $q=1$.
+Let the working tolerance be $0<\eta\le1$ and $t=\eta/((3M+1)N)$, with $M=M(s)$
+taken using the rational coordinate $1$-norm bound. Each approximation to
+$\chi(n)$ and to $n^{-s}$ has absolute error at most $t$. Since both exact
+factors have modulus at most $1$, each product costs $2t+t^2\le3t$. In the
+principal case multiplication of the sum by $s-1$ costs a factor at most
+$M(s)$, and the final multiplier $\mu N$ on the power approximation adds at most
+$Nt$; principal multiplication and its correction thus cost at most
+$(3M+1)Nt=\eta$ in total. Hence the rational output $y$ satisfies
+$|y-U_N|\le\eta$, which verifies the literal reported error
+$E=\eta+\text{tail}$ for both kinds of table.
 
-In the logarithm subroutine, $n=2^k r_0$ with $1\le r_0<2$, and the two
-$2\operatorname{atanh}$ series have arguments $\le1/3$. The error of each
-$j$-term truncation is at most $2(1/3)^{2j+1}/(1-1/9)\le 2^{-j}$. The bit-length
-choice makes $(k+1)2^{-j}$ at most the requested tolerance. The terms are
-nonnegative, so the logarithm approximation is nonnegative. The complex
-exponential at $-s\log n$ varies by at most $|s|$ times the input log error,
-since the segment between the two logarithms is nonnegative. For the root of
-unity, the two alternating arctangent tails in Machin's identity cost at most
-$20(1/5)^{2j+1}$, and the phase error is at most twice the error in $\pi$.
-Taylor evaluation of $e^z$ past degree $2U$ has successive term ratio at most
-$1/2$ for $U=\max(1,\lceil\|z\|_1\rceil)$. A bound on the degree-$2U$ term is
+In the logarithm subroutine, $n=2^k r_0$ with $k=\lfloor\log_2n\rfloor$ and
+$1\le r_0<2$, and the two $2\operatorname{atanh}$ series have nonnegative
+arguments $\le1/3$. The error of each $j$-term truncation is at most
+$2(1/3)^{2j+1}/(1-1/9)=(3/4)9^{-j}\le 2^{-j}$. Multiplying the first by $k$, the
+total error is at most $(k+1)2^{-j}$, and the bit-length choice makes this at
+most the requested tolerance. The terms are nonnegative, so the logarithm
+approximation is nonnegative. The complex exponential at $-s\log n$ varies by at
+most $|s|$ times the input log error, since the segment between the two
+logarithms is nonnegative and $|\frac{d}{dv}e^{-sv}|\le|s|$ there for
+$\sigma\ge1/2$. For the root of unity, the two alternating arctangent tails in
+Machin's identity cost at most $20(1/5)^{2j+1}$, and for a phase $k/h$ with
+$0\le k<h$ the angular error is at most twice the error in $\pi$. Taylor
+evaluation of $e^z$ past degree $2U$ has successive term ratio at most $1/2$
+for $U=\max(1,\lceil\|z\|_1\rceil)$. A bound on the degree-$2U$ term is
 $U^{2U}$, so $2U+\operatorname{bitlength}(\lceil8U^{2U}/\eta'\rceil)+2$
-iterations suffice at requested tolerance $\eta'$. Rounding the two coordinates
-down on the chosen dyadic grid costs at most half that tolerance. All loops and
-precision choices are bounded arithmetic. These are mathematical invariants of
-the evaluator; a syntactic PR implementation and its adequacy theorem remain
-distinct artifacts.
+iterations suffice at requested tolerance $\eta'$; the program's cap exceeds the
+first index guaranteeing the requested Taylor error. Rounding the two
+coordinates down on the chosen dyadic grid costs at most half that tolerance in
+$\ell^1$. These facts justify error $t$ in each individual factor returned by
+\code{n_pow_minus_s} and \code{root} in \codepath{code/disk/attachment_evaluator.py}.
+All loops and precision choices are bounded arithmetic.
+
+For prescribed $0<\eta\le1$, a single precision and cutoff that work at every
+queried point of the square are
+\[
+  b=\operatorname{bitlength}(\lceil 2/\eta\rceil),\qquad
+  N=q\lceil 8qM^2/\eta\rceil^2 .
+\]
+Then $2^{-b}\le\eta/2$, $q\mid N$ and
+$\lfloor\sqrt N\rfloor\ge\lceil8qM^2/\eta\rceil$, so the reference evaluator
+returns $E\le\eta$, even for nonreal tables or a disk containing $1$. (The
+slightly larger choice $2^{-b}\le\eta/2$,
+$N=q\lceil(2+8qM^2/\eta)^2\rceil$ also works.) Thus two such rational answers
+approximate the same value with difference at most the sum of their
+tolerances, and the resulting name can be used in place of an unspecified
+real-value oracle. The regularized principal value at $s=1$ is $\varphi(q)/q$,
+including $q=1$. These are mathematical proofs about the programs, that is,
+invariants of the evaluator. The compiler theorem of
+Section~\ref{sec:disk-compiled} establishes the semantics of the primitive
+recursive syntax and does not by itself formalize these analytic error
+estimates.
 
 \paragraph{The certificate and the acceptance test.}
 A certificate supplies the table and $c,A\in\mathbb Q(i)$, $r\in\mathbb Q_{>0}$
@@ -110,18 +199,21 @@ rotated copies of
 \[
  v(t)=\frac{1-t^2+2it}{1+t^2},\qquad 0\leq t\leq1,
 \]
-each split at $t=j/k$. At each left endpoint $w_j$ compute a rational $y_j$ and
-error $E_j$ for $f(w_j)$, adding the dyadic error $2^{-b}$ for rational
-evaluation of the finite sum and correction. The checker accepts exactly when
-every
+each split at $t=j/k$. At each left endpoint $w_j$ ($0\le j<k$ on each quadrant)
+compute a rational $y_j$ and error $E_j$ for $f(w_j)$, adding the dyadic error
+$2^{-b}$ for rational evaluation of the finite sum and correction. With $M$ the
+maximum of $M(s)$ at the four corners of the circumscribed square and
+$D=1+8qM+8qM^2$, the checker accepts exactly when every
 \[
  U_j=\lVert y_j-Aw_j^m\rVert_1+E_j+
         2(rD+m\lVert A\rVert_1)/k
  \quad\hbox{satisfies}\quad U_j<\lVert A\rVert_\infty .
 \]
-Here the two norms act on real and imaginary coordinates. Since
-$|v'(t)|\leq2$, the last summand bounds the variation on a whole panel.
-Acceptance gives a rational $\kappa=\max_jU_j/\lVert A\rVert_\infty<1$ with
+Here the two norms act on real and imaginary coordinates. The two norms, the
+strict comparison and the truncation multiples matter: changing any one of them
+could produce a different Boolean. Since $|v'(t)|\leq2$, the last summand
+bounds the variation on a whole panel. Acceptance gives a rational
+$\kappa=\max_jU_j/\lVert A\rVert_\infty<1$ with
 \begin{equation}
  |f(w)/(Aw^m)-1|\leq\kappa,\qquad\text{so}\qquad
  |f(w)-Aw^m|\le\kappa|A|\qquad(|w|=1).
@@ -140,18 +232,149 @@ logarithm and exponential approximations with prescribed finite caps, and panel
 traversal are primitive recursive. A malformed code evaluates to zero.
 
 \paragraph{Programs.}
-\code{code/disk/attachment_evaluator.py} is the Dirichlet point evaluator with
+\codepath{code/disk/attachment_evaluator.py} is the Dirichlet point evaluator with
 its derivative estimates, kept byte-identical to its external source (the
-digest is in \code{code/disk/README.md}). \code{code/disk/disk_certificate.py}
+digest is in \codepath{code/disk/README.md}). \codepath{code/disk/disk_certificate.py}
 implements the predicate \code{bad_disk(n)}, its encoding and decoding, the
 inverse-witness routines and the degree budget of
-Section~\ref{dsk:inverse}. \code{code/disk/mesh_witness.py} implements the
+Section~\ref{dsk:inverse}. \codepath{code/disk/mesh_witness.py} implements the
 finite planar search of Section~\ref{dsk:planar}. All use exact rational
 arithmetic and are run by \code{verify.py}. They exercise the criterion,
 displaced and multiple model zeros, a model inverse polynomial, a degenerate
 hull and a constant negative control. They are executable reference
 specifications and finite tests; they do not prove a universal arithmetic
-sentence.
+sentence. Pinned copies at a later revision: the
+\rsrc{\pinE}{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/code/disk/attachment_evaluator.py}{rational evaluator}
+and
+\rsrc{\pinE}{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/code/disk/disk_certificate.py}{monomial disk checker}.
+
+% ---------------------------------------------------------------------------
+\subsection{The compiled predicate}\label{sec:disk-compiled}\label{dsk:compiled}
+
+The reference checker consumes a single natural number. To state the disk
+sentence in the target arithmetic, the entire test, including the evaluator and
+malformed inputs, is introduced as a symbol. The construction gives
+\[
+  \code{DiskPort.d_bad_disk.code}:\mathtt{PR}\;1,\qquad
+  \code{DiskPort.noBadDisk}:\mathtt{Fm}\;\mathtt{PTm}\;0 .
+\]
+The second expression is $\forall z\, B(z)=0$ for precisely the first symbol
+$B$; it is the no-disk equation $\forall n\,\mathrm{BadDisk}(n)=0$. Its
+interpretation at every natural agrees, by a checked Lean theorem, with the
+executable evaluation of the supplied scoped program. The bridge to the upstream
+Python implementation is a separate algorithm comparison described below. The
+uniform bound against the analytic function remains a theorem for coded
+analysis to establish. The sources are in \codepath{artifacts/part-4/disk/}; the
+Lean replay log is \codepath{artifacts/part-4/provenance/replay.txt}.
+
+\subsubsection{What the integer code computes}\label{dsk:compiled-code}
+
+A valid input is a certificate as in Section~\ref{dsk:certificate}: a character
+table modulo $q$, centre $c$, radius $r$, Gaussian rational coefficient
+$A\ne0$, order $m\ge1$, panel count $k\ge1$, truncation $N>0$ with $q\mid N$,
+and precision $2^{-b}$, subject to $\Re c-r>1/2$, and the code computes exactly
+the acceptance test displayed there, with $M$ the maximum of
+$M(s)=\max(1,\|s\|_1,\|s-1\|_1)$ at the four corners of the circumscribed
+square.
+
+\paragraph{Natural codes for exact arithmetic.}
+The program uses natural numbers throughout. For an integer it uses the upstream
+zigzag convention $0,-1,1,-2,2,\ldots$ in order of increasing code. A rational
+uses its reduced numerator and its denominator minus one. Pairs of naturals are
+represented by $\langle a,b\rangle=(a+b)(a+b+1)/2+b$. If the code is $t$, the
+diagonal is $\lfloor(\sqrt{8t+1}-1)/2\rfloor$, and subtracting its triangular
+number gives the right component. These internal pair codes do not change the
+external certificate format. Every operation has a value on all naturals. For
+example, a rational reciprocal at zero is totalized to zero, and all divisions
+used by a valid analytic call have their prescribed positive denominators.
+
+The external framing is the sentinel and Elias gamma format of
+Section~\ref{dsk:certificate}. Suppose $r_0$ low bits remain after consuming the
+sentinel and previous words, and let $L(x)$ be the bit length, with $L(0)=0$.
+Then $z=r_0-L(t\bmod 2^{r_0})$ counts the leading zero bits. A next field exists
+exactly when $2z+1\le r_0$. Discarding $2z+1$ bits from the left and reading
+the lower $z+1$ bits of the consumed field recovers its value plus one. A fold
+with a failure state checks that exactly $q+15$ fields use every remaining bit.
+The separate length guard follows because each field occupies at least one bit.
+This also handles a trailing incomplete field, a zero input and the sentinel
+alone.
+
+\paragraph{Agreement with the numerical reference.}
+For the powers of $n$ and the character values, the program uses the same
+finite logarithm, Machin and exponential series as the reference. Normalization
+by the gcd after each operation preserves the exact rational value. At degree
+$j$ of the exponential, the reference's running bound is $u^j/j!$, where
+$u=\max(1,\lceil\|z\|_1\rceil)$. Its first acceptable index is the first
+$j\ge2u$ satisfying
+\[
+       2u^{j+1}/(j+1)!\le \varepsilon/2.
+\]
+The compiled fold retains that first index and forms the exact rational Taylor
+polynomial through it. The reference computes the same polynomial
+incrementally. Both round each coordinate down on precisely the same dyadic
+grid. For a negative coordinate the integer operation is minus the ceiling of
+the absolute numerator times the grid scale divided by the denominator. The cap
+in the reference suffices since the subsequent term ratios are at most $1/2$.
+Thus the default value after an unsuccessful bounded loop is unreachable on a
+valid call. The phase uses $2\pi k/\varphi(q)$ and nonunits are omitted.
+Multiplicative character-table validation is performed on the stored exponent
+residues, including $q=1$.
+
+For a sample at $s$ let $\eta=2^{-b}$ and $t=\eta/((3M(s)+1)N)$. Sum the
+approximations to $\chi(n)n^{-s}$ up to $N$. For a principal character multiply
+by $s-1$ and add the approximation to $(\varphi(q)/q)N^{1-s}$. In both
+implementations the returned error is $\eta$ plus $4qM(s)$ times the decay
+factor in the nonprincipal case and $4qM(s)^2$ times that factor in the
+principal case; the decay factor is $1/N$ for $\Re s\ge1$ and
+$1/\lfloor\sqrt N\rfloor$ otherwise. The circumcircle tests use these literal
+reported errors. These identities give an ordinary proof, by induction over the
+displayed loops, that the compiled arithmetic specification and the reference
+have the same accepted codes.
+\refs{\rsrc{\pinD}{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/code/disk/disk_certificate.py}{Reference disk predicate};
+\rsrc{\pinD}{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/code/disk/attachment_evaluator.py}{reference evaluator}}
+
+\subsubsection{What the compiler theorem certifies}\label{dsk:compiled-theorem}
+
+The scoped language in \codepath{artifacts/part-4/disk/DiskCore.lean} has variables,
+numerals, calls of previously defined symbols, local bindings, a conditional and
+a bounded fold. For each executable operation of arity $k$, a record gives its
+$\mathtt{PR}\;k$ symbol, a natural-number interpretation and a Lean proof of
+their pointwise agreement. In the fold the counter occupies index zero, the
+previous value occupies index one and the outer parameters follow. Compilation
+uses the repository's primitive recursion constructor with exactly that
+convention. Induction on expressions proves
+\[
+ \mathrm{value}(\mathrm{compile}(e),\rho)=\mathrm{interpret}(e,\rho)
+\]
+for all environments and all expressions. The induction covers arbitrary nesting
+and calls to previously certified operations. For the conditional, only the
+selected branch is executed by the optimized interpretation. In the primitive
+recursive syntax both branches have total meanings.
+
+The primitive leaves have verified natural interpretations. For example the gcd
+program is the maximum over $0\le i\le\max(a,b)$ with both remainders zero,
+taking row zero on a failure. For nonzero $(a,b)$ every contributing divisor
+divides the positive gcd, and the gcd contributes its own row. If $a=b=0$, the
+only row contributes zero. The square-root scan has the analogous maximum with
+$i^2\le a$. The two root inequalities for Lean's integer square root certify the
+upper bound and the last successful row. These arguments are checked in
+\codepath{artifacts/part-4/disk/ArithmeticBase.lean}, along with the connection to
+upstream quotient and floor-log semantics. Consequently the implementation may
+execute native gcd, division, logarithm of base two, and integer square root
+without introducing any such symbols as new object axioms.
+
+The bounded source is \codepath{artifacts/part-4/disk/disk_program.py}. Its
+restricted syntax is transcribed into \codepath{artifacts/part-4/disk/DiskProgram.lean}
+by a deterministic generator (\codepath{artifacts/part-4/disk/emit.py}), and the
+replay regenerates the latter and compares its exact bytes. The correctness
+theorem quantifies over the resulting Lean syntax. It does not purport to
+formalize the Python language. Separate exact comparisons
+(\codepath{artifacts/part-4/disk/crosscheck.py},
+\codepath{artifacts/part-4/disk/DiskVectors.lean}) use the pinned original rational
+evaluator, including nonreal characters, the principal correction, invalid
+tables and a genuine zeta sample for which one panel passes and another fails.
+The exhaustive framing check covers the positive inputs through $4095$. Testing a
+successful panel does not assert an accepted Dirichlet zero certificate.
 
 % ---------------------------------------------------------------------------
 \subsection{Classical correctness}\label{dsk:correctness}
@@ -171,7 +394,9 @@ $\lVert A\rVert_\infty\geq |A|/\sqrt2$, increasing $k,N,b$ makes every strict
 test pass. This proves the equivalence in the standard model: a code is
 accepted for some disk if and only if the corresponding $F$ has a zero with
 real part $>1/2$. Both directions are classical; only the forward direction
-below is needed for an endpoint.
+below is needed for an endpoint. An effective form of the second direction,
+with all bounds fixed before any zero or multiplicity is known, is
+Theorem~\ref{thm:disk}.
 
 % ---------------------------------------------------------------------------
 \subsection{A finite planar lemma}\label{dsk:planar}
@@ -237,6 +462,156 @@ compact margin of Theorem~\ref{ana:thm-margin} supplies, after enlarging its
 rectangle (with left edge above $1/2$) to contain the square.
 
 % ---------------------------------------------------------------------------
+\subsection{A sign index with a linear bound on evaluations}\label{sec:signed-disk}\label{dsk:descent}
+
+The compiled test of Section~\ref{sec:disk-compiled} is a finite calculation,
+and the use of an accepting bit in a proof requires a theorem about that
+calculation. With the uniform sample modulus of Section~\ref{dsk:certificate},
+the following finite extraction uses only the signs of the two rational output
+coordinates of the actual evaluator. Its search bound, unlike that of
+Theorem~\ref{dsk:thm-mesh}, does not depend on the slack in the acceptance
+inequalities. It gives the side of the disk bridge needed to turn a uniform
+lower bound into rejection. The other side, starting at a failure of an integer
+packet, requires a different witness transformation
+(Section~\ref{sec:disk}).
+
+Suppose the original monomial test accepts at $(c,r,A,m,k)$, and let $L=rD$ as
+in Section~\ref{dsk:certificate}. Take any rational $0<\varepsilon\le1$ and put
+\[
+  \eta=\varepsilon/16,\qquad
+  T=2^{\lceil\log_2\max(1,32L/\varepsilon)\rceil}.
+\]
+At every new point use the uniform precision and cutoff of
+Section~\ref{dsk:certificate} for this $\eta$. For an integer implementation $T$
+is the least power of two at least $\max(1,\lceil32L/\varepsilon\rceil)$.
+
+\begin{theorem}[One dyadic branch suffices]
+\label{thm:onediskbranch}
+From an accepted code one can extract a Gaussian rational $s$ in
+$|s-c|\le r$ satisfying $|F(s)|\le\varepsilon$. After checking
+acceptance, the extraction uses at most $12T+1$ fresh evaluations.
+The mesh parameter $T$ is independent of the slack in the acceptance
+inequalities. Its dependence on the size of the data is through
+$L=rD$ and $\varepsilon$.
+\end{theorem}
+
+\begin{proof}
+Use four rational maps from $[0,1]^2$ into the unit disk,
+\[
+  \Phi_j(u,t)=u i^j (1-t^2+2it)/(1+t^2),\qquad 0\le j<4 .
+\]
+The radial and angular variable speeds are at most $1$ and $2$.
+Sample $f$ at images of dyadic vertices as they are needed.
+Set $b(y)={\bf1}_{\Im y>0}$, $a(y)={\bf1}_{\Re y>0}$ and
+assign an oriented edge the integer
+\[
+       J(y,z)=a(y)a(z)\,[b(z)-b(y)] .
+\]
+It is antisymmetric, including on edges containing or ending at zero.
+
+First sample the $4T$ outer boundary vertices. If any label $y$ has
+$\|y\|_\infty\le\varepsilon/2$, the corresponding true value has
+norm at most $\sqrt2\varepsilon/2+\eta<\varepsilon$.
+Otherwise each consecutive label pair differs in each coordinate by
+at most $2L/T+2\eta<\varepsilon/4$. If the imaginary sign changes,
+both imaginary coordinates have magnitude less than $\varepsilon/4$.
+The real coordinates then have magnitude greater than
+$\varepsilon/2$ and have the same sign. Consequently $J$ equals the
+signed crossing of the positive real ray for the straight edge,
+with the half-open convention at vertices. All edges avoid the origin.
+The half-open rule also covers strings of horizontal edges: an
+upward exit from zero height is counted, a downward arrival at zero
+height is counted with opposite sign, and the horizontal edges
+themselves contribute zero. Equivalently translate all labels a
+sufficiently small distance down before applying the ordinary crossing
+rule. The finite nonzero heights and the positive distance to the
+origin ensure agreement.
+
+The polygon of fresh boundary labels has the winding of the original
+$f$ on the circle. Indeed each point of a true arc and the matching
+point of the interpolated edge are both in the open ball about the
+starting label of radius $\varepsilon/4$. The ball misses zero.
+The original checked samples bound $|f(w)-Aw^m|<|A|$ on every arc:
+the literal variation allowance is $2(L+m\|A\|_1)/k$. Hence
+straight interpolation to $Aw^m$ avoids zero everywhere, and
+the winding equals $m$. The finite planar lemma
+(Section~\ref{dsk:planar}) gives the elementary argument computation of this
+last winding. This is the only place the circle winding enters the descent.
+
+Sum $J$ counterclockwise around the four parameter squares along
+unit mesh edges, with the radial parameter horizontal. Internal radial
+sides cancel, and the four collapsed $u=0$ sides have index zero.
+Their sum is the outer index $m$, so at least one square has nonzero
+index. Split it into four equal dyadic squares, computing each new
+side on the same fine vertex mesh. Their four indices sum to the
+parent index exactly. Continue with the first nonzero child. This
+step uses no analytic interpretation of indices on interior edges.
+In particular an interior sample or an entire cut may hit zero.
+
+At side $1/T$ the four labels cannot all have the same real sign bit:
+if positive, $J$ telescopes around the square, and otherwise $J$ is
+identically zero. Constant imaginary sign likewise forces zero
+index. Both coordinate ranges thus contain zero in their closed
+intervals. Every pair of these four labels differs by at most
+$3L/T+2\eta$ in each coordinate. At any of the four corners
+\[
+       |f|\le 2(3L/T+2\eta)+\eta\le\varepsilon/2 .
+\]
+Return the original point $s=c+r\Phi_j(u,t)$ for that corner.
+The four outer arcs and shared spokes cost at most $8T+1$
+distinct evaluations. The two dividing lines inside the chosen square
+of mesh side $v$ cost at most $2v$ new evaluations beyond its
+already sampled boundary. Summing over $v=T,T/2,\ldots,2$ costs
+less than $4T$. Cache shared points by their exact rational coordinates.
+\end{proof}
+
+\paragraph{Formal scope.}
+\codepath{artifacts/part-5/finite/SignDescent.lean} proves antisymmetry, rectangle
+cancellation, correctness and bounds for the recursive selection, the unit-cell
+formula, and the two varying signs at a nonzero unit cell for \emph{arbitrary}
+Boolean labels. In particular its proof does not assume a successful
+simulation. It was compiled with Lean 4.32.0 using the standard library. The
+audits for \code{splitBox}, \code{descendCorrect} and \code{unitSquare} list
+\code{propext} and \code{Quot.sound}. The finite truth-table theorem
+\code{hasBothSigns} lists no axioms. These are Lean-level theorems. The module
+contains no \code{Prf PRAAx} elimination of the analytic premises. A separate
+native module \codepath{artifacts/part-5/finite/ObjectCut.lean} represents a signed
+sum by a pair of natural totals. If a cut has totals $(e_+,e_-)$ and the two
+external paths have totals $(x_+,x_-)$ and $(y_+,y_-)$, the object theorem
+\code{cutGlue} derives equality of $x_++y_+$ and $x_-+y_-$ from
+$x_++e_+=x_-+e_-$ and $y_++e_-=y_-+e_+$ by additive cancellation.
+\code{cutSelect} turns external inequality into an object disjunction of the
+two child inequalities. \code{cellVariation} derives failure of constant sign in
+each coordinate from a nonzero four-edge index. Here the two edge totals are
+$a_i a_{i+1} b_{i+1}$ and $a_i a_{i+1} b_i$. All three are uniform derivations
+in \code{Prf PRAAx}. In the standalone kernel their host audits list
+\code{propext} and \code{Quot.sound}; these audits are recorded in
+\codepath{artifacts/part-5/finite/replay.txt}, produced by
+\codepath{artifacts/part-5/finite/replay.py}. The same three proof bodies also
+compile after replacing the standalone import by the original root project's
+\code{IPRADerivations.Core.Order}. That run lists \code{Classical.choice} in
+addition, as do the original project's elementary arithmetic lemmas used in
+those bodies. In both runs the object axiom family in their types is
+\code{PRAAx}. Iterating the selection on the encoded evaluator grid is still
+proved only at the Lean and mathematical levels. The grid can be coded as a
+bounded table, or its bits recomputed by the fixed PR evaluator. Every prefix
+sum on a side has absolute value at most $T$, and the depth is $\log_2 T$. In a
+target arithmetic implementation one may store positive and negative counts
+separately, comparing them by natural equality.
+
+\paragraph{Reference implementation.}
+The companion \codepath{artifacts/part-5/finite/disk_descent.py} implements the same
+finite selection using local perimeter sums and shares rational samples. The
+wrapper calls the original \code{bad_disk}, then the original evaluator at the
+authenticated modulus, table, centre and scale. Its output is in the original
+$s$-coordinate. Tests include multiple zeros, a nonreal displacement, a reversed
+orientation, and a zero on an internal cut. For a lower bound $|F|\ge\lambda>0$
+on this disk, choosing $\varepsilon=\min(1,\lambda/2)$ makes acceptance
+impossible. The prime-estimate and continuation argument must still supply such
+a bound in the required theory for each accepted-code candidate. This extraction
+does not resolve existence of the automorphic input to that argument.
+
+% ---------------------------------------------------------------------------
 \subsection{From an accepted disk to a coded zero}\label{dsk:tree}
 
 \begin{theorem}[Accepted disk yields a coded zero]\label{dsk:thm-zero}
@@ -281,7 +656,10 @@ exactly what the theta reconstruction must provide. The same small-value tree,
 applied to dyadic squares covering a rectangle, gives the positive lower bound
 for a coded nonvanishing function on a compact set that is used in
 Section~\ref{ch:endpoint}; no primitive recursive bound for that compactness
-search is asserted.
+search is asserted. For the zero itself, Section~\ref{sec:disks} replaces the
+path selection by a primitive recursive sequence of nested accepted
+certificates, using the numerical slack of the checker; that construction is
+conditional on the same analytic correctness estimates.
 
 % ---------------------------------------------------------------------------
 \subsection{An inverse-polynomial witness}\label{dsk:inverse}
@@ -317,7 +695,7 @@ only rational pairs, finite sums and bounded induction.
 A rational residual test uses the same panels. If $S=\sum_j\lVert P_j\rVert_1$,
 $T=\sum_j j\lVert P_j\rVert_1$, and $|F|\leq U$, add $SE_j+2(rDS+UT)/k$ to the
 sampled residual norm. The routines \code{inverse_residual_bound} and
-\code{rational_quadrature} in \code{code/disk/disk_certificate.py} implement this
+\code{rational_quadrature} in \codepath{code/disk/disk_certificate.py} implement this
 test and the quadrature; the tests exhaust degrees $0$ through $5$ and verify
 the individual moment factors through order $64$.
 
@@ -364,12 +742,764 @@ zero-free theorem. The inverse-witness bound assumes the zero-free conclusion
 of the analytic proof; using it as an input to derive that conclusion would be
 circular. Its role is only the final conversion to the arithmetic target.
 
-\paragraph{Status.}
+% ---------------------------------------------------------------------------
+\subsection{A bounded disk witness from a small value}\label{sec:disk}\label{dsk:forward}
+
+This and the next two subsections treat the two implications between the disk
+sentence and the literal packet. Here the direction is from a failure of the
+packet to an accepted disk. Write $F=F_\chi=(s-1)^{\delta_\chi}L(s,\chi)$ with
+its removable value at $1$, where $\delta_\chi=1$ for the principal character
+and $0$ otherwise. The predicate accepts when this regularized factor on a
+rational circle is dominated by one nonconstant monomial. The completeness proof
+of Section~\ref{dsk:correctness} starts at a known zero and chooses its first
+nonzero Taylor coefficient. The following gives bounds before any zero or
+multiplicity is known.
+
+\begin{theorem}[Effective alternative on a box]\label{thm:disk}
+Fix a character modulo $q$, an integer $H\ge1$ and a rational $0<\tau\le 1/2$. On
+\[
+ K=[1/2+\tau,2]+i[-H,H]
+\]
+there is an explicitly bounded finite search with the following property.
+Either it produces an accepted certificate for \code{bad_disk}, or
+$|F|\ge 2^{-v-7}$ on $K$. The integer $v$ below uses only $q,H,\tau$. The order
+of the monomial is at most $J=8\lceil\log_2(64(M+1))\rceil$, where
+$M=16(q+1)(H+8)^2$. The search also works at multiple or arbitrarily close
+zeros.
+\end{theorem}
+
+For positive rational $x$, let $\ell(x)$ be the least nonnegative integer $k$
+with $2^k\ge x$. Put $S=H+8$, $r=1/16$ and
+\begin{align*}
+ e&=4+\ell(J+1)+6J, &\eta&=2^{-e},\\
+ u&=\max\{2,\ell(2r/\tau),e+\ell(M)+6\},&
+ b&=6+\ell(J+1),\\
+ v&=e+J(u+2Jb),& \lambda&=2^{-v}.
+\end{align*}
+Natural logarithms are used elsewhere. In this subsection $b$ is a scale
+spacing, not the dyadic precision of the certificate.
+
+\subsubsection{An order bound from the Euler line}\label{dsk:order}
+Fix a rational $c\in K$, put $a=2+i\Im c$, $R=7/4$, and write
+$F(c+rw)=\sum_{j\ge0}a_jw^j$. The disk $|z-a|\le R$ lies in $\Re z\ge1/4$. The
+periodic Abel formula of Section~\ref{dsk:certificate} bounds $|F|$ by $M$
+there. Indeed, the remainder of the period sums after removing their mean $\mu$
+has absolute value at most $2q$. Its integral against $t^{-s-1}$ has absolute
+value at most $8q$. The nonprincipal formula multiplies this by $s$, and the
+principal formula adds $\mu s$ to $s(s-1)$ times this integral. The Euler line
+gives $|F(a)|\ge1/\zeta(2)>1/2$, since the pole-removing factor, when present,
+has modulus at least one. The disk $|z-c|\le4r$ is contained in the large disk,
+so $|a_j|\le M4^{-j}$.
+
+We claim $|a_j|>\eta$ for some $0\le j\le J$. Suppose all these coefficients
+have modulus at most $\eta$. Their polynomial $P_J((z-c)/r)$ has supremum at
+most $(J+1)64^J\eta\le1/16$ on the large disk, since $(R+|c-a|)/r\le52$. The
+difference $U=F-P_J$ vanishes to order at least $J+1$ at $c$. Set
+$d=(c-a)/R$, $|d|\le6/7$. Under the disk change of coordinate
+\[
+ z=a+R\frac{d+w}{1+\bar d w},
+\]
+the difference vanishes to order $J+1$ at $w=0$, and $a$ corresponds to $w=-d$.
+Cauchy's coefficient bound therefore gives
+\[
+ |U(a)|\le7(M+1)(6/7)^{J+1}\le7/64.
+\]
+Here $(6/7)^8<1/2$. Adding $1/16$ contradicts the Euler-line bound. This proves
+the claim by finite Taylor estimates with a geometric tail. The same reasoning
+at rational centres suffices throughout.
+
+\subsubsection{Forcing a nonconstant dominant term}\label{dsk:dominant}
+Suppose $|F(c)|\le\lambda/32$. Then some $a_j$ with $1\le j\le J$ has modulus
+$>\eta$. At scales $s_i=2^{-u-bi}$, $0\le i\le2J$, maximize $|a_j|s_i^j$ over
+$1\le j\le J$. The maximizing indices at the even scales are nonincreasing, with
+any consistent tie choice. Indeed, decreasing the radius only favors lower
+degrees in a two-term comparison. Among the $J+1$ even scales, two consecutive
+ones have the same maximizer $m$. At the odd scale $s$ between them every
+competing nonconstant term is at most $2^{-b}$ times the winning term: use the
+larger endpoint for degrees $>m$ and the smaller endpoint for degrees $<m$. The
+winning magnitude $V=|a_m|s^m$ exceeds $\eta s^J\ge\lambda$. On the unit circle
+the sum of the other terms has modulus bounded as follows:
+\[
+ \underbrace{|a_0|}_{\le V/32}+
+ \underbrace{\sum_{1\le j\le J,\ j\ne m}|a_j|s^j}_{\le V/64}+
+ \underbrace{\sum_{j>J}|a_j|s^j}_{\le2Ms^{J+1}\le V/32}
+ \ \le\ 5V/64 .
+\]
+The radius $rs$ is at most $\tau/2$. Every resulting circle is eligible for the
+actual half-plane test. This argument allows the dominant degree to vary with
+the centre and the radius. Strict margins make the finite search below
+independent of equality tests on real Taylor coefficients.
+
+\subsubsection{Producing fields accepted by the actual predicate}\label{dsk:fields}
+Choose a Gaussian dyadic $A$ of denominator $2^{v+8}$ within $\lambda/128$ of
+$a_ms^m$; both coordinates lie in $[-M-1,M+1]$. Bound the literal square
+derivative estimate by $D=1+8qS+8qS^2$. For the panel count, cutoff and
+precision choose
+\[
+ k=1+\left\lceil64\big(rD+2J(M+1)\big)/\lambda\right\rceil,\quad
+ N=q\big(1+\lceil1024qS^2/\lambda\rceil\big)^2,\quad b_{\rm eval}=v+8.
+\]
+The evaluator's total Euclidean error $E$ is at most $\lambda/128$ by its
+periodic tail bound. The panel variation $2(rsD+m\|A\|_1)/k$ is at most
+$\lambda/32$. At each of the $4k$ rational samples the code compares
+$\|y-Aw^m\|_1+E+\mathrm{variation}$ to $\|A\|_\infty$. The first quantity is at
+most
+\[
+ 2(5V/64+2\lambda/128)+\lambda/128+\lambda/32
+ < V/4,
+\]
+and the second is at least $(V-\lambda/128)/2>V/4$. Thus every strict test
+passes. For implementation enumerate the odd scales, all $1\le m\le J$ and the
+indicated dyadic coefficient box. No Taylor coefficient oracle is required.
+
+Partition each side of $K$ into equal rational panels of width at most
+$\lambda/[1024(D+1)]$. Every point is within $2\lambda/[1024(D+1)]$ of a grid
+centre. If all bounded candidate tests at all grid points reject, the preceding
+argument gives $|F(c)|>\lambda/32$ at every such centre; the Lipschitz estimate
+gives $|F|\ge\lambda/128$ on $K$. All loop limits, table entries and rational
+encodings are bounded by primitive recursive operations. Alternatively evaluate
+the grid centres first, and apply the costly disk search only where a lower
+margin is inconclusive. This proves Theorem~\ref{thm:disk}.
+
+\begin{corollary}[From a failed arithmetic input to a disk]\label{cor:forward}
+In ordinary mathematics there is a primitive recursive function $W(m,n)$ such
+that a failure of the literal packet at $(m,n)$, $m\ge1$, $n\ge100$, entails
+$\operatorname{BadDisk}(W(m,n))=1$. The character modulus of the returned disk
+divides $m$.
+\end{corollary}
+\begin{proof}
+For $m>n$ the unconditional size estimate of Lemma~\ref{tgt:trivial-bound}
+applies. Otherwise enumerate $q\mid m$, the finite character tables modulo $q$,
+and $y=n,2n$. Write $L=1+\lfloor\log_2(2n)\rfloor$, $h=\lceil\sqrt y\rceil$,
+$Y=y+h$ and use
+\[
+ \tau=1/(16L),\qquad H=h+18+10^6(q+20)^2(Y+1)^3.
+\]
+These are precisely the left edge offset and full height required by the
+one-sided contour theorem, Theorem~\ref{end:thm-oneside}. Use the finite list
+above and return the first accepted code, with zero as default. If no search
+succeeds, every requested factor has a lower margin on its closed box, including
+$2\le\Re s\le4$ by the Euler product. Theorem~\ref{end:thm-oneside} gives error
+at most $6500\sqrt y L^2$ per character. Character orthogonality, cancellation
+of the linear terms and binary flooring give $|D_g|\le45501m\sqrt n L^2$ for
+$g(p,j)=\gcd(m,p^j-1)$ (Corollary~\ref{end:cor-G}). The first-layer and
+higher-power comparison of Section~\ref{sec:packet-envelopes}
+(Corollary~\ref{cor:packet-signed}) gives both literal signed bounds
+$|D_c|\le\lfloor\sqrt n\rfloor 4000(m+1)^4L^2$. Its semantic finite-field lemmas
+suffice for this paper implication; the sequent about their compiled
+implementations is addressed separately (Section~\ref{ch:formal}). The
+contradiction proves the claim.
+\end{proof}
+
+The new ingredient is the primitive recursive witness bound without a supplied
+lower margin, a supplied zero or a separation between its neighbours. The
+contour implication and the numerical constant $6500$ are inherited from
+Section~\ref{ch:endpoint}. The file \codepath{artifacts/part-3/checks/disk_bounds.py}
+evaluates all precision exponents with integer arithmetic and checks the
+scale-selection argument on polynomial examples, including a change of dominant
+degree and an arbitrarily close pair of roots. It implements both witness maps
+of this and the next subsection, using the semantic finite-field reading of the
+integer bit; byte-pinned copies of the repository disk predicate and evaluator
+it calls are in \codepath{artifacts/part-3/checks/upstream/}.
+
+% ---------------------------------------------------------------------------
+\subsection{An accepted disk forces a failure at its own modulus}\label{sec:reverse}\label{dsk:reverse}
+
+The semantic converse of Proposition~\ref{tgt:converse} assumes the integer
+inequalities at every cutoff and analytically continues a Mellin transform. For
+a given disk a finite prefix can be specified in advance. This gives a second
+witness transformation with the opposite direction.
+
+\begin{theorem}[Finite arithmetic obstruction]\label{thm:reverse}
+For a valid disk at modulus $q$ one can compute a primitive recursive integer
+$Y$ from $q$, its centre and radius, such that acceptance implies failure of the
+literal inequality for $m=q$ at some integer $100\le n\le Y$. Given the disk
+code, bounded scan returns a failing $n$ whenever the disk accepts. No counts of
+zeros or multiplicities occur in the scan.
+\end{theorem}
+
+The constants below are generous, to make the uniformity of the cutoff
+transparent. The operators on rational numbers, including ceilings of binary
+logarithms, use integer arithmetic; $\ell$ is as in Section~\ref{sec:disk}.
+Exponentials used for estimates are majorized by integer powers of $4$.
+
+\subsubsection{A collar across the dyadic resonances}\label{dsk:collar}
+Let the disk have centre $c$ and radius $r$ and set
+\[
+ a=\min(3/4,\Re c-r),\quad H=2+\lceil|\Im c|+r\rceil,\quad
+ S=2H+20,\quad U=64(q+1)S^3.
+\]
+Thus $a>1/2$. On the bounded neighbourhoods used around $[a,2]+i[-H,H]$,
+including the separate evaluations at ordinate $2t$ when $|t|\le H$, the
+factors $F_\psi$ of levels $j\mid q$ and their derivatives are bounded by $U$.
+For instance the periodic Abel formula gives $|F|\le S+4qS^2$ and
+$|F'|\le 1+8qS+8qS^2$ when $\Re s\ge1/2$ and the relevant coordinate norms are
+at most $S$. Put $\alpha=2^{-72}q^{-4}$, a common lower bound at $1$ by
+Theorem~\ref{ana:thm-point-one} and Section~\ref{sec:positive-point-one}. Write
+\[
+ t_0=\alpha/(4U),\quad c_0=t_0^2/(8U),\quad x=(c_0/(4U))^4,
+ \quad \kappa=\min(\alpha/2,Ux),\quad \delta=\min(1/8,\kappa/(4U)).
+\]
+Then every such factor has modulus at least $\kappa/2$ on
+$|\Re s-1|\le\delta$, $|\Im s|\le H$. To see this, first consider the line
+$1+it$. For $|t|\le t_0$ integrate the derivative from $1$. For
+$t_0\le|t|\le H$ the Euler products at $\sigma=1+x$ give
+\[
+ 1\le\zeta(\sigma)^3|L(\sigma+it,\psi)|^4|L(\sigma+2it,\psi^2)|.
+\]
+In each unramified Euler term use $3+4\cos\theta+\cos 2\theta\ge0$; the missing
+Euler factors at bad primes leave a positive zeta contribution. The last factor
+is at most $U/t_0$ even if principal, and $\zeta(1+x)\le2/x$. Restoring the
+principal factor at $\sigma+it$ costs at most a factor $t_0^{-1}$ in a lower
+bound. Thus $|F_\psi(1+x+it)|\ge c_0 x^{3/4}=4Ux$. Moving to $1+it$ costs at
+most $Ux$. A subsequent horizontal movement of $\delta$ costs at most
+$\kappa/4$. Also for $\Re s\ge1+\delta$ the reciprocal Euler series gives
+$|F_\psi(s)|\ge\delta^2/2$. This treats every zero of $2^s-2$ on the line
+$\Re s=1$, including the nonreal resonances.
+
+\subsubsection{Truncating the Mellin transform}\label{dsk:mellin}
+Define (the function $B$ here is unrelated to the remainder of
+Section~\ref{dsk:certificate})
+\[
+ \Theta(t)=\sum_{p^k\le t}\gcd(q,p^k-1)\log p,\quad
+ B(t)=\Theta(2t)-2\Theta(t),\quad
+ P(s)=\prod_{j\mid q}\ \prod_{\psi\bmod j} F_\psi(s),\quad d=\#\{j:j\mid q\}.
+\]
+There are exactly $q$ factors and $d$ of them are principal. Suppose the literal
+inequalities at degree $q$ hold for every integer $100\le n\le Y$. Then, with
+$C=10^6(q+1)^4$,
+\begin{equation}
+ |B(t)|\le C\sqrt t(1+\log t)^2 \quad (1\le t\le Y).
+ \label{eq:finiteprefix}
+\end{equation}
+At an integer $n\ge100$ this follows by the finite-field identification of
+Section~\ref{tgt:finite-field} and the two floor errors, which contribute less
+than $2\log2$ after conversion. It also follows from the shorter first-layer
+comparison: at most $q\lfloor\sqrt{2n}\rfloor(1+\lfloor\log_2(2n)\rfloor)+2$
+additional binary units suffice. On $[n,n+1)$ there can be one additional
+prime-power jump of size at most $q\log(2n+1)$. For $t<100$ use
+$|B(t)|\le4qt\log(2t)$, valid at every $t\ge1$ by bounding each prime power
+separately. The stated $C$ covers all these terms, since
+$1+\lfloor\log_2(2n)\rfloor\le 2(1+\log n)$.
+
+Put $W(s)=2^s-2$ and $M_Y(s)=s\int_1^Y B(t)t^{-s-1}\,dt$. For $\Re s>1$ the
+Euler sums and a change of variable give the exact identity
+\[
+ W(s)P'(s)+\left(M_\infty(s)-d\frac{W(s)}{s-1}\right)P(s)=0.
+\]
+Indeed the Mellin transform of $\Theta$ is the sum of the negative logarithmic
+derivatives of the unregularized factors, by character orthogonality; $\Theta$
+vanishes on $[1,2)$. Removing $d$ poles at $1$ gives the displayed signs. Define
+$E_Y$ by the left side with $M_Y$ in place of $M_\infty$. Here $W(s)/(s-1)$ is
+entire, including at $1$. On $\Re s\ge7/4$ near the initial Euler-line segment
+we have
+\[
+ |E_Y(s)|\le32qS U^qY^{-1/2}.
+\]
+Use the unconditional bound on $B(t)$ above, $\log(2t)\le4t^{1/4}$ and integrate
+the tail. This estimate needs no tests beyond $Y$.
+
+Let $\epsilon=(a-1/2)/2$, $w=\min(1/64,\epsilon/8)$, and
+\[
+ B_*=SC(\epsilon^{-1}+2\epsilon^{-2}+2\epsilon^{-3}),\qquad
+ E_*=(20q+B_*)U^q.
+\]
+On every radius-$4w$ disk centred in $[a,2]+i[-H,H]$, \eqref{eq:finiteprefix}
+gives $|M_Y|\le B_*$ by integrating $t^{-1-\epsilon}(1+\log t)^2$. The bounds
+$|W|\le10$, $|W/(s-1)|\le8$, $|P'|\le qU^q$ give $|E_Y|\le E_*$. The divided
+difference bound follows also from $2\log2\int_0^1 2^{u(s-1)}du$. Both bounds
+are independent of $Y$ under the stated finite tests.
+
+\subsubsection{A stopping bound for the arithmetic search}\label{dsk:stopping}
+Set
+\[
+ A_*=\lceil(q+2B_*)/\delta\rceil,\quad p_*=(\kappa/2)^q,\quad
+ z=\ell\!\left(4^{2A_*+3}/(\delta p_*)\right),\quad
+ N_*=1+\lceil2/w\rceil .
+\]
+Starting at $z_0=z$ iterate $z_{i+1}=2z_i+\ell(E_*)+5$ through $N_*$ steps. A
+sufficient cutoff is
+\begin{equation}
+ Y=\max\{100,\lceil32qSU^q 2^{z_{N_*}}\rceil^2\}.
+ \label{eq:cutoff}
+\end{equation}
+To verify this, suppose an analytic function is bounded by $2^{-z_{i+1}}$ on a
+disk of radius $w$ and by $E_*$ on the concentric disk of radius $4w$. Its first
+$K=z_i+\ell(E_*)+3$ Taylor terms and its remaining geometric tail bound the
+function on the $2w$ disk by $2^K2^{-z_{i+1}}+2E_*2^{-K}\le2^{-z_i}$. Propagate
+horizontally from the disk about $2+it$ to each target point. Its initial
+radius-$w$ disk lies to the right of $7/4$ and the Euler tail there meets
+$2^{-z_{N_*}}$ by \eqref{eq:cutoff}. Each centre moves by at most $w$, and $N_*$
+bounds the number of steps. Hence $|E_Y|\le2^{-z}$ throughout the rectangle.
+This is quantitative propagation of a small defect; a finite prefix gives an
+approximation, so applying the exact identity theorem to $E_Y$ would be invalid.
+
+For $a\le\Re s\le1-\delta$ one has $|W|\ge2-2^{1-\delta}\ge\delta/2$. The last
+bound follows, for example, by concavity of $1-2^{-t}$ on $[0,1]$. Along a
+horizontal segment moving left from $1-\delta+it$, the equation is
+\[
+ P'=\left(\frac{d}{s-1}-\frac{M_Y}{W}\right)P+E_Y/W .
+\]
+Its coefficient has modulus at most $A_*$ and the error is at most
+$2^{1-z}/\delta$. At the starting point $|P|\ge p_*$. The integrating factor on
+a segment of length at most one has forward modulus at most $4^{A_*}$ and
+modulus at least $4^{-A_*}$. Variation of constants gives
+\[
+ |P(s)|\ge p_*4^{-A_*}-4^{A_*}2^{1-z}/\delta
+       \ge \tfrac12p_*4^{-A_*}.
+\]
+Divide by the bound $U^{q-1}$ for the other factors to get a margin for the
+specified $F_\chi$. In the collar and to its right the preceding direct bounds
+apply, including beyond $\Re s=2$. Thus throughout the square containing the
+test disk we have the rational lower bound
+\[
+ \min\left\{\kappa/2,\ \delta^2/2,\ p_*/(2\cdot4^{A_*}U^{q-1})\right\}>0.
+\]
+If the disk accepts, the finite planar lemma (Theorem~\ref{dsk:thm-mesh})
+produces a rational approximate zero inside its polygon at any prescribed
+positive accuracy. Taking half this lower bound contradicts acceptance. This
+proves Theorem~\ref{thm:reverse}.
+
+The cutoff depends on the position and extent of the disk, even before its
+order, panel count and sampling accuracy are examined. Its size precludes
+numerical enumeration in typical applications. The conclusion concerns existence
+and uniform boundedness of a first-order witness transformation. It leaves the
+arithmetic of the compiled packet and the analytic estimates to be certified in
+the chosen calculus.
+
+% ---------------------------------------------------------------------------
+\subsection{The two implications in the object calculus}\label{sec:clocks}\label{dsk:object}
+
+Let $E(d,t)$ denote the literal atomic equality $\mathtt{excess}(d,0,0,1,t)=0$
+of the packet, with the degree and cutoff offsets $d,t$ still free; it reads the
+literal inequality at $m=d+1$, $n=t+100$, and its universal closure is the
+closed formula \code{GRH} of \eqref{eq:G}. Write $\mathrm{BadDisk}$ for the
+compiled symbol of Section~\ref{sec:disk-compiled}. The module
+\codepath{artifacts/part-4/disk/DiskBridge.lean} checks both of the following rules.
+Here $\vdash$ is the repository's object judgment with empty hypotheses, and $w$
+is a term of arity two while $u,v$ have arity one:
+\begin{align*}
+ \vdash [\mathrm{BadDisk}(w(d,t))=0\to E(d,t)]&\quad\Longrightarrow\quad
+        \vdash [\code{noBadDisk}\to\code{GRH}],\\
+ \vdash [E(u(z),v(z))\to \mathrm{BadDisk}(z)=0]&\quad\Longrightarrow\quad
+        \vdash [\code{GRH}\to\code{noBadDisk}].
+\end{align*}
+Universal introduction, instantiation and weakening are enough. In the reverse
+rule the terms are the degree offset and cutoff offset, so an accepted disk at
+$q$ and failing cutoff $n$ uses $q-1,n-100$. In the forward rule the two-offset
+input is converted to parameters $m=d+1$, $n=t+100$ before the bounded disk
+search. Corollary~\ref{cor:forward} and Theorem~\ref{thm:reverse} give
+mathematical algorithms for both witnesses. This formulation also identifies
+what is needed if only one direction is used. Proving the disk exclusion itself
+would need an additional analytic or automorphic argument. The audits of the two
+rules (\code{DiskPort.noDisk_to_packet}, \code{DiskPort.packet_to_noDisk}) are
+in \codepath{artifacts/part-4/provenance/replay.txt}.
+
+\subsubsection{Explicit witness terms}\label{dsk:terms}
+
+\code{DiskBridge} takes unspecified object terms and transfer premises. The
+following terms are for the unmodified compiled disk code and the literal
+packet, and come with seven checked derivations. The numerical bounds below
+concern the size of a witness, independently of the number of primitive
+recursive steps needed to test its code.
+
+Write $Q(d,t)$ for the equality $\mathtt{excess}(d,0,0,1,t)=0$ (that is,
+$E(d,t)$), $D(u)$ for $\mathtt{bad\_disk}(u)=0$, and $G$ for the closed formula
+\code{GRH}. The positive search tests
+are the clipped disk program and the clipped excess, respectively. With
+$\mathbin{\dot-}$ denoting truncated subtraction, put
+\[
+  B(d,t)=2^{(2048+d+t)^{12}},\qquad
+  C(u)=2^{\,2^{(1024+u)^6}},\qquad
+  d(u)=\mathtt{word}(u,0)\mathbin{\dot-}1 .
+\]
+Use the existing \code{lastAt} scan, which returns a tested index below its
+exclusive limit when the associated \code{anyP} is one. Its default is zero. The
+two terms are the last disk hit below $B(d,t)$ and the last excess hit below
+$C(u)$ at degree input $d(u)$. On an accepted disk $d(u)=q-1$, since its first
+word field stores the modulus $q$. The forward search scans every code under the
+bound. The proof of coverage uses just the subset whose modulus divides $d+1$.
+
+\begin{proposition}[What the checked disk receivers require]\label{dsk:prop-receivers}
+Let $A_D(d,t)$ and $A_Q(u)$ denote $\mathtt{anyP}=1$ for the two bounded scans.
+The file \codepath{artifacts/part-5/witness/BoundedTransfers.lean} gives the
+following rules in the repository calculus:
+\[
+\begin{array}{c}
+ A_D(d,t)\ \vdash\ \neg D(\mathtt{diskWitness}(d,t)),\\
+ A_Q(u)\ \vdash\ \neg Q(d(u),\mathtt{cutWitness}(u)).
+\end{array}
+\]
+An empty-context proof with two free variables of $\neg Q(d,t)\to A_D(d,t)$
+yields an object proof of $\code{noBadDisk}\to G$. An empty-context proof with
+one free variable of $\neg D(u)\to A_Q(u)$ yields an object proof of
+$G\to\code{noBadDisk}$.
+\end{proposition}
+\begin{proof}
+The scanned row in the second direction has arguments $(t,d)$ in the search
+convention. Composition and projection identify its value with the original
+excess at $(d,0,0,1,t)$. The checked acceptance lemma returns a row with clipped
+value one. If the original row were zero, clipping it would give zero, contrary
+to $1\ne0$. Apply decidability of the individual natural equalities $Q(d,t)$ and
+$D(u)$ in the respective receivers. This uses neither decidability of $G$ nor a
+search over all natural numbers. Conversely the new rule \code{positiveRow}
+proves $j<L\land f(j)\ne0\Rightarrow\mathtt{anyP}(f,L)=1$ for every primitive
+recursive row, with arbitrary parameters. Its induction formula at limit $L$
+asserts this implication for a free fixed $j$. When $j<L$ at the predecessor
+step the previous scan has value one and clipping preserves positivity. When $j$
+is the newly added row, its positive value makes the updated sum a successor and
+clipping gives one. Thus an exhibited bounded witness suffices even if the
+excess is much larger than one. The two specializations \code{diskFoundAt} and
+\code{packetFoundAt} let the input proof supply a successful original row and
+its clock inequality in place of evaluating the scan. The first two displayed
+rules work in arbitrary ambient contexts. The implementation takes a derivation
+of the left side as its argument.
+\end{proof}
+
+The seven audited declarations (\code{positiveRow}, \code{diskFoundAt},
+\code{packetFoundAt}, \code{diskHit}, \code{packetHit}, \code{forward},
+\code{reverse}) and their axiom lists are recorded in
+\codepath{artifacts/part-5/witness/replay.txt}, produced by
+\codepath{artifacts/part-5/witness/replay.py}.
+
+\subsubsection{Forward numerical coverage}\label{dsk:forward-coverage}
+The codes furnished by the box alternative of Theorem~\ref{thm:disk}, through
+Corollary~\ref{cor:forward}, fit below $B$. Put $K=2048+d+t$, $m=d+1$,
+$n=t+100$. For the relevant $q\mid m$, $y\in\{n,2n\}$, we have $q,n,L\le K$, with
+$L=1+\lfloor\log_2(2n)\rfloor$. Let $h=\lceil\sqrt y\rceil$, $Y=y+h\le4K$,
+$\tau=1/(16L)$, and use the height of Corollary~\ref{cor:forward}
+\[
+ H=h+18+10^6(q+20)^2(Y+1)^3\le K^9 .
+\]
+Set $S=H+8\le K^{10}$, $r=1/16$, $M=16(q+1)S^2$ and $D_1=1+8qS+8qS^2$. Both
+$M,D_1\le K^{22}$. With $\ell$ as in Section~\ref{sec:disk} and in the notation
+there,
+\[
+\begin{aligned}
+ J&=8\ell(64(M+1))\le K^2,&
+ e&=4+\ell(J+1)+6J\le K^3,\\
+ b&=6+\ell(J+1)\le K,&
+ u_0&=\max(2,\ell(2r/\tau),e+\ell M+6)\le K^4,\\
+ v&=e+J(u_0+2Jb)\le K^7,&\lambda&=2^{-v}.
+\end{aligned}
+\]
+Use at least one panel on each side, dividing it into
+$\max(1,\lceil\text{length}\cdot1024(D_1+1)2^v\rceil)$ equal pieces. Each panel
+count is at most $2^{K^8}$. For a midpoint its denominator is at most $32L$
+times the panel count on the horizontal axis, and at most twice the panel count
+on the vertical axis. The numerator magnitudes are bounded by $(H+2)$ times
+these denominators. Endpoints of the mesh meet the same bounds. The radius has
+denominator $16\cdot2^{u_0+bi}$ with $i\le2J$, and each coordinate of the dyadic
+comparison coefficient has denominator $2^{v+8}$ and magnitude at most $M+1$.
+Finally, the cutoff and panel fields of the disk are
+\[
+ N=q(1+\lceil1024qS^2\,2^v\rceil)^2,\qquad
+ k=1+\lceil64(rD_1+2J(M+1))2^v\rceil .
+\]
+Consequently each natural field, including the encoded signed numerators, the
+offset denominators, the table entries, $N,k$, the order $\le J$, and the
+precision $v+8$, is less than $2^{K^9}$. The reference serializer prefixes the
+bit string by a sentinel. The word consists of $q+15$ fields. Each Elias gamma
+code of a field plus one takes at most $2K^9+3$ bits. The whole code has bit
+length at most $1+(q+15)(2K^9+3)<K^{11}$, hence lies strictly below $B(d,t)$.
+This proves dominance of the search clock. Its mathematical coverage inherits
+the box alternative, contour estimate and factor comparison of
+Corollary~\ref{cor:forward}.
+
+\subsubsection{Reverse numerical coverage}\label{dsk:reverse-coverage}
+For an accepted code $s$ put $K=1024+s$. The decoded modulus, magnitudes of
+rational numerators and positive denominators are at most $K$. If
+$a=\min(3/4,\Re c-r)$, the strict half-plane test and two denominators at most
+$K$ imply $a-1/2\ge1/(2K^2)$. Use the constants of Theorem~\ref{thm:reverse}.
+From $H=2+\lceil|\Im c|+r\rceil\le3K$, $S=2H+20\le8K$, $U=64(q+1)S^3\le K^6$,
+and $\alpha^{-1}=2^{72}q^4\le K^{12}$, we obtain
+\[
+ t_0^{-1}\le K^{19},\quad c_0^{-1}\le K^{45},\quad
+ x^{-1}\le K^{208},\quad \kappa^{-1}\le K^{208},\quad \delta^{-1}\le K^{215}.
+\]
+For example, $t_0=\alpha/(4U)$, $c_0=t_0^2/(8U)$, $x=(c_0/(4U))^4$. The last two
+constants are minima with $Ux$ and $\kappa/(4U)$, respectively. The propagation
+constants satisfy
+\[
+ \epsilon^{-1}\le4K^2,\quad w^{-1}\le K^3,\quad
+ N_*\le K^4,\quad B_*\le K^{16},\quad A_*\le K^{233}.
+\]
+Indeed $\epsilon=(a-1/2)/2$, $w=\min(1/64,\epsilon/8)$,
+$B_*=S\,10^6(q+1)^4(\epsilon^{-1}+2\epsilon^{-2}+2\epsilon^{-3})$, and
+$A_*=\lceil(q+2B_*)/\delta\rceil$. Since $p_*=(\kappa/2)^q$,
+$p_*^{-1}\le K^{209K}$. For $E_*=(20q+B_*)U^q$ we have $\ell(E_*)+5\le K^4$.
+Thus $z=\ell(4^{2A_*+3}/(\delta p_*))\le K^{237}$. In the recurrence
+$z_{i+1}=2z_i+\ell(E_*)+5$, $z_0=z$, this gives
+$z_{N_*}\le2^{K^4}(K^{237}+K^4)\le2^{2K^4}$. Including the prefactor and square,
+the stopping bound \eqref{eq:cutoff} is
+\[
+  Y=\max(100,\lceil32qSU^q 2^{z_{N_*}}\rceil^2)\le2^{2^{K^6}}=C(s).
+\]
+If an integer witness $100\le n\le Y$ exists, its cutoff input $n-100$ lies
+strictly below $C(s)$ even in the equality case $Y=C(s)$. Invalid inputs and
+empty scans still denote total object terms.
+
+\paragraph{Checks and open premises.}
+The supplementary \codepath{artifacts/part-5/checks/witness_clocks.py} checks the
+polynomial majorizations uniformly. If $a_i\ge0$ and $e_i\le D$, the ratio
+$\sum_i a_iK^{e_i}/K^D$ is decreasing or constant on $K\ge K_0$. An exact
+rational comparison at $K_0$ certifies the full range. For the forward integer
+logarithms one may use $\ell(K)\le K/4$ throughout: on $2^{j-1}<K\le2^j$ this
+follows from $4j\le2^{j-1}$ for $j\ge6$. The table checks the remaining
+positive-polynomial envelopes, including those bounding the bit lengths, without
+constructing either search limit. Its input assumptions are the displayed
+bounds on the source quantities.
+
+These estimates connect actual term syntax to the ordinary-mathematical
+implications of Corollary~\ref{cor:forward} and Theorem~\ref{thm:reverse}. The
+two \emph{coverage derivations} in Proposition~\ref{dsk:prop-receivers} are
+open. In particular, the forward direction needs the contour and first-layer
+arithmetic arguments in a suitable calculus. The reverse direction needs coded
+correctness of the disk and Mellin arguments with their given constants. Even
+with both coverage proofs, the equivalence would still require a proof on one
+side to produce $\ipra$ GRH.
+
+% ---------------------------------------------------------------------------
+\subsection{Nested certificates for a zero of the coded function}\label{sec:disks}\label{dsk:nested}
+
+An accepted monomial disk gives a nonzero winding and rational points of
+arbitrarily small function value (Theorems~\ref{dsk:thm-mesh}
+and~\ref{thm:onediskbranch}). Choosing one point independently at each
+precision does not ensure convergence. Section~\ref{dsk:tree} used a binary
+tree and weak K\"onig's lemma to extract a Cauchy zero. Two later finite
+arguments, the sign descent of Section~\ref{sec:signed-disk} and the
+small-value alternative of Section~\ref{sec:disk}, combined with the
+\emph{numerical slack} in the actual checker, give a primitive recursive
+sequence of nested accepted disks. This supplies a direct name for a
+hypothetical zero, retaining its original character. The statement is
+conditional on acceptance of the initial code and on the analytic correctness
+estimates of the evaluator (Section~\ref{dsk:certificate}) and of the Taylor
+arguments (Sections~\ref{dsk:order}--\ref{dsk:fields}).
+
+\begin{theorem}[Coherent refinement of the original disk predicate]\label{thm:nested}
+There is a primitive recursive operation on an original disk code $u$ and an
+integer $j$. If $u$ is accepted, it produces codes $u_j$ with $u_0=u$, all
+accepted for the same character, such that the closed disk of $u_{j+1}$ lies
+strictly inside that of $u_j$. Its radius is at most $2^{-j-1}$, and its centre
+$z_{j+1}$ satisfies $|F_\chi(z_{j+1})|\le 2^{-j-2}$. Consequently the centres
+from $j=1$ onward form a rapidly Cauchy name of a zero in the original disk.
+The algorithm uses bounded arithmetic at each refinement and ordinary primitive
+recursion over $j$.
+\end{theorem}
+
+\paragraph{The gap separating the centre from the boundary.}
+Write $F=F_\chi$ for the regularized function, so at a principal pole it takes
+its removable value. On a certificate with monomial $Aw^m$ let $U_i$ be the
+checker's rational upper bounds for $|F(c+rw)-Aw^m|$ on the arcs
+(Section~\ref{dsk:certificate}). Its positive slack is
+\[
+       \gamma=\|A\|_\infty-\max_i U_i .
+\]
+The entire boundary has $|F|\ge\gamma$ because $|A|\ge\|A\|_\infty$. If a
+rational point in that disk has $|F(z)|\le\gamma/4$ and $D\ge1$ bounds the
+derivative there, comparison with the nearest radial boundary point gives
+\begin{equation}
+             r-|z-c|\ \ge\ 3\gamma/(4D).
+ \label{dsk:eq-gap}
+\end{equation}
+At the centre one may compare with $c+r$. The radial comparison is along a
+segment in the closed disk. A child centred at $z$ of radius at most
+$\gamma/(4D)$ therefore fits strictly inside, even when the first disk has
+multiple zeros.
+
+\paragraph{Fixed data for the whole recursion.}
+From the initial centre $c$ and radius $r$ choose
+\[
+ H=1+\lceil|\Im c|+r\rceil,\quad \tau=\min(1/4,\Re c-r-1/2),\quad
+ S=H+8,\quad M=16(q+1)S^2 .
+\]
+Let $D_1=1+8qS+8qS^2$ and let $D$ be the maximum of $D_1$ and the checker's
+original circumscribed-square derivative bound. On every nested disk this
+bounds the derivative. Put $r_*=1/16$ and, as in Section~\ref{sec:disk}, let
+$\ell(x)$ be the least nonnegative integer $i$ with $2^i\ge x$. Define
+\begin{gather*}
+ J=8\ell(64(M+1)),\quad e=4+\ell(J+1)+6J,\quad b=6+\ell(J+1),\\
+ C=\max\{4,\ell(2r_*/\tau), e+\ell M+6,\ell(4D)+3\}.
+\end{gather*}
+Here $S,M,J,e,b$ and $D_1$ are the quantities of
+Theorem~\ref{thm:disk} and Section~\ref{dsk:fields} for this $H$, with
+$r_*$ in the role of the radius $r$ there; $b$ is again a scale spacing. Let
+$\gamma_0$ be the slack of the initial certificate and initialize
+$s_0=\ell(1/\gamma_0)$. At step $j$, a slack lower bound $2^{-s_j}$ for the
+current certificate is available. Set
+\[
+ u'=s_j+j+C,\quad v=e+J(u'+2Jb),\quad \lambda=2^{-v},\qquad
+ \varepsilon=\min(1/32,\lambda/32,2^{-s_j-2},2^{-j-2}).
+\]
+The finite sign descent of Theorem~\ref{thm:onediskbranch} at precision
+$\varepsilon$ returns a rational $z$ in the parent disk with
+$|F(z)|\le\varepsilon$. Its argument uses the original arc checks, a dyadic
+grid, and cancellation of signed edge counts. If the parent extends far to the
+right, the point nevertheless lies at $\Re z<2$: for $\Re z\ge2$ the
+reciprocal Euler series gives $|L(z,\chi)|\ge1/\zeta(2)>1/2$, and for a
+principal character $|z-1|\ge1$. Thus $z$ belongs to the box
+$K=[1/2+\tau,2]+i[-H,H]$ of Theorem~\ref{thm:disk}. This ensures that its
+Taylor estimates apply at every step.
+
+\paragraph{Producing a child with a reusable slack.}
+The numerical part of the small-value alternative used here is that of
+Sections~\ref{dsk:order}--\ref{dsk:fields}, with $u'$ in place of $u$. On
+$z+r_* w$, write $F=\sum a_iw^i$. The Euler-line estimate of
+Section~\ref{dsk:order} proves that some $|a_i|>2^{-e}$ for $0\le i\le J$, with
+$|a_i|\le M4^{-i}$. Its proof compares with $F(2+i\Im z)$ on a radius-$7/4$
+disk by a disk automorphism and the Taylor remainder. The input
+$|a_0|\le\lambda/32$ ensures that a positive index works. At mesh scales
+$h_i=2^{-u'-bi}$ for $0\le i\le2J$, maximize $|a_m|h_i^m$ over $1\le m\le J$. A
+maximizing degree decreases or stays fixed as the radius shrinks. Among the even
+indices there are adjacent ones with the same maximizing degree, giving an
+intervening odd scale $h$ at which every other positive degree through $J$
+costs at most $2^{-b}$ times the winning size $V=|a_m|h^m$. Here $V>\lambda$ by
+the lower coefficient bound. The constant, the competing degrees, and the tail
+above $J$ cost at most $V/32,V/64,V/32$ respectively. In this argument $u'$ may
+be increased arbitrarily: $v$ increases with it, so the small-value premise
+remains sufficient.
+
+The child radius is $r_*h$. It is at most $2^{-j-1}$ and at most
+$2^{-s_j}/(4D)$ by the definition of $C$. Estimate \eqref{dsk:eq-gap} proves
+strict containment. The bounded search enumerates the odd scale, the degree,
+and a Gaussian dyadic $A$ of denominator $2^{v+8}$ bounding both coordinates by
+$M+1$. One can take $|A-a_m h^m|\le\lambda/128$. In the literal disk checker use
+precision $v+8$, cutoff and panels
+\[
+ N=q(1+\lceil1024qS^2/\lambda\rceil)^2,\qquad
+ k=1+\lceil64(r_*D_1+2J(M+1))/\lambda\rceil .
+\]
+The evaluator error is at most $\lambda/128$ and the panel variation at most
+$\lambda/32$. Thus each computed arc upper bound is at most
+\[
+ 2(5V/64+2\lambda/128)+\lambda/128+\lambda/32\le29V/128 .
+\]
+Also $\|A\|_\infty\ge (V-\lambda/128)/2\ge127V/256$. The certified slack is at
+least $69V/256>\lambda/8$. Require this last weaker rational bound in the scan,
+in addition to strict containment. Taking the first passing candidate then
+preserves the induction invariant with $s_{j+1}=v+3$. Merely returning the
+first accepting candidate would lose this particular precision estimate. The
+new centre is exactly $z$, so its stated value bound also holds.
+
+\paragraph{Primitive recursion and the zero.}
+Every search above has specified limits from the input and the current
+precision. Use a distinguished rejected default on invalid input or an
+exhausted search. Membership in the tighter child disk uses the rational
+squared-distance test after checking that the radius difference is positive.
+With an accepted initial code both failure branches are excluded by the
+preceding argument. Encoding the previous result, the stage and the parameters
+in a primitive-recursion state gives one total PR operation. In fact the
+exponents themselves obey the affine recurrence
+\[
+ s_{j+1}=Js_j+Jj+e+J(C+2Jb)+3 ;
+\]
+there is no unbounded search for a separation radius. For $k\ge j\ge1$ the
+centre of disk $k$ is in closed disk $j$ and $|z_k-z_j|\le2^{-j}$. Evaluating
+$F$ on this name gives zero, since the modulus of continuity is known and the
+certified centre values tend to zero with the stated rate. In the language of
+coded analysis this conclusion is an assertion on a specified PR sequence of
+rational pairs, for which completion is just the Cauchy-name convention. The
+bounded proofs of the Taylor and evaluator estimates are the remaining analytic
+prerequisites to an internal derivation.
+
+\paragraph{Executable scope.}
+\codepath{artifacts/part-6/disks/nested.py} implements the recurrence and the
+stricter test, calling the pinned reference evaluator, disk checker and sign
+descent copied in \codepath{artifacts/part-6/disks/reference/}. Its default replay
+checks rejection by the original decoder, exact nesting and literal
+rational-circle dominance for displaced polynomial zeros of orders one to three
+($15$ checks over five nested radii), and the growth of the precision schedule
+($64$ integer checks over $32$ steps for two parameter sets). The transcript is
+in \codepath{artifacts/part-6/provenance/verification.txt}, produced by
+\codepath{artifacts/part-6/verify.py}. There is no known accepting Dirichlet input
+in this work. The enormous clocks specify a total operation on codes; tests on
+polynomial functions exercise the geometry. A construction of a Cauchy zero from
+a supplied disk does not derive a lower margin for each box or a proof that all
+initial codes reject.
+
+\subsubsection{What has been checked in the disk object language}\label{dsk:iteration}
+In \codepath{artifacts/part-6/iteration_art/DiskIteration.lean}, the state for a
+ternary PR step $f$ has the certified equations $S_f(0,z)=z$ and
+$S_f(i+1,z)=f(i,S_f(i,z),z)$; the argument order of the step is counter,
+current state, original seed, and the state recursion is the repository's
+original primitive-recursion symbol. For any unary PR test $b$, let $B(x)$
+abbreviate the quantifier-free formula $b(x)\ne0$, that is, the negation of the
+equality $b(x)=0$. The theorem \code{closedIteration} supplies a proof with
+empty context and no free variables of
+\[
+ [\forall z,x,i\,(B(x)\to B(f(i,x,z)))]\ \to\
+       \forall z,i\,(B(z)\to B(S_f(i,z))).
+\]
+The induction formula is $B(z)\to B(S_f(i,z))$. The outer hypothesis can be
+specialized at the current state under the induction without becoming part of
+its induction formula. The companion \code{closedDiskIteration} instantiates
+$b$ at the literal compiled disk symbol \code{DiskPort.d_bad_disk.code} of
+Section~\ref{sec:disk-compiled}, whose nonzero value is the exact polarity of
+the negated \code{DiskPort.diskAt}. The same file also proves the open form
+\code{iterateAccepted}, which turns an empty-context proof of the single step
+law into a proof, in any context, of $B(z)\to B(S_f(k,z))$ for arbitrary terms
+$k,z$, and its disk instance \code{diskIterate}.
+
+The latter specialization is useful for a step which preserves acceptance on
+\emph{every} accepted state. To formalize the scheduled step in
+Theorem~\ref{thm:nested}, the appropriate general instance packs the origin,
+current disk, stage, containment information and guaranteed slack into a state
+and tests that stronger invariant. One must still compile that state
+transition, establish its rational and analytic one-step preservation, and
+project its disk component. The generic iteration proof by itself neither
+supplies that premise nor excludes an initial disk.
+
+The driver \codepath{artifacts/part-6/iteration_art/replay.py} (Python standard
+library only) verifies the five verbatim upstream modules in
+\codepath{artifacts/part-6/iteration_art/upstream/} (\code{ClosedAdapter},
+\code{ArithmeticBase}, \code{DiskCore}, \code{DiskProgram}, \code{DiskBridge})
+against their Git blob IDs at the pinned revision (recorded in
+\codepath{artifacts/part-6/iteration_art/inputs.json}), compiles them in an empty directory with Lean 4.32.0, then compiles
+\code{DiskIteration.lean} and checks the six axiom audits. In
+\codepath{artifacts/part-6/iteration_art/replay.txt}, \code{closedIteration},
+\code{stateZero}, \code{stateNext} and \code{iterateAccepted} list
+\code{propext} and \code{Quot.sound}; \code{closedDiskIteration} and
+\code{diskIterate} list \code{Classical.choice} in addition. The analytic
+one-step preservation premise is explicit in all of them.
+
+% ---------------------------------------------------------------------------
+\subsection{Status}\label{dsk:status}
+
 On paper, an accepted disk gives primitive recursively searchable approximate
-zeros with rigorous error, and an explicit decidable $\WKL$ tree yields a coded
-zero; a supplied uniform lower bound already contradicts the finite mesh. The
-checker has not been compiled as a PR symbol, and the evaluator invariants and
-finite geometry have not been derived internally. The reverse direction (zero
-to accepted certificate) is classical only and is optional for any output.
-Since the selected endpoint is the literal sentence \eqref{eq:G}, the
-disk-checker syntax is optional for the main route.
+zeros with rigorous error (Theorem~\ref{dsk:thm-mesh}), and a sign-index descent
+with at most $12T+1$ fresh evaluations, independent of the acceptance slack
+(Theorem~\ref{thm:onediskbranch}); an explicit decidable $\WKL$ tree yields a
+coded zero, and a supplied uniform lower bound already contradicts the finite
+mesh. Without weak K\"onig's lemma, a primitive recursive operation turns an
+accepted code into successively nested accepted certificates for the same
+character whose centres form a rapidly Cauchy name of a zero
+(Theorem~\ref{thm:nested}); its precision exponents obey an affine recurrence,
+and the construction is a paper proof conditional on the evaluator and Taylor
+estimates, with a reference implementation tested only on polynomial
+functions. The checker has been compiled as the PR symbol
+\code{DiskPort.d_bad_disk.code}, with a Lean-checked compiler correctness
+theorem; its agreement with the Python reference is an ordinary proof by
+induction over the loops, tested on exact inputs. The analytic error estimates of
+the evaluator are mathematical proofs about the programs and have not been
+derived internally. Of the finite geometry, the sign-descent grid theorems are
+Lean-level theorems for arbitrary Boolean labels and the local cut rules have
+object derivations in \code{Prf PRAAx}; iterating the selection on the encoded
+evaluator grid is proved only at the Lean and mathematical levels. The
+direction from a zero or small value to an accepted certificate has the
+effective paper form of Theorem~\ref{thm:disk}, and is optional for any
+output. Both implications between the disk sentence and the literal packet have
+bounded witness transformations in ordinary mathematics
+(Corollary~\ref{cor:forward}, Theorem~\ref{thm:reverse}), explicit object terms
+with checked receivers and paper clock dominance
+(Section~\ref{sec:clocks}); the two internal coverage derivations and an
+unconditional exclusion of accepting codes remain open. The generic
+quantifier-free iteration rule for a PR transition preserving a PR test, and
+its instance at the compiled disk symbol, are closed object derivations checked
+in Lean (Section~\ref{dsk:iteration}). Compiling the scheduled transition of
+Theorem~\ref{thm:nested} on its enriched state, deriving its rational and
+analytic one-step preservation and projecting its disk component remain open.
+No accepting Dirichlet input is known, and the nested construction derives
+neither a lower margin on any box nor a proof that all initial codes reject.
+Since the selected
+endpoint is the literal sentence \eqref{eq:G}, the disk-checker syntax is
+optional for the main route.

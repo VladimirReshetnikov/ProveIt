@@ -1,7 +1,7 @@
 \section{From prime-power estimates to the literal sentence}
 \label{ch:endpoint}
 
-This section starts from the literal integer inequality \eqref{eq:G} of Section~\ref{ch:target}, with its $A_m$, $D_n$, $n=t+100$, $m=d_0+1$ and $L$, and with $b(v)=\lfloor\log_2v\rfloor$. It reduces \eqref{eq:G} to one estimate for each Dirichlet character, and that estimate to a numerical lower margin for the regularized Dirichlet function in a right-half-plane box. Three steps are involved. Subsection~\ref{end:identity} writes $\log A_m$ exactly as a sum of $m$ twisted prime-power sums. Subsection~\ref{end:oneside} proves the per-character estimate from a right-side margin by a contour argument with a single Gaussian-rational polynomial, without reflection, zero isolation or a global product. Subsection~\ref{end:floors} pays for the two binary floors. Subsection~\ref{end:split} gives an alternative route through ordinary split primes and two prefilters that bound every possible failure. Here $p$ always denotes a rational prime, logarithms without subscript are natural, $\Lambda$ is the von Mangoldt function and
+This section starts from the literal integer inequality \eqref{eq:G} of Section~\ref{ch:target}, with its $A_m$, $D_n$, $n=t+100$, $m=d_0+1$ and $L$, and with $b(v)=\lfloor\log_2v\rfloor$. It reduces \eqref{eq:G} to one estimate for each Dirichlet character, and that estimate to a numerical lower margin for the regularized Dirichlet function in a right-half-plane box. Three steps are involved. Subsection~\ref{end:identity} writes $\log A_m$ exactly as a sum of $m$ twisted prime-power sums. Subsection~\ref{end:oneside} proves the per-character estimate from a right-side margin by a contour argument with a single Gaussian-rational polynomial, without reflection, zero isolation or a global product. Subsection~\ref{end:floors} pays for the two binary floors. Two further subsections refine this route. Subsection~\ref{end:near} reduces the set of near scales at which the one-sided prime remainder behind the right-side margin has to be supplied: one exactly selected integer per dyadic block, a regular grid of fourth powers, or, through a finite bootstrap, any polynomially spaced sequence. Subsection~\ref{end:packet} transfers the bound for $A_m$ to the literal compiled scan using only the degree-one case of the finite-field reading of the exponent. Subsection~\ref{end:split} gives an alternative route through ordinary split primes and two prefilters that bound every possible failure. Here $p$ always denotes a rational prime, logarithms without subscript are natural, $\Lambda$ is the von Mangoldt function and
 \[
  \psi(y,\chi)=\sum_{r\le y}\chi(r)\Lambda(r),\qquad
  \delta_\chi=\begin{cases}1,&\chi\ \text{principal},\\0,&\text{otherwise.}\end{cases}
@@ -25,7 +25,7 @@ These constructions have elementary bounds, which distinguishes them from a proo
 \[
  (p+2)^{(p+2)^{(D+2)^4}} .
 \]
-Only individual arrays need be retained. These bounds permit induction on a bounded word assertion in first-order arithmetic with exponentiation, so the argument is a paper proof of the specialization together with its interpretation in such arithmetic. An explicit \code{Prf} term equating the literal PR programs has not been serialized; it is needed if the direct object route is used. The script \code{code/endpoint/endpoint_checks.py} compares the source's word scan with the gcd on a finite domain.
+Only individual arrays need be retained. These bounds permit induction on a bounded word assertion in first-order arithmetic with exponentiation, so the argument is a paper proof of the specialization together with its interpretation in such arithmetic. An explicit \code{Prf} term equating the literal PR programs has not been serialized; it is needed if the direct object route is used. The script \codepath{code/endpoint/endpoint_checks.py} compares the source's word scan with the gcd on a finite domain. For the two signed inequalities of the checked endpoint, only the case $k=1$ of this specialization and the degree budget $0\le\code{rootDegree}\le m$ are needed (Subsection~\ref{end:packet}).
 \refs{\obj{AnalyticNumberTheory/Riemann/PolynomialCode.lean}{PolynomialCode};
 \obj{AnalyticNumberTheory/Riemann/SplitPrimes.lean}{SplitPrimes, coefficient and divisor readings}}
 
@@ -45,7 +45,7 @@ Indeed the coefficient of $\log p$ at $p^k$ is
 \]
 by the count of residues of each additive order in a cyclic group. There are $\sum_{q\mid m}\varphi(q)=m$ character terms in \eqref{end:char}; the $\sigma_0(m)$ principal ones carry linear main terms summing to $\sigma_0(m)\,y$, where $\sigma_0$ is the divisor count.
 
-Here is a bounded character enumerator that also proves orthogonality. For the finite abelian unit group $G$ put $v=|G|$ and use additive phases in $\mathbb Z/v$. Start at the identity subgroup. Given $H\le G$ and $a\notin H$, take the first $r\ge1$ with $a^r\in H$. The cosets $H,aH,\ldots,a^{r-1}H$ form an enlarged subgroup of size $r|H|$ dividing $v$. For each old phase character $c$, solve $rb=c(a^r)\pmod v$; the right side is a multiple of $v/|H|$ by Lagrange's theorem, hence of $r$, so exactly $r$ phases work, each extending by $c(a^ih)=ib+c(h)$. This lists all $v$ characters. To separate $g\ne1$, first take a faithful character on $\langle g\rangle$ and extend it by this algorithm; translating the sum over characters by that extension forces it to vanish at $g$. Values on nonunits are zero. All scans for group elements and phases are bounded by the modulus, and a root-of-unity equality may be checked by reduction modulo the appropriate cyclotomic polynomial. The exact computation in \code{code/endpoint/endpoint_checks.py} uses this construction and checks \eqref{end:char} coefficientwise against the gcd.
+Here is a bounded character enumerator that also proves orthogonality. For the finite abelian unit group $G$ put $v=|G|$ and use additive phases in $\mathbb Z/v$. Start at the identity subgroup. Given $H\le G$ and $a\notin H$, take the first $r\ge1$ with $a^r\in H$. The cosets $H,aH,\ldots,a^{r-1}H$ form an enlarged subgroup of size $r|H|$ dividing $v$. For each old phase character $c$, solve $rb=c(a^r)\pmod v$; the right side is a multiple of $v/|H|$ by Lagrange's theorem, hence of $r$, so exactly $r$ phases work, each extending by $c(a^ih)=ib+c(h)$. This lists all $v$ characters. To separate $g\ne1$, first take a faithful character on $\langle g\rangle$ and extend it by this algorithm; translating the sum over characters by that extension forces it to vanish at $g$. Values on nonunits are zero. All scans for group elements and phases are bounded by the modulus, and a root-of-unity equality may be checked by reduction modulo the appropriate cyclotomic polynomial. The exact computation in \codepath{code/endpoint/endpoint_checks.py} uses this construction and checks \eqref{end:char} coefficientwise against the gcd.
 
 By Lemma~\ref{tgt:trivial-bound}, every input with $m>n$ satisfies \eqref{eq:G} without any analytic estimate.
 
@@ -75,7 +75,7 @@ The proof uses only the right-side margin, the elementary Abel representation on
 \end{theorem}
 
 \paragraph{Getting the input from Z3.}
-Suppose the available margin is $\mu_0>0$ for the product of all regularized factors at the inflated level $Q=18480q$, on a box with a height enlarged in advance. Apply it on the smaller box ending at $\Re s=2$. The Abel formula bounds each of the other factors there by $B=32(Q+1)(J+20)^2$. With $v=\varphi(Q)$, the factor belonging to the inflation of $\chi$ has modulus at least $\mu_0/B^{v-1}$. Its extra Euler factors have product of moduli at most $2^{\omega(Q)}\le Q$, also at the removable principal value, so the original factor has modulus at least $\mu_0/(QB^{v-1})$. For $3/2\le\Re s\le4$ the reciprocal Euler series gives $|L(s,\chi)|\ge1/\zeta(3/2)\ge1/3$, and $|s-1|\ge1/2$. Hence the smaller of $1/6$ and $\mu_0/(QB^{v-1})$ is an admissible $\mu$. A bare assertion that some coded zero is absent contains no numerical margin. If only qualitative nonvanishing on the closed region is available in a coded classical intermediary, a positive lower bound follows by compactness: cover the box by successively finer dyadic squares; arbitrarily small values would give, by the ancestor test of Section~\ref{ch:disks}, an infinite tree computable in the evaluator and hence a coded zero. Equivalently, search finite grids for a strictly positive certified lower bound including the Lipschitz loss; compactness proves that the search terminates. No primitive recursive bound for that search is asserted, and the theorem above does not use it.
+Suppose the available margin is $\mu_0>0$ for the product of all regularized factors at the inflated level $Q=18480q$, on a box with a height enlarged in advance. Apply it on the smaller box ending at $\Re s=2$. The Abel formula bounds each of the other factors there by $B=32(Q+1)(J+20)^2$. With $v=\varphi(Q)$, the factor belonging to the inflation of $\chi$ has modulus at least $\mu_0/B^{v-1}$. Its extra Euler factors have product of moduli at most $2^{\omega(Q)}\le Q$, also at the removable principal value, so the original factor has modulus at least $\mu_0/(QB^{v-1})$. For $3/2\le\Re s\le4$ the reciprocal Euler series gives $|L(s,\chi)|\ge1/\zeta(3/2)\ge1/3$, and $|s-1|\ge1/2$. Hence the smaller of $1/6$ and $\mu_0/(QB^{v-1})$ is an admissible $\mu$. A bare assertion that some coded zero is absent contains no numerical margin. If only qualitative nonvanishing on the closed region is available in a coded classical intermediary, a positive lower bound follows by compactness: cover the box by successively finer dyadic squares; arbitrarily small values would give, by the ancestor test of Section~\ref{ch:disks}, an infinite tree computable in the evaluator and hence a coded zero. Equivalently, search finite grids for a strictly positive certified lower bound including the Lipschitz loss; compactness proves that the search terminates. No primitive recursive bound for that search is asserted, and the theorem above does not use it. Positive continuation produces the margin from a one-sided bound for one prime remainder; Subsection~\ref{end:near} reduces the near scales at which that bound has to be fed.
 
 \subsubsection{One polynomial with a known accuracy}
 \label{end:taylor}
@@ -116,7 +116,7 @@ Write the given polynomial as $\lambda g_0$ with $g_0$ monic of degree $D_0\ge1$
  |g_i(z_{i+1})|\le \epsilon_i=\min\bigl\{1,\ \Delta/[D_0(1+|\Re \lambda|+|\Im \lambda|)A_i']\bigr\},
  \qquad \Delta=\xi/2 .
 \]
-Synthetic division gives the exact identity $g_i=(X-z_{i+1})g_{i+1}+g_i(z_{i+1})$; set $A_{i+1}'=A_i'(1+S+|\Re z_{i+1}|+|\Im z_{i+1}|)$. The successive error in the original polynomial is $\lambda g_i(z_{i+1})\prod_{l=1}^{i}(X-z_l)$, of seminorm at most $\Delta/D_0$, so after $D_0$ divisions the total error has seminorm at most $\Delta$. If $D_0=0$, keep the constant. All bounds, evaluations, divisions and finite scans are primitive recursive on rational codes, and the sizes grow by an explicit primitive recursion over the original degree. This replaces the algebraic roots of the Taylor polynomial by known Gaussian-rational roots of a new approximant while keeping both required accuracies. The script \code{code/endpoint/split_certificate.py} verifies such split certificates exactly for $X^2+2$ and $X^3-2$ on $|s|\le5$ at tolerance $2^{-30}$, with a failing perturbation as negative control.
+Synthetic division gives the exact identity $g_i=(X-z_{i+1})g_{i+1}+g_i(z_{i+1})$; set $A_{i+1}'=A_i'(1+S+|\Re z_{i+1}|+|\Im z_{i+1}|)$. The successive error in the original polynomial is $\lambda g_i(z_{i+1})\prod_{l=1}^{i}(X-z_l)$, of seminorm at most $\Delta/D_0$, so after $D_0$ divisions the total error has seminorm at most $\Delta$. If $D_0=0$, keep the constant. All bounds, evaluations, divisions and finite scans are primitive recursive on rational codes, and the sizes grow by an explicit primitive recursion over the original degree. This replaces the algebraic roots of the Taylor polynomial by known Gaussian-rational roots of a new approximant while keeping both required accuracies. The script \codepath{code/endpoint/split_certificate.py} verifies such split certificates exactly for $X^2+2$ and $X^3-2$ on $|s|\le5$ at tolerance $2^{-30}$, with a failing perturbation as negative control.
 
 \subsubsection{A local estimate uniform in the degree}
 \label{end:local-estimate}
@@ -167,7 +167,7 @@ At distance $\ge\eta$ from every root the partial-fraction formula bounds $|\Phi
 
 \subsubsection{The contour identity and the numerical budget}
 \label{end:budget}
-The contour identity for $\Phi$ on the rectangle with sides $\Re s=c$, $\Re s=2$, $|\Im s|=T$ has a finite proof by partial fractions over $\mathbb Q(i)$. A root $\alpha$ of multiplicity $e$ contributes $-e/(s-\alpha)$ to $-P'/P$. The integral of $K(s)/(s-\alpha)$ is $2\pi iK(\alpha)$ for an interior pole and zero for an exterior one. For a polynomial numerator, divide by $s-\alpha$ and evaluate the remainder at $\alpha$: the quotient integrates to zero and the integral of $1/(s-\alpha)$ is the elementary winding of the rectangle. For an interior pole, subtracting $K(\alpha)$ in the numerator leaves a removable difference quotient; for an exterior pole the comparison of contour integrals needs only the positive distance from the boundary. The kernel $K$ has a uniformly convergent polynomial approximation on a slightly larger rectangle in $\Re s>0$, by its exponential series and the geometric expansions of $1/s$ and $1/(s+1)$ on a large disk. Only bounded intervals, polynomials and rational functions enter this identity, and no convergence of root lists as $J$ or the polynomial accuracy changes is used. The exact log-derivative identity for a split rational polynomial whose simple roots model a triple and a double zero is checked in \code{code/endpoint/polynomial_rectangle.py}.
+The contour identity for $\Phi$ on the rectangle with sides $\Re s=c$, $\Re s=2$, $|\Im s|=T$ has a finite proof by partial fractions over $\mathbb Q(i)$. A root $\alpha$ of multiplicity $e$ contributes $-e/(s-\alpha)$ to $-P'/P$. The integral of $K(s)/(s-\alpha)$ is $2\pi iK(\alpha)$ for an interior pole and zero for an exterior one. For a polynomial numerator, divide by $s-\alpha$ and evaluate the remainder at $\alpha$: the quotient integrates to zero and the integral of $1/(s-\alpha)$ is the elementary winding of the rectangle. For an interior pole, subtracting $K(\alpha)$ in the numerator leaves a removable difference quotient; for an exterior pole the comparison of contour integrals needs only the positive distance from the boundary. The kernel $K$ has a uniformly convergent polynomial approximation on a slightly larger rectangle in $\Re s>0$, by its exponential series and the geometric expansions of $1/s$ and $1/(s+1)$ on a large disk. Only bounded intervals, polynomials and rational functions enter this identity, and no convergence of root lists as $J$ or the polynomial accuracy changes is used. The exact log-derivative identity for a split rational polynomial whose simple roots model a triple and a double zero is checked in \codepath{code/endpoint/polynomial_rectangle.py}.
 
 \paragraph{Left side.}
 For $j\ge H$, $d_j\le d_H+2\log(j/H)$. Summation over the blocks $2^\ell H\le j<2^{\ell+1}H$ gives
@@ -197,13 +197,13 @@ As $|K(2+it)|\le Y^2$, the integrated error on the right side is less than $1$ b
 The Euler-line integral equals $h^{-1}\int_y^Y\psi(v,\chi)\,dv$. For rational $x>0$ the integral of $x^s/[s(s+1)]$ on $\Re s=2$, divided by $2\pi i$, is $(1-1/x)_+$: close to the left at $-B'-1/2$ if $x\ge1$ and to the right at $B'+2$ if $x<1$. The far vertical side costs $O(1/B')$ by integrating $(B'^2+t^2)^{-1}$, since $x^\sigma\le1$ there; horizontal sides at finite height $T_1$ cost $O((B'+3)\max(1,x^2)/T_1^2)$; the two residues cancel at $x=1$. Substitute $x=Y/r$ and $x=y/r$ and take the finite difference. The Euler-series tail on the initial line beyond $r=R'$ is at most $2/\sqrt{R'}$, using $\log r\le\sqrt r$, and $\int|K(2+it)|\,dt\le2\pi Y^3/h$. These estimates give independent cutoffs for every requested accuracy. Removing the average costs at most $h\log Y$, since the new integers lie in $(y,Y]$, and replacing $y+h/2$ by $y$ costs $h/2$. With $h\le1.1\sqrt y$, $\log Y\le L$, $\sqrt y\ge10$ and $L\ge8$, adding the left side, the residues, these two unsmoothing costs and the two errors below $1$ from the horizontal sides with tails and from the right side gives, in units of $\sqrt y\,L^2$,
 \[
  5740+323+\frac{1.1}{8}+\frac{1.1}{2\cdot 8^2}+\frac{2}{10\cdot8^2}<6500 ,
-\] which proves Theorem~\ref{end:thm-oneside}. The scalar budget (local root caps $45$ and $14$, the means $1400$ and $1800$, $41/4$, $5740$, $323$ and $6500$) is checked with exact rationals by \code{code/endpoint/contour_budget.py}.
+\] which proves Theorem~\ref{end:thm-oneside}. The scalar budget (local root caps $45$ and $14$, the means $1400$ and $1800$, $41/4$, $5740$, $323$ and $6500$) is checked with exact rationals by \codepath{code/endpoint/contour_budget.py}.
 
 \paragraph{Status.}
 This is a mathematical proof of the per-character estimate, with primitive recursive numerical choices, conditional on the supplied margin $\mu$. Turning its Abel formulas, finite winding calculation and Riemann-integration bounds into one closed object derivation still requires a proof in the chosen formal calculus. The only half-plane margin used is the one on the right; deriving it uniformly at the stated height from the actual determinant data remains essential (Section~\ref{ch:status}).
 
 \paragraph{Two-sided variant.}
-If the zeros of $P$ in $\mathcal B$ are confined to the band $|\Re s-1/2|<\tau$, which requires a lower bound for $F$ on both closed parts with $|\Re s-1/2|\ge\tau$ and hence reflection at the primitive conductor in addition to half-plane nonvanishing, the left side can be fixed at $\Re s=1/4$. With $d_P(t)=\log(1600q(|t|+7)^2)$, each unit ordinate interval of the band lies within radius $13/8$ of $2+it$ at its midpoint, a left-boundary zero distance is at least $1/4-\tau>1/5$, and the pointwise left bound is $1080d_P(t)$ (from $256+63(5+8)+2<1080$). A common safe height in $[J,J+1]$ is found among $2+\lceil100d_P(J+3)\rceil$ equally spaced midpoints, the six unit intervals involved each containing at most $6d_P(J+3)$ roots. With $J=H+6+10^6(q+20)^2(Y+1)^3$ the left integral costs at most $5100\sqrt y\,L^2$, the band residues at most $230\sqrt y\,L^2$, and after the right-line comparison, unsmoothing and inflation from the primitive character, $5400\sqrt y\,L^2$ per character suffices. These budgets are the ones checked by \code{code/endpoint/polynomial_rectangle.py}. The variant uses the primitive reflection and, unless the band margin is given numerically, a compactness search with no primitive recursive bound; Theorem~\ref{end:thm-oneside} needs neither.
+If the zeros of $P$ in $\mathcal B$ are confined to the band $|\Re s-1/2|<\tau$, which requires a lower bound for $F$ on both closed parts with $|\Re s-1/2|\ge\tau$ and hence reflection at the primitive conductor in addition to half-plane nonvanishing, the left side can be fixed at $\Re s=1/4$. With $d_P(t)=\log(1600q(|t|+7)^2)$, each unit ordinate interval of the band lies within radius $13/8$ of $2+it$ at its midpoint, a left-boundary zero distance is at least $1/4-\tau>1/5$, and the pointwise left bound is $1080d_P(t)$ (from $256+63(5+8)+2<1080$). A common safe height in $[J,J+1]$ is found among $2+\lceil100d_P(J+3)\rceil$ equally spaced midpoints, the six unit intervals involved each containing at most $6d_P(J+3)$ roots. With $J=H+6+10^6(q+20)^2(Y+1)^3$ the left integral costs at most $5100\sqrt y\,L^2$, the band residues at most $230\sqrt y\,L^2$, and after the right-line comparison, unsmoothing and inflation from the primitive character, $5400\sqrt y\,L^2$ per character suffices. These budgets are the ones checked by \codepath{code/endpoint/polynomial_rectangle.py}. The variant uses the primitive reflection and, unless the band margin is given numerically, a compactness search with no primitive recursive bound; Theorem~\ref{end:thm-oneside} needs neither.
 
 \subsubsection{Comparison: the completed-function route}
 \label{end:completed}
@@ -224,7 +224,169 @@ For the equality subtract the logarithmic derivatives of the product at $2+it$ a
    +\frac{1}{2\pi i}\int_{1/4-i\infty}^{1/4+i\infty}
                  -\frac{L'}L(s,\chi^*)K(s)\,ds .
 \]
-Horizontal sides are justified by choosing, for an integer $R\ge2$, one of $M=\lceil128(1+\ell(R+3))\rceil+1$ equally spaced midpoints in $[R,R+1]$ that keeps distance $1/(3M)$ from the at most $66\ell(R+3)$ ordinates in $\pm[R-1,R+2]$; there the ratio of zero distances to $2+it$ is at most $1+6M$, so each side costs $O(Y^3\ell(R+3)^2/(hR^2))$. With $\ell(H)\le2L$, $\log H\le L$ and $L\ge8$, the vertical integral costs at most $(84/\pi)y^{1/4}[(6+\log H)\ell(H)+2]\le120\sqrt y\,L^2$ and the zero sum at most $44\sqrt y[(7+\log H)\ell(H)+8\log2]\le180\sqrt y\,L^2$. Unsmoothing costs $h\log Y$ and $h/2$; passing from $\chi^*$ to $\chi$ omits only powers of the at most $\log_2q$ primes dividing $q$, each costing at most $\log y$. Hence $|\psi(y,\chi)-\delta y|\le310\sqrt y\,L^2$. For truncation at a finite height $R\ge H+3$ an elementary clock bounds the zero tail by $88H\sqrt y[2\ell(R)+4\log2]/R$, the vertical tail by $(168/\pi)y^{1/4}H(\ell(R)+1)/R$, the Euler-line tail by $2Y^3/(hR)$ and the two horizontal sides by $20000Y^3\ell(R+3)^2/(hR^2)$; all four together are at most $10^5(q+8)^2(Y+1)^3/\sqrt R$, so a tolerance $2^{-N}$ is reached at $R=\max\{H+3,[10^5(q+8)^2(Y+1)^32^N]^2\}$. This clock bounds the truncation once the analytic representations and certified ordinate clusters with multiplicities in the finite rectangles are available; it does not select multiplicities from an oracle for a continuous function, and a classical invocation of the genus-one product does not supply them. The budgets $120$, $180$, $310$ and $2200$ are checked in \code{code/endpoint/endpoint_checks.py}. For a sharper classical use of integrated character sums see \href{https://doi.org/10.1093/qmath/haad031}{E. S. Lee, \emph{The prime number theorem for primes in arithmetic progressions at large values} (2023)}.
+Horizontal sides are justified by choosing, for an integer $R\ge2$, one of $M=\lceil128(1+\ell(R+3))\rceil+1$ equally spaced midpoints in $[R,R+1]$ that keeps distance $1/(3M)$ from the at most $66\ell(R+3)$ ordinates in $\pm[R-1,R+2]$; there the ratio of zero distances to $2+it$ is at most $1+6M$, so each side costs $O(Y^3\ell(R+3)^2/(hR^2))$. With $\ell(H)\le2L$, $\log H\le L$ and $L\ge8$, the vertical integral costs at most $(84/\pi)y^{1/4}[(6+\log H)\ell(H)+2]\le120\sqrt y\,L^2$ and the zero sum at most $44\sqrt y[(7+\log H)\ell(H)+8\log2]\le180\sqrt y\,L^2$. Unsmoothing costs $h\log Y$ and $h/2$; passing from $\chi^*$ to $\chi$ omits only powers of the at most $\log_2q$ primes dividing $q$, each costing at most $\log y$. Hence $|\psi(y,\chi)-\delta y|\le310\sqrt y\,L^2$. For truncation at a finite height $R\ge H+3$ an elementary clock bounds the zero tail by $88H\sqrt y[2\ell(R)+4\log2]/R$, the vertical tail by $(168/\pi)y^{1/4}H(\ell(R)+1)/R$, the Euler-line tail by $2Y^3/(hR)$ and the two horizontal sides by $20000Y^3\ell(R+3)^2/(hR^2)$; all four together are at most $10^5(q+8)^2(Y+1)^3/\sqrt R$, so a tolerance $2^{-N}$ is reached at $R=\max\{H+3,[10^5(q+8)^2(Y+1)^32^N]^2\}$. This clock bounds the truncation once the analytic representations and certified ordinate clusters with multiplicities in the finite rectangles are available; it does not select multiplicities from an oracle for a continuous function, and a classical invocation of the genus-one product does not supply them. The budgets $120$, $180$, $310$ and $2200$ are checked in \codepath{code/endpoint/endpoint_checks.py}. For a sharper classical use of integrated character sums see \href{https://doi.org/10.1093/qmath/haad031}{E. S. Lee, \emph{The prime number theorem for primes in arithmetic progressions at large values} (2023)}.
+
+\subsection{Near scales for the one-sided remainder}
+\label{end:near}
+
+The margin $\mu$ of Theorem~\ref{end:thm-oneside} comes from positive continuation (Subsection~\ref{ana:continuation}), which needs a one-sided bound $R(y)\le y^{\beta-1}$ for one prime remainder at all sufficiently large real $y$. Subsection~\ref{ari:comparison} obtains that bound from one determinant comparison at every sufficiently large integer $x$. The arithmetic consequence of the comparison bounds only the \emph{upper} side of one real remainder. This lets us prescribe, independently of any automorphic decisions, a single test integer per dyadic interval (Subsubsection~\ref{sec:scales}). An alternative uses a regular grid of fourth powers. Both choices respect the source's requirement that the place ratio be fixed before the far cutoff (Subsection~\ref{st:common}). A finite bootstrap then admits, conditionally, any polynomially spaced grid (Subsubsection~\ref{sec:grid-bootstrap}).
+
+\subsubsection{An exact choice of the near cutoff}
+\label{sec:scales}
+Fix $Q,d$, with $d$ the selected odd prime, put $h_Q=\varphi(Q)$, and write
+\[
+ b_a=\begin{cases}
+ (1-(a/d))\log p,&a=p^k,\ k\ge1,\ a\equiv1\pmod Q,\\
+ 0,&\text{otherwise},
+ \end{cases}
+\]
+and
+\[
+ R(y)=\sum_{a\le y} b_a(1/a-1/y)-\log(y)/h_Q-c .
+\]
+Here $(a/d)$ is the Legendre symbol. In particular $b_a\ge0$, including when $d\mid a$. The constant $c$ is the source's regularized constant for these $Q,d$; the selector never needs its value. The same formulas also apply to the $Q=1$ remainder in the comparison; the near test in the theorem below is for the required modulus $Q$.
+
+\begin{theorem}[One primitive recursive test integer per block]\label{thm:selector}
+For $N=2^j$ there is a primitive recursive function $x_*(Q,d,j)$ in $[N,2N]\cap\mathbb Z$ such that
+\begin{equation}
+ R(x_*)=\max_{n=N,\ldots,2N}R(n),\qquad
+ R(y)\le R(x_*)+\frac1{8h_Q N^2}\quad(N\le y\le 2N).
+ \label{eq:nearmax}
+\end{equation}
+If $N<x_*<2N$ and $S(n)=\sum_{a\le n}b_a$, then
+\begin{equation}
+ x_*-1<h_Q S(x_*-1)\le h_Q S(x_*)<x_*+1.
+ \label{eq:stationary}
+\end{equation}
+For $h_Q\ge4$, an interior maximizer has $b_{x_*}=0$.
+\end{theorem}
+
+\begin{proof}
+Take $D_N=\operatorname{lcm}(1,\ldots,2N)$. For every integer $n$ in the block form the positive rational
+\begin{equation}
+ V(n)=n^{-D_N}\!
+ \prod_{\substack{a=p^k\le n\\a\equiv1\ ({\rm mod}\ Q)}}
+ p^{\;h_Q(1-(a/d))(D_N/a-D_N/n)} .
+ \label{eq:exactscale}
+\end{equation}
+Then $\log V(n)=h_QD_N(R(n)+c)$. All displayed exponents on the product are nonnegative integers. Pick the first maximum by cross-multiplication. Factorials can replace the lcm. Trial division, exponentiation, and all loop limits here are primitive recursive, including for the input $j$. No comparison of two approximately equal real logarithms is needed. A short integer formula may denote an extremely large integer.
+
+To pass to real cutoffs put $u=1/y$ and $(t)_+=\max(0,t)$. On a compact interval the sum in
+\[
+ R(1/u)=\sum_a b_a(1/a-u)_++\log(u)/h_Q-c
+\]
+is finite. Every hinge is convex. For $A\le y\le B$, let the endpoints of the reciprocal interval be $l=1/B$, $r=1/A$. Relative to the linear interpolant of its endpoint values, the concave function $\log u$ has surplus at most $(u-l)(r-u)/(2l^2)$. Indeed adding $u^2/(2l^2)$ to it gives a convex function. Consequently
+\begin{equation}
+ R(y)\le\max(R(A),R(B))+\frac1{8h_Q}\left(\frac{B-A}{A}\right)^2 .
+ \label{eq:hinge}
+\end{equation}
+This follows as well from two integrations of $-(\log u)''=u^{-2}$; only bounded rational intervals are involved. Apply it on consecutive integers in the block. At integer endpoints no error term is needed.
+
+Finally $R(n+1)-R(n)=S(n)/(n(n+1))-\log(1+1/n)/h_Q$; the term at $a=n+1$ is zero. At an interior maximum the two adjacent differences give
+\[
+ (n-1)n\log(n/(n-1))\le h_Q S(n-1)\le h_Q S(n)
+ \le n(n+1)\log((n+1)/n).
+\]
+The outer quantities lie strictly above $n-1$ and below $n+1$, respectively, by integrating $1/t$ over the corresponding unit intervals. A positive jump at $n$ is at least $\log 2$; $4\log 2>2$ excludes it.
+\end{proof}
+
+\begin{corollary}[Restricted determinant obligation]\label{cor:det}
+Fix $0<\eta<1/2$ and $K\ge1$. If for all sufficiently large $j$ the source comparison, at $x=x_*(Q,d,j)$, gives $R(x)\le K x^{-1/2+\eta}+x^{-1}$, then for all sufficiently large $y$,
+\[
+ R(y)\le 2K y^{-1/2+\eta}+2y^{-1}+1/(2h_Q y^2).
+\]
+For the threshold $R(y)\le y^{\beta-1}$ used in positive continuation it suffices to take $\eta=5\epsilon<\beta-1/2$.
+\end{corollary}
+\begin{proof}
+Choose the dyadic block containing $y$ and use \eqref{eq:nearmax}. Within a block $y/x\le2$ and $1/N\le2/y$. The strict exponent gap absorbs every fixed factor. For instance for $y\ge 2$ the displayed bound is at most $(2K+3)y^{-1/2+\eta}$, so any threshold with $y^{\beta-1/2-\eta}\ge2K+3$ suffices in addition to the block threshold.
+\end{proof}
+
+In the repository $K=176\varphi(Q)$ is available after the three automorphic estimates are combined at the same scale (Subsection~\ref{ari:comparison}). Here the order is $(Q,d,j)\mapsto x_*$, then the marked field and its ratio, then the distant cutoff, levels, columns, and local twists. The ratio can vary from block to block. The two auxiliary inequalities in \eqref{eq:stationary} give extra information available to a proof at an interior scale; choosing an arbitrary convenient scale in each block would lose the first equality in \eqref{eq:nearmax}. Compared with feeding the comparison at every sufficiently large integer, this reduces the required instances to one per dyadic block. Its maximum is selected from precisely the arithmetic quantity to be bounded, so sparsity alone supplies no evidence for the missing estimate.
+
+\paragraph{A regular grid.}
+There is also a data-independent choice when extremizers are difficult to exploit. Put $A=j^4$, $B=(j+1)^4$, $j\ge16$. Then $(B-A)/A<5/j$ and $\sqrt y/j^2\le(17/16)^2$. Thus \eqref{eq:hinge} gives
+\[
+ R(y)\le\max\{R(j^4),R((j+1)^4)\}+4 h_Q^{-1} y^{-1/2}.
+\]
+Certificates at all large fourth powers suffice at the original square-root exponent, prior to exponent slack. One can also maximize \eqref{eq:exactscale} only over the fourth powers in a block of fourth powers $[J^4,(2J)^4]$ and use the same interpolation. For a measured gap the upper bound in \eqref{eq:hinge} can be improved by retaining the hinges. With $G(u,s)=(\min(u,s)-l)(r-\max(u,s))/(r-l)$, the exact excess over the chord of $R(1/u)$ is
+\[
+ \frac1{h_Q}\int_l^r\frac{G(u,s)}{s^2}\,ds
+    -\sum_{A<a<B} b_a G(u,1/a).
+\]
+Both terms have a fixed sign; the identity follows by integrating the second derivative of the logarithm and evaluating the chord of a single hinge. This gives a finite criterion for tolerating a longer exceptional gap when the observed prime powers compensate its curvature.
+
+\paragraph{Finding an interior maximum in a prime gap.}
+On a string of edges $n\mapsto n+1$ with no new positive event in $S(n)$, the sign of the increase is the sign of $h_Q S(n)-f(n)$, $f(n)=n(n+1)\log(1+1/n)$. Integration gives $n<f(n)<n+1$, so $f$ strictly increases. Bisection with the exact adjacent score comparisons finds the leftmost maximizer on that string. Comparing these candidates gives the same leftmost maximum as an exhaustive search. In the arithmetic fixture $Q=1$, $d=5$ the maximum on $[3,6]$ is at $4$. For the actual inflated modulus $Q=18480$, $d=9239\equiv Q/2-1\pmod Q$, there is just one positive event through $520000$, at $a=258721$; on $[260000,520000]$ the remainder decreases. This is a test of the near-scale selector for these parameters. A second inflated-level fixture has $d=619079$, a positive event at $55441$, and a unique interior maximum at $83889$ on $[2^{16},2^{17}]$. Rational logarithm enclosures certify the two adjacent comparisons. Neither fixture certifies the auxiliary twist-box margin. The script \codepath{artifacts/part-1/code/exact_scale_selector.py} replays these fixtures by exact integer and rational arithmetic.
+
+\subsubsection{Bootstrapping from polynomially spaced near scales}
+\label{sec:grid-bootstrap}
+
+A grid of fourth powers suffices by the elementary interpolation estimate \eqref{eq:hinge}. For a coarser grid one can recover the missing precision in finitely many rounds. The additional input comes from the arithmetic structure of the coefficients. A zero-free half-plane, already established for every modulus at one round, estimates the first derivative between grid points in the next round. The prime estimate used in this argument is proved below from that previous round.
+
+In the notation of the repository define
+\[
+ b_n=\Lambda(n)\mathbf1_{n\equiv1\bmod Q}(1-\chi_d(n)),\quad
+ h_Q=\varphi(Q),\quad S(y)=\sum_{n\le y}b_n ,
+\]
+where $Q=18480q$ and $d$ is an admissible auxiliary prime (Subsection~\ref{ana:twist}), in particular $d\nmid Q$ and $\chi_d$ is its primitive quadratic character; these are the coefficients and partial sums of Subsubsection~\ref{sec:scales}. Write $R_{Q,d}$ for the repository's centered remainder with these coefficients, logarithmic term $-(\log y)/h_Q$ and the same regularized constant. The following explicit hypothesis is needed at the near scales. Fix a rational $0<\vartheta\le1$. For every $Q,d$ as above and every rational $e>0$, suppose there is a strictly increasing unbounded sequence of good integers $x_i$ with
+\begin{equation}
+ x_{i+1}-x_i\le Cx_i^{1-\vartheta},\qquad
+ R_{Q,d}(x_i)\le C x_i^{-1/2+e}
+ \label{end:boot-S}
+\end{equation}
+eventually. This means the two inequalities hold on every sufficiently late consecutive pair of that sequence. The constant, the starting point and even the sequence may depend on $Q,d,e$. The exponent $\vartheta$ is shared by all levels. For $x_i=i^k$, $k\ge1$ fixed, one can take $\vartheta=1/k$. Failed scales are allowed if the gaps between the retained scales meet the same condition.
+
+\begin{theorem}[A finite bootstrap for coarse grids]\label{end:thm-bootstrap}
+Assume \eqref{end:boot-S} and the repository's point-one, auxiliary-twist and positive-continuation implications (Subsections~\ref{ana:point-one}, \ref{ana:twist} and~\ref{ana:continuation}) with their usual all-modulus scope. After at most $\lceil1/(2\vartheta)\rceil$ rounds, every regularized Dirichlet factor of every modulus is zero-free in $\Re s>1/2$. In particular, for each fixed $Q,d$ and each rational $\beta>1/2$ one also recovers $R_{Q,d}(y)\le y^{\beta-1}$ for all sufficiently large real $y$. This is a conditional reduction of the range of scales on which to prove the common determinant estimate.
+\end{theorem}
+
+\begin{proof}
+At every noninteger $y>1$, direct differentiation of the finite sum gives
+\begin{equation}
+ R'_{Q,d}(y)=\frac{S(y)-y/h_Q}{y^2}.
+ \label{end:boot-S1}
+\end{equation}
+The function is continuous and piecewise differentiable on bounded intervals, so \eqref{end:boot-S1} can be integrated across integers. The elementary bound $0\le S(y)\le2y\log(2y)$ shows that the price of using the preceding good scale in \eqref{end:boot-S} is $O_{Q,d,e}(y^{-\vartheta}\log(2y))$; eventually $x_i\ge y/2$. Consequently for each $\beta>\max(1/2,1-\vartheta)$ the one-sided bound $R_{Q,d}(y)\le y^{\beta-1}$ holds eventually for every fixed pair. Choose $e<\beta-1/2$ and absorb constants by taking $y$ larger. The repository's chosen twist $d$ can therefore be used for each individual height box. Its positive-continuation theorem gives zero-freeness in $\Re s>\max(1/2,1-\vartheta)$ for all moduli. Only $\beta<1$ is needed for that theorem; larger $\beta$ follows from the bound with smaller exponent.
+
+For the induction, suppose zero-freeness in $\Re s>\sigma$ has already been obtained for all regularized factors of all moduli, with $1/2<\sigma<1$. We prove, for every admissible $0<\eta<(1-\sigma)/4$,
+\begin{equation}
+ S(y)=\frac{y}{h_Q}+O_{Q,d,\sigma,\eta}(y^{\sigma+2\eta}).
+ \label{end:boot-S2}
+\end{equation}
+Here \eqref{end:boot-S2} concerns both the original modulus and its twist. Uniformity in the already established half-plane across \emph{moduli} is essential; its implied constants may depend on those two finite levels.
+
+For a character of level $q'$, write $F(s)=L(s,\chi)$ when nonprincipal and $F(s)=(s-1)L(s,\chi)$ when principal. Fix $t\in\mathbb R$, put $s_0=2+it$, and take the closed disk of radius $R=2-\sigma-\eta/4$. By the previous-round result it contains no zero of $F$. On the disk $|F(s)|\le8(q'+1)(5+|t|)^2$: apply partial summation to its periodic coefficients with the mean removed, whose partial-sum error is at most $2q'$, using $\Re s\ge1/2$. In the principal case the elementary polar term is cancelled before the estimate. At the center $|F(s_0)|\ge1/\zeta(2)\ge1/2$ by the absolutely convergent reciprocal Euler series and, when present, $|s_0-1|\ge1$. The holomorphic logarithm $g=\log(F/F(s_0))$ on the disk with $g(s_0)=0$ has $\Re g\le M_t=\log(16(q'+1)(5+|t|)^2)$. Schwarz's lemma applied to $g/(2M_t-g)$ gives $|g|\le 2rM_t/(R-r)\le 12M_t/\eta$ on the smaller disk of radius $r=2-\sigma-\eta/2$. Cauchy's estimate with radius $\eta/2$ yields
+\begin{equation}
+ |F'(s)/F(s)|\le 24M_t/\eta^2
+ \quad (\Im s=t,\ \sigma+\eta\le\Re s\le 2).
+ \label{end:boot-S3}
+\end{equation}
+The bound uses the previous rectangle's nonvanishing to construct the logarithm; its numerical value in \eqref{end:boot-S3} is independent of the size of the previous rectangle's lower margin.
+
+For $\Re s>1$, orthogonality of the characters modulo $Q$ gives
+\[
+ B_{Q,d}(s)=\sum_{n\ge1}b_n n^{-s}
+ =\frac1{h_Q}\sum_{\chi\bmod Q}
+       \left\{-\frac{L'}L(s,\chi)+
+                    \frac{L'}L(s,\chi\chi_d)\right\}.
+\]
+Every twisted character here is nonprincipal since $d$ is coprime to $Q$. Thus $B_{Q,d}(s)-1/[h_Q(s-1)]$ is holomorphic on the previous half-plane and obeys \eqref{end:boot-S3} with at most twice the bound for $q'=Qd$. This identifies the sole pole crossed, including its residue.
+
+For completeness take $y=N+1/2\ge3$, $c_0=1+1/\log y$, $T=y^2$ and $\sigma_1=\sigma+\eta$. Truncated Perron integration on $\Re s=c_0$ evaluates $S(y)$ with error $O(y\log^2(2y)/T)$. Indeed the scalar kernel for a term $n$ has error at most a constant times $(y/n)^{c_0}/(T|\log(y/n)|)$: the full integral gives the step at $n=y$, and integrating the two omitted Fourier tails of $e^{it\log(y/n)}/(c_0+it)$ by parts gives this bound; $n=y$ is excluded. The full step integral follows by Fourier inversion of $e^{-c_0w}\mathbf1_{w>0}$ away from zero. For $n\notin[y/2,2y]$ use $b_n\le2\log n$ and $\sum_{n\ge2}(\log n)n^{-c_0}=O((c_0-1)^{-2})$ for $1<c_0\le2$. For the remaining terms use $|\log(y/n)|\ge|n-y|/(2y)$ and sum the reciprocals of the positive half-integer distances. These estimates also justify interchange on the original line.
+
+Shift the finite contour to $\Re s=\sigma_1$. The residue contributes $y/h_Q$. By \eqref{end:boot-S3} the integral on the left costs $O_{Q,d,\sigma,\eta}(y^{\sigma_1}\log^2(2T))$, by integrating $(1+\log(2+|t|))/(1+|t|)$; the contribution from $1/(s-1)$ is bounded with the distance $1-\sigma_1>0$. Each horizontal edge costs $O_{Q,d,\sigma,\eta}(y^{c_0}\log(2T)/T)$. Since $\log^2(2y)=O_\eta(y^\eta)$ this proves \eqref{end:boot-S2} for the half-integers. An arbitrary $y\ge3$ has the same integer partial sum as $\lfloor y\rfloor+1/2$, and the main terms differ by at most $1/h_Q$. This proves \eqref{end:boot-S2}.
+
+Insert \eqref{end:boot-S2} in \eqref{end:boot-S1} over $[x_i,y]$. The interpolation price is now $O_{Q,d,e,\sigma,\eta}(y^{\sigma-1-\vartheta+2\eta})$. Given $\beta>\max(1/2,\sigma-\vartheta)$, choose $e<\beta-1/2$ and $2\eta<\beta-\sigma+\vartheta$. All implied constants can then be absorbed in the strict exponent gap. This yields the required eventual one-sided bound at that $\beta$ for every fixed pair. The auxiliary-twist and positive-continuation results give zero-freeness in $\Re s>\max(1/2,\sigma-\vartheta)$ for all moduli, completing one induction step. Starting the first step at $1$ gives the finite round count and the eventual assertion at its last step.
+\end{proof}
+
+\paragraph{The weak-system interface.}
+For a quantitative port, hypothesis \eqref{end:boot-S} must supply the eventual threshold, the gap and sample constants and a finite way to find or certify a retained point near each requested $y$, or prove the corresponding existence statements in the conservative intermediary. A degree-one grid or a fixed power grid has elementary index bounds. The proof uses each twist only after fixing its current box. The proof of \eqref{end:boot-S2} then invokes the preceding round at levels $Q,Qd$ for the disks used by its finite contour. A lower margin on one enclosing rectangle per level and character suffices to construct all the local logarithms there. The previously obtained margins can depend on the rectangle, and its auxiliary primes can vary with height. Estimate \eqref{end:boot-S3}, uniform in height apart from its explicit logarithm, prevents those earlier constants from entering the error in \eqref{end:boot-S2}. For fixed $\vartheta$ the number of nested calls is bounded independently of the current rectangle. With primitive recursive input moduli, the finitely many rounds, finite contour cutoffs, and absorption of logarithms all have primitive recursive numerical majorants. Coded contour identities, the conservative proof of the sparse determinant hypothesis, and the final object derivation remain to be supplied. The bootstrap itself is a paper proof.
+
+\paragraph{Fewer rounds from the chord estimate.}
+For $A=x_i$, $B=x_{i+1}$ the chord bound in the variable $1/y$ gives an interpolation loss at most $(B/A-1)^2/(8h_Q)=O(y^{-2\vartheta})$. Indeed the hinge functions $b_n(1/n-1/y)_+$ are convex in $1/y$, and the logarithm lies above its chord by at most this quantity, by its second derivative. The first round can therefore use $\max(1/2,1-2\vartheta)$. Each further round gains $\vartheta$, so the total count improves to $\max(1,\lceil1/(2\vartheta)\rceil-1)$.
+
+\paragraph{Choosing the discriminant jointly with the grid.}
+For the zero-free conclusion, \eqref{end:boot-S} has a weaker variant. For each input height box, each intermediate line used in its continuation, and the fixed accuracy $e$ needed in that round, it suffices to find one $d$ that passes the detector of obligation Z2 and satisfies \eqref{end:boot-S} at that accuracy. The proof of \eqref{end:boot-S2} in subsequent rounds applies to every fixed $d$ once the previous-round half-plane is established at all moduli. Thus the determinant-good discriminants may depend on the box and accuracy. In the notation of Subsection~\ref{ana:twist} the sum of $(\log d)/d$ over primes rejected by the detector is at most $B_0=2^{J_0}J_0+704C_0Q^2/\lambda^2$, including the early shells. A finite set of admissible determinant-good primes whose certified weight strictly exceeds $B_0$ contains a successful joint choice. Effective divergence of the weighted sum over such primes provides one sufficient search modulus. The weaker hypothesis proves the all-modulus zero-free conclusion; the intermediate one-sided estimate is required only for the selected pairs. Supplying such primes and certifying their sparse determinant estimates remain arithmetic and automorphic obligations.
 
 \subsection{Paying for the binary floors}
 \label{end:floors}
@@ -255,7 +417,98 @@ If for every $n\ge100$, every $q\le n$ and every character $\chi$ modulo $q$ the
 and Lemma~\ref{tgt:trivial-bound} covers $m>n$.
 \end{corollary}
 
-The same lemma converts the other per-character constants of this section: $310$ gives $2200\,m\sqrt n\,L^2$, and $5400$ gives $38000\,m\sqrt n\,L^2$. Corollary~\ref{end:cor-G} is a mathematical proof of the endpoint implication; the margins themselves are the outstanding input, and the floor arithmetic, the character identity and the specialization of the exponent must still be derived in the object calculus. In the formal endpoint of Section~\ref{ch:formal} the conclusion is assembled from two signed inequalities about the literal compiled products, which is the form produced here.
+The same lemma converts the other per-character constants of this section: $310$ gives $2200\,m\sqrt n\,L^2$, and $5400$ gives $38000\,m\sqrt n\,L^2$. Corollary~\ref{end:cor-G} is a mathematical proof of the endpoint implication; the margins themselves are the outstanding input, and the floor arithmetic, the character identity and the specialization of the exponent must still be derived in the object calculus; for the signed endpoint the specialization is needed only at $k=1$ (Subsection~\ref{end:packet}). In the formal endpoint of Section~\ref{ch:formal} the conclusion is assembled from two signed inequalities about the literal compiled products, which is the form produced here.
+
+\subsection{A shorter finite transfer to the literal packet}
+\label{end:packet}\label{sec:packet-envelopes}
+
+Corollary~\ref{end:cor-G} bounds $D_n(A_m)$, the dyadic difference of the gcd product. The checked endpoint of Theorem~\ref{frm:thm-signed} needs the two signed bounds for the literal compiled products, whose exponents are the values of \code{rootDegree}. Section~\ref{frm:object} passes from the first to the second through the finite-field reading of the exponent at every $k$ (Lemma~\ref{tgt:gcd} and Subsection~\ref{end:polybnd}; obligation F2 asks for this identity at every $k$). The reduction below uses only its $k=1$ special case and a degree budget for the other exponents.
+
+Keep $m=d_0+1$, $n=t+100$, $b$ and $L=1+b(2n)$, and put
+\[
+ h_1=\lfloor\sqrt n\rfloor,\qquad h_2=\lfloor\sqrt{2n}\rfloor,\qquad \mathcal A=4000(m+1)^4L^2,
+\]
+so that $h_1\mathcal A$ is the price $hA$ of Theorem~\ref{frm:thm-signed}. For a system of exponents $c(p,k)$ on prime powers put
+\[
+ P_c(y)=\prod_{p^k\le y,\ k\ge1}p^{c(p,k)},\qquad
+ D_c=D_n(P_c)=b(P_c(2n))-2b(P_c(n)).
+\]
+For the literal exponents $c(p,k)=\code{rootDegree}(m,0,0,1,p,k)$, both signs of $D_c$ must be at most $h_1\mathcal A$. For the comparator $g(p,k)=\gcd(m,p^k-1)$ one has $P_g=A_m$ and $D_g=D_n(A_m)$.
+
+\begin{lemma}[Two invariants of the literal scan]\label{lem:scan-budget}
+For $p$ prime and $m,k\ge1$,
+\[
+ 0\le c(p,k)\le m,\qquad c(p,1)=\gcd(m,p-1).
+\]
+\end{lemma}
+\begin{proof}
+The code \code{residueWord} at $(m,0,0,1,p)$ returns $p-1$. The represented polynomial is $F=X^m-1$. For each positive degree $e$, a word $a<p^e$ uniquely represents a monic polynomial. At $(e,a,d,w)$, \code{divides} compares all coefficients of a product with those of the proposed target and scans all $p^{d-e}$ monic quotients when $e\le d$. A monic divisor of a monic polynomial has a unique such quotient by monic division. The strictly lower positive degrees in \code{irred} thus select exactly the monic irreducibles. The predicates used in \code{factorSum} visit each selected irreducible factor at most once, including when the factor repeats in $F$.
+
+Maintain a residual monic $R$ and a product $S$ of previously accepted factors, starting with $R=F$ and $S=1$. The invariant is $SR=F$ and $\deg R+{}$the accumulated sum${}=m$. A newly accepted irreducible $f$ is coprime to every previous factor and to $S$. From $f\mid SR$, Euclidean division gives $f\mid R$ (use the Bezout identity for $f,S$). Replace $R$ by $R/f$ and $S$ by $Sf$. The invariant proves the degree budget for any degree-selection mask, in particular $e\mid k$.
+
+For $k=1$ only $e=1$ contributes. The sum counts nonzero residues $a$ with $a^m=1$ in $\mathbb F_p$. Multiplication by a nonzero residue permutes $1,\ldots,p-1$; cancellation of their product proves $a^{p-1}=1$. The division theorem at a root and induction on the list of distinct residues consequently give $X^{p-1}-1=\prod_{a\ne0}(X-a)$. Thus the number counted is the degree of $\gcd(X^m-1,X^{p-1}-1)$. For $u\ge v>0$ use
+\[
+ (X^u-1)-X^{u-v}(X^v-1)=X^{u-v}-1
+\]
+and Euclidean subtraction on $(u,v)$ to identify this gcd with $X^{\gcd(m,p-1)}-1$. This includes $p=2$, $m=1$, and $p\mid m$.
+\end{proof}
+
+The argument gives a bounded-induction implementation at variable input. Represent polynomial coefficients modulo $p$, and use leading-monic division for the literal scan. For the coprimality step one may run Euclid over the field with inverse of $a\ne0$ found by a scan below $p$. There are at most $m+1$ degree-lowering divisions on the working arguments $S,f$. The extended Euclidean coefficient update $(u,v)\mapsto(v,u-qv)$ increases degree by at most $m$ per step. For example all auxiliary arrays in that calculation can be bounded in degree by $(m+2)^2$ before canonical reduction. The $k=1$ comparison uses degrees at most $\max(m,p-1)$ in its subtractive steps; the corresponding finite lists, products and coefficient words have primitive recursive bounds. Quantify the scan invariant over the bounded prefix of words and the bounded coefficient positions. These are specifications of bounded inductions and an ordinary proof of the two invariants. A serialized derivation for the original PR symbols has not been produced.
+
+\begin{theorem}[Dyadic stability under higher-power changes]\label{thm:high-power}
+Let $c,c'$ have integer entries in $[0,m]$ and agree at $k=1$. Then
+\[
+             |D_c-D_{c'}|\le m h_2 L+2.
+\]
+For every allowed arbitrary assignment of the $k\ge2$ entries there are also exact upper and lower bounds attained by explicit assignments. The maximum takes $c(p,k)=0$ on $p^k\le n$, $c(p,k)=m$ on $n<p^k\le2n$. The minimum interchanges these choices.
+\end{theorem}
+\begin{proof}
+In the positive rational ratio
+\[
+ \frac{P_c(2n)P_{c'}(n)^2}{P_{c'}(2n)P_c(n)^2}
+\]
+the exponent change at $p^k$ enters with sign $-1$ up to $n$ and $+1$ above $n$. Only higher powers occur. Both this ratio and its reciprocal are at most $W^m$, where $W=\prod_{p^k\le2n,\ k\ge2}p$. Each contributing prime satisfies $p\le h_2$. If $K$ is its largest exponent at the cutoff, its factor in $W$ is $p^{K-1}\le2n$. Hence $W^m\le(2n)^{mh_2}\le2^{mh_2L}$. The difference between $D_c$ and $\log_2(P_c(2n)/P_c(n)^2)$ lies strictly between $-1$ and $2$. Thus $|D_c-D_{c'}|<mh_2L+3$, and integrality gives the result. An integer-only transcription cross-multiplies the rational ratio and substitutes $2^{b(u)}\le u<2^{b(u)+1}$ in the same inequalities.
+
+Increasing an exponent by one on an outer power only multiplies $P_c(2n)$ by $p$. On an inner power both products are multiplied by $p$ and each change $b(pu)-b(u)$ lies in $\{b(p),b(p)+1\}$. The change in $D_c$ is therefore at most $1-b(p)\le0$ on an inner power. Repeated unit changes give the extremal assignments, including ties.
+\end{proof}
+
+\begin{corollary}[Budget for the original two signed premises]\label{cor:packet-signed}
+Suppose the arithmetic comparator $g(p,k)=\gcd(m,p^k-1)$ satisfies the signed absolute bound of the contour argument, $|D_g|\le45501m\sqrt n L^2$ (Corollary~\ref{end:cor-G}). Then the literal scan satisfies $|D_c|\le h_1\mathcal A$.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:scan-budget} and Theorem~\ref{thm:high-power}. Since $h_1\ge10$, $\sqrt n<h_1+1\le11h_1/10$, and $h_2<2h_1$. As $L\ge8$ and $m\ge1$,
+\[
+ |D_c|\le45501m\sqrt nL^2+mh_2L+2
+       <51000mh_1L^2\le4000(m+1)^4h_1L^2.
+\]
+The last inequality follows from $(m+1)^4\ge16m$. All comparisons with a square root can equally be made by squaring nonnegative integers. Corollary~\ref{end:cor-G} supplies the displayed comparator bound, conditionally on its margin hypothesis, for $m\le n$; the branch $m>n$ also follows from the unconditional estimate of Proposition~\ref{prop:divisor-prefilter}.
+\end{proof}
+
+\paragraph{Comparison with the transfer through the full finite-field reading.}
+Section~\ref{frm:object} reaches the same conclusion $|a-2b|\le h_1\mathcal A$ from the same comparator bound, with intermediate constant $45501\cdot11/10$ in place of $51000$, after identifying the compiled product with $A_m$ by the finite-field reading at every $k$. Corollary~\ref{cor:packet-signed} is the stronger transfer: its conclusion is the same, and of the finite-field reading it needs only the $k=1$ identity and the degree budget of Lemma~\ref{lem:scan-budget}, so the case $k\ge2$ of obligation F2 is not needed for the two signed premises. The full reading of Lemma~\ref{tgt:gcd} and Subsection~\ref{end:polybnd} is kept, since it identifies the compiled product with $A_m$ exactly, which the standard-model reading of Subsection~\ref{tgt:literal} uses. The finite transfer \eqref{end:S}$\Rightarrow$\eqref{eq:G} of Subsection~\ref{end:split} addresses a different step: it starts from ordinary split primes and ends at $A_m$, whereas Corollary~\ref{cor:packet-signed} starts at $A_m$ and ends at the literal scan; neither replaces the other.
+
+\begin{proposition}[An improved unconditional range]\label{prop:divisor-prefilter}
+Let $\tau(m)$ be the number of divisors of $m$ (written $\sigma_0(m)$ in Subsection~\ref{end:characters}). For the literal scan and, more generally, every allowed assignment with $c(p,1)=\gcd(m,p-1)$,
+\[
+ |D_c|\le (2n-1)\tau(m)L+mh_2L+2.
+\]
+Every pair for which the right side is at most $h_1\mathcal A$ satisfies both signed inequalities independently of the analytic determinant estimate.
+\end{proposition}
+\begin{proof}
+The first-power contribution to the signed real binary logarithm has absolute value at most
+\[
+ L\sum_{p\le2n}\gcd(m,p-1)
+ = L\sum_{j\mid m}\varphi(j)
+       \#\{p\le2n:p\equiv1\pmod j\}
+ \le L\sum_{j\mid m}\varphi(j)\left\lfloor\frac{2n-1}{j}\right\rfloor
+ \le(2n-1)\tau(m)L.
+\]
+Here $\sum_{j\mid u}\varphi(j)=u$ follows by grouping $1,\ldots,u$ according to their gcd with $u$. The remaining powers have total absolute contribution at most $mh_2L$, by the bound for $W$. The signed floor error costs less than two.
+\end{proof}
+
+For instance, $m=101$, $n=2^{78}$ gives $L=80$ and $\tau(m)=2$. The last bound equals $96\,714\,065\,575\,452\,308\,770\,677\,362$, while $h_1\mathcal A=1\,523\,387\,835\,134\,325\,345\,484\,800\,000$. The sufficient test $m^2n\le4\,000\,000(m+1)^8L^2$ of Lemma~\ref{tgt:trivial-bound} fails here. In general $m>n$ also passes the new bound since $\tau(m)\le m$, $h_2\le2n$ and $4nmL+2\le4000(m+1)^4h_1L^2$. No general comparison of the two unconditional ranges is claimed, so both prefilters are kept (Subsection~\ref{end:prefilters}).
+
+The finite program \codepath{artifacts/part-1/code/packet_envelopes.py} implements an exhaustive monic quotient scan separately from the division routine that checks its residual invariant. It checks the $k=1$ specialization, adversarial extremal assignments and the numerical example by integer arithmetic. The universal arguments are the proofs above. The finite transfer leaves the analytic right-half-plane margin and its derivation in a conservative intermediary as separate requirements.
 
 \subsection{An alternative through ordinary split primes}
 \label{end:split}
@@ -304,4 +557,4 @@ which implies \eqref{eq:G}. To encode $|D_n|$ use signed pairs or the repository
 
 \subsubsection{Prefilters: a bound on all possible failures}
 \label{end:prefilters}
-The prefilter for \eqref{eq:G} is Lemma~\ref{tgt:trivial-bound}: a failure requires $m^2n>4{,}000{,}000(m+1)^8L^2$, so $m\le n$. For the split-prime sentence, $b(T_j(y))\le\lfloor(y-1)/j\rfloor L$, so a failure of \eqref{end:S} requires $32jL<\sqrt n$. Both are uniform tests, and both explain why small numerical tests say little about the open analytic estimates.
+The prefilter for \eqref{eq:G} is Lemma~\ref{tgt:trivial-bound}: a failure requires $m^2n>4{,}000{,}000(m+1)^8L^2$, so $m\le n$. For the literal scan itself, Proposition~\ref{prop:divisor-prefilter} gives a divisor-count prefilter that passes every pair with $m>n$ and further pairs that the first test rejects. For the split-prime sentence, $b(T_j(y))\le\lfloor(y-1)/j\rfloor L$, so a failure of \eqref{end:S} requires $32jL<\sqrt n$. Both are uniform tests, and both explain why small numerical tests say little about the open analytic estimates.
