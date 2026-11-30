@@ -191,8 +191,8 @@ the factor $\tilde c_p^{\,l}$, a unit for every $l$.
 For the fixed $T,t_\circ$, let $\mathrm{Th}_{j,u,p}$ be the kernel of the
 $j$th lift for the auxiliary word $u$, with its prescribed level data,
 frame and determinant factors, and local length factor
-\citep[Definition~11.9]{adriazola-grh}. For every contributing inert
-$p$, every $j,u$ and every lattice pair in the class sum, its expansion
+\citep[Definition~11.9]{adriazola-grh}. For every \rev{inert prime
+$p\in\mathcal I$ of \S\ref{sec:inert-gain}}, every $j,u$ and every lattice pair in the class sum, its expansion
 in the coordinates \eqref{eq:inert-coordinate} satisfies
 \[
    \exp\!\left(\sum_i\mathrm{cpl}(\mathsf x_i,\mathsf y_i)\right)\,\mathrm{Th}_{j,u,p}
@@ -203,3 +203,35 @@ in the coordinates \eqref{eq:inert-coordinate} satisfies
 This is the open normalization in \citep[Hypothesis~11.42]{adriazola-grh}.
 It requires that one can take $c_{\rm Th}=1$ in \eqref{eq:inert-kernel} for the
 prescribed lifts.
+
+\rev{\begin{remark}[An analogue in the Lean proof]\label{rem:inert-kernel-lean}
+The Lean proof of the Dirichlet route proves the analogous normalization for its own kernels at a
+non-split prime. This is an analogue and does not prove
+Hypothesis~\ref{hyp:inert-kernel-integrality}. On a standard hermitian space, the Taylor series of
+standard data of level one, a $p$-integral combination of translates of the integral vacuum,
+\srcline{New/Derivatives/Vacuum/Divisibility}{170}{has an integral normal form}: after rescaling by a
+local scale it is an integral series times an explicit exponential of couplings, with no
+undetermined scalar, the counterpart of $c_{\rm Th}=1$ in \eqref{eq:inert-kernel}. Its lift kernels
+are standard data, since at primes prime to the twist and the level the data of a chain datum
+\srcline{New/UpperBound/Divisibility/ChainValuation}{174}{lie in the standard data}, and these are
+\srcline{New/Derivatives/Vacuum/JetIntegrality}{307}{stable under the Weil operators} of points
+integral above $p$. The one-curve inputs of that proof are stated for every prime $d\equiv7\pmod8$,
+and so their hypotheses hold for the present $K$, since $d\equiv7\pmod{16}$. Every nonzero fractional
+ideal of $K$ has a complex multiple that is
+\srcline{Lib/CM/GoodReduction}{159}{the lattice of a normalized CM datum}; the discriminant of the
+normalized curve \srcline{Lib/CM/GoodReduction}{670}{has norm one at every prime}; at every prime not
+split in $K$ the series $-\log$ of its theta function satisfies
+\srcline{New/Derivatives/FormalGroup/FrobeniusCongruence}{257}{a Frobenius congruence}, and its theta
+series \srcline{New/Derivatives/FormalGroup/Exponent}{699}{has an exponent normal form}. These
+statements concern one curve in Lean's normalization of the lattice, which differs from $\mathfrak L$
+by a complex scalar; that comparison is not written out here.
+
+The rest of that argument does not transfer. Its resolution of the identity uses the $Q_1$th roots
+of unity, and its vacuum normalization and coordinates are specific to its cyclotomic field
+$K(\epsilon_{Q_1})$, so they do not apply to the kernels of \S\ref{sec:theta-chain}. What remains for
+Hypothesis~\ref{hyp:inert-kernel-integrality} is (i) a $p$-integral resolution of the identity for the
+present $E$; (ii) that the prescribed scalars of \S\ref{sec:theta-chain} (level data, frame and
+determinant factors, local length factor) are $p$-units times an integral vacuum normalization;
+(iii) the Frobenius partner congruence for this $E$; and (iv) a comparison of the resulting normal
+form with \eqref{eq:inert-kernel} in the coordinates \eqref{eq:inert-coordinate}.
+\end{remark}}

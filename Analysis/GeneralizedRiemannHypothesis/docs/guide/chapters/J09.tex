@@ -7,9 +7,9 @@ Choose $\varpi^{p^2-1}=p$ and put
  \omega_p=\frac p{p^2-1}=\sum_{\substack{l\ge1\\l\ {\rm odd}}}p^{-l},
  \qquad\text{so that}\qquad \mathrm v_p(\varpi)=\frac1{p^2-1}=\frac{\omega_p}p .
 \]
-A derivative of order $\nu$ costs $\omega_p\nu/p$ on removing the scale
-$\varpi$. The factorials in the derivative \rev{give} $\nu/(p-1)$ up to a
-digit error. We compute how much of the difference survives at a top.
+\rev{Each order of differentiation costs $\omega_p/p$ on removing the scale
+$\varpi$, and the factorials in the derivative give back $1/(p-1)$ per order, up to a
+digit error.} We compute how much of the difference survives at a top.
 
 \subsection{The differential operators}
 
@@ -28,8 +28,8 @@ Let $\nu_{\mathsf s}$ count the height-one columns at $\mathsf s\in\mathcal T$, 
 put $\nu_{\mathsf s}=0$ elsewhere. After removing these columns let $\mathrm{col}_{\mathsf s}$
 be the number of remaining columns and $\mathrm{colht}_{\mathsf s}$ their total height.
 Thus the degree of $\Pi$ in $\mathsf X$ is $\deg\Pi=\sum_{\mathsf s}(\nu_{\mathsf s}+\mathrm{colht}_{\mathsf s})$. Write
-$\operatorname{dig}_p(0)=0$ and $\operatorname{dig}_p(\nu)=1+\lfloor\log_p \nu\rfloor$
-for integers $\nu\ge1$, the number of digits in base $p$. Put the digit error
+$\operatorname{dig}_p(0)=0$ and \rev{$\operatorname{dig}_p(\mathrm{num})=1+\lfloor\log_p \mathrm{num}\rfloor$
+for integers $\mathrm{num}\ge1$}, the number of digits in base $p$. Put the digit error
 \[
  \mathrm{derr}_v=\sum_{\mathsf s}\{k_+\operatorname{dig}_p(\nu_{\mathsf s})
                   +k_-k_+\operatorname{dig}_p(\mathrm{colht}_{\mathsf s})\}
@@ -82,8 +82,9 @@ $\mathrm{frc}$ in the frame variables of $\langle\Pi,\mathrm{Th}\rangle
 
 Taking $\mathbf J=\varnothing$ gives
 $\mathrm v_p(\mathrm{frc})\ge \mathrm{gain}^{\rm II}-\sum_{\mathsf s\ {\rm even}}\nu_{\mathsf s}$.
-For a term \rev{with} a factor $p^\nu$ with $\nu\ge \mathrm{cnt}_{\mathbf J}$, the second bound
-gives $\mathrm v_p(p^\nu \mathrm{frc})\ge \mathrm{gain}^{\rm II}$.
+\rev{If $\mathrm{frc}$ is multiplied by a power of $p$ whose exponent is at least
+$\mathrm{cnt}_{\mathbf J}$, the second bound shows that the product has valuation at least
+$\mathrm{gain}^{\rm II}$.}
 
 \begin{proof}
 Keep $\mathsf Z$ indeterminate and take all bounds coefficientwise in $\mathsf Z$.
@@ -158,8 +159,8 @@ valuation at least
  \mathrm v_p(\boldsymbol\nu!)+\mathrm v_p(i_{\mathrm{li}}!)+\mathrm v_p(\mathbf n!)
         -i_{\mathrm{pu}}-i_{\mathrm{li}}-i_{\mathrm{hi}} .
 \]
-Legendre's formula gives $\mathrm v_p(\nu!)\ge \nu/(p-1)-\operatorname{dig}_p(\nu)$
-for integers $\nu\ge0$.
+Legendre's formula gives \rev{$\mathrm v_p(\mathrm{num}!)\ge \mathrm{num}/(p-1)-\operatorname{dig}_p(\mathrm{num})$
+for integers $\mathrm{num}\ge0$}.
 At $\mathsf s$ the entries of $\boldsymbol\nu$ sum to $\nu_{\mathsf s}$, and $\mathbf n$ has at most
 $k_-k_+$ entries there. Also $\prod_{\mathsf s,l} i_{\mathrm{li}}(\mathsf s,l)!$ divides $i_{\mathrm{li}}!$.
 The available $\mathsf t$-degree gives $p^l\,i_{\mathrm{li}}(\mathsf s,l)\le\nu_{\mathsf s}$, so at each
@@ -259,8 +260,9 @@ coefficients and linear coefficient one. Its compositional inverse is
 integral, so the rescaled formal parameters preserve integrality of $\Psi_v$.
 
 \begin{corollary}\label{cor:inert-chain-jets}
-Assume Hypothesis~\ref{hyp:inert-kernel-integrality}.
-For each split $v$ choose a minor product $\Pi^{(v)}$ as above and a set
+Assume Hypothesis~\ref{hyp:inert-kernel-integrality}\rev{, and suppose every place of $E^+$
+above $p$ splits in $E$}.
+For each \rev{place $v\mid p$ of $E^+$} choose a minor product $\Pi^{(v)}$ as above and a set
 $\mathbf J_v\subset[k_+]$. In the additive coordinates, every frame coefficient
 $\mathrm{frc}$ of $\langle\prod_v \Pi^{(v)},\mathrm{Th}_{j,u,p}\rangle$ satisfies
 \[
@@ -289,3 +291,14 @@ Hypothesis~\ref{hyp:inert-kernel-integrality},
 Proposition~\ref{prop:inert-kernel} gives the lower bound with} the
 additional term $\mathrm v_p(c_{\rm Th})$, where $c_{\rm Th}$ is the undetermined scalar of that proposition.
 \end{proof}
+
+\rev{The splitting assumption is needed. The pairing involves only the positions of the orbits $v$,
+while $\mathrm{jet}_j$ of \S\ref{sec:theta-chain} differentiates at every $\tau\in\Phi$, and at a
+place of $E^+$ above $p$ that does not split in $E$ the variables of the orthogonal complement in
+\S\ref{sec:inert-kernel} were set to zero. When every place $v\mid p$ of $E^+$ splits in $E$, that
+complement is zero and the positions of these orbits index all of $\Phi$, so the corollary bounds
+the coefficients of the actual jet. The source states its corollary for the split places only, and
+the same assumption is omitted in \citep[Lemma~11.43 and Theorem~11.44]{adriazola-grh}.
+Section~\ref{sec:inert-gain} applies the corollary only at primes $p\in\mathcal I$, and restricts
+$\mathcal I$ to primes with $\operatorname{ord}_{\mathcal H}(h_p)>x^{1+7\varepsilon}$, at which it
+proves that every place of $E^+$ above $p$ splits in $E$.}

@@ -22,9 +22,14 @@ $\mathbf N(\mathbb A)$ trivial on $\mathbf N(E^+)$. Use compatible Haar
 and quotient
 measures, the measure on $\mathbf S(\mathbb A)$ being $\mathrm d\mathsf n\,\mathrm dg_0$ for
 $\mathsf n\in\mathbf N(\mathbb A)$ and
-$g_0\in\mathbf H_0(\mathbb A)$. The quotients $[\mathbf N]$ and
-$[\mathbf H_0]$ are compact
-\citep[Lemma~14.4]{adriazola-grh}.
+$g_0\in\mathbf H_0(\mathbb A)$. \rev{The group $\mathbf S(\mathbb A)$ is unimodular, and} the
+quotients $[\mathbf N]$ and $[\mathbf H_0]$ are compact
+\citep[Lemma~14.4]{adriazola-grh}. \rev{The group $\mathbf G(\mathbb A)$ is unimodular as the
+adelic points of a reductive group, as noted in the same proof, and the discrete groups
+$\mathbf S(E^+)$, $\mathbf G(E^+)$ carry counting measure. So Weil's quotient integral formula
+applies to $\mathbf S(E^+)\subseteq\mathbf S(\mathbb A)\subseteq\mathbf G(\mathbb A)$ and to
+$\mathbf S(E^+)\subseteq\mathbf G(E^+)\subseteq\mathbf G(\mathbb A)$, and the quotient measures
+used below exist.}
 
 Fix a compact open level $\mathcal U$ with unitary character $\chi_{\mathcal U}$ and a
 finite adelic representative $\mathbf t_u$. A column $\mathsf C$ assigns to a vector
@@ -65,9 +70,11 @@ $(\mathcal U,\chi_{\mathcal U})$,
 
 \begin{proof}
 Unfold the sum of absolute values over a fundamental domain for
-$\mathbf G(E^+)$. Its integral equals
+$\mathbf G(E^+)$. \rev{By the quotient integral formula for
+$\mathbf S(E^+)\subseteq\mathbf G(E^+)\subseteq\mathbf G(\mathbb A)$,} its integral equals
 $\int_{\mathbf S(E^+)\backslash\mathbf G(\mathbb A)}
-|\mathrm{seed}_{u,\mathsf C}|$. Integrate first over $[\mathbf S]$, then over
+|\mathrm{seed}_{u,\mathsf C}|$. \rev{By the formula for
+$\mathbf S(E^+)\subseteq\mathbf S(\mathbb A)\subseteq\mathbf G(\mathbb A)$,} integrate first over $[\mathbf S]$, then over
 $\mathbf S(\mathbb A)\backslash\mathbf G(\mathbb A)$. The finite orbit
 contributes
 $c_u$, and the integral is at most
@@ -96,7 +103,7 @@ rows, and for each word a linear identification
 $\iota_u:(\mathfrak N_u)_\sigma\to
 \mathrm{ColSp}_u$ onto its prescribed type at $q_u$. These identifications
 include the translations and normalizations of the theta chain.
-For each $u$, every linear relation among the values
+For each $u$, every linear relation \rev{with at most two terms} among the values
 $(\mathsf B_{u,\sigma}\phi)(\phi')$ transfers by the theta seesaw identity to the same
 relation among the inner Bessel periods in \eqref{eq:bessel-unfold},
 with $\mathsf C=\iota_u\phi$ and $\mathrm{row}=\mathrm{row}_{\phi'}$, for almost every $g_\infty$.
@@ -130,9 +137,17 @@ On $(\mathfrak N_u)_\sigma\otimes \mathfrak R_\sigma$ consider the two linear fu
 $\phi\otimes\phi'\mapsto(\mathsf B_{u,\sigma}\phi)(\phi')$ and
 $\phi\otimes\phi'\mapsto
 c_u^{-1/2}\langle\mathrm{row}_{\phi'},\mathcal P_u\iota_u\phi\rangle$.
-Lemma~\ref{lem:bessel-unfold} integrates the transferred relations,
-so the kernel of the first lies in the kernel of the second. Thus the
-second is $\upsilon_u$ times the first, also when the first is zero.
+\rev{Call them $\mathrm{lf}_1$ and $\mathrm{lf}_2$. Lemma~\ref{lem:bessel-unfold} integrates the
+transferred relations, so every relation with at most two terms among the values of $\mathrm{lf}_1$
+at pure tensors holds for $\mathrm{lf}_2$ with the same coefficients. If $\mathrm{lf}_1(\mathrm{pt}_0)\ne0$
+for a pure tensor $\mathrm{pt}_0$, then for every pure tensor $\mathrm{pt}$ the two-term relation
+$\mathrm{lf}_1(\mathrm{pt})\,\mathrm{lf}_1(\mathrm{pt}_0)-\mathrm{lf}_1(\mathrm{pt}_0)\,\mathrm{lf}_1(\mathrm{pt})=0$
+gives $\mathrm{lf}_1(\mathrm{pt})\,\mathrm{lf}_2(\mathrm{pt}_0)=\mathrm{lf}_1(\mathrm{pt}_0)\,\mathrm{lf}_2(\mathrm{pt})$,
+so $\mathrm{lf}_2=\upsilon_u\mathrm{lf}_1$ on pure tensors with
+$\upsilon_u=\mathrm{lf}_2(\mathrm{pt}_0)/\mathrm{lf}_1(\mathrm{pt}_0)$. If $\mathrm{lf}_1$ vanishes on all
+pure tensors, the one-term relations $\mathrm{lf}_1(\mathrm{pt})=0$ give $\mathrm{lf}_2(\mathrm{pt})=0$,
+and $\upsilon_u=0$. Pure tensors span, so in both cases $\mathrm{lf}_2=\upsilon_u\mathrm{lf}_1$
+\citep[Lemma~14.8 and Remark~14.23]{adriazola-grh}.}
 Apply Lemma~\ref{lem:period-filtration} and multiply by $\upsilon_u$.
 \end{proof}
 
@@ -204,15 +219,27 @@ orbital terms in the Gram expansion
 On the chosen windows the Bessel kernels of
 Hypothesis~\ref{hyp:bessel-transfer} satisfy
 \eqref{eq:bessel-diag}--\eqref{eq:bessel-mixed}. For a fixed
-$c_{\rm cut}>0$, their row and column multiplicities and the
-cutoff $\mu_{\rm cut}$ of \S\ref{sec:period-slopes} satisfy
+$c_{\rm cut}>0$, their row and column multiplicities satisfy
 \[
- r_C\ge r'_C/2,\qquad \mu_{\rm cut}\le bx^{c_{\rm cut}},\qquad
+ r_C\ge r'_C/2,\qquad
  \mathrm{FD}^\ast/n_{\mathcal W}\le x^{-c_{\rm cut}},\qquad
  e_{\rm diag}+e_{\rm mix}+e_{\rm dim}+1-r_{\mathcal W}/n_{\mathcal W}=o(x^{-c_{\rm cut}})
 \]
-as $x$ increases, uniformly over the required mesh points.
+as $x$ increases, uniformly over the required mesh points. \rev{The mean reduced source slope
+$\bar\mu$ and the row lattice $\mathfrak R$ of \S\ref{sec:period-slopes} satisfy
+\[
+ \bar\mu+\mu_{\max}(\mathfrak R)\le bx^{c_{\rm cut}},
+\]
+uniformly over the same mesh points, and the cutoff of \S\ref{sec:period-slopes} is
+$\mu_{\rm cut}=(\bar\mu+\mu_{\max}(\mathfrak R))_+$, so that $\mu_{\rm cut}\le bx^{c_{\rm cut}}$.}
 \end{hypothesis}
+
+\rev{The slope bound is the only arithmetic clause of
+Hypothesis~\ref{hyp:bessel-estimates}: it concerns the slopes of the lattices
+$\mathfrak N_u$ and $\mathfrak R$, while the other clauses concern the Bessel kernels and the
+dimension counts. The manuscript lists it separately, as condition~(c) of
+\citep[Theorem~13.15]{adriazola-grh}, whose bound is $bx^{c_{\rm cut}}$ in
+\citep[Corollary~13.18]{adriazola-grh}.}
 
 Two counts suffice for the column conditions. If
 $n_u\ge \mathrm{FD}^\ast/(c_{\rm col}\,\mathrm{Orb}_0^2)$ for every word and
@@ -220,6 +247,7 @@ $|\mathcal W|\ge c_{\rm col}\,\mathrm{Orb}_0^2x^{c_{\rm cut}}$, summation gives
 $\mathrm{FD}^\ast/n_{\mathcal W}\le x^{-c_{\rm cut}}$.
 If $q_u\ge b$ and $r_u\ge(1-2f/q_u)n_u$, then
 $1-r_{\mathcal W}/n_{\mathcal W}\le2f/b=o(x^{-c_{\rm cut}})$ since $f=2n$ grows polynomially in $x$
+\rev{while $b=\exp(x^\varepsilon)$ of \S\ref{sec:weights} grows faster than every power of $x$}
 \citep[Lemmas~13.12 and~13.19]{adriazola-grh}.
 
 \begin{corollary}\label{cor:bessel-mean}

@@ -38,13 +38,17 @@ $\mathrm{ht}_*$ and $mA\log M$ cancel. Since $\mathrm{rnd}_u\ge0$,
 Suppose the following hold at $T,t_\circ$ for all words.
 \begin{enumerate}[label=\textup{(\roman*)},nosep]
 \item The lifts satisfy the hypotheses of
-Corollary~\ref{cor:true-integral-chain} and the endpoint inclusions
-of Hypothesis~\ref{hyp:chain-endpoints}. Their inert exponents give
+Corollary~\ref{cor:true-integral-chain} and \rev{the target clause
+of Hypothesis~\ref{hyp:chain-endpoints}, with a target exponent
+$e_{\mathrm{tgt}}$ satisfying the inequality of
+Lemma~\ref{lem:inert-integrality}. The base lattices satisfy the
+standing assumptions of \S\ref{sec:inert-gain}.} Their inert exponents give
 $\mathrm{gain},e_1$ of \eqref{eq:loss-net-gain} and \eqref{eq:loss-first-error}.
 Their source lattices satisfy the hypotheses of Theorem~\ref{thm:loss-source}.
 \item The period maps and their metrics satisfy the hypotheses of
-Theorem~\ref{thm:height-account} and Corollary~\ref{cor:bessel-mean},
-with $\mathrm{ht}_u=\mathrm{ht}_*-A\log q_u$ from the height theorem.
+Theorem~\ref{thm:height-account} \rev{and
+Hypotheses~\ref{hyp:period-maps}, \ref{hyp:bessel-transfer}
+and~\ref{hyp:bessel-estimates}}, with $\mathrm{ht}_u=\mathrm{ht}_*-A\log q_u$ from the height theorem.
 \item The auxiliary primes and base lattices satisfy the hypotheses
 of Propositions~\ref{prop:height-prime} and~\ref{prop:height-base}.
 The finite exponents of these kernels satisfy the hypotheses of
@@ -58,7 +62,11 @@ With uniform constants in these estimates,
 
 \begin{proof}
 Average \eqref{eq:loss-second-error} and use $\mu(\mathfrak M_u)\ge-e_7$.
-Corollary~\ref{cor:bessel-mean} gives
+\rev{By~(i), Lemma~\ref{lem:inert-integrality} gives
+$\mathsf B_u(\mathfrak N_{u,w})\subseteq C_w$ at the places $w$ above
+$\mathcal I$, and Hypothesis~\ref{hyp:period-maps} gives it at the
+other finite places, so $\mathsf B_u(\mathfrak N_u)\subseteq C$ for every word.
+With~(ii),} Corollary~\ref{cor:bessel-mean} gives
 $\langle\mu(\mathfrak N_u)-\mathrm{ht}_u\rangle\le\mu(C)+e_3$ with $e_3\le8\,\mathrm{spr}_{\mathfrak N}+12b$. Hence
 \[
  \mathrm{gain}\le \mu(C)+\langle \mathrm{ht}_u+\mathrm{fin}_u\rangle-\mathcal L+\bar e_2+e_3+e_7 .
@@ -84,23 +92,52 @@ To estimate $\mathrm{spr}_{\mathfrak M}$ on the base lattices, write
                  +A\log\frac{\max_u q_u}{\min_u q_u}.
 \]
 By Proposition~\ref{prop:height-base}, $-\langle\mu(\mathfrak M_u)\rangle\le e_7$.
-Since $A\le2n_Ta$ and $\log k\ll_\varepsilon\log b$, it suffices for
-$\mathrm{spr}_{\mathfrak M}\ll_\varepsilon\mathcal B\log b$ to verify the bounds of
-\citep[Definition~18.9, (K7)--(K8)]{adriazola-grh} on these words,
+\rev{The ratio of the auxiliary primes needs no further input. By
+Proposition~\ref{prop:height-prime}(iv), $\log\mathrm{targ}_u$ lies within
+$\mathrm{const}_2(1+m^2/k)\log b$ of
+$\sum_{j=1}^m\log(\bar\kappa_j\varrho/\pi)+m\log M$, which does not depend
+on $u$. By Proposition~\ref{prop:height-prime}(v),
 \[
- \max_u\mu_{\max}(\mathfrak M_u)\ll_\varepsilon n_Ta\log b,\qquad
- \log\frac{\max_u q_u}{\min_u q_u}\ll_\varepsilon\log k .
+ 0<\log q_u-\log\mathrm{targ}_u+\frac{2\log\mathrm{Orb}_0}{fk}
+   \le\log\Bigl(1+\frac1{fk}\Bigr)\le1,
 \]
+and $\mathrm{Orb}_0,f,k$ do not depend on $u$. Hence
+$|\log q_u-\log q_{u'}|\le2\,\mathrm{const}_2(1+m^2/k)\log b+1$ for any two
+words. Since $A\le2n_Ta$, $\mathcal B\ge n_Ta(1+m^2/k)$ and $\log b\ge1$,
+\[
+ A\log\frac{\max_u q_u}{\min_u q_u}\le(4\,\mathrm{const}_2+2)\,\mathcal B\log b .
+\]
+Also $e_7\ll_\varepsilon n_Ta(1+m/k)\log b\le\mathcal B\log b$. So
+$\mathrm{spr}_{\mathfrak M}\ll_\varepsilon\mathcal B\log b$ follows from the
+single bound
+\[
+ \max_u\mu_{\max}(\mathfrak M_u)\ll_\varepsilon n_Ta\log b
+\]
+on these words, the second inequality of
+\citep[Definition~18.9, (K8)]{adriazola-grh}, which the source takes as
+premise~(viii) of \citep[Proposition~18.11]{adriazola-grh}. This bound
+is open. The comparison $\log(\max_uq_u/\min_uq_u)\ll\log k$ of
+\citep[(K7)]{adriazola-grh} is not needed.}
 
 \subsection{Selection on the windows}
 
-Suppose the base frame at $t_\circ$ has rank $r_{\rm row}\ge\max_j r_j^0$,
-$r_{\rm row}>0$. \rev{Under the hypotheses of
-Corollary~\ref{cor:twisted-target}, the twisted term in
-Hypothesis~\ref{hyp:height-norms} is $O_\varepsilon(\mathcal B\log b)$.} The Bessel cutoff still requires a
-bound on $\bar\mu+\mu_{\max}(\mathfrak R)$ in this metric, with the mean reduced
-source slope $\bar\mu=\langle\mu(\mathfrak N_u)-\mathrm{ht}_u\rangle$ of
-\S\ref{sec:period-slopes}.
+\rev{\begin{remark}
+Two of the inputs above have partial reductions elsewhere.
+Corollary~\ref{cor:twisted-target}, under its hypotheses, which include
+$r_j^0\le r_{\rm row}$ for the dimensions $r_j^0$ and the number
+$r_{\rm row}>0$ of base rows of \S\ref{sec:twisted-defect}, gives the
+target bound of Hypothesis~\ref{hyp:height-norms} with
+$e_{\mathfrak R}\le e_{\rm geo}+O_\varepsilon(\mathcal B\log b)$. The
+target clause therefore follows from a uniform bound
+$e_{\rm geo}\ll_\varepsilon\mathcal B\log b$, which no hypothesis of
+\S\ref{sec:twisted-defect} provides. The Bessel cutoff
+$\mu_{\rm cut}=(\bar\mu+\mu_{\max}(\mathfrak R))_+$ of
+\S\ref{sec:period-slopes}, with the mean reduced source slope
+$\bar\mu=\langle\mu(\mathfrak N_u)-\mathrm{ht}_u\rangle$, needs the bound
+$\bar\mu+\mu_{\max}(\mathfrak R)\le bx^{c_{\rm cut}}$ in this metric. It is
+a clause of Hypothesis~\ref{hyp:bessel-estimates}, so no separate
+assumption is needed for it.
+\end{remark}}
 
 \begin{hypothesis}[\openinput]\label{hyp:assembly-windows}
 For arbitrarily small $0<\varepsilon<1/52$ there exist
@@ -112,9 +149,10 @@ subset of $[Y,Y^{3/2}]$ containing both end points, in which
  x'-x\le c_{\rm mesh}x^{3/4}
           \quad\text{for consecutive points }x<x'.
 \]
-At each mesh point $x$ there are ranks satisfying \eqref{eq:arithmetic-ranks},
+At each mesh point $x$ there are \rev{$k,m,\mathrm{inc}$ chosen as in
+\S\ref{sec:theta-chain}, so that \eqref{eq:arithmetic-ranks} holds},
 a set $T_2\subset\mathcal H$ with $|T_2|\ge n x^{-\varepsilon}$,
-a set $T$ as in Lemma~\ref{lem:weight-count}, and a shift $t_\circ$.
+a set $T$ as in Lemma~\ref{lem:weight-count}, and a shift \rev{$t_\circ\in\mathcal H$}.
 For these choices there are weights, nodes and lifts as in
 \S\ref{sec:theta-chain} for which
 Proposition~\ref{prop:assembly-excess} applies and
@@ -144,7 +182,15 @@ Fix $\varepsilon$ from Hypothesis~\ref{hyp:assembly-windows}. Let
 $c_{\rm exc}$, depending only on $\varepsilon$, bound the error in
 \eqref{eq:assembly-excess} in
 units of $\mathcal B\log b=x^\varepsilon\mathcal B$. Choose $Y$ large enough that
-$c_{\rm exc}Y^{-4\varepsilon}\le c_{\rm marg}$.
+$c_{\rm exc}Y^{-4\varepsilon}\le c_{\rm marg}$\rev{, and beyond the threshold,
+depending only on $\varepsilon$ and the constants of
+Hypothesis~\ref{hyp:assembly-windows}, past which the statements for
+sufficiently large $x$ used here hold: Lemma~\ref{lem:weight-count},
+Corollary~\ref{cor:bessel-mean}, Proposition~\ref{prop:height-prime},
+Proposition~\ref{hyp:finite-sizes} and the other estimates stated for
+large mesh points. The threshold is uniform because those constants are
+uniform over the points and windows, and every mesh point satisfies
+$x\ge Y$}.
 At every mesh point, \eqref{eq:assembly-excess}
 and \eqref{eq:assembly-budget} give $\mathcal X_{t_\circ}\le x^{5\varepsilon}\mathcal B$.
 Lemma~\ref{lem:chain-nodes} gives \eqref{eq:weight-ranges}, completing
@@ -166,40 +212,68 @@ for every nontrivial zero.
 \rev{The precise conditional conclusion of the zeta reconstruction follows.
 
 \begin{theoremA}
-Suppose that for arbitrarily small $\varepsilon>0$ there are
+Suppose that for arbitrarily small $0<\varepsilon<1/52$ there are
+constants $c_{\rm mesh}>0$ and $0<c_{\rm marg}<1$ and
 arbitrarily large $Y$ with the following property. For one pair of
 primes $q,d$ as in Proposition~\ref{prop:field-window} on the window
-$[Y,Y^{3/2}]$ there is a mesh of spacing
-$O(x^{3/4})$, and at each mesh point $x$ one weight set $T$, one shift
-$t_\circ$ and the chain of $m$ theta lifts of \S\ref{sec:theta-chain}
-satisfy Hypotheses~\ref{hyp:inert-kernel-integrality},
-\ref{hyp:chain-endpoints}, \ref{hyp:true-jet-model},
-\ref{hyp:loss-hecke-layers}, \ref{hyp:period-maps},
-\ref{hyp:bessel-transfer}, \ref{hyp:bessel-estimates},
-\ref{hyp:height-norms}, \ref{hyp:height-dimensions}
-and~\ref{hyp:height-base} for every auxiliary word, with constants
-uniform in the mesh point and the window, and satisfy the budget
-\eqref{eq:assembly-budget}. Then the Riemann hypothesis holds.
+$[Y,Y^{3/2}]$ there is a mesh, a finite subset of $[Y,Y^{3/2}]$
+containing both end points, with $x'-x\le c_{\rm mesh}x^{3/4}$ for
+consecutive points $x<x'$. At each mesh point $x$ take
+$k,m,\mathrm{inc}$ as in \S\ref{sec:theta-chain}, a set
+$T_2\subset\mathcal H$ with $|T_2|\ge nx^{-\varepsilon}$, one weight set
+$T$ as in Lemma~\ref{lem:weight-count}, one shift $t_\circ\in\mathcal H$,
+and one finitely supported correction $\mathrm{fc}(w)$, the same in
+\eqref{eq:loss-source} and in Hypothesis~\ref{hyp:height-norms}. Let the
+base lattices satisfy the standing assumptions of \S\ref{sec:inert-gain}:
+$\mathfrak M_{u,w}\subseteq\mathrm{Int}_0$ is stable under the
+$\mathrm{Hk}_v$, and $L_u$ is saturated in $\mathfrak M_u$ of positive
+rank. Suppose that the chain of $m$ theta lifts of
+\S\ref{sec:theta-chain} at these data satisfies, for every auxiliary
+word,
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item Hypotheses~\ref{hyp:inert-kernel-integrality}
+and~\ref{hyp:true-jet-model}, with the frame scalar of
+Proposition~\ref{hyp:true-frame-scalar};
+\item the target clause of Hypothesis~\ref{hyp:chain-endpoints}, with a
+target exponent $e_{\mathrm{tgt}}$ satisfying the inequality of
+Lemma~\ref{lem:inert-integrality};
+\item Hypothesis~\ref{hyp:loss-hecke-layers};
+\item Hypotheses~\ref{hyp:period-maps}, \ref{hyp:bessel-transfer}
+and~\ref{hyp:bessel-estimates};
+\item Hypotheses~\ref{hyp:height-norms}, \ref{hyp:height-dimensions}
+and~\ref{hyp:height-base},
+\end{enumerate}
+with constants uniform in the mesh point and the window, and the budget
+\eqref{eq:assembly-budget} with this $c_{\rm marg}$. Then the Riemann
+hypothesis holds.
 \end{theoremA}}
 
-Besides the hypotheses listed, the proof uses statement (C9) of
-\citep[\S5.8]{adriazola-grh}, a cited result on primes in ray classes,
-through Propositions~\ref{prop:height-prime} and~\ref{prop:height-base}.
-The statement follows the source in not listing it.
+\rev{The proof also uses statement (C9) of \citep[\S5.8]{adriazola-grh},
+a lower bound for the number of primes $\varpi\bar\varpi$ with
+$\varpi\equiv1$ modulo a given integer in short intervals, through
+Propositions~\ref{prop:height-prime} and~\ref{prop:height-base} and
+Theorem~\ref{thm:finite-correction}. It is not an open input: the
+manuscript deduces it from Theorem~1.4 of Thorner and Zaman on primes
+in ray classes, uniform in the conductor, and Stark's bound for a
+possible exceptional zero \citep[\S5.8]{adriazola-grh}. The proof of
+Proposition~\ref{prop:height-prime}(v) checks its size conditions. For
+this reason it is not listed in Theorem~A.}
 
 \rev{\begin{proof}[Proof of Theorem~A]
-Condition~(i) of Proposition~\ref{prop:assembly-excess} holds under
-Hypotheses~\ref{hyp:inert-kernel-integrality}
-and~\ref{hyp:true-jet-model}, with the frame scalars of
-Proposition~\ref{hyp:true-frame-scalar}, through
-Corollary~\ref{cor:true-integral-chain}, under
-Hypothesis~\ref{hyp:chain-endpoints}, and under
-Hypothesis~\ref{hyp:loss-hecke-layers}, through
-Theorem~\ref{thm:loss-source} for the source \eqref{eq:loss-source}.
-Condition~(ii) holds under Hypothesis~\ref{hyp:height-norms}, through
-Theorem~\ref{thm:height-account}, and under
-Hypotheses~\ref{hyp:period-maps}, \ref{hyp:bessel-transfer}
-and~\ref{hyp:bessel-estimates}, through Corollary~\ref{cor:bessel-mean}.
+Condition~(i) of Proposition~\ref{prop:assembly-excess} holds by~(a),
+which gives the hypotheses of Corollary~\ref{cor:true-integral-chain},
+by~(b), by the standing assumptions on the base lattices, and by~(c),
+through Theorem~\ref{thm:loss-source} for the source \eqref{eq:loss-source}.
+Condition~(ii) holds by Hypothesis~\ref{hyp:height-norms}, through
+Theorem~\ref{thm:height-account}, and by~(d). In the proof of
+Proposition~\ref{prop:assembly-excess}, (a), (b) and the standing
+assumptions enter through Lemma~\ref{lem:inert-integrality}, which
+gives the integral inclusion of the period maps above $\mathcal I$;
+Hypothesis~\ref{hyp:period-maps} gives it at the other finite places,
+and Corollary~\ref{cor:bessel-mean} then uses~(d). This matches the
+convention of \S\ref{sec:period-slopes}, by which
+Hypothesis~\ref{hyp:period-maps} is used together with the hypotheses of
+Lemma~\ref{lem:inert-integrality} above $\mathcal I$.
 Condition~(iii) holds under Hypotheses~\ref{hyp:height-dimensions}
 and~\ref{hyp:height-base} and statement (C9) of
 \citep[\S5.8]{adriazola-grh}, through
@@ -213,3 +287,22 @@ $T_2,T$, and the rank choice of \S\ref{sec:theta-chain} gives
 Hypothesis~\ref{hyp:assembly-windows}, and
 Theorem~\ref{thm:assembly-rh} gives the Riemann hypothesis.
 \end{proof}}
+
+\rev{\begin{remark}[Lean analogue]
+On the Dirichlet route the step corresponding to Theorem~A is closed
+in Lean: the \srcline{New/Reduction/MainInequality}{85}{main inequality}
+holds for every datum, and a
+\srcline{New/Reduction/OneSidedBound}{55}{choice of data}
+supplies data at all large scales, with one ratio of place counts across
+a power range of far cutoffs. This is an analogue only. Those data are
+built on the Dirichlet CM field, which cannot be identified with $E$
+(\S\ref{sec:justperiod}), and nothing there discharges a hypothesis of
+Theorem~A. In particular the
+\srcline{Lib/Analytic/Primes}{383}{prime-window lemma}
+gives rational primes congruent to $1$ modulo a power of a fixed
+modulus, with $\log p$ in an interval whose length tends to infinity.
+Statement (C9) is used for primes $\varpi\bar\varpi$ in intervals of
+relative width $1/(fk)$, and condition (D5) for primes in
+$[(kb)^8,2(kb)^8]$, of logarithmic width $\log2$; the lemma gives
+neither.
+\end{remark}}

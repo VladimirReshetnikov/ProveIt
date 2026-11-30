@@ -12,8 +12,7 @@ lattice of the next.
 
 Let $\mathcal V$ be the places $v\mid p$ of the maximal real subfield $E^+$ of $E$ that split in $E$.
 Write $\mathrm{gain}^{\rm I}_{vj},\mathrm{gain}^{\rm II}_{vj}$ for \eqref{eq:inert-base-gain} and
-\eqref{eq:inert-parity-gain} at lift $j$, $\mathrm{derr}_{vj}$ for the digit
-error $\mathrm{derr}_v$ there, and
+\eqref{eq:inert-parity-gain} at lift $j$, and
 $\nu^{\mathrm{ev}}_v=\sum_{\mathsf s\ {\rm even}}\nu_{\mathsf s}$ at $v$. This last sum is
 independent of $j$ by \eqref{eq:chain-weights}. Fix a coefficient place
 $w\mid p$ and use the corresponding discretely
@@ -77,6 +76,10 @@ representation and the determinant factor
 $(\det\mathsf g/\det\mathsf g')^{-\kappa_j(\tau_{\mathsf s})}$ for the matrices
 $\mathsf g,\mathsf g'$ of the two changes of frame
 \citep[Theorem~11.35, Lemma~11.37 and Hypothesis~11.38]{adriazola-grh}.
+\rev{Hypothesis~\ref{hyp:chain-lattice-transfer} is not assumed in
+Corollary~\ref{cor:true-integral-chain} or in Theorem~A of \S\ref{sec:assembly}:
+it is replaced there by Hypothesis~\ref{hyp:true-jet-model}, which with
+Proposition~\ref{prop:true-polynomials} gives \eqref{eq:chain-entry-inclusion}.}
 
 Set $\mathrm{stab}_j=\max_{[L]}\mathrm v_p(|\operatorname{Stab}_{\mathbf G_{k_{j-1}}}(L)|)$ over the
 source classes in \eqref{eq:chain-class-sum}, and put, for each type, the gain
@@ -145,6 +148,33 @@ frame and determinant factors of $\mathrm{jet}_j$ vary with the two lattices by
 the prescribed length factors \citep[Proposition~10.13 and
 Hypothesis~11.22]{adriazola-grh}. Hypothesis~\ref{hyp:inert-kernel-integrality}
 controls the series for each pair separately.
+\rev{Hypothesis~\ref{hyp:chain-hecke} is not an open input of the reconstruction:
+Proposition~\ref{prop:true-hecke} proves it at the split places above a prime of $\mathcal I$
+for the frame scalar of Proposition~\ref{hyp:true-frame-scalar}, from
+\citep[Propositions~11.20 and~11.27 and Lemmas~11.25 and~11.30]{adriazola-grh}.
+
+\emph{Lean analogue.} For the Dirichlet construction,
+\srcline{Lib/Weil/Unramified/HeckeTransfer}{495}{\texttt{New.SiegelWeil.hecke\_transfer\_of\_pairing}}
+proves a general identity at a split place: for a vacuum at the place, a vector fixed by the
+maximal compact subgroup there and any equivariant bilinear pairing, the Hecke polynomial
+\texttt{heckePolyOp} of the larger group, applied to the pairing with the vacuum, equals a
+Pochhammer product with as many factors as the difference of the ranks times the pairing with
+the vacuum of the polynomial of the smaller group at a rescaled variable. The rescalings are by
+the values \texttt{frobValue} of the two characters. At a place with residue field of
+$p^{2\nu_v}$ elements, \texttt{heckePolyOp} in rank $k_j$ at the variable $\mathsf X$ is the sum
+over $i$ of $(-\mathsf X)^ip^{2\nu_v\binom i2}$ times the $i$th Hecke operator. With the raw edge sums
+$\mathrm{He}^{\mathrm{raw},(j)}_{v,i}$ as these operators, the coefficients agree under
+$\mathrm{HP}^{(j)}_v(\mathsf X)=\texttt{heckePolyOp}_{k_j}\bigl(-p^{-\nu_v(k_j-1)}\mathsf X\bigr)$
+modulo $\mathsf X^{l_{\rm He}+1}$,
+since $p^{-\nu_vi(k_j-1)}p^{2\nu_v\binom i2}=p^{-\nu_vi(k_j-i)}$. The Lean identity then has the
+shape \eqref{eq:chain-one-hecke}, with $\epsilon_{vj}c_{vj}$ the value for the smaller rank times
+$p^{-\nu_vk_{j-1}}$ and $\epsilon_{vj}$ the value for the smaller rank divided by the value for
+the larger rank, times $p^{\nu_v(\mathrm{inc}+1)}$,
+both complex numbers of absolute value one. What does not transfer to the zeta lifts is the
+realization of $\mathrm{lift}_j$ as a pairing with a vacuum at the place, and the $p$-adic
+statements, that $\epsilon_{vj}$ is a unit of $\mathcal O_w$ and that $\mathrm v_p(c_{vj})$ is the
+displayed value; the Lean statement is over $\mathbb C$. The Lean result is not used to discharge
+anything here.}
 
 \begin{lemma}\label{lem:chain-hecke-price}
 Assume Hypothesis~\ref{hyp:chain-hecke}. There is an operator
@@ -247,6 +277,15 @@ At the chosen shift the source lattice and final pairing satisfy
  \mathrm{pair}_u(\mathrm{Int}_m)\subseteq p^{-e_{\mathrm{tgt}}}\mathfrak R^\vee_w.
 \]
 \end{hypothesis}
+
+\rev{For the source $\mathfrak N_{u,w}$ of \eqref{eq:loss-source} at $p\in\mathcal I$, under the
+standing assumptions on $\mathfrak M_{u,w}$ in \S\ref{sec:inert-gain}, the source clause is not a
+genuine input. There
+$\mathfrak L_{uw}\subseteq\mathrm{HkIm}(\mathfrak M_{u,w})\subseteq\mathfrak M_{u,w}\cap D_B$, and
+\S\ref{sec:integral-lifts} gives the source clause with
+$e_{\mathrm{src}}=\max(0,\lfloor \mathrm{ram}_w z_{uw}\rfloor/\mathrm{ram}_w)$. For this source only
+the target clause is a genuine input, and Lemma~\ref{lem:inert-integrality} records the
+inequality its exponent $e_{\mathrm{tgt}}$ must satisfy.}
 
 Under Hypothesis~\ref{hyp:chain-endpoints}, Theorem~\ref{thm:chain-divisibility}
 gives $\mathsf B_u(\mathfrak N_{u,w})\subseteq p^{\mathrm{gain}_B-e_{\mathrm{src}}-e_{\mathrm{tgt}}}\mathfrak R^\vee_w$

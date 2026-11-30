@@ -50,6 +50,48 @@ weights and nodes and to bound its total error by
   \qquad A=\sum_{t\in T}a_t .
 \]
 
+\rev{\begin{remark}[What the hypothesis asks]\label{rem:one-shift-window}
+Hypothesis~\ref{hyp:one-shift-arithmetic} involves no lattice, lift,
+period or height: by \eqref{eq:weight-excess}, $\mathcal X_{t_\circ}$ is
+computed from the weights, the nodes and the Frobenius distribution of
+the field $E$ through the functions $G_{\chi_\psi}$ of
+\S\ref{sec:auxiliary-field}. Up to the exponent it is equivalent to the window bound
+\eqref{eq:window-bound} on windows $[Y,Y^{3/2}]$. The proof of
+Theorem~\ref{thm:arithmetic-rh} derives that bound from it with
+$\theta=1/2+8\varepsilon$. Conversely, fix $\varepsilon$ and suppose that
+$G(x)\le c_\theta x^{1/2+4\varepsilon}$ for $Y\le x\le Y^{3/2}$, for
+arbitrarily large $Y$. Take $J=3/2$, $c_{\rm mesh}=1$, the primes $q,d$
+of Proposition~\ref{prop:field-window} with $U=Y$, and a mesh of
+spacing at most $Y^{3/4}$ containing both end points. At a mesh point
+$x$ take ranks as in \citep[Proposition~5.15]{adriazola-grh}, which
+satisfy \eqref{eq:arithmetic-ranks}, the set $T_2=\mathcal H$ (so
+$\mathrm{dens}_2=1$), a set $T$ from Lemma~\ref{lem:weight-count}, any
+$t_\circ\in\mathcal H$, the weights $a_t=xb$, and the nodes
+$\kappa_j=b$ at thick and $\kappa_j=xb/Z$ at thin places. These satisfy
+\eqref{eq:weight-ranges}, and Proposition~\ref{prop:one-shift},
+\eqref{eq:field-projection} and \eqref{eq:field-window-bound} give
+\[
+  \frac{\mathcal X_{t_\circ}}{\mathcal Q}
+   \le G(x)+3x^{1/2+\varepsilon}+o(1)
+   \le c_\theta x^{1/2+4\varepsilon}+3x^{1/2+\varepsilon}+o(1).
+\]
+Since $\mathcal B\ge n_Ta=n_Txb$, we have
+$\mathcal B/\mathcal Q\ge2x/(m\,\mathrm{dens}_2)\ge2x^{1/2-\varepsilon/2}$
+by \eqref{eq:arithmetic-ranks}. For large $x$ the right side above is
+at most $2x^{1/2+9\varepsilon/2}\le x^{5\varepsilon}\mathcal B/\mathcal Q$,
+which is \eqref{eq:arithmetic-bound}. The hypothesis is therefore a
+restatement of a bound for $G$, not an arithmetic input. The arithmetic
+content of the zeta route lies in realizing it through the chain of
+theta lifts, that is, in the hypotheses of
+\S\S\ref{sec:theta-chain}--\ref{sec:assembly} collected in Theorem~A of
+\S\ref{sec:assembly}. The Lean bounds
+\srcline{New/Reduction/MainInequality}{85}{\texttt{star\_inequality}} and
+\srcline{New/Reduction/OneSidedBound}{190}{\texttt{eventually\_primeRemainder\_le\_rpow}}
+are only analogues: they bound from above a signed remainder that
+averages over all Dirichlet characters modulo a multiple of $18480$,
+not $G$.
+\end{remark}}
+
 \begin{theorem}\label{thm:arithmetic-rh}
 Hypothesis~\ref{hyp:one-shift-arithmetic} implies the Riemann hypothesis.
 \end{theorem}
@@ -101,7 +143,10 @@ the function $\mathrm{ylog}(y)-y^2/(2x)$ is concave, whence
 Consequently $G(y)\le(c_\varepsilon+c_{\rm mesh}^2/8)y^\theta$ throughout
 $[Y,Y^{3/2}]$, with one constant for all the chosen windows.
 
-Theorem~\ref{thm:window-criterion} now excludes zeros of $\zeta$ in
+Theorem~\ref{thm:window-criterion}, \rev{applied with $\theta=1/2+8\varepsilon$,
+window exponent $3/2$ in place of its $J$ (the windows $[Y,Y^{3/2}]$, not
+the field-window exponent $J\ge3/2$ of the hypothesis) and
+$c_\theta=c_\varepsilon+c_{\rm mesh}^2/8$,} now excludes zeros of $\zeta$ in
 $\operatorname{Re}s>1/2+8\varepsilon$. The hypothesis admits
 arbitrarily small $\varepsilon$, so every nontrivial zero $\rho$
 satisfies $\operatorname{Re}\rho\le1/2$. The functional equation gives

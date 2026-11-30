@@ -13,9 +13,21 @@ denote the root discriminant of $E$. For the differential of
 \S\ref{sec:inert-kernel}, the doubled slope of each CM coordinate line is
 \[
  \log\Omega=\gamma+\log(\pi/\varrho)-\mathrm{ld}_d,\qquad
- \varrho=\mathrm{rd}_E/2.
+ \varrho=\mathrm{rd}_E/2,
 \]
+\rev{by \citep[Proposition~15.6]{adriazola-grh}.}
 This includes the finite contribution $-\log(\mathrm{rd}_E/\sqrt d)$.
+\rev{That proposition assumes $d\equiv7\pmod{16}$ and an ideal $\mathfrak b$ of $\mathcal O_E$
+with $\mathfrak d_{E/K}=\mathfrak b\bar{\mathfrak b}$ for the relative different
+$\mathfrak d_{E/K}$. Both hold for $E=\mathbb Q(\epsilon_{4n})^+(\sqrt{-d},\sqrt{-q})$. The prime
+$d$ is unramified in $\mathbb Q(\epsilon_{4n})^+(\sqrt{-q})$ and ramified in $K$, so it has
+ramification index $2$ in $E$ and $E/K$ is unramified above $d$. As
+$E\subseteq\mathbb Q(\epsilon_{4nqd})$ and $n$ is a power of two, only primes above $2$ and $q$
+ramify in $E/K$. Both split in $K$, since $-d\equiv1\pmod8$ and
+$\bigl(\tfrac{-d}{q}\bigr)=\bigl(\tfrac1q\bigr)=1$ by $d\equiv-1\pmod q$. Complex conjugation
+preserves $\mathfrak d_{E/K}$, because $E/\mathbb Q$ is abelian, and it swaps the two primes of $K$
+above $2$ and the two above $q$. So $\mathfrak b$ can be taken to be the part of
+$\mathfrak d_{E/K}$ above one prime of each conjugate pair.}
 On the windows of Proposition~\ref{prop:field-window}, $\log\Omega<0$ for
 large $x$ and $|\log\Omega|=o(\log b)$. Indeed
 $\sqrt d\le\mathrm{rd}_E\le4nqd$ by the
@@ -63,8 +75,10 @@ Indeed the true squared dual norm of a functional is the sum of its
 reference squared norms on the types divided by the respective factors.
 
 Let $\mathrm{ent}(y)=y\log y-y$ for $y>0$ and $\mathrm{ent}(0)=0$.
-For a word $u$, let $\mathrm{rdeg}_{j\tau}(i)$ be the nonnegative row degrees
-of the kernel polynomial and $\mathrm{hook}_{j\tau}$ the logarithmic hook factors
+For a word $u$, let $\mathrm{rdeg}_{j\tau}(i)$ be the row degrees
+of the kernel polynomial\rev{, given by Definition~\ref{hyp:finite-realization}(i) as in the
+finite correction of \S\ref{sec:finite-correction}; they are nonnegative by
+Lemma~\ref{lem:height-dev}}, and $\mathrm{hook}_{j\tau}$ the logarithmic hook factors
 of its frame. Write $a_\tau^\circ=a_t$ at a top $(0,0,t)$ and zero
 elsewhere. Suppressing $u$ in the subscripts of $\mathrm{rdeg}_{j\tau}(i)$ and
 $\mathrm{hook}_{j\tau}$, put
@@ -102,6 +116,8 @@ with the finite correction $\mathcal L$ of \S\ref{sec:inert-gain}.
        \ll_\varepsilon\mathcal B\log b
 \]
 uniformly on the windows.
+\rev{The last term on the left is at most $\mathcal B$ by Lemma~\ref{lem:height-dev}, so this
+requirement is proved for that term and remains open only for the other terms.}
 \end{hypothesis}
 
 The kernel comparison uses the normalized theta derivatives in the CM
@@ -110,6 +126,24 @@ bound for the base types and their passage to $\mathfrak R$. The upper bound for
 $\mu_{\max}(\mathfrak R)$ used in the cutoff of \S\ref{sec:period-slopes} controls
 a different slope \citep[Hypotheses~15.10--15.12, 15.16, 15.18
 and Theorem~15.70]{adriazola-grh}.
+
+\rev{\begin{remark}[An analogue in the Lean proof]\label{rem:height-norms-lean}
+The Lean proof of the Dirichlet route uses the same period constant for its own field: its
+\srcline{New/Reduction/Data/FieldsAndPlaces}{203}{\texttt{bigOmega}} is
+$\exp(\gamma-\operatorname{Re}\mathrm L'/\mathrm L(1,\chi_d))\cdot2\pi/\mathrm{rd}_E$, which is
+$\Omega$ above with $\varrho=\mathrm{rd}_E/2$, for Lean's field $K(\epsilon_{Q_1})$ in place of the
+present $E$. Its Chowla--Selberg formula
+\srcline{Lib/CM/ChowlaSelberg}{696}{\texttt{CMLattice.chowla\_selberg}} concerns $K$, with the
+lattice normalized by $\wp''=2$ at a point of order two and rescaled by a unit, which differs from the
+discriminant-one lattice of \citep[Proposition~15.6]{adriazola-grh}. Its kernel bound
+\srcline{New/UpperBound/Size/ArchimedeanSize}{226}{\texttt{Data.sqrt\_weylNormSq\_jetMap\_le}} has the
+shape of the first bound of Hypothesis~\ref{hyp:height-norms}: the logarithm of the squared norm of
+a lift is at most $2x^{50}$ plus a sum over the rows of the logarithm of the factorial of the row
+length, minus the row length times $\log\Omega$, plus the row length times the logarithm of a Lean
+level constant. It concerns Lean's vacuum kernels, which are built from the Weil representation of a
+field with \texttt{WeilData}; the present $E$ has no such structure (see
+Remark~\ref{rem:height-dimensions-lean}), so this does not prove the hypothesis.
+\end{remark}}
 
 \begin{theorem}\label{thm:height-account}
 Under Hypothesis~\ref{hyp:height-norms} there are height bounds $\mathrm{ht}_u$ with
@@ -140,6 +174,55 @@ Take $\mathrm{ht}_*=\max_u(\widetilde{\mathrm{ht}}_u+A\log q_u)$ and $\mathrm{ht
 These dominate the $\widetilde{\mathrm{ht}}_u$ and give the same maximum on the left.
 The positive part of that maximum is an admissible $e_4$.
 \end{proof}
+
+\rev{\begin{lemma}\label{lem:height-dev}
+Take the row degrees $\mathrm{rdeg}_{j\tau}(i)$ of Definition~\ref{hyp:finite-realization}(i).
+For every sufficiently large mesh point and every word $u$ they are nonnegative, and
+\[
+ |\log\Omega|\,(\mathrm{dev}^{\mathcal N}_u-\mathrm{sig})_+\le fmb\log b\le\mathcal B .
+\]
+\end{lemma}
+
+\begin{proof}
+By the proof of Proposition~\ref{hyp:finite-sizes}, the numbers $k,m,\mathrm{inc},k_m$ and
+$4k\Delta$ are at most a fixed power of $x$ and $|\mathcal N^\circ_j|\le x^{c_\circ}$, while
+$b'/(xn)$, and hence $b'/x$ and $b$, exceed every fixed power of $x$.
+
+\emph{Nonnegativity.} For $i>k$ that proof gives
+$\mathrm{rdeg}_{j\tau}(i)=(j-l-1)(\mathrm{gap}-\mathrm{inc}-1)\ge0$. For $i<k$,
+$\mathrm{rdeg}_{j\tau}(i)-\mathrm{rdeg}_{j\tau}(i+1)=\mathrm{wd}_i(\tau)-\mathrm{wd}_{i+1}(\tau)-1\ge0$
+by \S\ref{sec:theta-chain}, so it suffices to treat $i=k$. Since
+$k_{j-1}+k_j-2k=(2j-1)(\mathrm{inc}+1)$, one has $\tfrac12(k_{j-1}+k_j+1-2k)\le m(\mathrm{inc}+1)\le k_m$,
+so $\mathrm{rdeg}_{j\tau}(k)\ge\mathrm{wd}_k(\tau)+\kappa_j(\tau)-k_m$. At a top $\tau=(0,0,t)$,
+$\mathrm{wd}_k(\tau)=-b_t-\tfrac{k-1}2$ and $\kappa_j(\tau)\ge b_1(\tau)=b_t+\lfloor b'/x\rfloor$, so
+$\mathrm{rdeg}_{j\tau}(k)\ge\lfloor b'/x\rfloor-\tfrac{k-1}2-k_m$. Elsewhere
+$\mathrm{wd}_k(\tau)=-\tfrac12$ and $\kappa_j(\tau)\ge b'/(xn)$, so
+$\mathrm{rdeg}_{j\tau}(k)\ge b'/(xn)-\tfrac12-k_m$. Both bounds are positive for large $x$.
+
+\emph{The deviation.} By \eqref{eq:finite-row},
+\[
+ \mathcal N_{uj}(\tau)-a_\tau^\circ-k\kappa_j(\tau)
+   =\sum_{i\le k}\mathrm{wd}_i(\tau)-a_\tau^\circ+\mathcal N^\circ_j .
+\]
+For $2\le i\le k-1$ one has $0\le\mathrm{sep}_i<\mathrm{wd}_i(\tau)<\mathrm{sep}_{i-1}<4k\Delta$. At a top
+$\mathrm{wd}_1(\tau)+\mathrm{wd}_k(\tau)=a_t-b_t$ and $a_\tau^\circ=a_t$, so the right side is
+$-b_t+\sum_{i=2}^{k-1}\mathrm{wd}_i(\tau)+\mathcal N^\circ_j\le4k^2\Delta+x^{c_\circ}$. Elsewhere
+$a_\tau^\circ=0$, $\mathrm{wd}_k(\tau)=-\tfrac12$ and
+$\mathrm{wd}_1(\tau)\le\mathrm{sep}_1+8k\Delta\le12k\Delta$, so the right side is at most
+$(k+2)4k\Delta+x^{c_\circ}$. Summing over the $f$ places and the $m$ lifts,
+\[
+ \mathrm{dev}^{\mathcal N}_u\le fm\bigl((k+2)4k\Delta+x^{c_\circ}\bigr)\le fmb
+\]
+for large $x$. As $\mathrm{sig}\ge0$ by \eqref{eq:height-signature}, also
+$(\mathrm{dev}^{\mathcal N}_u-\mathrm{sig})_+\le fmb$. Finally $|\log\Omega|\le\log b$ for large $x$
+by \S\ref{sec:heights-period}, and $\mathcal B\ge2nm^2bx^\varepsilon=fm^2b\log b$ by the definition
+of $\mathcal B$ in \S\ref{sec:arithmetic-bound}, since $f=|\Phi|=2n$ and $\log b=x^\varepsilon$.
+\end{proof}
+
+So, for the row degrees of Definition~\ref{hyp:finite-realization}(i), the allowance
+$|\log\Omega|(\mathrm{dev}^{\mathcal N}_u-\mathrm{sig})_+$ in Hypothesis~\ref{hyp:height-norms} is
+automatic, and the open content of that hypothesis is the kernel, pairing, frame and target bounds
+with the other allowances.}
 
 With this choice the spread required in \eqref{eq:period-error} is
 \[
@@ -259,6 +342,30 @@ $\mathcal O_E^\nu$ is hyperspecial there. Whether
 \citep[Theorem~10.20]{gan-yu} covers these places is the point that
 remains, and the deductions below hold for every value of
 $c_{\rm m}$.
+\rev{Only consequence (ii) of Proposition~\ref{prop:height-prime}, for $k<\nu\le r$, uses
+Hypothesis~\ref{hyp:height-dimensions}. Part (iv) uses (ii), and parts (v)--(vii),
+Proposition~\ref{prop:height-base} and Theorem~\ref{thm:finite-correction} use it through (iv).}
+
+\rev{\begin{remark}[An analogue in the Lean proof]\label{rem:height-dimensions-lean}
+For the Dirichlet route Lean proves an approximate form of (ii).
+\srcline{Lib/SiegelWeil/OneVector/SiegelClassSum}{852}{\texttt{New.abs\_log\_mass\_ratio\_sub\_le}}
+bounds, for Lean's field $E$ with $f$ infinite places and for the masses of the genera of
+$\mathcal O_E^{\nu-1}$ and $\mathcal O_E^{\nu}$ defined as here by inverse stabilizer orders, the
+difference
+$\log\operatorname{mass}(\nu)-\log\operatorname{mass}(\nu-1)
+-f\bigl((\nu-\tfrac12)\log\mathrm{rd}_E+\log(\nu-1)!-\nu\log2\pi\bigr)$. Its statement has a free
+precision parameter; taking it to be $\lfloor(\nu-13)/4\rfloor$, the bound is $2^{5-\nu/4}$ whenever
+$8f\le2^{(\nu-16)/4}$. With $\varrho=\mathrm{rd}_E/2$ one has
+$\nu\log(\varrho/\pi)-\tfrac12\log(2\varrho)=(\nu-\tfrac12)\log\mathrm{rd}_E-\nu\log2\pi$, so the
+main term is exactly the logarithm of the main factor in (ii), and the lemma is (ii) with
+$|\log\mathsf L(\nu)|\le2^{5-\nu/4}$. It assumes \texttt{[WeilData E]}, which includes a primitive
+$5040$th root of unity (\srcline{Lib/Adelic/Adeles/Basic}{414}{\texttt{HasPrimitiveRoot5040}}),
+whereas the only roots of unity in the present $E$ are $\pm1$ (proof of
+Lemma~\ref{lem:chain-nodes}). So it does not apply here. Its proof is a one-vector Siegel argument,
+from the Siegel--Weil formula in Weil's form (Acta Math.\ 113, 1965, Theorem~5), comparing the
+two masses through the density of representations of $1$ by the standard lattice; such an argument
+for the present $E$ would be a route to (ii) that avoids the exact mass formula.
+\end{remark}}
 
 \begin{proposition}\label{prop:height-prime}
 Assume Hypothesis~\ref{hyp:height-dimensions} and statement (C9) of
@@ -544,6 +651,13 @@ the classes $[L]$ are the double cosets of the level $\mathcal U_u$ of
 Proposition~\ref{prop:height-prime}(vi) shows that every stabilizer is
 trivial, and the slope condition holds. The manuscript does not yet
 state the level of $\mathfrak M_u$.}
+\rev{Trivial stabilizers can hold only for classes with level structure: $-1$ is an isometry of
+every hermitian lattice, and it acts on
+$\bigotimes_\tau\mathbb W_{\lambda^{(0)}_\tau}(L_\tau)$ by
+$(-1)^{\sum_\tau|\lambda^{(0)}_\tau|}$. For the double cosets of $\mathcal U_u$,
+$\operatorname{Stab}(L)=\mathbf G_k(E^+)\cap g\mathcal U_ug^{-1}$ is the stabilizer of the class
+together with its level structure, and $-1\notin g\mathcal U_ug^{-1}$, because the component of
+$\mathcal U_u$ at a place above $p_0$ is a pro-$p_0$ group and $p_0$ is odd.}
 
 \begin{proposition}\label{prop:height-base}
 Under Hypotheses~\ref{hyp:height-dimensions} and~\ref{hyp:height-base},

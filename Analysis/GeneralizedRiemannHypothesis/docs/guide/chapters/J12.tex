@@ -108,8 +108,11 @@ so $\mathfrak s^{\rm Ex}_{vj}=0$. For $p\ge Z$ it also vanishes, since an exclud
 displacement lands at a top, whose node in \eqref{eq:chain-nodes}
 exceeds $\max_t a_t/Z$.
 
-Let $\mathcal I$ be the finite set of inert primes at which
-the family uses a chain gain. At $p\in\mathcal I$ choose the orbit
+Let $\mathcal I$ be the finite set of inert primes \rev{$p$ with
+$\operatorname{ord}_{\mathcal H}(h_p)>x^{1+7\varepsilon}$} at which
+the family uses a chain gain. \rev{By the first paragraph of this subsection every place of $E^+$
+above $p\in\mathcal I$ splits in $E$, so the set $\mathcal V$ of \S\ref{sec:chain-divisibility}
+contains all of them, as the jet bound of Corollary~\ref{cor:inert-chain-jets} requires.} At $p\in\mathcal I$ choose the orbit
 set $B$ of \S\ref{sec:chain-divisibility} for each word $u$ and
 coefficient place $w\mid p$. Write $\mathrm{gain}_{uw}$ for its exponent $\mathrm{gain}_B$ and
 $\mathrm{gain}_p=\min_{u,w\mid p}\mathrm{gain}_{uw}$. Let $\varkappa_p\ge0$ be the common integer
@@ -118,7 +121,7 @@ $\mathcal I$ and define
 \begin{equation}\label{eq:loss-net-gain}
              \mathrm{gain}=2\sum_p(\mathrm{gain}_p-\varkappa_p)\log p .
 \end{equation}
-At a retained prime of large order as above put
+At a retained prime of large order, \rev{that is, at $p\in\mathcal I$,} put
 \[
  \mathrm{loss}_{uw}=\sum_j \mathrm{stab}_j+\sum_{v,j}\operatorname{err}_{vj}
        +\sum_{j,v\notin B}\mathfrak s^{\rm Ex}_{vj}
@@ -130,16 +133,18 @@ each $v\in B$ contributes $\max(\mathrm{gain}^{\rm I}_{vj},\mathrm{gain}^{\rm II
 $\mathrm{gain}_{uw}$, and each stabilizer costs $\mathrm{stab}_j$ once per lift.
 
 Put $\mathrm{loss}_p=\max_{u,w\mid p}\mathrm{loss}_{uw}$ at these primes and
-$\mathrm{loss}_p=\mathfrak s_p-\mathrm{gain}_p$ at all others. Then \eqref{eq:loss-prime-sum} gives
+$\mathrm{loss}_p=\mathfrak s_p-\mathrm{gain}_p$\rev{${}=\mathfrak s_p$} at all others. Then \eqref{eq:loss-prime-sum} gives
 \begin{equation}\label{eq:loss-first-error}
  \mathfrak S\le\mathrm{gain}+e_1,\qquad
  e_1=\mathfrak S^{(d)}+2\sum_p(\varkappa_p+\mathrm{loss}_p)_+\log p .
 \end{equation}
-At a prime of small order $\mathrm{loss}_p=\mathfrak s_p-\mathrm{gain}_p$, so its term is at most
-$\mathfrak s_p+(\varkappa_p-\mathrm{gain}_p)_+$. Proposition~\ref{prop:loss-short} bounds the sum
-of the $\mathfrak s_p$. The term $(\varkappa_p-\mathrm{gain}_p)_+$ vanishes off $\mathcal I$. At
-$p\in\mathcal I$ it is determined by the gain and the depth of the
-chosen lattices, and it stays in $e_1$.
+\rev{A prime of small order is not in $\mathcal I$, so its term is exactly $\mathfrak s_p$, and
+Proposition~\ref{prop:loss-short} bounds the sum of these terms. Restricting $\mathcal I$ to primes
+of large order therefore costs nothing beyond that proposition. A prime of large order at which
+the family uses no chain gain also contributes $\mathfrak s_p$, which
+Proposition~\ref{prop:loss-short} does not cover; like the terms at $p\in\mathcal I$, which are
+determined by the gains, losses and depths of the chosen lattices, it stays in $e_1$ and is
+paid only by the budget \eqref{eq:assembly-budget}.}
 
 \subsection{The index of the Hecke images}
 
@@ -271,6 +276,54 @@ where this sum includes all rational primes. Subtraction of the
 rounding and auxiliary-prime losses gives \eqref{eq:loss-second-error}.
 \end{proof}
 
+\rev{The rescaled source is integral for the period map above $\mathcal I$ once the final pairing
+loses at most the margin left by the rescaling. Let $C=\mathfrak R^\vee$ be the target of
+Hypothesis~\ref{hyp:period-maps} and $C_w=\mathfrak R^\vee_w$ its lattice at $w$.
+
+\begin{lemma}[inert integrality]\label{lem:inert-integrality}
+Let $p\in\mathcal I$, let $u$ be a word and $w\mid p$ a coefficient place, with the orbit set $B$
+chosen above. Assume the hypotheses of Corollary~\ref{cor:true-integral-chain}, the standing
+assumptions on $\mathfrak M_{u,w}$ of this section ($\mathfrak M_{u,w}\subseteq\mathrm{Int}_0$ is
+preserved by the $\mathrm{Hk}_v$, and $\mathrm{thr}'_v\ge\mathrm{thr}_v$ for $v\in B$), that the
+source is \eqref{eq:loss-source}, and the target clause
+$\mathrm{pair}_u(\mathrm{Int}_m)\subseteq p^{-e_{\mathrm{tgt}}}C_w$ of
+Hypothesis~\ref{hyp:chain-endpoints} with
+\[
+ 0\le e_{\mathrm{tgt}}\le\mathrm{gain}_{uw}-z_{uw}
+   =\mathrm{gain}_{uw}-\mathrm{gain}_p+\mathrm{fc}_u(w)-\mathrm{fc}(w).
+\]
+Then $\mathsf B_u(\mathfrak N_{u,w})\subseteq C_w$.
+\end{lemma}
+
+\begin{proof}
+By the inclusions stated after the definition of $\mathrm{HkIm}$,
+$\mathfrak L_{uw}\subseteq\mathrm{HkIm}(\mathfrak M_{u,w})\subseteq\mathfrak M_{u,w}\cap D_B\subseteq D_B$.
+Since $\mathrm{gain}_{uw}=\mathrm{gain}_B$, Corollary~\ref{cor:true-integral-chain} gives
+$\mathrm{lift}_{\le m}\mathfrak L_{uw}\subseteq p^{\mathrm{gain}_{uw}}\mathrm{Int}_m
+=\varpi_w^{\lceil\mathrm{ram}_w\mathrm{gain}_{uw}\rceil}\mathrm{Int}_m$. As
+$\mathsf B_u=\mathrm{pair}_u\,\mathrm{lift}_{\le m}$ and $\mathrm{pair}_u$ is linear, the target
+clause gives
+\[
+ \mathsf B_u(\mathfrak L_{uw})\subseteq
+   \varpi_w^{\lceil\mathrm{ram}_w\mathrm{gain}_{uw}\rceil+\lceil-\mathrm{ram}_we_{\mathrm{tgt}}\rceil}C_w .
+\]
+A sum of two ceilings is at least the ceiling of the sum, so by the assumed inequality
+the exponent is at least
+$\lceil\mathrm{ram}_w(\mathrm{gain}_{uw}-e_{\mathrm{tgt}})\rceil\ge\lceil\mathrm{ram}_wz_{uw}\rceil
+\ge\lfloor\mathrm{ram}_wz_{uw}\rfloor$. Since $C_w$ is an $\mathcal O_w$-module,
+$\mathsf B_u(\mathfrak L_{uw})\subseteq\varpi_w^{\lfloor\mathrm{ram}_wz_{uw}\rfloor}C_w$.
+Multiplying by $\varpi_w^{-\lfloor\mathrm{ram}_wz_{uw}\rfloor}$ and using \eqref{eq:loss-source} gives
+$\mathsf B_u(\mathfrak N_{u,w})\subseteq C_w$.
+\end{proof}
+
+The proof uses only
+$\lceil\mathrm{ram}_w\mathrm{gain}_{uw}\rceil+\lceil-\mathrm{ram}_we_{\mathrm{tgt}}\rceil
+\ge\lfloor\mathrm{ram}_wz_{uw}\rfloor$, which is slightly weaker than the displayed inequality.
+Since $\mathrm{gain}_p$ is the minimum of the $\mathrm{gain}_{uw}$, the margin
+$\mathrm{gain}_{uw}-\mathrm{gain}_p$ is nonnegative; the lemma is vacuous unless
+$\mathrm{gain}_{uw}\ge z_{uw}$. Above $\mathcal I$ it supplies the integrality clause of
+Hypothesis~\ref{hyp:period-maps}.}
+
 \begin{hypothesis}[\openinput]\label{hyp:loss-realization}
 At each required mesh point the prescribed maps of \S\ref{sec:theta-chain}
 realize the local lattices, exponents and corrections above
@@ -286,6 +339,10 @@ with the two errors from \eqref{eq:loss-first-error} and
 \S\ref{sec:arithmetic-bound} for that family.
 \end{hypothesis}
 
+\rev{Theorem~A of \S\ref{sec:assembly} does not assume
+Hypothesis~\ref{hyp:loss-realization}: the budget \eqref{eq:assembly-budget} of
+Hypothesis~\ref{hyp:assembly-windows} replaces the displayed inequality.}
+
 Corollary~\ref{cor:true-integral-chain} gives the exponent $\mathrm{gain}_p$ on
 each $\mathrm{HkIm}(\mathfrak M_{u,w})$ under its stated hypotheses. For the lattices of
 Hypothesis~\ref{hyp:loss-realization}, \eqref{eq:loss-first-error} and
@@ -293,4 +350,5 @@ Theorem~\ref{thm:loss-source} give \eqref{eq:acct-gain} and
 \eqref{eq:acct-source} with $e_2=\max_u e_{2,u}$ under
 Hypothesis~\ref{hyp:loss-hecke-layers}. The final pairing on the
 rescaled lattices requires the target comparison of
-Hypothesis~\ref{hyp:chain-endpoints}.
+Hypothesis~\ref{hyp:chain-endpoints}\rev{, with the exponent of
+Lemma~\ref{lem:inert-integrality}}.
