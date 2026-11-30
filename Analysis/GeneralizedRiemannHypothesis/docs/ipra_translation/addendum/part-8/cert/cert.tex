@@ -1,0 +1,87 @@
+\section{Monic division for the polynomial program in the GRH sentence}
+\label{sec:monicdivision}
+The higher-prime-power allowance F2 requires the sum of degrees of distinct accepted irreducible factors of the packet polynomial to be at most its degree. The earlier reports derive object rules for reading the factor test, recovering a successful quotient, assembling coefficient words, and distinguishing irreducible labels. A missing step was division at a degree which is itself an arithmetic variable. We construct the quotient and the ordinary, possibly zero, remainder, prove the coefficient equations, and identify zero remainder with the literal bounded search used by the packet. The proofs in \texttt{cert/MonicProduct.lean} construct derivations within \texttt{Prf PRAAx}. They apply even when the base has zero divisors. Primality enters the later inference from distinct irreducibles to coprimality.\par
+\objref{AnalyticNumberTheory/Riemann/PolynomialCode.lean}{Source of the literal polynomial programs} and
+\srcref{docs/ipra_translation/addendum/part-7/arithmetic/section.tex}{part VII's arithmetic interfaces}.
+
+\subsection{The quotient and remainder as arithmetic terms}
+
+Let $p\ge2$. Write $[u]_p=u\bmod p$ and $H_t(u)=\lfloor u/p^t\rfloor$. The digit in position $t$ is $[H_t(u)]_p$. Write $C(e,a,i)$ for the source program \texttt{monicAt} at base $p$ and lower word $a$. It reads the digit at $i<e$, gives $1$ at $i=e$, and gives $0$ at $i>e$. Let $g$ have degree $e$, lower word $a$, and let $F$ have degree $d=e+h$, lower word $w$. For a proposed quotient of degree $h$ and lower word $b$, the source computes ordinary natural coefficients
+\[
+ T_j(b)=\sum_{i=0}^{j} C(e,a,i)C(h,b,j-i).
+\]
+The test \texttt{productEquals} checks $[T_j(b)]_p=C(d,w,j)$ for $0\le j\le d$. The program \texttt{divides} tests $e\le d$ and scans all $b<p^{d\mathbin{\dot-}e}$ for a success. The truncated difference alone loses information when $e>d$, so the degree guard remains in the equivalence.
+
+\begin{theorem}[Monic division in the object calculus]
+There are primitive-recursive terms $b$ and $r$, computed from $p,e,a,h,w$, for which iPRA derives $b<p^h$, $r<p^e$, and the coefficient identities
+\begin{align*}
+ [T_j(b)+[H_j(r)]_p]_p &= C(d,w,j) &&(j<e),\\
+ [T_{e+t}(b)]_p &= C(d,w,e+t) &&(t<h),\\
+ T_d(b)&=1.
+\end{align*}
+Consequently $F=gQ+R$ in $(\mathbb Z/p\mathbb Z)[X]$, where $Q$ is the monic with lower word $b$ and $R$ is the ordinary $e$-digit word $r$. Its degree is $<e$ whenever $R$ is nonzero. In iPRA,
+\[
+     \texttt{divides}(p,e,a,e+h,w)=1 \quad\longleftrightarrow\quad r=0.
+\]
+For arbitrary $d$, the search accepts precisely when $e\le d$ and \texttt{productEquals} accepts the one candidate computed in $h=d\mathbin{\dot-}e$ steps. Any accepted canonical quotient equals that candidate. All degrees, coefficients, quotient words and scan bounds in these assertions are object-language terms.
+\end{theorem}
+
+For $0\le t<h$ set $y_t=C(d,w,e+t)$. Start at $z_0=0$. At step $k<h$ put $t=h-k-1$, $v=p^{t+1}z_k$, and compute
+\begin{align*}
+ U_t(v)&=\sum_{i<e} C(e,a,i)C(h,v,e+t-i),\\
+ D(U,y)&=[y+(p-[U]_p)]_p,\\
+ z_{k+1}&=pz_k+D(U_t(v),y_t).
+\end{align*}
+The output is $b=z_h$. The outer recurrence takes $h$ steps. Each step reads $e$ summands for the displayed coefficient. This counts coefficient terms, without assigning unit cost to the source implementation of exponentiation, division, or digit access. Finally, form
+\[
+ r=\sum_{j<e} D(T_j(b),C(d,w,j))\,p^j .
+\]
+This is a word of width $e$ with no implicit leading coefficient. In particular $r=0$ at $e=0$. If $h=0$, the quotient word is $0$ and represents the monic constant $1$.
+
+\subsection{Proof at the literal coefficient interface}
+
+\paragraph{The leading coefficient and the triangular equation.}
+At $j=e+h$, terms with $i<e$ vanish because $j-i>h$. Terms with $i>e$ vanish in the first factor. At $i=e$ both leading coefficients are $1$. The general column $j=e+t$ therefore has the exact unreduced shape
+\[
+                 T_{e+t}(b)=U_t(b)+C(h,b,t).
+\]
+Every coefficient of $b$ appearing in $U_t$ has index strictly greater than $t$. The host syntax for $T_j$ happens to include the target word $w$ as an environment parameter. Reading each summand and comparing prefixes proves independence from this parameter. These are the constructors \texttt{leading}, \texttt{triangular}, and \texttt{independent}.
+
+\paragraph{The higher digits suffice.}
+Suppose $H_{t+1}(v)=H_{t+1}(b)$. For $j\ge t+1$, Euclidean division by $p^j=p^{t+1}p^{j-t-1}$ gives $H_j(v)=H_j(b)$. Thus the lower digits agree at such $j<h$. The same compiled coefficients agree at $j=h$ by monicity and at $j>h$ by their support bound. Induction on the prefix of the $e$ summands proves $U_t(v)=U_t(b)$. This derivation, \texttt{suffix}, uses equality of two quotient terms as its input. It replaces a universally quantified assumption on an entire sequence of digits.
+
+\paragraph{Modular subtraction.}
+The integer $p-[U]_p$ is nonnegative even when $[U]_p=0$. If $y<p$, then $[U+D(U,y)]_p=y$. Conversely, $0\le x<p$ and $[U+x]_p=y$ imply $x=D(U,y)$. To prove both identities in iPRA, write $U=qp+s$ with $s<p$ and add $p-s$. In $U+(y+p-s)$ the multiple $(q+1)p$ disappears under reduction. In the converse use $U+x=q'p+y$ and add $p-s$ to both sides. This identifies $x$ as the reduced representative of $y+p-s$. These arguments use positive Euclidean division and natural-number equalities. The constructors are \texttt{realize} and \texttt{recover}.
+
+\paragraph{Recovering accepted quotients.}
+At stage $k$ the digit bound gives $z_k<p^k$ by quantifier-free induction. For any accepted canonical $b'$ a second quantifier-free induction has the single invariant $z_k=H_{h-k}(b')$. At $k=0$ this uses $b'<p^h$. At a successor the provisional word $v$ and $b'$ have the same upper part. The preceding two facts therefore identify the appended digit with $[H_t(b')]_p$, and $pz_k+[H_t(b')]_p=H_t(b')$. At $k=h$ the quotient by $p^0$ is the identity. This proves \texttt{normalizedQuotient} and cancellation between two canonical quotients, even at a composite base. Given a positive \texttt{divides} bit, the earlier \texttt{divideElim} supplies $b'$ with its range and its product test. The computed candidate equals $b'$. In the converse direction the range of the candidate and its product test give the original bit through \texttt{divideIntro}. This is \texttt{dividesByScan}, with both implications in the object language.
+
+\paragraph{The remainder when division fails.}
+For any stage, irrespective of the existence of an accepted quotient, dividing $z_{k+1}$ by $p$ recovers the preceding $z_k$ and the appended digit. Induction on $l$ gives
+\[
+                  H_l(z_{k+l})=z_k .
+\]
+In particular the upper part of the final $b$ equals that of the provisional word used at each prescribed $t$. Thus $U_t(b)=U_t(v)$. Its actual digit $[H_t(b)]_p$ is the appended $D(U_t(v),y_t)$. The triangular equation and \texttt{realize} give each upper column even for a failed divisibility test (\texttt{upperColumn}). At $j<e$, part VII's packing result gives the actual digit $D(T_j(b),C(d,w,j))$ in $r$. Adding that digit to $T_j(b)$ and reducing supplies \texttt{lowerRemainder}. If $r=0$, the lower identities and previously proved upper identities give every test equation, including the leading coefficient. Conversely a successful test implies each lower defect is zero by \texttt{recover} applied with $x=0$. Canonical word extensionality gives $r=0$. For arbitrary $d$, \texttt{dividesIffZero} expresses the equivalence with the conjunction of $e\le d$ and zero remainder at $h=d\mathbin{\dot-}e$. The theorem \texttt{closedDivision} binds all five arithmetic parameters in an empty-context object judgment.
+
+\paragraph{A unit test at a composite base.}
+At $p=8$ take $g=X+1$. For $F=X^2+7$ the routine returns $Q=X+7$ and $R=0$. For $F=X^2+X+1$ it returns $Q=X$ and $R=1$. These examples also illustrate why the index and degree guards matter. The separate program \texttt{cert/examples.py} cross-checks the column identities and returned quotient against exhaustive search on 25,811 canonical examples over bases $2,3,4,6,8$, and on five padded-word inputs.
+
+\paragraph{A linear degree bound for the remaining B\'ezout calculation.}
+Full division shortens the bounded computation proposed in part VII. Here is the additional paper argument. Over $\mathbb F_p$, arrange the two monic input rows $r_0,r_1$ in nonincreasing degree, both at most $m$. Divide $r_{i-1}$ by the nonzero monic $r_i$, and write
+\[
+ r_{i-1}=q_i r_i+\lambda_i r_{i+1}.
+\]
+For a nonzero remainder, take $\lambda_i$ to be its leading coefficient and normalize $r_{i+1}$ by the inverse. For a zero remainder, put $r_{i+1}=0$ and $\lambda_i=1$. Each nonterminal step strictly reduces the divisor degree. There are at most $m+1$ divisions, including the final zero remainder. Writing $d_i=\deg r_i$ whenever $r_i\ne0$, the quotient is monic of degree $d_{i-1}-d_i$. The matrices relating the consecutive row pairs, in forward and reverse order respectively, are
+\[
+ \begin{pmatrix}0&1\\ \lambda_i^{-1}&-\lambda_i^{-1}q_i\end{pmatrix},
+ \qquad
+ \begin{pmatrix}q_i&\lambda_i\\1&0\end{pmatrix}.
+\]
+Each entry has degree at most $d_{i-1}-d_i$, counting the zero entry as having degree $-\infty$. Degrees add under multiplication and cannot increase under addition beyond the larger degree. Consequently the entries in \emph{either} cumulative change-of-basis matrix after stage $i$ have degree at most
+\[
+          \sum_{j=1}^{i}(d_{j-1}-d_j)=d_0-d_i\le m.
+\]
+This also covers an initial equal-degree division, whose matrix has constant entries. Thus width $m+1$ digits suffices for each matrix entry, and width $2m+1$ suffices to check its action on the original polynomial rows. For the transfer in part VII, if $Ug+Vh=1$ and $gR=hW$ with $g,h,R,W$ all of degree at most $m$, the witness $T=UW+VR$ has degree at most $2m$. The equality $hT=R$ can be checked through degree $3m$. These bounds replace the quadratic workspaces of the single-leading-term descent. This argument supplies the size invariant for a future object derivation of the matrix operations.
+
+\paragraph{The outstanding part of F2.}
+The tested operation now has a uniform monic division algorithm, an object derivation of each remainder coefficient, and an equivalence with the zero remainder. The auxiliary constructor \texttt{productWord} gives the unique canonical product at degrees $e+h$ for every pair of monic inputs. The remaining pairwise-cancellation proof in the factor scan needs coefficient identities for sums and convolutions of general rows, and a bounded B\'ezout calculation using a prime modulus to normalize nonzero leading coefficients. Its scan invariant must apply those identities to every later accepted irreducible. Monic cancellation alone permits cancellation of the \emph{same} left factor. From $gR=hW$ the transfer $h\mid R$ for distinct irreducibles additionally uses their coprimality. That distinction locates the remaining algebraic content of F2.

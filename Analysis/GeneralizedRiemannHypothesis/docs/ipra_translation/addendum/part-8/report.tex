@@ -1,0 +1,50 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array,longtable,xcolor,microtype,fancyhdr}
+\usepackage[margin=.91in,top=.90in,bottom=.86in,headheight=14pt,headsep=14pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{172C3B}
+\definecolor{blue}{HTML}{225A69}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,pdfauthor={Research report for ProveIt},pdftitle={Dirichlet GRH in intuitionistic primitive recursive arithmetic / Eighth translation addendum}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\up}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/36001bdd36a7aa5049c0b7f52f94b26bd45cdd8c/#1}{#2}}
+\newcommand{\srcref}[2]{\up{Analysis/GeneralizedRiemannHypothesis/#1}{#2}}
+\newcommand{\objref}[2]{\up{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/#1}{#2}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{1.6pt plus 1pt}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Dirichlet GRH in iPRA}
+\fancyhead[R]{\small\sffamily\color{ink}Eighth translation addendum}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{blue}\sffamily\bfseries\small PROVEIT\hfill EIGHTH TRANSLATION ADDENDUM}\par
+\vspace{11pt}
+{\noindent\raggedright\huge\bfseries\color{ink}Dirichlet GRH in intuitionistic primitive recursive arithmetic\par}
+\vspace{6pt}
+{\noindent\large Monic division, finite character margins, and the determinant comparison\par}
+\vspace{8pt}
+\noindent{\small November 30, 2026\hfill Repository revision \texttt{36001bdd36a7}}\par
+\noindent{\color{blue}\rule{\linewidth}{.7pt}}
+\paragraph{Main result.}
+Inside the repository's iPRA calculus, a deterministic descending scan replaces the literal search over all possible monic quotient words. A second collection of object proofs carries out the signed arithmetic that compares the covolume of the short forms with the completed determinant. If $U=fa(\log b)^4$, retaining the earlier completion budgets gives $m_s\mathcal R\le8U+2b$ at the source's scales. Both estimates must be for the same columns. The report also gives an explicit zero-free strip near $\Re s=1$, a method to extract labelled columns from a trace estimate, and an extension-uniform determinant lower bound computed from a single flag.
+\paragraph{Status.}
+The closed judgment \texttt{Prf PRAAx [] RiemannIPRA.GRH} remains open. The unfilled step is a uniform weak-theory construction and estimate for the actual automorphic lifts, or an independent weak proof of the signed prime bound they supply. The arithmetic proof objects, paper implications and numerical certificates in this addendum have individually specified conclusions.
+\vspace{2pt}
+\tableofcontents
+\newpage
+\input{target}
+\input{cert/cert}
+\input{analytic/analytic}
+\input{spectral/spectral}
+\input{flags/section}
+\input{comparison/section}
+\input{assembly}
+\end{document}

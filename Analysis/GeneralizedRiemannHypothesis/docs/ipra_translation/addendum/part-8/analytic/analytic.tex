@@ -1,0 +1,344 @@
+\section{The Jacobi sums in the auxiliary-twist detector}\label{sec:analytic-jacobi}
+
+For a shell of candidate primes $d\equiv 7\pmod 8$, the theta argument
+expands a finite square and uses cancellation of $(-v/b)$ on an interval.
+Here $b$ is the odd part of $nm$, where $n,m$ index Gaussian coefficients.
+The relevant source declarations in
+\path{Lib/Analytic/QuadraticTwist.lean} are
+\texttt{norm\_sum\_jacobiSym\_le},
+\texttt{norm\_sum\_jacobiSym\_ordCompl\_le} and
+\texttt{sum\_sq\_thetaSeries\_jacobiSym\_le}.
+The first uses the general P\'olya--Vinogradov theorem. We give an integer
+Gram-matrix and interval proof for precisely the quadratic symbols it needs.
+This also supplies a smaller nonsquare contribution in the numerical shell budget.
+
+\paragraph{Interval estimate.}
+Let $b>1$ be odd and nonsquare, $f$ the product of the primes with odd
+exponent in $b$, and $e$ the product of the primes with positive even
+exponent. Let $w$ count the primes dividing $e$ and put
+$k=\lfloor\log_2 f\rfloor$. For every interval $I$ of consecutive integers,
+of any starting point and length, we have
+\begin{equation}
+  \left|\sum_{v\in I}\left(\frac{-v}{b}\right)\right|^2
+       \le 4^w f(k+1)^2.                                  \tag{J1}\label{eq:aj1}
+\end{equation}
+Consequently, for positive rational $\lambda$ and $m=\lceil 2/\lambda\rceil$,
+\begin{equation}
+  \left|\sum_{v\in I}\left(\frac{-v}{b}\right)\right|
+       \le m\, b^{(1+\lambda)/2}.                           \tag{J2}\label{eq:aj2}
+\end{equation}
+Only the concluding notation uses real powers. For rational $\lambda=c/d$,
+the cleared comparison is $|\sum J|^{2d}\le m^{2d} b^{d+c}$.
+
+\paragraph{An exact norm identity at each prime.}
+For an odd prime $p$, let $L_p(x)=(x/p)$ and let
+$K_p(i,j)=L_p(i-j)$, with both indices in $\mathbb Z/p$.
+The correlation of $L_p(x)$ with $L_p(x+a)$ is $p-1$ for $a=0$ and
+$-1$ for $a\ne0$. In the second case, the number of solutions of
+$y^2=x(x+a)$ is $p$ plus the correlation. The map to
+$(2x+a-2y,2x+a+2y)$ counts it as $p-1$, since the product
+is $a^2$ and each nonzero first factor gives exactly one second factor
+and one preimage. The Gram matrix is therefore $p\,\mathrm{Id}-\mathbf1\mathbf1^t$.
+In particular, for every signed rational row $u$,
+\[
+     p\sum_i u_i^2=\sum_i(K_pu)_i^2+\Big(\sum_i u_i\Big)^2.
+                                                               \tag{J3}
+\]
+The same identity for real and imaginary parts handles complex rows.
+The CRT indexes cyclic coordinates modulo $f$ by the product of its
+prime coordinates, and $K_f(i,j)=(\frac{i-j}{f})$ is the tensor product
+of the $K_p$. Applying (J3) one coordinate at a time, with all other
+coordinates fixed, proves
+$\sum_i(K_fu)_i^2\le f\sum_i u_i^2$.
+Thus any two intervals of respective lengths $a,c\le f$ satisfy
+\[
+  \left|\sum_{i\in A,\,j\in C} (\tfrac{i+j}{f})\right|^2\le fac.
+                                                               \tag{J4}
+\]
+This is the finite Cauchy inequality applied to $1_A$ and $K_f 1_{-C}$.
+The intervals can start at any residues. The same calculation works for
+any indicator sets of those cardinalities.
+
+\paragraph{The dyadic calculation.}
+Write $L=(\frac{\cdot}{f})$. A full period has sum zero by CRT and the
+equal counts of square and nonsquare units at any prime of $f$.
+Deleting complete periods and, if necessary, using the complementary
+interval with reversed sign reduces to a length $H\le f/2$.
+For a starting residue $a$ define
+\[
+ S_h=\frac1h\sum_{i=0}^{h-1}\sum_{j=0}^{H-1} L(a+i+j),
+       \qquad h=1,2,\ldots,2^k\quad(h\text{ a power of two}).
+\]
+The numerator of $2h(S_h-S_{2h})$ is the sum over $i<h$ of the
+difference between the length-$H$ intervals starting at $a+i$ and
+$a+i+h$. Finite cancellation writes that difference as the
+length-$h$ interval starting at $a+i$ minus the length-$h$ interval
+starting at $a+i+H$. This identity also holds for overlapping intervals.
+Each resulting $h$-by-$h$ rectangle costs at most $h\sqrt f$ by (J4).
+Consequently $|S_h-S_{2h}|\le\sqrt f$. For the terminal rectangle,
+$|S_{2^k}|^2\le fH/2^k\le f$. Telescoping gives
+$|S_1|^2\le f(k+1)^2$. Equivalently multiply by $2^k$ at the outset,
+bound the square of each of the $k+1$ integer increments by $4^k f$,
+then use $(\sum |d_j|)^2\le(k+1)\sum |d_j|^2$.
+This last implementation introduces no square roots in the row budget.
+
+Now $(\frac{v}{b})=L(v)1_{(v,e)=1}$. Expand the indicator by inclusion
+and exclusion on the primes of $e$. For each divisor $t\mid e$, restricting
+to multiples $v=tj$ gives the constant $L(t)$ times another interval
+sum of $L(j)$, since $(t,f)=1$. The sign at $-v$ is fixed. There are
+$2^w$ terms, which proves (J1).
+To deduce (J2), use $4^w f\le b$, write $k=Am+r$ with $0\le r<m$, and observe
+\[
+       1+k\le m(A+1)\le m 2^A\le m f^{1/m}\le m f^{\lambda/2}.
+\]
+The new interval estimate uses no roots of unity, branches of a logarithm,
+or harmonic frequency sums.
+
+\paragraph{Feeding the shell moment.}
+For finitely many complex $z_n$, set $o_n=n/2^{v_2(n)}$ for $n\ge1$.
+The exact finite identity
+\[
+ \sum_{v=1}^{M}\left|\sum_n z_n(\tfrac{-v}{o_n})\right|^2
+   =\sum_{n,m}\Re(z_n\overline{z_m})
+                 \sum_{v=1}^{M}(\tfrac{-v}{o_no_m})
+                                                               \tag{J5}
+\]
+holds even when a numerator shares a prime with its denominator.
+For square $o_no_m$, the inner sum is at most $M$ in absolute value.
+For all remaining pairs apply (J2). In the base report's shell, $M\le T^2$,
+$u\ge1/T$, and $|z_n|\le |w_j(nu)|$ with
+$w_j(t)=t^j e^{-\pi t^2}$ and $j=0,1$.
+For $0<\lambda\le1/2$, the two power envelopes
+$|w_j(t)|\le t^{-1/2-\lambda}$ and $|w_j(t)|\le t^{-3/2-\lambda}$
+follow by maximizing $t^{j+A}e^{-\pi t^2}$ for the two exponents $A$.
+For square pairs write $n=2^a z r^2$ and $m=2^c z s^2$ with common odd
+squarefree $z$. The sums over $a,c$ each cost at most $4$, the sum
+over $z$ costs at most $1+1/(2\lambda)$, and the $r,s$ sums obey the same bound.
+With the theta normalization $\sqrt u$, the square contribution is bounded
+by $16(1+1/(2\lambda))^3T^2 u^{-2\lambda}$.
+For a nonsquare pair the second envelope and (J2) leave the convergent
+weight $(nm)^{-1-\lambda/2}$ and the factor $u^{-2-2\lambda}$
+after squaring the normalization. Thus both truncated sums obey the
+base report's bound $D_\lambda T^2 u^{-2\lambda}$ with
+\[
+       D_\lambda=
+       16(1+1/(2\lambda))^3+
+       \lceil2/\lambda\rceil(1+2/\lambda)^2.                 \tag{J6}
+\]
+Cauchy in $v$ costs another $T$ after taking the square root, and
+$\int_{1/T}^\infty u^{-1-\lambda}du=T^\lambda/\lambda$.
+For $h=\varphi(Q)$ characters and the two series this yields
+$2h(D_\lambda+1)T^{2+\lambda}/\lambda$.
+On a progression prime, quadratic reciprocity identifies $(-d/o_n)$ with
+$(n/d)$, and the parity is fixed in that progression. This allows extending
+the nonnegative sums over the progression primes to all $v\le T^2$.
+The zero term is omitted throughout. The proof works for every finite
+truncation and either choice of the coefficient row, $\chi^*(n)$ or
+$\mu(n)\chi^*(n)$. The Gaussian truncation moduli in the base
+report's analytic chapter pass it to the theta integrals. The folding,
+mollifier and finite Cauchy-integral proofs still have to be derived in the
+chosen weak calculus for the full box-detection implication.
+
+\paragraph{Object proofs and checks.}
+In \texttt{FiniteCauchy.lean}, \texttt{row\_cauchy\_closed} proves the
+universal length-and-parameter closure of $(\sum fg)^2\le\sum f^2\sum g^2$
+in empty-context object iPRA, for every pair of two-input natural PR
+symbols. The proof inducts on the length for
+$2ab\sum fg\le a^2\sum f^2+b^2\sum g^2$, then chooses $a=\sum g^2$ and
+$b=\sum fg$. The proof handles $\sum g^2=0$ separately.
+The same module proves the uniform common-denominator rule
+\texttt{dyadic\_budget} from a squared bound on each increment.
+Absolute values of signed entries can serve as the natural rows.
+\texttt{generate\_gram.py} generates (J3) for a supplied odd prime with
+each signed input represented by two arbitrary object terms. Lean verifies
+the polynomial identity in the object's provable-equivalence semiring.
+The supplied output is checked for $p=3,5,7$. This is a proof generator
+at numerical primes. An internal prime-uniform derivation still needs the
+quadratic-residue count, CRT reindexing, the cyclic interval telescope,
+and the reading of these bounded arrays. The replay independently checks
+30 complete correlation tables, 959686 cyclic intervals and 19472 dyadic
+decompositions, plus 20 exact expansions of (J5).
+
+\section{A finite-height strip with a positive margin for every character}
+\label{sec:analytic-collar}
+
+There is a range of boxes in which the uniform coverage obligation Z4 has
+a direct solution on paper. It reaches arbitrary prescribed heights and
+extends to the left of $1$ by an explicit width. Away from the real axis
+both the width and the margin depend only on powers of a logarithm of the
+modulus times the height. This application of the classical $3,4,1$
+Euler-product method uses the local polynomial inequality already verified in
+part~7. The novelty for the translation is an explicit choice of rational
+inputs to the simultaneous disk verifier. It gives no new zero-free region
+of classical analytic number theory of record strength.
+
+\paragraph{Strip bounds.}
+Fix a modulus $q\ge1$, integral $H\ge1$, and a rational $0<\delta\le1$.
+Let $F_\chi=L(\cdot,\chi)$ for a nonprincipal character, and
+$F_\chi(s)=(s-1)L(s,\chi)$ with its removable value for the principal
+character. Set
+\[
+ N=q(2+2H),\qquad h=8+\lceil\log_2 N\rceil+\lceil1/\delta\rceil,
+ \qquad K=2^{26}h^9,\qquad v=1/K .
+                                                               \tag{L1}
+\]
+For every character modulo $q$ one has
+\begin{equation}
+ |F_\chi(x+it)|\ \ge\ \delta v/2
+ \quad(1-v\le x\le 2,\ \delta\le|t|\le H).
+                                                               \tag{L2}\label{eq:al2}
+\end{equation}
+In particular $\delta=1$ gives a strip of width $2^{-26}h^{-9}$
+and margin $2^{-27}h^{-9}$ over the two outer height intervals.
+
+To cover all $|t|\le H$, use part~7's uniform real-center value
+$\alpha=2^{-24}/q$ and derivative bound $D_q=64(q+1)$ on $|s-1|\le1/8$.
+Choose
+\[
+           \tau=\alpha/(4D_q)
+\]
+and use $\delta=\tau$ in (L1). Then the same bound
+$|F_\chi(x+it)|\ge\tau v/2$ holds throughout the full closed rectangle
+$1-v\le x\le2$, $|t|\le H$. Both assertions include imprimitive characters
+and the modulus $1$. Upper estimates for $H$ can always be rounded up to
+integers. The bit-length operations and all rational margins are primitive recursive.
+
+\paragraph{Two elementary estimates on moving the real part.}
+For a character $\psi$, put $\mu=q^{-1}\sum_{j=1}^q\psi(j)$ and
+$C(y)=\sum_{j\le y}\psi(j)-\mu y$. This discrepancy has $C(N)=0$ and
+$|C(y)|\le q$. For a nonprincipal character this follows by deleting full
+periods. For the principal character both remainders within a period are
+in $[0,q]$. The periodic Abel formula, first on $\Re z>1$, then on
+$\Re z>0$ away from the pole, is
+\[
+ L(z,\psi)=\sum_{n\le N}\frac{\psi(n)}{n^z}
+  +\frac{\mu N^{1-z}}{z-1}
+  +z\int_N^\infty C(y)y^{-z-1}\,dy .                       \tag{L3}
+\]
+Take $1-v\le\Re z=x\le1+v$ and $\delta\le|\Im z|\le2H$.
+We have $x\ge3/4$, $|z|\le2+2H$, and $N^{1-x}\le2$ since $vh\le1$.
+The absolute head is at most $2h$, and its derivative is at most $2h^2$.
+Indeed $\sum_{n\le N}n^{-1}\le1+\log N$ and $\log N<h$.
+The middle term has size at most $2/\delta$ and derivative at most
+$2h/\delta+2/\delta^2$. The last term has size at most $4$, since
+$|z|q/N\le1$ and $1/x\le2$. Its derivative is bounded by $4h+12$,
+using
+\[
+ \int_N^\infty (\log y)y^{-x-1}dy
+      = N^{-x}\left((\log N)/x+1/x^2\right).
+\]
+It follows, with room for the integer roundings, that for every $\psi$,
+\[
+               |L(z,\psi)|\le C_*=6h,\qquad
+               |L'(z,\psi)|\le M_*=8h^2 .                   \tag{L4}
+\]
+These bounds apply directly to a principal factor at height $2t$, where the
+denominator $z-1$ stays separated from zero.
+
+\paragraph{Euler products at shifted phases.}
+On the line $\sigma=1+v$, for each prime $p\nmid q$ substitute
+$r=p^{-\sigma}$ and $z=\chi(p)\exp(-it\log p)$ in the local inequality
+\[
+        (1-r)^6|1-rz|^8 |1-rz^2|^2\le1 .
+\]
+This is exactly the two-sign polynomial of part~7 evaluated at
+$x=\Re z$. At $p\mid q$ the two character factors are $1$ and the
+inequality still holds. Taking the positive square root, multiplying
+the reciprocals and using absolute convergence gives
+\[
+       1\le \zeta(1+v)^3 |L(1+v+it,\chi)|^4
+                          |L(1+v+2it,\chi^2)| .
+\]
+For numerical reading, the Euler products truncated at a prime cut $P$
+miss only terms having an integer index greater than $P$. Their error
+in the absolute Dirichlet expansion is at most $K P^{-1/K}$ for integer
+$P\ge1$, uniformly in $t$ and $\chi$, by comparison with the integral.
+The finite expansions may equivalently use bounded prime exponents and
+the tail budgets in part~7. Applying (L4) to $\chi^2$ and
+$\zeta(1+v)\le2K$ gives
+\[
+     |L(1+v+it,\chi)|^4\ge v^3/(8 C_*)\ge(4M_* v)^4,
+\]
+because $K\ge 8 C_*(4M_*)^4$. Integrating the derivative in (L4) along
+a horizontal segment of length at most $2v$ gives
+$|L(x+it,\chi)|\ge2M_*v$ throughout $[1-v,1+v]$.
+Here the principal regularizing multiplier has modulus at least $\delta$.
+For $x\ge1+v$, the reciprocal Euler series gives
+$1/|L(x+it,\chi)|\le\zeta(x)\le2K$.
+Again the principal multiplier has modulus at least $\delta$.
+This proves (L2).
+
+For the part of the all-height rectangle with $|t|\le\tau$, note that
+$v\le\tau$. If $1-v\le x\le1+\tau$ then $|s-1|\le2\tau$.
+The center value and the derivative estimate give
+$|F_\chi(s)|\ge\alpha-2\tau D_q=\alpha/2$.
+For $x\ge1+\tau$, the preceding reciprocal bound applies and the
+principal multiplier has modulus at least $\tau$. This proves coverage
+at low heights, including the removable value itself.
+
+\paragraph{Producing the positive certificates.}
+Let $\nu$ be the margin in (L2) or its all-height version, and $g=\varphi(q)$.
+On the whole rectangle and its $1/8$ enlargement,
+$\Re z\ge1/2$, $|z|\le P=H+4$. One may take
+$D=1+8q(P+1)^2$ for $\sup|F'_\chi|$. Indeed, using the Abel integral
+from $1$ for the complete discrepancy gives
+$F_\chi=zI$ for a nonprincipal factor and
+$F_\chi=\mu z+z(z-1)I$ for the principal factor, with
+$|I|\le2q$ and $|I'|\le4q$.
+Partition a requested rectangle contained in the stated strip into rational
+cells of circumradius at most $r=\nu/(16gD)$. Approximate all projections
+at a cell center by a Gaussian-rational group vector $U$ with error
+$\epsilon\le\nu/(16g)$. The exact convolution inverse $V=U^{-1}$ exists:
+each character evaluation of $U$ has modulus at least $\nu-\epsilon$.
+The finite Parseval equality gives
+$\sum_{a\in(\mathbb Z/q)^\times}(|\Re V_a|+|\Im V_a|)
+ \le 2g/(\nu-\epsilon)\le4g/\nu$. In particular the exact
+part~7 convolution test passes with margin $\nu/(8g)$, since
+\[
+  \|1-U*V\|_1+\|V\|_1\big(\epsilon+Dr+\nu/(8g)\big)\le1 .
+\]
+Each center can use the evaluator of part~7 with length a multiple
+$N'\ge[8qP(P+1)/\epsilon]^2$ of $q$. Its unrounded error is at most
+$2qP(P+1)(N')^{-1/2}$ by (L3) and regularization.
+Individual complex weights $n^{-z}$ with modulus error at most
+$\epsilon/[4(P+2)N']$ suffice, including for the term
+$N'(N')^{-z}$ in the principal correction. Gaussian-rational elimination
+with a common denominator computes the inverse exactly. Hence the starting
+margin required by part~7's bounded producer has here been supplied for
+the indicated rectangles. The Cauchy and Euler error theorems for the
+internal coded evaluator, and the translation of the complex argument itself,
+are still required as object derivations. The much larger rectangles extending
+toward $1/2$ still require the source's arithmetic input.
+
+\paragraph{Sizes at the inflated base modulus.}
+For $q=18480$, $H=4$ and $1\le|t|\le4$, (L1) gives $h=27$,
+a width at least $2^{-69}$ and a margin at least $2^{-70}$.
+For the full height interval $[-4,4]$, the coarse real-character bound
+gives width at least $2^{-570}$ and margin at least $2^{-631}$.
+The exact rational replay checks these budgets. These are uniform guaranteed
+sizes and can be much smaller than a disk certified numerically at a specific point.
+
+\paragraph{Actual certificates off the real axis.}
+The file \texttt{complex-disks.json} contains 15 positive certificates
+at $s=1+it$ for $t=1,2,3$ and $q=1,3,4,5,8$. For example, for every
+character modulo $5$,
+\[
+      |s-(1+2i)|\le57/502016
+         \quad\Longrightarrow\quad |F_\chi(s)|\ge57/256 .
+\]
+Here $N'=320$. For an integer $n=2^k r$ with $1\le r<2$,
+\texttt{complex\_disks.py} computes $\log n$ from two truncated
+$2\operatorname{atanh}$ series. Using $j=18$ terms gives truncation
+error at most $(k+1)9^{-j}$, since
+$0\le(r-1)/(r+1)\le1/3$. It rounds down to a dyadic grid of spacing
+$2^{-56}$. It halves the resulting angle until its magnitude is at most
+one, evaluates the exponential through degree 18 with tail at most
+$2/19!$, then squares the approximation back. Each squaring pays at most
+three times the previous modulus error if that error is at most one,
+plus $2\cdot2^{-56}$ for dyadic rounding. The initial log error contributes
+at most $|t|$ times that error to the final unit phase. Division by $n$
+gives a certified weight $n^{-1-it}$. With $q\mid N'$ the remaining
+Abel tail is at most $q(1+|t|)\max(1,|t|)/N'$. The verifier recomputes
+every center and checks the convolution residual at the supplied inverse.
+All 15 records passed, and changing either the margin or an inverse coordinate
+in each record gave 30 rejections.

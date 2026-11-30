@@ -1,0 +1,93 @@
+\section{A determinant bound from one flag of the marked target}
+\label{sec:flag}
+
+The seventh addendum gives the projective price of a \emph{given} short wedge, including its behavior under scalar extension. A difficulty in using it is finding the direction of the actual columns, or excluding small directions of arbitrarily large degree. We give a lower bound which can be evaluated before those directions are known. Its inputs are the marked target, one flag defined over its coefficient field, and optionally ranks of projections of the selected columns. In codimension one the uniform test divides the price of the full determinant by just one line price. Both the rank information and the determinant information can use the same column labels. \srcref{docs/ipra_translation/addendum/part-7/ray.tex}{Seventh addendum, ray price};
+\srcref{docs/ipra_translation/chapters/theta.tex}{merged report, short-span and dual-row tests}.
+
+\subsection{Grades at complex and finite places}
+
+Let $E$ be a $v$-dimensional space over a number field $K$ of degree $d$. Fix one ordered $K$-basis $e_1,\ldots,e_v$, and let $E_j$ be the span of the first $j$ elements. Each complex embedding $\sigma$ has a positive definite Hermitian Gram matrix $G_\sigma$ in that basis. Each $w\mid p$ has a full-column-rank matrix $T_w$ with $v$ columns; the matrix can have more rows than columns, or have entries in a marked finite local extension. Its norm is the coordinate sup norm after applying $T_w$. This formulation includes a presented subspace of a larger value space. Normalize all valuations by $v_p(p)=1$. At all but a presented finite set assume the ordinary integral gauge, equivalently here an integral map admitting an integral left inverse. For computed bounds, assume effective presentations of all other gauges and of the Hermitian matrices. At extensions the norms are the prescribed pullbacks. The result also works with an assortment of full source embeddings once these identifications are proved.
+
+Set $d_{\sigma,0}=1$ and $a_{w,0}=0$. For $1\le j\le v$ let
+\[
+ d_{\sigma,j}=\det (G_\sigma)_{1:j,1:j},\qquad
+ a_{w,j}=\min_{|I|=j}v_p\!\left(\det (T_w)_{I,1:j}\right).
+\]
+Zero determinants are ignored. Each set has a nonzero minor because the first $j$ columns are independent. The \emph{squared line price} for the $j$th grade of this flag is
+\begin{equation}
+ L_j=\left(\prod_{\sigma:K\hookrightarrow\mathbb C}
+           \frac{d_{\sigma,j}}{d_{\sigma,j-1}}\right)^{1/d}
+       \prod_{p}p^{-(2/d)\sum_{w\mid p}e_wf_w(a_{w,j}-a_{w,j-1})}.
+ \label{eq:grades}
+\end{equation}
+Both embeddings in a complex pair are counted. The $e_w,f_w$ refer to $K/\mathbb Q$. The finite exponents include their signs. Changing the adapted global basis by an upper triangular matrix preserves each $L_j$: earlier-column additions preserve the prefixes, and the diagonal scalar on the quotient contributes a product-formula factor one. Changing the flag itself can substantially change the individual grades.
+
+Let $F/K$ be any number field and $W\subset E_F$ an $n$-dimensional subspace. Its pivot set $I$ consists of the indices where $\dim(W\cap E_{j,F})$ increases. If $z$ is any nonzero exterior generator of $W$, write $P_I$ for its $I$th Pl\"ucker coordinate. For an embedding $\tau$ of $F$, let $D_\tau(z)$ be its squared exterior norm. At $V\mid w$ put $s_V(z)=\min v_p((\bigwedge^n T_w)z)$ in the marked extension, with the same normalization. The projective price is
+\[
+ \mathcal P_F(z)=\left(\prod_\tau D_\tau(z)\right)^{1/[F:\mathbb Q]}
+       \prod_p p^{-(2/[F:\mathbb Q])\sum_{V\mid p}e_V f_V s_V(z)}.
+\]
+It is invariant under nonzero scalar multiples.
+
+\begin{theorem}[Height of a subspace in a fixed flag]\label{thm:flag}
+For every such $F,W,z$,
+\[
+          \mathcal P_F(z)\ \ge\ \prod_{j\in I} L_j
+          \ \ge\ \prod_{i=1}^n L_{(i)},
+\]
+where $L_{(1)}\le\cdots\le L_{(v)}$ are the grades sorted by size.
+The full determinant has price $\prod_{j=1}^v L_j$. Thus for $r=v-n$ the uniform bound equals the full determinant price divided by the product of the $r$ largest grades.
+\end{theorem}
+
+\begin{proof}
+Choose echelon vectors of $W$ with last nonzero positions $i_1<\cdots<i_n$. On expanding their exterior product, $I=(i_1,\ldots,i_n)$ has nonzero coefficient and all other nonzero indices $J=(j_1,\ldots,j_n)$ satisfy $j_k\le i_k$ for every $k$. Indeed each vector is supported in the corresponding prefix. Any change $e_j\mapsto e_j+u_j$, $u_j\in E_{j-1}$, preserves the leading exterior coefficient. This observation works with triangular changes over a completion, even if no single change is available globally.
+
+At $\sigma$, orthogonalize the basis in the given order, subtracting the projection to the earlier span at each step. The new $j$th vector has squared norm $d_{\sigma,j}/d_{\sigma,j-1}$. In the orthogonal exterior basis,
+\[
+ D_\tau(z)\ge |\tau P_I|^2\prod_{j\in I}d_{\sigma,j}/d_{\sigma,j-1}.
+\]
+At a finite place make the following elimination. In the first column move a nonzero entry of smallest valuation to the first row. Subtract integral multiples of this row to clear the column underneath. Use multiples of the first column, in the local field, to clear the rest of the first row. Repeat on the lower-right rectangle. The row operations are invertible over the valuation ring; the column operations are unit upper triangular over the field. The resulting columns have one nonzero entry $b_j$ each in distinct rows. The minimum valuation of the $j$-minors of each prefix is unchanged by the row operations, by Cauchy--Binet in both directions. The column operations on that prefix have determinant one. Hence $v_p(b_j)=a_{w,j}-a_{w,j-1}$. In the transformed exterior coordinates the distinguished row is exactly $P_I\prod_{j\in I} b_j$. Thus
+\[
+ s_V(z)\le v_p(P_I)+\sum_{j\in I}(a_{w,j}-a_{w,j-1}).
+\]
+This upper bound is in the direction needed because the finite exponent in $\mathcal P_F$ is negative. Multiply all inequalities. The global nonzero scalar $P_I$ disappears by the product formula. The local-degree sums over the places above $w$ recover $e_w f_w/d$ and the complex embeddings over $\sigma$ are equally numerous. The second inequality follows by sorting. At $n=v$ there is a single domain coordinate and the complex determinant and finite prefix-minimum formulas are exact.
+\end{proof}
+
+For the lower-bound argument alone it suffices to supply the same pivot type in all marked realizations and one algebraic nonzero scalar giving the distinguished coordinate there, up to a globally compatible normalization. The other coordinates may be present only via the marked realizations. This follows by reading the two local inequalities in the proof. The hypotheses on that scalar are essential; independently assigning unrelated leading coefficients at different places would invalidate its product formula.
+
+\subsection{Which rank information improves the certificate?}
+
+For the same selected columns $Y$, write $q_j=\operatorname{rank}(Y\bmod E_{j-1})$. Then $q_j=|I\cap\{j,\ldots,v\}|$, $q_1=n$ and $q_{v+1}=0$. Positive lower bounds on minors of the suffix row matrices give lower bounds on $q_j$ at one faithful marked embedding. Structural equations can supply upper bounds. In their absence $\min(n,v-j+1)$ is always safe. The following computation accepts any certified intervals $l_j\le q_j\le u_j$ and handles arbitrary nonmonotone line prices.
+
+\begin{proposition}[Exact bound from rank intervals]\label{prop:bands}
+Start at $j=v+1$ with cost $1$ for rank zero. At stage $j$ proceed downwards, retaining, for every $l_j\le h\le u_j$, the smaller of the preceding cost at $h$ and $L_j$ times the preceding cost at $h-1$. Ignore absent states. The final cost at $h=n$ is a lower bound on the projective price. It is precisely the least product of grades compatible with the rank intervals. The value table takes $O(vn)$ comparisons and multiplications once the grades are known.
+\end{proposition}
+\begin{proof}
+At stage $j$ a surviving pivot set either omits $j$, or includes it and increases the suffix rank by one. This gives the stated alternatives and proves the recurrence by finite induction. The actual set is among them by hypothesis. Every combinatorially permitted set is realized by its coordinate subspace. If the metrics and gauges split orthogonally in the same global graded basis, this coordinate subspace has price exactly its product of grades, by direct computation. In that case the result is sharp across all algebraic extensions. In general a separate triangular adjustment at each place gives only the stated lower bound.
+\end{proof}
+
+For ordered increasing grades there is also the identity $\prod_{i\in I}L_i=L_1^n\prod_{j=2}^v(L_j/L_{j-1})^{q_j}$. Thus lower bounds from strictly separated nonzero minors alone can suffice. These tests must apply to the columns actually used. A rank lower bound for a larger list transfers to a chosen basis of its \emph{whole} span, or if labels for the rank witness have explicitly been retained. An arbitrary subset can lose it. The finite positive pivots in Section~\ref{sec:wordrank} provide a way to retain labels; any additional suffix tests enter on that same resulting matrix. No claim is made that the moment estimates force a particular suffix profile.
+
+\paragraph{Application at a source scale.}
+Let $T_w$ now mean the actual untwisted Weyl gauge on terminal values, restricted to a marked target basis if available, and let $G_\sigma$ be the induced value metric. The trivial twist is admitted at every $p$. The source index supplies $s_V(P)\ge n k_p-\epsilon_p$ for the unscaled short wedge $P$, with $\sum\epsilon_p\log p\le\delta$ on every finite subset. The short bound is $\log D_\tau(P)\le n(H-m_s\mathcal R+U+2g)$. Suppose $g\le\sum_{p<M}k_p\log p$ eventually. Take a finite cutoff beyond the support of the nonunit values of the presented algebraic wedge and gauges, where this last inequality holds. Summing the index inequalities over the prefix gives
+\[
+ \frac{1}{[F:\mathbb Q]}\sum_\tau\log D_\tau(P)
+       \ge \log\mathcal P_F(P)+2ng-2\delta.
+\]
+If $J$ is either certified flag lower bound above, comparison on the identical columns yields
+\begin{equation}
+      m_s\mathcal R\le H+U+(2\delta-\log J)/n. \label{eq:flag-scale}
+\end{equation}
+In particular $\log J\ge n(H-10U)+2\delta$ pays the original $11U$ target. This alternative uses the arithmetic of one flag before knowing the exact short direction. The full-span version still needs a faithful global presentation of the terminal target and its local restrictions. The ambient version can use the larger terminal value space and its dimension instead. The $n$ usable grades may then be much smaller. The source provides neither a uniform passage to the marked flags assumed here in iPRA nor the indicated price inequality for those flags. Suitable atomic checks would present the prefix forms, certified local pivots and projected ranks at the scale under consideration. Any proof of their uniform size must still use specific facts about the lifts.
+\srcref{docs/ipra_translation/chapters/theta.tex}{Untwisted Weyl gauge, index witnesses, and the earlier short-span threshold}.
+
+\paragraph{Numerical tests and sharpness.}
+Over $\mathbb Q$ take $G=\operatorname{diag}(4,9,25)$, and at 2 use the four rows $(1/2,0,0)$, $(0,1,0)$, $(0,0,2)$, $(0,0,4)$. All other gauges are ordinary. The grades are $16,9,25/4$. Every plane has price at least $225/4$ over every number field. If it contains $e_1$ the bound rises to $100$. Both are attained by coordinate planes. With $G=\left(\begin{smallmatrix}101&10\\10&1\end{smallmatrix}\right)$ and ordinary finite gauges, the displayed basis gives grades $101,1/101$, while its reverse gives $1,1$. The absolute minimum on lines is exactly one since the second basis vector attains it. This illustrates why the choice of a \emph{global} flag can matter. The programs under \texttt{flags/} compare prefix elimination with exhaustive minors, test actual wedge prices, and compare the rank-interval recursion with exhaustive enumeration. They use exact rational arithmetic. The general number-field theorem in this section is a paper proof.
+
+\paragraph{Object checks of the flag operations.}
+For a Hermitian binary form with diagonal $a,c$ and upper off-diagonal $z$, write $D(X,Y)=a|X|^2+2\Re(\overline X zY)+c|Y|^2$. The file \texttt{FlagIdentities.lean} proves
+\[
+ aD(X,Y)-(ac-|z|^2)|Y|^2=|aX+zY|^2,
+ \qquad (ac-|z|^2)|Y|^2\le aD(X,Y)
+\]
+as signed object judgments on arbitrary Gaussian integer components, with a common positive denominator allowed after clearing it. These are the archimedean pivot in dimension two; the inequality internally proves nonnegativity of both integer squares on the right. A third checked identity is the corresponding elementary row-elimination identity for a binary minor. The higher-dimensional pivot argument, its local-degree weights, and the product formula in Theorem~\ref{thm:flag} remain at the paper level.
