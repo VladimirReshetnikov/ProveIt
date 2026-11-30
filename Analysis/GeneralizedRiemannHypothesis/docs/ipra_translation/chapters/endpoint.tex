@@ -1,7 +1,7 @@
 \section{From prime-power estimates to the literal sentence}
 \label{ch:endpoint}
 
-This section starts from the literal integer inequality \eqref{eq:G} of Section~\ref{ch:target}, with its $A_m$, $D_n$, $n=t+100$, $m=d_0+1$ and $L$, and with $b(v)=\lfloor\log_2v\rfloor$. It reduces \eqref{eq:G} to one estimate for each Dirichlet character, and that estimate to a numerical lower margin for the regularized Dirichlet function in a right-half-plane box. Three steps are involved. Subsection~\ref{end:identity} writes $\log A_m$ exactly as a sum of $m$ twisted prime-power sums. Subsection~\ref{end:oneside} proves the per-character estimate from a right-side margin by a contour argument with a single Gaussian-rational polynomial, without reflection, zero isolation or a global product. Subsection~\ref{end:floors} pays for the two binary floors. Two further subsections refine this route. Subsection~\ref{end:near} reduces the set of near scales at which the one-sided prime remainder behind the right-side margin has to be supplied: one exactly selected integer per dyadic block, a regular grid of fourth powers, or, through a finite bootstrap, any polynomially spaced sequence. Subsection~\ref{end:packet} transfers the bound for $A_m$ to the literal compiled scan using only the degree-one case of the finite-field reading of the exponent. Subsection~\ref{sec:cutrange} removes a range of inputs without the higher-layer degree budget: by closed object proofs the literal excess vanishes when $36^2n^3\le4000^2(m+1)^8$, and the sentence is $\ipra$-equivalent to its restriction to the strict complementary range; a paper argument covers $n\le200(m+1)^4L$. Subsection~\ref{end:split} gives an alternative route through ordinary split primes and two prefilters that bound every possible failure. Here $p$ always denotes a rational prime, logarithms without subscript are natural, $\Lambda$ is the von Mangoldt function and
+This section starts from the literal integer inequality \eqref{eq:G} of Section~\ref{ch:target}, with its $A_m$, $D_n$, $n=t+100$, $m=d_0+1$ and $L$, and with $b(v)=\lfloor\log_2v\rfloor$. It reduces \eqref{eq:G} to one estimate for each Dirichlet character, and that estimate to a numerical lower margin for the regularized Dirichlet function in a right-half-plane box. Three steps are involved. Subsection~\ref{end:identity} writes $\log A_m$ exactly as a sum of $m$ twisted prime-power sums. Subsection~\ref{end:oneside} proves the per-character estimate from a right-side margin by a contour argument with a single Gaussian-rational polynomial, without reflection, zero isolation or a global product. Subsection~\ref{end:floors} pays for the two binary floors. Two further subsections refine this route. Subsection~\ref{end:near} reduces the set of near scales at which the one-sided prime remainder behind the right-side margin has to be supplied: one exactly selected integer per dyadic block, a regular grid of fourth powers, or, through a finite bootstrap, any polynomially spaced sequence. Subsection~\ref{end:packet} transfers the bound for $A_m$ to the literal compiled scan using only the degree-one case of the finite-field reading of the exponent. Subsection~\ref{sec:cutrange} removes a range of inputs without the higher-layer degree budget: by closed object proofs the literal excess vanishes when $36^2n^3\le4000^2(m+1)^8$, and the sentence is $\ipra$-equivalent to its restriction to the strict complementary range; a paper argument covers $n\le200(m+1)^4L$. Subsection~\ref{sec:window} proves, by a closed object equivalence, that the sentence holds exactly when the literal product $P_m(2n)$ lies in an explicit half-open interval with power-of-two endpoints at every input. Subsection~\ref{sec:sieve} shows on paper, by a finite Selberg sieve and the higher-layer degree budget, that a failing input must satisfy $111^2(m+1)^7L^4<4n$; the monotonicity of the literal product in the cutoff and the numerical last step of this restriction are object proofs. Subsection~\ref{end:split} gives an alternative route through ordinary split primes and two prefilters that bound every possible failure. Here $p$ always denotes a rational prime, logarithms without subscript are natural, $\Lambda$ is the von Mangoldt function and
 \[
  \psi(y,\chi)=\sum_{r\le y}\chi(r)\Lambda(r),\qquad
  \delta_\chi=\begin{cases}1,&\chi\ \text{principal},\\0,&\text{otherwise.}\end{cases}
@@ -47,7 +47,7 @@ by the count of residues of each additive order in a cyclic group. There are $\s
 
 Here is a bounded character enumerator that also proves orthogonality. For the finite abelian unit group $G$ put $v=|G|$ and use additive phases in $\mathbb Z/v$. Start at the identity subgroup. Given $H\le G$ and $a\notin H$, take the first $r\ge1$ with $a^r\in H$. The cosets $H,aH,\ldots,a^{r-1}H$ form an enlarged subgroup of size $r|H|$ dividing $v$. For each old phase character $c$, solve $rb=c(a^r)\pmod v$; the right side is a multiple of $v/|H|$ by Lagrange's theorem, hence of $r$, so exactly $r$ phases work, each extending by $c(a^ih)=ib+c(h)$. This lists all $v$ characters. To separate $g\ne1$, first take a faithful character on $\langle g\rangle$ and extend it by this algorithm; translating the sum over characters by that extension forces it to vanish at $g$. Values on nonunits are zero. All scans for group elements and phases are bounded by the modulus, and a root-of-unity equality may be checked by reduction modulo the appropriate cyclotomic polynomial. The exact computation in \codepath{code/endpoint/endpoint_checks.py} uses this construction and checks \eqref{end:char} coefficientwise against the gcd.
 
-By Lemma~\ref{tgt:trivial-bound}, every input with $m>n$ satisfies \eqref{eq:G} without any analytic estimate. For the literal excess itself, the closed object proofs of Subsection~\ref{end:cut-closed} remove every input with $36^2n^3\le4000^2(m+1)^8$, in particular every input with $n\le(m+1)^2$.
+By Lemma~\ref{tgt:trivial-bound}, every input with $m>n$ satisfies \eqref{eq:G} without any analytic estimate. For the literal excess itself, the closed object proofs of Subsection~\ref{end:cut-closed} remove every input with $36^2n^3\le4000^2(m+1)^8$, in particular every input with $n\le(m+1)^2$. On paper, Theorem~\ref{thm:restricted} leaves only inputs with $111^2(m+1)^7L^4<4n$.
 
 Consequently all analytic estimates are confined to characters modulo $q$ with $1\le q\le m\le n$, and any estimate with square-root error at $n$ and $2n$ whose coefficients fit Subsection~\ref{end:floors} suffices. The two signed inequalities consumed by the formal endpoint of Section~\ref{ch:formal} are of exactly this kind.
 
@@ -506,7 +506,7 @@ The first-power contribution to the signed real binary logarithm has absolute va
 Here $\sum_{j\mid u}\varphi(j)=u$ follows by grouping $1,\ldots,u$ according to their gcd with $u$. The remaining powers have total absolute contribution at most $mh_2L$, by the bound for $W$. The signed floor error costs less than two.
 \end{proof}
 
-For instance, $m=101$, $n=2^{78}$ gives $L=80$ and $\tau(m)=2$. The last bound equals $96\,714\,065\,575\,452\,308\,770\,677\,362$, while $h_1\mathcal A=1\,523\,387\,835\,134\,325\,345\,484\,800\,000$. The sufficient test $m^2n\le4\,000\,000(m+1)^8L^2$ of Lemma~\ref{tgt:trivial-bound} fails here. In general $m>n$ also passes the new bound since $\tau(m)\le m$, $h_2\le2n$ and $4nmL+2\le4000(m+1)^4h_1L^2$. No general comparison of the two unconditional ranges is claimed, so both prefilters are kept (Subsection~\ref{end:prefilters}).
+For instance, $m=101$, $n=2^{78}$ gives $L=80$ and $\tau(m)=2$. The last bound equals $96\,714\,065\,575\,452\,308\,770\,677\,362$, while $h_1\mathcal A=1\,523\,387\,835\,134\,325\,345\,484\,800\,000$. The sufficient test $m^2n\le4\,000\,000(m+1)^8L^2$ of Lemma~\ref{tgt:trivial-bound} fails here. In general $m>n$ also passes the new bound since $\tau(m)\le m$, $h_2\le2n$ and $4nmL+2\le4000(m+1)^4h_1L^2$. No general comparison of the two unconditional ranges is claimed, so both prefilters are kept (Subsection~\ref{end:prefilters}). For moduli up to $\sqrt{2n}$ a finite Selberg sieve removes the binary length $L$ from the first-layer term (Lemma~\ref{lem:sieve}, Subsection~\ref{sec:sieve}).
 
 The finite program \codepath{artifacts/part-1/code/packet_envelopes.py} implements an exhaustive monic quotient scan separately from the division routine that checks its residual invariant. It checks the $k=1$ specialization, adversarial extremal assignments and the numerical example by integer arithmetic. The universal arguments are the proofs above. The finite transfer leaves the analytic right-half-plane margin and its derivation in a conservative intermediary as separate requirements.
 
@@ -586,6 +586,142 @@ with the same two universal binders and the strict guard on the literal excess e
 \paragraph{Replay.}
 The Lean replay at \code{e34eaa298ffa} (\codepath{artifacts/part-9/provenance/lean-replay.txt}, Lean~4.32.0) builds the arithmetic imports of the root project, compiles the earlier supplemental files from source and the three modules above unchanged, and prints the host axioms of the eighteen declarations named here: \code{row_cut}, \code{tail_constant}, \code{factor_truncate}, \code{irred_bound}, \code{inner_bound}, \code{row_bound}, \code{factor_envelope}, \code{literal_envelope} and \code{literal_closed} in \code{DegreeCut}; \code{prime_product_cap} in \code{ProductBound}; \code{absolute_bits}, \code{allowance_floor}, \code{large_degree}, \code{large_degree_closed}, \code{bounded_degree_equiv}, \code{cubic}, \code{cubic_closed} and \code{remaining_equiv} in \code{LargeDegree}. Each depends only on \code{propext}, \code{Classical.choice} and \code{Quot.sound}, dependencies of the Lean metatheory; the object results are proofs under \code{PRAAx}. The same replay passes 47 named declarations in all; the other 29 are the coefficient calculus of Section~\ref{ch:formal} and the Horner budget of Section~\ref{ch:disks}. The closed judgment \code{Prf PRAAx [] RiemannIPRA.GRH} is not derived: on the strict complementary range the literal excess equation still needs an object derivation.
 
+\subsection{A necessary and sufficient integer interval}
+\label{sec:window}
+
+Keep $m=d_0+1$, $n=t+100$, $L=1+b(2n)$, $h_1=\lfloor\sqrt n\rfloor$ and $\mathcal A=4000(m+1)^4L^2$, and the literal compiled product $P_m$ of Subsection~\ref{tgt:literal}. In this subsection put
+\[
+ \Pi_{2n}=P_m(2n),\qquad \Pi_n=P_m(n),\qquad a=b(\Pi_{2n}),\qquad \kappa=2b(\Pi_n).
+\]
+The raw receiver \code{rawSigned} (Subsection~\ref{frm:buffered}) uses the price $h_1\mathcal A$ and requires the two raw inequalities $2\Pi_{2n}\le\Pi_n^2\,2^{h_1\mathcal A}$ and $\Pi_n^2\le\Pi_{2n}\,2^{h_1\mathcal A}$ displayed in Subsection~\ref{sec:cutrange}. Both suffice for the signed floor estimates. An exact receiver can use the full integer radius and one binary floor of the smaller cutoff. Define, locally in this subsection and in Subsection~\ref{sec:sieve},
+\[
+ T=\operatorname{isqrt}(n\mathcal A^2),\qquad B_-=2^{\,\kappa\mathbin{\dot-}T},
+ \qquad B_+=2^{\,\kappa+T+1},\qquad x\mathbin{\dot-}z=\max(0,x-z).
+\]
+
+\begin{theorem}[Closed object equivalence]\label{end:window-equiv}
+In the repository's $\ipra$ calculus, the literal GRH sentence is equivalent to
+\[
+ \forall d_0\ \forall t\quad B_-\le \Pi_{2n}<B_+ .
+\]
+The terms in this equivalence use the compiled allowance, the compiled lower-cutoff binary logarithm and the actual upper-cutoff prime product.
+\end{theorem}
+\begin{proof}
+Write $D=(a\mathbin{\dot-}\kappa)+(\kappa\mathbin{\dot-}a)$ and $C=n\mathcal A^2$. The original excess is $D^2\mathbin{\dot-}C$ (\code{readExcess}, Subsection~\ref{frm:object}). From $D^2\le C$ infer $D\le T$ by decidable order: if $T<D$, then $(T+1)^2\le D^2\le C$, contrary to the checked upper square-root bracket. In the other direction $D\le T$ gives $D^2\le T^2\le C$. The two signed differences show that $D\le T$ is equivalent to $\kappa\mathbin{\dot-}T\le a\le\kappa+T$. For the reverse use the two cases $a\le\kappa$ and $\kappa\le a$, each making an entire summand of $D$ zero. For the forward use $x\mathbin{\dot-}z\le v\Rightarrow x\le z+v$, by the same order split.
+
+The positive product has $2^a\le\Pi_{2n}<2^{a+1}$ (\code{primeProductFloors}, Subsection~\ref{sec:formal-floors}). Its lower comparison with $2^{\kappa\mathbin{\dot-}T}$ holds exactly if $\kappa\mathbin{\dot-}T\le a$, by monotonicity and the upper floor bracket. Its strict upper comparison with $2^{\kappa+T+1}$ holds exactly if $a\le\kappa+T$, by the lower floor bracket. The two original universal introductions now give the result. Each use of decidable order takes place inside the object calculus.
+\end{proof}
+
+The derivations are in \codepath{artifacts/part-10/arithmetic/ExactWindow.lean}. It provides the open rules \code{window_of_excess} and \code{excess_of_window} at arbitrary terms $d_0,t$, the generic square-root reflection rule \code{sqrt_reflect} (from $v^2\le k$ infer $v\le\operatorname{isqrt}k$), and the empty-context theorem \code{exact_window_equiv}, which proves both implications between \code{RiemannIPRA.GRH} and the interval sentence with the original two universal binders. A verified lower-product bit index $b$ may also be supplied by showing $2^b\le\Pi_n<2^{b+1}$, since at most one integer satisfies those comparisons. In the implemented formula it is the compiled term $b(\Pi_n)$ itself. The equivalence holds at every input; it rewrites the matrix of $G$, whereas \code{remaining_equiv} (Subsubsection~\ref{end:cut-closed}) restricts its range.
+
+\paragraph{What the endpoints buy.}
+The lower endpoint belongs to the interval and equals $1$ whenever $T\ge\kappa$. The upper endpoint is excluded even when it is an exact power of two. For example, with independently chosen receiver inputs $\Pi_n=8$, $n=101$ and the allowance factor $100$ in place of $\mathcal A$, one has $\kappa=6$ and $T=\operatorname{isqrt}(101\cdot100^2)=1004$, whereas $100\lfloor\sqrt{101}\rfloor=1000$. Taking $\Pi_{2n}=2^{1010}$ passes the exact test with $a-\kappa=1004$. Increasing $\Pi_{2n}$ to $2^{1011}$ fails it. This is an example of the receiver arithmetic with independently chosen positive inputs; the actual number-theoretic application has to produce $\Pi_{2n},\Pi_n$ from the same $m,n$. For interval certificates $\Pi_{2n}\in[u_0,u_1]$, $\Pi_n\in[v_0,v_1]$ with positive integer endpoints, every pair in their Cartesian product passes exactly when
+\[
+  u_0\ge 2^{\,2b(v_1)\mathbin{\dot-}T},\qquad
+  u_1< 2^{\,2b(v_0)+T+1}.
+\]
+Sufficiency follows by monotonicity, and each extremal pair is present, proving necessity for independent intervals. This gives a stopping test for refining the product enclosures at one cutoff pair. The script \codepath{artifacts/part-10/arithmetic/sieve.py} compares the interval test with the squared-gap test exhaustively for $1\le n<64$, allowance factors $1,\ldots,4$ and $1\le\Pi_n<160$, at $\Pi_{2n}$ equal to $1$, to both endpoints and to the integer just below each, including the saturated lower endpoint (\codepath{artifacts/part-10/provenance/finite-replay.txt}).
+
+\subsection{A sieve bound on the conductor of any failed input}
+\label{sec:sieve}
+
+The divisor-count bound of Proposition~\ref{prop:divisor-prefilter} pays a full binary length at the first layer, even at moduli small relative to the cutoff. A finite upper-bound sieve removes this factor. The proof uses rational weights and integer powers. Its arithmetic is accessible to a primitive-recursive implementation; its general correctness is a paper proof. The numerical last step of the resulting conductor restriction, the monotonicity of the literal product in the cutoff, and the reduction of the restriction to a single bit bound for the compiled product are object proofs (Subsubsection~\ref{end:sieve-checked}).
+
+\begin{lemma}[Weighted first layer]\label{lem:sieve}
+For integers $x\ge2$ and $1\le d\le\sqrt{x}$, set $L_x=1+\lfloor\log_2 x\rfloor$. Then
+\[
+  \varphi(d)L_x\,\#\{p\le x:p\text{ prime},\ p\equiv1\bmod d\}\le18x .
+\]
+\end{lemma}
+\begin{proof}
+Let $\ell=L_x-1$, $s=\lfloor\ell/8\rfloor$, $z=2^s$ and $K=\lfloor(x-1)/d\rfloor$. Let $\mathcal D$ be the square-free integers $r\le z$ coprime to $d$, including $1$, and $G_z=\sum_{r\in\mathcal D}1/\varphi(r)$. Use finite Selberg weights
+\[
+ u_h=\frac{\mu(h)}{G_z\varphi(h)},\qquad
+ \lambda_r=r\sum_{\substack{h\in\mathcal D\\r\mid h}}\mu(h/r)u_h .
+\]
+Finite M\"obius inversion gives $\lambda_1=1$ and $\sum_{r:\,h\mid r}\lambda_r/r=u_h$. The formula
+\[
+ |\lambda_r|=\frac{r}{G_z\varphi(r)}
+ \sum_{\substack{k\le z/r\\ k\ {\rm square\text{-}free}\\(k,rd)=1}}\frac1{\varphi(k)}\le1
+\]
+follows by inserting into $G_z$ all distinct products $ak$ for $a\mid r$ and these $k$, and using $\sum_{a\mid r}1/\varphi(a)=r/\varphi(r)$. By expanding the gcd using $\sum_{h\mid v}\varphi(h)=v$, one obtains
+\[
+ \sum_{r,t\in\mathcal D}\frac{\lambda_r\lambda_t}{[r,t]}
+   =\sum_{h\in\mathcal D}\varphi(h)u_h^2=1/G_z .
+\]
+Each prime $1+dj>z$, $1\le j\le K$, contributes exactly $1$ to the squared-weight sum
+$\sum_{j=1}^K(\sum_{r\mid1+dj,\,r\in\mathcal D}\lambda_r)^2$.
+Every common multiple condition for $r,t$ is a single residue class of $j$ modulo $[r,t]$, and its count differs from $K/[r,t]$ by at most $1$. Thus the number of primes is at most $K/G_z+z^2+z$, including the primes $\le z$. All diagonalizations here are identities of finite rational sums. This is the classical Selberg upper-bound sieve specialized to these inputs; see \href{https://dms.umontreal.ca/~koukoulo/documents/publications/primes.pdf}{D. Koukoulopoulos, \emph{The Distribution of Prime Numbers}, Ch.~21}.
+
+Write $H_z=\sum_{i=1}^z1/i$. Removing the prime powers supported on $d$ from $i$ yields
+$H_z\le(d/\varphi(d))\sum_{i\le z,(i,d)=1}1/i$.
+Grouping the last sum by the square-free radical gives an upper bound $G_z$, since all terms with radical $r$ have reciprocal sum at most $\prod_{p\mid r}(p-1)^{-1}$. Both inequalities need only finite geometric sums majorized by their rational geometric bounds.
+
+We have $H_{2^s}\ge2(s+1)/3$. The values for $s=0,\dots,4$ are direct sums. Thereafter partition $(2^s,2^{s+1}]$ into $16$ equal blocks and bound each term below by the reciprocal of its block's largest index. Their total is at least $\sum_{j=1}^{16}1/(16+j)>2/3$. Thus $L_x\le8(s+1)\le12H_z$, so $\varphi(d)L_x K/G_z\le12x$. Also $L_x\le3x^{1/4}$. To check this last inequality, verify $(i+1)^4\le81\cdot 2^i$ for $0\le i<8$, then use $i+5\le2(i+1)$ for $i\ge3$ to advance four positions. As $z^2+z\le2x^{1/4}$ and $\varphi(d)\le\sqrt x$, the remaining cost is at most $6x$. This proves the bound.
+\end{proof}
+
+\begin{theorem}[Conductor restriction]\label{thm:restricted}
+For the literal products in the standard interpretation, if
+\[
+     \tau(m)^2n\le\big[111(m+1)^4 L^2\big]^2 ,
+            \qquad \tau(m)=\#\{d:d\mid m\},
+\]
+the excess is zero. In particular every failing pair would satisfy
+\begin{equation}
+              111^2(m+1)^7 L^4<4n .\label{eq:hard}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Let $x=2n$, so that $L=L_x$ and $h_2=\lfloor\sqrt x\rfloor$. First suppose $m\le\sqrt x$. By the first-layer identity $c(p,1)=\gcd(m,p-1)$ (Subsection~\ref{frm:first-layer}) and $\gcd(m,p-1)=\sum_{d\mid m,\,d\mid p-1}\varphi(d)$, Lemma~\ref{lem:sieve} bounds $L\sum_{p\le x}c(p,1)$ by $18x\tau(m)$. Thus the first-layer product is at most $2^{18x\tau(m)}$. For $k\ge2$ use $c(p,k)\le m$. This holds for the literal scan in ordinary mathematics (Lemma~\ref{lem:scan-budget}): each accepted monic irreducible divides the same monic of degree $m$, and the pairwise coprime distinct divisors have product dividing it; repeated factors are counted once. At any $p\le\sqrt x$, let $K$ be its largest included exponent. The factors with $2\le k\le K$ have product at most $p^{m(K-1)}\le x^m\le 2^{mL}$. Therefore
+\[
+  b(P_m(2n))\le18x\tau(m)+m h_2 L .
+\]
+Monotonicity of the positive product gives $0\le b(P_m(n))\le b(P_m(2n))$. If $0\le b\le a$, then $|a-2b|\le a$. This pays for both binary floors at once. Under the displayed test, the first contribution is at most $3996\sqrt n(m+1)^4L^2$, and $m\sqrt{2n}\,L\le2\sqrt n(m+1)^4L^2$. Their sum is below $\sqrt n\,\mathcal A$. These comparisons can equivalently be squared at nonnegative integers. If $m>\sqrt x$, then $n<m^2$ and the closed cubic test \eqref{eq:cut-cubic} of Subsubsection~\ref{end:cut-closed} applies directly. Finally $\tau(m)\le2\sqrt m$ by pairing complementary divisors. Failure of the divisor test implies $111^2(m+1)^8L^4<4mn$, which gives \eqref{eq:hard}.
+\end{proof}
+
+The proof leaves the degree-sum identity for higher layers subject to its source-to-object verification (Subsection~\ref{frm:budget}); unlike the range \eqref{eq:cutrange} of Subsection~\ref{sec:cutrange}, Theorem~\ref{thm:restricted} uses the paper degree budget $c(p,k)\le m$ at $k\ge2$. It does not assume any prime-distribution theorem or zero-free region. For a rational-only implementation, use the exact integer test $18(2n)\tau(m)+m h_2 L\le T$, with $T$ as in Subsection~\ref{sec:window}, and clear all sieve denominators by products of the displayed positive denominators before running the inductions. The rational-square nonnegativity, divisor identities and prime-product grouping must occur in the same object derivation as the higher-layer bound.
+
+\paragraph{A division-free final sieve certificate.}
+For a port to integer words, let $D_z=z!$, $S=\sum_{h\in\mathcal D}D_z/\varphi(h)$ and
+\[
+ v_r=r\sum_{r\mid h,\,h\in\mathcal D}\mu(h/r)\mu(h)\frac{D_z}{\varphi(h)} ,
+\]
+with $z$, $\mathcal D$, $K$ and $\lambda_r$ as in the proof of Lemma~\ref{lem:sieve}. All quotients here are exact since $\varphi(h)\le z$. Thus $G_z=S/D_z$ and $v_r=S\lambda_r$ with $\lvert v_r\rvert\le S$. Put $\mathcal W(j)=\sum_{r\mid1+dj}v_r$, restricting $r$ to the sieve set. The integer comparisons corresponding to the quadratic identity and to the counting estimate are
+\[
+ \sum_{r,t}v_rv_t\frac{D_z}{[r,t]}=SD_z^2,\qquad
+ S^2\,\#\{p>z:p=1+dj,\ 1\le j\le K\}
+ \le\sum_{j=1}^K \mathcal W(j)^2\le KSD_z+z^2S^2 .
+\]
+Here every $[r,t]$ divides $D_z$. In the rightmost bound write the number of hits for $[r,t]$ as an integer, multiply it by $[r,t]$, and compare with $K$ with discrepancy at most $[r,t]$. Splitting $v_rv_t$ by sign gives the upper error $S^2$ per ordered pair after division. The harmonic lower bound reads $dS\ge\varphi(d)\sum_{j=1}^z D_z/j$. These are explicit intermediate judgments for the sieve producer. Positive and negative integer parts can be stored as two natural words. An induction over a triangular array is expressible as a bounded sum of failure bits equal to zero. This supplies a choice of terms and invariants for implementation; the argument above supplies their mathematical meaning.
+
+The script \codepath{artifacts/part-10/arithmetic/sieve.py} checks, with exact rationals, the weight identities $\lambda_1=1$ and $|\lambda_r|\le1$, the quadratic identity, the harmonic bound $G_zd\ge\varphi(d)H_z$ and the bound $K/G_z+z^2$ for the squared-weight sum on $108$ parameter triples ($d\in\{1,2,3,12,30,41\}$, $z\in\{1,2,4,8,16,24\}$, $K\in\{3,31,273\}$), together with the scalar inequalities $\sum_{j=1}^{16}1/(16+j)>2/3$, $H_{2^s}\ge2(s+1)/3$ for $s\le4$ and $(i+1)^4\le81\cdot2^i$ for $i<8$. These are finite checks; the lemma for general inputs is the paper proof above.
+
+\subsubsection{Checked assembly of the sieve bound}
+\label{end:sieve-checked}
+The closed theorem \code{sieveReceiverClosed} gives an empty-context $\ipra$ proof with three universal variables $d_0,t,\tau$. Put $a=b(P_m(2n))$, $b_0=b(P_m(n))$ and $F=(m+1)^4L^2$, so that $\mathcal A=4000F$. Its premises are $b_0\le a$, $a\le36n\tau+m h_2L$, and $\tau^2n\le(111F)^2$. Its conclusion is the original five-argument excess equation. In particular the quantitative implication starts from the same squared guard as Theorem~\ref{thm:restricted}, with the divisor count replaced by a free variable. For $U=36n\tau$ and $V=m h_2L$, direct multiplication gives $U^2\le n(3996F)^2$ and $V^2\le n(2F)^2$, using the actual integer square root and $mL\le F$ (\code{sieveSquare}). If $u^2\le nA_1^2$ and $v^2\le nA_2^2$, then $(uv)^2\le(nA_1A_2)^2$ and hence $uv\le nA_1A_2$ by order reflection of squaring on naturals. Expanding $(u+v)^2$ now adds the two bounds with the exact cross term (\code{squareSum}). Splitting at $a=2b_0$ derives $|a-2b_0|\le a$ from $b_0\le a$ in the compiled truncated arithmetic (\code{gapOfMonotone}). The program reads the literal allowance $4000F$. A second closed object theorem, \code{conductorReceiverClosed}, replaces the divisor guard by $\tau^2\le4m$ and $4n\le111^2(m+1)^7L^4$, including equality. All comparisons here use integer operations.
+
+The remaining monotonicity premise also has an unconditional object proof. For any four polynomial inputs and cutoffs $x\le x'$, \code{monotoneClosed} (six universal variables) proves that the actual prime product at $x$ is at most its value at $x'$. The inner index of the defining product runs up to $b(x)$, and the outer prime index through $x$. At a common position, an included power at $x$ is included with the same exponent at $x'$. A newly included factor has value at least $1$. This remains true at the totalized base $0$, where the exponent is zero. The prime test is independent of the cutoff. Two prefix inductions first compare the old rows position by position, then extend the right prefix through the additional positions. The binary floor comparisons, including $b(0)=0$ for the program (\code{logFloorZero}, Subsection~\ref{sec:formal-floors}), give \code{logProductMono} and hence $b_0\le a$ at the exact two cutoffs (\code{dyadicMonotone}).
+
+The closed \code{sieveClosed} thus takes only the bound for $a$ and the divisor guard. To remove the formal divisor-count parameter on the conductor route, instantiate $\tau=2\lfloor\sqrt m\rfloor$. The object square-root inequality proves $\tau^2\le4m$. Then \code{conductorClosed} has just the original two universal inputs and the two hypotheses
+\[
+ a\le 72n\lfloor\sqrt m\rfloor+m h_2 L,
+ \qquad 4n\le111^2(m+1)^7 L^4 .
+\]
+Its conclusion is the original excess equation. The arithmetic remaining on this route is the production of that single upper bound for the compiled product in its applicable range. It includes the sieve and the higher-layer degree budget; the bound $a\le36n\tau(m)+mh_2L$ of the proof of Theorem~\ref{thm:restricted} is a paper proof.
+
+\paragraph{Example and effect on the contour.}
+For $m=101$, $n=2^{90}$ (so $L=92$), the cap $(2n-1)\tau(m)L+mh_2L+2$ of Proposition~\ref{prop:divisor-prefilter} exceeds $4.55\cdot10^{29}$. The new cap $18(2n)\tau(m)+mh_2L$ is below $8.92\cdot10^{28}$, and the permitted radius $T$ exceeds $1.28\cdot10^{29}$. All three comparisons are exact integer calculations in \codepath{artifacts/part-10/arithmetic/sieve.py}. For a fixed $m$ the test of Theorem~\ref{thm:restricted} eventually fails as $n$ increases, including $m=1$. Where the test applies it avoids a zero-free box altogether. In the remaining range \eqref{eq:hard} bounds every conductor dividing $m$. The common upper contour height of Subsection~\ref{tgt:common-box} has $J_*+8\le11\cdot10^9 n^3(m+1)^2$ for $n\ge100$. Substitution in the paper reduction gives
+\[
+ J_*+8\le 11\cdot10^9\,n^3
+           \left(\frac{4n}{111^2L^4}\right)^{2/7}.
+\]
+The required height still grows without bound.
+\refs{\rsrc{\pinJ}{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-8/translation.tex}{common box at the pinned revision};
+\rsrc{\pinJ}{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-8/endpoint/section.tex}{checked cubic test at the pinned revision}}
+
+\paragraph{Replay.}
+The Lean replay at \code{2d326cea3c0e} (\codepath{artifacts/part-10/provenance/lean-replay.txt}, Lean~4.32.0) builds the root arithmetic prerequisites, compiles the supplemental imports from source, among them \code{LogFloor}, \code{DegreeCut} and \code{ProductBound}, and prints the host axioms of the fourteen declarations named in Subsections~\ref{sec:window} and~\ref{sec:sieve}: \code{sqrt_reflect}, \code{window_of_excess}, \code{excess_of_window} and \code{exact_window_equiv} in \codepath{artifacts/part-10/arithmetic/ExactWindow.lean}; \code{conductorReceiverClosed}, \code{squareSum}, \code{gapOfMonotone}, \code{sieveSquare} and \code{sieveReceiverClosed} in \codepath{artifacts/part-10/arithmetic/SieveAssembly.lean}; \code{monotoneClosed}, \code{logProductMono}, \code{dyadicMonotone}, \code{sieveClosed} and \code{conductorClosed} in \codepath{artifacts/part-10/arithmetic/ProductMonotone.lean}. Each depends only on \code{propext}, \code{Classical.choice} and \code{Quot.sound}, dependencies of the Lean metatheory; the object results are proofs under \code{PRAAx}. The same replay passes seven new modules, 30 declarations and 44 supplemental imports; the other sixteen declarations belong to the cofactor readback of Section~\ref{ch:formal} and the Bessel period of Section~\ref{ch:theta}. The closed judgment \code{Prf PRAAx [] RiemannIPRA.GRH} remains underived.
+
 \subsection{An alternative through ordinary split primes}
 \label{end:split}
 
@@ -635,4 +771,4 @@ which implies \eqref{eq:G}. To encode $|D_n|$ use signed pairs or the repository
 \label{end:prefilters}
 The prefilter for \eqref{eq:G} is Lemma~\ref{tgt:trivial-bound}: a failure requires $m^2n>4{,}000{,}000(m+1)^8L^2$, so $m\le n$. For the literal scan itself, Proposition~\ref{prop:divisor-prefilter} gives a divisor-count prefilter that passes every pair with $m>n$ and further pairs that the first test rejects. For the split-prime sentence, $b(T_j(y))\le\lfloor(y-1)/j\rfloor L$, so a failure of \eqref{end:S} requires $32jL<\sqrt n$. Both are uniform tests, and both explain why small numerical tests say little about the open analytic estimates.
 
-Two further prefilters for the literal sentence need no higher-layer degree budget (Subsection~\ref{sec:cutrange}). The cubic test \eqref{eq:cut-cubic} is a closed object proof: a failure of the literal excess equation requires $4000^2(m+1)^8<36^2n^3$, and \code{remaining_equiv} makes the restriction of $G$ to these inputs $\ipra$-equivalent to $G$. The range test \eqref{eq:cutrange} is a paper argument: a failure of either raw product inequality requires $n>200(m+1)^4L$. With the degree budget, Proposition~\ref{prop:divisor-prefilter} can reach further.
+Two further prefilters for the literal sentence need no higher-layer degree budget (Subsection~\ref{sec:cutrange}). The cubic test \eqref{eq:cut-cubic} is a closed object proof: a failure of the literal excess equation requires $4000^2(m+1)^8<36^2n^3$, and \code{remaining_equiv} makes the restriction of $G$ to these inputs $\ipra$-equivalent to $G$. The range test \eqref{eq:cutrange} is a paper argument: a failure of either raw product inequality requires $n>200(m+1)^4L$. With the degree budget, Proposition~\ref{prop:divisor-prefilter} can reach further, and the sieve restriction of Theorem~\ref{thm:restricted} (a paper proof using the degree budget, with its last numerical step checked as \code{conductorClosed}) shows that a failure of the literal excess equation requires $111^2(m+1)^7L^4<4n$ (Subsection~\ref{sec:sieve}).

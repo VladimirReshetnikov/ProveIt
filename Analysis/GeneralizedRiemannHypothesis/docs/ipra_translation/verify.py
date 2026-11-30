@@ -4,7 +4,7 @@ Run from any directory with Python 3.10 or later:
 
     python3 -B verify.py              # scalar proofs and all exact checks
     python3 -B verify.py --lean       # also elaborate the Lean files (Lean 4.32.0)
-    python3 -B verify.py --artifacts  # also run the replays under artifacts/part-1 ... part-9
+    python3 -B verify.py --artifacts  # also run the replays under artifacts/part-1 ... part-10
 
 With --artifacts and --lean together, each artifact runner also performs its
 own Lean builds, one after another (never in parallel).
@@ -78,7 +78,7 @@ def run_lean(lean):
 
 
 # Each artifact bundle has its own runner; its paths are relative to the bundle.
-ARTIFACTS = tuple(f"artifacts/part-{n}" for n in range(1, 10))
+ARTIFACTS = tuple(f"artifacts/part-{n}" for n in range(1, 11))
 
 
 def run_artifacts(lean, lean_bin):
@@ -89,10 +89,11 @@ def run_artifacts(lean, lean_bin):
             # Part 1 has no Lean step; part 6 takes the executable as an argument.
             if bundle.endswith("part-7"):
                 pass  # part 7 has no Lean option; its kernel transcripts are recorded
-            elif bundle.endswith(("part-8", "part-9")):
+            elif bundle.endswith(("part-8", "part-9", "part-10")):
                 # Their Lean replays need a checkout of their own pinned revision:
                 # part 8: verify.py --only-lean --repo <checkout at 36001bdd36a7>;
-                # part 9: verify_lean.py <checkout at e34eaa298ffa>.
+                # part 9: verify_lean.py <checkout at e34eaa298ffa>;
+                # part 10: verify_lean.py <checkout at 2d326cea3c0e>.
                 pass
             elif bundle.endswith("part-6"):
                 args += ["--standalone", "--lean", lean_bin]
@@ -108,7 +109,7 @@ def main():
     parser.add_argument("--lean", action="store_true", help="also elaborate formal/lean")
     parser.add_argument("--lean-bin", default="lean", help="Lean 4.32.0 executable")
     parser.add_argument("--artifacts", action="store_true",
-                        help="also run the replays of artifacts/part-1 ... part-9")
+                        help="also run the replays of artifacts/part-1 ... part-10")
     args = parser.parse_args()
     for relative in NATIVE + CHECKS:
         print(f"\n== {relative}", flush=True)

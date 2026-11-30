@@ -24,6 +24,10 @@ positive margins on whole boxes: a paper strip of explicit width to the left of
 $\Re s=1$ at every finite height for every character, with complex-centre
 certificates, and a finite Euler--Maclaurin computation reaching $\Re s=1/2$
 at bounded height for the moduli $1,3,4,5,8$ and the characters they induce.
+Boundary winding certificates for the same model extend this through height
+$16$, with margins proportional to the distance from the critical line and
+$35$ simple zeros at positive height certified on it, and an a priori precision
+bound for such certificates under a wider zero-free hypothesis.
 The chapter closes with a primitive recursive
 Cauchy name for a zero, built from an accepted disk by successively nested
 accepted certificates without weak K\"onig's lemma, and with the
@@ -1105,8 +1109,8 @@ also regenerates all 28 records in a temporary directory and compares them byte
 for byte (transcript in \codepath{artifacts/part-7/provenance/verification.txt}).
 These are tests at the indicated periods and disks. They leave the source's
 required twist existence and large-box estimates as uniform theorems to be
-supplied. Sections~\ref{sec:analytic-collar} and~\ref{sec:wholebox} give
-positive margins on two kinds of whole boxes.
+supplied. Sections~\ref{sec:analytic-collar}, \ref{sec:wholebox}
+and~\ref{sec:zeros} give positive margins on whole boxes.
 
 % ---------------------------------------------------------------------------
 \subsection{A finite-height strip with a positive margin for every character}\label{sec:analytic-collar}\label{dsk:strip}
@@ -1267,8 +1271,8 @@ here been supplied for the indicated rectangles. The Cauchy and Euler error
 theorems for the internal coded evaluator, and the translation of the complex
 argument itself, are still required as object derivations. The much larger
 rectangles extending toward $1/2$ still require the source's arithmetic input
-(Section~\ref{sec:wholebox} treats a bounded family of them by a finite
-computation).
+(Sections~\ref{sec:wholebox} and~\ref{sec:zeros} treat a bounded family of
+them by finite computations).
 
 \subsubsection{Sizes and certificates off the real axis}\label{dsk:strip-records}
 
@@ -1567,6 +1571,261 @@ coefficient generator, the recursive cover and the identification
 of Section~\ref{dsk:box-verified} establishes finite numerical inequalities used
 in the paper proof. These checks do not supply an unconditional automorphic
 estimate at the moving near scales of obligation S2 (Section~\ref{ch:status}).
+
+% ---------------------------------------------------------------------------
+\subsection{A certified margin through the first critical-line zeros}\label{sec:zeros}\label{dsk:zeros}
+
+As in Section~\ref{sec:wholebox}, $F_\chi(s)=L(s,\chi)$ unless $\chi$ is
+principal, in which case $F_\chi(s)=(s-1)L(s,\chi)$ with its removable value
+at $1$. Section~\ref{sec:wholebox} obtained a constant margin on a box through
+height $3$ for each character of the moduli $1$, $3$, $4$, $5$ and $8$
+\eqref{eq:box-cover}. A larger box touching the line actually contains zeros.
+Its interior margin is obtained here from one-dimensional boundary certificates
+and the reflection symmetry of each primitive character.
+
+\begin{theorem}[A uniform margin on the indicated finite-height family]\label{thm:winding}
+For all thirteen characters of the moduli $1,3,4,5,8$ and for $0<\delta\le1$,
+\[
+ \tfrac12+\delta\le\Re s\le2,\quad |\Im s|\le16
+       \quad\Longrightarrow\quad |F_\chi(s)|\ge\frac5{32768}\,\delta.
+\]
+The same inequality, multiplied by $\prod_{p\mid q,\,p\nmid f}(1-p^{-1/2})$,
+holds for every character modulo $q$ induced by one of the primitive characters
+of conductor $f$ in the table of Section~\ref{dsk:zeros-polygon}.
+\end{theorem}
+
+\subsubsection{From a boundary polygon to an interior lower bound}\label{dsk:zeros-polygon}
+For $0\le j<16$ use two closed rectangles of height one with imaginary
+coordinates $[j,j+1]$. Their real intervals are $[1/4,3/4]$ and $[3/4,2]$. The
+left rectangle is invariant under $s\mapsto1-\bar s$. The program evaluates a
+Gaussian dyadic polynomial model (Section~\ref{dsk:zeros-evaluator}) on the
+counterclockwise boundary of each rectangle. It subdivides an edge until one
+convex ball disjoint from zero contains both its entire true image and the
+segment between its rounded endpoint values. The distance of this ball from zero
+gives a lower bound for the true boundary modulus. Endpoint values on successive
+edges in a cell use the same polynomial and the same deterministic evaluator.
+Straight-line interpolation therefore identifies the true winding with that of
+the resulting closed polygon.
+
+For an oriented polygon edge $(x,y)\to(u,v)$, the positive real ray contributes
+$+1$ if $y\le0<v$ and $xv-uy>0$, and $-1$ if $v\le0<y$ and $xv-uy<0$. Otherwise
+the contribution is zero. The half-open convention handles vertices on the ray.
+A segment through the origin would invalidate this computation and is excluded
+by the ball test. By the argument principle the winding counts the zeros of the
+regularized holomorphic factor in the cell with multiplicity. The exact replay
+covers 416 rectangles and 4{,}229 polygon edges with exact integer and rational
+arithmetic. The least recorded boundary bound, rounded \emph{down} in units of
+$2^{-16}$, is $20$. The right-hand rectangles all have winding zero.
+
+\begin{center}\small
+\begin{tabular}{rrll}
+\toprule
+$q$ & Unit exponents & $j$ with one zero in the left rectangle & Smallest boundary bound $\times 2^{16}$\\
+\midrule
+1 & 0 & 14 & 302\\
+3 & 00 & 14 & 369\\
+3 & 02 & 8, 11, 15 & 46\\
+4 & 00 & 14 & 393\\
+4 & 02 & 6, 10, 12 & 20\\
+5 & 0000 & 14 & 2369\\
+5 & 0132 & 6, 8, 12, 14 & 263\\
+5 & 0220 & 6, 9, 11 & 137\\
+5 & 0312 & 4, 9, 11, 14 & 101\\
+8 & 0000 & 14 & 393\\
+8 & 0022 & 3, 7, 9, 12, 14 & 200\\
+8 & 0202 & 6, 10, 12 & 20\\
+8 & 0220 & 4, 7, 10, 12, 15 & 204\\
+\bottomrule
+\end{tabular}
+\end{center}
+The digits are exponents of $i$ on the units in increasing residue order
+(residue $0$ at level $1$). Each table passes the full multiplication law. The
+number of distinct tables equals the order of the unit group, and all its
+characters have values in the fourth roots of unity. An omitted cell has winding
+zero. The 35 positive-height zeros include multiplicities arising from the same
+primitive character at different levels. In particular the first positive zeta
+zero is certified to be simple and to have ordinate in $(14,15)$. Numerical zero
+records were not used as inputs.
+
+Let $\eta=20/65536$. On any zero-free rectangle the maximum principle applied to
+$1/F_\chi$ yields $|F_\chi|\ge\eta$. On a winding-one rectangle the unique zero
+$\rho$ is simple. The primitive functional equation takes it to $1-\rho$ for the
+conjugate character. Complex conjugation then takes this to $1-\bar\rho$ for the
+original character. The two points are in the same rectangle. For imprimitive
+characters the omitted Euler factors have no zero at $\Re s>0$, and for a
+principal character the regularizer has no extraneous zero at $s=1$. Thus
+$\Re\rho=1/2$. The reciprocal of $F_\chi(s)/(s-\rho)$ extends holomorphically
+across the entire rectangle. Its boundary modulus is bounded by
+$\sqrt{5}/(2\eta)$ because the rectangle has diameter $\sqrt{5}/2$. It follows
+that $|F_\chi(s)|\ge(2\eta/\sqrt5)|s-\rho|\ge(\eta/2)\delta$ on its right-hand
+portion. Negative ordinates follow by using the conjugate table. For an induced
+character, the extra factors $1-\chi^*(p)p^{-s}$ give the explicit multiplier in
+Theorem~\ref{thm:winding}. A simpler bound for that multiplier is
+$4^{-\omega(q)}\ge q^{-2}$, since $1-2^{-1/2}>1/4$. The ordinary one-sided
+contour at a general cutoff requires heights much larger than $16$
+(Subsection~\ref{tgt:common-box}).
+\refs{\href{https://dlmf.nist.gov/25.15}{DLMF, \S25.15, induction and functional equation};
+\rsrc{\pinJ}{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-8/analytic/section.tex}{earlier box and regularization} (Section~\ref{sec:wholebox})}
+
+\subsubsection{An exact evaluator for nonzero heights}\label{dsk:zeros-evaluator}
+The preceding argument depends on a uniform error bound for each polynomial. The
+construction implemented in
+\codepath{artifacts/part-10/boundary/critical_strip.py} is the approximant
+\eqref{eq:box-em} of Section~\ref{dsk:em-endpoint}, with Euler--Maclaurin order
+$p=16$, $N=256q$, expanded about $s_0=1+ij$. Put $w=s-s_0$ and $z=s-1$. On each of
+the two rectangles $\|w\|_1\le2$ and $|s|,|z|\le17$. Take $u=u_\chi(z)$,
+$\mu=\mu_\chi$ and the endpoint polynomial $E=E_\chi$ of
+Section~\ref{dsk:em-endpoint} (its factors $(1+z)_{j-1}$ are $(s)_{j-1}$), as
+a function $E(w)$ of $w$. With $f_n(w)=e^{-ij\log n}e^{-w\log n}$ the
+approximant is $u\sum_{n\le N}\chi(n)f_n(w)/n+E(w)f_N(w)$. Shifted Euler--Maclaurin on each
+residue class at the common endpoint $N$ bounds the error by
+\eqref{eq:box-remainder}, which here reads
+\[
+ |u|\frac{N^{1-\Re s}}{\Re s+p-1}
+             \left(\frac{q(|s|+p)}N\right)^p
+ \le 17N\left(\frac{33q}N\right)^{16}.
+\]
+The coarser lower edges $\Re s=1/4$ satisfy the same remainder inequality.
+
+\paragraph{Integer precision.} Let $S=2^{320}$, $D=128$,
+$h=1+\lfloor\log_2N\rfloor$ (local to this subsubsection). To approximate
+$\log n$, write $n=2^a v$, $1\le v<2$, and use the 80-term series
+$2\sum_{k<80} t^{2k+1}/(2k+1)$ with $t=(v-1)/(v+1)$, and $t=1/3$ for $\log2$.
+Rounding down to the $1/S$ grid gives $\ell_n\le\log n$ with error at most
+$e_\ell=S^{-1}+3(h+1)9^{-80}$. For the phase take the first 52 Taylor terms at
+$-ij\ell_n/256$, rounding the real and imaginary components of each successive
+term down. Its argument has modulus less than one. The initial error is at most
+$3/52!+312/S$ because the recurrence propagates each rounding with a reciprocal
+factorial. Eight squarings transform the error by $v\mapsto3v+2/S$ while $v<1$.
+Add $16e_\ell$ for the original phase argument.
+
+Compute the real polynomial coefficients of $e^{-w\ell_n}$ through order $D$ by
+the rounded recurrence $b_0'=1$, $b'_{k+1}=\lfloor-S b'_k\ell_n/(k+1)\rfloor/S$.
+Coefficient error is at most $e^{\ell_n}/S\le n/S$ by unrolling from the most
+recent rounding. Uniform exponential error is bounded by
+\[
+ e_E=\frac{2(2h)^{D+1}}{(D+1)!}+
+            \frac{N(D+1)2^D}{S}+8N^2e_\ell .
+\]
+The ratio of successive terms in the tail is at most $1/2$. The parameter error
+follows from $\lvert e^z-1\rvert\le2|z|$ for $|z|\le1/2$. If $e_\theta$ is the
+phase error above, an upper bound for the product error is
+$(N^2+1)e_\theta+2e_E$. The program forms the Bernoulli endpoint polynomial by
+rational convolutions, and computes $\sum |E_k|_1\,2^k$ exactly as its modulus
+majorant. It includes the componentwise rounding of every term of the head after
+division by $n$ and of the final endpoint coefficients. The inequality that the
+\emph{total} Euclidean error is below $2^{-20}$ is verified by rational
+arithmetic on every model. Reusing a rounded head by residue class costs no
+further error under multiplication by a character value in $\{\pm1,\pm i\}$.
+
+\paragraph{Edge enclosure.}
+A dyadic edge has midpoint $w_0$ and radius $r$ in the complex sum norm. For a
+Horner prefix computed as $v$, if $e$ bounds its deviation on the edge, the next
+deviation is at most $(\|w_0\|_1+r)e+r\|v\|_1+2/S$, the budget
+\eqref{eq:horner} of Section~\ref{dsk:box-verified}. The implementation rounds
+this error upwards and adds the model error in sum norm. The endpoint
+approximants and the true path are enclosed in the convex ball with the larger
+of the resulting radius and the two computed endpoint distances. The stored
+lower bound subtracts that radius from the midpoint's maximum coordinate
+modulus. All chosen midpoint operations are exact dyadic operations at the
+imposed depth limit.
+
+Replaying the record checks the windings, all minimum margins and all edge
+counts: \codepath{artifacts/part-10/verify.py} runs
+\codepath{artifacts/part-10/boundary/critical_strip.py} with \code{--check}
+against \codepath{artifacts/part-10/boundary/cells.json}, regenerating the
+Euler--Maclaurin models and all segment subdivisions, and its transcript
+\codepath{artifacts/part-10/provenance/finite-replay.txt} reports 13 character
+tables and 416 rectangles. In each row of the record the cells are ordered by
+the nonnegative height interval; each pair comprises the central and the right
+rectangle, with three integers: the winding, the number of edges, and a lower
+bound on the boundary modulus multiplied by $65{,}536$ and rounded down.
+Negative heights follow by conjugating the character. The argument principle,
+functional equation, and analytic interpretation of this finite program are
+mathematical inputs. They have not been serialized in \code{Prf PRAAx}.
+
+\subsubsection{A boundary certificate at arbitrary height and its precision}\label{dsk:zeros-precision}
+A right-hand rectangle suffices for the one-sided contour route of
+Section~\ref{ch:endpoint}. The checker can certify the boundary modulus and
+winding zero on that rectangle, then transfer the boundary lower bound to the
+entire interior using $1/F_\chi$. This version does not require simplicity of
+any zero on the critical line. A successful finite certificate is an input to
+the paper contour theorem. The following bound specifies in advance the
+arithmetic precision that will suffice under a qualitative hypothesis on a
+slightly larger region.
+
+\begin{lemma}[Precision from a wider zero-free box]\label{lem:harnack}
+Let $0<\delta\le1/2$, $H\ge1$ an integer and $q\ge1$. Suppose $F_\chi$ has no
+zeros on
+\[
+  [1/2+\delta/2,\,7/2]+i[-H-2,H+2].
+\]
+Put $M=256(q+1)(H+8)^2$ and
+$k=\lceil6/\delta\rceil\lceil\log_2(2M)\rceil$. Then
+\[
+ |F_\chi(s)|\ge2^{-k}
+ \quad(1/2+\delta\le\Re s\le2,\ |\Im s|\le H).
+\]
+\end{lemma}
+\begin{proof}
+Periodic Abel summation with $B(t)=\sum_{n\le t}\chi(n)-\mu t$ gives
+$|B(t)|\le2q$ and $I(s)=\int_1^\infty B(t)t^{-s-1}\,dt$ with
+$|I(s)|\le2q/\Re s$. In the nonprincipal case $F_\chi=sI(s)$. In the principal
+case $F_\chi=\mu s+s(s-1)I(s)$. Thus $M$ majorizes all moduli even on
+$[1/4,4]+i[-H-2,H+2]$. On the Euler line $a=2+i\Im s$, the absolutely
+convergent reciprocal series gives $|L(a,\chi)|\ge1/\zeta(2)>1/2$, and the
+principal regularizing factor has modulus at least one.
+
+The disk about $a$ of radius $R=3/2-\delta/2$ lies in the assumed box. The
+nonnegative harmonic function $\log(M/|F_\chi|)$ there obeys the disk Harnack
+inequality. Indeed its Poisson kernel at radius $r$ is bounded by $(R+r)/(R-r)$
+times the kernel at the center. For $r=2-\Re s\le3/2-\delta$ this ratio is at
+most $6/\delta$. Hence $\log(M/|F_\chi(s)|)\le(6/\delta)\log(2M)$, proving the
+lower bound.
+\end{proof}
+
+Cauchy's derivative bound on a disk of radius $1/8$ is at most $8M$ at every
+point of the smaller box. Subdivide its four sides into segments of length at
+most $2^{-k}/(128M)$ and evaluate the endpoints with Euclidean error at most
+$2^{-k}/16$. On each segment the true image and its rounded chord are within
+$2^{-k}/4$ of its rounded starting value. These disks exclude zero under the
+lemma. The resulting polygon has the winding of $F_\chi$ and its computed
+winding must be zero under the stated hypothesis. Without that hypothesis,
+successful ball tests and a computed zero winding still suffice for the
+certificate. A slightly enlarged zero-free region is crucial to the a priori
+precision estimate. The proof uses ordinary Poisson and Cauchy formulas. An
+internal derivation requires their coded versions or corresponding
+finite-polynomial estimates.
+
+At the offset $\delta=\tau=1/(16L)$ of Theorem~\ref{end:thm-oneside} the margin
+exponent is $k=96L\lceil\log_2(2M)\rceil$. The endpoint tolerance is
+$2^{-(k+4)}$; internal guard digits depend on the evaluator. At polynomially
+bounded conductors and heights the required absolute accuracy is $O(L^2)$ bits.
+The number of mesh points can be exponential in that bit count. This budget
+addresses precision conditional on qualitative exclusion in the wider region. It
+does not establish that exclusion. Together with the regularized continuation on
+the right of $\Re s=3/2$ it supplies the kind of margin needed at the two
+contour cutoffs (Subsection~\ref{tgt:common-box}). Treating each character
+individually also avoids division by the upper bounds for the other characters
+at the inflated modulus.
+
+In particular a single precision exponent suffices throughout the remaining
+paper range of Section~\ref{sec:sieve}:
+\[
+                     k_{\rm all}=96L(80+8L).
+\]
+Here $n=t+100$ is the packet's cutoff parameter, as in
+Section~\ref{dsk:forward-coverage}, and $L=1+\lfloor\log_2(2n)\rfloor$. Indeed
+take $H=J_*$, the integer common height of Subsection~\ref{tgt:common-box}. Its bound
+in Section~\ref{sec:sieve} implies $H+8\le2^{35}n^{7/2}$ for $n\ge100$. Every individual modulus here
+satisfies $q\le m\le n$, whence $2M\le2^{80}n^8$. Taking the ceiling of its
+binary logarithm gives at most $80+8L$. Thus qualitative exclusion on the wider
+box separately for the original characters implies $|F_\chi|\ge2^{-k_{\rm all}}$
+on the narrower left-hand part of each contour box, with no dependence on a
+chosen twist, a root separation or a previously computed determinant height in
+the exponent. The premise is still a uniform zero-exclusion theorem for the
+needed boxes. On $\Re s\ge3/2$ the direct reciprocal Euler series gives the
+complementary margin $1/6$ for the regularized function.
 
 % ---------------------------------------------------------------------------
 \subsection{An accepted disk forces a failure at its own modulus}\label{sec:reverse}\label{dsk:reverse}
@@ -2181,7 +2440,19 @@ is a zero-free region of record strength. They verify individual collections
 of disks and boxes only: the required twist existence and the large-box
 estimates, that is, uniform coverage of the required boxes at large conductor
 and arbitrary height toward $\Re s=1/2$, remain uniform theorems to be
-supplied. Both implications between the disk sentence and the literal packet have
+supplied. Boundary winding certificates for the same model prove
+$|F_\chi|\ge(5/32768)\delta$ on $1/2+\delta\le\Re s\le2$, $|\Im s|\le16$, for the
+same thirteen characters, with an explicit multiplier for the characters they
+induce, and certify $35$ simple zeros at positive height, counted across the
+thirteen tables, each with real part $1/2$ (Theorem~\ref{thm:winding}); the
+windings and margins are an exact finite replay, while the argument principle,
+the functional equation and the analytic interpretation of the program are
+paper inputs not serialized in \code{Prf PRAAx}. Under qualitative zero
+exclusion on a slightly wider box, Lemma~\ref{lem:harnack} fixes in advance the
+margin $2^{-k_{\rm all}}$, $k_{\rm all}=96L(80+8L)$, and with it the arithmetic
+precision of such a certificate, throughout the remaining paper range; it does not establish that exclusion,
+and uniform success at the prescribed heights and conductors is open
+(Section~\ref{sec:zeros}). Both implications between the disk sentence and the literal packet have
 bounded witness transformations in ordinary mathematics
 (Corollary~\ref{cor:forward}, Theorem~\ref{thm:reverse}), explicit object terms
 with checked receivers and paper clock dominance
