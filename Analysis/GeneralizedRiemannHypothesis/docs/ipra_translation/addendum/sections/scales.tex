@@ -1,0 +1,151 @@
+\section{An exact choice of the near cutoff}
+\label{sec:scales}
+The starting report asks for one determinant certificate at every sufficiently
+large integer $x$. Its arithmetic consequence only bounds the \emph{upper}
+side of one real remainder. This lets us prescribe, independently of any
+automorphic decisions, a single test integer per dyadic interval. An
+alternative uses a regular grid of fourth powers. Both choices respect the
+source's requirement that the place ratio be fixed before the far cutoff.
+
+Fix $Q,d$, with $d$ the selected odd prime, put $h_Q=\varphi(Q)$, and write
+\[
+ b_a=\begin{cases}
+ (1-(a/d))\log p,&a=p^k,\ k\ge1,\ a\equiv1\pmod Q,\\
+ 0,&\text{otherwise}.
+ \end{cases}
+ \quad
+ R(y)=\sum_{a\le y} b_a(1/a-1/y)-\log(y)/h_Q-c .
+\]
+Here $(a/d)$ is the Legendre symbol. In particular $b_a\ge0$, including when
+$d\mid a$. The constant $c$ is the source's regularized constant for these
+$Q,d$. The selector never needs its value. The same formulas also apply to
+the $Q=1$ remainder in the comparison; the near test in the theorem below
+is for the required modulus $Q$.
+
+\begin{theorem}[One primitive recursive test integer per block]\label{thm:selector}
+For $N=2^j$ there is a primitive recursive function $x_*(Q,d,j)$ in
+$[N,2N]\cap\mathbb Z$ such that
+\[
+ R(x_*)=\max_{n=N,\ldots,2N}R(n),\qquad
+ R(y)\le R(x_*)+\frac1{8h_Q N^2}\quad(N\le y\le 2N).
+ \tag{1}\label{eq:nearmax}
+\]
+If $N<x_*<2N$ and $S(n)=\sum_{a\le n}b_a$, then
+\[
+ x_*-1<h_Q S(x_*-1)\le h_Q S(x_*)<x_*+1.
+ \tag{2}\label{eq:stationary}
+\]
+For $h_Q\ge4$, an interior maximizer has $b_{x_*}=0$.
+\end{theorem}
+
+\begin{proof}
+Take $D=\operatorname{lcm}(1,\ldots,2N)$. For every integer $n$ in
+the block form the positive rational
+\[
+ V(n)=n^{-D}\!
+ \prod_{\substack{a=p^k\le n\\a\equiv1\ ({\rm mod}\ Q)}}
+ p^{\;h_Q(1-(a/d))(D/a-D/n)} .
+ \tag{3}\label{eq:exactscale}
+\]
+Then $\log V(n)=h_QD(R(n)+c)$. All displayed exponents on the product
+are nonnegative integers. Pick the first maximum by cross-multiplication.
+Factorials can replace the lcm. Trial division, exponentiation, and all
+loop limits here are primitive recursive, including for the input $j$.
+No comparison of two approximately equal real logarithms is needed.
+A short integer formula may denote an extremely large integer.
+
+To pass to real cutoffs put $u=1/y$ and $(t)_+=\max(0,t)$. On a compact
+interval the sum in
+\[
+ R(1/u)=\sum_a b_a(1/a-u)_++\log(u)/h_Q-c
+\]
+is finite. Every hinge is convex. For $A\le y\le B$, let the endpoints
+of the reciprocal interval be $l=1/B$, $r=1/A$. Relative to the
+linear interpolant of its endpoint values, the concave function $\log u$
+has surplus at most $(u-l)(r-u)/(2l^2)$. Indeed adding
+$u^2/(2l^2)$ to it gives a convex function. Consequently
+\[
+ R(y)\le\max(R(A),R(B))+\frac1{8h_Q}\left(\frac{B-A}{A}\right)^2 .
+ \tag{4}\label{eq:hinge}
+\]
+This follows as well from two integrations of $-(\log u)''=u^{-2}$;
+only bounded rational intervals are involved. Apply it on consecutive
+integers in the block. At integer endpoints no error term is needed.
+
+Finally $R(n+1)-R(n)=S(n)/(n(n+1))-\log(1+1/n)/h_Q$; the term
+at $a=n+1$ is zero. At an interior maximum the two adjacent
+differences give
+\[
+ (n-1)n\log(n/(n-1))\le h_Q S(n-1)\le h_Q S(n)
+ \le n(n+1)\log((n+1)/n).
+\]
+The outer quantities lie strictly above $n-1$ and below $n+1$,
+respectively, by integrating $1/t$ over the corresponding unit intervals.
+A positive jump at $n$ is at least $\log 2$; $4\log 2>2$ excludes it.
+\end{proof}
+
+\begin{corollary}[Restricted determinant obligation]\label{cor:det}
+Fix $0<\eta<1/2$ and $K\ge1$. If for all sufficiently large $j$ the
+source comparison, at $x=x_*(Q,d,j)$, gives
+$R(x)\le K x^{-1/2+\eta}+x^{-1}$, then for all sufficiently large $y$,
+\[
+ R(y)\le 2K y^{-1/2+\eta}+2y^{-1}+1/(2h_Q y^2).
+\]
+For the threshold $R(y)\le y^{\beta-1}$ used in positive continuation
+it suffices to take $\eta=5\epsilon<\beta-1/2$.
+\end{corollary}
+\begin{proof}
+Choose the dyadic block containing $y$ and use (1). Within a block
+$y/x\le2$ and $1/N\le2/y$. The strict exponent gap absorbs every fixed
+factor. For instance for $y\ge 2$ the displayed bound is at most
+$(2K+3)y^{-1/2+\eta}$, so any threshold with
+$y^{\beta-1/2-\eta}\ge2K+3$ suffices in addition to the block threshold.
+\end{proof}
+
+In the repository $K=176\varphi(Q)$ is available after the three
+automorphic estimates are combined at the same scale. Here the order is
+$(Q,d,j)\mapsto x_*$, then the marked field and its ratio, then the
+distant cutoff, levels, columns, and local twists. The ratio can vary
+from block to block. The two auxiliary inequalities in (2) give extra
+information available to a proof at an interior scale; choosing an
+arbitrary convenient scale in each block would lose the first equality
+in (1). This reduces the required instances. Its maximum is selected
+from precisely the arithmetic quantity to be bounded, so sparsity alone
+supplies no evidence for the missing estimate.
+
+\paragraph{A regular grid.}
+There is also a data-independent choice when extremizers are difficult
+to exploit. Put $A=j^4$, $B=(j+1)^4$, $j\ge16$. Then
+$(B-A)/A<5/j$ and $\sqrt y/j^2\le(17/16)^2$. Thus (4) gives
+\[
+ R(y)\le\max\{R(j^4),R((j+1)^4)\}+4 h_Q^{-1} y^{-1/2}.
+\]
+Certificates at all large fourth powers suffice at the original
+square-root exponent, prior to exponent slack. One can also maximize
+(3) only over the fourth powers in a block of fourth powers
+$[J^4,(2J)^4]$ and use the same interpolation. For a measured gap the
+upper bound in (4) can be improved by retaining the hinges. With
+$G(u,s)=(\min(u,s)-l)(r-\max(u,s))/(r-l)$, the exact excess over
+the chord of $R(1/u)$ is
+\[
+ \frac1{h_Q}\int_l^r\frac{G(u,s)}{s^2}\,ds
+    -\sum_{A<a<B} b_a G(u,1/a).
+\]
+Both terms have a fixed sign; the identity follows by integrating the
+second derivative of the logarithm and evaluating the chord of a single
+hinge. This gives a finite criterion for tolerating a longer exceptional
+gap when the observed prime powers compensate its curvature.
+
+\paragraph{Finding an interior maximum in a prime gap.}
+On a string of edges $n\mapsto n+1$ with no new positive event in
+$S(n)$, the sign of the increase is the sign of
+$h_Q S(n)-f(n)$, $f(n)=n(n+1)\log(1+1/n)$. Integration gives
+$n<f(n)<n+1$, so $f$ strictly increases. Bisection with the exact
+adjacent score comparisons finds the leftmost maximizer on that string.
+Comparing these candidates gives the same leftmost maximum as an
+exhaustive search. In the supplied arithmetic fixture $Q=1,d=5$ the
+maximum on $[3,6]$ is at $4$. For the actual inflated modulus
+$Q=18480$, $d=9239\equiv Q/2-1\pmod Q$, there is just one positive
+event through $520000$, at $a=258721$; on $[260000,520000]$ the
+remainder decreases. This is a test of the near-scale selector for
+these parameters. A second inflated-level fixture has $d=619079$, a positive event at $55441$, and a unique interior maximum at $83889$ on $[2^{16},2^{17}]$. Rational logarithm enclosures certify the two adjacent comparisons. Neither fixture certifies the auxiliary twist-box margin.

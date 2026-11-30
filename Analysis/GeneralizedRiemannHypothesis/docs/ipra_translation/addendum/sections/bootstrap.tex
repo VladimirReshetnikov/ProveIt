@@ -1,0 +1,204 @@
+\section{Bootstrapping from polynomially spaced near scales}
+\label{sec:grid-bootstrap}
+
+A grid of fourth powers suffices by the elementary interpolation
+estimate. For a coarser grid one can recover the missing precision in
+finitely many rounds. The additional input comes from the arithmetic
+structure of the coefficients. A zero-free half-plane, already established
+for every modulus at one round, estimates the first derivative between
+grid points in the next round. The prime estimate used in this argument
+is proved below from that previous round.
+
+In the notation of the repository define
+\[
+ b_n=\Lambda(n)\mathbf1_{n\equiv1\bmod Q}(1-\chi_d(n)),\quad
+ h=\varphi(Q),\quad P(y)=\sum_{n\le y}b_n ,
+\]
+where $Q=18480q$ and $d$ is an admissible auxiliary prime, in particular
+$d\nmid Q$ and $\chi_d$ is its primitive quadratic character. Write
+$R_{Q,d}$ for the repository's centered remainder with these coefficients,
+logarithmic term $-(\log y)/h$ and the same regularized constant.
+The following explicit hypothesis is needed at the near scales.
+Fix a rational $0<\delta\le1$. For every $Q,d$ as above and every
+rational $e>0$, suppose there is a strictly increasing unbounded sequence of
+good integers $x_i$ with
+\[
+ x_{i+1}-x_i\le Cx_i^{1-\delta},\qquad
+ R_{Q,d}(x_i)\le C x_i^{-1/2+e}                                  \tag{S}
+\]
+eventually. This means the two inequalities hold on every sufficiently
+late consecutive pair of that sequence. The constant, the starting
+point and even the sequence may depend on $Q,d,e$.
+The exponent $\delta$ is shared by all levels. For $x_i=i^k$,
+$k\ge1$ fixed, one can take $\delta=1/k$. Failed scales are allowed if
+the gaps between the retained scales meet the same condition.
+
+\begin{theorem}[A finite bootstrap for coarse grids]
+Assume \textup{(S)} and the repository's point-one, auxiliary-twist and
+positive-continuation implications with their usual all-modulus scope.
+After at most $\lceil1/(2\delta)\rceil$ rounds, every regularized
+Dirichlet factor of every modulus is zero-free in $\Re s>1/2$.
+In particular, for each fixed $Q,d$ and each rational $\beta>1/2$
+one also recovers $R_{Q,d}(y)\le y^{\beta-1}$ for all sufficiently
+large real $y$. This is a conditional reduction of the range of scales
+on which to prove the common determinant estimate.
+\end{theorem}
+
+\begin{proof}
+At every noninteger $y>1$, direct differentiation of the finite sum gives
+\[
+ R'_{Q,d}(y)=\frac{P(y)-y/h}{y^2}.
+                                                                    \tag{S1}
+\]
+The function is continuous and piecewise differentiable on bounded
+intervals, so (S1) can be integrated across integers. The elementary
+bound $0\le P(y)\le2y\log(2y)$ shows that the price of using the
+preceding good scale in (S) is
+$O_{Q,d,e}(y^{-\delta}\log(2y))$; eventually $x_i\ge y/2$.
+Consequently for each $\beta>\max(1/2,1-\delta)$ the one-sided
+bound $R_{Q,d}(y)\le y^{\beta-1}$ holds eventually for every fixed
+pair. Choose $e<\beta-1/2$ and absorb constants by taking $y$
+larger. The repository's chosen twist $d$ can therefore be used for
+each individual height box. Its positive-continuation theorem gives
+zero-freeness in $\Re s>\max(1/2,1-\delta)$ for all moduli.
+Only $\beta<1$ is needed for that theorem; larger $\beta$ follows
+from the bound with smaller exponent.
+
+For the induction, suppose zero-freeness in $\Re s>\sigma$ has
+already been obtained for all regularized factors of all moduli, with
+$1/2<\sigma<1$. We prove, for every admissible
+$0<\eta<(1-\sigma)/4$,
+\[
+ P(y)=\frac{y}{h}+O_{Q,d,\sigma,\eta}(y^{\sigma+2\eta}).
+                                                                    \tag{S2}
+\]
+Here (S2) concerns both the original modulus and its twist. Uniformity
+in the already established half-plane across \emph{moduli} is essential;
+its implied constants may depend on those two finite levels.
+
+For a character of level $m$, write $F(s)=L(s,\chi)$ when nonprincipal
+and $F(s)=(s-1)L(s,\chi)$ when principal. Fix $t\in\mathbb R$,
+put $s_0=2+it$, and take the closed disk of radius
+$R=2-\sigma-\eta/4$. By the previous-round result it contains no zero
+of $F$. On the disk
+$|F(s)|\le8(m+1)(5+|t|)^2$: apply partial summation to its periodic
+coefficients with the mean removed, whose partial-sum error is at
+most $2m$, using $\Re s\ge1/2$. In the principal case the elementary
+polar term is cancelled before the estimate. At the center
+$|F(s_0)|\ge1/\zeta(2)\ge1/2$ by the absolutely convergent reciprocal
+Euler series and, when present, $|s_0-1|\ge1$.
+The holomorphic logarithm $g=\log(F/F(s_0))$ on the disk with
+$g(s_0)=0$ has $\Re g\le M_t=\log(16(m+1)(5+|t|)^2)$.
+Schwarz's lemma applied to $g/(2M_t-g)$ gives
+$|g|\le 2rM_t/(R-r)\le 12M_t/\eta$ on the smaller disk of radius
+$r=2-\sigma-\eta/2$. Cauchy's estimate with radius $\eta/2$ yields
+\[
+ |F'(s)/F(s)|\le 24M_t/\eta^2
+ \quad (\Im s=t,\ \sigma+\eta\le\Re s\le 2).
+                                                                    \tag{S3}
+\]
+The bound uses the previous rectangle's nonvanishing to construct the
+logarithm; its numerical value in (S3) is independent of the size of the
+previous rectangle's lower margin.
+
+For $\Re s>1$, orthogonality of the characters modulo $Q$ gives
+\[
+ B(s)=\sum_{n\ge1}b_n n^{-s}
+ =\frac1h\sum_{\chi\bmod Q}
+       \left\{-\frac{L'}L(s,\chi)+
+                    \frac{L'}L(s,\chi\chi_d)\right\}.
+\]
+Every twisted character here is nonprincipal since $d$ is coprime
+to $Q$. Thus $B(s)-1/[h(s-1)]$ is holomorphic on the previous
+half-plane and obeys (S3) with at most twice the bound for $m=Qd$.
+This identifies the sole pole crossed, including its residue.
+
+For completeness take $y=N+1/2\ge3$,
+$c=1+1/\log y$, $T=y^2$ and $a=\sigma+\eta$.
+Truncated Perron integration on $\Re s=c$ evaluates $P(y)$ with
+error $O(y\log^2(2y)/T)$. Indeed the scalar kernel for a term $n$ has
+error at most a constant times
+$(y/n)^c/(T|\log(y/n)|)$: the full integral gives the step at
+$n=y$, and integrating the two omitted Fourier tails of
+$e^{it\log(y/n)}/(c+it)$ by parts gives this bound; $n=y$ is excluded.
+The full step integral follows by Fourier inversion of
+$e^{-cw}\mathbf1_{w>0}$ away from zero.
+For $n\notin[y/2,2y]$ use $b_n\le2\log n$ and
+$\sum_{n\ge2}(\log n)n^{-c}=O((c-1)^{-2})$ for $1<c\le2$.
+For the remaining terms use $|\log(y/n)|\ge|n-y|/(2y)$
+and sum the reciprocals of the positive half-integer distances.
+These estimates also justify interchange on the original line.
+
+Shift the finite contour to $\Re s=a$. The residue contributes $y/h$.
+By (S3) the integral on the left costs
+$O_{Q,d,\sigma,\eta}(y^a\log^2(2T))$, by integrating
+$(1+\log(2+|t|))/(1+|t|)$; the contribution from $1/(s-1)$
+is bounded with the distance $1-a>0$.
+Each horizontal edge costs $O_{Q,d,\sigma,\eta}(y^c\log(2T)/T)$.
+Since $\log^2(2y)=O_\eta(y^\eta)$ this proves (S2) for the half-integers.
+An arbitrary $y\ge3$ has the same integer partial sum as
+$\lfloor y\rfloor+1/2$, and the main terms differ by at most $1/h$.
+This proves (S2).
+
+Insert (S2) in (S1) over $[x_i,y]$. The interpolation price is now
+$O_{Q,d,e,\sigma,\eta}(y^{\sigma-1-\delta+2\eta})$. Given
+$\beta>\max(1/2,\sigma-\delta)$, choose $e<\beta-1/2$ and
+$2\eta<\beta-\sigma+\delta$. All implied constants can then be
+absorbed in the strict exponent gap. This yields the required
+eventual one-sided bound at that $\beta$ for every fixed pair. The
+auxiliary-twist and positive-continuation results give zero-freeness
+in $\Re s>\max(1/2,\sigma-\delta)$ for all moduli, completing
+one induction step. Starting the first step at $1$ gives the finite
+round count and the eventual assertion at its last step.
+\end{proof}
+
+\paragraph{The weak-system interface.}
+For a quantitative port, hypothesis (S) must supply the eventual
+threshold, the gap and sample constants and a finite way to find or
+certify a retained point near each requested $y$, or prove the
+corresponding existence statements in the conservative intermediary.
+A degree-one grid or a fixed power grid has elementary index bounds.
+The proof uses each twist only after fixing its current box. The proof
+of (S2) then invokes the preceding round at levels $Q,Qd$ for the
+disks used by its finite contour. A lower margin on one enclosing
+rectangle per level and character suffices to construct all the local
+logarithms there. The previously obtained margins can depend on the
+rectangle, and its auxiliary primes can vary with height. Estimate
+(S3), uniform in height apart from its explicit logarithm, prevents
+those earlier constants from entering the error in (S2). For fixed
+$\delta$ the number of nested calls is bounded independently of the
+current rectangle. With primitive recursive input moduli, the finitely
+many rounds, finite contour cutoffs, and absorption of logarithms
+all have primitive recursive numerical majorants. Coded contour
+identities, the conservative proof of the sparse determinant hypothesis,
+and the final object derivation remain to be supplied. The bootstrap
+itself is a paper proof.
+
+\paragraph{Fewer rounds from the chord estimate.}
+For $A=x_i$, $B=x_{i+1}$ the chord bound in the variable $1/y$ gives
+an interpolation loss at most $(B/A-1)^2/(8h)=O(y^{-2\delta})$.
+Indeed the hinge functions $b_n(1/n-1/y)_+$ are convex in $1/y$, and
+the logarithm lies above its chord by at most this quantity, by its
+second derivative. The first round can therefore use
+$\max(1/2,1-2\delta)$. Each further round gains $\delta$, so the
+total count improves to $\max(1,\lceil1/(2\delta)\rceil-1)$.
+
+\paragraph{Choosing the discriminant jointly with the grid.}
+For the zero-free conclusion, (S) has a weaker variant. For each input
+height box, each intermediate line used in its continuation, and the
+fixed accuracy $e$ needed in that round, it suffices to find one $d$
+that passes the Z2 detector and satisfies (S) at that accuracy. The
+proof of (S2) in subsequent rounds applies to every fixed $d$ once the
+previous-round half-plane is established at all moduli. Thus the
+determinant-good discriminants may depend on the box and accuracy.
+In the notation of \texttt{chapters/analytic.tex} the sum of
+$(\log d)/d$ over primes rejected by the detector is at most
+$B_0=2^{J_0}J_0+704C_0Q^2/\lambda^2$, including the early shells.
+A finite set of admissible determinant-good primes whose certified
+weight strictly exceeds $B_0$ contains a successful joint choice.
+Effective divergence of the weighted sum over such primes provides
+one sufficient search modulus. The weaker hypothesis proves the
+all-modulus zero-free conclusion; the intermediate one-sided estimate
+is required only for the selected pairs. Supplying such primes and
+certifying their sparse determinant estimates remain arithmetic and
+automorphic obligations.

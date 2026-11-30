@@ -1,0 +1,164 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=0.86in,top=0.8in,bottom=0.86in]{geometry}
+\usepackage{booktabs,tabularx,array,enumitem,fancyhdr,xcolor,titlesec}
+\usepackage[pdfencoding=auto,psdextra]{hyperref}
+\definecolor{ink}{HTML}{162A3A}
+\definecolor{accent}{HTML}{126364}
+\definecolor{light}{HTML}{D6E5E4}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,
+pdftitle={Dirichlet GRH in iPRA: reductions of the remaining proof obligations},
+pdfauthor={Research report on the ProveIt formalization}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.55em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.5em}{}
+\setlist{topsep=4pt,itemsep=3pt,parsep=0pt}
+\setlength{\parindent}{1.05em}
+\setlength{\parskip}{2.5pt plus .3pt minus .3pt}
+\setlength{\headheight}{22pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}DIRICHLET GRH IN WEAK ARITHMETIC}
+\fancyhead[R]{\small\sffamily Research note}
+\fancyfoot[R]{\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{light}\leaders\hrule height \headrulewidth\hfill}}
+\newcommand{\ghfile}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/9a208564404180e10f8d4a953028673a18f0b547/#1}{#2}}
+\newcommand{\ghsrc}[2]{\ghfile{Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1.lean}{#2}}
+\newcommand{\ghchap}[2]{\ghfile{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/chapters/#1.tex}{#2}}
+\newcommand{\ipra}{\mathrm{iPRA}}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+{\sffamily\small\bfseries\color{accent} FOUNDATIONS OF ARITHMETIC \enspace/\enspace RESEARCH NOTE}
+\vspace{0.55cm}
+
+{\fontsize{28}{32}\selectfont\bfseries\color{ink} Dirichlet GRH in iPRA\par}
+\vspace{0.12cm}
+{\Large Reductions of the remaining proof obligations\par}
+\vspace{0.36cm}
+{\sffamily\small ProveIt project sources\hfill 30 November 2026}
+\vspace{0.15cm}
+
+\noindent{\color{accent}\rule{\linewidth}{1.05pt}}
+
+\paragraph{Result.}
+For fixed level and quadratic twist, one primitive recursive integer
+per dyadic block suffices as the near input of the determinant argument.
+It is the exact maximizer of the smoothed prime remainder on the integer
+block. Its construction uses only rational products; the regularization
+constant cancels. At this selected scale the task is still to construct
+short integral columns with enough rank and the right local costs on
+the same chain of lifts. This report gives finite tests and reductions
+for those tasks. It does not derive the final closed iPRA judgment.
+
+\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries}p{0.20\linewidth}X@{}}
+\toprule
+Integer endpoint & Only the degree-one factor count needs its exact finite-field
+value. All higher powers fit the signed endpoint budget using a degree bound.
+\\
+Right-side analysis & A real power-series proof gives a positive explicit
+point-one bound, including imprimitive real characters. Interpolation and a finite bootstrap permit any fixed power grid.\\
+Short columns & On a supplied marked CM elliptic curve, two radical choices
+determine all torsion-translate phases at one level.\\
+Rank and cost & A minor built from actual Poincar\'e correlations tests
+rank without a target basis. Finite global lattice data give a
+trivial-twist certificate outside an explicit set of primes.\\
+Proof objects & Two scalar sequents in the repository's native format
+are included with pinned goals and negative controls. The common
+automorphic estimate and its conservative derivation remain open.\\
+\bottomrule
+\end{tabularx}
+
+\paragraph{Source revision.}
+The starting point is the merged 79-page translation at ProveIt commit
+\texttt{9a2085644041}. Its analytic and arithmetic source references
+were pinned to \texttt{dfb23ca4949d}. This report uses the merged
+revision for its own links and identifies the literal endpoint by the
+original formula tree and defining blob IDs. The analytic declarations
+were inspected at source level. The existing Lean builds and the
+reported full analytic proof were not independently replayed here.
+\ghchap{status}{Starting obligation ledger};
+\ghsrc{Main}{analytic exports};
+\ghfile{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/formal/README.md}{scope of the prior formal checks}.
+
+\clearpage
+\setcounter{tocdepth}{1}\tableofcontents
+\section{What the translation has to prove}\label{sec:target}
+The actual analytic export quantifies over every nonzero modulus $N$,
+every Dirichlet character $\chi$ modulo $N$ and every $s\in\mathbb C$.
+In the half-plane $\Re s>1/2$ it proves nonvanishing when
+$\chi\ne 1$ or $s\ne1$. In the arithmetic project the target is
+the empty-context object-language derivation
+\[
+ \mathtt{Prf\ PRAAx\ []\ RiemannIPRA.GRH}.
+\]
+The formula is $\forall d_0\,\forall t\,
+  \mathrm{excess}(d_0,0,0,1,t)=0$.
+Here the outer binder is the degree parameter, the inner one the cutoff.
+Let $m=d_0+1$, $n=t+100$, $b(v)=\lfloor\log_2 v\rfloor$,
+$L=1+b(2n)$, $A=4000(m+1)^4L^2$. Write $P_m(y)$ for the literal
+compiled prime product at $y$, and $D_n=b(P_m(2n))-2b(P_m(n))$.
+The numerical matrix asserts $D_n^2\le nA^2$. The existing object-level
+endpoint takes as premises the two signs $\pm D_n\le\lfloor\sqrt n\rfloor A$
+expressed using the original natural-number terms. Section~\ref{sec:packet-envelopes}
+establishes a shorter route to those premises.
+
+The relevant proof-theoretic distinction is between truth in a model
+and the construction of an object derivation. A sufficiently weak
+classical proof of the literal universal equation would suffice. The
+usual $\Pi^0_2$ conservation of $\mathsf{WKL}_0$ over classical PRA applies
+to this $\Pi^0_1$ conclusion, once the PR terms have the specified
+interpretation. The repository's negative translation fixes these two
+universals and their decidable equality. Applied to an actual empty-context
+classical PRA derivation it yields the intuitionistic one. Neither theorem
+converts an arbitrary proof term in Lean's ambient theory into such an
+input. The global consistency-strength comparison with ZFC is unnecessary
+for this question.
+\ghsrc{Statements}{Analytic statement};
+\ghchap{target}{arithmetic target, conservation and references};
+\ghchap{formal}{checked two-premise endpoint and adapter}.
+
+\paragraph{Where the new reductions enter.}
+For each requested zero-free rectangle choose the auxiliary $d$ at inflated
+modulus $Q=18480q$. Fix a small rational $\epsilon$. The near scale $x$
+determines the marked places and their ratio. The signed far window
+then gives $x_1$, and afterwards one chooses the level primes and the
+large weight scale $b$. At one such datum put $v=\dim(\mathrm{target})$,
+$n'=\text{number of independent selected columns}$, $m'=\text{chain length}$,
+$U=f a(\log b)^4$, $H=\text{main amount}$ and $\Gamma=\text{signed gain}$.
+These variables are separate from the packet parameters above.
+The source needs bounds on the covolume $V$ and index cost $\delta$
+with precisely the same selected tuple. Their crucial signs are
+\[
+\begin{aligned}
+ V&\le n'(H-m'\mathcal R+U+2\Gamma), &2\delta&\le 6vU,\\
+ v(H-3U)+2n'\Gamma&\le V+2\delta.
+\end{aligned}
+\]
+Since $H+U\ge0$, $n'\le v$ and $10v\le11n'$, these give
+$n'm'\mathcal R\le(n'-v)H+(n'+9v)U\le10vU\le11n'U$.
+The identical $2n'\Gamma$ cancels. The starting report converts this
+into $R_Q(x)\le176\varphi(Q)x^{-1/2+5\epsilon}+x^{-1}$.
+Below we reduce the set of $x$ at which such an implication must be fed,
+the input needed for the rank test, and the number of local denominator
+tests under finite descent hypotheses. A producer that uses unrelated
+tuples for the upper and lower estimates would not supply this inequality.
+\ghsrc{New/Reduction/MainInequality}{Central comparison};
+\ghchap{arithmetic}{passage to the prime remainder}.
+
+\input{sections/scales}
+\input{sections/bootstrap}
+\input{sections/packet}
+\input{sections/real-margin}
+\input{sections/phases}
+\input{sections/rank}
+\input{sections/lattices}
+\input{sections/auxiliary}
+\input{sections/completion}
+\end{document}

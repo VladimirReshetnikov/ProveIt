@@ -1,0 +1,174 @@
+\section{A shorter finite transfer to the literal packet}
+\label{sec:packet-envelopes}
+
+Let $m=d_0+1$, $n=t+100$, $h=\lfloor\sqrt n\rfloor$,
+$h_2=\lfloor\sqrt{2n}\rfloor$, $b(u)=\lfloor\log_2u\rfloor$ ($u\ge1$),
+$L=1+b(2n)$, and $A=4000(m+1)^4L^2$.
+For a system of exponents $c(p,k)$ on prime powers put
+\[
+ P_c(y)=\prod_{p^k\le y,\ k\ge1}p^{c(p,k)},\qquad
+ D_c=b(P_c(2n))-2b(P_c(n)).
+\]
+For the literal exponents \(c(p,k)=\mathtt{rootDegree}(m,0,0,1,p,k)\), both signs of $D_c$ must be at most $hA$.
+The earlier F2 obligation asks for
+$c(p,k)=g(p,k):=\gcd(m,p^k-1)$ for every $k$. The following reduction
+uses its $k=1$ special case and a degree budget for the other exponents.
+
+\begin{lemma}[Two invariants of the literal scan]\label{lem:scan-budget}
+For $p$ prime and $m,k\ge1$,
+\[
+ 0\le c(p,k)\le m,\qquad c(p,1)=\gcd(m,p-1).
+\]
+\end{lemma}
+\begin{proof}
+The code \texttt{residueWord} at $(m,0,0,1,p)$ returns $p-1$.
+The represented polynomial is $F=X^m-1$. For each positive degree $e$,
+a word $a<p^e$ uniquely represents a monic polynomial. At
+$(e,a,d,w)$, \texttt{divides} compares all coefficients of a product
+with those of the proposed target and scans all $p^{d-e}$ monic
+quotients when $e\le d$. A monic divisor of a monic polynomial has a
+unique such quotient by monic division. The strictly lower positive
+degrees in \texttt{irred} thus select exactly the monic irreducibles.
+The predicates used in \texttt{factorSum} visit each selected
+irreducible factor at most once, including when the factor repeats
+in $F$.
+
+Maintain a residual monic $R$ and a product $S$ of previously accepted
+factors, starting with $R=F$ and $S=1$. The invariant is $SR=F$ and
+$\deg R+$ the accumulated sum $=m$. A newly accepted irreducible $f$
+is coprime to every previous factor and to $S$. From $f\mid SR$,
+Euclidean division gives $f\mid R$ (use the Bezout identity for
+$f,S$). Replace $R$ by $R/f$ and $S$ by $Sf$. The invariant proves
+the degree budget for any degree-selection mask, in particular $e\mid k$.
+
+For $k=1$ only $e=1$ contributes. The sum counts nonzero residues $a$
+with $a^m=1$ in $\mathbb F_p$. Multiplication by a nonzero residue
+permutes $1,\ldots,p-1$; cancellation of their product proves
+$a^{p-1}=1$. The division theorem at a root and induction on the
+list of distinct residues consequently give
+$X^{p-1}-1=\prod_{a\ne0}(X-a)$.
+Thus the number counted is the degree of
+$\gcd(X^m-1,X^{p-1}-1)$. For $u\ge v>0$ use
+\[
+ (X^u-1)-X^{u-v}(X^v-1)=X^{u-v}-1
+\]
+and Euclidean subtraction on $(u,v)$ to identify this gcd with
+$X^{\gcd(m,p-1)}-1$. This includes $p=2$, $m=1$, and $p\mid m$.
+\end{proof}
+
+The argument gives a bounded-induction implementation at variable input.
+Represent polynomial coefficients modulo $p$, and use leading-monic
+division for the literal scan. For the coprimality step one may run
+Euclid over the field with inverse of $a\ne0$ found by a scan below $p$.
+There are at most $m+1$ degree-lowering divisions on the working
+arguments $S,f$. The extended Euclidean coefficient update
+$(u,v)\mapsto(v,u-qv)$ increases degree by at most $m$ per step.
+For example all auxiliary arrays in that calculation can be bounded in
+degree by $(m+2)^2$ before canonical reduction. The $k=1$ comparison
+uses degrees at most $\max(m,p-1)$ in its subtractive steps; the
+corresponding finite lists, products and coefficient words have primitive
+recursive bounds. Quantify the scan invariant over the bounded prefix of
+words and the bounded coefficient positions. These are specifications of
+bounded inductions and an ordinary proof of the two invariants. A
+serialized derivation for the original PR symbols has not been produced.
+
+\begin{theorem}[Dyadic stability under higher-power changes]
+\label{thm:high-power}
+Let $c,c'$ have integer entries in $[0,m]$ and agree at $k=1$. Then
+\[
+             |D_c-D_{c'}|\le m h_2 L+2.
+\]
+For every allowed arbitrary assignment of the $k\ge2$ entries there
+are also exact upper and lower bounds attained by explicit assignments.
+The maximum takes $c(p,k)=0$ on $p^k\le n$, $c(p,k)=m$ on
+$n<p^k\le2n$. The minimum interchanges these choices.
+\end{theorem}
+\begin{proof}
+In the positive rational ratio
+\[
+ \frac{P_c(2n)P_{c'}(n)^2}{P_{c'}(2n)P_c(n)^2}
+\]
+the exponent change at $p^k$ enters with sign $-1$ up to $n$
+and $+1$ above $n$. Only higher powers occur. Both this ratio and
+its reciprocal are at most $H^m$, where
+$H=\prod_{p^k\le2n,\ k\ge2}p$.
+Each contributing prime satisfies $p\le h_2$. If $K$ is its largest
+exponent at the cutoff, its factor in $H$ is $p^{K-1}\le2n$.
+Hence $H^m\le(2n)^{mh_2}\le2^{mh_2L}$. The difference between $D_c$
+and $\log_2(P_c(2n)/P_c(n)^2)$ lies strictly between $-1$ and $2$.
+Thus $|D_c-D_{c'}|<mh_2L+3$, and integrality gives the result.
+An integer-only transcription cross-multiplies the rational ratio and
+substitutes $2^{b(u)}\le u<2^{b(u)+1}$ in the same inequalities.
+
+Increasing an exponent by one on an outer power only multiplies
+$P_c(2n)$ by $p$. On an inner power both products are multiplied by
+$p$ and each change $b(pu)-b(u)$ lies in $\{b(p),b(p)+1\}$.
+The change in $D_c$ is therefore at most $1-b(p)\le0$ on an inner
+power. Repeated unit changes give the extremal assignments, including
+ties.
+\end{proof}
+
+\begin{corollary}[Budget for the original two signed premises]
+\label{cor:packet-signed}
+Suppose the arithmetic comparator $g(p,k)=\gcd(m,p^k-1)$ satisfies
+the signed absolute bound from the source's contour argument,
+$|D_g|\le45501m\sqrt n L^2$. Then the literal scan satisfies
+$|D_c|\le hA$.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:scan-budget} and Theorem~\ref{thm:high-power}.
+Since $h\ge10$, $\sqrt n<h+1\le11h/10$, and $h_2<2h$.
+As $L\ge8$ and $m\ge1$,
+\[
+ |D_c|\le45501m\sqrt nL^2+mh_2L+2
+       <51000mhL^2\le4000(m+1)^4hL^2.
+\]
+The last inequality follows from $(m+1)^4\ge16m$.
+All comparisons with a square root can equally be made by squaring
+nonnegative integers. The source supplies the displayed comparator
+bound conditionally for $m\le n$; its large-$m$ branch also follows
+from the unconditional estimate below.
+\end{proof}
+
+\begin{proposition}[An improved unconditional range]
+\label{prop:divisor-prefilter}
+Let $\tau(m)$ be the number of divisors of $m$. For the literal scan
+and, more generally, every allowed assignment with
+$c(p,1)=\gcd(m,p-1)$,
+\[
+ |D_c|\le (2n-1)\tau(m)L+mh_2L+2.
+\]
+Every pair for which the right side is at most $hA$ satisfies both
+signed inequalities independently of the analytic determinant estimate.
+\end{proposition}
+\begin{proof}
+The first-power contribution to the signed real binary logarithm has
+absolute value at most
+\[
+ L\sum_{p\le2n}\gcd(m,p-1)
+ = L\sum_{j\mid m}\varphi(j)
+       \#\{p\le2n:p\equiv1\pmod j\}
+ \le L\sum_{j\mid m}\varphi(j)\left\lfloor\frac{2n-1}{j}\right\rfloor
+ \le(2n-1)\tau(m)L.
+\]
+Here $\sum_{j\mid u}\varphi(j)=u$ follows by grouping
+$1,\ldots,u$ according to their gcd with $u$. The remaining powers have
+total absolute contribution at most $mh_2L$, by the bound for $H$.
+The signed floor error costs less than two.
+\end{proof}
+
+For instance, $m=101$, $n=2^{78}$ gives $L=80$ and $\tau(m)=2$.
+The last bound equals $96\,714\,065\,575\,452\,308\,770\,677\,362$,
+while $hA=1\,523\,387\,835\,134\,325\,345\,484\,800\,000$.
+The earlier sufficient test
+$m^2n\le4\,000\,000(m+1)^8L^2$ fails here. In general $m>n$ also
+passes the new bound since $\tau(m)\le m$, $h_2\le2n$ and
+$4nmL+2\le4000(m+1)^4hL^2$.
+
+The finite program \texttt{packet\_envelopes.py} implements an
+exhaustive monic quotient scan separately from the division routine
+that checks its residual invariant. It checks the $k=1$ specialization,
+adversarial extremal assignments and the numerical example by integer
+arithmetic. The universal arguments are the proofs above. The finite
+transfer leaves the analytic right-half-plane margin and its derivation
+in a conservative intermediary as separate requirements.
