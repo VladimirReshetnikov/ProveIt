@@ -1,0 +1,51 @@
+\section{The window assertion about the zeta observable}\label{sec:zeta}
+\guide{J02.tex}{final source-trace remark};
+\guide{J06.tex}{Remark J6.2}. The final remark of J2 points to a window bound for $G$ in a different release. For the pinned readable proof one can give an explicit implication in the \emph{forward} order: first use the public zeta conclusion, then derive the following bound on every real $x\ge1$. This supplies the analytic assertion used in J6. Feeding it back into J2 would make a circular proof of RH. The open geometric hypotheses in J18 have a different logical status.
+
+\begin{proposition}
+Assume the conclusion of \src{src/Main.lean}{riemannHypothesis}. In the notation of J2, let $\gamma$ be Euler's constant, $\Lambda$ the von Mangoldt function, and put
+\[
+ G(x)=\sum_{n\le x}\Lambda(n)(x/n-1)-x\log x+(1+\gamma)x,\qquad A=2+\gamma-\log(4\pi).
+\] For every $x\ge1$,
+\[
+ \left|G(x)-\log(2\pi)+
+       \sum_{k=1}^{\infty}\frac{x^{-2k}}{2k(2k+1)}\right|\le A\sqrt x.
+\]
+In particular $G(x)\le A\sqrt x+\log(2\pi)$, where $A\simeq0.0461914$.
+\end{proposition}
+
+\begin{proof}
+Use the entire function $\xi(s)=\tfrac12s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s)$.
+By the assumed theorem its zeros are $\rho=1/2+it$. There is no zero at $1/2$ by the alternating-series formula for zeta. Pair $t$ with $-t$, counting multiplicities. The order-one Hadamard product for $\xi(1/2+z)$, its evenness and $\sum_{t>0}t^{-2}<\infty$ give
+$\xi(1/2+z)=\xi(1/2)\prod_{t>0}(1+z^2/t^2)$.
+Indeed the two exponential factors for a pair cancel and the remaining exponential linear factor is constant by evenness. Hence $\xi'/\xi(s)=\sum_\rho (s-\rho)^{-1}$ in paired order. At $s=1$ this gives
+\[
+ \sum_\rho\frac1{\rho(1-\rho)}=2\frac{\xi'}{\xi}(1)
+      =2+\gamma-\log(4\pi)=A .
+\]
+For the second equality, logarithmically differentiate $(s-1)\zeta(s)$ at one and use $\Gamma'(1/2)/\Gamma(1/2)=-\gamma-2\log2$. All summands on the left are positive, since $1-\rho=\bar\rho$. The product and logarithmic-derivative background are given in \pub{Elkies}{Elkies, equations (1)--(2)}, (whose completed function is multiplied here by $s(s-1)/2$), and the digamma expansion in \pub{DLMF}{DLMF 5.7.6}.
+
+Here are details deriving the constant and the trivial-zero contribution without a contour-limit proviso. Put $Z(x)=\sum_\rho x^\rho/[\rho(1-\rho)]$. The series converges locally uniformly and $|Z(x)|\le A\sqrt x$. For real $s>1$, put $\widehat f(s)=\int_1^\infty f(x)x^{-s-1}\,dx$. Termwise integration and polynomial division give
+\[
+ s(s-1)\widehat Z(s)=(s-\tfrac12)A-\xi'(s)/\xi(s).
+\]
+Indeed the summand after integration and multiplication is
+$s/[\rho(1-\rho)]-1/\rho-1/(s-\rho)$, and the paired sum of $1/\rho$ is $A/2$.
+On the other hand, the elementary prime-power transform in J2 gives
+$s(s-1)\widehat G(s)=-\zeta'/\zeta(s)-s/(s-1)+(1+\gamma)s$.
+Subtract, substitute the definition of $\xi$, and expand
+\[
+ \tfrac12\frac{\Gamma'}{\Gamma}(s/2)=-\tfrac\gamma2-\tfrac1s+
+              \sum_{k\ge1}\left(\frac1{2k}-\frac1{2k+s}\right).
+\]
+The difference multiplied by $s(s-1)$ is
+$-\log(2\pi)+(\log(4\pi)-1)s+\sum_{k\ge1}s/[2k(2k+s)]$.
+Since $\sum_{k\ge1}1/[2k(2k+1)]=1-\log2$, this gives
+\[
+ \widehat G(s)-\widehat Z(s)=\frac{\log(2\pi)}s
+        -\sum_{k\ge1}\frac{1}{2k(2k+1)(s+2k)} .
+\]
+Both sides are transforms of continuous functions of at most polynomial growth. Uniqueness of the Laplace transform after $x=e^u$ gives the corresponding equality at every $x\ge1$, including prime powers where the entering prime term has zero weight. The bound follows from that on $Z$. At $x=1$ the right-hand equality reads $1+\gamma=A+\log(2\pi)-(1-\log2)$, checking the constant.
+\end{proof}
+
+For each $\varepsilon>0$, $A\sqrt x+\log(2\pi)\le x^{1/2+\varepsilon}$ eventually. Thus the window conclusion holds for every sufficiently large window with leading constant one. J6.2 explains how its numerical one-shift inequality then follows using $T_2=\mathcal H$, flat weights and the prime selections of J4. The calculation here proves an implication from the readable zeta theorem to the observable in that remark. It gives no period map or integral frame for those J-data.

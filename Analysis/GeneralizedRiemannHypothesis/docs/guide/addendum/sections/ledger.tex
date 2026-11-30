@@ -1,0 +1,50 @@
+\section{A corrected list of hypotheses for the zeta reconstruction}\label{sec:ledger}
+The table in \guide{concordance.tex}{lines 26--36} misidentifies four roles. In the unmodified guide the three open inputs of the J15 row are J15.1, J15.5 and J15.8. J15.3 is the height-accounting theorem. J18.4 is the window-selection hypothesis. J18.3 is the remark on the target and Bessel cutoff. After Theorem~\ref{thm:mass}, J15.5 can also be removed from the open-input list. The following accounting refers to the final Theorem A of \guide{J18.tex}{last theorem and its proof} at the same mesh point, weight set and shift. The assumptions on the base lattices standing above clauses (a)--(e) also remain in force.
+
+{\small
+\setlength{\LTpre}{5pt}\setlength{\LTpost}{5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.15\linewidth}>{\raggedright\arraybackslash}p{.49\linewidth}>{\raggedright\arraybackslash}p{.30\linewidth}@{}}
+\toprule
+Where & What an application must supply & What is established here\\ \midrule\endfirsthead
+\toprule Where & What an application must supply & What is established here\\ \midrule\endhead
+(a) J8.3, J11.3 & An integral resolution and the prescribed normalization of the true kernels. At every arrow the shared frames, coefficient lattices and pairings must realize the required maps. & Section~\ref{sec:jlocal} compares CM scales. Section~\ref{sec:framecost} bounds the shared-frame index and its cost on an explicitly bounded prime set.\\
+(b) J10.6; J12.6 & The final pairing has to land in the target lattice with an exponent satisfying the inert-integrality inequality. The source part is supplied separately by the construction. & Section~\ref{sec:add-seesaw} describes the corresponding index argument for the Dirichlet source. Its target is a different lattice.\\
+(c) J12.3 & On the actual stabilized sublattice the lengths of the Hecke filtration layers must obey the shares used to compute the source error. & The J12 summation is available once these lengths are controlled.\\
+(d) J13.1, J14.2, J14.5 & Integral period maps, transfer to the tested rows, and moment and cutoff estimates for those same rows in the specified metrics. & Section~\ref{sec:add-word-average} gives a rank-weighted sufficient replacement for the worst-word slope spread.\\
+(e) J15.1, J15.8 & Heights, target slope, base model and its metrics. The cited prime-selection result (C9) enters the construction of the actual level and finite corrections. & J15.5 holds by Section~\ref{sec:mass}. J15.8 with the prime and weight bounds gives the upper base-slope estimate by Section~\ref{sec:fockslope}.\\
+J18.4 & The data must exist simultaneously on arbitrarily large windows for arbitrarily small $\varepsilon$, with a uniform margin in the mesh-point budget. & The algebra of the implication and the quantifiers are made explicit below.\\
+\bottomrule
+\end{longtable}}
+
+\paragraph{The budget which remains to be met.}
+Write $\mathcal B$ for the error unit in J6, $e_1$ for the inert gain error and $\bar e_2$ for the rank-weighted source-index loss. On the hypotheses of Proposition J18.2,
+\[
+ \mathcal X_{t_\circ}
+ \le e_1+9\bar e_2+8\mathrm{spr}_{\mathfrak M}
+           + C_\varepsilon\mathcal B\log b .
+\]
+To obtain the claimed one-shift estimate the first three terms together must be at most $(1-c_{\rm marg})x^{5\varepsilon}\mathcal B$ with the same $c_{\rm marg}>0$ over all mesh points on an unbounded collection of windows. Since $\log b=x^\varepsilon$, taking $Y^{4\varepsilon}\ge C_\varepsilon/c_{\rm marg}$ absorbs the last term everywhere on a window beginning at $Y$. A separate choice of the shift, kernel normalization or finite correction for each summand of this inequality would leave no comparison at a single mesh point. If one uses the shared-frame substitute of Section~\ref{sec:framecost}, add its scalar-height cost to the left side of the budget, or reserve that cost from the margin. The projected-defect approach of J17 supplies a conditional route to one component of J15.1. The resultant estimate in Section~\ref{sec:jlocal} identifies a sufficient numerical input and exhibits a family with unbounded local defect when it is absent.
+
+\paragraph{The analytic implication furnished by J18.}
+On a selected mesh the ratio estimate $\mathcal B/\mathcal Q\ll x^{1/2+3\varepsilon}$ in J6 now gives $G(x)\ll_\varepsilon x^{1/2+8\varepsilon}$. Mesh interpolation in J6 preserves this exponent because the gaps are at most $c_{\rm mesh}x^{3/4}$. For any putative zero with $\Re\rho>1/2$, choose $8\varepsilon<\Re\rho-1/2$ before choosing the windows. J2 rules out such a zero and the functional equation supplies the other half of the strip. This is a conditional deduction from common geometric witnesses. The implication from the public Dirichlet result to the window observable in Section~\ref{sec:zeta} runs in the opposite direction and therefore does not discharge the witness requirement.
+
+\clearpage
+\section{Sources, reproducibility, and the scope of the checks}\label{sec:provenance}
+The mathematical object called GRH here is the public theorem for Dirichlet characters of positive modulus. The repository's five exported results include the half-plane and critical-strip forms, their primitive specialization, and two statements of the zeta case. Their types and short derivations are in
+\href{\repo Lean/grh/src/Statements.lean}{\nolinkurl{Statements.lean}} and
+\href{\repo Lean/grh/src/Main.lean}{\nolinkurl{Main.lean}}. The theorem for all Dirichlet characters includes imprimitive characters, whose additional Euler factors have zeros on $\Re s=0$.
+
+\paragraph{Which source was examined.}
+The guide examined here is the one under \nolinkurl{docs/guide} at ProveIt revision \nolinkurl{b2958fc80bbc0d9fb4f6095fc160895e4e5d467a}. The guide itself pins its Lean references to \nolinkurl{efa221e9a87d17e26668cf109a4473a947c89824}. At both revisions the entire \nolinkurl{Lean/grh} Git subtree has identifier \nolinkurl{34f218717a54dd33ade5eba0883cdaff07d60e27}. The guide's declaration checker matched all 243 entries across 99 files. The addendum's 112 declaration links have been checked against their source blobs. Its own source inventory can be regenerated from the checkout with the included script. The original 805 Lean source files are dependencies of the exposition; the addendum expands specific proof steps and imports larger component theorems at the indicated points. The mathematical review and the finite checks do not constitute a fresh compilation or proof-kernel replay of this checkout. The \href{https://math.mit.edu/~drew/shortgrh/}{independent upstream verification record} concerns the upstream edition and identifies its own revision and trust assumptions.
+
+\paragraph{Credits and primary references.}
+\begin{itemize}
+\item L. Alp\"oge with Claude, public Lean development and statements in the pinned \href{https://github.com/VladimirReshetnikov/ProveIt/tree/b2958fc80bbc0d9fb4f6095fc160895e4e5d467a/Analysis/GeneralizedRiemannHypothesis/Lean/grh}{ProveIt source}. V. Reshetnikov's \href{\repo docs/guide/README.md}{guide and attribution record} credits the English accounts and identifies its reconstruction source.
+\item J. Adriazola, \emph{On Alp\"oge's Proof of the Riemann Hypothesis}, \href{https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/c062bca17a28940ea2d203b3c629f784158457ed/JustRH}{JustRH, pinned by the guide}. J-numbers in this document refer directly to the guide's adapted text.
+\item W. T. Gan, J. P. Hanke and J.-K. Yu, \emph{On an exact mass formula of Shimura}, Duke Math. J. 107 (2001), \pub{GHY}{Section 4 and Tables 1--2}. The parity, maximal-lattice convention and exceptional-place computation are all used in Section~\ref{sec:mass}.
+\item P. Etingof, \href{https://ocw.mit.edu/courses/18-755-lie-groups-and-lie-algebras-ii-spring-2024/mit18_755_s24_lec_full.pdf}{\emph{Lie Groups and Lie Algebras}, Theorem 27.3}. Section~\ref{sec:framecost} uses Schur--Weyl duality to bound the local lattice index.
+\item N. D. Elkies, \pub{Elkies}{\emph{The Hadamard product for $\xi(s)$ and $\zeta(s)$, and vertical distribution of the zeros}}; NIST, \pub{DLMF}{Digital Library of Mathematical Functions, formula 5.7.6}. Section~\ref{sec:zeta} derives the observable and its lower-order terms with the guide's centering.
+\end{itemize}
+
+\paragraph{Checking the archive.}
+The README gives the build commands. The source index locates every inline Lean citation, and the chapter map records how all 31 guide chapters are treated. The finite examples test selected signs, congruences and obstruction mechanisms in small cases. They are independently reproducible illustrations; the general claims depend on the arguments and their stated hypotheses.

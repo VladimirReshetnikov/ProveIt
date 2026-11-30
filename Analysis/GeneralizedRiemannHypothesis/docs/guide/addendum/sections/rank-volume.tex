@@ -1,0 +1,481 @@
+\section{The two moment bounds in Theorem B}
+\label{sec:add-moments}
+
+\subsection{The summation range in the near-isometry estimate}
+\guide{rank.tex}{lines 29--46}.
+There is a substantive correction to the displayed inequality at line 33. Write
+$G=K_0\times K_1$ for the finite level group, where $K_i$ collects the
+factors above $p_i$, and $R\subset G$ for the image of the Bessel subgroup.
+Set $P=\widetilde{\mathcal P}$, $B_g=P^*\rho(g)P$, $U_g=\mathrm{Gram}^{\circ}_g$,
+$E_g=B_g-U_g$, and $D_{\rm id}=|R|r_S$. For either $i=0,1$, put
+\[
+  \Omega_i=\{g\in G:\text{ there is }t\in R
+                    \text{ with }g_i=t_i\}.
+\]
+The estimate provided by the unfolding is
+\begin{equation}\label{eq:add-cylinder}
+       \sum_{g\in\Omega_i}\|E_g\|_{\rm HS}^2\le b^{-12}D_{\rm id}.
+\end{equation}
+Indeed, subtracting the Bessel contribution deletes the rational Bessel terms
+in each unfolded matrix block. A common component above $p_i$ forces the
+two frames to meet at every selected place above this prime and at their
+conjugates. The product recording these local intersections is at least
+$p_i^{2f}\ge(M/b)^f$, where $M=p_0p_1$. The link estimate bounds the square
+of its contribution by
+\[
+ \left(\frac{b^{2f}}{(M/b)^f}\right)^k D_{\rm main}
+ \le b^{-3kf}D_{\rm id}\le b^{-30}D_{\rm id}.
+\]
+Here the first bound uses the admissible upper comparison
+$D_{\rm main}\le(M/b^6)^{kf}D_{\rm id}$. The remaining terms cost at most
+$b^{-15}\sqrt{D_{\rm id}}$ in the square-root estimate. Adding these bounds
+before squaring gives at most $4b^{-30}D_{\rm id}\le b^{-12}D_{\rm id}$.
+The equality of one full component supplies the local intersection bound in
+this calculation.
+\src{New/Spanning/Unfolding/SquareExpansion.lean}{secondMoment_compl_besselS_le}
+\src{New/Spanning/Unfolding/Moments.lean}{HasAmplitudeBlocks.sum_hilbertSchmidtNorm_sub_besselTranslate_sq_le}
+
+Two uses of \eqref{eq:add-cylinder} explain the choice of set. First,
+$R\subset\Omega_i$. For $t\in R$, $U_t$ is unitary, and covariance gives
+$E_t=(P^*P-I)U_t$. Restriction to $R$ and division by $|R|$ yield
+$\|P^*P-I\|_{\rm HS}^2\le b^{-12}r_S$. On a subspace $S'$ with orthogonal
+projection $Q$, it follows that
+\[
+  \big|\|PQ\|_{\rm HS}^2-\dim S'\big|
+   = |\mathrm{tr}(Q(P^*P-I))|
+   \le\sqrt{\dim S'}\,b^{-6}\sqrt{r_S}\le b^{-6}r_S .
+\]
+Second, for a central projection $e=\sum_{k\in K_{1-i}}e(k)k$ in the
+other level factor, use the function $F(g)=1_{\Omega_i}(g)E_g$, with values
+in the Hilbert space of operators. Right convolution by $e$ is an orthogonal
+projection for the unitary right regular action, hence a contraction.
+For $t\in R$ every $tk$ lies in $\Omega_i$ and $E_{tk}=U_tE_k$.
+Consequently
+\[
+ |R|\left\|\sum_k e(k)E_k\right\|_{\rm HS}^2
+ =\sum_{t\in R}\left\|\sum_k e(k)F(tk)\right\|_{\rm HS}^2
+ \le\sum_{g\in G}\|F(g)\|_{\rm HS}^2\le b^{-12}D_{\rm id}.
+\]
+One may now apply the source's trace estimate for $\sum e(k)U_k$
+to each discarded projection, whose coefficient at the identity is at most
+$b^{-8}/2$. This gives a loss of at most $2b^{-4}r_S$ at each of the two
+primes. Together with $b^{-6}r_S\le b^{-4}r_S$, this recovers the
+stated $5b^{-4}r_S$ loss for every $S'$.
+\src{New/Spanning/Unfolding/Moments.lean}{HasAmplitudeBlocks.hilbertSchmidtNorm_sum_smul_sub_besselTranslate_sq_le}
+\src{New/Spanning/Unfolding/Moments.lean}{HasAmplitudeBlocks.isNearIsometry_piTensorElem_comp}
+
+\paragraph{Why the unrestricted display changes the mathematics.}
+The other estimates in the guide actually preclude a bound of the same
+size on all of $G$. Let $\Pi$ be the good projector of rank $r_V>0$
+and $A=|G|^{-1}\sum_{g}\rho(g)PP^*\rho(g)^*$. Cyclicity of trace gives
+$\sum_g\|B_g\|_{\rm HS}^2=|G|\,\mathrm{tr}(A^2)$. Since $\Pi$ commutes
+with the action, $\mathrm{tr}(\Pi A)=\|\Pi P\|_{\rm HS}^2
+\ge(1-5b^{-4})r_S$. Hilbert--Schmidt Cauchy--Schwarz applied to $\Pi,A$ and
+the dimension bound $r_V\le |G|\operatorname{fdeg}_\infty\operatorname{mass}_r$
+therefore give
+\[
+ \sum_g\|B_g\|_{\rm HS}^2\ge
+ \frac{|G|}{r_V}(1-5b^{-4})^2 r_S^2
+ \ge (1-5b^{-4})^2D_{\rm main},\qquad
+ D_{\rm main}=\frac{r_S^2}{\operatorname{fdeg}_\infty\operatorname{mass}_r}.
+\]
+On the other hand $\sum_g\|U_g\|_{\rm HS}^2=D_{\rm id}$, since $U_g$
+is unitary on $R$ and zero off $R$. The guide's unrestricted inequality
+would imply, by the triangle inequality in the Hilbert direct sum over $g$,
+$\sum_g\|B_g\|_{\rm HS}^2\le(1+b^{-6})^2D_{\rm id}$. This contradicts
+the displayed lower bound because admissibility also gives
+$D_{\rm main}\ge b^{11kf}D_{\rm id}$, with $b\ge1000$ and $kf\ge1$.
+Thus the global moment and the restricted error estimate have genuinely
+different scales. Both comparisons use the scaled map on the full source: its
+coordinate dimension is the number of class and Bessel-coordinate pairs,
+and the source dimension theorem proves it is positive.
+\src{New/Spanning/Unfolding/PoincareSeries.lean}{finrank_levelSpace_eq_sourceDim}
+\src{New/Spanning/Unfolding/Setup.lean}{mainSecondMoment}
+\src{New/Spanning/SecondMoment/SpanningTheorem.lean}{targetDim_le_card_mul_besselDegree_mul_mass}
+\src{New/Spanning/Unfolding/MomentBounds.lean}{pow_mul_identitySecondMoment_le_mul_mainSecondMoment}
+
+\subsection{Why few vector stabilizers bound the mass of singular minors}
+\guide{rank.tex}{line 44}.
+The step from the maximizing selection to the open cell uses a finite
+Fourier inequality. Here is the argument with its dimension dependence.
+For the mass $\beta(g)=\|P^*\rho(g)P\|_{\rm HS}^2$, put
+$u_g=\rho(g)PP^*\rho(g)^*$ in the Hilbert space of endomorphisms.
+Cyclicity of trace gives
+$\langle u_a,u_b\rangle=\beta(a^{-1}b)$. This realizes the required
+positive-type kernel on every subgroup $\Gamma\subset G$.
+
+Let $\pi:\Gamma\to\mathrm{GL}_r(\mathbb F_q)$ be its action at a
+remaining place, let $C_0,C_1$ be $r\times t$ matrices, and put
+$Z_s=C_1^T\pi(s)C_0$. Write $T=\sum_{s\in\Gamma}\beta(s)$.
+Assume that for every $v\ne0$ in $\mathbb F_q^t$ the stabilizer of $C_0v$
+in $\pi$ and the stabilizer of $C_1v$ in $\pi^{-T}$ each have mass
+at most $Y$. Then
+\begin{equation}\label{eq:add-minor}
+  q\sum_{\substack{s\in\Gamma\\ \det Z_s=0}}\beta(s)
+       \le 2T+q^{t+r/2}Y.
+\end{equation}
+To prove this, choose a nontrivial additive character $\psi$ of
+$\mathbb F_q$. In $\ell^2(\mathbb F_q^r)$ let $e_z$ be the point basis
+and $c_x(w)=q^{-r/2}\psi(-x^Tw)$ the Fourier basis. For fixed
+$x=C_1y$, $z=C_0v$ with $y,v\ne0$, form
+\[
+ X=\sum_{a\in\Gamma}c_{\pi(a)^{-T}x}\otimes u_a,\qquad
+ Z=\sum_{a\in\Gamma}e_{\pi(a)z}\otimes u_a.
+\]
+Orthonormality gives $\|X\|^2=|\Gamma|\sum_{s:\pi(s)^{-T}x=x}\beta(s)$
+and the analogous identity for $Z$. Their inner product is
+$|\Gamma|q^{-r/2}\sum_s\psi(x^T\pi(s)z)\beta(s)$. Cauchy--Schwarz
+bounds the absolute value of the latter sum by $q^{r/2}Y$.
+Character orthogonality now counts left-kernel vectors exactly:
+\[
+ \#\ker Z_s^T= q^{-t}\sum_{y,v\in\mathbb F_q^t}\psi(y^T Z_s v).
+\]
+A singular $Z_s$ has at least $q$ such vectors. Sum this identity against the
+nonnegative weights $\beta$. Terms on the two axes $y=0$ or $v=0$
+contribute at most $2T$ after division by $q^t$. The remaining terms
+contribute at most $q^t q^{r/2}Y$. This proves \eqref{eq:add-minor}.
+\src{New/Spanning/SecondMoment/PositiveType.lean}{card_mul_sum_det_eq_zero_le}
+
+For the maximizing selection $I$, take $\Gamma$ to be its simultaneous
+fixer and $T=\mathrm{mom}_I$. At a place outside $I$, adjoining any
+frame vector bounds its stabilizer mass by $Y=b^{-6k}T$. The choices
+of frame vectors include those at the conjugate place, which give precisely
+the contragredient stabilizers. For a leading minor use the first $t$
+frame columns for $C_0$ and their images under the split Gram matrix for
+$C_1$. At $q=p_0$ the scale inequality is
+$q^{t+r/2}\le b^{6k}$. Thus the mass on which this minor vanishes is at
+most $3T/q\le3T/b^{10}$. If no place witnesses openness, at the
+chosen remaining place at least one of its tested leading minors vanishes.
+There are $n=\varrho+1$ tests and $3n\le b^6$, so their union has mass
+at most $b^{-4}T$. Adding the open-cell bound now gives the global estimate
+at scale $D_{\rm main}$ used by the greedy rank argument.
+\src{New/Spanning/Unfolding/MomentBounds.lean}{sum_leadingMinor_eq_zero_le}
+\src{New/Spanning/Unfolding/MomentBounds.lean}{sum_not_isOpenElement_le}
+\src{New/Spanning/Unfolding/MomentBounds.lean}{sum_secondMoment_le}
+
+\section{Nonvanishing, simultaneous twists, and the volume lower bound}
+\label{sec:add-long}
+
+\subsection{Injectivity before division by the chain determinant}
+\guide{lower.tex}{lines 26--46}.
+Fix a twist. Let $F_{i,n}$ be the space in row $i$, column $n$ of the
+exchange triangle, $a_{i,n}:F_{i,n}\to F_{i,n+1}$ its forward arrow and
+$d_{i,n}:F_{i,n+1}\to F_{i+1,n}$ its descent. The maps $j_i:V_0\to F_{i,0}$
+identify a common base space isometrically with the distinguished space in
+each row. Write $X_{i,n}$ for the composite of the first $n$ weighted
+forward arrows. Two facts at the first edge are essential. For $i<m$,
+\[
+ d_{i,0}a_{i,0}j_i y=j_{i+1}x\quad\text{for some }x,\qquad
+ d_{i,0}a_{i,0}j_i y=0\quad\Longrightarrow\quad y=0 .
+\]
+The first is the level-invariance of the Rallis operator. For the second,
+the first adjoint relation and vanishing of the vector on the left give
+$\|a_{i,0}j_i y\|^2=0$. The stable-range first-lift injectivity for the
+specified finite datum then gives $y=0$. These are precisely the two
+conclusions on the representing vector in the first-lift theorem.
+\src{New/Determinant/Chain/TriangleLifts.lean}{exists_hasSum_inner_triangleFirstLift}
+
+Moving $d$ past successive forward arrows by the exchange squares gives
+a scalar $c_{i,n}$ such that
+\[
+ X_{i+1,n} d_{i,0}a_{i,0}=c_{i,n}d_{i,n}X_{i,n+1}
+       \quad\text{on }F_{i,0}.
+\]
+The scalar includes the level weights. Only this direction of the
+equality is needed. Induct on $n$, allowing the row to change.
+For length zero, $X_{i,0}j_i=j_i$ is injective. If
+$X_{i,n+1}j_i y=0$, write $d_{i,0}a_{i,0}j_i y=j_{i+1}x$.
+The displayed identity gives $X_{i+1,n}j_{i+1}x=0$. The induction
+hypothesis gives $x=0$, then the first-edge implication gives $y=0$.
+The condition $i+n+1\le m$ supplies both induction hypotheses.
+At $(0,m)$ the squared Petersson norm of the algebraic chain is the
+weighted-chain squared norm times a positive level index and a positive
+weight-space dimension. Its kernel is therefore zero; restriction to
+good forms preserves injectivity. Hence
+$\det(\Theta_\xi^*\Theta_\xi)>0$ for every allowed twist. This licenses
+all subsequent determinant quotients, independently of any height bound.
+\src{New/Determinant/Chain/TriangleNorms.lean}{IsTriangle.eq_zero_of_weightedChain_eq_zero}
+\src{New/Determinant/Chain/ChainNorms.lean}{lowerChainAtLevel_injective}
+\src{New/Reduction/IntegralTargetForms.lean}{injective_lift_targetLattice}
+
+\subsection{The uniqueness condition certifying a sharp coefficient}
+\guide{lower.tex}{lines 131--146}.
+In item (ii) of the multivariable sharpness argument the uniqueness
+test compares a chosen coupling with every term present in the normal
+form. Write $T$ for the selected starts, $e_\tau$ for the selected odd
+exponents, and $s_e(\tau)$ for the partner $-p^e\tau$. The precise test
+is
+\[
+ \tau,\sigma\in T,\quad e'\text{ odd},\quad e'\le e_\tau,\quad
+ s_{e'}(\sigma)=s_{e_\tau}(\tau)
+ \quad\Longrightarrow\quad (\sigma,e')=(\tau,e_\tau).
+\]
+In particular $e'$ ranges over exponents that were never selected at
+$\sigma$. All of them occur in the theta series being differentiated.
+\src{New/Derivatives/Sharpness/Couplings.lean}{IsCouplingFamily}
+
+Here is how this condition prevents cancellation. Put
+$F(z)=\mathrm{Th}(\varpi z)=W(z)\exp(\lambda\Xi(z))$ with $W$ an integral
+unit, $v_p(\varpi)=1/(p^2-1)$, and
+$\lambda=\varpi^{p+1}/p$. At the inert primes in question, $p>2$, so
+$v_p(\lambda)=1/(p-1)-1<0$. Modulo the maximal ideal, the derivative
+of $\Xi$ at a partner coordinate $s$ has terms
+$\overline{a_{e,0}}z_\sigma^{p^e}$ for $s_e(\sigma)=s$, with unit
+coefficients $a_{e,0}$ and odd $e$. Derivatives of $p$-th powers
+vanish after reduction. Set all variables outside $T$ to zero. For
+$s=s_{e_\tau}(\tau)$ the condition above makes
+$\overline{a_{e_\tau,0}}z_\tau^{p^{e_\tau}}$ the unique term of lowest
+total degree. Let $j_\tau$ be the number of uses at $\tau$, let
+$J=\sum j_\tau$, and put
+\[
+ \nu'=\sum_{\tau\in T}p^{e_\tau}j_\tau\,\mathbf e_\tau,\qquad
+ \nu''=\sum_{\tau\in T}j_\tau\,\mathbf e_{s_{e_\tau}(\tau)}.
+\]
+Applying the $J$ partner derivatives to $F$ gives $\lambda^J gF$,
+where $g$ is integral. In fact, with $\partial=\partial_s$,
+\[
+  \lambda^{-1}\frac{\partial(gF)}{F}
+  =g\,\partial\Xi+\lambda^{-1}(\partial g+g\,\partial W/W).
+\]
+The second term has zero reduction. Starting with $g=1$, the iterated
+multiplier therefore reduces to the product of the selected derivatives
+of $\Xi$ with their multiplicities. Its restricted series has a unit
+coefficient at the unique lowest monomial $z^{\nu'}$. Multiplying by an
+integral series of constant coefficient one preserves this coefficient.
+
+Use the five scalings of the guide, with the first scale one and the
+remaining scales of norm at most one, whose product of scaled $F$'s is
+integral of constant coefficient one. Differentiate the first factor
+only. The unit coefficient just obtained implies, by the ultrametric
+inequality on the finite convolution for degree $\nu'$, the existence of
+a split of that degree across the factors attaining norm at least one
+for the product with multiplier $g$ on the first factor. Moving the
+derivatives back restores degree $\nu''$ on the first copy. If its
+previous index was $d$, the derivative contributes
+$(d+\nu'')!/d!=\nu''!\binom{d+\nu''}{\nu''}$; the binomial coefficient
+has norm at most one. Removing the rescalings and writing
+$\nu=\nu'+\nu''$ gives
+\[
+ v_p(\nu''!)+\operatorname{val}_{5}(\nu)
+     \le J\left(\frac1{p-1}-1\right)-\frac{|\nu|}{p^2-1}.
+\]
+Now $v_p(\nu'!)\le |\nu'|/(p-1)$ and $|\nu''|=J$ give exactly
+$v_p(\nu'!\nu''!)+\operatorname{val}_5(\nu)
+\le p|\nu|/(p^2-1)-J$. The unit coefficient is the step that permits
+a lower bound on the absolute value of a particular product of jets.
+\src{New/Derivatives/Sharpness/Couplings.lean}{IsCouplingFamily.norm_coeff_powerDegree}
+\src{New/Derivatives/Sharpness/Couplings.lean}{leastValLE_five_of_isCouplingFamily}
+
+For a small nonsplit $p$ and a chosen near pair $(\tau,e_\tau)$, a shorter
+odd exponent from another selected start to that endpoint would itself be
+a near pair: both its endpoints are heavy and its exponent still meets the
+near cutoff. Uniqueness at the endpoint forces the same pair. The ramified
+case has no near pairs. For $p>k$ inert, take $T$ to be all places and
+$e_\tau=1$; bijectivity of $s_1$ gives the test. This last choice still
+needs a degree budget, since a place can be both start and end. For desired
+degrees $l_\tau$ and $n_\sharp=\lceil6b/k\rceil$, set
+\[
+ j_\tau=\min\left(\left\lfloor\frac{(l_\tau-n_\sharp)_+}{p}\right\rfloor,
+                  l_{s_1(\tau)}\right).
+\]
+The size bound $l_\tau\le2b$ and $p>k$ imply $j_\tau\le n_\sharp$.
+At any $t$ there is one incoming start $\tau=s_1^{-1}(t)$.
+Thus $p j_t+j_\tau\le(l_t-n_\sharp)_++\min(n_\sharp,l_t)=l_t$.
+The unallocated degrees are nonnegative in every coordinate and may be
+supplied by the remaining copies as in the guide.
+\src{New/Derivatives/Sharpness/Cases.lean}{isCouplingFamily_of_isNearPair}
+\src{New/Derivatives/Sharpness/Cases.lean}{powerDegree_add_partnerDegree_le_of_k_lt}
+
+\subsection{The missing radius hypothesis in simultaneous specialization}
+\guide{lower.tex}{lines 198--210}.
+Normalize $v(\ell)=1$ and let $\mathcal O$ be the integers of
+$\overline{\mathbb Q}_\ell$. The specialization statement has a
+positive-radius hypothesis. Fix $s_0,m\ge1$, rational $r>0$,
+$\epsilon>0$ and finitely many finite bounds $\beta_i$. There exists
+$h_0$ such that for all integral polynomials $P_i$ in $s\le s_0$ variables
+and reference points $x_i\in\mathcal O^s$ with
+\[
+        v(x_{i,u})\ge r\quad\text{for every }i,u,\qquad
+        v(P_i(x_i))\le\beta_i ,
+\]
+one can choose $\zeta_1,\ldots,\zeta_s$ of order dividing $\ell^{h_0}$
+with $v(\zeta_u-1)\le r/m$ and
+\[
+ v\bigl(P_i((\zeta_u^j-1)_u)\bigr)\le v(P_i(x_i))+\epsilon
+         \qquad(1\le j\le m,\ \text{every }i).
+\]
+The bound on the orders precedes the choice of polynomials. For a simple
+test of the hypothesis, take any proposed $h_0$ and the polynomial
+$P(X)=(1+X)^{\ell^{h_0}}-1$. At the integral point $X=-1$ its value
+is a unit. It vanishes at every candidate $X=\zeta-1$ of the allowed
+order. Allowing reference coordinates of valuation zero would thus destroy
+the degree-independent conclusion even for one variable and $j=1$.
+
+\paragraph{One variable.}
+For a nonzero integral polynomial $F$ let
+$w_t(F)=\min_n(v([X^n]F)+nt)$. At a point $y$ of valuation $t>0$,
+factorization over the algebraic closure and the ultrametric inequality give
+\[
+ v(F(y))-w_t(F)=\sum_{v(\alpha)=t}\bigl(v(y-\alpha)-t\bigr),
+\]
+where roots are counted with multiplicity and equality with $+\infty$
+is allowed. Roots outside the unit disc contribute equally to both sides
+before subtraction. Let $t_h=1/\varphi(\ell^h)$, $h\ge1$, and let $N_h$
+count roots of valuation $t_h$. For a fixed $t>0$,
+$\sum_{h:t_h\le t}N_h t_h\le w_t(F)$: each such root contributes
+$\min(t,v(\alpha))$ to $w_t(F)-w_0(F)$ and $w_0(F)\ge0$.
+Given $w_t(F)\le B$ and $0<\delta<1$, choose $H$ with
+\[
+       B<\delta\sum_{1\le h\le H,\ t_h\le t}\frac1{h+1}.
+\]
+The harmonic sum diverges, so $H$ depends only on $\ell,t,B,\delta$.
+For some such $h$, $N_h t_h(h+1)\le\delta$.
+
+Fix a root $\alpha$ of valuation $t_h$. In
+$D(Y)=(1+\alpha+Y)^{\ell^h}-1$ the coefficient of $Y$ has valuation
+$h$. Thus $w_1(D)\le h+1$. Its roots include $\zeta-1-\alpha$ for all
+primitive $\ell^h$-th roots $\zeta$, and consequently
+\[
+ \sum_{\zeta\ {\rm primitive}}\min\{v(\zeta-1-\alpha),1\}\le h+1 .
+\]
+Average over the $1/t_h$ choices of $\zeta$ and sum over the $N_h$ roots.
+Some $\zeta$ has total truncated valuation at most $N_h t_h(h+1)\le\delta$.
+As $\delta<1$, each truncated term equals its original valuation. The formula
+for $v(F(y))-w_{t_h}(F)$ at $y=\zeta-1$ therefore gives excess at most
+$\delta$. This is the source of uniformity in the polynomial degrees.
+\src{New/Congruences/Selmer/RootsOfUnity.lean}{exists_rootOfUnity_eval_le_gaussVal_add}
+
+\paragraph{Several polynomials, coordinates, and powers.}
+In a coordinate still to be replaced, specialize the other coordinates at
+their current values separately for each $i$ to get $F_i$. Apply the
+one-variable argument to $F=\prod_i F_i$. Each individual excess over
+$w_{t_h}(F_i)$ is nonnegative. Since their sum is at most $\delta$, every
+excess is at most $\delta$, and their total is also at most $\delta$.
+As $t_h\le t$ and the old coordinate has valuation at least $t$,
+$w_{t_h}(F_i)\le v(F_i(x_{i,u}))$. Both the individual valuations and
+their sum therefore increase by at most $\delta$ per coordinate. Use
+$\delta=\min(1,\epsilon)/(s_0+2)$ and choose $H$ once with an extra
+unit in the initial sum budget. All $s$ replacements use this same $H$.
+
+For each pair $(i,j)$ use
+$P_i(((1+X_u)^j-1)_u)$. There exists $x'_{i,j,u}$ with
+$(1+x'_{i,j,u})^j=1+x_{i,u}$ and $v(x'_{i,j,u})\ge r/m$:
+the $j$ roots of the monic polynomial $(1+X)^j-(1+x_{i,u})$ are integral
+and their product has valuation $v(x_{i,u})$, so one has valuation at
+least $r/j$. For $x_{i,u}=0$ choose the zero root. These are reference
+points for all the new polynomials with their original value bounds.
+The preceding argument at $t=r/m$, using the sum budget $m\sum_i\beta_i$,
+gives a single tuple of roots for every power. In the twisting theorem one
+first bounds the number of auxiliary coordinates by $s_0$, then chooses
+$r$ small enough that $s_0r\le\epsilon/2$, then finds $h_0$, and only
+then takes a torsion level $N\ge h_0$ supporting the needed polynomials.
+The extra $\epsilon/2$ pays for specialization. This order prevents any
+dependence of the level on degrees that are themselves only known at that level.
+\src{Lib/General/NumberTheory/GaussValuation.lean}{exists_one_add_pow_eq}
+\src{New/Congruences/Selmer/GeneralTheorem.lean}{exists_rootsOfUnity_ellVal_eval_le}
+\src{New/Congruences/Selmer/GeneralTheorem.lean}{exists_anticyclotomic_twist}
+
+\subsection{Applying the product formula to a family with varying twists}
+\guide{lower.tex}{lines 69--75 and 219--231}.
+In the family-height definition the common multiplier $H$ can initially
+be any nonzero complex number. An application of the number-field product
+formula therefore needs justification. Suppose first that the constant
+family $1$ has height at most $h$, witnessed by $H$, a bound
+$|\sigma H|\le e^{a_\infty}$ at every complex automorphism, and bounds
+$|\iota H|_\ell\le e^{a_\ell}$ at all field isomorphisms
+$\iota:\mathbb C\to\overline{\mathbb Q}_\ell$. Here $a_\ell$ already
+includes the factor $\log\ell$. Suppose
+$a_\infty+\sum_{\ell<T}a_\ell\le h$ for all large $T$, summing over primes.
+
+The uniform finite bound at $\ell=2$ already forces $H$ to be algebraic.
+If $H$ were transcendental, choose a transcendental
+$u\in\overline{\mathbb Q}_2$ of arbitrarily large $2$-adic norm:
+every suitable open ball contains uncountably many points whereas the
+algebraic numbers over $\mathbb Q$ are countable. The identification
+$H\mapsto u$ of the two rational function fields extends to an isomorphism
+of their algebraically closed ambient fields, by extending transcendence
+bases (both ambient fields have the cardinality of the continuum and the
+same transcendence degree). This contradicts uniformity in $\iota$.
+Let $d=[\mathbb Q(H):\mathbb Q]$ and $q=N_{\mathbb Q(H)/\mathbb Q}(H)\ne0$.
+Every embedding of $\mathbb Q(H)$ extends to an ambient isomorphism
+in the same way. The norm as a product over these $d$ embeddings gives
+$\log|q|\le d a_\infty$, $\log|q|_\ell\le d a_\ell$. Take $T$ beyond the
+primes dividing the numerator and denominator of $q$ and beyond the
+height cutoff. The rational product formula gives $0\le dh$. For any
+fixed $z\ne0$ with $|\sigma z|\le e^c$, its inverse family has height
+at most $c$, using multiplier $z$. If the constant family $z$ has height
+at most $h'$, multiplication of witnesses gives $0\le c+h'$. No common
+number field for the variable twists is needed.
+\src{Lib/General/NumberTheory/PadicLimitsValuation.lean}{isAlgebraic_of_norm_complexToCp_le}
+\src{New/Reduction/Lattices/Heights.lean}{nonneg_of_one}
+\src{New/Reduction/Lattices/Heights.lean}{neg_le_of_norm_map_le}
+
+To see how this applies to the completed basis in Theorem C, denote its
+twisted Gram determinant by $D_\xi$. Write $n$ for the number of original
+columns and $n'$ for the auxiliary columns, $k_\ell$ for the integer gain,
+$e_\ell$ for the index loss in valuation units, and $\gamma_\xi$ for the
+auxiliary clearing scalar. Fix $\iota$ and put $\xi=\xi_\iota$,
+$\bar\iota=\iota\circ\mathrm{conj}$. Choose the change-of-columns matrices
+$U$ at $\iota$ and $U'$ at $\bar\iota$, with determinant norms at least
+$\ell^{-e_\ell}$ at their respective places. In column convention the
+two block changes are
+\[
+ W=\operatorname{diag}(\ell^{-k_\ell} U,\gamma_\xi I_{n'}),\qquad
+ W'=\operatorname{diag}(\ell^{-k_\ell} U',\gamma_\xi I_{n'}).
+\]
+The first and second families are integral on the two respective sides
+of the same twisted hermitian pairing. The determinant of the paired
+matrix is $\overline{\det W'}\,D_\xi\det W$. Its $\iota$-norm is at
+most one, so
+\[
+  \left|\iota\big((\bar\gamma_\xi\gamma_\xi)^{n'}D_\xi\big)\right|_\ell
+     \le \ell^{2e_\ell-2n k_\ell}.
+\]
+In particular the negative gain term has coefficient $2n$. The matrices
+can depend on the embedding because they clear every allowed twist at
+its prime. Choosing the second matrix at $\bar\iota$ permits use of
+$\xi_\iota$ on both sides, even if $\xi_{\bar\iota}$ differs from it.
+
+At infinity let $H_0$ be the rational positive-definite coordinate matrix
+and $Y$ the matrix of columns of the completed, untwisted lift. For a
+field automorphism $\sigma$, set $\sigma'=\mathrm{conj}\circ\sigma\circ
+\mathrm{conj}$. Then
+\[
+ \sigma D_1=\det\bigl(\sigma'(Y)^*H_0\sigma(Y)\bigr).
+\]
+The exterior-power Cauchy--Schwarz inequality bounds $|\sigma D_1|^2$
+by the product of the two ordinary positive Gram determinants associated
+to $\sigma'Y$ and $\sigma Y$. Apply the given covolume bound to the original
+columns and the squared-norm bounds to each auxiliary column: the block Gram
+determinant is bounded by the product of the principal block determinants,
+and the auxiliary Gram determinant by the product of its diagonal entries.
+This gives $|\sigma D_1|\le\exp(e_{\rm vol}+2n'x_1^2 b^2)$.
+Injectivity gives $D_1\ne0$. The determinant identity for a completed
+basis identifies $D_1/D_\xi$ with the chain-volume ratio. The three
+height factors in the guide thus concern a constant nonzero product
+$D_1$ with the required conjugate bound. Applying the preceding product
+formula and inserting $n'(2x_1^2 b^2+b)\le r_Vb$ gives the claimed
+Theorem C. The argument accounts for both conjugations independently of
+any choice of a common twist for different coefficient places.
+\src{New/Reduction/Lattices/TwistedLattice.lean}{norm_pow_mul_det_gram_le}
+\src{New/Reduction/Lattices/TwistedLattice.lean}{CovolumeLe.norm_map_det_gram_le}
+\src{New/Reduction/Lattices/TwistedLattice.lean}{covolume_add_index_nonneg}
+\src{New/Determinant/Twist/LongForms.lean}{integral_forms_long}
+
+\subsection{Where the restricted moment and the volume estimate meet}
+The correction in Section~\ref{sec:add-moments} enters the determinant argument through two numbers. The selected translates cost at most $3r_V\log b$ source dimensions in total, and their images have rank $n_y\ge(1-\Upsilon^{-1})r_V$, with $\Upsilon=2x_1^2b+1$. Choose an independent subfamily of the integral short images spanning this sum. The index estimate applies to this particular subfamily, and the lower bound from the mixed-twist argument applies to its Gram determinant. This choice is where the two existence statements must refer to the same vectors.
+
+To see the numerical consequence set $E_0=fa(\log b)^4$, let $H$ denote the common ordinary-direction cost, and let $g$ denote the lower bound for the rounded local gains. Write $V$ for the upper allowance on the mean log squared volume and $\delta$ for the finite index allowance. The estimates of the three chapters give
+\[
+ r_V(H-3E_0)+2n_y g\le V+2\delta
+    \le n_y(H-m\mathcal R+E_0+2g)+6r_V E_0 .
+\]
+Cancellation works with either sign of $g$. The source's one-direction bound implies $H\ge0$. Using $n_y\le r_V$ therefore gives $n_y m\mathcal R\le 10r_V E_0$. Since $\Upsilon\ge11$ and $r_V>0$, division gives $m\mathcal R\le11E_0$. Substitution of the identity in Section~\ref{sec:arithmetic} bounds the near remainder by
+\[
+ R_{d,Q}(x)\le
+ \frac{11\varphi(Q)(n_a/n_b)(\log b)^4}{m}
+ +R_{d,Q}(x_1)-(n_a/n_b)R_{d,1}(x_1).
+\]
+The signed quantity at the distant scale can now be chosen small with the ratio fixed. The factor $m\ge\sqrt{x}$ supplies the half power. The logarithmic factors and the density ratio cost at most arbitrarily small positive powers of $x$ in the admissible parameter range. See \guide{comparison.tex}{the determinant estimate and the passage to real cutoffs},
+\src{MainInequality.lean}{star_inequality} and
+\src{OneSidedBound.lean}{eventually_primeRemainder_le_rpow}.

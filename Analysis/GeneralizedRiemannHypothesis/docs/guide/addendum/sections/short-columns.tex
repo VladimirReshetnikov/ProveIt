@@ -1,0 +1,112 @@
+\section{Simultaneously integral and short columns at a free level}
+\label{add:short-source}
+\guide{jets-and-seesaw.tex}{lines 74--86}.
+The first paragraph of Theorem A uses short spanning vectors for each lattice
+class. The class representative changes the finite lattice in the weight
+space. Moreover the weight contains integral powers of determinants,
+including negative powers. Here is how to choose one family that satisfies
+the local conditions at every prime and the size bound at every conjugate.
+
+\paragraph{Short frames for a class.}
+Let $g$ represent a double coset of the definite rank-$k$ group, and let
+$L_g=E^k\cap g\widehat{\mathcal O}_E^k$. Write $f$ for the number of
+complex places. For any positive integer $D_0$ in the different, set
+$C=6D_0(fk)^2$. There is $Y(g)\in\mathrm{GL}_k(E)$ satisfying
+\[
+ g^{-1}Y(g)\in M_k(\widehat{\mathcal O}_E),\qquad
+ |\sigma(Y(g)_{ij})|\le C
+ \quad(\sigma:E\hookrightarrow\mathbb C).
+\]
+Its columns are an $E$-basis contained in $L_g$.
+For the origin of the constant, consider the archimedean image of
+$(2/D_0)L_g$ in real dimension $2fk$. Its trace-dual has first minimum
+at least the cut-off first minimum of the definite lattice, which is one.
+The trace-dual assertion uses $D_0$ in the different and self-duality of
+the hermitian lattice at the finite places. The weak transference bound
+therefore gives covering radius at most $r=(2fk)^2$ for that image.
+Vectors of length at most $3r$ span the ambient real space. Indeed, if
+their span were proper, choose a unit normal $u$ and approximate $2ru$
+within distance $r$ by a lattice vector. That vector has length at most
+$3r$ and has nonzero component along $u$. Undoing the scaling gives
+length at most $3rD_0/2=C$. Real spanning in all complex coordinates
+implies $E$-spanning, since an $E$-linear functional annihilating the
+vectors would give a vanishing real-linear functional in each embedding.
+These observations also apply to $g^e$ for every integer $e$, with the
+same $C$. See \src{FirstMinimumShortBases.lean}{exists_norm_sub_archCoords_le}
+and \src{FirstMinimumShortBases.lean}{exists_short_basis_stdSpace}.
+
+\paragraph{A spanning set on the unit circle.}
+Realize the polynomial part of the weight by the Weyl evaluation vectors
+$v(y)=(P_j(y))_j$, where the $P_j$ are the linearly independent integral
+tableau polynomials (products of minors) and $y$ is an array of entries
+for their variables. Use roots of unity for every entry of $y$.
+All such vectors span over $\mathbb C$. If a linear functional kills
+them all, its polynomial $\sum_j a_jP_j$ vanishes on the product of
+the sets of roots of unity in the finitely many relevant variables.
+An induction on the number of variables, using the univariate
+finite-root bound at each step, makes this the zero polynomial. Then
+all $a_j$ vanish. A root of unity maps to an element of absolute value
+one at every finite place and under every complex conjugation of the
+coefficient field. This gives a single test family for both sets of norms.
+See \src{WeylKernel.lean}{ext_weylEval}.
+
+Let $e_\tau\in\mathbb Z$ be the determinant weight at the complex
+place $\tau$ and let $S_\kappa$ denote the polynomial matrix action on
+the Weyl module for the diagrams $\kappa$. For each $g$ use the values
+\[
+ v_g(y)=
+ \left(\prod_\tau\det\bigl(\tau Y(g^{e_\tau})\bigr)\right)
+ S_\kappa\bigl((\tau Y(g))_\tau\bigr)v(y).
+\]
+Here $\tau$ denotes the chosen embedding at the place. The scalar is
+nonzero and $S_\kappa$ of invertible matrices is invertible, so these
+still span. At a finite coefficient embedding, applying the weight action
+of $g^{-1}$ to $v_g(y)$ leaves the polynomial action of $g^{-1}Y(g)$
+and scalar factors
+$\det((g^{e_\tau})^{-1}Y(g^{e_\tau}))$, in the corresponding
+embeddings. All these matrices have integral entries. Choosing the
+frame at $g^{e_\tau}$ is what keeps the assertion valid for a negative
+determinant weight. The integral polynomials in $y$ consequently pass
+every finite gauge test.
+
+\paragraph{The cost in squared norm.}
+Write $t$ for the total number of boxes in the polynomial diagrams after
+the determinant part has been removed. Under any complex coefficient
+automorphism the entries of each short frame still have modulus at most
+$C$. Multiplying one of the frames by the square block of $y$ used to
+form $v(y)$ gives entries of modulus at most $kC$. The squared singular
+values are at most the sum of squares of all entries, hence at most
+$k^4C^2\le C^6$. In the invariant Gram norm the action on a degree-$t$
+Schur representation of these blocks takes the unit highest-weight
+evaluation vector to a vector of squared norm at most $(C^6)^t$.
+Indeed, use singular value decomposition. On polynomial tensors every squared singular value is a product of $t$
+of the one-box squared singular values, with repetition. Taking a
+Schur summand preserves this upper bound. Each of the $f$ determinants
+contributes at most $(C^6)^k$ to the squared bound by Hadamard.
+Thus $\|v_g(y)\|^2\le C^{6(t+fk)}$ at every conjugation.
+See \src{ShortColumns.lean}{weylNormSq_det_smul_weylRep_mulVec_weylEval_le}.
+
+At free level, the delta form supported on the double coset of $g$ takes
+the prescribed value $v_g(y)$ at $g$. The rational stabilizer is trivial,
+so transport within the coset introduces one rational isometry and the
+level action. The defining integral gauges transport along it and
+the conjugate archimedean squared norm retains the same bound.
+Taking all classes gives a spanning family on the source. In the
+admissible data one can take $D_0=Q_1d$, and $t\le fa$. The scale
+bound used here is precisely
+\[
+  4^f\{6Q_1d(fk)^2\}^{6(kf+fa)}
+       \le \exp\!\bigl(fa(\log b)^3\bigr).
+\]
+To enter the ramified source, apply $\prod_{w\mid\varpi_N}(1-T_w)$,
+where $T_w$ is translation by an integral scaling. These commuting
+finite-order operators are simultaneously diagonalizable over
+$\mathbb C$. The product has image exactly the sum of simultaneous
+eigenspaces on which every eigenvalue differs from one, as required.
+Each factor preserves integrality and increases the squared bound by
+at most four by the triangle inequality. The $4^f$ in the scale bound
+has reserved that cost. The image of the original spanning family now
+supplies the columns used before applying the Poincar\'e maps.
+See \src{ShortColumns.lean}{isShort_deltaForm} and
+\src{ShortColumns.lean}{span_isShort_ramifiedSourceForms_eq_top}.
+

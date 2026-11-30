@@ -1,0 +1,73 @@
+\section{What the progression average detects}\label{sec:analytic}
+\guide{normalization.tex}{the level-one identity};
+\guide{characters.tex}{selection of the quadratic twist}.
+The bridge $yR_{d,1}(y)=G(y)-G_{\chi_d}(y)$ has an exact extension at the modulus where the arithmetic theorem actually supplies its bound. The finite Euler factors cancel even when the characters at that modulus are imprimitive.
+
+\begin{proposition}\label{prop:primitive-average}
+For an admissible $Q,d$ and every $y\ge1$,
+\[
+ \varphi(Q)yR_{d,Q}(y)=
+  \sum_{\psi\bmod Q}\bigl(G_{\psi^*}(y)-G_{\psi^*\chi_d}(y)\bigr).
+\]
+Here $\psi^*$ is the primitive inducer, $G_{\mathbf1}=G$ is the centered zeta observable and $G_\eta$ has the linear term $yL'(1,\eta)/L(1,\eta)$ for a nonprincipal primitive character. The twist on the right is primitive of conductor $d\operatorname{cond}(\psi)$.
+\end{proposition}
+
+\begin{proof}
+For a character $\eta$ of a specified level let $L_\eta^\natural$ be the pole-removed function, $b_\eta=(L_\eta^\natural)'(1)/L_\eta^\natural(1)$, and let $e_\eta$ be one for a principal character and zero otherwise. Write
+\[
+ H_\eta(y)=\sum_{n\le y}\eta(n)\Lambda(n)(y/n-1)
+            +yb_\eta+e_\eta y(1-\log y).
+\]
+At primitive level this agrees with the stated $G_\eta$, including $b_{\mathbf1}=\gamma$ at conductor one. No $\psi\chi_d$ is principal since $d\nmid Q$. Sum $H_\psi-H_{\psi\chi_d}$ over all $\psi\bmod Q$. Orthogonality on the units produces the progression in the prime part. The linear terms agree with $-\varphi(Q)yc_Q-y\log y$ since
+$\varphi(Q)c_Q=\sum_\psi(b_{\psi\chi_d}-b_\psi)-1$.
+The imaginary parts cancel in conjugate pairs.
+
+For clarity, deleting an Euler factor at $p$ from a primitive character with value $z$ there changes the logarithmic derivative at one by $\log(p)z/(p-z)$. It deletes every term of the smoothed sum for $p^j$. The total change in $H$ is exactly
+\[
+ \log p\left(\sum_{p^j\le y,\ j\ge1}z^j+
+            y\sum_{p^j>y,\ j\ge1}(z/p)^j\right).
+\]
+Pole removal commutes with this computation also for a principal character. For $\psi$ the deleted primes are the $p\mid Q$ not dividing its conductor. The same list is deleted from its primitive twist, whose conductor is the product of the two coprime primitive conductors. At each deleted prime $\chi_d(p)=1$, so $z$ is identical in the two corrections. They cancel pairwise. This proves the identity including $1\le y<p$ and prime-power endpoints. \src{PrimeError.lean}{logDerivMean};
+\src{QuadraticTwist.lean}{isPrimitive_quadTwist}.
+\end{proof}
+
+This formula explains why even the exact arithmetic estimate at level $Q$ controls a sum of observables. Extracting a zero of any specified original character requires control of all the twisted terms at that point and on the intervening real axis.
+
+\subsection{Uniform constants in the zero-detection argument}
+The proof uses a growing family of characters, followed by a limit in the remainder for a single chosen character. The following details justify that order of operations.
+
+Let $j=0$ or $1$ be the parity, $w_j(v)=v^j e^{-\pi v^2}$ and $\theta_c(u)=\sqrt u\sum_{n\ge1}c(n)w_j(nu)$. For $|c(n)|\le1$ one has
+$|\theta_c(u)|\le 3u^{-1/2}e^{-u}$: use $|w_j(v)|\le3e^{-2v}$ and sum the geometric progression, with $e^u-e^{-u}\ge u$. For a primitive nonprincipal $\chi$ of conductor $q$, Gaussian Poisson summation at the matching parity gives
+\[
+ |\theta_\chi(1/(qu))|=|\theta_\chi(u)|.
+\]
+The finite Fourier transform of $\chi$ is a Gauss sum times $\bar\chi$, the modulus of the Gauss sum is $\sqrt q$, and the factor $\sqrt u$ cancels the Fourier scaling. For odd parity there is also a phase of modulus one. The weight is real, so replacing $\chi$ by $\bar\chi$ preserves the modulus. The measure $du/u$ is invariant under this inversion. The absolute mass below $q^{-1/2}$ therefore equals the mass above it. These facts give an exponentially decreasing integrand at either endpoint for each fixed primitive character. \src{DirichletTheta.lean}{norm_thetaSeries_inv};
+\src{DirichletTheta.lean}{hasMellin_thetaSeries_char}.
+
+Put $\Gamma_j(s)=\tfrac12\pi^{-(s+j)/2}\Gamma((s+j)/2)$,
+$M_T(s)=\int_{1/T}^\infty\theta_{\mu\chi}(u)u^{s-1/2}du/u$ and $J_T=\int_{1/T}^\infty(|\theta_\chi|+|\theta_{\mu\chi}|)du/u$. The strip function is $F=\Gamma_j L M_T-\Gamma_j^2$. The complete theta transform represents $\Gamma_j L$ there by continuation, and the truncated one represents $M_T$ directly. On the closed strip $1/2\le\Re s\le2$ both are bounded, uniformly in imaginary part for each fixed $q,T$, by integrating absolute values with the endpoint real exponents. The three-lines growth hypothesis only needs this bound for each application. The two boundary estimates below have constants independent of $q$.
+
+If $q\le T^2$, the folding identity gives $|\Gamma_j L|\le2J_T$ and $|M_T|\le J_T$ on $\Re s=1/2$. On $\Re s=2$, the full mollifier transform is $\Gamma_j/L$ by the absolutely convergent Dirichlet series. Removing $(0,1/T)$ costs at most
+$\int_0^{1/T}3e^{-u}du\le3/T$, since $|u^{s-1/2}\theta_{\mu\chi}(u)/u|\le3e^{-u}$ on this line. Also $|\Gamma_j L|\le3$ there by the same integral from zero to infinity. This gives $|F|\le9/T$. If $J_T\le T^{2\delta}$, $T\ge1$, the left boundary gives $|F|\ll T^{4\delta}$ with an absolute constant (take the maximum over the two parities).
+At $\sigma\in[1/2+9\delta,1]$, three-lines interpolation gives
+\[
+ |F(s)|\ll T^{4\delta-(1+4\delta)w}\le T^{-2\delta}\cdot O(1),
+ \qquad w=(\sigma-1/2)/(3/2)\ge6\delta .
+\]
+At a zero, $|F|=|\Gamma_j|^2$. On the compact rectangle of heights $|\Im s|\le H$ the minimum of $|\Gamma_j|$ is positive. Thus the threshold for $T$ depends only on $\delta,H$ and the parity. Neither a putative zero nor its conductor enters that threshold. \src{QuadraticTwist.lean}{norm_mul_mollifier_sub_le};
+\src{QuadraticTwist.lean}{eventually_rpow_lt_thetaTailIntegral}.
+
+\paragraph{From the mean square to a single good prime.}
+The estimate in the guide for the sums of squares over $v\le T^2$ is $O_\delta(T^2u^{-2\delta})$ for $u\ge1/T$. On the square part of the Jacobi-symbol sum the convergent majorant can be seen by putting $n=2^a h b^2$, $m=2^c h e^2$ with $h$ odd and squarefree. For $\sigma=1/2+\delta$ its total is at most
+\[
+ (1-2^{-\sigma})^{-2}\,\zeta(2\sigma)^3 .
+\]
+For a nonsquare odd denominator the Jacobi character is nonprincipal: choose a nonresidue at a prime occurring to odd exponent and choose $1$ at all other prime divisors, using the Chinese remainder theorem. The imprimitive form of P\'olya--Vinogradov used in the source controls this case. Gaussian decay justifies the expansions before taking absolute values. Cauchy--Schwarz now gives $\sum_{v\le T^2}|\theta_v(u)|\ll_\delta T^2u^{-\delta}$. Integration against $du/u$ from $1/T$ contributes exactly $T^\delta/\delta$. The same proof applies with coefficients multiplied by $\mu$, so the sum of $J_T$ is $O_\delta(T^{2+\delta})$. Markov's inequality bounds the count exceeding $T^{2\delta}$ by $O_\delta(T^{2-\delta})$. Reciprocity identifies each relevant prime with one member of this family. Setting $T=\sqrt{QX}$ gives $O_{Q,H,\delta}(X^{1-\delta/2})$ bad primes after the finite union over characters. On a dyadic interval $[2^k,2^{k+1})$ their total weight $\sum(\log p)/p$ is $O_{Q,H,\delta}((k+1)2^{-k\delta/2})$. This is summable, whereas the whole reduced progression has divergent weight. There are consequently arbitrarily large admissible primes clearing the \emph{whole} box. \src{QuadraticTwist.lean}{sum_sq_thetaSeries_jacobiSym_le};
+\src{QuadraticTwist.lean}{zero_density_quadTwist};
+\src{QuadraticTwist.lean}{exists_entireL_quadTwist_ne_zero}.
+
+\paragraph{Closing the quantifiers.}
+Fix first the original character of modulus $N$ and a possible zero $\rho$ with $1/2<\Re\rho<1$. Next take $Q=18480N$, choose $1/2<\beta<\Re\rho$, $H=|\Im\rho|$ and $\delta=(\beta-1/2)/9$. Only now select $d$. For that fixed $d$ the eventual one-sided bound yields a nonnegative density
+$Ce^{\beta u}-e^uR_{d,Q}(e^u)$ on $[0,\infty)$: increase $C$ to dominate its bounded initial segment. At a hypothetical real abscissa $s_0>\beta$ the continued transform of this density has at most a simple pole whose residue is the negative of the remainder residue. Clearing the box makes the latter nonnegative for $\beta<s_0<1$; it vanishes at and to the right of $1$. Landau's positivity theorem therefore rules out such an abscissa, since a real pole there would have positive residue by right approach. The transform is then holomorphic at $\rho$, whereas its residue formula counts at least the zero of the inflated character with positive multiplicity and has nonzero denominator. This contradiction works for $H=0$ as well. Inflation to $Q$ only multiplies by finite Euler factors. At $s=1$ a nonprincipal character is handled by classical nonvanishing; the half-plane assertion exempts the principal character at $1$. A strip zero reflects to $1-s$ for the inverse character, giving $\Re s\le1/2$ and $1-\Re s\le1/2$. These are the hypotheses and the ordering of the public Dirichlet theorems. \src{Criterion.lean}{New.LFunction_ne_zero_of_primeRemainder_le};
+\src{OneSidedBound.lean}{grh};
+\src{New/Main.lean}{New.zeros_on_line}.

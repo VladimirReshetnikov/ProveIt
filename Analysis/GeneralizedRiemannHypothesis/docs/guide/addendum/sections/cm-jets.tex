@@ -1,0 +1,213 @@
+\section{The CM period at every embedding}
+\label{sec:add-cm}
+\guide{scales.tex}{lines 85--96}
+\guide{jets-and-seesaw.tex}{lines 161--171}
+
+A mean of logarithms of periods would suffice for an averaged height.
+Theorem A bounds the untwisted jet at each embedding separately. The passage from the class mean to this pointwise identity uses one specific number with unit norm at every finite place. Here is its construction.
+
+\paragraph{A compatible family of ideals.}
+Let $K=\mathbb Q(\sqrt{-d})$ with the admissible prime $d\equiv7\pmod 8$, let $h=|\operatorname{Cl}(K)|$, and fix the normalized CM lattice $\Lambda$ used in the theta series. Squaring permutes the ideal classes. To see this, let an integral ideal $I$ have $I^2=(\alpha)$ and let $n=\mathrm N I$. Then $\alpha\bar\alpha=n^2$. Change the sign of $\alpha$ so $\bar\alpha+n\ne 0$. The ideal $J=(\bar\alpha+n)I$ satisfies
+\[
+ J^2=((\bar\alpha+n)^2\alpha)=(\mathrm N J),
+ \qquad
+ (\bar\alpha+n)^2\alpha
+       =n(\bar\alpha+n)(\alpha+n).
+\]
+Write $\mathrm N J=s^2r$ with $r$ squarefree. The fractional ideal $J/(s)$ squares to $(r)$ and is integral by unique factorization of ideals. If a rational prime $p\mid r$ were unramified, the valuation of $(r)$ at each prime above $p$ would be one. Thus $r=1$ or $d$. In the latter case $(d)=(\sqrt{-d})^2$. In either case $J/(s)$ is principal, hence $I$ is principal. The kernel of the square map on the finite class group is trivial. Now choose any representatives $\mathfrak b_c$ and put
+\[
+ \mathfrak c_c=\mathfrak b_{c^2}/\mathfrak b_c.
+\]
+Then $[\mathfrak c_c]=c$ and $\prod_c\mathfrak c_c=(1)$ as actual fractional ideals. This stronger equality is used at each finite place.
+\src{ChowlaSelberg.lean}{classGroup_sq_bijective}
+\src{ChowlaSelberg.lean}{QuadField.exists_mk_eq_and_prod_eq_one}
+
+\paragraph{The common scalar.}
+The normalized CM models give lattices $D_c=\mu_c\mathfrak c_c\Lambda$. Write $\Delta_c=a_1(D_c)^4-64$ for their model discriminants. Choose in $\mathbb C$ a root
+\[
+                    u^{12h}=\prod_c \mu_c^{12}\Delta_c .
+\]
+In these models $|\Delta_c|_p=1$ at each $p$-adic embedding. The CM integrality assertion used here is that a scalar carrying one normalized CM lattice into another has $p$-adic norm at most one. Apply this to $\mu_c\mathfrak c_c$, multiply, and use $\prod_c\mathfrak c_c=(1)$ to see that $\prod_c\mu_c$ is integral. Applying the same argument to the inverse scaled ideals proves that its inverse is integral as well. Taking norms in the displayed equation gives $|u|_p=1$ for every choice of $p$ and embedding.
+
+For $\sigma\in\operatorname{Aut}(\mathbb C/K)$ let $A_\sigma$ be the area of the conjugate normalized lattice, and $A_{c,\sigma}$ that for $D_c$. Compatibility of complex multiplication with conjugation gives
+$A_{c,\sigma}=|\sigma\mu_c|^2\mathrm N(\mathfrak c_c)A_\sigma$. Multiply over $c$, insert the preceding root, and take real positive sixth roots. This gives
+\[
+   \prod_c A_{c,\sigma}|\sigma\Delta_c|^{1/6}
+          =(A_\sigma|\sigma u|^2)^h .
+\]
+The conjugate models still represent one of each ideal class. The class sum of Kronecker's limit formula evaluates the logarithm of the left side as
+$h[\gamma-\Re(L'/L)(1,\chi_d)+\log(2/\sqrt d)+2\log\pi]$.
+Consequently, for the \emph{same} $u$ and every such $\sigma$,
+\[
+ A_\sigma|\sigma u|^2
+      =\pi\exp\bigl(\gamma-\Re(L'/L)(1,\chi_d)\bigr)
+                    \frac{2\pi}{\sqrt d}.
+\]
+The multiplication over the ideal classes is performed for each fixed $\sigma$. This order of operations explains why an average over classes can determine an individual area after rescaling.
+\src{ChowlaSelberg.lean}{CMLattice.prod_norm_eq_one}
+\src{ChowlaSelberg.lean}{CMLattice.sum_kronecker_terms}
+\src{ChowlaSelberg.lean}{CMLattice.chowla_selberg}
+
+\paragraph{From areas to jet norms.}
+Let $v$ denote the root supplied by the finite Weil character, so
+$|\sigma v|^2=\mathrm{rd}_E/\sqrt d$. Choose $\omega_\sigma$ representing the area by $A_\sigma=|\omega_\sigma|^2\sqrt d/2$ and set
+$t_\sigma=\sigma(v/u)\sqrt{2\pi/\sqrt d}/\omega_\sigma$. The preceding identities imply
+\[
+ |t_\sigma|^2=
+ \frac{\pi|\sigma v|^2}{A_\sigma|\sigma u|^2}
+ =\frac{\mathrm{rd}_E}{2\pi}
+   \exp\bigl(-\gamma+\Re(L'/L)(1,\chi_d)\bigr)=\Omega^{-1}.
+\]
+Complex multiplication transports the translated theta coefficients, permutes their place indices and changes their complex scale to $t_\sigma$. Thus a derivative of degree $y$ has squared scaling factor $\Omega^{-y}$. At a nonsplit $p$ the cyclotomic conductor is prime to $p$ and the period factor $v/u$ has $p$-adic norm one there. These are the compatible normalizations needed in the size estimate and in the finite normal form. The period identity here quantifies over automorphisms fixing $K$. For an arbitrary automorphism $\sigma$ of $\mathbb C$, either $\sigma$ or its composition on the left with complex conjugation fixes $K$. These two maps give identical absolute values on every coefficient, so the resulting absolute-value bounds extend to all automorphisms.
+\src{WeilData.lean}{norm_gal_vacuumRoot}
+\src{IntegralVacuum.lean}{norm_gal_periodFactor_div_mul_areaScale_sq}
+\src{IntegralVacuum.lean}{exists_isJetConjugate_translates}
+\src{IntegralVacuum.lean}{exists_algEquiv_norm_eq}
+
+\section{The local jet estimate, including the passage to matrix entries}
+\label{sec:add-jets}
+\guide{jets-and-seesaw.tex}{lines 15--35}
+
+Use the valuation $v(p)=1$ on $\mathbb C_p$. Write $\pi_p=p$ for inert $p$ and $\pi_d=\sqrt{-d}$ for the ramified prime. Write $\varpi$ for the power series rescaling factor. The two have different valuations. With $q_p=p^2$ at an inert prime and $q_d=d$,
+\[
+ \rho=v(\varpi)=\frac{v(\pi_p)}{q_p-1},\qquad
+ \gamma_p=\frac1{p-1}-\rho,\qquad
+ v\left(\frac{\varpi^{p+1}}p\pi_p\right)=\frac1{p-1}.
+\]
+The last identity makes a coupling divisible by $\pi_p$ sufficiently small for its formal exponential to be coefficientwise integral. In fact $v(k!)\le k/(p-1)$ for each $k$. The bound also applies at equality in the last display. Only formal coefficients of a fixed degree enter. For the actual level-one data the factorization follows by writing its jet series as a product of one-variable theta factors times an integral series, using the resolution of the identity, and rescaling by the integral number $c(v/u)$ at $p$. The standard datum and the assumption $|c|_p\le1$ are needed here.
+\src{Divisibility.lean}{exists_hasNormalForm_jetSeries}
+\src{ThetaProducts.lean}{norm_pow_succ_div_mul_piPrimeInt}
+
+\paragraph{What a change of directions costs.}
+Let $n$ denote the row cutoff and $B$ the number of boxes in columns of height strictly less than $n$. At $\tau$ put $t_\tau=$ number of singleton columns, $r_\tau=$ number of other columns below the cutoff and $b_\tau=$ number of boxes in those other columns. Then $B=\sum_\tau(t_\tau+b_\tau)$. For each exponent $e$ put $\tau'=-p^e\tau$, and define
+\[
+ d_e(\tau)=
+  \min(t_\tau/p^e,t_{\tau'}+r_{\tau'})
+       +r_\tau/p^e+\min(b_\tau/p^e,b_{\tau'}).
+\]
+To bound a product of minors, change its $h$ column directions at $(\tau,h)$ by an integral matrix $g_{\tau,h}$. For $e\le\lfloor\log_p B\rfloor$ in the allowed set, require each transported pairing $\sum_i \beta_i^{p^e}\beta'_i$ to be divisible by $\pi_p$. A condition imposed on the partner side costs $v(\pi_p)$, whereas on the source side it costs $v(\pi_p)/p^e$. Indeed, take $p^e$th roots of the partner coefficients and require divisibility of the resulting linear form by a $p^e$th root of $\pi_p$. Raising to $p^e$ gives the desired congruence because $\pi_p\mid p$. An identically zero condition costs nothing. For any other linear congruence with modulus $\alpha$, choose a row whose value on the form has least valuation. Subtract integral multiples of this row to kill the other values and multiply the selected row by $\alpha$. This operation costs at most $v(\alpha)$ in determinant. Subsequent integral operations preserve the divisibilities already achieved.
+
+For a singleton on the source side, choose between forcing the source entries and imposing one pairing condition at each partner column. These are the two quantities in the first minimum. For the other source columns pay one pairing condition at each such column to handle a singleton partner. For two nonsingletons impose all entry congruences on the cheaper side, giving the last minimum. In imposing all these conditions, use linear forms constructed from the original directions, so the separate choices are simultaneous. A congruence on all entries survives every opposite change of directions, and for a pairing with a singleton the opposite change is just scalar multiplication. With $\kappa_{\tau,h}$ the column multiplicities and $I_p^\circ$ the allowed exponents (including zero at $d$), the resulting determinant loss satisfies
+\[
+ \sum_{\tau,h<n}\kappa_{\tau,h}\,v(\det g_{\tau,h})
+   \le v(\pi_p)\sum_{\substack{e\in I_p^\circ\\e\le\lfloor\log_p B\rfloor}}\sum_\tau d_e(\tau).
+\]
+The degree-zero jet follows immediately from the integral constant term. Take $B\ge1$ in the derivation with logarithms.
+\src{NullFrames.lean}{New.exists_newDirection_dvd}
+
+\paragraph{Chain rule and factorials.}
+After direction change and rescaling by $\varpi$, the new series is integral in degree $B$. Each relevant coupling carries $\pi_p$, and the remaining couplings have degree greater than $B$. The differential polynomial in the new variables is homogeneous of degree $B$ and integral. If $\alpha$ is a multi-index of total degree $B$ in $s$ variables, Legendre's formula gives
+\[
+ v\left(\prod_i\alpha_i!\right)
+ =\frac{B-\sum_i s_p(\alpha_i)}{p-1}
+ \ge \frac{B}{p-1}-s(1+\lfloor\log_p B\rfloor),
+\]
+where $s_p(k)$ is the base-$p$ digit sum. Here $s\le |\Phi|n^3$. The chain rule for alternating minors multiplies the original jet by
+$\varpi^B\prod_{\tau,h<n}\det(g_{\tau,h})^{\kappa_{\tau,h}}$.
+Subtracting the valuations of the two factors, one obtains a lower bound
+\[
+ \gamma_p B-v(\pi_p)\sum_{\substack{e\in I_p^\circ\\ e\le\lfloor\log_p B\rfloor}}\sum_\tau d_e(\tau)
+       -|\Phi|n^3(1+\lfloor\log_p B\rfloor).
+\]
+One may extend the deduction sum to all allowed $e$ because its terms are nonnegative and summable. For positive $e$ the available amount is $v(\pi_p)B/p^e$, since $\gamma_p=v(\pi_p)\sum_{e\in I_p}p^{-e}$. Subtracting $d_e(\tau)$ from $(t_\tau+b_\tau)/p^e$ now gives exactly the two positive parts and the negative $r_\tau/p^e$ in the guide. At $p=d$ there is also the deduction $-\tfrac12\sum_\tau d_0(\tau)$, with no positive $e=0$ allocation. For marked places one deletes their height-one columns in the predicted divisibility. The charged variant assumes, for every exempt pair that occurs, that one endpoint in the relevant common row has a positive integral $p$-charge. Its valuation replaces the missing coupling congruence. In symbols, if $B^\circ$ is the retained box count and $W$ the sum of charge exponents on the filling, then
+\[
+  v(\text{jet})+W\ \ge  \operatorname{pred}(\kappa^\circ)+\gamma_p(B-B^\circ)
+    -|\Phi| n^3(1+\log_p\max\{1,B\}).
+\]
+\src{Count.lean}{norm_jet_minorProd_le_of_isChargeExponent}
+\src{Count.lean}{mul_tsum_deductionAt}
+\src{Count.lean}{norm_jet_minorProd_le_of_charges}
+
+\paragraph{Why a scalar bound controls each Schur entry.}
+Fix a row of the Schur jet for a diagram fitting the ranks, and denote its entries by $a_i$. Expanding a product of minors in the tableau basis and applying the jet gives
+$J(y)=\sum_i a_i b_i(y)$ for every integral direction matrix $y$. The integral polynomials $b_i$ are the tableau basis elements times a common determinant power. Their reductions are linearly independent: the basis survives base change, and multiplication by a fixed nonzero polynomial is injective. If some $a_i\ne0$, choose $i_0$ maximizing $|a_i|_p$. The reductions of $a_i/a_{i_0}$ give a nonzero linear combination of the $\bar b_i$ because its $i_0$th coefficient is one. The residue field of $\mathbb C_p$ is infinite, so this polynomial takes a nonzero value somewhere. Lift that point to integral $y$. Then $|J(y)|_p=|a_{i_0}|_p$. Thus a uniform bound for the minor products gives the identical bound for every entry, including in residue characteristic dividing a possible change-of-basis determinant. The all-zero case is immediate.
+\src{Count.lean}{minorProd_eq_sum}
+\src{Count.lean}{exists_norm_le_norm_sum_mul_eval}
+\src{Count.lean}{exists_norm_schurJet_le_norm_jet_minorProd}
+
+\section{The seesaw scalar and the cost of keeping enough integral vectors}
+\label{sec:add-seesaw}
+\guide{jets-and-seesaw.tex}{lines 111--120 and 129--144}
+
+\paragraph{Weighted finite cuts.}
+Let $m=2\varrho+2$. Pair the lower chain on $\mathbb Y_m$ with a test form and move its last theta lift to the test form by transposition. At stage $j$ the unfolded integral is over a rational Bessel quotient. Its finite part is restricted to a finite cut $T_j$ of classes modulo the level. If $\nu_j(t)$ translates cover a point, each has weight $1/\nu_j(t)$, so their total weight is one. More precisely, the integral of the weighted indicator over the Bessel orbit is one on the covered support, when the reference compact subgroup has mass one. The lattice bounds on nonzero unfolded coefficients put all contributing orbits in the cover. The cut is stable under the reference subgroup. Integrability of the unfolded function against the descended test form justifies the integral decomposition. Consequently, when the inside period factors into an archimedean function $a$ and a finite function $S$, removing one integration gives
+\[
+            c(a)\sum_{t\in T_j}\frac{S(t)}{\nu_j(t)}.
+\]
+Its dependence on other finite variables is through $S$. The base cut has multiplicities one. Induction, with $a$ and $S$ variable, produces the nested weighted finite sum over the $m$ cuts and a single scalar $c_0$ attached to the initial archimedean data. At the terminal embedding of $\mathbb Y_m$ the inner integral is the pairing with the restriction of the upper chain. Linearity moves the weighted sum into its finite datum $D_\xi$. Equality against every terminal test form implies the vector identity
+\[
+              L_\xi\mathcal P\phi=c_0\,U_\xi(D_\xi)\phi
+                    \qquad(\phi\in S_{\mathrm{ram}}).
+\]
+Here $L_\xi$ is the raw lower chain and $U_\xi$ includes the terminal restriction. The ramified source condition supplies the support bounds in the induction.
+\src{IntegralAsCosetSum.lean}{lintegral_indicator_inv_coverMultiplicity}
+\src{SeesawIdentity.lean}{integrable_unfoldStage_mul}
+\src{SeesawIdentity.lean}{exists_integral_mul_lowerChainUpTo_eq_cutSum}
+\src{SeesawIdentity.lean}{exists_lowerChainUpTo_poincareAt_eq}
+
+\paragraph{Clearing the common denominator.}
+The cut multiplicities divide powers of the conductor norm $q_\xi$. Passing from the evaluated tensors in the cut to translated integral vacua requires a second calculation. Set $B_0=M^{f n_m^2}$, where $n_m=\dim\mathbb X_m$, and $d_0=B_0^{2m}$. There is one complex constant $C$ such that
+\[
+ D_\xi=\sum_x r_{\xi,x}\,C v_x,\qquad
+ d_0 r_{\xi,x}\text{ integral away from }q_\xi.
+\]
+Here $v_x$ is a translated glued vacuum, the sum is finite and its support is admissible. For empty conductor support,
+$\sum_x|\sigma r_{\xi,x}|\le B_0^m$ for every complex field automorphism $\sigma$. The tensor $D_\xi$ is invariant under simultaneous upper-level translations because the weighted finite cut is stable under those translations.
+
+If $c_0C\ne0$, set $c_{\mathrm{ss}}=c_0C/d_0$ and take the chain coefficients $d_0r_{\xi,x}$. Then $c_0 D_\xi=c_{\mathrm{ss}}\sum_x d_0r_{\xi,x}v_x$. If $c_0C=0$, take $c_{\mathrm{ss}}=1$ and all chain coefficients zero. Both sides of this last identity vanish. Each translate can be replaced by one supported at the allowed places with the same glued vacuum. The resulting tensor is invariant and the untwisted sum of coefficient norms is at most
+\[
+ d_0 B_0^m=B_0^{3m}=M^{3fm n_m^2}.
+\]
+This proves that one can choose a nonzero $c_{\mathrm{ss}}$ for all twists and all ramified source forms, and explains the uniform factor that clears the intermediate denominators. The assertion about nonzero scalar is existential. Rank information enters through Theorem B. Scaling $\mathcal P$ by $c_{\mathrm{ss}}^{-1}$ before estimating its images absorbs this scalar at all places without an estimate for its height.
+\src{Cut.lean}{isAdmissibleCombination_cutSum}
+\src{SeesawIdentity.lean}{isInvariant_seesawDatum}
+\src{SeesawIdentity.lean}{exists_isAdmissibleCombination_seesawDatum}
+\src{AdmissibleCombinations.lean}{normUnit_smul}
+\src{SeesawIdentity.lean}{seesaw_identity}
+\src{ShortAndEnough.lean}{exists_lowerChain_poincare_eq}
+
+\paragraph{The exceptional-prime index.}
+Fix $p$ and an embedding. Let $M_p$ be the integral source module, of ambient complex dimension $r_S$. For modules $M,L$ over the valuation ring define $\mathcal C(M,L;z)$ to mean that for every finite tuple in $M$ there is an integral square matrix $T$ on the tuple with $\det T\mid z$ whose rows take it into $L$. Thus valuations of determinants are bounded above by $v(z)$. This definition works for dependent tuples and for nondiscrete valuations. Composing two changes multiplies their determinant bounds. A linear map transports the property to its image by lifting the tuple and applying the same change. The corresponding pullback uses the original tuple's membership in its designated domain.
+\src{Colength.lean}{ColengthDvd}
+
+For an exceptional prime let $Y$ be the product of scaled Hecke operators over a full mark $\mathcal L$ (one side of each relevant conjugate pair). Put $J=\lceil2mfa/p\rceil$. The module used in the upper bound is
+\[
+                       Y^mM_p+p^J M_p.
+\]
+The marked valuation estimate applies on the first summand. The scalar $p^J$ pays the crude collision loss on the second. The ultrametric inequality then gives the same valuation on their sum. Merely having this divisibility leaves the size of the sum to be proved.
+
+Here is the determinant calculation underlying the size bound. In the edge model, the Hecke matrix factors as $D'{}^{t} A D$, where $D,D'$ compare the two full lattices with their edge restrictions and $A$ pairs the two normalized edge images. Let the free module in this calculation have rank $R$. The near inverse to the pairing gives a scalar multiple of the identity modulo a power of $\sqrt p$. Combining it with the dimension bound on the residue classes of admissible edge values and the local-ring generator lemma yields
+\[
+              p^{c_2}O^R\subseteq A O^R+\langle s\rangle,
+              \qquad |s|\le\theta R.
+\]
+The source gives $c_2=2N_c c_0'$, where $N_c$ is the length of the Frobenius cycle and $c_0'$ its multinomial exponent, with $c_2\le2c_{\rm div}$. The two endpoint determinants together have valuation at most $c_{\rm div}R$. For any precision $j$, the colength divisor after adding $p^jO^R$ is bounded in valuation by
+\[
+             v(\det D')+c_2R+v(\det D)+j|s|
+                     \le (3c_{\rm div}+\theta j)R .
+\]
+Indeed the first $p^{c_2}$ costs $c_2$ for each coordinate. Passing through $D$ and $D'{}^t$ multiplies the divisor by their determinants. Killing the remaining generators modulo $p^j$ costs $j$ for each generator. This last term explains why the loss involving the potentially large precision $j$ is paid only on a small fraction of directions.
+\src{ElementaryDivisorTheorem.lean}{IsEdgeCondition.pow_dvd_mul_sub_smul_one}
+\src{ElementaryDivisorTheorem.lean}{IsEdgeCondition.exists_finset_smul_top_le_range_sup_span}
+\src{ElementaryDivisorTheorem.lean}{colengthDvd_mul_mul_of_smul_top_le}
+\src{ElementaryDivisorTheorem.lean}{elementary_divisors}
+
+In the specialization at $w\in\mathcal L$ set
+$A_w=a\,\#\{\tau\in\Phi_a:\tau\text{ induces }w\}$ and $\theta=1/(m^2 f)$.
+The cycle inequalities give $3c_{\rm div}\le12 A_w/(mp)$. The edge presentation maps onto the actual source lattice, so the determinant bound descends with it. To see why the precision-$J$ bound adds under products, observe that if two endomorphisms $Y_1,Y_2$ preserve $M_p$, applying $Y_1$ to
+$Y_2 M_p+p^JM_p$ preserves the error submodule $p^J M_p$, and transitivity of $\mathcal C$ adds the two bounds. Across all $w$ and $m$ copies one obtains an exponent at most
+\[
+ r_S\left(\frac{12}{p}\sum_{w\in\mathcal L}A_w+
+               \frac{|\mathcal L|J}{mf}\right)
+ \le r_S\left(14fa/p+1/m\right)\le r_S e_p/2 .
+\]
+Here $\sum A_w\le fa$, $|\mathcal L|\le f$, $J\le2mfa/p+1$, and the last inequality uses the scale bound $14fa+p/m\le fa(\log b)^2$ at these $p$. This identifies the same module on which the gain and the index hold. It is chosen before the twist. Restrict it to integral ramified forms, push it along the normalized projected Poincar\'e map, and take one clearing matrix on each translate block. Every matrix works for all locally permitted twists because every vector of the chosen module satisfies the valuation estimate for all such twists. The block determinants multiply. This gives the index charge $|\mathcal J|r_{\rm ram}\sum_pe_p\log p$ since $r_S/2\le r_{\rm ram}$.
+\src{MarkOperator.lean}{IsMarked.isOntoUpToColength_scaledHeckeOperator}
+\src{LocalDivisibility.lean}{IsMarked.isOntoUpToColength_prod_scaledHeckeOperator_pow}
+\src{LocalDivisibility.lean}{exists_colengthDvd_gaugeLe_compositeLift}
+\src{ShortAndEnough.lean}{indexLe_projectedPoincare}
+
+\paragraph{Scope of the transfer to the J chapters.}
+The local calculation above uses an actual cyclotomic CM kernel and a full mark in its Frobenius orbits. In J8--J12 the corresponding application first needs the normalized kernel at the J field, a shared frame on the prescribed edge lattices, and source and terminal lattice inclusions for the same word. Likewise, the primary seesaw identifies a fixed Poincar\'e map with chains depending on the twist. The J14 moment inequality sums cross terms between maps associated with different words, potentially with different auxiliary primes. These are distinct quantifier requirements. Specializing the primary Dirichlet theorem to zeta supplies the stated zero-location conclusion along the primary route. The assertions about particular J lattices and their pairings retain their stated hypotheses.
+\guide{transition-local.tex}{final paragraph}
+\guide{transition-period.tex}{paragraph on the Lean analogue}
