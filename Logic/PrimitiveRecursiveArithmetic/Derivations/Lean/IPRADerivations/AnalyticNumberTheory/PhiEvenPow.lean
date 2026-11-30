@@ -41,7 +41,7 @@ theorem inst2_odd (q N : PTm n) : inst2 oddB q N = isP q * eqb (rem N q) zero * 
   simp [inst2]
 
 theorem isP_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] isP a ≐ isP b :=
-  congrMul (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (congrMonus h (.eqRefl _))))
+  congrMul (Common.congrSg (congrMonus h (.eqRefl _)))
     (congrEqb (lpf_congr h) h)
 
 /-! ## Peeling an odd prime -/
@@ -179,7 +179,7 @@ theorem r_peel : Γ ⊢[PRAAx] oddR (pw p a * m) ≐ oddR m + one := by
     ipra_lc Groth.ι (Q.mk _ m) * natEq hP
   have s₄ := (congrAp2 (sumF oddB) e (.eqRefl m)).eqTrans (sum_extend hm _)
   have hlt : Γ ⊢[PRAAx] lt p (succ (pw p a * m)) :=
-    (succ_monus_succ _ _).eqTrans (dvd_le' (prime_eq_succ_pred hp) (p_dvd_n (m := m) hp ha) hn)
+    Order.succ_le_succ (dvd_le' (prime_eq_succ_pred hp) (p_dvd_n (m := m) hp ha) hn)
   have s₅ := (sum2_lift indBody (succ (pw p a * m)) p m).eqSymm.eqTrans (sum2_delta hlt)
   exact s₁.eqTrans (s₂.eqTrans (congrAdd (s₃.eqTrans s₄) s₅))
 
@@ -216,7 +216,7 @@ theorem ne_zero_right {x y : PTm n} (h : Γ ⊢[PRAAx] neg (x * y ≐ zero)) : �
 theorem eq_one_of_lt_two {x : PTm n} (h₁ : Γ ⊢[PRAAx] lt x two) (h₂ : Γ ⊢[PRAAx] neg (x ≐ zero)) :
     Γ ⊢[PRAAx] x ≐ one := by
   refine .orE (zero_or_succ x) (.botE _ (.impE h₂.wk Prf.hyp0)) ?_
-  exact le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans h₁.wk) (one_le_of_pos Prf.hyp0)
+  exact le_antisymm (Order.le_of_lt_succ h₁.wk) (one_le_of_pos Prf.hyp0)
 
 /-- A found witness is an odd prime divisor. -/
 theorem wit_spec {N : PTm n} (hlt : Γ ⊢[PRAAx] lt (wit N) (succ N)) :
@@ -312,7 +312,7 @@ private theorem ev₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] evF := by
   · exact sum_zero _ _
   · refine (sum_succ' _ _ _).eqTrans ((congrAdd Prf.hyp0 ?_).eqTrans (add_zero _))
     rw [inst2_ev]
-    exact (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (ev_step Prf.hyp0))).eqTrans sg_zero
+    exact (Common.congrSg (ev_step Prf.hyp0)).eqTrans sg_zero
 
 /-- `thm:phi-even` (second part) at an arbitrary `n`: `2^{r(n)} ∣ φ(n)`. -/
 theorem phi_even_pow_at (N : PTm n) : Γ ⊢[PRAAx] dvd (pw two (oddR N)) (phi N) := by

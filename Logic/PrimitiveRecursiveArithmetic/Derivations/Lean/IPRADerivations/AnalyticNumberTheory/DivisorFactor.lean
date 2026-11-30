@@ -59,10 +59,10 @@ theorem aIn_at (a b d m N y : PTm n) :
   rw [e, ← cC_eval]
   have e1 : Γ ⊢[PRAAx] fstT (pairT a (Xp m N y)) ≐ a := fst_pair _ _
   have e2 : Γ ⊢[PRAAx] fstT (fstT (sndT (pairT a (Xp m N y)))) ≐ m :=
-    (congrFst ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))).eqTrans (fst_pair _ _)
+    Prf.fstE ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
   have e3 : Γ ⊢[PRAAx] sndT (fstT (sndT (pairT a (Xp m N y)))) ≐ N :=
-    (congrSnd ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))).eqTrans (snd_pair _ _)
-  have e4 : Γ ⊢[PRAAx] sndT (sndT (pairT a (Xp m N y))) ≐ y := (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+    Prf.sndE (Prf.fstE (snd_pair _ _))
+  have e4 : Γ ⊢[PRAAx] sndT (sndT (pairT a (Xp m N y))) ≐ y := Prf.sndE (snd_pair _ _)
   exact Prf.eqCongr (cC g) fun k => by
     fin_cases k
     · exact e1
@@ -96,8 +96,8 @@ theorem lB_at (d m N y : PTm n) :
       inst2 g d (sndT (Xp m N y)) := by
     simp only [inst2, lB, PTm.subst_mul, subst_reindex2]; simp
   rw [e]
-  have e1 : Γ ⊢[PRAAx] fstT (fstT (Xp m N y)) ≐ m := (congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)
-  have e2 : Γ ⊢[PRAAx] sndT (fstT (Xp m N y)) ≐ N := (congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)
+  have e1 : Γ ⊢[PRAAx] fstT (fstT (Xp m N y)) ≐ m := Prf.fstE (fst_pair _ _)
+  have e2 : Γ ⊢[PRAAx] sndT (fstT (Xp m N y)) ≐ N := Prf.sndE (fst_pair _ _)
   exact congrMul (congrEqb' (congrAp2 remF (congrMul e1 e2) (.eqRefl _)) (.eqRefl _))
     (congrInst2 g (.eqRefl _) (snd_pair _ _))
 
@@ -108,9 +108,9 @@ theorem riB_at (b a m N y : PTm n) :
     simp only [inst2, riB, PTm.subst_mul, subst_reindex2]; simp
   rw [e]
   have e3 : Γ ⊢[PRAAx] sndT (fstT (sndT (pairT a (Xp m N y)))) ≐ N :=
-    (congrSnd ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))).eqTrans (snd_pair _ _)
+    Prf.sndE (Prf.fstE (snd_pair _ _))
   exact congrMul (congrEqb' (congrAp2 remF e3 (.eqRefl _)) (.eqRefl _))
-    (congrInst2 g (congrMul (fst_pair _ _) (.eqRefl _)) ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)))
+    (congrInst2 g (congrMul (fst_pair _ _) (.eqRefl _)) (Prf.sndE (snd_pair _ _)))
 
 theorem rB_at (a m N y : PTm n) :
     Γ ⊢[PRAAx] inst2 (rB g) a (Xp m N y) ≐
@@ -118,8 +118,8 @@ theorem rB_at (a m N y : PTm n) :
   have e : inst2 (rB g) a (Xp m N y) = eqb (rem (fstT (fstT (Xp m N y))) a) zero *
       ap2 (sumF (riB g)) (succ (sndT (fstT (Xp m N y)))) (pairT a (Xp m N y)) := by simp [inst2, rB]
   rw [e]
-  have e1 : Γ ⊢[PRAAx] fstT (fstT (Xp m N y)) ≐ m := (congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)
-  have e2 : Γ ⊢[PRAAx] sndT (fstT (Xp m N y)) ≐ N := (congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)
+  have e1 : Γ ⊢[PRAAx] fstT (fstT (Xp m N y)) ≐ m := Prf.fstE (fst_pair _ _)
+  have e2 : Γ ⊢[PRAAx] sndT (fstT (Xp m N y)) ≐ N := Prf.sndE (fst_pair _ _)
   exact congrMul (congrEqb' (congrAp2 remF e1 (.eqRefl _)) (.eqRefl _)) (congrAp2 _ (congrSucc e2) (.eqRefl _))
 
 /-! ## Step A: the delta sum, for fixed `a, b` -/
@@ -153,8 +153,8 @@ theorem step_a {a b m N y : PTm n} (ha : Γ ⊢[PRAAx] lt a (succ m)) (hb : Γ �
             (pairT (Syn.shift (a * b)) (Syn.shift y)))))) ≐
         Syn.shift (eqb (rem m a) zero * eqb (rem N b) zero) * (eqb (Syn.shift (a * b)) (var 0) *
           inst2 g (var 0) (Syn.shift y)) :=
-      congrMul f1 (congrMul (congrEqb' ((congrFst f2).eqTrans (fst_pair _ _)) (.eqRefl _))
-        (congrInst2 g (.eqRefl _) ((congrSnd f2).eqTrans (snd_pair _ _))))
+      congrMul f1 (congrMul (congrEqb' (Prf.fstE f2) (.eqRefl _))
+        (congrInst2 g (.eqRefl _) (Prf.sndE f2)))
     refine l.eqTrans (Prf.eqTrans ?_ ((congrInst3 (aIn g) (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans
       (aIn_at g (Γ := Λ) _ _ _ _ _ _)).eqSymm)
     have s1 : Syn.shift (eqb (rem m a) zero * eqb (rem N b) zero) =
@@ -231,7 +231,7 @@ theorem step_b {a m N y : PTm n} (ha : Γ ⊢[PRAAx] lt a (succ m)) :
     refine (fst_pair _ _).eqTrans ?_
     have e : Syn.shift (succ N) = succ (Syn.shift N) := by simp [Syn.shift]
     rw [e]
-    exact congrSucc ((congrSnd ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))).eqTrans (snd_pair _ _)).eqSymm
+    exact congrSucc (Prf.sndE (Prf.fstE (snd_pair _ _))).eqSymm
   refine congrAp2 _ b1 (congrPairT (.eqRefl _) ((snd_pair _ _).eqTrans ?_))
   exact (congrPairT (fst_pair _ _) (snd_pair _ _)).eqSymm
 
@@ -260,8 +260,7 @@ theorem col_collapse {d m N y A0 B0 L : PTm n} (hA : Γ ⊢[PRAAx] lt A0 (succ m
           (pairT (var 0) (sndT (pairT (Syn.shift d) (Xp (Syn.shift m) (Syn.shift N) (Syn.shift y)))))) ≐
         ap2 (sumF (dB (var 1))) (succ (Syn.shift N))
           (pairT (Syn.shift B0) (eqb (Syn.shift A0) (var 0) * Syn.shift L)) := by
-      refine (congrAp2 _ (congrSucc ((congrSnd ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))).eqTrans
-        (snd_pair _ _))) (congrPairT (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _)))).eqTrans ?_
+      refine (congrAp2 _ (congrSucc (Prf.sndE (Prf.fstE (snd_pair _ _)))) (congrPairT (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _)))).eqTrans ?_
       refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
       simp only [inst2_colB, inst2_dB, inst2_v1, shift_pairT, Syn.shift_var, Fin.succ_zero_eq_one]
       let Λ' : List (Fm PTm (n + 2)) := lt (var 0) (Syn.shift (succ (Syn.shift N))) :: Λ.map Fm.shift

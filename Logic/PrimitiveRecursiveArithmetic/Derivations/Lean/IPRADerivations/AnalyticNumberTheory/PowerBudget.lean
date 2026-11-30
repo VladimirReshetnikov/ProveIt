@@ -72,8 +72,8 @@ theorem block_tail {z X : PTm n} (hv : Γ ⊢[PRAAx] Budget v z X) (M : PTm n) :
   have e2 : Θ ⊢[PRAAx] inst2 v (fstT (sndT (pairT (Syn.shift M) (pairT (Syn.shift M) (Syn.shift z)))) + var 0)
       (sndT (sndT (pairT (Syn.shift M) (pairT (Syn.shift M) (Syn.shift z))))) ≐
       inst2 v (Syn.shift M + var 0) (Syn.shift z) :=
-    congrInst2 v (congrAdd ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)) (.eqRefl _))
-      ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))
+    congrInst2 v (congrAdd (Prf.fstE (snd_pair _ _)) (.eqRefl _))
+      (Prf.sndE (snd_pair _ _))
   have hb := budget_at (Γ := Θ) v (hv'.wk : Θ ⊢[PRAAx] _) (Syn.shift M + var 0)
   have hw : Θ ⊢[PRAAx] le (Syn.shift M * inst2 v (Syn.shift M + var 0) (Syn.shift z))
       (succ (Syn.shift M + var 0) * inst2 v (Syn.shift M + var 0) (Syn.shift z)) :=

@@ -69,7 +69,7 @@ theorem sg_compl (x : PTm n) : Γ ⊢[PRAAx] sg x + monus one x ≐ one := by
     exact (congrAdd ((congrSg h0).eqTrans sg_zero) ((congrMonus (.eqRefl _) h0).eqTrans (monus_zero _))).eqTrans v01
   · have h1 : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] x ≐ succ (pred x) := Prf.hyp0
     exact (congrAdd (sg_pos h1) ((congrMonus (.eqRefl _) h1).eqTrans
-      ((succ_monus_succ _ _).eqTrans (zero_monus _)))).eqTrans v10
+      (Order.succ_le_succ (zero_monus _)))).eqTrans v10
 
 /-- `e_i + [2 (i + 1) ≤ h] = 1` for `i < h`. -/
 theorem pt {p i : PTm n} (ep : Γ ⊢[PRAAx] p ≐ two * half p + one) (hi : Γ ⊢[PRAAx] lt i (half p)) :
@@ -141,7 +141,7 @@ theorem par_two {h N : PTm n} (hN : Γ ⊢[PRAAx] N + quo h two ≐ h) :
     have hs : C ⊢[PRAAx] rem h two ≐ succ (pred (rem h two)) := Prf.hyp0
     have r1 : C ⊢[PRAAx] rem h two ≐ one := by
       have l : C ⊢[PRAAx] le (pred (rem h two)) zero :=
-        (succ_monus_succ _ _).eqSymm.eqTrans ((congrMonus hs.eqSymm (.eqRefl _)).eqTrans
+        Order.le_of_lt_succ ((congrMonus hs.eqSymm (.eqRefl _)).eqTrans
           ((succ_monus_succ _ _).eqSymm.eqTrans rl.wk))
       exact hs.eqTrans (congrSucc (le_antisymm l (zero_le _)))
     have eh : C ⊢[PRAAx] h ≐ two * quo h two + one := d.wk.eqTrans (congrAdd (.eqRefl _) r1)

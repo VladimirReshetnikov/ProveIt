@@ -69,7 +69,7 @@ theorem weight_absorb (f g : PTm 2) (d M y : PTm n) :
   refine .orE (eqb_cases (rem M d) zero) ?_ ?_
   · have hz : ((eqb (rem M d) zero ≐ zero) :: Γ) ⊢[PRAAx] eqb (rem M d) zero ≐ zero := Prf.hyp0
     have w := (cv_at (Γ := (eqb (rem M d) zero ≐ zero) :: Γ) f g d M y).eqTrans
-      (mul_eq_zero_of_left ((congrMul (.eqRefl (sg d)) hz).eqTrans (mul_zero _)))
+      (mul_eq_zero_of_left (mul_eq_zero_of_right hz))
     exact (mul_eq_zero_of_left hz).eqTrans w.eqSymm
   · exact (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _)
 

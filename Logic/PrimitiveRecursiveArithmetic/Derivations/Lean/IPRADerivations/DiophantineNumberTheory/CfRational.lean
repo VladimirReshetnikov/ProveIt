@@ -263,7 +263,7 @@ theorem cf_rational {a b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
       ((a ≐ Pc (M a b) a b * EA (M a b) a b) ⋏ (b ≐ Qc (M a b) a b * EA (M a b) a b)) := by
   have F := M_found (Γ := Γ) a b
   have I := Prf.impE (invariant (Γ := Γ) a b (M a b)) (Z_M a b)
-  have hlt : Γ ⊢[PRAAx] le (M a b) (succ b) := (succ_monus_succ _ _).eqSymm.eqTrans (Prf.andE₁ F)
+  have hlt : Γ ⊢[PRAAx] le (M a b) (succ b) := Order.le_of_lt_succ (Prf.andE₁ F)
   exact .andI (.andI hlt (M_pos hb))
     (.andI (val_alg (Prf.andE₁ I) (Prf.andE₂ F)) (val_alg (Prf.andE₁ (Prf.andE₂ I)) (Prf.andE₂ F)))
 

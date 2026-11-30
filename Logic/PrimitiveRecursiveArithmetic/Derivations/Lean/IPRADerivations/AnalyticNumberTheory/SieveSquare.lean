@@ -112,8 +112,8 @@ theorem SqR_at (d X Z p : PTm n) :
   rw [inst2_SqR]
   have f1 := fst_pair (Γ := Γ) X (pairT Z p)
   have s1 := snd_pair (Γ := Γ) X (pairT Z p)
-  have sZ : Γ ⊢[PRAAx] fstT (sndT (pairT X (pairT Z p))) ≐ Z := (congrFst s1).eqTrans (fst_pair Z p)
-  have sp : Γ ⊢[PRAAx] sndT (sndT (pairT X (pairT Z p))) ≐ p := (congrSnd s1).eqTrans (snd_pair Z p)
+  have sZ : Γ ⊢[PRAAx] fstT (sndT (pairT X (pairT Z p))) ≐ Z := Prf.fstE s1
+  have sp : Γ ⊢[PRAAx] sndT (sndT (pairT X (pairT Z p))) ≐ p := Prf.sndE s1
   exact congrMul (congrInst2 u (.eqRefl _) sp) (congrAp2 _ sZ (congrPairT f1 (congrPairT (.eqRefl _) sp)))
 
 /-- The column `d` of the first exchange is the outer body `SqR`. -/

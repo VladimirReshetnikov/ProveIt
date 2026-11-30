@@ -165,7 +165,7 @@ theorem jsum (j v : PTm n) : Γ ⊢[PRAAx] ap2 (sumF jB) v j ≐ sg j * eqb (mon
     · let D : List (Fm PTm n) := le v (pred j) :: C
       have hv : D ⊢[PRAAx] le v (pred j) := Prf.hyp0
       have e0 : D ⊢[PRAAx] eqb (monus j v) zero ≐ zero :=
-        eqb_zero_lt (le_congr (.eqRefl _) hj.wk.eqSymm ((succ_monus_succ _ _).eqTrans hv))
+        eqb_zero_lt (le_congr (.eqRefl _) hj.wk.eqSymm (Order.succ_le_succ hv))
       have hv' : (D.map Fm.shift) ⊢[PRAAx] le (Syn.shift v) (Syn.shift (pred j)) := by
         simpa [Fm.shift, Syn.shift] using hv.shift
       have z : D ⊢[PRAAx] ap2 (sumF (dB (one : PTm 2))) v (pairT (pred j) zero) ≐ zero := by
@@ -249,7 +249,7 @@ theorem row_kB (d p m v : PTm n) :
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
   rw [inst2_rowB, inst3_a3]
   simp only [shift_pairT]
-  exact (congrEqb' (fst_pair _ _) (congrPw ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)) (.eqRefl _))).eqTrans
+  exact (congrEqb' (fst_pair _ _) (congrPw (Prf.fstE (snd_pair _ _)) (.eqRefl _))).eqTrans
     (kB_at _ _ _).eqSymm
 
 /-- `∑_{k<v} [0 = p^{k+1}] = 0`. -/
@@ -280,7 +280,7 @@ theorem col_one {p m k : PTm n} (hp : Γ ⊢[PRAAx] Primes.prime p) (hm : Γ ⊢
   have hp2 := prime_two hp
   have dd := (dvd_iff_le_val (j := succ k) hp2 hm).2 hk
   have le' := dvd_le' (pw_pos' (p_pos hp2) _) dd hm
-  have hlt : Γ ⊢[PRAAx] lt (pw p (succ k)) (succ m) := (succ_monus_succ _ _).eqTrans le'
+  have hlt : Γ ⊢[PRAAx] lt (pw p (succ k)) (succ m) := Order.succ_le_succ le'
   refine (sum_congr_bounded (colB a3) (dB (one : PTm 2)) _ (pairT (pw p (succ k)) zero) _ (.allI (.impI ?_))).eqTrans
     ((sum_delta (one : PTm 2) hlt).eqTrans (by rw [one_inst]; exact .eqRefl _))
   rw [inst2_colB, inst3_a3, inst2_dB, one_inst]
@@ -288,7 +288,7 @@ theorem col_one {p m k : PTm n} (hp : Γ ⊢[PRAAx] Primes.prime p) (hm : Γ ⊢
   have e : Syn.shift (pw p (succ k)) = pw (Syn.shift p) (succ (Syn.shift k)) := by simp [Syn.shift]
   have hz : Syn.shift (zero : PTm n) = zero := by simp [Syn.shift]
   rw [e, hz]
-  refine (congrEqb' (.eqRefl _) (congrPw ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
+  refine (congrEqb' (.eqRefl _) (congrPw (Prf.fstE (snd_pair _ _))
     (congrSucc (fst_pair _ _)))).eqTrans ?_
   exact (eqb_comm' _ _).eqTrans ((congrEqb' (fst_pair _ _).eqSymm (.eqRefl _)).eqTrans
     (by ipra_ring))

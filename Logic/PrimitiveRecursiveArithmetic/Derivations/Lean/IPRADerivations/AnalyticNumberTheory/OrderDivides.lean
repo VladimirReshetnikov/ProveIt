@@ -46,7 +46,7 @@ theorem order_dvd_of_pow {t : PTm n} (ht : Γ ⊢[PRAAx] rem (pw a t) N ≐ rem 
   refine .orE (zero_or_succ (rem t (ord a N))) Prf.hyp0 ?_
   refine .botE _ (.impE (order_minimal (a := a) hN.wk (i := pred (rem t (ord a N))) ?_) ?_)
   · have l := Prf.andE₂ d
-    exact (succ_monus_succ _ _).eqSymm.eqTrans (le_congr (congrSucc Prf.hyp0) (.eqRefl _) l.wk)
+    exact Order.le_of_lt_succ (lt_congr Prf.hyp0 (.eqRefl _) l.wk)
   · exact (congrAp2 remF (congrPw (.eqRefl _) Prf.hyp0.eqSymm) (.eqRefl _)).eqTrans hs.wk
 
 /-- `ord(a, N) ∣ t` gives `a^t ≡ 1 (mod N)`. -/

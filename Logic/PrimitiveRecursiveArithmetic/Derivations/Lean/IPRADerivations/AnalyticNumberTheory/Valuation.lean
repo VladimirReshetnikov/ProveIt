@@ -91,7 +91,7 @@ theorem val_found : Γ ⊢[PRAAx] inst2 vB (val p m) (pairT p m) ≐ zero := by
     have l := dvd_le' (pw_pos' hp1.wk (succ m)) Prf.hyp0 hm.wk
     exact not_succ_le_self m _ (le_trans (le_succ_self _) (le_trans (lt_pw hp.wk (succ m)) l))
   exact Prf.andE₁ (Prf.andE₂ (Search.search_found (f := vB) (N := succ m) hf
-    ((succ_monus_succ _ _).eqTrans (le_refl m))))
+    (Order.succ_le_succ (le_refl m))))
 
 /-- `p^{v+1} ∤ m`. -/
 theorem val_not_dvd : Γ ⊢[PRAAx] neg (dvd (pw p (succ (val p m))) m) :=
@@ -198,13 +198,13 @@ theorem sg_monus_one_succ (y : PTm n) : Γ ⊢[PRAAx] sg (monus (succ (succ y)) 
 theorem isP_of_prime {q : PTm n} (hp : Γ ⊢[PRAAx] prime q) : Γ ⊢[PRAAx] isP q ≐ one := by
   have hq2 := prime_eq_succ_succ hp
   have s : Γ ⊢[PRAAx] sg (monus q one) ≐ one :=
-    (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (congrMonus hq2 (.eqRefl _)))).eqTrans (sg_monus_one_succ _)
+    (Common.congrSg (congrMonus hq2 (.eqRefl _))).eqTrans (sg_monus_one_succ _)
   exact (congrMul s (eqb_of_eq (lpf_of_prime hp))).eqTrans (one_mul _)
 
 private theorem isP_zero_part {Δ : List (Fm PTm n)} {q : PTm n} (h₁ : Δ ⊢[PRAAx] isP q ≐ one)
     (h₂ : Δ ⊢[PRAAx] monus q one ≐ zero) : Δ ⊢[PRAAx] prime q := by
   refine succ_ne_zero' _ (a := zero) (h₁.eqSymm.eqTrans ?_)
-  refine (congrMul ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) h₂)).eqTrans sg_zero) (.eqRefl _)).eqTrans ?_
+  refine (congrMul ((Common.congrSg h₂).eqTrans sg_zero) (.eqRefl _)).eqTrans ?_
   exact zero_mul _
 
 theorem prime_of_isP {q : PTm n} (h : Γ ⊢[PRAAx] isP q ≐ one) : Γ ⊢[PRAAx] prime q := by
@@ -213,10 +213,10 @@ theorem prime_of_isP {q : PTm n} (h : Γ ⊢[PRAAx] isP q ≐ one) : Γ ⊢[PRAA
   · refine .orE (zero_or_succ (pred q)) ?_ ?_
     · have e : ((pred q ≐ zero) :: (q ≐ succ (pred q)) :: Γ) ⊢[PRAAx] q ≐ one :=
         Prf.hyp1.eqTrans (congrSucc Prf.hyp0)
-      exact isP_zero_part h.wk.wk ((congrMonus e (.eqRefl _)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _)))
+      exact isP_zero_part h.wk.wk ((congrMonus e (.eqRefl _)).eqTrans (Order.succ_le_succ (monus_zero _)))
     · have e : ((pred q ≐ succ (pred (pred q))) :: (q ≐ succ (pred q)) :: Γ) ⊢[PRAAx]
           q ≐ succ (succ (pred (pred q))) := Prf.hyp1.eqTrans (congrSucc Prf.hyp0)
-      have s := (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (congrMonus e (.eqRefl one)))).eqTrans
+      have s := (Common.congrSg (congrMonus e (.eqRefl one))).eqTrans
         (sg_monus_one_succ (Γ := (pred q ≐ succ (pred (pred q))) :: (q ≐ succ (pred q)) :: Γ) (pred (pred q)))
       have hb : ((pred q ≐ succ (pred (pred q))) :: (q ≐ succ (pred q)) :: Γ) ⊢[PRAAx] eqb (lpf q) q ≐ one :=
         (one_mul _).eqSymm.eqTrans ((congrMul s.eqSymm (.eqRefl _)).eqTrans h.wk.wk)
@@ -225,10 +225,10 @@ theorem prime_of_isP {q : PTm n} (h : Γ ⊢[PRAAx] isP q ≐ one) : Γ ⊢[PRAA
 
 theorem isP_01 (q : PTm n) : Γ ⊢[PRAAx] (isP q ≐ zero) ⋎ (isP q ≐ one) := by
   refine .orE (zero_or_succ (monus q one)) ?_ ?_
-  · refine .orI₁ ((congrMul ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans sg_zero)
+  · refine .orI₁ ((congrMul ((Common.congrSg Prf.hyp0).eqTrans sg_zero)
       (.eqRefl _)).eqTrans (zero_mul _))
   · have s : ((monus q one ≐ succ (pred (monus q one))) :: Γ) ⊢[PRAAx] sg (monus q one) ≐ one :=
-      (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans (sg_succ _)
+      (Common.congrSg Prf.hyp0).eqTrans (sg_succ _)
     refine .orE (eq_or_ne (lpf q) q) ?_ ?_
     · exact .orI₂ ((congrMul s.wk (eqb_of_eq Prf.hyp0)).eqTrans (one_mul _))
     · exact .orI₁ ((congrMul s.wk (eqb_of_ne Prf.hyp0)).eqTrans (mul_zero _))

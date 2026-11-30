@@ -151,7 +151,7 @@ theorem point_value (N L U i k : PTm n) (hk : Γ ⊢[PRAAx] lt k N) :
   have e := point_lookup N L U i k hk
   apply ZT.derive
   simp only [decode, ZT.toZ]
-  rw [natEq ((congrFst e).eqTrans (fst_pair _ _)),natEq ((congrSnd e).eqTrans (snd_pair _ _))]
+  rw [natEq (Prf.fstE e),natEq (Prf.sndE e)]
 
 /-- Literal signed half-open coordinate inequalities. -/
 def insideAt (L U a k : PTm n) : Fm PTm n :=
@@ -172,8 +172,8 @@ def inside (N L U a : PTm n) : Fm PTm n :=
 theorem point_inside_at (N L U i k : PTm n) (h : Γ ⊢[PRAAx] sides N L U)
     (hk : Γ ⊢[PRAAx] lt k N) : Γ ⊢[PRAAx] insideAt L U (point N L U i) k := by
   have e := point_lookup N L U i k hk
-  have p := (congrFst e).eqTrans (fst_pair _ _)
-  have q := (congrSnd e).eqTrans (snd_pair _ _)
+  have p := Prf.fstE e
+  have q := Prf.sndE e
   have hs := side_at N L U k h hk
   have digitbound := MinkowskiMixedRadix.digit_bound N (widths N L U) i k (widths_positive N L U h) hk
   have small : Γ ⊢[PRAAx] lt (MinkowskiMixedRadix.digit (widths N L U) i k) (width L U k) :=
@@ -310,7 +310,7 @@ theorem points_prefixDistinct (N m L U : PTm n) (h : Γ ⊢[PRAAx] sides N L U)
       MinkowskiMesh.subst_horizon, subst_count, Syn.shift] using hsize.shift.shift
   have jbound : Δ ⊢[PRAAx] lt (var 1)
       (count (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift U))) :=
-    le_trans ((succ_monus_succ _ _).eqTrans Prf.hyp1) enough.wk.wk
+    le_trans (Order.succ_le_succ Prf.hyp1) enough.wk.wk
   have ibound := lt_of_lt_of_le (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (var 1)) (le_of_lt jbound)
   have out := points_distinct _ _ _ _ _ guards.wk.wk ibound jbound Prf.hyp0
   simpa only [List.map_cons, Fm.shift, subst_le, MinkowskiMesh.subst_horizon, Syn.shift,

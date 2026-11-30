@@ -57,9 +57,9 @@ theorem mk6_parts (m d p p' q q' : PTm n) :
   have s2 := (congrSnd s1).eqTrans (snd_pair (Γ := Γ) d (pairT p (pairT p' (pairT q q'))))
   have s3 := (congrSnd s2).eqTrans (snd_pair (Γ := Γ) p (pairT p' (pairT q q')))
   have s4 := (congrSnd s3).eqTrans (snd_pair (Γ := Γ) p' (pairT q q'))
-  exact .andI (fst_pair _ _) (.andI ((congrFst s1).eqTrans (fst_pair _ _)) (.andI ((congrFst s2).eqTrans (fst_pair _ _))
-    (.andI ((congrFst s3).eqTrans (fst_pair _ _)) (.andI ((congrFst s4).eqTrans (fst_pair _ _))
-      ((congrSnd s4).eqTrans (snd_pair _ _))))))
+  exact .andI (fst_pair _ _) (.andI (Prf.fstE s1) (.andI (Prf.fstE s2)
+    (.andI (Prf.fstE s3) (.andI (Prf.fstE s4)
+      (Prf.sndE s4)))))
 
 theorem St_zero (D a : PTm n) : Γ ⊢[PRAAx] St zero D a ≐ mk6 zero one one zero zero one := by
   refine (rec2_zero _ _ _).eqTrans ?_

@@ -112,7 +112,7 @@ theorem half_succ {j : PTm n} :
   have rl := Prf.andE₂ d
   refine .orE (lt_or_le (rem j two) one) ?_ ?_
   · let C : List (Fm PTm n) := lt (rem j two) one :: Γ
-    have r0 : C ⊢[PRAAx] rem j two ≐ zero := (monus_zero _).eqSymm.eqTrans ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0)
+    have r0 : C ⊢[PRAAx] rem j two ≐ zero := (monus_zero _).eqSymm.eqTrans (Order.le_of_lt_succ Prf.hyp0)
     have f := natEq (Γ := C) e.wk
     have hz : C ⊢[PRAAx] succ j ≐ two * quo j two + one := by ipra_lc f + natEq (Γ := C) r0
     refine .orI₁ (.andI r0 (.andI ?_ ?_))
@@ -267,8 +267,7 @@ theorem inv_step {r c y N : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hN : Γ ⊢[PR
     have r0 : C ⊢[PRAAx] pred (rho r N) ≐ zero := (congrPred r1).eqTrans (pred_succ _)
     have eE : C ⊢[PRAAx] le (Eab aP aN r y (succ N)) (Eab aP aN r y N) := by
       refine le_congr (.eqRefl _) ?_ es.wk
-      refine (congrAdd ((congrMul r1 (.eqRefl _)).eqTrans (one_mul _)) ((congrMul r0 (.eqRefl _)).eqTrans
-        (zero_mul _))).eqTrans (add_zero _)
+      refine (congrAdd ((congrMul r1 (.eqRefl _)).eqTrans (one_mul _)) (mul_eq_zero_of_left r0)).eqTrans (add_zero _)
     have eU : C ⊢[PRAAx] uu r N ≐ uu r (succ N) := (congrPw (.eqRefl _) (congrMul (.eqRefl _)
       (congrAp2 quoF (.eqRefl _) (.eqRefl _)))).eqTrans (congrPw (.eqRefl _) (congrMul (.eqRefl _) hJ.eqSymm))
     have eH : C ⊢[PRAAx] Hh r N ≐ Hh r (succ N) := congrPw (.eqRefl _) (congrAp2 quoF hJ.eqSymm (.eqRefl _))

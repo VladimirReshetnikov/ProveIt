@@ -167,7 +167,7 @@ theorem merge_step {i j N : PTm k} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
       (lab f g i N (rem (inst1 f j) N) ≐ lab f g i N (rem (inst1 g j) N))) :
     Γ ⊢[PRAAx] lab f g (succ i) N (rem (inst1 f j) N) ≐
       lab f g (succ i) N (rem (inst1 g j) N) := by
-  have hle : Γ ⊢[PRAAx] le j i := (succ_monus_succ j i).eqSymm.eqTrans hj
+  have hle : Γ ⊢[PRAAx] le j i := Order.le_of_lt_succ hj
   have sF := lab_succ f g (i := i) hN (rem_lt'' hN (inst1 f j))
   have sG := lab_succ f g (i := i) hN (rem_lt'' hN (inst1 g j))
   refine .orE (lt_or_eq_of_le hle) ?_ ?_

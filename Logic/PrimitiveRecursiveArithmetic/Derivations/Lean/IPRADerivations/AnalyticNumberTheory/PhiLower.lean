@@ -149,7 +149,7 @@ theorem ob_step {N x : PTm n} (hV : Γ ⊢[PRAAx] ap2 (sumF obB) N x ≐ zero) :
     · have e : ((pred N ≐ succ (pred (pred N))) :: (N ≐ succ (pred N)) :: (rem N two ≐ succ (pred (rem N two))) :: Γ)
           ⊢[PRAAx] N ≐ succ (succ (pred (pred N))) := Prf.hyp1.eqTrans (congrSucc Prf.hyp0)
       exact ob_found Prf.hyp1 (lpf_prime _) (dvd_congr e.eqSymm (Prf.andE₁ (lpf_dvd _))) hodd.wk.wk hV.wk.wk.wk
-  exact (congrMul (.eqRefl _) ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hle)).eqTrans sg_zero)).eqTrans
+  exact (congrMul (.eqRefl _) ((Common.congrSg hle).eqTrans sg_zero)).eqTrans
     (mul_zero _)
 
 private abbrev obF : Fm PTm 2 := ap2 (sumF obB) (var 0) (var 1) ≐ zero

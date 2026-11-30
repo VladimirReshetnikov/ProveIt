@@ -214,7 +214,7 @@ theorem form_pt {r X P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P))
   · have hr1 : ((r ≐ succ (pred r)) :: Γ) ⊢[PRAAx] r ≐ succ (pred r) := Prf.hyp0
     have hr' := hr.wk (ψ := r ≐ succ (pred r))
     have hrz : ((r ≐ succ (pred r)) :: Γ) ⊢[PRAAx] le r (sndT (sndT P)) :=
-      (succ_monus_succ _ _).eqSymm.eqTrans hr'
+      Order.le_of_lt_succ hr'
     exact form_alg (dual_inversion YP hr1 hr') (dual_inversion YN hr1 hr') (Y_disj r P) (phi_YP hrz) (phi_YN hrz)
 
 /-! ## The value of the quadratic form -/

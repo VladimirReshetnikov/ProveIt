@@ -34,7 +34,7 @@ alias hyp_shift_succ := BlockFloor.hyp_succ
 /-- `T_F(D) = Σ_{n≤D} F⌊x/n⌋` for `D ≤ x`. -/
 theorem t_f_prefix {x D K F : PTm n} (hD : Γ ⊢[PRAAx] le D x) :
     Γ ⊢[PRAAx] T fB x D (pairT K F) ≐ ap2 (sumF (gB fB)) (succ D) (pairT x (pairT D (pairT K F))) := by
-  have hS : Γ ⊢[PRAAx] le (succ D) (succ x) := (succ_monus_succ _ _).eqTrans hD
+  have hS : Γ ⊢[PRAAx] le (succ D) (succ x) := Order.succ_le_succ hD
   refine (sum_trunc (RB iB fB) hS (.allI (.impI (.impI ?_)))).eqTrans ?_
   · simp only [shift_pairT]
     have hv : (le (Syn.shift (succ D)) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
@@ -50,7 +50,7 @@ theorem t_f_prefix {x D K F : PTm n} (hD : Γ ⊢[PRAAx] le D x) :
   · refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
     simp only [shift_pairT]
     have hv : (lt (var 0) (Syn.shift (succ D)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift D) :=
-      (succ_monus_succ _ _).eqSymm.eqTrans hyp_shift_succ
+      Order.le_of_lt_succ hyp_shift_succ
     refine (RB_at _ _ _ _ _).eqTrans (.eqTrans ?_ (gB_at _ _ _ _).eqSymm)
     ipra_lc (𝔞 (sg (var 0)) * 𝔞 (ap2 (sumF (LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory.bS fB)) (quo (Syn.shift x) (var 0)) (pairT (Syn.shift D) (pairT (Syn.shift K) (Syn.shift F))))) * natEq ((ia_at (Γ := (lt (var 0) (Syn.shift (succ D)) :: Γ.map Fm.shift)) (var 0) (Syn.shift D) (pairT (Syn.shift K) (Syn.shift F))).eqTrans (ind1 hv)) +
       𝔞 (sg (var 0)) * natEq (bs_f (Γ := (lt (var 0) (Syn.shift (succ D)) :: Γ.map Fm.shift)) (quo (Syn.shift x) (var 0)) (Syn.shift D) (Syn.shift K) (Syn.shift F)) -

@@ -139,8 +139,7 @@ theorem tB_ne_of {x r p : PTm k} (hk : Γ ⊢[PRAAx] neg (inst2 K x p ≐ zero))
 theorem kept_of_tB {x r p : PTm k} (h : Γ ⊢[PRAAx] neg (inst2 (tB K) x (pairT r p) ≐ zero)) :
     Γ ⊢[PRAAx] neg (inst2 K x p ≐ zero) := by
   refine .impI (.impE h.wk ?_)
-  exact (tB_at K x r p).eqTrans ((congrMul (sg_of_zero Prf.hyp0) (.eqRefl _)).eqTrans
-    (zero_mul _))
+  exact (tB_at K x r p).eqTrans (mul_eq_zero_of_left (sg_of_zero Prf.hyp0))
 
 /-- An element passing the test has rank `r`. -/
 theorem rank_of_tB {x r p : PTm k} (h : Γ ⊢[PRAAx] neg (inst2 (tB K) x (pairT r p) ≐ zero)) :
@@ -169,7 +168,7 @@ theorem ex_step {P r p : PTm k}
         hs.wk.eqTrans ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans (succ_eq_add_one _).eqSymm)
       have hle : ((sg (inst2 K P p) ≐ one) :: le (rank K P p) r :: Γ) ⊢[PRAAx]
           le r (rank K P p) :=
-        (succ_monus_succ r (rank K P p)).eqSymm.eqTrans (lt_congr (.eqRefl _) e h.wk.wk)
+        Order.le_of_lt_succ (lt_congr (.eqRefl _) e h.wk.wk)
       have hr := le_antisymm Prf.hyp1 hle
       have hk : ((sg (inst2 K P p) ≐ one) :: le (rank K P p) r :: Γ) ⊢[PRAAx]
           neg (inst2 K P p ≐ zero) :=

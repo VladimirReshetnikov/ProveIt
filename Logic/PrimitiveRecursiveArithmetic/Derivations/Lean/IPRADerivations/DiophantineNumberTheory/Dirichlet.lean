@@ -47,13 +47,13 @@ theorem congrBox {k a a' b b' N N' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : 
 
 theorem at_code (k a b N : PTm n) : Γ ⊢[PRAAx] inst2 boxB k (code a b N) ≐ box k a b N := by
   rw [inst2_box]
-  exact congrBox (fst_pair _ _) ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
-    ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))
+  exact congrBox (fst_pair _ _) (Prf.fstE (snd_pair _ _))
+    (Prf.sndE (snd_pair _ _))
 
 theorem box_at_top (a b N : PTm n) : Γ ⊢[PRAAx] box (succ N) a b N ≐ N := by
   have e := eqb_of_eq (Γ := Γ) (.eqRefl (succ N))
   refine (congrAdd (congrMul e (.eqRefl _)) (congrMul ((congrMonus (.eqRefl _) e).eqTrans
-    ((succ_monus_succ _ _).eqTrans (monus_zero _))) (.eqRefl _))).eqTrans ?_
+    (Order.succ_le_succ (monus_zero _))) (.eqRefl _))).eqTrans ?_
   ipra_ring
 
 theorem box_below {k a b N : PTm n} (h : Γ ⊢[PRAAx] neg (k ≐ succ N)) :
@@ -72,9 +72,9 @@ theorem box_lt {a b N : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (k : PTm
     Γ ⊢[PRAAx] lt (box k a b N) (succ N) := by
   refine .orE (eq_or_ne k (succ N)) ?_ ?_
   · exact lt_congr ((box_at_top a b N).eqSymm.eqTrans (congrBoxK Prf.hyp0).eqSymm) (.eqRefl _)
-      ((succ_monus_succ _ _).eqTrans (le_refl N))
+      (Order.succ_le_succ (le_refl N))
   · exact lt_congr (box_below Prf.hyp0).eqSymm (.eqRefl _)
-      ((succ_monus_succ _ _).eqTrans (quo_le hb.wk (rem_lt' hb.wk _)))
+      (Order.succ_le_succ (quo_le hb.wk (rem_lt' hb.wk _)))
 
 theorem box_range {a b N : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
     Γ ⊢[PRAAx] Permutation.rangeAll boxB (succ N) (code a b N) := by
@@ -119,7 +119,7 @@ theorem caseA {a b N I : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hN : �
       (congrAp2 quoF (mul_eq_zero_of_left x0) (.eqRefl _)).eqTrans
         (quo_eq hb.wk (q := zero) (r := zero) (by ipra_ring) (zero_lt' hb.wk))
     exact succ_ne_zero' _ (hN.wk.eqSymm.eqTrans (hbox.wk.eqSymm.eqTrans q0))
-  have hIN : Γ ⊢[PRAAx] le I N := (succ_monus_succ _ _).eqSymm.eqTrans hI
+  have hIN : Γ ⊢[PRAAx] le I N := Order.le_of_lt_succ hI
   have hx := rem_lt' hb (I * a)
   have hd : Γ ⊢[PRAAx] dist (I * a) (succ (quo (I * a) b) * b) ≐ monus b (rem (I * a) b) := by
     refine dist_l ?_
@@ -181,7 +181,7 @@ alias ne_of_lt' := Common.ne_of_lt
 
 theorem sel_one {c X Y : PTm n} (h : Γ ⊢[PRAAx] c ≐ one) : Γ ⊢[PRAAx] c * X + monus one c * Y ≐ X := by
   refine (congrAdd (congrMul h (.eqRefl _)) (congrMul ((congrMonus (.eqRefl _) h).eqTrans
-    ((succ_monus_succ _ _).eqTrans (monus_zero _))) (.eqRefl _))).eqTrans ?_
+    (Order.succ_le_succ (monus_zero _))) (.eqRefl _))).eqTrans ?_
   ipra_ring
 
 theorem sel_zero {c X Y : PTm n} (h : Γ ⊢[PRAAx] c ≐ zero) : Γ ⊢[PRAAx] c * X + monus one c * Y ≐ Y := by
@@ -225,7 +225,7 @@ theorem dirichlet_at {a b N : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (h
   refine .orE (lt_or_eq_of_le hJle) ?_ ?_
   · have hlt : (lt (wJ a b N) (succ N) :: Γ) ⊢[PRAAx] lt (wJ a b N) (succ N) := Prf.hyp0
     have bJ := box_below (a := a) (b := b) (ne_of_lt' hlt)
-    have r := caseB (a := a) hb.wk hIJ.wk ((succ_monus_succ _ _).eqSymm.eqTrans hlt)
+    have r := caseB (a := a) hb.wk hIJ.wk (Order.le_of_lt_succ hlt)
       (bI.wk.eqSymm.eqTrans (hbx.wk.eqTrans bJ))
     exact transport (sel_zero (eqb_of_ne (ne_of_lt' hlt))) (sel_zero (eqb_of_ne (ne_of_lt' hlt))) r
   · have hE : ((wJ a b N ≐ succ N) :: Γ) ⊢[PRAAx] wJ a b N ≐ succ N := Prf.hyp0

@@ -150,8 +150,7 @@ theorem Gt_vanish {t N q b h y : PTm n} (hh : Γ ⊢[PRAAx] le one h) (ht : Γ �
     le_trans ht (le_congr tp.eqSymm (congrAp2 powF (.eqRefl _) tp.eqSymm) l1)
   have hq : Γ ⊢[PRAAx] pw t h ≐ succ (pred (pw t h)) := pos_of_one_le (one_le_pw' t1 _)
   refine (Gt_at a _ _ _ _ _ _).eqTrans ?_
-  exact (congrMul (.eqRefl _) ((congrAp2 _ (quo_small hq l2) (.eqRefl _)).eqTrans (sum_zero _ _))).eqTrans
-    (mul_zero _)
+  exact mul_eq_zero_of_right ((congrAp2 _ (quo_small hq l2) (.eqRefl _)).eqTrans (sum_zero _ _))
 
 /-- `G(1) = A_{q,b}(N)`. -/
 theorem Gt_one {q b : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hb : Γ ⊢[PRAAx] lt b q) (N h y : PTm n) :

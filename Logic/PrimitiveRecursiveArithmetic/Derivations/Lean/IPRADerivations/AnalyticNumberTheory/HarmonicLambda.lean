@@ -126,7 +126,7 @@ theorem pt2 {d N y : PTm n} (hd : Γ ⊢[PRAAx] lt d (succ N)) :
   · let C : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
     have hp : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
     have dl : C ⊢[PRAAx] le (succ (pred d)) N :=
-      le_congr hp (.eqRefl _) ((succ_monus_succ _ _).eqSymm.eqTrans hd.wk)
+      le_congr hp (.eqRefl _) (Order.le_of_lt_succ hd.wk)
     have df := Primes.dvd_fact dl
     have eF := natEq (eq_of_dvd' hp (dvd_congr_left hp.eqSymm df))
     have dv := natEq (GcdFiber.div_eq (j := N) hp)

@@ -67,8 +67,8 @@ theorem inst2_GB (m P : PTm n) :
 theorem GB_at (m N h y : PTm n) :
     Γ ⊢[PRAAx] inst2 (GB a) m (pairT (pairT N h) y) ≐ Apre a (quo N (pw m h)) y := by
   rw [inst2_GB]
-  have e1 : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT N h) y)) ≐ N := (congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)
-  have e2 : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT N h) y)) ≐ h := (congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)
+  have e1 : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT N h) y)) ≐ N := Prf.fstE (fst_pair _ _)
+  have e2 : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT N h) y)) ≐ h := Prf.sndE (fst_pair _ _)
   exact congrAp2 _ (congrAp2 quoF e1 (congrAp2 powF e2 (.eqRefl _))) (snd_pair _ _)
 
 /-! ## The row as a sum over `e` -/
@@ -113,7 +113,7 @@ theorem sg_mul_pos {d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (q : PTm
     exact ((congrSg e).eqTrans (sg_succ _)).eqTrans ((congrSg hq).eqTrans (sg_succ _)).eqSymm
   · let C : List (Fm PTm n) := le q zero :: Γ
     have hq : C ⊢[PRAAx] q ≐ zero := (monus_zero q).eqSymm.eqTrans Prf.hyp0
-    exact (congrSg ((congrMul (.eqRefl d) hq).eqTrans (mul_zero d))).eqTrans (congrSg hq).eqSymm
+    exact (congrSg (mul_eq_zero_of_right hq)).eqTrans (congrSg hq).eqSymm
 
 /-- Under the divisibility gate, the quotient reindexes a positive-weight summand. -/
 theorem guarded_quotient (G : PTm 2) (i d P : PTm n) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :

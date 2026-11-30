@@ -49,7 +49,7 @@ theorem cop_val {p A B : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hA : Γ ⊢[PRAAx]
   have dB := pdvd_of_val_pos hp2 hB.wk.wk Prf.hyp0
   have d1 : C ⊢[PRAAx] dvd p one := (congrAp2 remF hc.wk.wk.eqSymm (.eqRefl p)).eqTrans (gcd_greatest' ppos dA dB)
   have h21 : C ⊢[PRAAx] le two one := le_congr (.eqRefl _) (eq_one_of_dvd_one ppos d1) hp2
-  exact lt_zero_absurd _ ((succ_monus_succ one zero).eqSymm.eqTrans h21)
+  exact lt_zero_absurd _ (Order.le_of_lt_succ h21)
 
 /-- `v_p(lcm(m, N)) = max(v_p(m), v_p(N))` for a prime `p` and `m, N ≥ 1`. -/
 theorem val_lcm {p m N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
@@ -277,9 +277,9 @@ theorem lw_lcmu_succ (N y : PTm n) :
   have dv := lcmu_dvd (Γ := Γ) N
   have L1 := lcmu_pos (Γ := Γ) (succ N)
   have le1 : Γ ⊢[PRAAx] le (succ (lcmu N)) (succ (lcmu (succ N))) :=
-    (succ_monus_succ _ _).eqTrans (dvd_le' (lcmu_pos N) (Prf.andE₁ dv) L1)
+    Order.succ_le_succ (dvd_le' (lcmu_pos N) (Prf.andE₁ dv) L1)
   have le2 : Γ ⊢[PRAAx] le (succ (succ N)) (succ (lcmu (succ N))) :=
-    (succ_monus_succ _ _).eqTrans (dvd_le' (Common.succ_pos _) (Prf.andE₂ dv) L1)
+    Order.succ_le_succ (dvd_le' (Common.succ_pos _) (Prf.andE₂ dv) L1)
   have hs1 : Syn.shift (lcmu (succ N)) = lcmu (succ (Syn.shift N)) := by simp [Syn.shift]
   have hs2 : Syn.shift (lcmu N) = lcmu (Syn.shift N) := by simp [Syn.shift]
   have hs3 : Syn.shift (succ N) = succ (Syn.shift N) := by simp [Syn.shift]

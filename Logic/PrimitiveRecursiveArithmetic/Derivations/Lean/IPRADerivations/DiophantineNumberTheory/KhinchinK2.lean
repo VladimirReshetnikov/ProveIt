@@ -143,9 +143,9 @@ theorem step_ineq (Ψ Dm : PTm 2) {j p c N C x S' : PTm n}
     Γ ⊢[PRAAx] le (pw (succ (num 16383)) (succ j) * ap2 (sumF evB) (succ (fstT S')) (sndT S'))
       (pw (num 16383) (succ j) * succ (fstT S')) := by
   have RS := round_step Ψ Dm (p := p) (c := c) (N := N) hC hmono hKD
-  have ef : Γ ⊢[PRAAx] fstT S' ≐ pred (rr Dm p N C x * succ p) := (congrFst hS').eqTrans (fst_pair _ _)
+  have ef : Γ ⊢[PRAAx] fstT S' ≐ pred (rr Dm p N C x * succ p) := Prf.fstE hS'
   have es : Γ ⊢[PRAAx] sndT S' ≐ code (tB (wbK Ψ)) (rr Dm p N C x * succ p) two (pairT c (xr Dm p N C x)) :=
-    (congrSnd hS').eqTrans (snd_pair _ _)
+    Prf.sndE hS'
   have er := natEq (hr_r (Γ := Γ) Dm (p := p) (N := N) (x := x) hC)
   have hN : Γ ⊢[PRAAx] rr Dm p N C x * succ p ≐ succ (pred (rr Dm p N C x * succ p)) := by
     refine pos_of_one ?_

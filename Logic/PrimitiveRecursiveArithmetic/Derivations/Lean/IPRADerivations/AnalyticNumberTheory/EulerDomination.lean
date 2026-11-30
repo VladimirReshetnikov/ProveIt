@@ -156,8 +156,8 @@ theorem shift_par (a L F : PTm n) :
 
 theorem g_at (a L F m : PTm n) : Γ ⊢[PRAAx] inst2 gB m (par a L F) ≐ term a L F m := by
   rw [inst2_g]
-  exact congrTerm (fst_pair _ _) ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
-    ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)) (.eqRefl _)
+  exact congrTerm (fst_pair _ _) (Prf.fstE (snd_pair _ _))
+    (Prf.sndE (snd_pair _ _)) (.eqRefl _)
 
 theorem Sm_congr {a a' L F N : PTm n} (h : Γ ⊢[PRAAx] a ≐ a') : Γ ⊢[PRAAx] Sm a L F N ≐ Sm a' L F N :=
   congrAp2 (sumF gB) (.eqRefl _) (congrPair h (.eqRefl _))
@@ -197,7 +197,7 @@ theorem base_zero (h0 : Γ ⊢[PRAAx] N ≐ zero) :
 theorem base_one (h1 : Γ ⊢[PRAAx] N ≐ one) :
     Γ ⊢[PRAAx] le (Sm one L F (succ N)) (sg (monus (succ N) one) * F) := by
   have r0 : Γ ⊢[PRAAx] sg (monus N one) * F ≐ zero :=
-    mul_eq_zero_of_left ((congrSg ((congrMonus h1 (.eqRefl _)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _)))).eqTrans
+    mul_eq_zero_of_left ((congrSg ((congrMonus h1 (.eqRefl _)).eqTrans (Order.succ_le_succ (monus_zero _)))).eqTrans
       sg_zero)
   have S0 := eq_zero_of_le_zero (le_congr (.eqRefl _) r0 ih)
   have t : Γ ⊢[PRAAx] le (term one L F N) F :=
@@ -249,11 +249,11 @@ theorem shift_zz (p a L F : PTm n) :
 
 theorem zz_p (p a L F : PTm n) : Γ ⊢[PRAAx] fstT (zz p a L F) ≐ p := fst_pair _ _
 theorem zz_a (p a L F : PTm n) : Γ ⊢[PRAAx] fstT (sndT (zz p a L F)) ≐ a :=
-  (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
+  Prf.fstE (snd_pair _ _)
 theorem zz_L (p a L F : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (zz p a L F))) ≐ L :=
-  (congrFst ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  Prf.fstE (Prf.sndE (snd_pair _ _))
 theorem zz_F (p a L F : PTm n) : Γ ⊢[PRAAx] sndT (sndT (sndT (zz p a L F))) ≐ F :=
-  (congrSnd ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
+  Prf.sndE ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))
 
 /-- `t_{ap}(m)`. -/
 abbrev bAP : PTm 2 :=

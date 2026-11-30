@@ -45,8 +45,8 @@ theorem kL_at (T : PTm 2) (e b N q : PTm k) :
     rw [show inst2 (kL T) e (prm b N q) = Syn.subst ![e, prm b N q] (kL T) from rfl]
     simp
   rw [h]
-  have e1 : Γ ⊢[PRAAx] sndT (fstT (prm b N q)) ≐ N := (congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)
-  have e2 : Γ ⊢[PRAAx] fstT (fstT (prm b N q)) ≐ b := (congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)
+  have e1 : Γ ⊢[PRAAx] sndT (fstT (prm b N q)) ≐ N := Prf.sndE (fst_pair _ _)
+  have e2 : Γ ⊢[PRAAx] fstT (fstT (prm b N q)) ≐ b := Prf.fstE (fst_pair _ _)
   exact congrMul (congrEqb (congrAp2 _ e1 (congrPairT e2 (.eqRefl _))) (.eqRefl _))
     (congrEqb (congrInst2 T (.eqRefl _) (snd_pair _ _)) (.eqRefl _))
 

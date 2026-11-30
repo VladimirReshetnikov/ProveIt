@@ -38,7 +38,7 @@ theorem not_dvd_one {p' : PTm n} (φ : Fm PTm n) (h : Γ ⊢[PRAAx] dvd (succ (s
     Γ ⊢[PRAAx] φ := by
   have u := div_mod_unique (Γ := Γ) (z := one) (q := zero) (r := one) (K' := succ p')
     ((zero_add _).eqSymm.eqTrans (congrAdd (mul_zero _).eqSymm (.eqRefl _)))
-    ((succ_monus_succ _ _).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _)))
+    (Order.succ_le_succ ((succ_monus_succ _ _).eqTrans (zero_monus _)))
   exact succ_ne_zero' φ (a := zero) ((Prf.andE₂ u).eqSymm.eqTrans h)
 
 /-- Variables: `0 = m`, `1 = d'` with `d = S d'`. -/
@@ -49,7 +49,7 @@ theorem dvd_fact_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] dvdFactF := by
   · exact .impI (lt_zero_absurd _ Prf.hyp0)
   · refine .impI ?_
     have hf := fact_succ (Γ := (le (succ (var 1)) (succ (var 0)) :: [dvdFactF])) (var 0) zero
-    refine .orE (lt_or_eq_of_le ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0)) ?_ ?_
+    refine .orE (lt_or_eq_of_le (Order.le_of_lt_succ Prf.hyp0)) ?_ ?_
     · -- d < m + 1 with d ≤ m: d ∣ m! ∣ (m + 1)!.
       exact dvd_congr hf.wk.eqSymm (dvd_mul _ (.impE hyp2 Prf.hyp0))
     · -- d = m + 1: d ∣ m! (m + 1).
@@ -96,10 +96,10 @@ theorem lpf_dvd (z' : PTm n) :
   have hf : Γ ⊢[PRAAx] inst2 lpfBody z' (succ (succ z')) ≐ zero := by
     rw [inst2_lpf]; exact dvd_self (succ z')
   have s := Search.search_found (f := lpfBody) (N := succ (succ z')) hf
-    ((succ_monus_succ _ _).eqTrans (le_succ_self _))
+    (Order.succ_le_succ (le_succ_self _))
   rw [inst2_lpf] at s
   refine .andI (Prf.andE₁ (Prf.andE₂ s)) ?_
-  exact (succ_monus_succ _ _).eqTrans ((succ_monus_succ _ _).eqTrans (Prf.andE₂ (Prf.andE₂ s)))
+  exact Order.succ_le_succ ((succ_monus_succ _ _).eqTrans (Prf.andE₂ (Prf.andE₂ s)))
 
 /-- `prime p`: `2 ≤ p` and no `e` with `2 ≤ e < p` divides `p`. -/
 def prime (p : PTm n) : Fm PTm n :=
@@ -128,7 +128,7 @@ theorem lpf_prime (z' : PTm n) : Γ ⊢[PRAAx] prime (lpf (succ (succ z'))) := b
     (Prf.andE₁ hz)
   have hlt : (dvd (var 0) (lpf (succ (succ z''))) :: lt (var 0) (lpf (succ (succ z''))) ::
       le two (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] lt (monus (var 0) two) (μz (succ (succ z''))) := by
-    refine (succ_monus_succ _ _).eqSymm.eqTrans ((succ_monus_succ _ _).eqSymm.eqTrans ?_)
+    refine Order.le_of_lt_succ ((succ_monus_succ _ _).eqSymm.eqTrans ?_)
     exact (congrMonus (congrSucc he.eqSymm) (.eqRefl _)).eqTrans Prf.hyp1
   have hmin := Search.search_minimal (f := lpfBody) hlt
   rw [inst2_lpf] at hmin

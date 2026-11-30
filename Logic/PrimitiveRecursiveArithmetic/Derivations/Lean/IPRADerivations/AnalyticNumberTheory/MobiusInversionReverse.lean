@@ -86,9 +86,8 @@ theorem conv_unit (F : PTm 2) {N : PTm n} (hN : Γ ⊢[PRAAx] le one N) (y : PTm
     rw [shift_pairT]
     have so : Syn.shift (one : PTm n) = one := by simp [Syn.shift]
     rw [so] at ha
-    exact (unit_term F _ _ _).eqTrans ((congrMul (.eqRefl _)
-      (zero_mul_l (eqb_zero_of_gt ha) _)).eqTrans (mul_zero _)))
-    ((succ_monus_succ _ _).eqTrans hN)
+    exact (unit_term F _ _ _).eqTrans (mul_eq_zero_of_right (zero_mul_l (eqb_zero_of_gt ha) _)))
+    (Order.succ_le_succ hN)
   have s1 := sum_succ' (Γ := Γ) (cvB epsB F) one (pairT N y)
   have s0 := sum_succ' (Γ := Γ) (cvB epsB F) zero (pairT N y)
   have t0 : Γ ⊢[PRAAx] inst2 (cvB epsB F) zero (pairT N y) ≐ zero :=

@@ -299,7 +299,7 @@ theorem automatic_fuel (hqf : I.QF)
       exact le_congr (.eqRefl _)
         (congrInst2 (envH τ u0 r) (.eqRefl _) (congrSucc (zero_add (var 0))).eqSymm)
         (env_le τ u0 r j (succ (var 0)) (Syn.shift x)))))
-  exact le_congr (congrSucc (zero_add _)) (.eqRefl _) cl
+  exact lt_congr (zero_add _) (.eqRefl _) cl
 
 /-- The postcondition clause: a local output theorem at inactive states with the invariant
 gives the output at time `B(x)`. -/

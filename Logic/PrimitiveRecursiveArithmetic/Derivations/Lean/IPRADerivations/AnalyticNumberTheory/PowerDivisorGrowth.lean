@@ -39,8 +39,8 @@ theorem inst2_mqB (i P : PTm n) : inst2 mqB i P = quo (fstT (fstT P)) (pw (succ 
 
 theorem mq_at (i N h y : PTm n) : Γ ⊢[PRAAx] inst2 mqB i (Zp N h y) ≐ quo N (pw (succ i) h) := by
   rw [inst2_mqB]
-  have e1 : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT N h) y)) ≐ N := (congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)
-  have e2 : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT N h) y)) ≐ h := (congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)
+  have e1 : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT N h) y)) ≐ N := Prf.fstE (fst_pair _ _)
+  have e2 : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT N h) y)) ≐ h := Prf.sndE (fst_pair _ _)
   exact congrAp2 quoF e1 (congrAp2 powF e2 (.eqRefl _))
 
 /-- `(i+1)² ⌊N/(i+1)^h⌋ ≤ N` for `h ≥ 2`. -/
@@ -167,8 +167,8 @@ theorem BqB_at (a : PTm 2) (i N h y : PTm n) :
   have hs : inst2 (BqB a) i (Zp N h y) = ap2 (sumF (bpB a)) (quo (fstT (fstT (Zp N h y))) (pw (succ i)
       (sndT (fstT (Zp N h y))))) (pairT (sndT (fstT (Zp N h y))) (sndT (Zp N h y))) := by simp [inst2, BqB]
   rw [hs]
-  have e1 : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT N h) y)) ≐ N := (congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)
-  have e2 : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT N h) y)) ≐ h := (congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)
+  have e1 : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT N h) y)) ≐ N := Prf.fstE (fst_pair _ _)
+  have e2 : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT N h) y)) ≐ h := Prf.sndE (fst_pair _ _)
   exact congrAp2 _ (congrAp2 quoF e1 (congrAp2 powF e2 (.eqRefl _))) (congrPairT e2 (snd_pair _ _))
 
 theorem mu_at (i N h y : PTm n) :
@@ -178,7 +178,7 @@ theorem mu_at (i N h y : PTm n) :
   have hN : inst2 (mNB : PTm 2) i (Zp N h y) = muN (succ (fstT (fstT (Zp N h y)))) (succ i) := by simp [inst2]
   rw [hP, hN]
   have e1 : Γ ⊢[PRAAx] succ (fstT (fstT (pairT (pairT N h) y))) ≐ succ N :=
-    congrSucc ((congrFst (fst_pair _ _)).eqTrans (fst_pair _ _))
+    congrSucc (Prf.fstE (fst_pair _ _))
   exact congrMu e1
 
 /-- The input bound `|B_h(M)|^{4r} ≤ c M^{2r+1}` for every `M`. -/
@@ -204,7 +204,7 @@ theorem inst2_wP_succ (i N h y : PTm n) :
   have hP : inst2 (wP : PTm 2) (succ i) (Zp N h y) = muP (succ (fstT (fstT (Zp N h y)))) (succ i) := by simp [inst2]
   have hN : inst2 (wN : PTm 2) (succ i) (Zp N h y) = muN (succ (fstT (fstT (Zp N h y)))) (succ i) := by simp [inst2]
   rw [hP, hN]
-  exact congrMu (congrSucc ((congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)))
+  exact congrMu (congrSucc (Prf.fstE (fst_pair _ _)))
 
 /-- `Σ_{i<N} t⁺ = R_{μ⁺}(a⁺) + R_{μ⁻}(a⁻)` and `Σ_{i<N} t⁻ = R_{μ⁺}(a⁻) + R_{μ⁻}(a⁺)`. -/
 theorem t_sums (N h y : PTm n) :

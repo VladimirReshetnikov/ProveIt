@@ -94,7 +94,7 @@ theorem pBt_zero {N : PTm n} (h : Γ ⊢[PRAAx] isP N ≐ zero) : Γ ⊢[PRAAx] 
 
 theorem pBt_one {N : PTm n} (h : Γ ⊢[PRAAx] isP N ≐ one) : Γ ⊢[PRAAx] pBt N ≐ N :=
   (congrAdd ((congrMul h (.eqRefl _)).eqTrans (one_mul _)) ((congrMonus (.eqRefl _) h).eqTrans
-    ((succ_monus_succ _ _).eqTrans (monus_zero _)))).eqTrans (add_zero _)
+    (Order.succ_le_succ (monus_zero _)))).eqTrans (add_zero _)
 
 theorem dBt_zero {N : PTm n} (h : Γ ⊢[PRAAx] isP N ≐ zero) : Γ ⊢[PRAAx] dBt N ≐ one :=
   (congrAdd (mul_eq_zero_of_left h) ((congrMonus (.eqRefl _) h).eqTrans (monus_zero _))).eqTrans
@@ -102,7 +102,7 @@ theorem dBt_zero {N : PTm n} (h : Γ ⊢[PRAAx] isP N ≐ zero) : Γ ⊢[PRAAx] 
 
 theorem dBt_one {N : PTm n} (h : Γ ⊢[PRAAx] isP N ≐ one) : Γ ⊢[PRAAx] dBt N ≐ pred N :=
   (congrAdd ((congrMul h (.eqRefl _)).eqTrans (one_mul _)) ((congrMonus (.eqRefl _) h).eqTrans
-    ((succ_monus_succ _ _).eqTrans (monus_zero _)))).eqTrans (add_zero _)
+    (Order.succ_le_succ (monus_zero _)))).eqTrans (add_zero _)
 
 theorem pBt_pos (N : PTm n) : Γ ⊢[PRAAx] pBt N ≐ succ (pred (pBt N)) := by
   refine .orE (isP_01 N) ?_ ?_

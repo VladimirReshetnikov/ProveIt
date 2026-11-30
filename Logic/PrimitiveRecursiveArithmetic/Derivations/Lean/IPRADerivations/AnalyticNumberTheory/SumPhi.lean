@@ -152,7 +152,7 @@ theorem q_range (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) : Γ ⊢[PRAAx] Permuta
   rw [inst2_q]
   have e : Syn.shift (succ N) = succ (Syn.shift N) := by simp [Syn.shift]
   rw [e]
-  exact (succ_monus_succ _ _).eqTrans (q_le (shift_pos hN) _)
+  exact Order.succ_le_succ (q_le (shift_pos hN) _)
 
 /-- No `k` has `N / gcd(k, N) = 0`. -/
 theorem q_ne_zero (k : PTm n) : Γ ⊢[PRAAx] neg (quo N (gcd k N) ≐ zero) := by

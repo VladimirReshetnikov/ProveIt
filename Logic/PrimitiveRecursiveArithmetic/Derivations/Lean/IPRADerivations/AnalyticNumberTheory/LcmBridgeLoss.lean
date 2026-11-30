@@ -79,14 +79,13 @@ theorem uB_sq {i P : PTm n} (hiP : Γ ⊢[PRAAx] le i P) :
     refine .orE (zero_or_succ (val i (lcmu P))) ?_ ?_
     · have e1 : ((val i (lcmu P) ≐ zero) :: C) ⊢[PRAAx] ex i P ≐ i :=
         (congrAp2 powF (congrSucc Prf.hyp0) (.eqRefl i)).eqTrans
-          ((pw_succ i zero).eqTrans ((congrMul (pw_zero i) (.eqRefl _)).eqTrans (one_mul i)))
+          (pw_one i)
       exact le_lt_absurd _ hiP.wk.wk (le_congr (.eqRefl _) e1 I2.wk)
     · let C' : List (Fm PTm n) := (val i (lcmu P) ≐ succ (pred (val i (lcmu P)))) :: C
       have h2 : C' ⊢[PRAAx] le (succ (succ zero)) (succ (val i (lcmu P))) :=
         Order.succ_le_succ (Common.one_le_of_pos Prf.hyp0)
       have p2 : C' ⊢[PRAAx] pw i (succ (succ zero)) ≐ i * i :=
-        (pw_succ i (succ zero)).eqTrans (congrMul ((pw_succ i zero).eqTrans
-          ((congrMul (pw_zero i) (.eqRefl _)).eqTrans (one_mul i))) (.eqRefl _))
+        (pw_succ i (succ zero)).eqTrans (congrMul (pw_one i) (.eqRefl _))
       exact le_congr p2 (.eqRefl _) (PowerCleared.pw_le_exp ipos.wk h2)
   have a := le_mul_mono ii (le_refl (quo (LD P) (ex i P)))
   refine le_congr ?_ (.eqRefl _) (le_trans a (le_congr (mul_comm _ _) (.eqRefl _) q))

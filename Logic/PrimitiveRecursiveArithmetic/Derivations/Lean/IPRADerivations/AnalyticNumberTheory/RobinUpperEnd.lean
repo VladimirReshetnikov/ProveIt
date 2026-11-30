@@ -281,7 +281,7 @@ theorem one_le_monus {x y : PTm n} (h : Γ ⊢[PRAAx] lt y x) : Γ ⊢[PRAAx] le
 theorem branch1 {c : PTm n} (hc : Γ ⊢[PRAAx] le one c) (X Y Z W : PTm n) :
     Γ ⊢[PRAAx] monus one (sg c) * X ≐ zero ⋏ (sg c * Y ≐ Y ⋏ monus one (sg c) * Z + sg c * W ≐ W) := by
   have s1 : Γ ⊢[PRAAx] sg c ≐ one :=
-    (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (pos_of_one_le hc))).eqTrans (sg_succ _)
+    (Common.congrSg (pos_of_one_le hc)).eqTrans (sg_succ _)
   have m0 : Γ ⊢[PRAAx] monus one (sg c) ≐ zero := (congrMonus (.eqRefl _) s1).eqTrans (monus_self _)
   have e0 := natEq m0
   have e1 := natEq s1

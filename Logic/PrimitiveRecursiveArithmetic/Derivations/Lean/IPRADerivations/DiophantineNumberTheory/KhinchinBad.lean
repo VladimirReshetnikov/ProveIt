@@ -102,16 +102,16 @@ theorem sieve_row {p x : PTm n} (hq : Γ ⊢[PRAAx] xq x ≐ succ (pred (xq x)))
       · have e2 : ((pred (gcd p (xq x)) ≐ succ (pred (pred (gcd p (xq x))))) :: Δ) ⊢[PRAAx]
             gcd p (xq x) ≐ succ (succ (pred (pred (gcd p (xq x))))) := hg.wk.eqTrans (congrSucc Prf.hyp0)
         refine (congrMonus (.eqRefl _) ?_).eqTrans (monus_zero _)
-        exact (congrMonus (.eqRefl _) e2).eqTrans ((succ_monus_succ _ _).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _)))
+        exact (congrMonus (.eqRefl _) e2).eqTrans (Order.succ_le_succ ((succ_monus_succ _ _).eqTrans (zero_monus _)))
     have hterm : Δ ⊢[PRAAx] inst3 aB p (gcd p (xq x)) x ≐ inJT p (xq x) (xα x) (xγ x) (xβ x) := by
       rw [inst3_aB]
       refine (congrMul (congrMul (congrMul h2 (eqb_of_eq (Prf.andE₂ hd))) (eqb_of_eq (Prf.andE₁ hd))) (.eqRefl _)).eqTrans ?_
       ipra_ring
-    have hlt : Δ ⊢[PRAAx] lt (gcd p (xq x)) (succ (xq x)) := (succ_monus_succ _ _).eqTrans hgq
+    have hlt : Δ ⊢[PRAAx] lt (gcd p (xq x)) (succ (xq x)) := Order.succ_le_succ hgq
     exact le_congr ((hrow _).wk.eqTrans (hterm.eqTrans hL.eqSymm)) (.eqRefl _) (term_le_sum (rowB aB) hlt)
   · have h0 : ((eqb (gcd p (xq x)) one ≐ one) :: Γ) ⊢[PRAAx]
         inJT p (xq x) (xα x) (xγ x) (xβ x) * monus one (eqb (gcd p (xq x)) one) ≐ zero :=
-      (congrMul (.eqRefl _) ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_self _))).eqTrans (mul_zero _)
+      mul_eq_zero_of_right ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_self _))
     exact le_congr h0.eqSymm (.eqRefl _) (zero_le _)
 
 /-! ## One divisor -/
@@ -167,8 +167,8 @@ theorem riB_at (p d x : PTm n) :
   rw [inst2_riB, inst2_cntB]
   have hs : Γ ⊢[PRAAx] sndT (pairT d (xdiv x d)) ≐ xdiv x d := snd_pair _ _
   have hf : Γ ⊢[PRAAx] fstT (pairT d (xdiv x d)) ≐ d := fst_pair _ _
-  have hq : Γ ⊢[PRAAx] xq (sndT (pairT d (xdiv x d))) ≐ quo (xq x) d := (congrFst hs).eqTrans (fst_pair _ _)
-  have hx : Γ ⊢[PRAAx] sndT (sndT (pairT d (xdiv x d))) ≐ sndT x := (congrSnd hs).eqTrans (snd_pair _ _)
+  have hq : Γ ⊢[PRAAx] xq (sndT (pairT d (xdiv x d))) ≐ quo (xq x) d := Prf.fstE hs
+  have hx : Γ ⊢[PRAAx] sndT (sndT (pairT d (xdiv x d))) ≐ sndT x := Prf.sndE hs
   exact congrMul (congrEqb' (congrAp2 remF (.eqRefl _) hf) (.eqRefl _))
     (inJT_congr (congrAp2 quoF (.eqRefl _) hf) hq (congrFst hx) (congrFst (congrSnd hx)) (congrSnd (congrSnd hx)))
 
@@ -204,7 +204,7 @@ theorem col_bound (M d x : PTm n) :
     refine kz ?_
     have g0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] monus one (monus two d) ≐ zero :=
       (congrMonus (.eqRefl _) ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_zero _))).eqTrans
-        ((succ_monus_succ _ _).eqTrans (zero_monus _))
+        (Order.succ_le_succ (zero_monus _))
     exact mul_eq_zero_of_left g0
   · let Δ : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
     have hd : Δ ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0

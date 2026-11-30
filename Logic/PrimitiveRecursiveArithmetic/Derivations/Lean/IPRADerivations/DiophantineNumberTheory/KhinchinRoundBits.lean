@@ -78,7 +78,7 @@ theorem fB_at (v : PTm 2) (k w z : PTm n) :
     Γ ⊢[PRAAx] inst2 (fB v) k (pairT w z) ≐ w * monus one (sg (inst2 v k z)) := by
   rw [inst2_fB]
   exact congrMul (fst_pair _ _)
-    (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (congrInst2 v (.eqRefl _) (snd_pair _ _)))))
+    (Common.congrSg (congrMonus (.eqRefl _) (congrInst2 v (.eqRefl _) (snd_pair _ _))))
 
 theorem inst2_cB (v : PTm 2) (k x : PTm n) : inst2 (cB v) k x = monus one (inst2 (fB v) k x) := by
   simp [cB, inst2]

@@ -70,7 +70,7 @@ theorem no_divisor {n d : PTm k} (h2 : Γ ⊢[PRAAx] le two n)
   have hd1 := p_pos hd2
   -- `d ≤ n − 1`, so `d ∣ (n − 1)!`
   have l1 : Γ ⊢[PRAAx] le (succ d) (succ (pred n)) := le_congr (.eqRefl _) hn1 hdn
-  have l2 : Γ ⊢[PRAAx] le d (pred n) := (succ_monus_succ _ _).eqSymm.eqTrans l1
+  have l2 : Γ ⊢[PRAAx] le d (pred n) := Order.le_of_lt_succ l1
   have l3 : Γ ⊢[PRAAx] le (succ (pred d)) (pred n) := le_congr hd1 (.eqRefl _) l2
   have df : Γ ⊢[PRAAx] dvd d (fact (pred n)) := dvd_congr_left hd1.eqSymm (dvd_fact l3)
   -- `d ∣ n ∣ (n − 1)! + 1`

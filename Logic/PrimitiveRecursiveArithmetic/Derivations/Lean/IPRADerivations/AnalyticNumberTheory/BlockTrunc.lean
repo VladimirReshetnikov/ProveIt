@@ -77,7 +77,7 @@ theorem dB_at (b : PTm 2) (k X D z : PTm n) :
       fstT (sndT (pairT X (pairT D z))) * (sg k * inst2 b k (sndT (pairT X (pairT D z)))) := by
     simp only [inst2, dB, PTm.subst_mul, subst_reindex2]; simp [sg]
   rw [raw]
-  exact congrMul ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
+  exact congrMul (Prf.fstE (snd_pair _ _))
     (congrMul (.eqRefl _) (congrInst2 b (.eqRefl _) (snd_pair _ _)))
 
 theorem split_alg {s c q d D : PTm n} (h : Γ ⊢[PRAAx] q ≐ D + d) :
@@ -101,9 +101,9 @@ theorem e_split (b : PTm 2) (x D z : PTm n) :
     have h0 : (lt (var 0) (Syn.shift (succ (quo x D))) :: Γ.map Fm.shift) ⊢[PRAAx]
         lt (var 0) (Syn.shift (succ (quo x D))) := Prf.hyp0
     have e : Syn.shift (succ (quo x D)) = succ (quo (Syn.shift x) (Syn.shift D)) := by simp [Syn.shift]
-    rw [e] at h0 ⊢; exact (succ_monus_succ _ _).eqSymm.eqTrans h0
+    rw [e] at h0 ⊢; exact Order.le_of_lt_succ h0
   have hk1 : ((var 0 ≐ succ (pred (var 0))) :: lt (var 0) (Syn.shift (succ (quo x D))) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le one (var 0) := le_congr (.eqRefl _) Prf.hyp0.eqSymm ((succ_monus_succ _ _).eqTrans (zero_le _))
+      le one (var 0) := le_congr (.eqRefl _) Prf.hyp0.eqSymm (Order.succ_le_succ (zero_le _))
   have q := le_quo_of_le hk1 hv.wk
   exact split_alg (eq_add_of_le q)
 

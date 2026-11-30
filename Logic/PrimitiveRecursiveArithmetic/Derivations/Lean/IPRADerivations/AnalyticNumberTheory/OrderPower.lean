@@ -83,7 +83,7 @@ theorem ord_eq : Γ ⊢[PRAAx] ord A (monus (pw A m) one) ≐ m := by
     refine .orE (lt_or_le m (ord A (monus (pw A m) one))) ?_ Prf.hyp0
     refine .botE _ (.impE (order_minimal (a := A) hNp.wk (i := pred m) ?_) ?_)
     · have l : (lt m (ord A (monus (pw A m) one)) :: Γ) ⊢[PRAAx] le m (mu A (monus (pw A m) one)) :=
-        (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
+        Order.le_of_lt_succ Prf.hyp0
       exact le_congr hm.wk (.eqRefl _) l
     · exact (congrAp2 remF (congrPw (.eqRefl _) hm.wk.eqSymm) (.eqRefl _)).eqTrans hc.wk
   · -- `m ≤ ord`: a smaller order would give `2 ≤ A^o ≤ N` with `A^o ≡ 1`.
@@ -104,7 +104,7 @@ theorem ord_eq : Γ ⊢[PRAAx] ord A (monus (pw A m) one) ≐ m := by
     have hA2 := eq_add_of_le (hA.wk (ψ := lt (ord A (monus (pw A m) one)) m))
     have ltm : (lt (ord A (monus (pw A m) one)) m :: Γ) ⊢[PRAAx]
         le (pw A (ord A (monus (pw A m) one))) (monus (pw A m) one) := by
-      refine (succ_monus_succ _ _).eqSymm.eqTrans (le_congr (.eqRefl _) (pw_eq_succ hA.wk hm.wk) ?_)
+      refine Order.le_of_lt_succ (le_congr (.eqRefl _) (pw_eq_succ hA.wk hm.wk) ?_)
       refine le_of_eq_add (d := pred (pw A (ord A (monus (pw A m) one))) +
         (monus A two + monus (pw A (succ (monus m (succ (ord A (monus (pw A m) one)))))) A) *
           pw A (ord A (monus (pw A m) one))) ?_

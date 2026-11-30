@@ -192,8 +192,7 @@ theorem ginv_step {r c y P Q : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hQ : Γ ⊢
     have r0 : C ⊢[PRAAx] pred (rho r Q) ≐ zero := (congrPred r1).eqTrans (pred_succ _)
     have eG : C ⊢[PRAAx] le (Gab aP aN r y P (succ Q)) (Gab aP aN r y P Q) := by
       refine le_congr (.eqRefl _) ?_ gs.wk
-      exact (congrAdd ((congrMul r1 (.eqRefl _)).eqTrans (one_mul _)) ((congrMul r0 (.eqRefl _)).eqTrans
-        (zero_mul _))).eqTrans (add_zero _)
+      exact (congrAdd ((congrMul r1 (.eqRefl _)).eqTrans (one_mul _)) (mul_eq_zero_of_left r0)).eqTrans (add_zero _)
     have eU : C ⊢[PRAAx] UU r P Q ≐ UU r P (succ Q) :=
       congrMul (.eqRefl _) (congrPw (.eqRefl _) (congrMul (.eqRefl _) hJ.eqSymm))
     have eH : C ⊢[PRAAx] Hh r Q ≐ Hh r (succ Q) := congrPw (.eqRefl _) (congrAp2 quoF hJ.eqSymm (.eqRefl _))

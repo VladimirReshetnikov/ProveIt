@@ -40,7 +40,7 @@ theorem sum_first {q m M : PTm n} (hq2 : Γ ⊢[PRAAx] le two q) (hM : Γ ⊢[PR
     have qpos' := p_pos hq2'
     have sz : Syn.shift (zero : PTm n) = zero := by simp [Syn.shift]
     rw [sz] at ha
-    have e2 : Δ ⊢[PRAAx] le two (succ a) := (succ_monus_succ _ _).eqTrans ha
+    have e2 : Δ ⊢[PRAAx] le two (succ a) := Order.succ_le_succ ha
     have b : Δ ⊢[PRAAx] le (Syn.shift q * Syn.shift q) (pw (Syn.shift q) (succ a)) :=
       le_congr (pw_two _) (.eqRefl _) (pw_le_exp qpos' e2)
     exact (qB'_at _ _ _).eqTrans (quo_small (pw_pos' qpos' _) (lt_of_lt_of_le (hlt'.weaken hs) b))) hM

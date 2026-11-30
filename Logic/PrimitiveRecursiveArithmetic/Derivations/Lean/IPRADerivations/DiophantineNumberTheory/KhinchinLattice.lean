@@ -64,11 +64,11 @@ theorem latticeA_succ (X M α γ β : PTm n) :
     simp [inst2]
   rw [e]
   have h1 : Γ ⊢[PRAAx] zM (pairT M (pairT α (pairT γ β))) ≐ M := fst_pair _ _
-  have h2 : Γ ⊢[PRAAx] zα (pairT M (pairT α (pairT γ β))) ≐ α := (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
+  have h2 : Γ ⊢[PRAAx] zα (pairT M (pairT α (pairT γ β))) ≐ α := Prf.fstE (snd_pair _ _)
   have h3 : Γ ⊢[PRAAx] zγ (pairT M (pairT α (pairT γ β))) ≐ γ :=
-    (congrFst (congrSnd (snd_pair _ _))).eqTrans ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
+    (congrFst (congrSnd (snd_pair _ _))).eqTrans (Prf.fstE (snd_pair _ _))
   have h4 : Γ ⊢[PRAAx] zβ (pairT M (pairT α (pairT γ β))) ≐ β :=
-    (congrSnd (congrSnd (snd_pair _ _))).eqTrans ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))
+    (congrSnd (congrSnd (snd_pair _ _))).eqTrans (Prf.sndE (snd_pair _ _))
   exact congrAp2 (sumF dcB) h1 (congrPairT (congrMul (.eqRefl _) h2) (congrPairT (congrMul (.eqRefl _) h3) h4))
 
 /-- One step of the induction. -/

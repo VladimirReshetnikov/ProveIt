@@ -97,7 +97,7 @@ theorem euler_witness {N : PTm n} (hN : Γ ⊢[PRAAx] le one N)
     refine ((congrMul sigP.eqSymm (.eqRefl _)).eqTrans sigFact.eqSymm).eqTrans (hPerf.eqTrans ?_)
     ipra_lc 2 * natEq hFact - 𝔞 m * natEq powers
   have q2 : Γ ⊢[PRAAx] le two q :=
-    two_le_mersenne ((succ_monus_succ one a).eqTrans he)
+    two_le_mersenne (Order.succ_le_succ he)
   have result := cofactor_eq_prime q2 posM sigOdd
   exact .andI he (.andI (Prf.andE₂ result) (hFact.eqTrans (congrMul (.eqRefl _) (Prf.andE₁ result))))
 
@@ -109,7 +109,7 @@ theorem euclid_from_witness {N a : PTm n} (h : Γ ⊢[PRAAx] perfectForm N a) :
 
 theorem prime_exponent_of_perfect_form {N a : PTm n} (h : Γ ⊢[PRAAx] perfectForm N a) :
     Γ ⊢[PRAAx] prime (succ a) :=
-  prime_exponent ((succ_monus_succ one a).eqTrans (Prf.andE₁ h)) (Prf.andE₁ (Prf.andE₂ h))
+  prime_exponent (Order.succ_le_succ (Prf.andE₁ h)) (Prf.andE₁ (Prf.andE₂ h))
 
 def hasForm (N : PTm n) : Fm PTm n := Fm.ex (perfectForm (Syn.shift N) (var 0))
 

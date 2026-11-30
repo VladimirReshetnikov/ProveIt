@@ -94,7 +94,7 @@ theorem main_pt {p D r P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp : Γ 
   have hp2 := prime_two hp
   have hp1 := p_pos hp2
   have hDp : Γ ⊢[PRAAx] D * p ≐ succ (pred (D * p)) := Combinatorics.LegendreDigits.pos_mul' hD hp1
-  have hrz : Γ ⊢[PRAAx] le r (sndT (sndT P)) := (succ_monus_succ _ _).eqSymm.eqTrans hr
+  have hrz : Γ ⊢[PRAAx] le r (sndT (sndT P)) := Order.le_of_lt_succ hr
   refine .orE (zero_or_succ r) ?_ ?_
   · have s0 : ((r ≐ zero) :: Γ) ⊢[PRAAx] sg r ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
     exact zero_le_of (mul_eq_zero_of_right (zero_mul_l (zero_mul_l s0 _) _))
@@ -121,8 +121,7 @@ theorem main_pt {p D r P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp : Γ 
       · have kl := Y_kill (Γ := (rem (quo r p) p ≐ zero) :: C) P hp.wk.wk.wk hKpos.wk Prf.hyp0
         have hz0 : ((rem (quo r p) p ≐ zero) :: C) ⊢[PRAAx] hv r P ≐ zero :=
           ehv.wk.eqTrans ((congrAdd (Prf.andE₁ kl) (Prf.andE₂ kl)).eqTrans (add_zero _))
-        exact zero_le_of ((congrMul (.eqRefl _) (mul_eq_zero_of_right hz0)).eqTrans
-          (mul_zero _))
+        exact zero_le_of (mul_eq_zero_of_right (mul_eq_zero_of_right hz0))
       · let E : List (Fm PTm n) := neg (rem (quo r p) p ≐ zero) :: C
         have hne : E ⊢[PRAAx] neg (rem (quo r p) p ≐ zero) := Prf.hyp0
         have cp1 := Common.eqb_compl_one_of_ne hne
@@ -134,8 +133,7 @@ theorem main_pt {p D r P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp : Γ 
           (eqb_of_eq hKD.wk) (eqb_of_eq hdv.wk) xp S
     · have e0 : (neg (rem r (D * p) ≐ zero) :: (r ≐ succ (pred r)) :: Γ) ⊢[PRAAx]
           eqb (rem r (D * p)) zero ≐ zero := eqb_of_ne Prf.hyp0
-      exact zero_le_of ((congrMul (.eqRefl _)
-        (zero_mul_l (mul_eq_zero_of_right e0) _)).eqTrans (mul_zero _))
+      exact zero_le_of (mul_eq_zero_of_right (zero_mul_l (mul_eq_zero_of_right e0) _))
 
 /-! ## The bodies -/
 

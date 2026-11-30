@@ -181,7 +181,7 @@ theorem smooth_all {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : �
     Γ ⊢[PRAAx] dvd m (pw (A (succ N)) N) :=
   dvd_trans' hm (pw_pos' (A_pos _) _)
     (dvd_trans' hm (pw_pos' (A_pos _) _) (smooth_self hm)
-      (pw_dvd_base _ (A_pos _) (A_dvd_mono ((succ_monus_succ _ _).eqTrans h))))
+      (pw_dvd_base _ (A_pos _) (A_dvd_mono (Order.succ_le_succ h))))
     (pw_dvd_exp (A_pos _) h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.Smooth

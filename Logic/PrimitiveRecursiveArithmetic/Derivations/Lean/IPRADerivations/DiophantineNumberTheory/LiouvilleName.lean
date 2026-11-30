@@ -273,7 +273,7 @@ theorem modulus_bound (k : PTm n) : Γ ⊢[PRAAx] le (two * pw two k) (qn (succ 
 theorem liouville_gap {h k : PTm n} (hk : Γ ⊢[PRAAx] le h k) :
     Γ ⊢[PRAAx] lt (two * pw (qn k) h) (qn (succ k)) := by
   have l1 : Γ ⊢[PRAAx] le (pw (qn k) (succ h)) (pw (qn k) (succ k)) :=
-    pw_le_exp (q_pos k) ((succ_monus_succ _ _).eqTrans hk)
+    pw_le_exp (q_pos k) (Order.succ_le_succ hk)
   have e1 := natEq (pw_succ (Γ := Γ) (qn k) h)
   have e2 := natEq (q_succ_pw (Γ := Γ) k)
   have hq := q_ge (Γ := Γ) k

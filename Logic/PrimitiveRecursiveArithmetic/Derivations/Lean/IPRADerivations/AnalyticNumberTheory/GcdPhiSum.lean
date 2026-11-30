@@ -74,7 +74,7 @@ theorem gcd_phi_sum {d e Z : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hd
     Γ ⊢[PRAAx] ap2 (sumF gB) (succ Z) (pairT d e) ≐ gcd d e := by
   have hg : Γ ⊢[PRAAx] gcd d e ≐ succ (pred (gcd d e)) := gcd_pos hd
   have hgd : Γ ⊢[PRAAx] le (gcd d e) d := dvd_le' hg (Prf.andE₁ (gcd_dvd' hd)) hd
-  have hgZ : Γ ⊢[PRAAx] le (succ (gcd d e)) (succ Z) := (succ_monus_succ _ _).eqTrans (le_trans hgd hdZ)
+  have hgZ : Γ ⊢[PRAAx] le (succ (gcd d e)) (succ Z) := Order.succ_le_succ (le_trans hgd hdZ)
   have s1 := sum_phi_at hg
   have hg' := shift_pos hg
   have s2 : Γ ⊢[PRAAx] ap2 (sumF dpB) (succ Z) (gcd d e) ≐ ap2 (sumF dpB) (succ (gcd d e)) (gcd d e) := by

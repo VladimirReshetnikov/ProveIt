@@ -164,7 +164,7 @@ theorem two_n_dvd {A B N : PTm n} (hA : Γ ⊢[PRAAx] A ≐ succ (pred A)) (hB :
   · exact dv.wk.eqTrans ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans (add_zero _))
   · have hs : (((rem (phi (pw A N + pw B N)) (two * N)) ≐ succ (pred (rem (phi (pw A N + pw B N)) (two * N)))) :: Γ) ⊢[PRAAx] (rem (phi (pw A N + pw B N)) (two * N)) ≐ succ (pred (rem (phi (pw A N + pw B N)) (two * N))) := Prf.hyp0
     refine .orE (lt_or_le (rem (phi (pw A N + pw B N)) (two * N)) (succ N)) ?_ ?_
-    · exact small_not_mem _ hA.wk.wk hB.wk.wk hne.wk.wk hs.wk ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0)
+    · exact small_not_mem _ hA.wk.wk hB.wk.wk hne.wk.wk hs.wk (Order.le_of_lt_succ Prf.hyp0)
         ms.wk.wk
     · -- `n < (rem (phi (pw A N + pw B N)) (two * N)) < 2n`: `t = 2n − (rem (phi (pw A N + pw B N)) (two * N)) ∈ E` with `1 ≤ t < n`.
       let C' := le (succ N) (rem (phi (pw A N + pw B N)) (two * N)) :: ((rem (phi (pw A N + pw B N)) (two * N)) ≐ succ (pred (rem (phi (pw A N + pw B N)) (two * N)))) :: Γ

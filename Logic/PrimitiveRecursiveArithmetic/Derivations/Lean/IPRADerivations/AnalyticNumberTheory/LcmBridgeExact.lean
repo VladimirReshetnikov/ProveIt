@@ -47,7 +47,7 @@ theorem val_pos_low {i P : PTm n} (hi : Γ ⊢[PRAAx] prime i) (hiP : Γ ⊢[PRA
   refine .orE (zero_or_succ (val i (lcmu P))) ?_ Prf.hyp0
   have e1 : ((val i (lcmu P) ≐ zero) :: Γ) ⊢[PRAAx] ex i P ≐ i :=
     (congrAp2 powF (congrSucc Prf.hyp0) (.eqRefl i)).eqTrans
-      ((pw_succ i zero).eqTrans ((congrMul (pw_zero i) (.eqRefl _)).eqTrans (one_mul i)))
+      (pw_one i)
   exact le_lt_absurd _ hiP.wk (le_congr (.eqRefl _) e1 I2.wk)
 
 theorem e_low {i P : PTm n} (hi : Γ ⊢[PRAAx] prime i) (hiP : Γ ⊢[PRAAx] le i P) :

@@ -78,7 +78,7 @@ variable {D : PTm n} (hD : Γ ⊢[PRAAx] le two D) (hns : Γ ⊢[PRAAx] neg (D �
 include hD hns
 
 theorem T_le_U {k : PTm n} (hk : Γ ⊢[PRAAx] le k (Kv D)) : Γ ⊢[PRAAx] le (T (succ k) D) (Uv D) :=
-  le_trans (T_mono D ((succ_monus_succ _ _).eqTrans hk)) (le_trans (le_succ_self _) (T_pow _ D))
+  le_trans (T_mono D (Order.succ_le_succ hk)) (le_trans (le_succ_self _) (T_pow _ D))
 
 theorem size_q {k : PTm n} (hk : Γ ⊢[PRAAx] le k (Kv D)) : Γ ⊢[PRAAx] le (qS k D) (Uv D) :=
   le_trans (q_le hD hns k) (T_le_U hD hns hk)
@@ -101,7 +101,7 @@ end Sizes
 theorem two_le {D x y : PTm n} (hD : Γ ⊢[PRAAx] le two D) (hy : Γ ⊢[PRAAx] le one y)
     (h : Γ ⊢[PRAAx] x * x ≐ D * (y * y) + one) : Γ ⊢[PRAAx] le two x := by
   refine .orE (lt_or_le x two) ?_ Prf.hyp0
-  have hx : (lt x two :: Γ) ⊢[PRAAx] le x one := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
+  have hx : (lt x two :: Γ) ⊢[PRAAx] le x one := Order.le_of_lt_succ Prf.hyp0
   have sq := le_mul_mono hx hx
   have e := natEq (h.wk (ψ := lt x two))
   have hD' := hD.wk (ψ := lt x two)

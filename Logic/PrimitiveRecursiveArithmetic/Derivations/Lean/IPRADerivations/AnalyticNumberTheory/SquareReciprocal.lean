@@ -74,7 +74,7 @@ theorem square_bound {Γ : List (Fm PTm n)} (M F : PTm n) : Γ ⊢[PRAAx] sqInv 
       have t0 := T_succ (Γ := Γ) zero F
       have q1 : Γ ⊢[PRAAx] quo F (succ zero * succ zero) ≐ F :=
         (congrAp2 quoF (.eqRefl _) (one_mul _)).eqTrans
-          (quo_eq (Common.succ_pos _) (by ipra_ring) ((succ_monus_succ _ _).eqTrans (zero_monus _)))
+          (quo_eq (Common.succ_pos _) (by ipra_ring) (Order.succ_le_succ (zero_monus _)))
       have e1 := natEq t1; have e0 := natEq t0; have eq1 := natEq q1
       refine le_of_eq_add (d := two * monus F (succ (succ zero) * succ (succ zero) * quo F (succ (succ zero) * succ (succ zero)))) ?_
       ipra_lc 2 * natEq (eq_add_of_le (sq_quo_le (Γ := Γ) (succ zero) F)) - 8 * e1 - 8 * e0 -

@@ -31,7 +31,7 @@ theorem divisor_orE {d N : PTm n} {φ : Fm PTm n}
     (h₁ : ((rem N d ≐ zero) :: (d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] φ) : Γ ⊢[PRAAx] φ := by
   have h := Prf.impI h₀
   refine .orE (zero_or_succ d) (Prf.impE h.wk ?_) (.orE (eq_or_ne (rem N d) zero) h₁ (Prf.impE h.wk.wk ?_))
-  · exact (congrMul ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans sg_zero)
+  · exact (congrMul ((Common.congrSg Prf.hyp0).eqTrans sg_zero)
       (.eqRefl _)).eqTrans (zero_mul _)
   · exact mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)
 

@@ -117,8 +117,8 @@ theorem scale_count {M Q T α γ β : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pre
       pairT (succ (Syn.shift (quo Q (num 4)))) (pairT (Syn.shift M) (pairT (Syn.shift α) (pairT (Syn.shift γ)
         (Syn.shift β)))) by simp [Syn.shift]]
   refine (LeanProofs.IPRA.oB_at gS _ _ _).eqTrans ?_
-  refine .eqTrans ?_ (congrAp2 (sumF copB) ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
-    (congrPairT (congrAdd (fst_pair _ _) (.eqRefl _)) ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)))).eqSymm
+  refine .eqTrans ?_ (congrAp2 (sumF copB) (Prf.fstE (snd_pair _ _))
+    (congrPairT (congrAdd (fst_pair _ _) (.eqRefl _)) (Prf.sndE (snd_pair _ _)))).eqSymm
   refine sum_congr_bounded _ _ (pairT (var 0) (tl (Syn.shift (quo Q (num 4))) (Syn.shift T) (Syn.shift α)
       (Syn.shift γ) (Syn.shift β)))
     (pairT (succ (Syn.shift (quo Q (num 4))) + var 0) (pairT (Syn.shift α) (pairT (Syn.shift γ) (Syn.shift β))))

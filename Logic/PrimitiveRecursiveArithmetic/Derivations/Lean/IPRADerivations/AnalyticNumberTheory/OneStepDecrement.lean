@@ -147,9 +147,9 @@ theorem onblock_of_stage {x Y Ds A K L E0 N : PTm n} (hNY : Γ ⊢[PRAAx] le (N 
   let Θ : List (Fm PTm (n + 1)) := le (var 0) (Syn.shift N) :: lt (Syn.shift E0) (var 0) ::
     lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift
   have hv : Θ ⊢[PRAAx] le one (var 0) :=
-    le_trans ((succ_monus_succ _ _).eqTrans (zero_le _)) (Prf.hyp1 : Θ ⊢[PRAAx] lt (Syn.shift E0) (var 0))
+    le_trans (Order.succ_le_succ (zero_le _)) (Prf.hyp1 : Θ ⊢[PRAAx] lt (Syn.shift E0) (var 0))
   have hq : Θ ⊢[PRAAx] le (quo (Syn.shift x) (var 0)) (Syn.shift x) := BlockInstance.quo_le_x _ hv
-  have h1 : Θ ⊢[PRAAx] lt (quo (Syn.shift x) (var 0)) (succ (Syn.shift x)) := (succ_monus_succ _ _).eqTrans hq
+  have h1 : Θ ⊢[PRAAx] lt (quo (Syn.shift x) (var 0)) (succ (Syn.shift x)) := Order.succ_le_succ hq
   have h2 : Θ ⊢[PRAAx] le (Syn.shift Y) (quo (Syn.shift x) (var 0)) :=
     LeanProofs.IPRA.AnalyticNumberTheory.SumReindex.le_quo_of_mul_le (pos_of_one_le hv)
       (le_trans (mul_le_mul_right (Syn.shift Y) (Prf.hyp0 : Θ ⊢[PRAAx] le (var 0) (Syn.shift N))) hNY'.wk.wk.wk)
@@ -174,7 +174,7 @@ theorem one_step_decrement {M x K L Ds A Y μ h B H0 T s Z : PTm n} (hx : Γ ⊢
     Γ ⊢[PRAAx] le (Ds * absd (Psi wt x (pairT K (fact L))) (fact L * x) + num 3 * (fact L * x)) (A * (fact L * x)) := by
   have raw := one_step_raw (N := succ M) hx hK hx4 hL4 hP hKx hMx hY hst (one_le_pw' (le_succ_self (Γ := Γ) one) μ) hBN
     (le_refl _) hxL hxK hNN hA1 hA4 hH0 hh hF (onblock_of_stage hY hst)
-  have hN1 : Γ ⊢[PRAAx] le one (succ M) := (succ_monus_succ _ _).eqTrans (zero_le _)
+  have hN1 : Γ ⊢[PRAAx] le one (succ M) := Order.succ_le_succ (zero_le _)
   have hs := le_trans (u_mono K (fact L) hxs) (u_shift (K := K) (fact L) (succ s) hN1)
   have hq : Γ ⊢[PRAAx] le (quo x (pw two μ) * Z) (quo x (pw two μ) * pw two μ) := le_scale _ hZ0
   have hq2 := quo_mul_le (x := x) (pos_of_one_le (one_le_pw' (Γ := Γ) (le_succ_self (Γ := Γ) one) μ))

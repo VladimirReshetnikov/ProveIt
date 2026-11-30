@@ -39,8 +39,8 @@ theorem member_local {j x w M Q' T α γ β L H : PTm n} (hx : Γ ⊢[PRAAx] x �
     (hH : Γ ⊢[PRAAx] le (T * γ + w * β) (H * β)) :
     Γ ⊢[PRAAx] le (inst2 (hiB AK actK) j x) (inst2 (loB AK) j x) ⋎
       (le L (inst2 (loB AK) j x) ⋏ le (inst2 (hiB AK actK) j x) H) := by
-  have ey : Γ ⊢[PRAAx] sndT x ≐ tup M Q' T α γ β := (congrSnd hx).eqTrans (snd_pair _ _)
-  have ew : Γ ⊢[PRAAx] fstT x ≐ w := (congrFst hx).eqTrans (fst_pair _ _)
+  have ey : Γ ⊢[PRAAx] sndT x ≐ tup M Q' T α γ β := Prf.sndE hx
+  have ew : Γ ⊢[PRAAx] fstT x ≐ w := Prf.fstE hx
   have eA : Γ ⊢[PRAAx] inst2 AK j (sndT x) ≐ AE Q' T M j :=
     (congrInst2 AK (.eqRefl _) ey).eqTrans (A_at j M Q' T α γ β)
   have eAct : Γ ⊢[PRAAx] inst2 actK j (sndT x) ≐ actE Q' M α γ β j :=

@@ -123,8 +123,8 @@ theorem queryBody_at (q : PR 4) (stage index r x : PTm n) :
   simp only [queryBody, inst2, subst_apply4, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   exact congrApply4 q (fst_pair _ _)
-    ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)) (.eqRefl _)
-    ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))
+    (Prf.fstE (snd_pair _ _)) (.eqRefl _)
+    (Prf.sndE (snd_pair _ _))
 
 theorem query_le_inner (m : PR 3) (q : PR 4) (stage index r x : PTm n)
     (hr : Γ ⊢[PRAAx] lt r (ap3 m stage index x)) :

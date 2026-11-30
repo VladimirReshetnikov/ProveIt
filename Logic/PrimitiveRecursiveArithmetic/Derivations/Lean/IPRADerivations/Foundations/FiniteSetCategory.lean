@@ -267,6 +267,6 @@ theorem finSet_terminal : Terminal finSet termT bangT where
     rw [subst_termT, fs_hom] at hf
     rw [subst_termT, subst_bangT, fs_eqv]
     have h : Γ ⊢[PRAAx] lt f one := lt_congr (.eqRefl _) (one_pw x) (Prf.andE₂ (Prf.andE₂ hf))
-    exact (monus_zero f).eqSymm.eqTrans ((succ_monus_succ f zero).eqSymm.eqTrans h)
+    exact (monus_zero f).eqSymm.eqTrans (Order.le_of_lt_succ h)
 
 end LeanProofs.IPRA.Foundations.FiniteSetCategory

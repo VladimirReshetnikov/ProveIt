@@ -57,10 +57,10 @@ theorem inst2_VaB (t y : PTm n) : inst2 VaB t y =
 abbrev P3 (a L z : PTm n) : PTm n := pairT a (pairT L z)
 
 theorem P3_L (a L z : PTm n) : Γ ⊢[PRAAx] fstT (sndT (P3 a L z)) ≐ L :=
-  (congrFst (snd_pair a (pairT L z))).eqTrans (fst_pair L z)
+  Prf.fstE (snd_pair a (pairT L z))
 
 theorem P3_z (a L z : PTm n) : Γ ⊢[PRAAx] sndT (sndT (P3 a L z)) ≐ z :=
-  (congrSnd (snd_pair a (pairT L z))).eqTrans (snd_pair L z)
+  Prf.sndE (snd_pair a (pairT L z))
 
 theorem Va_at (t a L z : PTm n) :
     Γ ⊢[PRAAx] inst2 VaB t (P3 a L z) ≐ monus (Sm a L (fact z) (succ t)) (Gs a z (succ t)) := by
@@ -77,7 +77,7 @@ abbrev Cz (a L z : PTm n) : PTm n := ap2 (sumF VaB) (succ z) (P3 a L z)
 /-- `C_z(a) = 0` gives `S_a(t) ≤ G_a(t)` for `t ≤ z`. -/
 theorem le_of_Cz {a L z t : PTm n} (hA : Γ ⊢[PRAAx] Cz a L z ≐ zero) (ht : Γ ⊢[PRAAx] le t z) :
     Γ ⊢[PRAAx] le (Sm a L (fact z) (succ t)) (Gs a z (succ t)) :=
-  (Va_at t a L z).eqSymm.eqTrans (sum_zero_elim VaB hA ((succ_monus_succ _ _).eqTrans ht))
+  (Va_at t a L z).eqSymm.eqTrans (sum_zero_elim VaB hA (Order.succ_le_succ ht))
 
 /-- `[t ≤ z] (S_a(t) ∸ G_a(t))`, over `0 = t`, `1 = ⟨a, ⟨L, z⟩⟩`. -/
 abbrev WB : PTm 2 := monus one (monus (var 0) (sndT (sndT (var 1)))) * VaB
@@ -197,7 +197,7 @@ theorem range_step {p a L z : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[P
     rw [ss] at h0
     exact h0
   have hle : (lt (var 0) (Syn.shift (succ z)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift z) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans hlt
+    Order.le_of_lt_succ hlt
   exact one_mul_l ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (P3_z _ _ _))).eqTrans (leI_one hle))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.DenominatorRange

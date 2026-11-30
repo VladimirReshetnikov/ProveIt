@@ -110,7 +110,7 @@ theorem cancel_alg {a k w p : PTm n} (e : Γ ⊢[PRAAx] a * p ≐ (p * k) * w) :
 
 theorem zero_scale {c X Y : PTm n} (hX : Γ ⊢[PRAAx] X ≐ zero) (hY : Γ ⊢[PRAAx] Y ≐ zero) :
     Γ ⊢[PRAAx] c * X ≐ Y :=
-  ((congrMul (.eqRefl _) hX).eqTrans (mul_zero c)).eqTrans hY.eqSymm
+  (mul_eq_zero_of_right hX).eqTrans hY.eqSymm
 
 /-- **The scaling**: `(p − 1) g_{ap}(p k) = g_a(k)` for a prime `p ∤ a` and `p k ≤ z`, with `F = z!`. -/
 theorem scale_pt {p a k z : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hpa : Γ ⊢[PRAAx] neg (dvd p a))
@@ -119,7 +119,7 @@ theorem scale_pt {p a k z : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hpa : Γ ⊢[PR
   have hp1 := p_pos (prime_two hp)
   refine .orE (zero_or_succ k) ?_ ?_
   · have h0 : ((k ≐ zero) :: Γ) ⊢[PRAAx] k ≐ zero := Prf.hyp0
-    exact zero_scale (gt_zero ((congrMul (.eqRefl _) h0).eqTrans (mul_zero p))) (gt_zero h0)
+    exact zero_scale (gt_zero (mul_eq_zero_of_right h0)) (gt_zero h0)
   · let C : List (Fm PTm n) := (k ≐ succ (pred k)) :: Γ
     have hk : C ⊢[PRAAx] k ≐ succ (pred k) := Prf.hyp0
     have hpk : C ⊢[PRAAx] p * k ≐ succ (pred (p * k)) := pos_mul hp1.wk hk

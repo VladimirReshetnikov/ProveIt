@@ -52,12 +52,12 @@ abbrev gzB : PTm 2 := monus (AwB * fzB) (DwB * absd pzB fzB)
 
 theorem aw_at (m D₁ D₂ A Ds z : PTm n) : Γ ⊢[PRAAx] inst2 AwB m (BlockSums.Y D₁ D₂ (pairT A Ds) z) ≐ A := by
   rw [show inst2 AwB m (BlockSums.Y D₁ D₂ (pairT A Ds) z) = fstT (fstT (sndT (sndT (BlockSums.Y D₁ D₂ (pairT A Ds) z)))) by simp [inst2]]
-  exact (congrFst ((congrFst ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _))).eqTrans
+  exact (congrFst (Prf.fstE (Prf.sndE (snd_pair _ _)))).eqTrans
     (fst_pair _ _)
 
 theorem dw_at (m D₁ D₂ A Ds z : PTm n) : Γ ⊢[PRAAx] inst2 DwB m (BlockSums.Y D₁ D₂ (pairT A Ds) z) ≐ Ds := by
   rw [show inst2 DwB m (BlockSums.Y D₁ D₂ (pairT A Ds) z) = sndT (fstT (sndT (sndT (BlockSums.Y D₁ D₂ (pairT A Ds) z)))) by simp [inst2]]
-  exact (congrSnd ((congrFst ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _))).eqTrans
+  exact (congrSnd (Prf.fstE (Prf.sndE (snd_pair _ _)))).eqTrans
     (snd_pair _ _)
 
 theorem gz_at (m D₁ D₂ A Ds K F : PTm n) :
@@ -109,7 +109,7 @@ theorem tw_cases {d D₁ D₂ : PTm n} (h12 : Γ ⊢[PRAAx] le D₁ D₂) (φ : 
       exact Prf.impE (Prf.impI h0).wk.wk t
     · have hd : ((le d D₂) :: (lt D₁ d) :: Γ) ⊢[PRAAx] d ≐ succ (pred d) :=
         LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep.pos_of_one_le
-          (le_trans ((succ_monus_succ _ _).eqTrans (zero_le _)) Prf.hyp1)
+          (le_trans (Order.succ_le_succ (zero_le _)) Prf.hyp1)
       have o := bv_in (Prf.hyp1 : ((le d D₂) :: (lt D₁ d) :: Γ) ⊢[PRAAx] lt D₁ d) Prf.hyp0
       have s := (congrSg hd).eqTrans (sg_succ _)
       have t : ((le d D₂) :: (lt D₁ d) :: Γ) ⊢[PRAAx] tw d D₁ D₂ ≐ one :=

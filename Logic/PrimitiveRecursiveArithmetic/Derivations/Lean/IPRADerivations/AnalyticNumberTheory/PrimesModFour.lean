@@ -155,7 +155,7 @@ theorem q3_intro {n d : PTm k} (hd : Γ ⊢[PRAAx] prime d) (hdv : Γ ⊢[PRAAx]
     rw [inst2_qB]
     exact bits_alg (isP_of_prime hd) (eqb_of_eq hdv) (eqb_of_eq h3)
   exact ex_intro qB (.impI (one_ne_zero _ (val.wk.eqSymm.eqTrans Prf.hyp0)))
-    ((succ_monus_succ _ _).eqTrans hle)
+    (Order.succ_le_succ hle)
 
 theorem ne_left {a b : PTm k} (h : Γ ⊢[PRAAx] neg (a * b ≐ zero)) : Γ ⊢[PRAAx] neg (a ≐ zero) :=
   (Order.factors_ne_zero h).andE₁
@@ -178,7 +178,7 @@ theorem q3_elim {n : PTm k} (h : Γ ⊢[PRAAx] Q3 n ≐ one) :
     refine .orE (isP_01 (q3 n)) ?_ Prf.hyp0
     exact .botE _ (.impE (ne_left ne).wk Prf.hyp0)
   exact .andI (prime_of_isP hP) (.andI (eq_of_eqb_ne (ne_left (ne_right ne)))
-    (.andI (eq_of_eqb_ne (ne_right (ne_right ne))) ((succ_monus_succ _ _).eqSymm.eqTrans (Prf.andE₁ ee))))
+    (.andI (eq_of_eqb_ne (ne_right (ne_right ne))) (Order.le_of_lt_succ (Prf.andE₁ ee))))
 
 /-! ### The step of the strong induction -/
 
@@ -300,7 +300,7 @@ theorem q3_all {n : PTm k} (h3 : Γ ⊢[PRAAx] rem n (two * two) ≐ succ two) :
     refine .orE (eqb_cases (rem N (two * two)) (succ two)) ?_ ?_
     · exact mul_eq_zero_of_left Prf.hyp0
     · have q := q3_step hS.wk (eq_of_eqb Prf.hyp0)
-      exact (congrMul (.eqRefl _) ((congrMonus (.eqRefl _) q).eqTrans (monus_self one))).eqTrans (mul_zero _)) n zero
+      exact mul_eq_zero_of_right ((congrMonus (.eqRefl _) q).eqTrans (monus_self one))) n zero
   rw [inst2_vQ] at h
   exact bit_of_viol h3 h
 

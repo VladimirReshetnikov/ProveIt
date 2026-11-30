@@ -53,7 +53,7 @@ alias eq_of_eqb := Common.eq_of_eqb
 /-- `a ≠ 0` gives `1 ∸ a = 0`. -/
 theorem compl_of_ne {a : PTm n} (h : Γ ⊢[PRAAx] neg (a ≐ zero)) : Γ ⊢[PRAAx] monus one a ≐ zero := by
   refine .orE (zero_or_succ a) (.botE _ (.impE h.wk Prf.hyp0)) ?_
-  exact (congrMonus (.eqRefl _) Prf.hyp0).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _))
+  exact (congrMonus (.eqRefl _) Prf.hyp0).eqTrans (Order.succ_le_succ (zero_monus _))
 
 /-- `1 ∸ a = 0` gives `a ≠ 0`. -/
 theorem ne_of_compl {a : PTm n} (h : Γ ⊢[PRAAx] monus one a ≐ zero) : Γ ⊢[PRAAx] neg (a ≐ zero) :=
@@ -62,7 +62,7 @@ theorem ne_of_compl {a : PTm n} (h : Γ ⊢[PRAAx] monus one a ≐ zero) : Γ �
 /-- `1 ∸ a ≠ 0` gives `a = 0`. -/
 theorem zero_of_compl_ne {a : PTm n} (h : Γ ⊢[PRAAx] neg (monus one a ≐ zero)) : Γ ⊢[PRAAx] a ≐ zero := by
   refine .orE (zero_or_succ a) Prf.hyp0 (.botE _ (.impE h.wk ?_))
-  exact (congrMonus (.eqRefl _) Prf.hyp0).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _))
+  exact (congrMonus (.eqRefl _) Prf.hyp0).eqTrans (Order.succ_le_succ (zero_monus _))
 
 /-- A nonzero guarded equality bit gives equality when its mask vanishes. -/
 theorem guarded_eqb_read {b mask x y : PTm n}
@@ -312,8 +312,7 @@ theorem least_positive_witness (f : PTm 2) (test : PTm n → PTm n) {N x seed ne
   have hne : Γ ⊢[PRAAx] neg (sg m * test m ≐ zero) := by simpa only [read] using found.andE₂
   have hpos : Γ ⊢[PRAAx] le one m := by
     refine .orE (zero_or_succ m) ?_ (Common.one_le_of_pos Prf.hyp0)
-    exact .botE _ (.impE hne.wk ((congrMul ((Common.congrSg Prf.hyp0).eqTrans sg_zero) (.eqRefl _)).eqTrans
-      (zero_mul _)))
+    exact .botE _ (.impE hne.wk (mul_eq_zero_of_left ((Common.congrSg Prf.hyp0).eqTrans sg_zero)))
   have htest : Γ ⊢[PRAAx] test m ≐ one :=
     .orE bits (.botE _ (.impE (Order.factors_ne_zero hne).andE₂.wk Prf.hyp0)) Prf.hyp0
   refine .andI (.orE (lt_or_eq_of_le hpos) ?_ Prf.hyp0.eqSymm) htest

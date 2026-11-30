@@ -62,7 +62,7 @@ theorem pure_dec {P Q P' Q' : PTm n} (hp : Γ ⊢[PRAAx] le P' P) (hq : Γ ⊢[P
 
 theorem psi_le_le {a b : PTm n} (y : PTm n) (h : Γ ⊢[PRAAx] le a b) :
     Γ ⊢[PRAAx] le (Psi wt a y) (Psi wt b y) :=
-  sum_le_bound _ ((succ_monus_succ _ _).eqTrans h)
+  sum_le_bound _ (Order.succ_le_succ h)
 
 theorem qdec {k : PTm n} (x : PTm n) (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) :
     Γ ⊢[PRAAx] le (quo x (succ k)) (quo x k) :=
@@ -74,7 +74,7 @@ theorem absdC {m : ℕ} {Δ : List (Fm PTm m)} {a a' b b' : PTm m} (h₁ : Δ �
 
 theorem zero_mul_l' {m : ℕ} {Δ : List (Fm PTm m)} {a b : PTm m} (h : Δ ⊢[PRAAx] le a b) (c : PTm m) :
     Δ ⊢[PRAAx] c * monus a b ≐ zero :=
-  (congrMul (.eqRefl c) h).eqTrans (mul_zero _)
+  mul_eq_zero_of_right h
 
 /-! ## Bodies at `⌊x/n⌋` -/
 
@@ -252,7 +252,7 @@ theorem h_le {x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hP : Γ ⊢[PRAAx] l
       simp only [ConvSummatory.shift_succ_x, shift_pairT, shift_fact']
       rw [show Syn.shift (num 5 * x : PTm n) = num 5 * Syn.shift x by simp [Syn.shift]]
       have hv : (lt (var 0) (succ (Syn.shift x)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift L) :=
-        le_trans ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0) hxL'.wk
+        le_trans (Order.le_of_lt_succ Prf.hyp0) hxL'.wk
       exact h_pt hK'.wk hP'.wk hv)))
   have c := natEq (sum_const_mul (Γ := Γ) sF (succ x) (num 5 * x) (fact L))
   have f := natEq (sF_sum (Γ := Γ) x (fact L))

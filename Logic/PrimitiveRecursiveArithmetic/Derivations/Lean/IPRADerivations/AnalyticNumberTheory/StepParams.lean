@@ -32,7 +32,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `λ(x) ≥ 1` for `x ≥ 2`. -/
 theorem clog_pos {x : PTm n} (h : Γ ⊢[PRAAx] le two x) : Γ ⊢[PRAAx] le one (clog x) := by
   refine .orE (lt_or_le (clog x) one) ?_ Prf.hyp0
-  have hz : (lt (clog x) one :: Γ) ⊢[PRAAx] le (clog x) zero := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
+  have hz : (lt (clog x) one :: Γ) ⊢[PRAAx] le (clog x) zero := Order.le_of_lt_succ Prf.hyp0
   have hc : (lt (clog x) one :: Γ) ⊢[PRAAx] clog x ≐ zero := (monus_zero _).eqSymm.eqTrans hz
   have hp : (lt (clog x) one :: Γ) ⊢[PRAAx] le x one :=
     le_congr (.eqRefl _) ((congrAp2 powF hc (.eqRefl two)).eqTrans (pw_zero two)) (Prf.andE₁ (clog_spec x))

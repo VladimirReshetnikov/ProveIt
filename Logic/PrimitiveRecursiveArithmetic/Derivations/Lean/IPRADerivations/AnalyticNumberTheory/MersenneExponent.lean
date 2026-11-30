@@ -33,8 +33,7 @@ theorem two_le_mersenne {d : PTm n} (hd : Γ ⊢[PRAAx] le two d) :
     refine le_of_eq_add (d := one) ?_
     ipra_lc natEq (pw_succ (two : PTm n) one) + 2 * natEq (pw_one (two : PTm n))
   have bound := le_trans three_le_four (pw_le_exp (p_pos (le_refl two)) hd)
-  exact (succ_monus_succ two (mersenne d)).eqSymm.eqTrans
-    (le_congr (.eqRefl _) (succ_mersenne d).eqSymm bound)
+  exact Order.le_of_lt_succ (le_congr (.eqRefl _) (succ_mersenne d).eqSymm bound)
 
 theorem mersenne_lt {d e : PTm n} (h : Γ ⊢[PRAAx] lt d e) :
     Γ ⊢[PRAAx] lt (mersenne d) (mersenne e) := by
@@ -42,8 +41,7 @@ theorem mersenne_lt {d e : PTm n} (h : Γ ⊢[PRAAx] lt d e) :
     refine le_of_eq_add (d := mersenne d) ?_
     ipra_lc natEq (pw_succ two d) - natEq (succ_mersenne d)
   have bound := le_trans gain (pw_le_exp (p_pos (le_refl two)) h)
-  exact (succ_monus_succ (succ (mersenne d)) (mersenne e)).eqSymm.eqTrans
-    (le_congr (congrSucc (succ_mersenne d)).eqSymm (succ_mersenne e).eqSymm bound)
+  exact Order.le_of_lt_succ (le_congr (congrSucc (succ_mersenne d)).eqSymm (succ_mersenne e).eqSymm bound)
 
 /-- A divisor `d ≥ 2` of the exponent gives a divisor `2^d − 1` of `2^e − 1`. -/
 theorem mersenne_divides {d e : PTm n} (hd : Γ ⊢[PRAAx] le two d) (h : Γ ⊢[PRAAx] dvd d e) :

@@ -57,7 +57,7 @@ theorem mt_pt {j x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx
   have e1 : Γ ⊢[PRAAx] inst2 u2B j (sndT (pairT x (pairT K (fact L)))) ≐ U (succ (succ j)) K (fact L) :=
     (congrInst2 u2B (.eqRefl _) (snd_pair _ _)).eqTrans (u2_at _ _ _)
   have e2 : Γ ⊢[PRAAx] sndT (sndT (pairT x (pairT K (fact L)))) ≐ fact L :=
-    (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+    Prf.sndE (snd_pair _ _)
   have e3 : Γ ⊢[PRAAx] quo (fstT (pairT x (pairT K (fact L)))) (succ (succ j)) ≐ quo x (succ (succ j)) :=
     congrAp2 quoF (fst_pair _ _) (.eqRefl _)
   have e4 : Γ ⊢[PRAAx] inst2 udB j (pairT K (fact L)) ≐ U (succ (succ j)) K (fact L) * Dl j K (fact L) := by
@@ -87,7 +87,7 @@ theorem main_term {M x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[P
     (.allI (.impI (by
       simp only [shift_pairT, shift_fact']
       have hv : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (succ (var 0))) (succ (Syn.shift M)) :=
-        (succ_monus_succ _ _).eqTrans Prf.hyp0
+        Order.succ_le_succ Prf.hyp0
       exact mt_pt hK'.wk (le_trans (le_scale _ hv) hL'.wk))))
   have c := natEq (sum_const_mul (Γ := Γ) udB M x (pairT K (fact L)))
   have h := natEq (half_square (Γ := Γ) M K (fact L))

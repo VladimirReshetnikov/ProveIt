@@ -200,8 +200,8 @@ theorem tail_zero {m : PTm n} (hm : Γ ⊢[PRAAx] lt zero m) :
   obtain ⟨h1, h2, _, _⟩ := proj_nx (uv_succ (Γ := Γ) (a' := a') zero (monus m one))
   obtain ⟨p1, p2, p3, p4⟩ := proj_matrix (uv_zero (Γ := Γ) (a' := a') (monus m one))
   have b := bk_zero (Γ := Γ) (a' := a') m
-  have hF : Γ ⊢[PRAAx] fstT (bk a' zero m) ≐ Av a' m := (congrFst b).eqTrans (fst_pair _ _)
-  have hS : Γ ⊢[PRAAx] sndT (bk a' zero m) ≐ one := (congrSnd b).eqTrans (snd_pair _ _)
+  have hF : Γ ⊢[PRAAx] fstT (bk a' zero m) ≐ Av a' m := Prf.fstE b
+  have hS : Γ ⊢[PRAAx] sndT (bk a' zero m) ≐ one := Prf.sndE b
   have hs : Γ ⊢[PRAAx] sg m ≐ one := (congrSg' m1.eqSymm).eqTrans (sg_succ _)
   have hc : Γ ⊢[PRAAx] co a' (succ (monus m one + zero)) ≐ succ (ap1 a' m) :=
     congrSucc (congrAp1 a' ((congrSucc (add_zero _)).eqTrans m1))
@@ -215,8 +215,8 @@ theorem tail_succ {j m : PTm n} (hj : Γ ⊢[PRAAx] lt (succ j) m)
   obtain ⟨P, eUV, hs, hc⟩ := tail_step_data (a' := a') hj
   unfold Pre at P
   have b := bk_succ (Γ := Γ) (a' := a') j m
-  have hb1 := (congrFst b).eqTrans (fst_pair _ _)
-  have hb2 := (congrSnd b).eqTrans (snd_pair _ _)
+  have hb1 := Prf.fstE b
+  have hb2 := Prf.sndE b
   have ihX := (Prf.andE₁ ih).eqTrans (congrFst eUV).eqSymm
   have ihY := (Prf.andE₂ ih).eqTrans (congrFst (congrSnd eUV)).eqSymm
   exact tail_step_alg hb1 hb2 ihX ihY (Prf.andE₁ (Prf.andE₁ P)) (Prf.andE₂ (Prf.andE₁ P)) (.eqRefl _) hs hc
@@ -262,8 +262,8 @@ theorem nest_value (m : PTm n) :
     have ec : ((m ≐ zero) :: Γ) ⊢[PRAAx] cv a' m ≐ st (ap1 a' zero) one one zero :=
       (congrAp2 _ hm (.eqRefl _)).eqTrans cv_zero
     have F : ((m ≐ zero) :: Γ) ⊢[PRAAx] fstT (nest a' m) ≐ ap1 a' zero + sg zero :=
-      (congrFst eb).eqTrans (fst_pair _ _)
-    have S : ((m ≐ zero) :: Γ) ⊢[PRAAx] sndT (nest a' m) ≐ one := (congrSnd eb).eqTrans (snd_pair _ _)
+      Prf.fstE eb
+    have S : ((m ≐ zero) :: Γ) ⊢[PRAAx] sndT (nest a' m) ≐ one := Prf.sndE eb
     obtain ⟨P, Q, _, _⟩ := proj_matrix ec
     have f := natEq F; have p := natEq P
     refine .andI ?_ (S.eqTrans Q.eqSymm)
@@ -276,8 +276,8 @@ theorem nest_value (m : PTm n) :
     -- the last inward step
     have eb : Θ ⊢[PRAAx] nest a' m ≐ bk a' (succ (pred m)) m := congrAp2 _ hm (.eqRefl _)
     have b := eb.eqTrans (bk_succ (pred m) m)
-    have hb1 := (congrFst b).eqTrans (fst_pair _ _)
-    have hb2 := (congrSnd b).eqTrans (snd_pair _ _)
+    have hb1 := Prf.fstE b
+    have hb2 := Prf.sndE b
     have e0 : Θ ⊢[PRAAx] monus m (succ (pred m)) ≐ zero := (congrMonus (.eqRefl _) hm.eqSymm).eqTrans (monus_self _)
     have hA : Θ ⊢[PRAAx] Av a' (monus m (succ (pred m))) ≐ ap1 a' zero := by
       ipra_lc natEq (congrAp1 a' e0) + natEq ((congrSg' e0).eqTrans (sg_zero (n := n)))

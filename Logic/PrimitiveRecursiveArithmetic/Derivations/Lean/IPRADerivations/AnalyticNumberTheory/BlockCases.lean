@@ -94,7 +94,7 @@ theorem block_mono {x D₁ D₂ E₁ E₂ A Ds K L : PTm n} (h1 : Γ ⊢[PRAAx] 
     have hd : ((tw (var 0) (Syn.shift E₁) (Syn.shift E₂) ≐ one) :: le (var 0) (Syn.shift E₂) ::
         lt (Syn.shift E₁) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
         var 0 ≐ succ (pred (var 0)) :=
-      pos_of_one_le (le_trans ((succ_monus_succ zero (Syn.shift E₁)).eqTrans (zero_le _)) hlt)
+      pos_of_one_le (le_trans (Order.succ_le_succ (zero_le _)) hlt)
     have o := bv_in (lt_of_le_of_lt h1'.wk.wk.wk.wk hlt) (le_trans hle h2'.wk.wk.wk.wk)
     have t : ((tw (var 0) (Syn.shift E₁) (Syn.shift E₂) ≐ one) :: le (var 0) (Syn.shift E₂) ::
         lt (Syn.shift E₁) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]

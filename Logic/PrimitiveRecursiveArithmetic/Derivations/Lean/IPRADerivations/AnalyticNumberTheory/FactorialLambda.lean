@@ -93,9 +93,9 @@ theorem lw_mul {a b y : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hb : Γ
     Γ ⊢[PRAAx] Lw w (a * b) y ≐ Lw w a y + Lw w b y := by
   have wa := natEq ha; have wb := natEq hb
   have la : Γ ⊢[PRAAx] le (succ a) (succ (a * b)) :=
-    (succ_monus_succ _ _).eqTrans (le_of_eq_add (d := a * pred b) (by ipra_lc 𝔞 a * wb))
+    Order.succ_le_succ (le_of_eq_add (d := a * pred b) (by ipra_lc 𝔞 a * wb))
   have lb : Γ ⊢[PRAAx] le (succ b) (succ (a * b)) :=
-    (succ_monus_succ _ _).eqTrans (le_of_eq_add (d := pred a * b) (by ipra_lc 𝔞 b * wa))
+    Order.succ_le_succ (le_of_eq_add (d := pred a * b) (by ipra_lc 𝔞 b * wa))
   have ha' := shift_pos ha; have hb' := shift_pos hb
   refine (sum_add2 (ellB w) (ellB w) (ellB w) (x := pairT a y) (x' := pairT b y) (.allI (.impI ?_))).eqTrans
     (congrAdd (lw_ext w ha la) (lw_ext w hb lb))

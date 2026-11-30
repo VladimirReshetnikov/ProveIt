@@ -375,7 +375,7 @@ theorem round_step (Ψ Dm : PTm 2) {p c N C x : PTm n} (hC : Γ ⊢[PRAAx] le on
     (hw_all p (pairT c (xr Dm p N C x)))
     (hcov_all Ψ Dm (p := p) (N := N) hC hmono hKD) (hH_all Ψ Dm (p := p) (N := N) (x := x) hC)
   have er : Γ ⊢[PRAAx] fstT (sndT (pairT c (xr Dm p N C x))) ≐ rr Dm p N C x :=
-    (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
+    Prf.fstE (snd_pair _ _)
   have ec : Γ ⊢[PRAAx] fstT (pairT c (xr Dm p N C x)) ≐ c := fst_pair _ _
   exact le_congr (congrMul (.eqRefl _) (chain (wbK Ψ) (p := p) (hr_r Dm (p := p) (N := N) hC) er).eqSymm)
     (congrMul (.eqRefl _) (wsum_eq ec)) K

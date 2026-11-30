@@ -257,7 +257,7 @@ theorem par_succ (w : PTm n) :
     have hs : C ⊢[PRAAx] rem w two ≐ succ (pred (rem w two)) := Prf.hyp0
     have r1 : C ⊢[PRAAx] rem w two ≐ one := by
       have l : C ⊢[PRAAx] le (pred (rem w two)) zero :=
-        (succ_monus_succ _ _).eqSymm.eqTrans ((congrMonus hs.eqSymm (.eqRefl _)).eqTrans
+        Order.le_of_lt_succ ((congrMonus hs.eqSymm (.eqRefl _)).eqTrans
           ((succ_monus_succ _ _).eqSymm.eqTrans rl.wk))
       exact hs.eqTrans (congrSucc (le_antisymm l (zero_le _)))
     have e1 := natEq r1
@@ -338,7 +338,7 @@ theorem mult_pt (hM : Γ ⊢[PRAAx] le two M) (a : PTm n) :
   have hpd := lpf_dvd' hM
   have hp1 : Γ ⊢[PRAAx] lpf M ≐ succ (pred (lpf M)) := p_pos (prime_two hp)
   have hM1 := pos_of_two hM
-  have hpN : Γ ⊢[PRAAx] lt (lpf M) (succ M) := (succ_monus_succ _ _).eqTrans (dvd_le' hp1 hpd hM1)
+  have hpN : Γ ⊢[PRAAx] lt (lpf M) (succ M) := Order.succ_le_succ (dvd_le' hp1 hpd hM1)
   refine .orE (zero_or_succ a) ?_ ?_
   · let C : List (Fm PTm n) := (a ≐ zero) :: Γ
     have h0 : C ⊢[PRAAx] a ≐ zero := Prf.hyp0

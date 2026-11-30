@@ -74,7 +74,7 @@ theorem Y_kill {p k : PTm n} (P : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hk : Γ �
     (hd : Γ ⊢[PRAAx] rem k p ≐ zero) :
     Γ ⊢[PRAAx] (inst2 YP (k * p) P ≐ zero) ⋏ (inst2 YN (k * p) P ≐ zero) := by
   have hp2 := prime_two hp
-  have hpN : Γ ⊢[PRAAx] lt p (succ (k * p)) := (succ_monus_succ _ _).eqTrans (p_le_mul p hk)
+  have hpN : Γ ⊢[PRAAx] lt p (succ (k * p)) := Order.succ_le_succ (p_le_mul p hk)
   have kl := kill (N := succ (k * p)) hp hpN hk (val_pos hp2 hk hd)
   rw [YP_at, YN_at]
   exact .andI (yz (Prf.andE₁ kl)) (yz (Prf.andE₂ kl))
@@ -135,9 +135,9 @@ theorem Y_step {p k P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp : Γ ⊢
       le (monus p one * inst2 YN (k * p) P) (inst2 YP k P) := by
   have hp2 := prime_two hp
   have hp1 := p_pos hp2
-  have hpN : Γ ⊢[PRAAx] lt p (succ (k * p)) := (succ_monus_succ _ _).eqTrans (p_le_mul p hk)
+  have hpN : Γ ⊢[PRAAx] lt p (succ (k * p)) := Order.succ_le_succ (p_le_mul p hk)
   have sw := swap (N := succ (k * p)) hp hpN hk (val_zero' hp2 hk hna)
-  have mb := mu_bound (N := succ (k * p)) hk ((succ_monus_succ _ _).eqTrans (k_le_mul k hp1))
+  have mb := mu_bound (N := succ (k * p)) hk (Order.succ_le_succ (k_le_mul k hp1))
   rw [YP_at, YN_at, YP_at, YN_at]
   exact .andI (step_gen hq hp hk hna hz ((Prf.andE₁ sw).eqTrans (Prf.andE₂ mb)))
     (step_gen hq hp hk hna hz ((Prf.andE₂ sw).eqTrans (Prf.andE₁ mb)))

@@ -105,7 +105,7 @@ theorem o2_read {M x : PTm n} (hodd : Γ ⊢[PRAAx] rem M two ≐ one) (h1 : Γ 
 theorem lpf_le_three {N : PTm n} (hN : Γ ⊢[PRAAx] lt one N) (h : Γ ⊢[PRAAx] dvd three N) :
     Γ ⊢[PRAAx] le (lpf N) three := by
   have s := Search.search_found (f := lpfBody) (N := N) (x := N) (i := one) (by rw [Primes.inst2_lpf]; exact h) hN
-  exact (succ_monus_succ _ _).eqTrans ((succ_monus_succ _ _).eqTrans (Prf.andE₂ (Prf.andE₂ s)))
+  exact Order.succ_le_succ ((succ_monus_succ _ _).eqTrans (Prf.andE₂ (Prf.andE₂ s)))
 
 open LeanProofs.IPRA.AnalyticNumberTheory.Radical (val_pos cof_rem_pos cof_lt)
 
@@ -144,7 +144,7 @@ theorem d2_found {N p x : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hp : 
         refine .orE (lt_or_le one N) Prf.hyp0 ?_
         refine .botE _ (.orE (lt_or_eq_of_le Prf.hyp0) ?_ ?_)
         · exact succ_ne_zero' _ (hN.wk.wk.wk.wk.eqSymm.eqTrans ((monus_zero _).eqSymm.eqTrans
-            ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0)))
+            (Order.le_of_lt_succ Prf.hyp0)))
         · exact .impE h1.wk.wk.wk.wk Prf.hyp0
       have hp3 := le_antisymm (le_congr hlpf.wk.wk (.eqRefl _) (lpf_le_three h1N d3)) h3p.wk.wk
       exact succ_ne_zero' _ (hrm.wk.wk.eqSymm.eqTrans ((congrAp2 remF Prf.hyp0 hp3).eqTrans
@@ -186,10 +186,10 @@ theorem d2_step {N x : PTm n} (hV : Γ ⊢[PRAAx] ap2 (sumF o2B) N x ≐ zero) :
   refine .orE (zero_or_succ (rem N two)) (zero4 _ _ _ _ (.orI₁ Prf.hyp0)) ?_
   have hodd : ((rem N two ≐ succ (pred (rem N two))) :: Γ) ⊢[PRAAx] rem N two ≐ one :=
     eq_one_of_lt_two (rem_lt' two_pos' N) (.impI (succ_ne_zero' _ (Prf.hyp1.eqSymm.eqTrans Prf.hyp0)))
-  refine .orE (eq_or_ne N one) (zero4 _ _ _ _ (.orI₂ (.orI₁ ((congrMonus (.eqRefl _) (eqb_of_eq Prf.hyp0)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _)))))) ?_
-  refine .orE (eq_or_ne N three) (zero4 _ _ _ _ (.orI₂ (.orI₂ ((congrMonus (.eqRefl _) (eqb_of_eq Prf.hyp0)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _)))))) ?_
+  refine .orE (eq_or_ne N one) (zero4 _ _ _ _ (.orI₂ (.orI₁ ((congrMonus (.eqRefl _) (eqb_of_eq Prf.hyp0)).eqTrans (Order.succ_le_succ (monus_zero _)))))) ?_
+  refine .orE (eq_or_ne N three) (zero4 _ _ _ _ (.orI₂ (.orI₂ ((congrMonus (.eqRefl _) (eqb_of_eq Prf.hyp0)).eqTrans (Order.succ_le_succ (monus_zero _)))))) ?_
   have l := d2_main hodd.wk.wk Prf.hyp1 Prf.hyp0 hV.wk.wk.wk
-  exact (congrMul (.eqRefl _) ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) l)).eqTrans sg_zero)).eqTrans
+  exact (congrMul (.eqRefl _) ((Common.congrSg l).eqTrans sg_zero)).eqTrans
     (mul_zero _)
 
 private abbrev o2F : Fm PTm 2 := ap2 (sumF o2B) (var 0) (var 1) ≐ zero

@@ -137,7 +137,7 @@ private theorem rd₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] rdF := by
   · exact sum_zero _ _
   · refine (sum_succ' _ _ _).eqTrans ((congrAdd Prf.hyp0 ?_).eqTrans (add_zero _))
     rw [inst2_rd]
-    exact (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (rd_step Prf.hyp0))).eqTrans sg_zero
+    exact (Common.congrSg (rd_step Prf.hyp0)).eqTrans sg_zero
 
 /-- `rad(n) ∣ n`. -/
 theorem rad_dvd (N : PTm n) : Γ ⊢[PRAAx] dvd (rad N) N := by

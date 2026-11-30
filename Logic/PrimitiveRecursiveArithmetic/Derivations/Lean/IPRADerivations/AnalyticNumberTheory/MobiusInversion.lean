@@ -187,7 +187,7 @@ theorem col_pt {e Z : PTm n} (hN : Γ ⊢[PRAAx] fstT Z ≐ succ (pred (fstT Z))
       have hk := pos_of_eq_mul hN.wk.wk eN
       have w := natEq eN; have wp := natEq he
       have hkN : C ⊢[PRAAx] le (succ (quo (fstT Z) e)) (succ (fstT Z)) := by
-        refine (succ_monus_succ _ _).eqTrans (le_of_eq_add (d := pred e * quo (fstT Z) e) ?_)
+        refine Order.succ_le_succ (le_of_eq_add (d := pred e * quo (fstT Z) e) ?_)
         ipra_lc w + 𝔞 (quo (fstT Z) e) * wp
       have one₁ : C ⊢[PRAAx] sg e * eqb (rem (fstT Z) e) zero ≐ one :=
         (congrMul ((congrSg he).eqTrans (sg_succ _)) (eqb_of_eq hd)).eqTrans (by ipra_ring)

@@ -48,7 +48,7 @@ theorem ind_zero {k D z : PTm n} (h : Γ ⊢[PRAAx] lt D k) : Γ ⊢[PRAAx] inst
     ipra_lc natEq (eq_add_of_le h)
   have m : Γ ⊢[PRAAx] monus k (fstT (pairT D z)) ≐ succ (monus k (succ D)) :=
     (congrMonus e (fst_pair _ _)).eqTrans (add_monus _ _)
-  exact (congrMonus (.eqRefl one) m).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _))
+  exact (congrMonus (.eqRefl one) m).eqTrans (Order.succ_le_succ (zero_monus _))
 
 /-- `Σ_{k<m} [k + 1 ≤ D] = m` for `m ≤ D`. -/
 theorem bs_low {m D z : PTm n} (h : Γ ⊢[PRAAx] le m D) : Γ ⊢[PRAAx] Bs iB m (pairT D z) ≐ m := by
@@ -71,7 +71,7 @@ theorem bs_high {m D z : PTm n} (h : Γ ⊢[PRAAx] le D m) : Γ ⊢[PRAAx] Bs iB
       congrSucc (congrAdd (fst_pair _ _) (.eqRefl _))
     refine (congrInst2 iB c (snd_pair _ _)).eqTrans ?_
     rw [shift_pairT]
-    exact ind_zero ((succ_monus_succ _ _).eqTrans (le_add_right _ _)))))
+    exact ind_zero (Order.succ_le_succ (le_add_right _ _)))))
   refine (congrAp2 (sumF (bS iB)) e (.eqRefl _)).eqTrans (sp.eqTrans ?_)
   exact (congrAdd lo hi).eqTrans (by ipra_ring)
 
@@ -95,7 +95,7 @@ theorem eB_at (b : PTm 2) (k X D z : PTm n) :
     simp only [inst2, eB, PTm.subst_mul, PTm.subst_monus, subst_reindex2]; simp [sg]
   rw [raw]
   exact congrMul (congrMul (.eqRefl _) (congrInst2 b (.eqRefl _) (snd_pair _ _)))
-    (congrMonus (congrAp2 quoF (fst_pair _ _) (.eqRefl _)) ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)))
+    (congrMonus (congrAp2 quoF (fst_pair _ _) (.eqRefl _)) (Prf.fstE (snd_pair _ _)))
 
 theorem gB_at (b : PTm 2) (k X y : PTm n) :
     Γ ⊢[PRAAx] inst2 (gB b) k (pairT X y) ≐ (sg k * inst2 b k y) * quo X k := by

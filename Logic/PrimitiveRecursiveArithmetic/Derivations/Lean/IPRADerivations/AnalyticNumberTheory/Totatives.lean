@@ -244,10 +244,10 @@ theorem sum_totatives : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1 sumTotativesFor
 /-! ## `φ(N)` is even for `N ≥ 3` -/
 
 theorem sg_lt {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) : Γ ⊢[PRAAx] sg (monus b a) ≐ one :=
-  (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (monus_succ_of_lt h))).eqTrans (sg_succ _)
+  (Common.congrSg (monus_succ_of_lt h)).eqTrans (sg_succ _)
 
 theorem sg_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] sg (monus a b) ≐ zero :=
-  (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) h)).eqTrans sg_zero
+  (Common.congrSg h).eqTrans sg_zero
 
 /-- `e(a) · [a < σ(a)]`, over `0 = a`, `1 = n`. -/
 abbrev evB : PTm 2 := totBody * sg (monus sB (var 0))
@@ -329,7 +329,7 @@ theorem even_pointwise {a : PTm n} (ha : Γ ⊢[PRAAx] lt a N) :
   have hN2 : Γ ⊢[PRAAx] le two N := le_trans (le_succ_self _) hN
   have hY : Γ ⊢[PRAAx] sg (monus (rem (monus N (rem (monus N a) N)) N) (rem (monus N a) N)) ≐
       sg (monus a (rem (monus N a) N)) :=
-    congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (congrMonus (sigma_sigma hN2 ha) (.eqRefl _)))
+    Common.congrSg (congrMonus (sigma_sigma hN2 ha) (.eqRefl _))
   refine (split3 (.impI (e_fixed hN.wk ha.wk Prf.hyp0))).eqTrans
     (congrAdd (.eqRefl _) (congrMul (e_sigma hN2 ha).eqSymm hY.eqSymm))
 

@@ -79,7 +79,7 @@ theorem inst2_dcB (p w : PTm n) :
 
 /-- `[2 ≤ 0] = 0`. -/
 theorem gate_zero : Γ ⊢[PRAAx] monus one (monus two (zero : PTm n)) ≐ zero :=
-  (congrMonus (.eqRefl _) (monus_zero _)).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _))
+  (congrMonus (.eqRefl _) (monus_zero _)).eqTrans (Order.succ_le_succ (zero_monus _))
 
 theorem inJT_zero (p q α γ β : PTm n) (h : Γ ⊢[PRAAx] q ≐ zero) : Γ ⊢[PRAAx] inJT p q α γ β ≐ zero := by
   have e : Γ ⊢[PRAAx] monus (q * γ) (p * β) ≐ zero :=

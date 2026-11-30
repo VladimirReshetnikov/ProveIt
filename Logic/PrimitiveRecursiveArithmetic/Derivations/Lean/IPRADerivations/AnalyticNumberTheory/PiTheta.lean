@@ -118,7 +118,7 @@ theorem theta_le_pi (x K F : PTm n) :
     have hdx : (lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift x) := by
       have a0 : (lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift (succ x)) := Prf.hyp0
       rw [show Syn.shift (succ x) = succ (Syn.shift x) by simp [Syn.shift]] at a0
-      exact (succ_monus_succ _ _).eqSymm.eqTrans a0
+      exact Order.le_of_lt_succ a0
     exact le_congr (congrMul (.eqRefl _) (congrMul (.eqRefl _) (wt_at _ _ _))).eqSymm (.eqRefl _) (tp_pt hdx))))
   ipra_le sl h
 

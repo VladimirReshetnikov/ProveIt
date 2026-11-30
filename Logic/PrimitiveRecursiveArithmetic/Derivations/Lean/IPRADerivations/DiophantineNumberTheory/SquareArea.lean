@@ -373,7 +373,7 @@ theorem hb : ([inst2 chiF (var 0) (var 1) ≐ one] : List (Fm PTm 2)) ⊢[PRAAx]
       le (pairT (fstT (sndT (var 0))) (sndT (sndT (var 0)))) (bX (var 1)) :=
     le_congr (.eqRefl _) (by ipra_ring) lBS
   have la := le_congr ea.eqSymm (.eqRefl _) (pair_le lA lBS')
-  exact (succ_monus_succ _ _).eqTrans la
+  exact Order.succ_le_succ la
 
 theorem hstep : ([var 1 ≐ succ (pred (var 1)), inst2 chiF (var 0) (var 1) ≐ one] : List (Fm PTm 2)) ⊢[PRAAx]
     Fm.ex (Fm.ex ((inst2 chiF (var 1) (var 0) ≐ one) ⋏ lt (var 0) (var 3))) := by

@@ -54,8 +54,8 @@ theorem inst2_rB (d P : PTm n) : inst2 (rB a w) d P = sg d * inst2 w d P *
 theorem row_arg (d N h y : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (bpB a)) (quo (fstT (fstT (Zp N h y))) (pw d (sndT (fstT (Zp N h y)))))
         (pairT (sndT (fstT (Zp N h y))) (sndT (Zp N h y))) ≐ Bpre a (quo N (pw d h)) h y := by
-  have e1 : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT N h) y)) ≐ N := (congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)
-  have e2 : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT N h) y)) ≐ h := (congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)
+  have e1 : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT N h) y)) ≐ N := Prf.fstE (fst_pair _ _)
+  have e2 : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT N h) y)) ≐ h := Prf.sndE (fst_pair _ _)
   exact congrAp2 _ (congrAp2 quoF e1 (congrAp2 powF e2 (.eqRefl _))) (congrPairT e2 (snd_pair _ _))
 
 theorem bR_at (d N h y : PTm n) : Γ ⊢[PRAAx] inst2 (bR a) d (Zp N h y) ≐ Bpre a (quo N (pw d h)) h y := by

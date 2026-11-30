@@ -278,9 +278,9 @@ theorem grid_squares {n t : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n))
   have dI := dm Bpos (gI n t); have dJ := dm Bpos (gJ n t)
   have hhi := lt_isqrt_succ_sq (Γ := Γ) n
   have huI : Γ ⊢[PRAAx] le (rem (gI n t) (succ (isqrt n))) (isqrt n) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (Prf.andE₂ dI)
+    Order.le_of_lt_succ (Prf.andE₂ dI)
   have huJ : Γ ⊢[PRAAx] le (rem (gJ n t) (succ (isqrt n))) (isqrt n) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (Prf.andE₂ dJ)
+    Order.le_of_lt_succ (Prf.andE₂ dJ)
   have hvJ := vbound (Prf.andE₁ dJ) hJ hhi
   have hvI := vbound (Prf.andE₁ dI) (le_trans (le_of_lt hIJ) hJ) hhi
   exact core hn hlo hd (Prf.andE₁ dI) (Prf.andE₁ dJ) hIJ huI huJ hvI hvJ hc (ad_cases _ _) (ad_cases _ _)

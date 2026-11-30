@@ -115,8 +115,7 @@ theorem of_viol {m q : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hc : Γ 
 
 theorem viol_of {m q : PTm n} (h : Γ ⊢[PRAAx] dvd m (pw (Aq m q) m)) :
     Γ ⊢[PRAAx] sg m * (eqb (gcd m q) one * sg (rem (pw (Aq m q) m) m)) ≐ zero :=
-  (congrMul (.eqRefl _) (mul_eq_zero_of_right ((congrSg h).eqTrans sg_zero))).eqTrans
-    (mul_zero _)
+  mul_eq_zero_of_right (mul_eq_zero_of_right ((congrSg h).eqTrans sg_zero))
 
 theorem two_alg {K P Q : PTm n} (h1 : Γ ⊢[PRAAx] K ≐ succ P) (h2 : Γ ⊢[PRAAx] P ≐ succ Q) :
     Γ ⊢[PRAAx] K ≐ two + Q := by
@@ -218,7 +217,7 @@ theorem Hq_le (q F z : PTm n) : Γ ⊢[PRAAx] le (Hq q F (succ z)) (Sm (Aq z q) 
     rw [ss] at h0
     exact h0
   have hle : (lt (var 0) (Syn.shift (succ z)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift z) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans hlt
+    Order.le_of_lt_succ hlt
   exact le_congr (hq_at _ _ _).eqSymm (g_at _ _ _ _).eqSymm (hq_le_term hle)
 
 /-- **`H_q(z) ≤ ∑_{d ≤ z} [d ∣ A_q(z)] ⌊z!/φ(d)⌋`**. -/

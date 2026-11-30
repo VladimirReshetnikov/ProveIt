@@ -77,8 +77,7 @@ theorem gate_le (t w : PTm n) : Γ ⊢[PRAAx] le (monus one t * w) w := by
       (congrMul ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_zero _)) (.eqRefl _)).eqTrans (one_mul _)
     exact le_congr e.eqSymm (.eqRefl _) (le_refl _)
   · have e : ((t ≐ succ (pred t)) :: Γ) ⊢[PRAAx] monus one t * w ≐ zero :=
-      (congrMul ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _)))
-        (.eqRefl _)).eqTrans (zero_mul _)
+      mul_eq_zero_of_left ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (Order.succ_le_succ (zero_monus _)))
     exact le_congr e.eqSymm (.eqRefl _) (zero_le _)
 
 /-- `[2 ≤ 1] = 0`. -/
@@ -87,7 +86,7 @@ theorem gate_one : Γ ⊢[PRAAx] monus one (monus two (succ (zero : PTm n))) ≐
 
 /-- `[2 ≤ j + 2] = 1`. -/
 theorem gate_ss (j : PTm n) : Γ ⊢[PRAAx] monus one (monus two (succ (succ j))) ≐ one :=
-  (congrMonus (.eqRefl _) ((succ_monus_succ _ _).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _)))).eqTrans
+  (congrMonus (.eqRefl _) (Order.succ_le_succ ((succ_monus_succ _ _).eqTrans (zero_monus _)))).eqTrans
     (monus_zero _)
 
 /-- Shift a hypothesis under a bounded quantifier. -/
@@ -131,8 +130,7 @@ theorem per_d {α γ b0 Q M : PTm n} (d : PTm n) (hαγ : Γ ⊢[PRAAx] le α γ
   refine .orE (zero_or_succ d) ?_ ?_
   · have g0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] monus one (monus two d) ≐ zero :=
       (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans gate_zero
-    exact le_congr ((congrMul (.eqRefl _) (mul_eq_zero_of_left g0)).eqTrans
-      (mul_zero _)).eqSymm (.eqRefl _) (zero_le _)
+    exact le_congr (mul_eq_zero_of_right (mul_eq_zero_of_left g0)).eqSymm (.eqRefl _) (zero_le _)
   · let Δ : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
     have hd : Δ ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
     have dm := div_mod_at (Γ := Δ) (x := fstT (pairT Q (pairT M (pairT α (pairT γ (succ b0)))))) hd

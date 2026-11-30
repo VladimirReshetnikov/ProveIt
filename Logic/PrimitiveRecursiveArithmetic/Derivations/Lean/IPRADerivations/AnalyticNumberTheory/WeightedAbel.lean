@@ -174,7 +174,7 @@ theorem a2_lo {N K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hNL : Γ ⊢[PRAAx]
       simp only [ConvSummatory.shift_succ_x, shift_pairT, shift_fact']
       rw [show Syn.shift (two * fact L : PTm n) = two * fact (Syn.shift L) by simp [Syn.shift]]
       have hv : (lt (var 0) (succ (Syn.shift N)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift N) :=
-        (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
+        Order.le_of_lt_succ Prf.hyp0
       exact a2_pt_lo (Prf.andE₁ sh).wk (le_trans (le_scale _ hv) (Prf.andE₂ sh).wk))))
   have c := natEq (sum_const_mul (Γ := Γ) (gS gL) (succ N) (two * fact L) (pairT K (fact L)))
   ipra_le sl p with c
@@ -192,7 +192,7 @@ theorem a2_hi {N K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hNL : Γ ⊢[PRAAx]
         show Syn.shift (two * (fact L * (N * quo (fact L) K)) : PTm n) =
           two * (fact (Syn.shift L) * (Syn.shift N * quo (fact (Syn.shift L)) (Syn.shift K))) by simp [Syn.shift]]
       have hv : (lt (var 0) (succ (Syn.shift N)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift N) :=
-        (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
+        Order.le_of_lt_succ Prf.hyp0
       exact a2_pt_hi (Prf.andE₁ sh).wk hv (Prf.andE₂ sh).wk)))
   have c := natEq (sum_const_mul (Γ := Γ) (gS gL) (succ N) (two * fact L) (pairT K (fact L)))
   ipra_le sl p with -c
@@ -305,7 +305,7 @@ theorem d_pt (D1 D2 : PTm 2) (wB : PTm 2)
   rw [inst2_mul, show inst2 (var 0 : PTm 2) (var 0) (pairT (Syn.shift x) (pairT (Syn.shift K) (fact (Syn.shift L)))) =
     (var 0 : PTm (n + 1)) by simp [inst2]]
   have hv : (lt (var 0) (succ (Syn.shift x)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift x) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
+    Order.le_of_lt_succ Prf.hyp0
   have dA := dA_le (Prf.andE₁ sh).wk (Prf.andE₁ (Prf.andE₂ sh)).wk (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ sh))).wk
     (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ sh))).wk hv
   have sc := absd_scale (Γ := (lt (var 0) (succ (Syn.shift x)) :: Γ.map Fm.shift))

@@ -44,7 +44,7 @@ theorem lB_at (k D z : PTm n) : Γ ⊢[PRAAx] inst2 lB k (pairT D z) ≐ Lam wt 
 
 theorem fB_at (k D K F : PTm n) : Γ ⊢[PRAAx] inst2 fB k (pairT D (pairT K F)) ≐ F := by
   rw [show inst2 fB k (pairT D (pairT K F)) = sndT (sndT (pairT D (pairT K F))) by simp [inst2]]
-  exact (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+  exact Prf.sndE (snd_pair _ _)
 
 /-- `B⌊x/k⌋ ≤ xc ≤ B⌊x/k⌋ + B` for `B = kc`, `k ≥ 1`. -/
 theorem floor_pair {k x c B : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hB : Γ ⊢[PRAAx] B ≐ k * c) :

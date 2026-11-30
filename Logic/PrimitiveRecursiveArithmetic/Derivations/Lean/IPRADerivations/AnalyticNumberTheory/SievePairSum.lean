@@ -153,9 +153,9 @@ theorem proj (X q a w : PTm n) :
           (fstT (sndT (sndT (pairT X (pairT q (pairT a w))))) ≐ a))) := by
   have s1 := snd_pair (Γ := Γ) X (pairT q (pairT a w))
   have hq : Γ ⊢[PRAAx] fstT (sndT (pairT X (pairT q (pairT a w)))) ≐ q :=
-    (congrFst s1).eqTrans (fst_pair q (pairT a w))
+    Prf.fstE s1
   have ha : Γ ⊢[PRAAx] fstT (sndT (sndT (pairT X (pairT q (pairT a w))))) ≐ a :=
-    (congrFst ((congrSnd s1).eqTrans (snd_pair q (pairT a w)))).eqTrans (fst_pair a w)
+    Prf.fstE (Prf.sndE s1)
   exact .andI (fst_pair _ _) (.andI s1 (.andI hq ha))
 
 theorem Am_at (i j X q a w : PTm n) :

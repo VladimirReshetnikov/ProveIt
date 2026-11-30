@@ -53,11 +53,11 @@ theorem step_big {x : PTm n} (hx : Γ ⊢[PRAAx] le two x) :
   have c : Γ ⊢[PRAAx] monus x one ≐ succ (monus x two) :=
     (congrMonus e (.eqRefl _)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _))
   have l₁ : Γ ⊢[PRAAx] monus one (monus x one) ≐ zero :=
-    (congrMonus (.eqRefl one) c).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _))
+    (congrMonus (.eqRefl one) c).eqTrans (Order.succ_le_succ (zero_monus _))
   exact .andI ((congrAdd (.eqRefl _) l₁).eqTrans (add_zero _)) (eq_of_dvd' (lpf_pos x) (lpf_dvd' hx))
 
 theorem step_small {x : PTm n} (hx : Γ ⊢[PRAAx] le x one) : Γ ⊢[PRAAx] stepT x ≐ one := by
-  have hlt : Γ ⊢[PRAAx] lt x (lpf x) := le_trans ((succ_monus_succ _ _).eqTrans hx) (lpf_two x)
+  have hlt : Γ ⊢[PRAAx] lt x (lpf x) := le_trans (Order.succ_le_succ hx) (lpf_two x)
   have q₀ : Γ ⊢[PRAAx] quo x (lpf x) ≐ zero :=
     quo_eq (lpf_pos x) (by ipra_ring) hlt
   have m₀ : Γ ⊢[PRAAx] monus one (monus x one) ≐ one :=
@@ -91,7 +91,7 @@ theorem step_bound {x i N : PTm n} (h : Γ ⊢[PRAAx] le (succ i) N) (ih : Γ �
       ipra_lc natEq (eq_add_of_le l)
     exact le_trans l' ih.wk
   · have s := step_small (Prf.hyp0 : (le x one :: Γ) ⊢[PRAAx] le x one)
-    have h₂ : (le x one :: Γ) ⊢[PRAAx] le (succ (succ i)) (succ N) := (succ_monus_succ _ _).eqTrans h.wk
+    have h₂ : (le x one :: Γ) ⊢[PRAAx] le (succ (succ i)) (succ N) := Order.succ_le_succ h.wk
     refine le_congr ?_ (.eqRefl _) h₂
     exact (by ipra_ring : (le x one :: Γ) ⊢[PRAAx] succ (succ i) ≐ one + succ i).eqTrans
       (congrAdd s.eqSymm (.eqRefl _))
@@ -132,7 +132,7 @@ theorem trace_prime {i N : PTm n} (h : Γ ⊢[PRAAx] le two (trT i N)) :
 
 /-- While `x_i ≥ 2`, the trace strictly decreases. -/
 theorem trace_lt {i N : PTm n} (h : Γ ⊢[PRAAx] le two (trT i N)) : Γ ⊢[PRAAx] lt (trT (succ i) N) (trT i N) :=
-  le_congr (congrSucc ((Prf.andE₁ (step_big h)).eqSymm.eqTrans (tr_succ i N).eqSymm)) (.eqRefl _) (quo_succ_le h)
+  lt_congr ((Prf.andE₁ (step_big h)).eqSymm.eqTrans (tr_succ i N).eqSymm) (.eqRefl _) (quo_succ_le h)
 
 /-- `n = ∏_{p<n+1} p^{v_p(n)}` for `n ≥ 1`. -/
 theorem factor_product {N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) : Γ ⊢[PRAAx] R (succ N) N ≐ N :=

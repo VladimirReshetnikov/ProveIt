@@ -158,7 +158,7 @@ theorem rest_pt {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a d : PTm n) :
   · -- `p ∣ d`: the term vanishes and `d ≠ 1`
     let C : List (Fm PTm n) := (eqb (rem d p) zero ≐ one) :: Γ
     have l : C ⊢[PRAAx] monus one (eqb (rem d p) zero) * (eqb (rem (p * pw p a) d) zero * d) ≐ zero :=
-      (congrMul ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_self _)) (.eqRefl _)).eqTrans (zero_mul _)
+      mul_eq_zero_of_left ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_self _))
     have r : C ⊢[PRAAx] eqb one d ≐ zero := by
       refine eqb_of_ne (.impI ?_)
       have rs : ((one ≐ d) :: C) ⊢[PRAAx] rem one p ≐ one :=

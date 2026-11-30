@@ -66,7 +66,7 @@ theorem finite_sieve_of_bound {X P c : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P
       (fstT P * (Asum P *
         ap2 (sumF piB) X (pairT (succ (sndT (sndT P))) (pairT (succ (sndT (sndT P))) P))))
       (X * fact (sndT (sndT P)) + fstT P * (Asum P * (c * c + sndT (sndT P)))) := by
-  have hZ : Γ ⊢[PRAAx] lt one (succ (sndT (sndT P))) := (succ_monus_succ _ _).eqTrans hz
+  have hZ : Γ ⊢[PRAAx] lt one (succ (sndT (sndT P))) := Order.succ_le_succ hz
   have H := prime_sieve_ineq_sharp UPw UNw (X := X) hq ha hZ
   have eg := (form_value (X := X) hq).eqTrans (congrAdd (.eqRefl _) (ky_sum P))
   have M := finite_alg H (lam_P P) (lam_N P) eg hL

@@ -61,7 +61,7 @@ theorem backward_zero (D : PR 3) (N K x : PTm n) :
     Γ ⊢[PRAAx] backward D N K zero x ≐ K := by
   have equation := rec2_zero (Γ := Γ) (fstT (sndT (var 0))) (backwardStep D) (pairT N (pairT K x))
   simp only [subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero] at equation
-  exact equation.eqTrans ((congrFst (snd_pair N (pairT K x))).eqTrans (fst_pair K x))
+  exact equation.eqTrans (Prf.fstE (snd_pair N (pairT K x)))
 
 theorem backward_succ (D : PR 3) (N K j x : PTm n) :
     Γ ⊢[PRAAx] backward D N K (succ j) x ≐
@@ -71,7 +71,7 @@ theorem backward_succ (D : PR 3) (N K j x : PTm n) :
     subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at equation
   exact equation.eqTrans (congrAp3 D (congrMonus (fst_pair _ _) (.eqRefl _)) (.eqRefl _)
-    ((congrSnd (snd_pair _ _)).eqTrans (snd_pair K x)))
+    (Prf.sndE (snd_pair _ _)))
 
 theorem backward_index_congr (D : PR 3) (N K x : PTm n) {j j' : PTm n}
     (h : Γ ⊢[PRAAx] j ≐ j') :

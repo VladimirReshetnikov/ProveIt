@@ -92,7 +92,7 @@ theorem f_at (w e N : PTm n) : Γ ⊢[PRAAx] inst2 fB w (pairT e N) ≐ ad (pw w
 
 theorem root_hit {w e N : PTm n} (hw : Γ ⊢[PRAAx] pw w e ≐ N) (hwN : Γ ⊢[PRAAx] le w N) :
     Γ ⊢[PRAAx] lt (rootT e N) (succ N) ⋏ (pw (rootT e N) e ≐ N) := by
-  have hl : Γ ⊢[PRAAx] lt w (succ N) := (succ_monus_succ w N).eqTrans hwN
+  have hl : Γ ⊢[PRAAx] lt w (succ N) := Order.succ_le_succ hwN
   have s := Search.search_found (f := fB) ((f_at w e N).eqTrans (ad_of_eq hw)) hl
   exact .andI (Prf.andE₁ s) (ad_zero ((f_at _ e N).eqSymm.eqTrans (Prf.andE₁ (Prf.andE₂ s))))
 

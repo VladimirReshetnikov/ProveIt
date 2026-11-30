@@ -171,13 +171,13 @@ theorem pt_step {x z : PTm n} (hB : Γ ⊢[PRAAx] lt (succ x) (succ z * succ z))
   · -- `m ≥ 2`
     let C : List (Fm PTm n) := (x ≐ succ (pred x)) :: Γ
     have hx : C ⊢[PRAAx] x ≐ succ (pred x) := Prf.hyp0
-    have h2 : C ⊢[PRAAx] le two (succ x) := (succ_monus_succ _ _).eqTrans (one_le_pos hx)
+    have h2 : C ⊢[PRAAx] le two (succ x) := Order.succ_le_succ (one_le_pos hx)
     have E0 : C ⊢[PRAAx] eqb (succ x) one ≐ zero := eqb_zero_of_gt h2
     refine .orE (lt_or_le z (succ x)) ?_ ?_
     · -- `z < m`
       let D : List (Fm PTm n) := lt z (succ x) :: C
       have hz : D ⊢[PRAAx] lt z (succ x) := Prf.hyp0
-      have lzx : D ⊢[PRAAx] le z x := (succ_monus_succ z x).eqSymm.eqTrans hz
+      have lzx : D ⊢[PRAAx] le z x := Order.le_of_lt_succ hz
       have ma : D ⊢[PRAAx] mn (succ x) z ≐ z := mn_ge (le_of_lt hz)
       have mb : D ⊢[PRAAx] mn x z ≐ z := mn_ge lzx
       have TI : D ⊢[PRAAx] eqb (gcd (succ x) (pri z)) one ≐ isP (succ x) := by
@@ -200,7 +200,7 @@ theorem sg_step (x : PTm n) : Γ ⊢[PRAAx] sg x + eqb (succ x) one ≐ one := b
     exact (congrAdd ((congrSg h0).eqTrans sg_zero) (eqb_of_eq (congrSucc h0))).eqTrans (zero_add one)
   · have hx : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] x ≐ succ (pred x) := Prf.hyp0
     exact (congrAdd ((congrSg hx).eqTrans (sg_succ _))
-      (eqb_zero_of_gt ((succ_monus_succ _ _).eqTrans (one_le_pos hx)))).eqTrans (add_zero one)
+      (eqb_zero_of_gt (Order.succ_le_succ (one_le_pos hx)))).eqTrans (add_zero one)
 
 theorem fin_alg {U' U s1 T M' E I M sx px px' : PTm n} (a : Γ ⊢[PRAAx] U' ≐ U + s1 * T)
     (b : Γ ⊢[PRAAx] s1 ≐ one) (c : Γ ⊢[PRAAx] T + M' ≐ (E + I) + M) (d : Γ ⊢[PRAAx] U + M ≐ sx + px)

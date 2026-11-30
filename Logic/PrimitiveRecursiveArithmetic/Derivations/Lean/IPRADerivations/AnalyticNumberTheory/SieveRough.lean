@@ -60,7 +60,7 @@ theorem no_div {Z m d : PTm n} (hr : Γ ⊢[PRAAx] ap2 (sumF rB) Z m ≐ zero) (
 theorem two_le_of {d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hne : Γ ⊢[PRAAx] neg (d ≐ one)) :
     Γ ⊢[PRAAx] le two d := by
   refine .orE (lt_or_le d two) ?_ Prf.hyp0
-  have h1 : (lt d two :: Γ) ⊢[PRAAx] le d one := (succ_monus_succ d one).eqSymm.eqTrans Prf.hyp0
+  have h1 : (lt d two :: Γ) ⊢[PRAAx] le d one := Order.le_of_lt_succ Prf.hyp0
   have h2 : (lt d two :: Γ) ⊢[PRAAx] le one d := one_le_pos (hd.wk (ψ := lt d two))
   exact .botE _ (Prf.impE (hne.wk (ψ := lt d two)) (le_antisymm h1 h2))
 

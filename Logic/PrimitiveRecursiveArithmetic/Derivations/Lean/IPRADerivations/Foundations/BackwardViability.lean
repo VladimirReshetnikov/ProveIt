@@ -231,7 +231,7 @@ theorem tb_at (a j R p : PTm k) :
     fin_cases l
     · exact .eqRefl _
     · exact fst_pair _ _
-    · exact (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+    · exact Prf.sndE (snd_pair _ _)
     · exact .eqRefl _
 
 /-- `V(0, a) = sg G(h, a)` for `a < B(h)`. -/

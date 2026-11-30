@@ -67,7 +67,7 @@ theorem kF_at (D₁ D₂ w K F : PTm n) :
     (Γ ⊢[PRAAx] fstT (sndT (sndT (sndT (BlockSums.Y D₁ D₂ w (pairT K F))))) ≐ K) ∧
       (Γ ⊢[PRAAx] sndT (sndT (sndT (sndT (BlockSums.Y D₁ D₂ w (pairT K F))))) ≐ F) := by
   have z : Γ ⊢[PRAAx] sndT (sndT (sndT (BlockSums.Y D₁ D₂ w (pairT K F)))) ≐ pairT K F :=
-    (congrSnd ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
+    Prf.sndE ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))
   exact ⟨(congrFst z).eqTrans (fst_pair _ _), (congrSnd z).eqTrans (snd_pair _ _)⟩
 
 theorem uw_at' (d D₁ D₂ w K F : PTm n) :
@@ -106,7 +106,7 @@ abbrev HP (M x A Ds K L : PTm n) : PTm n := pairT x (BlockSums.Y zero (succ M) (
 theorem hd_eq (hMx : Γ ⊢[PRAAx] le (succ M) x) :
     Γ ⊢[PRAAx] ap2 (sumF hgB) (succ x) (HP M x A Ds K L) ≐
       ap2 (sumF (shiftBody (shiftBody hgB))) M (HP M x A Ds K L) := by
-  have hS : Γ ⊢[PRAAx] le (succ (succ M)) (succ x) := (succ_monus_succ _ _).eqTrans hMx
+  have hS : Γ ⊢[PRAAx] le (succ (succ M)) (succ x) := Order.succ_le_succ hMx
   have hM' : (Γ.map Fm.shift) ⊢[PRAAx] le zero (succ (Syn.shift M)) := zero_le _
   refine (sum_trunc hgB hS (.allI (.impI (.impI ?_)))).eqTrans ?_
   · simp only [shift_pairT, shift_fact', show Syn.shift (zero : PTm n) = zero by simp [Syn.shift],
@@ -150,8 +150,8 @@ theorem hd_pt {j : PTm n} (hjM : Γ ⊢[PRAAx] lt j M)
       (two * (A * fact L) * inst2 mtB j (pairT x (pairT K (fact L)))) := by
   have b := natEq (body_at (Γ := Γ) j x K L)
   have m := natEq (mt_at (Γ := Γ) j x K L)
-  have hb1 : Γ ⊢[PRAAx] lt zero (succ (succ j)) := (succ_monus_succ _ _).eqTrans (zero_le _)
-  have hb2 : Γ ⊢[PRAAx] le (succ (succ j)) (succ M) := (succ_monus_succ _ _).eqTrans hjM
+  have hb1 : Γ ⊢[PRAAx] lt zero (succ (succ j)) := Order.succ_le_succ (zero_le _)
+  have hb2 : Γ ⊢[PRAAx] le (succ (succ j)) (succ M) := Order.succ_le_succ hjM
   have hv : Γ ⊢[PRAAx] inst2 hgB (succ (succ j)) (HP M x A Ds K L) ≐
       U (succ (succ j)) K (fact L) *
         dg A Ds (Psi wt (quo x (succ (succ j))) (pairT K (fact L))) (fact L * quo x (succ (succ j))) :=
@@ -185,10 +185,10 @@ theorem head_deficit (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * s
         subst_up_shift_pal, Syn.subst_inst_shift] at a
       have h1 : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
           lt (quo (Syn.shift x) (succ (succ (var 0)))) (succ (Syn.shift x)) :=
-        (succ_monus_succ _ _).eqTrans (LeanProofs.IPRA.AnalyticNumberTheory.DivisorHyperbola.quo_le_self
+        Order.succ_le_succ (LeanProofs.IPRA.AnalyticNumberTheory.DivisorHyperbola.quo_le_self
           (succ (var 0)) (Syn.shift x))
       have hvM : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (succ (var 0))) (succ (Syn.shift M)) :=
-        (succ_monus_succ _ _).eqTrans hv
+        Order.succ_le_succ hv
       have hk : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
           succ (succ (var 0)) ≐ succ (pred (succ (succ (var 0)))) := Common.succ_pos _
       have h2 : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]

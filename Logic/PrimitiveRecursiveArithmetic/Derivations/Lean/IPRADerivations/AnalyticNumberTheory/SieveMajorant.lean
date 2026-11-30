@@ -104,7 +104,7 @@ theorem S0_at (m Z P : PTm n) :
     Γ ⊢[PRAAx] inst2 S0 m (pairT Z (pairT Z P)) ≐ inst2 cB m P * rgh Z m := by
   rw [inst2_S0]
   have s1 := snd_pair (Γ := Γ) Z (pairT Z P)
-  have hP : Γ ⊢[PRAAx] sndT (sndT (pairT Z (pairT Z P))) ≐ P := (congrSnd s1).eqTrans (snd_pair Z P)
+  have hP : Γ ⊢[PRAAx] sndT (sndT (pairT Z (pairT Z P))) ≐ P := Prf.sndE s1
   exact congrMul (congrInst2 cB (.eqRefl _) hP)
     (congrEqb' (congrAp2 (sumF rB) (fst_pair Z (pairT Z P)) (.eqRefl _)) (.eqRefl _))
 
@@ -118,7 +118,7 @@ theorem aT_at (u : PTm 2) (m Z P : PTm n) :
     Γ ⊢[PRAAx] inst2 (aT u) m (pairT Z (pairT Z P)) ≐ inst2 u one P := by
   rw [inst2_aT]
   have s1 := snd_pair (Γ := Γ) Z (pairT Z P)
-  exact congrInst2 u (.eqRefl _) ((congrSnd s1).eqTrans (snd_pair Z P))
+  exact congrInst2 u (.eqRefl _) (Prf.sndE s1)
 
 section Majorant
 

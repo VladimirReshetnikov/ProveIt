@@ -84,9 +84,9 @@ theorem mom_at (i m y : PTm n) :
     Γ ⊢[PRAAx] inst2 (momB aB bB) i (ParM bB m y) ≐
       pw (inst2 aB i y + monus (hP bB m y) (inst2 bB i y)) (rP bB m y) := by
   rw [inst2_momB]
-  exact congrAp2 powF ((congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _))
+  exact congrAp2 powF (Prf.sndE (fst_pair _ _))
     (congrAdd (congrInst2 aB (.eqRefl _) (snd_pair _ _))
-      (congrMonus ((congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)) (congrInst2 bB (.eqRefl _) (snd_pair _ _))))
+      (congrMonus (Prf.fstE (fst_pair _ _)) (congrInst2 bB (.eqRefl _) (snd_pair _ _))))
 
 theorem shift_parm (m y : PTm n) : Syn.shift (ParM bB m y) = ParM bB (Syn.shift m) (Syn.shift y) := by
   simp [Syn.shift]

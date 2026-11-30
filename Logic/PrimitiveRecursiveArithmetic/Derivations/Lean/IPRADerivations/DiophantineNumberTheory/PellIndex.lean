@@ -79,7 +79,7 @@ theorem Y_mono (m k : PTm n) : Γ ⊢[PRAAx] le (Yp m ps + k) (Yp (m + k) ps) :=
         (Yp (Syn.shift m + var 0) fun i => Syn.shift (ps i)) :: Γ.map Fm.shift
       have st := Y_step (Γ := C) (ps := fun i => Syn.shift (ps i)) hA'.wk hB'.wk (Syn.shift m + var 0)
       have ih' : C ⊢[PRAAx] le (succ (Yp (Syn.shift m) (fun i => Syn.shift (ps i)) + var 0))
-          (succ (Yp (Syn.shift m + var 0) fun i => Syn.shift (ps i))) := (succ_monus_succ _ _).eqTrans Prf.hyp0
+          (succ (Yp (Syn.shift m + var 0) fun i => Syn.shift (ps i))) := Order.succ_le_succ Prf.hyp0
       exact le_congr (add_succ _ _).eqSymm (congrYp _ (add_succ _ _).eqSymm) (le_trans ih' st)
   simpa [Syn.subst_inst_shift] using Prf.allE k hall
 

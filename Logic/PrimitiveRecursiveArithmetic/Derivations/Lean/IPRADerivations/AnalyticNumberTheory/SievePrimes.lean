@@ -47,7 +47,7 @@ theorem rB_zero {Z m d : PTm n} (hP : Γ ⊢[PRAAx] isP m ≐ one) (hZm : Γ ⊢
     (hd : Γ ⊢[PRAAx] lt d Z) : Γ ⊢[PRAAx] inst2 rB d m ≐ zero := by
   rw [inst2_rB]
   refine .orE (lt_or_le d two) ?_ ?_
-  · have h1 : (lt d two :: Γ) ⊢[PRAAx] monus d one ≐ zero := (succ_monus_succ d one).eqSymm.eqTrans Prf.hyp0
+  · have h1 : (lt d two :: Γ) ⊢[PRAAx] monus d one ≐ zero := Order.le_of_lt_succ Prf.hyp0
     exact zero_mul_l ((congrSg h1).eqTrans sg_zero) _
   · have h2 : (le two d :: Γ) ⊢[PRAAx] le two d := Prf.hyp0
     have hp : (le two d :: Γ) ⊢[PRAAx] prime m := prime_of_isP (hP.wk (ψ := le two d))
@@ -114,7 +114,7 @@ alias mul_one1 := Common.mul_one_right
 theorem prime_pt {m Z c : PTm n} (hc : Γ ⊢[PRAAx] le c one) :
     Γ ⊢[PRAAx] le (c * isP m) (c * rgh Z m + sg (monus Z m)) := by
   refine .orE (isP_01 m) ?_ ?_
-  · exact le_congr ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero c)).eqSymm (.eqRefl _) (zero_le _)
+  · exact le_congr (mul_eq_zero_of_right Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)
   · have hP : ((isP m ≐ one) :: Γ) ⊢[PRAAx] isP m ≐ one := Prf.hyp0
     have cP : ((isP m ≐ one) :: Γ) ⊢[PRAAx] c * isP m ≐ c := (congrMul (.eqRefl _) hP).eqTrans (mul_one1 c)
     refine .orE (lt_or_le m Z) ?_ ?_
@@ -142,7 +142,7 @@ theorem piB_at (m Z P : PTm n) :
     Γ ⊢[PRAAx] inst2 piB m (pairT Z (pairT Z P)) ≐ inst2 cB m P * isP m := by
   rw [inst2_piB]
   have s1 := snd_pair (Γ := Γ) Z (pairT Z P)
-  exact congrMul (congrInst2 cB (.eqRefl _) ((congrSnd s1).eqTrans (snd_pair Z P))) (.eqRefl _)
+  exact congrMul (congrInst2 cB (.eqRefl _) (Prf.sndE s1)) (.eqRefl _)
 
 /-- `[m < Z]` over `0 = m`, `1 = ⟨Z, ⟨Z, P⟩⟩`. -/
 abbrev lowZ : PTm 2 := sg (monus (fstT (var 1)) (var 0))

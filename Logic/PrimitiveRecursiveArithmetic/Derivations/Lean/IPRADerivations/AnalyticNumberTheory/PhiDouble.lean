@@ -75,7 +75,7 @@ theorem odd_cop (t : PTm n) : Γ ⊢[PRAAx] gcd two (two * t + one) ≐ one := b
   have hle := dvd_le' hg (Prf.andE₁ d) two_pos'
   refine .orE (lt_or_eq_of_le hle) ?_ ?_
   · have l : (lt (gcd two (two * t + one)) two :: Γ) ⊢[PRAAx] le (gcd two (two * t + one)) one :=
-      (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
+      Order.le_of_lt_succ Prf.hyp0
     exact le_antisymm l (one_le_of_pos hg.wk)
   · have d2 : ((gcd two (two * t + one) ≐ two) :: Γ) ⊢[PRAAx] rem (two * t + one) two ≐ zero :=
       dvd_congr_left Prf.hyp0 (Prf.andE₂ d).wk

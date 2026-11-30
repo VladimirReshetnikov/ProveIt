@@ -69,11 +69,11 @@ theorem at_code (h u v D k : PTm n) :
     Γ ⊢[PRAAx] inst2 sigB k (code h u v D) ≐ rem (PX u v D k) h + h * rem (PY u v D k) h := by
   rw [inst2_sig]
   have eh : Γ ⊢[PRAAx] dH (code h u v D) ≐ h := fst_pair _ _
-  have eu : Γ ⊢[PRAAx] dU (code h u v D) ≐ u := (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
+  have eu : Γ ⊢[PRAAx] dU (code h u v D) ≐ u := Prf.fstE (snd_pair _ _)
   have ev : Γ ⊢[PRAAx] dV (code h u v D) ≐ v :=
-    (congrFst ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+    Prf.fstE (Prf.sndE (snd_pair _ _))
   have eD : Γ ⊢[PRAAx] dD (code h u v D) ≐ D :=
-    (congrSnd ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
+    Prf.sndE ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))
   exact congrAdd (congrAp2 remF (congrPX4 eu ev eD (.eqRefl _)) eh)
     (congrMul eh (congrAp2 remF (congrPY4 eu ev eD (.eqRefl _)) eh))
 

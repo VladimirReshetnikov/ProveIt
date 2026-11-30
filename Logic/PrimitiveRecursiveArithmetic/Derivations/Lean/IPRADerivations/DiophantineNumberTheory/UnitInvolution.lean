@@ -96,7 +96,7 @@ theorem pred_lt_pred {t p : PTm n} (hq : Γ ⊢[PRAAx] le two p) (ht : Γ ⊢[PR
   · exact lt_congr ((congrPred Prf.hyp0).eqTrans pred_zero).eqSymm (.eqRefl _)
       (Order.le_of_lt_succ l.wk)
   · have h : ((t ≐ succ (pred t)) :: Γ) ⊢[PRAAx] le (succ (succ (pred t))) (succ (pred p)) :=
-      le_congr (congrSucc Prf.hyp0) hp1.wk ht.wk
+      lt_congr Prf.hyp0 hp1.wk ht.wk
     exact Order.le_of_lt_succ h
 
 /-- `i + 1 < p` for `i < p − 1`. -/

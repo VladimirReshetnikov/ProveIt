@@ -74,8 +74,8 @@ theorem cm_at (k c K r : PTm n) :
   rw [inst2_cmB, inst2_srB]
   have s : Γ ⊢[PRAAx] sndT (pairT c (pairT K r)) ≐ pairT K r := snd_pair _ _
   exact congrMul (fst_pair _ _) (congrMul
-    (congrEqb' (congrAp2 remF ((congrFst s).eqTrans (fst_pair _ _)) (.eqRefl _)) (.eqRefl _))
-    (congrAp2 powF ((congrSnd s).eqTrans (snd_pair _ _)) (.eqRefl _)))
+    (congrEqb' (congrAp2 remF (Prf.fstE s) (.eqRefl _)) (.eqRefl _))
+    (congrAp2 powF (Prf.sndE s) (.eqRefl _)))
 
 theorem scale_alg {E A B C : PTm n} (h : Γ ⊢[PRAAx] A ≐ B * C) : Γ ⊢[PRAAx] E * A ≐ B * (E * C) := by
   ipra_lc 𝔞 E * natEq h
@@ -146,9 +146,9 @@ theorem hrB_at (k p Q r : PTm n) :
   rw [e]
   have s : Γ ⊢[PRAAx] sndT (pairT p (pairT Q r)) ≐ pairT Q r := snd_pair _ _
   have f : Γ ⊢[PRAAx] fstT (pairT p (pairT Q r)) ≐ p := fst_pair _ _
-  exact congrMul (congrEqb' (congrAp2 remF (congrMul f ((congrFst s).eqTrans (fst_pair _ _)))
+  exact congrMul (congrEqb' (congrAp2 remF (congrMul f (Prf.fstE s))
     (congrMul f (.eqRefl _))) (.eqRefl _))
-    (congrAp2 powF ((congrSnd s).eqTrans (snd_pair _ _)) (congrMul f (.eqRefl _)))
+    (congrAp2 powF (Prf.sndE s) (congrMul f (.eqRefl _)))
 
 theorem nrB_at (d p P r : PTm n) :
     Γ ⊢[PRAAx] inst2 nrB d (pairT p (pairT P r)) ≐
@@ -159,8 +159,8 @@ theorem nrB_at (d p P r : PTm n) :
   rw [e]
   have s : Γ ⊢[PRAAx] sndT (pairT p (pairT P r)) ≐ pairT P r := snd_pair _ _
   exact congrMul (congrMonus (.eqRefl _) (congrEqb' (congrAp2 remF (.eqRefl _) (fst_pair _ _)) (.eqRefl _)))
-    (congrMul (congrEqb' (congrAp2 remF ((congrFst s).eqTrans (fst_pair _ _)) (.eqRefl _)) (.eqRefl _))
-      (congrAp2 powF ((congrSnd s).eqTrans (snd_pair _ _)) (.eqRefl _)))
+    (congrMul (congrEqb' (congrAp2 remF (Prf.fstE s) (.eqRefl _)) (.eqRefl _))
+      (congrAp2 powF (Prf.sndE s) (.eqRefl _)))
 
 /-! ## Prime powers: pointwise -/
 

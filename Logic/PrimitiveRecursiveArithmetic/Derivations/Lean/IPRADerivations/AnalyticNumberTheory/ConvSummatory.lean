@@ -110,8 +110,8 @@ theorem cs_step (x y : PTm n)
       exact row_step a b _ _ _)))
   have r := sum_succ' (Γ := Γ) (RB a b) (succ x) (pairT x y)
   have z : Γ ⊢[PRAAx] inst2 (RB a b) (succ x) (pairT x y) ≐ zero :=
-    (RB_at a b _ _ _).eqTrans ((congrMul (.eqRefl _) ((congrAp2 _ (quo_lt_self x) (.eqRefl _)).eqTrans
-      (sum_zero _ _))).eqTrans (mul_zero _))
+    (RB_at a b _ _ _).eqTrans (mul_eq_zero_of_right ((congrAp2 _ (quo_lt_self x) (.eqRefl _)).eqTrans
+      (sum_zero _ _)))
   ipra_lc natEq l + natEq ih - natEq s - natEq r - natEq z
 
 private theorem cs₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] csF a b := by

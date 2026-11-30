@@ -130,10 +130,10 @@ section Bits
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem sg_of_pos {x c : PTm n} (h : Γ ⊢[PRAAx] x ≐ succ c) : Γ ⊢[PRAAx] sg x ≐ one :=
-  (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) h)).eqTrans (sg_succ c)
+  (Common.congrSg h).eqTrans (sg_succ c)
 
 theorem sg_of_zero {x : PTm n} (h : Γ ⊢[PRAAx] x ≐ zero) : Γ ⊢[PRAAx] sg x ≐ zero :=
-  (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) h)).eqTrans sg_zero
+  (Common.congrSg h).eqTrans sg_zero
 
 theorem or_left {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ one) : Γ ⊢[PRAAx] sg (a + b) ≐ one :=
   sg_of_pos (c := b) ((congrAdd h (.eqRefl _)).eqTrans (by ipra_ring))

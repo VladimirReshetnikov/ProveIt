@@ -120,7 +120,7 @@ theorem cop_mul_bit {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hb :
     Γ ⊢[PRAAx] eqb (gcd (a * k) b) one ≐ eqb (gcd k b) one := by
   refine .orE (zero_or_succ k) ?_ ?_
   · have h0 : ((k ≐ zero) :: Γ) ⊢[PRAAx] k ≐ zero := Prf.hyp0
-    exact congrEqb' (congrGcd (((congrMul (.eqRefl _) h0).eqTrans (mul_zero a)).eqTrans h0.eqSymm) (.eqRefl _))
+    exact congrEqb' (congrGcd ((mul_eq_zero_of_right h0).eqTrans h0.eqSymm) (.eqRefl _))
       (.eqRefl _)
   · let C : List (Fm PTm n) := (k ≐ succ (pred k)) :: Γ
     have hk : C ⊢[PRAAx] k ≐ succ (pred k) := Prf.hyp0

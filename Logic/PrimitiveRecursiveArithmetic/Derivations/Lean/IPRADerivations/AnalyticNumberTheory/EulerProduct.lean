@@ -151,7 +151,7 @@ theorem pp_peel (F : PTm 2) (hF : ∀ {k : ℕ} (q x y : PTm k), inst2 F q x = i
   have s₄ := (Permutation.prod2_eq_prod (Γ := Γ) (pB F) (succ (pw p a * m)) p m).eqTrans
     ((congrAp2 (prodF (pB F)) e (.eqRefl m)).eqTrans (prod_extend F hm _))
   have hlt : Γ ⊢[PRAAx] lt p (succ (pw p a * m)) :=
-    (succ_monus_succ _ _).eqTrans (dvd_le' (prime_eq_succ_pred hp) (p_dvd_n (m := m) hp ha) hn)
+    Order.succ_le_succ (dvd_le' (prime_eq_succ_pred hp) (p_dvd_n (m := m) hp ha) hn)
   have s₅ := prod2_delta F (x := m) hlt
   exact s₁.eqTrans (s₂.eqTrans (s₃.eqTrans (congrMul s₄ s₅)))
 
@@ -169,11 +169,10 @@ theorem inst2_F₂ (q x : PTm n) : inst2 F₂ q x = monus q one := by simp [inst
 /-! ## Small cases -/
 
 theorem isP_zero : Γ ⊢[PRAAx] isP (zero : PTm n) ≐ zero :=
-  mul_eq_zero_of_left ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (zero_monus _))).eqTrans sg_zero)
+  mul_eq_zero_of_left ((Common.congrSg (zero_monus _)).eqTrans sg_zero)
 
 theorem isP_one : Γ ⊢[PRAAx] isP (one : PTm n) ≐ zero :=
-  mul_eq_zero_of_left ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _)
-    ((succ_monus_succ _ _).eqTrans (monus_zero _)))).eqTrans sg_zero)
+  mul_eq_zero_of_left ((Common.congrSg (Order.succ_le_succ (monus_zero _))).eqTrans sg_zero)
 
 theorem pp_one (F : PTm 2) : Γ ⊢[PRAAx] PP F (one : PTm n) ≐ one := by
   refine (prod_succ _ _ _).eqTrans ?_

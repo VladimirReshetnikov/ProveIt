@@ -145,7 +145,7 @@ theorem order_dvd_totient : Γ ⊢[PRAAx] dvd (ord a N) (phi N) := by
   refine .orE (zero_or_succ (rem (phi N) (ord a N))) Prf.hyp0 ?_
   refine .botE _ (.impE (order_minimal (a := a) hN.wk (i := pred (rem (phi N) (ord a N))) ?_) ?_)
   · have l := Prf.andE₂ d
-    exact (succ_monus_succ _ _).eqSymm.eqTrans (le_congr (congrSucc Prf.hyp0) (.eqRefl _) l.wk)
+    exact Order.le_of_lt_succ (lt_congr Prf.hyp0 (.eqRefl _) l.wk)
   · exact (congrAp2 remF (congrPw (.eqRefl _) Prf.hyp0.eqSymm) (.eqRefl _)).eqTrans hs.wk
 
 end Spec

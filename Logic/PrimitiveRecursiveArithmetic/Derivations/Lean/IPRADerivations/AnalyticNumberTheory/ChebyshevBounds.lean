@@ -76,7 +76,7 @@ theorem val_double {q k : PTm n} (hq : Γ ⊢[PRAAx] prime q) :
   have qE : C ⊢[PRAAx] le q (pw q (val q (lcmu (two * k)))) :=
     le_base_pw (Order.zero_lt_of_eq_succ Ep)
   have s1 : C ⊢[PRAAx] sg (monus (succ (two * k)) q) ≐ one :=
-    sg_lt ((succ_monus_succ _ _).eqTrans (le_trans qE pE))
+    sg_lt (Order.succ_le_succ (le_trans qE pE))
   have rhs : C ⊢[PRAAx] val q (lcmu k) + (isP q * sg (monus (pw q (val q (lcmu (two * k)))) k)) *
       sg (monus (succ (two * k)) q) ≐ val q (lcmu k) + sg (monus (pw q (val q (lcmu (two * k)))) k) :=
     congrAdd (.eqRefl _) ((congrMul ((congrMul (isP_of_prime hq.wk) (.eqRefl _)).eqTrans (one_mul _)) s1).eqTrans
@@ -110,7 +110,7 @@ theorem double_dvd (k : PTm n) : Γ ⊢[PRAAx] dvd (lcmu (two * k)) (lcmu k * Pw
   have hs1 : Syn.shift (lcmu (two * k)) = lcmu (two * Syn.shift k) := by simp [Syn.shift]
   have hs2 : Syn.shift (lcmu k * Pw k) = lcmu (Syn.shift k) * Pw (Syn.shift k) := by simp [Syn.shift]
   refine dvd_of_val_le (N := succ (lcmu (two * k) + lcmu k * Pw k)) (lcmu_pos _) pp
-    ((succ_monus_succ _ _).eqTrans (le_add_right _ _)) ((succ_monus_succ _ _).eqTrans (le_add_left _ _))
+    (Order.succ_le_succ (le_add_right _ _)) (Order.succ_le_succ (le_add_left _ _))
     (.allI (.impI (.impI ?_)))
   rw [hs1, hs2]
   let Q : List (Fm PTm (n + 1)) :=
@@ -157,14 +157,14 @@ theorem upper_step {m x : PTm n} (hS : Γ ⊢[PRAAx] ap2 (sumF QB) m x ≐ zero)
       exact one_le_pos (pw_pos' two_pos' _)
     · have h : ((m ≐ succ (pred m)) :: lt m two :: Γ) ⊢[PRAAx] m ≐ succ (pred m) := Prf.hyp0
       have l : ((m ≐ succ (pred m)) :: lt m two :: Γ) ⊢[PRAAx] le m one :=
-        (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp1
+        Order.le_of_lt_succ Prf.hyp1
       have m1 : ((m ≐ succ (pred m)) :: lt m two :: Γ) ⊢[PRAAx] m ≐ one := le_antisymm l (one_le_pos h)
       refine le_congr ((congrAp2 LcmUpto.lcmuF m1 (.eqRefl _)).eqTrans lcmu_one).eqSymm (.eqRefl _) ?_
       exact one_le_pos (pw_pos' two_pos' _)
   · let C : List (Fm PTm n) := le two m :: Γ
     have h2 : C ⊢[PRAAx] le two m := Prf.hyp0
     have dvP : C ⊢[PRAAx] m ≐ two * quo m two + rem m two := GcdFiber.div_eq two_pos'
-    have rl : C ⊢[PRAAx] le (rem m two) one := (succ_monus_succ _ _).eqSymm.eqTrans (Multiplicative.rem_lt' two_pos' m)
+    have rl : C ⊢[PRAAx] le (rem m two) one := Order.le_of_lt_succ (Multiplicative.rem_lt' two_pos' m)
     -- `s = ⌊m/2⌋ ≥ 1`
     have spos : C ⊢[PRAAx] quo m two ≐ succ (pred (quo m two)) :=
       Common.pos_of_one_le (Division.le_quo_of_mul_le two_pos'
@@ -210,7 +210,7 @@ theorem two_pow_ge {N : PTm n} (h : Γ ⊢[PRAAx] le (succ two) N) : Γ ⊢[PRAA
   simp only [subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, Syn.subst_var, Syn.inst_zero,
     ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at i
   have e := (eq_add_of_le h).eqSymm
-  exact le_congr (congrSucc (congrMul (.eqRefl _) e)) (congrAp2 powF e (.eqRefl _)) i
+  exact lt_congr (congrMul (.eqRefl _) e) (congrAp2 powF e (.eqRefl _)) i
 
 /-- `ψ(2n) ≥ n log 2` for `n ≥ 3`: `2^n ≤ lcm(1, …, 2n)`. -/
 theorem lcmu_lower2 {N : PTm n} (h : Γ ⊢[PRAAx] le (succ two) N) : Γ ⊢[PRAAx] le (pw two N) (lcmu (two * N)) := by
@@ -226,7 +226,7 @@ theorem lcmu_lower2 {N : PTm n} (h : Γ ⊢[PRAAx] le (succ two) N) : Γ ⊢[PRA
 theorem lcmu_lower {x : PTm n} (h : Γ ⊢[PRAAx] le (succ (succ (succ (succ two)))) x) :
     Γ ⊢[PRAAx] le (pw two x) (lcmu x * (lcmu x * lcmu x)) := by
   have dvP : Γ ⊢[PRAAx] x ≐ two * quo x two + rem x two := GcdFiber.div_eq two_pos'
-  have rl : Γ ⊢[PRAAx] le (rem x two) one := (succ_monus_succ _ _).eqSymm.eqTrans (Multiplicative.rem_lt' two_pos' x)
+  have rl : Γ ⊢[PRAAx] le (rem x two) one := Order.le_of_lt_succ (Multiplicative.rem_lt' two_pos' x)
   have dv := natEq dvP; have r1 := natEq (eq_add_of_le rl); have h6 := natEq (eq_add_of_le h)
   -- `s = ⌊x/2⌋ ≥ 3`
   have s3 : Γ ⊢[PRAAx] le (succ two) (quo x two) := by

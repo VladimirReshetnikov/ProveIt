@@ -75,7 +75,7 @@ theorem val_small {q m : PTm n} (hq : Γ ⊢[PRAAx] prime q) :
   have qE : C ⊢[PRAAx] le q (pw q (val q (lcmu (m * m)))) :=
     le_base_pw (Order.zero_lt_of_eq_succ Ep)
   have s2 : C ⊢[PRAAx] sg (monus (succ (m * m)) q) ≐ one :=
-    sg_lt ((succ_monus_succ _ _).eqTrans (le_trans qE pE))
+    sg_lt (Order.succ_le_succ (le_trans qE pE))
   refine .orE (lt_or_le q (succ m)) ?_ ?_
   · -- `q ≤ m`: the first bracket is the whole exponent
     let C1 : List (Fm PTm n) := lt q (succ m) :: C
@@ -95,7 +95,7 @@ theorem val_small {q m : PTm n} (hq : Γ ⊢[PRAAx] prime q) :
     have h2 : C3 ⊢[PRAAx] le two (val q (lcmu (m * m))) := Prf.hyp0
     have p1 := le_trans (PowerCleared.pw_le_exp qpos.wk.wk.wk h2) pE.wk.wk
     have p2 : C3 ⊢[PRAAx] le (q * q) (m * m) :=
-      le_congr ((pw_succ q one).eqTrans (congrMul (pw_one q) (.eqRefl _))) (.eqRefl _) p1
+      le_congr (Common.pw_two q) (.eqRefl _) p1
     have p3 := le_trans (le_mul_mono hm.wk hm.wk) p2
     have p4 : C3 ⊢[PRAAx] le (succ (m * m)) (succ m * succ m) :=
       le_of_eq_add (d := two * m) (by ipra_ring)
@@ -108,7 +108,7 @@ theorem lcm_dvd (m : PTm n) : Γ ⊢[PRAAx] dvd (lcmu (m * m)) (Sm m (m * m) * p
   have hs2 : Syn.shift (Sm m (m * m) * prim (m * m)) =
       Sm (Syn.shift m) (Syn.shift m * Syn.shift m) * prim (Syn.shift m * Syn.shift m) := by simp [Syn.shift]
   refine dvd_of_val_le (N := succ (lcmu (m * m) + Sm m (m * m) * prim (m * m))) (lcmu_pos _) pp
-    ((succ_monus_succ _ _).eqTrans (le_add_right _ _)) ((succ_monus_succ _ _).eqTrans (le_add_left _ _))
+    (Order.succ_le_succ (le_add_right _ _)) (Order.succ_le_succ (le_add_left _ _))
     (.allI (.impI (.impI ?_)))
   rw [hs1, hs2]
   let Q : List (Fm PTm (n + 1)) :=
@@ -187,7 +187,7 @@ theorem lcm_primorial {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
 theorem two_pow_lcm (P : PTm n) : Γ ⊢[PRAAx] le (pw two (pred P)) (succ P * lcmu P) := by
   have dvP : Γ ⊢[PRAAx] P ≐ two * quo P two + rem P two := GcdFiber.div_eq two_pos'
   have rl : Γ ⊢[PRAAx] le (rem P two) one :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (Multiplicative.rem_lt' two_pos' P)
+    Order.le_of_lt_succ (Multiplicative.rem_lt' two_pos' P)
   have l2 : Γ ⊢[PRAAx] le (two * quo P two) P := le_of_eq_add (d := rem P two) dvP
   have hp : Γ ⊢[PRAAx] le (pred P) (two * quo P two) := by
     refine .orE (zero_or_succ P) ?_ ?_
@@ -201,7 +201,7 @@ theorem two_pow_lcm (P : PTm n) : Γ ⊢[PRAAx] le (pw two (pred P)) (succ P * l
   have cpos := BinomialThree.pos_of_one_le (Combinatorics.CentralBinomial.central_pos (Γ := Γ) (quo P two))
   have a3 : Γ ⊢[PRAAx] le (binom (two * quo P two) (quo P two)) (lcmu P) :=
     le_trans (dvd_le' cpos (central_dvd_lcm (quo P two)) (lcmu_pos _)) (lcmu_le l2)
-  have a4 : Γ ⊢[PRAAx] le (succ (two * quo P two)) (succ P) := (succ_monus_succ _ _).eqTrans l2
+  have a4 : Γ ⊢[PRAAx] le (succ (two * quo P two)) (succ P) := Order.succ_le_succ l2
   exact le_trans a1 (le_trans a2 (le_mul_mono a4 a3))
 
 /-- The rough Chebyshev bound of the lcm bridge, `ϑ(m²) ≥ (m² − 1) log 2 − log(m² + 1) − m log m²`:

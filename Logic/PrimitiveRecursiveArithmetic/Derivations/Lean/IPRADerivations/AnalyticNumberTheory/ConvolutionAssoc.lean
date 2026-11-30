@@ -109,8 +109,8 @@ theorem HB_at (e d m y : PTm n) : Γ ⊢[PRAAx] inst2 (HB f g h) e (pairT d (pai
   rw [inst2_HB]
   have fd : Γ ⊢[PRAAx] fstT (pairT d (pairT m y)) ≐ d := fst_pair _ _
   have s1 : Γ ⊢[PRAAx] sndT (pairT d (pairT m y)) ≐ pairT m y := snd_pair _ _
-  have fm : Γ ⊢[PRAAx] fstT (sndT (pairT d (pairT m y))) ≐ m := (congrFst s1).eqTrans (fst_pair _ _)
-  have sy : Γ ⊢[PRAAx] sndT (sndT (pairT d (pairT m y))) ≐ y := (congrSnd s1).eqTrans (snd_pair _ _)
+  have fm : Γ ⊢[PRAAx] fstT (sndT (pairT d (pairT m y))) ≐ m := Prf.fstE s1
+  have sy : Γ ⊢[PRAAx] sndT (sndT (pairT d (pairT m y))) ≐ y := Prf.sndE s1
   exact congrMul (congrMul (congrMul (congrEqb' (congrAp2 remF fm (congrMul fd (.eqRefl _))) (.eqRefl _)) (.eqRefl _))
     (congrMul (congrInst2 f fd sy) (congrInst2 g (.eqRefl _) sy)))
     (congrInst2 h (congrAp2 quoF fm (congrMul fd (.eqRefl _))) sy)

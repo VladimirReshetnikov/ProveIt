@@ -80,7 +80,7 @@ theorem kB_mu (m N h y : PTm n) :
       fst_pair _ _
     have f2 : Δ ⊢[PRAAx] succ (fstT (fstT (sndT (pairT (Syn.shift m) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)))))) ≐
         succ (Syn.shift N) :=
-      congrSucc ((congrFst ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))).eqTrans (fst_pair _ _))
+      congrSucc (Prf.fstE ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)))
     have c := congrMu (Γ := Δ) (d := d) f2
     have e : Δ ⊢[PRAAx] sg d * eqb (rem (fstT (pairT (Syn.shift m) (Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)))) d) zero ≐
         sg d * eqb (rem (Syn.shift m) d) zero :=

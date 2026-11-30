@@ -142,9 +142,9 @@ abbrev P3 (N F u : PTm n) : PTm n := pairT N (pairT F u)
 theorem z_at (k N F u : PTm n) :
     Γ ⊢[PRAAx] inst2 zB k (P3 N F u) ≐ quo F (pw (succ (N + k)) (succ (succ u))) := by
   rw [inst2_z]
-  exact congrAp2 quoF ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
+  exact congrAp2 quoF (Prf.fstE (snd_pair _ _))
     (congrPw (congrSucc (congrAdd (fst_pair _ _) (.eqRefl _)))
-      (congrSucc (congrSucc ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)))))
+      (congrSucc (congrSucc (Prf.sndE (snd_pair _ _)))))
 
 /-- `S(K) = ∑_{k < K} ⌊F/(N + k + 1)^{t+1}⌋ = ∑_{n=N+1}^{N+K} ⌊F/n^s⌋`. -/
 abbrev S (N F u K : PTm n) : PTm n := ap2 (sumF zB) K (P3 N F u)

@@ -68,7 +68,7 @@ private theorem fact_dvd₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] dvdF := by
         hf.wk.eqTrans ((mul_comm _ _).eqTrans (congrMul hq1.eqSymm (.eqRefl _)))
       refine e.eqTrans (congrMul (.eqRefl _) ?_)
       refine (quo_eq hq.wk (r := zero) (e.eqTrans (add_zero _).eqSymm) ?_).eqSymm
-      exact le_congr (.eqRefl _) hq.wk.eqSymm ((succ_monus_succ _ _).eqTrans (zero_monus _))
+      exact le_congr (.eqRefl _) hq.wk.eqSymm (Order.succ_le_succ (zero_monus _))
     · -- `q ≤ R`: the induction hypothesis
       have ih : (le (var 1) (var 0) :: Δ) ⊢[PRAAx] fact (var 0) ≐ var 1 * quo (fact (var 0)) (var 1) :=
         Prf.impE (Prf.impE (show (le (var 1) (var 0) :: Δ) ⊢[PRAAx] dvdF from .hyp (by simp [Δ])) hyp2) Prf.hyp0
@@ -77,7 +77,7 @@ private theorem fact_dvd₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] dvdF := by
         hf.wk.eqTrans ((congrMul ih (.eqRefl _)).eqTrans (mul_assoc _ _ _))
       refine e.eqTrans (congrMul (.eqRefl _) ?_)
       refine (quo_eq hq.wk (r := zero) (e.eqTrans (add_zero _).eqSymm) ?_).eqSymm
-      exact le_congr (.eqRefl _) hq.wk.eqSymm ((succ_monus_succ _ _).eqTrans (zero_monus _))
+      exact le_congr (.eqRefl _) hq.wk.eqSymm (Order.succ_le_succ (zero_monus _))
 
 /-- `q ∣ R!` for `1 ≤ q ≤ R`. -/
 theorem fact_dvd {Γ : List (Fm PTm n)} {q R : PTm n} (h1 : Γ ⊢[PRAAx] le one q) (h2 : Γ ⊢[PRAAx] le q R) :
@@ -160,7 +160,7 @@ theorem gate_cases (C : PTm 1) (s q : PTm n) :
     Γ ⊢[PRAAx] (gate C s q ≐ zero) ⋎ ((gate C s q ≐ one) ⋏ le (Syn.subst ![s] C) q) := by
   refine .orE (zero_or_succ (monus (Syn.subst ![s] C) q)) ?_ ?_
   · exact .orI₂ (.andI ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_zero _)) Prf.hyp0)
-  · exact .orI₁ ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _)))
+  · exact .orI₁ ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (Order.succ_le_succ (zero_monus _)))
 
 /-- `(A + B) ∸ (A ∸ B) ≤ 2B`. -/
 theorem width_le (A B : PTm n) : Γ ⊢[PRAAx] le (monus (A + B) (monus A B)) (two * B) := by
@@ -265,7 +265,7 @@ theorem point_bound {q x : PTm n} (hC : Γ ⊢[PRAAx] le one (Syn.subst ![pS x] 
     · let Δ : List (Fm PTm n) := (gate C (pS x) q ≐ one ⋏ le (Syn.subst ![pS x] C) q) :: Γ
       have h1 : Δ ⊢[PRAAx] gate C (pS x) q ≐ one := Prf.andE₁ Prf.hyp0
       have hq1 : Δ ⊢[PRAAx] le one q := le_trans hC.wk (Prf.andE₂ Prf.hyp0)
-      have hqR : Δ ⊢[PRAAx] le q (pR x) := (succ_monus_succ _ _).eqSymm.eqTrans hq.wk
+      have hqR : Δ ⊢[PRAAx] le q (pR x) := Order.le_of_lt_succ hq.wk
       have hf := natEq (fact_dvd hq1 hqR)
       have eq1 := natEq (eq_add_of_le hq1)
       have eg := natEq h1

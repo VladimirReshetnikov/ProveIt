@@ -49,7 +49,7 @@ theorem sum_ext (g : PTm 2) {B N x : PTm n}
 /-- `v_q(d) = 0` for `q > d ≥ 1`. -/
 theorem val_big {q d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ ⊢[PRAAx] lt d q) :
     Γ ⊢[PRAAx] val q d ≐ zero := by
-  have hq2 : Γ ⊢[PRAAx] le two q := le_trans ((succ_monus_succ _ _).eqTrans (one_le_of_pos hd)) h
+  have hq2 : Γ ⊢[PRAAx] le two q := le_trans (Order.succ_le_succ (one_le_of_pos hd)) h
   have hq1 : Γ ⊢[PRAAx] q ≐ succ (pred q) := pos_of_two hq2
   refine val_unique hq2 hd (c := d) ((one_mul _).eqSymm.eqTrans (congrMul (pw_zero _).eqSymm (.eqRefl d))) ?_
   exact .impI (le_lt_absurd _ (dvd_le' hq1.wk Prf.hyp0 hd.wk) h.wk)
@@ -136,8 +136,7 @@ theorem G_fix {d N k : PTm n} (hN : Γ ⊢[PRAAx] le (succ k) N) (h : Γ ⊢[PRA
     exact .andI ((Prf.andE₁ g).wk.eqTrans (zz.eqTrans zz.eqSymm)) ((Prf.andE₂ g).wk.eqTrans (zz.eqTrans zz.eqSymm))
   · let C : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
     have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
-    have hdk : C ⊢[PRAAx] le (succ d) (succ k) := (succ_monus_succ _ _).eqTrans
-      ((succ_monus_succ _ _).eqSymm.eqTrans h.wk)
+    have hdk : C ⊢[PRAAx] le (succ d) (succ k) := Order.succ_le_succ (Order.le_of_lt_succ h.wk)
     have b₁ := mu_bound hd (le_trans hdk hN.wk)
     have b₂ := mu_bound hd hdk
     exact .andI ((Prf.andE₁ g).wk.eqTrans (congrMul (.eqRefl _) ((Prf.andE₁ b₁).eqTrans (Prf.andE₁ b₂).eqSymm)))

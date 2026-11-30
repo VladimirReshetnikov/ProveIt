@@ -73,8 +73,8 @@ theorem match_at (f : PR 2) (L p v i : PTm n) : Γ ⊢[PRAAx]
     inst2 (matchBody f) i (matchData L p v) ≐ eqb (key f L p i) v := by
   simpa [matchBody,inst2,matchData] using eqb_congr
     (key_congr f (fst_pair L (pairT p v))
-      ((congrFst (snd_pair L (pairT p v))).eqTrans (fst_pair p v)) (.eqRefl i))
-    ((congrSnd (snd_pair L (pairT p v))).eqTrans (snd_pair p v))
+      (Prf.fstE (snd_pair L (pairT p v))) (.eqRefl i))
+    (Prf.sndE (snd_pair L (pairT p v)))
 theorem rep_at (f : PR 2) (L p i : PTm n) : Γ ⊢[PRAAx]
     inst2 (repBody f) i (data L p) ≐ eqb (first f L p i) i := by
   simpa [repBody,inst2,data] using eqb_congr (first_congr f (fst_pair L p) (snd_pair L p) (.eqRefl i)) (.eqRefl i)
@@ -376,16 +376,16 @@ theorem empty_partition (f : PR 2) (L p : PTm n) (h : Γ ⊢[PRAAx] length L ≐
 theorem program_at (f : PR 2) (L p : PTm n) : Γ ⊢[PRAAx] run f L p ≐ output f L p := by
   simpa [run,outputF,ap2] using toPR_eq (Γ := Γ) (output f (var 0) (var 1)) ![L,p]
 theorem returned_representatives (f : PR 2) (L p : PTm n) : Γ ⊢[PRAAx]
-    fstT (run f L p) ≐ representatives f L p := (congrFst (program_at f L p)).eqTrans (fst_pair _ _)
+    fstT (run f L p) ≐ representatives f L p := Prf.fstE (program_at f L p)
 theorem returned_fibers (f : PR 2) (L p : PTm n) : Γ ⊢[PRAAx]
     fstT (sndT (run f L p)) ≐ fiberLists f L p :=
-  (congrFst ((congrSnd (program_at f L p)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  Prf.fstE (Prf.sndE (program_at f L p))
 theorem returned_sizes (f : PR 2) (L p : PTm n) : Γ ⊢[PRAAx]
     fstT (sndT (sndT (run f L p))) ≐ sizes f L p :=
-  (congrFst ((congrSnd ((congrSnd (program_at f L p)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (congrFst (Prf.sndE ((congrSnd (program_at f L p)).eqTrans (snd_pair _ _)))).eqTrans (fst_pair _ _)
 theorem returned_total (f : PR 2) (L p : PTm n) : Γ ⊢[PRAAx]
     sndT (sndT (sndT (run f L p))) ≐ partitionTotal f L p :=
-  (congrSnd ((congrSnd ((congrSnd (program_at f L p)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
+  (congrSnd (Prf.sndE ((congrSnd (program_at f L p)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _)
 theorem returned_cardinal_partition (f : PR 2) (L p : PTm n) : Γ ⊢[PRAAx]
     sndT (sndT (sndT (run f L p))) ≐ length L := (returned_total f L p).eqTrans (cardinal_partition f L p)
 theorem returned_fiber_lookup (f : PR 2) (L p g : PTm n) (hg : Γ ⊢[PRAAx] lt g (groupCount f L p)) :

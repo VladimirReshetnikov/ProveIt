@@ -70,8 +70,8 @@ theorem H_at (k p a z : PTm n) : Γ ⊢[PRAAx] inst2 HB k (par p a z) ≐ gt (a 
   rw [inst2_HB]
   have f1 : Γ ⊢[PRAAx] fstT (par p a z) ≐ p := fst_pair _ _
   have s1 : Γ ⊢[PRAAx] sndT (par p a z) ≐ pairT a z := snd_pair _ _
-  exact congrGt (congrMul ((congrFst s1).eqTrans (fst_pair a z)) f1)
-    ((congrSnd s1).eqTrans (snd_pair a z)) (congrMul f1 (.eqRefl _))
+  exact congrGt (congrMul (Prf.fstE s1) f1)
+    (Prf.sndE s1) (congrMul f1 (.eqRefl _))
 
 /-- `W(t) = ∑_{k ≤ ⌊t/p⌋} g_{ap}(p k)`. -/
 abbrev Ws (p a z t : PTm n) : PTm n := ap2 (sumF HB) (succ (quo t p)) (par p a z)

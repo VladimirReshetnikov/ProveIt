@@ -80,16 +80,16 @@ theorem inst2_bpB (i P : PTm n) :
 theorem btB_at (d N h y : PTm n) :
     Γ ⊢[PRAAx] inst2 (btB a) d (pairT (pairT N h) y) ≐ Apre a (quo N (pw (succ d) h)) y := by
   rw [inst2_btB]
-  have e1 : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT N h) y)) ≐ N := (congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)
-  have e2 : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT N h) y)) ≐ h := (congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)
+  have e1 : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT N h) y)) ≐ N := Prf.fstE (fst_pair _ _)
+  have e2 : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT N h) y)) ≐ h := Prf.sndE (fst_pair _ _)
   exact congrAp2 _ (congrAp2 quoF e1 (congrAp2 powF e2 (.eqRefl _))) (snd_pair _ _)
 
 theorem cB_at (j N h y : PTm n) :
     Γ ⊢[PRAAx] inst2 (cB a) j (pairT (pairT N h) y) ≐
       eqb (rem N (pw (succ j) h)) zero * inst2 a (quo N (pw (succ j) h)) y := by
   rw [inst2_cB]
-  have e1 : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT N h) y)) ≐ N := (congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)
-  have e2 : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT N h) y)) ≐ h := (congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)
+  have e1 : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT N h) y)) ≐ N := Prf.fstE (fst_pair _ _)
+  have e2 : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT N h) y)) ≐ h := Prf.sndE (fst_pair _ _)
   have eq : Γ ⊢[PRAAx] pw (succ j) (sndT (fstT (pairT (pairT N h) y))) ≐ pw (succ j) h := congrAp2 powF e2 (.eqRefl _)
   exact congrMul (congrEqb' (congrAp2 remF e1 eq) (.eqRefl _))
     (congrInst2 a (congrAp2 quoF e1 eq) (snd_pair _ _))

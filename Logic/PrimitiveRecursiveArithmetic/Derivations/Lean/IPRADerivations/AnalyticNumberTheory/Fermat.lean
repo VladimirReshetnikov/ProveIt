@@ -56,7 +56,7 @@ theorem absorption_alg {Fq' Fq Fj' Fj Fm' Fm C₁ C₀ j q : PTm n}
 /-- `(j + 1) C(q + 1, j + 1) = (q + 1) C(q, j)` for `j < q`. -/
 theorem absorption {q j : PTm n} (hj : Γ ⊢[PRAAx] lt j q) :
     Γ ⊢[PRAAx] succ j * binom (succ q) (succ j) ≐ succ q * binom q j := by
-  have e₁ := binom_eq (Γ := Γ) (k := succ j) (n := succ q) ((succ_monus_succ j q).eqTrans (le_of_lt hj))
+  have e₁ := binom_eq (Γ := Γ) (k := succ j) (n := succ q) (Order.succ_le_succ (le_of_lt hj))
   have e₂ := binom_eq (le_of_lt hj)
   have f₁ := fact_succ (Γ := Γ) q zero
   have f₂ := fact_succ (Γ := Γ) j zero
@@ -72,7 +72,7 @@ theorem prime_dvd_binom {p q j : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hq : Γ �
   refine .orE (euclid_lemma_at hp hab') ?_ Prf.hyp0
   have h₁ := dvd_le (dvd_congr_left hq.wk (Prf.hyp0 : (dvd p (succ j) :: Γ) ⊢[PRAAx] dvd p (succ j)))
     (congrSucc (pred_succ j).eqSymm)
-  exact le_lt_absurd _ ((succ_monus_succ q j).eqSymm.eqTrans h₁) hj.wk
+  exact le_lt_absurd _ (Order.le_of_lt_succ h₁) hj.wk
 
 /-! ## Sums of multiples -/
 

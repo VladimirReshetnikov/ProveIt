@@ -42,7 +42,7 @@ theorem stage_restrict {x X Y D A K L : PTm n} (hxX : Γ ⊢[PRAAx] le x X) (h :
     Γ ⊢[PRAAx] Stage x Y D A K L := by
   have hxX0 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift x) (Syn.shift X) := by simpa [Fm.shift, Syn.shift] using hxX.shift
   have hxX' : (Γ.map Fm.shift) ⊢[PRAAx] le (succ (Syn.shift x)) (succ (Syn.shift X)) :=
-    (succ_monus_succ _ _).eqTrans hxX0
+    Order.succ_le_succ hxX0
   refine .allI (.impI (.impI ?_))
   have hv : (le (Syn.shift Y) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
       lt (var 0) (Syn.shift (succ X)) := by
@@ -84,7 +84,7 @@ theorem B_lower {x s0 P c : PTm n} (hP : Γ ⊢[PRAAx] le one P)
     ipra_le sl hl + 𝔞 (rem (ell x) two) with 2 * f2 + 2 * f1 - e1
   have hrr := mul_le_cancel (d' := one) hrr2
   have hPB : Γ ⊢[PRAAx] le (P * succ c) (P * succ (BP x s0 P)) := by ipra_le sl hrr + sl r2 + 1 with e2
-  exact (succ_monus_succ _ _).eqSymm.eqTrans (cancel_pos hP hPB)
+  exact Order.le_of_lt_succ (cancel_pos hP hPB)
 
 /-! ## Sizes at `m ≤ X` -/
 
@@ -210,7 +210,7 @@ theorem stage_advance {X s D A K L : PTm n} (hs0 : Γ ⊢[PRAAx] le one s) (hA3 
       have a0 : Θ ⊢[PRAAx] lt (var 0) (Syn.shift (succ X)) := Prf.hyp1
       rw [show Syn.shift (succ X) = succ (Syn.shift X) by simp [Syn.shift]] at a0
       exact a0
-    exact (succ_monus_succ _ _).eqSymm.eqTrans a
+    exact Order.le_of_lt_succ a
   have hm : Θ ⊢[PRAAx] le (pw two (sN (Syn.shift D) (Syn.shift A) (Syn.shift s))) (var 0) := by
     have h0 : Θ ⊢[PRAAx] le (Syn.shift (pw two (sN D A s))) (var 0) := Prf.hyp0
     rw [show Syn.shift (pw two (sN D A s)) = pw two (sN (Syn.shift D) (Syn.shift A) (Syn.shift s)) by

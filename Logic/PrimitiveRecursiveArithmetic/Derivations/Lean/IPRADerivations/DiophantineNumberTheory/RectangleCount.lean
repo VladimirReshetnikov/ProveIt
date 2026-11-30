@@ -101,8 +101,8 @@ theorem a1_at (i j p q : PTm n) :
 theorem a2_at (i j p q : PTm n) :
     Γ ⊢[PRAAx] inst3 a2 i j (pairT p q) ≐ monus one (leI (p * succ j) (succ i * q)) := by
   rw [inst3_a2]
-  exact congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (congrMonus (congrMul (fst_pair _ _) (.eqRefl _))
-    (congrMul (.eqRefl _) (snd_pair _ _))))
+  exact Common.congrSg (congrMonus (congrMul (fst_pair _ _) (.eqRefl _))
+    (congrMul (.eqRefl _) (snd_pair _ _)))
 
 /-- `[x ≤ F] + (1 − [x ≤ F]) = 1`. -/
 theorem leI_split (x F : PTm n) : Γ ⊢[PRAAx] leI x F + monus one (leI x F) ≐ one := by
@@ -111,7 +111,7 @@ theorem leI_split (x F : PTm n) : Γ ⊢[PRAAx] leI x F + monus one (leI x F) �
       (congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_zero _)
     exact (congrAdd l ((congrMonus (.eqRefl _) l).eqTrans (monus_self _))).eqTrans (add_zero _)
   · have l : ((monus x F ≐ succ (pred (monus x F))) :: Γ) ⊢[PRAAx] leI x F ≐ zero :=
-      (congrMonus (.eqRefl _) Prf.hyp0).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _))
+      (congrMonus (.eqRefl _) Prf.hyp0).eqTrans (Order.succ_le_succ (zero_monus _))
     exact (congrAdd l ((congrMonus (.eqRefl _) l).eqTrans (monus_zero _))).eqTrans (zero_add _)
 
 /-- Off the diagonal, `[p (j + 1) > (i + 1) q] = [q (i + 1) ≤ (j + 1) p]`. -/

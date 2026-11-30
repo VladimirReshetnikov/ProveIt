@@ -139,7 +139,7 @@ theorem inst2_sgB (k y : PTm n) : inst2 sgB k y = sg k := by simp [inst2]
 /-- `Σ_{n<x+1} [n ≥ 1] ε(n) = 1` for `x ≥ 1`. -/
 theorem sum_sg_eps {x : PTm n} (y : PTm n) (hx : Γ ⊢[PRAAx] le one x) :
     Γ ⊢[PRAAx] ap2 (sumF (gS epsB)) (succ x) y ≐ one := by
-  have h1 : Γ ⊢[PRAAx] lt one (succ x) := (succ_monus_succ _ _).eqTrans hx
+  have h1 : Γ ⊢[PRAAx] lt one (succ x) := Order.succ_le_succ hx
   have sd := sum_delta (Γ := Γ) sgB (x := y) h1
   rw [inst2_sgB] at sd
   refine (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))).eqTrans (sd.eqTrans (sg_succ _))

@@ -119,13 +119,13 @@ section Tup
 
 variable {Q P u v W : PTm n}
 
-theorem tQ : Γ ⊢[PRAAx] xQ (tup Q P u v W) ≐ Q := (congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)
-theorem tP : Γ ⊢[PRAAx] xP (tup Q P u v W) ≐ P := (congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)
+theorem tQ : Γ ⊢[PRAAx] xQ (tup Q P u v W) ≐ Q := Prf.fstE (fst_pair _ _)
+theorem tP : Γ ⊢[PRAAx] xP (tup Q P u v W) ≐ P := Prf.sndE (fst_pair _ _)
 theorem tu : Γ ⊢[PRAAx] xu (tup Q P u v W) ≐ u :=
-  (congrFst (congrFst (snd_pair _ _))).eqTrans ((congrFst (fst_pair _ _)).eqTrans (fst_pair _ _))
+  (congrFst (congrFst (snd_pair _ _))).eqTrans (Prf.fstE (fst_pair _ _))
 theorem tv : Γ ⊢[PRAAx] xv (tup Q P u v W) ≐ v :=
-  (congrSnd (congrFst (snd_pair _ _))).eqTrans ((congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _))
-theorem tW : Γ ⊢[PRAAx] xW (tup Q P u v W) ≐ W := (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+  (congrSnd (congrFst (snd_pair _ _))).eqTrans (Prf.sndE (fst_pair _ _))
+theorem tW : Γ ⊢[PRAAx] xW (tup Q P u v W) ≐ W := Prf.sndE (snd_pair _ _)
 
 /-- `c(i)` at the tuple. -/
 theorem cB_at (i : PTm n) : Γ ⊢[PRAAx] inst2 cB i (tup Q P u v W) ≐
@@ -216,7 +216,7 @@ theorem vl_zero {i Q P u v W : PTm n} (hW : Γ ⊢[PRAAx] W ≐ succ (pred W)) :
       floor_mono hq hW.wk (le_congr (mul_comm _ _) (.eqRefl _) lv)
     have m2 := monus_mono (c := quo (Q * Q * u) W) m1
     -- `R − g(i) ≥ 1`, so `1 − (R − g(i)) = 0`
-    refine (congrMul (.eqRefl _) ?_).eqTrans (mul_zero _)
+    refine mul_eq_zero_of_right ?_
     show Δ ⊢[PRAAx] le one (monus (succ (monus (quo (Q * Q * v) W) (quo (Q * Q * u) W)))
       (monus (quo (Q * Q * rem i P) (quo i P)) (quo (Q * Q * u) W)))
     have m3 : Δ ⊢[PRAAx] le (monus (quo (Q * Q * rem i P) (quo i P)) (quo (Q * Q * u) W))

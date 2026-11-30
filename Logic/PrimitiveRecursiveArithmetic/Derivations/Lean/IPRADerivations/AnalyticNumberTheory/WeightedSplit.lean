@@ -223,7 +223,7 @@ theorem lo_sum :
       simp only [ConvSummatory.shift_succ_x, shift_pairT, shift_fact']
       rw [show Syn.shift (U x K (fact L)) = U (Syn.shift x) (Syn.shift K) (fact (Syn.shift L)) by simp [Syn.shift]]
       have hv : (lt (var 0) (succ (Syn.shift x)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift x) :=
-        (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
+        Order.le_of_lt_succ Prf.hyp0
       exact lo_pt (d := var 0) (x := Syn.shift x) (K := Syn.shift K) (L := Syn.shift L) f (shiftK hK).wk hv hKx'.wk)))
   have c := natEq (sum_const_mul (Γ := Γ) (hRB f lamW) (succ x) (U x K (fact L)) (pairT x (pairT K (fact L))))
   ipra_le sl p with e1 - c
@@ -246,7 +246,7 @@ theorem hi_sum :
       simp only [ConvSummatory.shift_succ_x, shift_pairT, shift_fact']
       rw [show Syn.shift (U x K (fact L)) = U (Syn.shift x) (Syn.shift K) (fact (Syn.shift L)) by simp [Syn.shift]]
       have hv : (lt (var 0) (succ (Syn.shift x)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift x) :=
-        (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
+        Order.le_of_lt_succ Prf.hyp0
       exact hi_pt (d := var 0) (x := Syn.shift x) (K := Syn.shift K) (L := Syn.shift L) f (shiftK hK).wk hv hL'.wk)))
   have c := natEq (sum_const_mul (Γ := Γ) (hRB f lamW) (succ x) (U x K (fact L)) (pairT x (pairT K (fact L))))
   ipra_le sl p with -c + e1 + e2

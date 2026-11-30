@@ -180,8 +180,8 @@ theorem Program.emit {Γ : List (Fm PTm n)} {A : Fm PTm n} (p : Program Γ A)
   | pair a b => exact .andI (fst_pair _ _) (snd_pair _ _)
   | project code a b p ih =>
     have shape := ih producers inputs
-    exact .andI ((congrFst shape).eqTrans (fst_pair _ _))
-      ((congrSnd shape).eqTrans (snd_pair _ _))
+    exact .andI (Prf.fstE shape)
+      (Prf.sndE shape)
   | fold loop u p ih => exact GuardedLoop.loop_at loop u (ih producers inputs)
   | search b A y p ih => exact bf_choice b A y (ih producers inputs)
   | booleanCase A y p q ihp ihq =>

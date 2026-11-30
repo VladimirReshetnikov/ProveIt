@@ -108,7 +108,7 @@ theorem side_cond {m : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) :
   refine .orE (lt_or_le (clog m) (num 6)) ?_ ?_
   · -- `t = 5`: `m ≥ 17`
     let C1 : List (Fm PTm n) := lt (clog m) (num 6) :: C
-    have b1 := le_congr (congrSucc ((congrAp2 powF ew.wk (.eqRefl two)).eqTrans (pw4 _))) (.eqRefl _) (bnd.wk.wk : C1 ⊢[PRAAx] _)
+    have b1 := lt_congr ((congrAp2 powF ew.wk (.eqRefl two)).eqTrans (pw4 _)) (.eqRefl _) (bnd.wk.wk : C1 ⊢[PRAAx] _)
     have h17 : C1 ⊢[PRAAx] le (num 17) m := by
       refine le_of_eq_add (d := num 16 * pred (pw two (monus (clog m) (num 5))) +
         monus m (succ (num 16 * pw two (monus (clog m) (num 5))))) ?_
@@ -123,7 +123,7 @@ theorem side_cond {m : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) :
           succ (succ (succ (succ (succ (succ (monus (clog m) (num 6))))))) := by
         ipra_ring
       exact (congrPred (e.eqTrans e')).eqTrans (pred_succ _)
-    have b2 := le_congr (congrSucc ((congrAp2 powF ev (.eqRefl two)).eqTrans (pw5 _))) (.eqRefl _) (bnd.wk.wk : C2 ⊢[PRAAx] _)
+    have b2 := lt_congr ((congrAp2 powF ev (.eqRefl two)).eqTrans (pw5 _)) (.eqRefl _) (bnd.wk.wk : C2 ⊢[PRAAx] _)
     have l := l32 (Γ := C2) (monus (clog m) (num 6))
     have h8 : C2 ⊢[PRAAx] le (num 5 * clog m + num 3) m := by
       refine le_of_eq_add (d := monus (num 32 * pw two (monus (clog m) (num 6))) (num 5 * monus (clog m) (num 6) + num 32) +

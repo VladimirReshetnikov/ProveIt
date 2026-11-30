@@ -92,7 +92,7 @@ theorem mt_at (j x K L : PTm n) :
   have e1 : Γ ⊢[PRAAx] inst2 u2B j (sndT (pairT x (pairT K (fact L)))) ≐ U (succ (succ j)) K (fact L) :=
     (congrInst2 u2B (.eqRefl _) (snd_pair _ _)).eqTrans (u2_at _ _ _)
   have e2 : Γ ⊢[PRAAx] sndT (sndT (pairT x (pairT K (fact L)))) ≐ fact L :=
-    (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+    Prf.sndE (snd_pair _ _)
   have e3 : Γ ⊢[PRAAx] quo (fstT (pairT x (pairT K (fact L)))) (succ (succ j)) ≐ quo x (succ (succ j)) :=
     congrAp2 quoF (fst_pair _ _) (.eqRefl _)
   exact congrMul e1 (congrMul e2 e3)
@@ -135,9 +135,9 @@ theorem head_bound {M x K L D A Y : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : �
         subst_up_shift_pal, Syn.subst_inst_shift] at a
       have h1 : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
           lt (quo (Syn.shift x) (succ (succ (var 0)))) (succ (Syn.shift x)) :=
-        (succ_monus_succ _ _).eqTrans (quo_le_self (succ (var 0)) (Syn.shift x))
+        Order.succ_le_succ (quo_le_self (succ (var 0)) (Syn.shift x))
       have hvM : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (succ (var 0))) (succ (Syn.shift M)) :=
-        (succ_monus_succ _ _).eqTrans hv
+        Order.succ_le_succ hv
       have hk : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
           succ (succ (var 0)) ≐ succ (pred (succ (succ (var 0)))) := Common.succ_pos _
       have h2 : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]

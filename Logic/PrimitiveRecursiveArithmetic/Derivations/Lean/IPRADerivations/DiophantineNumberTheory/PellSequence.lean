@@ -96,7 +96,7 @@ theorem q_le (i : PTm n) : Γ ⊢[PRAAx] le (qS i D) (T (succ i) D) :=
 
 /-- **The denominators strictly increase.** -/
 theorem q_lt {i j : PTm n} (hij : Γ ⊢[PRAAx] lt i j) : Γ ⊢[PRAAx] lt (qS i D) (qS j D) :=
-  le_trans ((succ_monus_succ _ _).eqTrans (le_trans (q_le hD hns i) (T_mono D hij))) (q_gt hD hns j)
+  le_trans (Order.succ_le_succ (le_trans (q_le hD hns i) (T_mono D hij))) (q_gt hD hns j)
 
 end Pairs
 

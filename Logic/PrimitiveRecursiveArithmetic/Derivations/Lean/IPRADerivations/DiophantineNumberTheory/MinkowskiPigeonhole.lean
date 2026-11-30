@@ -125,10 +125,10 @@ theorem search_at (f : PR 2) (H x : PTm n) : Γ ⊢[PRAAx] ap2 (searchF f) H x �
 
 theorem search_first (f : PR 2) (H x : PTm n) :
     Γ ⊢[PRAAx] fstT (ap2 (searchF f) H x) ≐ first f H x :=
-  (congrFst (search_at f H x)).eqTrans (fst_pair _ _)
+  Prf.fstE (search_at f H x)
 theorem search_second (f : PR 2) (H x : PTm n) :
     Γ ⊢[PRAAx] sndT (ap2 (searchF f) H x) ≐ second f H x :=
-  (congrSnd (search_at f H x)).eqTrans (snd_pair _ _)
+  Prf.sndE (search_at f H x)
 
 /-- The source's returned pair, as one actual PR code. -/
 theorem search_collision (f : PR 2) (H x : PTm n) (hH : Γ ⊢[PRAAx] le one H)

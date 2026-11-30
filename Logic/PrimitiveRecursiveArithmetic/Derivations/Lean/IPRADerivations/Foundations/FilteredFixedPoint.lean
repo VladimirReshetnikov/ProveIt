@@ -99,7 +99,7 @@ theorem fixed_point (H : Filtered T c ν) (s₀ : PTm k) :
     Γ ⊢[PRAAx] iter T (succ (app1 c s₀)) s₀ ≐ app1 T (iter T (succ (app1 c s₀)) s₀) := by
   have a := agree_at H (Γ := Γ) (le_refl (succ (app1 c s₀)))
   have sz := size_at (Γ := Γ) H (succ (app1 c s₀)) s₀
-  have e := H.sep (le_congr (congrSucc sz.eqSymm) (.eqRefl _) a)
+  have e := H.sep (lt_congr sz.eqSymm (.eqRefl _) a)
   exact e.eqTrans (iter_succ T _ _)
 
 /-! ## Uniqueness -/

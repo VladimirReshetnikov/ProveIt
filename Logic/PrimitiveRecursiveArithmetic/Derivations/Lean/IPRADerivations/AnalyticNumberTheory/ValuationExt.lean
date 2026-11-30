@@ -34,8 +34,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem val_ext {A B : PTm n} (hA : Γ ⊢[PRAAx] A ≐ succ (pred A)) (hB : Γ ⊢[PRAAx] B ≐ succ (pred B))
     (h : Γ ⊢[PRAAx] Fm.all ((isP (var 0) ≐ one) ⟶
       (val (var 0) (Syn.shift A) ≐ val (var 0) (Syn.shift B)))) : Γ ⊢[PRAAx] A ≐ B := by
-  have lA : Γ ⊢[PRAAx] lt A (succ (A + B)) := (succ_monus_succ _ _).eqTrans (le_add_right A B)
-  have lB : Γ ⊢[PRAAx] lt B (succ (A + B)) := (succ_monus_succ _ _).eqTrans (le_add_left B A)
+  have lA : Γ ⊢[PRAAx] lt A (succ (A + B)) := Order.succ_le_succ (le_add_right A B)
+  have lB : Γ ⊢[PRAAx] lt B (succ (A + B)) := Order.succ_le_succ (le_add_left B A)
   have e : Γ ⊢[PRAAx] R (succ (A + B)) A ≐ R (succ (A + B)) B := by
     refine prod_congr_bounded FactorVector.fB FactorVector.fB A B (succ (A + B)) (.allI (.impI ?_))
     rw [FactorVector.inst2_fB, FactorVector.inst2_fB]

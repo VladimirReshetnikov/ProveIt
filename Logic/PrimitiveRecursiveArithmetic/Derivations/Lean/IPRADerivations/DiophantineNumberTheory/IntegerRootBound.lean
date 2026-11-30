@@ -71,7 +71,7 @@ theorem w_step {r' J x : PTm n} (ht : Γ ⊢[PRAAx] le one (fstT x)) (hJ : Γ �
 
 theorem w_guard {r' J x : PTm n} (ht : Γ ⊢[PRAAx] le one (fstT x)) (hJ : Γ ⊢[PRAAx] le (succ J) (succ r'))
     (ih : Γ ⊢[PRAAx] le J (succ r') ⟶ WInv a r' J x) : Γ ⊢[PRAAx] WInv a r' (succ J) x :=
-  w_step a ht ((succ_monus_succ J r').eqSymm.eqTrans hJ) (Prf.impE ih (le_trans (le_succ_self J) hJ))
+  w_step a ht (Order.le_of_lt_succ hJ) (Prf.impE ih (le_trans (le_succ_self J) hJ))
 
 /-- `∑_{i<J} a_i t^i ≤ t^{r′} ∑_{i<J} a_i` for `J ≤ r′ + 1`. -/
 theorem weighted_le {r' x : PTm n} (ht : Γ ⊢[PRAAx] le one (fstT x)) :

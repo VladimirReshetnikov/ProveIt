@@ -120,7 +120,7 @@ theorem remainder_range (a : ZT n) (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
 /-- Modulus one is included without a separate nontrivial-modulus assumption. -/
 theorem remainder_one (a : ZT n) : Γ ⊢[PRAAx] remainder a one ≐ zero := by
   have h := remainder_range (Γ := Γ) a one (le_refl one)
-  exact (monus_zero _).eqSymm.eqTrans ((succ_monus_succ _ _).eqSymm.eqTrans h)
+  exact (monus_zero _).eqSymm.eqTrans (Order.le_of_lt_succ h)
 
 theorem quotient_one (a : ZT n) : Γ ⊢[PRAAx] ZT.eq (quotient a one) a := by
   apply ZT.derive
@@ -160,17 +160,17 @@ theorem program_at (code m : PTm n) :
 theorem computed_quotient (code m : PTm n) :
     Γ ⊢[PRAAx] ZT.eq (computedQuotient code m) (quotient (decode code) m) := by
   have e : Γ ⊢[PRAAx] fstT (ap2 divmodF code m) ≐ pack (quotient (decode code) m) :=
-    (congrFst (program_at code m)).eqTrans (fst_pair _ _)
+    Prf.fstE (program_at code m)
   apply ZT.derive
   change Groth.ι (Q.mk Γ (fstT (fstT (ap2 divmodF code m)))) -
     Groth.ι (Q.mk Γ (sndT (fstT (ap2 divmodF code m)))) = _
-  rw [natEq ((congrFst e).eqTrans (fst_pair _ _)),
-    natEq ((congrSnd e).eqTrans (snd_pair _ _))]
+  rw [natEq (Prf.fstE e),
+    natEq (Prf.sndE e)]
   rfl
 
 theorem computed_remainder (code m : PTm n) :
     Γ ⊢[PRAAx] computedRemainder code m ≐ remainder (decode code) m :=
-  (congrSnd (program_at code m)).eqTrans (snd_pair _ _)
+  Prf.sndE (program_at code m)
 
 /-- Correctness mentions the decoded output of the actual PR symbol. -/
 theorem program_correct (code m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :

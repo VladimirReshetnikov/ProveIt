@@ -98,7 +98,7 @@ abbrev U2 (N P : PTm n) : PTm n := ap2 (sumF u2B) N P
 
 theorem sum_tail {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) :
     Γ ⊢[PRAAx] U2 (succ (lcmu P)) P ≐ U2 (succ P) P := by
-  refine MobiusBounds.sum_ext u2B (B := P) ?_ ((succ_monus_succ _ _).eqTrans (le_lcmu hP))
+  refine MobiusBounds.sum_ext u2B (B := P) ?_ (Order.succ_le_succ (le_lcmu hP))
   intro Δ a _ h
   rw [inst2_u2]
   exact mul_eq_zero_of_left (e_zero_high h)
@@ -107,7 +107,7 @@ theorem sum_low (P : PTm n) : Γ ⊢[PRAAx] le (U2 (succ P) P) (U (succ P) P) :=
   refine sum_le_params u2B uB P P (succ P) (.allI (.impI ?_))
   rw [inst2_u2, inst2_uB]
   have h : (lt (var 0) (Syn.shift (succ P)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift P) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
+    Order.le_of_lt_succ Prf.hyp0
   exact le_congr (congrMul (e_low' h).eqSymm (.eqRefl _)) (.eqRefl _) (le_refl _)
 
 theorem sum_bound {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :

@@ -56,7 +56,7 @@ theorem exponent_le_one {p x : PTm k}
   have pow2 : D ⊢[PRAAx] le (pw p two) (two * x) :=
     le_trans (PowerCleared.pw_le_exp pp.wk h2) bound.wk
   have sq : D ⊢[PRAAx] le (p * p) (two * x) :=
-    le_congr ((pw_succ p one).eqTrans (congrMul (pw_one p) (.eqRefl _))) (.eqRefl _) pow2
+    le_congr (Common.pw_two p) (.eqRefl _) pow2
   exact not_succ_le_self (two * x) _ (le_trans hsq.wk sq)
 
 /-- A prime beyond the row index has zero valuation. -/

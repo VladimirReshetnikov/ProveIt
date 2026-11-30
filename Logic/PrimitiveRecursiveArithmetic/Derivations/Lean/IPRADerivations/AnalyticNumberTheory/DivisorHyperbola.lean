@@ -62,7 +62,7 @@ theorem ind_eq (a b F : PTm n) :
       (sg_one (Common.one_le_monus_of_lt b (quo F (succ a)) h)).eqSymm
   · have h : (le (quo F (succ a)) b :: Γ) ⊢[PRAAx] le (quo F (succ a)) b := Prf.hyp0
     have hm := Division.lt_mul_of_quo_lt (.eqRefl (succ a)) (Order.lt_succ_of_le h)
-    exact (leI_zero hm).eqTrans ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) h)).eqTrans sg_zero).eqSymm
+    exact (leI_zero hm).eqTrans ((Common.congrSg h).eqTrans sg_zero).eqSymm
 
 /-! ## Rows -/
 
@@ -89,7 +89,7 @@ theorem row_count {a F N : PTm n} (hN : Γ ⊢[PRAAx] le (quo F (succ a)) N) :
         (sndT (pairT zero (quo (Syn.shift F) (succ (Syn.shift a))))) (var 0) := by simp [inst2, Signum.sg]
   rw [e]
   exact congrMul (congrMonus (.eqRefl _) (congrMonus (fst_pair _ _).eqSymm (.eqRefl _)))
-    (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (congrMonus (snd_pair _ _).eqSymm (.eqRefl _))))
+    (Common.congrSg (congrMonus (snd_pair _ _).eqSymm (.eqRefl _)))
 
 /-- `⌊F/(a+1)⌋ ≤ F`. -/
 theorem quo_le_self (a F : PTm n) : Γ ⊢[PRAAx] le (quo F (succ a)) F :=
@@ -121,8 +121,8 @@ theorem row_eq (j m y : PTm n) (hy : Γ ⊢[PRAAx] lt y (succ m * succ m)) :
   refine (IB_at _ _ _).eqTrans ?_
   have hz : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx]
       sndT (pairT (Syn.shift j) (pairT (Syn.shift m) (Syn.shift y))) ≐ pairT (Syn.shift m) (Syn.shift y) := snd_pair _ _
-  exact congrMonus (.eqRefl _) (congrMonus (congrMul (congrSucc (congrAdd ((congrFst hz).eqTrans (fst_pair _ _)).eqSymm
-    (fst_pair _ _).eqSymm)) (.eqRefl _)) ((congrSnd hz).eqTrans (snd_pair _ _)).eqSymm)
+  exact congrMonus (.eqRefl _) (congrMonus (congrMul (congrSucc (congrAdd (Prf.fstE hz).eqSymm
+    (fst_pair _ _).eqSymm)) (.eqRefl _)) (Prf.sndE hz).eqSymm)
 
 /-- A column `b < m`: `⌊y/(b+1)⌋ = m + Σ_{j < y − m} [(m + j + 1)(b + 1) ≤ y]`. -/
 theorem col_split {b m y : PTm n} (hb : Γ ⊢[PRAAx] lt b m) (hmy : Γ ⊢[PRAAx] le (m * m) y)
@@ -163,8 +163,8 @@ theorem col_split {b m y : PTm n} (hb : Γ ⊢[PRAAx] lt b m) (hmy : Γ ⊢[PRAA
       snd_pair _ _
     refine ((congrInst2 IB (congrAdd (fst_pair _ _) (.eqRefl _)) s1).eqTrans (IB_at _ _ _)).eqTrans ?_
     refine .eqTrans ?_ (congrMonus (.eqRefl _) (congrMonus (congrMul (congrSucc (congrAdd
-      ((congrFst s2).eqTrans (fst_pair _ _)).eqSymm (.eqRefl _))) (congrSucc (fst_pair _ _).eqSymm))
-      ((congrSnd s2).eqTrans (snd_pair _ _)).eqSymm))
+      (Prf.fstE s2).eqSymm (.eqRefl _))) (congrSucc (fst_pair _ _).eqSymm))
+      (Prf.sndE s2).eqSymm))
     exact congrMonus (.eqRefl _) (congrMonus (mul_comm _ _) (.eqRefl _))
 
 /-! ## The identity -/
@@ -219,7 +219,7 @@ theorem hyperbola {y m : PTm n} (h1 : Γ ⊢[PRAAx] le (m * m) y) (h2 : Γ ⊢[P
     have cs := col_split hb h1' hm'
     rw [show Syn.shift (monus y m) = monus (Syn.shift y) (Syn.shift m) by simp [Syn.shift]]
     refine cs.eqTrans ((add_comm _ _).eqTrans (congrAdd (.eqRefl _) ?_))
-    exact ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)).eqSymm
+    exact (Prf.fstE (snd_pair _ _)).eqSymm
   have sC : Γ ⊢[PRAAx] ap2 (sumF (addBody (pB aH) mB)) m (pairT (monus y m) (pairT m y)) ≐
       ap2 (sumF (pB aH)) m (pairT (monus y m) (pairT m y)) + m * m := by
     refine (sum_add _ _ _ _).eqTrans (congrAdd (.eqRefl _) ?_)
@@ -230,7 +230,7 @@ theorem hyperbola {y m : PTm n} (h1 : Γ ⊢[PRAAx] le (m * m) y) (h2 : Γ ⊢[P
       show inst2 (one : PTm 2) (var 0 : PTm (n + 1)) (Syn.shift (pairT (monus y m) (pairT m y))) = one by simp [inst2],
       show Syn.shift (pairT (monus y m) (pairT m y)) =
         pairT (Syn.shift (monus y m)) (pairT (Syn.shift m) (Syn.shift y)) by simp [Syn.shift]]
-    exact ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)).eqTrans ((mul_comm _ _).eqTrans (one_mul _)).eqSymm
+    exact (Prf.fstE (snd_pair _ _)).eqTrans ((mul_comm _ _).eqTrans (one_mul _)).eqSymm
   ipra_lc natEq sA + natEq fb - natEq (sB.eqTrans sC)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.DivisorHyperbola

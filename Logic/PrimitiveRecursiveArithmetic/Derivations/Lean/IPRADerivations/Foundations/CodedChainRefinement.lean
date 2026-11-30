@@ -239,16 +239,16 @@ theorem local_requirement_at (G : PTm 4) (j i a p : PTm n) : Γ ⊢[PRAAx]
   simpa only [localRequirementBody,inst2,subst_localRequirement,subst_fstT,subst_sndT,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using
     local_requirement_congr G (.eqRefl j) (fst_pair i (pairT a p))
-      ((congrFst tail).eqTrans (fst_pair a p)) ((congrSnd tail).eqTrans (snd_pair a p))
+      (Prf.fstE tail) (Prf.sndE tail)
 theorem edge_requirement_at (T : PTm 5) (j i a b p : PTm n) : Γ ⊢[PRAAx]
     inst2 (edgeRequirementBody T) j (pairT i (pairT a (pairT b p))) ≐ edgeRequirement T j i a b p := by
   have tail := snd_pair (Γ := Γ) i (pairT a (pairT b p))
-  have last := (congrSnd tail).eqTrans (snd_pair a (pairT b p))
+  have last := Prf.sndE tail
   simpa only [edgeRequirementBody,inst2,subst_edgeRequirement,subst_fstT,subst_sndT,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using
     edge_requirement_congr T (.eqRefl j) (fst_pair i (pairT a (pairT b p)))
-      ((congrFst tail).eqTrans (fst_pair a (pairT b p)))
-      ((congrFst last).eqTrans (fst_pair b p)) ((congrSnd last).eqTrans (snd_pair b p))
+      (Prf.fstE tail)
+      (Prf.fstE last) (Prf.sndE last)
 
 theorem conjoined_g (I : Instance) (G : PTm 4) (T : PTm 5) (r : PTm 1) (i a p : PTm n) :
     (conjoined I G T r).g i a p = localFold G r i a p := by simp [conjoined,strong,Instance.g]

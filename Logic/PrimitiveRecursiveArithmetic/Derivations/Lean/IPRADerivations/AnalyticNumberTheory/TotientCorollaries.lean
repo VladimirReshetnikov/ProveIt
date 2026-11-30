@@ -100,8 +100,8 @@ theorem lt3_cases {N : PTm n} (h : Γ ⊢[PRAAx] lt N (succ two)) :
   · have e : ((pred (pred N) ≐ succ (pred (pred (pred N)))) :: (pred N ≐ succ (pred (pred N))) ::
         (N ≐ succ (pred N)) :: Γ) ⊢[PRAAx] N ≐ succ (succ (succ (pred (pred (pred N))))) :=
       Prf.hyp1.wk.eqTrans (congrSucc (Prf.hyp1.eqTrans (congrSucc Prf.hyp0)))
-    have h' := le_congr (congrSucc e) (.eqRefl _) h.wk.wk.wk
-    have h₃ := (succ_monus_succ _ _).eqSymm.eqTrans ((succ_monus_succ _ _).eqSymm.eqTrans
+    have h' := lt_congr e (.eqRefl _) h.wk.wk.wk
+    have h₃ := Order.le_of_lt_succ ((succ_monus_succ _ _).eqSymm.eqTrans
       ((succ_monus_succ _ _).eqSymm.eqTrans h'))
     exact .botE _ (succ_ne_zero ((monus_zero _).eqSymm.eqTrans h₃))
 
@@ -133,7 +133,7 @@ theorem phi_lt {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) : Γ ⊢[PRAAx] lt (phi
     ((congrAdd (Totatives.e_zero hN) (.eqRefl _)).eqTrans (zero_add _)))
   have hle := Analysis.PowerSums.sum_le (Γ := Γ) (shiftBody totBody) one N (pred N) (.allI (.impI ?_))
   · have hb := le_congr hs.eqSymm (SumPhi.sum_ones (Γ := Γ) (pred N) N) hle
-    exact le_congr (.eqRefl _) hp.eqSymm ((succ_monus_succ _ _).eqTrans hb)
+    exact le_congr (.eqRefl _) hp.eqSymm (Order.succ_le_succ hb)
   · rw [inst2_shiftBody, inst2_tot]
     have e : inst2 (one : PTm 2) (var 0 : PTm (n + 1)) (Syn.shift N) = one := by simp [inst2]
     rw [e]; exact eqb_le_one _ _

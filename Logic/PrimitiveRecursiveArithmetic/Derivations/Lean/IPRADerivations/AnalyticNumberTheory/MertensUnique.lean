@@ -232,7 +232,7 @@ theorem point (gP gN : PTm 2) {X y t : PTm n}
     (hE : Γ ⊢[PRAAx] ap2 (sumF (errB gP gN)) (succ X) y ≐ zero)
     (hW : Γ ⊢[PRAAx] ap2 (sumF (vB gP gN)) t (pairT X y) ≐ zero) (ht : Γ ⊢[PRAAx] t ≐ succ (pred t))
     (htX : Γ ⊢[PRAAx] le t X) : Γ ⊢[PRAAx] inst2 gP t y + MN t ≐ inst2 gN t y + MP t := by
-  have ltX : Γ ⊢[PRAAx] lt t (succ X) := (succ_monus_succ _ _).eqTrans htX
+  have ltX : Γ ⊢[PRAAx] lt t (succ X) := Order.succ_le_succ htX
   have zE := sum_zero_elim (errB gP gN) hE ltX
   rw [inst2_err] at zE
   have eR : Γ ⊢[PRAAx] Sg gP t y ≐ sg t + Sg gN t y := eq_of_viol zE
@@ -281,8 +281,7 @@ theorem v_step (gP gN : PTm 2) {X y t : PTm n}
       exact mul_eq_zero_of_right (zero_mul_l g0 _)
     · have p := point gP gN hE.wk.wk hW.wk.wk
         (Prf.hyp1 : (le t X :: (t ≐ succ (pred t)) :: Γ) ⊢[PRAAx] t ≐ succ (pred t)) Prf.hyp0
-      exact (congrMul (.eqRefl _) (mul_eq_zero_of_right (viol_of_eq p))).eqTrans
-        (mul_zero _)
+      exact mul_eq_zero_of_right (mul_eq_zero_of_right (viol_of_eq p))
 
 /-! ## The induction -/
 

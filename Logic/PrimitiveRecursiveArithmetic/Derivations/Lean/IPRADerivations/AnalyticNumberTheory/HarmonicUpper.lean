@@ -50,7 +50,7 @@ theorem block_up {Γ : List (Fm PTm n)} (d F M : PTm n) : Γ ⊢[PRAAx] blockInv
         refine (congrAp2 (sumF hB) (add_succ _ _) (.eqRefl _)).eqTrans ((sum_succ' hB _ _).eqTrans ?_)
         rw [inst2_h]; exact .eqRefl _
       have hq : Δ ⊢[PRAAx] le (quo (Syn.shift F) (succ (Syn.shift M + var 0))) (quo (Syn.shift F) (succ (Syn.shift M))) :=
-        quo_anti (Common.succ_pos _) ((succ_monus_succ _ _).eqTrans (le_add_right _ _))
+        quo_anti (Common.succ_pos _) (Order.succ_le_succ (le_add_right _ _))
       have hs := add_le_add₂ ih hq
       refine le_congr es.eqSymm ?_ hs
       ipra_ring

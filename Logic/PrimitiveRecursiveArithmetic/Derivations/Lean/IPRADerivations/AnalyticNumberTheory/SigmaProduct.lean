@@ -152,7 +152,7 @@ theorem g_peel : Γ ⊢[PRAAx] PP G (pw p a * m) ≐ PP G m * monus (pw p (succ 
     · exact (Permutation.prod2_eq_prod (EulerProduct.pB G) (succ (pw p a * m)) p m).eqTrans
         ((congrAp2 (prodF (EulerProduct.pB G)) e (.eqRefl m)).eqTrans (prod_extend G hm _))
   have hlt : Γ ⊢[PRAAx] lt p (succ (pw p a * m)) :=
-    (succ_monus_succ _ _).eqTrans (dvd_le' (prime_eq_succ_pred hp) (p_dvd_n (m := m) hp ha) hn)
+    Order.succ_le_succ (dvd_le' (prime_eq_succ_pred hp) (p_dvd_n (m := m) hp ha) hn)
   have s₅ : Γ ⊢[PRAAx] ap3 (prod2F f2) (succ (pw p a * m)) p (pairT m (pw p a * m)) ≐
       monus (pw p (succ a)) one := by
     refine (prod2_congr_bounded f2 (deltaBody G) p (pairT m (pw p a * m)) p (pw p a * m) _

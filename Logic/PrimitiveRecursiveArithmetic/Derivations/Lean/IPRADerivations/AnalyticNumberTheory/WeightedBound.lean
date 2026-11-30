@@ -303,7 +303,7 @@ theorem dC_le :
       refine .orE (zero_or_succ (var 0)) ?_ ?_
       · exact le_congr (zero_mul_l (zero_mul_l ((congrSg Prf.hyp0).eqTrans sg_zero) _) _).eqSymm (.eqRefl _)
           (zero_le _)
-      · have hv : Cd x Γ ⊢[PRAAx] le (var 0) (Syn.shift x) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp1
+      · have hv : Cd x Γ ⊢[PRAAx] le (var 0) (Syn.shift x) := Order.le_of_lt_succ Prf.hyp1
         have hm := lt_zero_of_pos (quo_pos (Γ := Cd x Γ) Prf.hyp0 hv)
         have e := e_absd hm qx_le (Prf.andE₁ (Prf.andE₂ sh)) (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ sh)))
           (Prf.andE₁ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ sh)))) (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ sh))))

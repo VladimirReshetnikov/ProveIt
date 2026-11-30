@@ -104,7 +104,7 @@ theorem quo_two {q k : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
 /-- `⌊k/p^{j+1}⌋ = 0` for `j ≥ k`. -/
 theorem qz {p k j : PTm n} (hp2 : Γ ⊢[PRAAx] le two p) (hj : Γ ⊢[PRAAx] le k j) :
     Γ ⊢[PRAAx] quo k (pw p (succ j)) ≐ zero :=
-  quo_small (pw_pos' (p_pos hp2) _) (le_trans ((succ_monus_succ k j).eqTrans hj) (le_of_lt (lt_pw hp2 (succ j))))
+  quo_small (pw_pos' (p_pos hp2) _) (le_trans (Order.succ_le_succ hj) (le_of_lt (lt_pw hp2 (succ j))))
 
 theorem binom_val {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (k : PTm n) :
     Γ ⊢[PRAAx] val p (cb k) + two * ap2 (sumF qB') (two * k) (pairT p k) ≐
@@ -118,7 +118,7 @@ theorem binom_val {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (k : PTm n) :
   have s2 := natEq (sum_ext (Γ := Γ) qB' (B := k) (N := succ (two * k)) (x := pairT p k) (fun Δ a hs hl => by
     rw [shift_pairT]
     exact (qB'_at _ _ _).eqTrans (qz ((shift_le_two hp2).weaken hs) (le_of_lt hl)))
-    ((succ_monus_succ _ _).eqTrans (le_of_eq_add (d := k) (by ipra_ring))))
+    (Order.succ_le_succ (le_of_eq_add (d := k) (by ipra_ring))))
   have s3 := natEq (sum_succ' (Γ := Γ) qB' k (pairT p k))
   ipra_lc -e1 + f2 - 2 * f1 + 2 * (-s1 + s2 + s3 - z1 + natEq ((qB'_at (Γ := Γ) k p k).eqTrans (qz hp2 (le_refl k))))
 
@@ -133,9 +133,9 @@ abbrev gB : PTm 2 := two * quo (sndT (fstT (var 1))) (pw (fstT (fstT (var 1))) (
 abbrev tB : PTm 2 := two * qB'
 
 theorem pr_fst {p k e : PTm n} : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT p k) e)) ≐ p :=
-  (congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)
+  Prf.fstE (fst_pair _ _)
 theorem pr_snd {p k e : PTm n} : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT p k) e)) ≐ k :=
-  (congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)
+  Prf.sndE (fst_pair _ _)
 
 theorem hB_at (j p k e : PTm n) :
     Γ ⊢[PRAAx] inst2 hB j (pairT (pairT p k) e) ≐ quo (two * k) (pw p (succ j)) := by
@@ -167,7 +167,7 @@ theorem term_le {p k j : PTm n} (hp2 : Γ ⊢[PRAAx] le two p) (hI2 : Γ ⊢[PRA
       (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_of_eq_add (d := one) (.eqRefl _)))
       (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_of_eq_add (d := zero) (by ipra_ring)))
   · have big : (le (val p (lcmu (two * k))) j :: Γ) ⊢[PRAAx] lt (two * k) (pw p (succ j)) :=
-      le_trans hI2.wk (PowerCleared.pw_le_exp (p_pos hp2).wk ((succ_monus_succ _ _).eqTrans Prf.hyp0))
+      le_trans hI2.wk (PowerCleared.pw_le_exp (p_pos hp2).wk (Order.succ_le_succ Prf.hyp0))
     exact le_congr (quo_small qpos.wk big).eqSymm (.eqRefl _) (zero_le _)
 
 /-- `v_p(lcm(1, …, 2k)) ≤ 2k`. -/
@@ -228,7 +228,7 @@ theorem central_dvd_lcm (k : PTm n) : Γ ⊢[PRAAx] dvd (cb k) (lcmu (two * k)) 
   have hs1 : Syn.shift (cb k) = cb (Syn.shift k) := by simp [Syn.shift]
   have hs2 : Syn.shift (lcmu (two * k)) = lcmu (two * Syn.shift k) := by simp [Syn.shift]
   refine dvd_of_val_le (N := succ (cb k + lcmu (two * k))) cpos lpos
-    ((succ_monus_succ _ _).eqTrans (le_add_right _ _)) ((succ_monus_succ _ _).eqTrans (le_add_left _ _))
+    (Order.succ_le_succ (le_add_right _ _)) (Order.succ_le_succ (le_add_left _ _))
     (.allI (.impI (.impI ?_)))
   rw [hs1, hs2]
   exact binom_val_le (prime_of_isP Prf.hyp0) _
@@ -279,7 +279,7 @@ theorem val_PE {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) (E : PTm 2) (M x : PTm n
   have hall : Γ ⊢[PRAAx] Fm.all (vpF E (Syn.shift q) (Syn.shift x) (var 0)) := by
     ipra_qfind [subst_ap2, subst_inst2, subst_pairT]
     · refine ((congrVal (.eqRefl _) (prod_zero _ _)).eqTrans (ValuationMul.val_one (prime_two hq))).eqTrans ?_
-      exact ((congrMul (.eqRefl _) ((congrSg (zero_monus _)).eqTrans sg_zero)).eqTrans (mul_zero _)).eqSymm
+      exact (mul_eq_zero_of_right ((congrSg (zero_monus _)).eqTrans sg_zero)).eqSymm
     · let D : List (Fm PTm (n + 1)) := (val (Syn.shift q) (ap2 (prodF (PE E)) (var 0) (Syn.shift x)) ≐
         inst2 (XE E) (Syn.shift q) (Syn.shift x) * sg (monus (var 0) (Syn.shift q))) :: Γ.map Fm.shift
       have hqD : D ⊢[PRAAx] prime (Syn.shift q) := hq'.wk
@@ -299,7 +299,7 @@ theorem val_PE {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) (E : PTm 2) (M x : PTm n
           (congrSg ((congrMonus h (.eqRefl _)).eqTrans (monus_self _))).eqTrans sg_zero
         have eb : C ⊢[PRAAx] eqb (var 0) (Syn.shift q) ≐ one := eqb_of_eq h
         have s1 : C ⊢[PRAAx] sg (monus (succ (var 0)) (Syn.shift q)) ≐ one :=
-          sg_lt ((succ_monus_succ _ _).eqTrans (le_congr h (.eqRefl _) (le_refl _)))
+          sg_lt (Order.succ_le_succ (le_congr h (.eqRefl _) (le_refl _)))
         have hB : C ⊢[PRAAx] isP (var 0) * inst2 E (var 0) (Syn.shift x) ≐
             isP (Syn.shift q) * inst2 E (Syn.shift q) (Syn.shift x) :=
           congrMul (congrIsP h) (congrInst2 E h (.eqRefl _))
@@ -445,7 +445,7 @@ theorem window_dvd (k : PTm n) : Γ ⊢[PRAAx] dvd (Pw k) (cb k) := by
   have hs1 : Syn.shift (Pw k) = Pw (Syn.shift k) := by simp [Syn.shift]
   have hs2 : Syn.shift (cb k) = cb (Syn.shift k) := by simp [Syn.shift]
   refine dvd_of_val_le (N := succ (Pw k + cb k)) Ppos cpos
-    ((succ_monus_succ _ _).eqTrans (le_add_right _ _)) ((succ_monus_succ _ _).eqTrans (le_add_left _ _))
+    (Order.succ_le_succ (le_add_right _ _)) (Order.succ_le_succ (le_add_left _ _))
     (.allI (.impI (.impI ?_)))
   rw [hs1, hs2]
   let Q : List (Fm PTm (n + 1)) :=
@@ -457,7 +457,7 @@ theorem window_dvd (k : PTm n) : Γ ⊢[PRAAx] dvd (Pw k) (cb k) := by
   refine .orE (lt_or_le (var 0) (succ (two * Syn.shift k))) ?_ ?_
   · let Q1 : List (Fm PTm (n + 1)) := lt (var 0) (succ (two * Syn.shift k)) :: Q
     have hl : Q1 ⊢[PRAAx] lt (var 0) (succ (two * Syn.shift k)) := Prf.hyp0
-    have hvk : Q1 ⊢[PRAAx] le (var 0) (two * Syn.shift k) := (succ_monus_succ _ _).eqSymm.eqTrans hl
+    have hvk : Q1 ⊢[PRAAx] le (var 0) (two * Syn.shift k) := Order.le_of_lt_succ hl
     have e : Q1 ⊢[PRAAx] val (var 0) (Pw (Syn.shift k)) ≐
         sg (monus (pw (var 0) (val (var 0) (lcmu (two * Syn.shift k)))) (Syn.shift k)) :=
       vp.wk.eqTrans ((congrMul (.eqRefl _) (sg_lt hl)).eqTrans ((EulerDomination.mul_one' _).eqTrans

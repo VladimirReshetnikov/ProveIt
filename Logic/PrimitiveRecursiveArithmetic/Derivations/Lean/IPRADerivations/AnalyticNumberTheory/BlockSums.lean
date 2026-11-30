@@ -59,11 +59,11 @@ theorem pz_at (m D₁ D₂ w K F : PTm n) :
   rw [show inst2 pzB m (Y D₁ D₂ w (pairT K F)) = inst2 psiB m (sndT (sndT (sndT (Y D₁ D₂ w (pairT K F))))) by
     simp only [inst2, Syn.subst_subst]; congr 1; funext i; fin_cases i <;> simp]
   rw [inst2_psiB]
-  exact congrAp2 _ (.eqRefl _) ((congrSnd ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))
+  exact congrAp2 _ (.eqRefl _) (Prf.sndE ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)))
 
 theorem fz_at (m D₁ D₂ w K F : PTm n) : Γ ⊢[PRAAx] inst2 fzB m (Y D₁ D₂ w (pairT K F)) ≐ F * m := by
   rw [show inst2 fzB m (Y D₁ D₂ w (pairT K F)) = sndT (sndT (sndT (sndT (Y D₁ D₂ w (pairT K F))))) * m by simp [inst2]]
-  exact congrMul ((congrSnd ((congrSnd ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans
+  exact congrMul ((congrSnd (Prf.sndE ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)))).eqTrans
     (snd_pair _ _)) (.eqRefl _)
 
 theorem ind1 {d D : PTm n} (h : Γ ⊢[PRAAx] le d D) : Γ ⊢[PRAAx] monus one (monus d D) ≐ one :=
@@ -73,7 +73,7 @@ theorem ind0 {d D : PTm n} (h : Γ ⊢[PRAAx] lt D d) : Γ ⊢[PRAAx] monus one 
   have e : Γ ⊢[PRAAx] d ≐ succ (monus d (succ D)) + D := by
     ipra_lc natEq (eq_add_of_le h)
   exact (congrMonus (.eqRefl one) ((congrMonus e (.eqRefl D)).eqTrans (add_monus _ _))).eqTrans
-    ((succ_monus_succ _ _).eqTrans (zero_monus _))
+    (Order.succ_le_succ (zero_monus _))
 
 theorem ia_at (d D z : PTm n) : Γ ⊢[PRAAx] inst2 iB d (pairT D z) ≐ monus one (monus d D) := by
   rw [inst2_iB]; exact congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (fst_pair _ _))

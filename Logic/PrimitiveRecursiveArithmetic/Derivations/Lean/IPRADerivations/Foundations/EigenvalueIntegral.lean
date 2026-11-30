@@ -103,6 +103,6 @@ theorem eigen_integral {D b' La u v x : PTm k} (hB : Γ ⊢[PRAAx] Bez b' La u v
   have d := dvd_sub (dvd_congr eq (dvd_of_eq (w := ap2 (sumF (gB ep ω)) D (pairT (succ b') x))
     (.eqRefl _))) (dvd_of_eq (w := ap2 (sumF (gB en ω)) D (pairT (succ b') x)) (.eqRefl _))
   have l := dvd_le d (pos_of_eq_succ (c := zero) (.eqRefl _))
-  exact (monus_zero b').eqSymm.eqTrans ((succ_monus_succ b' zero).eqSymm.eqTrans l)
+  exact (monus_zero b').eqSymm.eqTrans (Order.le_of_lt_succ l)
 
 end LeanProofs.IPRA.Foundations.EigenvalueIntegral

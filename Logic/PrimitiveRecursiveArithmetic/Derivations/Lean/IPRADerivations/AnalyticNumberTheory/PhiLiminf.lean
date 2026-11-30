@@ -37,7 +37,7 @@ theorem cop_prime_case {p M : PTm n} (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PR
     (hI : Γ ⊢[PRAAx] isP M ≐ one) : Γ ⊢[PRAAx] gcd p (pBt M) ≐ one := by
   have hq := prime_of_isP hI
   have hne : Γ ⊢[PRAAx] neg (M ≐ p) :=
-    .impI (lt_irrefl p _ (le_congr (congrSucc Prf.hyp0) (.eqRefl _) h.wk))
+    .impI (lt_irrefl p _ (lt_congr Prf.hyp0 (.eqRefl _) h.wk))
   exact (congrGcd (.eqRefl _) (pBt_one hI)).eqTrans
     (gcd_comm_one (prime_eq_succ_pred hp) (gcd_distinct_primes hq hp hne))
 

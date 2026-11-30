@@ -129,10 +129,10 @@ theorem V_zero (N K x : PTm n) :
     simp [fwdBase]
   rw [e] at h
   have ex : Γ ⊢[PRAAx] sndT (sndT (pairT N (pairT K x))) ≐ x :=
-    (congrSnd (snd_pair N (pairT K x))).eqTrans (snd_pair K x)
+    Prf.sndE (snd_pair N (pairT K x))
   exact h.eqTrans (congrInst2 b
     (horizon_congr D (fst_pair _ _)
-      ((congrFst (snd_pair N (pairT K x))).eqTrans (fst_pair K x)) (.eqRefl _) ex) ex)
+      (Prf.fstE (snd_pair N (pairT K x))) (.eqRefl _) ex) ex)
 
 theorem V_succ (N K t x : PTm n) :
     Γ ⊢[PRAAx] V D b F N K (succ t) x ≐
@@ -147,10 +147,10 @@ theorem V_succ (N K t x : PTm n) :
     rfl
   rw [e] at h
   have ex : Γ ⊢[PRAAx] sndT (sndT (pairT N (pairT K x))) ≐ x :=
-    (congrSnd (snd_pair N (pairT K x))).eqTrans (snd_pair K x)
+    Prf.sndE (snd_pair N (pairT K x))
   exact h.eqTrans (congrAppF F (.eqRefl _)
     (horizon_congr D (fst_pair _ _)
-      ((congrFst (snd_pair N (pairT K x))).eqTrans (fst_pair K x)) (.eqRefl _) ex)
+      (Prf.fstE (snd_pair N (pairT K x))) (.eqRefl _) ex)
     (.eqRefl _) ex)
 
 /-- Variables: `0 = t`, `1 = N`, `2 = K`, `3 = x`. -/

@@ -361,7 +361,7 @@ theorem union_prefixDistinct (N m B : PTm n) (h : Γ ⊢[PRAAx] allSides N B)
     simpa only [Fm.shift, subst_le, ConciseIPRA.PTm.subst_succ,
       MinkowskiMesh.subst_horizon, subst_total, Syn.shift] using hsize.shift.shift
   have rbound : Δ ⊢[PRAAx] lt (var 1) (total (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift B))) :=
-    le_trans ((succ_monus_succ _ _).eqTrans Prf.hyp1) enough.wk.wk
+    le_trans (Order.succ_le_succ Prf.hyp1) enough.wk.wk
   have qbound := lt_of_lt_of_le (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (var 1)) (le_of_lt rbound)
   have out := boxes_distinct _ _ _ _ guards.wk.wk apart.wk.wk qbound rbound Prf.hyp0
   simpa only [List.map_cons, Fm.shift, subst_le, MinkowskiMesh.subst_horizon, Syn.shift,

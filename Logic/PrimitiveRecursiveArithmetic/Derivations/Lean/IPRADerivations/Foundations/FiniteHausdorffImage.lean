@@ -57,7 +57,7 @@ theorem scaled_maximum_bound (body : PTm 2) (N x B R : PTm n)
   suffices result : Γ ⊢[PRAAx] invariant.subst (Syn.inst N) by simpa [invariant] using result
   refine qfIndUpTo N (le_QF _ _) ?_ ?_
   · simpa [invariant] using le_congr
-      ((congrMul (.eqRefl B) (finiteMaximum_zero body x)).eqTrans (mul_zero B)).eqSymm
+      (mul_eq_zero_of_right (finiteMaximum_zero body x)).eqSymm
       (.eqRefl R) (zero_le (Γ := Γ) R)
   · simp [invariant]
     refine .impI (le_congr ?_ (.eqRefl _) (maximum_le Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)))

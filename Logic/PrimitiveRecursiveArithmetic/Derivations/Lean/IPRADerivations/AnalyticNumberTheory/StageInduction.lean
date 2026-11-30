@@ -59,7 +59,7 @@ theorem cutoff_division (p : PTm n) :
   have hm : Γ ⊢[PRAAx] le (Amin p) (num 4 * Dq p) := by
     ipra_le 4194304 * 𝔞 p ^ 3 + 11534336 * 𝔞 p ^ 2 + 10485760 * 𝔞 p + 3145728
   have dm := div_mod_at (Γ := Γ) (x := monus (num 4 * Dq p) (Amin p)) (y := num 3) (c := two) (.eqRefl _)
-  refine .andI ?_ ((succ_monus_succ _ two).eqSymm.eqTrans dm.andE₂)
+  refine .andI ?_ (Order.le_of_lt_succ dm.andE₂)
   ipra_lc natEq (eq_add_of_le hm) + natEq dm.andE₁
 
 /-- At every level `A ≥ A_min`: `576 D P ≤ A²`. -/
@@ -174,7 +174,7 @@ theorem stage_base {X Y D K L : PTm n} (hK : Γ ⊢[PRAAx] le one K)
       have a0 : Θ ⊢[PRAAx] lt (var 0) (Syn.shift (succ X)) := Prf.hyp1
       rw [show Syn.shift (succ X) = succ (Syn.shift X) by simp [Syn.shift]] at a0
       exact a0
-    exact (succ_monus_succ _ _).eqSymm.eqTrans a
+    exact Order.le_of_lt_succ a
   have hPm : Θ ⊢[PRAAx] le (Syn.shift K * pw two (two * (two * var 0))) (Syn.shift L) :=
     le_trans (le_scale _ (p4_mono hmX)) hP'.wk.wk
   have ps := psi_le (Γ := Θ) (N := var 0) hK'.wk.wk hPm

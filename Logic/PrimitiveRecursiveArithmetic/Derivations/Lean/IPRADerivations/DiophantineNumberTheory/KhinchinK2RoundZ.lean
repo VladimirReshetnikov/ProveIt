@@ -52,7 +52,7 @@ theorem vZ_at (wb : PTm 2) (k g z r B K0 M R G' p : PTm n) :
       sg (inst2 (vZ wb) k (pairT g (pairT z (px r B K0 M R G' p)))) by simp [inst2, Signum.sg], inst2_vZ]
   have e : Γ ⊢[PRAAx] pairT (fstT (pairT g (pairT z (px r B K0 M R G' p))))
         (sndT (sndT (pairT g (pairT z (px r B K0 M R G' p))))) ≐ pairT g (px r B K0 M R G' p) :=
-    congrPairT (fst_pair _ _) ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))
+    congrPairT (fst_pair _ _) (Prf.sndE (snd_pair _ _))
   have h1 := LeanProofs.IPRA.Foundations.CoverLocal.congrSg' (congrInst2 (vB wb) (.eqRefl k) e)
   have h2 := vB_at (Γ := Γ) wb k g r B K0 M R G' p
   rw [show inst2 (sg (vB wb)) k (pairT g (px r B K0 M R G' p)) = sg (inst2 (vB wb) k (pairT g (px r B K0 M R G' p)))

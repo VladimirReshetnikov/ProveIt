@@ -188,7 +188,7 @@ theorem coprime_pairs {N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
       rw [o, h1]
       exact (eqb_comm' _ _).eqTrans ((congrEqb' (fst_pair _ _).eqSymm (.eqRefl _)).eqTrans
         (by ipra_ring))
-    · exact (succ_monus_succ _ _).eqTrans (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.one_le_of_pos hN)
+    · exact Order.succ_le_succ (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.one_le_of_pos hN)
     · simp [inst2]; exact .eqRefl _
   ipra_lc natEq (square_layers gB3 (succ N) zero) + natEq lay -
     natEq (sum_add (LB gB3) (eqb (var 0) one) (succ N) zero) + natEq sc - natEq dl

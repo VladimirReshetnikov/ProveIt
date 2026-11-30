@@ -57,7 +57,7 @@ theorem gr (M k : PTm n) : Γ ⊢[PRAAx] succ k * gb M (succ k) ≐ monus M k * 
     ipra_lc (𝔞 k + 1) * 𝔞(binom M (succ k)) * natEq (gle_of_le hl) -
       𝔞(monus M k) * 𝔞(binom M k) * natEq (gle_of_le (le_of_lt hl)) - natEq (binom_ratio hl)
   · have hl : (le M k :: Γ) ⊢[PRAAx] le M k := Prf.hyp0
-    have z₁ : (le M k :: Γ) ⊢[PRAAx] gb M (succ k) ≐ zero := gb_above ((succ_monus_succ _ _).eqTrans hl)
+    have z₁ : (le M k :: Γ) ⊢[PRAAx] gb M (succ k) ≐ zero := gb_above (Order.succ_le_succ hl)
     exact (mul_eq_zero_of_right z₁).eqTrans
       (mul_eq_zero_of_left hl).eqSymm
 
@@ -65,12 +65,12 @@ theorem gr (M k : PTm n) : Γ ⊢[PRAAx] succ k * gb M (succ k) ≐ monus M k * 
 theorem ga (M k : PTm n) : Γ ⊢[PRAAx] succ k * gb (succ M) (succ k) ≐ succ M * gb M k := by
   refine .orE (lt_or_le M k) ?_ ?_
   · have hl : (lt M k :: Γ) ⊢[PRAAx] lt M k := Prf.hyp0
-    have z₁ : (lt M k :: Γ) ⊢[PRAAx] gb (succ M) (succ k) ≐ zero := gb_above ((succ_monus_succ _ _).eqTrans hl)
+    have z₁ : (lt M k :: Γ) ⊢[PRAAx] gb (succ M) (succ k) ≐ zero := gb_above (Order.succ_le_succ hl)
     have z₀ : (lt M k :: Γ) ⊢[PRAAx] gb M k ≐ zero := gb_above hl
     exact (mul_eq_zero_of_right z₁).eqTrans
       (mul_eq_zero_of_right z₀).eqSymm
   · have hl : (le k M :: Γ) ⊢[PRAAx] le k M := Prf.hyp0
-    have hs : (le k M :: Γ) ⊢[PRAAx] le (succ k) (succ M) := (succ_monus_succ _ _).eqTrans hl
+    have hs : (le k M :: Γ) ⊢[PRAAx] le (succ k) (succ M) := Order.succ_le_succ hl
     ipra_lc (𝔞 k + 1) * 𝔞(binom (succ M) (succ k)) * natEq (gle_of_le hs) -
       (𝔞 M + 1) * 𝔞(binom M k) * natEq (gle_of_le hl) + natEq (absorption hl)
 

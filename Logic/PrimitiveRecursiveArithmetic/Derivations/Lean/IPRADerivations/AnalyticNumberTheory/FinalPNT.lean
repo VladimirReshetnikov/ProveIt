@@ -139,7 +139,7 @@ theorem arith_pnt {k m : PTm n} (hk : Γ ⊢[PRAAx] le one k) (hm : Γ ⊢[PRAAx
   have hmu := mesh_u hm1 hmK hLm
   have hden := den_change hm1 hmL
   have hF1 : Γ ⊢[PRAAx] le one (fact (Lx m)) :=
-    le_congr (.eqRefl _) (LeanProofs.IPRA.AnalyticNumberTheory.Primes.fact_pos _).eqSymm ((succ_monus_succ _ _).eqTrans (zero_le _))
+    le_congr (.eqRefl _) (LeanProofs.IPRA.AnalyticNumberTheory.Primes.fact_pos _).eqSymm (Order.succ_le_succ (zero_le _))
   have fa := final_alg h1 h2 (Prf.andE₁ hmu) (Prf.andE₂ hmu) (pi_le m zero)
     (quo_mul_le (x := fact (Lx m)) (pos_of_one_le hm1)) (quo_le_x _ hm1) hx2q hden hF1
   refine cancel_pos (c := num 5) (by ipra_le 4) ?_

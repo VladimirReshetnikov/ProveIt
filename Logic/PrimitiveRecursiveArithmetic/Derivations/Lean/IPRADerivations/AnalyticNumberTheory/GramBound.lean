@@ -41,7 +41,7 @@ theorem nat_self_zero {a : PTm n} (h : Γ ⊢[PRAAx] a * a ≐ zero) : Γ ⊢[PR
 theorem toZ_zero_of_sq {x : ZT n} (h : Γ ⊢[PRAAx] ad x.pos x.neg * ad x.pos x.neg ≐ zero) : ZT.toZ Γ x = 0 := by
   have a0 := nat_self_zero h
   have h1 : Γ ⊢[PRAAx] le x.pos x.neg := add_eq_zero_left a0
-  have h2 : Γ ⊢[PRAAx] le x.neg x.pos := add_eq_zero_left ((add_comm _ _).eqTrans a0)
+  have h2 : Γ ⊢[PRAAx] le x.neg x.pos := add_eq_zero_right a0
   have e := natEq (le_antisymm h1 h2)
   rw [toZ_def, e, sub_self]
 
@@ -58,7 +58,7 @@ theorem sq_sum_zero {x y : ZT n} {k : PTm n} (hk : Γ ⊢[PRAAx] k ≐ zero)
     simp only [Q.mk_add, Q.mk_mul, Q.mk_zero, map_add, map_mul, map_zero] at hw ek ⊢
     linear_combination -hw + Groth.ι (Q.mk Γ k) * ek
   have hAB := add_eq_zero_left hsum
-  exact ⟨toZ_zero_of_sq (add_eq_zero_left hAB), toZ_zero_of_sq (add_eq_zero_left ((add_comm _ _).eqTrans hAB))⟩
+  exact ⟨toZ_zero_of_sq (add_eq_zero_left hAB), toZ_zero_of_sq (add_eq_zero_right hAB)⟩
 
 /-- Cancelling a positive natural factor in an integer inequality. -/
 theorem zle_cancel {k : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) {u v : ZT n}

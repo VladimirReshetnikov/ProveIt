@@ -80,7 +80,7 @@ private theorem attaining_open (score : PTm 2) :
       have h : C ⊢[PRAAx] lt (inst2 score (succ (var 0)) (var 1)) (Mn score (var 0) (var 1)) := Prf.hyp0
       have bit : C ⊢[PRAAx] sg (monus (Mn score (var 0) (var 1))
           (inst2 score (succ (var 0)) (var 1))) ≐ one :=
-        (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (monus_succ_of_lt h))).eqTrans (sg_succ _)
+        (Common.congrSg (monus_succ_of_lt h)).eqTrans (sg_succ _)
       have a : C ⊢[PRAAx] attaining score (succ (var 0)) (var 1) ≐ succ (var 0) :=
         step.wk.eqTrans ((congrAdd (.eqRefl _) ((congrMul bit (.eqRefl _)).eqTrans (one_mul _))).eqTrans
           (eq_add_of_le (le_trans hBound.wk (le_succ_self _))).eqSymm)
@@ -92,7 +92,7 @@ private theorem attaining_open (score : PTm 2) :
       have h : C ⊢[PRAAx] le (Mn score (var 0) (var 1)) (inst2 score (succ (var 0)) (var 1)) := Prf.hyp0
       have bit : C ⊢[PRAAx] sg (monus (Mn score (var 0) (var 1))
           (inst2 score (succ (var 0)) (var 1))) ≐ zero :=
-        (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) h)).eqTrans sg_zero
+        (Common.congrSg h).eqTrans sg_zero
       have a : C ⊢[PRAAx] attaining score (succ (var 0)) (var 1) ≐ attaining score (var 0) (var 1) :=
         step.wk.eqTrans ((congrAdd (.eqRefl _) (mul_eq_zero_of_left bit)).eqTrans (add_zero _))
       have v : C ⊢[PRAAx] Mn score (succ (var 0)) (var 1) ≐ Mn score (var 0) (var 1) :=
@@ -144,7 +144,7 @@ private theorem value_of_test_zero (score : PTm 2) {i x minimum : PTm n}
     (h : Γ ⊢[PRAAx] Search.Finite.applyBody (minimumTest score) i ![x, minimum] ≐ zero) :
     Γ ⊢[PRAAx] inst2 score i x ≐ minimum := by
   rw [minimumTest_at] at h
-  exact le_antisymm (add_eq_zero_left h) (add_eq_zero_left ((add_comm _ _).eqTrans h))
+  exact le_antisymm (add_eq_zero_left h) (add_eq_zero_right h)
 
 /-- The computed least minimizer lies in range and attains the running minimum. -/
 theorem argmin_spec (score : PTm 2) (K x : PTm n) :

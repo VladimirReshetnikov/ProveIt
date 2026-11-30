@@ -66,22 +66,22 @@ theorem sieve_point {p q w : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
       · have e2 : ((pred (gcd p q) ≐ succ (pred (pred (gcd p q)))) :: Δ) ⊢[PRAAx]
             gcd p q ≐ succ (succ (pred (pred (gcd p q)))) := hg.wk.eqTrans (congrSucc Prf.hyp0)
         refine (congrMonus (.eqRefl _) ?_).eqTrans (monus_zero _)
-        exact (congrMonus (.eqRefl _) e2).eqTrans ((succ_monus_succ _ _).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _)))
+        exact (congrMonus (.eqRefl _) e2).eqTrans (Order.succ_le_succ ((succ_monus_succ _ _).eqTrans (zero_monus _)))
     have hterm : Δ ⊢[PRAAx] inst2 sieveB (gcd p q) (pairT p (pairT q w)) ≐ w := by
       rw [inst2_sieveB]
       have hq' : Δ ⊢[PRAAx] eqb (rem (fstT (sndT (pairT p (pairT q w)))) (gcd p q)) zero ≐ one :=
-        eqb_of_eq ((congrAp2 remF ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)) (.eqRefl _)).eqTrans
+        eqb_of_eq ((congrAp2 remF (Prf.fstE (snd_pair _ _)) (.eqRefl _)).eqTrans
           (Prf.andE₂ hd))
       have hp' : Δ ⊢[PRAAx] eqb (rem (fstT (pairT p (pairT q w))) (gcd p q)) zero ≐ one :=
         eqb_of_eq ((congrAp2 remF (fst_pair _ _) (.eqRefl _)).eqTrans (Prf.andE₁ hd))
-      have hw : Δ ⊢[PRAAx] sndT (sndT (pairT p (pairT q w))) ≐ w := (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+      have hw : Δ ⊢[PRAAx] sndT (sndT (pairT p (pairT q w))) ≐ w := Prf.sndE (snd_pair _ _)
       refine (congrMul (congrMul (congrMul h2 hq') hp') hw).eqTrans ?_
       ipra_ring
-    have hlt : Δ ⊢[PRAAx] lt (gcd p q) (succ q) := (succ_monus_succ _ _).eqTrans hgq
+    have hlt : Δ ⊢[PRAAx] lt (gcd p q) (succ q) := Order.succ_le_succ hgq
     exact le_congr (hterm.eqTrans hL.eqSymm) (.eqRefl _) (term_le_sum sieveB hlt)
   · -- coprime: the left side is `0`
     have h0 : ((eqb (gcd p q) one ≐ one) :: Γ) ⊢[PRAAx] w * monus one (eqb (gcd p q) one) ≐ zero :=
-      (congrMul (.eqRefl _) ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_self _))).eqTrans (mul_zero _)
+      mul_eq_zero_of_right ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_self _))
     exact le_congr h0.eqSymm (.eqRefl _) (zero_le _)
 
 /-! ## Scaling -/
@@ -96,8 +96,8 @@ theorem sg_scale {d x y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
     have h1 : Δ ⊢[PRAAx] le (d * x) (d * y) := by
       refine le_of_eq_add (d := d * monus y x) ?_
       ipra_lc 𝔞 d * e
-    exact ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) h1)).eqTrans sg_zero).eqTrans
-      ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans sg_zero).eqSymm
+    exact ((Common.congrSg h1).eqTrans sg_zero).eqTrans
+      ((Common.congrSg Prf.hyp0).eqTrans sg_zero).eqSymm
   · -- `y ≤ x`: `x = y + e`; both are `sg e` (`d e` and `e` vanish together)
     let Δ : List (Fm PTm n) := le y x :: Γ
     have ex := eq_add_of_le (Γ := Δ) Prf.hyp0
@@ -125,7 +125,7 @@ theorem inJ_scale {d p q α γ β : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred 
     congrMonus (by ipra_ring) (by ipra_ring)
   have a2 : Γ ⊢[PRAAx] monus (d * q * γ) (d * p * β) ≐ monus (d * (q * γ)) (d * (p * β)) :=
     congrMonus (by ipra_ring) (by ipra_ring)
-  exact congrMul ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) a1)).eqTrans (sg_scale hd))
-    ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) a2)).eqTrans (sg_scale hd))
+  exact congrMul ((Common.congrSg a1).eqTrans (sg_scale hd))
+    ((Common.congrSg a2).eqTrans (sg_scale hd))
 
 end LeanProofs.IPRA.DiophantineNumberTheory.KhinchinSieve

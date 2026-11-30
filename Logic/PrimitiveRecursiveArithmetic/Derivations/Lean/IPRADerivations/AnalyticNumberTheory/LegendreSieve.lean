@@ -75,7 +75,7 @@ theorem conv_gcd (f : PTm 2) {m P : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred 
     Γ ⊢[PRAAx] conv (wB f) one m P ≐ conv f one (gcd m P) P := by
   have hg : Γ ⊢[PRAAx] gcd m P ≐ succ (pred (gcd m P)) := gcd_pos hm
   have hgm : Γ ⊢[PRAAx] le (gcd m P) m := dvd_le' hg (Prf.andE₁ (gcd_dvd' hm)) hm
-  have hgZ : Γ ⊢[PRAAx] le (succ (gcd m P)) (succ m) := (succ_monus_succ _ _).eqTrans hgm
+  have hgZ : Γ ⊢[PRAAx] le (succ (gcd m P)) (succ m) := Order.succ_le_succ hgm
   have hg' := shift_pos hg
   have s1 : Γ ⊢[PRAAx] ap2 (sumF (cvB (wB f) one)) (succ m) (pairT m P) ≐
       ap2 (sumF (cvB f one)) (succ m) (pairT (gcd m P) P) := by

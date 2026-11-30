@@ -323,11 +323,11 @@ theorem sizes_lookup (f : PTm 3) (P M p g : PTm n) (hg : Γ ⊢[PRAAx] lt g M) :
 theorem program_at (f : PTm 3) (P M p : PTm n) : Γ ⊢[PRAAx] run f P M p ≐ output f P M p := by
   simpa [run,outputF] using toPR_eq (Γ := Γ) (output f (var 0) (var 1) (var 2) : PTm 3) ![P,M,p]
 theorem returned_groups (f : PTm 3) (P M p : PTm n) : Γ ⊢[PRAAx] fstT (run f P M p) ≐ groups f P M p :=
-  (congrFst (program_at f P M p)).eqTrans (fst_pair _ _)
+  Prf.fstE (program_at f P M p)
 theorem returned_sizes (f : PTm 3) (P M p : PTm n) : Γ ⊢[PRAAx] fstT (sndT (run f P M p)) ≐ sizes f P M p :=
-  (congrFst ((congrSnd (program_at f P M p)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  Prf.fstE (Prf.sndE (program_at f P M p))
 theorem returned_total (f : PTm 3) (P M p : PTm n) : Γ ⊢[PRAAx] sndT (sndT (run f P M p)) ≐ total f P M p :=
-  (congrSnd ((congrSnd (program_at f P M p)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
+  Prf.sndE ((congrSnd (program_at f P M p)).eqTrans (snd_pair _ _))
 theorem returned_partition (f : PTm 3) (P M p : PTm n) (h : Γ ⊢[PRAAx] cover f P M p) : Γ ⊢[PRAAx]
     sndT (sndT (run f P M p)) ≐ length P := (returned_total f P M p).eqTrans (cardinal_partition f P M p h)
 

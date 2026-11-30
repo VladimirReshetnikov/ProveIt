@@ -48,7 +48,7 @@ theorem inv_spec {D q : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx]
     have c1 : C ⊢[PRAAx] bC D q ≐ one := eqb_of_eq h1
     have ei : C ⊢[PRAAx] inv D q ≐ bS D q :=
       (congrAdd ((congrMul c1 (.eqRefl _)).eqTrans (one_mul _))
-        ((congrMul ((congrMonus (.eqRefl _) c1).eqTrans (monus_self _)) (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
+        (mul_eq_zero_of_left ((congrMonus (.eqRefl _) c1).eqTrans (monus_self _)))).eqTrans
         (add_zero _)
     refine (congrAp2 remF (congrMul (.eqRefl _) ei) (.eqRefl _)).eqTrans ?_
     refine rem_eq_of_eq hp.wk (k₁ := zero) (k₂ := bT D q) ?_

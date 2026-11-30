@@ -55,8 +55,8 @@ theorem fB_at (t q l a : PTm n) :
   rw [inst2_fB]
   have f1 := fst_pair (Γ := Γ) q (pairT l a)
   have s1 := snd_pair (Γ := Γ) q (pairT l a)
-  have sl : Γ ⊢[PRAAx] fstT (sndT (pairT q (pairT l a))) ≐ l := (congrFst s1).eqTrans (fst_pair l a)
-  have sa : Γ ⊢[PRAAx] sndT (sndT (pairT q (pairT l a))) ≐ a := (congrSnd s1).eqTrans (snd_pair l a)
+  have sl : Γ ⊢[PRAAx] fstT (sndT (pairT q (pairT l a))) ≐ l := Prf.fstE s1
+  have sa : Γ ⊢[PRAAx] sndT (sndT (pairT q (pairT l a))) ≐ a := Prf.sndE s1
   exact congrMul (congrEqb' (congrAp2 remF (.eqRefl _) f1) (congrAp2 remF sa f1))
     (congrEqb' (congrAp2 remF (.eqRefl _) sl) (.eqRefl _))
 
@@ -73,8 +73,8 @@ theorem hB_at (j l q a : PTm n) :
   rw [inst2_hB]
   have f1 := fst_pair (Γ := Γ) l (pairT q a)
   have s1 := snd_pair (Γ := Γ) l (pairT q a)
-  have sq : Γ ⊢[PRAAx] fstT (sndT (pairT l (pairT q a))) ≐ q := (congrFst s1).eqTrans (fst_pair q a)
-  have sa : Γ ⊢[PRAAx] sndT (sndT (pairT l (pairT q a))) ≐ a := (congrSnd s1).eqTrans (snd_pair q a)
+  have sq : Γ ⊢[PRAAx] fstT (sndT (pairT l (pairT q a))) ≐ q := Prf.fstE s1
+  have sa : Γ ⊢[PRAAx] sndT (sndT (pairT l (pairT q a))) ≐ a := Prf.sndE s1
   exact congrEqb' (congrAp2 remF (congrMul f1 (.eqRefl _)) sq) (congrAp2 remF sa sq)
 
 /-- The parameter of the count. -/

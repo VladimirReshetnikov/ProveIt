@@ -127,8 +127,7 @@ theorem size_bound (K : PTm 2) (P p : PTm n) : Γ ⊢[PRAAx] lt (list K P p) (co
     · have shiftBound : Syn.shift (count K P p) = count K (Syn.shift P) (Syn.shift p) := by simp [Syn.shift]
       simp [inv, shiftBound]
       exact .impI (stack_bound_step K _ _ _ Prf.hyp0 Prf.hyp1)
-  exact (succ_monus_succ _ _).eqTrans
-    (CodedViableChain.pair_mono (le_refl _) (by simpa [inv] using result))
+  exact Order.succ_le_succ (CodedViableChain.pair_mono (le_refl _) (by simpa [inv] using result))
 
 theorem output_at (K : PTm 2) (P p : PTm n) : Γ ⊢[PRAAx] run K P p ≐ list K P p := by
   simpa [run,outputF,ap2] using toPR_eq (Γ := Γ) (list K (var 0) (var 1) : PTm 2) ![P,p]

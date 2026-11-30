@@ -79,7 +79,7 @@ theorem lo_at (d U y : PTm n) :
 theorem hi_at (d U y : PTm n) :
     Γ ⊢[PRAAx] inst2 (hiB B) d (pairT U y) ≐ monus one (monus one (monus d U)) * inst2 B d y := by
   rw [inst2_hiB]
-  exact congrMul (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (fst_pair _ _))))
+  exact congrMul (Common.congrSg (congrMonus (.eqRefl _) (fst_pair _ _)))
     (congrInst2 B (.eqRefl _) (snd_pair _ _))
 
 theorem split_pt (d U y : PTm n) :

@@ -55,7 +55,7 @@ theorem colorFamily_at (N m L i : PTm n) :
 
 theorem horizon_positive (N m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] le one (horizon N m) :=
-  le_trans ((succ_monus_succ zero _).eqTrans (zero_le (color N m zero)))
+  le_trans (Order.succ_le_succ (zero_le (color N m zero)))
     (MinkowskiResidues.color_range N m zero hm)
 
 /-- No range premise is supplied: the true residue code bounds every decoded vector. -/
@@ -157,8 +157,8 @@ theorem vectorBody_at (a b m k : PTm n) :
     (σ' := ![a,b,m,k]) (fun i => by
       fin_cases i
       · exact fst_pair _ _
-      · exact (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
-      · exact (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+      · exact Prf.fstE (snd_pair _ _)
+      · exact Prf.sndE (snd_pair _ _)
       · exact .eqRefl _)
   simpa only [vectorBody, inst2, SignedEuclidean.subst_pack, subst_delta, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
@@ -173,7 +173,7 @@ theorem quotientVector_value (N a b m k : PTm n) (hk : Γ ⊢[PRAAx] lt k N) :
   have e := quotientVector_lookup N a b m k hk
   apply ZT.derive
   simp only [decode, ZT.toZ]
-  rw [natEq ((congrFst e).eqTrans (fst_pair _ _)),natEq ((congrSnd e).eqTrans (snd_pair _ _))]
+  rw [natEq (Prf.fstE e),natEq (Prf.sndE e)]
 
 /-- The actual vector's coordinate equation is derived from the color collision. -/
 theorem quotientVector_equation (N a b m k : PTm n) (hm : Γ ⊢[PRAAx] le one m)
@@ -224,8 +224,8 @@ theorem testBody_at (a b m k : PTm n) :
     (σ' := ![a,b,m,k]) (fun i => by
       fin_cases i
       · exact fst_pair _ _
-      · exact (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
-      · exact (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+      · exact Prf.fstE (snd_pair _ _)
+      · exact Prf.sndE (snd_pair _ _)
       · exact .eqRefl _)
   simpa only [testBody, inst2, subst_test, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
@@ -323,7 +323,7 @@ theorem mesh_good (N m L : PTm n) (hm : Γ ⊢[PRAAx] le one m)
   have nonzero := nonzero_vector_entry N (entry L (first N m L)) (entry L (second N m L)) m hm
     (Prf.andE₂ (Prf.andE₂ spec)) different
   have jL : Γ ⊢[PRAAx] lt (second N m L) (length L) :=
-    le_trans ((succ_monus_succ _ _).eqTrans (Prf.andE₁ (Prf.andE₂ spec))) hL
+    le_trans (Order.succ_le_succ (Prf.andE₁ (Prf.andE₂ spec))) hL
   have iL := lt_of_lt_of_le (Prf.andE₁ spec) (le_of_lt jL)
   have coordinate_equations : Γ ⊢[PRAAx] equations N m L (first N m L) (second N m L) (vector N m L) := by
     refine .allI (.impI ?_)
@@ -397,8 +397,8 @@ theorem result_correct (N m L : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     Γ ⊢[PRAAx] correct N m L (result N m L) :=
   good_congr N m L _ _ _ _ _ _ _ _
     (congrFst (fst_pair _ _)).eqSymm (congrSnd (fst_pair _ _)).eqSymm
-    ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)).eqSymm
-    ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)).eqSymm
+    (Prf.fstE (snd_pair _ _)).eqSymm
+    (Prf.sndE (snd_pair _ _)).eqSymm
     (mesh_good N m L hm hL hd)
 
 /-- The executable primitive-recursive mesh extractor is correct under only the

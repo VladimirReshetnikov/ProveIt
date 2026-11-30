@@ -61,7 +61,7 @@ theorem pd2_step {j a b d : PTm n} (he : Γ ⊢[PRAAx] a ≐ b + d) (ih : Γ ⊢
     (𝔞 (pw b j) * 𝔞 b + 𝔞 (pw b j) * 𝔞 d * 𝔞 j + 𝔞 (pw b j) * 𝔞 d) * he'
 
 theorem pd_base_eqs (a : PTm n) : Γ ⊢[PRAAx] pw a (succ zero) ≐ a :=
-  (pw_succ a zero).eqTrans ((congrMul (pw_zero a) (.eqRefl _)).eqTrans (one_mul _))
+  pw_one a
 
 theorem pd1 {a b d : PTm n} (he : Γ ⊢[PRAAx] a ≐ b + d) (j : PTm n) : Γ ⊢[PRAAx] PD1 j a b d := by
   have hall : Γ ⊢[PRAAx] Fm.all (PD1 (var 0) (Syn.shift a) (Syn.shift b) (Syn.shift d)) := by

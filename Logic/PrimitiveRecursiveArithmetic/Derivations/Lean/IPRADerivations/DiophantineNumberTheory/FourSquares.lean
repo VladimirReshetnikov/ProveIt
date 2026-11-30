@@ -90,7 +90,7 @@ abbrev Wf (n : PTm k) : Fin 4 → PTm k :=
     D3 (wit rB (bd n) n) (succ n)]
 
 theorem lt_succ_of_le {a n : PTm k} (h : Γ ⊢[PRAAx] le a n) : Γ ⊢[PRAAx] lt a (succ n) :=
-  (succ_monus_succ _ _).eqTrans h
+  Order.succ_le_succ h
 
 /-- Any representation makes the bit `1`. -/
 theorem rep_intro {n a b c d : PTm k} (e : Γ ⊢[PRAAx] N4 a b c d ≐ n) : Γ ⊢[PRAAx] R n ≐ one := by
@@ -192,7 +192,7 @@ theorem rep_prime {p : PTm k} (hp : Γ ⊢[PRAAx] prime p) : Γ ⊢[PRAAx] R p �
     have hne : ((eqb p two ≐ zero) :: Γ) ⊢[PRAAx] neg (p ≐ two) :=
       .impI (one_ne_zero _ ((eqb_of_eq Prf.hyp0).eqSymm.eqTrans e0.wk))
     have po := odd_of_prime_ne_two hp.wk hne
-    exact rep_odd_prime hp.wk ((half_par p).eqTrans (congrAdd (.eqRefl _) po))
+    exact rep_odd_prime hp.wk (odd_of po)
   · have e2 := natEq (eq_of_eqb (Prf.hyp0 (Γ := Γ) (φ := eqb p two ≐ one)))
     exact rep_intro (a := one) (b := one) (c := zero) (d := zero)
       (by ipra_lc -e2)

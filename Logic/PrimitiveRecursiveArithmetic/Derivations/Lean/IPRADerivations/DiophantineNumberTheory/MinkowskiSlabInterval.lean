@@ -72,13 +72,13 @@ private theorem endpointProduct_at (c l u i : PTm n) : Γ ⊢[PRAAx]
     ap2 multiplyF (entry (fstT (pairT c (pairT l u))) i)
       (entry (fstT (sndT (pairT c (pairT l u)))) i) ≐ multiply (entry c i) (entry l i) :=
   (congrAp2 multiplyF (entry_congr (fst_pair _ _) (.eqRefl _))
-    (entry_congr ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)) (.eqRefl _))).eqTrans
+    (entry_congr (Prf.fstE (snd_pair _ _)) (.eqRefl _))).eqTrans
       (Analysis.RationalArithmetic.multiply_at _ _)
 private theorem endpointProduct_upper_at (c l u i : PTm n) : Γ ⊢[PRAAx]
     ap2 multiplyF (entry (fstT (pairT c (pairT l u))) i)
       (entry (sndT (sndT (pairT c (pairT l u)))) i) ≐ multiply (entry c i) (entry u i) :=
   (congrAp2 multiplyF (entry_congr (fst_pair _ _) (.eqRefl _))
-    (entry_congr ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)) (.eqRefl _))).eqTrans
+    (entry_congr (Prf.sndE (snd_pair _ _)) (.eqRefl _))).eqTrans
       (Analysis.RationalArithmetic.multiply_at _ _)
 
 theorem lower_at (c l u i : PTm n) : Γ ⊢[PRAAx] term lowerBody i (pairT c (pairT l u)) ≐

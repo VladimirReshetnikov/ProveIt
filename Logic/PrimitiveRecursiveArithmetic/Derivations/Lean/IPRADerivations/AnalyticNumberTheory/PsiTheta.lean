@@ -56,7 +56,7 @@ theorem v_mid {p N r : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hrp : Γ ⊢[PRAAx] 
   have hs : Θ ⊢[PRAAx] val p (lcmu N) ≐ succ (pred (val p (lcmu N))) :=
     pos_of_one_le (le_trans (le_succ_self one) h2)
   have hp1 : Θ ⊢[PRAAx] p ≐ succ (pred p) := pos_of_one_le (le_trans (le_succ_self one) (prime_two hp.wk))
-  have e2 : Θ ⊢[PRAAx] pw p two ≐ p * p := (pw_succ p one).eqTrans (congrMul (pw_one p) (.eqRefl _))
+  have e2 : Θ ⊢[PRAAx] pw p two ≐ p * p := Common.pw_two p
   have a := le_trans (mul_le2 hrp.wk hrp.wk)
     (le_trans (le_congr e2 (.eqRefl _) (pw_le_exp hp1 h2)) (pe_le hp.wk hs))
   exact lt_irrefl _ _ (lt_of_lt_of_le hr.wk a)
@@ -67,7 +67,7 @@ theorem v_low {p N L : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hL : Γ ⊢[PRAAx] l
   let Θ : List (Fm PTm n) := lt L (val p (lcmu N)) :: Γ
   have h1 : Θ ⊢[PRAAx] le (succ L) (val p (lcmu N)) := Prf.hyp0
   have hs : Θ ⊢[PRAAx] val p (lcmu N) ≐ succ (pred (val p (lcmu N))) :=
-    pos_of_one_le (le_trans ((succ_monus_succ _ _).eqTrans (zero_le _)) h1)
+    pos_of_one_le (le_trans (Order.succ_le_succ (zero_le _)) h1)
   have p2 : Θ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := pos_of_one_le (le_succ_self one)
   have a := le_trans (pw_le_exp p2 h1)
     (le_trans (pw_le_pw (val p (lcmu N)) (prime_two hp.wk)) (pe_le hp.wk hs))
@@ -134,7 +134,7 @@ theorem psi_theta {N r L K F : PTm n} (hrN : Γ ⊢[PRAAx] le r N) (hr : Γ ⊢[
       rw [show Syn.shift (pairT (lcmu N) (pairT K F)) =
         pairT (lcmu (Syn.shift N)) (pairT (Syn.shift K) (Syn.shift F)) by simp [Syn.shift]]
       exact ell_tail hl)
-    ((succ_monus_succ _ _).eqTrans (le_lcmu N)))
+    (Order.succ_le_succ (le_lcmu N)))
   have e2 := natEq (split_at (Γ := Γ) (g := ellB wt) (pairT (lcmu N) (pairT K F)) hrN)
   have et := natEq (split_at (Γ := Γ) (g := thB) (pairT K F) hrN)
   have hh := sum_le_lin1 (Γ := Γ) (ellB wt) thB one L (pairT (lcmu N) (pairT K F)) (pairT K F) (succ r)

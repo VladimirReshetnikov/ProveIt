@@ -50,7 +50,7 @@ theorem inst2_viol (c a : PTm n) : inst2 violB c a = sg (rem (phi (a * c)) (phi 
 theorem sg_zero_inv {x : PTm n} (h : Γ ⊢[PRAAx] sg x ≐ zero) : Γ ⊢[PRAAx] x ≐ zero := by
   refine .orE (zero_or_succ x) Prf.hyp0 ?_
   exact succ_ne_zero' _ (a := zero) ((sg_succ _).eqSymm.eqTrans
-    ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0.eqSymm)).eqTrans h.wk))
+    ((Common.congrSg Prf.hyp0.eqSymm).eqTrans h.wk))
 
 section Viol
 
@@ -97,7 +97,7 @@ theorem viol_ge2 (z' : PTm n) (hV : Γ ⊢[PRAAx] ap2 (sumF violB) (succ (succ z
 theorem viol_step {N : PTm n} (hV : Γ ⊢[PRAAx] ap2 (sumF violB) N A ≐ zero) :
     Γ ⊢[PRAAx] inst2 violB N A ≐ zero := by
   rw [inst2_viol]
-  refine (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) ?_)).eqTrans sg_zero
+  refine (Common.congrSg ?_).eqTrans sg_zero
   refine .orE (zero_or_succ N) ?_ ?_
   · have hz : ((N ≐ zero) :: Γ) ⊢[PRAAx] N ≐ zero := Prf.hyp0
     exact (congrAp2 remF (congrAp2 (sumF totBody) (congrMul (.eqRefl _) hz) (congrMul (.eqRefl _) hz))

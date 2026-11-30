@@ -98,7 +98,7 @@ theorem fermat_unit_at {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hna : Γ ⊢[
   ipra_lc e₂ + e₃ - Groth.ι (IPRA.Q.mk _ (quo (monus (pw a (pred p)) one) (succ (pred p)))) * e₄
 where
   le_succ_succ' {Δ : List (Fm PTm n)} {x y : PTm n} (h : Δ ⊢[PRAAx] le x y) : Δ ⊢[PRAAx] le (succ x) (succ y) :=
-    (succ_monus_succ x y).eqTrans h
+    Order.succ_le_succ h
 
 /-- Fermat's theorem for units; variables `0 = p`, `1 = a`. -/
 abbrev fermatUnitFormula : Fm PTm 2 :=

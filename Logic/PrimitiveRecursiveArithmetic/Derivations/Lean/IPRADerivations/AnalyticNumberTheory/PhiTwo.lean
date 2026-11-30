@@ -40,7 +40,7 @@ theorem prime_three : Γ ⊢[PRAAx] prime (three : PTm n) := by
   refine .orE (lt_or_eq_of_le (Prf.andE₂ d)) ?_ Prf.hyp0
   -- `lpf 3 < 3` gives `lpf 3 = 2`, which does not divide `3`.
   have e : (lt (lpf three) three :: Γ) ⊢[PRAAx] lpf three ≐ two :=
-    le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0) l.wk
+    le_antisymm (Order.le_of_lt_succ Prf.hyp0) l.wk
   have r : (lt (lpf three) three :: Γ) ⊢[PRAAx] rem three two ≐ one :=
     rem_eq' two_pos' (q := one) (by ipra_ring) (le_refl _)
   exact succ_ne_zero' _ (a := zero) (r.eqSymm.eqTrans ((congrAp2 remF (.eqRefl _) e).eqSymm.eqTrans (Prf.andE₁ d).wk))
@@ -104,7 +104,7 @@ theorem odd_phi1 {M : PTm n} (hodd : Γ ⊢[PRAAx] rem M two ≐ one) (h : Γ �
   have hle : Γ ⊢[PRAAx] le M one :=
     le_congr (.eqRefl _) ((congrMul h h).eqTrans (by ipra_ring)) (phi_sq_odd hodd)
   refine .orE (lt_or_eq_of_le hle) ?_ Prf.hyp0
-  have z : (lt M one :: Γ) ⊢[PRAAx] M ≐ zero := (monus_zero _).eqSymm.eqTrans ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0)
+  have z : (lt M one :: Γ) ⊢[PRAAx] M ≐ zero := (monus_zero _).eqSymm.eqTrans (Order.le_of_lt_succ Prf.hyp0)
   exact .botE _ (odd_ne_even (k := zero) hodd.wk (z.eqTrans (mul_zero _).eqSymm))
 
 /-! ## The even case -/

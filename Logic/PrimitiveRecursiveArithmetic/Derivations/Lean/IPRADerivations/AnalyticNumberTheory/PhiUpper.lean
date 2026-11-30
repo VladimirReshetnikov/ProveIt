@@ -29,7 +29,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## Minimality of the least prime factor -/
 
 theorem le_succ_succ {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (succ (succ a)) (succ (succ b)) :=
-  (succ_monus_succ _ _).eqTrans ((succ_monus_succ _ _).eqTrans h)
+  Order.succ_le_succ ((succ_monus_succ _ _).eqTrans h)
 
 /-- `lpf(n) ≤ d` for every divisor `d ≥ 2` of `n ≥ 1`. -/
 theorem lpf_min {N d : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hd : Γ ⊢[PRAAx] le two d)
@@ -161,7 +161,7 @@ theorem phi_upper_at {N d : PTm n} (hN : Γ ⊢[PRAAx] le two N) (hd : Γ ⊢[PR
   have hp1 := AnalyticNumberTheory.Euler.N_pos (two_le_lpf (Γ := Γ) N)
   have hqN : Γ ⊢[PRAAx] lt (quo N (lpf N)) (succ N) := by
     have hNe := eq_of_dvd' hp1 (Prf.andE₂ lf)
-    refine (succ_monus_succ _ _).eqTrans (le_of_eq_add (d := pred (lpf N) * quo N (lpf N)) ?_)
+    refine Order.succ_le_succ (le_of_eq_add (d := pred (lpf N) * quo N (lpf N)) ?_)
     ipra_lc natEq hNe + Groth.ι (Q.mk _ (quo N (lpf N))) * natEq hp1
   have hf : Γ ⊢[PRAAx] inst2 sqB (quo N (lpf N)) N ≐ zero := by
     rw [inst2_sq]; exact quo_sq hN hd hdN hdv

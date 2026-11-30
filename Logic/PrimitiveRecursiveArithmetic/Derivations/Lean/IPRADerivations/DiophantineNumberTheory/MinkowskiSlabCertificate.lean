@@ -87,8 +87,8 @@ theorem doubled_containment (N F q : PTm n) (h : Γ ⊢[PRAAx] facetsMember N (d
     lt_congr (.eqRefl _) (doubled_facets_length _ _).eqSymm Prf.hyp0
   have row := MinkowskiSlabLinearity.member_at _ _ _ (var 0) original jrange
   have read := doubled_facet_at (Γ := Δ) (Syn.shift N) (Syn.shift F) (var 0) Prf.hyp0
-  have c := (congrFst read).eqTrans (fst_pair _ _)
-  have b := (congrSnd read).eqTrans (snd_pair _ _)
+  have c := Prf.fstE read
+  have b := Prf.sndE read
   have rowDot : Δ ⊢[PRAAx] dot (Syn.shift N)
       (fstT (entry (doubledFacets (Syn.shift N) (Syn.shift F)) (var 0))) (Syn.shift q) ≐
         dot (Syn.shift N) (doubleVector (Syn.shift N) (fstT (entry (Syn.shift F) (var 0)))) (Syn.shift q) :=

@@ -50,7 +50,7 @@ abbrev fmin (K x : PTm n) : PTm n := argmin (pB c a m) K x
 theorem score_adm {i x : PTm n} (h : Γ ⊢[PRAAx] inst2 a i x ≐ zero) :
     Γ ⊢[PRAAx] inst2 (pB c a m) i x ≐ inst2 c i x := by
   rw [inst2_pB]
-  ipra_lc 𝔟(inst2 m i x) * natEq ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) h)).eqTrans (sg_zero (Γ := Γ)))
+  ipra_lc 𝔟(inst2 m i x) * natEq ((Common.congrSg h).eqTrans (sg_zero (Γ := Γ)))
 
 variable {c a m}
 
@@ -71,7 +71,7 @@ theorem filtered_min {K x M j : PTm n}
     refine .orE (zero_or_succ (inst2 a (fmin c a m K x) x)) Prf.hyp0 ?_
     have hs : ((inst2 a (fmin c a m K x) x ≐ succ (pred (inst2 a (fmin c a m K x) x))) :: Γ) ⊢[PRAAx]
         inst2 a (fmin c a m K x) x ≐ succ (pred (inst2 a (fmin c a m K x) x)) := Prf.hyp0
-    have e₁ := natEq ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hs)).eqTrans
+    have e₁ := natEq ((Common.congrSg hs).eqTrans
       (sg_succ (Γ := _) (pred (inst2 a (fmin c a m K x) x))))
     have e₂ := natEq ((hm hK).wk (ψ := inst2 a (fmin c a m K x) x ≐ succ (pred (inst2 a (fmin c a m K x) x))))
     have hm' := hmin'.wk (ψ := inst2 a (fmin c a m K x) x ≐ succ (pred (inst2 a (fmin c a m K x) x)))

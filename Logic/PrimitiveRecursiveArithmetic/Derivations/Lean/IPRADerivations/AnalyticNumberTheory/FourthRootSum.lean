@@ -53,7 +53,7 @@ theorem ind_zero {j r : PTm n} (h : Γ ⊢[PRAAx] lt r j) : Γ ⊢[PRAAx] ind j 
     ipra_ring
   have m : Γ ⊢[PRAAx] monus j r ≐ succ (monus j (succ r)) :=
     (congrMonus (e.eqTrans q) (.eqRefl r)).eqTrans (add_monus _ r)
-  exact (congrMonus (.eqRefl _) m).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _))
+  exact (congrMonus (.eqRefl _) m).eqTrans (Order.succ_le_succ (zero_monus _))
 
 theorem ind_le_one (j r : PTm n) : Γ ⊢[PRAAx] le (ind j r) one := by
   refine .orE (lt_or_le r j) ?_ ?_
@@ -126,10 +126,10 @@ theorem row_bound (d x : PTm n) :
     rw [inst2_cB, shift_pairT]
     have hj : (lt (var 0) (succ (qr (quo (Syn.shift x) (succ (Syn.shift d))))) :: Γ.map Fm.shift) ⊢[PRAAx]
         le (var 0) (qr (quo (Syn.shift x) (succ (Syn.shift d)))) :=
-      (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
+      Order.le_of_lt_succ Prf.hyp0
     exact le_congr (by ipra_ring) ((a3_at _ _ _).eqTrans
       (congrMul (ind_one hj) (.eqRefl _))).eqSymm (le_refl (one * cT (var 0)))
-  have hRx : Γ ⊢[PRAAx] le (succ (qr (quo x (succ d)))) (succ x) := (succ_monus_succ _ _).eqTrans hr
+  have hRx : Γ ⊢[PRAAx] le (succ (qr (quo x (succ d)))) (succ x) := Order.succ_le_succ hr
   have sp := sum_split (Γ := Γ) (rowB a3) (succ (qr (quo x (succ d))))
     (monus (succ x) (succ (qr (quo x (succ d))))) (pairT d x)
   have er := congrAp2 (Γ := Γ) (sumF (rowB a3)) (eq_add_of_le hRx) (.eqRefl (pairT d x))
@@ -242,9 +242,9 @@ theorem fourth_root_sum (x : PTm n) :
           (pairT (fstT (pairT one (pairT (Syn.shift x) (Syn.shift x))) + var 0)
             (sndT (sndT (pairT one (pairT (Syn.shift x) (Syn.shift x)))))) ≐
         ap2 (sumF (colB a3)) (Syn.shift x) (pairT (succ (var 0)) (Syn.shift x)) :=
-      congrAp2 (sumF (colB a3)) ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
+      congrAp2 (sumF (colB a3)) (Prf.fstE (snd_pair _ _))
         (congrPairT ((congrAdd (fst_pair _ _) (.eqRefl _)).eqTrans (by ipra_ring))
-          ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)))
+          (Prf.sndE (snd_pair _ _)))
     exact le_congr E.eqSymm (.eqRefl _) (col_tail _ _))))
   have e8 := natEq (sum_scale (Γ := Γ) TB qB x (succ (two * two + two)) x x (.allI (.impI (by
     rw [inst2_TB, inst2_qB, shift_seven]; exact .eqRefl _))))

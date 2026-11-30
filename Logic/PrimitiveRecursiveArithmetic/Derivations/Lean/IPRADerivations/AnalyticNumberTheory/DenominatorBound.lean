@@ -100,13 +100,11 @@ theorem pt_step {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a F m : PTm n) :
     Γ ⊢[PRAAx] le (p * hT a F m) (p * hT (a * p) F m + eqb (rem m p) zero * hT a F (quo m p)) := by
   have ppos := prime_eq_succ_pred hp
   refine .orE (zero_or_succ m) ?_ ?_
-  · exact le_zero_of ((congrMul (.eqRefl _) (zero_mul_l ((congrSg Prf.hyp0).eqTrans sg_zero) _)).eqTrans
-      (mul_zero _))
+  · exact le_zero_of (mul_eq_zero_of_right (zero_mul_l ((congrSg Prf.hyp0).eqTrans sg_zero) _))
   · let C : List (Fm PTm n) := (m ≐ succ (pred m)) :: Γ
     have hm : C ⊢[PRAAx] m ≐ succ (pred m) := Prf.hyp0
     refine .orE (eqb_cases (gcd m a) one) ?_ ?_
-    · exact le_zero_of ((congrMul (.eqRefl _)
-        (mul_eq_zero_of_right (zero_mul_l Prf.hyp0 _))).eqTrans (mul_zero _))
+    · exact le_zero_of (mul_eq_zero_of_right (mul_eq_zero_of_right (zero_mul_l Prf.hyp0 _)))
     · let D : List (Fm PTm n) := (eqb (gcd m a) one ≐ one) :: C
       have b1 : D ⊢[PRAAx] eqb (gcd m a) one ≐ one := Prf.hyp0
       have g1 : D ⊢[PRAAx] gcd m a ≐ one := eq_of_eqb b1

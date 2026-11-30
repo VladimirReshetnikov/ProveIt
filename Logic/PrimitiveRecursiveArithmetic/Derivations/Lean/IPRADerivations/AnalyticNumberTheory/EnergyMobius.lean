@@ -154,7 +154,7 @@ theorem col_cancel {i Z : PTm n} (hi : Γ ⊢[PRAAx] lt i (fstT Z)) :
     intro s; rw [inst2_GS]; exact zero_mul_l (zero_mul_l sg_zero _) _
   have z1 := natEq (g0 true); have z2 := natEq (g0 false)
   have hk : Γ ⊢[PRAAx] succ i ≐ succ (pred (succ i)) := Common.succ_pos _
-  have hle : Γ ⊢[PRAAx] le (succ (succ i)) (succ (fstT Z)) := (succ_monus_succ _ _).eqTrans hi
+  have hle : Γ ⊢[PRAAx] le (succ (succ i)) (succ (fstT Z)) := Order.succ_le_succ hi
   have cg : Γ ⊢[PRAAx] ap2 (sumF (GS true)) (succ (fstT Z)) (pairT (succ (fstT Z)) (succ i)) ≐
       ap2 (sumF (GS false)) (succ (fstT Z)) (pairT (succ (fstT Z)) (succ i)) + eqb (succ i) one :=
     cancel_gen hk hle hle

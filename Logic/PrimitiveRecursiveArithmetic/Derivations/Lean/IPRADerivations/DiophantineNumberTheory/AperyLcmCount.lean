@@ -132,10 +132,10 @@ abbrev fB : PTm 2 := fl (sndT (var 1)) (pw (fstT (var 1)) (succ (var 0)))
 
 section Proj
 variable {p m E E' : PTm k}
-theorem pp : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT p m) (pairT E E'))) ≐ p := (congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)
-theorem pm : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT p m) (pairT E E'))) ≐ m := (congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)
-theorem pE : Γ ⊢[PRAAx] fstT (sndT (pairT (pairT p m) (pairT E E'))) ≐ E := (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
-theorem pE' : Γ ⊢[PRAAx] sndT (sndT (pairT (pairT p m) (pairT E E'))) ≐ E' := (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+theorem pp : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT p m) (pairT E E'))) ≐ p := Prf.fstE (fst_pair _ _)
+theorem pm : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT p m) (pairT E E'))) ≐ m := Prf.sndE (fst_pair _ _)
+theorem pE : Γ ⊢[PRAAx] fstT (sndT (pairT (pairT p m) (pairT E E'))) ≐ E := Prf.fstE (snd_pair _ _)
+theorem pE' : Γ ⊢[PRAAx] sndT (sndT (pairT (pairT p m) (pairT E E'))) ≐ E' := Prf.sndE (snd_pair _ _)
 end Proj
 
 theorem aB_at (j p m E E' : PTm k) :
@@ -184,7 +184,7 @@ theorem trunc {p M N : PTm k} (hp2 : Γ ⊢[PRAAx] le two p) (hMN : Γ ⊢[PRAAx
   have s2 := sum_ext (Γ := Γ) qB' (B := M) (N := succ N) (x := pairT p M) (fun Δ a hs hl => by
     rw [shift_pairT]
     exact (qB'_at _ _ _).eqTrans (qz ((shift_le_two hp2).weaken hs) (le_of_lt hl)))
-    ((succ_monus_succ _ _).eqTrans hMN)
+    (Order.succ_le_succ hMN)
   have s3 := sum_succ' (Γ := Γ) qB' M (pairT p M)
   have z3 := (qB'_at (Γ := Γ) M p M).eqTrans (qz hp2 (le_refl M))
   exact s2.eqTrans (s3.eqTrans ((congrAdd (.eqRefl _) z3).eqTrans (add_zero _)))
@@ -265,7 +265,7 @@ theorem lcm_div (m : PTm k) : Γ ⊢[PRAAx] dvd (lcmu (num 42 * m)) (lcmu m * Mm
   have hs1 : Syn.shift (lcmu (num 42 * m)) = lcmu (num 42 * Syn.shift m) := by simp [Syn.shift]
   have hs2 : Syn.shift (lcmu m * Mm m) = lcmu (Syn.shift m) * Mm (Syn.shift m) := by simp [Syn.shift]
   refine dvd_of_val_le (N := succ (lcmu (num 42 * m) + lcmu m * Mm m)) apos bpos
-    ((succ_monus_succ _ _).eqTrans (le_add_right _ _)) ((succ_monus_succ _ _).eqTrans (le_add_left _ _))
+    (Order.succ_le_succ (le_add_right _ _)) (Order.succ_le_succ (le_add_left _ _))
     (.allI (.impI (.impI ?_)))
   rw [hs1, hs2]
   exact le_congr (.eqRefl _) (val_mul (prime_of_isP Prf.hyp0) (lcmu_pos _) (Mm_pos _)).eqSymm

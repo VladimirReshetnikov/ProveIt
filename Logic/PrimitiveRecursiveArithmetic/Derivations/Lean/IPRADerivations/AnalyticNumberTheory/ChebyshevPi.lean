@@ -62,7 +62,7 @@ theorem val_full {q P : PTm n} (hq : Γ ⊢[PRAAx] prime q) :
   have qE : C ⊢[PRAAx] le q (pw q (val q (lcmu P))) :=
     le_base_pw (Order.zero_lt_of_eq_succ Ep)
   have s2 : C ⊢[PRAAx] sg (monus (succ P) q) ≐ one :=
-    sg_lt ((succ_monus_succ _ _).eqTrans (le_trans qE pE))
+    sg_lt (Order.succ_le_succ (le_trans qE pE))
   exact le_of_eq_add (d := zero) (alg_full ip.wk s2)
 
 /-- `L_P ∣ ∏_{i ≤ P} i^{[i prime] v_i(L_P)}`. -/
@@ -70,7 +70,7 @@ theorem lcm_dvd_full (P : PTm n) : Γ ⊢[PRAAx] dvd (lcmu P) (Sm P P) := by
   have hs1 : Syn.shift (lcmu P) = lcmu (Syn.shift P) := by simp [Syn.shift]
   have hs2 : Syn.shift (Sm P P) = Sm (Syn.shift P) (Syn.shift P) := by simp [Syn.shift]
   refine dvd_of_val_le (N := succ (lcmu P + Sm P P)) (lcmu_pos _) (PE_pos vB (succ P) P)
-    ((succ_monus_succ _ _).eqTrans (le_add_right _ _)) ((succ_monus_succ _ _).eqTrans (le_add_left _ _))
+    (Order.succ_le_succ (le_add_right _ _)) (Order.succ_le_succ (le_add_left _ _))
     (.allI (.impI (.impI ?_)))
   rw [hs1, hs2]
   let Q : List (Fm PTm (n + 1)) :=

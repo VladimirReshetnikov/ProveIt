@@ -87,8 +87,8 @@ theorem eB_at (i m y : PTm n) :
       pw (succ m) (inst2 aB i y + monus (hP bB m y) (inst2 bB i y)) := by
   rw [inst2_eB]
   exact congrAp2 powF (congrAdd (congrInst2 aB (.eqRefl _) (snd_pair _ _))
-    (congrMonus ((congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)) (congrInst2 bB (.eqRefl _) (snd_pair _ _))))
-    ((congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _))
+    (congrMonus (Prf.fstE (fst_pair _ _)) (congrInst2 bB (.eqRefl _) (snd_pair _ _))))
+    (Prf.sndE (fst_pair _ _))
 
 theorem shift_par (m y : PTm n) : Syn.shift (Par bB m y) = Par bB (Syn.shift m) (Syn.shift y) := by
   simp [Syn.shift]

@@ -109,7 +109,7 @@ theorem coordinate_step (N m a b k : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     Γ ⊢[PRAAx] lt k (succ N) ⟶ (color (succ N) m a ≐ color (succ N) m b) ⟶ (digit a k m ≐ digit b k m) := by
   refine .impI (.impI ?_)
   have leN : ((color (succ N) m a ≐ color (succ N) m b) :: lt k (succ N) :: Γ) ⊢[PRAAx] le k N :=
-    (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp1
+    Order.le_of_lt_succ Prf.hyp1
   refine .orE (lt_or_eq_of_le leN) ?_ ?_
   · exact .impE (.impE previous.wk.wk.wk Prf.hyp0)
       (Prf.andE₁ (peel_collision N m a b hm.wk.wk.wk Prf.hyp1))

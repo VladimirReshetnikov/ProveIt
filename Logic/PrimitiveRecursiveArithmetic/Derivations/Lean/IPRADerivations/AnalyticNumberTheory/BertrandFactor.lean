@@ -173,10 +173,10 @@ theorem val_bound {q x : PTm n} (hq : Γ ⊢[PRAAx] prime q) (fail : Γ ⊢[PRAA
       · exact sum3 (case_top hq.wk.wk.wk fail.wk.wk.wk h4.wk.wk.wk h3.wk.wk Prf.hyp0)
       · exact le_congr (case_third hq.wk.wk.wk h3.wk.wk Prf.hyp1 Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)
     · have sgm := sg_lt (a := q) (b := succ (md x))
-        ((succ_monus_succ _ _).eqTrans (Prf.hyp0 (Γ := lt (sq x) q :: Γ) (φ := le q (md x))))
+        (Order.succ_le_succ (Prf.hyp0 (Γ := lt (sq x) q :: Γ) (φ := le q (md x))))
       exact sum2 (le_congr (.eqRefl _) sgm.eqSymm v1.wk)
   · have sgs := sg_lt (a := q) (b := succ (sq x))
-      ((succ_monus_succ _ _).eqTrans (Prf.hyp0 (Γ := Γ) (φ := le q (sq x))))
+      (Order.succ_le_succ (Prf.hyp0 (Γ := Γ) (φ := le q (sq x))))
     have Aeq : (le q (sq x) :: Γ) ⊢[PRAAx]
         (isP q * val q (lcmu (two * x))) * sg (monus (succ (sq x)) q) ≐ val q (lcmu (two * x)) :=
       (congrMul ((congrMul (isP_of_prime hq.wk) (.eqRefl _)).eqTrans (one_mul _)) sgs).eqTrans (mul_one1 _)

@@ -69,8 +69,8 @@ theorem score_at (d : PR 3) (z T p i : PTm n) :
     (fun j => by
       fin_cases j
       · exact fst_pair _ _
-      · exact (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
-      · exact (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+      · exact Prf.fstE (snd_pair _ _)
+      · exact Prf.sndE (snd_pair _ _)
       · exact .eqRefl _)
   simpa [score, inst2, pointData] using h
 
@@ -141,8 +141,8 @@ theorem directedBody_at (d : PR 3) (S T p i : PTm n) :
     (fun j => by
       fin_cases j
       · exact fst_pair _ _
-      · exact (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
-      · exact (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+      · exact Prf.fstE (snd_pair _ _)
+      · exact Prf.sndE (snd_pair _ _)
       · exact .eqRefl _)
   simpa [directedBody, inst2, pointData] using h
 

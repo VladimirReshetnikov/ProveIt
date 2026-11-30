@@ -212,7 +212,7 @@ theorem jordan_quarter (e : PTm n) : Γ ⊢[PRAAx] le (succ e * succ e) (num 4 *
   have q1 : Γ ⊢[PRAAx] inst2 sqB zero (succ e * succ e) ≐ succ e * succ e := by
     rw [inst2_sq]
     exact (congrAp2 quoF (.eqRefl _) (one_mul _)).eqTrans
-      (quo_eq (Common.succ_pos _) (by ipra_ring) ((succ_monus_succ _ _).eqTrans (zero_monus _)))
+      (quo_eq (Common.succ_pos _) (by ipra_ring) (Order.succ_le_succ (zero_monus _)))
   have h3 := (sum_shift sqB (succ e) (succ e * succ e)).eqTrans (congrAdd q1 (.eqRefl _))
   have h5 := square_bound (Γ := Γ) e (succ e * succ e)
   unfold sqInv at h5

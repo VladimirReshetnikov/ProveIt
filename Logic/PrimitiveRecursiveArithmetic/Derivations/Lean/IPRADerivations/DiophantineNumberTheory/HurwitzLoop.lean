@@ -78,8 +78,8 @@ theorem state_succ (k s0 Y W : PTm n) :
         (sndT (sndT (pairT s0 (pairT Y W)))) := by
     simp [subst_ap2]
   rw [e] at h
-  refine h.eqTrans (congrNxt (.eqRefl _) ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
-    ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)))
+  refine h.eqTrans (congrNxt (.eqRefl _) (Prf.fstE (snd_pair _ _))
+    (Prf.sndE (snd_pair _ _)))
 
 /-! ## The invariant -/
 
@@ -101,7 +101,7 @@ theorem proj_st (P Q P' Q' : PTm n) :
     (Γ ⊢[PRAAx] sP (st P Q P' Q') ≐ P) ∧ (Γ ⊢[PRAAx] sQ (st P Q P' Q') ≐ Q) ∧
       (Γ ⊢[PRAAx] sP' (st P Q P' Q') ≐ P') ∧ (Γ ⊢[PRAAx] sQ' (st P Q P' Q') ≐ Q') := by
   have s1 : Γ ⊢[PRAAx] sndT (st P Q P' Q') ≐ pairT Q (pairT P' Q') := snd_pair _ _
-  have s2 : Γ ⊢[PRAAx] sndT (sndT (st P Q P' Q')) ≐ pairT P' Q' := (congrSnd s1).eqTrans (snd_pair _ _)
+  have s2 : Γ ⊢[PRAAx] sndT (sndT (st P Q P' Q')) ≐ pairT P' Q' := Prf.sndE s1
   exact ⟨fst_pair _ _, (congrFst s1).eqTrans (fst_pair _ _), (congrFst s2).eqTrans (fst_pair _ _),
     (congrSnd s2).eqTrans (snd_pair _ _)⟩
 

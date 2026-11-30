@@ -137,10 +137,10 @@ theorem integerBoxes_lookup (N B j : PTm n) (hj : Γ ⊢[PRAAx] lt j (length B))
 
 theorem integer_lower (N B j : PTm n) (hj : Γ ⊢[PRAAx] lt j (length B)) :
     Γ ⊢[PRAAx] fstT (entry (integerBoxes N B) j) ≐ normalizedVector (pool B) N j :=
-  (congrFst (integerBoxes_lookup N B j hj)).eqTrans (fst_pair _ _)
+  Prf.fstE (integerBoxes_lookup N B j hj)
 theorem integer_upper (N B j : PTm n) (hj : Γ ⊢[PRAAx] lt j (length B)) :
     Γ ⊢[PRAAx] sndT (entry (integerBoxes N B) j) ≐ normalizedVector (pool B) N (upperIndex B j) :=
-  (congrSnd (integerBoxes_lookup N B j hj)).eqTrans (snd_pair _ _)
+  Prf.sndE (integerBoxes_lookup N B j hj)
 
 /-- Actual coordinate fields and exact denominator/cofactor clearing at one
 pool row. The original row equality is supplied by pool_lower/pool_upper. -/
@@ -151,9 +151,9 @@ theorem normalized_parts (N B r v k : PTm n) (hr : Γ ⊢[PRAAx] lt r (length (p
         (denominatorOf (entry v k)*cofactor (pool B) N r k ≐ mesh N B)) := by
   have e := Analysis.RationalSupMetric.normalizedVector_lookup (pool B) N r k hk
   have coord := entry_congr hrow (.eqRefl k)
-  have p := ((congrFst e).eqTrans (fst_pair _ _)).eqTrans
+  have p := (Prf.fstE e).eqTrans
     (congrMul (congrFst (congrFst coord)) (.eqRefl _))
-  have q := ((congrSnd e).eqTrans (snd_pair _ _)).eqTrans
+  have q := (Prf.sndE e).eqTrans
     (congrMul (congrSnd (congrFst coord)) (.eqRefl _))
   have den := congrSucc (congrSnd coord)
   have clear := (congrMul den.eqSymm (.eqRefl _)).eqTrans

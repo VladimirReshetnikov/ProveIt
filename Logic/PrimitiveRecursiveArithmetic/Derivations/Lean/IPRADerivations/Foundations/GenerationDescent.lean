@@ -127,10 +127,10 @@ theorem step_active {j P : PTm n} (h : Γ ⊢[PRAAx] lt (num T) (ap1 H (Qs (st G
     (congrMonus (.eqRefl _) a1).eqTrans (monus_self _)
   have ea := natEq a1; have eu := natEq u0
   refine .andI ?_ (.andI ?_ ?_)
-  · ipra_lc natEq ((congrFst s).eqTrans (fst_pair _ _)) + 𝔞 (ap1 D (Qs (st G e T m H D I R j P))) * ea +
+  · ipra_lc natEq (Prf.fstE s) + 𝔞 (ap1 D (Qs (st G e T m H D I R j P))) * ea +
       𝔞 (Qs (st G e T m H D I R j P)) * eu
-  · ipra_lc natEq ((congrFst (congrSnd s)).eqTrans ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))) + ea
-  · ipra_lc natEq ((congrSnd (congrSnd s)).eqTrans ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))) +
+  · ipra_lc natEq ((congrFst (congrSnd s)).eqTrans (Prf.fstE (snd_pair _ _))) + ea
+  · ipra_lc natEq ((congrSnd (congrSnd s)).eqTrans (Prf.sndE (snd_pair _ _))) +
       𝔞 (op G (As (st G e T m H D I R j P)) (smul G e (pw (num m) (ks (st G e T m H D I R j P))) (ap1 R (ap1 I (Qs (st G e T m H D I R j P)))))) * ea +
       𝔞 (As (st G e T m H D I R j P)) * eu
 
@@ -145,10 +145,10 @@ theorem step_stopped {j P : PTm n} (h : Γ ⊢[PRAAx] le (ap1 H (Qs (st G e T m 
     (congrMonus (.eqRefl _) a0).eqTrans (monus_zero _)
   have ea := natEq a0; have eu := natEq u1
   refine .andI ?_ (.andI ?_ ?_)
-  · ipra_lc natEq ((congrFst s).eqTrans (fst_pair _ _)) + 𝔞 (ap1 D (Qs (st G e T m H D I R j P))) * ea +
+  · ipra_lc natEq (Prf.fstE s) + 𝔞 (ap1 D (Qs (st G e T m H D I R j P))) * ea +
       𝔞 (Qs (st G e T m H D I R j P)) * eu
-  · ipra_lc natEq ((congrFst (congrSnd s)).eqTrans ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))) + ea
-  · ipra_lc natEq ((congrSnd (congrSnd s)).eqTrans ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))) +
+  · ipra_lc natEq ((congrFst (congrSnd s)).eqTrans (Prf.fstE (snd_pair _ _))) + ea
+  · ipra_lc natEq ((congrSnd (congrSnd s)).eqTrans (Prf.sndE (snd_pair _ _))) +
       𝔞 (op G (As (st G e T m H D I R j P)) (smul G e (pw (num m) (ks (st G e T m H D I R j P))) (ap1 R (ap1 I (Qs (st G e T m H D I R j P)))))) * ea +
       𝔞 (As (st G e T m H D I R j P)) * eu
 
@@ -208,9 +208,9 @@ theorem generation (P : PTm n) :
     refine PRA.qfInd _ trivial ?_ ?_
     · rw [subst_invF]; simp only [Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
       have s0 := st_zero (Γ := Γ) (G := G) (e := e) (T := T) (m := m) (H := H) (D := D) (I := I) (R := R) P
-      have q0 := (congrFst s0).eqTrans (fst_pair _ _)
-      have k0 := (congrFst (congrSnd s0)).eqTrans ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
-      have a0 := (congrSnd (congrSnd s0)).eqTrans ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))
+      have q0 := Prf.fstE s0
+      have k0 := (congrFst (congrSnd s0)).eqTrans (Prf.fstE (snd_pair _ _))
+      have a0 := (congrSnd (congrSnd s0)).eqTrans (Prf.sndE (snd_pair _ _))
       have one1 : Γ ⊢[PRAAx] smul G e (pw (num m) zero) P ≐ P :=
         (congrSmul (pw_zero _) (.eqRefl _)).eqTrans ((LeanProofs.IPRA.Foundations.AbelianCodes.smul_succ _ _).eqTrans
           ((congrOp G (LeanProofs.IPRA.Foundations.AbelianCodes.smul_zero _) (.eqRefl _)).eqTrans (hI _)))
@@ -224,7 +224,7 @@ theorem generation (P : PTm n) :
     refine PRA.qfInd _ ⟨le_QF _ _, le_QF _ _⟩ ?_ ?_
     · rw [subst_hgtF]; simp only [Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
       have s0 := st_zero (Γ := Γ) (G := G) (e := e) (T := T) (m := m) (H := H) (D := D) (I := I) (R := R) P
-      have q0 := (congrFst s0).eqTrans (fst_pair _ _)
+      have q0 := Prf.fstE s0
       exact .orI₂ (le_congr (congrAdd (congrAp1 H q0).eqSymm (.eqRefl _)) (.eqRefl _)
         (le_congr (add_zero _).eqSymm (.eqRefl _) (le_refl _)))
     · rw [subst_hgtF]

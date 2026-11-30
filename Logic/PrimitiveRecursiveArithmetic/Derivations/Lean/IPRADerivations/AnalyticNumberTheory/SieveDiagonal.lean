@@ -140,7 +140,7 @@ theorem Lpt {d e y Z : PTm n} (hd : Γ ⊢[PRAAx] lt d (succ Z)) :
     exact (mul_eq_zero_of_left kz).eqTrans
       (mul_eq_zero_of_left kz).eqSymm
   · have hpos : ((d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
-    have hle : ((d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] le d Z := (succ_monus_succ _ _).eqSymm.eqTrans hd.wk
+    have hle : ((d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] le d Z := Order.le_of_lt_succ hd.wk
     exact congrMul (.eqRefl _) (gcd_phi_sum hpos hle).eqSymm
 
 /-! ## Exchanging the sums -/

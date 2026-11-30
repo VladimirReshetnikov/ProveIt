@@ -144,8 +144,8 @@ theorem claim_zero {m u v : PTm n} (hm : Γ ⊢[PRAAx] lt zero m) :
   have m1 := monus_one hm
   obtain ⟨b1, b2⟩ := bt_succ (Γ := Γ) (a' := a') zero m u v
   have z := bt_zero (Γ := Γ) (a' := a') m u v
-  have hX : Γ ⊢[PRAAx] fstT (bt a' zero m u v) ≐ u := (congrFst z).eqTrans (fst_pair _ _)
-  have hY : Γ ⊢[PRAAx] sndT (bt a' zero m u v) ≐ v := (congrSnd z).eqTrans (snd_pair _ _)
+  have hX : Γ ⊢[PRAAx] fstT (bt a' zero m u v) ≐ u := Prf.fstE z
+  have hY : Γ ⊢[PRAAx] sndT (bt a' zero m u v) ≐ v := Prf.sndE z
   have hF := b1.eqTrans (congrAdd (congrMul (coef_eq m zero) hX) hY)
   have hS := b2.eqTrans hX
   have e0 : Γ ⊢[PRAAx] monus m zero ≐ succ (monus m one) := (monus_zero m).eqTrans m1.eqSymm
@@ -211,8 +211,8 @@ theorem ext_value (m u v : PTm n) :
     have hm : Θ ⊢[PRAAx] m ≐ zero := Prf.hyp0
     obtain ⟨b1, b2⟩ := bt_succ (Γ := Θ) (a' := a') zero m u v
     have z := bt_zero (Γ := Θ) (a' := a') m u v
-    have hX : Θ ⊢[PRAAx] fstT (bt a' zero m u v) ≐ u := (congrFst z).eqTrans (fst_pair _ _)
-    have hY : Θ ⊢[PRAAx] sndT (bt a' zero m u v) ≐ v := (congrSnd z).eqTrans (snd_pair _ _)
+    have hX : Θ ⊢[PRAAx] fstT (bt a' zero m u v) ≐ u := Prf.fstE z
+    have hY : Θ ⊢[PRAAx] sndT (bt a' zero m u v) ≐ v := Prf.sndE z
     have e0 : Θ ⊢[PRAAx] monus m zero ≐ zero := (monus_zero m).eqTrans hm
     have hA : Θ ⊢[PRAAx] Av a' (monus (fstT (pairT m (pairT u v))) zero) ≐ ap1 a' zero := by
       have x := natEq ((coef_eq (Γ := Θ) (a' := a') (u := u) (v := v) m zero).eqTrans (congrAv e0))

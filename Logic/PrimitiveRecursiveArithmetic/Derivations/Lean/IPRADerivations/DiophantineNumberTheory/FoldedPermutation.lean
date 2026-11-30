@@ -76,12 +76,12 @@ theorem inst2_tB (i x : PTm n) : inst2 tB i x = pred (bF i (fstT x) (sndT (sndT 
 theorem s_at (i p a a' : PTm n) :
     Γ ⊢[PRAAx] inst2 sB i (pairT p (pairT a a')) ≐ pred (bF i p a) := by
   rw [inst2_sB]
-  exact congrPred (congrBF (.eqRefl _) (fst_pair _ _) ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)))
+  exact congrPred (congrBF (.eqRefl _) (fst_pair _ _) (Prf.fstE (snd_pair _ _)))
 
 theorem t_at (i p a a' : PTm n) :
     Γ ⊢[PRAAx] inst2 tB i (pairT p (pairT a a')) ≐ pred (bF i p a') := by
   rw [inst2_tB]
-  exact congrPred (congrBF (.eqRefl _) (fst_pair _ _) ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)))
+  exact congrPred (congrBF (.eqRefl _) (fst_pair _ _) (Prf.sndE (snd_pair _ _)))
 
 /-! ## Pointwise facts -/
 

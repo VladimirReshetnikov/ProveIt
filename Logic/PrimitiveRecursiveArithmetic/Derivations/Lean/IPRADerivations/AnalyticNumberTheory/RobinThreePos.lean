@@ -251,7 +251,7 @@ theorem pos_comb {s N X Y : PTm n} (h3 : Γ ⊢[PRAAx] lt (two * two * s) (succ 
 /-- With `c = 0`, the case split selects the first branch. -/
 theorem branch {c : PTm n} (hc : Γ ⊢[PRAAx] c ≐ zero) (X Y Z W : PTm n) :
     Γ ⊢[PRAAx] monus one (sg c) * X ≐ X ⋏ (sg c * Y ≐ zero ⋏ monus one (sg c) * Z + sg c * W ≐ Z) := by
-  have s0 : Γ ⊢[PRAAx] sg c ≐ zero := (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hc)).eqTrans sg_zero
+  have s0 : Γ ⊢[PRAAx] sg c ≐ zero := (Common.congrSg hc).eqTrans sg_zero
   have m1 : Γ ⊢[PRAAx] monus one (sg c) ≐ one := (congrMonus (.eqRefl _) s0).eqTrans (monus_zero _)
   have e0 := natEq s0
   have e1 := natEq m1

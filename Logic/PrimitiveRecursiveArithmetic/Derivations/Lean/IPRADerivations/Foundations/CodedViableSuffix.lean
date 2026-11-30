@@ -202,15 +202,15 @@ theorem body_at (I : Instance) (t i a p : PTm n) : Γ ⊢[PRAAx]
   fin_cases j
   · exact .eqRefl _
   · exact fst_pair _ _
-  · exact (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
-  · exact (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+  · exact Prf.fstE (snd_pair _ _)
+  · exact Prf.sndE (snd_pair _ _)
 theorem suffix_length (I : Instance) (i a p : PTm n) : Γ ⊢[PRAAx]
     length (suffixCode I i a p) ≐ succ (remaining I i p) := MasterCertificate.sequence_length _ _ _
 theorem suffix_lookup (I : Instance) (i a p t : PTm n)
     (ht : Γ ⊢[PRAAx] le t (remaining I i p)) : Γ ⊢[PRAAx]
     entry (suffixCode I i a p) t ≐ suffixChain I t i a p :=
   (MasterCertificate.sequence_decode (suffixBody I) (x := data i a p)
-    ((succ_monus_succ _ _).eqTrans ht)).eqTrans (body_at I t i a p)
+    (Order.succ_le_succ ht)).eqTrans (body_at I t i a p)
 theorem suffix_start (I : Instance) (i a p : PTm n) : Γ ⊢[PRAAx]
     entry (suffixCode I i a p) zero ≐ a :=
   (suffix_lookup I i a p zero (zero_le _)).eqTrans (suffix_zero I i a p)
@@ -347,8 +347,8 @@ theorem produced_size_bound (I : Instance) (i a p : PTm n)
     · have shiftBound : Syn.shift (succ (remaining I i p)) = succ (remaining I (Syn.shift i) (Syn.shift p)) := by simp [Syn.shift]
       simp [P, shiftBound]
       exact .impI (stack_bound_step I _ _ _ _ his.wk.wk hs.wk.wk
-        ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0) Prf.hyp1)
-  exact (succ_monus_succ _ _).eqTrans (pair_mono (le_refl _) (by simpa [P] using result))
+        (Order.le_of_lt_succ Prf.hyp0) Prf.hyp1)
+  exact Order.succ_le_succ (pair_mono (le_refl _) (by simpa [P] using result))
 
 theorem suffix_exists (I : Instance) (i a p : PTm n)
     (hi : Γ ⊢[PRAAx] le i (I.h p)) (h : Γ ⊢[PRAAx] viableSuffixStart I i a p) : Γ ⊢[PRAAx]

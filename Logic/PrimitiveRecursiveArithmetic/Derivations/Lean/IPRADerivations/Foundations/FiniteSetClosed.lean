@@ -112,7 +112,7 @@ theorem cuT_at (i n m h : PTm k) :
     simp [cuT]
   rw [e]
   exact congrAp2 _ (fst_pair _ _)
-    (congrPairT ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)) (.eqRefl _))
+    (congrPairT (Prf.fstE (snd_pair _ _)) (.eqRefl _))
 
 /-- `u × 1_n = ⟨u ∘ π₁, π₂⟩ : [z n] → [e n]` for `u : [z] → [e]`. -/
 abbrev xid (z n e u : PTm k) : PTm k :=
