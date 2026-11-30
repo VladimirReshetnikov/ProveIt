@@ -62,7 +62,7 @@ theorem observation_bound (X : Interface) (c q p : PTm n)
     (hc : Γ ⊢[PRAAx] lt c (ap2 X.bound q p)) : Γ ⊢[PRAAx]
     lt (ap3 X.observe c q p) (observationBound X q p) :=
   lt_congr (observation_body_at X c q p) (.eqRefl _)
-    ((succ_monus_succ _ _).eqTrans (finiteMaximum_at (observationBody X) hc))
+    (Order.succ_le_succ (finiteMaximum_at (observationBody X) hc))
 theorem output_bound_at (X : Interface) (q p : PTm n) : Γ ⊢[PRAAx]
     ap2 (output X).bound q p ≐ observationBound X q p := by
   simpa [output,ap2] using toPR_eq (Γ := Γ) (observationBound X (var 0) (var 1)) ![q,p]

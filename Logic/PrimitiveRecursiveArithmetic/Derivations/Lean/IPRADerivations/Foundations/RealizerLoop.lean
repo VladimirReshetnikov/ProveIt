@@ -180,8 +180,8 @@ ipra_subst transformTerm
 theorem run_zero (D : Code) (C q p : PTm n) : Γ ⊢[PRAAx] run D zero C q p ≐ ap2 D.initial q p := by
   have h := TraceReflection.run_zero (Δ := Γ) (init := initTerm D) (step := stepTerm D) (pairT C (pairT q p))
   simp only [initTerm, subst_ap2, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero] at h
-  exact h.eqTrans (congrAp2 D.initial ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
-    ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)))
+  exact h.eqTrans (congrAp2 D.initial (Prf.fstE (snd_pair _ _))
+    (Prf.sndE (snd_pair _ _)))
 
 theorem run_succ (D : Code) (j C q p : PTm n) :
     Γ ⊢[PRAAx] run D (succ j) C q p ≐ stepAt D j (run D j C q p) (entry C j) q p := by
@@ -190,8 +190,8 @@ theorem run_succ (D : Code) (j C q p : PTm n) :
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at h
   exact h.eqTrans (congrAp3 D.step (.eqRefl _) (.eqRefl _)
     (pair_congr (SequenceComposition.entry_congr (fst_pair _ _) (.eqRefl _))
-      (pair_congr ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))
-        ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)))))
+      (pair_congr (Prf.fstE (snd_pair _ _))
+        (Prf.sndE (snd_pair _ _)))))
 
 theorem transform_at (D : Code) (C q p : PTm n) :
     Γ ⊢[PRAAx] ap3 (transformF D) C q p ≐ transformTerm D C q p := by
@@ -345,8 +345,8 @@ theorem fold_sound {X Y : Interface} {D : Code} (h : Laws X Y D) (C q p : PTm n)
     Γ ⊢[PRAAx] valid Y (transformTerm D C q p) q p := by
   let u := pairT C (pairT q p)
   have ec : Γ ⊢[PRAAx] masterOf u ≐ C := fst_pair _ _
-  have eq : Γ ⊢[PRAAx] queryOf u ≐ q := (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
-  have ep : Γ ⊢[PRAAx] parameterOf u ≐ p := (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+  have eq : Γ ⊢[PRAAx] queryOf u ≐ q := Prf.fstE (snd_pair _ _)
+  have ep : Γ ⊢[PRAAx] parameterOf u ≐ p := Prf.sndE (snd_pair _ _)
   have hext := external_congr X D ec.eqSymm eq.eqSymm ep.eqSymm (.andI hg (.andI hr hC))
   have g : Γ ⊢[PRAAx] ClockedDescent.Pat (sourceGuard X D) u := by rw [sourceGuard_at]; exact hext
   have result := GuardedLoop.loop_at (checked_source_loop h) u g

@@ -160,7 +160,7 @@ theorem canonical_master (X : Interface) (f : PTm 2) (demands p x : PTm n)
     have capped := le_of_lt (Prf.andE₁ atIndex)
     simpa only [Syn.shift, subst_pairT, SequenceComposition.subst_length] using
       le_congr (.eqRefl _) (capBody_at X (Syn.shift demands) (Syn.shift p) (var 0)).eqSymm capped
-  refine .andI ((succ_monus_succ _ _).eqTrans bound) (.andI (sequence_length _ _ _) ?_)
+  refine .andI (Order.succ_le_succ bound) (.andI (sequence_length _ _ _) ?_)
   refine .allI (.impI ?_)
   have atIndex := Prf.impE h.allOpen.wk Prf.hyp0
   have decoded := sequence_decode f (x := Syn.shift x)
@@ -238,8 +238,8 @@ theorem validityBit_sound (X : Interface) (c q p : PTm n)
     (h : Γ ⊢[PRAAx] validityBit X c q p ≐ one) : Γ ⊢[PRAAx] valid X c q p := by
   have e := eq_of_eqb h
   exact .andI
-    ((fst_pair _ _).eqSymm.eqTrans ((congrFst e).eqTrans (fst_pair _ _)))
-    ((snd_pair _ _).eqSymm.eqTrans ((congrSnd e).eqTrans (snd_pair _ _)))
+    ((fst_pair _ _).eqSymm.eqTrans (Prf.fstE e))
+    ((snd_pair _ _).eqSymm.eqTrans (Prf.sndE e))
 
 theorem validityBit_complete (X : Interface) (c q p : PTm n) (h : Γ ⊢[PRAAx] valid X c q p) :
     Γ ⊢[PRAAx] validityBit X c q p ≐ one :=
@@ -267,8 +267,8 @@ theorem masterBody_at (X : Interface) (demands C p i : PTm n) :
   simp only [masterBody, inst2, subst_validityBit, MasterCertificate.subst_entry,
     subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   exact validityBit_congr X (entry_congr (fst_pair _ _) (.eqRefl _))
-    (entry_congr ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)) (.eqRefl _))
-    ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))
+    (entry_congr (Prf.fstE (snd_pair _ _)) (.eqRefl _))
+    (Prf.sndE (snd_pair _ _))
 
 theorem coordinateBit_at (X : Interface) {demands C p i : PTm n}
     (h : Γ ⊢[PRAAx] masterCoordinateBit X demands C p ≐ one)
@@ -324,10 +324,10 @@ ipra_subst masterBit
 theorem masterBit_sound (X : Interface) (demands C p : PTm n)
     (h : Γ ⊢[PRAAx] masterBit X demands C p ≐ one) : Γ ⊢[PRAAx] masterValid X demands C p := by
   have e := eq_of_eqb h
-  have tail := (snd_pair _ _).eqSymm.eqTrans ((congrSnd e).eqTrans (snd_pair _ _))
-  have bound := (fst_pair _ _).eqSymm.eqTrans ((congrFst e).eqTrans (fst_pair _ _))
-  have len := (fst_pair _ _).eqSymm.eqTrans ((congrFst tail).eqTrans (fst_pair _ _))
-  have coordinates := (snd_pair _ _).eqSymm.eqTrans ((congrSnd tail).eqTrans (snd_pair _ _))
+  have tail := (snd_pair _ _).eqSymm.eqTrans (Prf.sndE e)
+  have bound := (fst_pair _ _).eqSymm.eqTrans (Prf.fstE e)
+  have len := (fst_pair _ _).eqSymm.eqTrans (Prf.fstE tail)
+  have coordinates := (snd_pair _ _).eqSymm.eqTrans (Prf.sndE tail)
   exact .andI bound (.andI len (coordinateBit_sound X _ _ _ coordinates))
 
 theorem masterBit_complete (X : Interface) (demands C p : PTm n)
@@ -540,8 +540,8 @@ theorem bundleBody_at {X Y : Interface} (R : Realizer X Y) (C outer p j : PTm n)
       sndT (sndT (pairT C (pairT outer p))), j]) (σ' := ![C, outer, p, j]) (fun i => by
       fin_cases i
       · exact fst_pair _ _
-      · exact (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
-      · exact (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+      · exact Prf.fstE (snd_pair _ _)
+      · exact Prf.sndE (snd_pair _ _)
       · exact .eqRefl _)
   simpa [bundleBody, inst2] using h
 

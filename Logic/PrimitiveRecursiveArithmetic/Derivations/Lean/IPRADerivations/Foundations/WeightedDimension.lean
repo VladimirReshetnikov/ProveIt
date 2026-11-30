@@ -117,7 +117,7 @@ theorem count_pt {j L m' d' : PTm k} (hj : Γ ⊢[PRAAx] lt j (succ m'))
     have hlt : (lt L (succ d' * j) :: Γ) ⊢[PRAAx] lt L (succ d' * j) := Prf.hyp0
     have sgz := natEq (sg_of_zero (x := monus (succ L) (succ d' * j)) hlt)
     have hjle : (lt L (succ d' * j) :: Γ) ⊢[PRAAx] le j m' :=
-      ((succ_monus_succ j m').eqSymm.eqTrans hj).wk
+      (Order.le_of_lt_succ hj).wk
     have ej := natEq (eq_add_of_le hjle)
     have el := natEq (eq_add_of_le (hL.wk (ψ := lt L (succ d' * j))))
     have ex := natEq (eq_add_of_le hlt)

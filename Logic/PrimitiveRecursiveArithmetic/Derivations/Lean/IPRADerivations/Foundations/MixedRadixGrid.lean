@@ -98,7 +98,7 @@ theorem dig_lt : {r : ℕ} → {B : Fin r → PTm k} → (∀ i, Γ ⊢[PRAAx] B
 theorem code_dig : {r : ℕ} → {B : Fin r → PTm k} → (∀ i, Γ ⊢[PRAAx] B i ≐ succ (pred (B i))) →
     {n : PTm k} → (Γ ⊢[PRAAx] lt n (prodT B)) → (Γ ⊢[PRAAx] code B (dig B n) ≐ n)
   | 0, _, _, n, h =>
-    ((monus_zero n).eqSymm.eqTrans ((succ_monus_succ n zero).eqSymm.eqTrans h)).eqSymm
+    ((monus_zero n).eqSymm.eqTrans (Order.le_of_lt_succ h)).eqSymm
   | _ + 1, _, hB, n, h =>
     (congrAdd (congrMul (code_dig (fun i => hB i.succ) (fst_lt (hB 0) h)) (.eqRefl _))
       (.eqRefl _)).eqTrans (pair_eta (hB 0) n).eqSymm
@@ -115,7 +115,7 @@ theorem code_inj {r : ℕ} {B d d' : Fin r → PTm k}
 /-- A nonnegative coordinate `z = Z ≤ R` is the digit `R + Z < 2R + 1`. -/
 theorem digit_pos {Z R : PTm k} (h : Γ ⊢[PRAAx] le Z R) :
     Γ ⊢[PRAAx] lt (R + Z) (succ (R + R)) :=
-  (succ_monus_succ _ _).eqTrans (add_le_add₂ (le_refl R) h)
+  Order.succ_le_succ (add_le_add₂ (le_refl R) h)
 
 /-- A negative coordinate `z = -Z`, `Z ≤ R`, is the digit `R ∸ Z < 2R + 1`. -/
 theorem digit_neg {Z R : PTm k} (h : Γ ⊢[PRAAx] le Z R) :

@@ -77,8 +77,8 @@ ipra_subst output
 ipra_subst run
 theorem program_at (m : PTm n) : Γ ⊢[PRAAx] run m ≐ output m := by
   simpa [run,outputF,ap1] using toPR_eq (Γ := Γ) (output (var 0) : PTm 1) ![m]
-theorem returned_count (m : PTm n) : Γ ⊢[PRAAx] fstT (run m) ≐ count m := (congrFst (program_at m)).eqTrans (fst_pair _ _)
-theorem returned_factorial (m : PTm n) : Γ ⊢[PRAAx] sndT (run m) ≐ factorial m := (congrSnd (program_at m)).eqTrans (snd_pair _ _)
+theorem returned_count (m : PTm n) : Γ ⊢[PRAAx] fstT (run m) ≐ count m := Prf.fstE (program_at m)
+theorem returned_factorial (m : PTm n) : Γ ⊢[PRAAx] sndT (run m) ≐ factorial m := Prf.sndE (program_at m)
 theorem returned_bound (m : PTm n) : Γ ⊢[PRAAx] le (fstT (run m)) (sndT (run m)) :=
   le_congr (returned_count m).eqSymm (returned_factorial m).eqSymm (count_factorial_bound m)
 

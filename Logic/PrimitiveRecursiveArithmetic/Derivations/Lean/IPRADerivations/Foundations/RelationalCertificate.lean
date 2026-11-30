@@ -61,13 +61,13 @@ theorem step_term {k : ℕ} {Δ : List (Fm PTm k)} {s : PTm k} (h : Δ ⊢[PRAAx
     Δ ⊢[PRAAx] app1 (stepT nx H) s ≐ s := by
   rw [app1_stepT]
   exact (congrAdd ((congrMul h (.eqRefl s)).eqTrans (one_mul s))
-    ((congrMul ((congrMonus (.eqRefl _) h).eqTrans (monus_self one)) (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
+    (mul_eq_zero_of_left ((congrMonus (.eqRefl _) h).eqTrans (monus_self one)))).eqTrans
     (add_zero s)
 
 theorem step_live {k : ℕ} {Δ : List (Fm PTm k)} {s : PTm k} (h : Δ ⊢[PRAAx] app1 H s ≐ zero) :
     Δ ⊢[PRAAx] app1 (stepT nx H) s ≐ app1 nx s := by
   rw [app1_stepT]
-  exact (congrAdd ((congrMul h (.eqRefl s)).eqTrans (zero_mul s))
+  exact (congrAdd (mul_eq_zero_of_left h)
     ((congrMul ((congrMonus (.eqRefl _) h).eqTrans (monus_zero one)) (.eqRefl _)).eqTrans (one_mul _))).eqTrans
     (zero_add _)
 

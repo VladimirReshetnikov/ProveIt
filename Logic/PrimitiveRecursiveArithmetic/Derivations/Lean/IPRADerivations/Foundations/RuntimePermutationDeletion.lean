@@ -89,7 +89,7 @@ theorem slot_after (p i : PTm n) (hi : Γ ⊢[PRAAx] le p i) : Γ ⊢[PRAAx] slo
 theorem slot_bound (m p i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx] lt (slot p i) (succ m) := by
   refine .orE (lt_or_le i p) ?_ ?_
   · exact lt_congr (slot_before _ _ Prf.hyp0).eqSymm (.eqRefl _) (lt_of_lt_of_le hi.wk (le_succ_self m))
-  · exact lt_congr (slot_after _ _ Prf.hyp0).eqSymm (.eqRefl _) ((succ_monus_succ (succ i) m).eqTrans hi.wk)
+  · exact lt_congr (slot_after _ _ Prf.hyp0).eqSymm (.eqRefl _) (Order.succ_le_succ hi.wk)
 theorem slot_different (p i : PTm n) : Γ ⊢[PRAAx] neg (slot p i ≐ p) := by
   refine .orE (lt_or_le i p) ?_ ?_
   · exact .impI (lt_irrefl p _ (lt_congr ((slot_before p i Prf.hyp1).eqSymm.eqTrans Prf.hyp0) (.eqRefl _) Prf.hyp1))
@@ -99,7 +99,7 @@ theorem slot_strict (p i j : PTm n) (hij : Γ ⊢[PRAAx] lt i j) : Γ ⊢[PRAAx]
   · exact lt_congr (slot_before _ _ (lt_of_lt_of_le hij.wk (le_of_lt Prf.hyp0))).eqSymm (slot_before _ _ Prf.hyp0).eqSymm hij.wk
   · refine .orE (lt_or_le i p) ?_ ?_
     · exact lt_congr (slot_before _ _ Prf.hyp0).eqSymm (slot_after _ _ Prf.hyp1).eqSymm (lt_of_lt_of_le hij.wk.wk (le_succ_self j))
-    · exact lt_congr (slot_after _ _ Prf.hyp0).eqSymm (slot_after _ _ Prf.hyp1).eqSymm ((succ_monus_succ (succ i) j).eqTrans hij.wk.wk)
+    · exact lt_congr (slot_after _ _ Prf.hyp0).eqSymm (slot_after _ _ Prf.hyp1).eqSymm (Order.succ_le_succ hij.wk.wk)
 
 theorem delete_body_at (m w i : PTm n) : Γ ⊢[PRAAx] inst2 deleteBody i (data m w) ≐ deletedValue m w i := by
   simp only [deleteBody,inst2,subst_deletedValue,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
@@ -173,9 +173,9 @@ theorem deleted_rank_correct (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon (su
 theorem after_index (m p k : PTm n) (hp : Γ ⊢[PRAAx] lt p k) (hk : Γ ⊢[PRAAx] lt k (succ m)) : Γ ⊢[PRAAx]
     lt (pred k) m ⋏ (le p (pred k) ⋏ succ (pred k) ≐ k) := by
   have form := RuntimeWordAppend.positive_form k (lt_of_le_of_lt (zero_le p) hp)
-  have km : Γ ⊢[PRAAx] le k m := (succ_monus_succ k m).eqSymm.eqTrans hk
+  have km : Γ ⊢[PRAAx] le k m := Order.le_of_lt_succ hk
   have pk : Γ ⊢[PRAAx] le p (pred k) :=
-    (succ_monus_succ p (pred k)).eqSymm.eqTrans (le_congr (.eqRefl _) form hp)
+    Order.le_of_lt_succ (le_congr (.eqRefl _) form hp)
   exact .andI (le_congr form (.eqRefl _) km) (.andI pk form.eqSymm)
 def recovered (m p d k : PTm n) : PTm n := sel (eqb k p) m
   (sel (Signum.sg (monus p k)) (digit m d k) (digit m d (pred k)))

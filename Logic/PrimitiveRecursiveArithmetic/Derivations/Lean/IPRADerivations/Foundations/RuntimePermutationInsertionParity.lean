@@ -244,16 +244,16 @@ theorem program_at (m p d : PTm n) : Γ ⊢[PRAAx] run m p d ≐ output m p d :=
   simpa [run,outputF,ap3] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) : PTm 3) ![m,p,d]
 
 theorem returned_word (m p d : PTm n) : Γ ⊢[PRAAx] fstT (run m p d) ≐ insertedWord m p d :=
-  (congrFst (program_at m p d)).eqTrans (fst_pair _ _)
+  Prf.fstE (program_at m p d)
 theorem returned_counts (m p d : PTm n) : Γ ⊢[PRAAx] sndT (run m p d) ≐
     pairT (inversions (succ m) (insertedWord m p d)) (parity (succ m) (insertedWord m p d)) :=
-  (congrSnd (program_at m p d)).eqTrans (snd_pair _ _)
+  Prf.sndE (program_at m p d)
 theorem returned_inversions (m p d : PTm n) : Γ ⊢[PRAAx] fstT (sndT (run m p d)) ≐
     inversions (succ m) (insertedWord m p d) :=
-  (congrFst (returned_counts m p d)).eqTrans (fst_pair _ _)
+  Prf.fstE (returned_counts m p d)
 theorem returned_parity (m p d : PTm n) : Γ ⊢[PRAAx] sndT (sndT (run m p d)) ≐
     parity (succ m) (insertedWord m p d) :=
-  (congrSnd (returned_counts m p d)).eqTrans (snd_pair _ _)
+  Prf.sndE (returned_counts m p d)
 theorem returned_count_exact (m p d : PTm n) (hp : Γ ⊢[PRAAx] lt p (succ m)) : Γ ⊢[PRAAx]
     fstT (sndT (run m p d)) ≐ inversions m d+monus m p :=
   (returned_inversions m p d).eqTrans (inserted_inversions m p d hp)

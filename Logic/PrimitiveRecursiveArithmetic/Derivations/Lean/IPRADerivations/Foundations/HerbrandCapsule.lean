@@ -343,20 +343,20 @@ theorem capsule_program (f : PTm 2) (A : BFm 2) (N x q : PTm n) : Γ ⊢[PRAAx]
 theorem selection_program (A : BFm 2) (W q : PTm n) : Γ ⊢[PRAAx] runSelection A W q ≐ selection A W q := by
   simpa [runSelection,selectionF,ap2] using toPR_eq (Γ := Γ) (selection A (var 0) (var 1)) ![W,q]
 theorem returned_list (f : PTm 2) (A : BFm 2) (N x q : PTm n) : Γ ⊢[PRAAx]
-    fstT (runCapsule f A N x q) ≐ candidates f N x := (congrFst (capsule_program f A N x q)).eqTrans (fst_pair _ _)
+    fstT (runCapsule f A N x q) ≐ candidates f N x := Prf.fstE (capsule_program f A N x q)
 theorem returned_value_cap (f : PTm 2) (A : BFm 2) (N x q : PTm n) : Γ ⊢[PRAAx]
     fstT (sndT (runCapsule f A N x q)) ≐ valueCap f N x :=
-  (congrFst ((congrSnd (capsule_program f A N x q)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  Prf.fstE (Prf.sndE (capsule_program f A N x q))
 theorem returned_code_bound (f : PTm 2) (A : BFm 2) (N x q : PTm n) : Γ ⊢[PRAAx]
     fstT (sndT (sndT (runCapsule f A N x q))) ≐ codeBound f N x :=
-  (congrFst ((congrSnd ((congrSnd (capsule_program f A N x q)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (congrFst (Prf.sndE ((congrSnd (capsule_program f A N x q)).eqTrans (snd_pair _ _)))).eqTrans (fst_pair _ _)
 theorem returned_check (f : PTm 2) (A : BFm 2) (N x q : PTm n) : Γ ⊢[PRAAx]
     sndT (sndT (sndT (runCapsule f A N x q))) ≐ check A (candidates f N x) q :=
-  (congrSnd ((congrSnd ((congrSnd (capsule_program f A N x q)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
+  (congrSnd (Prf.sndE ((congrSnd (capsule_program f A N x q)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _)
 theorem returned_index (A : BFm 2) (W q : PTm n) : Γ ⊢[PRAAx] fstT (runSelection A W q) ≐ leastIndex A W q :=
-  (congrFst (selection_program A W q)).eqTrans (fst_pair _ _)
+  Prf.fstE (selection_program A W q)
 theorem returned_member (A : BFm 2) (W q : PTm n) : Γ ⊢[PRAAx] sndT (runSelection A W q) ≐ chosen A W q :=
-  (congrSnd (selection_program A W q)).eqTrans (snd_pair _ _)
+  Prf.sndE (selection_program A W q)
 theorem returned_bounds (f : PTm 2) (A : BFm 2) (N x q i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx]
     lt (entry (fstT (runCapsule f A N x q)) i) (fstT (sndT (runCapsule f A N x q))) ⋏
       lt (fstT (runCapsule f A N x q)) (fstT (sndT (sndT (runCapsule f A N x q)))) :=

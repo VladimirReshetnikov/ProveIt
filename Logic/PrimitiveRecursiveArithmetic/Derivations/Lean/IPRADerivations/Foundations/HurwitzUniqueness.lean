@@ -40,7 +40,7 @@ theorem hw_pt {j n x : PTm k} (ha : Γ ⊢[PRAAx] agree a a' (succ n) x)
     Γ ⊢[PRAAx] inst2 (bgB (cv a b)) j (pairT n (pairT n x)) ≐
       inst2 (bgB (cv a' b')) j (pairT n (pairT n x)) := by
   have hl : Γ ⊢[PRAAx] lt (monus n j) (succ n) :=
-    (succ_monus_succ (monus n j) n).eqTrans (monus_le' n j)
+    Order.succ_le_succ (monus_le' n j)
   refine (term_at a b j n n x).eqTrans (.eqTrans ?_ (term_at a' b' j n n x).eqSymm)
   exact congrMul (.eqRefl _) (congrMul (agree_elim a a' ha hj) (agree_elim b b' hb hl))
 

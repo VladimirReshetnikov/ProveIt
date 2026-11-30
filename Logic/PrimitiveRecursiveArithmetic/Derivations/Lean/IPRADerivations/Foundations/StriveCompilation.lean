@@ -51,9 +51,9 @@ theorem val_iff (A : BF) (y : PTm m) : Δ ⊢[PRAAx] Fm.iff (Val A y ≐ one) (f
 theorem bits_one {a b : PTm m} (ha : Δ ⊢[PRAAx] (a ≐ zero) ⋎ (a ≐ one)) (hb : Δ ⊢[PRAAx] (b ≐ zero) ⋎ (b ≐ one))
     (h : Δ ⊢[PRAAx] a * b ≐ one) : Δ ⊢[PRAAx] (a ≐ one) ⋏ (b ≐ one) := by
   refine .orE ha ?_ ?_
-  · exact one_ne_zero _ (h.wk.eqSymm.eqTrans ((congrMul Prf.hyp0 (.eqRefl b)).eqTrans (zero_mul b)))
+  · exact one_ne_zero _ (h.wk.eqSymm.eqTrans (mul_eq_zero_of_left Prf.hyp0))
   · refine .orE hb.wk ?_ ?_
-    · exact one_ne_zero _ (h.wk.wk.eqSymm.eqTrans ((congrMul (.eqRefl a) Prf.hyp0).eqTrans (mul_zero a)))
+    · exact one_ne_zero _ (h.wk.wk.eqSymm.eqTrans (mul_eq_zero_of_right Prf.hyp0))
     · exact .andI Prf.hyp1 Prf.hyp0
 
 /-- (6.3): `C_A^+(c) = 1 → A`. -/

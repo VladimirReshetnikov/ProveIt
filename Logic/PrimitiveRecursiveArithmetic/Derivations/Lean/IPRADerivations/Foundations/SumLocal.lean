@@ -62,10 +62,10 @@ theorem sum_local (f : PTm 2) {L H N x : PTm n} (hLH : Γ ⊢[PRAAx] le L H) (hH
         fstT (sndT (pairT (Syn.shift (monus H L)) (pairT (Syn.shift L) (Syn.shift x)))) +
             (fstT (pairT (Syn.shift (monus H L)) (pairT (Syn.shift L) (Syn.shift x))) + var 0) ≐
           Syn.shift H + var 0 := by
-      have a := natEq ((congrFst es).eqTrans (fst_pair _ _))
+      have a := natEq (Prf.fstE es)
       have b := natEq ef
       ipra_lc a + b - natEq e1s
-    exact (congrInst2 f ei ((congrSnd es).eqTrans (snd_pair _ _))).eqTrans p
+    exact (congrInst2 f ei (Prf.sndE es)).eqTrans p
   ipra_lc natEq s1 + natEq s2 + natEq z1 + natEq z2
 
 end LeanProofs.IPRA.Foundations.SumLocal

@@ -321,13 +321,13 @@ ipra_subst run
 theorem program_at (G N k : PTm n) : Γ ⊢[PRAAx] run G N k ≐ output G N k := by
   simpa [run,outputF,ap3] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) : PTm 3) ![G,N,k]
 theorem returned_schedule (G N k : PTm n) : Γ ⊢[PRAAx] fstT (run G N k) ≐ schedule G N k :=
-  (congrFst (program_at G N k)).eqTrans (fst_pair _ _)
+  Prf.fstE (program_at G N k)
 theorem returned_budgets (G N k : PTm n) : Γ ⊢[PRAAx] fstT (sndT (run G N k)) ≐ scheduledBudgets G N k :=
-  (congrFst ((congrSnd (program_at G N k)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  Prf.fstE (Prf.sndE (program_at G N k))
 theorem returned_precision (G N k : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (run G N k))) ≐ precision G N k :=
-  (congrFst ((congrSnd ((congrSnd (program_at G N k)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (congrFst (Prf.sndE ((congrSnd (program_at G N k)).eqTrans (snd_pair _ _)))).eqTrans (fst_pair _ _)
 theorem returned_majorant (G N k : PTm n) : Γ ⊢[PRAAx] sndT (sndT (sndT (run G N k))) ≐ majorant G N :=
-  (congrSnd ((congrSnd ((congrSnd (program_at G N k)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
+  (congrSnd (Prf.sndE ((congrSnd (program_at G N k)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _)
 theorem returned_budget_bound (G N k v : PTm n) (hv : Γ ⊢[PRAAx] lt v N) : Γ ⊢[PRAAx]
     rationalLE (entry (fstT (sndT (run G N k))) v) (fraction one (unit k)) :=
   Analysis.RationalArgmin.rationalLE_congr (entry_congr (returned_budgets G N k).eqSymm (.eqRefl _)) (.eqRefl _)

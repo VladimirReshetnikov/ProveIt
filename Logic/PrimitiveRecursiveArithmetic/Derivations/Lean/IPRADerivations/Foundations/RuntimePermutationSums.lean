@@ -35,8 +35,8 @@ theorem read_congr (f : PTm 2) {m m' w w' x x' i i' : PTm n}
 theorem reader_at (f : PTm 2) (m w x i : PTm n) : Γ ⊢[PRAAx]
     inst2 (reader f) i (data m w x) ≐ read f m w x i := by
   simp only [reader,inst2,subst_read,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact read_congr f ((congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _))
-    ((congrFst (fst_pair _ _)).eqTrans (fst_pair _ _)) (snd_pair _ _) (.eqRefl _)
+  exact read_congr f (Prf.sndE (fst_pair _ _))
+    (Prf.fstE (fst_pair _ _)) (snd_pair _ _) (.eqRefl _)
 theorem total_congr (f : PTm 2) {m m' w w' x x' : PTm n}
     (hm : Γ ⊢[PRAAx] m ≐ m') (hw : Γ ⊢[PRAAx] w ≐ w') (hx : Γ ⊢[PRAAx] x ≐ x') : Γ ⊢[PRAAx]
     total f m w x ≐ total f m' w' x' := congrAp2 _ hm (congrPairT (congrPairT hw hm) hx)
@@ -116,9 +116,9 @@ ipra_subst run
 theorem program_at (f : PTm 2) (m w x : PTm n) : Γ ⊢[PRAAx] run f m w x ≐ output f m w x := by
   simpa [run,outputF,ap3] using toPR_eq (Γ := Γ) (output f (var 0) (var 1) (var 2) : PTm 3) ![m,w,x]
 theorem returned_total (f : PTm 2) (m w x : PTm n) : Γ ⊢[PRAAx] fstT (run f m w x) ≐ total f m w x :=
-  (congrFst (program_at _ _ _ _)).eqTrans (fst_pair _ _)
+  Prf.fstE (program_at _ _ _ _)
 theorem returned_ordinary (f : PTm 2) (m w x : PTm n) : Γ ⊢[PRAAx] sndT (run f m w x) ≐ ordinary f m x :=
-  (congrSnd (program_at _ _ _ _)).eqTrans (snd_pair _ _)
+  Prf.sndE (program_at _ _ _ _)
 theorem returned_equality (f : PTm 2) (m w x : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
     (hp : Γ ⊢[PRAAx] permutationBit m w ≐ one) : Γ ⊢[PRAAx] fstT (run f m w x) ≐ sndT (run f m w x) :=
   (returned_total _ _ _ _).eqTrans ((permutation_sum _ _ _ _ hw hp).eqTrans (returned_ordinary _ _ _ _).eqSymm)

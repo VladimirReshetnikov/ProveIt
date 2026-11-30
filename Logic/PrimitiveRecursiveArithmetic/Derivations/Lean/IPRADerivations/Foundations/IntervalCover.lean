@@ -53,7 +53,7 @@ theorem monus_mono_succ (T lo : PTm n) : Γ ⊢[PRAAx] le (monus T lo) (monus (s
     exact le_congr (.eqRefl _) e.eqSymm (le_succ_self _)
 
 theorem le_of_le_succ_add {S a : PTm n} (h : Γ ⊢[PRAAx] le S a) : Γ ⊢[PRAAx] le (S + one) (succ a) :=
-  le_congr (succ_eq_add_one S) (.eqRefl _) ((succ_monus_succ _ _).eqTrans h)
+  le_congr (succ_eq_add_one S) (.eqRefl _) (Order.succ_le_succ h)
 
 /-- The induction step of `count_le`. -/
 theorem count_step {S T lo hi : PTm n} (h1 : Γ ⊢[PRAAx] le S (monus T lo)) (h2 : Γ ⊢[PRAAx] le S (monus hi lo)) :
@@ -74,7 +74,7 @@ theorem count_step {S T lo hi : PTm n} (h1 : Γ ⊢[PRAAx] le S (monus T lo)) (h
       refine (congrMonus (?_ : _ ⊢[PRAAx] lo ≐ T + succ (monus lo (succ T))) (.eqRefl _)).eqTrans (add_monus' _ _)
       ipra_lc natEq e
     have h0 : (lt T lo :: Γ) ⊢[PRAAx] monus one (monus lo T) ≐ zero :=
-      (congrMonus (.eqRefl _) hm).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _))
+      (congrMonus (.eqRefl _) hm).eqTrans (Order.succ_le_succ (zero_monus _))
     exact mul_eq_zero_of_left h0
   · let Δ : List (Fm PTm n) := le lo T :: Γ
     have hc1 : Δ ⊢[PRAAx] monus one (monus lo T) ≐ one := (congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_zero _)
@@ -97,7 +97,7 @@ theorem count_step {S T lo hi : PTm n} (h1 : Γ ⊢[PRAAx] le S (monus T lo)) (h
       have hS : Δ' ⊢[PRAAx] le (S + one) (succ α) := le_of_le_succ_add h1.wk.wk
       have hS' : Δ' ⊢[PRAAx] le (S + cnt lo hi T) (succ α) := le_congr (congrAdd (.eqRefl _) hc).eqSymm (.eqRefl _) hS
       refine .andI (le_congr (.eqRefl _) e1.eqSymm hS') (le_congr (.eqRefl _) e2.eqSymm ?_)
-      exact le_trans hS' ((succ_monus_succ _ _).eqTrans (le_add_right _ _))
+      exact le_trans hS' (Order.succ_le_succ (le_add_right _ _))
     · -- `hi ≤ T`: `cnt = 0`
       refine zero_case (fun ψ h => h.wk.wk) ?_
       have hs : (le hi T :: Δ) ⊢[PRAAx] sg (monus hi T) ≐ zero := (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans sg_zero
@@ -169,7 +169,7 @@ theorem sg_le_self {Γ : List (Fm PTm n)} (y : PTm n) : Γ ⊢[PRAAx] le (sg y) 
       (.eqRefl _) (zero_le _)
   · refine le_congr ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans (sg_succ _)).eqSymm
       (.eqRefl _) ?_
-    exact le_congr (.eqRefl _) Prf.hyp0.eqSymm ((succ_monus_succ _ _).eqTrans (zero_monus _))
+    exact le_congr (.eqRefl _) Prf.hyp0.eqSymm (Order.succ_le_succ (zero_monus _))
 
 /-- Finite subadditivity of length: the covered cells are at most the total length. -/
 theorem subadditive {Γ : List (Fm PTm n)} (T K x : PTm n) :

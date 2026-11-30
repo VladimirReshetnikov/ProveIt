@@ -35,7 +35,7 @@ theorem icS_succ (T lo hi : PTm n) : Γ ⊢[PRAAx] icS (succ T) lo hi ≐ icS T 
   have e : inst2 icB T (pairT lo hi) = cnt (fstT (pairT lo hi)) (sndT (pairT lo hi)) T := by simp [inst2, Signum.sg]
   rw [e]
   exact congrMul (congrMonus (.eqRefl _) (congrMonus (fst_pair _ _) (.eqRefl _)))
-    (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (congrMonus (snd_pair _ _) (.eqRefl _))))
+    (Common.congrSg (congrMonus (snd_pair _ _) (.eqRefl _)))
 
 /-- `(T ∸ lo) + [lo ≤ T] = (T + 1) ∸ lo`. -/
 theorem monus_succ_split (T lo : PTm n) :
@@ -49,7 +49,7 @@ theorem monus_succ_split (T lo : PTm n) :
       refine (congrMonus (?_ : _ ⊢[PRAAx] lo ≐ T + succ (monus lo (succ T))) (.eqRefl _)).eqTrans (add_monus' _ _)
       ipra_lc natEq e
     have h1 : Δ ⊢[PRAAx] monus one (monus lo T) ≐ zero :=
-      (congrMonus (.eqRefl _) hm).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _))
+      (congrMonus (.eqRefl _) hm).eqTrans (Order.succ_le_succ (zero_monus _))
     exact (congrAdd h0 h1).eqTrans ((add_zero _).eqTrans (Prf.hyp0 : Δ ⊢[PRAAx] lt T lo).eqSymm)
   · -- `lo ≤ T`: `(T ∸ lo) + 1`
     let Δ : List (Fm PTm n) := le lo T :: Γ
@@ -78,7 +78,7 @@ theorem exact_step {T lo hi : PTm n} (ih : Γ ⊢[PRAAx] exactInv T lo hi) :
       have hm : Δ ⊢[PRAAx] monus hi T ≐ succ (monus hi (succ T)) := by
         refine (congrMonus (?_ : _ ⊢[PRAAx] hi ≐ T + succ (monus hi (succ T))) (.eqRefl _)).eqTrans (add_monus' _ _)
         ipra_lc natEq e3
-      exact (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hm)).eqTrans (sg_succ _)
+      exact (Common.congrSg hm).eqTrans (sg_succ _)
     have hc : Δ ⊢[PRAAx] cnt lo hi T ≐ monus one (monus lo T) :=
       (congrMul (.eqRefl _) hs).eqTrans ((mul_comm _ _).eqTrans (one_mul _))
     have hnext : Δ ⊢[PRAAx] icS (succ T) lo hi ≐ monus (succ T) lo :=
@@ -91,7 +91,7 @@ theorem exact_step {T lo hi : PTm n} (ih : Γ ⊢[PRAAx] exactInv T lo hi) :
     let Δ : List (Fm PTm n) := le hi T :: Γ
     have hT : Δ ⊢[PRAAx] icS T lo hi ≐ monus hi lo := Prf.impE (Prf.andE₂ ih.wk) Prf.hyp0
     have hc : Δ ⊢[PRAAx] cnt lo hi T ≐ zero :=
-      (congrMul (.eqRefl _) ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans sg_zero)).eqTrans
+      (congrMul (.eqRefl _) ((Common.congrSg Prf.hyp0).eqTrans sg_zero)).eqTrans
         (mul_zero _)
     have hnext : Δ ⊢[PRAAx] icS (succ T) lo hi ≐ monus hi lo :=
       es.wk.eqTrans ((congrAdd hT hc).eqTrans (add_zero _))
@@ -138,7 +138,7 @@ theorem floor_ind (hβ : Γ ⊢[PRAAx] β ≐ succ b0) :
       have eu' := natEq (Γ := Δ) (Prf.andE₁ d).wk
       ipra_lc natEq (Γ := Δ) (eq_add_of_le (Prf.andE₂ d)).wk - eu' + 𝔞 β * ep
     have h0 : Δ ⊢[PRAAx] monus (succ (quo u β)) p ≐ zero := Prf.hyp0
-    exact ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hm)).eqTrans (sg_succ _)).eqTrans
+    exact ((Common.congrSg hm).eqTrans (sg_succ _)).eqTrans
       ((congrMonus (.eqRefl _) h0).eqTrans (monus_zero _)).eqSymm
   · -- `p ≤ ⌊u/β⌋`: both `0`
     let Δ : List (Fm PTm n) := le p (quo u β) :: Γ
@@ -152,8 +152,8 @@ theorem floor_ind (hβ : Γ ⊢[PRAAx] β ≐ succ b0) :
       refine (congrMonus (?_ : _ ⊢[PRAAx] succ (quo u β) ≐ p + succ (monus (quo u β) p)) (.eqRefl _)).eqTrans
         (add_monus' _ _)
       ipra_lc ep
-    exact ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hm)).eqTrans sg_zero).eqTrans
-      ((congrMonus (.eqRefl _) hs).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _))).eqSymm
+    exact ((Common.congrSg hm).eqTrans sg_zero).eqTrans
+      ((congrMonus (.eqRefl _) hs).eqTrans (Order.succ_le_succ (zero_monus _))).eqSymm
 
 /-- `[pβ < v] = [p < ⌈v/β⌉]`, `⌈v/β⌉ = ⌊(v + b0)/β⌋` for `β = b0 + 1`. -/
 theorem ceil_ind (hβ : Γ ⊢[PRAAx] β ≐ succ b0) :
@@ -174,8 +174,8 @@ theorem ceil_ind (hβ : Γ ⊢[PRAAx] β ≐ succ b0) :
       refine (congrMonus (?_ : _ ⊢[PRAAx] quo (v + b0) β ≐ p + succ (monus (quo (v + b0) β) (succ p))) (.eqRefl _)).eqTrans
         (add_monus' _ _)
       ipra_lc ep
-    exact ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hm)).eqTrans (sg_succ _)).eqTrans
-      ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hq)).eqTrans (sg_succ _)).eqSymm
+    exact ((Common.congrSg hm).eqTrans (sg_succ _)).eqTrans
+      ((Common.congrSg hq).eqTrans (sg_succ _)).eqSymm
   · -- `⌈v/β⌉ ≤ p`: both `0`
     let Δ : List (Fm PTm n) := le (quo (v + b0) β) p :: Γ
     have ep := natEq (eq_add_of_le (Γ := Δ) Prf.hyp0)
@@ -184,8 +184,8 @@ theorem ceil_ind (hβ : Γ ⊢[PRAAx] β ≐ succ b0) :
     have hm : Δ ⊢[PRAAx] monus v (p * β) ≐ zero := by
       refine le_of_eq_add (d := β * monus p (quo (v + b0) β) + monus β (succ (rem (v + b0) β))) ?_
       ipra_lc 𝔞 β * ep - ew - eb + natEq (Γ := Δ) (eq_add_of_le (Prf.andE₂ d)).wk
-    exact ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hm)).eqTrans sg_zero).eqTrans
-      ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) Prf.hyp0)).eqTrans sg_zero).eqSymm
+    exact ((Common.congrSg hm).eqTrans sg_zero).eqTrans
+      ((Common.congrSg Prf.hyp0).eqTrans sg_zero).eqSymm
 
 /-- `[u < pβ] · [pβ < v]` in `(p, ⟨u, ⟨v, β⟩⟩)`. -/
 abbrev dcB : PTm 2 :=
@@ -207,8 +207,8 @@ theorem dc_point (hβ : Γ ⊢[PRAAx] β ≐ succ b0) (p : PTm n) :
     simp [inst2, Signum.sg]
   rw [e1, e2]
   have hz1 : Γ ⊢[PRAAx] fstT (pairT u (pairT v β)) ≐ u := fst_pair _ _
-  have hz2 : Γ ⊢[PRAAx] fstT (sndT (pairT u (pairT v β))) ≐ v := (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
-  have hz3 : Γ ⊢[PRAAx] sndT (sndT (pairT u (pairT v β))) ≐ β := (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+  have hz2 : Γ ⊢[PRAAx] fstT (sndT (pairT u (pairT v β))) ≐ v := Prf.fstE (snd_pair _ _)
+  have hz3 : Γ ⊢[PRAAx] sndT (sndT (pairT u (pairT v β))) ≐ β := Prf.sndE (snd_pair _ _)
   have hb : Γ ⊢[PRAAx] p * sndT (sndT (pairT u (pairT v β))) ≐ p * β := congrMul (.eqRefl _) hz3
   refine (congrMul (sg_congr (congrMonus hb hz1)) (sg_congr (congrMonus hz2 hb))).eqTrans ?_
   refine (congrMul (floor_ind hβ) (ceil_ind hβ)).eqTrans ?_
@@ -250,7 +250,7 @@ theorem dilated_bounds (B : PTm n) (hβ : Γ ⊢[PRAAx] β ≐ succ b0) (hB : Γ
       (le_of_eq_add (d := β * monus (quo u β) (quo (v + b0) β) + rem u β + monus β (succ (rem (v + b0) β)) + succ b0) ?_)
     · ipra_lc natEq (eq_add_of_le huv.wk) - 𝔞 β * natEq (hds.wk.eqTrans h0)
     · ipra_lc 𝔞 β * natEq (hds.wk.eqTrans h0) +
-        𝔞 β * natEq (eq_add_of_le (Γ := Δ) ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0)) + eu' - ew' + eR'
+        𝔞 β * natEq (eq_add_of_le (Γ := Δ) (Order.le_of_lt_succ Prf.hyp0)) + eu' - ew' + eR'
   · -- `⌊u/β⌋ + 1 ≤ ⌈v/β⌉`: the count is `D = Q − q − 1`
     let Δ : List (Fm PTm n) := le (succ (quo u β)) (quo (v + b0) β) :: Γ
     have eu' := natEq (Γ := Δ) (Prf.andE₁ du).wk

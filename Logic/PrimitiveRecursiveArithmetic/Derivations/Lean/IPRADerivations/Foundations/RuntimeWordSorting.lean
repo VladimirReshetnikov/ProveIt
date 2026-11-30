@@ -519,19 +519,19 @@ theorem program_at (m w : PTm n) : Γ ⊢[PRAAx] run m w ≐ output m w := by
 
 
 theorem returned_final (m w : PTm n) : Γ ⊢[PRAAx] fstT (run m w) ≐ final m w :=
-  (congrFst (program_at m w)).eqTrans (fst_pair _ _)
+  Prf.fstE (program_at m w)
 theorem returned_word (m w : PTm n) : Γ ⊢[PRAAx] fstT (sndT (run m w)) ≐ RuntimePermutationWords.word m (final m w) :=
-  (congrFst ((congrSnd (program_at m w)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  Prf.fstE (Prf.sndE (program_at m w))
 theorem returned_original_checker (m w : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (run m w))) ≐ RuntimePermutationWords.permutationBit m w :=
-  (congrFst ((congrSnd ((congrSnd (program_at m w)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (congrFst (Prf.sndE ((congrSnd (program_at m w)).eqTrans (snd_pair _ _)))).eqTrans (fst_pair _ _)
 theorem returned_final_checker (m w : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (sndT (run m w)))) ≐ RuntimePermutationWords.permutationBit m (final m w) :=
-  (congrFst ((congrSnd ((congrSnd ((congrSnd (program_at m w)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (congrFst ((congrSnd (Prf.sndE ((congrSnd (program_at m w)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
 theorem returned_inversions (m w : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (sndT (sndT (run m w))))) ≐ RuntimePermutationWords.inversions m (final m w) :=
-  (congrFst ((congrSnd ((congrSnd ((congrSnd ((congrSnd (program_at m w)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (congrFst ((congrSnd ((congrSnd (Prf.sndE ((congrSnd (program_at m w)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
 theorem returned_tie_index (m w : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (sndT (sndT (sndT (run m w)))))) ≐ tieIndex m (final m w) :=
-  (congrFst ((congrSnd ((congrSnd ((congrSnd ((congrSnd ((congrSnd (program_at m w)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (congrFst ((congrSnd ((congrSnd ((congrSnd (Prf.sndE ((congrSnd (program_at m w)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
 theorem returned_fuel (m w : PTm n) : Γ ⊢[PRAAx] sndT (sndT (sndT (sndT (sndT (sndT (run m w)))))) ≐ fuel m :=
-  (congrSnd ((congrSnd ((congrSnd ((congrSnd ((congrSnd ((congrSnd (program_at m w)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
+  (congrSnd ((congrSnd ((congrSnd ((congrSnd (Prf.sndE ((congrSnd (program_at m w)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
 theorem returned_bound (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (RuntimePermutationWords.horizon m)) :
     Γ ⊢[PRAAx] lt (fstT (run m w)) (RuntimePermutationWords.horizon m) :=
   lt_congr (returned_final _ _).eqSymm (.eqRefl _) (state_bound _ _ _ hw)

@@ -62,8 +62,8 @@ theorem read_at (g : PTm 3) (j m b x : PTm n) :
     Γ ⊢[PRAAx] inst3 g (fstT (pairT m (pairT b x))) (fstT (sndT (pairT m (pairT b x))) + j)
         (sndT (sndT (pairT m (pairT b x)))) ≐ inst3 g m (b + j) x :=
   congrInst3 g (fst_pair m _)
-    (congrAdd ((congrFst (snd_pair m (pairT b x))).eqTrans (fst_pair b x)) (.eqRefl j))
-    ((congrSnd (snd_pair m (pairT b x))).eqTrans (snd_pair b x))
+    (congrAdd (Prf.fstE (snd_pair m (pairT b x))) (.eqRefl j))
+    (Prf.sndE (snd_pair m (pairT b x)))
 
 theorem sh_intro {j m b x : PTm n} (h : Γ ⊢[PRAAx] inst3 L m (b + j) x ≐ inst3 R m (b + j) x) :
     Γ ⊢[PRAAx] neg (inst2 (shB L R) j (pairT m (pairT b x)) ≐ zero) := by

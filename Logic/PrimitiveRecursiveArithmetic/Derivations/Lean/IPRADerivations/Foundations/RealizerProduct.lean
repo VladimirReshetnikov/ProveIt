@@ -90,8 +90,8 @@ theorem product_verify_sound (Y Z : Interface) (c q p : PTm n)
     (h : Γ ⊢[PRAAx] ap3 (product Y Z).verify c q p ≐ one) :
     Γ ⊢[PRAAx] valid Y (fstT c) (fstT q) p ⋏ valid Z (sndT c) (sndT q) p := by
   have e := eq_of_eqb ((product_verify_at Y Z c q p).eqSymm.eqTrans h)
-  have left := (fst_pair _ _).eqSymm.eqTrans ((congrFst e).eqTrans (fst_pair _ _))
-  have right := (snd_pair _ _).eqSymm.eqTrans ((congrSnd e).eqTrans (snd_pair _ _))
+  have left := (fst_pair _ _).eqSymm.eqTrans (Prf.fstE e)
+  have right := (snd_pair _ _).eqSymm.eqTrans (Prf.sndE e)
   exact .andI (validityBit_sound Y _ _ _ left) (validityBit_sound Z _ _ _ right)
 
 theorem product_verify_complete (Y Z : Interface) (c q p : PTm n)
@@ -114,7 +114,7 @@ theorem product_intro (Y Z : Interface) (cy cz q p : PTm n)
     Γ ⊢[PRAAx] valid (product Y Z) (pairT cy cz) q p := by
   have cap := pair_mono (le_of_lt (Prf.andE₁ hy)) (le_of_lt (Prf.andE₁ hz))
   have bounded : Γ ⊢[PRAAx] lt (pairT cy cz) (boundTerm Y Z q p) :=
-    (succ_monus_succ _ _).eqTrans cap
+    Order.succ_le_succ cap
   exact .andI (lt_congr (.eqRefl _) (product_bound_at _ _ _ _).eqSymm bounded)
     (product_verify_complete Y Z _ _ _
       (valid_congr Y (fst_pair _ _).eqSymm (.eqRefl _) (.eqRefl _) hy)
@@ -122,11 +122,11 @@ theorem product_intro (Y Z : Interface) (cy cz q p : PTm n)
 
 theorem product_observation_fst (Y Z : Interface) (c q p : PTm n) :
     Γ ⊢[PRAAx] fstT (ap3 (product Y Z).observe c q p) ≐ ap3 Y.observe (fstT c) (fstT q) p :=
-  (congrFst (product_observe_at _ _ _ _ _)).eqTrans (fst_pair _ _)
+  Prf.fstE (product_observe_at _ _ _ _ _)
 
 theorem product_observation_snd (Y Z : Interface) (c q p : PTm n) :
     Γ ⊢[PRAAx] sndT (ap3 (product Y Z).observe c q p) ≐ ap3 Z.observe (sndT c) (sndT q) p :=
-  (congrSnd (product_observe_at _ _ _ _ _)).eqTrans (snd_pair _ _)
+  Prf.sndE (product_observe_at _ _ _ _ _)
 
 theorem product_related_intro (Y Z : Interface) (c c' q p : PTm n)
     (hy : Γ ⊢[PRAAx] related Y (fstT c) (fstT c') (fstT q) p)
@@ -154,8 +154,8 @@ theorem product_related_sound (Y Z : Interface) (c c' q p : PTm n)
     (h : Γ ⊢[PRAAx] related (product Y Z) c c' q p) :
     Γ ⊢[PRAAx] related Y (fstT c) (fstT c') (fstT q) p ⋏ related Z (sndT c) (sndT c') (sndT q) p := by
   have e := eq_of_eqb ((product_relation_at _ _ _ _ _ _).eqSymm.eqTrans h)
-  have left := (fst_pair _ _).eqSymm.eqTrans ((congrFst e).eqTrans (fst_pair _ _))
-  have right := (snd_pair _ _).eqSymm.eqTrans ((congrSnd e).eqTrans (snd_pair _ _))
+  have left := (fst_pair _ _).eqSymm.eqTrans (Prf.fstE e)
+  have right := (snd_pair _ _).eqSymm.eqTrans (Prf.sndE e)
   refine .andI ?_ ?_
   · exact (congrApp Y.related (fun i => by
       fin_cases i
@@ -528,8 +528,8 @@ theorem product_query_sound (Y Z : Interface) (q p : PTm n)
     (h : Γ ⊢[PRAAx] ap2 (product Y Z).query q p ≐ one) :
     Γ ⊢[PRAAx] (ap2 Y.query (fstT q) p ≐ one) ⋏ (ap2 Z.query (sndT q) p ≐ one) := by
   have e := eq_of_eqb ((product_query_at Y Z q p).eqSymm.eqTrans h)
-  exact .andI ((fst_pair _ _).eqSymm.eqTrans ((congrFst e).eqTrans (fst_pair _ _)))
-    ((snd_pair _ _).eqSymm.eqTrans ((congrSnd e).eqTrans (snd_pair _ _)))
+  exact .andI ((fst_pair _ _).eqSymm.eqTrans (Prf.fstE e))
+    ((snd_pair _ _).eqSymm.eqTrans (Prf.sndE e))
 
 theorem product_query_complete (Y Z : Interface) (q p : PTm n)
     (hy : Γ ⊢[PRAAx] ap2 Y.query (fstT q) p ≐ one)

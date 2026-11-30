@@ -194,8 +194,8 @@ theorem weighted_at (G v R w : PTm n) : Γ ⊢[PRAAx]
     Analysis.RationalFiniteSum.term weightedBody w (productData G v R) ≐
       multiply (weight G v w) (entry R w) := by
   have tail := snd_pair (Γ := Γ) v (pairT G R)
-  have g := (congrFst tail).eqTrans (fst_pair G R)
-  have r := (congrSnd tail).eqTrans (snd_pair G R)
+  have g := Prf.fstE tail
+  have r := Prf.sndE tail
   simpa only [Analysis.RationalFiniteSum.term,weightedBody,inst2,Analysis.RationalArithmetic.subst_multiply,
     subst_weight,MasterCertificate.subst_entry,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one,productData] using
@@ -391,9 +391,9 @@ theorem rows_nonnegative (G Eta r : PTm n) : Γ ⊢[PRAAx] rowsNonnegative r (ro
   ipra_simpa_inst [subst_rowsNonnegative,subst_row] using all.allE r
 
 theorem zero_fst : Γ ⊢[PRAAx] fstT (zero : PTm n) ≐ zero :=
-  (congrFst (show Γ ⊢[PRAAx] zero ≐ pairT zero zero by unfold pairT; ipra_ring)).eqTrans (fst_pair zero zero)
+  Prf.fstE (show Γ ⊢[PRAAx] zero ≐ pairT zero zero by unfold pairT; ipra_ring)
 theorem zero_snd : Γ ⊢[PRAAx] sndT (zero : PTm n) ≐ zero :=
-  (congrSnd (show Γ ⊢[PRAAx] zero ≐ pairT zero zero by unfold pairT; ipra_ring)).eqTrans (snd_pair zero zero)
+  Prf.sndE (show Γ ⊢[PRAAx] zero ≐ pairT zero zero by unfold pairT; ipra_ring)
 theorem default_fraction : Γ ⊢[PRAAx] decodeFraction (zero : PTm n) ≐ zeroCode :=
   fraction_congr zero_fst (congrSucc zero_snd)
 theorem safeEntry_zero (i : PTm n) : Γ ⊢[PRAAx] safeEntry zero i ≐ zero :=

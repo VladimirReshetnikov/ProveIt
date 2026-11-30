@@ -69,7 +69,7 @@ theorem trunc_step (f : PTm 2) {M K N x : PTm n}
     Γ ⊢[PRAAx] ap2 (sumF f) (succ K) x ≐ ap2 (sumF f) M x := by
   refine .orE (lt_or_eq_of_le h₁) ?_ ?_
   · have hMK : (lt M (succ K) :: Γ) ⊢[PRAAx] le M K :=
-      (succ_monus_succ M K).eqSymm.eqTrans Prf.hyp0
+      Order.le_of_lt_succ Prf.hyp0
     have a := Prf.impE (Prf.impE ih.wk hMK) (le_trans (le_succ_self K) h₂.wk)
     have z := Prf.impE (Prf.impE hz.wk h₂.wk) hMK
     exact (sum_succ' f K x).eqTrans ((congrAdd a z).eqTrans (add_zero _))

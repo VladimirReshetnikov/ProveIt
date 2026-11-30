@@ -253,9 +253,9 @@ theorem adjacent_sum (g : PTm 2) (m j x : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j)
         ((sum_split₃ g j two t x).eqSymm.eqTrans (congrAp2 (sumF g) span.eqSymm (.eqRefl _)))))
 
 theorem pair_first {a b c d : PTm n} (h : Γ ⊢[PRAAx] pairT a b ≐ pairT c d) : Γ ⊢[PRAAx] a ≐ c :=
-  (fst_pair _ _).eqSymm.eqTrans ((congrFst h).eqTrans (fst_pair _ _))
+  (fst_pair _ _).eqSymm.eqTrans (Prf.fstE h)
 theorem pair_second {a b c d : PTm n} (h : Γ ⊢[PRAAx] pairT a b ≐ pairT c d) : Γ ⊢[PRAAx] b ≐ d :=
-  (snd_pair _ _).eqSymm.eqTrans ((congrSnd h).eqTrans (snd_pair _ _))
+  (snd_pair _ _).eqSymm.eqTrans (Prf.sndE h)
 theorem before_one (j i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ j)) (hne : Γ ⊢[PRAAx] neg (i ≐ j)) :
     Γ ⊢[PRAAx] lt i j := Order.lt_of_le_of_ne (Order.le_of_lt_succ hi) hne
 theorem after_one (j i : PTm n) (hi : Γ ⊢[PRAAx] lt j i) (hne : Γ ⊢[PRAAx] neg (i ≐ succ j)) :
@@ -525,8 +525,8 @@ theorem delta_table_at (a b v i l : PTm n) : Γ ⊢[PRAAx]
     Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
   have tail := snd_pair (Γ := Γ) a (pairT b v)
   exact congrMul (congrMul (eqb_congr (.eqRefl _) (fst_pair _ _))
-    (eqb_congr (.eqRefl _) ((congrFst tail).eqTrans (fst_pair _ _))))
-      ((congrSnd tail).eqTrans (snd_pair _ _))
+    (eqb_congr (.eqRefl _) (Prf.fstE tail)))
+      (Prf.sndE tail)
 
 theorem delta_body_at (b v l : PTm n) : Γ ⊢[PRAAx] inst2 (dB (var 1 : PTm 2)) l (pairT b v) ≐ eqb b l*v := by
   rw [inst2_dB]
@@ -644,8 +644,8 @@ theorem packed_at (t : PTm 3) (m w j : PTm n) : Γ ⊢[PRAAx]
     (σ' := ![m,w,j]) (fun k => by
       fin_cases k
       · exact fst_pair _ _
-      · exact (congrFst tail).eqTrans (fst_pair _ _)
-      · exact (congrSnd tail).eqTrans (snd_pair _ _))
+      · exact Prf.fstE tail
+      · exact Prf.sndE tail)
 
 def newDataBody : PTm 1 := packedBody (RuntimePermutationWords.data (var 0) (swapWord (var 0) (var 1) (var 2)))
 def reorderedDataBody : PTm 1 := packedBody (pairT (var 2) (RuntimePermutationWords.data (var 0) (var 1)))
@@ -851,24 +851,24 @@ theorem word_program_at (m w j : PTm n) : Γ ⊢[PRAAx] wordRun m w j ≐ wordOu
 theorem rank_program_at (m j t : PTm n) : Γ ⊢[PRAAx] rankRun m j t ≐ rankOutput m j t := by
   simpa [rankRun,rankOutputF,ap3] using toPR_eq (Γ := Γ) (rankOutput (var 0) (var 1) (var 2)) ![m,j,t]
 theorem returned_word (m w j : PTm n) : Γ ⊢[PRAAx] fstT (wordRun m w j) ≐ swapWord m w j :=
-  (congrFst (word_program_at _ _ _)).eqTrans (fst_pair _ _)
+  Prf.fstE (word_program_at _ _ _)
 theorem returned_tuple (m w j : PTm n) : Γ ⊢[PRAAx]
     fstT (sndT (wordRun m w j)) ≐ swapTuple (RuntimePermutationWords.word m w) m j :=
-  (congrFst ((congrSnd (word_program_at _ _ _)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  Prf.fstE (Prf.sndE (word_program_at _ _ _))
 theorem returned_parity (m w j : PTm n) : Γ ⊢[PRAAx]
     fstT (sndT (sndT (wordRun m w j))) ≐ RuntimePermutationWords.parity m (swapWord m w j) :=
-  (congrFst ((congrSnd ((congrSnd (word_program_at _ _ _)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (congrFst (Prf.sndE ((congrSnd (word_program_at _ _ _)).eqTrans (snd_pair _ _)))).eqTrans (fst_pair _ _)
 theorem returned_inversions (m w j : PTm n) : Γ ⊢[PRAAx]
     sndT (sndT (sndT (wordRun m w j))) ≐ RuntimePermutationWords.inversions m (swapWord m w j) :=
-  (congrSnd ((congrSnd ((congrSnd (word_program_at _ _ _)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
+  (congrSnd (Prf.sndE ((congrSnd (word_program_at _ _ _)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _)
 theorem returned_rank (m j t : PTm n) : Γ ⊢[PRAAx] fstT (rankRun m j t) ≐ rankSwap m j t :=
-  (congrFst (rank_program_at _ _ _)).eqTrans (fst_pair _ _)
+  Prf.fstE (rank_program_at _ _ _)
 theorem returned_rank_word (m j t : PTm n) : Γ ⊢[PRAAx]
     fstT (sndT (rankRun m j t)) ≐ entry (RuntimePermutationWords.words m) (rankSwap m j t) :=
-  (congrFst ((congrSnd (rank_program_at _ _ _)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  Prf.fstE (Prf.sndE (rank_program_at _ _ _))
 theorem returned_rank_parity (m j t : PTm n) : Γ ⊢[PRAAx]
     sndT (sndT (rankRun m j t)) ≐ RuntimePermutationWords.parity m (entry (RuntimePermutationWords.words m) (rankSwap m j t)) :=
-  (congrSnd ((congrSnd (rank_program_at _ _ _)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
+  Prf.sndE ((congrSnd (rank_program_at _ _ _)).eqTrans (snd_pair _ _))
 theorem returned_word_bound (m w j : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j) m) : Γ ⊢[PRAAx]
     lt (fstT (wordRun m w j)) (RuntimePermutationWords.horizon m) :=
   lt_congr (returned_word _ _ _).eqSymm (.eqRefl _) (swapped_bound _ _ _ hj)

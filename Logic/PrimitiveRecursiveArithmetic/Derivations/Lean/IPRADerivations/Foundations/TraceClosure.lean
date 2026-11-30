@@ -98,8 +98,7 @@ theorem branch_preserved
   · have e : ((app1 b s ≐ one) :: Γ) ⊢[PRAAx] app1 (branchStep b f g) s ≐ app1 f s := by
       rw [app1_branchStep]
       exact (congrAdd ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _))
-        ((congrMul ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_self one)) (.eqRefl _)).eqTrans
-          (zero_mul _))).eqTrans (add_zero _)
+        (mul_eq_zero_of_left ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_self one)))).eqTrans (add_zero _)
     exact rel_congr R e.eqSymm (.eqRefl _) (hf h.wk)
 
 end Branch

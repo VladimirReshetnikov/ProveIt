@@ -124,7 +124,7 @@ private theorem lookup_open (values : PTm 2) : ([] : List (Fm PTm 3)) ⊢[PRAAx]
     · let C := (var 1 ≐ var 0) :: Δ
       have hEq : C ⊢[PRAAx] var 1 ≐ var 0 := Prf.hyp0
       have depth : C ⊢[PRAAx] monus (succ (var 0)) (succ (var 1)) ≐ zero :=
-        (succ_monus_succ _ _).eqTrans ((congrMonus (.eqRefl _) hEq).eqTrans (monus_self _))
+        Order.succ_le_succ ((congrMonus (.eqRefl _) hEq).eqTrans (monus_self _))
       have head := congrFst ((congrAp2 _ depth (stack_succ values (var 0) (var 2))).eqTrans
         (drop_zero _))
       exact head.eqTrans ((fst_pair _ _).eqTrans (congrInst2 values hEq.eqSymm (.eqRefl _)))

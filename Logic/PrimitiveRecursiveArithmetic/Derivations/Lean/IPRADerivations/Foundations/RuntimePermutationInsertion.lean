@@ -119,8 +119,8 @@ theorem body_at (m p d k : PTm n) : Γ ⊢[PRAAx] inst2 body k (data m p d) ≐ 
       (fun j => by
         fin_cases j
         · exact fst_pair m (pairT p d)
-        · exact (congrFst (snd_pair m (pairT p d))).eqTrans (fst_pair p d)
-        · exact (congrSnd (snd_pair m (pairT p d))).eqTrans (snd_pair p d)
+        · exact Prf.fstE (snd_pair m (pairT p d))
+        · exact Prf.sndE (snd_pair m (pairT p d))
         · exact .eqRefl _)
 
 theorem inserted_length (m p d : PTm n) : Γ ⊢[PRAAx] length (inserted m p d) ≐ succ m := sequence_length _ _ _

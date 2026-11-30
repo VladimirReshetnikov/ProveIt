@@ -62,8 +62,8 @@ theorem f_at (j u v n : PTm k) :
     fin_cases l
     · exact .eqRefl _
     · exact fst_pair _ _
-    · exact (congrFst s).eqTrans (fst_pair _ _)
-    · exact (congrSnd s).eqTrans (snd_pair _ _)
+    · exact Prf.fstE s
+    · exact Prf.sndE s
 
 /-- `j_n`: the least `j < u · 2^n + 2` with `u · (2^n)² ≤ j² · v`. -/
 def jn (u v n : PTm k) : PTm k := mu f (succ (succ (u * pw two n))) (pairT u (pairT v n))

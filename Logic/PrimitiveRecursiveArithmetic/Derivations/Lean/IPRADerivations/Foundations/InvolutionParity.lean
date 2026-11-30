@@ -88,7 +88,7 @@ theorem upper_half {i x : PTm n} (hb : Γ ⊢[PRAAx] inst2 b (inst2 ι i x) x �
     Γ ⊢[PRAAx] inst2 (hiB b ι) i x ≐ inst2 (FS (loB b ι) ι) i x := by
   rw [inst2_FS, inst2_loB, inst2_hiB]
   exact (congrMul hb
-    (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (congrMonus hii (.eqRefl _))))).eqSymm
+    (Common.congrSg (congrMonus hii (.eqRefl _)))).eqSymm
 
 end Halves
 

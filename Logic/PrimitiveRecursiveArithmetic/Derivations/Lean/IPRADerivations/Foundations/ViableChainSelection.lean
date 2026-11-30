@@ -127,20 +127,20 @@ theorem output_bound (I : Instance) (p : PTm n) : Γ ⊢[PRAAx] lt (output I p) 
   refine .orE (flag_bit I p) ?_ ?_
   · have native := CodedViableChain.pair_mono (Γ := (flag I p ≐ zero) :: Γ)
       (zero_le one) (zero_le (codeBound I p))
-    exact (succ_monus_succ _ _).eqTrans (le_congr (output_failure I p Prf.hyp0).eqSymm (.eqRefl _) native)
+    exact Order.succ_le_succ (le_congr (output_failure I p Prf.hyp0).eqSymm (.eqRefl _) native)
   · have native := CodedViableChain.pair_mono (Γ := (flag I p ≐ one) :: Γ)
       (le_refl one) (le_of_lt (rawChain_bound I p Prf.hyp0))
-    exact (succ_monus_succ _ _).eqTrans (le_congr (output_success I p Prf.hyp0).eqSymm (.eqRefl _) native)
+    exact Order.succ_le_succ (le_congr (output_success I p Prf.hyp0).eqSymm (.eqRefl _) native)
 
 theorem output_at (I : Instance) (p : PTm n) : Γ ⊢[PRAAx]
     ap1 (outputF I) p ≐ output I p := by
   simpa [outputF,ap1] using toPR_eq (Γ := Γ) (output I (var 0)) ![p]
 theorem returned_flag (I : Instance) (p : PTm n) : Γ ⊢[PRAAx]
     fstT (ap1 (outputF I) p) ≐ flag I p :=
-  (congrFst (output_at I p)).eqTrans (fst_pair _ _)
+  Prf.fstE (output_at I p)
 theorem returned_payload (I : Instance) (p : PTm n) : Γ ⊢[PRAAx]
     sndT (ap1 (outputF I) p) ≐ payload I p :=
-  (congrSnd (output_at I p)).eqTrans (snd_pair _ _)
+  Prf.sndE (output_at I p)
 theorem returned_admissible (I : Instance) (p : PTm n) (h : Γ ⊢[PRAAx] flag I p ≐ one) :
     Γ ⊢[PRAAx] admissibleCode I (sndT (ap1 (outputF I) p)) p := by
   have e := (returned_payload I p).eqTrans (payload_success I p h)

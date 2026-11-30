@@ -83,9 +83,9 @@ ipra_subst witnessCode
 
 theorem numerator_at (u v h : PTm n) : Γ ⊢[PRAAx] inputNumerator (data u v h) ≐ u := fst_pair _ _
 theorem denominator_at (u v h : PTm n) : Γ ⊢[PRAAx] inputDenominator (data u v h) ≐ v :=
-  (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
+  Prf.fstE (snd_pair _ _)
 theorem horizon_at (u v h : PTm n) : Γ ⊢[PRAAx] horizon (data u v h) ≐ h :=
-  (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+  Prf.sndE (snd_pair _ _)
 theorem instance_bound (i p : PTm n) : compatibility.bd i p = bound i p := by simp [Instance.bd,compatibility]
 theorem instance_local (i a p : PTm n) : compatibility.g i a p = localTest i a p := by simp [Instance.g,compatibility]
 theorem instance_edge (i a b p : PTm n) : compatibility.t i a b p = edgeTest i a b p := by simp [Instance.t,compatibility]
@@ -103,7 +103,7 @@ theorem zero_of_zeroBit {z : PTm n} (h : Γ ⊢[PRAAx] neg (zeroBit z ≐ zero))
 theorem edge_of_compatible (j l : PTm n) (h : Γ ⊢[PRAAx] SquareRootRelationalCandidates.compatible j l) : Γ ⊢[PRAAx]
     edgeDefect j l ≐ zero := (congrAdd (Prf.andE₁ h) (Prf.andE₂ h)).eqTrans (add_zero zero)
 theorem compatible_of_edge (j l : PTm n) (h : Γ ⊢[PRAAx] edgeDefect j l ≐ zero) : Γ ⊢[PRAAx]
-    SquareRootRelationalCandidates.compatible j l := .andI (add_eq_zero_left h) (add_eq_zero_left ((add_comm _ _).eqTrans h))
+    SquareRootRelationalCandidates.compatible j l := .andI (add_eq_zero_left h) (add_eq_zero_right h)
 
 theorem witness_bound (i p : PTm n) (hv : Γ ⊢[PRAAx] le one (inputDenominator p)) : Γ ⊢[PRAAx]
     lt (witnessAt i p) (compatibility.bd i p) := by
@@ -134,7 +134,7 @@ theorem witness_edge (i p : PTm n) (hv : Γ ⊢[PRAAx] le one (inputDenominator 
 theorem witness_lookup (p i : PTm n) (hi : Γ ⊢[PRAAx] le i (horizon p)) : Γ ⊢[PRAAx]
     entry (witnessCode p) i ≐ witnessAt i p := by
   simpa only [witnessCode,witnessBody,inst2,subst_witnessAt,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using
-    MasterCertificate.sequence_decode witnessBody (x := p) ((succ_monus_succ _ _).eqTrans hi)
+    MasterCertificate.sequence_decode witnessBody (x := p) (Order.succ_le_succ hi)
 
 theorem witness_admissible (p : PTm n) (hv : Γ ⊢[PRAAx] le one (inputDenominator p)) : Γ ⊢[PRAAx]
     CodedViableChain.admissibleCode compatibility (witnessCode p) p := by

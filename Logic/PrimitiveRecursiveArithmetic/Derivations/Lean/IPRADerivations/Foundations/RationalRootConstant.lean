@@ -63,7 +63,7 @@ theorem rev_pt {i p q d x : PTm k} (hi : Γ ⊢[PRAAx] lt i (succ d)) :
     Γ ⊢[PRAAx]
       inst2 (rflBody (tB a)) i (pairT (succ d) (pairT p (pairT q (pairT d x)))) ≐
         inst2 (tB (revC a)) i (pairT q (pairT p (pairT d (pairT d x)))) := by
-  have hle : Γ ⊢[PRAAx] le i d := (succ_monus_succ i d).eqSymm.eqTrans hi
+  have hle : Γ ⊢[PRAAx] le i d := Order.le_of_lt_succ hi
   rw [inst2_rflBody]
   have l₀ : Γ ⊢[PRAAx]
       inst2 (tB a) (monus (fstT (pairT (succ d) (pairT p (pairT q (pairT d x))))) (succ i))

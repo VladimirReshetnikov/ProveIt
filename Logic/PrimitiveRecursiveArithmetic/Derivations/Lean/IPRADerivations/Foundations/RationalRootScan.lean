@@ -94,7 +94,7 @@ theorem zero_root_den {q' u v : PTm k} (hB : Γ ⊢[PRAAx] Bez q' zero u v) :
       refine dvd_of_eq (w := u) ?_
       ipra_lc -e
     have h2 := Foundations.RationalRootConstant.dvd_le h1 (pos_of_eq_succ (.eqRefl _))
-    exact (monus_zero q').eqSymm.eqTrans ((succ_monus_succ q' zero).eqSymm.eqTrans h2)
+    exact (monus_zero q').eqSymm.eqTrans (Order.le_of_lt_succ h2)
   · have e := natEq (Prf.hyp0 (Γ := Γ) (φ := u * succ q' + one ≐ v * zero))
     refine succ_ne_zero' _ (a := u * succ q') ?_
     ipra_lc e

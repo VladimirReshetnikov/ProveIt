@@ -73,9 +73,9 @@ theorem block {A M x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) :
   have kq : Θ ⊢[PRAAx] fstT (pairT (Syn.shift A * Syn.shift M) (pairT (Syn.shift M) (Syn.shift x))) + var 0 ≐
       Syn.shift A * Syn.shift M + var 0 := congrAdd (fst_pair _ _) (.eqRefl _)
   have mM : Θ ⊢[PRAAx] fstT (sndT (pairT (Syn.shift A * Syn.shift M) (pairT (Syn.shift M) (Syn.shift x)))) ≐ Syn.shift M :=
-    (congrFst s1).eqTrans (fst_pair _ _)
+    Prf.fstE s1
   have xx : Θ ⊢[PRAAx] sndT (sndT (pairT (Syn.shift A * Syn.shift M) (pairT (Syn.shift M) (Syn.shift x)))) ≐ Syn.shift x :=
-    (congrSnd s1).eqTrans (snd_pair _ _)
+    Prf.sndE s1
   refine (congrInst3 g ((congrAp2 quoF kq mM).eqTrans (Prf.andE₁ d)) ((congrAp2 remF kq mM).eqTrans (Prf.andE₂ d)) xx).eqTrans ?_
   exact (congrInst3 g (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqSymm
 

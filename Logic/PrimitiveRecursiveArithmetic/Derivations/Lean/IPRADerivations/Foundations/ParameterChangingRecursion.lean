@@ -101,10 +101,10 @@ private theorem parameters_stage (N K x : PTm n) : Γ ⊢[PRAAx] fstT (parameter
   fst_pair _ _
 
 private theorem parameters_demand (N K x : PTm n) : Γ ⊢[PRAAx] fstT (sndT (parameters N K x)) ≐ K :=
-  (congrFst (snd_pair N (pairT K x))).eqTrans (fst_pair K x)
+  Prf.fstE (snd_pair N (pairT K x))
 
 private theorem parameters_data (N K x : PTm n) : Γ ⊢[PRAAx] sndT (sndT (parameters N K x)) ≐ x :=
-  (congrSnd (snd_pair N (pairT K x))).eqTrans (snd_pair K x)
+  Prf.sndE (snd_pair N (pairT K x))
 
 theorem forward_zero (b : PR 2) (D : PR 3) (F : PR 4) (N K x : PTm n) :
     Γ ⊢[PRAAx] forward b D F N K zero x ≐ ap2 b (horizon D N K zero x) x := by

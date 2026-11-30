@@ -135,7 +135,7 @@ theorem defect_of_local (u v k j : PTm n) (h : Γ ⊢[PRAAx] localCondition u v 
     defect u v k j ≐ zero :=
   (congrAdd (Prf.andE₁ h) (Prf.andE₂ h)).eqTrans (add_zero zero)
 theorem local_of_defect (u v k j : PTm n) (h : Γ ⊢[PRAAx] defect u v k j ≐ zero) : Γ ⊢[PRAAx]
-    localCondition u v k j := .andI (add_eq_zero_left h) (add_eq_zero_left ((add_comm _ _).eqTrans h))
+    localCondition u v k j := .andI (add_eq_zero_left h) (add_eq_zero_right h)
 
 theorem candidate_compatible (u v k : PTm n) (hv : Γ ⊢[PRAAx] le one v) : Γ ⊢[PRAAx]
     compatible (candidate u v k) (candidate u v (succ k)) := by
@@ -225,9 +225,9 @@ theorem defect_body_at (u v k j : PTm n) : Γ ⊢[PRAAx]
     inst2 defectBody j (data u v k) ≐ defect u v k j := by
   have eu : Γ ⊢[PRAAx] fstT (data u v k) ≐ u := fst_pair u (pairT v k)
   have ev : Γ ⊢[PRAAx] fstT (sndT (data u v k)) ≐ v :=
-    (congrFst (snd_pair u (pairT v k))).eqTrans (fst_pair v k)
+    Prf.fstE (snd_pair u (pairT v k))
   have ek : Γ ⊢[PRAAx] sndT (sndT (data u v k)) ≐ k :=
-    (congrSnd (snd_pair u (pairT v k))).eqTrans (snd_pair v k)
+    Prf.sndE (snd_pair u (pairT v k))
   simpa only [defectBody,inst2,subst_defect,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,Matrix.head_cons,Matrix.tail_cons] using
     (Prf.eqCongr (defect (var 0) (var 1) (var 2) (var 3) : PTm 4)
@@ -242,7 +242,7 @@ theorem list_size_bound (u v k : PTm n) : Γ ⊢[PRAAx] lt (candidateList u v k)
   FilteredEnumerationCode.size_bound _ _ _
 theorem entry_in_grid (u v k r : PTm n) (hr : Γ ⊢[PRAAx] lt r (count u v k)) : Γ ⊢[PRAAx]
     le (entry (candidateList u v k) r) (cutoff u v k) :=
-  (succ_monus_succ _ _).eqSymm.eqTrans (FilteredEnumerationCode.entry_bound retainedBody _ _ r hr)
+  Order.le_of_lt_succ (FilteredEnumerationCode.entry_bound retainedBody _ _ r hr)
 theorem entry_residual (u v k r : PTm n) (hr : Γ ⊢[PRAAx] lt r (count u v k)) : Γ ⊢[PRAAx]
     localCondition u v k (entry (candidateList u v k) r) := by
   have valid := BoundedEnumeration.valid_of_kept (FilteredEnumerationCode.entry_valid retainedBody _ _ r hr)
@@ -262,7 +262,7 @@ theorem grid_candidate_listed (u v k j : PTm n) (hGrid : Γ ⊢[PRAAx] le j (cut
     (hLocal : Γ ⊢[PRAAx] localCondition u v k j) : Γ ⊢[PRAAx]
     lt (position u v k j) (count u v k) ⋏ entry (candidateList u v k) (position u v k j) ≐ j := by
   apply FilteredEnumerationCode.listed retainedBody _ _ j
-    ((succ_monus_succ _ _).eqTrans hGrid)
+    (Order.succ_le_succ hGrid)
   exact BoundedEnumeration.kept_of_valid ((defect_body_at _ _ _ _).eqTrans (defect_of_local _ _ _ _ hLocal))
 theorem actual_candidate_listed (u v k : PTm n) (hv : Γ ⊢[PRAAx] le one v) : Γ ⊢[PRAAx]
     lt (position u v k (candidate u v k)) (count u v k) ⋏

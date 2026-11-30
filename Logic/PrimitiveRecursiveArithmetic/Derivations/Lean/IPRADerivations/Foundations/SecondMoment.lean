@@ -100,7 +100,7 @@ theorem rowA_at (k c B x : PTm n) :
   rw [inst2_rowB, inst3_aB, inst2_rowB]
   have hc : Γ ⊢[PRAAx] fstT (pairT c (pairT B x)) ≐ c := fst_pair _ _
   have hy : Γ ⊢[PRAAx] sndT (pairT c (pairT B x)) ≐ pairT B x := snd_pair _ _
-  have hx : Γ ⊢[PRAAx] sndT (sndT (pairT c (pairT B x))) ≐ x := (congrSnd hy).eqTrans (snd_pair _ _)
+  have hx : Γ ⊢[PRAAx] sndT (sndT (pairT c (pairT B x))) ≐ x := Prf.sndE hy
   refine (mul_comm _ _).eqTrans ?_
   exact congrMul (congrInst2 (oB b) hc hy)
     (congrInst3 b (hc.eqTrans (fst_pair c x).eqSymm) (.eqRefl _) (hx.eqTrans (snd_pair c x).eqSymm))
@@ -123,7 +123,7 @@ theorem colA_at (c k B x : PTm n) :
   rw [inst2_colB, inst3_aB]
   have hk : Γ ⊢[PRAAx] fstT (pairT k (pairT B x)) ≐ k := fst_pair _ _
   have hy : Γ ⊢[PRAAx] sndT (pairT k (pairT B x)) ≐ pairT B x := snd_pair _ _
-  have hx : Γ ⊢[PRAAx] sndT (sndT (pairT k (pairT B x))) ≐ x := (congrSnd hy).eqTrans (snd_pair _ _)
+  have hx : Γ ⊢[PRAAx] sndT (sndT (pairT k (pairT B x))) ≐ x := Prf.sndE hy
   refine (congrMul (congrInst3 b (.eqRefl _) hk hx) ((congrInst2 (oB b) (.eqRefl _) hy).eqTrans (oB_at _ _ _ _))).eqTrans ?_
   refine ((oB_at (Γ := Γ) (dB b) c B (pairT k x)).eqTrans ?_).eqSymm
   refine sum_scale (rowB (dB b)) (rowB b) B (inst3 b c k x) (pairT c x) (pairT c (pairT k x)) (.allI (.impI ?_))
@@ -135,9 +135,9 @@ theorem colA_at (c k B x : PTm n) :
   have hc : Θ ⊢[PRAAx] fstT (pairT (Syn.shift c) (pairT (Syn.shift k) (Syn.shift x))) ≐ Syn.shift c := fst_pair _ _
   have hz : Θ ⊢[PRAAx] sndT (pairT (Syn.shift c) (pairT (Syn.shift k) (Syn.shift x))) ≐
       pairT (Syn.shift k) (Syn.shift x) := snd_pair _ _
-  exact congrMul (congrInst3 b hc ((congrFst hz).eqTrans (fst_pair _ _)) ((congrSnd hz).eqTrans (snd_pair _ _)))
+  exact congrMul (congrInst3 b hc (Prf.fstE hz) (Prf.sndE hz))
     (congrInst3 b (hc.eqTrans (fst_pair _ _).eqSymm) (.eqRefl _)
-      (((congrSnd hz).eqTrans (snd_pair _ _)).eqTrans (snd_pair _ _).eqSymm))
+      ((Prf.sndE hz).eqTrans (snd_pair _ _).eqSymm))
 
 /-- One column of the pair expansion. -/
 theorem colDQ_at (c l k x : PTm n) :
@@ -145,11 +145,11 @@ theorem colDQ_at (c l k x : PTm n) :
   rw [inst2_colB, inst3_dB, inst2_qB]
   have hl : Γ ⊢[PRAAx] fstT (pairT l (pairT k x)) ≐ l := fst_pair _ _
   have hz : Γ ⊢[PRAAx] sndT (pairT l (pairT k x)) ≐ pairT k x := snd_pair _ _
-  have hk : Γ ⊢[PRAAx] fstT (sndT (pairT l (pairT k x))) ≐ k := (congrFst hz).eqTrans (fst_pair _ _)
-  have hx : Γ ⊢[PRAAx] sndT (sndT (pairT l (pairT k x))) ≐ x := (congrSnd hz).eqTrans (snd_pair _ _)
+  have hk : Γ ⊢[PRAAx] fstT (sndT (pairT l (pairT k x))) ≐ k := Prf.fstE hz
+  have hx : Γ ⊢[PRAAx] sndT (sndT (pairT l (pairT k x))) ≐ x := Prf.sndE hz
   have q1 : Γ ⊢[PRAAx] fstT (pairT (pairT k l) x) ≐ pairT k l := fst_pair _ _
-  have qk : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT k l) x)) ≐ k := (congrFst q1).eqTrans (fst_pair _ _)
-  have ql : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT k l) x)) ≐ l := (congrSnd q1).eqTrans (snd_pair _ _)
+  have qk : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT k l) x)) ≐ k := Prf.fstE q1
+  have ql : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT k l) x)) ≐ l := Prf.sndE q1
   have qx : Γ ⊢[PRAAx] sndT (pairT (pairT k l) x) ≐ x := snd_pair _ _
   exact congrMul (congrInst3 b (.eqRefl _) (hk.eqTrans qk.eqSymm) (hx.eqTrans qx.eqSymm))
     (congrInst3 b (.eqRefl _) (hl.eqTrans ql.eqSymm) (hx.eqTrans qx.eqSymm))
@@ -177,8 +177,8 @@ theorem col_a (k T B x : PTm n) :
   have hy' : Θ ⊢[PRAAx] sndT (pairT (Syn.shift k) (pairT (Syn.shift T) (Syn.shift x))) ≐
       pairT (Syn.shift T) (Syn.shift x) := snd_pair _ _
   refine (congrAp2 (sumF (colB (dB b))) hT (congrPairT (.eqRefl _) hkx)).eqTrans ?_
-  refine .eqTrans ?_ (congrAp2 (sumF (qB b)) ((congrFst hy').eqTrans (fst_pair _ _))
-    (congrPairT (congrPairT hk' (.eqRefl _)) ((congrSnd hy').eqTrans (snd_pair _ _)))).eqSymm
+  refine .eqTrans ?_ (congrAp2 (sumF (qB b)) (Prf.fstE hy')
+    (congrPairT (congrPairT hk' (.eqRefl _)) (Prf.sndE hy'))).eqSymm
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
   simp only [shift_pairT]
   exact colDQ_at b _ _ _ _

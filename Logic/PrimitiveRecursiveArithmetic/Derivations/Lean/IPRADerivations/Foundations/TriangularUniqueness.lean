@@ -166,7 +166,7 @@ theorem lin_pt {j n x : PTm k} (h : Γ ⊢[PRAAx] agree y y' (succ n) x) :
     Γ ⊢[PRAAx] inst2 (bgB (cv A y)) j (pairT n (pairT n x)) ≐
       inst2 (bgB (cv A y')) j (pairT n (pairT n x)) := by
   have hl : Γ ⊢[PRAAx] lt (monus n j) (succ n) :=
-    (succ_monus_succ (monus n j) n).eqTrans (monus_le' n j)
+    Order.succ_le_succ (monus_le' n j)
   have e := agree_elim y y' h hl
   refine (term_at A y j n n x).eqTrans (.eqTrans ?_ (term_at A y' j n n x).eqSymm)
   exact congrMul (.eqRefl _) (congrMul (.eqRefl _) e)

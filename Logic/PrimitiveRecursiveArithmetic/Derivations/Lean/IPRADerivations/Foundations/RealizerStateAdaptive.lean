@@ -90,8 +90,8 @@ theorem candidate_body_at (D : Code) (i t q p : PTm n) : Γ ⊢[PRAAx]
   fin_cases j
   · exact fst_pair _ _
   · exact .eqRefl t
-  · exact (congrFst e).eqTrans (fst_pair _ _)
-  · exact (congrSnd e).eqTrans (snd_pair _ _)
+  · exact Prf.fstE e
+  · exact Prf.sndE e
 theorem candidate_length (D : Code) (i q p : PTm n) : Γ ⊢[PRAAx]
     length (candidateBlock D i q p) ≐ ap3 D.cap i q p := MasterCertificate.sequence_length _ _ _
 theorem candidate_lookup (D : Code) (i t q p : PTm n)
@@ -110,8 +110,8 @@ theorem adapter_at (D : Code) (i s C q p : PTm n) : Γ ⊢[PRAAx]
       adaptiveStep D i s C q p := by
     have hc := fst_pair (Γ := Γ) C (pairT q p)
     have e := snd_pair (Γ := Γ) C (pairT q p)
-    have hq := (congrFst e).eqTrans (fst_pair q p)
-    have hp := (congrSnd e).eqTrans (snd_pair q p)
+    have hq := Prf.fstE e
+    have hp := Prf.sndE e
     have hs : Γ ⊢[PRAAx] selectedSlot D i s (fstT (sndT (pairT C (pairT q p))))
         (sndT (sndT (pairT C (pairT q p)))) ≐ selectedSlot D i s q p := by
       apply congrApp D.slot
@@ -380,7 +380,7 @@ theorem parity_input_bound (r p : PTm n) : Γ ⊢[PRAAx] ap2 parityInput.bound r
 theorem parity_input_observation (c r p : PTm n) : Γ ⊢[PRAAx] ap3 parityInput.observe c r p ≐ c := by
   simpa [parityInput,ap3] using toPR_eq (Γ := Γ) (var 0 : PTm 3) ![c,r,p]
 theorem parity_certificate_bound (c r p : PTm n) (h : Γ ⊢[PRAAx] valid parityInput c r p) : Γ ⊢[PRAAx] le c p :=
-  (succ_monus_succ c p).eqSymm.eqTrans (lt_congr (.eqRefl _) (parity_input_bound r p) (.andE₁ h))
+  Order.le_of_lt_succ (lt_congr (.eqRefl _) (parity_input_bound r p) (.andE₁ h))
 theorem parity_input_equal (c c' r p : PTm n) (h : Γ ⊢[PRAAx] related parityInput c c' r p) : Γ ⊢[PRAAx] c ≐ c' := by
   have e : Γ ⊢[PRAAx] ap4 parityInput.related (ap3 parityInput.observe c r p)
       (ap3 parityInput.observe c' r p) r p ≐ eqb (ap3 parityInput.observe c r p) (ap3 parityInput.observe c' r p) := by
@@ -407,7 +407,7 @@ theorem parity_output_valid (s N p : PTm n) (h : Γ ⊢[PRAAx] parityState N s p
     Γ ⊢[PRAAx] valid parityOutput s N p := by
   have cap := pair_mono (.andE₁ (.andE₂ h)) (.andE₂ (.andE₂ h))
   have bound : Γ ⊢[PRAAx] lt s (succ (pairT (N*p) one)) :=
-    lt_congr (Prf.andE₁ h).eqSymm (.eqRefl _) ((succ_monus_succ _ _).eqTrans cap)
+    lt_congr (Prf.andE₁ h).eqSymm (.eqRefl _) (Order.succ_le_succ cap)
   have eb : Γ ⊢[PRAAx] ap2 parityOutput.bound N p ≐ succ (pairT (N*p) one) := by
     simpa [parityOutput,ap2] using toPR_eq (Γ := Γ) (succ (pairT (var 0*var 1) one) : PTm 2) ![N,p]
   refine .andI (lt_congr (.eqRefl _) eb.eqSymm bound) ?_
@@ -435,7 +435,7 @@ theorem parity_slot_bound (i s q p : PTm n) (hI : Γ ⊢[PRAAx] invAt parityCode
     lt (selectedSlot parityCode i s q p) (ap3 parityCode.cap i q p) := by
   have h : Γ ⊢[PRAAx] parityState i s p := by simpa only [parity_inv_at] using hI
   exact lt_congr (parity_slot_at i s q p).eqSymm (parity_cap_at i q p).eqSymm
-    ((succ_monus_succ _ _).eqTrans (Prf.andE₂ (Prf.andE₂ h)))
+    (Order.succ_le_succ (Prf.andE₂ (Prf.andE₂ h)))
 theorem parity_step (i s c q p : PTm n) (hI : Γ ⊢[PRAAx] invAt parityCode i s q p)
     (hc : Γ ⊢[PRAAx] valid parityInput c (queryAtState parityCode i s q p) p) :
     Γ ⊢[PRAAx] invAt parityCode (succ i) (localStep parityCode i s c q p) q p := by
@@ -470,10 +470,10 @@ theorem parity_rel_step (i s s' c c' q p : PTm n) (hR : Γ ⊢[PRAAx] relAt pari
   have e := parity_input_equal c c' _ p hc
   have r : Γ ⊢[PRAAx] parityRelation s s' := by simpa only [parity_rel_at] using hR
   rw [parity_rel_at]
-  have leftF := (congrFst (parity_step_at (Γ := Γ) i s c q p)).eqTrans (fst_pair _ _)
-  have rightF := (congrFst (parity_step_at (Γ := Γ) i s' c' q p)).eqTrans (fst_pair _ _)
-  have leftS := (congrSnd (parity_step_at (Γ := Γ) i s c q p)).eqTrans (snd_pair _ _)
-  have rightS := (congrSnd (parity_step_at (Γ := Γ) i s' c' q p)).eqTrans (snd_pair _ _)
+  have leftF := Prf.fstE (parity_step_at (Γ := Γ) i s c q p)
+  have rightF := Prf.fstE (parity_step_at (Γ := Γ) i s' c' q p)
+  have leftS := Prf.sndE (parity_step_at (Γ := Γ) i s c q p)
+  have rightS := Prf.sndE (parity_step_at (Γ := Γ) i s' c' q p)
   exact .andI (leftF.eqTrans ((congrAdd (.andE₁ r) e).eqTrans rightF.eqSymm))
     (leftS.eqTrans ((congrAp1 parF e).eqTrans rightS.eqSymm))
 

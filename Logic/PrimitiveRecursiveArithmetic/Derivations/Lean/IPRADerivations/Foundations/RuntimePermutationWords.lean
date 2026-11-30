@@ -366,8 +366,8 @@ theorem inversion_column_at (m w i j : PTm n) : Γ ⊢[PRAAx]
     (σ := ![sndT (sndT (pairT i (pairT w m))),fstT (sndT (pairT i (pairT w m))),fstT (pairT i (pairT w m)),j])
     (σ' := ![m,w,i,j]) (fun k => by
       fin_cases k
-      · exact (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
-      · exact (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
+      · exact Prf.sndE (snd_pair _ _)
+      · exact Prf.fstE (snd_pair _ _)
       · exact fst_pair _ _
       · exact .eqRefl _)
 theorem inversion_row_at (m w i : PTm n) : Γ ⊢[PRAAx]
@@ -409,22 +409,20 @@ theorem program_at (m w : PTm n) : Γ ⊢[PRAAx] run m w ≐ output m w := by
 theorem bound_program_at (m : PTm n) : Γ ⊢[PRAAx] ap1 boundF m ≐ codeBound m := by
   simpa [boundF,ap1] using toPR_eq (Γ := Γ) (codeBound (var 0)) ![m]
 theorem returned_words (m w : PTm n) : Γ ⊢[PRAAx] fstT (run m w) ≐ words m :=
-  (congrFst (program_at _ _)).eqTrans (fst_pair _ _)
+  Prf.fstE (program_at _ _)
 theorem returned_count (m w : PTm n) : Γ ⊢[PRAAx] fstT (sndT (run m w)) ≐ count m :=
-  (congrFst ((congrSnd (program_at _ _)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  Prf.fstE (Prf.sndE (program_at _ _))
 theorem returned_word (m w : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (run m w))) ≐ word m w :=
-  (congrFst ((congrSnd ((congrSnd (program_at _ _)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (congrFst (Prf.sndE ((congrSnd (program_at _ _)).eqTrans (snd_pair _ _)))).eqTrans (fst_pair _ _)
 theorem returned_bit (m w : PTm n) : Γ ⊢[PRAAx] fstT (sndT (sndT (sndT (run m w)))) ≐ permutationBit m w :=
-  (congrFst ((congrSnd ((congrSnd ((congrSnd (program_at _ _)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans
+  (congrFst ((congrSnd (Prf.sndE ((congrSnd (program_at _ _)).eqTrans (snd_pair _ _)))).eqTrans
     (snd_pair _ _))).eqTrans (fst_pair _ _)
 theorem returned_inversions (m w : PTm n) : Γ ⊢[PRAAx]
     fstT (sndT (sndT (sndT (sndT (run m w))))) ≐ inversions m w :=
-  (congrFst ((congrSnd ((congrSnd ((congrSnd ((congrSnd (program_at _ _)).eqTrans (snd_pair _ _))).eqTrans
-    (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (congrFst ((congrSnd ((congrSnd (Prf.sndE ((congrSnd (program_at _ _)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
 theorem returned_parity (m w : PTm n) : Γ ⊢[PRAAx]
     sndT (sndT (sndT (sndT (sndT (run m w))))) ≐ parity m w :=
-  (congrSnd ((congrSnd ((congrSnd ((congrSnd ((congrSnd (program_at _ _)).eqTrans (snd_pair _ _))).eqTrans
-    (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
+  (congrSnd ((congrSnd ((congrSnd (Prf.sndE ((congrSnd (program_at _ _)).eqTrans (snd_pair _ _)))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
 theorem returned_words_length (m w : PTm n) : Γ ⊢[PRAAx] length (fstT (run m w)) ≐ count m :=
   (congrFst (returned_words _ _)).eqTrans (words_length _)
 theorem returned_size_bound (m w : PTm n) : Γ ⊢[PRAAx] lt (fstT (run m w)) (ap1 boundF m) :=

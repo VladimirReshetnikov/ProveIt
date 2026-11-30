@@ -65,12 +65,12 @@ theorem g_at (k M X Y a c : PTm n) :
   have pM : Γ ⊢[PRAAx] fstT (pairT M (pairT X (pairT Y (pairT a c)))) ≐ M := fst_pair _ _
   have s₁ : Γ ⊢[PRAAx] sndT (pairT M (pairT X (pairT Y (pairT a c)))) ≐
       pairT X (pairT Y (pairT a c)) := snd_pair _ _
-  have pX := (congrFst s₁).eqTrans (fst_pair _ _)
-  have s₂ := (congrSnd s₁).eqTrans (snd_pair _ _)
-  have pY := (congrFst s₂).eqTrans (fst_pair _ _)
-  have s₃ := (congrSnd s₂).eqTrans (snd_pair _ _)
-  have pa := (congrFst s₃).eqTrans (fst_pair _ _)
-  have pc := (congrSnd s₃).eqTrans (snd_pair _ _)
+  have pX := Prf.fstE s₁
+  have s₂ := Prf.sndE s₁
+  have pY := Prf.fstE s₂
+  have s₃ := Prf.sndE s₂
+  have pa := Prf.fstE s₃
+  have pc := Prf.sndE s₃
   exact congrMul (congrMul (congrGb pM (congrAdd pa (.eqRefl _))) (congrPw pX (.eqRefl _)))
     (congrPw pY (congrMonus pc (.eqRefl _)))
 

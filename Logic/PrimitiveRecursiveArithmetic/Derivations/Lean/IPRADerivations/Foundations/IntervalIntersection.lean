@@ -107,9 +107,9 @@ theorem cc_at (c lo hi lo' hi' : PTm n) :
     Γ ⊢[PRAAx] inst2 ccB c (quad lo hi lo' hi') ≐ cnt lo hi c * cnt lo' hi' c := by
   rw [inst2_ccB]
   have s1 : Γ ⊢[PRAAx] sndT (quad lo hi lo' hi') ≐ pairT hi (pairT lo' hi') := snd_pair _ _
-  have s2 : Γ ⊢[PRAAx] sndT (sndT (quad lo hi lo' hi')) ≐ pairT lo' hi' := (congrSnd s1).eqTrans (snd_pair _ _)
-  exact congrMul (congrCnt (fst_pair _ _) ((congrFst s1).eqTrans (fst_pair _ _)) (.eqRefl _))
-    (congrCnt ((congrFst s2).eqTrans (fst_pair _ _)) ((congrSnd s2).eqTrans (snd_pair _ _)) (.eqRefl _))
+  have s2 : Γ ⊢[PRAAx] sndT (sndT (quad lo hi lo' hi')) ≐ pairT lo' hi' := Prf.sndE s1
+  exact congrMul (congrCnt (fst_pair _ _) (Prf.fstE s1) (.eqRefl _))
+    (congrCnt (Prf.fstE s2) (Prf.sndE s2) (.eqRefl _))
 
 /-- `[c ∈ J]` for `J = [fst y, snd y)`, `y = snd z`, as a column of `IntervalCover.indB`. -/
 abbrev jB : PTm 2 := colB (indB (fstT (var 1)) (sndT (var 1)))
@@ -121,7 +121,7 @@ theorem jB_at (c j lo' hi' : PTm n) : Γ ⊢[PRAAx] inst2 jB c (pairT j (pairT l
   have e2 : inst2 (sndT (var 1) : PTm 2) (fstT (pairT j (pairT lo' hi'))) (sndT (pairT j (pairT lo' hi'))) =
       sndT (sndT (pairT j (pairT lo' hi'))) := by simp [inst2]
   rw [e1, e2]
-  exact congrCnt ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)) ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))
+  exact congrCnt (Prf.fstE (snd_pair _ _)) (Prf.sndE (snd_pair _ _))
     (.eqRefl _)
 
 /-- The cells `c < T` of `[lo, hi) ∩ [lo', hi')` number at most `meet · (hi' ∸ lo')`. -/
@@ -163,7 +163,7 @@ theorem inter_cells (lo hi lo' hi' T : PTm n) :
     rw [e1, e2] at s2
     have hl : Θ ⊢[PRAAx] monus (sndT (sndT (pairT (zero : PTm n) (pairT lo' hi')))) (fstT (sndT (pairT zero (pairT lo' hi')))) ≐
         meet lo hi lo' hi' * monus hi' lo' :=
-      (congrMonus ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)) ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _))).eqTrans
+      (congrMonus (Prf.sndE (snd_pair _ _)) (Prf.fstE (snd_pair _ _))).eqTrans
         ((one_mul _).eqSymm.eqTrans (congrMul Prf.hyp0.eqSymm (.eqRefl _)))
     exact le_trans s1 (le_congr (.eqRefl _) hl s2)
 

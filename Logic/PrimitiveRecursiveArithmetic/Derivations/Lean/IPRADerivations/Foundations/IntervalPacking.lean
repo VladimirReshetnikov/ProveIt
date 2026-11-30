@@ -49,7 +49,7 @@ theorem pos_of_sg_one {t : PTm n} (h : Γ ⊢[PRAAx] sg t ≐ one) : Γ ⊢[PRAA
 theorem zero_of_one_monus {t : PTm n} (h : Γ ⊢[PRAAx] monus one t ≐ one) : Γ ⊢[PRAAx] t ≐ zero := by
   refine .orE (zero_or_succ t) Prf.hyp0 ?_
   exact absurd_one_zero' (h.wk.eqSymm.eqTrans ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans
-    ((succ_monus_succ _ _).eqTrans (zero_monus _))))
+    (Order.succ_le_succ (zero_monus _))))
 
 /-- `b ∸ a ≥ 1` gives `a < b`. -/
 theorem lt_of_monus_pos {a b : PTm n} (h : Γ ⊢[PRAAx] le one (monus b a)) : Γ ⊢[PRAAx] lt a b := by
@@ -208,8 +208,8 @@ theorem ovl_pt {j' j c K w y : PTm n} (hjK : Γ ⊢[PRAAx] lt j K) (hj' : Γ ⊢
   have t2 := term_zero (spB A act) hj' t1
   rw [inst2_spB] at t2
   have fj : Γ ⊢[PRAAx] fstT (pairT j (pairT w y)) ≐ j := fst_pair _ _
-  have sw : Γ ⊢[PRAAx] fstT (sndT (pairT j (pairT w y))) ≐ w := (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
-  have sy : Γ ⊢[PRAAx] sndT (sndT (pairT j (pairT w y))) ≐ y := (congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)
+  have sw : Γ ⊢[PRAAx] fstT (sndT (pairT j (pairT w y))) ≐ w := Prf.fstE (snd_pair _ _)
+  have sy : Γ ⊢[PRAAx] sndT (sndT (pairT j (pairT w y))) ≐ y := Prf.sndE (snd_pair _ _)
   have hsep : Γ ⊢[PRAAx] sg (inst2 act j' y) * sg (inst2 act j y) *
       sg (monus (inst2 A j y + w) (inst2 A j' y)) * sg (monus (inst2 A j' y + w) (inst2 A j y)) ≐ zero := by
     refine .eqTrans ?_ t2
@@ -221,10 +221,10 @@ theorem ovl_pt {j' j c K w y : PTm n} (hjK : Γ ⊢[PRAAx] lt j K) (hj' : Γ ⊢
   rw [inst2_prB, inst2_ajB, inst2_ajB, inst2_loB, inst2_loB, inst2_hiB, inst2_hiB]
   have s1 : Γ ⊢[PRAAx] sndT (pairT j (pairT c (pairT w y))) ≐ pairT c (pairT w y) := snd_pair _ _
   have f1 : Γ ⊢[PRAAx] fstT (pairT j (pairT c (pairT w y))) ≐ j := fst_pair _ _
-  have xc : Γ ⊢[PRAAx] fstT (sndT (pairT j (pairT c (pairT w y)))) ≐ c := (congrFst s1).eqTrans (fst_pair _ _)
-  have xx : Γ ⊢[PRAAx] sndT (sndT (pairT j (pairT c (pairT w y)))) ≐ pairT w y := (congrSnd s1).eqTrans (snd_pair _ _)
-  have xy : Γ ⊢[PRAAx] sndT (sndT (sndT (pairT j (pairT c (pairT w y))))) ≐ y := (congrSnd xx).eqTrans (snd_pair _ _)
-  have xw : Γ ⊢[PRAAx] fstT (sndT (sndT (pairT j (pairT c (pairT w y))))) ≐ w := (congrFst xx).eqTrans (fst_pair _ _)
+  have xc : Γ ⊢[PRAAx] fstT (sndT (pairT j (pairT c (pairT w y)))) ≐ c := Prf.fstE s1
+  have xx : Γ ⊢[PRAAx] sndT (sndT (pairT j (pairT c (pairT w y)))) ≐ pairT w y := Prf.sndE s1
+  have xy : Γ ⊢[PRAAx] sndT (sndT (sndT (pairT j (pairT c (pairT w y))))) ≐ y := Prf.sndE xx
+  have xw : Γ ⊢[PRAAx] fstT (sndT (sndT (pairT j (pairT c (pairT w y))))) ≐ w := Prf.fstE xx
   have cn : ∀ {i i' : PTm n}, (Γ ⊢[PRAAx] i ≐ i') →
       (Γ ⊢[PRAAx] cnt (inst2 A i (sndT (sndT (sndT (pairT j (pairT c (pairT w y)))))))
         (inst2 A i (sndT (sndT (sndT (pairT j (pairT c (pairT w y)))))) +

@@ -90,10 +90,10 @@ theorem row_b_at (j c lo hi x2 : PTm n) :
   rw [inst2_rowB, inst3_bB]
   have hW : Γ ⊢[PRAAx] sndT (pairT c (pairT lo (pairT hi x2))) ≐ pairT lo (pairT hi x2) := snd_pair _ _
   have hc : Γ ⊢[PRAAx] fstT (pairT c (pairT lo (pairT hi x2))) ≐ c := fst_pair _ _
-  have hlo : Γ ⊢[PRAAx] fstT (sndT (pairT c (pairT lo (pairT hi x2)))) ≐ lo := (congrFst hW).eqTrans (fst_pair _ _)
-  have h2 : Γ ⊢[PRAAx] sndT (sndT (pairT c (pairT lo (pairT hi x2)))) ≐ pairT hi x2 := (congrSnd hW).eqTrans (snd_pair _ _)
-  have hhi : Γ ⊢[PRAAx] fstT (sndT (sndT (pairT c (pairT lo (pairT hi x2))))) ≐ hi := (congrFst h2).eqTrans (fst_pair _ _)
-  have hx : Γ ⊢[PRAAx] sndT (sndT (sndT (pairT c (pairT lo (pairT hi x2))))) ≐ x2 := (congrSnd h2).eqTrans (snd_pair _ _)
+  have hlo : Γ ⊢[PRAAx] fstT (sndT (pairT c (pairT lo (pairT hi x2)))) ≐ lo := Prf.fstE hW
+  have h2 : Γ ⊢[PRAAx] sndT (sndT (pairT c (pairT lo (pairT hi x2)))) ≐ pairT hi x2 := Prf.sndE hW
+  have hhi : Γ ⊢[PRAAx] fstT (sndT (sndT (pairT c (pairT lo (pairT hi x2))))) ≐ hi := Prf.fstE h2
+  have hx : Γ ⊢[PRAAx] sndT (sndT (sndT (pairT c (pairT lo (pairT hi x2))))) ≐ x2 := Prf.sndE h2
   exact congrMul (congrCnt hlo hhi hc) (congrCnt (congrInst2 lo2 (.eqRefl _) hx) (congrInst2 hi2 (.eqRefl _) hx) hc)
 
 theorem col_b_at (c j lo hi x2 : PTm n) :
@@ -102,10 +102,10 @@ theorem col_b_at (c j lo hi x2 : PTm n) :
   rw [inst2_colB, inst3_bB]
   have hW : Γ ⊢[PRAAx] sndT (pairT j (pairT lo (pairT hi x2))) ≐ pairT lo (pairT hi x2) := snd_pair _ _
   have hj : Γ ⊢[PRAAx] fstT (pairT j (pairT lo (pairT hi x2))) ≐ j := fst_pair _ _
-  have hlo : Γ ⊢[PRAAx] fstT (sndT (pairT j (pairT lo (pairT hi x2)))) ≐ lo := (congrFst hW).eqTrans (fst_pair _ _)
-  have h2 : Γ ⊢[PRAAx] sndT (sndT (pairT j (pairT lo (pairT hi x2)))) ≐ pairT hi x2 := (congrSnd hW).eqTrans (snd_pair _ _)
-  have hhi : Γ ⊢[PRAAx] fstT (sndT (sndT (pairT j (pairT lo (pairT hi x2))))) ≐ hi := (congrFst h2).eqTrans (fst_pair _ _)
-  have hx : Γ ⊢[PRAAx] sndT (sndT (sndT (pairT j (pairT lo (pairT hi x2))))) ≐ x2 := (congrSnd h2).eqTrans (snd_pair _ _)
+  have hlo : Γ ⊢[PRAAx] fstT (sndT (pairT j (pairT lo (pairT hi x2)))) ≐ lo := Prf.fstE hW
+  have h2 : Γ ⊢[PRAAx] sndT (sndT (pairT j (pairT lo (pairT hi x2)))) ≐ pairT hi x2 := Prf.sndE hW
+  have hhi : Γ ⊢[PRAAx] fstT (sndT (sndT (pairT j (pairT lo (pairT hi x2))))) ≐ hi := Prf.fstE h2
+  have hx : Γ ⊢[PRAAx] sndT (sndT (sndT (pairT j (pairT lo (pairT hi x2))))) ≐ x2 := Prf.sndE h2
   exact (congrMul (congrCnt hlo hhi (.eqRefl _))
     (congrCnt (congrInst2 lo2 hj hx) (congrInst2 hi2 hj hx) (.eqRefl _))).eqTrans (cc_at _ _ _ _ _).eqSymm
 
@@ -115,8 +115,8 @@ theorem mt_at (j lo hi x2 : PTm n) :
   rw [inst2_mtB]
   have hW : Γ ⊢[PRAAx] sndT (pairT lo (pairT hi x2)) ≐ pairT hi x2 := snd_pair _ _
   have hlo : Γ ⊢[PRAAx] fstT (pairT lo (pairT hi x2)) ≐ lo := fst_pair _ _
-  have hhi : Γ ⊢[PRAAx] fstT (sndT (pairT lo (pairT hi x2))) ≐ hi := (congrFst hW).eqTrans (fst_pair _ _)
-  have hx : Γ ⊢[PRAAx] sndT (sndT (pairT lo (pairT hi x2))) ≐ x2 := (congrSnd hW).eqTrans (snd_pair _ _)
+  have hhi : Γ ⊢[PRAAx] fstT (sndT (pairT lo (pairT hi x2))) ≐ hi := Prf.fstE hW
+  have hx : Γ ⊢[PRAAx] sndT (sndT (pairT lo (pairT hi x2))) ≐ x2 := Prf.sndE hW
   have el := congrInst2 lo2 (.eqRefl j) hx
   have eh := congrInst2 hi2 (.eqRefl j) hx
   exact congrMul (congrMul (congrMul (congrSg (congrMonus hhi hlo)) (congrSg (congrMonus hhi el)))
@@ -129,9 +129,9 @@ theorem pt1 (c lo hi K2 x2 : PTm n) :
   rw [inst2_lcB]
   have s1 : Γ ⊢[PRAAx] sndT (pairT lo (pairT hi (pairT K2 x2))) ≐ pairT hi (pairT K2 x2) := snd_pair _ _
   have hlo : Γ ⊢[PRAAx] fstT (pairT lo (pairT hi (pairT K2 x2))) ≐ lo := fst_pair _ _
-  have hhi : Γ ⊢[PRAAx] fstT (sndT (pairT lo (pairT hi (pairT K2 x2)))) ≐ hi := (congrFst s1).eqTrans (fst_pair _ _)
+  have hhi : Γ ⊢[PRAAx] fstT (sndT (pairT lo (pairT hi (pairT K2 x2)))) ≐ hi := Prf.fstE s1
   have hy : Γ ⊢[PRAAx] sndT (sndT (pairT lo (pairT hi (pairT K2 x2)))) ≐ pairT K2 x2 :=
-    (congrSnd s1).eqTrans (snd_pair _ _)
+    Prf.sndE s1
   have eL : Γ ⊢[PRAAx] cnt (fstT (pairT lo (pairT hi (pairT K2 x2)))) (fstT (sndT (pairT lo (pairT hi (pairT K2 x2))))) c *
       inst2 (covB lo2 hi2) c (sndT (sndT (pairT lo (pairT hi (pairT K2 x2))))) ≐
       cnt lo hi c * sg (ap2 (sumF (rowB (indB lo2 hi2))) K2 (pairT c x2)) :=
@@ -232,8 +232,8 @@ theorem row_a_at (j c x1 K2 x2 : PTm n) :
   rw [inst2_rowB, inst3_aB]
   have hz : Γ ⊢[PRAAx] sndT (pairT c (pairT x1 (pairT K2 x2))) ≐ pairT x1 (pairT K2 x2) := snd_pair _ _
   have hc : Γ ⊢[PRAAx] fstT (pairT c (pairT x1 (pairT K2 x2))) ≐ c := fst_pair _ _
-  have hy : Γ ⊢[PRAAx] sndT (sndT (pairT c (pairT x1 (pairT K2 x2)))) ≐ pairT K2 x2 := (congrSnd hz).eqTrans (snd_pair _ _)
-  have hx : Γ ⊢[PRAAx] fstT (sndT (pairT c (pairT x1 (pairT K2 x2)))) ≐ x1 := (congrFst hz).eqTrans (fst_pair _ _)
+  have hy : Γ ⊢[PRAAx] sndT (sndT (pairT c (pairT x1 (pairT K2 x2)))) ≐ pairT K2 x2 := Prf.sndE hz
+  have hx : Γ ⊢[PRAAx] fstT (sndT (pairT c (pairT x1 (pairT K2 x2)))) ≐ x1 := Prf.fstE hz
   exact congrMul (congrInst2 (covB lo2 hi2) hc hy)
     ((congrCnt (congrInst2 lo1 (.eqRefl _) hx) (congrInst2 hi1 (.eqRefl _) hx) hc).eqTrans
       (rowI_at lo1 hi1 _ _ _).eqSymm)
@@ -244,16 +244,16 @@ theorem col_a_at (c j x1 K2 x2 : PTm n) :
   rw [inst2_colB, inst3_aB, inst2_lcB]
   have hz : Γ ⊢[PRAAx] sndT (pairT j (pairT x1 (pairT K2 x2))) ≐ pairT x1 (pairT K2 x2) := snd_pair _ _
   have hj : Γ ⊢[PRAAx] fstT (pairT j (pairT x1 (pairT K2 x2))) ≐ j := fst_pair _ _
-  have hy : Γ ⊢[PRAAx] sndT (sndT (pairT j (pairT x1 (pairT K2 x2)))) ≐ pairT K2 x2 := (congrSnd hz).eqTrans (snd_pair _ _)
-  have hx : Γ ⊢[PRAAx] fstT (sndT (pairT j (pairT x1 (pairT K2 x2)))) ≐ x1 := (congrFst hz).eqTrans (fst_pair _ _)
+  have hy : Γ ⊢[PRAAx] sndT (sndT (pairT j (pairT x1 (pairT K2 x2)))) ≐ pairT K2 x2 := Prf.sndE hz
+  have hx : Γ ⊢[PRAAx] fstT (sndT (pairT j (pairT x1 (pairT K2 x2)))) ≐ x1 := Prf.fstE hz
   have q1 : Γ ⊢[PRAAx] sndT (pairT (inst2 lo1 j x1) (pairT (inst2 hi1 j x1) (pairT K2 x2))) ≐
       pairT (inst2 hi1 j x1) (pairT K2 x2) := snd_pair _ _
   have qlo : Γ ⊢[PRAAx] fstT (pairT (inst2 lo1 j x1) (pairT (inst2 hi1 j x1) (pairT K2 x2))) ≐ inst2 lo1 j x1 :=
     fst_pair _ _
   have qhi : Γ ⊢[PRAAx] fstT (sndT (pairT (inst2 lo1 j x1) (pairT (inst2 hi1 j x1) (pairT K2 x2)))) ≐ inst2 hi1 j x1 :=
-    (congrFst q1).eqTrans (fst_pair _ _)
+    Prf.fstE q1
   have qy : Γ ⊢[PRAAx] sndT (sndT (pairT (inst2 lo1 j x1) (pairT (inst2 hi1 j x1) (pairT K2 x2)))) ≐ pairT K2 x2 :=
-    (congrSnd q1).eqTrans (snd_pair _ _)
+    Prf.sndE q1
   refine (mul_comm _ _).eqTrans ?_
   exact congrMul (congrCnt ((congrInst2 lo1 hj hx).eqTrans qlo.eqSymm) ((congrInst2 hi1 hj hx).eqTrans qhi.eqSymm)
     (.eqRefl _)) (congrInst2 (covB lo2 hi2) (.eqRefl _) (hy.eqTrans qy.eqSymm))
@@ -288,8 +288,8 @@ theorem q3 (j T x1 K2 x2 : PTm n) :
   rw [inst2_pB, inst2_locB]
   have hz : Γ ⊢[PRAAx] sndT (pairT K2 (pairT x1 x2)) ≐ pairT x1 x2 := snd_pair _ _
   have hK : Γ ⊢[PRAAx] fstT (pairT K2 (pairT x1 x2)) ≐ K2 := fst_pair _ _
-  have hx1 : Γ ⊢[PRAAx] fstT (sndT (pairT K2 (pairT x1 x2))) ≐ x1 := (congrFst hz).eqTrans (fst_pair _ _)
-  have hx2 : Γ ⊢[PRAAx] sndT (sndT (pairT K2 (pairT x1 x2))) ≐ x2 := (congrSnd hz).eqTrans (snd_pair _ _)
+  have hx1 : Γ ⊢[PRAAx] fstT (sndT (pairT K2 (pairT x1 x2))) ≐ x1 := Prf.fstE hz
+  have hx2 : Γ ⊢[PRAAx] sndT (sndT (pairT K2 (pairT x1 x2))) ≐ x2 := Prf.sndE hz
   have eR : Γ ⊢[PRAAx] ap2 (sumF (mtB lo2 hi2)) K2 (pairT (inst2 lo1 j x1) (pairT (inst2 hi1 j x1) x2)) ≐
       ap2 (sumF (mtB lo2 hi2)) (fstT (pairT K2 (pairT x1 x2)))
         (pairT (inst2 lo1 j (fstT (sndT (pairT K2 (pairT x1 x2)))))

@@ -248,7 +248,7 @@ theorem injection_count {N R x : PTm n} (hK : Γ ⊢[PRAAx] coll c g N x ≐ zer
     have tz := term_zero (vB c g) (Prf.hyp0 : Θ ⊢[PRAAx] lt (var 0) (Syn.shift N)) hV'
     rw [inst2_vB] at tz
     have hv : Θ ⊢[PRAAx] sg (inst2 c (var 0) (Syn.shift x)) * monus one (monus (Syn.shift R) (inst2 g (var 0) (Syn.shift x))) ≐ zero :=
-      (congrMul (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (congrInst2 c (.eqRefl _) (snd_pair _ _))))
+      (congrMul (Common.congrSg (congrInst2 c (.eqRefl _) (snd_pair _ _)))
         (congrMonus (.eqRefl _) (congrMonus (fst_pair _ _) (congrInst2 g (.eqRefl _) (snd_pair _ _))))).eqSymm.eqTrans tz
     exact (row_val c g hv).eqSymm
   have fb := fubini (Γ := Γ) (eB c g) N R x

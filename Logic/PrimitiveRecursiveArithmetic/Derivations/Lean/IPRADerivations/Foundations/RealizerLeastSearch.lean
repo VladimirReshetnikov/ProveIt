@@ -80,9 +80,9 @@ theorem test_body_at (X : Interface) (D : Code) (C q p i : PTm n) : Γ ⊢[PRAAx
     subst_fstT,subst_sndT]
   have hc : Γ ⊢[PRAAx] fstT (data C q p) ≐ C := fst_pair C (pairT q p)
   have hq : Γ ⊢[PRAAx] fstT (sndT (data C q p)) ≐ q :=
-    (congrFst (snd_pair C (pairT q p))).eqTrans (fst_pair q p)
+    Prf.fstE (snd_pair C (pairT q p))
   have hp : Γ ⊢[PRAAx] sndT (sndT (data C q p)) ≐ p :=
-    (congrSnd (snd_pair C (pairT q p))).eqTrans (snd_pair q p)
+    Prf.sndE (snd_pair C (pairT q p))
   apply congrApp (BoundedSyntax.bitF D.predicate)
   intro k
   fin_cases k
@@ -283,7 +283,7 @@ theorem result_valid (X : Interface) (D : Code) (C q p : PTm n)
     Γ ⊢[PRAAx] valid (output X D) (result X D C q p) q p := by
   have cap := pair_mono (le_of_lt (.andE₁ hC)) (selected_bound X D C q p)
   have bound : Γ ⊢[PRAAx] lt (result X D C q p) (boundTerm X D q p) :=
-    (succ_monus_succ _ _).eqTrans cap
+    Order.succ_le_succ cap
   refine .andI (lt_congr (.eqRefl _) (output_bound_at X D q p).eqSymm bound) ?_
   apply (verifier_reflection X D _ q p).iffMpr
   have hc := fst_pair (Γ := Γ) C (selected X D C q p)
