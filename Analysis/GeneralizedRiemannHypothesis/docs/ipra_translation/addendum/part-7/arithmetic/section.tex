@@ -1,0 +1,117 @@
+\section{Reading higher-degree factors in the object calculus}
+\label{sec:polymasks}
+
+Part VI's cofactor argument needs to interpret an accepted polynomial-code row at a degree that is itself an arithmetic variable. The first of its four interfaces can now be used directly. Four Lean modules in \texttt{arithmetic/} construct derivations with conclusions of type \texttt{Prf PRAAx}. They also establish canonical-word reconstruction, exact two-block coding, and the separation of distinct irreducible labels. Every degree, word, modulus, and coefficient index below is an object term.
+
+\subsection{An accepted divisor supplies a quotient}
+
+Write $C(p,e,a,j)$ for the literal \texttt{monicAt} entry. The indices $j<e$ read the base-$p$ digits of $a$, the index $e$ reads $1$, and larger indices read $0$. For a monic of degree $e$ and word $a$, and a monic of degree $h$ and word $b$, set
+\[
+ T_j=\sum_{i=0}^{j} C(p,e,a,i)\,C(p,h,b,j-i).
+\]
+The sum uses the exact summand from the packet. For $p>0$, write $[z]_p$ for the remainder. The compiled test \texttt{productEquals}$(p,e,a,h,b,w)$ is $1$ exactly when
+\[
+             [T_j]_p=C(p,e+h,w,j) \qquad (0\le j\le e+h).
+\]
+The equivalence consists of two constructive rules. \texttt{productColumn} extracts any specified equation. \texttt{productIntro} takes a derivation of the equation at a fresh arbitrary index under its range guard and returns a derivation of the bit. For these two rules even totalized $p=0$ works with the program's own remainder convention.
+
+The forward rule reads the bound $e+h+1$, uses the Boolean universal-scan eliminator and unfolds the equality test into its two order comparisons. An accepted test forces both orders because a failed comparison would give a zero factor in a product whose clipped value is $1$. Antisymmetry gives the coefficient equality. For introduction, at a fresh $j$ the equality makes both orders true. The generic rule \texttt{allIntro} inducts up to $e+h+1$ on the single equation saying that the product of the clipped rows in the prefix is $1$. At a successor the freshly proved row contributes $1$. Its range guard is available at every step of this bounded induction. The case $j=e+h$ is included even when $h=0$.
+
+Let $D(p,e,a,d,w)$ denote \texttt{divides}. Let $h=d\mathbin{\dot-}e$ be truncated subtraction and $N=p^h$. The primitive-recursive term $b^*=\texttt{quotientWord}(p,e,a,d,w)$ scans the actual $N$ candidate rows and records the last passing index. Its default also defines it when $N=0$. Let $P(b)$ denote acceptance of the product test with quotient word $b$. The checked rules give
+\begin{align*}
+ D(p,e,a,d,w)=1 &\ \Longrightarrow\ e\le d,\quad b^*<N,\quad
+       P(b^*),\\
+ e\le d,\quad b<N,\quad
+       P(b)
+       &\ \Longrightarrow\ D(p,e,a,d,w)=1.
+\end{align*}
+For the first implication, the degree guard and the existential scan are multiplied. If $e\mathbin{\dot-}d$ were positive, the guard would be zero. Once $e\le d$ is obtained, multiplication by $1$ recovers the existential scan itself. Its marked witness initially supplies only the \emph{clipped} product test. Reading that product as a Boolean universal scan proves that its unclipped value is already $1$. In the reverse direction any in-range witness establishes the bounded existential, and the degree guard supplies the other factor. This includes $e=d$, where the quotient has width zero.
+
+\texttt{irreducibleExcludes} similarly opens both universal scans of \texttt{irred}. At target degree $e$, it extracts $D(p,t+1,b,e,a)=0$ under $t<e\mathbin{\dot-}1$ and $b<p^{t+1}$. The first bound matches the compiler exactly. For $e=1$ its outer range is empty. All three polynomial programs in these deductions are the declarations in the repository's \texttt{Riemann/PolynomialCode.lean}.
+
+\subsection{Canonical words, including zero-width blocks}
+
+For positive $p$, let $L_k(w)=w\bmod p^k$, $H_k(w)=\lfloor w/p^k\rfloor$ and $d_j(w)=H_j(w)\bmod p$. The newly checked joining and splitting laws are
+\begin{align*}
+ w<p^{u+v}&\ \Longrightarrow\ L_u(w)<p^u,\quad H_u(w)<p^v,
+       \quad w=p^uH_u(w)+L_u(w),\\
+ a<p^u,\ b<p^v&\ \Longrightarrow\ w<p^{u+v},\quad
+       L_u(w)=a,\quad H_u(w)=b \qquad (w=p^u b+a).
+\end{align*}
+Uniqueness of quotient and remainder gives the two projections in the second line. For the first line, the quotient bound follows from $w<p^u p^v$ and positivity of the divisor. A zero-width component has exactly one possible value.
+
+A second Euclidean division gives
+\[
+ L_{j+1}(w)=L_j(w)+d_j(w)p^j .
+\]
+Indeed, first divide by $p^j$ and then divide the quotient by $p$. The combined remainder is the expression on the right and is below $p^{j+1}$. As $L_0(w)=0$, induction on the equality of the two prefixes proves
+\[
+   \sum_{j<k}d_j(w)p^j=L_k(w),\qquad
+   w<p^k\ \Longrightarrow\ \sum_{j<k}d_j(w)p^j=w.
+\]
+\texttt{coefficientDigit} connects this calculation to the literal \texttt{monicAt}. The library and packet power terms agree by Part V. To compare the quotient programs, feed the library quotient and remainder into the packet's division-uniqueness theorem. Agreement of the two remainder programs at positive modulus then gives $C(p,k,w,j)=d_j(w)$ whenever $j<k$.
+
+Consequently two canonical words below $p^k$ with the same literal coefficients at all $j<k$ are equal. The checked rule \texttt{wordExt} proves equality of their weighted-digit prefixes by bounded induction at an arbitrary object degree $k$. Canonicality is essential. For example, $w$ and $w+p^k$ have the same lower $k$ digits for every $w<p^k$ and $p\ge2$.
+
+\paragraph{Constructing any primitive-recursive coefficient row.}
+The reverse operation is uniform in a primitive-recursive expression $f(j,x)$, where $x$ may encode a tuple of parameters. For $p>0$ define
+\[
+  W_k(f,x,p)=\sum_{j<k} [f(j,x)]_p p^j .
+\]
+The additional object module \texttt{PackRows} proves both the word bound $W_k<p^k$ and the exact read-back theorem
+\[
+               C(p,k,W_k,i)=[f(i,x)]_p\qquad(i<k).
+\]
+To prove the bound at $k+1$, join the known width-$k$ prefix to the newly reduced digit of width one. The quotient by $p^k$ recovers that digit. For an earlier index $i<k$, write $k=i+1+t$. The addition to the word has form $p^i(pu)$. Thus the quotient by $p^i$ increases by the multiple $pu$ of $p$, leaving its remainder modulo $p$ fixed. Induct on the quantifier-free implication that, if $i$ lies in the current prefix, it reads the prescribed digit. In the successor case split $i\le k$ into $i=k$ and $i<k$ and use the two calculations above. Both $i$ and $k$ vary in the object language. Taking $f$ to be a sum of digits, a scaled digit, a digit at a shifted position with the zero guard, or a finite convolution gives a canonical word for each operation. Their distributive and associative identities still require derivations at this representation.
+
+\subsection{An irreducible label has no distinct positive-degree divisor}
+
+The new conjunction proved by \texttt{EqualDegree.irreducibleDivisor} can be stated as follows. Suppose $p>0$, $r,d>0$, $a<p^r$, $w<p^d$, the packet accepts $(d,w)$ as irreducible, and it accepts $(r,a)$ as a divisor of $(d,w)$. Then
+\[
+                         r=d \quad\text{and}\quad a=w .
+\]
+The Lean statement writes $p=s+1,r=t+1,d=h+1$ with arbitrary object terms. It is valid for every prime in the packet and even for positive composite bases.
+
+The extracted quotient proves $r\le d$. If $r<d$, the proper-divisor exclusion at index $r-1$ gives the conflicting bit $D=0$. Thus $r=d$. At equal degrees the tested quotient polynomial has degree zero. At coefficient $j$, for every $i<j$ the second factor in $T_j$ is zero since its coefficient index $j-i$ is positive. For $i=j$ it contributes its leading coefficient $1$. A bounded induction on the zero prefix proves $T_j=C(p,d,a,j)$ for this actual summation program. This calculation works even for a noncanonical lower word of the degree-zero factor, since the leading coefficient is implicit. For $j<d$, the surviving coefficient is below $p$, so its remainder is itself. The accepted product therefore gives $C(p,d,a,j)=C(p,d,w,j)$ for all $j<d$. Word extensionality finishes. In particular, distinct accepted canonical irreducible labels cannot divide one another.
+
+For example, at $p=2$, $d=2$, word $3$ represents $X^2+X+1$. At degree two, word $1$ represents $X^2+1$. The only candidate quotient at equal degree is $1$ as a polynomial (word $0$). The two words disagree in coefficient $j=1$. At degree one the candidates $X$ and $X+1$ each fail to divide $X^2+X+1$. The general proof uses the strict-degree and equal-degree cases seen in this example.
+
+\paragraph{The higher-layer budget.}
+These results discharge Part VI's first interface for higher factors. The reconstruction and separation results discharge sublemmas of its second interface, and the split/join bijection supplies the single-step coding operation for its third. Uniform monic division with a possibly nonmonic remainder and its compatibility with the packet still require proof. In particular, the implication that multiplication by a distinct label preserves every nonzero residue in a quotient by an accepted irreducible uses the field property at a prime $p$. The pairwise nondivisibility just proved supplies its final irreducibility step. The remaining construction must also identify the sum of the widths along the actual accepted scan with \texttt{factorSum}, and prove range and injectivity of the encoded cofactor map. A derivation of the full higher-layer inequality remains open.
+
+\subsection{A shorter route to the missing degree budget}
+
+Part IV proposes dividing a residual by each accepted irreducible and proves coprimality with the product of the earlier factors. Here the state contains only the residual and its degree, together with the running degree count. A local cancellation lemma transfers divisibility of each later label directly. Its proof uses coefficient arithmetic and single leading-term cancellations. We give the proof on paper and an exact finite replay. A uniform object proof of the coefficient operations below remains to be constructed.
+
+\paragraph{A bounded two-row computation.}
+Let $g,h$ be distinct irreducible marked monics over $\mathbb F_p$, of positive degrees at most $m$. Start with rows $A=g,\ B=h$ and two $2$-by-$2$ identity matrices $N,M$ over $\mathbb F_p[X]$. Maintain
+\[
+ \binom{A}{B}=N\binom{g}{h},\qquad
+ \binom{g}{h}=M\binom{A}{B}.
+\]
+While both rows are nonzero, choose the longer row (either in a tie), say $A$. Its leading coefficient and that of $B$ are both $1$. Put
+\[
+ \delta=\deg A-\deg B,\qquad E=A-X^\delta B,\qquad
+ \lambda=
+ \begin{cases}\operatorname{lc}(E)&E\ne0,\\1&E=0.\end{cases}
+\]
+Replace $A$ by $\lambda^{-1}E$. Multiply $N$ on the left by the row operation, and update the columns of $M$ by the substitution $A_{\rm old}=\lambda A_{\rm new}+X^\delta B$. Its new first column is $\lambda M_{\cdot,1}$ and its second is $M_{\cdot,2}+X^\delta M_{\cdot,1}$, with both expressions using the old matrix. If $B$ was selected, interchange the roles. The identities follow by distributing a sum of two terms. Each nonzero row stays monic.
+
+Define the length of zero to be $0$ and that of a nonzero polynomial to be its degree plus $1$. At every update the sum of the two lengths decreases strictly. Thus $2m+2$ steps, padded with identity steps after an exit, suffice. The maximum degree of a matrix entry rises by at most $m$ per update. Width $1+m(2m+2)$ suffices for every entry, and products with input rows can be checked at width $1+m(2m+3)$. Coefficients are canonical residues. Leading-coefficient normalization uses the inverse $\lambda^{p-2}\bmod p$, including when $p=2$. A bounded scan locates the highest nonzero coefficient.
+
+At termination one row is zero and the other is a monic $b$. The inverse identities force $g=bU_1$ and $h=bU_2$. Each multiplier is nonzero and monic, since both its product and $b$ are monic and the highest coefficients multiply. If $\deg b>0$, these products provide in-range monic witnesses for both \texttt{divides} tests. The new \texttt{productIntro} and \texttt{divideIntro} accept those witnesses once their coefficient identities are read. The checked theorem \texttt{irreducibleDivisor} would identify $b$ with each label, contrary to their distinctness. Hence $b=1$. Reading its row of $N$ gives
+\[
+                             Ug+Vh=1.
+\]
+Single leading-term cancellation suffices throughout this algorithm.
+
+\paragraph{The local transfer and the residual.}
+Suppose a currently marked monic $g$ has just been removed and a later distinct marked monic $h$ divides the old residual. The literal extraction provides two products $R_{\rm old}=gR=hW$. The computed pair $U,V$ gives the explicit next witness
+\[
+                        R=h(UW+VR).
+\]
+Indeed, $(Ug+Vh)R=U(hW)+VhR$. Since $R$ is monic, $T=UW+VR$ is nonzero and monic. The top coefficient in $hT$ gives $\deg R=\deg h+\deg T$. Thus $T$ has exactly the width required for the next literal test $h\mid R$. A workspace of width $1+m(2m+3)$ suffices for $T$ before cancellation of its highest coefficients, and width $1+m(2m+4)$ suffices to compare $hT$ with $R$.
+
+Scan the same pairs $(e,a)$ and masks as \texttt{factorSum}, with $1\le e\le m$ and $a<p^e$. Maintain a monic $R$, its degree $r$, and the charged degree $c$. The invariant is $r+c=m$, together with the assertion that every still-unvisited marked label divides $R$. The latter assertion can be a single sum of failure bits equal to zero over the fixed suffix. Initially $R=F$, and each marked row passed precisely its divisibility test against $F$. At a rejected row, restrict the invariant to the next suffix. At an accepted row of degree $e$, use the suffix assertion at its first index to extract the canonical quotient. Its width is $r-e$, so replacing $(r,c)$ by $(r-e,c+e)$ preserves the first equation. Apply the local transfer to each later marked label to reassemble the second assertion. At the end $c=\texttt{factorSum}\le m$. Distinctness uses the scan indices and uniqueness of fixed-width words. Repeated factors of $F$ cause no difficulty because the scan charges each label once. All index ranges are fixed by $m,p$ before using the degree bound, and the indicated scans make both maintained assertions quantifier-free.
+
+On this shorter route the packer constructs words for addition, scaling, shift and convolution. The coefficient identities for compositions of these operations, the leading-term argument, and the two bounded inductions above still require object derivations. This route bypasses the product of the previously visited labels, the cofactor injection and its tuple coding, and the call to pigeonhole. The executable \texttt{peel.py} checks the identities after each row operation and reads every divisor test by enumerating the monic quotient words. Its 528 complete scans include all monic inputs of degrees up to five over $\mathbb F_2$, three over $\mathbb F_3$, and two over $\mathbb F_5$, at four exponents, plus four larger cyclotomic examples. They exercise 230 explicit transfers.

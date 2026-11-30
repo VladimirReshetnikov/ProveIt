@@ -1,0 +1,52 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amsfonts,amssymb,amsthm,mathtools,booktabs,array,tabularx,longtable,xcolor,fancyhdr,microtype}
+\usepackage[margin=.91in,top=.84in,bottom=.84in,headheight=14pt,headsep=14pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{173441}
+\definecolor{teal}{HTML}{185F66}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdfauthor={Research report for ProveIt},pdftitle={Toward an iPRA proof of Dirichlet GRH | seventh translation addendum}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\up}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/40245fbaea8b8d2a9c4dc1519ce6cbfabdc1a5b1/#1}{#2}}
+\newcommand{\grhsrc}[2]{\up{Analysis/GeneralizedRiemannHypothesis/#1}{#2}}
+\newcommand{\trsrc}[2]{\grhsrc{docs/ipra_translation/#1}{#2}}
+\newcommand{\prsrc}[2]{\up{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/#1}{#2}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{2pt plus 1pt}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Dirichlet GRH in iPRA}
+\fancyhead[R]{\small\sffamily\color{ink}Seventh translation addendum}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{teal}\sffamily\bfseries\small PROVEIT\qquad SEVENTH TRANSLATION ADDENDUM}\par
+\vspace{9pt}
+{\noindent\raggedright\LARGE\bfseries\color{ink}Toward an iPRA proof of Dirichlet GRH\par}
+\vspace{6pt}
+{\noindent\large Prime packets, character margins and determinant heights\par}
+\vspace{7pt}
+\noindent{\small November 30, 2026 \hfill ProveIt revision \texttt{40245fbaea8b}}\par
+\noindent{\color{teal}\rule{\linewidth}{.7pt}}
+\paragraph{Results.}
+The packet's variable-degree divisor bit now yields the actual bounded quotient word and all its multiplication equations in the object calculus. Canonical radix words are reconstructed internally. For real characters a rational quadratic smoothing gives a positive margin at one using a finite harmonic sum. Two further closed object derivations certify the local Euler inequality for complex characters. A single rational convolution certificate verifies all the character margins on a disk, including the pole correction or, when appropriate, the prescribed twist family. At the determinant step we compute the exact infimum on a projective direction when its scalar ranges over all finite extensions. A fixed-field exclusion can fail already in a quadratic extension. We give bounded tests and a polynomial criterion that can apply to whole projective cones.
+\paragraph{Status of the translation.}
+The report constructs object derivations of arithmetic sublemmas and gives paper proofs of the stated analytic and height bounds. A proof of the signed prime estimate for the actual automorphic data in a PRA-conservative theory remains open, as does the closed derivation of the repository's GRH sentence. Section~\ref{sec:balance} specifies the premises still needed at the two ends of the translation.
+\tableofcontents
+\clearpage
+\input{endpoint}
+\input{arithmetic/section}
+\input{smoothing}
+\input{nonreal}
+\input{prime_supply}
+\input{simultaneous}
+\input{ray}
+\input{polynomial_height}
+\input{balance}
+\end{document}

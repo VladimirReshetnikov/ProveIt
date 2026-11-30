@@ -1,0 +1,346 @@
+\section{The C2 determinant bound on a projective direction}
+\label{sec:scalar-ray}
+
+The short determinant in part~6 is a homogeneous exterior vector. Its
+direction can have a smaller field of definition than its individual minors.
+Part~6 computes an exact test when all the minors belong to a specified field.
+Its ray test treats rational multiples of a given vector. We determine what
+happens if the direction is given and its scalar can lie in \emph{any} finite
+extension. The resulting scalar-free threshold is an adelic projective
+height. A strict violation has a witness in an extension of explicitly
+bounded degree. The proof uses integer linear algebra in the field of
+the direction, including when that field has a nontrivial ideal class group. See the \href{https://github.com/VladimirReshetnikov/ProveIt/blob/40245fbaea8b8d2a9c4dc1519ce6cbfabdc1a5b1/Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-6/height.tex}{fixed-field height test} and the \href{https://github.com/VladimirReshetnikov/ProveIt/blob/40245fbaea8b8d2a9c4dc1519ce6cbfabdc1a5b1/Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-6/height_ray.tex}{rational scalar test}.
+
+\subsection{Hypotheses and the threshold}
+
+Let $K$ be a marked number field of degree $d$ and let $v\in K^h$ be
+nonzero. It represents the projective direction of the scaled exterior
+vector after removal of the source's signed gain. At an embedding $\sigma$
+put $H_\sigma=D_\sigma(\sigma v)>0$, where $D_\sigma$ is the prescribed
+squared Hermitian norm. Count each complex embedding separately. We assume
+$H_{\bar\sigma}=H_\sigma$, as holds for the source's rational metric.
+For a general pair of weights take their maximum at both conjugate
+embeddings, which gives the same maximum for each scalar.
+For $w\mid p$, use $v_p(p)=1$, set $s_w=\min_i v_p((A_wv)_i)$ and
+write $e_w,f_w$ for the ramification index and residue degree. The $s_w$
+are rational and zero off a supplied finite set. We assume that at every
+place above $w$ in every proposed scalar extension the condition is exactly
+the pullback of this gauge on the ray. It suffices that the resulting value
+$s_w$ pulls back, even when entries of the gauge are presented over
+another marked local extension. If several simultaneous tests at $w$
+have this property, take their least value. Verifying this compatibility
+for actual Weyl gauges is part of the application.
+
+For $L/K$ finite, $0\ne\lambda\in L$, put
+\[
+ t_p=\max\{0,\max_{W\mid p}(-v_p(\lambda)-s_{W|K})\},\qquad
+ H(\lambda v)=\max_{\tau:L\hookrightarrow\mathbb C}
+                 |\tau\lambda|^2 H_{\tau|K}.
+\]
+Use the multiplicative budget $B\ge1$, meaning $\prod_p p^{t_p}\le B$.
+Thus $B=e^\delta$ for the logarithmic loss $\delta$, and $B=W^{1/E}$
+for the notation (H1) of part~6 at a fixed $E$. The cost has one maximum
+per rational prime, including when the extension ramifies.
+Define
+\[
+  P_K(v)=
+   \left(\prod_\sigma H_\sigma\right)^{1/d}
+        \prod_p p^{-\frac{2}{d}\sum_{w\mid p}e_w f_w s_w}.
+  \tag{R1}
+\]
+The product formula shows $P_K(av)=P_K(v)$ for $a\in K^\times$.
+It also gives the same value on extending $K$ with the indicated
+pullbacks. This is the squared projective height in the marked norms.
+For background on absolute projective heights see the definitions in
+\href{https://www1.cmc.edu/pages/faculty/Lenny/papers/siegel_lemma.pdf}{\emph{On a new absolute version of Siegel's lemma}}.
+
+\paragraph{Ray theorem.}
+The infimum of $H(\lambda v)$ over all such $L,\lambda$ satisfying the
+budget is exactly $P_K(v)/B^2$. Let $E_0\ge1$ clear the denominators of
+all $e_ws_w$, and let $\Delta_K$ be the discriminant of $K$. For every
+positive multiple $m$ of $E_0$ there is a witness with $[K(\lambda):K]\le m$
+and
+\[
+  H(\lambda v)\ \le\
+  \big(4(4/3)^{(d-1)/2}|\Delta_K|^{1/d}\big)^{1/m}
+             \frac{P_K(v)}{B^2}.                              \tag{R2}
+\]
+In particular, a strict cap $T$ excludes all algebraic multiples of $v$
+exactly when $T\le P_K(v)/B^2$. An equality at the cap causes no
+ambiguity in this strict test.
+
+\paragraph{Lower bound.}
+Write $D=[L:\mathbb Q]$. For each $p$ and $W\mid w$,
+$v_p(\lambda)\ge-s_w-t_p$. Sum with weights $e_W f_W/D$,
+where $e_W,f_W$ are the absolute ramification index and residue degree.
+For a fixed $w$ their sum over $W\mid w$ is $e_w f_w/d$.
+By the norm formula,
+\[
+ \left(\prod_{\tau:L\hookrightarrow\mathbb C}
+        |\tau\lambda|^2H_{\tau|K}\right)^{1/D}
+   \ge P_K(v)\prod_p p^{-2t_p}\ge P_K(v)/B^2 .
+\]
+The maximum dominates this geometric mean. This proof works uniformly in
+the degree of the scalar. To certify a lower bound by this method, an
+\emph{upper} enclosure for each $s_w$ gives a safe lower value in (R1).
+
+\subsection{Constructing a scalar at any strict gap}
+
+Fix $m$ as in (R2) and form the fractional ideal
+\[
+  I_m=\prod_{p}\prod_{w\mid p}
+              \mathfrak p_w^{-m e_w s_w}.
+\]
+Its norm is $\prod_p p^{-m\sum_{w\mid p}e_w f_w s_w}$.
+On the $d$-dimensional integer lattice $I_m$ use the positive quadratic form
+\[
+      q_m(x)=\sum_{\sigma}H_\sigma^m|\sigma x|^2 .
+\]
+In any integral lattice basis of $I_m$ its Gram determinant is
+\[
+     \det q_m=|\Delta_K|\,N(I_m)^2\prod_\sigma H_\sigma^m .     \tag{R3}
+\]
+Indeed, in the full matrix of embeddings, the unweighted Hermitian Gram
+is the conjugate transpose of that matrix times itself. Its determinant
+on an integral basis of the ring of integers is $|\Delta_K|$. Changing
+to the ideal basis multiplies it by $N(I_m)^2$, also for fractional ideals
+after clearing a common denominator. Multiplying the rows by
+$H_\sigma^{m/2}$ gives (R3). Pairing the conjugate embeddings makes
+the entries of the weighted Gram real.
+
+For any positive definite real form $q$ in $d$ integer coordinates,
+there is a nonzero integral $x$ with
+\[
+       q(x)\le (4/3)^{(d-1)/2}(\det q)^{1/d}.                  \tag{R4}
+\]
+Here is a bounded version of the argument. Start with the shortest
+nonzero lattice vector, of squared norm $u$. To find it, set
+$C=q(e_1)$ and inspect the box $|x_i|^2\le C(q^{-1})_{ii}$.
+The shortest vector is primitive, so extended integer gcd completes it
+to a unimodular basis. Orthogonally project the remaining basis vectors
+off it. Every nonzero projected lattice vector has a lift with component
+in the first direction of magnitude at most $\sqrt u/2$, by rounding
+its coefficient to the nearest integer. Since the lift has squared norm
+at least $u$, the projected squared norm is at least $3u/4$.
+Repeat on the projected basis. The Gram determinant is the product of
+the successive squared orthogonal lengths, so it is at least
+$u^d(3/4)^{d(d-1)/2}$. This proves (R4), with square roots avoidable in
+the box search. Rational upper bounds for its radii suffice.
+
+Take $0\ne\alpha\in I_m$ satisfying (R4) for $q_m$. All of
+$H_\sigma^m|\sigma\alpha|^2$ are at most $q_m(\alpha)$.
+Set $c=\lfloor B^m\rfloor\ge1$ and take any root of
+$X^m-\alpha/c$. Every finite place of its field satisfies
+\[
+ v_p(\lambda)+s_w\ge-\frac{v_p(c)}m,\qquad
+              \prod_p p^{t_p}\le c^{1/m}\le B .
+\]
+At every complex embedding $H(\lambda v)^m$ is bounded above by
+$q_m(\alpha)/c^2$ (take the maximum after this bound). Equations
+(R3)--(R4) and $c\ge B^m/2$ give (R2). In particular, paying the
+entire cost with the explicitly computed integer $c$ handles ramified
+places and primes outside the support of the gauges.
+
+For effective inputs take positive algebraic weights and algebraic $B$,
+or certified rational enclosures in the safe direction. In the exact
+version all comparisons in the ideal and the form are integer or
+real-algebraic. With a specified rational $\eta>0$ such that
+$(1+\eta)P_K(v)/B^2<T$, choose any multiple $m$ of $E_0$ with
+$m\eta>4\,2^d |\Delta_K|$. Bernoulli's inequality proves that (R2)
+is strictly below $T$. Ideal powers can be generated by products of
+basis elements followed by integer Hermite reduction; for negative
+exponents the inverse ideal is described by the integral conditions
+$x\mathfrak p_w\subseteq\mathcal O_K$. The finite box for (R4) then
+finds $\alpha$ in the base field. Its radicand, the integer $c$, and
+the polynomial $X^m-\alpha/c$ certify the construction without finding
+a system of fundamental units. The algorithm is primitive recursive
+on marked integral bases, local data, algebraic real presentations,
+and the indicated strict gap. For the upper construction conservative
+\emph{lower} local values for $s_w$ impose stronger ideal conditions.
+This is a paper proof and a bounded procedure. An object derivation
+for general number fields would still require the coded norm, ideal
+and quadratic-form identities.
+
+\subsection{A strict loss of exclusion over extensions}
+
+In the part~6 example let $K=\mathbb Q(\sqrt2)$, $v=1$, and impose
+$x\in\mathfrak p=(a)$ with $a=3+\sqrt2$, at zero budget loss.
+The ordinary squared absolute value is used at each embedding. The
+fixed-field minimum is $9+4\sqrt2$. Indeed $x=A+B'\sqrt2$ belongs
+to $\mathfrak p$ exactly when $A-3B'\equiv0\pmod7$. A vector of
+house at most $1+2\sqrt2$ requires $|B'|\le2$, and the least possible
+$|A|$ for $|B'|=0,1,2$ and $x\ne0$ is $7,3,1$, respectively.
+Now allow algebraic scalars. Taking $m=2$ gives
+\[
+     \lambda^2=a^2(\sqrt2-1)=1+5\sqrt2,\qquad
+                  \lambda^4-2\lambda^2-49=0 .
+\]
+The factor $\sqrt2-1$ is an algebraic unit, so $\lambda/a$ is integral
+in $K(\lambda)$; in fact it is a unit. The maximum squared norm is
+$1+5\sqrt2<9$. Thus even the strict cap $9$, which passes in the
+base field, fails on the same projective direction in a quadratic
+extension. Here (R1) equals $7$, and $7$ is the infimum. No algebraic
+multiple at zero loss attains it. Equality would force all archimedean
+squared moduli to equal $7$, hence $\lambda\bar\lambda=7$ in a normal
+closure. Complex conjugation fixes $K$ and permutes the places above
+$\mathfrak p$. The local condition forces both factors on the left
+to have valuation at least $1$ at each such place, whereas $v_7(7)=1$.
+This explains why the theorem concerns a strict cap and an infimum.
+
+The file \texttt{ray\_certificate.py} constructs the radicand by exact
+binary quadratic reduction for $\mathbb Z[\sqrt s]$, positive squarefree
+$s\equiv2,3\pmod4$, principal ideals and totally positive quadratic
+weights. It writes an integer or rational annihilating polynomial for
+the root and tests the maximum over both conjugate embeddings. The
+replay includes the quartic above, budget $5/2$ with infimum $28/25$
+on the same ray, and nine examples with nonconstant archimedean weights.
+
+\subsection{A bounded test on whole projective cones}
+
+The ray theorem gives finite decisions even for an infinite family of
+directions. First require the direction to be $K$-rational, with any
+finite extension allowed for its scalar. Give homogeneous equations and
+inequations for a cone in $K^h$. At each embedding give a rational
+$c_\sigma>0$ such that $D_\sigma(z)\ge c_\sigma\max_i|z_i|^2$. For
+instance the reciprocal of any upper bound on the trace of the inverse
+metric matrix works. At each finite exceptional place supply
+$l_w\le\min_{ij}v_p((A_w^{-1})_{ij})$ over its nonzero entries,
+taking zero outside the exceptional set where the gauges are integral
+invertible. Set
+\[
+ C=\left(\prod_\sigma c_\sigma\right)^{1/d}
+             \prod_p p^{(2/d)\sum_{w\mid p}e_w f_w l_w}.
+\]
+Normalize the first nonzero coordinate of $v$ to one. Then
+$u_w=\min_i v_p(v_i)\le0$, and the denominator ideal
+$J=\prod_w\mathfrak p_w^{-e_w u_w}$ is integral. From
+$v=A_w^{-1}(A_w v)$ we obtain $s_w\le u_w-l_w$. Consequently
+\[
+ P_K(v)\ge
+ C\left(N(J)\prod_\sigma \max_i|\sigma v_i|\right)^{2/d}.
+                                                               \tag{R5}
+\]
+Both the ideal norm and every archimedean factor on the right are at
+least one. Fix a strict cap $T>0$ and a multiplicative budget $B$.
+Choose an integer $L_0\ge\max\{1,(TB^2/C)^{d/2}\}$. Any direction
+violating the exclusion has $a=N(J)\le L_0$. The additive quotient
+$\mathcal O_K/J$ of order $a$ is annihilated by $a$, so $a\in J$ and
+$z_i=a v_i\in\mathcal O_K$. Moreover (R5) bounds
+\emph{every} $|\sigma z_i|$ by $L_0$, since all the other archimedean
+factors are at least one. Enumerate the following normalized
+representatives. Take $1\le a\le L_0$, choose the pivot,
+put $z_{\rm pivot}=a$ and the earlier coordinates zero, and write
+$z_i=\sum_j n_{ij} b_j$ in the supplied integral basis. For its
+trace-dual $b_j^*$, take
+\[
+       |n_{ij}|\le L_0\sum_\sigma|\sigma(b_j^*)|.
+\]
+Check the cone equations and inequations at $v=z/a$ and compute (R1)
+for the survivors. A strict counterexample in some extension exists
+if and only if some row has $P_K(z/a)<TB^2$. The forward implication
+is (R5) and the lower bound of the ray theorem. The reverse implication
+uses (R2). This gives a primitive recursive bounded test on the
+presentations, including positive-dimensional cones and exact
+equality at the threshold. The exceptional primes of the gauges and
+the prime divisors of $a$ suffice for the local tests.
+At every other prime all normalized coordinates are integral, one
+is one, and the gauge is integral invertible.
+
+A degree bound for the projective point can replace a specified field.
+Suppose the metrics, gauges and lower comparisons are specified over a
+base field and pull back over every possible field of the direction,
+with a common $C$ in (R5). Suppose all such fields have absolute degree
+at most $D$. One integer $L_0$ with
+$L_0\ge\max\{1,TB^2/C\}^{D}$ suffices for the preceding proof in
+each of them. Each $z_i$ is then an algebraic integer of degree at most
+$D$, all of whose conjugates are bounded by $L_0$. Its monic minimal
+polynomial has integer coefficients bounded by
+$2^D\max(1,L_0)^D$ by elementary symmetric functions. Enumerate those
+polynomials, their complex algebraic roots, the $a$'s and the coordinate
+tuples, retain only the prescribed markings and compositum degree over
+$\mathbb Q$ at most $D$ (including the base), and apply (R1). This search
+works without enumerating number fields by discriminant. Without a degree
+bound there can be infinitely many small directions, as $[1:\zeta]$ for
+roots of unity $\zeta$ in the ordinary Euclidean metric illustrates.
+
+There is also a finite test for a cone with finitely many geometric
+projective points, with arbitrary fields for both point and scalar.
+An input certificate on each disjoint pivot chart consists of
+a nonzero one-variable polynomial $f_j(X_j)$ for each free coordinate,
+and polynomial identities expressing it in the chart's defining ideal.
+For inequations $g\ne0$ one can adjoin a variable $t$ and the equation
+$t\prod g-1=0$. An empty chart can instead give the identity $1$ in
+this ideal. Verify the identities by coefficient arithmetic. List all
+tuples formed from the roots of these univariate polynomials and test
+all original equations and inequations, respecting their fixed
+coefficient embedding. Every candidate point appears, and its coordinate
+field has degree over the coefficient field at most $\prod_j\deg f_j$.
+These certificates exist on a zero-dimensional chart. In its finite
+coordinate algebra, multiplication by $X_j$ satisfies its
+characteristic polynomial, which gives the required ideal membership.
+The stated bounded algorithm takes checked certificates or a finite
+quotient presentation as input. Having enumerated all the directions,
+(R1)--(R2) decide the strict cap over the whole algebraic cone.
+In positive dimension the preceding bounded-degree test applies when
+the requisite degree control comes from another argument.
+
+For example the binary homogeneous equation $X^2+Y^2=0$ has no rational
+projective point. Over the algebraic closure its nonempty chart is
+$[1:y]$, $y^2+1=0$. With identity gauges and metric, both solutions
+have price $2$ since $y$ is an algebraic unit with all conjugates of
+modulus one. At budget $1$ the strict cap $2$ excludes all points
+and every cap greater than $2$ has a witness. This two-point test
+uses the degree of the direction while allowing arbitrary scalar degree.
+
+\paragraph{Executable and object checks.}
+The companion \texttt{projective\_scan.py} compresses (R5) over
+$\mathbb Q$ by using a primitive integral direction with the first
+nonzero coordinate positive. Outside the exceptional gauges its
+minimum valuation is then zero. The script enumerates the integer
+coordinate box from the inverse metric and checks all surviving rays.
+For the Euclidean plane, $A_2=\operatorname{diag}(1/2,1)$, $B=5/2$,
+the strict cap $4/25$ excludes every rational direction with any
+algebraic scalar. At cap $1/5$ the only passing rational direction is the
+second coordinate; $(0,1/\sqrt6)$ witnesses the failure. A separate
+six-coordinate test excludes every rational decomposable exterior-square
+direction with arbitrary scalar, although the ambient space has a
+passing rational point.
+
+In \texttt{QuadraticRay.lean}, four rules build actual
+$\mathtt{Prf\ PRAAx}$ derivations. They verify multiplicativity of
+$x^2-sy^2$, the weighted binary trace determinant, invariance of
+a binary Gram determinant under an integral shear, and the reduced
+binary inequality $3a^2\le4(ac-b^2)$. For the last rule,
+$b\ge0$ is the absolute off-diagonal coefficient, $a=2b+u$, and
+$c=a+w$ with natural slacks $u,w$. The nonnegative witness for
+$4ac-4b^2-3a^2$ is $4aw+u(4b+u)$. Its universal closure
+\texttt{reduced\_closed} is checked in the empty object context.
+The number-field norm formula and the arbitrary-dimensional enumeration
+remain at the paper level.
+
+\paragraph{Application to the translation.}
+For the source symbols of part~6 let $n$ be the number of short columns,
+$H$ the main amount, $U_0=fa(\log b)^4$ and $\delta$ the index loss.
+If the actual projective exterior direction satisfies
+$P_K(v)\ge\exp\{n(H-10U_0)+2\delta\}$, the lower bound in (R1)
+excludes the strict counterexample from that part, in every algebraic
+scalar extension with the specified pullbacks. Conversely whenever
+this inequality fails, some algebraic scalar gives a counterexample
+to the corresponding \emph{whole-ray} exclusion at that budget. The sharper right side for the condition on $P_K(v)$ is $\exp\{n(H-10U_0)+2\delta+2n(g-\log a)\}$, where $a=\prod_p p^{k_p}$ and $g\le\log a$.
+Changing the scalar need not preserve the original integral short
+columns or their other constraints, so the example tests the proposed
+exclusion alone.
+
+In the ambient classical proof, boundedness at every complex automorphism
+forces the scalar on a $K$-rational direction to be algebraic. Indeed,
+if $\lambda$ is transcendental, include it in a transcendence basis
+over $K$. The substitutions $\lambda\mapsto\lambda+j$ for positive
+integers $j$, fixing the remaining basis elements, extend to
+automorphisms of $\mathbb C$ fixing $K$. A uniform upper bound on the
+squared norm of their images contradicts $H_{\rm id}>0$. The internal
+version quantifies over marked finite algebraic scalar presentations
+of arbitrary degree. The transcendence-basis argument is not itself
+a construction of such a presentation in iPRA. The uniform problem
+still requires the actual projective data, gauges and a sufficiently
+large value of (R1) on the permissible directions, or the original
+completed-volume proof of C2.

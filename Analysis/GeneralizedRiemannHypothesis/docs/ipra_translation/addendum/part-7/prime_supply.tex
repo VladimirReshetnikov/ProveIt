@@ -1,0 +1,161 @@
+\section{Supply of primes in the auxiliary residue class from real-axis values}
+\label{sec:involution-primes}
+
+The analytic twist argument uses primes $d\equiv a_0=Q/2-1\pmod Q$,
+where $Q=18480q$. Its theta estimates bound the total weight
+$\sum_{d\ {\rm bad}}(\log d)/d$ of the excluded primes. The base report
+forces the remaining prime by character orthogonality for logarithmic
+derivatives. For this particular class a value bound at one supplies a
+second proof. This replaces the logarithmic-derivative calculation in the
+prime-supply step and gives a larger search cap. The box estimate that marks
+the bad primes and the construction of the marked objects keep their own
+hypotheses.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/40245fbaea8b8d2a9c4dc1519ce6cbfabdc1a5b1/Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/chapters/analytic.tex}{Base report, quantitative auxiliary twist}.
+
+\begin{theorem}[An involution class outside bounded prime mass]
+Let $Q\ge2$, $h=\varphi(Q)$ and $a^2=1$ in
+$G=(\mathbb Z/Q\mathbb Z)^\times$. Suppose
+$0<\alpha\le1$ is rational and $|L(1,\chi)|\ge\alpha$ for every
+nonprincipal $\chi$ modulo $Q$. Let $B\ge0$ be a rational upper bound
+on $\sum (\log p)/p$ over every finite set of excluded primes in class $a$.
+For $t>0$ put $\ell(t)=\min\{j\ge0:2^j\ge t\}$ and take integers
+\[
+ \begin{split}
+ D&=\lceil\max(Q,2/\alpha)\rceil,\\
+ K&=1+\max\big\{\ell(4Q/\alpha),\
+      \ell(Q)+(h-1)\ell(D)+4h(\lceil B\rceil+2)\big\},\\
+ Z&=2^{(K+1)2^K}.
+ \end{split}
+\]
+Some prime $p\le Z$ in class $a$ is outside the excluded set. For a
+primitive recursive bad-prime test this gives a primitive recursive bounded
+search using its actual verdicts.
+\end{theorem}
+
+\begin{proof}
+Set $\delta=2^{-K}$, $\sigma=1+\delta$. For nonprincipal characters the
+real-axis Abel formula with partial sums bounded by $Q$ gives
+$|L(\sigma,\chi)|\le Q$. Differentiating the same formula on $[1,2]$
+gives $|L'(s,\chi)|\le2Q$, since the two positive integrals after
+bounding have sum $2Q/s$. Thus $1/D\le |L(\sigma,\chi)|\le D$.
+These estimates alternatively serve directly as the input at the single
+real point $\sigma$. For the principal character, integration of
+$x^{-1-\delta}$ gives $\zeta(\sigma)\ge1/\delta$, and the finite Euler
+factors leave
+$L(\sigma,\chi_0)\ge \varphi(Q)/(Q\delta)\ge1/(Q\delta)$.
+
+All $\chi(a)$ are real signs. Taking real logarithms of the positive
+moduli of the Euler products gives the absolutely convergent identity
+\[
+ \sum_{\chi\bmod Q}\chi(a)\log|L(\sigma,\chi)|
+ =h\sum_{\substack{p,\ k\ge1\\p^k\equiv a\ ({\rm mod}\ Q)}}
+                                  \frac{p^{-k\sigma}}{k}.
+\]
+Indeed the coefficient at $p^k$ is the real part of the character sum
+at $a^{-1}p^k$, which is $h$ at the identity and zero elsewhere.
+Primes dividing $Q$ contribute zero. The left side is at least
+$\log(1/(Q\delta))-(h-1)\log D$. Dividing by $h$ gives at least
+$4(\lceil B\rceil+2)\log2\ge 2B+4$ by the choice of $K$.
+After this division, all powers $k\ge2$ together cost at most
+$\sum_{n=2}^\infty 1/[n(n-1)]=1$.
+The terms $k=1,p>Z$ cost at most
+$\int_Z^\infty t^{-1-\delta}\,dt=Z^{-\delta}/\delta=1/2$.
+Thus the $p\le Z$ in class $a$ have total $\sum 1/p>2B$.
+The excluded primes among them have total $\sum 1/p\le B/\log2\le 2B$.
+At least one remains. In the required class, $a_0^2=1$ follows from
+$4\mid Q$, so the theorem applies.
+\end{proof}
+
+\paragraph{The finite local identity.}
+For a prime $p\nmid Q$, put $g=p\bmod Q$, $r=\operatorname{ord}(g)$.
+At any real $0<x<1$ the local factor
+$\prod_{\chi}|1-\chi(g)x|^{-\chi(a)}$ equals
+\[
+ \begin{cases}
+  1, & a\notin\langle g\rangle,\\
+  (1-x^r)^{-h/r}, & a=1,\\
+  \big[(1+x^{r/2})/(1-x^{r/2})\big]^{h/r},
+     & a\in\langle g\rangle,\ a\ne1 .
+ \end{cases}
+\]
+In the third case $r$ is even and $a=g^{r/2}$. Each character of
+$\langle g\rangle$ has $h/r$ extensions. When $a$ is outside the subgroup,
+the extension signs cancel on every fiber, since a character of the quotient
+takes value $-1$ on the nonidentity image of $a$. Inside it the sign in the
+third case is the parity sign of the frequency. Multiplying the even and odd
+root factors separately gives $1-x^{r/2}$ and $1+x^{r/2}$. This provides
+a finite verification via character tables. At $x=p^{-1-2^{-K}}$ the factor
+is real algebraic, with its positive root specified by
+$x^{2^K}p^{2^K+1}=1$.
+The elementary series tails above give explicit truncations for the proof
+on the real axis. This argument proves a conditional prime-supply theorem
+on paper. A weak derivation must establish its Euler reading on the real
+axis and the finite character identities for the actual group. The
+unconditional existence of the good common theta data remains a separate
+part of the translation.
+
+\paragraph{Matching the detector and its output bounds.}
+Fix $Q,\beta,H$ before choosing any prime. In the notation of the base
+report let $\eta=\beta-1/2$, $\lambda=\eta/9$ and take its Gaussian lower
+bound $g_*=2^{-G_*}$. The detector excludes all shells
+$2^{j-1}<d\le2^j$ through $J_0$, and in later shells marks a candidate on
+the prescribed threshold for at least one of the $h$ characters. Use
+\[
+ B=2^{J_0}J_0+704 C_0 Q^2/\lambda^2
+\]
+or a rational upper enclosure, including the early shells. The shell
+moment estimate in the source is exactly the bound on the excluded
+$\sum(\log d)/d$ consumed by the theorem. The detector asks for one
+unmarked prime for the whole character family and for the given height
+window. It imposes no prescribed output shell. A prime found below $Z$
+is in a shell $J_0<j\le E$, where $E=(K+1)2^K$. The actual shell scale
+$T=Q\,2^{\lceil j/2\rceil}$ obeys $T\le2^t$ for
+$t=\ell(Q)+\lceil E/2\rceil$. Thus the base report's box estimate on
+passing the detector gives its required product lower bound $2^{-M}$ with
+\[
+                M=h\,[2G_*+t+5+2(\ell(Q)+E)] .
+\]
+The formula for $M$ includes the cost of restoring the imprimitive Euler factors.
+For the base report's example $Q=18480$, $\beta=3/4$, $H=4$,
+take its $\alpha=1/(2048Q^4)$. The exact schedule returns $h=3840$,
+$G_*=91$, $J_0=6984$, and $K$ has 7011 binary digits. The exponent $E$
+itself then has $K+7011$ binary digits. It is stored symbolically as the
+pair $(K+1,K)$ for the product $(K+1)2^K$. The original logarithmic-derivative
+proof gives a much smaller cap for this example. The reason for the present
+choice is that the supply argument needs only value enclosures at one real
+abscissa. No exponent reserve at the subsequent
+near scale is spent by changing these constants: that scale comes after
+the choice of $d$. The level primes in prescribed logarithmic windows
+at later scales and the Chebotarev primes for Selmer descent have
+additional requirements. They require their own supply arguments.
+Likewise if the separate sparse-scale variant asks that this same $d$
+also be determinant-good, one must bound the joint exclusions or prove
+sufficient mass for the determinant-good subfamily. The unrestricted
+progression estimate above does not imply such a bound.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/40245fbaea8b8d2a9c4dc1519ce6cbfabdc1a5b1/Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-1/sections/bootstrap.tex}{Part~1, joint choice of discriminant and grid}.
+
+\paragraph{Cutoffs for the real-axis Euler reading.}
+At $\delta=2^{-K}$ a requested $2^{-j}$ error for a raw
+$L(1+\delta,\chi)$ can be paid before any multiplication. Take
+\[
+       U=2^{(K+j+2)2^K},\qquad J=K+j+5.
+\]
+Expand the product over $p\le U$, with each geometric factor truncated after
+exponent $J$. It contains each $n$ with no prime greater than $U$ and no
+prime exponent greater than $J$, once, with the correct coefficient.
+An omitted term of the Dirichlet series either has $n>U$ or is a multiple
+of $p^{J+1}$ for some $p$. The first possibility costs at most
+$U^{-\delta}/\delta=2^{-j-2}$. The second costs at most
+$(1+2^K)\sum_{p}p^{-(J+1)}\le(1+2^K)3\,2^{-J-1}$, by the integral
+comparison $\sum_{n\ge2}n^{-e}\le3\,2^{-e}$ for $e\ge2$.
+Their sum is below $2^{-j}$. These error bounds hold also for the
+unrestricted geometric products, by omitting the second possibility.
+For logarithms of moduli bounded below by $1/D$, an input error $u\le1/(2D)$
+changes the real logarithm by at most $2Du$. For example
+$2^{-j}\le1/(16hD)$ costs at most $1/8$ in the character sum before
+division by $h$. In the logarithm series the powers past $J$ cost at most
+$\sum_{e>J}3\,2^{-e}=3\,2^{-J}$ per character, without truncating in the
+prime first. Thus finite multiplication, bounded integer factorization and
+real value enclosures suffice to implement the Euler identity at this
+point with an explicit reserve. A direct implementation at such a large
+clock has mathematical rather than numerical value.

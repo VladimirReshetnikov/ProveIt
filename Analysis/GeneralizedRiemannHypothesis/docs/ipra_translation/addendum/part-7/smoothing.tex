@@ -1,0 +1,194 @@
+\section{A finite lower bound for real Dirichlet characters at one}
+\label{sec:quadratic-smoothing}
+
+The first addendum gives $L(1,\chi)\ge 2^{-72}q^{-4}$ for a real nonprincipal
+character modulo $q$ by bounding Taylor coefficients. There is a stronger
+bound that begins with a single rational sum of length $4q^2$. Its proof
+uses the positivity of the same divisor convolution and a different weight,
+for which the total discretization error is bounded independently of the cutoff.
+A sharper version uses only the largest negative excursion of the partial
+sums of the given character and can give a shorter certificate. Both
+versions apply directly to imprimitive characters.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/40245fbaea8b8d2a9c4dc1519ce6cbfabdc1a5b1/Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-1/sections/real-margin.tex}{Part~1, real point-one bound}.
+
+\begin{theorem}[Real character margin in finite arithmetic]
+Let $\chi$ be a real nonprincipal Dirichlet character modulo $q$. For every
+integer $Y\ge 4q^2$,
+\[
+             T_Y=\sum_{b=1}^Y\frac{\chi(b)}{b}
+                  \ \ge\ \frac{3}{8q}.
+\]
+More precisely, put $C_j=\sum_{b=1}^j\chi(b)$ and
+$B=\max_{0\le j\le q}(-C_j)$. Then
+\[
+       Y\ge 4(B+1)^2 \quad\Longrightarrow\quad
+                      T_Y\ge \frac{3}{8(B+1)} .
+\]
+In particular $L(1,\chi)\ge 3/(8q)$. If $T_Y^+$ and $T_Y^-$ denote the
+sums of $Y!/b$ over $b\le Y$ with $\chi(b)=1$ and $\chi(b)=-1$, respectively,
+the finite assertion is the single natural-number comparison
+\[
+                 8q\,T_Y^+\ \ge\ 3Y!+8q\,T_Y^- .
+\]
+\end{theorem}
+
+\paragraph{The quadratic weight.}
+For $0<t\le1$ rational put $f(t)=(1-t)_+^2$, where
+$x_+=\max(0,x)$, and define $f$ by the same formula for larger $t$. Write
+\[
+ K(t)=\sum_{a=1}^{\lfloor1/t\rfloor}(1-at)^2,\qquad
+ H(t)=K(t)-\frac1{3t}.
+\]
+We claim that $H$ increases on $(0,1]$ and lies in $[-1/2,-1/3]$ there.
+On a single interval $[1/(h+1),1/h]$, $h\ge1$, finite summation gives
+\[
+ H_h(t)=h-Pt+\frac{P(2h+1)}{6}t^2-\frac1{3t},\qquad P=h(h+1).
+\]
+The new summand vanishes at either shared endpoint. For rational $x<y$
+in this interval, put $A=P(2h+1)/2$. The difference quotient obeys
+\[
+ 3\frac{H_h(y)-H_h(x)}{y-x}=Ax+Ay+(xy)^{-1}-3P\ \ge\ 0 .
+\]
+Indeed the product of the three positive terms on the right before the
+subtraction is $A^2=P^3+P^2/4$. The cubed arithmetic--geometric mean
+inequality and order reflection for cubes prove the claim in rational
+arithmetic. Between arbitrary positive rationals it suffices to split at
+the intervening reciprocal integers. At $t=1/h$ we have
+$H(1/h)=-1/2+1/(6h)$, and $H(1)=-1/3$. This proves both endpoint bounds
+by finite comparisons.
+
+\paragraph{Extracting positive mass from squares.}
+Fix a positive integer $N$, put $X=N^2$, and $a_n=\sum_{b\mid n}\chi(b)$. For $p^e\Vert n$
+the local factor is $1+\chi(p)+\cdots+\chi(p)^e$. This is positive for
+$\chi(p)\in\{0,1\}$, and for $\chi(p)=-1$ it is $1$ for even $e$ and
+$0$ for odd $e$. Multiplication over the prime divisors gives
+$a_n\ge0$ and $a_{k^2}\ge1$, including primes dividing the modulus.
+We therefore have a lower bound for the finite convolution
+\[
+  S=\sum_{n\le X} a_n f(n/X)
+   \ \ge\ \sum_{k=1}^{N}\left(1-\frac{k^2}{N^2}\right)^2
+   =\frac{8N}{15}-\frac12-\frac1{30N^3}
+   \ \ge\ (N-1)/2 .
+\]
+For the identity, expand the square and use the sums of the second and
+fourth powers. Clearing denominators gives
+$30\sum_{k=1}^N(N^2-k^2)^2=16N^5-15N^4-N$.
+The last inequality amounts to $N^4\ge1$.
+
+\paragraph{The one-sided prefix bound.}
+A unit on which $\chi=-1$ interchanges the positive and negative
+residues. Their common count is $\varphi(q)/2$. Thus $C_j$ is periodic
+in $j$, $C_j\ge -B$ for every $j$, and $B\le q/2$.
+For $t>1$ put $K(t)=0$, $H(t)=-1/(3t)$. The extended function
+$-H(t)$ is nonnegative and decreasing. If $Y\ge X$, changing the
+order of two finite sums gives, for this very $Y$,
+\[
+ S=\sum_{b\le Y}\chi(b)K(b/X)
+   = (X/3)T_Y+E_Y,\qquad E_Y=\sum_{b\le Y}\chi(b)H(b/X).
+\]
+Set $w_b=-H(b/X)$. Finite summation by parts, including the final term,
+gives
+\[
+ E_Y=-C_Yw_Y-\sum_{b=1}^{Y-1}C_b(w_b-w_{b+1})
+     \ \le\ B w_1
+     =B\left(\frac12-\frac1{6X}\right).
+\]
+The signs explain why only the negative partial sums can reduce the lower
+bound for $T_Y$. For this character every integer $1\le N\le\sqrt Y$
+therefore gives the explicitly computable lower estimate
+\[
+ T_Y\ge\frac{3}{N^2}\left[
+      \frac{8N}{15}-\frac12-\frac1{30N^3}
+        -B\left(\frac12-\frac1{6N^2}\right)\right].
+\]
+Choosing $N=2(B+1)$, the coarser estimates
+$S\ge(N-1)/2$ and $E_Y\le B/2$ give $T_Y\ge3/[8(B+1)]$.
+Since $q\ge2$ and $B\le q/2$, $B+1\le q$.
+This yields the announced modulus-only comparison. For a table with
+$B=0$, the choice $N=2$ in the sharper estimate gives $T_Y\ge27/64$
+for all $Y\ge4$, regardless of its modulus. For example the real
+nonprincipal character modulo~3 has $B=0$.
+
+For the limiting statement, partial summation on any interval starting at
+a multiple $Z$ of $q$ gives
+$|T_Y-T_Z|\le q/[2(Z+1)]$ for every $Y\ge Z$ since $C_Z=0$ and
+$|C_b|\le q/2$. This supplies a Cauchy modulus. At $s=1$ the
+nonprincipal regularized function in the repository's Abel representation
+is the same limit.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/40245fbaea8b8d2a9c4dc1519ce6cbfabdc1a5b1/Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-5/certificates.tex}{Part~5, finite nonprincipal evaluator}.
+
+\paragraph{Arithmetic implementation.}
+One can use a natural code for a word with letters $0,+1,-1$.
+Check its multiplicative table on the $q^2$ residue pairs, zero on
+nonunits, $\chi(1)=1$, and the presence of $-1$. The bounded divisor
+sum and all multiplicative consequences above have elementary finite proofs:
+one enumerates prime factors up to $n$, obtains divisors by independent
+choices of exponents, and multiplies the three signed geometric sums.
+A completely rational implementation uses denominators dividing $6X^2 Y!$
+for $H(b/X)$, and $Y!$ for $T_Y$. The partition proving monotonicity between
+two successive grid points involves at most $X$ reciprocal intervals. Equations
+of finite sums can be proved by induction on their upper bounds. After
+clearing denominators, every sign and every equality used in that induction
+is decidable on explicit natural numbers. This gives a first-order
+finite-arithmetic proof specification with no Taylor truncation or
+cyclotomic-field input for this part of Z1.
+
+\paragraph{Object derivations and replay.}
+For $x=a/m$, $y=b/m$ the secant sign, multiplied by $6abm$, is
+\[
+  6Pabm\le P(2h+1)(a+b)ab+2m^3 .
+\]
+The archive's \texttt{secant\_closed} proves the universal closure of this
+integer inequality in \texttt{Prf PRAAx []}. The proof derives the cubed
+three-term arithmetic--geometric mean inequality by ordering the three
+natural inputs and expanding the gaps. For ordered terms $r,r+u,r+u+v$
+the difference between the cube of their sum and $27$ times their product
+is $9r(u^2+uv+v^2)+(2u+v)^3$. Apply this theorem to
+$P(2h+1)a^2 b$, $P(2h+1)ab^2$ and $2m^3$, then reflect the cube comparison.
+The second closed object proof, \texttt{square\_mass\_closed}, proves the
+displayed mass identity after moving negative terms to the other side. Its
+two power-sum identities use quantifier-free induction on a variable bound.
+The repository already supplies the separately proved generic finite
+summation-by-parts formula \texttt{Sums.abel\_summation}. The remaining
+object-level work for this theorem is to specialize the finite sums to a
+compiled character table and weights, connect divisor positivity and period
+cancellation to that table, and assemble their inequalities. The included
+exact-arithmetic replay checks the full calculation on all 28 real
+nonprincipal character tables through modulus 20.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/40245fbaea8b8d2a9c4dc1519ce6cbfabdc1a5b1/Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/Sums.lean}{Repository derivation of finite summation by parts}.
+
+\paragraph{A signed Abel rule in the object calculus.}
+The separate module \texttt{SignedAbel.lean} supplies the two numerical
+forms of Abel summation used above. Let $p_i,m_i,w_i$ be natural PR rows
+with a common parameter. Set $P_j=\sum_{i<j}p_i$, $M_j=\sum_{i<j}m_i$ and
+$T_j=\sum_{i<j}(p_i-m_i)w_i$. Given object derivations of
+$w_{i+1}\le w_i$ and $P_{i+1}\le M_{i+1}+B$ for every $i$, the rule derives
+\[
+  T_j \le (P_j-M_j)w_j+B(w_0-w_j)
+\]
+with signed terms moved to opposite sides. The preceding right side minus the
+left side increases by
+$[B-(P_{j+1}-M_{j+1})](w_j-w_{j+1})$. This supplies the explicit
+nonnegative slack in the quantifier-free induction.
+\texttt{zero\_mass\_budget} specializes it to $P_j=M_j$, and
+\texttt{endpoint\_budget} derives $T_j\le B w_0$ under $P_j-M_j\le B$.
+Exchanging the two rows gives the other sign. Apply the endpoint rule with the negative character increments as the
+positive row, with weight $-H$ times a common denominator. This uses the
+one-sided prefix bound $B$ even when the endpoint is inside a period.
+For the Cauchy estimate, use $1/b$ after a full period in both signs.
+Rows may be extended constantly in the weights and by zero in the
+increments after the requested finite interval.
+
+\paragraph{At the original evaluator interface.}
+The stored residue of a unit is an exponent modulo $h=\varphi(q)$.
+The entries of a real nonprincipal table are $-1$ (nonunit), $0$
+(positive value), and $h/2$ (negative value, with $h$ even). These map
+to $0,1,-1$ respectively in the signed sums.
+At $s=1$ take the evaluator's cutoff $64q^2$ and request error
+$\eta=1/(64q)$. Its published enclosure $(w,E)$ has
+$E=\eta+4q/(64q^2)=5/(64q)$. Assuming the evaluator error theorem,
+$\Re w-E\ge 3/(8q)-2E=7/(32q)>0$. This gives a fixed
+positive check on the evaluator's actual return format at this point.
+The finite theorem above already yields the margin with exact rational
+character values; the last calculation identifies the error theorem
+needed to transport that conclusion to rounded complex evaluations.

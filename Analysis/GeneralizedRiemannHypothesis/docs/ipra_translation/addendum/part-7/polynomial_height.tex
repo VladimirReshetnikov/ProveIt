@@ -1,0 +1,33 @@
+\section{A height certificate for directions of unrestricted degree}
+\label{sec:polynomial-height}
+The box search in (R5) needs some control on the field of each projective direction. Some cones admit an independent lower bound on all their algebraic points. A polynomial with a large local divisibility and a small archimedean norm can give such a bound. This extends the linear contractions of part~5 to higher degree in the actual exterior coordinates.
+
+\begin{proposition}
+Let $K$ contain the coefficients of a homogeneous polynomial $f$ of positive degree $k$ on the exterior coordinate space. Retain the archimedean metrics and compatible local gauges of Section~\ref{sec:scalar-ray}. Suppose for every $\sigma:K\hookrightarrow\mathbb C$ and each relevant local gauge one has
+\[
+  |f^\sigma(z)|\le C_\sigma D_\sigma(z)^{k/2},\qquad
+  v_p(\text{each coefficient of }f(A_w^{-1}X))\ge b_w.
+\]
+Here $C_\sigma>0$, the lower bounds $b_w$ are zero off a known finite set, and the comparisons pull back at the corresponding extensions. Then in any finite $L/K$ and for $z\in L^h$ with $f(z)\ne0$,
+\[
+ P_L(z)\ \ge\
+ \left[
+ \left(\prod_\sigma C_\sigma\right)^{-1/[K:\mathbb Q]}
+ \prod_p p^{\,\sum_{w\mid p}e_w f_w b_w/[K:\mathbb Q]}
+ \right]^{2/k}.                                                \tag{P1}
+\]
+The same bound divided by $B^2$ holds for the maximum squared norm at index budget $B$.
+\end{proposition}
+\begin{proof}
+At an extension place $W\mid w$ put $s_W=\min v_p(A_w z)$. Homogeneity and the coefficient bound give $v_p(f(z))\ge b_w+k s_W$. The product formula for $f(z)\ne0$ now gives a lower bound on the geometric mean of $|\tau f(z)|$ over embeddings of $L$. The archimedean inequality turns this into the geometric mean of $D_\tau(z)^{k/2}$, with a divisor $(\prod_\sigma C_\sigma)^{1/[K:\mathbb Q]}$. Multiplication by the finite factors in (R1) cancels the terms $k s_W$ after taking the $2/k$ power. Summing local degrees above $w$ gives exactly the exponent in (P1). The last claim follows from the lower-bound part of the ray theorem.
+\end{proof}
+A finite list of such polynomials suffices on a family if at least one with an adequate bound is nonzero on every possible projective point. This last condition has a purely finite algebraic certificate: on every nonzero pivot chart, exhibit an identity $1=\sum_i U_iF_i$ in its localized defining equations together with the candidate vanishing equations $f_i=0$. Verification is by coefficient multiplication. It works in every extension of the coefficient field. At infinity a coefficientwise safe choice of $C_\sigma$ follows from $|z_i|^2\le (U_\sigma^{-1})_{ii}D_\sigma(z)$ for a metric matrix $U_\sigma$. Special forms may allow much smaller constants. This method gives a sufficient test on a positive-dimensional cone even when the direction degrees grow without a bound.
+
+\paragraph{A plane with a congruence at 5.}
+Take $K=\mathbb Q$, $D(x,y)=|x|^2+|y|^2$, identity gauges away from 5, and at 5 the gauge $(x,(y-2x)/5)$. For $f=x^2+y^2$ one has $|f|\le D$ and
+\[
+               f(u,2u+5v)=5(u^2+4uv+5v^2).
+\]
+Thus (P1) gives $P_L(x,y)\ge5$ on the non-isotropic directions over \emph{every} number field. It is attained by $(1,2)$. The two excluded projective directions $[1:\pm i]$ have price $10$. Indeed in $\mathbb Q(i)$ the prime 5 splits, and $N(i-2)=5$. Of its two places, the minimum gauge valuation on $(1,i)$ is 0 at one and $-1$ at the other. The archimedean squared norm is 2, and (R1) multiplies it by 5. Conjugation gives the second direction. The infimum of the maximum squared norm over this entire plane, arbitrary algebraic directions and scalars, is consequently $5/B^2$. On the rational ray $(1,2)$ the upper construction in (R2) gives sharpness for every real $B\ge1$; for $B=1$ the rational vector itself attains equality. An independent check for this example is the integral change of lattice coordinates $v=(2x-y)/5$, $u=x-2v$, for which $D=5(|u|^2+|v|^2)$ and the local unit conditions are precisely integrality in these coordinates at zero cost.
+
+For the original short wedges this test calls for polynomial contractions with the three specified features: compatible global values, local coefficients cheap enough after pulling back by the actual gauges, and archimedean bounds in the source metric. Giving a chart identity for model matrices proves no such claim about the source family. The benefit of (P1) is that proving one adequate covering family of contractions dispenses with a field-degree bound for the direction and with enumeration of its possible scalars.

@@ -1,0 +1,74 @@
+\section{A finite Euler inequality for nonreal characters}
+\label{sec:euler}
+The proof at one for a nonreal character uses the same three Euler products as the base report. Here the inequality at each good prime is a closed theorem about four natural numbers in the object calculus. A cutoff at one period also improves the dependence of the lower bound on $q$.
+
+\begin{theorem}\label{theo:nonreal}
+Let $q\ge1$, $h=2+\lceil\log_2 q\rceil$, and let $\chi$ be a Dirichlet character modulo $q$ whose image contains a nonreal value. Then
+\[
+        |L(1,\chi)|\ge\frac1{128h^7}.
+\]
+For $Y\ge512qh^7$ one has $|\sum_{n\le Y}\chi(n)/n|\ge 1/(256h^7)$. The estimates apply at the given modulus, including for imprimitive characters.
+\end{theorem}
+
+\subsection{A polynomial identity for each Euler factor}
+Put $0\le r\le 1/2$, $|z|=1$, $x=\Re z$. The local assertion, after squaring, is
+\begin{equation}
+ (1-r)^6(1-2rx+r^2)^4\big((1+r)^2-4rx^2\big)\le1. \label{eq:local}
+\end{equation}
+The third factor is $|1-rz^2|^2$. At a prime dividing $q$ the two character factors disappear. Its remaining factor $(1-r)^6$ satisfies the bound by itself.
+
+For the arithmetic certificate put $D=2R+S$, $E=X+Y$, and $V=R+S$, where all four input letters are natural numbers. Set $r=R/D$. For the positive sign use $x=X/E$, $T=Y$. For the negative sign use $x=-X/E$, $T=2X+Y$. After multiplication by $D^{16}E^6$, \eqref{eq:local} becomes
+\begin{equation}
+ V^6(V^2E+2DRT)^4\big(V^2E^2+4DRY(2X+Y)\big)\ \le\ D^{16}E^6.
+ \label{eq:homogeneous}
+\end{equation}
+For either choice the right side minus the left side equals
+\[
+    \sum_{i=0}^{16}\sum_{j=0}^6 c_{ij}
+                    R^i S^{16-i} X^jY^{6-j},\qquad c_{ij}\in\mathbb N .
+\]
+There are 112 strictly positive coefficients for $x\ge0$ and 110 for $x\le0$. The generator uses ordinary convolution on four exponent indices to compute the two tables. Independently, Lean proves the resulting polynomial identities in a commutative semiring. Interpreting each identity in the quotient of the term semiring by provable equality gives a derivation that the right side is the sum of the left side and the displayed slack. The object's order rule then gives \eqref{eq:homogeneous}. Universally closing the four variables gives \texttt{positive\_phase\_closed} and \texttt{negative\_phase\_closed}. Both have empty context. Their declarations and coefficient lists are in \texttt{euler/EulerEntry.lean}. Rationals in the indicated boxes have the required presentations by clearing denominators. Scaling and continuity give \eqref{eq:local} for real inputs, including the boundary.
+
+\subsection{A real shift with finite tails}
+Put $K=128h^9$, $v=1/K$ and $\sigma=1+v$. For any nonprincipal character $\psi$, the sum over a complete period vanishes, and partial sums have modulus at most $q$. The head through $q$ of $L(\sigma,\psi)$ has modulus at most $1+\ell$ where $\ell=\lceil\log_2 q\rceil$, by grouping into dyadic blocks. Abel summation from a period endpoint bounds the tail by $q(q+1)^{-\sigma}\le1$. Hence $|L(\sigma,\psi)|\le h$.
+
+The small change of exponent can be bounded discretely. Set $g(n)=(1-n^{-1/K})/n$. For $n\le q$,
+\[
+       1-n^{-1/K}\le \ell(1-2^{-1/K})\le\ell/K .
+\]
+The last inequality follows from $(1+1/K)^K\ge2$. For $n\ge3$ the weight $g(n)$ decreases. Indeed
+\[
+ n(n+1)\big(g(n)-g(n+1)\big)
+  =1-n^{-1/K}\big[1+n\{1-(1+1/n)^{-1/K}\}\big].
+\]
+Bernoulli's inequality bounds the bracket by $1+1/K$ and $(1+1/K)^K<3\le n$ bounds $n^{1/K}$ from below. For the strict inequality at 3, expand the binomial and bound by $\sum_{j=0}^K 1/j!<3$. A nonreal character requires $q\ge3$. The absolute head cost of replacing $n^{-\sigma}$ by $n^{-1}$ through $q$ is at most $\ell(1+\ell)/K$. The tail has modulus at most $qg(q+1)\le\ell/K$ by finite summation by parts followed by its limit. Thus
+\begin{equation}
+       |L(1,\chi)-L(\sigma,\chi)|\le h^2/K .  \label{eq:shift}
+\end{equation}
+
+The dyadic blocks also give $\zeta(\sigma)\le(1-2^{-1/K})^{-1}\le2K$. The second step follows from $(1-1/(2K))^K\ge1/2$. Apply \eqref{eq:local} with $z=\chi(p)$, $r=p^{-\sigma}$ to the primes through a common cutoff. Then let the cutoff grow. Since $\chi^2$ is nonprincipal this proves
+\[
+       1\le\zeta(\sigma)^3|L(\sigma,\chi)|^4
+                      |L(\sigma,\chi^2)|\le(2K)^3 h |L(\sigma,\chi)|^4.
+\]
+The chosen $K$ gives $|L(\sigma,\chi)|\ge2h^2/K$. Subtracting \eqref{eq:shift} proves the first bound of Theorem~\ref{theo:nonreal}. Abel summation gives error at most $2q/Y$ at an arbitrary harmonic cutoff, which proves the second.
+
+All limits in this argument have explicit clocks. The Euler product up to $P\ge2^b$ sums over the integers with no prime factor exceeding $P$. Its difference from the full series has modulus at most $2K\,2^{-b/K}$, by the same dyadic majorant. The expansion follows from finite geometric sums and unique prime factorization, passing to the limit with this convergent majorant. The weights $n^{-a/b}$ for integers $a,b>0$ can be enclosed to $2^{-k}$ by taking the largest $j\le2^k$ with $j^b n^a\le2^{kb}$. Roots of unity can be presented in a marked cyclotomic field or by rational enclosures of their phases. The closed object theorems here establish \eqref{eq:homogeneous}. The tail estimates, finite Euler multiplication and character-table readings give the mathematical transfer to Theorem~\ref{theo:nonreal}.
+
+\subsection{A common lower bound and its collar}
+Define
+\[
+ \alpha(q)=\min\!\left\{\frac{3}{8q},\frac{1}{128h^7}\right\}.
+\]
+Section~\ref{sec:quadratic-smoothing}, Theorem~\ref{theo:nonreal}, and the principal value $F_{\bf1}(1)=\varphi(q)/q\ge1/q$ give $|F_\chi(1)|\ge\alpha(q)$ for every character. One convenient coarse common value is $2^{-24}/q$. Indeed $q\ge2^{h-3}$ and $h^7/2^{h-3}\le2^{17}$. Check the nine integers $2\le h\le10$, then use $(1+1/h)^7/2<1$ for $h\ge10$. This coarse value already exceeds part~1's common $2^{-72}q^{-4}$. Any previously proved stronger bound for an individual case can be retained.
+
+Write $F=(s-1)^{\delta_\chi}L(s,\chi)$, $\mu_\chi=q^{-1}\sum_{j=1}^q\chi(j)$,
+$C(t)=\sum_{j\le t}\chi(j)-\mu_\chi t$, and $I=\int_1^\infty C(t)t^{-s-1}\,dt$.
+For a nonprincipal character $F=sI$. For a principal character $F=\mu_\chi s+s(s-1)I$. In either case $|C(t)|\le q$ by periodicity. For the principal table both cumulative quantities within one period belong to $[0,q]$. On the disk of radius $1/8$ about any real $u\in[1/2,2]$ we have $\Re s\ge3/8$, $|s|\le3$, and $|s-1|\le2$. Integration gives $|I|\le8q/3$, $|I'|\le64q/9$ and hence $|F'|\le D_q=64(q+1)$. Therefore
+\[
+ |s-1|\le\frac{\alpha(q)}{2D_q}
+ \quad\Longrightarrow\quad
+ |F_\chi(s)|\ge\alpha(q)/2,\qquad
+ |F'_\chi(s)/F_\chi(s)|\le2D_q/\alpha(q).
+\]
+At the two levels $Q$ and $Qd$ the smaller of these radii supplies the common neighborhood of one used in centering the prime transform.
