@@ -1,7 +1,7 @@
 \section{From prime-power estimates to the literal sentence}
 \label{ch:endpoint}
 
-This section starts from the literal integer inequality \eqref{eq:G} of Section~\ref{ch:target}, with its $A_m$, $D_n$, $n=t+100$, $m=d_0+1$ and $L$, and with $b(v)=\lfloor\log_2v\rfloor$. It reduces \eqref{eq:G} to one estimate for each Dirichlet character, and that estimate to a numerical lower margin for the regularized Dirichlet function in a right-half-plane box. Three steps are involved. Subsection~\ref{end:identity} writes $\log A_m$ exactly as a sum of $m$ twisted prime-power sums. Subsection~\ref{end:oneside} proves the per-character estimate from a right-side margin by a contour argument with a single Gaussian-rational polynomial, without reflection, zero isolation or a global product. Subsection~\ref{end:floors} pays for the two binary floors. Two further subsections refine this route. Subsection~\ref{end:near} reduces the set of near scales at which the one-sided prime remainder behind the right-side margin has to be supplied: one exactly selected integer per dyadic block, a regular grid of fourth powers, or, through a finite bootstrap, any polynomially spaced sequence. Subsection~\ref{end:packet} transfers the bound for $A_m$ to the literal compiled scan using only the degree-one case of the finite-field reading of the exponent. Subsection~\ref{end:split} gives an alternative route through ordinary split primes and two prefilters that bound every possible failure. Here $p$ always denotes a rational prime, logarithms without subscript are natural, $\Lambda$ is the von Mangoldt function and
+This section starts from the literal integer inequality \eqref{eq:G} of Section~\ref{ch:target}, with its $A_m$, $D_n$, $n=t+100$, $m=d_0+1$ and $L$, and with $b(v)=\lfloor\log_2v\rfloor$. It reduces \eqref{eq:G} to one estimate for each Dirichlet character, and that estimate to a numerical lower margin for the regularized Dirichlet function in a right-half-plane box. Three steps are involved. Subsection~\ref{end:identity} writes $\log A_m$ exactly as a sum of $m$ twisted prime-power sums. Subsection~\ref{end:oneside} proves the per-character estimate from a right-side margin by a contour argument with a single Gaussian-rational polynomial, without reflection, zero isolation or a global product. Subsection~\ref{end:floors} pays for the two binary floors. Two further subsections refine this route. Subsection~\ref{end:near} reduces the set of near scales at which the one-sided prime remainder behind the right-side margin has to be supplied: one exactly selected integer per dyadic block, a regular grid of fourth powers, or, through a finite bootstrap, any polynomially spaced sequence. Subsection~\ref{end:packet} transfers the bound for $A_m$ to the literal compiled scan using only the degree-one case of the finite-field reading of the exponent. Subsection~\ref{sec:cutrange} removes a range of inputs without the higher-layer degree budget: by closed object proofs the literal excess vanishes when $36^2n^3\le4000^2(m+1)^8$, and the sentence is $\ipra$-equivalent to its restriction to the strict complementary range; a paper argument covers $n\le200(m+1)^4L$. Subsection~\ref{end:split} gives an alternative route through ordinary split primes and two prefilters that bound every possible failure. Here $p$ always denotes a rational prime, logarithms without subscript are natural, $\Lambda$ is the von Mangoldt function and
 \[
  \psi(y,\chi)=\sum_{r\le y}\chi(r)\Lambda(r),\qquad
  \delta_\chi=\begin{cases}1,&\chi\ \text{principal},\\0,&\text{otherwise.}\end{cases}
@@ -25,7 +25,7 @@ These constructions have elementary bounds, which distinguishes them from a proo
 \[
  (p+2)^{(p+2)^{(D+2)^4}} .
 \]
-Only individual arrays need be retained. These bounds permit induction on a bounded word assertion in first-order arithmetic with exponentiation, so the argument is a paper proof of the specialization together with its interpretation in such arithmetic. An explicit \code{Prf} term equating the literal PR programs has not been serialized; it is needed if the direct object route is used. The script \codepath{code/endpoint/endpoint_checks.py} compares the source's word scan with the gcd on a finite domain. For the two signed inequalities of the checked endpoint, only the case $k=1$ of this specialization and the degree budget $0\le\code{rootDegree}\le m$ are needed (Subsection~\ref{end:packet}).
+Only individual arrays need be retained. These bounds permit induction on a bounded word assertion in first-order arithmetic with exponentiation, so the argument is a paper proof of the specialization together with its interpretation in such arithmetic. An explicit \code{Prf} term equating the literal PR programs has not been serialized; it is needed if the direct object route is used. The script \codepath{code/endpoint/endpoint_checks.py} compares the source's word scan with the gcd on a finite domain. For the two signed inequalities of the checked endpoint, only the case $k=1$ of this specialization and the degree budget $0\le\code{rootDegree}\le m$ are needed (Subsection~\ref{end:packet}); on the ranges of Subsection~\ref{sec:cutrange} the degree budget is not needed either.
 \refs{\obj{AnalyticNumberTheory/Riemann/PolynomialCode.lean}{PolynomialCode};
 \obj{AnalyticNumberTheory/Riemann/SplitPrimes.lean}{SplitPrimes, coefficient and divisor readings}}
 
@@ -47,7 +47,7 @@ by the count of residues of each additive order in a cyclic group. There are $\s
 
 Here is a bounded character enumerator that also proves orthogonality. For the finite abelian unit group $G$ put $v=|G|$ and use additive phases in $\mathbb Z/v$. Start at the identity subgroup. Given $H\le G$ and $a\notin H$, take the first $r\ge1$ with $a^r\in H$. The cosets $H,aH,\ldots,a^{r-1}H$ form an enlarged subgroup of size $r|H|$ dividing $v$. For each old phase character $c$, solve $rb=c(a^r)\pmod v$; the right side is a multiple of $v/|H|$ by Lagrange's theorem, hence of $r$, so exactly $r$ phases work, each extending by $c(a^ih)=ib+c(h)$. This lists all $v$ characters. To separate $g\ne1$, first take a faithful character on $\langle g\rangle$ and extend it by this algorithm; translating the sum over characters by that extension forces it to vanish at $g$. Values on nonunits are zero. All scans for group elements and phases are bounded by the modulus, and a root-of-unity equality may be checked by reduction modulo the appropriate cyclotomic polynomial. The exact computation in \codepath{code/endpoint/endpoint_checks.py} uses this construction and checks \eqref{end:char} coefficientwise against the gcd.
 
-By Lemma~\ref{tgt:trivial-bound}, every input with $m>n$ satisfies \eqref{eq:G} without any analytic estimate.
+By Lemma~\ref{tgt:trivial-bound}, every input with $m>n$ satisfies \eqref{eq:G} without any analytic estimate. For the literal excess itself, the closed object proofs of Subsection~\ref{end:cut-closed} remove every input with $36^2n^3\le4000^2(m+1)^8$, in particular every input with $n\le(m+1)^2$.
 
 Consequently all analytic estimates are confined to characters modulo $q$ with $1\le q\le m\le n$, and any estimate with square-root error at $n$ and $2n$ whose coefficients fit Subsection~\ref{end:floors} suffices. The two signed inequalities consumed by the formal endpoint of Section~\ref{ch:formal} are of exactly this kind.
 
@@ -481,7 +481,7 @@ Apply Lemma~\ref{lem:scan-budget} and Theorem~\ref{thm:high-power}. Since $h_1\g
  |D_c|\le45501m\sqrt nL^2+mh_2L+2
        <51000mh_1L^2\le4000(m+1)^4h_1L^2.
 \]
-The last inequality follows from $(m+1)^4\ge16m$. All comparisons with a square root can equally be made by squaring nonnegative integers. Corollary~\ref{end:cor-G} supplies the displayed comparator bound, conditionally on its margin hypothesis, for $m\le n$; the branch $m>n$ also follows from the unconditional estimate of Proposition~\ref{prop:divisor-prefilter}.
+The last inequality follows from $(m+1)^4\ge16m$. All comparisons with a square root can equally be made by squaring nonnegative integers. Corollary~\ref{end:cor-G} supplies the displayed comparator bound, conditionally on its margin hypothesis, for $m\le n$; the branch $m>n$ also follows from the unconditional estimate of Proposition~\ref{prop:divisor-prefilter}. For the literal excess at $n\le m$ there is moreover a closed object proof that uses neither this corollary nor the degree budget (\code{large_degree_closed}, Subsection~\ref{end:cut-closed}).
 \end{proof}
 
 \paragraph{Comparison with the transfer through the full finite-field reading.}
@@ -509,6 +509,82 @@ Here $\sum_{j\mid u}\varphi(j)=u$ follows by grouping $1,\ldots,u$ according to 
 For instance, $m=101$, $n=2^{78}$ gives $L=80$ and $\tau(m)=2$. The last bound equals $96\,714\,065\,575\,452\,308\,770\,677\,362$, while $h_1\mathcal A=1\,523\,387\,835\,134\,325\,345\,484\,800\,000$. The sufficient test $m^2n\le4\,000\,000(m+1)^8L^2$ of Lemma~\ref{tgt:trivial-bound} fails here. In general $m>n$ also passes the new bound since $\tau(m)\le m$, $h_2\le2n$ and $4nmL+2\le4000(m+1)^4h_1L^2$. No general comparison of the two unconditional ranges is claimed, so both prefilters are kept (Subsection~\ref{end:prefilters}).
 
 The finite program \codepath{artifacts/part-1/code/packet_envelopes.py} implements an exhaustive monic quotient scan separately from the division routine that checks its residual invariant. It checks the $k=1$ specialization, adversarial extremal assignments and the numerical example by integer arithmetic. The universal arguments are the proofs above. The finite transfer leaves the analytic right-half-plane margin and its derivation in a conservative intermediary as separate requirements.
+
+\subsection{A degree range independent of higher-layer factor algebra}
+\label{sec:cutrange}
+
+Corollary~\ref{cor:packet-signed} and Proposition~\ref{prop:divisor-prefilter} use the degree budget $c(p,k)\le m$ for $k\ge2$ (Lemma~\ref{lem:scan-budget}, a paper proof), which still has no object derivation (Subsection~\ref{frm:budget}). This subsection removes a range of inputs without it. Keep $m=d_0+1$, $n=t+100$, $L=1+b(2n)$, $h_1=\lfloor\sqrt n\rfloor$, $h_2=\lfloor\sqrt{2n}\rfloor$ and $\mathcal A=4000(m+1)^4L^2$ of Subsection~\ref{end:packet}, put $X=2n$, and let $P_m$ be the literal compiled prime product of Subsection~\ref{tgt:literal}. The tests below use the literal target polynomial and its first-layer theorem (Subsection~\ref{frm:first-layer}). For $k\ge2$ they use no residual factorization, no field-extension identification and no bound $c(p,k)\le m$.
+
+Two results of different standing follow. First, by closed object proofs, the literal excess is zero at every input with $36^2n^3\le4000^2(m+1)^8$, and the full sentence $G$ is $\ipra$-equivalent to its restriction to the strict complementary range $4000^2(m+1)^8<36^2n^3$ (Subsubsection~\ref{end:cut-closed}). Second, a paper argument, whose cutoff step alone is an object proof, gives both raw product inequalities whenever $n\le200(m+1)^4L$ (inequality~\eqref{eq:cutrange} below). The object derivations are in \codepath{artifacts/part-9/endpoint/DegreeCut.lean}, \codepath{artifacts/part-9/endpoint/ProductBound.lean} and \codepath{artifacts/part-9/endpoint/LargeDegree.lean}.
+
+\paragraph{The positive-degree guard.}
+At $p\ge2$, $k\ge1$, the six-argument program reads
+\[
+ c(p,k)=\sum_{1\le e\le m}
+ [k\bmod e=0]\,e\sum_{a<p^e} \mathrm{Irr}(p,e,a)\,\mathrm{Div}(p,e,a,m,w).
+\]
+Here $\mathrm{Irr}$ and $\mathrm{Div}$ are the literal irreducibility and divisibility masks (\code{irred} and \code{divides}) and $w$ is the computed residue word of the target polynomial. The two masks have values in $\{0,1\}$ by their clipped universal and existential loops. At $e>k$ the remainder is $k>0$. Consequently, uniformly in the degree $m$ and the word $w$,
+\begin{equation}
+              0\le c(p,k)\le\sum_{e=1}^k ep^e
+                     \le 2k p^k.                         \label{eq:cut-words}
+\end{equation}
+The last inequality uses $p\ge2$ and the finite geometric sum. The checked object theorem \code{factor_truncate} equates \code{factorSum} to the first $k$ rows whenever $1\le k\le m$. The proof reads the literal remainder test and uses quantifier-free induction on the number of rows after $k$. It works even at nonprime bases; \code{row_cut} is the corresponding statement for a single row of degree above $k$, over an arbitrary base and for arbitrary target coefficient words. For $m<k$ the original sum already stops before $k$. The module also proves that the irreducibility mask is at most one (\code{irred_bound}) and that the inner count is at most $p^e$ by induction on its literal word scan (\code{inner_bound}). The total through $j$ rows is at most $2jp^j$: at the next row use $2jp^j\le(j+1)p^{j+1}$ and add the row bound. The cutoff and monotonicity in $j$ give \eqref{eq:cut-words} inside the object calculus (\code{factor_envelope} for \code{factorSum}, \code{literal_envelope} for \code{rootDegree}). In particular \code{literal_closed} closes all six arithmetic variables of the inequality $\code{rootDegree}(d,H_0,u,v,p,k)\le2kp^k$ for $p\ge2$, $k\ge1$, with arbitrary coefficient parameters.
+
+\paragraph{The product inequalities.}
+At $k=1$ use the established literal theorem $c(p,1)=\gcd(m,p-1)$ (Subsection~\ref{frm:first-layer}). Its total binary logarithm to $X$ is at most $mXL$. The alternate bound $(X-1)\tau(m)L$ from the divisor count (Proposition~\ref{prop:divisor-prefilter}) also applies. At fixed $p$ with $p^2\le X$ take $K=\max\{k:p^k\le X\}$. By \eqref{eq:cut-words},
+\[
+ \sum_{k=2}^K c(p,k)\log_2 p
+ \le 2L\sum_{k=2}^K p^k \le 4XL.
+\]
+There are at most $h_2$ such primes. It follows that
+\[
+ \log_2 P_m(X)\le \Theta=
+ L\big(\min\{mX,(X-1)\tau(m)\}+4Xh_2\big).
+\]
+Set $U_1=P_m(n)$ and $U_2=P_m(2n)/P_m(n)$. Both are positive integers, $U_1U_2=P_m(X)$, and the two raw ratios at the endpoint are $U_2/U_1$ and $U_1/U_2$. Each is at most $U_1U_2\le2^\Theta$. Thus $\Theta+1\le h_1\mathcal A$ gives
+\[
+ 2P_m(2n)\le P_m(n)^2\, 2^{h_1\mathcal A},\qquad
+ P_m(n)^2\le P_m(2n)\,2^{h_1\mathcal A},
+\]
+the two raw inequalities taken by the receiver \code{rawSigned} with $e=h_1\mathcal A$ (Subsection~\ref{frm:buffered}). Alternatively one may avoid binary real logarithms entirely in these estimates: at fixed $p$ and $k$ use $(p^k)^{2p^k}\le2^{2L p^k}$ and sum the exponents. At the first layer $p^m\le2^{Lm}$, and the divisor-count variant uses the exact same power comparisons for each group of primes.
+
+In particular these inequalities hold whenever
+\begin{equation}
+                     n\le 200(m+1)^4 L.                   \label{eq:cutrange}
+\end{equation}
+Indeed $h_1\ge10$, $X/h_1\le4\sqrt n$ and $h_2\le2h_1$. The latter follows from $n<(h_1+1)^2$ and $2(h_1+1)^2\le4h_1^2$ for $h_1\ge3$. Thus $\Theta/h_1\le 4m\sqrt{n}L+16nL$. Under \eqref{eq:cutrange} these terms are at most $60(m+1)^4L^2$ and $3200(m+1)^4L^2$, respectively. The remaining reserve pays for the factor of two in the first raw inequality. This range includes $m>n$ and a range with $m$ of order $(n/L)^{1/4}$. The divisor-count bound of Proposition~\ref{prop:divisor-prefilter} can reach further if the higher-layer degree budget is available; the range \eqref{eq:cutrange} is obtained while that budget is still being formalized. The cutoff theorem \eqref{eq:cut-words} is an object proof. The grouping of the prime-product program and the assembly of this complete prefilter are proved above in ordinary arithmetic only.
+
+\subsubsection{A closed object proof for the original excess}
+\label{end:cut-closed}
+
+A second argument avoids the regrouping of prime powers and reaches the five-argument excess inside the proof checker. Here $b(x)$ is read as the literal \code{logCode}. For any polynomial packet and $x\ge1$, \code{prime_product_cap} (in \code{ProductBound}) proves in the object calculus
+\begin{equation}
+  \code{primeProduct}(d,H_0,u,v,x)
+   \ \le\ \big((x^{2x})^{b(x)}\big)^{x+1}.                \label{eq:cut-raw}
+\end{equation}
+Consider a row $k=j+1$. Under its guard $p^k\le x$ and $p\ge2$, the checked degree envelope \eqref{eq:cut-words} implies $p^{c}\le (p^k)^{2p^k}\le x^{2x}$. At $p\le1$, even an arbitrary natural exponent gives $p^c\le1$. When the guard fails the compiled conditional returns $1$ as well. A product-prefix induction raises the bound to the number $b(x)$ of inner slots, and a second induction raises that result to the number $x+1$ of outer slots. The latter handles the prime mask by both branches of the literal conditional, so primality is never read. This bounds the actual nested product uniformly in all its degree and coefficient inputs.
+
+Fix the packet's $n=t+100$, $m=d_0+1$ and $X=2n$. The compiled floor inequalities give $2^{b(x)}\le x$ for $1\le x$, and $X<2^L$ for $L=b(X)+1$. For $1\le x\le X$, exponent comparison gives $b(x)\le L$, and $x\le2^L$. Substituting these bounds in \eqref{eq:cut-raw}, and using the lower floor inequality for the actual product, gives
+\[
+ b(P_m(x))\le 2X(X+1)L^2 .
+\]
+Both $x=n$ and $x=2n$ are allowed. If $a=b(P_m(2n))$ and $b_0=b(P_m(n))$, the packet's sum of truncated differences $(a\mathbin{\dot-}2b_0)+(2b_0\mathbin{\dot-}a)$ is bounded by $a+2b_0\le6X(X+1)L^2\le36n^2L^2$ since $X+1\le3n$. Reading the three factors of the compiled allowance term at height parameter zero gives, exactly, $\mathcal A=4000(m+1)^4L^2$. It follows by squaring, multiplication by nonnegative integers, and the literal readback of \code{excess} (\code{readExcess}, Subsection~\ref{frm:object}) that
+\begin{equation}
+ 36^2 n^3\le 4000^2(m+1)^8
+ \quad\Longrightarrow\quad
+ \code{excess}(d_0,0,0,1,t)=0 .                        \label{eq:cut-cubic}
+\end{equation}
+This is the empty-context theorem \code{cubic_closed} in \codepath{artifacts/part-9/endpoint/LargeDegree.lean}, with the original two universal binders; \code{cubic} is the same implication at arbitrary terms. Its proof uses the original packet's positive binary floor bounds and instantiates primitive-recursive powers. All matrices and comparisons are object formulas. In particular \eqref{eq:cut-cubic} covers $n\le (m+1)^2$, since $m+1\ge1$. The separate \code{large_degree_closed} (from \code{large_degree}) gives a direct proof when $n\le m$. There the checked common bit bound \code{absolute_bits}, $b(P_m(x))\le2T^4$ whenever $1\le x$ and $x+1\le T$, is used with $T=2(m+1)$ for either literal product, and \code{allowance_floor} gives the lower bound $1000(m+1)^4$ for the compiled allowance term at height parameter zero. In particular the branch $m>n$ of Lemma~\ref{tgt:trivial-bound} has, for the literal excess, an object proof that does not use the degree budget. The checked two-way implication \code{bounded_degree_equiv} reduces the full packet to the literal excess under the guard $m<n$. It splits the two natural inputs by decidable order; it neither presupposes the final GRH sequent nor assumes the higher-layer degree budget. Test \eqref{eq:cutrange} can cover a larger range on paper, while \eqref{eq:cut-cubic} is already available as an object proof. For example at $n=10^6$, $m=10^2$, $36^2 n^3\le4000^2(m+1)^8$ even though $n>m^2$.
+
+The stronger object theorem \code{remaining_equiv} gives the exact remaining task. It proves, within the repository's $\ipra$ proof calculus and in empty context, the two implications
+\[
+ \code{RiemannIPRA.GRH}\ \longleftrightarrow\
+ \forall d_0\,\forall t\;\big(4000^2(m+1)^8<36^2n^3\ \to\ \code{excess}(d_0,0,0,1,t)=0\big),
+\]
+with the same two universal binders and the strict guard on the literal excess equation. The complement, including equality of the two integers, is discharged by \code{cubic_closed}. No statement about numerical testing or eventual truth is needed to remove those parameters.
+
+\paragraph{Replay.}
+The Lean replay at \code{e34eaa298ffa} (\codepath{artifacts/part-9/provenance/lean-replay.txt}, Lean~4.32.0) builds the arithmetic imports of the root project, compiles the earlier supplemental files from source and the three modules above unchanged, and prints the host axioms of the eighteen declarations named here: \code{row_cut}, \code{tail_constant}, \code{factor_truncate}, \code{irred_bound}, \code{inner_bound}, \code{row_bound}, \code{factor_envelope}, \code{literal_envelope} and \code{literal_closed} in \code{DegreeCut}; \code{prime_product_cap} in \code{ProductBound}; \code{absolute_bits}, \code{allowance_floor}, \code{large_degree}, \code{large_degree_closed}, \code{bounded_degree_equiv}, \code{cubic}, \code{cubic_closed} and \code{remaining_equiv} in \code{LargeDegree}. Each depends only on \code{propext}, \code{Classical.choice} and \code{Quot.sound}, dependencies of the Lean metatheory; the object results are proofs under \code{PRAAx}. The same replay passes 47 named declarations in all; the other 29 are the coefficient calculus of Section~\ref{ch:formal} and the Horner budget of Section~\ref{ch:disks}. The closed judgment \code{Prf PRAAx [] RiemannIPRA.GRH} is not derived: on the strict complementary range the literal excess equation still needs an object derivation.
 
 \subsection{An alternative through ordinary split primes}
 \label{end:split}
@@ -558,3 +634,5 @@ which implies \eqref{eq:G}. To encode $|D_n|$ use signed pairs or the repository
 \subsubsection{Prefilters: a bound on all possible failures}
 \label{end:prefilters}
 The prefilter for \eqref{eq:G} is Lemma~\ref{tgt:trivial-bound}: a failure requires $m^2n>4{,}000{,}000(m+1)^8L^2$, so $m\le n$. For the literal scan itself, Proposition~\ref{prop:divisor-prefilter} gives a divisor-count prefilter that passes every pair with $m>n$ and further pairs that the first test rejects. For the split-prime sentence, $b(T_j(y))\le\lfloor(y-1)/j\rfloor L$, so a failure of \eqref{end:S} requires $32jL<\sqrt n$. Both are uniform tests, and both explain why small numerical tests say little about the open analytic estimates.
+
+Two further prefilters for the literal sentence need no higher-layer degree budget (Subsection~\ref{sec:cutrange}). The cubic test \eqref{eq:cut-cubic} is a closed object proof: a failure of the literal excess equation requires $4000^2(m+1)^8<36^2n^3$, and \code{remaining_equiv} makes the restriction of $G$ to these inputs $\ipra$-equivalent to $G$. The range test \eqref{eq:cutrange} is a paper argument: a failure of either raw product inequality requires $n>200(m+1)^4L$. With the degree budget, Proposition~\ref{prop:divisor-prefilter} can reach further.

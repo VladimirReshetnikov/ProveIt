@@ -19,7 +19,12 @@ both directions, the corresponding rules of the object calculus, and explicit
 primitive recursive witness terms for them. A positive counterpart, one rational
 convolution certificate verifying the lower margins of all characters of a
 modulus (or of a prescribed twist family) on a disk, including the principal
-pole, sits with the small-value alternative. The chapter closes with a primitive recursive
+pole, sits with the small-value alternative. It is followed by two sources of
+positive margins on whole boxes: a paper strip of explicit width to the left of
+$\Re s=1$ at every finite height for every character, with complex-centre
+certificates, and a finite Euler--Maclaurin computation reaching $\Re s=1/2$
+at bounded height for the moduli $1,3,4,5,8$ and the characters they induce.
+The chapter closes with a primitive recursive
 Cauchy name for a zero, built from an accepted disk by successively nested
 accepted certificates without weak K\"onig's lemma, and with the
 object-language iteration rule that such a construction would use.
@@ -1055,10 +1060,13 @@ Abel formula bounds the derivative on a larger box using
 $\int_1^\infty t^{-\sigma-1}dt=1/\sigma$ and its logarithmic moment
 $1/\sigma^2$. Cover the box by cells whose circumradii times this derivative
 bound fit the chosen margin. At each centre \eqref{dsk:group-residual} then
-checks an explicit common margin. The supplied executable implements the
+checks an explicit common margin. The executable
+\codepath{artifacts/part-7/group/box_certificates.py} implements the
 real-centre version, including disks of positive complex radius. For arbitrary
 complex centres the repository's complex-power evaluator (such as the one of
-Section~\ref{dsk:certificate}) supplies the additional scalar approximations.
+Section~\ref{dsk:certificate}) supplies the additional scalar approximations;
+the verifier of Section~\ref{dsk:strip-records} computes certified weights
+$n^{-1-it}$ for centres $1+it$.
 
 Given a positive input margin $\nu$ for the entire box and a derivative bound
 $D$, choose evaluation error $\le\nu/(16v)$ and mesh circumradii
@@ -1069,7 +1077,9 @@ residual. For example take $\delta\le1/[16(1+\|U\|_1)(1+\nu)]$, or retain the
 exact Gaussian-rational inverse. Rational upper bounds for the coefficient sizes
 and the common denominators give the same determinant bound as above, with the
 Gaussian norms enlarged to cover real and imaginary parts. This yields a bounded
-producer given a starting margin. Alternatively, the small-value alternative of
+producer given a starting margin. Section~\ref{sec:analytic-collar} supplies
+such a margin, on paper, on finite-height strips to the left of $\Re s=1$ for
+every character. Alternatively, the small-value alternative of
 Theorem~\ref{thm:disk} already gives, for a prescribed untwisted box, a bounded
 search that either finds a bad disk in the right half-plane or yields a margin
 on the box. On that second branch it can now return a positive certificate
@@ -1095,7 +1105,468 @@ also regenerates all 28 records in a temporary directory and compares them byte
 for byte (transcript in \codepath{artifacts/part-7/provenance/verification.txt}).
 These are tests at the indicated periods and disks. They leave the source's
 required twist existence and large-box estimates as uniform theorems to be
-supplied.
+supplied. Sections~\ref{sec:analytic-collar} and~\ref{sec:wholebox} give
+positive margins on two kinds of whole boxes.
+
+% ---------------------------------------------------------------------------
+\subsection{A finite-height strip with a positive margin for every character}\label{sec:analytic-collar}\label{dsk:strip}
+
+There is a range of boxes in which the uniform coverage obligation Z4
+(Section~\ref{ch:status}) has a direct solution on paper. It reaches arbitrary
+prescribed heights and extends to the left of $1$ by an explicit width. Away
+from the real axis both the width and the margin depend only on powers of a
+logarithm of the modulus times the height. This application of the classical
+$3,4,1$ Euler-product method uses the local polynomial inequality
+\eqref{eq:local} of Section~\ref{sec:euler}, whose cleared form has closed
+object derivations in both signs. The novelty for the translation is an
+explicit choice of rational inputs to the simultaneous disk verifier of
+Section~\ref{sec:group}. It gives no new zero-free region of classical analytic
+number theory of record strength. (The collar of Section~\ref{dsk:collar}, inside
+the reverse witness transformation, uses the same three Euler products, with width and margin
+inverse-polynomial in the modulus and the height.)
+
+\subsubsection{Strip bounds}\label{dsk:strip-bounds}
+Fix a modulus $q\ge1$, integral $H\ge1$, and a rational $0<\delta\le1$.
+Let $F_\chi=L(\cdot,\chi)$ for a nonprincipal character, and
+$F_\chi(s)=(s-1)L(s,\chi)$ with its removable value for the principal
+character. In this subsection set
+\begin{equation}
+ N=q(2+2H),\qquad h=8+\lceil\log_2 N\rceil+\lceil1/\delta\rceil,
+ \qquad K=2^{26}h^9,\qquad v=1/K .
+ \label{dsk:strip-L1}
+\end{equation}
+For every character modulo $q$ one has
+\begin{equation}
+ |F_\chi(x+it)|\ \ge\ \delta v/2
+ \quad(1-v\le x\le 2,\ \delta\le|t|\le H).
+ \label{eq:al2}
+\end{equation}
+In particular $\delta=1$ gives a strip of width $2^{-26}h^{-9}$
+and margin $2^{-27}h^{-9}$ over the two outer height intervals.
+
+To cover all $|t|\le H$, use the uniform real-centre value
+$\alpha=2^{-24}/q$ and the derivative bound $D_q=64(q+1)$ on $|s-1|\le1/8$ of
+Section~\ref{sec:euler}. Choose
+\[
+           \tau=\alpha/(4D_q)
+\]
+and use $\delta=\tau$ in \eqref{dsk:strip-L1}. Then the same bound
+$|F_\chi(x+it)|\ge\tau v/2$ holds throughout the full closed rectangle
+$1-v\le x\le2$, $|t|\le H$. Both assertions include imprimitive characters
+and the modulus $1$. Upper estimates for $H$ can always be rounded up to
+integers. The bit-length operations and all rational margins are primitive
+recursive.
+
+\subsubsection{Two elementary estimates on moving the real part}\label{dsk:strip-abel}
+For a character $\psi$, put $\mu=q^{-1}\sum_{j=1}^q\psi(j)$ and
+$C(y)=\sum_{j\le y}\psi(j)-\mu y$. This discrepancy has $C(N)=0$ and
+$|C(y)|\le q$. For a nonprincipal character this follows by deleting full
+periods. For the principal character both remainders within a period are
+in $[0,q]$. The periodic Abel formula, first on $\Re z>1$, then on
+$\Re z>0$ away from the pole, is
+\begin{equation}
+ L(z,\psi)=\sum_{n\le N}\frac{\psi(n)}{n^z}
+  +\frac{\mu N^{1-z}}{z-1}
+  +z\int_N^\infty C(y)y^{-z-1}\,dy .
+ \label{dsk:strip-L3}
+\end{equation}
+Take $1-v\le\Re z=x\le1+v$ and $\delta\le|\Im z|\le2H$.
+We have $x\ge3/4$, $|z|\le2+2H$, and $N^{1-x}\le2$ since $vh\le1$.
+The absolute head is at most $2h$, and its derivative is at most $2h^2$.
+Indeed $\sum_{n\le N}n^{-1}\le1+\log N$ and $\log N<h$.
+The middle term has size at most $2/\delta$ and derivative at most
+$2h/\delta+2/\delta^2$. The last term has size at most $4$, since
+$|z|q/N\le1$ and $1/x\le2$. Its derivative is bounded by $4h+12$,
+using
+\[
+ \int_N^\infty (\log y)y^{-x-1}dy
+      = N^{-x}\left((\log N)/x+1/x^2\right).
+\]
+It follows, with room for the integer roundings, that for every $\psi$,
+\begin{equation}
+               |L(z,\psi)|\le C_*=6h,\qquad
+               |L'(z,\psi)|\le M_*=8h^2 .
+ \label{dsk:strip-L4}
+\end{equation}
+These bounds apply directly to a principal factor at height $2t$, where the
+denominator $z-1$ stays separated from zero.
+
+\subsubsection{Euler products at shifted phases}\label{dsk:strip-euler}
+On the line $\sigma=1+v$, for each prime $p\nmid q$ substitute
+$r=p^{-\sigma}$ and $z=\chi(p)\exp(-it\log p)$ in the local inequality
+\[
+        (1-r)^6|1-rz|^8 |1-rz^2|^2\le1 .
+\]
+This is exactly \eqref{eq:local} evaluated at $x=\Re z$, in either sign of
+$x$. At $p\mid q$ the two character factors are $1$ and the
+inequality still holds. Taking the positive square root, multiplying
+the reciprocals and using absolute convergence gives
+\[
+       1\le \zeta(1+v)^3 |L(1+v+it,\chi)|^4
+                          |L(1+v+2it,\chi^2)| .
+\]
+For numerical reading, the Euler products truncated at a prime cut $P$
+miss only terms having an integer index greater than $P$. Their error
+in the absolute Dirichlet expansion is at most $K P^{-1/K}$ for integer
+$P\ge1$, uniformly in $t$ and $\chi$, by comparison with the integral.
+The finite expansions may equivalently use bounded prime exponents and
+the tail clocks of Section~\ref{sec:euler}. Applying \eqref{dsk:strip-L4} to
+$\chi^2$ and $\zeta(1+v)\le2K$ gives
+\[
+     |L(1+v+it,\chi)|^4\ge v^3/(8 C_*)\ge(4M_* v)^4,
+\]
+because $K\ge 8 C_*(4M_*)^4$. Integrating the derivative in
+\eqref{dsk:strip-L4} along a horizontal segment of length at most $2v$ gives
+$|L(x+it,\chi)|\ge2M_*v$ throughout $[1-v,1+v]$.
+Here the principal regularizing multiplier has modulus at least $\delta$.
+For $x\ge1+v$, the reciprocal Euler series gives
+$1/|L(x+it,\chi)|\le\zeta(x)\le2K$.
+Again the principal multiplier has modulus at least $\delta$.
+This proves \eqref{eq:al2}.
+
+For the part of the all-height rectangle with $|t|\le\tau$, note that
+$v\le\tau$. If $1-v\le x\le1+\tau$ then $|s-1|\le2\tau$.
+The centre value and the derivative estimate give
+$|F_\chi(s)|\ge\alpha-2\tau D_q=\alpha/2$.
+For $x\ge1+\tau$, the preceding reciprocal bound applies and the
+principal multiplier has modulus at least $\tau$. This proves coverage
+at low heights, including the removable value itself.
+
+\subsubsection{Producing the positive certificates}\label{dsk:strip-producer}
+Let $\nu$ be the margin in \eqref{eq:al2} or its all-height version, and
+$g=\varphi(q)$. On the whole rectangle and its $1/8$ enlargement,
+$\Re z\ge1/2$, $|z|\le P=H+4$. One may take
+$D=1+8q(P+1)^2$ for $\sup|F'_\chi|$. Indeed, using the Abel integral
+from $1$ for the complete discrepancy gives
+$F_\chi=zI$ for a nonprincipal factor and
+$F_\chi=\mu z+z(z-1)I$ for the principal factor, with
+$|I|\le2q$ and $|I'|\le4q$.
+Partition a requested rectangle contained in the stated strip into rational
+cells of circumradius at most $r=\nu/(16gD)$. Approximate all projections
+at a cell centre by a Gaussian-rational group vector $U$ with error
+$\epsilon\le\nu/(16g)$. The exact convolution inverse $V=U^{-1}$ exists:
+each character evaluation of $U$ has modulus at least $\nu-\epsilon$.
+The finite Parseval equality gives
+$\sum_{a\in(\mathbb Z/q)^\times}(|\Re V_a|+|\Im V_a|)
+ \le 2g/(\nu-\epsilon)\le4g/\nu$. In particular the exact convolution test
+\eqref{dsk:group-residual} of Section~\ref{sec:group}, with $D$ in place of
+$D_q$ as for the general complex boxes of Section~\ref{dsk:group-twist},
+passes with margin $\nu/(8g)$, since
+\[
+  \|e-U*V\|_1+\|V\|_1\big(\epsilon+Dr+\nu/(8g)\big)\le1 .
+\]
+Each centre can use the group evaluator \eqref{dsk:group-truncation} with
+length a multiple $N'\ge[8qP(P+1)/\epsilon]^2$ of $q$. Its unrounded error is
+at most $2qP(P+1)(N')^{-1/2}$ by \eqref{dsk:strip-L3} and regularization.
+Individual complex weights $n^{-z}$ with modulus error at most
+$\epsilon/[4(P+2)N']$ suffice, including for the term
+$N'(N')^{-z}$ in the principal correction. Gaussian-rational elimination
+with a common denominator computes the inverse exactly. Hence the starting
+margin required by the bounded producer of Section~\ref{dsk:group-twist} has
+here been supplied for the indicated rectangles. The Cauchy and Euler error
+theorems for the internal coded evaluator, and the translation of the complex
+argument itself, are still required as object derivations. The much larger
+rectangles extending toward $1/2$ still require the source's arithmetic input
+(Section~\ref{sec:wholebox} treats a bounded family of them by a finite
+computation).
+
+\subsubsection{Sizes and certificates off the real axis}\label{dsk:strip-records}
+
+\paragraph{Sizes at the inflated base modulus.}
+For the inflated base modulus $q=18480$ of Section~\ref{ana:twist}, $H=4$ and
+$1\le|t|\le4$, \eqref{dsk:strip-L1} gives $h=27$, a width at least $2^{-69}$
+and a margin at least $2^{-70}$. For the full height interval $[-4,4]$, the
+coarse common value $\alpha=2^{-24}/q$ gives width at least $2^{-570}$ and
+margin at least $2^{-631}$. The exact rational replay
+\codepath{artifacts/part-8/analytic/replay.py} checks these budgets
+(transcript \codepath{artifacts/part-8/analytic/replay.txt}); it also reports
+widths $2^{-58}$, $2^{-324}$ and margins $2^{-59}$, $2^{-358}$ for $q=1$,
+$H=1$, and widths $2^{-62}$, $2^{-359}$ and margins $2^{-63}$, $2^{-397}$ for
+$q=5$, $H=3$ (outer heights and all heights, respectively). These are uniform
+guaranteed sizes and can be much smaller than a disk certified numerically at a
+specific point.
+
+\paragraph{Actual certificates off the real axis.}
+The file \codepath{artifacts/part-8/analytic/complex-disks.json} contains 15
+positive certificates at $s=1+it$ for $t=1,2,3$ and $q=1,3,4,5,8$. For example,
+for every character modulo $5$,
+\[
+      |s-(1+2i)|\le57/502016
+         \quad\Longrightarrow\quad |F_\chi(s)|\ge57/256 .
+\]
+Here $N'=320$. For an integer $n=2^k r$ with $1\le r<2$,
+\codepath{artifacts/part-8/analytic/complex_disks.py} computes $\log n$ from two
+truncated $2\operatorname{atanh}$ series. Using $j=18$ terms gives truncation
+error at most $(k+1)9^{-j}$, since
+$0\le(r-1)/(r+1)\le1/3$. It rounds down to a dyadic grid of spacing
+$2^{-56}$. It halves the resulting angle until its magnitude is at most
+one, evaluates the exponential through degree 18 with tail at most
+$2/19!$, then squares the approximation back. Each squaring pays at most
+three times the previous modulus error if that error is at most one,
+plus $2\cdot2^{-56}$ for dyadic rounding. The initial log error contributes
+at most $|t|$ times that error to the final unit phase. Division by $n$
+gives a certified weight $n^{-1-it}$. With $q\mid N'$ the remaining
+Abel tail is at most $q(1+|t|)\max(1,|t|)/N'$. The verifier recomputes
+every centre, independently of the matrix solver that produced the candidate
+inverses, and checks the convolution residual at the supplied inverse.
+All 15 records passed, and changing either the margin or an inverse coordinate
+in each record gave 30 rejections
+(\codepath{artifacts/part-8/analytic/complex-disks-replay.txt}; the aggregate
+run of \codepath{artifacts/part-8/verify.py} is in
+\codepath{artifacts/part-8/provenance/finite-replay.txt}). They extend the
+real-centre records of Section~\ref{dsk:group-twist} to nonreal centres, at
+the indicated disks only.
+
+% ---------------------------------------------------------------------------
+\subsection{A finite Euler--Maclaurin model and a box reaching the critical line}\label{sec:wholebox}\label{dsk:wholebox}
+
+The zero criterion of the source uses \code{entireL}, which takes the value of
+$(s-1)L(s,\chi)$ by removal of the singularity for a principal character
+and equals $L(s,\chi)$ for every other character. Write this function as
+$F_\chi$, as above. Section~\ref{sec:analytic-collar} gives a uniform collar
+near $\Re s=1$ and exact certificates on isolated disks. This subsection gives
+one finite polynomial on an entire box for each character and proves a
+positive margin all the way to $\Re s=1/2$ for several conductor families.
+Both sides of the real axis and the removable value are included. The analytic
+identification with $F_\chi$ is a paper proof. One operation of the finite
+verifier has a checked derivation in the object calculus. As in
+Section~\ref{sec:analytic-collar}, no new zero-free region of record strength
+is claimed.
+
+\subsubsection{One endpoint for all residue classes}\label{dsk:em-endpoint}
+Let $q\ge1$ and $z=s-1$. Write $u_\chi(z)=z$ for the principal
+character and $u_\chi(z)=1$ otherwise. Put
+$\mu_\chi=q^{-1}\sum_{a=1}^q\chi(a)$. For an integer $N\ge q$ divisible
+by $q$ and $p\ge2$, set
+\[
+ b_{j,\chi}=\frac1{j!}\sum_{a=1}^{q}\chi(a)B_j(a/q),\qquad
+ E_{\chi}(z)=\mu_\chi+
+ u_\chi(z)\sum_{j=1}^p
+       (-1)^j b_{j,\chi}\frac{q^{j-1}}{N^j}(1+z)_{j-1}.
+\]
+Here $B_j$ are the Bernoulli polynomials, $B_1(X)=X-1/2$, and
+$(v)_j=\prod_{i=0}^{j-1}(v+i)$, with $(v)_0=1$. Define the entire finite
+approximant
+\begin{equation}
+ U_{N,p,\chi}(s)=
+ u_\chi(z)\sum_{n=1}^N\frac{\chi(n)}n e^{-z\log n}
+       +E_{\chi}(z)e^{-z\log N}.                       \label{eq:box-em}
+\end{equation}
+For $x=\Re s>0$ it satisfies
+\begin{equation}
+ |F_\chi(s)-U_{N,p,\chi}(s)|
+ \le |u_\chi(z)|\frac{N^{1-x}}{x+p-1}
+             \left(\frac{q(|s|+p)}{N}\right)^p .       \label{eq:box-remainder}
+\end{equation}
+
+To prove this, first truncate each arithmetic progression at an endpoint
+$Y>N$ divisible by $q$. In coordinates $y=N+qt$, the evaluation points
+in a unit panel are $t=j+a/q$. Integrating the first periodic Bernoulli
+function against the derivative of $f(t)=(N+qt)^{-s}$ gives the difference
+between those evaluations and the integral of $f$. The jump of the
+sawtooth accounts once for each evaluation. Each further integration by
+parts uses $B'_j/j!=B_{j-1}/(j-1)!$ on the open panels and the equal end
+values of $B_j$ for $j\ge2$. Equivalently the boundary corrections at the
+left end are $-B_j(a/q)f^{(j-1)}(0)/j!$, with the opposite
+terms at the right end. This convention includes the right endpoint
+when $a=q$ and omits the left endpoint. Substituting
+$f^{(j-1)}(0)=(-1)^{j-1}q^{j-1}(s)_{j-1}N^{1-s-j}$
+gives the signs in \eqref{eq:box-em}. The remainder for one progression has
+modulus at most
+\[
+ \frac{q^{p-1}|(s)_p|}{x+p-1}N^{1-x-p}.
+\]
+Indeed $\|B_j/j!\|_{[0,1]}\le1$ for $j\ge1$. For $j=1$ this is
+immediate. For the next polynomial, its mean is zero, and subtracting
+its value at a variable point and integrating that difference bounds
+its supremum by the preceding derivative supremum. Thus the integral
+remainder costs at most the integral of $|f^{(p)}|$.
+
+The mean term of the progressions sums to
+$\mu_\chi(N^{1-s}-Y^{1-s})/(s-1)$. After multiplying by $u_\chi$, its
+coefficient is $\mu_\chi$ for all characters, including at $s=1$ by
+continuity. The right boundary corrections tend uniformly to zero on
+compact subsets of $x>0$. The corrected partial sums
+$u_\chi(z)\sum_{n\le Y}\chi(n)n^{-s}+\mu_\chi Y^{1-s}$ tend
+there to $F_\chi$ by the periodic discrepancy form of Abel summation
+(Section~\ref{dsk:certificate}). This last identification can also be made
+first on $x>1$ and continued on $x>0$ using the integral remainder. Summing the
+$q$ error bounds gives \eqref{eq:box-remainder}, since $|(s)_p|\le(|s|+p)^p$.
+
+For a general modulus the polynomials $b_{j,\chi}$ admit a simultaneous
+exact presentation in the rational group algebra of the units modulo
+$q$ (Section~\ref{dsk:group-algebra}). Replace $\chi(a)$ by the basis element
+$[a]$ for a unit, and by zero for a nonunit. The projector
+$e_0=\varphi(q)^{-1}\sum_{a\ {\rm unit}}[a]$ (the element $E$ of
+Section~\ref{dsk:group-algebra}) evaluates to one on the
+principal character and zero on every other character. Thus the
+regularizer is $1+(z-1)e_0$ and the pole correction is
+$(\varphi(q)/q)e_0$. In particular at $s=1$ for the principal character,
+\eqref{eq:box-em} is exactly $\varphi(q)/q$ and the error
+\eqref{eq:box-remainder} vanishes. This describes the general reduction without
+approximating roots of unity.
+
+\paragraph{A precision schedule.}
+Suppose $x\ge1/4$, $|s|\le P$, $P$ an integer at least two.
+Take $p\ge\max(2,P)$, $N=8qp$. The error \eqref{eq:box-remainder} is at most
+$8q(P+1)p4^{-p}\le8q(P+1)2^{-p}$.
+Thus an additional $k+\lceil\log_2(8q(P+1))\rceil$ as a lower bound
+on $p$ gives error at most $2^{-k}$. This increases the number of
+Dirichlet coefficients linearly in the requested bit precision for
+fixed $q,P$ (the uniform value cutoff $N=q\lceil8qM^2/\eta\rceil^2$ of
+Section~\ref{dsk:certificate} grows with the square of the inverse tolerance). Finite Taylor polynomials for
+the exponentials then give a rational approximation. Their error is uniform on
+the chosen box. On any circle of radius $r$ whose closed disk lies in the
+enlarged box, Cauchy's estimate bounds the error of the $j$th derivative at its
+centre by $j!r^{-j}$ times the uniform approximation error. Prescribing this
+reserve handles all finitely many derivatives at once. A positive margin
+for $F_\chi$ is still required before forming its logarithmic derivative.
+
+\subsubsection{A verified full rectangle}\label{dsk:box-verified}
+
+\paragraph{Result.}
+For every Dirichlet character of each modulus $1,3,4,5,8$,
+\begin{equation}
+   |F_\chi(s)|\ge 9/1024
+   \quad\text{on}\quad
+   \tfrac12\le\Re s\le 2,\quad |\Im s|\le3.             \label{eq:box-cover}
+\end{equation}
+The following table gives bounds valid everywhere on the rectangle.
+The numerators are rounded down after all error allowances.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Modulus & Characters & Leaf rectangles & Greatest depth & Margin $\times 1024$\\
+\midrule
+1 &1&12&4&101\\
+3 &2&34&6&68\\
+4 &2&42&7&29\\
+5 &4&126&8&9\\
+8 &4&296&11&11\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The rectangle contains the centres $1+it$, $t=1,2,3$, of the fifteen disk
+certificates of Section~\ref{dsk:strip-records}, which have larger margins on
+much smaller disks and use the group-convolution format of
+Section~\ref{sec:group}.
+
+Here are the details needed to check the finite calculation. Take
+$p=12$, $N=96q$, $|z|\le4$, and $|s|\le5$. The maximum analytic
+truncation error in \eqref{eq:box-remainder} is bounded by $4N(17q/N)^{12}$.
+For each $n\le N$, write $n=2^k w$ with $1\le w<2$. Apply the 34-term series
+$2\sum_{j=0}^{33}v^{2j+1}/(2j+1)$, $v=(w-1)/(w+1)$, to $w$ and
+to $2$. Each tail is at most $3\cdot9^{-34}$ by $0\le v\le1/3$.
+Let $h$ be the bit length of $N$ and let $a_n$ be the resulting
+approximation to $\log n$ rounded down to the $2^{-88}$ grid. Thus
+$0\le\log n-a_n\le\ell=2^{-88}+3(h+1)9^{-34}$ and $a_n\le h$.
+The induced exponential error is at most $16N\ell$, since
+$|e^{-z\log n}|=n^{1-\Re s}\le N$, $|z|\le4$, and $4\ell<1/4$.
+
+Take the degree $d=164$ Taylor polynomial in $z$ of $e^{-z a_n}$,
+rounding each recursive coefficient down to the grid $1/S=2^{-600}$.
+After coefficient $j$, its rounding error is at most
+$S^{-1}\sum_{m\le j}a_n^m/m!\le N/S$. This follows by unrolling
+the multipliers $a_n/i$ from the most recent error to the earliest one.
+The polynomial tail costs at most $2(4h)^{d+1}/(d+1)!$ since the ratio
+of consecutive tail terms is at most $1/2$. With these constants, the
+error of each exponential on the box is at most
+\[
+ \epsilon_e=16N\ell+
+ 2\left(\frac{2(4h)^{d+1}}{(d+1)!}
+          +\frac{4N(d+1)4^d}{S}\right).
+\]
+The implementation uses deliberately generous factors here and in
+\eqref{eq:box-remainder}.
+
+All characters in the table have Gaussian-integer values. The checker
+enumerates the exponent of $i$ on each unit, checks the entire
+multiplication table, and verifies that the number of distinct accepted
+characters is $\varphi(q)$. These moduli have unit groups of exponent
+dividing four, so the enumeration covers every character. Form the head
+and endpoint polynomial in \eqref{eq:box-em} with the above coefficients. If
+$E_\chi=\sum e_jz^j$, set
+$C_E=\sum_j (|\Re e_j|+|\Im e_j|)4^j$.
+The total analytic and exponential error costs at most
+$4N(17q/N)^{12}+(4N+C_E)\epsilon_e$. Rounding the head coefficients
+after division by $n$ costs at most $N(d+1)4^{d+1}/S$. Rounding both
+components of the endpoint after exact rational convolution costs at
+most $2L4^{L-1}/S$, $L=d+p+2$. The checker uses the actual shift (zero
+or one) in the head exponent. The exact rational total $\eta$ is less
+than $1/1000$ in every record.
+
+For a rectangle in $z$, let $c$ be its centre and $r$ the sum of its
+two half-widths. Set $|w|_1=|\Re w|+|\Im w|$. To evaluate the resulting
+complex polynomial on this whole rectangle, start Horner's recursion
+with centre $a=0$ and error $e=0$. For the next coefficient $A$ replace
+the centre by the componentwise downward rounding of $ca+A$, and take
+the new error to be the outward rounding on the same grid of
+\begin{equation}
+                (|c|_1+r)e+r|a|_1+2/S .                  \label{eq:horner}
+\end{equation}
+The product rule follows by writing
+$(c+\delta)(a+v)-ca=cv+\delta(a+v)$ and using
+$|\delta|_1\le r$, $|v|_1\le e$. The output lower bound for $|F_\chi|$
+is $\max(|\Re a|,|\Im a|)-e-\eta$. Split the longer side at its
+midpoint whenever this bound is below $1/128$. The program sets a hard
+depth cap of 14, treats an unaccepted leaf at that cap as a failure
+and tests both signs of the height. All 510 leaves pass. The table gives
+the minimum actual accepted margin at each modulus. The box is covered
+because each splitting operation retains both closed children.
+
+The program is \codepath{artifacts/part-9/analytic/box_jet.py}, with its exact
+result in \codepath{artifacts/part-9/analytic/box_jet.json}.
+\codepath{artifacts/part-9/verify.py} regenerates the record from exact rational
+arithmetic and checks equality with the supplied file; its transcript
+\codepath{artifacts/part-9/provenance/finite-replay.txt} reports 13 characters,
+510 accepted closed rectangles and minimum numerator $9/1024$.
+
+\subsubsection{Uniformity under induction of a character}\label{dsk:box-induced}
+Suppose $\chi$ modulo $q$ is induced by a primitive character $\psi$
+of conductor $f\in\{1,3,4,5,8\}$. The regularizers for $\chi$ and
+$\psi$ agree. The Euler identity at $\Re s>1$, extended to the
+rectangle, multiplies $F_\psi$ by
+$\prod_{p\mid q,\ p\nmid f}(1-\psi(p)p^{-s})$.
+For every $p\ge3$, $1-p^{-1/2}\ge1/p$, since $(p-1)^2\ge p$.
+At $2$ one has $1-2^{-1/2}\ge1/4$. Hence, throughout the same rectangle,
+\begin{equation}
+              |F_\chi(s)|\ge\frac{9}{2048q}.              \label{eq:box-inflated}
+\end{equation}
+For odd $q$ one may double this bound. For a principal character the
+numerator $9$ can be replaced by $101$. This gives a uniform, effective
+family at unbounded moduli. Large primitive conductor and arbitrary
+height remain outside \eqref{eq:box-cover}--\eqref{eq:box-inflated}.
+
+\subsubsection{Object arithmetic and the analytic boundary}\label{dsk:box-object}
+In \codepath{artifacts/part-9/analytic/HornerBudget.lean} a complex error is a
+pair of differences of natural terms. The sum of the four nonnegative components
+is a witness bound for its $1$-norm. For the unreduced sum of two such
+pairs these masses add, and for an unreduced complex product they
+multiply (\code{mass_times}), by signed-pair arithmetic. Construct the exact
+witness $ce+\delta(a+e)+u$ for one rounded product. The checked
+\code{real_update} and \code{imag_update} prove its two coordinate
+identities, and \code{perturbation_budget} derives the bound
+$(m(c)+r)E+r m(a)+U$ when the component masses of $e,\delta,u$ are
+bounded by $E,r,U$. Clearing common denominators gives the arithmetic
+in \eqref{eq:horner}. The program uses economical signed representatives for
+its computed centres. The checked \code{normalize_signed},
+\code{normalize_disjoint} and \code{canonical_budget} prove that truncated
+differences give disjoint representatives of the same integers and preserve the
+error budget. These are object derivations under \code{PRAAx}, stated in an
+arbitrary context. The replay \codepath{artifacts/part-9/verify_lean.py}
+compiles the module with Lean~4.32.0 at the pinned revision and audits these
+seven declarations; each lists the host axioms \code{propext},
+\code{Classical.choice} and \code{Quot.sound}
+(\codepath{artifacts/part-9/provenance/lean-replay.txt}).
+
+A full object proof must additionally justify the rounding divisions, the
+coefficient generator, the recursive cover and the identification
+\eqref{eq:box-remainder} in the chosen coded analysis. The finite computation
+of Section~\ref{dsk:box-verified} establishes finite numerical inequalities used
+in the paper proof. These checks do not supply an unconditional automorphic
+estimate at the moving near scales of obligation S2 (Section~\ref{ch:status}).
 
 % ---------------------------------------------------------------------------
 \subsection{An accepted disk forces a failure at its own modulus}\label{sec:reverse}\label{dsk:reverse}
@@ -1690,12 +2161,27 @@ the untwisted conclusion (Section~\ref{dsk:group-twist}). At the centre $1$ the
 common bound $\alpha(q)$ gives such a certificate with a size bound depending
 only on the modulus, and the small-value alternative can return one on its
 margin branch, though it does not decide which branch occurs. These are paper
-proofs about rational arithmetic; the producer for general complex centres is
-described but the executable treats real centres only. The exact verifier
-accepts $28$ certificates for small moduli and twist pairs and rejects $56$
-corrupted ones. They verify individual collections of disks only: the required
-twist existence and the large-box estimates, that is, uniform coverage of the
-required boxes, remain uniform theorems to be supplied. Both implications between the disk sentence and the literal packet have
+proofs about rational arithmetic. The exact verifier
+accepts $28$ certificates at real centres for small moduli and twist pairs and
+rejects $56$ corrupted ones; a second verifier accepts $15$ certificates at the
+nonreal centres $1+it$, $t=1,2,3$, for $q=1,3,4,5,8$ and rejects $30$
+corrupted ones. On paper, the $3,4,1$ Euler-product method with the local
+inequality \eqref{eq:local} gives every character a positive margin on a strip
+$1-v\le\Re s\le2$, $|\Im s|\le H$, with $v$ and the margin explicit
+(Section~\ref{sec:analytic-collar}), and with it the starting margin for the
+bounded producer on such strips; the coded evaluator's error theorems and the
+complex argument are not object derivations. A finite Euler--Maclaurin model
+with a fixed-point Horner cover gives $|F_\chi|\ge9/1024$ on
+$1/2\le\Re s\le2$, $|\Im s|\le3$ for every character of the moduli
+$1,3,4,5,8$, and $9/(2048q)$ for the characters they induce
+(Section~\ref{sec:wholebox}); the analytic identification of the model is a
+paper proof, the finite cover is an exact computation, and only the Horner
+perturbation step and its normalization have object derivations. None of these
+is a zero-free region of record strength. They verify individual collections
+of disks and boxes only: the required twist existence and the large-box
+estimates, that is, uniform coverage of the required boxes at large conductor
+and arbitrary height toward $\Re s=1/2$, remain uniform theorems to be
+supplied. Both implications between the disk sentence and the literal packet have
 bounded witness transformations in ordinary mathematics
 (Corollary~\ref{cor:forward}, Theorem~\ref{thm:reverse}), explicit object terms
 with checked receivers and paper clock dominance

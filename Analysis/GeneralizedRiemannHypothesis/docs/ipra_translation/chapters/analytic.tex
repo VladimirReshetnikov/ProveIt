@@ -842,7 +842,7 @@ the geometric series. The head of the reciprocal integral costs at most
 $3/T$ and $|gL|\le3$. This recovers both vertical estimates from the
 Gaussian, the finite character transform and compact complex integration.
 
-\subsubsection{Quadrature for the detector}
+\subsubsection{Quadrature for the detector}\label{ana:twist-quadrature}
 
 For an integer scale on the shell $2^{j-1}<d\le2^j$, take
 $T=Q\,2^{\lceil j/2\rceil}$. Then $Qd\le T^2\le2Q^2\,2^j$ and the
@@ -893,7 +893,8 @@ Gauss sums of modulus $\sqrt f$, and bound the frequency-$j$ geometric
 sum by $f/[2\min(j,f-j)]$. Inclusion--exclusion to remove primes of
 even exponent in $b$ costs at most $\sqrt{b/f}$, since each such prime has
 exponent at least two. This gives $2(1+2/\lambda)b^{1/2+\lambda/2}$ for the
-Jacobi sum. Use $|w_e(t)|\le t^{-3/2-\lambda}$ on both factors. The powers of
+Jacobi sum. (Section~\ref{sec:analytic-jacobi} proves the sharper bound
+\eqref{eq:aj2} without Gauss sums.) Use $|w_e(t)|\le t^{-3/2-\lambda}$ on both factors. The powers of
 $nm$ left after the character bound have sum at most $(1+2/\lambda)^2$.
 The two weight inequalities follow from maximizing
 $t^{A+e}e^{-\pi t^2}$, $1/2\le A\le2$.
@@ -968,6 +969,185 @@ the code pays for the first $6984$ shells. The binary lengths of $k$, $E$ and
 $M$ are $7009$, $21031$ and $21044$. This example evaluates the bound exactly
 and illustrates the cost of a uniform proof. It does not enumerate an
 auxiliary prime at that scale.
+
+\subsubsection{The Jacobi sums in the detector without roots of unity}\label{sec:analytic-jacobi}
+For a shell of candidate primes $d\equiv7\pmod8$, the proof of
+Lemma~\ref{ana:lem-shell} expands a finite square and uses cancellation of
+$(\frac{-v}{b})$ on an interval of $v$. Here $b$ is the odd part of $nm$, where
+$n,m$ index the Gaussian coefficients. The corresponding source declarations in
+\lsrc{Lib/Analytic/QuadraticTwist}{the quadratic-twist module} are
+\code{norm_sum_jacobiSym_le}, \code{norm_sum_jacobiSym_ordCompl_le} and
+\code{sum_sq_thetaSeries_jacobiSym_le}. The first uses the general
+P\'olya--Vinogradov theorem, and the proof above uses finite Fourier expansion
+with Gauss sums. This subsubsection gives an integer Gram-matrix and interval
+proof for precisely the quadratic symbols needed. It uses no roots of unity,
+branches of a logarithm or harmonic frequency sums, and it supplies a smaller
+nonsquare contribution to the shell constant. Within this subsubsection $\chi_p$
+and $\chi_f$ denote Legendre and Jacobi symbols, and the letters
+$f,r,\kappa,l,S_h$ are local.
+
+\paragraph{Interval estimate.}
+Let $b>1$ be odd and nonsquare, $f$ the product of the primes with odd exponent
+in $b$, and $r$ the product of the primes with positive even exponent. Let
+$\omega$ be the number of primes dividing $r$ and put
+$\kappa=\lfloor\log_2 f\rfloor$. For every interval $I$ of consecutive
+integers, of any starting point and length,
+\begin{equation}
+  \left|\sum_{v\in I}\left(\frac{-v}{b}\right)\right|^2
+       \le 4^\omega f(\kappa+1)^2.                         \tag{J1}\label{eq:aj1}
+\end{equation}
+Consequently, for positive rational $\lambda$ and $m_\lambda=\lceil 2/\lambda\rceil$,
+\begin{equation}
+  \left|\sum_{v\in I}\left(\frac{-v}{b}\right)\right|
+       \le m_\lambda\, b^{(1+\lambda)/2}.                   \tag{J2}\label{eq:aj2}
+\end{equation}
+Only the concluding notation uses real powers. For $\lambda=c/c'$ with positive
+integers $c,c'$, the cleared comparison is
+$|\sum_{v\in I}(\frac{-v}{b})|^{2c'}\le m_\lambda^{2c'} b^{c'+c}$.
+
+\paragraph{An exact norm identity at each prime.}
+For an odd prime $p$, let $\chi_p(x)=(\frac{x}{p})$ and
+$K_p(i,j)=\chi_p(i-j)$, with both indices in $\mathbb Z/p$. The correlation of
+$\chi_p(x)$ with $\chi_p(x+a)$ is $p-1$ for $a=0$ and $-1$ for $a\ne0$. In the
+second case, the number of solutions of $y^2=x(x+a)$ is $p$ plus the
+correlation. The map to $(2x+a-2y,\,2x+a+2y)$ counts these solutions as $p-1$,
+since the product of the two coordinates is $a^2$ and each nonzero first
+coordinate gives exactly one second coordinate and one preimage. The Gram
+matrix of $K_p$ is therefore $p\,\mathrm{Id}-\mathbf1\mathbf1^t$. In particular,
+for every signed rational row $u$,
+\begin{equation}
+     p\sum_i u_i^2=\sum_i(K_pu)_i^2+\Big(\sum_i u_i\Big)^2.   \tag{J3}\label{eq:aj3}
+\end{equation}
+The same identity for real and imaginary parts handles complex rows. The CRT
+indexes the cyclic coordinates modulo $f$ by the products of their prime
+coordinates, and $K_f(i,j)=(\frac{i-j}{f})$ is the tensor product of the $K_p$
+for $p\mid f$. Applying \eqref{eq:aj3} one coordinate at a time, with all other
+coordinates fixed, proves $\sum_i(K_fu)_i^2\le f\sum_i u_i^2$. Thus any two
+intervals $A,C$ of lengths at most $f$ satisfy
+\begin{equation}
+  \left|\sum_{i\in A,\,j\in C} \left(\frac{i+j}{f}\right)\right|^2\le f\,|A|\,|C| .
+                                                             \tag{J4}\label{eq:aj4}
+\end{equation}
+This is the finite Cauchy inequality applied to $1_A$ and $K_f 1_{-C}$. The
+intervals can start at any residues, and the same calculation works for any
+indicator sets of those cardinalities.
+
+\paragraph{The dyadic calculation.}
+Write $\chi_f=(\frac{\cdot}{f})$. A full period has sum zero, by the CRT and the
+equal counts of square and nonsquare units at each prime of $f$. Deleting
+complete periods and, if necessary, passing to the complementary interval with
+reversed sign reduces the sum to an interval of length $l\le f/2$. For a
+starting residue $a$ define
+\[
+ S_h=\frac1h\sum_{i=0}^{h-1}\sum_{j=0}^{l-1} \chi_f(a+i+j),
+       \qquad h=1,2,4,\ldots,2^\kappa .
+\]
+The numerator of $2h(S_h-S_{2h})$ is the sum over $i<h$ of the difference
+between the length-$l$ intervals starting at $a+i$ and at $a+i+h$. Finite
+cancellation writes that difference as the length-$h$ interval starting at
+$a+i$ minus the length-$h$ interval starting at $a+i+l$; this identity also
+holds for overlapping intervals. Each resulting $h$-by-$h$ rectangle costs at
+most $h\sqrt f$ by \eqref{eq:aj4}. Consequently $|S_h-S_{2h}|\le\sqrt f$. For
+the terminal rectangle, $|S_{2^\kappa}|^2\le fl/2^\kappa\le f$. Telescoping
+gives $|S_1|^2\le f(\kappa+1)^2$. Equivalently, multiply by $2^\kappa$ at the
+outset, bound the square of each of the $\kappa+1$ integer increments by
+$4^\kappa f$, and use $(\sum_j |d_j|)^2\le(\kappa+1)\sum_j |d_j|^2$. This last
+form introduces no square roots in the row budget.
+
+Now $(\frac{v}{b})=\chi_f(v)\,1_{(v,r)=1}$. Expand the indicator by
+inclusion and exclusion over the primes of $r$. For each divisor $t\mid r$,
+restricting to multiples $v=tj$ gives the constant $\chi_f(t)$ times another
+interval sum of $\chi_f(j)$, since $(t,f)=1$. The sign at $-v$ is fixed. There
+are $2^\omega$ terms, which proves \eqref{eq:aj1}. To deduce \eqref{eq:aj2},
+use $4^\omega f\le b$, write $\kappa=Am_\lambda+\rho$ with $0\le\rho<m_\lambda$,
+and observe
+\[
+       1+\kappa\le m_\lambda(A+1)\le m_\lambda 2^A\le m_\lambda f^{1/m_\lambda}
+       \le m_\lambda f^{\lambda/2}.
+\]
+
+\paragraph{Feeding the shell moment.}
+For finitely many complex $z_n$ set $o_n=n/2^{v_2(n)}$ for $n\ge1$. The exact
+finite identity
+\begin{equation}
+ \sum_{v=1}^{M}\left|\sum_n z_n\left(\frac{-v}{o_n}\right)\right|^2
+   =\sum_{n,m}\Re(z_n\overline{z_m})
+                 \sum_{v=1}^{M}\left(\frac{-v}{o_no_m}\right)
+                                                           \tag{J5}\label{eq:aj5}
+\end{equation}
+holds even when a numerator shares a prime with its denominator. For square
+$o_no_m$ the inner sum is at most $M$ in absolute value; for all remaining pairs
+apply \eqref{eq:aj2}. In the shell of Lemma~\ref{ana:lem-shell}, $M\le T^2$,
+$u\ge1/T$, and $|z_n|\le |w_e(nu)|$ with $e\in\{0,1\}$. For $0<\lambda\le1/2$
+the two power envelopes $|w_e(t)|\le t^{-1/2-\lambda}$ and
+$|w_e(t)|\le t^{-3/2-\lambda}$ follow by maximizing $t^{e+A}e^{-\pi t^2}$ for
+the two exponents $A$. The square pairs are bounded exactly as in that proof
+(write $n=2^a z i^2$, $m=2^c z j^2$ with common odd squarefree $z$; the sums
+over $a,c$ each cost at most $4$, and the sums over $z,i,j$ each at most
+$1+1/(2\lambda)$). With the theta normalization $\sqrt u$ the square
+contribution is at most $16(1+1/(2\lambda))^3T^2 u^{-2\lambda}$. For a
+nonsquare pair the second envelope and \eqref{eq:aj2} leave the convergent
+weight $(nm)^{-1-\lambda/2}$ and the factor $u^{-2-2\lambda}$ after squaring the
+normalization. Thus both truncated sums obey
+$\sum_{v\le T^2}|\theta_v(u)|^2\le D'_\lambda T^2u^{-2\lambda}$ for $u\ge1/T$,
+with
+\begin{equation}
+       D'_\lambda=
+       16(1+1/(2\lambda))^3+
+       \lceil2/\lambda\rceil(1+2/\lambda)^2.                \tag{J6}\label{eq:aj6}
+\end{equation}
+Cauchy--Schwarz in $v$ costs another $T$ after taking the square root, and
+$\int_{1/T}^\infty u^{-1-\lambda}du=T^\lambda/\lambda$. For $h=\varphi(Q)$
+characters and the two series this yields the shell moment
+$2h(D'_\lambda+1)T^{2+\lambda}/\lambda$. As in Lemma~\ref{ana:lem-shell},
+quadratic reciprocity on a progression prime identifies $(\frac{-d}{o_n})$ with
+$(\frac nd)$, the parity being fixed in that progression, which allows the
+nonnegative sums over the progression primes to be extended to all $v\le T^2$.
+The zero term is omitted throughout. The proof works for every finite
+truncation and for either coefficient row, $\chi^*(n)$ or $\mu(n)\chi^*(n)$;
+the tail estimates of Section~\ref{ana:twist-quadrature} pass it to the theta
+integrals. The nonsquare term of $D'_\lambda$ is smaller than the term
+$2(1+2/\lambda)^3$ of $D_\lambda$, so $C_0$ and $B_0$ may be computed with
+$D'_\lambda$ in place of $D_\lambda$. The exponents evaluated above for
+$Q=18480$ by \codepath{code/analytic/twist_budget.py} use the larger constant
+$D_\lambda$, which remains valid. The folding, mollifier and finite
+Cauchy-integral proofs still have to be derived in the chosen weak calculus for
+the full box-detection implication.
+
+\paragraph{Object proofs and checks.}
+In \codepath{artifacts/part-8/analytic/FiniteCauchy.lean} the declaration
+\code{row_cauchy_closed} proves, in empty-context object $\ipra$, the universal
+length-and-parameter closure of $(\sum fg)^2\le\sum f^2\sum g^2$ for every pair
+of two-input natural PR symbols $f,g$. The proof inducts on the length for
+$2ab\sum fg\le a^2\sum f^2+b^2\sum g^2$, then chooses $a=\sum g^2$ and
+$b=\sum fg$; the case $\sum g^2=0$ is handled separately. The same module
+proves the uniform common-denominator rule \code{dyadic_budget} from a squared
+bound on each increment. Absolute values of signed entries can serve as the
+natural rows. The generator \codepath{artifacts/part-8/analytic/generate_gram.py}
+produces \eqref{eq:aj3} for a supplied odd prime, with each signed input
+represented by two arbitrary object terms, and Lean verifies the polynomial
+identity in the object's provable-equivalence semiring. The supplied output
+\codepath{artifacts/part-8/analytic/LegendreGram.lean} is checked for
+$p=3,5,7$ (declarations \code{gram_3}, \code{gram_5}, \code{gram_7}). This is a
+proof generator at numerical primes. An internal prime-uniform derivation still
+needs the quadratic-residue count, the CRT reindexing, the cyclic interval
+telescope and the reading of these bounded arrays. Both modules import only
+\rsrc{\pinH}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/CommonLemmas.lean}{\code{Core.CommonLemmas}}
+and (for \code{FiniteCauchy})
+\rsrc{\pinH}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/BoundedSums.lean}{\code{Core.BoundedSums}},
+and were compiled with Lean~4.32.0 in a root checkout at \code{36001bdd36a7}
+(\codepath{artifacts/part-8/analytic/README.md}). The host axiom reports
+\codepath{artifacts/part-8/analytic/finite-cauchy-audit.txt} and
+\codepath{artifacts/part-8/analytic/legendre-gram-audit.txt} list
+\code{propext}, \code{Classical.choice} and \code{Quot.sound} for
+\code{quadratic_budget}, \code{energy_budget}, \code{dyadic_budget},
+\code{row_cauchy_closed} and for the three Gram identities. The exact replay
+\codepath{artifacts/part-8/analytic/replay.py} (output
+\codepath{artifacts/part-8/analytic/replay.txt}) independently checks 30
+complete prime correlation tables, 959686 cyclic intervals for odd nonsquares
+through 181, 19472 complete dyadic decompositions and 20 exact expansions of
+\eqref{eq:aj5}. It also regenerates the three Gram identities and checks that
+they agree with the packaged Lean source.
 
 \subsubsection{Supply of primes from real-axis values}\label{sec:involution-primes}
 The analytic twist argument uses primes $d\equiv a_0=Q/2-1\pmod Q$, where
@@ -1135,7 +1315,13 @@ The selection is an ordinary mathematical bound without conditions, with two
 exponents evaluated exactly. Its proof in a conservative formal calculus still
 needs the coded Gaussian fold, the reciprocal mollifier identities, the
 character-sum bound, finite Cauchy integration, and the finite-calculus
-correctness proofs for these. Theorem~\ref{ana:thm-involution} is a second,
+correctness proofs for these. For the character-sum bound,
+Section~\ref{sec:analytic-jacobi} gives a paper proof by integer Gram matrices
+and dyadic intervals, a closed object proof of the finite Cauchy inequality
+(\code{row_cauchy_closed}), the object rule \code{dyadic_budget} in an arbitrary
+context, and object Gram identities at $p=3,5,7$; the
+prime-uniform quadratic table, CRT reindexing, interval telescope and their
+reading in the object calculus are not derived. Theorem~\ref{ana:thm-involution} is a second,
 conditional paper proof of the supply step alone: it pays for any proved bound
 on the excluded logarithmic prime mass, and its finite group identities are
 checked by exact computation through modulus 40. A weak derivation of its
