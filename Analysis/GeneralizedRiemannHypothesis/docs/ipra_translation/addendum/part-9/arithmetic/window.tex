@@ -1,0 +1,27 @@
+\section{A necessary and sufficient integer interval}\label{sec:window}
+Put $X=P_m(2y)$, $Y=P_m(y)$, $a=b(X)$ and $k=2b(Y)$. The earlier receiver uses $h=\lfloor\sqrt y\rfloor$ and requires $2X\le Y^2\,2^{hA}$ and $Y^2\le X\,2^{hA}$. Both suffice for the signed floor estimates. An exact receiver can use the full integer radius and one binary floor of the smaller cutoff. Define
+\[
+ T=\operatorname{isqrt}(yA^2),\qquad B_- = 2^{\,k\mathbin{\dot-}T},
+ \qquad B_+=2^{\,k+T+1},\qquad x\mathbin{\dot-}z=\max(0,x-z).
+\]
+\begin{thm}[Closed object equivalence]
+In the repository's iPRA calculus, the literal GRH sentence is equivalent to
+\[
+                 \forall d_0\ \forall t\quad B_-\le X<B_+ .
+\]
+The terms in this equivalence use the compiled allowance, the compiled lower-cutoff binary logarithm and the actual upper-cutoff prime product.
+\end{thm}
+\begin{proof}
+Write $D=(a\mathbin{\dot-}k)+(k\mathbin{\dot-}a)$ and $C=yA^2$. The original excess is $(D^2\mathbin{\dot-}C)$. From $D^2\le C$ infer $D\le T$ by decidable order: if $T<D$, $(T+1)^2\le D^2\le C$, contrary to the checked upper square-root bracket. In the other direction $D\le T$ gives $D^2\le T^2\le C$. The two signed differences show that $D\le T$ is equivalent to $k\mathbin{\dot-}T\le a\le k+T$. For the reverse use the two cases $a\le k$ and $k\le a$, each making an entire summand of $D$ zero. For the forward use $x\mathbin{\dot-}z\le v\Rightarrow x\le z+v$, by the same order split.
+
+The positive product has $2^a\le X<2^{a+1}$. Its lower comparison with $2^{k\mathbin{\dot-}T}$ holds exactly if $k\mathbin{\dot-}T\le a$, by monotonicity and the upper floor bracket. Its strict upper comparison with $2^{k+T+1}$ holds exactly if $a\le k+T$, by the lower floor bracket. The two original universal introductions now give the result. Each use of decidable order takes place inside the object calculus.
+\end{proof}
+\code{arithmetic/ExactWindow.lean} provides the open rules \code{window\_of\_excess} and \code{excess\_of\_window}, the generic square-root reflection rule and the closed \code{exact\_window\_equiv}. A verified lower-product bit index $b$ may also be supplied by showing $2^b\le Y<2^{b+1}$, since at most one integer satisfies those comparisons. In the implemented formula it is the compiled term $b(Y)$ itself.
+
+\paragraph{What the endpoints buy.}
+The lower endpoint belongs to the interval and equals 1 whenever $T\ge k$. The upper endpoint is excluded even when it is an exact power of two. For example $Y=8$, $y=101$, $A=100$ give $k=6$ and $T=1004$, whereas $A\lfloor\sqrt y\rfloor=1000$. Taking $X=2^{1010}$ passes the exact test with $a-k=1004$. Increasing $X$ to $2^{1011}$ fails it. This is an example of the receiver arithmetic with independently chosen positive inputs. The actual number-theoretic application has to produce $X,Y$ from the same $m,y$. For interval certificates $X\in[X_0,X_1]$, $Y\in[Y_0,Y_1]$ with positive integer endpoints, every pair in their Cartesian product passes exactly when
+\[
+  X_0\ge 2^{\,2b(Y_1)\mathbin{\dot-}T},\qquad
+  X_1< 2^{\,2b(Y_0)+T+1}.
+\]
+Sufficiency follows by monotonicity, and each extremal pair is present, proving necessity for independent intervals. This gives a stopping test for refining the product enclosures at one cutoff pair.

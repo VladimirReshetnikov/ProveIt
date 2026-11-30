@@ -1,0 +1,124 @@
+\section{Evaluating the real Bessel period in the marked source coordinates}\label{sec:besselproof}
+
+Two steps in obligation B involve the real graph integral. One must evaluate the unnormalized average on a compact set of arguments. One must also prove that a suitable choice of the stationary point gives a sufficiently large norm. The following construction gives a primitive recursive evaluation schedule for the first step at arbitrary rank, given the marked data and the scalar discrete-series decay estimate. It also solves the second problem for the local shape $U(1,1)$ by an exact Fourier coefficient. The global filling in the source imposes $10^5\le\varrho$. The rank-two formula concerns a specialization of its local definitions, outside that global admissibility condition.
+
+\providecommand{\bessref}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2d326cea3c0e8a023c41e25b119ba6a80709e55d/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1}{#2}}
+\noindent Sources for the conventions are \bessref{Lib/DiscreteSeries/Bessel/Basic.lean}{the real coordinates and measure}, \bessref{New/Spanning/Bessel/Average.lean}{the integrand and graph measure}, \bessref{Lib/DiscreteSeries/FlenstedJensen/Defs.lean}{the coefficient}, \bessref{Lib/DiscreteSeries/FlenstedJensen/SquareIntegrability.lean}{the scalar decay estimate}, \bessref{New/Spanning/Bessel/LargeFunction.lean}{the general stationary and period theorems}, and \bessref{New/Spanning/RemainingTerms/Sum.lean}{the global rank assumption}.
+
+\subsection{An all-ranks cutoff from polynomial volume growth}
+
+Write $k=|\kappa|$, $r=2\varrho+k+1$, $H=U(k)$. The ordinary matrix frame has ordered blocks $e,X_0,z,e^*$. Its Hermitian form $J$ exchanges the two hyperbolic blocks and has signs $+1,-1$ on $X_0,z$. It is a unitary involution. A graph element has first component $s_G=\operatorname{embed}(h)u$ and second component $h$, where
+\[
+ u=U_0(a,b)L(v),\qquad
+ d=2\varrho k+\varrho^2+\varrho(\varrho+1).
+\]
+Here $a$ is a complex $\varrho\times k$ matrix, $b$ a real $\varrho\times\varrho$ matrix, and $v$ is the strictly upper array of a complex unitriangular matrix of size $\varrho+1$. The $d$ real coordinates carry ordinary product Lebesgue measure. The compact factor has Haar probability. This follows directly from the two successive measure pushforwards in \texttt{besselHaar} and \texttt{besselGraphMeasure}. A different choice of nilpotent coordinates can introduce a constant in the measure.
+
+\paragraph{Inverse bound.} Choose $C\ge1$ as an integer upper bound for the sum of absolute polynomial coefficients of all entries of the displayed source matrix $L(v)$, expanded in real and imaginary parts. Its degree is at most $\varrho+2$. In the source formula the largest possible degree comes from the product of a quadratic expression in the last column with the adjugate of the upper left unitriangular $\varrho$-block. The bound includes $\varrho=0$ by the identity map. Suppose $\|u\|_{\rm op}\le Z$, $Z\ge1$. The upper frame entries of $u$ give $v$ itself, since $U_0$ fixes the frame columns. Thus $\|L(v)\|_{\rm op}\le C Z^{\varrho+2}$. The identity $L^{-1}=J L^*J$ gives the same bound on the inverse. Recover $U_0=uL^{-1}$ at cost $C Z^{\varrho+3}$. Its $(e,X_0)$ block is $a$ and its $(e,e^*)$ block is $S(b)-aa^*/2$, where $S$ is \texttt{skewOfReal}. Taking the skew-Hermitian part recovers $S(b)$, a contraction in operator norm. The inverse real coordinates are $(\Re+\Im)/\sqrt2$ off diagonal and the imaginary part on the diagonal. Every real coordinate of $(a,b,v)$ consequently has magnitude at most $2CZ^{\varrho+3}$.
+
+Fix marked $x,y$ and write $g$ for $x^{-1}s_Gy$ transported to the source sign frame. Choose $K_0\ge1$ bounding $\|x\|\,\|y^{-1}\|$ times the condition number of this fixed frame change, with norms before the frame change. The compact embedding acts unitarily in the ordinary frame. Thus $\|g\|\le R$ implies $\|u\|\le K_0R$. Put
+\[
+ B_R=2C(K_0R)^{\varrho+3},\quad D=(\varrho+3)d,\quad
+ A=(4CK_0^{\varrho+3})^d.
+\]
+The graph sublevel set is contained in $[-B_R,B_R]^d\times H$ and has measure at most $AR^D$ for $R\ge1$. In particular its volume is controlled before computing a stationary period or the volume of a metric unit ball in the graph.
+
+\paragraph{Tail theorem.} Suppose the scalar coefficient satisfies $|c_l(g)|\le(2/\|g\|)^{E}$, where $E=D+2$. For the source's large-gap parameter, the theorem \texttt{norm\_dsCoeff\_le\_pow} applies with this exponent. Indeed $D+2\le5r^3\le500r^3$. The compact representation is unitary, the marked vector has norm one and the wave has modulus one. Therefore, for every $R\ge1$, the integral of the norm omitted by integrating over the indicated coordinate cube is at most
+\begin{equation}
+ 2^{E+D+1} A R^{-2}.                                      \label{eq:besseltail}
+\end{equation}
+Outside that cube $\|g\|>R$. On $2^jR<\|g\|\le2^{j+1}R$ the integrand is bounded by $(2/(2^jR))^E$ and the measure by $A(2^{j+1}R)^D$. The geometric factors in their product are $4^{-j}$. Their finite sums are less than $2$, proving \eqref{eq:besseltail} and giving a Cauchy bound for the truncated integrals. The closed object derivations \texttt{degree\_closed} and \texttt{shell\_closed} prove the rank inequality and $3\sum_{j<J}4^j+1=4^J$, respectively. A rational upper enclosure for $A$ suffices. For desired error $\epsilon$, an integer $R>1+2^{E+D+1}A/\epsilon$ certainly suffices. Replacing $\|y^{-1}\|$ by a bound on a whole argument box gives a uniform schedule there. This step avoids the separate graph-covering bound in the earlier graph quadrature. It uses the source scalar decay. The evaluation bound for complete rational correlation blocks below treats the separate sum over rational translates.
+
+\subsection{Joint moments replace integration of the graph on a bounded chart}
+
+Assume algebraic presentations of the frame, matrices $x,y$, the weight, and the compact Schur representation in its fixed marked basis. The following instructions compute each scalar component on the truncated graph to arbitrary accuracy. For Cauchy marks the same procedure needs their evaluation moduli and upper bounds, with positive lower bounds at division gates. Rescale $(a,b,v)$ by $B_R$ so the real variables lie in $[-1,1]^d$. Insert $g$ into the source's Flensted--Jensen compact integral over $K=U(p)\times U(q)$, $p+q=r$. Keep the compact variable $h\in H$ throughout. The polynomial graph maps above and the bounded rescaled variables give a common operator-norm bound $H_0\ge1$ for every $g$ on the cube. The normalized average of the new integrand is over $[-1,1]^d\times H\times K$. Multiply by $(2 B_R)^d$ at the end.
+
+Here is a precise denominator rule for this joint integral. The rational part of a component, including the compact representation, has the form $P/F$ in the real cube and compact matrix coordinates and conjugates. Use the $P/F$ rules for addition and multiplication. For a reciprocal exchange numerator and denominator. At a reciprocal of a value of known gap $b>0$, if the old denominator has gap $d_0$, the new one has gap $b d_0$. Products multiply gaps. Upper bounds are obtained from sums of absolute polynomial coefficients on the unit input box, or by gatewise majorization. In the coefficient the two same-sign diagonal blocks of $g$ have smallest singular value at least one and determinant gap one. For $A_g$ their block diagonal sum, $A_g^{-1}g=\left(\begin{smallmatrix}1&T\\T^*&1\end{smallmatrix}\right)$, with $1-TT^*\ge H_0^{-2}I$. Thus a size-$(i+j)$ principal minor, on $i$ positive and $j$ negative coordinates, after conjugation by an element of $K$, is at least $H_0^{-2\min(i,j)}$ by the Schur complement. These are the gaps for negative weight-minor powers. Also $|\det g|=1$, and the weight normalization $c_0$ is a positive rational compact polynomial moment, with the exterior-dimension lower bound in the merged theta chapter. For $h^{-1}$ one uses $h^*$. The fixed basis and its inverse are included among the marks. These facts supply gaps for all the prescribed divisions.
+
+Take rational $0<\delta\le |F|\le M$ and $L\ge |P|$. With $v_0=\delta^2/M^2$ a polynomial reciprocal is
+\[
+ T_s= P\bar F M^{-2}\sum_{j<s}(1-F\bar F/M^2)^j,\qquad
+ |T_s-P/F|\le(L/\delta)(1-v_0)^s .
+\]
+A sufficient $s$ is $\lceil1/v_0\rceil t$ with $2^t\ge L/(\delta\eta)$ for target $\eta$, with $t\ge1$. The remaining wave is $e^{i\phi}$ for a real polynomial $\phi$ evaluated at the graph coordinates, because it is defined by $\exp(c-\bar c)$. A Taylor polynomial approximates it uniformly: for integer $S\ge\max(1,|\phi|)$ the degree-$j$ error is $\le S^{j+1}/(j+1)!$ by the real-variable integral remainder. From index $2S$ the bounds halve. The initial bound is $\le3^S$. Thus $2S+\lceil\log_2(3^S/\eta)\rceil+1$ suffices for $0<\eta\le1$. If the two errors are $\le\eta$, their product approximates the integrand to $(2+L/\delta)\eta$. Allocate this times the cube volume separately to each scalar component (for vector norm error divide the budget by at least the number of components).
+
+Compute the polynomial integral exactly. A real cube monomial has normalized moment zero if any exponent is odd, and $\prod_j(1+e_j)^{-1}$ otherwise. For a unitary block, condition successively on its columns. A monomial in the next column $v$ with unequal numbers of $v$ and $\bar v$ vanishes. For equal degree $s$ in each the moment is
+\[
+ \frac{\sum_{\pi\in S_s}\prod_{j=1}^s E_{i_j,k_{\pi(j)}}}{a(a+1)\cdots(a+s-1)},\qquad E=I-\sum_{c\,\mathrm{previous}}v_c v_c^*,
+\]
+where $a$ is the complement dimension. Integrating columns from last to first leaves a polynomial of no greater total degree in the earlier columns. One verifies this formula by orthonormal change of coordinates in the complement, phase integration, and the simplex moment $\prod_i e_i!/(a)_s$. Independent matrix blocks multiply their moments. The earlier coefficient evaluator applied this functional to $K$ for fixed $g$. Applying it jointly to $H$ and $K$ and to the real variables computes the actual compact graph contribution with one finite polynomial calculation. In positive dimension this also integrates the unipotent variables in their original Haar coordinates. No new multidimensional integration modulus is required. The schedule is primitive recursive in the marks, size bounds, precision and rational reciprocal gaps. The inherited proofs of scalar decay and of the moment interpretation would have to be carried out in the chosen conservative calculus. A positive lower margin for $h_x=\Re\langle e,W_x(x)\rangle$ is a subsequent mathematical input. The raw integral itself can be enclosed without it. In particular a negative or inconclusive interval can never authorize a normalization.
+
+\subsection{A tail for the full correlation, independent of its sharp moment bound}
+
+This application uses the ranks of the actual spanning argument. Let $f\ge1$ be the number of real places. Suppose $r\ge100$ and the local gaps permit the exponent $e=500r^3+3r^3 f$, as in the filling construction. The input is the marked rational lattice and level data, the frame and position at each real place, the scalar decay estimate at exponent $e$, and the class cutoff of the merged theta chapter. Its proof supplies explicit bounds on a fundamental set of each rational unipotent lattice. The conclusion is an arbitrary-precision rational-matrix and real-domain cutoff for evaluating a full residue block. It does not give the small signed error on the restricted sets which the spanning proof uses.
+
+Write $M(y)=\max(1,\max_v\|y_v\|_F)$ in the normalized ordinary frame. The earlier continuous partition uses $m_c(y)=\min_{u\in\Gamma_c}M(uy)$ and $\beta_c(y)=(2m_c(y)-M(y))_+/\sum_{u\in\Gamma_c}(2m_c(y)-M(uy))_+$. Its support estimate gives, wherever $\beta_c(y)>0$,
+\[
+ M(y)\le 2C_c\sqrt r\,(1+\max_v\ell_v(y_v)),
+\]
+where $\ell_v(y_v)=1+\inf_{s_G}\|s_G y_v\|$ is the Bessel length in the marked norm (a fixed frame-equivalence constant can be absorbed in $C_c$). For completeness, change $y_v$ by a real unipotent to within one of the infimum, because the compact factor acts unitarily. The marked rational unipotent lattice shifts that tuple of unipotents into a coordinate fundamental box of height at most $C_c$. Therefore the indicated upper bound holds first for $2m_c(y)$ and then for $M(y)$. The box is obtained by successive integral shifts in filtration-adapted nilpotent log coordinates. Its generators and $C_c$ must come from the same class lattice.
+
+At each place use the sublevel proof above with $K_0\le c_v M(y)$, for a fixed $c_v\ge1$ determined by the frame and $x_v$. The factor $A$ in that proof is at most $A_v M(y)^D$ for an explicit $A_v$. For any $R\ge1$ the integral over $\|g\|\ge R$ is bounded by $2^{e+D+1}A_v M(y)^D R^{D-e}$. Use left-closed dyadic shells if equality occurs. All sign-frame group elements have norm at least one. At a place attaining $\max\ell_v$ the integrand is supported on $\|g\|\ge M(y)/c$ for a marked constant $c\ge1$. Indeed $\|s_G y_v\|\ge\ell_v-1$, $\ell_v\ge2$, and conjugating the frame and multiplying by $x_v^{-1}$ cost a bounded factor. At that one place take $R=\max(1,M(y)/c)$. At all others take $R=1$. For the tensor $W(y)$ of raw local functions this proves
+\[
+ \beta_c(y)\,\|W(y)\|\le C'_c M(y)^{-P},\qquad P=e-(f+1)D .
+\]
+One may take $C'_c=c^{e-D}\prod_v(2^{e+D+1}A_v)$, increasing $c$ to handle every possible maximizing place. For normalized functions multiply by the product of their certified local normalization bounds.
+
+There are two elementary counting costs. For $z=\gamma_\infty^{-1}y$, $M(\gamma_\infty)\le M(y)M(z)$, since the ordinary $J$ is unitary. If $M(y)<2R$ and $M(z)<2S$, the number of possible rational matrices is at most $C_1(RS)^{a_1}$, $a_1=2fr^2$. To see this, clear the common denominator of all $r^2$ entries by the two marked class lattices. Apply the inverse Minkowski embedding matrix of the integral basis and the fixed sign or scale changes to the entries. Every one of the $2fr^2$ integer coefficients then lies in $[-4c_1 RS,4c_1 RS]$ for a computable $c_1\ge1$, so $C_1=(8c_1+1)^{a_1}$ suffices. Keep every allowed rational isometry passing the exact class and level tests.
+
+The Haar volume of $M(y)<2R$ is at most $C_2 R^{a_2}$ for $a_2=(r^3+2r^2)f$ and an explicit chart constant. Here are details to make the exponent and the constant reproducible. At one place select among the $r+1$ central rotations $\xi$ an active chart with $|\det(Y+\xi I)|\ge1/2$. Such a chart exists by finite Fourier orthogonality for the monic degree-$r$ determinant polynomial on the $(r+1)$st roots. For $R\ge1$, entries of $Y\pm\xi I$ have modulus at most $3R$. Thus $X=(Y-\xi I)(Y+\xi I)^{-1}$ has entries at most $2r!(3R)^r$. The real coordinates of $2JX$ are bounded by $8r!(3R)^r$. The chart density contains $|\det(1-X)|^{-2r}=|\det(Y+\xi I)/2^r|^{2r}\le(r!3^r)^{2r} R^{2r^2}$. Taking the full coordinate-box volume in the $r^2$ real variables and summing all charts gives, for example,
+\[
+ C_2=\left[ (r+1)(16r!3^r)^{r^2}(r!3^r)^{2r}/\operatorname{vol}U(r)\right]^f .
+\]
+Rational upper bounds for this constant follow from the explicit positive product for $\operatorname{vol}U(r)$. Changes between fixed frames are paid before the estimate, or absorbed by replacing $R$ by a fixed multiple in this constant.
+
+For shells $2^i\le M(y)<2^{i+1}$ and $2^j\le M(z)<2^{j+1}$, dominate the norm of the summed raw integral by
+\[
+ C_3\,2^{-(P-a_1-a_2)i}\,2^{-(P-a_1)j},\qquad
+ C_3=C_1 C_2 C'_c C'_d .
+\]
+This bounds each integrand on its actual shell, then enlarges only the integration volume to the full ball in $y$. Since $r\ge100$, $\varrho+3\le r$ and $D\le r^3$. Therefore $P\ge499r^3+2r^3 f$, and both decay exponents are at least $2$. The closed iPRA judgment \texttt{global\_closed} proves $e\ge(f+1)D+a_1+a_2+2$ uniformly already for $\varrho\ge3$. Summing the two geometric tails shows that the entire contribution with $\max(i,j)\ge I$ is at most $4 C_3\,4^{-I}$. Multiply this bound by the number of class blocks to be summed and by any required external scalars, including $1/\nu$ for the scaled correlation. A continuous taper equal to one up to $2^I$ and zero beyond $2^{I+1}$ in each slot costs no more. The surviving enumerated matrices satisfy $M(\gamma_\infty)\le 2^{2I+2}$. This proof establishes absolute convergence for the indicated partition and an explicit precision schedule without the sharp source packing or second-moment estimate. To identify this integral with the actual operator one still needs the marked equivariance, amplitude unfolding, and the equality of complete blocks under a change of class cutoff. Absolute estimates for a computed block do not give the rank or the sign of the restricted error. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/2d326cea3c0e8a023c41e25b119ba6a80709e55d/Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/chapters/theta.tex}{The earlier partition, counting box and chart formulas} fix the normalizations used here.
+
+\subsection{Exact projection, a stationary margin, and the period identity for $U(1,1)$}
+
+Set $\varrho=0$, $k=1$. These are permitted parameters of \texttt{Shape}. There is no unipotent variable, $H$ acts by $z\mapsto\operatorname{diag}(z,1)$, the wave is one and the graph uses unit circle probability. Use an odd, strictly decreasing doubled Harish--Chandra pair $l_1>l_2$, with the positive sign first, and put
+\[
+ a=(l_1+1)/2,\qquad b=(l_2-1)/2,\qquad n=a-b\ge2.
+\]
+Both the lowest compact weight and $\lambda+\rho$ in the source are $(a,b)$. Write $w$ for the integer weight of the one-dimensional compact Bessel representation $z\mapsto z^w$ and $m=w-a$. The restrictions on the parameters and the order of signs matter for the support statement below. The source coefficient equals
+\[
+                c_l(g)=(\det g)^a g_{22}^{-n}.             \label{eq:besselranktwo}
+\]
+Indeed put $A_g=\operatorname{diag}(g_{11},g_{22})$ and $Z=A_g^{-1}g$. Its diagonal entries are one. In the compact formula all phases cancel, the normalizing integral is one, the numerator is $g_{11}^{a}g_{22}^{b}$, and the denominator is $(\det Z)^{-a}$. This proves the formula for every $g\in U(1,1)$, including the determinant phase.
+
+Choose $x=\left(\begin{smallmatrix}h&s\\s&h\end{smallmatrix}\right)$ with $h^2-s^2=1$, $h>0$, $s\ge0$. For arbitrary $y\in U(1,1)$ put $z_y=y_{12}/y_{22}$, so $|z_y|<1$. The determinant of $x^{-1}\operatorname{diag}(z,1)y$ is $z\det y$ and its $(2,2)$ entry is $h y_{22}-s z y_{12}$. Integrating the graph therefore extracts a single power of $z$ from $(1-(s/h)z_y z)^{-n}$ after multiplication by $z^{-m}$. For $m<0$ the result is identically zero. For $m\ge0$ define $C_m=\binom{n+m-1}{m}$. The unnormalized function and its self-period are
+\begin{align}
+ W_x(y)&=(\det y)^a (h y_{22})^{-n} C_m ((s/h)z_y)^m,\notag\\
+ h_x=W_x(x)&= C_m(h^2)^{-n}(s^2/h^2)^m.                \label{eq:besselperiod}
+\end{align}
+The power series is uniformly absolutely convergent on the compact integration circle. More explicitly its coefficient magnitudes before the constant prefactor are bounded by $b_j=\binom{n+j-1}{j}\beta^j$ with $\beta=|(s/h)z_y|<1$. For $j+1\ge2\beta(n-1)/(1-\beta)$ the successive ratio is at most $(1+\beta)/2$. This gives a primitive recursive truncation from a rational upper bound $<1$ for $\beta$ and any requested precision. At $m>0$, $s=0$ the self-period vanishes. One must choose the stationary point before normalizing.
+
+\paragraph{A uniform choice of position.} Take $s^2=m/n$, $h^2=1+m/n$, and $N=n+m$. Then the position is real algebraic and $\|x\|=h+s\le 2\sqrt{1+m/n}$. Its period is
+\[
+ h_x=\frac nN\binom{N}{m}(m/N)^m(n/N)^n
+       \ \ge\ \frac{n}{N(N+1)}.
+\]
+For $m>0$, successive probabilities in the binomial distribution with $N$ trials and parameter $m/N$ have ratio $(N-j)m/((j+1)n)$. This crosses one at the mode $j=m$, whose probability is at least $1/(N+1)$ since the $N+1$ probabilities sum to one. The case $m=0$ gives $h_x=1$. The position maximizes $h_x$ among boosts: writing $t=s^2/h^2$, maximize $t^m(1-t)^n$ on $[0,1)$ by its derivative. At these positions the metric unit-ball graph volume is at most one, so $V(x)/h_x\le N(N+1)/n$. For example $l=(8001,-8001)$ and $w=4004$ give $n=8002$, $m=3$, and an exact rational comparison places $h_x$ strictly between $223/1000$ and $225/1000$.
+
+\paragraph{Period identity in the correct Haar scale.} With the stated choice of $x$, define
+\[
+  F_m(y)=\sqrt{(n-1)C_m}\,(\det y)^a\, y_{22}^{-n} z_y^m .  \label{eq:besselfull}
+\]
+Then $W_x(y)=\sqrt{h_x/(n-1)}\,F_m(y)$. We compute its norm directly. The disk coordinate $z_y$ and the two right diagonal phases parameterize the group: strip off the phases from the columns using the section $(1-|z|^2)^{-1/2}\left(\begin{smallmatrix}1&z\\\bar z&1\end{smallmatrix}\right)$. The invariant disk density is $d\Re z\,d\Im z/(1-|z|^2)^2$. Indeed for $g=\left(\begin{smallmatrix}A&B\\C&D\end{smallmatrix}\right)$, $z\mapsto(Az+B)/(Cz+D)$, and both its area Jacobian and the ratio of $(1-|z|^2)^2$ transform by $|Cz+D|^{-4}$. The fiber transforms by translation of the phases, preserving their Haar probabilities. To fix the scalar, the source Cayley chart at zero has differential $J^{-1}S(dt)$ and density $1/\operatorname{vol}U(2)=1/(4\pi^3)$. Its two diagonal imaginary entries are the two phase differentials up to signs. Its off-diagonal real coordinate change is orthogonal, by the $1/\sqrt2$ convention for \texttt{skewOfReal}. After using probability on both phases, the disk density has coefficient $(2\pi)^2/(4\pi^3)=1/\pi$. Thus the pushforward for radial integrals is exactly $du/(1-u)^2$, $u=|z_y|^2$. The unipotent quotient here is trivial and has the same integral. \bessref{Lib/DiscreteSeries/Haar/CayleyChart.lean}{The source Haar normalization} and \bessref{Lib/General/LinearAlgebra/HermitianMatrices.lean}{its skew coordinates} fix these constants.
+
+Since $|y_{22}|^{-2}=1-u$, the squared norm has probability density
+\[
+              (n-1)C_m\,u^m(1-u)^{n-2}\,du,\qquad 0\le u\le1.
+\]
+Successive integrations by parts give the integral of $u^m(1-u)^{n-2}$ as $m!(n-2)!/(n+m-1)!$. This proves $\int|W_x|^2=h_x/(n-1)$, with formal degree $(l_1-l_2)/2=n-1$ and one-dimensional value space. The normalized square norm equals one. The boost-dependent scalar cancels, including in $F_m(y)\overline{F_m(z)}$, whose common multiplier is the integer $(n-1)C_m$. This is the complex-analytic normalizing scalar for the local function. It confers no integrality assertion on a global theta lift.
+
+For a rational truncation $u\ge v$, the exact squared-norm tail is
+\[
+ \sum_{j=0}^{m}\binom{n+m-1}{j}v^j(1-v)^{n+m-1-j}.
+\]
+Differentiate the polynomial. The adjacent terms cancel, leaving the negative density, and the value at zero is one. The closed judgments \texttt{mass\_closed} and \texttt{cancellation\_closed} in \texttt{BesselBeta.lean} establish the factorial identity for normalization and the adjacent coefficient identity for all natural inputs. The continuous Haar formula and the identification with the source integral are paper proofs. The finite replay compares 715 rational tails against direct integration of the expanded density and 18 Fourier projections against exact cyclic convolutions. It also checks three nontrivial products of higher-dimensional unipotent coordinates. None of these tests supplies the required high-rank stationary margin. At those ranks the new sublevel-volume bound and joint moment calculation evaluate a proposed raw period, and a successful signed lower enclosure can certify that particular position. A proof that the prescribed positions meet the lower bound throughout the source family remains necessary.
