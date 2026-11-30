@@ -47,14 +47,14 @@ abbrev three {α : Type} (a b c : α) : Fin 3 → α := Fin.cases a (Fin.cases b
 abbrev five {α : Type} (a b c d t : α) : Fin 5 → α :=
   Fin.cases a (Fin.cases b (Fin.cases c (Fin.cases d (fun _ => t))))
 
-private theorem casesOne (i : Fin 1) : i = 0 := by omega
-private theorem casesTwo (i : Fin 2) : i = 0 ∨ i = 1 := by omega
-private theorem casesThree (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by omega
-private theorem casesFive (i : Fin 5) : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by omega
+theorem casesOne (i : Fin 1) : i = 0 := by omega
+theorem casesTwo (i : Fin 2) : i = 0 ∨ i = 1 := by omega
+theorem casesThree (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+theorem casesFive (i : Fin 5) : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by omega
 
 /-! ## The packet's arithmetic symbols are the library's -/
 
-private theorem addCore (w : Fin 2 → PTm k) : Γ ⊢[PRAAx] app addR w ≐ w 0 + w 1 := by
+theorem addCore (w : Fin 2 → PTm k) : Γ ⊢[PRAAx] app addR w ≐ w 0 + w 1 := by
   have e : app addR w = w 0 + w 1 := by
     change app Sym.add w = app Sym.add _
     congr 1
@@ -62,12 +62,12 @@ private theorem addCore (w : Fin 2 → PTm k) : Γ ⊢[PRAAx] app addR w ≐ w 0
     rcases casesTwo i with h | h <;> subst i <;> rfl
   rw [e]; exact .eqRefl _
 
-private theorem mulSym : mulR = Sym.mul := by
+theorem mulSym : mulR = Sym.mul := by
   unfold mulR Sym.mul binary
   congr 2
   funext i; rcases casesTwo i with h | h <;> subst i <;> rfl
 
-private theorem mulCore (w : Fin 2 → PTm k) : Γ ⊢[PRAAx] app mulR w ≐ w 0 * w 1 := by
+theorem mulCore (w : Fin 2 → PTm k) : Γ ⊢[PRAAx] app mulR w ≐ w 0 * w 1 := by
   have e : app mulR w = w 0 * w 1 := by
     rw [mulSym]
     change app Sym.mul w = app Sym.mul _
@@ -75,13 +75,13 @@ private theorem mulCore (w : Fin 2 → PTm k) : Γ ⊢[PRAAx] app mulR w ≐ w 0
     funext i; rcases casesTwo i with h | h <;> subst i <;> rfl
   rw [e]; exact .eqRefl _
 
-private theorem subSym : reversedSub = Sym.rsub := by
+theorem subSym : reversedSub = Sym.rsub := by
   unfold reversedSub Sym.rsub
   congr 2
   funext i
   rcases casesOne i with h; subst i; rfl
 
-private theorem subCore (w : Fin 2 → PTm k) : Γ ⊢[PRAAx] app subR w ≐ monus (w 0) (w 1) := by
+theorem subCore (w : Fin 2 → PTm k) : Γ ⊢[PRAAx] app subR w ≐ monus (w 0) (w 1) := by
   refine (PRA.comp reversedSub _ w).eqTrans ?_
   rw [subSym]
   apply congrApp
@@ -121,20 +121,20 @@ theorem readSub {a b : E ctx} {w} {x y : PTm k}
     Reads (Γ := Γ) (a - b) w (monus x y) :=
   (PRA.comp subR _ _).eqTrans ((subCore _).eqTrans (congrMonus ha hb))
 
-private abbrev powStep : PR 3 := binary mulR (.proj 1) (.proj 2)
-private abbrev powAux : PR 2 := .prec (numeral 1) powStep
+abbrev powStep : PR 3 := binary mulR (.proj 1) (.proj 2)
+abbrev powAux : PR 2 := .prec (numeral 1) powStep
 
-private theorem powerZero (x : PTm k) :
+theorem powerZero (x : PTm k) :
     Γ ⊢[PRAAx] app powAux (pair zero x) ≐ succ zero :=
   (PRA.precZero (numeral 1) powStep (fun _ => x)).eqTrans (readNumeral 1 _)
 
-private theorem powerSucc (u x : PTm k) :
+theorem powerSucc (u x : PTm k) :
     Γ ⊢[PRAAx] app powAux (pair (succ u) x) ≐ app powAux (pair u x) * x := by
   refine (PRA.precSucc (numeral 1) powStep u (fun _ => x)).eqTrans ?_
   refine (PRA.comp mulR _ _).eqTrans ((mulCore _).eqTrans ?_)
   exact congrMul (PRA.proj _ _) (PRA.proj _ _)
 
-private theorem squareCore (x : PTm k) :
+theorem squareCore (x : PTm k) :
     Γ ⊢[PRAAx] app powR (pair x (num 2)) ≐ x * x := by
   refine (PRA.comp powAux _ _).eqTrans ?_
   refine (congrApp (ts := _) (us := pair (num 2) x) powAux ?_).eqTrans ?_

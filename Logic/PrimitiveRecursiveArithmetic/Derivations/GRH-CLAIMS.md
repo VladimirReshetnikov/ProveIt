@@ -25,34 +25,156 @@ replaced by modules checked against the library itself.
 derivations) with the axiom report `propext`, `Classical.choice`, `Quot.sound`.
 **Open** means that no derivation exists yet. The obligation identifiers are those of the report.
 
+## The current reduction
+
+The strongest endpoint so far is `GRH/ResidueWord.grh_of_word_and_ratio_bounds_wide`:
+
+    factorWordBound,  largeRange ⟶ ratioForward,  largeRange ⟶ ratioBackward   ⊢   Prf PRAAx [] RiemannIPRA.GRH
+
+The three premises are quantifier-free, so derivations in classical PRA also suffice
+(`grh_of_classical_word_and_ratio_bounds_wide`). They are:
+
+* `factorWordBound` (variables `m, p, j`): for `p` passing the packet's prime test
+  (`primeCode(p) ≥ 1`), `p ≥ 2`, `j ≥ 1` and `m ≥ 1`, `factorSum(p, j, m, p ∸ 1) ≤ m`. The prime test
+  cannot be dropped: over `Z/8` the four monic divisors `X − 1, X − 3, X − 5, X − 7` of `X² − 1`
+  count `4 > 2`. The compiled product reads the exponent only at primes, so the restriction costs
+  nothing (`outer_factor_le` branches on the test). Here `p ∸ 1` is the base-`p` word of the lower coefficients
+  of `X^m − 1` (`residue_eq`). This is the finite-field count of F2: the distinct monic irreducible
+  factors of `X^m − 1` over `F_p` whose degree divides `j` have total degree at most `m`.
+* `largeRange ⟶ ratioForward` and `largeRange ⟶ ratioBackward` (variables `d₀, t`, with
+  `m = d₀ + 1`, `n = t + 100`): when `n > (500(m+1)³)²`,
+  `2·A_m(2n) ≤ A_m(n)²·2^{hA}` and `A_m(n)² ≤ A_m(2n)·2^{hA}` for the compiled prime products
+  `A_m`, `h = isqrt n` and the allowance `A`. These are the analytic content of the sentence. They
+  involve no binary floor, and every cutoff `n ≤ 250000·(m+1)⁶` is already settled by the
+  elementary product bound.
+
 ## Modules
 
 | Module | Content |
 |---|---|
 | [`GRH/ExcessReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ExcessReading.lean) | `readExcess`: in any context and for arbitrary terms `d, t`, the compiled symbol `excess(d, 0, 0, 1, t)` equals `D·D ∸ n·(A·A)` as an object equation. Here `D = (a ∸ 2b) + (2b ∸ a)`, `a = b(A_m(2n))`, `b = b(A_m(n))`, and the `logProduct` and `allowance` calls stay atoms. The reading lemmas `readAdd`, `readMul`, `readSub`, `readSquare`, `readCall3`, `readCall5`, `readNumeral` identify the packet compiler's `addR`, `mulR`, `subR`, `powR` with the library's `+`, `*`, `∸` and squaring. |
 | [`GRH/SignedEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/SignedEndpoint.lean) | `forwardBound` (`a ≤ 2b + hA`) and `backwardBound` (`2b ≤ a + hA`), with `h = isqrt n`, as open formulas in the two binders. `grh_of_signed_bounds` derives the closed judgment from their empty-context derivations; `grh_of_classical_signed_bounds` does the same from classical-PRA derivations. `grh_of_classical` is the F1 adapter, and `trN_GRH` shows the sentence is its own negative translation. `excess_zero_of_gap` is the object arithmetic in any context. The proofs use `AbsDiff.absd_le`, `Pairing.sq_le_sq`, `Pairing.isqrt_le`, `NegativeTranslation.proof_translation` and `qf_conservative`. |
+| [`GRH/AggregateReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/AggregateReading.lean) | The rest of the packet compiler read inside iPRA. `readAgg` turns `sumTo`, `prodTo`, `maxTo`, `anyTo` and `allTo` into running values `aggAt` with initial values and one successor equation per kind (`agg_sum_succ`, `agg_prod_succ`, `agg_max_succ`, `agg_any_succ`, `agg_all_succ`). `clipR` and `isZeroR` are `sg x` and `1 ∸ x` (`clip_eq_sg`, `isZero_eq`). This gives `readLeB`, `readEqB` and `readIte` for the tests, and `powR_eq` identifies the packet's power with the library's `pw`. |
+| [`GRH/LogReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/LogReading.lean) | `blog_spec`: the compiled `logCode` is the floor binary logarithm, `2^{b(x)} ≤ x < 2^{b(x)+1}` for every term `x ≥ 1`. It is proved by one quantifier-free induction on the running maximum, closed by Bernoulli's inequality (`lt_pw_two_self`). |
+| [`GRH/ProductBounds`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ProductBounds.lean) | `agg_prod_le`: a compiled product of factors at most `C` over `N` indices is at most `C^N` (bounded induction, `Core/BoundedSums.qfIndAtMost`). Also `blog_le_of_le_pw` (`A ≤ 2^E` gives `b(A) ≤ E`), `blog_mono` and the exponent comparisons for powers of two. |
+| [`GRH/TrivialRange`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/TrivialRange.lean) | The report's `tgt:trivial-bound`. The compiled prime product, its bodies and the allowance are read in iPRA. Under `degreeBound` (`rootDegree(m, 0, 0, 1, p, j) ≤ m`), `bits_le` gives `b(A_m(X)) ≤ (b(X)+1)·m·b(X)·(X+1)`. Two polynomial certificates (`fwd_poly`, `bwd_poly`, checked symbolically before use) then give both signed bounds whenever `m > n` (`trivial_forward`, `trivial_backward`). `grh_of_degree_bound` needs the signed bounds only for `m ≤ n`. |
+| [`GRH/RatioEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/RatioEndpoint.lean) | The floor errors through the bit-logarithm. `bits_forward` and `bits_backward` show that the floor-free integer bounds `2·A₂ ≤ A₁²·2^P` and `2·A₁² ≤ A₂·2^P` give `b(A₂) ≤ 2b(A₁) + P` and `2b(A₁) ≤ b(A₂) + P`. This yields `grh_of_ratio_bounds` and `grh_of_degree_and_ratio_bounds`. |
+| [`GRH/DegreeReduction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/DegreeReduction.lean) | `readRootDegree` reads the three branches of the compiled `rootDegree`: `0` for `p < 2`, `m` for `j = 0`, and the factor count otherwise. `degree_of_factor` derives `degreeBound` from `factorBound`, and `grh_of_factor_and_ratio_bounds` is the endpoint stated above. |
+| [`GRH/DivisionReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/DivisionReading.lean) | The packet's bounded-search quotient `quotientR` is the library's `quo` at every positive divisor (`quotient_eq`), and `modE` is `rem` (`mod_eq`). The proof is one quantifier-free induction on the running maximum. So `Core/Division` applies to the packet's polynomial words. |
+| [`GRH/WideRange`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/WideRange.lean) | The report's prefilter. With `h = isqrt n`, `n < (h+1)²` and `h ≤ 500(m+1)³`, two further certificates (`fwd_poly_wide`, `bwd_poly_wide`, checked symbolically before use) give both signed bounds for every `n ≤ (500(m+1)³)²`. `grh_of_factor_and_ratio_bounds_wide` is the endpoint stated above. |
+| [`GRH/ResidueWord`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ResidueWord.lean) | `residue_eq`: the packet's coefficient word of `X^m − 1` is `p ∸ 1` for `m ≥ 1` and `p ≥ 2`. It is read digit by digit through the library's division: digit `0` of `v = 1` gives `p − 1`, and every higher digit gives `0` (`res_term_zero`, `res_term_succ`, `agg_sum_from_one`). `factor_of_word` derives `factorBound` from the word-free `factorWordBound`; the degree `0` is an empty sum. `grh_of_word_and_ratio_bounds_wide` is the endpoint stated above. |
+| [`GRH/PolyWords`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/PolyWords.lean) | Step (a) of the plan below. The packet's `monicAt` read in iPRA: `1` at the degree, the library digit `coef p w j = (w quo p^j) rem p` below it, `0` above it (`monic_top`, `monic_coef`, `monic_high`). |
+| [`GRH/BoundedTests`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/BoundedTests.lean) | The logical reading of the packet's bounded tests for any compiled body: `allTo` is `1` exactly when every body below the bound is positive (`all_elim`, `all_intro`), and one positive body makes `anyTo` equal to `1` (`any_intro`). These are the tools for `productEquals`, `divides` and `irred`. |
+| [`GRH/ProductTest`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ProductTest.lean) | Step (a), continued. `productEquals = 1` exactly when every coefficient of the convolution `Σ_{i ≤ j} a_i b_{j−i}` reduced modulo `p` equals coefficient `j` of the product word (`pe_elim`, `pe_intro`). A quotient word below `p^{d−e}` gives `divides = 1` (`div_intro`), and a divisor of larger degree is rejected (`div_of_lt`). |
+| [`GRH/DivisorWitness`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/DivisorWitness.lean) | The converse. A positive `anyTo` test has an explicit witness term, the running maximum of `i · sg(body(i))` (`any_elim`, by one bounded induction). So `divides = 1` yields `e ≤ d`, a quotient word `q < p^{d−e}` and `productEquals(p, e, a, d − e, q, w) = 1` (`div_elim`). With `ProductTest`, divisibility in the packet is now a statement about coefficient convolutions modulo `p`, which completes step (a). |
+| [`GRH/WordDigits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/WordDigits.lean) | Step (b) starts. Polynomial operations modulo `p` are coefficientwise digit words `Σ_{j<J} c_j p^j` with `c_j < p`. `word_spec` proves that such a word is below `p^J` and has coefficients `c_i`, by one induction on the library's `RuntimeWordAppend`. Coefficient identities therefore need no carry reasoning. |
+| [`GRH/SumAlgebra`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/SumAlgebra.lean) | Algebra of the packet's sums for arbitrary bodies: congruence, additivity, scalar factors and single-term sums (`agg_sum_congr`, `agg_sum_add`, `agg_sum_mul_left`, `agg_sum_single`). Convolution identities are built from these. |
+| [`GRH/PolyStep`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/PolyStep.lean) | One step of long division by a monic word: `step_j = (R_j + (p − c)[s ≤ j] D_{j−s}) mod p`. The coefficient at `t = s + d` becomes `0` when `c = R_t` (`step_top`), and the coefficients above `t` are kept (`step_above`). |
+| [`GRH/PolyDivide`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/PolyDivide.lean) | Long division iterated as a primitive recursion (`remAt`). After `u ≤ K` steps on a word with `d + K` coefficients, every coefficient from `d + (K ∸ u)` up is `0` (`rem_high_zero`). After `K` steps the remainder has degree below `d` (`rem_final_zero`). The congruence `A ≡ R + Q·D` is next. |
+| [`GRH/Convolution`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Convolution.lean) | The convolution `Σ_{i≤j} a_i b_{j−i}` as a library sum over a packed parameter. The library's sum algebra applies to it: commutativity follows by reflecting the sum (`conv_comm`). Distributivity and associativity are in `PolyLaws` and `PolyAssoc`. |
+| [`GRH/ModArith`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ModArith.lean) | Remainders respect sums, products and library sums (`rem_add_rems`, `rem_mul_rems`, `rem_sum_congr`), from the library's division with remainder. |
+| [`GRH/PolyOps`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/PolyOps.lean) | The ring operations on coefficient words modulo `p`: sum, scalar multiple, multiplication by `X^s` and product. The product's digit is the convolution reduced modulo `p`. Each operation is a word below `p^N` with the stated coefficients (`padd_coef`, `psmul_coef`, `pxpow_coef`, `pmul_coef`). |
+| [`GRH/PolyRing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/PolyRing.lean) | Ring identities are word equalities, so they are quantifier-free. `word_ext` proves that words below `p^N` with equal coefficients are equal, by induction through the library's `div_mod_mul`. The product is commutative (`pmul_comm`). |
+| [`GRH/PolyLaws`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/PolyLaws.lean) | Distributivity `a · (b + c) = a · b + a · c` (`pmul_add_right`). Each term of the convolution is split modulo `p`, and the sum is split with the library's `sum_add` over one packed parameter. Associativity is in `PolyAssoc`. |
+| [`GRH/PolyMonomial`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/PolyMonomial.lean) | Degree and monomial facts. A word below `p^N` has no coefficient at or above `N` (`coef_high_zero`). The monomial `c · p^s` has coefficient `c` at `s` and `0` elsewhere. The full word `D + p^d` of a monic polynomial has the packet's `monicAt` coefficients (`full_coef_below`, `full_coef_top`, `full_coef_above`). |
+| [`GRH/MonoConv`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/MonoConv.lean) | The product with a monomial: `conv(p, c · p^s, D, j) = c · coef(p, D, j − s)` for `s ≤ j` (`mono_conv`), by the library's delta sum. This is the term long division subtracts. |
+| [`GRH/DivCongruence`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/DivCongruence.lean) | Long division loses nothing modulo `p`. With the accumulated subtractions `S_u(j) = Σ_{t<u} c_t [s_t ≤ j] D_{j−s_t}`, every coefficient satisfies `(R_{u,j} + S_u(j)) mod p = A_j` (`div_congr`). Each step adds `(p − c)X` to `R` and `cX` to `S`, which sum to `pX`. Only scalar remainder arithmetic is used. Identifying `S_K` with the convolution `Q·D` of a quotient word is next. |
+| [`GRH/PolyAssoc`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/PolyAssoc.lean) | Associativity of the product modulo `p` (`pmul_assoc`). Both iterated convolutions are the double sum `Σ_{i,l ≤ J} [l ≤ i] a_l b_{i−l} c_{J−i}`. Each row is cut back with `sum_split` and factored with `EigenvalueBound.sum_scale`, the sum is exchanged with `Core/Fubini`, and each column is reindexed `i = l + m`. This is the additive analogue of the library's Dirichlet `ConvolutionAssoc`. |
+| [`GRH/DivQuotient`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/DivQuotient.lean) | The division theorem `A = R_K + Q · D̃` (`long_division`), for a monic divisor `D̃ = D + X^d` with `D < p^d`, `p ≥ 2`, and a dividend `A < p^{d+K}`. The quotient word `Q = Σ_{s<K} c_{K−1−s} p^s` is the library's `FiniteSetExponential.code` of the step multipliers. The accumulated subtractions equal `conv(Q, D̃)` exactly (`sub_eq_conv`): reflect the step index, then cut both sums from the common body `Q_i [i ≤ j] D̃_{j−i}`. |
+| [`GRH/WordDegree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/WordDegree.lean) | The degree of a word, for the monic normalization in step (c). The library's bounded search scans the coefficients from the top. The coefficient at `wdeg` is nonzero (`deg_top`), those above it vanish (`deg_above`), and a word with no nonzero coefficient is `0` (`word_zero_of_gap`). |
+| [`GRH/PolyAddLaws`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/PolyAddLaws.lean) | The additive group of words and the scalar laws. The sum is commutative and associative with zero, and the negation `(p − 1)·a` gives `a + (−a) = 0`. Scalars distribute over sums and move out of products (`pmul_psmul_left`, by `EigenvalueBound.sum_scale`). |
+| [`GRH/DivUnique`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/DivUnique.lean) | Uniqueness of division: a multiple `B·F` of the monic `F` leaves remainder `0` (`div_unique`). With `U = B − Q`, the ring laws give `U·F = R` (`sub_mul_eq`). The top coefficient `U_s` of a nonzero `U` would reappear at `s + e` in `R` (`top_conv`, by the delta sum), but long division clears those coefficients. |
+| [`GRH/PrimeReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/PrimeReading.lean) | The packet's prime test is primality (`prime_of_test`). A positive `primeCode(p)` gives `2 ≤ p`. Its trial-division scan, an `allTo` aggregate that is at most `1` (`every_le_one`), is then exactly `1`, so `all_elim` at the index `d − 2` excludes every divisor `2 ≤ d < p`. This settles next step 2 below. |
+| [`GRH/PacketDivides`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/PacketDivides.lean) | The packet's `divides` and `irred` as word statements. A factorization of full words gives `divides = 1` (`divides_of_word`), and conversely the packet's quotient word factors the target (`word_of_divides`). `irred ≥ 1` gives `divides = 0` for every monic candidate of degree `1 ≤ t + 1 < e` (`irred_no_div`). The bridge `agg_eq_sum` identifies the packet's convolution with the library's. |
 
 ## Obligations
 
 | Id | Required output | Lean status |
 |---|---|---|
 | F0 | The arithmetic formula and closed sequent | **Checked.** The sentence is the library's `RiemannIPRA.GRH`. `readExcess` reads its matrix inside iPRA. |
-| F1 | Classical PRA to iPRA adapter | **Checked.** `grh_of_classical`, and `grh_of_classical_signed_bounds` for the two quantifier-free premises. |
-| E1 | The two signed integer inequalities at `n` and `2n` give the sentence | **Checked as an endpoint.** `grh_of_signed_bounds`; the floor square root is the library's `isqrt`. The two premises are open. |
-| F2 | Factor count equals the exponent gcd; character identity | **Open.** The compiled `rootDegree` at `(H, u, v) = (0, 0, 1)` computes `deg gcd(X^m − 1, X^{p^k} − X)` over `F_p`. Its reading needs unique factorization in `F_p[X]` and a reading of the packet's bounded aggregates (`sumTo`, `prodTo`, `maxTo`, `logCode`) inside iPRA. That reading is also needed for the trivial range `m > n` (report, `tgt:trivial-bound`). |
+| F1 | Classical PRA to iPRA adapter | **Checked.** `grh_of_classical`, and the classical forms of every endpoint for its quantifier-free premises. |
+| E1 | The two signed integer inequalities at `n` and `2n` give the sentence | **Checked.** `grh_of_signed_bounds`, its floor-free form `grh_of_ratio_bounds`, and the elementary range `n ≤ 250000·(m+1)⁶` (under `degreeBound`). The ratio bounds for larger `n` are open. |
+| F2 | Factor count equals the exponent gcd; character identity | **Partly checked.** The compiled product, the prime and power tests and `rootDegree` are read inside iPRA. The exponent bound `degreeBound` is reduced to `factorBound` and then, through the coefficient word `residue_eq`, to `factorWordBound`, the finite-field count for `X^m − 1` over `F_p`, which is open. The exact identity `rootDegree = gcd(m, p^k − 1)` and the character identity are open. |
 | F3 | Ordinary split primes imply the literal sentence | Not needed on the direct route. |
 | E0 | One-sided contour bound for the character sums | **Open** (paper proof in the report). |
 | Z0–Z4 | Evaluator, margin at `s = 1`, auxiliary prime, zero-free rectangles, disk equation | **Open** (paper proofs; Z4 is optional). |
 | S0–S2 | Admissible scales, central comparison, eventual one-sided prime bound | **Open** (paper proofs; the S2 bound is open in the report itself). |
 | A, B, C0–C2 | Theta-lift inputs: columns, translates, projection, twists, heights | **Open** (partly proved on paper; the common determinant estimate is open in the report itself). |
 | F4 | Closed proof in a PRA-conservative system | **Open.** |
-| F5 | `Prf PRAAx [] RiemannIPRA.GRH` | **Open.** It follows from F4 through `grh_of_classical_signed_bounds` once the two signed premises are derived. |
+| F5 | `Prf PRAAx [] RiemannIPRA.GRH` | **Open.** It follows through `grh_of_classical_word_and_ratio_bounds_wide` once `factorWordBound` and the two ratio bounds for `n > 250000·(m+1)⁶` are derived. |
+
+## The translation report's own derivations
+
+The translation report
+([`docs/ipra_translation`](../../../Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/))
+contains object derivations of its own. Its later material, merged from six continuation reports, cites
+them under [`artifacts/part-1` … `part-6`](../../../Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/artifacts/).
+They are standalone Lean files in the namespace `GRHPort`, either over a pinned reconstruction of the
+calculus or with their own reading layer over the library's calculus. Some are built against the
+root project. They are not library modules, so they are not counted as checked here. Their relation
+to this formalization (part numbers refer to the artifact bundles):
+
+| Report result | Library status |
+|---|---|
+| Part 3 `LogFloor`: the floor inequalities of the compiled `logCode`, `logCode 0 = 0`, positivity of `primeProduct` | Covered by `GRH/LogReading` (`blog_spec`) and `GRH/ProductBounds` (`blog_zero`). Positivity of the product is not yet in the library and is not needed by the current endpoint. |
+| Part 3 `RawEndpoint`: the closed judgment from `A_m(2n) + A_m(2n) ≤ A_m(n)²·2^{hA}` and `A_m(n)² ≤ A_m(2n)·2^{hA}` | Same premises as `GRH/RatioEndpoint`. Its weaker backward premise (no factor `2`) has been adopted there. |
+| Part 3 `UnitDegree`: the cyclotomic exponent at degree one (`rootDegree` of a linear factor) | Not yet in the library; a candidate to port for the exact exponent. |
+| Part 4 `native/`: division, digit extraction, the linear-factor convolution and test, bounded quotient words, the equivalence of the first-power factor test with a modular root equation, and `rootDegree(m, 0, 0, 1, p, 1) = Σ_{a<p} [((p−a) mod p)^m = 1]` | Division and digits are covered by `GRH/DivisionReading`, `GRH/PolyWords` and `GRH/WordDigits`, and the general product test by `GRH/ProductTest`. The linear-factor and root-indicator results are candidates to port for the exact first-power count. |
+| Part 4 `root_count.tex`: the first-power count is `gcd(m, p − 1)`, from two root bounds through `(X^g − 1)·J(X) = X^{p−1} − 1`, with no primitive root; the higher-power upper bound follows from the invariant `F = P·Q` with `P` the product of the accepted distinct irreducibles | The upper bound is the plan for `factorWordBound` below, steps (a)–(d). The root-count argument is the plan for the exact first-power exponent (next step 3). |
+| Part 5 `field/PrimeField.lean`: `properDivisorRejected`, `commonDivisorOne` (the accepted literal prime bit excludes every proper divisor) and `canonicalInverseAtPrime` (`[x·x^{p−2}] = 1` for `1 ≤ x < p`) | The prime-bit reading is step (c) groundwork, written as `GRH/PrimeReading` on this library's reading layer, which leads to the library's `Primes.prime`. Scalar inverses come from the library's `AnalyticNumberTheory/PowerResidue.inv_spec` with `EuclidLemma.gcd_prime`, with no Fermat step. |
+| Part 5 `integration/ProjectReduction.packetGcdAtPrime`: from the prime bit alone, the first-layer exponent satisfies `C_p(m) = C_p(gcd(m, p − 1))`; with `ExponentDescent`, `PacketIntersection` and `packetCoprimeAtPrime` | A candidate to port for the exact first-power exponent (next step 3). It does not bound the higher layers. |
+| Part 5 `native/RHProduct`: `primeProduct(1, 0, 0, 1, x) = H(x)` (the lcm product) and the object equivalence of `RiemannIPRA.RH` with its gap inequality | Concerns `m = 1` (ordinary RH), outside the `factorWordBound` route. |
+| Part 5 §"A power-sum proof of the missing field count" and its ledger (F2) | Superseded for the first layer by part 6 (next row). The higher-power degree budget, which is `factorWordBound` here, still has no object derivation; steps (c) and (d) below address it. |
+| Part 6 `arithmetic_art/PacketRootCount.first_layer_closed` (report, Section "The complete first layer at every accepted prime"): `C_p(m) = gcd(m, p − 1)` for every `m ≥ 1` and every prime accepted by `primeCode`, checked against the root project (audits `propext`, `Classical.choice`, `Quot.sound`) | The exact first-power exponent (next step 3, `k = 1`) exists as a checked `GRHPort` derivation; porting it into the library would settle `k = 1`. It does not bound the higher layers. |
+| Part 6 `higher_art/GuardedBudget.factorBoundGuarded` and `CompositeWitness`: the residual-degree rule needs a prime guard (a composite-modulus counterexample), and a guarded receiver | Agrees with this ledger's restriction of `factorWordBound` to `primeTest` (the `Z/8` example above). |
+| Part 6, report Section "A degree proof by bounded annihilator searches" (paper proof): the higher-layer budget by an injection of residue tuples into words of width `m` and the library's `Pigeonhole.pigeonhole` | An alternative to steps (c)–(d) below that avoids the full descent. It still needs the fact that, for distinct accepted irreducibles `g ≠ h`, a nonzero residue modulo `g` times `h` stays nonzero modulo `g`. That is a weak form of step (c). |
+| Part 6 `bit_art/` (`bufferedEnclosures`, `bufferedProducts`, `packet_from_buffered_budgets`): the two raw comparisons from two buffered bit-log inequalities | A form of the `RatioEndpoint` premises with two spare binary units; a candidate if the ratio bounds are derived in bit-log form. |
+| Part 7 `arithmetic/` (`EqualDegree.irreducibleDivisor`, `PolynomialMasks`, `RadixWords`, `PackRows`): an accepted divisor bit gives its bounded quotient word and all its multiplication equations; canonical radix words; one accepted irreducible label cannot divide a different one | `GRH/PacketDivides` covers the quotient word (`word_of_divides`) and the exclusion of proper divisors (`irred_no_div`). The equal-degree identification `irreducibleDivisor` is a candidate to port; step (c) uses it. |
+| Part 7, report Section "A shorter route to the missing degree budget" (paper proof, finite replay `peel.py`) | The plan for steps (c) and (d) below. |
 
 ## Next steps
 
-1. Read the packet's bounded aggregates and `logCode` inside iPRA: `prodTo`, `sumTo` and
-   `maxTo` as the library's bounded products, sums and maxima, and `logCode x` as the floor
-   binary logarithm (`2^{b(x)} ≤ x < 2^{b(x)+1}` for `x ≥ 1`). Both are needed for every later
-   step about the literal terms.
-2. Conditional trivial range: from `rootDegree ≤ m`, derive both signed bounds when `m > n`.
-3. F2: the finite-field factor count, using the library's polynomial modules.
+1. `factorWordBound`: at a prime `p`, the distinct monic irreducible divisors of `X^m − 1` over `F_p`
+   have total degree at most `m`. The library had no polynomial algebra modulo `p`: no Lagrange root
+   bound (`qr:roots` is open in the number theory audit), no polynomial gcd or Bezout, and no unique
+   factorization. The plan, which matches the report's root-count section (artifacts part 4):
+   (a) read `monicAt`, `productEquals` and `divides` as coefficient statements about base-`p`
+       words. Done: `PolyWords`, `BoundedTests`, `ProductTest`, `DivisorWitness`.
+   (b) build the ring of coefficient words modulo `p` and division with remainder by a monic
+       divisor. Done: words and coefficients (`WordDigits`), sums (`SumAlgebra`), the operations
+       (`PolyOps`), extensionality and commutativity (`PolyRing`), distributivity (`PolyLaws`),
+       monomials (`PolyMonomial`, `MonoConv`), the division step, its degree descent and its
+       congruence (`PolyStep`, `PolyDivide`, `DivCongruence`), associativity (`PolyAssoc`), the
+       additive group and scalars (`PolyAddLaws`), the division theorem `A = R + Q·D̃`
+       (`DivQuotient`), its uniqueness (`DivUnique`), the degree of a word (`WordDegree`), the
+       prime test as `Primes.prime` (`PrimeReading`), and `divides`/`irred` as word statements
+       (`PacketDivides`). All are checked; see the module table.
+   (c)–(d) The plan now follows the report's shorter peeling route (formal chapter, "A shorter
+       route to the missing degree budget", `frm:budget-peel`). It needs no polynomial Euclid
+       lemma for products and no unique factorization:
+       (c) for two distinct accepted irreducible monic labels `g ≠ h`, derive a Bézout identity
+           `U·g + V·h = 1` by the bounded two-row reduction with single leading-term cancellations.
+           The rows stay monic after scaling by the library's inverse
+           `AnalyticNumberTheory/PowerResidue.inv`, and the termination measure is the sum of the
+           row lengths. At the end one row is `0` and the other a monic common divisor `b`. If
+           `deg b > 0`, `divides_of_word` turns `b | g` and `b | h` into packet divisibility, and
+           `irred_no_div` together with equal-degree identification (the report's checked
+           `EqualDegree.irreducibleDivisor`, to be ported) forces `g = h`, a contradiction.
+           So `b = 1`.
+       (d) derive `factorWordBound` by one quantifier-free induction along the scan of
+           `factorSum`. Carry a monic residual `R` of degree `r` and the charged degree `c`, with
+           `r + c = m`, and the assertion that every still-unvisited accepted label divides `R`.
+           At an accepted label `g`, the packet's quotient word (`word_of_divides`) gives
+           `R_old = g·R`. For each later label `h | R_old = h·W`, the local transfer
+           `R = h·(U·W + V·R)` keeps `h | R` (`div_unique` gives the zero remainder). At the end
+           `c = factorSum ≤ m`. The ingredients in hand are `long_division`, `div_unique`,
+           `pmul_assoc`, `pmul_add_right`, `pneg`, `pmul_psmul_left`, `wdeg`, `divides_of_word`,
+           `word_of_divides` and `irred_no_div`. Still to write: the two-row reduction, leading
+           coefficients of products of monic words, and the scan induction.
+2. The `primeCode` test read as `Primes.prime`. The direction from a positive test to `prime` is
+   checked (`GRH/PrimeReading.prime_of_test`); step (c) needs it. The converse, that a prime
+   passes the test, is still open (`all_intro` at each scan row). The analytic route needs both
+   to see the product `A_m` as a product over primes.
+3. The exact exponent `rootDegree(m, 0, 0, 1, p, k) = gcd(m, p^k − 1)` and the character identity
+   (the reading of `A_m` used by the analytic route). For `k = 1` the report's artifacts (part 4) give the
+   route: the root-indicator identity, then the count `gcd(m, p − 1)` by two root bounds.
