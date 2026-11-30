@@ -1,0 +1,84 @@
+\section{The two precisions in the Selmer descent}\label{sec:descent}
+
+Replace the finite-level induction in \src{docs/guide/chapters/lower.tex}{188-202}{the selection of twists in Theorem C} by the following argument. A new prime both permits ramification and imposes a tie. Consequently adjoining it need not give an inclusion in the old Selmer group. The distinction matters because one must bound the \emph{number} of primes before choosing the orders of the auxiliary characters. The first addendum treats the subsequent roots-of-unity specialization. It presupposes exactly this uniformity.
+
+\subsection{The modules and their local maps}
+
+Fix a rational prime $\ell$, a complete discrete valuation ring $O$ of a finite extension of $\mathbb Q_\ell$, its uniformizer $\pi$ and its residue field $\kappa$. Write $E$ for the CM field and $c$ for complex conjugation. There are finitely many data $T_i$ of ranks $d_i$, with prescribed local conditions and common exceptional places $S_0$. Here the residual representations have the spanning property of absolute irreducibility. Each datum has a distinguished Galois element $\gamma_*$ acting by a scalar $\zeta_*$ with $\zeta_*^2-1$ a unit, together with the conjugate and cyclotomic conditions of the reference. There is also a distinguished inertial element $g_0$ away from $\ell$ satisfying the determinant conditions in the choice of first prime. These two distinguished elements have different jobs.
+\src{Lean/grh/src/New/Congruences/Selmer/SelmerData.lean}{102-161}{Definition of a Selmer datum},
+\src{Lean/grh/src/New/Congruences/Selmer/Descent.lean}{688-736}{hypotheses of the descent}.
+
+Fix $M$ and put $e=v_\pi(\ell^M)$. The twist level $N$ may be any integer $>M$. At precision $k\le e$ the coefficient module is $A_{i,k}=T_i/\pi^kT_i$. A cocycle satisfies $z(gh)=z(g)+\rho_i(g)z(h)$. The normalization $z(\gamma_*)=0$ selects a representative. Indeed subtract the coboundary $g\mapsto(\rho_i(g)-1)b$ for $b=(\zeta_*-1)^{-1}z(\gamma_*)$. Its uniqueness follows from the same unit condition. In using this observation the local conditions are those on representatives specified in the Selmer datum.
+
+A system $J$ consists of selected places together with Frobenius elements $\phi_v$, tame generators $\gamma_v$, characters of level $\ell^N$ and slopes $s_{iv}$. A new place and its conjugate are outside $S_0$ and distinct. Write $g^{-c}=c g^{-1}c^{-1}$. At $v$ and $\bar v$ impose the paired relation
+\[
+  (z(\gamma_v),z(\gamma_v^{-c}))
+       =s_{iv}(z(\phi_v),z(\phi_v^{-c})).
+\]
+Let $S_i(J,k)$ denote the resulting finite module. At a prospective new place write $C$ for the group with its old ties and with ramification allowed also at the two new places. On $C$ let $G$ be the paired evaluation at tame generators and $F$ the paired evaluation at Frobenii. Their target has $2d_i$ coordinates. Setting the new slope to zero forces unramifiedness there and gives containment in the old group. For a unit slope $u^{-1}$, the new condition requires $(uG-F)z=0$.
+\src{Lean/grh/src/New/Congruences/Selmer/Descent.lean}{280-434}{The local inclusions and the paired evaluation}.
+
+\subsection{Why finitely many residues suffice}
+
+Here is the required linear algebra. For two linear maps $G,F:C\to(O/I)^b$, with finite-length target and $C$ of finite length in this application, outside at most $b$ residue classes of $u$,
+\begin{equation}\label{eq:tilting}
+ \operatorname{len}\ker(uG-F)
+ \le \operatorname{len}\{z\in C:Gz=0,\ Fz\in G(C)\}.
+\end{equation}
+All lengths in this section use $\operatorname{len}_O(O/(\pi))=1$. Let $C'$ be the sum in $C$ of the kernels of $aG-F$ over all $a\in O$. Then $F(C')\subseteq G(C')$ by linearity. The inverse image $\Lambda$ of $G(C')$ in $O^b$ is free of rank at most $b$. Write $p:\Lambda\twoheadrightarrow G(C')$. Freeness gives a lift $\sigma:\Lambda\to C'$ of $p$ through $G$ and a lift $U:\Lambda\to\Lambda$ of $F\sigma$ through $p$. Now $(uG-F)\sigma=p(u-U)$. When $\bar u$ avoids the roots of the characteristic polynomial of $U\bmod\pi$, the determinant of $u-U$ is a unit. Thus $(uG-F)(C')$ contains $G(C')$. Taking lengths on $C'$ bounds its $uG-F$ kernel by its $G$ kernel. The former already contains the whole kernel on $C$, and the latter is contained in the right side of \eqref{eq:tilting}. This proves the inequality.
+\src{Lean/grh/src/New/Congruences/Selmer/Descent.lean}{62-124}{Tilting lemma}.
+
+Define $f_i(k)=\operatorname{len} S_i(J,k)$. Multiplication by $\pi^{t-k}$ identifies $O/\pi^k$ with the $\pi^k$-torsion of $O/\pi^t$ for $k\le t$. The cocycle and tie relations commute with this injection, so $f_i(k)\le f_i(t)$. Suppose $1\le k\le e$, $f_i(k)=f_i(e)$ and the Frobenius values of some old class at $k$ lie outside the paired tame image of the relaxed group for an eligible prime. Apply \eqref{eq:tilting} at $k$ and $e$. At the former precision the extra condition cuts out a proper submodule of the old group. At the latter it cuts out a submodule. Hence, writing $g_i$ for the new lengths,
+\[
+          g_i(k)<f_i(k),\qquad g_i(e)\le f_i(e).
+\]
+The union of the bad residues has size at most $2d_i\min(2,e)$. Exclude zero as well. The hypothesis $\#\kappa>2d_i\min(2,e)+1$ supplies one unit for both precisions. All other data take slope zero at this prime, so $g_l(t)\le f_l(t)$ at every precision for $l\ne i$.
+
+\subsection{A strictly decreasing integer}
+
+For any such nondecreasing profile $f$, set
+\[
+ a(f)=\min\{0\le t\le e:f(t)=f(e)\},\qquad
+ P(f)=(e+1)f(e)+e-a(f).
+\]
+If the top length falls, the first term falls by at least $e+1$, more than the whole range of the second term. If the active top length stays fixed, $g_i(k)<g_i(e)$ and monotonicity forces $a(g_i)>k\ge a(f_i)$. The active summand therefore falls in either case. For another datum, either its top falls or $g_l\le f_l$ and equal tops imply $a(g_l)\ge a(f_l)$. The sum $\sum_iP(f_i)$ falls strictly. The two inequalities at the selected precisions suffice for this conclusion. An earlier upstream version protects every precision and uses a residue-field bound growing linearly with $e$. The two-precision proof above is what permits the smaller residue-field bound in the pinned ProveIt version. \href{https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Congruences/Selmer/Descent.lean\#L507-L544}{Earlier all-precision descent}.
+\src{Lean/grh/src/New/Congruences/Selmer/Descent.lean}{491-555}{The first full precision and its rank},
+\src{Lean/grh/src/New/Congruences/Selmer/Descent.lean}{560-626}{one simultaneous descent step}.
+
+Two small calculations distinguish the assertions. Over any DVR the matrices $\pi I_2$ and $u\pi I_2-\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)$, $u$ a unit, have elementary-divisor valuations $(1,1)$ and $(0,2)$. Their kernel lengths at $0,1,2$ are $(0,2,2)$ and $(0,1,2)$. The top is unchanged. Further, at $e=3$, modules with elementary-divisor lengths $(2,2,2,2,2)$ and $(3,1,1,1,1,1,1,1)$ have torsion profiles $(0,5,10,10)$ and $(0,8,9,10)$. The required inequalities hold at $k=2$ and $e=3$, yet the sum of the profile entries rises from $25$ to $27$. These are local algebra tests of the inference. Realization of these particular profiles by the guide's Galois representations is unnecessary.
+
+The accompanying independent Lean file proves both numerical comparisons for arbitrary profiles satisfying these hypotheses. It imports Lean alone. On Lean 4.32.0, axiom printing for its active and inactive steps returned \texttt{propext} and \texttt{Quot.sound}. This check covers the induction on $P$. The Galois and duality inputs belong to the separate GRH package.
+ 
+Start with one prime of slope zero for every datum and Frobenius in the prescribed neighborhood of $g_0$. If $L_i$ is the untied length at $e$, the initial sum is at most $\sum_i((e+1)L_i+e)$. Since each added prime decreases this integer, the final number is at most
+\[
+                 1+\sum_i((e+1)L_i+e).
+\]
+The untied modules and $e$ depend on $M$ and the fixed data. Thus the same cardinal bound works for \emph{every} $N>M$. At a minimal system every eligible new prime satisfies the Frobenius-in-tame-image condition at each positive precision attaining the old top length. In particular one need never protect all $e$ precisions in a single choice of slope.
+\src{Lean/grh/src/New/Congruences/Selmer/Descent.lean}{628-736}{Termination, initialization and uniform cardinality}.
+
+\subsection{The terminal bound and its input from reciprocity}
+
+Suppose the terminal top group is nonzero. Let $k$ be the least integer such that $\pi^k$ kills it. By the torsion identification it descends to precision $k$ with its length intact. Some coordinate of some cocycle at this precision is a unit, since otherwise $\pi^{k-1}$ would kill the whole group. Choose such a cocycle $z$. Global duality with the local relations gives
+\[
+  \operatorname{len} S_i(J,k)\le
+   \operatorname{len} S_i^\vee(J,k)+\operatorname{placesTerm}_i.
+\]
+Here $S_i^\vee$ is the dual Selmer group with the orthogonal local conditions. The local term is the sum of the specified excess local lengths at the bad places away from $\ell$. The passage to a full-length precision carrying a unit is needed for the next injection.
+\src{Lean/grh/src/New/Congruences/Selmer/Descent.lean}{150-209}{Passing to a primitive value},
+\src{Lean/grh/src/New/Congruences/Selmer/Count.lean}{526-554}{the global duality count}.
+
+Let $H$ be generated by all $[g,\gamma_*]$ and $[g,\gamma_*^c]$, a normal conjugation-stable subgroup, and put $A=A_{i,k}$. The elements $z(h)$ for $h\in H$ span $A$. Indeed the normalized cocycle identity on the commutators with $\gamma_*$ recovers $(1-\zeta_*)z(g)$, and the span is stable under the action. A unit coordinate, residual irreducibility and Nakayama give the assertion. For $y$ in the dual group and $t\in O$, use
+\[
+ \Psi_t(h,h')=y(h')(t z(h))-y(h^c)(t z(h'^c)).
+\]
+The Chebotarev realization of a new prime, the paired local orthogonality relation and the terminal inclusion give $\Psi_t(h,h)=0$. Polarization on $H$ gives the swap identity $\Psi_t(h,h')+\Psi_t(h',h)=0$. Conjugating the first argument by $\gamma_*$ and applying the swap identity with scalar $\zeta_*t$ gives the same second term and replaces the first scalar by $\zeta_*^2t$. Subtraction and invertibility of $\zeta_*^2-1$ yield $\Psi_t=0$ for every $t$.
+\src{Lean/grh/src/New/Congruences/Selmer/Mirror.lean}{351-432}{The local relation and diagonal vanishing},
+\src{Lean/grh/src/New/Congruences/Selmer/Mirror.lean}{469-581}{polarization and the scalar argument}.
+
+It follows that $z(h)\mapsto y(h^c)$ respects every $O$-linear relation. To see it, evaluate a candidate relation on every $z(h')$, use $\Psi_t=0$ with the conjugate arguments to move each coefficient to the assumed zero relation, and use spanning. This constructs an equivariant map $A\to A^{*c}$, where the dual and conjugation are those in the reciprocity pairing. A dual class vanishing on $H$ vanishes everywhere by the normalized scalar argument and the local conditions. Hence the assignment from the dual group to $\operatorname{Hom}_{G_E}(A,A^{*c})$ is injective. The supremum of these Hom lengths over the quotient levels is $\operatorname{globalTerm}_i$, and
+\[
+     f_i(e)\le \operatorname{globalTerm}_i+\operatorname{placesTerm}_i .
+\]
+The case of a zero top group is immediate. This completes the descent using the cited arithmetic duality, prime-realization and local-condition theorems. The subsequent construction of the divisible-coefficient twist still uses the simultaneous specialization of Part I.
+\src{Lean/grh/src/New/Congruences/Selmer/Mirror.lean}{587-704}{Factorization, equivariance and injection},
+\src{Lean/grh/src/New/Congruences/Selmer/Descent.lean}{441-489}{the terminal comparison}.

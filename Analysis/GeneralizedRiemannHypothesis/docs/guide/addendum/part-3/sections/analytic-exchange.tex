@@ -1,0 +1,82 @@
+\section{The exchange determinant on the Dirichlet route}
+\label{sec:third-exchange}
+
+The first addendum explains why the whole chain is injective. To use it in the height inequality one also needs the Gram form of the chain, the identification of its factors across different spaces, and the normalization of the scalar at finite coefficient places. These are the intervening steps in \src{docs/guide/chapters/lower.tex}{26-49}{the exchange and factorization}. They also reveal a missing hypothesis in the displayed exchange theorem.
+
+\subsection{Which character the exchange theorem permits}
+
+Following the rank and signature conditions, require a modulus $\mathfrak m$ with \emph{nonempty} support $S$ at split places, containing at most one member of a conjugate pair. Require the character $\nu$ on the adelic norm-one group to have the indicated archimedean weight $\mu$ and a tame part $(\psi_w)$ whose nontrivial components occur exactly at $S$. The character $\chi$ in the matching condition is then given on the units of the residue ring by
+\[
+ \chi(u)=\prod_{w\in S}\psi_w(u\bmod w).
+\]
+The matching of the two finite functions is a condition modulo the \emph{specified ideal} $\mathfrak m$. Its support alone does not specify their common residue ring if exponents are allowed. The phrase \emph{real Schwartz vector} refers to a Schwartz vector in the archimedean component of the complex Fock representation. Its defining analytic condition is finiteness of every weighted Fock moment. See \src{Lean/grh/src/Lib/ClassField/HeckeCharacter/TameModulus.lean}{302-329}{the tame-character predicate}, \src{Lean/grh/src/Lib/Weil/Fock/WeightedNorms.lean}{92-110}{the Schwartz condition}, and \src{Lean/grh/src/New/Determinant/Exchange/TheoremForPartners.lean}{1041-1069}{the exchange theorem}.
+
+More explicitly, let $W$ be the common target, $V$ the larger intermediate space and $V'$ the smaller one. After choosing the ranks, signatures, weight and Schwartz vector $v$ for $(V',W)$, choose the partner $x$ for $(W,V)$ and the positive constant $C$. Only then choose $\mathfrak m,\nu,\chi$. For every pair of splitting characters whose space characters multiply to $\nu_{\rm BC}^{-1}$, where $\nu_{\rm BC}(z)=\nu(z/\bar z)$, and every pair of finite functions matched over $\mathcal O_E/\mathfrak m$ for $\chi$, one has
+\[
+       I_{W,V}(g;x,\Phi)=c_\nu\, I_{V',W}(g;v,\Psi)
+                       \qquad(g\in U(W)(\mathbb A)).
+\]
+Here $I$ means the theta integral over the intermediate unitary quotient with its specified measure. Both sides use the prescribed rank twist of $\nu^{-1}$ on $W$. At finite places the residue functions enter through the test datum for $\mathfrak m$, with the vacuum at the remaining places. Thus $c_\nu$ precedes the splitting-character and matched-function choices. With these data fixed, the normalization of the scalar is
+\[
+ |c_\nu|^2=C\left(\prod_{w\in S}{\rm N}w\right)^{e^2}
+       \prod_{z=1}^{e}|L^{S}(z,\nu)|^2>0,
+ \qquad 2e=\dim\mathbb H_1-\dim\mathbb H_2 .
+\]
+The partial $L$-function omits $S\cup\bar S$, while the norm product takes one factor for each $w\in S$. The support issue matters even for the chain denoted by $\Theta_1$. The \emph{varying} tame character is trivial there. The full comparison character still carries the prescribed residue characters at the chosen level places above $p_0,p_1$. In the comparison modulus with positive level exponent the support is the union of those places with the varying twist support. The order condition on the fixed residue characters makes the powers used in the comparison nontrivial there. This supplies the required nonempty support at auxiliary twist $1$. See \src{Lean/grh/src/Lib/SiegelWeil/Tower/FiniteTateIntegral.lean}{47-60}{the norm product}, \src{Lean/grh/src/New/OneLift/ComparisonOperator/ExchangeData.lean}{656-702}{the combined modulus}, and \src{Lean/grh/src/New/Determinant/Chain/Moduli.lean}{234-257}{the quotient characters of the triangle}.
+
+\subsection{From commuting squares to the Gram form}
+
+Fix the auxiliary twist. Row $i$ starts with an isometric copy $j_i V_0$ of the base space. Denote the forward and descending maps by $a_{i,n}$ and $d_{i,n}$ and write $w_n>0$ for the prescribed finite group orders. Set $X_{i,0}=1$ and $X_{i,n+1}=w_na_{i,n}X_{i,n}$. Thus $X_{i,n}$ includes all the weights of the first $n$ arrows. Put $B_{i,n}(x,y)=\langle X_{i,n}j_ix,X_{i,n}j_iy\rangle$, conjugate linear in the first argument. For each input $x$ let $x'$ be the unique base vector such that
+\[
+ j_{i+1}x'=d_{i,0}a_{i,0}j_i x.
+\]
+Existence is the first-edge level statement, and $x\mapsto x'$ is injective by the first-edge Rallis theorem. In the finite-level construction the descending test datum is chosen at the first edge by adjointness and propagated to subsequent edges by the prescribed matching operation. This ensures the two identities used below concern the same descents. See \src{Lean/grh/src/New/Determinant/Chain/ChainNorms.lean}{593-662}{the construction of the descending maps}.
+
+Moving a descent across the $n$ squares gives a scalar $\beta$. Moving an adjoint across the same squares gives a scalar $\kappa$. Their two identities, with the group orders, are
+\begin{align*}
+ X_{i+1,n} j_{i+1}x'
+   &=\frac{w_{n+1}}{w_1w_0\overline\beta}\,d_{i,n}X_{i,n+1}j_i x,\\
+ \langle v,a_{i,n}X_{i,n}j_i y\rangle
+   &=\kappa\langle d_{i,n}v,X_{i+1,n}j_{i+1}y\rangle .
+\end{align*}
+At length zero they follow from the empty chain and first-edge adjointness. For length $n+1$, append one forward arrow in the first identity and commute past the new descent using the square relation. In the second identity move the new arrow to the other side of the pairing, apply the previous identity, and use the adjoint relation of the new square. The two scalars multiply by the respective square constants. On a nonzero base, the first relation in its scalar-multiple form has a nonzero coefficient on the right because the next-row chain is injective on $j_{i+1}V_0$, and $x\mapsto x'$ is injective. Part~1 proves this injectivity before division by an exchange constant. See \src{Lean/grh/src/New/Determinant/Chain/TriangleNorms.lean}{103-149}{composition of the two laws} and \src{Lean/grh/src/New/Determinant/Chain/TriangleNorms.lean}{196-235}{the nonvanishing argument}.
+
+Apply the adjoint identity to $v=X_{i,n+1}j_ix$ and substitute the commutation formula. Conjugating the scalar in the first argument produces $\beta$, giving the exact recursion
+\[
+ B_{i,n+1}(x,y)
+ =\kappa\beta\frac{w_0w_1w_n}{w_{n+1}}\,B_{i+1,n}(x',y).
+\]
+For a good target vector $y$, let $S_i$ be the spherical Rallis operator of the first lift of row $i$, including its matrix-cardinality denominator. The first-edge identity has the form $w_0\langle x',z\rangle=C_i\langle x,S_i z\rangle$ for good $z$. At length zero the Gram form is the original pairing. Induction, substituting $z=S_{i+1}\cdots S_{m-1}y$, therefore yields for $i+n=m$
+\[
+ B_{i,n}(x,y)=K_{i,n}\frac{w_0w_1^n}{w_n}
+       \langle x,S_i S_{i+1}\cdots S_{m-1}y\rangle .
+\]
+Indeed the new weight $w_0w_1w_{n-1}/w_n$ multiplies the shorter coefficient $w_0w_1^{n-1}/w_{n-1}$, and the first-edge identity divides the result by $w_0$. The scalar $K_{i,n}$ acquires the first-edge constant and one pair of square-law factors for every crossing $(i+1,k)$ with $i+1<k\le m$. Iteration uses each pair $1\le r<k\le m$ exactly once. The ordered product suffices. Determinant multiplicativity will be applied after all the operators act on one space. See \src{Lean/grh/src/New/Determinant/Chain/TriangleNorms.lean}{237-315}{the two Gram inductions}.
+
+\subsection{Why the single-lift determinants can be multiplied}
+
+The stem for lift $j$ acts on good forms of $W_j$, whereas the product just computed acts on good forms of $Y_0$. For each fixed twist and $j$, a \emph{single} spherical Hecke element realizes the Rallis series on both spaces. Each term uses an off-level translate $g$. If $K$ is the compact off-level subgroup and $H=K\cap gKg^{-1}$, the normalized sum of translates by $kg$, $k\in K/H$, gives the same matrix coefficient as $g$ on $K$-fixed vectors. Indeed $g^{-1}Hg\subset K$ makes each summand independent of the coset representative, and left translation by $k$ fixes the test vector in the first argument. The quotient is finite by openness of $H$ and compactness of $K$. Both the vacuum coefficient and this average are independent of which of the two spaces is used. Thus each pair of terms lies in the image of the linear map
+\[
+ T\longmapsto (T|_{P_1},T|_{P_2})
+\]
+from the spherical Hecke algebra to the endomorphisms of the two finite-dimensional principal-level form spaces $P_1,P_2$. The image is closed. For fixed bases, the convergent Rallis matrix coefficients give convergence of every matrix entry of the partial sums. Their paired limit lies in the image, so a single representative $T$ suffices. See \src{Lean/grh/src/New/Spanning/Multiplicities/EqualMultiplicities.lean}{55-128}{coset averaging} and \src{Lean/grh/src/New/Spanning/Multiplicities/EqualMultiplicities.lean}{132-191}{the common finite-dimensional image}.
+
+The source's trace comparison on the good parts holds with the regular weight-gap hypotheses on both spaces. Apply it first to $1$, to get their common dimension $d_V$, and then to $T^h$, $1\le h\le d_V$. The Newton identities give equality of the characteristic polynomials and hence of the determinants of the two Rallis operators. This proves the determinant transfer without choosing an isomorphism of good spaces or an eigenbasis. The trace comparison itself is an automorphic input. See \src{Lean/grh/src/New/Spanning/Multiplicities/EqualMultiplicities.lean}{255-279}{trace and characteristic-polynomial comparison} and \src{Lean/grh/src/New/Spanning/Multiplicities/EqualMultiplicities.lean}{303-331}{application to the Rallis series}.
+
+Write $R_j$ for the Rallis endomorphism on the common target, restoring the matrix normalization of the source, and $q(\xi)$ for the twist factor of a stem. For $1\le j\le m$, $\xi^j$ has the same support and the same $q(\xi)$. The nonzero constants $A_j$ depend on $j$ and the fixed datum. The first-edge formula and the preceding transfer give
+\[
+ D_j(\xi^j)=(A_jq(\xi))^{d_V}\det R_j .
+\]
+In the chain Gram form the weighted group orders $w_0 w_1^m/w_m$ and the intervening cardinalities must first be converted to the last-level inner product. This multiplies by its level index and the dimension of the coefficient representation. The index contains the inverse group-order quotient. Combining it with the $m$ matrix-cardinality denominators gives $q(\xi)^m$, up to a fixed factor and a conductor norm power. Including those latter factors in $c(\xi)$ gives
+\[
+ D(\xi)=\bigl(c(\xi)q(\xi)^m\bigr)^{d_V}\det(R_1\cdots R_m).
+\]
+Dividing the two formulas and taking ordinary absolute values yields
+\[
+ D(\xi)=\left|c(\xi)/\textstyle\prod_j A_j\right|^{d_V}
+                 \prod_j D_j(\xi^j).
+\]
+All $D$'s here are positive Gram determinants. Stem injectivity and full-chain injectivity justify division. The normalization is given explicitly in \src{Lean/grh/src/New/Determinant/Chain/NormOfChain.lean}{170-216}{the algebraic and Petersson inner products}. The two determinant formulas are in \src{Lean/grh/src/New/Determinant/Chain/NormOfChain.lean}{84-107}{the stem} and \src{Lean/grh/src/New/Determinant/Chain/NormOfChain.lean}{236-277}{the factorization}.
+
+Finally put $c_{\rm ex}(\xi)=c(\xi)/\prod_j A_j$. Its squared modulus is a constant times $\mathrm N(\xi)^k\prod_{r<j}F_{rj}(\xi)^2$, with $k\in\mathbb Z$, where the $F_{rj}$ are the products of the relevant Hecke-value ratios. All $F_{rj}(1)=1$. Taking the quotient of the squared moduli at $1$ and $\xi$ leaves $\mathrm N(\xi)^{-k}\prod F_{rj}(\xi)^{-2}$. At coefficient place $\iota$ above $\ell$, the chosen $\xi_\iota$ has conductor norm prime to $\ell$. Applying $\iota$ to this squared identity and taking the local absolute value removes the conductor factor exactly. Taking square roots of nonnegative local absolute values gives the same local bound as for the product of inverse Hecke factors. There are $\binom m2$ pairs, each containing at most $\mathrm{inc}$ ratios. Their individual inverse-family heights are bounded by $x_1$, so the normalized family height is at most $\binom m2\mathrm{inc}\,x_1\le b$. The quantity bounded is the family $|c_{\rm ex}(1)/c_{\rm ex}(\xi_\iota)|$. See \src{Lean/grh/src/New/Determinant/Chain/Moduli.lean}{184-232}{the local-unit calculation}.
+

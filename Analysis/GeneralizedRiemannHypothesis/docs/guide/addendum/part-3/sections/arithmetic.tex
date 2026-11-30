@@ -1,0 +1,172 @@
+\section{Which homogeneous Taylor coefficient does a J lift use?}
+\label{sec:jet-degree-audit}
+
+The guide assigns two different orders of differentiation to one arrow. This can be tested before constructing either the theta function or an integral frame. The second addendum asks for compatible kernels and lattices. The following computation specifies a change that is necessary for such a comparison under the displayed definitions.
+See \src{docs/guide/chapters/J07.tex}{95-129}{the word and appended weights},
+\src{docs/guide/chapters/J11.tex}{35-72}{the even differential symbol},
+\src{docs/guide/chapters/J15.tex}{77-92}{the row degrees in the height}, and
+\src{docs/guide/chapters/J16.tex}{65-79}{the numerical definition}.
+The pinned older source also gives the latter formula as
+\href{https://github.com/leanprover-community/riemann-hypothesis/blob/40e56bab026552e089d7afcfeff08d2defb9c005/src/Formalism/LocalRingCardinality/DataDIVDefs.lean\#L62-L72}{\texttt{srcPar} and \texttt{nuRow}}.
+
+\subsection{An exact difference at every level}
+
+Fix one place and put $c=\mathrm{inc}+1$, $k_j=k+jc$, $r=k_{j-1}$ and $s=k_j$. Both ranks and $c$ are even. Write $w_i=\mathrm{wd}_i$ and omit the place subscript. In J11 the polynomial shape at an even position has nonzero part
+\[
+             d_i=\lambda^{(j-1)}(i)+\kappa_j,\qquad 1\le i\le r.
+\]
+A minor of height $h$ has degree $h$ in the differential variables $D$. Each product in J11 has exactly the column heights of this diagram, hence differential order $\sum_i d_i$. In particular its highest-weight bideterminant is a nonzero polynomial of that degree before it is paired with a kernel. The notation $d_i$ here is the row length of the diagram. For a general bideterminant the degree in a specific coordinate row can vary with the row sets of its minors. The total order is independent of those choices.
+
+Write $R_i$ for J16's $\mathrm{rdeg}_{j\tau}(i)$. For the first $k$ rows, substitution of $w_i=\lambda^{(0)}(i)+(k+1)/2-i$ gives
+\[
+  R_i=\lambda^{(0)}(i)+\kappa_j-h_j,\qquad
+  h_j=\frac{k+(2j-1)c}{2}.
+\]
+For $1\le t<j$, the block of $c$ rows appended at the $t$th lift has $d_i=\kappa_j-\kappa_t$. J16 gives
+$R_i=(j-t)(\mathrm{gap}-c)$ on that block. Indeed put $i=k+(t-1)c+i'$ in its definition and substitute the shifted word entry $-\kappa_t+(c+1-2i')/2$. The terms in $i'$ cancel. Since $\kappa_j-\kappa_t=(j-t)\mathrm{gap}$, this proves
+\begin{equation}
+\label{eq:jet-degree-gap}
+   \sum_{i=1}^r d_i-\sum_{i=1}^r R_i
+      = k h_j+c^2\sum_{t=1}^{j-1}(j-t)
+      =\frac{rs}{2}.
+\end{equation}
+At the first arrow the discrepancy is already $k k_1/2$ and every row differs by $k_1/2$. For instance at $k=c=2$, $\lambda^{(0)}=(5,-1)$, $\kappa_1=10$ and $\kappa_2=20$, the first partitions are $(15,9)$ and $(13,7)$. At the second arrow they are $(25,19,10,10)$ and $(21,15,8,8)$. These are diagram examples, independent of the large-scale selection hypotheses.
+
+Scaling $D$ by an indeterminate $z$ multiplies the two symbols by distinct powers of $z$. Transposing the variables, choosing another basis, or multiplying by a fixed nonzero frame scalar preserves these powers. A nonzero constant-coefficient differential functional of order $N$ on formal Taylor series can be distinguished from every homogeneous functional of lower order by testing on a monomial of degree $N$ with nonzero symbol coefficient. Consequently J11's local differential calculation and J15's identification of J16's degree with that of the same kernel polynomial cannot both be used as written. Equality for a particular special theta function would require a further differential identity.
+
+\subsection{The sign of the full determinant}
+
+The issue also appears within the description of the source polynomial in
+\src{docs/guide/chapters/J07.tex}{158-186}{J7's jet and covariance equations}.
+Use precisely J11's normalized polynomial models. For a signed weight $\lambda$ with bottom entry $l=\lambda(r)$ the polynomial model has shape $\lambda-l\mathbf 1$. To recover the signed representation one tensors it by $\det^l$. J7 denotes this twist by $\det^{-\mathrm{tw}}$, so $\mathrm{tw}=-l$. The target has bottom entry $-\kappa_j$, hence $\mathrm{tw}'=\kappa_j$.
+J7's two equations imply that the multiplier of the input polynomial is $\det(X)^{\mathrm{dex}}$ with
+\[
+       \mathrm{dex}=-l-\kappa_j-c/2.
+\]
+The polynomial transfer in J11 requires $H=l+\kappa_j\ge0$ full columns. The printed exponent is therefore $-H-c/2<0$. For $j\ge2$, $H=\mathrm{gap}$.
+
+This negative exponent cannot be canceled on all generators. Choose the highest-weight product of leading principal minors for $\lambda-l\mathbf 1$. Every minor in this product has height strictly less than $r$, since the last row length is zero. On $X=\operatorname{diag}(1,\ldots,1,0)$ the product is one, while $\det X=0$. Thus the indicated quotient has a pole. The instruction to replace each differential monomial by its normalized derivative at zero is undefined on that rational expression. A different convention for the source polynomial has to specify the corresponding change in the scalar covariance formula.
+
+For the even symbol the polynomial replacement itself is forced. Write $D$ as an $r\times s$ matrix, let $Y$ be $s\times s$ and put $X=(DY)_{[:,1:r]}$. For a normalized input $P$ take
+\[
+                      \mathcal T(P)=P(X)\det(X)^H.
+\]
+The old columns of $P$ and the $H$ new full columns give exactly the prescribed target diagram, by Cauchy--Binet. Under $D'=g^{\mathsf T}D(g')^{-\mathsf T}$ and $Y'=(g')^{\mathsf T}Y$ one has $X'=g^{\mathsf T}X$. The extra determinant contributes $(\det g)^H$. Including the inverse source twist and the target twist leaves $(\det g/\det g')^{\kappa_j}$, as computed in \src{docs/guide/chapters/J11.tex}{167-190}{the frame transformation}. The contragredient position uses the inverse character there. This proves covariance of the polynomial symbols with their explicit character factors. Global covariance additionally requires the actual normalized kernel and its character to supply the matching inverse factors. The bare equations in J7 do not establish that identification.
+
+\subsection{A convention that realizes all the J16 row degrees}
+
+One can preserve J15's archimedean parameters and obtain the exact polynomial shapes in J16. Reserve $\kappa_j$ for those archimedean parameters. For the local diagrams put
+\begin{equation}
+\label{eq:translated-nodes}
+   \eta_j(\tau)=\kappa_j(\tau)-h_j
+       =b_1(\tau)-k/2+(j-\tfrac12)(\mathrm{gap}-c).
+\end{equation}
+Start with the same $\lambda^{(0)}$ and append $c$ entries $-\eta_t$ at each step $t$. At step $j$ use the output polynomial diagram whose first $r$ rows are the previous signed weight plus $\eta_j$. On an original row its length is $\lambda^{(0)}(i)+\eta_j=R_i$. On a row introduced at $t<j$ its length is $\eta_j-\eta_t=(j-t)(\mathrm{gap}-c)=R_i$. This proves row-by-row equality. Within this form of the construction, the first $k$ rows determine $\eta_j$ uniquely. The full determinant in the polynomial replacement above uses $H=l+\eta_j$ with the updated source bottom weight $l$.
+
+The shift is integral. The minimum original node grows faster than every power of $x$, and $h_j$ is polynomial in $x$. At a top the reserve $\kappa_1-b_t\ge\lfloor b'/x\rfloor$ grows faster than every such power. Away from the tops all initial signed weights have polynomial size. It follows that $H\ge0$ at the first arrow for large $x$, and $H=\mathrm{gap}-c>0$ thereafter. These are dominant weights. Subtracting the place-independent $h_j$ preserves the evenness condition for $-1$ because $|\Phi|=2n$ is even. On each even-length split orbit it preserves the difference of sums over even and odd positions in J11, since the two counts are equal. It also preserves the number of height-one columns at each top (the difference of the first two row lengths, with $k\ge2$).
+
+The induced perturbation of the smoothed arithmetic observable can be bounded directly if one elects to compare the two systems of nodes there as well. Put $H_*=\max_j h_j$. For large $x$ the two minima are at least $b/(2n Z)$ and $a_t\le2xb$. The function $v\mapsto (a_t p^{-l}-v)_+$ is $1$-Lipschitz and vanishes for either choice when $p^l>4xnZ$. There are at most $4xnZ$ distinct prime powers up to that bound. For each $(j,t)$ the weighted changes from all inert primes are bounded by $2H_*(4xnZ)\log(4xnZ)$. The ramified term has the same bound up to an absolute constant, by the inertia average in J4. Summing over $(j,t)$ costs a polynomial factor. The change in $\mathcal M$ of J3 is at most
+\[
+       m A\frac{2nZH_*}{b},\qquad A=\sum_t a_t ,
+\]
+by the mean value theorem for $\log$ at the minimum node. Both changes are $o(b)$ because $\log Z=x^{\varepsilon/3}$, $\log b=x^\varepsilon$ and $A\le2n_Txb$. This estimate concerns the prime observable only.
+
+A second possible convention retains the J7 signed weights and uses $d_i$ for the diagram rows in the J15 and J16 calculations. Its numerical effect in the displayed J16 table can be given exactly. Put $P_j=rs/2$. At each place $\mathcal N_{uj}(\tau)$ increases by $P_j$. The difference of the first two rows at a top is unchanged, because both increase by $h_j$. The extra first-row term in $\mathcal N'_{uj}(h)$ at a top increases by $h_j$. Hence the sum that occurs in J16's ramified correction increases by $nP_j+n_T h_j$, independently of the word, and its maximum increases by the same amount. Holding the rest of the numerical table fixed therefore changes the word's doubled correction at lift $j$ by
+\[
+      fP_j\log(p_0p_1)+(nP_j+n_T h_j)\log d .
+\]
+Indeed the first part comes from the selected half over each level prime and the second from twice the half in the ramified correction. See \src{docs/guide/chapters/J16.tex}{90-147}{the two affected exponents and their weights}. Summing over $j$ gives $o(b)$ because all factors except the logarithms have polynomial size, and the logarithms are $O(\log b)$. The entropy term can be treated just as explicitly. If $t\ge0$ and $a'$ is a positive integer with $t$ integral, then
+$|\operatorname{ent}(t+a')-\operatorname{ent}(t)|\le a'(1+\log(2+t+a'))$, by integrating $\log u$ and handling $[0,1]$ separately. Since every corrected row is $O(xb)$, this costs at most $P_j(1+O(\log(xb)))$ per place. The term in the height table multiplying $\log\Omega$ changes by $P_j|\log\Omega|$ per place, again polynomial in $x$. For the classical hook product the corresponding perturbation is also small. Pass between the nested diagrams by $P_j$ legal one-box additions. At each addition the changed old hooks lie in one row and one column. Within either set their lengths are distinct positive integers at most $D+r$, where $D$ is the maximum row length of the larger diagram. Thus the product of ratios $(h+1)/h$ within each set is at most $D+r+1$ by telescoping, and the new box has hook one. The logarithm of the hook product changes by at most $2P_j\log(D+r+1)$. These computations preserve the error orders of the numerical estimates. The norm of the new differential functional and the identification of the true frame factors still require an argument. In either convention one must verify the geometric normalization, the Hecke transport and the period and height comparison for the same arrow. Formula~\eqref{eq:translated-nodes} repairs the polynomial degrees. Its use by an actual theta kernel remains an additional mathematical assertion. The discrepancies above concern the independent J construction; the numbered Dirichlet proof uses a different chain.
+
+\section{The auxiliary index and a rank-sensitive source for J18}
+\label{sec:source-cap}
+
+\subsection{The extra length at the marking prime}
+
+The marked coefficient model in the second addendum computes the slope loss on restricting to the ramified type at $s=q_u$. A second length in \src{docs/guide/chapters/J12.tex}{225-254}{the source at $q_u$} concerns a further sublattice of that type. Its intended product description is stated in \href{https://github.com/jimjamzola/RH-Alpoge-Reconstruction/blob/b50dae1aa964142b04c11f791812ca7d4962e133/manuscript/sec18_auxlength.tex\#L17-L55}{the reconstruction's auxiliary-length calculation}. Here is an exact computation and its scale.
+
+At a coefficient place $w\mid s$ let $S$ denote the ramified coefficient lattice, of rank $r_u>0$ over the discrete valuation ring $\mathcal O_w$. Write $e_w=v_w(s)$ and $d_M$ for the full level-zero rank. Under the membership identification of the cited calculation the prescribed lattice is the image of $(\prod_{v\in V_w}g_v)^m$ on $S$, with $V_w$ the active labels and $g_v$ the rescaled Hecke endomorphisms. Whenever each $g_v$ preserves $S$ and is invertible over its fraction field, the exact length is
+\begin{equation}
+ \ell_w(S/N^T_w)=m\sum_{v\in V_w}v_w(\det(g_v|S)).
+\end{equation}
+Indeed an integral endomorphism of full rank has index length equal to the valuation of its determinant by Smith normal form. Determinants are multiplicative, so neither the order of the factors nor simultaneous diagonalizability affects the answer. An empty product gives zero length.
+
+For the upper estimate in the reconstruction, the single-operator comparison gives the bound $n_v+e_w(k-1)d_M$ for each term in this sum, before multiplication by $m$. Its two ingredients are the stated second-branch lattice inclusion of index $n_v$ and integral operators $U_v,D_v$ with $U_vD_v=s^{k-1}$ on the ramified space. For the latter factor both maps are invertible over the fraction field, and the valuations of their determinants in compatible integral bases are nonnegative and sum to $e_w(k-1)r_u$. This explains the use of $e_w(k-1)d_M$ as an upper allowance. The second-branch inclusion and its comparison with $g_v$ are separate inputs. With the cited bound on the sum of the branch weights this gives
+\[
+    \ell_w(S/N^T_w)\le9 e_w m d_M n_T(a/k+b'),\qquad a=xb,\quad b'=a/Z .
+\]
+The letter $n_T$ counts the tops in the guide. On its marked model
+$r_u/d_M=(1-1/(s-1))^f\ge1/2$ for large $x$. Since $\sum_{w\mid s} e_w \log Nw/[F:\mathbb Q]=\log s$, the doubled normalized index satisfies
+\[
+ e_{2,u}^{\rm aux}\le36m n_T(a/k+b')\log s,qquad
+ \frac{e_{2,u}^{\rm aux}}{\mathcal B}
+   \ll m^2\log b\,(1/k+1/Z)=o(1).
+\]
+Here $\mathcal B\ge n_Ta$, $\log s\le22m\log b$,
+$m\le x^{1/2+\varepsilon/2}$ and $k\ge x^{9/2+10\varepsilon}$. These are the ranks and prime interval of \src{docs/guide/chapters/J15.tex}{390-417}{J15.7}. Thus this particular cost fits the budget as soon as the specified integral operators, membership condition, and branch comparison have been identified for the local model in use. A bare index $[L^\#:L]=s^{2f}$ for the coefficient lattice does not establish those three premises.
+
+\subsection{Restriction to the largest sublattice with integral periods}
+
+In the second addendum the cost of a denominator at $w$ is estimated by multiplying the entire source by a power of the uniformizer. That can substantially exceed the index required for integrality. There is also a choice of the source which compares directly with the desired prime sum, without taking a minimum of gains over words at each prime. It gives an alternative sufficient criterion when the rational period matrices themselves are known.
+See \src{docs/guide/addendum/part-2/sections/source-index.tex}{42-68}{the scalar clearing and mean bound} and \src{docs/guide/chapters/J12.tex}{111-147}{the original local minimum}.
+
+Write $n_w=\log Nw/[F:\mathbb Q]$ and $e_w=v_w(p)$ for $w\mid p$.
+At every unramified inert prime put $g_p=\mathfrak s_p$ as in J12, and set $g_p=0$ elsewhere. Thus
+\[
+     G_0=2\sum_p g_p\log p=\mathfrak S-\mathfrak S^{(d)}.
+\]
+Here $g_p$ is an analytic target used to set the proposed lattice size. It is not an assertion of divisibility. Suppose that the rational period map $B_u$ on the rational ramified type and its target lattice $C$ have been identified. Write $M_u$ for the base lattice, $L_u=M_u\cap V^{\rm ram}$ with its induced metric, and $r_u=\operatorname{rk}L_u$. On the archimedean spaces retain the chosen metrics. With the two finite corrections of J16 and of the second addendum put
+\[
+ y_{uw}=g_p+\mathrm{fc}(w)-\mathrm{fc}_u(w),\quad
+ h_{uw}=\lfloor e_w y_{uw}\rfloor,\qquad
+ P_{uw}=\varpi_w^{-h_{uw}}L_{u,w}.
+\]
+Define the new source locally by
+\begin{equation}
+             N^*_{uw}=P_{uw}\cap B_u^{-1}(C_w).
+ \label{eq:max-integral-source}
+\end{equation}
+This intersection has finite index in $P_{uw}$ and is the largest lattice inside it on which $B_u$ is integral. Rationality and finite generation give $N^*_{uw}=L_{u,w}$ at all but finitely many $w$. The local intersections glue to a global lattice $N^*_u$ of rank $r_u$ in the same rational source. For example, a common scalar clears all denominators and bounds the local lattices above and below by two global lattices. Taking the inverse image of the specified local submodules in their finite quotient gives the asserted lattice. If there is an independently required smaller source at a particular place, intersect with it as well and add its incremental length there. Formula~\eqref{eq:max-integral-source} is a replacement for J12's sufficient construction of an integral domain. It makes no assertion of equality with that construction.
+
+Choose integral bases of $L_{u,w}$ and $C_w$. Let $b_1\le\cdots\le b_h$ be the elementary-divisor exponents of $B_u$ in these bases, including just its $h$ nonzero invariant factors. They may be negative. Clearing a scalar and subtracting its valuation from the resulting exponents defines them without ambiguity. Then
+\begin{equation}
+       D_{uw}:=\ell_w(P_{uw}/N^*_{uw})
+             =\sum_{i=1}^h (h_{uw}-b_i)_+ .
+\label{eq:positive-smith}
+\end{equation}
+In Smith coordinates the $i$th nonzero output on $P_{uw}$ has exponent $b_i-h_{uw}$, so its input needs precisely $(h_{uw}-b_i)_+$ powers of the uniformizer. Kernel coordinates require none. Equivalently, if $A$ represents $B_u$ on $P_{uw}$ and $d=\operatorname{rk} C$, let $m_d$ be the minimum valuation of a maximal minor. Then $D_{uw}=-m_d([I_d\mid A])$, since the lattice generated by the columns is $C_w+B_u P_{uw}$ and its quotient by $C_w$ is isomorphic to $P_{uw}/N^*_{uw}$. These two formulas cover rectangular matrices and the zero map. For example over $\mathbb Q_3$ take $h_{uw}=2$ and $B_u=\operatorname{diag}(3^{-1},3^2,3^4,0)$ on $L_{u,w}=\mathbb Z_3^4$ with standard target. The first input coordinate alone costs three uniformizer steps. Scalar clearing would cost twelve steps of index. Both methods keep all four rational input directions.
+
+Put
+\[
+ D_u=\frac2{r_u}\sum_w n_w D_{uw},\qquad
+ R_u=2\sum_w n_w\{e_w y_{uw}\},\qquad
+ E^*_u=\mu(M_u)-\mu(L_u)+R_u+D_u .
+\]
+Taking determinants in \eqref{eq:max-integral-source} gives the exact signed identity
+\begin{equation}
+ \mu(N^*_u)=\mu(M_u)+G_0+\mathcal L-\mathrm{fin}_u-E^*_u.
+ \label{eq:max-source-degree}
+\end{equation}
+Indeed the scalar enlargement of $L_u$ adds $2\sum n_w h_{uw}$ to its doubled slope, and the intersection costs $D_u$. The identity $2\sum_w n_we_wg_p=G_0$ proves the formula. Every sublattice of $N_u^*$ is contained in the fractional ideal twist $P_u$ of $L_u$. Extending it to its saturation if necessary and twisting back gives
+\[
+  \mu_{\max}(N^*_u)\le \mu_{\max}(M_u)+G_0+\mathcal L-\mathrm{fin}_u-R_u .
+\]
+Nonnegative rank-dependent costs occur only once in the determinant identity.
+
+The rounding loss $R_u$ in this version is uniformly $o(b)$, even for varying coefficient fields. Indeed $\sum_{w\mid p} n_w\le\log p$. The support of $g_p$ lies below $2xnZ$. From \src{docs/guide/chapters/J16.tex}{326-342}{the stabilizer support}, the word correction is supported below $\max(xnZ,2fk_m+1)$ together with $p_0,p_1,d,q_u$. The common correction has support in the same union. Bounding the small-prime sum by $Y\log(2Y)$ for $Y=\max(2xnZ,2fk_m+1)$ and adding the logs of the four exceptional primes gives $o(b)$, since $f,k_m,n$ are polynomial in $x$, $\log q_u=O(m\log b)$ and $Z=\exp(x^{\varepsilon/3})$. This prices rounding of the lattice exponents. The elementary divisors in \eqref{eq:positive-smith} must still come from the true rational maps.
+
+\paragraph{What the new lengths would prove.}
+Suppose the height and target estimate hold with allowances $h_u=h_*-A\log q_u$ and $\operatorname{ht}(B_u)\le h_u$ for nonzero maps. Retain the bounds of J15--J16 on $e_4,Ae_6,e_7,e_5$ and the part 2 filtered comparison and J13--J14 moment estimates, now for the flags and cutoff of $N_u^*$. Proportionality of the actual complex maps suffices for the filtered comparison, because \eqref{eq:max-integral-source} ensures integrality. Set
+\[
+ b_M=\langle\mu(M_u)+A\log q_u\rangle,\qquad
+ D_M=\langle(\mu_{\max}(M_u)+A\log q_u-b_M)_+\rangle ,
+\]
+with rank-weighted averages as in J13. Then
+\begin{equation}
+   \mathcal X_{t_\circ}\le\mathfrak S^{(d)}
+     +9\langle (E^*_u)_+\rangle+8D_M+O_\varepsilon(\mathcal B\log b).
+ \label{eq:max-source-budget}
+\end{equation}
+For the proof put $z_{ui}=\mu_i(N_u^*)-h_u$, $z=\langle\mu(N_u^*)-h_u\rangle$ and $K_0=G_0+\mathcal L-h_*$. The upper slope bound gives $z_{ui}\le K_0+\mu_{\max}(M_u)+A\log q_u-\mathrm{fin}_u$. Formula~\eqref{eq:max-source-degree} gives $z\ge K_0+b_M-\langle\mathrm{fin}_u\rangle-\langle(E_u^*)_+\rangle$. Since $|\mathrm{fin}_u-mA\log M|\le e_5$, averaging $(z_{ui}-z)_+$ over all slope indices costs at most $D_M+2e_5+\langle(E_u^*)_+\rangle$. The mean negative deviation equals the mean positive deviation. Integrating the J13 rank estimate with $r'_C/r_C\le2$ and moment error times cutoff at most $6b$ gives $z-\mu(C)\le12b+8(D_M+2e_5+\langle(E_u^*)_+\rangle)$. In the J3 accounting the first inequality is the equality $\mathfrak S=G_0+\mathfrak S^{(d)}$, the second follows from \eqref{eq:max-source-degree}, and the other inequalities have the stated allowances. Substitution gives \eqref{eq:max-source-budget}. The ramified prime contribution is bounded in \src{docs/guide/chapters/J12.tex}{18-29}{J12's prime decomposition}.
+
+This is a sufficient numerical route for any family with the asserted true period, target, and filtered row data. It computes the smallest possible local index inside the specified scalar envelope. In particular it permits a bad denominator on one elementary divisor at one place of one word without imposing that denominator on all the others. An estimate on the weighted negative valuations in \eqref{eq:positive-smith}, together with the archimedean height and rank bounds, is still needed on unbounded windows. Existing cutoff statements about a different source filtration must be rechecked if the source is enlarged.
