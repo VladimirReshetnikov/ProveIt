@@ -1,0 +1,50 @@
+\section{Which Bessel entries actually enter the J14 transfer error}
+\label{sec:sp-flags}
+
+\spGuide{addendum/part-4/sections/transfer}{11}{57}{Part~IV's quantitative transfer} gives a sufficient condition from the size of a whole residual matrix per word. Its proof tests only the component perpendicular to the permitted target flag at each threshold. We give the exact finite expression for that component, also in a version accessible from the arithmetic images. This identifies which estimates on the true periods could discharge the transfer clause of the final budget.
+
+Use the notation of \spGuide{chapters/J13}{78}{104}{J13's moment hypotheses}. Write $D=\dim\mathfrak H$, $r=\dim C_\sigma$, $W=\sum_u r_u>0$. For the common surjection $P:\mathfrak H\to C_\sigma$ put $J=(P|_{(\ker P)^\perp})^{-1}$, and identify $C_\sigma$ with $J C_\sigma$ in the induced quotient norm for this calculation. Fix the same arithmetic maps $B_u$, analytic maps $A_u$ and column coordinates as in J14. Write $K\ge0$ for the established target cutoff, $m=\bar\mu$ for the common mean baseline, $z_{ui}$ for reduced source slopes, and $\gamma_j$ for the target slopes. Let $V_u(t)$ be the source flag of slopes at least $m-t$, and $F(t)$ the target flag with that threshold. Choose orthonormal bases $v_{ui}$ of the sources and $w_j$ of $JC_\sigma$, adapted respectively to these increasing flags. Such bases are obtained by completing orthonormal bases of nested subspaces. For $0\le t\le K$, let $R_t$ be orthogonal projection onto $P^{-1}(F(t))^\perp$. It takes values in $(\ker P)^\perp$. Put $d_K(s)=\min\{K,\max\{0,m-s\}\}$. Then
+\begin{align}
+ \mathcal L &:=\int_0^K\sum_u \|R_t A_u|_{V_u(t)}\|_{\rm HS}^2\,dt \notag\\
+ &=\sum_{u,i,j}|\langle w_j,A_uv_{ui}\rangle|^2
+                  [d_K(\gamma_j)-d_K(z_{ui})]_+ . \label{eq:sp-flagenergy}
+\end{align}
+Indeed the $i$th column belongs to its flag for $t\ge m-z_{ui}$, and the $j$th target coordinate is missed for $t<m-\gamma_j$. Their overlap with $[0,K]$ has the stated length, with endpoints immaterial. This also proves invariance under changes of orthonormal basis at a repeated slope.
+
+Here is the resulting estimate, with $e=e_{\rm mom}$ and $g=e_{\rm Gr}\le1/4$:
+\[
+ m-\mu(C)\ \le\ \frac{D}{r}\left[
+       (e+4\sqrt g)K+4\int_0^K\!\frac{\sum_u\operatorname{codim}V_u(t)}{W}\,dt\right]
+                      +\frac{4D}{rW}\mathcal L .
+\]
+To prove it put $c(t)=\sum_u\operatorname{codim}V_u(t)/W$, $S=\operatorname{tr}\Xi$ with $\Xi=\sum_u A_uA_u^*$, and $\alpha=\operatorname{rank}R_t/D$. Decomposing the domain orthogonally into the two flag pieces gives
+\[
+ \operatorname{tr}(R_t\Xi)\le
+  \sum_u\|R_tA_u|_{V_u(t)}\|_{\rm HS}^2
+      + W\bigl(c(t)+\sqrt{c(t)g}\bigr).
+\]
+For the complementary pieces apply Hilbert--Schmidt Cauchy--Schwarz to the compression of $A_u^*A_u-I$. The full-source bound gives $S\ge W/2$. The second moment gives
+$\operatorname{tr}(R_t\Xi)/S\ge\alpha-\sqrt{e\alpha}$.
+Using $2\sqrt{e\alpha}\le e+\alpha$ and $c(t)\le1$, then integrating $D\alpha/r$, proves the assertion. If all target slopes are known, their mean is known as well. The next version makes the estimate applicable without requiring them.
+
+Form the increasing sequence of subspaces
+\[
+ H(t)=J\left(\sum_u B_uV_u(t)\right)\subseteq JF(t).
+\]
+The containment follows from the integral maps and their height bounds on these exact sources. Sort all columns $JB_uv_{ui}$ by decreasing $z_{ui}$ and successively orthonormalize their independent parts. Tag each new target basis vector by the $z_{ui}$ at which it is added, giving tags $\omega_j$. Complete this basis in $JC_\sigma$ with tag $-\infty$ and set $d_K(-\infty)=K$. For every threshold, the vectors with tags at least that threshold span the corresponding arithmetic image. Orthogonal projection onto $(\ker P\oplus H(t))^\perp$ thus dominates $R_t$ in the order of orthogonal projections. Consequently the wholly explicit upper bound
+\[
+ \mathcal L\le
+ \sum_{u,i,j}|\langle w^{\rm ar}_j,A_uv_{ui}\rangle|^2
+                  [d_K(\omega_j)-d_K(z_{ui})]_+
+\]
+uses only the source flag, the arithmetic and analytic matrices, the common row map and the cutoff. Here $w^{\rm ar}_j$ denotes the new arithmetic basis. The cutoff still needs its own proof. For each $t$, the projection also kills $J B_u V_u(t)$, so this upper bound is no greater than Part~IV's scalar residual computed with the same data and any choice of its scalars.
+
+For example, with $P=I$, take one word in dimension two with one high and one low source slope. Put $A=I_2$ and $B=\operatorname{diag}(1,-1)$ in that ordered basis. The arithmetic images span each successive source flag, so the displayed upper bound vanishes. Yet $\min_\xi\|A-\xi B\|_{\rm HS}^2=2$. This is a matrix-level example of what the whole-map estimate can charge. To use the improvement in the J proof, its weighted sum, multiplied by $4D/(rW)$, must fit the same uniform J18 reserve. The example supplies no such estimate for the actual words.
+
+\paragraph{Two small normalization errata.}
+In the final example of \spGuide{addendum/part-4/sections/transfer}{50}{59}{Part~IV's transfer section}, when $A=I_2$, $B=\operatorname{diag}(1+\delta,1-\delta)$ and both column weights equal $h$, the minimized \emph{total} weighted residual is $2h\delta^2/(1+\delta^2)$. Per total column weight $2h$ it is $\delta^2/(1+\delta^2)$. Per unit of the common weight $h$ it is $2\delta^2/(1+\delta^2)$. The bound in that section explicitly divides by $W$ and retains its stated coefficient. Also, in \spGuide{addendum/part-4/sections/transport}{6}{12}{Part~IV's transport section}, restore the parity subscripts in the definition of $D$:
+\[
+                 D=\sum_{\sigma\ \mathrm{even}} b_j(\sigma)
+                     -\sum_{\sigma\ \mathrm{odd}} b_j(\sigma).
+\]
+The proof of the coefficient valuation uses this signed difference.

@@ -1,0 +1,30 @@
+\section{Integral coefficient tests and repeated strings in J17}
+\label{sec:coefficient}
+\subsection{One integral linear combination for all labels}
+The character test in \guide{chapters/J17}{240}{254}{J17's denominator argument} uses an operator with a prescribed value on every label at once. An interpolation assertion for a single polynomial with coefficients in the fraction field must therefore be upgraded to a statement about the lattice of evaluation functionals. We give the construction, including ramified auxiliary primes.
+
+Let \(T\) be the number field in the coefficient test, \(h=[T:\mathbb Q]\), \(D=|\operatorname{disc}T|\), and \(a\) the total degree bound. Choose a positive rational prime \(p\) and the integer ring \(\mathcal O\) of a finite splitting extension of \(\mathbb Q_p\). There is one row of the matrix \(B=(\sigma(b_j))_{\sigma,j}\) for each embedding of \(T\), where the \(b_j\) form an integral basis. We have \((\det B)^2=\operatorname{disc}T\). Identify polynomials in the embedding variables \(z_\sigma\) of total degree at most \(a\) with the free module on those monomials. For \(u\in(\mathcal O_T\otimes\mathbb Z_p)^\times\), evaluation at \((\sigma(u))_\sigma\) defines an \(\mathcal O\)-linear row. We claim that the row lattice contains
+\[
+ d_*[z^\gamma],\qquad d_*=a!D^{\lceil a/2\rceil}
+  \prod_{\substack{p'\ {\rm prime}\\ p'\le a+h\ {\rm or}\ p'\mid D}}(p')^a,
+ \qquad |\gamma|\le a.
+\]
+Here \([z^\gamma]\) denotes the functional extracting a coefficient. For \(a\ge1\), \(d_*\) divides the denominator printed in the draft, which therefore works. Constant polynomials are immediate.
+
+\textit{Good primes.} Suppose \(p>a+h\) and \(p\nmid D\). As the integral coordinates \(t_j\) range over residues in \(\mathbb F_p\), their images \(Bt\) run through the coordinate grid in the integral basis, viewed over the splitting residue field. The residue algebra is finite étale. Its norm polynomial \(N(t)\), the product of the \(h\) embedding forms, vanishes exactly at the nonunits. If a polynomial \(P\) in the kernel of the reduced evaluation map vanishes at every unit, \(P(Bt)N(t)\) vanishes at every point of \(\mathbb F_p^h\). Each individual variable has degree at most \(a+h<p\). Iterating univariate interpolation shows the product vanishes identically over the splitting residue field. The norm polynomial is nonzero and \(B\) is invertible there, so \(P=0\). Some square maximal evaluation minor is a unit. Inverting that matrix over \(\mathcal O\) gives all coefficient rows. Choose lifts in the integral basis of the residue classes used in that minor. Their norms are \(p\)-adic units, as required.
+
+\textit{Remaining primes.} Evaluate at local units \(u=1+p\sum_j t_j b_j\) with \(0\le t_j\le a\). Put \(f(t)=P(\mathbf 1+pBt)\). Its multivariate Newton expansion is
+\[
+ f(t)=\sum_{|\nu|\le a}\Delta^\nu f(0)
+         \prod_{j=1}^h \binom{t_j}{\nu_j}.
+\]
+Each forward difference is a fixed integral combination of values in the grid. The product \(\prod_j\nu_j!\) divides \(a!\), so each coefficient of \(a! f(t)\) is also a fixed integral combination of the evaluations. Substitute \(t=p^{-1} B^{-1}(z-\mathbf 1)\).
+By the adjugate identity and the total degree bound,
+\(p^a(\det B)^a\) clears the substitution denominators. Since \((\det B)^2=\pm D\), \((\det B)^a\) divides \(D^{\lceil a/2\rceil}\) over \(\mathcal O\). Multiplication by the remaining integer factors gives exactly the claimed functional. All choices of points and linear coefficients in either proof are independent of \(P\).
+
+In \guide{chapters/J17}{288}{322}{the inertia and exact-character test}, multiplication by a norm power makes every exponent nonnegative. For the designated monomial the functional just constructed gives the same nonzero scalar on every copy, and zero on each different monomial. Local reciprocity sends each sampled unit idele to a Galois element. Applying the corresponding integral combination, with the indicated twists, performs coefficient selection on all candidate lines simultaneously. Once the ratio is everywhere unramified, the sum over the finite ideal class group has value its order on the trivial ratio and zero on all others. This explains why both the class number and the interpolation denominator appear in the integral operator. The test still requires the preceding inertia comparison and the local algebraicity statement for the characters.
+
+\subsection{Which constituent occurs once}
+At \guide{chapters/J17}{423}{449}{the proof of the twisted-string proposition}, specify that the unique constituent of dimension greater than one belongs to the semisimplification of the \emph{whole label}, counted with multiplicity. The seed of a string of length \(\nu\ge2\) has no residual constituent of dimension greater than one. Indeed such a constituent would occur, up to cyclotomic twist, in each of the \(\nu\) copies. Twists preserve dimension, and isomorphic copies are still counted. In a mixed component meeting the good set, the one-dimensional slots in the whole residual multiset have total dimension \(\mathrm{inc}\), the remaining constituent being the rank-\(r\) main factor. The complete string therefore consumes \(\nu\dim(\mathrm{rep}_{\rm sd})\le\mathrm{inc}\) such slots. For \(\nu>\mathrm{inc}/2\) its seed has dimension one.
+
+For \(\nu=\mathrm{inc}-2>r\), exact-character testing fills the middle positions. Two residual endpoint slots and the unique main factor remain, with multiplicities. The outer-position test puts each endpoint in a summand that is not potentially abelian. If they occupied different summands, each summand would need more than its single endpoint slot to attain dimension at least two. Both would then require the same remaining main factor, impossible in a direct sum. A common summand has dimension two if it takes just the endpoints and \(r+2\) if it also takes the main factor. The ray argument applies to the former alternative under the further hypotheses in the next section.

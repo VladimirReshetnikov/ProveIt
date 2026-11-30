@@ -1,0 +1,80 @@
+\providecommand{\spLean}[4]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/cfeb59b7999a65c5467b8a617e92926099450e88/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1.lean\#L#2-L#3}{#4}}
+\providecommand{\spGuide}[4]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/cfeb59b7999a65c5467b8a617e92926099450e88/Analysis/GeneralizedRiemannHypothesis/docs/guide/#1.tex\#L#2-L#3}{#4}}
+
+\section{The trace identity and the terminal case of Theorem B}
+\label{sec:sp-trace}
+
+Two inputs to Theorem B still enter the corrected exposition in a sentence each. One identifies the target dimension with a dimension on a definite group. The other bounds an extremal second moment when all available places have been fixed. They use different local operations. The first changes the level of a Hecke test operator. The second counts coincidences of frames at the original level.
+
+\subsection{Why one cuspidal factor suffices for comparing the traces}
+
+\spGuide{chapters/rank}{7}{17}{The rank chapter}, and
+\spGuide{addendum/part-3/sections/analytic-exchange}{58}{65}{Part~III's stem argument},
+use trace comparison on two signatures at a common finite level. The issue is visible even for the identity spherical Hecke operator. A primitive good label supplies a cuspidal finite test. The geometric trace comparison in the source has a second support hypothesis. One has to recover the trace at the original level after arranging that hypothesis. This step also explains why the comparison used later is valid for an arbitrary off-level spherical Hecke operator.
+
+Write $r$ for the rank, $E$ for the CM field, $K$ for the principal level and $s,s'$ for the signatures. The finite adelic groups carry the source's common finite framings. The doubled Harish--Chandra parameter is the same on both groups. Admissibility gives $r\ge2$, even $f=\#\{\text{infinite places of }E\}$, $\mu_{5040}\subset E$, and the source's large-gap condition with threshold $500r^3+10r^5$ for both choices of signs. For a good tuple $c$ write $e_c$ for its central type projector. If $T$ is spherical away from the level, $A=T e_c$ preserves the principal-level forms. At one chosen place $w$ the label is irreducible and primitive. Inflating its finite-group idempotent to the integral group and using the local cuspidality theorem makes the convolution test for $A$ cuspidal at $w$. The remaining local factors and the spherical action preserve that property.
+See \spLean{New/Spanning/Multiplicities/EqualMultiplicities}{193}{262}{the hypotheses and the construction of the test}.
+
+\paragraph{The support condition.}
+The geometric comparison requires that, at another place $v$, every element of the support be integral with $0$ a simple root of its reduced characteristic polynomial. For a contributing reducible characteristic polynomial $R$, the simple root excludes a proper power of an irreducible polynomial: a monic factor of a monic integral polynomial has integral coefficients over the valuation ring, and reduction of a proper power cannot give a simple root. Thus $R$ splits into two coprime nonconstant factors over $E$. At $w$, the corresponding coprime-factor invariant distribution vanishes on a cuspidal test. For an irreducible $R$, roots off the unit circle give zero by the archimedean orbital vanishing theorem. For an elliptic irreducible $R$, the signed conjugacy-class comparison matches the finite factor across the signatures. In the archimedean sum each class is counted once for each family of permutations stabilizing its ordered signs. The same multiplicity multiplies the compact Weyl character after summing the discrete-series orbital formula over the orders of the roots. The local sign $(-1)^{\#\text{opposite pairs}}$ has product one because $f$ is even and the signature here is constant across the infinite places. Cancelling the multiplicity gives a common contribution for $R$. The summable geometric expansions on both sides are $\operatorname{vol}(K)$ times the respective traces. The finite factor matching and the orbital vanishing are the substantive source theorems in this argument.
+See \spLean{Lib/Adelic/TraceFormula/ReduciblePolynomials}{221}{254}{the coprime-factor reduction} and \spLean{Lib/Adelic/TraceFormula/TraceComparison}{566}{708}{the elliptic count, sign cancellation and summed identity}.
+
+\paragraph{Making the extra support condition.}
+Choose a split auxiliary place $v$ away from $w,\bar w$ at which $K$ contains the maximal compact and each group element in a finite group-algebra representative of $A$ is integral. Such places exist since the exceptions are finite and split places are infinite. At $v$ replace the maximal compact by $J$, the inverse image of the stabilizer of the first coordinate line over the residue field $\mathbb F_q$. Write $T_+$ for the action of the $J$-double coset of $\operatorname{diag}(\varpi,1,\ldots,1)$ on this cut level and $T_-$ for the inverse-double-coset action. Strip the local integral factor at $v$ from the test, denoting its off-$v$ action by $A_0$. It agrees with $A$ on the original spherical vectors. On the cut level $A_0$ commutes with $T_+,T_-$. Every positive power of $T_+$ has support reducing to matrices of the shape
+\[
+ \begin{pmatrix}0&*\\0&D\end{pmatrix},\qquad D\in\mathrm{GL}_{r-1}(\mathbb F_q).
+\]
+This follows from multiplication of block upper triangular matrices, including right multiplication by $J$. Its characteristic polynomial is $X\det(XI-D)$ with a simple zero. Cuspidality persists at $w$. The geometric identity therefore gives equality between the two spaces of all traces $\operatorname{tr}(A_0T_+^j)$, $j\ge1$, at the cut level.
+See \spLean{Lib/Adelic/TraceFormula/CuspidalComparison}{40}{109}{the auxiliary-place choice and comparison} and \spLean{Lib/Adelic/TraceFormula/LineStabiliser}{803}{846}{the support of positive powers}.
+
+\paragraph{Recovering the spherical trace from positive powers.}
+Let $e$ be averaging over the maximal compact at $v$. On the cut-level space it is the orthogonal projection onto the original level. For the unnormalized line Hecke sums the precise relation is
+\[
+ T_-=T_+^*,\qquad T_+T_-=d(I+c e),\qquad
+ d=q^{r-2},\quad c=q^r-1 .
+\]
+The adjoint identity follows by inversion of the two cosets. For the product, start at the line of $e_1$ and count linear forms $\eta$ normalized by $\eta(e_1)=1$ and vectors $z$ with $\eta(z)=1$. If $z$ is off that line, there are $q^{r-2}$ forms. If $z=e_1$, there are $q^{r-1}$ forms, and the other multiples of $e_1$ give zero. The value of a line translate is unchanged when its representing vector is multiplied by a nonzero scalar. Summing over all $z\ne0$ gives $(q^r-1)e$, and the extra contribution from the distinguished line gives $I$ after factoring out $q^{r-2}$. See \spLean{Lib/Adelic/TraceFormula/LineCount}{157}{205}{the finite incidence calculation}, \spLean{Lib/Adelic/TraceFormula/LineStabiliser}{667}{731}{its realization on the two Hecke sums}, and \spLean{Lib/Adelic/TraceFormula/LevelCut}{305}{337}{the relation on the cut level}.
+
+Every generalized eigenspace $H_\alpha$ of $A_0$ is invariant under both $T_+$ and its adjoint, so the same relations hold on it with the induced norm. Put $h_\alpha=\dim H_\alpha$ and $m_\alpha=\operatorname{rank}(e|_{H_\alpha})$. Taking determinants gives
+\[
+ |\det(T_+|_{H_\alpha})|^2=d^{h_\alpha}(1+c)^{m_\alpha}.
+\]
+In particular $T_+$ is invertible. For any eigenvalue $z$ of either cut-level raising operator define $w(z)=\log(|z|^2/d)/\log(1+c)$. On the finite union of their distinct spectra interpolate $w(z)/z$ by a polynomial $q_0$. Then $p(X)=X q_0(X)$ has zero constant coefficient and $p(z)=w(z)$ there. If the union is empty both spaces have dimension zero. Otherwise the sum of $p(z)$ over the eigenvalues of $T_+|_{H_\alpha}$ counted with algebraic multiplicity is $m_\alpha$ by the determinant formula. Upper triangularization gives
+\[
+       \operatorname{tr}_{H_\alpha}p(T_+)=m_\alpha
+                            =\operatorname{tr}_{H_\alpha}e .
+\]
+There is no diagonalizability requirement. On $H_\alpha$ the nilpotent part $A_0-\alpha I$ commutes with each of $e$ and $p(T_+)$, so its product with either has trace zero. Multiply the last equality by $\alpha$ and sum. This yields $\operatorname{tr}(A_0e)=\operatorname{tr}(A_0p(T_+))$. The right side is a linear combination of the compared positive moments with the same coefficients on the two spaces. The left side is the trace of the original $A$ at the original level. Equating a polynomial in $T_+$ to $e$ as operators would be a stronger assertion than this argument gives. See \spLean{Lib/Adelic/TraceFormula/LineDeterminant}{146}{227}{the restricted determinant} and \spLean{Lib/Adelic/TraceFormula/LineDeterminant}{259}{295}{interpolation for traces}, with \spLean{Lib/Adelic/TraceFormula/LevelCut}{339}{380}{return to the original level}.
+
+\paragraph{The dimension factor in the moment estimate.}
+Sum over the good tuples. The orthogonal idempotents add to the good projector and the off-level action preserves the summands, so the traces on the good spaces coincide. Taking $T=1$ gives equal dimensions. If multiplicities of individual eigensystems are required, take the finite union of such systems on the two spaces. Given one system $\lambda$, for every different $\delta$ choose a Hecke element $t_\delta$ that separates their values. The product of
+$(t_\delta-\delta(t_\delta))/(\lambda(t_\delta)-\delta(t_\delta))$
+projects onto the $\lambda$-summand on both spaces, by the simultaneous eigenspace decomposition for the spherical action. Its trace gives the common multiplicity. This use of a complex-coefficient projection has no integral denominator claim.
+
+On the definite group take a maximal-level class represented by a lattice $L$ with stabilizer $\Gamma_L=\operatorname{Aut}(L)$. The fibre at principal level is the set of $\Gamma_L$-orbits on the finite level quotient of size $|\mathfrak G|$. Principal-level freeness means that every such orbit has size $|\Gamma_L|$. Thus the class contributes $|\mathfrak G|/|\Gamma_L|$ free-level classes. At each principal-level class a form can take an arbitrary value in the weight representation. Its dimension is the product of the compact formal degrees at the infinite places, which equals $\mathrm{fdeg}_\infty$ of the Bessel system by the common Harish--Chandra degree formula. Summing over $L$ gives
+\[
+ \dim V_{\rm good}(Y_0)=\dim V_{\rm good}(W_m)
+  \le \dim V_{\rm principal}(W_m)
+  =|\mathfrak G|\,\mathrm{fdeg}_\infty\sum_{[L]}|\Gamma_L|^{-1}.
+\]
+The class count concerns the fibres over maximal-level classes. Their varying sizes account for the mass weights. See \spLean{New/Spanning/Multiplicities/EqualMultiplicities}{335}{381}{the eigensystem projection} and \spLean{New/Spanning/SecondMoment/SpanningTheorem}{66}{109}{class counting and formal degrees}.
+
+\subsection{What bounds the moment when all places are fixed}
+
+In \spGuide{chapters/rank}{36}{45}{the last branch of the extremal argument}, the explanation refers to the scalar cosets and the first bullet's different-link or degenerate pairs. There are also nondegenerate pairs in a common link. \spGuide{addendum/part-4/sections/rank}{48}{68}{Part~IV's Poisson estimate} bounds these on open reductions. When all places are fixed the open-cell argument cannot choose a remaining place. A separate common-link estimate applies on this branch.
+
+Let $P$ be the scaled map, $\rho$ the unitary level action, $\beta(g)=\|P^*\rho(g)P\|_{\rm HS}^2$, $R$ the reduced Bessel subgroup, $D_0=|R|r_S$, $D_1=r_S^2/(\mathrm{fdeg}_\infty\operatorname{mass}_r)$ and $C=b^{-6kf}D_1$. First, with $Z=PP^*$, cyclicity and Cauchy--Schwarz give
+\[
+ \beta(g)=\operatorname{tr}(Z\rho(g)Z\rho(g)^*)\le\|Z\|_{\rm HS}^2
+          =\|P^*P\|_{\rm HS}^2\le(1+b^{-6})^2r_S\le2r_S .
+\]
+The penultimate bound uses the identity-cylinder estimate of Part~I. It is independent of the global second moment now being proved. A scalar coset element is specified by its scalar residues and an element of $R$. There are at most $M^f|R|$ such elements, where $M=p_0p_1$. Hence their entire mass is at most $2 M^f D_0$. The scale bounds $M\le b^{23}$, $23f+1\le5kf$, $8\le b$ and $b^{11kf}D_0\le D_1$ give $8M^fD_0\le C$.
+
+On the complement of the scalar cosets in the fixer, the reduction $g$ fixes a nonzero frame vector at each of the $f$ prescribed places or at its conjugate, according to the datum. Each vector gives a nonzero intersection between the frame span and its transform, hence the product of norms of meeting places is at least $p_0^f$. The source's fixed-link bound with this product gives, after division by the squared unipotent covolume, a bound
+\[
+                   L=(b^{2f}/p_0^f)^k D_1
+\]
+for the sum of squared common-link cut amplitudes. Specifically, squaring a sum for a fixed nondegenerate link gives pairs of near representatives in the same link. The pair determines both its reduction and its link, so summing the lattice pair estimate over the blocks counts each pair at most once. This is the contribution that remains even when the different-link estimate is available. See \spLean{New/Spanning/RemainingTerms/Sum}{743}{808}{the fixed-link estimate and its indexing}.
+
+Outside the scalar cosets there is no Bessel-subgroup contribution. The squared-amplitude expansion, including the different-link, degenerate and truncation allowances, now bounds the square root of the full moment on this complement by $\sqrt L+b^{-15}\sqrt{D_0}$. Since $p_0\ge b^{10}$, we have $L\le b^{-8kf}D_1\le C/8$. Also $b^{-30}D_0\le C/8$. Thus the non-scalar contribution is at most $2(L+b^{-30}D_0)\le C/2$. The scalar part is at most $C/4$, and their sum is at most $C$. This proves the fully fixed branch with the normalization needed to compare it to the empty selection. See \spLean{New/Spanning/Unfolding/SquareExpansion}{549}{592}{the square-root estimate}, \spLean{New/Spanning/Unfolding/MomentBounds}{86}{195}{the scalar count and scales}, and \spLean{New/Spanning/Unfolding/MomentBounds}{196}{257}{the complete branch}.
+

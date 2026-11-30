@@ -1,0 +1,42 @@
+\section{Where to merge the corrections}
+\label{sec:merge-current}
+The guide builds from 31 chapter files, in the order shown below. Entries marked \emph{retain} cite work already supplied by the guide or Parts I--IV. Their proofs are inherited. An \emph{insert} identifies additional work in this report. A conditional statement stays conditional when the underlying geometric estimate has yet to be established. The source lists for this table are \href{https://github.com/VladimirReshetnikov/ProveIt/blob/cfeb59b7999a65c5467b8a617e92926099450e88/Analysis/GeneralizedRiemannHypothesis/docs/guide/riemann.tex\#L94-L120}{the guide's build order, lines 94--120}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/cfeb59b7999a65c5467b8a617e92926099450e88/Analysis/GeneralizedRiemannHypothesis/docs/guide/addendum/part-3/sections/coverage.tex\#L7-L36}{Part III's placement table}, and \href{https://github.com/VladimirReshetnikov/ProveIt/blob/cfeb59b7999a65c5467b8a617e92926099450e88/Analysis/GeneralizedRiemannHypothesis/docs/guide/addendum/part-4/sections/merge.tex\#L9-L21}{Part IV's placement table}. A filename after a Roman numeral is in that part's \texttt{sections} directory.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.245\linewidth}>{\raggedright\arraybackslash}p{.715\linewidth}@{}}
+\hline
+\textbf{Guide chapter files}&\textbf{Mathematical content and disposition}\\\hline
+\endfirsthead
+\hline
+\textbf{Guide chapter files}&\textbf{Mathematical content and disposition (continued)}\\\hline
+\endhead
+\hline\endfoot
+\texttt{overview}, \texttt{opening}, \texttt{normalization}
+& \emph{Retain} I, \texttt{analytic}, and IV, \texttt{scope} and \texttt{window}. The Dirichlet observable has centered, possibly imprimitive Euler factors. At modulus one the connection to the zeta observable involves its quadratic twist.\\
+\texttt{J02}, \texttt{J03}
+& \emph{Retain} the zeta window implication and seven-error accounting inequality. I, \texttt{zeta} and \texttt{ledger}, and IV, \texttt{conclusion}, distinguish the numerical implication from simultaneous realization of its inputs.\\
+\texttt{J04}--\texttt{J06}
+& \emph{Retain} II, \texttt{arithmetic}, for the field and prime selections and their scale. Keep the translate counts, endpoint-covering mesh, and convex interpolation in J05--J06. The choice of field is per window and the shift is per mesh point.\\
+\texttt{scales}, \texttt{jets-and-seesaw}, \texttt{transition-local}
+& \emph{Retain} I, \texttt{prime-window}, \texttt{short-columns}, \texttt{cm-jets}, and II, \texttt{upper-detail}, for level selection, the short source, the CM normalization and the gluing-prime index. \emph{Insert} Section~\ref{sec:scalerepair} for the level window and Section~\ref{sec:geo-exceptional} for the exceptional-prime transport and its valuation cost in Theorem A.\\
+\texttt{J07}--\texttt{J09}
+& \emph{Retain} III, \texttt{arithmetic} and \texttt{geometry}, for the degree and determinant-sign corrections and the Frobenius computation. IV, \texttt{frame} and \texttt{derivatives}, gives integral frames and the ordinary derivative convention. The prescribed theta section must still agree with the tested local expressions at the required cost.\\
+\texttt{J10}--\texttt{J12}
+& \emph{Retain} I, \texttt{frame}, II, \texttt{source-index}, III, \texttt{arithmetic}, and IV, \texttt{transport}. These account for shared frames, source restriction, and the conditional Hecke transfer for translated diagrams. Restore the even and odd parity subscripts in IV's transport formula as recorded in Section~\ref{sec:sp-flags}.\\
+\texttt{rank}
+& \emph{Retain} I, \texttt{rank-volume}, II, \texttt{rank-detail}, and IV, \texttt{rank}, on near-isometry, discarded projectors and the open-cell sieve. \emph{Insert} Section~\ref{sec:sp-trace} for the trace comparison and the terminal case when all places are fixed.\\
+\texttt{lower}, \texttt{comparison}
+& \emph{Retain} III, \texttt{analytic-exchange}, \texttt{descent} and \texttt{budget}, and IV, \texttt{period} and \texttt{completion}, on the exchange, finite descent, injectivity and completion. \emph{Insert} Section~\ref{sec:ac-compression} where the projected determinant is estimated at distinct coefficient places. The signed gain cancels in the final A--C comparison.\\
+\texttt{transition-period}, \texttt{J13}, \texttt{J14}
+& \emph{Retain} II, \texttt{spectral}, and IV, \texttt{transfer}, on exact, rank-error and norm-error transfers. \emph{Insert} Sections~\ref{sec:geo-height} and~\ref{sec:sp-flags} on the adelic height of rational maps and the part of the Bessel error visible outside the flags. The requisite moment estimates for the actual family remain inputs.\\
+\texttt{J15}, \texttt{J16}
+& \emph{Retain} I, \texttt{mass} and \texttt{fock}, II, \texttt{orbits}, and III, \texttt{arithmetic}, for masses, coefficient metrics, common orbit exponents and their dependence on the chosen diagram. The height of the actual operator remains an estimate on the selected arrows.\\
+\texttt{J17}, \texttt{J18}
+& \emph{Retain} II, \texttt{projection}, III, \texttt{geometry} and \texttt{closure}, and IV, \texttt{ray} and \texttt{conclusion}. \emph{Insert} Sections~\ref{sec:coefficient} and~\ref{sec:sp-ray} for coefficient extraction, repeated constituents and ray classes, and Section~\ref{sec:geo-pair} on conjugate labelled exponents. Keep the same-word, same-shift reserve in J18. A finite class-group calculation does not alone bound the moving family.\\
+\texttt{transform}, \texttt{characters}
+& \emph{Retain} I, \texttt{laplace}, II, \texttt{analytic}, and IV, \texttt{fourier} and \texttt{window}, on transform normalization, nonvanishing at one, functional equations and pole detection. These arguments use the progression observable of the numbered proof.\\
+\texttt{models}, \texttt{concordance}
+& \emph{Insert} Section~\ref{sec:ac-tail} into the inert-prime example. Qualitative prime-number asymptotics together with continuation at the origin give the ordinary tail limit. \emph{Retain} III, \texttt{scope}, and IV, \texttt{merge}, for the distinction between the primary Gram determinant and the proposed J slope comparison, and for source lineage.\\
+\end{longtable}}

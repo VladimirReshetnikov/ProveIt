@@ -1,0 +1,90 @@
+\providecommand{\aclean}[4]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/cfeb59b7999a65c5467b8a617e92926099450e88/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1.lean\#L#2-L#3}{#4}}
+\providecommand{\acguide}[4]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/cfeb59b7999a65c5467b8a617e92926099450e88/Analysis/GeneralizedRiemannHypothesis/docs/guide/#1.tex\#L#2-L#3}{#4}}
+\section{Theorem C and the determinant at every coefficient place}
+\label{sec:ac-compression}
+The missing implication is at \acguide{chapters/lower}{67}{85}{the clearing operator and the bound on all conjugates}. Fix one stage. Let $L_\xi$ be its good lift, $Z_\xi=\operatorname{im}L_\xi$, $d=\dim Z_\xi$, $G_\xi$ the gluing map, and $P_\xi$ the orthogonal projection onto $Z_\xi$ for the original complex inner product. Write
+\[
+ U_\xi=s_0G_\xi G_\xi^*,\qquad s_0=N_{\rm aut}h^2,\qquad
+ C_\xi=P_\xi U_\xi|_{Z_\xi},\qquad \Delta_\xi=\det C_\xi .
+\]
+Here $h$ is the hook number of the smaller weight, and $N_{\rm aut}$ is an integer divisible by the finite stabilizer orders. \acguide{addendum/part-4/sections/period}{89}{95}{Part IV's period calculation} proves the nonvanishing needed to divide by $\Delta_1$. To use $\Delta_1$ as the common height multiplier, the determinant must also satisfy simultaneous upper bounds at \emph{all} field automorphisms of $\mathbb C$. Part III constructs the finite-place clearing operator. It gives a bound on the cost of clearing a projection on a specified set of inputs. Neither assertion by itself gives the uniform archimedean inequality.
+
+\subsection{An orthogonal projection can become oblique}
+Let $a=\sqrt[4]{2}>0$, $v=(1,a)^{\mathsf T}$, and let $P=vv^{\mathsf T}/(1+a^2)$ be the orthogonal projection onto its complex span. An embedding $a\mapsto ia$ extends to a field automorphism $\sigma$ of $\mathbb C$. In the standard Euclidean norm,
+\[
+ \|\sigma(P)\|_{\rm op}
+    =\frac{1+a^2}{|1-a^2|}=3+2\sqrt2>1.
+\]
+Indeed the transformed numerator is the rank-one matrix $(1,ia)^{\mathsf T}(1,ia)$, with operator norm $1+a^2$. Even the compression of the rational orthogonal projection $U=\operatorname{diag}(1,0)$ to $Z=\mathbb C v$ has eigenvalue $1/(1+a^2)$, whose conjugate $1/(1-a^2)$ has modulus $1+\sqrt2>1$. Thus the size of $U$ and positivity at the original place do not imply the required bound on the algebraic conjugates of the compressed determinant. The argument below explains why the particular inputs $U_\xi Z_\xi$ satisfy an additional condition.
+
+\subsection{The restricted contraction}
+Write $\langle x,y\rangle_\sigma$ for $\sigma^{-1}$ of the usual weighted sum of Gram pairings of $\sigma x$ and $\sigma y$. Its zero relation defines orthogonality, and $\|x\|_\sigma^2=\sigma\langle x,x\rangle_\sigma\ge0$. Fix a split place $w$ off the level and its conjugate, write $E$ for the good-type idempotent, and $T$ for the Hecke polynomial operator $H_w(X_*)$ at the specified root. Here $Z=Z_\xi\subseteq D_w=\operatorname{im}E\cap\ker T$. The false-lift space at this place is precisely
+\[
+ F_w=D_w\cap Z^{\perp_1}.
+\]
+Orthogonality to false lifts in the source means $y\perp_1 F_w$ for \emph{every} eligible $w$. The place used in the following projection proof can be any one of them. This is a different quantifier from picking a common test place for a finite list of weak eigensystems in the congruence argument. See \aclean{New/OneLift/TestedForms}{369}{395}{the definitions} and \aclean{New/OneLift/LiftVolumeHeight}{459}{480}{their application to the good lift}.
+
+Two adjoint identities keep the complementary directions orthogonal at every embedding. First, $E$ is self-adjoint for every $\langle\ ,\ \rangle_\sigma$. The finite group acts by right translations times roots of unity, so its conjugate action is unitary. A central idempotent acts as zero or one on each isotypic summand of a unitary representation, hence is an orthogonal projection after the coefficients are carried through $\sigma$ as well. Second, the adjoint of $T$ for this pairing is $H_{\bar w}(\sigma^{-1}\overline{\sigma X_*})$. Inverting the right translations in a double coset and using the invariant pairing gives this formula. The spherical Hecke operators in the two polynomials commute, including at conjugate places. Consequently $T$ is normal in the conjugated coordinates and $\operatorname{im}T\perp_\sigma\ker T$. These are \aclean{New/OneLift/TestedForms}{335}{349}{the Hecke adjoint} and \aclean{New/OneLift/TestedForms}{473}{526}{the commuting and orthogonality identities}.
+
+Set $X=\ker E+\operatorname{im}T$. At the identity embedding $X^{\perp_1}=D_w$, since $E$ is a self-adjoint idempotent and $T$ normal. Hence
+\[
+ (Z+X)^{\perp_1}=F_w.
+\]
+For $y\perp_1 F_w$, finite dimensionality gives a decomposition $y=z+x$, with $z\in Z$, $x\in X$. The eigenspace decomposition of the finite group gives $\ker E\perp_\sigma\operatorname{im}E$. The Hecke calculation gives $\operatorname{im}T\perp_\sigma\ker T$. It follows that $x\perp_\sigma Z$ for every $\sigma$, including $1$. In particular $z=P_\xi y$, and
+\[
+          \|P_\xi y\|_\sigma^2
+          =\|y\|_\sigma^2-\|x\|_\sigma^2\le\|y\|_\sigma^2.
+\]
+No assertion that $Z$ itself descends to a totally real coefficient field is needed. The same decomposition works for this particular $y$ at every embedding. See \aclean{New/OneLift/TestedForms}{559}{618}{the decomposition and Pythagoras}.
+
+\subsection{Why the gluing operator supplies admissible inputs}
+The geometric input to this calculation is $U_\xi Z_\xi\perp_1 F_w$. Here is the passage from descent to that assertion, including the rank restriction underlying it. For $\Xi\in F_w$, its first normalized descent vanishes. In fact $E\Xi=\Xi$, so $\langle L_{\rm full}f,\Xi\rangle=\langle E L_{\rm full}f,\Xi\rangle=0$ for every test $f$, since the left type projection gives a good lift. The descent is adjoint to $L_{\rm full}$. Each prescribed nonzero hyperplane sum also kills $\Xi$, since its element of the finite group algebra annihilates $E$. The test $T\Xi=0$ is the third condition. The tame character is nontrivial at every place of the twist. See \aclean{New/OneLift/ComparisonOperator/GluingMaps}{772}{827}{the bottom descent, hyperplane sums and tame condition}.
+
+Write $r$ for the starting rank, $n$ for the definite rank and $N$ for the rank of the first definite block in the decomposition $I_n=I_N\oplus I_{n-N}$. The source proves vanishing for descents to $W\oplus\mathbb H^N$ when $2r+2N+3<n$. One way to see the force of the rank condition is to follow a single induction step. At a rank $m'=r+2u$ with $1\le u\le N$, let $k'=n-m'$ and $q$ be the residue cardinality at $w$. The parameter in the test for the conjugate coefficient of $\Xi$ has modulus
+\[
+ |X_*|=q^{-r/2-(n-r-1)}.
+\]
+The local transfer of the Hecke equation to the descended function $B$ has the form
+\[
+  \prod_{i=0}^{k'-1}(1-q^i X_0)\ H_w^{(m')}(X') B=0,
+  \qquad |X_0|=q^{m'/2}|X_*|,\quad |X'|=q^{k'/2}|X_*|.
+\]
+Here $q^{k'}|X_0|\le1$ follows from $m'\ge r+2$. Also $q^{m'+1}|X'|\le1$ follows from $n\ge m'+r+4$. All scalar factors are nonzero, and $H_w^{(m')}(X')$ forces any bounded spherical solution to vanish. Indeed the constant term of its double-coset relation has coefficient one, while the sum of the absolute weights, including that term, is
+\[
+   \prod_{i=0}^{m'-1}(1+q^i |X'|)
+    \le \exp\!\left(|X'|\sum_{i<m'}q^i\right)
+    \le e^{1/2}<2 .
+\]
+The product identity counts subspaces of each dimension in $\mathbb F_q^{m'}$ by the finite $q$-binomial theorem. Move the constant term to the other side and take the supremum to get $\|B\|_\infty\le(e^{1/2}-1)\|B\|_\infty$. Boundedness is essential at this point. In the induction the lower-rank vanishing kills the zero slice in the hyperbolic plane split off at this step, and the remaining theta tail gives boundedness. The base case passes from the normalized datum to all allowed data by the hyperplane-sum annihilation. This uses the source's theta estimates and local Hecke transfer. See \aclean{New/OneLift/FalseLifts/HyperbolicPlaneStep}{61}{95}{the small-root argument}, \aclean{New/OneLift/FalseLifts/HyperbolicPlaneStep}{325}{362}{boundedness from the previous descent}, \aclean{New/OneLift/FalseLifts/HyperbolicPlaneStep}{380}{417}{the two transfer parameters} and \aclean{New/OneLift/FalseLifts/HyperbolicPlaneStep}{437}{477}{induction on planes}.
+
+To extract a period over $I_{n-N}$ at fixed first block, choose a theta test on $I_N$ with nonzero value at the prescribed point and multiply it by the desired test on $I_{n-N}$. Multiplication of kernels on the direct sum and the block Fourier-coefficient formula applied to the vanishing descents show that the resulting period is zero. Its first-block factor is the chosen nonzero number. Dividing it out gives vanishing with the desired test on the second block. At principal level the finite stabilizers in this block are trivial, so the class integral becomes the actual slice sum in $G_\xi^*\Xi$. Inserting those zero slice pairings into the integral formula for the common period map $P^\circ$ gives $\langle\Xi,G_\xi P^\circ y\rangle=0$. By Part IV's identity $G_\xi^* L_\xi=d_\xi^{-1}P^\circ$ with $d_\xi\ne0$. Multiplication by $s_0 d_\xi^{-1}$ now gives the required orthogonality for $U_\xi L_\xi y$. See \aclean{New/OneLift/FalseLifts/PeriodsOfFalseLifts}{244}{306}{kernel multiplication and extraction}, \aclean{New/OneLift/ComparisonOperator/GluingMaps}{840}{874}{the slice sum}, and \aclean{New/OneLift/ComparisonOperator/GluingMaps}{981}{991}{its pairing with the common period}.
+
+\subsection{The two local bounds for the height witness}
+Put $A=fmb(\log b)^2$. At the trivial twist the gluing sum satisfies $\|G_1v\|_\sigma\le e^A\|v\|_\sigma$ for every field automorphism: the classwise Cartan product preserves the product of Weyl norms, the class sums obey the triangle inequality, and the point-form stabilizers and numbers of classes fit the stated allowance. One must likewise estimate the \emph{original} adjoint. Put $z=G_1^*y$ and $\tau=\operatorname{conj}\circ\sigma\circ\operatorname{conj}$. Choose a tuple $v$ entrywise by $\tau v=\sigma z$. The integral Gram matrices of the tuples are rational. Therefore
+\[
+ \|z\|_\sigma^2
+   =|\sigma\langle v,z\rangle|
+   =|\sigma\langle G_1v,y\rangle|
+   \le\|G_1v\|_\tau\|y\|_\sigma
+   \le e^A\|z\|_\sigma\|y\|_\sigma .
+\]
+If $z\ne0$, division proves the adjoint bound, and it holds directly if $z=0$. Since $s_0\le e^A$ and is a rational integer, $\|U_1y\|_\sigma\le e^{3A}\|y\|_\sigma$. Apply the restricted contraction to $U_1z$ for each eigenvector $z\ne0$ of $C_1$ with eigenvalue $\lambda$. The equality $P_1 U_1 z=\lambda z$ gives $|\sigma\lambda|\le e^{3A}$. Taking the product over eigenvalues with algebraic multiplicity, including in the presence of repeated eigenvalues, proves
+\[
+                      |\sigma\Delta_1|\le e^{3dA}.
+\]
+The adjoint argument concerns the conjugations of both variables, even at an algebraic form. See \aclean{New/OneLift/ComparisonOperator/GluingMaps}{730}{768}{the gluing bound}, \aclean{New/OneLift/LiftVolumeHeight}{351}{416}{the conjugated dual test and scalar cost}, and \aclean{New/OneLift/LiftVolumeHeight}{563}{586}{the archimedean determinant}.
+
+Fix now a prime $\ell$ away from the conductor and an embedding $\iota$. The additional integrality of $U_\xi$ is worth stating with its scalar. For an integral form $y$, set $z=G_\xi^*y$. At each definite class $c$ translate the tuple coordinate to an integral representative by $u_c$. The resulting tuple has integral gauge if every entry at every such representative is integral. For the $i$th coordinate of the smaller weight take the integral Fock column $H_i$. Its Weyl pairing with $t$ equals $h t_i$. Use the tuple $e$ supported in the desired component, in which its value is $u_c^{-1}(hH_i)$. Then $e$ is integral also at $\iota\circ\operatorname{conj}$ by the coordinate test. Gluing preserves this integrality away from the twist conductor. The weighted pairing of $G_\xi e$ with $y$ is integral at $\iota$ upon multiplication by $N_{\rm aut}$: local Gram entries are integral, and $N_{\rm aut}$ clears each stabilizer order. Consequently
+\[
+ N_{\rm aut}\langle G_\xi e,y\rangle
+   =N_{\rm aut}\langle e,z\rangle
+   =N_{\rm aut}h^2 (u_c z)_i
+\]
+is integral. Varying the component and $i$ proves $s_0z$ integral, including above primes dividing $h$. Gluing once more gives $U_\xi y$ integral. The squared hook here precedes the compression on a single stem. Part IV's hook argument instead clears point evaluations on a completed auxiliary basis. See \aclean{Lib/GLn/SchurModule/SchurOrthogonality}{101}{123}{the Fock-column identity} and \aclean{New/OneLift/LiftVolumeHeight}{273}{349}{the finite-place dual test}.
+
+Let $\Lambda$ be the endomorphism supplied by the clearing theorem, with $|\iota\det\Lambda|_\ell\ge e^{-dr\beta_\ell}$. For each eigenvector $z\ne0$ of $\Lambda C_\xi$, scale $z$ by the inverse of one of its coordinates of largest $\ell$-adic norm among the finitely many integral representatives and Weyl coordinates. Then the gauge is integral with a coordinate equal to one. Translation by a rational element transports the gauge, and the level character has unit norm, so the representative test holds on all classes. The scaled vector lies in $Z_\xi$. Its $U_\xi$-image is integral and perpendicular to the false lifts, which is just the domain where $\Lambda P_\xi$ clears the denominator. Its image under $\Lambda C_\xi$ is therefore integral. The unit coordinate shows that the eigenvalue has $\ell$-adic norm at most one. Multiplying the eigenvalues yields
+\[
+ |\iota\det(\Lambda C_\xi)|_\ell\le1,
+ \qquad |\iota\Delta_\xi|_\ell\le e^{dr\beta_\ell}.
+\]
+This normalization works over a nondiscrete valuation ring because the maximum is over a finite set of coordinates. Combined with the previous archimedean inequality, the multiplier $\Delta_1$ proves the family-height bound $3dA+dr\mathcal B_{\rm den}$ for $(\Delta_{\xi_\iota}/\Delta_1)_\iota$, where $\sum_{\ell\in S}\beta_\ell\le\mathcal B_{\rm den}$ for every finite $S$. This fills the inference immediately before the critical-value ratio is used. See \aclean{New/OneLift/LiftVolumeHeight}{120}{162}{scaling at an integral representative}, \aclean{New/OneLift/LiftVolumeHeight}{518}{561}{the cleared determinant} and \aclean{New/OneLift/LiftVolumeHeight}{609}{634}{the common multiplier}.
