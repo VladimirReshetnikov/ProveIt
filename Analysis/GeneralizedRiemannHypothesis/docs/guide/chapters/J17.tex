@@ -1239,3 +1239,116 @@ For $v\in S$, choose $w\mid v$. The extension is unramified at $v$, so its decom
 Finally extension of ideals and norm between $F_\theta$ and $F$ act on the respective class groups with compositions $|H|$ and $\sum_{h\in H}h$. The first scalar is invertible modulo $\ell$, and the second acts as $|H|$ on the $H$-invariant subspace. They identify the class group modulo $\ell$ downstairs with the invariant subspace upstairs. Since the $\theta$-part is fixed by $H$, its dimension upstairs is $d_\theta$. This proves \eqref{x4:eq:further-ray}.
 
 For a fixed $E,S,\mathrm{inc}$ the exceptional rational primes for the tame contribution divide the explicit positive integer $\prod_{v\in S}((\mathrm Nv)^{\mathrm{inc}}-1)$. The field $F_\theta$ has relative degree $(\ell-1)/\gcd(\ell-1,\mathrm{inc}-1)$; the even exponent $1-\mathrm{inc}$ makes this at most $(\ell-1)/2$. For example if $\ell=13$ and $\mathrm{inc}=9$, this degree is three. A prime of norm $3$ can contribute a tame dimension since $3^3\equiv1\pmod{13}$, and a prime of norm $2$ cannot since $2^9\equiv5\pmod{13}$. The ordinary class group and its Galois action still have to be determined for the actual data. The indicated set of exceptional primes may move with the mesh, and this calculation gives no uniform bound for J17.9. It does identify exactly which tame factors can interfere with the rank-two test.
+
+\subsection{Conjugate embeddings in J17's character-position test}
+\label{x5:sec:geo-pair}
+
+\supplements{Section~\ref{subsec:J17-2}}J17 passes from the unit theorem to a scalar norm exponent in the field fixed by complex conjugation. The common splitting field $M=\widetilde E$ chosen there is finite Galois over $\mathbb Q$. The construction does not assert that its complex conjugation is central. This matters because the unit theorem at one complex embedding pairs embeddings by left multiplication, whereas restriction to the fixed field pairs them by right multiplication. Here is the additional argument.
+
+Fix an embedding $M\hookrightarrow\mathbb C$, put $G=\operatorname{Gal}(M/\mathbb Q)$, and let $c\in G$ denote complex conjugation in this embedding. Since $M$ contains the imaginary quadratic field of the construction, it is totally imaginary. For the ratio of two algebraic characters in J17 let $a_g\in\mathbb Z$ be its labelled unit exponents. Global reciprocity gives
+\[
+                  \prod_{g\in G}g(u)^{a_g}=1
+\]
+on a finite-index subgroup of $\mathcal O_M^\times$. Indeed take units in the kernels of the finite inertia characters away from $\ell$ and sufficiently close to one at the finitely many primes above $\ell$ to use the algebraic-unit formula. Alternatively, take a common positive power of every global unit. All factors in the resulting identity belong to $M^\times$.
+
+Taking logarithms of absolute values and using Dirichlet's unit theorem first shows that $a_g+a_{cg}$ is constant in $g$. More explicitly, the log vectors in the complex places span the hyperplane where their coordinates sum to zero, and the displayed weight vector annihilates that hyperplane. Apply \emph{each} $d_0\in G$ to the algebraic identity before taking logarithms. The same calculation, with relabelled exponents, shows that $a_g+a_{c'g}$ is constant for every conjugate $c'=d_0^{-1}cd_0$. Summing over $g$ identifies all these constants with
+\[
+                          w=2|G|^{-1}\sum_{g\in G}a_g .
+\]
+For each $g$ we can now take $c'=gcg^{-1}$, yielding $a_g+a_{gc}=w$. Embeddings with the same restriction to $M^{\langle c\rangle}$ are precisely $g,gc$. Hence the algebraic character restricted to the units in this subfield has exponent $w$ on the local norm. This conclusion holds even if the fixed field has nonreal embeddings. The distinction occurs already in the Galois closure of $X^3-2$, which contains $\mathbb Q(\sqrt{-3})$ and has group $S_3$. With $c=(12)$, $g=(123)$, put a formal exponent $+1$ at $g$, $-1$ at $cg$, and zero elsewhere. Every left-pair sum is zero, whereas $a_g+a_{gc}=1$ because $gc\ne cg$. Such formal exponents are ruled out by the conjugated unit identities. This example isolates the exact step those identities supply.
+
+To justify coefficient extraction on \emph{all} local units, use the stated crystalline rank-one formula at $\ell$, after removal of the unramified part. Equality of algebraic exponents derived on an open group of global units is an equality of integer weights, so the restricted algebraic unit character is the same norm power everywhere. At the chosen place $v$ of the fixed field over $\ell$, let $K_0/\mathbb Q_\ell$ be the maximal unramified subfield of its completion and $e$ the ramification index. The norm $\mathcal O_{K_0}^\times\to\mathbb Z_\ell^\times$ is onto. The residue norm is onto, and the maps on each successive principal-unit quotient are the finite-field trace, hence onto. Taking compatible lifts and using completeness gives the assertion, including $\ell=2$. For a unit of norm $u$ there, its norm from the full completion is $u^e$. The local samples of the ratio are consequently $u^{ew}$, in the reciprocity convention of J17. This is the exponent needed in Section~\ref{subsec:J17-2}. The uniform bound on $e$ and the prior purity bound on $|w|$ in that chapter still enter the common interpolation denominator. This correction supplies the descent of the labelled exponent in the conditional J17 argument.
+
+\paragraph{Choosing the Artin sample.}
+The Artin lift mentioned in J17 can be chosen as follows. Put $L=M^{\langle c\rangle}$ and take the idele of $L$ with the chosen local unit $b$ at $v$ and ones elsewhere. Extend it to an idele $j(b)$ of $M$ by inserting $b$ at every completion of $M$ over $v$. Apply Artin reciprocity \emph{in $M$} and lift the resulting element of $G_M^{\rm ab}$ to an element of $G_M\subseteq G_E$. All the constituent lines over $M$ have the same evaluations on every such lift since they factor through $G_M^{\rm ab}$. The labelled embedding product on $j(b)$ groups into the pairs just computed, so the value of the ratio is $N_{L_v/\mathbb Q_\ell}(b)^w=u^{ew}$. Under restriction to $G_L^{\rm ab}$, the Artin image of $j(b)$ gives the Artin image of the idele norm $N_{M/L}(j(b))=b^2$ (with ones away from $v$). Choosing an arbitrary lift of the Artin element of $b$ from $G_L^{\rm ab}$ would impose a different condition. This construction gives one valid group-algebra sample for every unit used by interpolation.
+
+\subsection{Integral coefficient tests and repeated strings in J17}
+\label{x5:sec:coefficient}
+\subsubsection{One integral linear combination for all labels}\label{x5:interpolation-1}
+The character test in \hyperref[subsec:J17-2]{J17's denominator argument} uses an operator with a prescribed value on every label at once. An interpolation assertion for a single polynomial with coefficients in the fraction field must therefore be upgraded to a statement about the lattice of evaluation functionals. We give the construction, including ramified auxiliary primes.
+
+Let \(T\) be the number field in the coefficient test, \(h=[T:\mathbb Q]\), \(D=|\operatorname{disc}T|\), and \(a\) the total degree bound. Choose a positive rational prime \(p\) and the integer ring \(\mathcal O\) of a finite splitting extension of \(\mathbb Q_p\). There is one row of the matrix \(B=(\sigma(b_j))_{\sigma,j}\) for each embedding of \(T\), where the \(b_j\) form an integral basis. We have \((\det B)^2=\operatorname{disc}T\). Identify polynomials in the embedding variables \(z_\sigma\) of total degree at most \(a\) with the free module on those monomials. For \(u\in(\mathcal O_T\otimes\mathbb Z_p)^\times\), evaluation at \((\sigma(u))_\sigma\) defines an \(\mathcal O\)-linear row. We claim that the row lattice contains
+\[
+ d_*[z^\gamma],\qquad d_*=a!D^{\lceil a/2\rceil}
+  \prod_{\substack{p'\ {\rm prime}\\ p'\le a+h\ {\rm or}\ p'\mid D}}(p')^a,
+ \qquad |\gamma|\le a.
+\]
+Here \([z^\gamma]\) denotes the functional extracting a coefficient. For \(a\ge1\), \(d_*\) divides the denominator printed in J17, which therefore works. Constant polynomials are immediate.
+
+\textit{Good primes.} Suppose \(p>a+h\) and \(p\nmid D\). As the integral coordinates \(t_j\) range over residues in \(\mathbb F_p\), their images \(Bt\) run through the coordinate grid in the integral basis, viewed over the splitting residue field. The residue algebra is finite étale. Its norm polynomial \(N(t)\), the product of the \(h\) embedding forms, vanishes exactly at the nonunits. If a polynomial \(P\) in the kernel of the reduced evaluation map vanishes at every unit, \(P(Bt)N(t)\) vanishes at every point of \(\mathbb F_p^h\). Each individual variable has degree at most \(a+h<p\). Iterating univariate interpolation shows the product vanishes identically over the splitting residue field. The norm polynomial is nonzero and \(B\) is invertible there, so \(P=0\). Some square maximal evaluation minor is a unit. Inverting that matrix over \(\mathcal O\) gives all coefficient rows. Choose lifts in the integral basis of the residue classes used in that minor. Their norms are \(p\)-adic units, as required.
+
+\textit{Remaining primes.} Evaluate at local units \(u=1+p\sum_j t_j b_j\) with \(0\le t_j\le a\). Put \(f(t)=P(\mathbf 1+pBt)\). Its multivariate Newton expansion is
+\[
+ f(t)=\sum_{|\nu|\le a}\Delta^\nu f(0)
+         \prod_{j=1}^h \binom{t_j}{\nu_j}.
+\]
+Each forward difference is a fixed integral combination of values in the grid. The product \(\prod_j\nu_j!\) divides \(a!\), so each coefficient of \(a! f(t)\) is also a fixed integral combination of the evaluations. Substitute \(t=p^{-1} B^{-1}(z-\mathbf 1)\).
+By the adjugate identity and the total degree bound,
+\(p^a(\det B)^a\) clears the substitution denominators. Since \((\det B)^2=\pm D\), \((\det B)^a\) divides \(D^{\lceil a/2\rceil}\) over \(\mathcal O\). Multiplication by the remaining integer factors gives exactly the claimed functional. All choices of points and linear coefficients in either proof are independent of \(P\).
+
+In \hyperref[subsec:J17-2]{the inertia and exact-character test}, multiplication by a norm power makes every exponent nonnegative. For the designated monomial the functional just constructed gives the same nonzero scalar on every copy, and zero on each different monomial. Local reciprocity sends each sampled unit idele to a Galois element. Applying the corresponding integral combination, with the indicated twists, performs coefficient selection on all candidate lines simultaneously. Once the ratio is everywhere unramified, the sum over the finite ideal class group has value its order on the trivial ratio and zero on all others. This explains why both the class number and the interpolation denominator appear in the integral operator. The test still requires the preceding inertia comparison and the local algebraicity statement for the characters.
+
+\subsubsection{Which constituent occurs once}\label{x5:interpolation-2}
+At \hyperref[subsec:J17-2]{the proof of the twisted-string proposition}, specify that the unique constituent of dimension greater than one belongs to the semisimplification of the \emph{whole label}, counted with multiplicity. The seed of a string of length \(\nu\ge2\) has no residual constituent of dimension greater than one. Indeed such a constituent would occur, up to cyclotomic twist, in each of the \(\nu\) copies. Twists preserve dimension, and isomorphic copies are still counted. In a mixed component meeting the good set, the one-dimensional slots in the whole residual multiset have total dimension \(\mathrm{inc}\), the remaining constituent being the rank-\(r\) main factor. The complete string therefore consumes \(\nu\dim(\mathrm{rep}_{\rm sd})\le\mathrm{inc}\) such slots. For \(\nu>\mathrm{inc}/2\) its seed has dimension one.
+
+For \(\nu=\mathrm{inc}-2>r\), exact-character testing fills the middle positions. Two residual endpoint slots and the unique main factor remain, with multiplicities. The outer-position test puts each endpoint in a summand that is not potentially abelian. If they occupied different summands, each summand would need more than its single endpoint slot to attain dimension at least two. Both would then require the same remaining main factor, impossible in a direct sum. A common summand has dimension two if it takes just the endpoints and \(r+2\) if it also takes the main factor. The ray argument applies to the former alternative under the further hypotheses in the next section.
+
+\subsection{An exact local calculation for the J17 ray obstruction}
+\label{x5:sec:sp-ray}
+
+\hyperref[subsec:J17-2]{J17's rank-two corollary} requires a nonzero ray class eigenspace for the specified residual summand. Section~\ref{x4:sec:further-ray} proves $d_\theta\le d_{\rm ray}\le d_\theta+|R_\ell|$ and leaves relations from units and from principal powers of ideals undetermined. Both sets of relations can be calculated in the smaller field $F_\theta$. This gives an exact rank formula at a fixed mesh datum and an additional lower bound.
+
+Assume its length-$(\mathrm{inc}-2)$ case, distinct residual endpoints, an odd prime $\ell$ unramified in $E$, and a common crystalline twist at each place above $\ell$ that puts all good and bad weights in a Fontaine--Laffaille interval of width at most $\ell-2$. The squarefree modulus includes all allowed ramification away from $\ell$. Write $h=\mathrm{inc}$, $F=E(\mu_\ell)$, $\Delta=\operatorname{Gal}(F/E)$, $\kappa=\bar\chi_{\rm cyc}$, $\theta=\kappa^{1-h}\ne1$, $H=\ker\theta$, $K=F^H$, and $\Gamma=\Delta/H$. For $\ell>2$ unramified in $E$, the group $\Delta$ identifies with $\mathbb F_\ell^\times$. Here $h$ is odd. Let $f$ count the complex places of $E$ in conjugate pairs, and let $S$ be the given set of finite primes away from $\ell$. Put $R=\{v\in S:(Nv)^h\equiv1\pmod\ell\}$ and $d_\theta=\dim_{\mathbb F_\ell}(\mathrm{Cl}(K)/\ell)_\theta$. The subscript denotes the subspace on which the group acts through $\theta$. Let $d_{\rm ray}$ denote the $\theta$-dimension of the ray class group of $F$ modulo $\ell$ after quotienting by classes of primes above $\ell$, as in the corollary. Extension to its splitting residue field preserves this dimension.
+
+Define the group of virtual $\ell$-units of $K$ by
+\[
+ V_\ell(K)=\{a\in K^\times : v_w(a)\in\ell\mathbb Z
+                        \text{ for every finite }w\}/K^{\times\ell}.
+\]
+For each $v\in R$ choose one prime $w_v$ of $K$ over $v$. In $K_{w_v}$ multiply a representative $a$ by an $\ell$th power to make it a unit, and reduce its residue class modulo $\ell$th powers. Denote by $M_\theta$ the resulting map
+\[
+ M_\theta: V_\ell(K)_\theta\longrightarrow
+              \bigoplus_{v\in R} k_{w_v}^\times/k_{w_v}^{\times\ell}.
+\]
+The local class is independent of the power used, since two unit representatives differ by an $\ell$th power of a unit. Each summand has dimension one. We claim
+\begin{equation}
+ d_{\rm ray}=d_\theta+|R|-\operatorname{rank}M_\theta,
+ \qquad
+ \max\{d_\theta,\,|R|-f\}\le d_{\rm ray}\le d_\theta+|R|.
+ \label{x5:eq:sp-exactray}
+\end{equation}
+
+\paragraph{Descent and the tame coordinates.}
+For the squarefree moduli supported over $S$ in $K,F$, extension and norm of ideals preserve ray equivalence. Their two compositions are $|H|$ and the sum of the actions of $H$. As $\ell\nmid |H|$, extension identifies the ray group of $K$ modulo $\ell$ with the $H$-invariants of the one of $F$ modulo $\ell$. The $\theta$-part lies in these invariants. The local cyclotomic extension is totally ramified over the unramified completions of $E$ at $\ell$. Thus each prime over $\ell$ is fixed by $\Delta$. The prime classes killed in J17's quotient add no relation on this part, because they are fixed by $\Delta$ and $\theta\ne1$.
+
+At $v\nmid\ell$, the decomposition group in $F/E$ is generated by arithmetic Frobenius $Nv\bmod\ell$. The product of the local residue quotients over $v$ has a one-dimensional $\theta$-part if $\theta$ equals $\kappa$ on that decomposition group and otherwise has zero $\theta$-part, by the induced-character calculation in Section~\ref{x4:sec:further-ray}. The criterion is precisely $v\in R$. For $v\in R$ the decomposition group has order dividing $h$, whereas $|H|=\gcd(h-1,\ell-1)$. Their intersection is trivial. Thus every prime of $K$ above $v$ splits completely in $F/K$ and its residue field contains $\mu_\ell$. A $\theta$-eigentuple is determined by one coordinate $w_v$. More generally extension and norm identify the local residue quotients downstairs with the $H$-invariants upstairs, by the same two composition identities on the products of finite residue fields. The extension is unramified at the primes in the modulus. This justifies using exactly the displayed downstairs coordinates.
+
+\paragraph{All relations in the ray kernel.}
+Write $\mathfrak n_K$ for the squarefree product of the primes of $K$ over $S$. There is an exact sequence at the three right-hand terms
+\[
+ V_\ell(K)\ \longrightarrow\!
+   \bigoplus_{w\mid\mathfrak n_K}k_w^\times/k_w^{\times\ell}
+  \ \longrightarrow\ \mathrm{Cl}_{\mathfrak n_K}(K)/\ell
+  \ \longrightarrow\ \mathrm{Cl}(K)/\ell\ \longrightarrow 0.
+\]
+To prove exactness in the local term, choose $a$ prime to the modulus with prescribed nonzero residues, by Chinese remaindering. Its tuple maps to the ray class of $(a)$ modulo $\ell$, up to the sign of the reciprocity convention. If this is zero, some ideal $I$ prime to the modulus satisfies $(a)I^{-\ell}=(b)$ with $b\equiv1\pmod{\mathfrak n_K}$. Then $a/b$ is a virtual $\ell$-unit with the prescribed residues. Conversely, any virtual $\ell$-unit admits a representative prime to the modulus by weak approximation at its finitely many primes. Its principal ideal is an $\ell$th power of an ideal prime to the modulus, so its residue tuple maps to zero. Surjectivity and exactness at the ray term follow from the ray-to-ordinary exact sequence and right exactness modulo $\ell$. Taking the $\theta$-idempotent is exact since $\ell\nmid |\Gamma|$. Rank--nullity proves the equality in \eqref{x5:eq:sp-exactray}.
+
+\paragraph{Counting independent global relations.}
+Factoring $(a)=I^\ell$ gives a $\Gamma$-equivariant short exact sequence
+\[
+ 0\longrightarrow \mathcal O_K^\times/\mathcal O_K^{\times\ell}
+   \longrightarrow V_\ell(K)\longrightarrow\mathrm{Cl}(K)[\ell]
+   \longrightarrow0.
+\]
+The last map sends $a$ to $[I]$. Every class killed by $\ell$ has such a representative, and the kernel consists of units times $\ell$th powers. The dimensions of the $\theta$-parts of $\mathrm{Cl}(K)[\ell]$ and $\mathrm{Cl}(K)/\ell$ agree. Indeed, lift $\theta$ by Teichm\"uller representatives, apply its idempotent over $\mathbb Z_\ell$ to the finite $\ell$-primary group and count the kernel and cokernel of multiplication by $\ell$ on the resulting finite group.
+
+Since $h$ is odd, $-1\in H$. It acts by inversion on $\mu_\ell$, so $K$ has no primitive $\ell$th root and its units have no $\ell$-primary torsion. The infinite places of $K$ consist of $f$ free $\Gamma$-orbits since each place of $E$ is complex. The logarithmic embedding in Dirichlet's unit theorem identifies the real unit representation with the hyperplane of coordinate sum zero on those places. Its character is $f$ regular characters minus one trivial character. Every nontrivial character has multiplicity $f$. The result persists modulo $\ell$. The lifted idempotent on the free unit lattice tensored with $\mathbb Z_\ell$ splits off a free direct summand. Its rank is the characteristic-zero multiplicity (the permutation character minus the trivial character is rational) and its reduction is the required eigenspace. Consequently $\dim V_\ell(K)_\theta=f+d_\theta$. Bounding the matrix rank by this dimension proves the lower bound in \eqref{x5:eq:sp-exactray}. To compute the matrix, take ordinary units and generators of $I^\ell$ for an $\ell$-torsion ideal-class basis, then project to $\theta$. At each $w_v$, take the unit residue to the power $(|k_{w_v}|-1)/\ell$ and compute its discrete logarithm in $\mu_\ell$.
+
+\paragraph{A ray contribution with zero ordinary obstruction.}
+For a small illustration of the arithmetic, independent of the mesh and weight hypotheses, take $E=\mathbb Q(i)$, $\ell=5$, $h=3$, and let $S$ consist of the two primes over $41$. Then $\theta=\kappa^{-2}$, $K=\mathbb Q(i,\sqrt5)$, $f=1$, and both norms are $41\equiv1\pmod 5$. The biquadratic discriminant is $400$, the product of $-4,5,-20$. The Minkowski bound in degree four is $30/\pi^2<4$. There is no integral ideal of norm two since two is inert in $\mathbb Q(\sqrt5)$, and none of norm three since three is inert in $\mathbb Q(i)$. Every ideal class therefore has a representative of norm one, so $d_\theta=0$. The unit $u=(1+\sqrt5)/2$ is a $\theta$-vector modulo fifth powers since its conjugate over $E$ is $-u^{-1}$ and $-1$ is a fifth power. At a prime with $\sqrt5\equiv13\pmod {41}$, $u\equiv7$ and $7^8\equiv37\ne1\pmod {41}$. Hence $M_\theta$ has positive rank. Its domain has dimension one and its target dimension two, giving $d_{\rm ray}=1$. Even for an actual mesh datum, nonvanishing of this eigenspace would establish only a necessary condition for the summand. The sizes of the projected congruence lengths in J17 still require separate estimates.
+
+\subsubsection{A resonant place whose entire contribution is killed by a unit}
+\label{x5:sec:rayexample}
+Here is a complementary exact example of the group calculation in the preceding section. Take \(E=\mathbb Q\), \(\ell=7\), \(\mathrm{inc}=3\), and \(S=\{2\}\). This is an example of the ray calculation in isolation. The base field for the automorphic construction is CM. With \(\theta=\kappa^{-2}\), the character field is the real cubic \(K=\mathbb Q(\zeta_7+\zeta_7^{-1})\). Its generator \(u=\zeta_7+\zeta_7^{-1}\) satisfies \(X^3+X^2-2X-1=0\), has norm one, and is a global unit. The polynomial discriminant is 49, so the field discriminant is at most 49. Minkowski's ideal-class bound is at most \((3!/3^3)\sqrt{49}=14/9<2\), hence \(\operatorname{Cl}(K)=1\).
+
+Modulo 2 the polynomial becomes \(X^3+X^2+1\), irreducible as it has no root over \(\mathbb F_2\). Its discriminant is odd, so its order is maximal at 2. There is one prime over 2 with residue field \(\mathbb F_8\). Its multiplicative group has order seven, and the residue of \(u\) differs from both zero and one. It generates the entire residue group. The arithmetic Frobenius acts on that group by squaring, exactly the scalar \(\theta(2)=2^{-2}=2\bmod7\). Thus 2 is resonant, yet a unit kills its full \(\theta\)-line. The ray dimension is zero. In the preceding two-place example it is positive despite vanishing of the ordinary component. Counting resonant places by itself decides neither outcome.

@@ -75,7 +75,7 @@ gives a continuation of $\mathrm{Lap}$. If its abscissa of absolute convergence 
 \]
 As $s\downarrow\alpha$ the right side tends to $\mathrm{const}_\ast-\mathrm{res}_d(\alpha)$. For $\operatorname{Im}\rho\ne0$ the left side tends to $|\mathrm{res}_d(\rho)|$. For $\operatorname{Im}\rho=0$, positivity already gives $\mathrm{const}_\ast\ge \mathrm{res}_d(\alpha)$. Every finite eventual bound therefore satisfies $\mathrm{const}_\ast\ge c_\rho$.
 
-To see the sign in the underlying prime count, put $\mathrm{err}(y)=\sum_{l\le y}\Lambda_{d,Q}(l)-y/\lvert(\mathbb Z/Q\mathbb Z)^\times\rvert$. Partial summation gives $R_Q(x)=\int_1^x\mathrm{err}(y)y^{-2}\,\mathrm dy-c_Q$, so $R_Q$ is locally absolutely continuous. The qualitative prime number theorem gives only $\mathrm{err}(y)=o(y)$; this neither makes $\int_1^\infty\mathrm{err}(y)y^{-2}\,\mathrm dy$ converge (the function $y/\log y$ already fails) nor would convergence identify its value with $c_Q$. The deduction uses monotonicity instead. If $\mathrm{err}(y)\ge c_{\rm err} y^\alpha$ eventually, then $R_Q(x)+c_{\rm err}x^{\alpha-1}/(1-\alpha)$ is nondecreasing in the tail, while the signed-window proposition of Section~\ref{sec:far-window} supplies cutoffs $x_i\to\infty$ with $R_Q(x_i)\le o(1)$. Hence $x^{1-\alpha}R_Q(x)\le-c_{\rm err}/(1-\alpha)$ for all large $x$ (Section~\ref{x2:sec:deficit}). Hence $\liminf \mathrm{err}(y)/y^\alpha\le-(1-\alpha)c_\rho$. Split primes contribute zero. For inert primes the first proper power of nonzero weight is a cube, so the total higher-power contribution is $O(y^{1/3}\log y)$ by Chebyshev's bound. All powers of the ramified prime together cost $O(\log y)$. On writing $\mathrm{Cheb}^-_{Q,d}(y)=\sum_{p\le y,\,p\equiv1\, (Q),\,(p/d)=-1}\log p$, with the sum over primes, we obtain
+To see the sign in the underlying prime count, put $\mathrm{err}(y)=\sum_{l\le y}\Lambda_{d,Q}(l)-y/\lvert(\mathbb Z/Q\mathbb Z)^\times\rvert$. Partial summation gives $R_Q(x)=\int_1^x\mathrm{err}(y)y^{-2}\,\mathrm dy-c_Q$, so $R_Q$ is locally absolutely continuous. The qualitative prime number theorem gives only $\mathrm{err}(y)=o(y)$; this neither makes $\int_1^\infty\mathrm{err}(y)y^{-2}\,\mathrm dy$ converge (the function $y/\log y$ already fails) nor would convergence identify its value with $c_Q$. The missing input can be supplied: the centered Laplace transform extends holomorphically through zero, and a local Tauberian lemma then gives $R_Q(x)\to0$, hence the tail identity $R_Q(x)=-\int_x^\infty\mathrm{err}(y)y^{-2}\,\mathrm dy$, from the qualitative estimate together with this continuation (Section~\ref{x5:sec:ac-tail}); the bound below then follows directly. Without it, monotonicity suffices. If $\mathrm{err}(y)\ge c_{\rm err} y^\alpha$ eventually, then $R_Q(x)+c_{\rm err}x^{\alpha-1}/(1-\alpha)$ is nondecreasing in the tail, while the signed-window proposition of Section~\ref{sec:far-window} supplies cutoffs $x_i\to\infty$ with $R_Q(x_i)\le o(1)$. Hence $x^{1-\alpha}R_Q(x)\le-c_{\rm err}/(1-\alpha)$ for all large $x$ (Section~\ref{x2:sec:deficit}). Hence $\liminf \mathrm{err}(y)/y^\alpha\le-(1-\alpha)c_\rho$. Split primes contribute zero. For inert primes the first proper power of nonzero weight is a cube, so the total higher-power contribution is $O(y^{1/3}\log y)$ by Chebyshev's bound. All powers of the ramified prime together cost $O(\log y)$. On writing $\mathrm{Cheb}^-_{Q,d}(y)=\sum_{p\le y,\,p\equiv1\, (Q),\,(p/d)=-1}\log p$, with the sum over primes, we obtain
 \[
  \liminf_{y\to\infty}\frac{2\mathrm{Cheb}^-_{Q,d}(y)-y/\lvert(\mathbb Z/Q\mathbb Z)^\times\rvert}{y^\alpha}
  \le -(1-\alpha)c_\rho .
@@ -166,3 +166,59 @@ Only the conversion to ordinary primes remains. At an unramified inert prime the
        =O(x^{1/3}\log x).
 \]
 All powers of the sole ramified prime $d$ contribute $O(\log x)$. Split primes have zero weight. The resulting difference between $E(x)$ and $2P^-(x)-x/h$ is $o(x^\alpha)$. This finishes the proof. For nonreal $\rho$ the complex contribution in Section~\ref{subsec:models-4} and in Section~\ref{x2:sec:deficit} is $(1-\alpha)\nu(\rho)/(h|\rho|\,|1-\rho|)$. Since $|1-\rho|>1-\alpha$, the direct ordinary-count calculation gives a strictly larger magnitude. No estimate for the error term in the prime number theorem, or improper integral at its line of convergence, enters this calculation.
+
+\subsection{The ordinary prime-count tail with the original hypotheses}
+\label{x5:sec:ac-tail}
+The exact identity in \hyperref[subsec:models-4]{the worked example on inert primes} asserts more than its final inequality. Write $h=\varphi(Q)$ and
+\[
+ E(x)=\sum_{n\le x}\Lambda_{d,Q}(n)-x/h,\qquad
+ R(x)=R_{d,Q}(x).
+\]
+Finite partial summation gives $R(x)=-c_Q+\int_1^x E(v)v^{-2}\,dv$. The previous edition of Section~\ref{subsec:models-4} concluded that $R(x)\to0$ from the prime number theorem in progressions. Section~\ref{x2:sec:deficit} proves the required sign separately, or recovers the exact tail using $E(x)=O_{Q,d}(x/\log^2x)$. Section~\ref{x3:sec:third-deficit} strengthens the sign by taking another transform. Here is a proof of the tail identity that uses only the \emph{qualitative} estimate $E(x)=o(x)$ together with a fact already proved in the guide: the centered Laplace transform extends through zero. This also identifies precisely what the centering contributes.
+
+\paragraph{A local Tauberian lemma.}
+Suppose $r$ on $[0,\infty)$ is locally absolutely continuous, $|r'|$ is essentially bounded there, and $\operatorname*{ess\,sup}_{v\ge T}|r'(v)|\to0$ as $T\to\infty$. If
+\[
+ H(z)=\int_0^\infty r(v)e^{-zv}\,dv,\qquad \Re z>0,
+\]
+has a holomorphic extension to a neighborhood of zero, then $r(T)\to0$.
+
+\emph{Proof.}
+Take $\delta>0$ so $H$ extends to $|z|<2\delta$. Choose a real, even $C^\infty$ bump $\eta$ supported in $(-\delta,\delta)$ with $\eta(0)=1$. Let
+\[
+ K(v)=\frac{1}{2\pi}\int_{-\delta}^{\delta}\eta(t)e^{itv}\,dt.
+\]
+Integration by parts shows that $K$ and $vK$ are absolutely integrable with rapid decay. Fourier inversion gives $\int_{\mathbb R}K=1$. Extend $r$ by zero on the negative half-line. For $\epsilon>0$, the bound $|r(v)|\le |r(0)|+\|r'\|_\infty v$ permits Fubini and gives
+\[
+ \int_0^\infty r(v)e^{-\epsilon v}K(T-v)\,dv
+   =\frac1{2\pi}\int_{-\delta}^{\delta}
+           \eta(t)H(\epsilon+it)e^{itT}\,dt.
+\]
+For each fixed $T$ let $\epsilon\downarrow0$. On the left use rapid decay and dominated convergence. On the right the analytic extension gives uniform convergence on the support of $\eta$. The limit on the right tends to zero as $T\to\infty$, by integration by parts in $t$ applied to the compactly supported smooth amplitude $\eta(t)H(it)$. Thus $(K*r)(T)\to0$.
+
+For each fixed $w$ one has $r(T-w)-r(T)\to0$ by absolute continuity and the tail derivative bound. Uniformly in $T\ge0$, the difference is bounded by $|r(0)|+\|r'\|_\infty |w|$, including $w>T$ where the extension by zero is used. Dominated convergence with $|K(w)|\,dw$ gives
+\[
+      (K*r)(T)-r(T)
+       = \int_{\mathbb R}K(w)\bigl(r(T-w)-r(T)\bigr)\,dw
+       \longrightarrow0 .
+\]
+The two limits prove the lemma. No transform values at nonzero frequencies outside the fixed disk enter.
+
+\paragraph{The centered progression remainder.}
+Put $r(v)=R(e^v)$. For almost every $v\ge0$,
+\[
+               r'(v)=e^{-v}E(e^v).
+\]
+For fixed admissible $Q,d$, applying the qualitative prime number theorem in the finitely many reduced classes modulo $Qd$ gives $E(x)=o(x)$. Indeed among the $d-1$ possible unit residues mod $d$ over the class $1\bmod Q$, exactly $(d-1)/2$ are inert and each has weight two. This gives main coefficient $1/h$ by the Chinese remainder theorem. The ramified powers cost $O(\log x)$ and the proper inert powers $O(x^{1/3}\log x)$. Thus the derivative has the required tail bound and is bounded on compact intervals. The guide has independently shown
+\[
+ H(z)=\frac{\mathrm{ld}_Q(1+z)/(1+z)-c_Q}{z},
+ \qquad c_Q=\mathrm{ld}_Q(1).
+\]
+In particular its singularity at zero is removable. Apply the lemma and let $x\to\infty$ in finite partial summation. This proves simultaneously
+\[
+ \int_1^\infty E(v)v^{-2}\,dv=c_Q,\qquad
+ R(x)=-\int_x^\infty E(v)v^{-2}\,dv\quad(x\ge1)
+\]
+as ordinary improper integrals. Changing the centering by $b$ would add the term $-b/z$ to the Laplace transform and change the limiting value by $-b$. For the source of the centered analytic germ see the transform at one in Section~\ref{x1:add:moment} and \srcrange{New/Reduction/Zeros/PrimeError}{183}{194}{analyticity of the regularized mean} and \srcrange{New/Reduction/Zeros/PrimeError}{349}{373}{the transform identity}.
+
+Absolute convergence is a stronger conclusion. For example $r(v)=\sin v/(1+v)$ has $r'\to0$. Its Laplace transform is $\int_0^\infty e^{-t}/((z+t)^2+1)\,dt$ for $\Re z>0$, by writing $(1+v)^{-1}=\int_0^\infty e^{-(1+v)t}\,dt$. This extends holomorphically to $|z|<1$. Yet $\int_0^\infty |r'(v)|\,dv$ diverges: the term $\cos v/(1+v)$ has a divergent absolute integral, and the remaining term is absolutely integrable. The lemma proves exactly the convergence needed for the displayed tail. The quantitative prime number theorem of Section~\ref{x2:sec:deficit} gives its separate absolute-convergence statement.

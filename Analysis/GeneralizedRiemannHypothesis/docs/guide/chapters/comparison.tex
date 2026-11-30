@@ -61,3 +61,29 @@ This holds for every modulus $Q$ divisible by $18480$ and every prime $d\equiv Q
 \sources{\src{src/New/Reduction/PrimeSums.lean}{the exact two-cutoff identity},
 \src{src/New/Reduction/Zeros/PrimeError.lean}{the increment bounds},
 \src{src/New/Reduction/OneSidedBound.lean}{the frozen ratio, the near-cutoff bound and the passage from integers to reals}.}
+
+\supplementstart
+\subsection{How the repaired estimates reach the Dirichlet statement}
+\label{x5:sec:closure}
+The preceding repairs deliver inputs to three different inequalities for the \emph{same} columns. We spell out the interface to the guide's existing conclusion. Write \(d_V\) for the dimension of the good target, \(n\) for the number of selected independent columns, \(H\) for the main amount, and \(G\) for the signed common gain budget. Put \(L_*=fa(\log b)^4>0\) and \(\Upsilon=2x_1^2b+1\). Theorem B gives \(d_V>0\) and a finite set of translates \(J\) with
+\[
+ (1-\Upsilon^{-1})d_V\le n\le d_V,\qquad
+ |J|\dim V_{\rm ram}\le3d_V\log b .
+\]
+The short source in A spans over \(\mathbb C\) and its estimate holds simultaneously for every translate and every coefficient conjugation. Select a basis from its translated images. Thus each selected vector has that estimate, and the tuple consists of actual images of integral source forms on the chosen translates. Hadamard bounds the logarithm of the squared covolume by \(n(H-m\mathcal R+L_*+2G)\). A's index cost per dimension and translate is \(fa(\log b)^3\), giving total \(\delta\le3d_VL_*\). The completion and lower height bound in C apply to this nearly full tuple and use the same rounded local exponents. Consequently
+\[
+ d_V(H-3L_*)+2nG
+    \le n(H-m\mathcal R+L_*+2G)+6d_V L_* .
+\]
+After cancellation, \(nm\mathcal R\le(9d_V+n)L_*-(d_V-n)H\le10d_V L_*\), since \(H\ge0\). With \(\Upsilon\ge11\) we have \(10d_V\le11n\) and \(n>0\). Thus \(m\mathcal R\le11fa(\log b)^4\). This cancellation works for either sign of \(G\). The signed term \(2nG\) appears because the columns are kept undivided at infinity and their rescaling is credited at the finite places. See \srcrange{New/Reduction/MainInequality}{85}{146}{the basis selection and determinant comparison}.
+
+Write $R_{d,Q}$ for the centered weighted prime-power remainder defined in the guide (quadratic inert detector $d$, progression $1\bmod Q$). For \(Q\) a positive multiple of 18480 and a prime \(d\equiv Q/2-1\pmod Q\), set \(c=|\Phi_a|/|\Phi_b|\). The remainder identity gives
+\[
+ R_{d,Q}(x)\le \frac{11\varphi(Q)c(\log b)^4}{m}
+                 + R_{d,Q}(x_1)-cR_{d,1}(x_1).
+\]
+The ordering of the choices matters. For fixed \(Q,d\) and sufficiently large integer \(x\), take \(0<\eta<1/100\), \(W_0=x^{\eta/12}\). The marks give a single \(0<c\le W_0^6\) valid for all \(W\in[W_0,W_0^2]\). The signed window estimate of the corrected guide chooses \(W\) there with the last two terms at \(e^W\) at most \(W_0^{-A}\), where \(A\ge12/\eta\) is fixed. Passing to \(x_1=\lfloor e^W\rfloor\) costs at most another \(W_0^{-A}\) for large \(x\). Now \(m\ge\sqrt x\), \(\log b\le2x^\eta\), and \(c\le x^\eta\). Thus \(R_{d,Q}(x)\le(176\varphi(Q)+2)x^{-1/2+5\eta}\). The elementary increment estimate adds at most \(1/y\) when one uses \(x=\lceil y\rceil\). Choosing \(6\eta\le\varepsilon\) and taking \(y\) sufficiently large gives \(R_{d,Q}(y)\le y^{-1/2+\varepsilon}\). The threshold may depend on \(Q,d,\varepsilon\). See \hyperref[sec:bridge-closure]{the signed window and integer cutoff} and \srcrange{New/Reduction/OneSidedBound}{190}{228}{the one-sided real bound}.
+
+To check the last quantifier, fix an arbitrary positive modulus \(q\ge1\), a character \(\chi\bmod q\), and an alleged zero \(\rho\) with \(\Re\rho>1/2\). At \(\rho=1\) Dirichlet nonvanishing applies to nonprincipal characters and the public half-plane theorem excludes its principal-character pole. Otherwise put \(Q=18480q\), \(d_0=9240q-1\). This odd residue is coprime to \(Q=2(d_0+1)\). Choose \(1/2<\beta<\Re\rho\). The preceding estimate with \(\varepsilon=\beta-1/2\) holds eventually for \emph{each} prime \(d\equiv d_0\pmod Q\). The guide's analytic detector criterion can therefore choose its auxiliary prime for this zero and deduce nonvanishing for the induced character at level \(Q\). The change-of-level identity writes its value as the original value times finitely many Euler factors. Nonvanishing of the product implies nonvanishing of the original value. The proof is in \srcrange{New/Reduction/OneSidedBound}{230}{258}{the application to an arbitrary character}.
+
+Finally a zero in the open strip reflects to \(1-s\) for \(\chi^{-1}\) by the functional equation, as the gamma factor has no pole there. Applying the half-plane conclusion to \emph{both} characters yields \(\Re s\le1/2\) and \(1-\Re s\le1/2\). For imprimitive characters the extra Euler factors at primes away from the conductor can vanish only on \(\Re s=0\). For zeta use \(\zeta(0)=-1/2\) and the completed functional equation away from the gamma poles, thereby obtaining the separate public statement with the trivial negative even zeros and the point one excluded. See \srcrange{New/Main}{24}{65}{the functional-equation argument} and \srcrange{Statements}{3}{16}{the public quantifiers}.
