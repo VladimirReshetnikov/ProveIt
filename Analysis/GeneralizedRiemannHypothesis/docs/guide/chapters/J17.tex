@@ -1352,3 +1352,140 @@ For a small illustration of the arithmetic, independent of the mesh and weight h
 Here is a complementary exact example of the group calculation in the preceding section. Take \(E=\mathbb Q\), \(\ell=7\), \(\mathrm{inc}=3\), and \(S=\{2\}\). This is an example of the ray calculation in isolation. The base field for the automorphic construction is CM. With \(\theta=\kappa^{-2}\), the character field is the real cubic \(K=\mathbb Q(\zeta_7+\zeta_7^{-1})\). Its generator \(u=\zeta_7+\zeta_7^{-1}\) satisfies \(X^3+X^2-2X-1=0\), has norm one, and is a global unit. The polynomial discriminant is 49, so the field discriminant is at most 49. Minkowski's ideal-class bound is at most \((3!/3^3)\sqrt{49}=14/9<2\), hence \(\operatorname{Cl}(K)=1\).
 
 Modulo 2 the polynomial becomes \(X^3+X^2+1\), irreducible as it has no root over \(\mathbb F_2\). Its discriminant is odd, so its order is maximal at 2. There is one prime over 2 with residue field \(\mathbb F_8\). Its multiplicative group has order seven, and the residue of \(u\) differs from both zero and one. It generates the entire residue group. The arithmetic Frobenius acts on that group by squaring, exactly the scalar \(\theta(2)=2^{-2}=2\bmod7\). Thus 2 is resonant, yet a unit kills its full \(\theta\)-line. The ray dimension is zero. In the preceding two-place example it is positive despite vanishing of the ordinary component. Counting resonant places by itself decides neither outcome.
+
+\subsection{Discharging part of the generator-prime hypothesis in J17}\label{x6:sec:generator}
+\noindent J17 assumes finiteness, bounds one parity, and reports two estimates in the other parity as awaiting independent review. For the specified prime pair, finiteness for \emph{every} twist follows from classical comparison theorems. The first quoted bound holds for a larger set of characters. The second needs an estimate uniform in the homological degree with control of its leading constant. We give its proof in the next section. The comparison from the integral Hecke lattice to these strict Selmer groups remains a separate input. Section~\ref{subsec:J17-1}; Section~\ref{subsec:J17-3}. The underlying research notes are \href{https://github.com/jimjamzola/RH-Alpoge-Reconstruction/blob/c062bca17a28940ea2d203b3c629f784158457ed/JustRH/docs/notes/Generator_Primes_and_Residual_Minors.tex}{Two generator primes}, pp.~1--3, and \href{https://github.com/jimjamzola/RH-Alpoge-Reconstruction/blob/c062bca17a28940ea2d203b3c629f784158457ed/JustRH/docs/notes/Deep_Powers_at_the_Two_Generators.tex}{Deep powers}, pp.~1--4.
+
+\subsubsection{Strict local conditions and even algebraic K-groups}\label{x6:generators-1}
+Write $y=x^{\varepsilon}$, $b=e^y$, $t=\mathrm{inc}$, $g\in\{p_0,p_1\}$ and $N=4nqd$. Here $g\ge(kb)^8$, the two $g$ are distinct, $E$ is abelian of degree $4n$, and $n,k,t$ grow at most polynomially in $x$ for fixed $\varepsilon$. The field $E$ is unramified at $g$ (indeed it splits there in the specified construction). The same holds for its subfields. For $1\le i<t$ we have $i<g-1$ at sufficiently large mesh points. Put
+\[
+ A=\mathbb Q_g/\mathbb Z_g(-i),\qquad
+ S_g(F,i)=\ker\!\left(H^1(G_{F,S},A)\longrightarrow
+                   \bigoplus_{v\mid g}H^1(F_v,A)\right),
+\]
+where $S$ consists of the infinite places and the places over $g$. This is J17's group when $F=E$. Inertia away from $g$ acts trivially on $A$. Vanishing of a class on each such inertia group means its cocycles vanish on the group itself. They therefore vanish on the closed normal subgroup these groups generate, giving the displayed $G_{F,S}$ description. Archimedean places contribute no positive-degree obstruction at an odd prime.
+
+\begin{proposition}
+For $F=E$ and every subfield used below, the strict group is finite. Its Pontryagin dual is isomorphic to $K_{2i}(\mathcal O_F)\otimes\mathbb Z_g$ under the preceding conditions.
+\end{proposition}
+\begin{proof}
+Poitou--Tate duality for $A$ and $\mathbb Z_g(i+1)$ identifies the dual of the displayed kernel with the kernel of degree-two localization for $\mathbb Z_g(i+1)$. This is the pairing of the two localization kernels, obtained by passing to the discrete direct and compact inverse limits in finite-coefficient duality. At $v\mid g$ the local target is dual to $H^0(F_v,A)$. As $F_v/\mathbb Q_g$ is unramified and $\mathbb Q_g(\mu_g)/\mathbb Q_g$ is totally ramified, some local inertia element has cyclotomic value a generator modulo $g$. Its action on $A$ differs from the identity by a $g$-adic unit because $0<i<g-1$. Thus $H^0(F_v,A)=0$ and the global kernel is all of $H^2(\mathcal O_F[1/g],\mathbb Z_g(i+1))$.
+
+The odd-primary Quillen--Lichtenbaum isomorphism identifies this last group with $K_{2i}(\mathcal O_F[1/g])\otimes\mathbb Z_g$. In localization the neighboring finite-field groups are $K_{2i}(k_v)=0$ and $K_{2i-1}(k_v)$ of order $|k_v|^i-1$, prime to $g$. Inverting $g$ thus preserves the primary group. Finite generation and the zero Borel rank in positive even degree give finiteness. The strict condition at $g$ is used in the first step. For the comparison and local conditions see \href{https://www.unibw.de/timor/mitarbeiter/nickel/wild-kernels.pdf}{Nickel, Theorem 2.2 and \S2.7}, and \href{https://www.numdam.org/item/JTNB_2009__21_2_439_0/}{Validire, \S2}.
+\end{proof}
+
+\subsubsection{Descent to the character field}\label{x6:generators-2}
+For $\psi\in\widehat{\operatorname{Gal}(E/\mathbb Q)}$ put $F=E^{\ker\psi}$ and $h=[F:\mathbb Q]=\operatorname{ord}\psi$. Denote the conductor of this cyclic field by $N_\psi$ (take $1$ for $\mathbb Q$). Choose embeddings of the character values into the unramified splitting rings at the two primes and write $l_{g,i}(\psi)$ for J17's length. The individual length is at most the $\mathbb Z_g$-length of $S_g(F,i)$.
+
+Indeed restriction identifies $H^1(F,A)$ with $H^1(E,A)^{\operatorname{Gal}(E/F)}$ by inflation--restriction since $[E:F]$ is a power of two. Restriction to a local inertia or decomposition subgroup of prime-to-$g$ index is injective in first cohomology by restriction--corestriction. Thus the strict conditions descend and ascend, including at ramified primes of $E/F$ away from $g$. Extending coefficients to the unramified splitting ring preserves length over its own uniformizer $g$. The $\psi$-idempotent cuts out a direct summand of the $\ker\psi$-invariants. This proves the asserted bound. Using the full group downstairs also avoids a convention about dualizing $\psi$. For both prescribed primes together,
+\begin{equation}\label{x6:eq:weightedK}
+  \sum_{g\in\{p_0,p_1\}} l_{g,i}(\psi)\log g
+       \le \log |K_{2i}(\mathcal O_F)_{>B}|
+       \quad \text{if }B<\min(p_0,p_1).
+\end{equation}
+The subscript $>B$ retains the primary components at primes greater than $B$. The two contributions are bounded by distinct primary parts of the same finite group.
+
+\paragraph{A terminating check at a fixed mesh datum.}
+Finiteness gives an additional interpretation of the finite class-group tests at Section~\ref{x3:geometry-6}. For any fixed collection of twists and allowed character components let $T$ be their direct sum in the strict groups, over the appropriate unramified coefficient ring. If the plus-field formula is used, choose only the components of the parity for which J17 proves that formula. Let $L_a=\operatorname{length}(T[g^a])$, with $L_0=0$. The guide computes this number from a finite cokernel at each depth. If the elementary divisors of $T$ have exponents $s_1,\ldots,s_r$, then
+\[
+ L_a=\sum_j\min(a,s_j),\qquad
+ L_{a+1}-L_a=\#\{j:s_j>a\}.
+\]
+Consequently the first equality $L_{a+1}=L_a$ certifies the full length $L_a$. Finiteness proves that such a depth exists for each fixed datum. For instance the exponents $(1,3,3)$ give lengths $0,3,5,7,7$. Length $5$ at depth two would underestimate the charge, while the equality at depths three and four certifies it. Comparing successive computed lengths only requires compatible underlying twists; presentations of the class groups may be chosen independently. This termination argument gives no useful uniform depth for the changing data, which is precisely where a quantitative bound enters.
+
+\subsubsection{A prime cutoff and a uniform range for both parities}\label{x6:generators-3}
+With matrix size $u=4i+1$, a bound valid for all $F$ on the primes occurring in finite stabilizers of $\mathrm{GL}_u(\mathcal O_F)$ is $hu+1$. An element of prime order $p$ has a primitive $p$th root as an eigenvalue, so $p-1\le hu$. The smaller cutoff $\max(h,u)+1$ in the first research note's cited argument needs a cyclotomic intersection argument in general. For $F=\mathbb Q(\sqrt{13})$ the minimal polynomial of $\zeta_{13}$ has degree six over $F$. Its companion matrix is integral and invertible. Adjoining three identity directions gives an element in $\mathrm{GL}_9(\mathcal O_F)$ of order $13>\max(2,9)+1$. At the mesh, $hu$ grows polynomially in $x$ and each $g$ exceeds $hu+1$ eventually. Thus the repaired cutoff retains both generator primes. See \href{https://arxiv.org/pdf/2611.06300}{de la Torre Dur\'an, Lemma 4.3 and Remark 4.4}.
+
+For $F\ne\mathbb Q$ the estimate of \href{https://arxiv.org/pdf/1406.5953}{Bayer-Fluckiger, Emery and Houriet, Theorem 1.1}, using the larger cutoff in its stabilizer argument, gives
+\[
+ \log\big(2+\log |K_{2i}(\mathcal O_F)_{>hu+1}|\big)
+ \ll (ih)^5\{\log(2ih)+\log(2N_\psi)\}.
+\]
+Take the logarithm of their bound on the logarithm of the torsion order and use $\log|D_F|\le h\log(2N_\psi)$ from the conductor--discriminant formula. For $F=\mathbb Q$ one can first restrict to $\mathbb Q(\sqrt2)$ by the same prime-to-$g$ argument, using degree $2$ and conductor $8$ in the estimate. Now $N_\psi\mid4nqd$ and $\log N\ll_\varepsilon y^{1/5}(\log x)^2$. For $ih\le y^{1/8}$ the last upper bound is $O_\varepsilon(y^{5/8+1/5}(\log x)^2+y^{5/8}\log x)=o(y)$. There are at most $4nt$ pairs, so their combined cost is at most $4nt\exp(o(y))=o(b)$. This proves the first estimate reported at Section~\ref{subsec:J17-3}.
+
+One can discharge a larger range with the improved degree dependence in a subsequent theorem. Every cyclic subfield $F$ here is totally real or CM: complex conjugation is central, and either fixes $F$ pointwise or gives a quadratic extension of its totally real fixed field. Apply \href{https://arxiv.org/pdf/2611.06300}{de la Torre Dur\'an, Theorem 4.5, v2}, as an external theorem, with $m=2i$, $u=2m+1$ and cutoff $hu+1$. Its estimate, including $F=\mathbb Q$, gives
+\begin{align}
+ \log\big(2+\log |K_{2i}(\mathcal O_F)_{>hu+1}|\big)
+ &\ll u^2h\log(2uh)+u^2\log(2|D_F|)\notag\\
+ &\ll i^2h\{\log(2ih)+\log(2N_\psi)\}.\label{x6:eq:degreebound}
+\end{align}
+The constants here are independent of the family. For any sets of pairs for which the rightmost quantity is uniformly $o(y)$, the total two-prime loss is $o(b)$. In particular every range
+\[
+                   i^2\operatorname{ord}(\psi)\le y^{4/5-\delta},
+             \qquad 0<\delta<4/5\ \text{fixed},
+\]
+has this property, since $\log(2ih)=O(\log x)$ and $y^{-\delta}(\log x)^2\to0$. The bound holds on the pair used by the geometric construction. Keeping $N_\psi$ in \eqref{x6:eq:degreebound} also takes advantage of smaller conductors. This enlargement uses the cited preprint; the older estimate alone supplies the originally quoted range.
+
+\subsection{The constant in the imaginary quadratic band}\label{x6:sec:quadratic}
+The second assertion at Section~\ref{subsec:J17-3} is that, for odd $i\le y^{2/5}/5$ and $\psi=\chi_q$, the two-prime cost of a \emph{single} twist is at most $b^{1/3}$. The constant $1/5$ matters. An unspecified $O(i^2\log q)$ in the exponent only proves the assertion with some smaller, unspecified constant. We verify the coefficient in the cited \href{https://github.com/jimjamzola/RH-Alpoge-Reconstruction/blob/c062bca17a28940ea2d203b3c629f784158457ed/JustRH/docs/notes/Deep_Powers_at_the_Two_Generators.tex}{quadratic-field argument}, distinguishing the metric normalization from the count of simplices. All logarithms are natural.
+
+\begin{proposition}\label{x6:p:imag}
+Let $F$ be imaginary quadratic of absolute discriminant $\Delta$. Set $m=2i$, $u=2m+1=4i+1$ and $D=u^2-1$. Suppose the two primes exceed both $6\cdot9^{u^2}$ and $4i+2$. Under the local conditions of \S\ref{x6:sec:generator}, their combined charge $L_i=\sum_g l_{g,i}(\psi)\log g$ for the quadratic character of $F$ satisfies
+\[
+ \log(2+L_i)
+ \le (8i^2+4i)\log\Delta
+     +O\!\left(i^2\log(2i)+i\log(2+\log\Delta)\right)
+\]
+with an absolute implied constant.
+\end{proposition}
+\begin{proof}
+The Hurewicz map embeds the $g$-primary part of $K_m(\mathcal O_F)$ into $H_m(\mathrm{GL}_u(\mathcal O_F),\mathbb Z)$ in this range. Its kernel has no elements of order $g>(m+1)/2$, and homological stability applies at $u=2m+1$; see \href{https://arxiv.org/pdf/1406.5953}{Bayer-Fluckiger--Emery--Houriet, \S3.1}. Put $\Gamma=\ker(\mathrm{SL}_u(\mathcal O_F)\to\mathrm{SL}_u(\mathcal O_F/3))$. The determinant index is at most six and the level index at most $9^{u^2}$, since $|\mathcal O_F/3|=9$. Transfer followed by inclusion multiplies homology by the index. Thus transfer is injective at both $g$. Together with \eqref{x6:eq:weightedK} and its descent proof this bounds $L_i$ by $\log|\operatorname{Tor}H_m(\Gamma,\mathbb Z)|$.
+
+Give $X=\mathrm{SL}_u(\mathbb C)/\mathrm{SU}(u)$ the quotient of the real Frobenius metric on the Lie algebra, $\langle A,B\rangle=\Re\operatorname{tr}(A^*B)$. In this metric $X$ is a $D$-dimensional Hadamard space, its sectional curvatures lie in $[-4,0]$ by the commutator formula, and $\exp(P)$ for traceless Hermitian $P$ moves the basepoint by $\|P\|_{\rm F}$. The norm of each fixed lattice vector at points distance $s$ apart can thus increase by at most $e^s$. The level-three group is torsion free by Minkowski's congruence lemma on the underlying $\mathbb Z$-lattice. Consequently $M=\Gamma\backslash X$ is a classifying space for $\Gamma$. Ash's well-rounded retract descends to a compact core $R$ which is a deformation retract. On determinant-one forms one rescales the usual minimum-one retract along positive scalar rays. At each lift of a point of $R$ the vectors of shortest length $\lambda$ span $\mathbb C^u$. If a group element moves that point by less than $\log 2$, each such $v$ has $\|\gamma v-v\|<3\lambda$. A nonzero vector in $3\mathcal O_F^u$ has norm at least $3\lambda$, so $\gamma$ fixes the spanning set and is the identity. In the $s$-neighborhood of the lifted retract the displacement lower bound for nonidentity elements is at least $\log2-2s$.
+
+We need the following bound with its coefficient of $\log\Delta$:
+\begin{equation}\label{x6:eq:uniformvol}
+        \log(2+\operatorname{vol}M)
+                   \le (D/2)\log\Delta+O(D\log(2u)).
+\end{equation}
+Use the split $\mathrm{SL}_u$ top form given by the off-diagonal matrix units and consecutive traceless diagonal differences. With additive Haar measure of mass one on local integer rings, its hyperspecial volumes are $\prod_{j=2}^u(1-Nv^{-j})$ by smooth reduction and the order of $\mathrm{SL}_u(k_v)$. Strong approximation and Tamagawa number one give the complex group covolume $\Delta^{D/2}\prod_{j=2}^u\zeta_F(j)$ using $2\,d\Re z\,d\Im z$ for each tangent coordinate. Here the discriminant power is the covolume of $\mathcal O_F$ in each of $D$ tangent coordinates. These are the split simply connected factors of \href{https://www.numdam.org/item/PMIHES_1989__69__91_0/}{Prasad's volume formula}; see also \href{https://doi.org/10.1007/s00229-024-01598-4}{Emery, proof of Proposition 3.6}. The zeta product is bounded by $\prod_{j=2}^\infty\zeta(j)^2<\infty$. Converting the product measure to ordinary complex coordinate measure costs $2^{-D}$; converting this to Frobenius volume costs $u$, since each of the two diagonal Gram blocks is a Cartan matrix of determinant $u$. The level costs at most $9^{u^2}$. The Riemannian quotient divides by $\operatorname{vol}\mathrm{SU}(u)$; a lower bound $\exp(-C D\log(2D))$ suffices. Exponentiate a Frobenius ball of radius $1/4$ in its Lie algebra. The principal logarithm inverts the exponential there. Since $\|\operatorname{ad}A\|_{\rm op}\le 2\|A\|_{\rm F}$, the differential after left translation, $\int_0^1 e^{-t\,\operatorname{ad}A}dt$, has every singular value bounded below by an absolute positive constant (bound its distance to $I$ by $e^{1/2}-1<1$). The Euclidean $D$-ball volume costs at most the displayed exponent by Stirling's formula. These bounds give \eqref{x6:eq:uniformvol}.
+
+It remains to control torsion with only $O(m\log\log\operatorname{vol}M)$ extra cost in the logarithm of a simplex count. Choose $r=1/(100D)$ and $\eta=r/(10D)$. A maximal $\eta$-separated net in the closed $3r$-neighborhood of $R$ has $V$ points and covers that neighborhood by closed $\eta$-balls. The small balls used here embed by the displacement bound, and the closed neighborhood is compact. If $v(s)$ denotes the ball volume in $X$, disjoint $\eta/2$-balls yield $V\le\operatorname{vol}M/v(\eta/2)$. Curvature comparison gives
+\[
+  \omega_D s^D\le v(s)\le \omega_D s^D
+                 \left(\frac{\sinh(2s)}{2s}\right)^{D-1}.
+\]
+In particular $v(\eta/2)^{-1}\le\exp(CD\log(2D))$ and $v(r+\eta)/v(r-\eta)$ is bounded absolutely: the ratio of the radii is $1+O(1/D)$ and the extra curvature factor is $\exp(O(Dr^2))$.
+
+Sample points in $M$ by a Poisson process of intensity $L/v(r-\eta)$ with $L=3\log(4V)$. It has finitely many points almost surely. The probability of missing any $(r-\eta)$-ball centered at a net point within $\eta$ of $R$ is at most $Ve^{-L}$. For each net point the expected number in its $(r+\eta)$-ball is at most $C_1 L$. For a Poisson variable $Z$ with mean $\mu$, $\mathbb E e^Z=\exp((e-1)\mu)$. With $C_2>(e-1)C_1+2$, the probability that any such ball contains more than $C_2L$ points is at most $Ve^{-2L}$. The two failure probabilities total less than one. Retain a successful realization and its open $r$-balls centered within $2r$ of $R$. Their union $U$ contains $R$: first approximate a point of $R$ by a net point, then use the hit inside $r-\eta$.
+
+These balls form a good cover. With a lift of one ball fixed, at most one lift of a second ball can meet it, since two such lifts would move its center by less than $4r$. A nonempty multiple intersection therefore identifies with an intersection of convex balls in $X$. It is contractible. Each simplex in the nerve has a witness in the $3r$-neighborhood of $R$, and a net point within $\eta$ of that witness sees all its centers. The number of $(m+1)$-simplices is consequently at most $s=V\lceil C_2 L\rceil^{m+2}$. From \eqref{x6:eq:uniformvol},
+\[
+ \log V\le (D/2)\log\Delta+O(D\log(2u)),\qquad
+ \log(2+L)=O(\log(2u)+\log(2+\log\Delta)).
+\]
+The inclusion $R\hookrightarrow U\hookrightarrow M$ is a homotopy equivalence after composition. Thus $H_m(M)$ is a direct summand of $H_m(U)$, and the nerve lemma computes the latter by the simplicial chains of the cover. Each column of the $(m+1)$-boundary has norm $\sqrt{m+2}$. If its rank is $j$, the torsion order of its cokernel is the gcd of its $j$-minors. Hadamard bounds it by $(m+2)^{j/2}$, also at $j=0$ with value one. Homology is a subgroup of this cokernel. Hence $L_i\le(s/2)\log(m+2)$. Taking a logarithm and using $D/2=8i^2+4i$ gives the proposition.
+\end{proof}
+
+\paragraph{What this proves on the actual windows.}
+For $\psi=\chi_q$, $\Delta=q$ and $\log q\le y^{1/5}$. At $i\le y^{2/5}/5$, the two $g\ge e^{8y}$ exceed the transfer index since $u^2=O(y^{4/5})$. The right side of Proposition~\ref{x6:p:imag} is at most $(8/25+o(1))y$. As $8/25<1/3$, $L_i\le b^{1/3}$ uniformly for large $x$. In fact the proof of the length bound works for every such $i$ irrespective of parity. The odd twists are the part requested by the note. The entire indicated band costs $O(y^{2/5}b^{1/3})=o(b)$.
+
+The same proof applies to any imaginary quadratic character in this abelian host by inserting its own fundamental discriminant. For example $\psi=\chi_d$ has $\log\Delta\le y^{1/5}(\log x)^2$ by Section~\ref{subsec:J04-3}. For every fixed $0<c<1/\sqrt8$, the range $i\le c\,y^{2/5}/\log x$ costs $o(b)$ in total. Indeed the leading term is at most $(8c^2+o(1))y$ and the number of terms is polynomial. The same conclusion holds with an extra factor of bounded conductor in the discriminant, such as the real quadratic twist of conductor eight. One can take the union with \eqref{x6:eq:degreebound} by counting each pair once. Neither estimate gives a bound for all $1\le i<t$ and all characters. J17's comparison with the remaining mixed Hecke components also has to be proved on the prescribed lattices.
+
+\subsection{Conjugate primes in the rank-two ray obstruction}
+\label{x6:sec:six-rayminus}
+J17 gives a necessary ray-class condition for a rank-two summand. Section~\ref{x5:sec:sp-ray} computes the dimension of that ray eigenspace from residues of virtual units. Splitting its exact sequence by \emph{absolute} complex conjugation gives a stronger lower bound when the prescribed modulus is stable under conjugation. In particular, a single distinct conjugate pair of resonant primes forces the necessary condition to hold, even if the ordinary character class group is trivial. See Section~\ref{subsec:J17-2}, and Section~\ref{x5:sec:sp-ray}.
+
+Keep the hypotheses of Section~\ref{x5:sec:sp-ray}. In particular $E$ is the abelian CM field of J17, $\ell$ is odd and unramified in $E$, $h=\mathrm{inc}$ is odd, and $\theta=\kappa^{1-h}\ne1$, where $\kappa$ is the mod-$\ell$ cyclotomic character on $\Delta=\operatorname{Gal}(E(\mu_\ell)/E)$. Put $H=\ker\theta$, $K=E(\mu_\ell)^H$, $\Gamma=\Delta/H$. The cyclotomic extension of $\mathbb Q$ is totally ramified at $\ell$, so its intersection with $E$ is $\mathbb Q$. Thus $\Delta\simeq\mathbb F_\ell^\times$ and $K=E L$ for $L=\mathbb Q(\mu_\ell)^H$. Since $-1\in H$, $L$ is totally real and $K$ is CM, and $\mu_\ell$ is not contained in $K$. Write $c$ for absolute complex conjugation on $K$. It restricts to conjugation on $E$, fixes $L$, and commutes with $\Gamma$. The relative element $-1\in H$, in contrast, fixes $E$ and has trivial restriction to $K$.
+
+Let the finite set $S$ in $E$ specifying the squarefree modulus be $c$-stable and disjoint from the primes over $\ell$. If a larger stable modulus is chosen, the conclusion below concerns that larger modulus. Let $R=\{v\in S:(\mathrm Nv)^h=1\bmod\ell\}$. For any of the $\Gamma$-modules below use the subscript $\theta$ for its eigenspace and the superscript $-$ for the $(-1)$-eigenspace of $c$. Let $d_\theta^-=\dim(\mathrm{Cl}(K)/\ell)_\theta^-$ and let $d_{\rm ray}^-$ be the corresponding ray dimension. The convention on killing primes over $\ell$ in J17 is retained. These primes are individually fixed by $\Delta$ upstairs by total ramification, so killing them preserves every part of the nontrivial $\theta$-component.
+
+Define the local space without choosing primes above each $v$,
+\begin{align*}
+ U&=\left(\bigoplus_{v\in S}\ \bigoplus_{w\mid v}
+                   k_w^\times/k_w^{\times\ell}\right)_\theta,
+ \qquad r^-=\dim U^-,\\
+ V&=\{a\in K^\times : \ell\mid v_w(a)\ \text{at every finite }w\}/K^{\times\ell}.
+\end{align*}
+Here $w$ ranges over primes of $K$ in the direct sum. Section~\ref{x5:sec:sp-ray} identifies the summand $U_v$ in $U$ with a line for $v\in R$ and zero otherwise, and gives the exact sequence from $V_\theta$ to $U$, to the ray component, to the ordinary class component, to zero. The first arrow reduces a local unit representative. Working with all $w$ makes its $c$-equivariance literal. The idempotents for $\theta$ and for the minus sign commute, and their orders of averaging are prime to $\ell$. Taking both parts is exact. Thus
+\[
+ d_{\rm ray}^-=d_\theta^-+r^- -
+        \operatorname{rank}\big(V_\theta^-\longrightarrow U^-\big),
+ \qquad
+ \boxed{d_{\rm ray}^-\ge\max\{d_\theta^-,r^-\}.}
+\]
+To obtain the inequality, factor the principal ideal of a representative $a$ as $I^\ell$. The resulting surjection $V\to\mathrm{Cl}(K)[\ell]$ has kernel $\mathcal O_K^\times/(\mathcal O_K^\times)^\ell$. For any unit $u$, the algebraic integer $u/c(u)$ has absolute value one at every embedding of the CM field. Kronecker's theorem gives $u/c(u)\in\mu(K)$. Since $\mu(K)$ has order prime to $\ell$, every such element is an $\ell$th power of a unit. Hence $c$ acts trivially on the unit quotient, and $V_\theta^-\simeq\mathrm{Cl}(K)[\ell]_\theta^-$. Its dimension is $d_\theta^-$: lift the $\theta$- and sign projectors to $\mathbb Z_\ell$ by Teichm\"uller lifting and $(1-c)/2$, and take the kernel and cokernel of multiplication by $\ell$ on the same finite abelian group. They have the same order. The rank in the formula is therefore at most both $d_\theta^-$ and $r^-$.
+
+The equality $\mathrm N(cv)=\mathrm Nv$ makes $R$ stable. For $v\ne cv$ in $R$, conjugation exchanges two one-dimensional summands. For $0\ne x\in U_v$, the vectors $x+cx$ and $x-cx$ are independent eigenvectors of signs $+$ and $-$, respectively. Each such unordered pair contributes exactly one to $r^-$. A fixed $v$ contributes either zero or one according to its sign. This sign can be calculated locally: choose $w\mid v$ and $\delta\in\Gamma$ with $\delta c(w)=w$. If the residue action of $\delta c$ acts by $\lambda$ on $k_w^\times/k_w^{\times\ell}$, the sign on $U_v$ is $\lambda/\theta(\delta)$. Indeed $\delta$ acts by $\theta(\delta)$ on $U_v$, and evaluation at $w$ identifies its line with the residue line. This proof also shows independence of the choices.
+
+For the example of Section~\ref{x5:sec:rayexample} $E=\mathbb Q(i)$, $\ell=5$, $h=3$, the two primes above $41$ are exchanged by $c$, so $r^-=1$. Here $K=\mathbb Q(i,\sqrt5)$ has trivial class group. The displayed formula gives $d_{\rm ray}^-=1$ before any unit is evaluated. The nontrivial unit residue in Section~\ref{x5:sec:rayexample} from the real unit $(1+\sqrt5)/2$ kills the plus line, recovering its total ray dimension one and identifying the surviving sign. The corollary in J17 asks for a $\Delta$-equivariant homomorphism and imposes no sign for $c$. Thus any such conjugate pair suffices to defeat an exclusion based solely on vanishing of that full eigenspace. Existence of a rank-two automorphic summand and the size of the corresponding lattice defect require additional arguments.

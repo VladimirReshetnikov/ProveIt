@@ -247,7 +247,7 @@ on ideals of \citep[\S7.3]{adriazola-grh}.
 For every integer $c_\psi$ there is a step character $\psi_j$ with
 \eqref{eq:true-step}. Let the lift use the frame scalar of
 \citep[Definition~11.23]{adriazola-grh} with this character, let $p$
-be a prime unramified in $E$ and prime to the level, let $v$ be a
+be a prime inert in $K$, unramified in $E$ and prime to the level, let $v$ be a
 place of $E^+$ above $p$ that splits in $E$ as $\mathfrak P\bar{\mathfrak P}$, and put
 \[
  \epsilon_-=p^{-\mathrm{lexp}_v}\psi_j(\mathbf a_{\mathfrak P})
@@ -667,3 +667,76 @@ A second possible convention retains the J7 signed weights and uses $d_i$ for th
 \]
 Indeed the first part comes from the selected half over each level prime and the second from twice the half in the ramified correction. See \hyperref[subsec:J16-1]{the two affected exponents and their weights}. Summing over $j$ gives $o(b)$ because all factors except the logarithms have polynomial size, and the logarithms are $O(\log b)$. The entropy term can be treated just as explicitly. If $t\ge0$ and $a'$ is a positive integer with $t$ integral, then
 $|\operatorname{ent}(t+a')-\operatorname{ent}(t)|\le a'(1+\log(2+t+a'))$, by integrating $\log u$ and handling $[0,1]$ separately. Since every corrected row is $O(xb)$, this costs at most $P_j(1+O(\log(xb)))$ per place. The term in the height table multiplying $\log\Omega$ changes by $P_j|\log\Omega|$ per place, again polynomial in $x$. For the classical hook product the corresponding perturbation is also small. Pass between the nested diagrams by $P_j$ legal one-box additions. At each addition the changed old hooks lie in one row and one column. Within either set their lengths are distinct positive integers at most $D+r$, where $D$ is the maximum row length of the larger diagram. Thus the product of ratios $(h+1)/h$ within each set is at most $D+r+1$ by telescoping, and the new box has hook one. The logarithm of the hook product changes by at most $2P_j\log(D+r+1)$. These computations preserve the error orders of the numerical estimates. The norm of the new differential functional and the identification of the true frame factors still require an argument. In either convention one must verify the geometric normalization, the Hecke transport and the period and height comparison for the same arrow. Formula~\eqref{x3:eq:translated-nodes} repairs the polynomial degrees. Its use by an actual theta kernel remains an additional mathematical assertion. The discrepancies above concern the independent J construction; the numbered Dirichlet proof uses a different chain.
+
+\subsection{Local frames and integral theta kernels on the J route}
+\label{x6:sec:geo-jlocal}
+
+\subsubsection{The inert-prime hypothesis in the frame-scalar formula}\label{x6:geometry-4}
+
+The first lines of J11 inherit the inert prime of J10. The frame-scalar proposition requires, for its local conclusions, that its prime $p$, unramified in $E$, away from the level and with a split place $v$ of $E^+$, also be inert in $K=\mathbb Q(\sqrt{-d})$; an earlier version allowed any such $p$. Its existence assertion for the unramified step character keeps its original hypotheses. There is an exact calculation showing why this qualification matters even when $v$ splits. See \hyperref[sec:integral-lifts]{J11, the standing assumption}, \hyperref[subsec:J11-3]{the formula for the two units}, and \hyperref[subsec:J11-3]{the parity argument and its application}.
+
+Fix the coefficient embedding into $\overline{\mathbb Q}_p$ and write $v_p(p)=1$. For $\tau\in\Phi$ let $P(\tau)$ be its induced prime of $E$, and let $P,\bar P$ be the primes above $v$. Define $e_\tau$ to be $1$ when $P(\tau)=P$, $-1$ when $P(\tau)=\bar P$, and zero otherwise. Write $a_P$ for the norm-one idele with components $p,p^{-1}$ at $P,\bar P$ respectively. Then
+\begin{equation}
+ v_p\bigl(\psi_j(a_P)\bigr)
+       =\sum_{\tau\in\Phi}e_\tau\kappa_j(\tau)
+                 +c_\psi\sum_{\tau\in\Phi}e_\tau .               \label{x6:eq:geo-frameval}
+\end{equation}
+Indeed choose $h>0$ with $P^h=(z)$ and set $b=z/\bar z$. The fractional ideal of $b$ is $P^h\bar P^{-h}$ and $b\bar b=1$. Since $p$ is unramified, $a_P^h/b$ is a norm-one unit idele. The character is trivial on such ideles. Evaluating its prescribed infinity type on $b$ and dividing valuations by $h$ proves the formula. In particular the result is independent of which extension of the character to the finite class quotient was chosen.
+
+At an active inert prime, composition with arithmetic Frobenius switches the embedding of $K_p$, while conjugation exchanges $P$ and $\bar P$ and switches that embedding back. Their combination gives a bijection between the two sets counted with opposite signs. The second sum in \eqref{x6:eq:geo-frameval} is zero, and the first is precisely the signed sum in J11. This proves the required valuation for every $c_\psi$. In contrast, take $p$ completely split in $E$ and away from the level; such primes exist, for instance among primes $1\bmod 4nqd$ outside the finite excluded set, where $n,q,d$ are the parameters of J4. Since $\Phi$ consists of the embeddings inducing one chosen embedding of $K$, choose the prime $P$ corresponding to one such embedding. Exactly one $\tau\in\Phi$ induces $P$, and none induces $\bar P$. Thus increasing $c_\psi$ by one increases $v_p(\psi_j(a_P))$ by one. The external factors in J11's formula for $\epsilon_-$ are unchanged by that increase. A length exponent independent of $c_\psi$ cannot give a unit for both characters. The J12 application uses inert primes and consequently retains the cancellation. For a formulation covering other decomposition types the local weight must be computed from \eqref{x6:eq:geo-frameval}. See \hyperref[subsec:J04-1]{the actual CM type} and \hyperref[subsec:J09-2]{the even and odd embedding convention}.
+
+For a local example inside the J4 field family take $n=2$, $q=11$, $d=263$. The three quadratic generators have radicands $2,-11,-263$, with square roots $5,9,6$ respectively modulo $23$, so this prime splits completely. For $p=47$, the first two radicands are squares and the last is a nonsquare. In the coordinates of J4 its decomposition group is $\{(0,0,0),(1,0,0)\}$. Translating this group by complex conjugation $(1,1,0)$ gives the prime conjugate to the distinguished one. Each of the two cosets contains exactly one member of $\Phi$. These local examples test the coefficient of $c_\psi$ in the formula, independently of any large-window estimates.
+
+\subsubsection{A finite test for the scalar of a prescribed theta section}\label{x6:geometry-5}
+
+J8 proves boundedness of a polar-corrected local expansion up to a scalar and defines the finite jet loss that suffices in the actual proof. One still needs a way to recognize the scalar of the particular section appearing in the class sum. Here is a sufficient criterion using values at prime-to-$p$ torsion, under an explicit comparison of local frames. Its bound on the number of test points depends on degrees of line bundles along elliptic curves. In particular, it can be independent of the order of differentiation. See \hyperref[subsec:J07-2]{the prescribed translate sum}, \hyperref[subsec:J08-2]{boundedness and the normalization hypothesis}, and \hyperref[x3:geometry-5]{the finite jet allowance}.
+
+Let $R$ be a discrete valuation ring with uniformizer $\pi$, complete for convenience, of fraction field $F$ of characteristic zero and residue characteristic $p$. Suppose the chosen abelian model is a product $A=\prod_{i=1}^g E_i$ of elliptic schemes with good reduction. Let $\mathcal L$ be a line bundle on $A$ whose restriction to each special-fiber coordinate elliptic curve, with the other coordinates fixed, has degree $d_i\ge0$. The degree is independent of those other coordinates in this connected family. Let $s\ne0$ be a section of $\mathcal L_F$ and define its order in the integral section lattice by
+\[
+ m(s)=\max\{a\in\mathbb Z:s\in\pi^a H^0(A,\mathcal L)\}.
+\]
+The lattice is finite and torsion free over $R$ and spans the generic-fiber space by flat localization of global sections on a projective model. Choose for each factor an integer $n_i$ prime to $p$ with $n_i^2>d_i$. After an unramified extension splitting these finite \'etale torsion groups (over an algebraically closed residue field no such extension is needed), let $G=\prod_i E_i[n_i]$ be the grid of sections. For $P\in G$ the value $s(P)$ belongs to a one-dimensional generic fiber with its specified integral line $\mathcal L(P)$; define its valuation in any integral generator, and set the valuation of zero to infinity. Then
+\begin{equation}
+                       m(s)=\min_{P\in G}v_\pi(s(P)).
+                       \label{x6:eq:geo-grid}
+\end{equation}
+The splitting extension may be taken separately for this test; its unramified valuation is normalized by the same $\pi$.
+
+For the proof, put $s_0=\pi^{-m(s)}s$. This integral section has nonzero reduction. Indeed the sheaf sequence given by multiplication by $\pi$ shows on global sections that the kernel of reduction is $\pi H^0(A,\mathcal L)$. A section on a smooth projective elliptic curve of degree $d_i$ which has more than $d_i$ distinct zeros vanishes identically. If $s_0$ reduced to zero at all grid points, fix the last $g-1$ coordinates at torsion values and vary the first along its whole elliptic curve. The torsion values are distinct on the special fiber since $p\nmid n_1$, so $s_0$ vanishes on that curve. Now fix the first coordinate at any geometric point, the last $g-2$ at torsion points, and vary the second. Repeating gives vanishing on the entire geometric special fiber, a contradiction. Thus at least one test value of $s_0$ is a unit. All other values are integral. This proves \eqref{x6:eq:geo-grid} and also proves preservation under unramified extension by testing the original primitive section. The strict inequality $n_i^2>d_i$ matters: a nonzero section whose zero divisor comprises all points of $E_i[n_i]$ has degree $n_i^2$.
+
+To apply this to J8, identify the actual section, including its Heisenberg and length scalars, with $s$. Identify its corrected scalar expansion with the expansion in an integral nonvanishing frame of $\mathcal L$ at the origin, up to a formal unit in $R[[T]]^\times$ and an integral formal coordinate isomorphism. Each complex-to-algebraic or $p$-adic scalar used in these identifications must be accounted for. In such a frame the minimum valuation over all Taylor coefficients is $m(s)$. For the reverse inequality, the reduction of $s_0$ cannot have identically zero germ at the origin on an integral special fiber: the map from the local ring into its completion is injective, and zero on an open set would imply zero globally. Hence at least one formal coefficient of $s_0$ is a unit. Multiplication by a formal unit and invertible integral coordinate changes preserve divisibility in both directions. The finite jet loss in J8 is therefore at most
+\[
+       \max\{0,-\min_{P\in G} v_\pi(s(P))\}/e,\qquad e=v_\pi(p),
+\]
+when J8 uses $v_p(p)=1$. One may equally use a product presentation after an isogeny of degree prime to $p$, provided the given line and section pull back on the integral models and the map on completed local rings at the identity is an isomorphism after the indicated base change. Such an isogeny is \'etale there, and the equality of the formal contents follows from the local isomorphism. This specifies the exact model, ramification, frames and torsion evaluations a geometric proof would have to supply.
+
+For example take $E:y^2=x^3-x$ over $\mathbb Z_7$, its identity $O$, $\mathcal L=\mathcal O(2O)$, and the generic section represented by the constant rational function $1/7$. It vanishes at $O$ in the fiber of $\mathcal O(2O)$, so evaluating solely there misses its denominator. At every finite point of the $2$-torsion, the standard generator away from $O$ gives $1/7$. The grid has four distinct reductions, its size exceeds two, and \eqref{x6:eq:geo-grid} returns $m(s)=-1$. In a parameter $t$ at infinity the coefficient in the frame $t^{-2}$ is $t^2/7$, which has the same content. The example verifies the two tests in one common integral model. For the varying J family the comparison between the polar correction and an integral formal frame, along with the valuation bounds on the actual torsion evaluations, remains to be established. Merely knowing that a nonzero scalar makes the corrected series bounded does not establish either fact.
+
+\subsubsection{How errors on intermediate lattice classes can cancel}\label{x6:classsum-1}
+
+The maximum over all class pairs at every stage in \hyperref[x3:geometry-5]{J8's finite-jet allowance} is sufficient. When a common scalar varies from class to class there is a potentially smaller sufficient bound that can be tested on the original composite. It takes into account which class pairs actually occur together and permits positive divisibility at an intermediate class to pay for a denominator on the next arrow.
+
+Fix one word and one coefficient place $w\mid p$, with $v_p(p)=1$. At each stage group the coefficients by definite lattice class and choose integral bases of their local lattices. One may work in the full tuple spaces if the class-sum formula defines the blocks there; alternatively use the actual classwise stabilizer-invariant modules on which the operators are defined. For a linear matrix block $D$ set $m(D)=\min_{i,k}v_p(D_{ik})$, with $m(0)=+\infty$. This is invariant under integral basis changes with integral inverses. Directly from matrix multiplication, $m(D_2D_1)\ge m(D_2)+m(D_1)$, and $m(\sum_i D_i)\ge\min_i m(D_i)$.
+
+To retain the Hecke improvement fix a summand $S\subseteq B$ in the definition of the source $D_B$ in J10. Let $S_j^+$ be the subset selected by the positive Hecke gain at stage $j$, let $g_{Sj}$ be the stage gain including the stabilizer allowance, and let
+\[
+ D_j=\left(\prod_{v\in S_j^+}(c^{\rm He}_{vj})^{-1}\mathrm{Hk}_v^{(j)}\right)
+                  \mathrm{lift}_j .
+\]
+Use the actual normalized blocks of $D_j$, so their entries include the edge sums, their coefficients, and the stabilizer factors. Assuming the original polynomial intertwinings, the operator identity in \hyperref[subsec:J10-3]{the proof of the J10 composite} expands by induction to
+\[
+ \mathrm{lift}_{\le m}\mathrm{Hk}_S^m
+  =D_m\cdots D_1\prod_{j=1}^m \mathrm{Hk}_{S\setminus S_j^+}.
+\]
+At each induction step the unused level-zero operators commute with each other and move to the right; their product preserves the original level-zero lattice. For each chain of classes $a_0,\ldots,a_m$ with nonzero successive blocks form
+\[
+ d(a_0,\ldots,a_m)=
+    \sum_{j=1}^m\left(g_{Sj}-m\bigl(D_j[a_j,a_{j-1}]\bigr)\right).
+\]
+The composite on the $S$ summand loses at most $\max(0,\max d)$ relative to its summed gains, with zero loss if there is no such path. Indeed each block of the composite is the sum of the products along its paths. The two valuation inequalities give the claim, including when it improves through cancellation inside an individual block. Impose the original initial scalar on this summand and take the largest of these losses over $S\subseteq B$. Then the claimed $D_B$ inclusion holds with this loss. The final pairing can be included as one more block with its own prescribed bound. Using lower bounds for the actual block contents in the formula also gives a valid certificate.
+
+For example, a bound $m(D_j[b,a])\ge g_{Sj}+h_j(b)-h_{j-1}(a)-\eta_j$ loses at most
+\[
+ \max\left(0,\max_{a_0} h_0(a_0)-\min_{a_m}h_m(a_m)+\sum_j\eta_j\right).
+\]
+The intermediate $h_j$ telescope along every path. The simple product of $\operatorname{diag}(p^{-k},p^k)$ and $\operatorname{diag}(p^k,p^{-k})$ between rank-one class blocks has exact loss zero at baseline $g_{Sj}=0$, although the sum of the two separate worst losses is $2k$. This argument requires the intertwinings for the very maps whose blocks are being estimated; changing independently the normalization of individual Hecke edges can invalidate the expansion. For the J family one must still bound the actual signed block contents or exhibit the indicated classwise values $h_j$. The result gives a precise substitute if it is the cumulative normalization, rather than the worst normalization at each step, that can be controlled.

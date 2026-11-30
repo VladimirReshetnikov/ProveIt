@@ -38,7 +38,7 @@ Two facts about the function \(y\mapsto R_{Q'}(\mathrm e^y)\) are elementary. Fi
 \]
 continues holomorphically to a neighbourhood of \(z=0\). No statement about zeros away from \(1\) is involved.
 
-Fix an integer \(l\). For real \(z>0\), differentiation under the integral gives
+Fix a nonnegative integer \(l\). For real \(z>0\), differentiation under the integral gives
 \[
    \widehat R_{d,Q'}^{(l)}(1+z)=(-1)^l\int_0^\infty R_{Q'}(\mathrm e^y)\,y^l\mathrm e^{-zy}\,\mathrm dy ,
 \]
@@ -56,7 +56,7 @@ The two tails therefore contribute at most a constant times \(X^{15-l}\) in abso
 
 Three features of this argument are worth isolating. It is one-sided, and that is all \eqref{eq:bridge-distant} asks. It is uniform in the coefficient \(\theta\) up to a fixed power of the scale, which is why the ratio \(\mathrm{rat}_{ab}\) of the place counts had to be fixed before the cutoff. And it uses no zero-free region for the functions in \(\mathrm{ld}_{Q'}\): the earlier treatment of this step bounded \(|R_{Q'}(y)|\) by a power of \(1/\log y\) through a Tauberian argument, and needed nonvanishing in a region adjoining the whole line \(\Re s=1\).
 
-A classical zero-free statement is still used once, in the construction of the data rather than in the comparison. Section~\ref{sec:setup} needs a prime \(p\equiv1\) modulo a power of a fixed modulus with \(\log p\) in a prescribed window of length \(\mathrm{wlen}\). The moduli are the powers \(Q_0^{l_0}\), \(l_0\ge2\), of a fixed multiple \(Q_0\) of \(4\). The proof takes a disk about \(s=1\) free of zeros of the \(\mathrm L\)-functions modulo \(Q_0^{l_0}\), of radius a fixed multiple of \((\log \mathrm{wlen})^{-25}\). For a character \(\chi\) with \(\chi^2\ne1\) the inequality \(3+4\cos\mathrm{ang}+\cos2\mathrm{ang}\ge0\) bounds \(\mathrm L(\cdot,\chi)\) from below at a single real point to the right of \(1\), and a bound for its logarithmic derivative on the disk carries this lower bound across the disk. That inequality gives nothing when \(\chi^2=1\), which is the case of a possible exceptional real zero. Here the shape of the moduli is used: every unit congruent to \(1\) modulo \(Q_0^2\) is a square modulo \(Q_0^{l_0}\), so a character modulo \(Q_0^{l_0}\) with trivial square comes from the modulus \(Q_0^2\). These are finitely many functions, the same for all \(l_0\), and each is nonzero at \(1\) once the pole of the principal one is removed, so continuity gives them a common disk. Newman's contour argument is then applied on the smaller circle \(|s-1|=\mathrm{wlen}^{-1/2}\), inside the disk.
+A classical zero-free statement is still used once, in the construction of the data rather than in the comparison. Section~\ref{sec:setup} needs a prime \(p\equiv1\) modulo a power of a fixed modulus with \(\log p\) in a prescribed window of length \(\mathrm{wlen}\). The moduli are the powers \(Q_0^{l_0}\), \(l_0\ge2\), of a fixed multiple \(Q_0\) of \(4\). The proof takes a disk about \(s=1\) free of zeros of the \(\mathrm L\)-functions modulo \(Q_0^{l_0}\), of radius a fixed multiple of \((\log \mathrm{wlen})^{-25}\). For a character \(\chi\) with \(\chi^2\ne1\) the inequality \(3+4\cos\mathrm{ang}+\cos2\mathrm{ang}\ge0\) bounds \(\mathrm L(\cdot,\chi)\) from below at a single real point to the right of \(1\), and a bound for its ordinary derivative on the larger disk carries this lower bound along each segment to the smaller disk. Division by the resulting uniform lower bound then controls its logarithmic derivative. That inequality gives nothing when \(\chi^2=1\), which is the case of a possible exceptional real zero. Here the shape of the moduli is used: every unit congruent to \(1\) modulo \(Q_0^2\) is a square modulo \(Q_0^{l_0}\), so a character modulo \(Q_0^{l_0}\) with trivial square comes from the modulus \(Q_0^2\). These are finitely many functions, the same for all \(l_0\), and each is nonzero at \(1\) once the pole of the principal one is removed, so continuity gives them a common disk. Newman's contour argument is then applied on the smaller circle \(|s-1|=\mathrm{wlen}^{-1/2}\), inside the disk.
 \sources{\src{src/Lib/Analytic/LaplaceMoments.lean}{Derivatives of a Laplace transform}, \src{src/Lib/Analytic/SignedLaplaceCutoff.lean}{the gamma window}, \src{src/New/Reduction/Zeros/PrimeCutoff.lean}{application to the two remainders}, \src{src/Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion.lean}{the zero-free disk at \(1\)}, \src{src/Lib/Analytic/Primes.lean}{a prime in a logarithmic window}.}
 
 \supplementstart
@@ -123,12 +123,10 @@ and \srcline{New/Reduction/OneSidedBound}{87}{\nolinkurl{signed_far_floor_le}}.
 \label{x1:add:primewindow}
 \supplements{Section~\ref{sec:setup}, Section~\ref{sec:far-window}}
 The construction of $M$ and $N$ requires a prime in a specified
-progression even while the modulus is growing. The last paragraph of
-the transform chapter names Newman's argument but supplies no
-inequality on its circle. It also attributes propagation of a lower
-bound to a bound on the logarithmic derivative. The source first bounds the ordinary derivative to establish nonvanishing.
-The argument below gives both steps, with constants adequate for the
-stated range of moduli.
+progression even while the modulus is growing. Section~\ref{sec:far-window}
+uses an ordinary derivative estimate to establish nonvanishing. Here we
+give its constants and the inequality on Newman's circle for the stated
+range of moduli.
 
 Fix $M_0$ divisible by $4$ and a positive integer $A$. For all sufficiently
 large $W$, uniformly for $k\ge2$, $q=M_0^k\le W^A$ and
