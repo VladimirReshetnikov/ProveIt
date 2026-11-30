@@ -1,0 +1,306 @@
+\section{A direct Dirichlet estimate for the literal integer sentence}
+\label{sec:directendpoint}
+
+The packet uses two universal numerical binders. In the body of
+\texttt{RHHierarchy.GRHOf}, the five arguments to \texttt{excess} are the
+de Bruijn variables and constants $(v_1,0,0,S0,v_0)$. Put $m=v_1+1$,
+$n=v_0+100$, $b(z)=\lfloor\log_2 z\rfloor$ for $z>0$ and $L=1+b(2n)$.
+Define
+\[
+ A_m(y)=\prod_{p^k\le y,\ k\ge1}p^{\gcd(m,p^k-1)},\qquad
+ D_n(A_m)=b(A_m(2n))-2b(A_m(n)).
+\]
+Here $p$ ranges over primes. The desired inequality is
+$D_n(A_m)^2\le n[4000(m+1)^4L^2]^2$. The constant comes from fixing
+$H=0$ in the source allowance. All comparisons below refer to this exact
+allowance. The attached study went through a cyclotomic prime-ideal estimate
+and an auxiliary statement about ordinary primes. Keeping the prime powers
+in $A_m$ gives a shorter route.
+
+\subsection{The local polynomial identity as bounded arithmetic}
+\label{sec:polybnd}
+
+For $p$ prime and $m,k\ge1$, the value of the repository function
+\texttt{rootDegree} at $(m,0,0,1,p,k)$ is $\gcd(m,p^k-1)$. Here is a
+bounded proof with decoded invariants. The specialization of
+\texttt{residueWord} is the lower coefficient word $p-1$ of $X^m-1$.
+At degree $e$ a monic word has $p^e$ possible lower parts. The product
+comparison checks the $e+h+1$ convolution coefficients; a monic quotient
+of degree $m-e$ is one of the $p^{m-e}$ words scanned by
+\texttt{divides}. A positive-degree word is consequently accepted by
+\texttt{irred} exactly when it has no monic divisor of degree $1$ through
+$e-1$. The bit in \texttt{factorSum} also requires $e\mid k$.
+
+Let $f$ be such an irreducible word and let
+$K=\mathbb F_p[X]/(f)$, $a=X\bmod f$, $e=\deg f$.
+Reduction of a product to its unique remainder gives words of length $e$.
+A nonzero word acts by an injection on the $p^e-1$ nonzero words:
+Euclidean division gives Bezout coefficients for a word coprime to $f$.
+Finite cancellation makes this map a permutation. Multiplying the entries
+of the permuted list thus gives $u^{p^e-1}=1$ for $u\ne0$.
+Frobenius $u\mapsto u^p$ is a ring map (binomial coefficients in degrees
+$1,\ldots,p-1$ are multiples of $p$) and its $e$th iterate is the identity.
+Its fixed words are exactly the constants: $Y^p-Y$ already has its $p$
+constant roots, and repeated monic linear division proves the root bound
+over $K$. Take the first return time $r\in[1,e]$ of $a$. The coefficients of
+$\prod_{i<r}(Y-a^{p^i})$ are fixed, hence constant. Its evaluation at $a$
+is zero, so $f$ divides it. This gives $e\le r$, hence $r=e$.
+Dividing $k$ by $e$ now proves
+\[
+       f\mid X^{p^k}-X\quad\Longleftrightarrow\quad e\mid k .
+\]
+This argument covers the zero residue $a$ when $f=X$ as well.
+The derivative of $X^{p^k}-X$ is $-1$. Its gcd with $X^m-1$ therefore
+contains each common irreducible once. Its degree is the sum accumulated
+by the source. For a constructive factorization proof, peel the first
+proper monic divisor of smallest positive degree until only irreducibles
+remain; Euclidean Bezout gives Euclid's lemma. Degree decreases at every
+peeling step. Alternatively remove the accepted monic irreducibles from
+the square-free gcd in scan order. After the last word, a residual factor
+of positive degree would have a least-degree irreducible divisor already
+scanned. Finally $X$ is coprime to $X^m-1$, and
+$X^a-1=X^{a-b}(X^b-1)+(X^{a-b}-1)$ for $a\ge b>0$.
+Euclidean descent on the exponents computes the degree as
+$\gcd(m,p^k-1)$, including $p\mid m$.
+
+The finite constructions here admit elementary bounds, an important
+distinction from a proof relying on an arbitrary algebraic closure. For
+example set $D=2(m+p^k+k+p+2)$, pad a polynomial of degree at most $D$ to
+$D+1$ digits, and retain normalized remainders after each modular
+multiplication. A field word uses at most $m$ base-$p$ digits. A
+permutation list contains at most $p^m$ such words. The orbit polynomial
+uses at most $m+1$ field words, a monic factor list at most $D+1$
+polynomial words. The bounds also cover products of two representatives
+before reduction. Euclidean steps may reduce extended coefficients modulo
+$f$ when constructing a modular inverse, and degree descent takes at most
+$D+1$ steps. A common bound for these arrays, their indices and the
+individual running products (reduced in the finite ring when appropriate)
+is $(p+2)^{(p+2)^{(D+2)^4}}$. Only individual arrays need be retained.
+These bounds allow induction on a bounded word assertion in first-order
+arithmetic with exponentiation. They specify a paper proof of the
+specialization and its interpretation in such arithmetic. An explicit
+\texttt{Prf} term equating the literal PR programs remains to be serialized
+if the direct object route is used.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/dfb23ca4949d4f8768d5a2db872459e5a5c729ec/Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/PolynomialCode.lean}{PolynomialCode};
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/dfb23ca4949d4f8768d5a2db872459e5a5c729ec/Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/SplitPrimes.lean}{SplitPrimes, coefficient and divisor readings}.
+
+\paragraph{A checked scalar induction.}
+As a uniform object-calculus component, let $F(x)=px+c$ on natural
+numbers and write $U(k,s)$ for $k$ iterations of $F$ starting at $s$.
+The new proof in \texttt{native/affine\_blocks.json} has five free number
+variables $(p,c,a,b,s)$ and an empty hypothesis context. It derives
+\[
+ U(ab,s)=\underbrace{U(a,U(a,\ldots U(a,s)\ldots))}_{b\text{ blocks}},
+\]
+with the right side represented by one variable-count iterator. The
+outer induction opens $a(b+1)=ab+a$. Its step contains a separate
+induction deriving $U(u+v,s)=U(v,U(u,s))$ at the required symbolic
+terms. At $c=0$ the theorem groups a multiplicity $b$ of equal
+prime-exponent contributions $a$. ProveIt's unmodified scalar checker
+accepted this 101,608-byte proof and rejected both adding an update to
+each block and removing the nested induction. Identifying these native
+iterations with the precise packet symbols still needs a term bridge.
+
+\subsection{Use the character sum before taking binary floors}
+
+Write $\psi(y,\chi)=\sum_{r\le y}\chi(r)\Lambda(r)$ and let
+$\delta_\chi=1$ for a principal character, zero otherwise. With the usual
+one-element group and character at modulus $1$, finite orthogonality gives
+\begin{equation}
+ \log A_m(y)=\sum_{j\mid m}\sum_{\chi\bmod j}\psi(y,\chi).
+ \label{eq:epchar}
+\end{equation}
+Indeed the coefficient of $\log p$ at $p^k$ is
+$\sum_{j\mid m,\ j\mid p^k-1}\varphi(j)=\gcd(m,p^k-1)$.
+This uses the count of residues of each additive order in a cyclic group.
+Here is a bounded character enumerator which also proves orthogonality.
+For the finite abelian unit group $G$ put $v=|G|$, and use additive phases
+in $\mathbb Z/v$. Start at the identity subgroup. Given $H\le G$ and
+$a\notin H$, take the first $r\ge1$ with $a^r\in H$.
+The cosets $H,aH,\ldots,a^{r-1}H$ form the enlarged subgroup of size
+$r|H|$ dividing $v$. For each old phase character $c$, solve
+$r b=c(a^r)\pmod v$. The right side is a multiple of $v/|H|$ by
+Lagrange's theorem, hence a multiple of $r$. Exactly $r$ phases work.
+Each extends by $c(a^i h)=i b+c(h)$. This lists all $v$ characters.
+To separate $g\ne1$ first use a faithful character on $\langle g\rangle$
+and extend by this algorithm. Translating the sum over characters by that
+extension forces it to vanish at $g$. Values on nonunits are assigned
+zero. All scans for group elements and phases are bounded by the modulus;
+a root-of-unity equality may be checked by reduction modulo the appropriate
+cyclotomic polynomial. The bundled exact computation uses this construction. There are
+$\sum_{j\mid m}\varphi(j)=m$ summands in \eqref{eq:epchar}. Their linear
+main terms sum to $\tau(m)y$, with $\tau$ the divisor count.
+
+\paragraph{Quantitative transfer.}
+For $1\le m\le n$, it suffices, at $y=n,2n$ and $j\mid m$, to establish
+\begin{equation}
+ |\psi(y,\chi)-\delta_\chi y|\le 310\sqrt y\,L^2.
+ \label{eq:ep310}
+\end{equation}
+The main terms cancel in the signed dyadic difference. Rounding the two
+binary logarithms introduces absolute error at most $2$. Thus
+\[
+ |D_n(A_m)|\le \frac{310(2+\sqrt2)}{\log 2}m\sqrt n L^2+2
+             \le 2200m\sqrt n L^2.
+\]
+For the last inequality even $\log2\ge1/2$ and $\sqrt2<3/2$ suffice.
+For $m>n$ distinct prime powers are distinct integers. Hence
+$b(A_m(y))\le m(y-1)L$ and $|D_n(A_m)|\le2mnL$, which is below the
+literal allowance whenever $m>n$. This disposes of all larger moduli.
+
+\subsection{Derivation of the explicit input from completed Dirichlet functions}
+
+We give classical analytic details to identify exactly what a weak proof
+must reproduce. Assume critical-line location of the zeros of each
+completed primitive Dirichlet function, including completed zeta. Use
+the completed entire function
+\[
+ \Xi(s)=[s(s-1)]^{\delta}
+ (q/\pi)^{(s+a)/2}\Gamma((s+a)/2)\,L(s,\chi^*),
+\]
+where $q$ is the primitive conductor, $a$ its parity and $\delta=1$
+only at $q=1$. We use three classical analytic inputs: the genus-one
+product and functional equation of $\Xi$, Mellin inversion of
+the continuous ramp, and the residue theorem for rectangles. Critical-line
+location alone does not supply their coded versions.
+For a comparison with a sharper classical use of integrated character
+sums see \href{https://doi.org/10.1093/qmath/haad031}{E. S. Lee,
+\emph{The prime number theorem for primes in arithmetic progressions at
+large values} (2023)}.
+
+Let $\rho=1/2+i\gamma$ count zeros with multiplicities and
+$\ell(t)=\log(e q(|t|+3))$. The real part of the logarithmic derivative is
+\begin{equation}
+ B(t)=\sum_\rho\frac{3/2}{(3/2)^2+(t-\gamma)^2}
+      =\Re\frac{\Xi'}{\Xi}(2+it)\le 5\ell(t).
+ \label{eq:epmass}
+\end{equation}
+To see the equality, subtract the two logarithmic derivatives of the
+genus-one product at $2+it$ and at a nonzero point $1/2+it_0$ of the
+critical line. The constants cancel and the difference series converges
+absolutely. The second real part vanishes by reflection, as do all the
+real parts of $1/(1/2+it_0-\rho)$. For the upper bound, the Euler series
+gives $|L'/L(2+it)|\le\sum_{r\ge2}\log(r)/r^2<2$ by the integral test.
+The rational factors contribute at most $3/2$. In the digamma series for
+$z=(2+a+it)/2$, sum through $N=\lceil |t|+2\rceil$ terms, retaining only
+$1/(j+1)$ in their real parts. With $x=\Re z\in[1,3/2]$, the tail at
+$j\ge N$ is bounded above by
+$\sum((1/2)/(j+1)^2+(t/2)^2/(j+1)^3)\le1$.
+Thus $\Re\Gamma'/\Gamma(z)\le 2+\log(|t|+3)$, proving the estimate.
+Every interval $[t,t+1]$ contains at most $11\ell(t)$ ordinates since
+each contributes at least $6/13$ to $B(t)$.
+
+On $s=1/4+it$ we have $|2+it-\rho|\le6|s-\rho|$. The difference of
+two logarithmic derivatives of the product consequently costs at most
+$7B(t)$. The difference of the two gamma logarithmic derivatives after
+their factor $1/2$ costs at most $4$, since
+$\sum_{j\ge0}(7/8)/((j+1/8)(j+1))\le(7/8)(8+1)<8$.
+The rational factors cost less than $7$. Adding the Euler bound at $2$
+gives
+\[
+       |L'/L(1/4+it)|\le42\ell(t).
+\]
+
+Set $H=h=\lceil\sqrt y\rceil$, $Y=y+h$ and
+\[
+ K(s)=\frac{Y^{s+1}-y^{s+1}}{hs(s+1)}.
+\]
+On $\sigma=1/4,1/2$, the integral of $v^s$ and the two endpoint
+values give
+\[
+ |K(s)|\le2y^\sigma
+ \min\left\{\frac1{|s|},\frac{2H}{|s(s+1)|}\right\}.
+\]
+Here $y\ge100$, $Y\le1.11y$, and $y/h\le H$. At $c=2$, inversion of
+$u^{s+1}/(s(s+1))$ against $r^{-s}$ gives $(u-r)_+$, either by
+residues or by an elementary Mellin transform. Termwise integration of
+the absolute Euler series gives the identity
+\begin{align*}
+ \frac1h\int_y^Y\psi(v,\chi^*)\,dv
+   &=\delta (y+h/2)-\sum_\rho K(\rho)\\
+   &\quad+\frac{1}{2\pi i}\int_{1/4-i\infty}^{1/4+i\infty}
+                 -\frac{L'}L(s)K(s)\,ds .
+\end{align*}
+Indeed the shift crosses the pole at $1$ only in the principal case and
+the zeros with their multiplicities. To justify the horizontal sides,
+for an integer $R\ge2$ count all ordinates in
+$[R-1,R+2]$ and its negative by the unit-interval bound. There are at
+most $66\ell(R+3)$. Use $M=\lceil128(1+\ell(R+3))\rceil+1$ equally
+spaced midpoints in $[R,R+1]$. Each ordinate forbids at most one candidate
+within $1/(3M)$ in absolute height. At a remaining height the
+log-derivative difference against $2+it$ is $O(M B(t))$ uniformly for
+$1/4\le\sigma\le2$, since
+$|2+it-\rho|/|\sigma+it-\rho|\le 1+2(3M)$.
+The rational and digamma terms are bounded there by the same estimates
+as above. Each side therefore costs
+$O(Y^3\ell(R+3)^2/(hR^2))$, tending to zero. The integrations and the
+ordinate sum below converge absolutely.
+
+For clarity the following numerical budget keeps all constants loose.
+We have $L\ge8$, $\ell(H)\le2L$ and $\log H\le L$, since
+$q\le n$ and $H+3\le2n$ and $1+2\log(2n)\le2L$.
+On either half of the vertical integral split at $1,H$, using
+$1/|s|\le4$ on the first interval and $1/|s|\le1/t$ on the next.
+For $t\ge H$, use $\ell(t)\le\ell(H)+\log(t/H)$.
+Including $1/(2\pi)$, both halves total at most
+\[
+ \frac{84}{\pi}y^{1/4}
+       \big[(6+\log H)\ell(H)+2\big]\le120\sqrt y L^2 .
+\]
+For the zeros, apply the unit-interval count to positive and negative
+ordinates separately. The range $|\gamma|<1$ has denominator
+$|\rho|\ge1/2$. The shells starting at $j=1,\ldots,H-1$ contribute
+a harmonic sum bounded by $1+\log H$. For $j\ge H$ group shell indices
+in $[2^vH,2^{v+1}H)$ and use $\sum j^{-2}\le 1/(2^vH)$ on this
+block. There $\ell(j)\le\ell(H)+(v+1)\log2$. In total,
+\[
+ \sum_\rho |K(\rho)|
+ \le44\sqrt y\big[(7+\log H)\ell(H)+8\log2\big]
+ \le180\sqrt y L^2 .
+\]
+In the last estimate one may use $\log2<1$ and $L\ge8$ throughout.
+Unsmoothing changes the left side of the identity by at most $h\log Y$,
+and the principal main term by at most $h/2$. Passing from $\chi^*$ to
+$\chi$ omits only powers of primes dividing $j$; each omitted prime costs
+at most $\log y$ and there are at most $\log_2 j$ such primes.
+Since $h\le1.1\sqrt y$, $\log Y\le L$ and $\log_2 j\le L$, the
+total is below \eqref{eq:ep310}.
+
+\paragraph{An elementary tail clock.}
+For an integer $R\ge H+3$ the absolute zero tail with $|\gamma|\ge R$
+is bounded by
+\[
+  \frac{88 H\sqrt y}{R}\,[2\ell(R)+4\log2].
+\]
+This follows by the same dyadic blocks starting at $R$. The vertical
+tail at $1/4$ is at most
+$(168/\pi)y^{1/4}H(\ell(R)+1)/R$ and the Euler-line tail
+at $2$ is at most $2Y^3/(hR)$. On the selected horizontal sides the
+ratio of the two zero distances is at most $1+6M$, so the
+logarithmic derivative is bounded by $50M\ell(R+3)$ (including the
+gamma, Euler and rational terms). Since $M\le200\ell(R+3)$, the two
+horizontal integrals together cost at most
+$20000Y^3\ell(R+3)^2/(hR^2)$, including the contour factor.
+Using $\ell(R+3)\le(q+8)\sqrt R$, all four errors together are bounded by
+$10^5(q+8)^2(Y+1)^3/\sqrt R$. Thus for a requested $2^{-N}$ tolerance
+one may use the integer
+\[
+  R=\max\left\{H+3,\ [10^5(q+8)^2(Y+1)^3 2^N]^2\right\}.
+\]
+This clock bounds the truncation once the analytic representations and
+certified ordinate clusters in the finite rectangles are available. It
+does not select their multiplicities from an arbitrary oracle for a
+continuous function.
+
+\paragraph{What the replacement establishes.}
+This yields a complete ordinary-mathematics implication to the exact
+integer bound, and a weak-system interface using only primitive Dirichlet
+functions. On this route a proof of the separate ordinary-prime
+sentence and a prime-ideal theorem for number fields are unnecessary.
+For an internal proof, one must still construct certified finite zero
+data (or equivalent contour certificates with multiplicities), validate
+the logarithmic-derivative identities and contour deformations in the
+chosen calculus, and verify the special-function and character
+representations. A classical genus-one product invocation in isolation
+does not accomplish this. The cell arithmetic and the two summable tails
+above specify the operations downstream of that interface.

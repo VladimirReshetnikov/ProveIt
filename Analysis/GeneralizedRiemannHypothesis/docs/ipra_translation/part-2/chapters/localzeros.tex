@@ -1,0 +1,87 @@
+\section{Removing the global Hadamard product from the endpoint bridge}\label{sec:localzeros}
+
+The constant $4000(m+1)^4$ in the literal endpoint leaves room for a second proof of its analytic estimate. It uses local disks contained in $\Re s>0$ and a weaker numerical constant. This removes the need for an infinite canonical product or a global enumeration of zeros. It identifies which local zero-counting theorem would still have to be coded.
+
+Use the letters $y,H,Y,L$ from Section~\ref{sec:directendpoint}. For a primitive character of conductor $q\le n$, let $F=L(s,\chi)$ with the principal factor regularized as before. Here we assume all its zeros in $0<\Re s$ have real part $1/2$. This uses reflection for primitive characters in addition to half-plane nonvanishing. Reflection for the primitive Dirichlet functions and the removable value of regularized zeta supply precisely this statement. Set
+\[
+ U_t=100q(|t|+6)^2,\qquad d(t)=\log(400q(|t|+7)^2),\qquad s_0=2+it.
+\]
+On $|s-s_0|\le63/32$ we have $\Re s\ge1/32$ and $|F(s)|\le U_t$, by the Abel integral, $|B|\le2q$ and $|s|,|s-1|\le |t|+4$. At $s_0$ the Dirichlet series gives $|F(s_0)|\ge1/4$.
+
+\paragraph{Local zero counts.}
+If $b_a(z)=R(z-a)/(R^2-\overline a z)$ and $a$ is a zero relative to the center, then $|b_a|=1$ on $|z|=R$ and $|b_a(0)|=|a|/R$. Divide by one such factor for each member, with multiplicity, of any finite sublist of zeros inside the disk. The quotient is holomorphic and bounded by $U_t$ there, by the maximum principle. Evaluating at the center shows that the number in a radius $r<R$ is at most $\log(4U_t)/\log(R/r)$. This argument bounds counts even when the outer boundary contains zeros. Take $R=63/32$. Each unit-height interval of ordinates on the critical line lies within distance $\sqrt{5/2}<13/8$ of $2+i t$ with $t$ its midpoint. Its count is at most $6\log(4U_t)$ since $\log(63/52)\ge11/63>1/6$. For a shell of absolute ordinates $j\le|\gamma|<j+1$, either sign separately is bounded by $6d(j)$.
+
+\paragraph{A local logarithmic-derivative bound.}
+The count up to radius $31/16$ is at most $63d(t)$ because $\log(63/62)\ge1/63$. Choose a zero-free circle with radius $R\in(15/8,31/16)$. Divide $F(s_0+z)$ by all its disk Blaschke factors to obtain a holomorphic zero-free function $V$ with $|V|\le U_t$ and $|V(0)|\ge1/4$. For $|z|\le7/4$ the bound
+\[
+ |V'/V(z)|\le\frac{2R}{(R-|z|)^2}\log(4U_t)\le256d(t)
+\]
+follows by differentiating the Schwarz integral for $\log(U_t/V)$. Its real part on the circle is nonnegative and has mean at most $\log(4U_t)$; the differentiated kernel has magnitude at most $2R/(R-|z|)^2$. Equivalently one may apply the positive-real-part coefficient estimate at the center and sum the derivative series. At $s=1/4+it$ each factored zero costs at most $4+8$ in logarithmic derivative, the two terms coming from $1/(z-a)$ and $\bar a/(R^2-\bar a z)$. Removing the principal regularizer costs at most $4/3$. Thus
+\[
+                   |L'/L(1/4+it)|\le1014d(t).
+\]
+This disk estimate uses only its own finite zero list. For a horizontal side with height separated from all ordinates by $1/(3M)$, the same argument yields $(256+63(3M+8))d(t)$ for $F'/F$ throughout $1/4\le\sigma\le2$.
+
+\paragraph{The budget in the literal formula.}
+Repeat the smoothed contour shift of Section~\ref{sec:directendpoint}. The choice of a common good positive and negative height in $[J,J+1]$ uses six unit intervals, each of count $\le6d(J+3)$. Among $M=2+\lceil100d(J+3)\rceil$ equally spaced midpoints, at least one has the required gap. Both horizontal integrals tend to zero as $O(Y^3 d(J+3)^2/(hJ^2))$, uniformly with numerical constants, because of the previous paragraph. We have $d(H)\le4L$, $d(t)\le d(H)+2\log(t/H)$ for $t\ge H$. The vertical-line cost, integrating on $[0,1],[1,H],[H,\infty)$ as before, is at most
+\[
+ \tfrac{2028}{\pi} y^{1/4}[(6+\log H)d(H)+4]
+       \le 4800\sqrt y\,L^2 .
+\]
+For example $(6+L)4L+4\le(7+1/16)L^2$ when $L\ge8$. Dyadic summation of the unit-interval zero counts costs at most
+\[
+ 24\sqrt y\,[(7+\log H)d(H)+16\log2]\le190\sqrt y\,L^2 .
+\]
+These estimates also apply to sums over an individual finite rectangle, so only positive summable bounds are needed to pass its height to infinity. With the unsmoothing, main-term and missing-prime errors of Section~\ref{sec:directendpoint}, $5100\sqrt y\,L^2$ suffices per character. It follows that $|D_n(A_m)|\le36000m\sqrt n L^2$ for $m\le n$. This implies the literal target since $(m+1)^4\ge16m^2$. The large-$m$ argument is unchanged.
+
+\paragraph{The finite analytic interface.}
+This alternative needs finite local zero counts with multiplicity, finite division at removable zeros, a disk maximum/Schwarz integral, and the weighted residue identity on finite rectangles. For example, subdividing the admissible radius interval into more than $2(63\lceil d(t)\rceil+1)$ equal parts leaves a middle circle separated from all zero radii by a fixed fraction of the mesh. On a compact such circle, a coded continuous nonzero function has a positive lower bound in $\mathsf{WKL}_0$: otherwise the small-value tree of Section~\ref{sec:disk} has a path giving a zero. The circle may be searched with certified boundary samples. This supplies separation once the local count is proved in the intermediary. In this first local version, an internal proof requires the finite local divisors or an equivalent contour-moment representation, including multiple zeros. The polynomial construction below removes that input. A mere list of numerical zeros is insufficient to construct them. The two endpoint derivations specify alternative targets for that proof: a sharper bound via the completed function, or this entirely local estimate with more numerical slack.
+
+\subsection{One polynomial per rectangle eliminates the analytic zero list}
+\label{sec:polynomial-bridge}
+
+There is a further simplification of this local proof. We can take every zero and multiplicity used by the contour calculation from a \emph{Gaussian-rational polynomial}. Its roots need no correspondence, individually or in clusters, with actual $L$-zeros.
+
+\begin{theorem}[Conditional finite-rectangle bridge]
+Assume coded primitive regularized Dirichlet functions from the Abel evaluator, the Euler identities on $\Re s=2$, and their coded critical-line assertion in $\Re s>0$. For a given input of the literal integer test, compact nonvanishing off a thin band, finite algebraic polynomial factorization, and elementary bounded contour integration suffice for its analytic inequality. The proof below gives the per-character allowance $5400\sqrt y\,L^2$.
+\end{theorem}
+
+\begin{proof}
+Fix an integer height $J\ge H+5$, to be chosen sufficiently large, and $\tau=1/(16L)$. Work on
+\[
+ \mathcal B=[1/32,4]+i[-J-8,J+8].
+\]
+On the two closed parts with $|\Re s-1/2|\ge\tau$, $F$ has a common positive lower bound. To obtain it in coded analysis, cover each rectangle by successively finer dyadic squares. If arbitrarily small values occur, the ancestor test of Section~\ref{sec:disk} applied to these rectangles gives an infinite computable-in-the-evaluator tree and then a coded zero. Equivalently search finite grids for a strictly positive certified lower bound with the Lipschitz loss included. Compactness proves that this search terminates. No primitive recursive lower bound for this particular compactness search is asserted.
+
+Choose one rational polynomial $P$ approximating $F$ throughout $\mathcal B$ to less than half that lower bound and less than $1/8$. Also approximate $F'$ on the right side $\Re s=2$ to any specified accuracy. Here is a single-disk construction for the possibly very tall box. Take the integer $a=1024(J+12)^2$, the center $s=a$, and radii $R_1=a-1/64$, $R_2=a-1/128$. Expanding squares gives $\mathcal B\subset\{|s-a|<R_1\}$. The larger disk stays in $\Re s\ge1/128$. In the Abel integral about $a$ the coefficient at order $j$ of the integral factor is
+\[
+ \frac{(-1)^j}{j!}\int_1^\infty B(x)x^{-a-1}(\log x)^jdx,
+ \qquad |\cdot|\le 2q/a^{j+1}.
+\]
+Its tail coefficients, after multiplication by the degree-at-most-two regularizing polynomial in $s$, have geometric bounds on $R_2<a$. Differentiating the tail costs the convergent factor $\sum j(R_1/R_2)^{j-1}$. The tail of an individual coefficient integral beyond $N$ is bounded by $2q(2/a)^j(2/a)N^{-a/2}$, using the exponential inequality for $(a\log x/2)^j/j!$. Approximate the finitely many coefficients by rational pairs to cover the sum of $(1+j)(1+R_1)^j$ times those errors. This gives a single $P$ and simultaneous derivative accuracy, by elementary finite truncation.
+
+All zeros of $P$ in $\mathcal B$ are in the open band $|\Re s-1/2|<\tau$. On a disk centered at $2+it$ needed below, $|P|\le2U_t$, $|P(2+it)|\ge1/8$. Use $d_P(t)=\log(1600q(|t|+7)^2)$, so $d_P(H)\le4L$ as before. Each unit ordinate interval in the band is still in the radius-$13/8$ disk at its midpoint since $\sqrt{(3/2+\tau)^2+1/4}<13/8$. The previous local count bounds now hold for the \emph{algebraic} zeros of $P$. In particular a left-boundary zero distance is at least $1/4-\tau>1/5$. The local factors there each cost at most $5+8$. Together with the zero-free factor and the pole correction this gives the pointwise bound $1080d_P(t)$ on the left. Select a common safe height in $[J,J+1]$ by the preceding midpoint argument using the polynomial count and $d_P$. Horizontal bounds are $O(d_P(J+3)^2)$ for the logarithmic derivative, with absolute numerical constants independent of $P$ and its degree.
+
+Use the rational meromorphic function
+\[
+                    -P'/P+\delta/(s-1)
+\]
+inside this finite contour, with $\delta=1$ only for the principal character. On the right boundary $|F|\ge1/4$ and $|P|\ge1/8$. There the error in $P'/P$ is at most $8|P'-F'|+32|F'||P-F|$. Choose the accuracy in the polynomial construction using the finite bound for $|F'|$, the right-side length $2(J+1)$, and a supremum for $|K|$. The integrated difference from $-L'/L$ on that side can thus be made $<1$. This comparison holds for \emph{any} of the possible selected heights.
+
+The contour computation for the rational function has a finite proof by partial fractions over the algebraic numbers. A root $\alpha$ of multiplicity $e$ gives $-e/(s-\alpha)$ in the log derivative. The integral of $K(s)/(s-\alpha)$ is $2\pi iK(\alpha)$ for an interior pole and zero for an exterior one. For an interior pole subtract $K(\alpha)$ in the numerator, giving a removable difference quotient. A polynomial approximation to $K$ on a slightly larger rectangle proves the same assertion by integrating polynomial powers and the single simple fraction. Indeed for the polynomial numerator one divides by $s-\alpha$ and evaluates the remainder at $\alpha$; the integral of $1/(s-\alpha)$ counts the rectangle's elementary winding. For an exterior pole the same conclusion for polynomial numerators holds, and comparison of the contour integrals only needs the positive distance from the boundary. The kernel $K$ has a uniformly convergent polynomial approximation there by its exponential series and the geometric expansions of $1/s,1/(s+1)$ on the large disk just used. Only bounded intervals, polynomials and rational functions enter this rectangle identity.
+
+For the disk estimate on $P$, the zero-free quotient $V$ after removing interior factors is itself a polynomial up to a nonzero constant, with all its zeros outside radius $R$. Its logarithm on the disk is obtained by summing finitely many series for $\log(1-z/\alpha)$ and a constant. Choose $R$ avoiding the finitely many algebraic zero radii. Bounds on the differentiated Schwarz integral follow by termwise Fourier integration, using a slightly larger zero-free radius for this quotient. Thus no infinite analytic product theorem is needed. All zeros of a polynomial with rational complex coefficients can be supplied in the algebraic numbers with multiplicity. One finite implementation uses square-free decomposition by Euclidean gcd, resultant projection onto the real and imaginary coordinates, signed Sturm chains on isolating intervals, and exact evaluation at each candidate pair. For example, candidate real coordinates are among the real roots of $\operatorname{Res}_z(P(z),\overline P(2X-z))$, with $\overline P$ denoting coefficient conjugation; candidate imaginary coordinates follow by rotation. These are nonzero polynomials for nonconstant $P$, since a sum of two roots has only finitely many possible values. Completeness can also use the classical effective real-algebraic proof of polynomial root counting by Cauchy indices. This finite algebra and its coding, rather than zero isolation for Dirichlet functions, are the required library lemmas. \href{https://pnp.mathematik.uni-stuttgart.de/igt/eiserm/publications/roots.pdf}{M. Eisermann, real-algebraic root counting}.
+
+The left-boundary integral is at most $5100\sqrt y\,L^2$ by the preceding vertical calculation with 1080 in place of 1014. For a band root of real part $\sigma$, the same kernel bound applies since $(Y/y)^{1+\sigma}\le1.11^{1+\sigma}<2$ and $y/h\le H$. At a polynomial root in the contour $y^{\Re\alpha}\le e^{1/16}\sqrt y< (9/8)\sqrt y$ and $1/|\alpha|<3$ in the first ordinate bin. Repeating the shell sum gives at most
+\[
+ \tfrac98\,24\sqrt y[(8+\log H)d_P(H)+16\log2]
+                    \le230\sqrt y\,L^2.
+\]
+The horizontal error is $O(Y^3d_P(J+3)^2/(hJ^2))$, independently of the polynomial, and the discarded Euler-line tail is $O(Y^3/(hJ))$. An explicit choice, fixed before approximating $F$, is
+\[
+ J=H+6+10^6(q+20)^2(Y+1)^3.
+\]
+Indeed $M\le103d_P(J+3)$ and at the selected heights the local log derivative including the pole correction is at most $20000d_P(J+3)^2$. On the two horizontal sides $|K(s)|\le2Y^3/(hJ^2)$, their combined length is $7/2$, and $d_P(J+3)\le(q+20)\sqrt J$. With the Euler tail both errors together are at most $2\cdot10^5 (q+20)^2Y^3/(hJ)<1$. After right-line comparison, unsmoothing and inflation to imprimitive modulus, $5400\sqrt y\,L^2$ suffices. Multiplying by $m$, taking the two dyadic samples and rounding gives $|D_n(A_m)|\le38000m\sqrt n L^2$ for $m\le n$, below $4000(m+1)^4\sqrt nL^2$. No convergence of root lists as $J$ or the polynomial accuracy changes was used.
+\end{proof}
+
+This proves an alternative paper bridge to the intended arithmetic sentence under coded critical-line input. Its compactness step is legitimate in the proposed conservative intermediary. It still requires internal proofs for the Abel and Euler representations, the primitive reflection used on the left of the critical line, the algebraic-number routines and the bounded integral identities. It supplies no unconditional iPRA proof of the premise.

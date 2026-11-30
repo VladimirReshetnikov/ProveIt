@@ -1,0 +1,232 @@
+\section{Reconstructing the Taylor series on one algebraic CM curve}
+\label{sec:cm-taylor}
+
+The height-separation criterion in the attachments requires an independent
+reason that the sought coefficients are algebraic. At the level of one
+normalized CM theta section and its torsion translates there is a direct
+answer. It uses the group law, one nonreal endomorphism and finite
+arithmetic on the algebraic elliptic curve. It works at torsion
+translates whose constant term vanishes as well.
+
+Let $E$ be a smooth elliptic curve over a presented number field $k$,
+with nonzero algebraic invariant differential $\delta$ and marked
+nonzero point $t\in E[2]$. Fix a complex uniformization
+$\mathbb C/\Lambda\simeq E(\mathbb C)$ compatible with the group
+origin and marking, and write $Z=\int_O^P\delta$ locally. If the
+original analytic coordinate is $z$ and $\delta=c\,dz$, then $Z=cz$.
+We compute expansions in $Z$. Returning to $z$ multiplies the coefficient
+at degree $j$ by $c^j$. Use the normalized section $\theta(0)=1$
+of the preceding section, with its simple zero at $t$ modulo the
+period lattice. These are the zero, multiplier and normalization of
+the marked sigma translate in
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/dfb23ca4949d4f8768d5a2db872459e5a5c729ec/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/CM/Sigma/ThetaSections.lean}{\texttt{ThetaSections}}.
+Let $[\alpha]$ be a supplied algebraic CM endomorphism, with
+$[\alpha]^*\delta=\alpha\delta$, $\alpha$ a nonreal algebraic integer
+of $K=\mathbb Q(\sqrt{-d})$, $n=\alpha\bar\alpha>1$, and
+$[\bar\alpha][\alpha]=[n]$. One can use $\alpha=2\omega$ in a full
+$\mathcal O_K$ action. The degree is $n$, as is also seen from the
+index of $\alpha\Lambda$ in $\Lambda$.
+
+\paragraph{Constructing functions from the indicated divisors.}
+In characteristic zero we may use an ordinary Weierstrass equation.
+The line through $P,Q$ divided by the vertical line through $P+Q$
+has divisor $[P]+[Q]-[P+Q]-[O]$. Use the tangent at a double point,
+the vertical line alone if $P+Q=O$, and the constant $1$ if one
+input is $O$. Repeated products therefore give a rational function
+with divisor $\sum_{i=1}^r[P_i]-[\sum P_i]-(r-1)[O]$ for a nonempty
+list. Dividing two such products constructs the function for a
+difference of equally long lists with the same group sum.
+Torsion or inverse-image coordinates can be adjoined in finite
+splitting fields. Scalar-normalized results descend whenever the
+marked data descend, by uniqueness up to scalar and invariance
+under change of the ordering of each list. Equivalently, one may
+work throughout in the finite splitting field.
+
+\begin{theorem}[The normalized section from an endomorphism]
+\label{thm:cm-pullback}
+Compute a rational function $H$ on $E$ of divisor
+$2[\alpha]^*[t]-2n[t]$, normalized by $H(O)=1$. Then in the
+formal parameter $Z$ the analytic coefficients of the normalized
+section satisfy
+\[
+ [Z^j]\log\theta(Z)=
+   \frac{[Z^j]\log H(Z)}{2(\alpha^j-n)}\qquad(j\ge1).
+\]
+Here $\theta(Z)$ denotes the section expressed in the invariant
+coordinate. Consequently its jet to any specified order is
+computable in the coefficient field from the pointed curve,
+differential and endomorphism.
+\end{theorem}
+
+\begin{proof}
+Choose $P_0$ with $[\alpha]P_0=t$. The preimages are
+$P_0+P$ for $P\in\ker[\alpha]$. Twice the sum of the kernel
+points is zero by the permutation $P\mapsto-P$. Also
+$nP_0=[\bar\alpha]t$ is killed by two. Thus the positive
+list, containing each preimage twice, and the negative list of
+$2n$ copies of $t$ have group sum zero. Neither contains $O$.
+The preceding construction supplies $H$ regular and nonzero at
+$O$, so its normalization is legitimate.
+
+The analytic function $\theta(\alpha z)/\theta(z)^n$ has only
+a sign as multiplier at a period $\lambda$. Indeed the Hermitian
+exponential for $\alpha\lambda,\alpha z$ is the $n$-th power
+of the one for $\lambda,z$. Its square thus descends to a
+meromorphic elliptic function with the displayed divisor and value
+one at $O$. The quotient with the constructed $H$ extends
+holomorphically and without zeros to the period torus, hence is
+constant. Equivalently it is bounded on a period parallelogram
+and therefore constant by the elementary Cauchy estimate for
+entire periodic functions. The normalization fixes that constant.
+Take the formal logarithm of
+$\theta(\alpha Z)^2/\theta(Z)^{2n}=H(Z)$. For $j\ne2$ the
+absolute values of $\alpha^j$ and $n$ differ. For $j=2$ equality
+$\alpha^2=n=\alpha\bar\alpha$ would give
+$\alpha=\bar\alpha$. In fact $|\alpha^j-n|\ge1$ at the complex
+place, since its squared modulus is a positive rational integer.
+This proves the recurrence.
+\end{proof}
+
+There is no need to invert an analytic uniformization numerically to
+evaluate $H(Z)$. Choose a local algebraic parameter at $O$, for
+example $w=-x/y$ on a short Weierstrass equation.
+Use its Laurent expansions of $x,y$; on substituting $x=w^{-2}X$,
+$y=-w^{-3}X$ into $y^2=x^3+ax+b$ the equation becomes
+$X^2=X^3+a w^4X+b w^6$. The power series solution with
+$X(0)=1$ is determined successively by a unit linear coefficient.
+Express $\delta=g(w)\,dw$ with $g(0)\ne0$. Integrate formally
+and revert $Z=g(0)w+O(w^2)$ by division at each finite order.
+Rational evaluation, log and exp are then ordinary finite
+characteristic-zero recursions. At a removable zero or pole in a
+chosen presentation of $H$, first cancel the known vanishing orders.
+Orders of vanishing of nonzero rational numerators and denominators
+on $E$ are bounded by their pole degrees, computable from the finite
+line products. These steps give primitive-recursive operations on
+supplied finite algebraic field and curve data. The source's
+arithmetically chosen period enters through the differential and its
+identification with the analytic coordinate.
+
+\begin{theorem}[Torsion translates up to a certified root]
+\label{thm:cm-translate}
+Let $u$ represent a point $U\in E$ of finite order $m\ge1$,
+and put $F_u=(T_u\theta)/\theta$. Construct a nonzero rational
+function $R$ with divisor $m[t-U]-m[t]$. Define
+\[
+     D_R=\prod_{i=0}^{m-1}R(P+iU).
+\]
+This is a nonzero constant. The following algebraic function on
+the elliptic curve is independent of the scalar chosen in $R$:
+\[
+               F_u^{\,2m^2}=R^{2m}/D_R^2 .
+\]
+It determines the entire translated Taylor series, in the invariant
+coordinate, up to a single root of unity of order dividing $2m^2$.
+Once its leading coefficient has been selected, every coefficient
+through order $J$ follows by finite arithmetic. The formula is valid
+also when $U=t$.
+\end{theorem}
+
+\begin{proof}
+The divisors defining $R$ have equal group sum since $mU=O$;
+the line-product construction applies, including when $t-U=O$.
+At a period $\lambda$ the quotient $F_u$ has multiplier
+$\exp(\pi(\bar\lambda u-\lambda\bar u)/A_\Lambda)$.
+Since $mu\in\Lambda$, its $m$-th power is one. Thus $F_u^m$
+is elliptic with divisor $m[t-U]-m[t]$, and is equal to $C R$
+for a nonzero constant $C$ by the same periodic quotient argument.
+The divisor of $D_R$ vanishes by cyclic cancellation of the
+translates of $[t]$. On the analytic cover, $T_u^m=T_{mu}$:
+the extra phase in composing collinear twists is one.
+For a meromorphic function $f$,
+$T_u(f\theta)(z)=f(z+u)(T_u\theta)(z)$, so iteration gives
+\[
+     \prod_{i=0}^{m-1}F_u(z+iu)=\frac{T_{mu}\theta}{\theta}
+     =\chi(mu)\in\{1,-1\},
+\]
+where in this product $i$ is an integer index. Raising to power
+$m$ and substituting $F_u^m=CR$ gives $C^mD_R=\chi(mu)^m$.
+Squaring removes the sign and gives the identity.
+
+Put $e=1$ if $U=t$, and $e=0$ otherwise. In the local coordinate
+write $R(Z)=r Z^{me}(1+B(Z))$ with $r\ne0$ and $B(0)=0$. Then
+\[
+      F_u(Z)=\lambda Z^e(1+B(Z))^{1/m},\qquad
+      \lambda^{2m^2}=r^{2m}/D_R^2 .
+\]
+Take the formal binomial series of constant term one and multiply
+by the normalized vacuum jet from Theorem~\ref{thm:cm-pullback}.
+This selects the true analytic translate once its leading
+coefficient $\lambda$ is selected. The constant $D_R$ can be
+evaluated as a function-field product, or by the leading coefficient
+of the full local product at $O$, where its order is zero.
+\end{proof}
+
+\paragraph{Branch choice and conjugates.}
+For $K_0=2m^2$, the candidates for $\lambda$ are separated at a
+fixed complex place by at least $4|\lambda|/K_0$. This follows
+from $2\sin(\pi/K_0)\ge4/K_0$. A positive lower bound for
+$|\lambda|$ follows from the norm of its specified nonzero
+algebraic $K_0$-th power, after clearing its denominator and bounding
+its other conjugates. An approximation to the analytic leading
+coefficient accurate to less than one fourth of the separation
+therefore selects its exact root when paired with root approximations
+of the same precision. For $U=t$, it is the first derivative
+in $Z$ that is compared. Computing this approximation requires the
+chosen complex period, invariant differential and lift of $U$.
+
+The expression $R^{2m}/D_R^2$ is preserved under conjugating all
+pointed curve data even if the rational representative of the
+divisor changes by a scalar. At a conjugate complex uniformization
+supporting the same kind of normalized section, the algebraically
+transported series and the actual translated series therefore differ
+by at most a single $K_0$-th root of unity, provided the differential,
+endomorphism and points are transported as well. For the unshifted
+section the normalized recurrence is unique. In particular absolute
+values of the individual translated constants satisfy
+Theorem~\ref{thm:vacuum-bound} at each such embedding. An identity
+involving sums of translates still needs the simultaneous phases.
+For the determinant argument one must additionally identify the
+finite tensor and adelic lift data, the chosen periods and the local
+valuation budgets. The two recurrences give algebraic coordinates
+on a supplied curve; they establish no uniform signed divisibility
+gain for whole columns.
+
+\paragraph{An exact check at discriminant $-7$.}
+On $E:y^2=x^3-35x-98$ take $\delta=dx/(2y)$,
+$t=(7,0)$, $\alpha=(1+\sqrt{-7})/2$ and
+$s=(-7+\sqrt{-7})/2=\alpha-4$. The two other roots of the
+cubic are $s$ and $\bar s$. The degree-two endomorphism with
+kernel $\{O,(s,0)\}$ is given by
+\[
+  x([\alpha]P)=\frac{x+b/(x-s)}{\alpha^2},\qquad
+  y([\alpha]P)=\frac{y(1-b/(x-s)^2)}{\alpha^3},
+       \qquad b=3s^2-35 .
+\]
+Indeed the numerator map is the degree-two quotient for this
+kernel (translate $s$ to $0$ and use the chord formula).
+Its target short equation has coefficients
+$-35-5b=-35\alpha^4$, $-98-7sb=-98\alpha^6$.
+Scaling returns to the indicated curve and multiplies the
+differential by $\alpha$. The normalized pullback function is
+\[
+   H=\frac{(x-7\alpha^2)(x-s)+b}{(x-7)^2}.
+\]
+To check its divisor, use $\mathrm{div}(x-7)=2[t]-2[O]$
+and $\mathrm{div}(x-s)=2[(s,0)]-2[O]$. The numerator is
+$\alpha^2(x([\alpha]P)-7)(x-s)$. Since
+$x(Z)=Z^{-2}+O(Z^2)$, expanding at $O$ gives
+\[
+ [Z^2]\log H=28-4\sqrt{-7},\qquad
+ [Z^4]\log H=28+28\sqrt{-7}.
+\]
+Division by $2(\alpha^j-2)$ therefore gives
+$\log\theta(Z)=-4Z^2-\tfrac{28}3Z^4+O(Z^6)$ and
+$\theta(Z)=1-4Z^2-\tfrac43 Z^4+O(Z^6)$.
+For the translate $U=t$ take $m=2$, $R=1/(x-7)$. Addition by
+$t$ satisfies $(x(P)-7)(x(P+t)-7)=112$, hence $D_R=1/112$ and
+\[
+                      F_t^8=112^2/(x-7)^4.
+\]
+Here the translated section has a simple zero at $O$. Its first
+coefficient is one of the roots of $\lambda^8=112^2$, as predicted by
+the zero-safe construction.

@@ -1,0 +1,81 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=.96in,right=.96in,top=.91in,bottom=.9in,headheight=15pt,headsep=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,tabularx,array,xcolor,hyperref,fancyhdr}
+\definecolor{ink}{HTML}{193349}
+\definecolor{deep}{HTML}{12645C}
+\definecolor{muted}{HTML}{475B6B}
+\hypersetup{colorlinks=true,linkcolor=deep,urlcolor=deep,pdftitle={Dirichlet GRH in intuitionistic primitive recursive arithmetic},pdfauthor={OpenAI}}
+\urlstyle{same}
+\newcommand{\src}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/dfb23ca4949d4f8768d5a2db872459e5a5c729ec/#1}{#2}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{muted}Dirichlet GRH in intuitionistic primitive recursive arithmetic}
+\fancyhead[R]{\small\sffamily\color{muted}Proof reconstruction}\fancyfoot[C]{\small\thepage}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+{\small\sffamily\bfseries\color{deep}MATHEMATICAL LOGIC\quad /\quad NUMBER THEORY}\par
+\vspace{5pt}
+{\Huge\bfseries\color{ink}Dirichlet GRH in intuitionistic primitive recursive arithmetic\par}
+\vspace{3pt}
+{\Large\color{muted}Effective prime windows, algebraic CM jets and a checked endpoint}\par
+\vspace{3pt}{\small\sffamily 29 November 2026\qquad ProveIt revision \texttt{dfb23ca4949d}}\par
+\vspace{2pt}\hrule\vspace{4pt}
+
+A translation of the repository's proof must provide a single derivation of its universally quantified integer sentence. We establish several components of that translation. The two principal new deductions are a method for computing normalized complex multiplication (CM) theta jets from an algebraic elliptic curve, with good-prime derivative bounds, and a one-sided contour theorem that sends a numerical right-half-plane margin directly to the repository's exact dyadic inequality. We give a kernel-checked construction of the literal two-binder iPRA judgment from just two signed inequalities about the literal compiled prime products. The floor square root is certified inside the object theory. The classical-to-intuitionistic adapter also compiles. The common automorphic determinant estimate needed to produce the margins in a PRA-conservative theory remains open. Consequently this report provides a partial reconstruction.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}X@{}}\toprule
+\textbf{Proof component}&\textbf{Result and limit}\\\midrule
+Level primes & A primitive recursive threshold for every required logarithmic window, using earlier point-$1$ separation. An elementary norm-pair construction removes class-group computation.\\
+Actual CM coefficients & An isogeny determines every normalized Taylor coefficient on a supplied pointed CM curve. Torsion translates obey a finite radical identity. At odd inert good primes only one residue class of derivative orders can cost a denominator in the log jet.\\
+Rank and height & Quantitative minor selection from the source moments, and a common multiplier at the mean local cost, up to any prescribed positive error. The moment and local-cost estimates for the lifts still need proofs in the intermediary.\\
+Formal endpoint & Lean checks the original two-binder conclusion from two signed object proofs, including the floor square root, the compiled excess and a separate classical-to-intuitionistic adapter. Three raw equational certificates replay.\\\bottomrule
+\end{tabularx}\end{center}
+\textbf{The missing inference.} At each large scale the short columns, their common integral normalization, their joint rank and their signed local costs must all refer to the same chain of lifts. Separate proofs that suitable finite matrices or algebraic numbers exist do not supply that joint estimate. Sections~\ref{sec:bridge} and~\ref{sec:ledger} give its quantifiers and the status of every obligation in the attachments.
+\clearpage
+\tableofcontents
+
+\section{Two formulations of Dirichlet GRH}\label{sec:target}
+The \src{Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Main.lean}{analytic Lean export} includes nonvanishing of every Dirichlet $L(s,\chi)$ in $\Re s>1/2$ with the principal pole exception, and an open-strip statement about zeros. The \src{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/Hypotheses.lean}{arithmetic repository} defines a different piece of syntax. Its requested closed judgment is
+\[
+                       \mathtt{Prf\ PRAAx\ []\ RiemannIPRA.GRH}.
+\]
+Here \texttt{Prf} is the repository's inductive type of object proofs, \texttt{PRAAx} is the object axiom predicate, and the empty list is the list of hypotheses. On the standard naturals its matrix tests whether the five-argument primitive recursive program \texttt{excess} returns zero at $(d_0,0,0,1,t)$, for all $d_0,t$. Write $m=d_0+1$, $n=t+100$, $L=1+\lfloor\log_2(2n)\rfloor$. With the monic-factor program specialized as in attachment II, the intended positive integer and signed difference are
+\[
+ A_m(y)=\prod_{p^k\le y,\, k\ge1} p^{\gcd(m,p^k-1)},\qquad
+ D_n=\lfloor\log_2 A_m(2n)\rfloor-2\lfloor\log_2 A_m(n)\rfloor ,
+\]
+where $p$ runs over the primes. The matrix asks for $D_n^2\le n[4000(m+1)^4 L^2]^2$. The outer offset and the positions of $0,0,1$ matter. The exact syntax tree and source blobs are included in the evidence folder.
+
+The polynomial exponent identity comes from the squarefree polynomial $X^{p^k}-X$: a monic irreducible of degree $e$ divides it exactly when $e\mid k$. The degree of its gcd with $X^m-1$ is $\gcd(m,p^k-1)$, also when $p\mid m$, since $X$ does not divide $X^m-1$. Each common irreducible is counted once. This is the finite-field invariant to prove about the stored word scans. Finite character orthogonality then gives
+\[
+   \log A_m(y)=\sum_{q\mid m}\sum_{\chi\bmod q}\psi(y,\chi),
+   \qquad \psi(y,\chi)=\sum_{a\le y}\Lambda(a)\chi(a).
+\]
+At $p^k$ the multiplicity is $\sum_{q\mid\gcd(m,p^k-1)}\varphi(q)=\gcd(m,p^k-1)$. There are $m$ character terms and $\tau(m)$ principal main terms. Consequently any estimate with square-root error at $n$ and $2n$ that fits the coefficients in Section~\ref{sec:formal-endpoint} suffices. If $m>n$, the number of distinct prime powers $\le y$ is at most $y-1$ and each exponent is at most $m$. Therefore both nonnegative quantities whose difference is $D_n$ are at most $2mnL$, already under the requested allowance. All difficult analytic estimates are confined to $1\le q\le m\le n$.
+
+\paragraph{How the two attachments enter.}
+Attachment I pins the arithmetic target, sets out the lattice comparison and gives a checker for an alternative disk certificate. Attachment II adds a finite-field reading, the character identity, the period-$1$ and auxiliary-twist estimates, a signed distant cutoff, local projection costs and a conditional finite-rectangle bridge. Its pin \texttt{dfb23ca4949d} also matches the head returned by GitHub for this study; attachment I uses \texttt{dfc7589a651a}. We reran both supplied verification suites. Their finite checks are distinct from proofs about every scale. This report follows the literal integer target; the disk sentence and the intermediate ordinary-split-prime sentence are optional on this route. The numerical endpoint needs only right-side margins, so reflection at the primitive conductor is removed from the last analytic transfer.
+
+\paragraph{The descent in proof strength.}
+Work in a precisely presented classical intermediary such as $\mathsf{WKL}_0$, with coded numerical functions. If that theory proves the exact universal equation, its $\Pi^0_2$ conservation over classical PRA applies. PR symbols can be introduced by conservative definitions or replaced by explicitly equivalent graph formulas. One then translates a classical first-order derivation to the repository's formulation \texttt{Prf CPRAAx [] G}. The adapter of Section~\ref{sec:formal-endpoint} handles the remaining step. This uses the syntactic shape of this formula and an actual proof as input. Neither the theorem's quantifier class, the universe level of its Lean source nor a list of axioms printed for that source provides the missing intermediate derivation. We have not rebuilt the full analytic Lean project. \href{https://sgslogic.net/t20/papers/hilbert/node4.html}{S. G. Simpson, \emph{Partial Realizations of Hilbert's Program}}; \src{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Foundations/NegativeTranslation.lean}{repository negative translation}.
+
+\input{prime-windows}
+\input{arithmetic}
+\input{vacuum}
+\input{torsion}
+\input{good-reduction}
+\input{determinants}
+\input{analytic}
+\input{formal}
+\input{closure}
+\end{document}

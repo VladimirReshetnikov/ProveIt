@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=.94in,right=.94in,top=.86in,bottom=.84in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx,enumitem,xcolor,fancyhdr,titlesec,hyperref}
+\definecolor{ink}{HTML}{152F40}\definecolor{sea}{HTML}{095D61}\definecolor{muted}{HTML}{435966}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea,pdftitle={Translating Dirichlet GRH into intuitionistic primitive recursive arithmetic}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\sffamily\color{muted}Dirichlet GRH in intuitionistic primitive recursive arithmetic}
+\rhead{\small\sffamily\color{muted}Translation study}\cfoot{\small\thepage}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.55em}{}
+\titleformat{\subsection}{\large\bfseries\color{sea}}{\thesubsection}{.55em}{}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt minus 1pt}\setlength{\emergencystretch}{2.5em}
+\setlist{leftmargin=1.5em,topsep=4pt,itemsep=2pt,parsep=0pt}
+\raggedbottom\urlstyle{same}
+\newcommand{\code}[1]{{\ifmmode\text{\small\ttfamily\detokenize{#1}}\else{\small\ttfamily\detokenize{#1}}\fi}}
+\newcommand{\rev}{dfc7589a651afabeec88510a55a1177516dd95e3}
+\newcommand{\repo}{https://github.com/VladimirReshetnikov/ProveIt/blob/\rev}
+\newcommand{\src}[2]{\href{\repo/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1.lean}{#2}}
+\newcommand{\gu}[2]{\href{\repo/Analysis/GeneralizedRiemannHypothesis/docs/guide/chapters/#1.tex}{#2}}
+\newcommand{\obj}[2]{\href{\repo/Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/#1}{#2}}
+\newcommand{\ipra}{\mathsf{iPRA}}\newcommand{\PRA}{\mathsf{PRA}}\newcommand{\WKL}{\ensuremath{\mathsf{WKL}_0}}\newcommand{\ACA}{\mathsf{ACA}_0}\newcommand{\RCA}{\mathsf{RCA}_0}
+\newtheorem{lemma}{Lemma}[section]\newtheorem{proposition}[lemma]{Proposition}\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\refs}[1]{\par{\small\color{muted}Source anchors. #1.}\par}
+\newcommand{\marker}[1]{{\sffamily\small\bfseries\color{sea}#1}}
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\small\bfseries\color{sea}MATHEMATICAL LOGIC\quad /\quad ANALYTIC NUMBER THEORY}\par\vspace{.15in}
+{\huge\bfseries\color{ink}Translating Dirichlet GRH into intuitionistic primitive recursive arithmetic\par}
+\vspace{.07in}{\large A proof reconstruction plan for ProveIt}\par
+{\small\sffamily\color{muted}29 November 2026\qquad Source revision \texttt{dfc7589a651a}}\par\vspace{.06in}\hrule\vspace{.08in}
+\textbf{Proposed endpoint.} Construct an inhabitant of
+\[
+  \mathtt{Prf\ PRAAx\ []\ RiemannIPRA.GRH}.
+\]
+This proves a closed universal equation in the repository's intuitionistic first-order calculus. Its variables code a cyclotomic degree and a cutoff. The central task is a reconstruction of the theta-lift argument and its quantitative consequence in a theory conservative over primitive recursive arithmetic. ProveIt already has the last proof transformation from classical to intuitionistic PRA for this formula.
+
+\textbf{Where to start.} On the arithmetic side, reduce the endpoint to a bounded list of ordinary prime progressions and prove the finite transfer inside the object calculus. On the theta-lift side, start with the orthogonal projection used in the determinant lower bound. Its cost can be calculated exactly from the projected test lattice once bases are known. The open question is how to produce those lattices and prove the required total cost at every scale. This gives the cohomological part a quantitative test before investing in a general theory of Galois representations.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}p{.26\linewidth}X@{}}\toprule
+\textbf{Evidence} & \textbf{What this study supplies}\\\midrule
+Repository derivations & The exact object-language endpoint, its standard reading, the negative-translation adapter and a native proof replay for an exponent-aggregation identity.\\
+Paper deductions & Explicit numerical slack for the prime-progression bridge, a projection-cost formula, a bounded local selection lemma, and analytic steps for a zero-free disk or a product of Dirichlet functions.\\
+Unresolved & Uniform CM descent, sharp moment estimates and the simultaneous twist and projection budget. A proof in a PRA-conservative calculus and the final object term are still open.\\\bottomrule
+\end{tabularx}\end{center}
+\textbf{How to read the evidence.} Equations proved below use ordinary mathematics unless a specific proof object is identified. Each proposed weak-system theorem has an input, an output and a verification condition. The zip contains the source maps and replay commands. The analytic Lean package was inspected at source level. Sutherland's independent replay applies to the upstream edition at \texttt{72fead10}. Seven commits separate this study's ProveIt revision from the attachments' \texttt{3b017d24}; the GitHub comparison lists changes only under the human-readable guide. \href{https://klein.mit.edu/~drew/shortgrh/}{Sutherland's verification record}.
+
+\clearpage
+\input{object}
+
+\section{An explicit bridge to the repository's integer test}\label{sec:integer}
+Let $b(v)=\lfloor\log_2 v\rfloor$ for $v\ge1$, $n=t+100$, $m=d_0+1$ and $L=1+b(2n)$. For an integer product $V(y)>0$, write $D_n(V)=b(V(2n))-2b(V(n))$ as a signed difference. The numerical statement selected by the repository is
+\begin{align}
+ A_m(y)&=\prod_{p^k\le y,\ k\ge1}p^{\gcd(m,p^k-1)},\nonumber\\
+ D_n(A_m)^2&\le n\,[4000(m+1)^4L^2]^2 \qquad(m\ge1,\ n\ge100).\tag{G}\label{eq:G}
+\end{align}
+Here and below $p$ denotes a rational prime. The literal PR program enumerates distinct monic irreducibles in the input polynomial whose degree divides $k$. For $X^m-1$ the resulting degree is $\deg\gcd(X^m-1,X^{p^k}-X)$. The derivative of $X^{p^k}-X$ is $-1$. Since $X$ is a unit modulo $X^m-1$, the Euclidean algorithm on the two exponents gives $\gcd(m,p^k-1)$ for this degree, also when $p\mid m$. For the object proof, represent a degree-$e$ residue field as words of length $e$ over $\mathbb F_p$. Frobenius has orbit length $e$ on the residue of $X$ for a degree-$e$ irreducible: the orbit polynomial is fixed by Frobenius and the minimal polynomial divides it, while the $e$th iterate is the identity. Prove the root bound and finite field identities for these codes, then prove by bounded accumulation that the literal term equals this gcd evaluator. The attachment's numerical cross-check is evidence for the specification; the universal syntactic equality remains a deliverable.
+\refs{\obj{AnalyticNumberTheory/Riemann/PolynomialCode.lean}{factor enumeration}, \obj{AnalyticNumberTheory/Riemann/Hypotheses.lean}{literal allowance}, \obj{AnalyticNumberTheory/Riemann/SplitPrimes.lean}{ordinary progression test}}
+
+\subsection{A sufficient estimate with explicit slack}
+Let $T_j(y)=\prod_{p\le y,\,p\equiv1\ ({\rm mod}\,j)}p$. The alternative object formula \code{SplitPrimes.GRH .ordinary} asserts
+\[
+ |D_n(T_j)|\le64\sqrt n\,L^2\qquad (j\ge2,\ n\ge100).\tag{S}
+\]
+Squaring gives its literal integer test. Here is one way to reach its \emph{specified} constant from the analytic GRH, with a sharply delimited mathematical obligation. For $y\in\{n,2n\}$ and $2\le j\le2n$, put $K=\mathbb Q(\zeta_j)$, $h=\varphi(j)$ and let $\psi_K$ count prime ideal powers with logarithmic weights. It is enough to prove inside the intermediate calculus that
+\[
+  \left|\psi_K(y)/h-y/h\right|\le 3\sqrt y\, L^2.\tag{E}\label{eq:E}
+\]
+Classically, Dirichlet GRH implies RH for $\zeta_K$ by factorization into primitive Dirichlet functions. Greni\'e--Molteni, Corollary 1.2, gives for $y\ge100$ an error for $\psi_K(y)$ of at most
+\[
+ \sqrt y\left[(\log y/(2\pi)+2)\log|\Delta_K|
+                       +(\log^2 y/(8\pi)+2)h\right].
+\]
+Use the cyclotomic discriminant bound $\log|\Delta_K|/h\le\log j$ and $\log j,\log y\le L$. Then $(L+2)L+L^2+2\le3L^2$ for $L\ge 3$. This gives (E) with ample room. All logarithms without a subscript are natural. An internal proof of (E) for cyclotomic fields suffices; the general prime ideal theorem and its strongest constants need not be reconstructed. The explicit-formula input, its zero sums and truncation estimates still require a weak proof. \href{https://arxiv.org/abs/1312.4463}{Greni\'e and Molteni, Corollary 1.2}.
+
+For $p\nmid j$ the normalized contribution of $p^k$ to $\psi_K(y)/h$ is $\log p$ when $p^k\equiv1\pmod j$ and vanishes otherwise. Terms $k\ge2$ for each $p$ have total weight at most $\log y$, and use only $p\le\sqrt y$. For $p\mid j$ the coefficient at $p^k$ is at most $\log p$, since $\sum_{\mathfrak p\mid p}e_{\mathfrak p}f_{\mathfrak p}=h$. There are at most $L$ such primes. It follows that
+\[
+ 0\le \psi_K(y)/h-\log T_j(y)\le \sqrt y\,L+L^2,
+ \qquad |\log T_j(y)-y/h|\le5\sqrt y\,L^2 .
+\]
+Subtract twice the $n$ estimate from the $2n$ estimate. The linear terms cancel. Rounding the two binary logarithms costs at most two, so $|D_n(T_j)|\le 5(2+\sqrt2)\sqrt n L^2/\log 2+2< 64\sqrt n L^2$. For $j>2n$ both products are one. This proof establishes the numerical implication (E)$\Rightarrow$(S) on paper. To port it, a finite table of the residue degrees and ramification indices, with the indicated cyclotomic laws, is enough.
+
+\subsection{The finite transfer and a bound on all possible failures}
+The second attachment proves (S)$\Rightarrow$(G) at the \emph{same} $n$. Here is the arithmetic contract for its implementation. Define $C_j(y)=\prod_{p^k\le y,\,j\mid p^k-1}p$. Then
+\[
+ A_m=\prod_{j\mid m} C_j^{\varphi(j)},\qquad \sum_{j\mid m}\varphi(j)=m.
+\]
+The floor error on either product log is in $[0,m-1]$. Higher powers change $b(C_j(y))-b(T_j(y))$ by a nonnegative amount at most $\lfloor\sqrt y\rfloor(1+b(y))$. Its contribution to the signed difference is at most $2\lceil\sqrt n\rceil L$. Finally $D_n(T_1)=D_n(T_2)-1$. Hence only $j\in\{2\}\cup\{j\mid m:j\ge2\}$ are needed and
+\[
+ |D_n(A_m)|\le 68m\lceil\sqrt n\rceil L^2.
+\]
+This implies (G) with its stated allowance. Use signed pairs or the repository's two truncated subtractions to encode $|D_n|$. The aggregation proof in the archive implements one equational ingredient of the multiplicative identity.
+
+There are input ranges where the source estimates are unnecessary. At either cutoff $y$ one has $b(A_m(y))\le m(y-1)L$, since distinct prime powers are distinct integers and $\gcd(m,p^k-1)\le m$. Since the two logarithms are nonnegative, $|D_n(A_m)|\le 2mnL$. A failure therefore requires
+\[
+       m^2 n>4{,}000{,}000(m+1)^8L^2 .
+\]
+In particular $m\le n$ for any failure. Similarly $b(T_j(y))\le\lfloor(y-1)/j\rfloor L$. A failure of (S) requires $32jL<\sqrt n$. These are uniform prefilters for two separate matrices. A unary version of (G) can use a bounded OR over $1\le m\le n$ passing the first test; equivalence to the literal formula belongs in the object calculus. The prefilters explain why small numerical tests give little information about the open analytic estimates.
+
+\textbf{Semantic converse.} In ordinary mathematics, for fixed $m$, character orthogonality gives $J_m(s)=\sum_{p,k}\gcd(m,p^k-1)\log p\,p^{-ks}=-\sum_{j\mid m}\sum_{\chi\bmod j} L'/L(s,\chi)$ for $\Re s>1$. The Mellin transform of $\log A_m(\lfloor2x\rfloor)-2\log A_m(\lfloor x\rfloor)$, with measure $s x^{-s-1}\,dx$ on $[1,\infty)$, equals $(2^s-2)J_m(s)$. Under (G) it is holomorphic on $\Re s>1/2$ by the dyadic estimate; between integer cutoffs there is at most one new jump of size $m\log(2n+1)$. In $1/2<\Re s<1$, the multiplier never vanishes and all zero multiplicities in the sum have the same residue sign. Taking $m$ equal to the character modulus excludes such a zero. Reflection at the primitive conductor, finite Euler factors and nonvanishing on the boundary recover the full Dirichlet reading. This identifies the intended theorem. Extraction in the forward direction needs the internal proof ending in (G).
+
+\input{theta}
+\input{analytic}
+\input{disks}
+\input{execution}
+\end{document}

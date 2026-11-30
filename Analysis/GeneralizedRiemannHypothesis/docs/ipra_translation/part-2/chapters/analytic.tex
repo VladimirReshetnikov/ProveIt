@@ -1,0 +1,293 @@
+\section{A polynomial collar at one and quantitative continuation}
+\label{sec:analytic-port}
+Let $q\ge1$, let $h=\varphi(q)$, and write $F_\chi=L(s,\chi)$ for a nonprincipal
+character and $F_\chi=(s-1)L(s,\chi)$ for the principal character. All statements
+about these functions in this section are paper theorems. The inequalities give
+explicit input and precision bounds for a coded proof.
+
+\subsection{A uniform lower bound for individual factors (Z1)}
+
+For every character modulo $q$,
+\begin{equation}
+ |F_\chi(1)|\ \ge\ \alpha_q:=\frac{1}{2048q^4}.
+ \label{eq:individual-margin}
+\end{equation}
+The attachment obtained a much smaller bound from positivity of the product over
+the full character group. Here only real nonprincipal characters need a positivity
+argument, and for these it suffices to decide a single exact algebraic equality.
+
+\paragraph{Characters of order greater than two.}
+Put $v=1/(4096q^5)$, $s=1+v$. The Euler products and
+$3+4\cos u+\cos(2u)=2(1+\cos u)^2$ give
+\[
+ \zeta(s)^3 |L(s,\chi)|^4 |L(s,\chi^2)|\ge1 .
+\]
+Primes dividing $q$ contribute only through $\zeta$. For either nonprincipal
+character $\psi$, its partial sums $S(x)$ have modulus at most $q$. Partial
+summation gives $L(s,\psi)=s\int_1^\infty S(x)x^{-s-1}dx$. On the real
+segment $1\le s\le2$, this implies $|L(s,\psi)|\le q$ and
+$|L'(s,\psi)|\le2q$ by integrating $1+s\log x$. As $\chi^2$ is
+nonprincipal and $\zeta(1+v)\le2/v$, we get
+$|L(1+v,\chi)|\ge(v^3/(8q))^{1/4}\ge4qv$. Moving back to $1$ costs at
+most $2qv$. This proves \eqref{eq:individual-margin} directly, including
+imprimitive characters of nonreal image.
+
+\paragraph{A finite nonvanishing argument for a real character.}
+For a primitive real nonprincipal character $\psi$ of conductor $f$, put
+$D=\zeta L(\cdot,\psi)$. Its coefficients $a_n=(1*\psi)(n)$ are nonnegative
+and $a_{k^2}\ge1$ for every $k$, by multiplication of the local geometric sums.
+Suppose $L(1,\psi)=0$. Then $D$ is holomorphic on the disk about $2$ of radius
+$R=15/8$. On its boundary $\Re s\ge1/8$, $|s|<4$ and $|s-1|\ge7/8$.
+The Abel expressions for $L$ and for
+$\zeta(s)=s/(s-1)+s\int_1^\infty(\lfloor x\rfloor-x)x^{-s-1}dx$
+give $|D|\le1280f$. At $u=7/4$, the sum of absolute values of any initial
+Taylor segment at displacement $-u$ is therefore at most $19200 f$, by
+Cauchy's bound and $1/(1-u/R)=15$. Take $K=(100000 f)^2$, $J=8K$.
+For $k\le K$ set $z=2u\log k\le J/2$. The part of $e^z$ after degree $J$
+is at most $ze^z/(J+1)$. The same signed Taylor segment for $D$ is at least
+\[
+ \sum_{k\le K}k^{-4}\sum_{j=0}^J z^j/j!
+ \ \ge\ \tfrac12\sum_{k\le K} k^{-1/2}\ \ge\ \sqrt{K}/2 .
+\]
+This is a contradiction. Every differentiation here has a numerical cutoff.
+For example the tail after $Z$ of the $j$th differentiated Dirichlet sum at
+$2$ is at most $9(4\max(1,j))^j Z^{-1/4}$, using
+$a_n\le (1*1)(n)$ and $\zeta(3/2)^2\le9$.
+
+\paragraph{Turning nonvanishing into separation.}
+For primitive real $\psi$, write $\xi=e^{2\pi i/f}$ and
+$\tau=\sum_a\psi(a)\xi^a$. The finite Fourier identities give
+$|\tau|=\sqrt f$ and $\sum_a\psi(a)\xi^{an}=\psi(n)\tau$.
+For completeness, on units $n$ substitute $a n$ for $a$. For a nonunit $n$
+primitivity supplies a unit in the kernel of reduction modulo $f/\gcd(f,n)$
+on which $\psi$ is nontrivial, so its substitution forces the sum to vanish.
+Finite Parseval gives the modulus. Expanding $\log(1-r\xi^a)$ for $r<1$ and
+letting $r$ increase to $1$ yields
+\[
+ \sum_{a\in(\mathbb Z/f)^\times}\psi(a)\log(1-\xi^a)
+          =-\tau L(1,\psi).
+\]
+Here and below unit representatives are in $[1,f-1]$. On the series side the
+tail of $\sum\psi(n)r^n/n$ after $N$ is bounded by $2f/N$ uniformly in
+$0\le r\le1$, by partial summation. This gives an explicit Abel limit. The
+finite logarithms use the branch obtained from $r=0$.
+\href{https://people.math.harvard.edu/~elkies/M229.09/l1x.pdf}{Elkies, \emph{Formulas for $L(1,\chi)$}}.
+
+For odd $\psi$, pairing $a$ and $f-a$ cancels the real parts. The individual
+arguments equal $\pi(a/f-1/2)$. Thus $|L(1,\psi)|=\pi|\sum_a a\psi(a)|/(f\sqrt f)$.
+The integer is nonzero by the preceding finite argument, and its absolute
+value is at least one.
+
+For even $\psi$, the paired logarithms are real. The positive real number
+\[
+ U=\prod_{a\in(\mathbb Z/f)^\times}(1-\xi^a)^{\psi(a)}
+\]
+is a unit in $\mathbb Z[\xi]$. Indeed each $(1-\xi^a)/(1-\xi)$ is a
+geometric sum and so is its inverse, with $a$ replaced by its inverse modulo
+$f$ and $\xi$ replaced by $\xi^a$; the powers of $1-\xi$ cancel. Each
+cyclotomic automorphism maps $U$ to $U$ or $U^{-1}$, so $U+U^{-1}$ is a
+rational algebraic integer. The finite nonvanishing argument excludes the
+equality $U=1$ since $\log U=-\tau L(1,\psi)$. The integer $U+U^{-1}$ is
+therefore at least $3$, whence $|\log U|\ge\log2>1/2$. This proves
+$|L(1,\psi)|\ge 1/(2\sqrt f)$. Both tests, the odd signed integer and the
+even unit trace, have decidable equality in explicit presentations. Thus this
+use of the qualitative argument yields a positive lower bound.
+
+Passing from conductor $f$ to modulus $q$ multiplies either bound by at least
+$\prod_{p\mid q}(1-1/p)\ge1/q$. For the principal character the regularized
+value is $\varphi(q)/q$. This finishes the proof of \eqref{eq:individual-margin}.
+The file \texttt{code/cyclotomic\_margin.py} performs the exact unit-trace or
+signed-sum calculation for nineteen examples. It also checks their full Gaussian
+character Fourier tables and Gauss norms in cyclotomic quotient rings, and
+checks the corresponding identities for a quartic character modulo $5$. For $f=5,8,12,40$, its even
+traces include $3,6,14,1442$ respectively.
+
+\paragraph{Explicit neighborhood.}
+On $|s-1|\le1/2$ all the regularized factors have modulus at most
+$L_q=8(q+1)$, by the Abel integral with
+$|\sum_{n\le x}\chi(n)-mx|\le2q$, $m=q^{-1}\sum_{a=1}^q\chi(a)$.
+Cauchy's bound gives $|F'_\chi|\le4L_q$ on $|s-1|\le1/4$. Throughout
+$|s-1|\le4r_q$, with $r_q=\alpha_q/(64L_q)$, every factor is at least
+$\alpha_q/2$ in modulus. In particular each logarithmic derivative is
+bounded by $8L_q/\alpha_q$ there. For the two products in the centered
+transform, take the smaller radius for levels $q$ and $qd$. This supplies the
+local data at $1$ without using any zero-free estimate for the open critical
+strip.
+
+\subsection{A finite strip for the auxiliary twist detector (Z2)}
+
+In this subsection $Q=18480q$, $a_0=Q/2-1$ is coprime to $Q$, and every prime $d\equiv a_0\bmod Q$ satisfies $d\equiv7\bmod8$. For each character modulo $Q$ first take its inducing primitive character $\chi^*$. Its product with $(\cdot/d)$ is primitive, since the two conductors are coprime. We use the Gaussian argument at that conductor, then restore the Euler factors to return to level $Qd$.
+
+The source uses boundary estimates for $\Psi=g L\mathcal M-g^2$, where $g$
+is the Gaussian Mellin factor and $\mathcal M$ the cutoff mollifier.
+For a primitive quadratic twist of conductor $f\le T^2$ with the appropriate
+parity and $I=\texttt{thetaTailIntegral}\le T^{2\lambda}$, they give
+\[
+ |\Psi(1/2+it)|\le A=18T^{4\lambda},\qquad
+ |\Psi(2+it)|\le B=18/T.
+\]
+The left estimate uses folded Gaussian summation for the primitive character.
+The right estimate uses the Euler reciprocal at $\Re s=2$ and bounds the
+discarded Mellin head by $3/T$.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/dfb23ca4949d4f8768d5a2db872459e5a5c729ec/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/Analytic/QuadraticTwist.lean}{Source estimates, in the section \texttt{ThreeLines}}.
+
+Here is a replacement for the subsequent use of an infinite-strip
+interpolation theorem. Let $1/2<\beta<1$, $\eta=\beta-1/2=9\lambda$,
+$T\ge1$, $|\Im s|\le H$, and $\beta\le x=\Re s\le3/2$.
+Normalize by putting $w(z)=(z-1/2)/(3/2)$ and
+$V(z)=\Psi(z) A^{w(z)-1}B^{-w(z)}$. Then $|V|\le1$ on the two vertical
+sides. Throughout the strip, $|g|\le3$ by the Mellin integral,
+$|L(z)|\le2f|z|$ by partial summation, and
+$|\mathcal M|\le I+3$ by dividing its integral at $1$ and using the Gaussian
+bound $3e^{-u}$ for $u\ge1$. Since $I\le T^{2\lambda}\le T$,
+\[
+ |V(z)|\le100(1+T)^4(1+|\Im z|).
+\]
+Take $Y=1+\lceil T\rceil$ and $D=\lceil H\rceil+20000Y^4+10$. Apply
+the rectangle Cauchy formula to $V(z)e^{(z-s)^2}$ on the vertical lines
+$1/2,2$ and horizontal lines $\Im s\pm D$. On those horizontal sides
+the exponential has modulus at most $10e^{-D^2}$ and $|z-s|\ge D$.
+Their total contribution is less than $1$, since
+$e^{D^2}\ge D^4/2$. On the vertical sides use $|z-s|\ge\eta$,
+$e^{(\Re z-x)^2}\le10$, and $\int_\mathbb R e^{-v^2}dv<2$.
+Including the factor $1/(2\pi)$ gives $|V(s)|\le12/\eta$. Therefore
+\begin{equation}
+ |\Psi(s)|\le (216/\eta) T^{-2\lambda}.
+ \label{eq:finite-strip}
+\end{equation}
+Indeed $w(x)\ge6\lambda$ and
+$4\lambda(1-w(x))-w(x)\le-2\lambda$. For $x\ge3/2$, the absolutely
+convergent reciprocal series gives $|L(s)|\ge1/\zeta(3/2)\ge1/3$.
+In the remaining box, if $|g|\ge g_*>0$, take
+$T^{2\lambda}\ge432/(\eta g_*^2)$. Then
+$|L|\ge g_*^2/[6(T^{2\lambda}+3)]$.
+An elementary choice is $g_*=[16V_0\,4^{V_0+V_0^2}]^{-1}$ with integer
+$V_0\ge2+H$. This follows from Euler's product for $1/\Gamma(z)$ at
+$z=(s+e)/2$, $e\in\{0,1\}$, using
+$\log|1+z/k|\le\Re(z)/k+|z|^2/(2k^2)$ and $\sum k^{-2}<2$.
+The imprimitive factors contribute at least $1-p^{-\beta}$ each.
+
+For an integer scale on the shell $2^{j-1}<d\le2^j$, take
+$T=Q\,2^{\lceil j/2\rceil}$. Then $Qd\le T^2\le2Q^2\,2^j$ and the
+Mellin cutoff $1/T$ is rational. A uniform quadrature follows directly. Write
+$w_e(t)=t^e e^{-\pi t^2}$. For discarded indices $n>N\ge T$, the integrated
+tail per theta series is at most
+$4\sqrt T\exp(-N/(2T))$, since $|w_e(nu)|\le e^{-nu}$ there and
+$\sum_{n\ge1}e^{-nu/2}\le2/u$. Both tails for $u>V\ge1$ cost at most
+$4e^{-V}$. For the finite sum $u^{-1/2}\sum_{n\le N}a_n w_e(nu)$ the
+Lipschitz constant on $[1/T,V]$ is at most $10T^2(N+1)^2$, by
+$|w_e|\le1$, $|w_e'|\le9$; taking the modulus preserves this bound.
+For absolute accuracy $2^{-k}$ use $N=2T(k+8+T)$, $V=k+8$, panel width
+at most $2^{-k-4}/[20VT^2(N+1)^2]$ and integrand errors at most
+$2^{-k-4}/V$. These estimates apply to the detector at every candidate
+prime. Together with the shell estimate of the attachment they leave the
+bad count of order $(2^j)^{1-\lambda/2}$ at fixed $Q$.
+The finite rectangle removes unbounded-strip compactness from the interpolation
+step. The following calculations give finite moduli for the remaining analytic inputs.
+
+\input{chapters/gaussian}
+
+\subsection{Precision bounds for positive Laplace continuation (Z3)}
+
+Use $P=\prod_{\chi\bmod Q}F_\chi$, $T_0=\prod_{\chi\bmod Q}F_{\chi\chi_d}$,
+$h=\varphi(Q)$ and $c=G(1)$, with $hG=T_0'/T_0-P'/P-1$. Assume a
+certified lower bound for $|T_0|$ on the enlarged rectangle and the
+one-sided remainder bound $R(e^v)\le e^{(\beta-1)v}$ beyond a
+specified threshold. Choose $C\ge1$ with $g(v)=Ce^{\beta v}-e^vR(e^v)\ge0$
+everywhere, bounding the initial finite interval by the source's linear
+growth estimate for $R(e^v)$. Write $H$ for its Laplace transform.
+The exact source transform for $\Re s>1$ implies
+\[
+ \frac{P'}P=A(s):=\frac{T_0'}{T_0}-1-hsc+
+ h s(1-s)\left(\frac{C}{s-\beta}-H(s)\right).
+\]
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/dfb23ca4949d4f8768d5a2db872459e5a5c729ec/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Reduction/Zeros/PrimeError.lean}{\texttt{integral\_primeRemainder}}.
+
+Here are two uniform precision estimates for the continuation procedure of
+the attachment. They account for the positive moments and the complex
+identity separately.
+
+\paragraph{One positive step.}
+Suppose the transform agrees near the real $x$ with a function $H_*$
+holomorphic and bounded by $B\ge1$ on the disk of radius $R$ about $x$,
+and the transform already converges absolutely with interior slack at $x$.
+For $0<t\le R/2$, any $V\ge0$ and any $J\ge0$,
+\[
+ \int_0^V g(v)e^{-(x-t)v}\,dv
+ \le H_*(x-t) + B(1+e^{2tV})2^{-J}.
+\]
+In fact the first $J+1$ integrated nonnegative Taylor coefficients of
+$e^{tv}$ on $[0,V]$ are bounded by their full moments at $x$.
+Cauchy's bound gives $B2^{-J}$ for the analytic Taylor remainder.
+The exponential tail at $tv$ is at most $2^{-J}e^{2tV}$, and the integral of
+$g e^{-xv}$ is at most $B$. Thus
+$J=k+\lceil4tV\rceil+\lceil\log_2(4B+4)\rceil+4$ suffices for
+additive precision $2^{-k}$. At all strictly interior points
+$\Re s\ge x-t+\delta$ the tail after $V$ is at most $Be^{-\delta V}$,
+by using the preceding inequality on every finite interval and arbitrary
+$k$. For $j$ derivatives at $s$ use the analogous bound
+$B(2/\delta)^j j!e^{-\delta V/2}$, from the positive exponential series.
+This supplies both differentiated integrals and the modulus for the next
+step.
+
+\paragraph{Uniformity on the real chain.}
+Fix $\beta<b<1$. Take $r>0$ small enough that $1-4r>b$ and the collar of
+the two products contains $|s-1|\le4r$. The initial continuation uses
+$H_*=C/(s-\beta)-(G(s)/s-c)/(s-1)$ on that collar, with the removable
+quotient evaluated by the Taylor series at $1$. A bound on a slightly
+larger collar gives a rational supremum for this divided difference by
+Cauchy's bound. The positive step at $x=1+r/2$, with $t=3r/2$, $R=3r$,
+passes to the left of $x_0=1-r/2$. Let $p_0$ be the collar lower bound for
+$|P(x_0)|$. On each already reached real subinterval in $[b,x_0]$, $H\ge0$
+and $x(1-x)\ge0$. Hence
+\[
+ (\log|P(x)|)'\le M,\qquad
+ M=\left\lceil\sup|T_0'/T_0|+1+h|c|+hC/(b-\beta)\right\rceil.
+\]
+Taking a rational upper bound in this definition suffices.
+Integration gives $|P(x)|\ge p_*:=p_0\,4^{-M-1}$. Take equal steps of
+rational width $w$ partitioning $[b,x_0]$ such that all radius-$4w$ disks
+stay in the twist box, avoid $1,\beta$, and have
+$4w\sup|P'|<p_*/2$. Then $|P|\ge p_*/2$ on a disk at each reached center.
+The displayed quotient for $H_*$ has a uniform bound on these disks by
+substitution of $p_*/2$, the twist margin, and the distances to $0,1,\beta$.
+Apply the positive step with $R=4w,t=2w$. The next center is interior by
+$w$, the same differential inequality integrates from $x_0$, and the same
+$p_*$ applies there. At the last center one more step supplies a uniform
+tail modulus on $\Re s\ge b$. The functions first agree near each center
+by the preceding overlap. The equality $P'=AP$ with the extended transform
+continues across that step by the following bounded calculation.
+
+\paragraph{Moving an analytic identity through a finite chain.}
+If $E$ is bounded by $M_0\ge1$ on $|z-z_0|\le4r'$ and by $e$ on
+$|z-z_0|\le r'$, then for $|z-z_0|\le2r'$,
+\[
+ |E(z)|\le 2^K e+2M_0 2^{-K}\qquad(K\ge1).
+\]
+Use the small circle to bound the first $K$ Taylor coefficients and the
+large circle for the tail. For target $2^{-k}$ take
+$K=k+\lceil\log_2(4M_0)\rceil+1$ and input
+$e\le2^{-k-K-1}$. This controls the disk of radius $r'$ about every next
+center at distance at most $r'$. A chain of $m$ such steps can start with
+precision exponent at most
+$2^m(k+\lceil\log_2(4M_0)\rceil+3)$.
+To preserve the identity during a real step, take small disks inside the
+new convergence half-plane and the current zero-free disk; the already
+known open overlap gives the first disk. On the complex rectangle use
+$E=P'-AP$. A rationally enlarged rectangle inside the convergence
+half-plane and the twist box supplies $M_0$ and a common radius. Subdivide
+the segment from $2$ to the point of interest and start at a disk in
+$\Re s>1$. On this initial disk the exact Dirichlet-series identity supplies
+every requested precision. Hence $P'=AP$ throughout the rectangle.
+Integrating along the same segment gives
+\[
+ |P(z)|\ge 4^{-h}\exp\{-|z-2|\sup |A|\},
+\]
+since $|F_\chi(2)|\ge1/4$. This gives a positive lower margin on every
+requested compact box from the stated inputs. Real-integral approximations
+on bounded intervals use the continuous truncated-weight expression
+$(1/n-e^{-v})_+$ in the prime remainder, which also covers cutoffs meeting
+a prime power. The precision recurrences are primitive recursive in the
+input margins, eventual threshold, box and requested precision. A coded
+Cauchy calculus, its agreement with the prime transform, and the
+one-sided and twist inputs are still prerequisites for an object proof.

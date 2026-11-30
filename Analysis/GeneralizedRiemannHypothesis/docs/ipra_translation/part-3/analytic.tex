@@ -1,0 +1,125 @@
+\section{A one-sided contour proof for the literal integer endpoint}
+\label{sec:oneside-contour}
+
+The second supplied report places every zero of its approximating polynomial near the critical line. Only an upper bound on the real parts of the zeros enters the sizes of the residues. We exploit this asymmetry by choosing the left side of the rectangle after averaging over a short interval of abscissas. A pole that lies arbitrarily close to one vertical line has bounded total cost over that interval. This gives a direct implication from the right-hand lower margins produced by obligation Z3 to the desired prime-power error. It applies to the character at its given modulus, including an imprimitive principal character.
+
+\begin{theorem}[One-sided prime-power estimate]
+Fix integers $n\ge100$, $q\le n$, a Dirichlet character $\chi$ modulo $q\ge1$, and $y\in\{n,2n\}$. Write $L=1+\lfloor\log_2(2n)\rfloor$, $H=h=\lceil\sqrt y\rceil$, $Y=y+h$, $\delta=1$ for the principal character and $0$ otherwise. Set
+\[
+ F(s)=(s-1)^\delta L(s,\chi),\quad \tau=1/(16L),\quad
+ J=H+10+10^6(q+20)^2(Y+1)^3.
+\]
+Use the removable value of $F$ at $1$. Suppose a positive rational $\mu\le1$ satisfies
+\[
+ |F(s)|\ge\mu\qquad
+ (1/2+\tau\le\Re s\le 4,\quad |\Im s|\le J+8).
+\]
+Then, with the usual von Mangoldt function $\Lambda$,
+\[
+ \left|\sum_{r\le y}\chi(r)\Lambda(r)-\delta y\right|
+       \le 6500\sqrt y\,L^2.
+\]
+The proof uses only the right-side margin, the elementary Abel representation on $\Re s>0$, the Euler series on $\Re s=2$, arithmetic with split rational polynomials, and integration with explicit precision bounds. It does not require a reflection theorem, analytic zero isolation, or a compactness search for a margin to the left of the line.
+\end{theorem}
+
+\paragraph{Getting the input from Z3.}
+If the margin available is $p>0$ for the product of all regularized factors at $Q=18480q$, apply it on the smaller box ending at $\Re s=2$. The Abel formula gives $B=32(Q+1)(J+20)^2$ as an upper bound on each of the other factors there. With $v=\varphi(Q)$ the factor belonging to the inflation of $\chi$ has modulus at least $p/B^{v-1}$. Its extra Euler factors have product of moduli at most $2^{\omega(Q)}\le Q$, including at the removable principal value. Thus the original factor has modulus at least $p/(QB^{v-1})$. For $3/2\le\Re s\le4$ the reciprocal Euler series gives $|L(s,\chi)|\ge1/\zeta(3/2)\ge1/3$, and $|s-1|\ge1/2$. The smaller of $1/6$ and the preceding rational margin works. This application uses a Z3 bound with an enlarged height fixed in advance. A bare assertion that some coded zero is absent contains no numerical $p$.
+
+\paragraph{One polynomial with a known accuracy.}
+On $\mathcal B=[1/32,4]+i[-J-8,J+8]$ construct a Gaussian-rational Taylor polynomial approximating $F,F'$ to accuracy $\xi/2$, then use the splitting procedure below with tolerance $\xi/2$ to get $P$. Require the common final accuracy
+\[
+ \xi<\min\{\mu/2,1/8, [1000(J+2)(Y+1)^2]^{-1}\}.
+\]
+In particular its zeros in $\mathcal B$ have $\Re s<1/2+\tau$. Here are bounds for constructing it. In the Taylor expansion about $a=1024(J+12)^2$ take radii $R_1=a-1/64$, $R_2=a-1/128$. The first disk contains $\mathcal B$ by squaring the distance to its corners. In the second disk $\Re s\ge1/128$. With the periodic mean $m_0$ of $\chi$ and $B_0(t)=\sum_{r\le t}\chi(r)-m_0t$, one has $|B_0|\le2q$. For a nonprincipal character $F=sI(s)$ and for a principal one $F=m_0s+s(s-1)I(s)$, where $I(s)=\int_1^\infty B_0(t)t^{-s-1}\,dt$. Thus $M=2048(q+1)(a+1)^2$ bounds $|F|$ in the second disk. Set $b=128a$, $r=R_1/R_2$ and choose $k$ with $2^{-k}<\xi/2$. A sufficient degree is
+\[
+       N=2b\big(k+\lceil\log_2(64Mb^2)\rceil+2\big).
+\]
+Indeed $1/2\le r\le1-1/b$, $r^b\le1/2$, and $j r^{j/2}\le(1-\sqrt r)^{-1}\le2b$. Cauchy's coefficient bound and a geometric sum bound the value and derivative tails together by $16Mb^2 r^{N/2}$. Approximate each Taylor coefficient with error at most $2^{-k-4}/[(N+1)^2(2a+2)^N]$. The coefficient integrals in $I$ have log-power integrands, with tails beyond $X$ bounded by $2q(2/a)^{j+1} X^{-a/2}$ after division by $j!$. Integration on integer panels uses the one-sided endpoint values of $B_0$ and bounded derivatives there. These bounds also work for constant $P$.
+
+
+\paragraph{Rational roots suffice.}
+There is an elementary way to do the entire computation with a polynomial
+\[
+                     P(X)=c\prod_{i=1}^D(X-z_i),\qquad z_i\in\mathbb Q(i),
+\]
+including the multiplicity data. We prove that such polynomials approximate any given nonzero Gaussian-rational polynomial and its derivative to prescribed accuracy on a bounded box. This avoids a real-algebraic root isolation library. Two exactly coincident rational roots can be counted twice.
+
+First let $Q(X)$ be monic of positive degree $d$. Given rational $0<e\le1$, let $B$ be an integer majorizing 1 and the moduli of all coefficients, $R=4(d+1)B+2$, $D_1=d^2 B(2R)^d$. Divide $[-R,R]^2$ into squares of side $2R/M_1$ with $M_1=\lceil64R(d+1)D_1/e\rceil$. Some grid vertex $z$ satisfies $|Q(z)|\le e$. Here is a finite proof. The derivative bounds for both $Q(X)$ and $X^d$ on the square are at most $D_1$. If all vertex values had modulus $>e$, the polygon of $Q$-values around every mesh square would lie in a disk of radius $e/8$ about one of its nonzero vertex values, missing the origin. Its winding would be zero. Summing over squares cancels the interior edges with their opposites, so the outside polygon would have zero winding.
+
+On the outer boundary $|Q(z)-z^d|\le dB|z|^{d-1}<|z|^d/4$. At consecutive vertices $z,z'$ one has $|(z')^d-z^d|<e/8$. The four values $z^d,(z')^d,Q(z'),Q(z)$ thus lie in an origin-free disk about $z^d$. Adding the winding identities of these quadrilaterals equates the boundary winding to that of the sampled powers $z^d$. Each original edge changes the argument by less than $\pi/(2d)$, since the edge length divided by $R$ is $<1/(8d)$. The corresponding power edge has argument increment $d$ times that change. The square boundary winds once, hence the sampled powers wind $d$ times. This contradiction proves the grid claim. Winding here can be defined by signed intersections of polygon edges with a ray missing the finitely many vertex directions. Each of the small origin-free disks lies in a half-plane avoiding the origin, where the endpoint angles telescope. In particular the argument is available before any factorization or fundamental theorem of algebra.
+
+Write the given polynomial as $cQ_0$, with $Q_0$ monic of degree $D\ge1$. On the disk $|X|\le S$ containing the box use the seminorm $\|G\|=\sup|G|+\sup|G'|$, which is submultiplicative. Start with $A_0=1$. At step $i$, $0\le i<D$, use the finite grid to find $z_{i+1}$ with
+\[
+ |Q_i(z_{i+1})|\le e_i=\min\{1,\Delta/[D(1+|\Re c|+|\Im c|)A_i]\},
+ \qquad \Delta=\xi/2.
+\]
+Synthetic division gives the exact polynomial identity
+$Q_i=(X-z_{i+1})Q_{i+1}+Q_i(z_{i+1})$. Set
+$A_{i+1}=A_i(1+S+|\Re z_{i+1}|+|\Im z_{i+1}|)$.
+Each successive error in the original polynomial is $cQ_i(z_{i+1})\prod_{l\le i}(X-z_l)$, with the product starting at $l=1$. Its seminorm is at most $\Delta/D$. After $D$ divisions the seminorm of the total error is at most $\Delta$. If $D=0$, use the original constant. All bounds, evaluations, divisions and finite scans are primitive recursive on rational codes. In particular the sizes grow by an explicit primitive recursion over the original degree. This replaces the algebraic roots of the Taylor polynomial by known Gaussian-rational roots of a new approximant while preserving both required accuracies.
+
+\paragraph{Local estimate uniform in the degree.}
+For $j\ge0$ and either sign, center a disk at $s_j=2\pm i(j+1/2)$ and put $d_j=\log(1600q(j+8)^2)$. We use $0\le j\le J$. On $|s-s_j|\le63/32$ the Abel bounds and $\xi<1/8$ give $|P|\le200q(j+8)^2$. At the center $|P(s_j)|\ge1/8$, by the reciprocal Euler product at 2. For any sublist of inner zeros, divide out their disk Blaschke factors in the outer disk. Their moduli equal one on the boundary. Evaluating at the center and using the maximum bound gives at most $d_j/\log((63/32)/r_0)$ zeros in radius $r_0<63/32$, counted with multiplicities.
+
+Choose any zero-free radius $123/64<R<77/40$. Compare squared rational distances with squared rational radii; a list of $1+\deg P$ distinct interior candidates suffices. There are at most $45d_j$ roots $\alpha$ inside, since $\log((63/32)/(77/40))\ge1/45$. Divide them out as Blaschke factors of radius $R$. For the remaining zero-free factor $V$, on $|s-s_j|\le u<R$,
+\[
+ |V'/V|\le \frac{2R}{(R-u)^2}d_j.
+\]
+Indeed the analytic logarithm of the upper bound divided by $V$ has nonnegative real part and real part at the center at most $d_j$. Fourier integration of its real part gives the coefficient bound $2d_j/R^k$ in degree $k\ge1$ and summing the derivative yields the claim. For a polynomial the quotient is a polynomial up to a constant, with all zeros outside the chosen disk. Its logarithm is a finite sum of log series there. The disk maximum bound used above follows from the polynomial maximum principle or the bounded disk Cauchy integral.
+
+The full unit rectangle $1/4\le\Re s\le2$, $j\le |\Im s|\le j+1$ is within radius $\sqrt{53}/4<233/128$, so $R-u>1/10$. Each Blaschke logarithmic derivative contributes its simple pole and a correction of modulus $\le1/(R-u)<10$. Consequently, off the roots,
+\[
+ \left|P'(s)/P(s)\right|
+       \le 850d_j+\sum_{\alpha}|s-\alpha|^{-1},
+       \qquad \#\{\alpha\}\le45d_j.                    \tag{1}
+\]
+For the residue count, the same full rectangle is within radius $117/64$ and hence contains at most $14d_j$ roots, by $\log(126/117)\ge1/14$. This allows roots anywhere on the left, repeated roots and roots arbitrarily close to $\Re s=1/4$.
+
+\paragraph{Averaging the sides.}
+For a rectangle $E$ of area $A$, one has
+\[
+           \int_E |s-\alpha|^{-1}\,dA(s)\le2\sqrt{\pi A}<4\sqrt A .
+\]
+Integrate the level-set bound $\min(A,\pi/t^2)$ over $t>0$. The same estimate holds with $|s-\alpha|$ replaced by $\max(|s-\alpha|,\eta)$, where all the integrals have bounded continuous integrands. Write $D=-P'/P+\delta/(s-1)$. In the left strip $1/4\le c\le3/8$ the extra pole costs at most 2 pointwise. Averaging $\int_j^{j+1}|D(c\pm it)|dt$ over $c$ thus costs at most $1400d_j$, because $4/\sqrt{1/8}<12$ in (1). For either horizontal end strip $J\le T\le J+1$ the mean of $\int_{1/4}^{2}|D(x\pm iT)|dx$ costs less than $1800d_J$, since its area is $7/4$.
+
+Use the smoothing kernel $K(s)=(Y^{s+1}-y^{s+1})/[hs(s+1)]$. At $0<\sigma\le1/2+\tau$,
+\[
+ |K(\sigma+it)|\le 2y^\sigma
+    \min\{ |s|^{-1},\ 2H/|s(s+1)|\}
+\]
+by integrating $v^s$ from $y$ to $Y$ and by estimating the two endpoints. Define $w_0=8$, $w_j=2/j$ for $1\le j<H$ and $w_j=4H/j^2$ for $j\ge H$. Then on a unit bin of either left strip, $|K|\le y^{3/8} w_j$. Choose one $c$ so the sum over both signs, with the $w_j$ weights and $0\le j\le J$, is at most twice its mean bound. Choose one $T\in[J,J+1]$ so the sum of the two horizontal integrals is at most $8000d_J$. Both choices can avoid all polynomial roots on their respective lines. Thus the vertical contribution including $1/(2\pi)$ is at most
+\[
+ (2800/\pi)y^{3/8}\sum_{j=0}^J w_j d_j .
+\]
+
+For explicit rational selections let $D_0=\deg P$ (zero for a constant) and $\eta=1/[1024(D_0+1)]$. Discard abscissas at distance $<2\eta$ from the real part of a root, and heights at distance $<2\eta$ from the absolute imaginary part of a root. Each discarded fraction is $<1/16$. In Markov's inequality use $7/4$ times the mean bound, leaving more than $1/4$ of each interval after exclusions. To apply it entirely with bounded integrands, use the majorant in (1) with distances truncated below at $\eta$ on all lines; on the retained lines it bounds the actual integrand. The threshold slack permits rounding the good parameters to a rational mesh. For example take a mesh including both interval endpoints with width
+\[
+        \le \eta^2/[10^4(J+2)(Y+1)^2(D_0+1)] .
+\]
+At distance $\ge\eta$ from every root, the partial-fraction formula bounds $|D'|$ by $4(D_0+1)/\eta^2$ on the integration segments (the regularizer is separated there). Moving by one mesh unit alters the weighted cost or the horizontal cost by $<1/16$, since $w_j\le8$ and the total vertical length is $2(J+1)$. Evaluate the integrals on each admissible line with total error $<1/16$ using the same derivative bound and sufficiently fine partitions. A bounded scan with strict slack gives the two claimed bounds. All excluded ordinates and abscissas are explicitly rational. The averaging argument uses elementary area integrals of truncated kernels and so admits Riemann sums with mesh controlled by $\eta^{-2}$.
+
+\paragraph{Numerical budget.}
+For $j\ge H$, $d_j\le d_H+2\log(j/H)$. Summation on $2^\ell H\le j<2^{\ell+1}H$ gives
+\[
+ \sum_{j=0}^Jw_jd_j\le (18+2\log H)d_H+32\log 2
+                       \le \tfrac{41}{4}L^2 .
+\]
+Indeed $H+8\le 2\sqrt{2n}$, $12800n^2\le(2n)^4$, $\log 2<0.7$, so $d_H\le3L$. Also $\log H\le L/2$ since $H\le1.1\sqrt{2n}$ and $n\ge100$. Finally $L\ge8$. Since $y^{-1/8}<3/5$, the left integral costs $\le5740\sqrt y L^2$ (using $\pi>3$). All polynomial roots crossed by the contour satisfy
+\[
+            c\le\Re\alpha<1/2+\tau,\qquad
+            y^{\Re\alpha}\le (9/8)\sqrt y.
+\]
+The $14d_j$ count per sign gives total absolute root residues at most
+$28(9/8)(41/4)\sqrt y L^2<323\sqrt yL^2$. We do not use signs of the residues. The pole of the principal character contributes exactly $K(1)=y+h/2$.
+
+On the horizontal sides $|K|\le2Y^3/(hJ^2)$ and $d_J\le(q+20)\sqrt J$; these two sides together with the Euler-line tails beyond $T$ cost less than 1 with the displayed $J$. For the tails use $|L'/L(2+it)|\le\sum_{r\ge2}\log(r)/r^2\le2$, and $|K(2+it)|\le2Y^3/(ht^2)$ for $|t|\ge1$. On the right side $|F|\ge1/4$, $|P|\ge1/8$, $|F'/F|\le3$, so the difference of the two logarithmic derivatives is at most $32\xi$. As $|K(2+it)|\le Y^2$, its integrated error is less than 1. The contour identity for $D$ follows by finite partial fractions and the winding integral for a rectangle, approximating $K$ by polynomials on a slightly larger rectangle in $\Re s>0$.
+
+For completeness the Euler-line integral equals $h^{-1}\int_y^Y\sum_{r\le v}\Lambda(r)\chi(r)\,dv$. For a rational $x>0$ the vertical integral of $x^s/[s(s+1)]$ on $\Re s=2$, divided by $2\pi i$, is $(1-1/x)_+$. Close to the left at $-B-1/2$ if $x\ge1$ and to the right at $B+2$ if $x<1$. The far vertical integral costs $O(1/B)$ by integrating $(B^2+t^2)^{-1}$, since $x^\sigma\le1$ there. The horizontal sides at finite height $T_1$ cost $O((B+3)\max(1,x^2)/T_1^2)$. The two residues cancel at $x=1$. Substitute $x=Y/r,y/r$ and take the finite difference. The Euler-series tail on the initial line is bounded by $2/\sqrt{R}$ beyond $r=R$, using $\log r\le\sqrt r$; $\int|K(2+it)|dt$ is bounded by $2\pi Y^3/h$. These estimates give independent cutoffs for every requested accuracy. Removing the average costs at most $h\log Y$, since the new integers are in $(y,Y]$. Replacing $y+h/2$ by $y$ costs at most $h/2$. Using $h\le1.1\sqrt y$ and $\log Y\le L$ proves the asserted 6500 bound.
+
+\paragraph{The binary-floor test.}
+For $m\le n$, the finite character identity in the second supplied report writes the logarithm of its prime-power product as a sum of $m$ such Dirichlet sums over the characters at all $q\mid m$. Their main terms cancel between $2n$ and twice $n$. The binary floors cost at most 2. Hence
+\[
+ |D_n(A_m)|\le \frac{6500(2+\sqrt2)}{\log 2}\,m\sqrt n L^2+2
+             \le45501m\sqrt n L^2 <4000(m+1)^4\sqrt n L^2.
+\]
+For $m>n$ the elementary product bound of the attachment suffices. This is a mathematical proof of the endpoint implication, with primitive recursive numerical choices conditional on the supplied margins. Turning its Abel formulas, finite winding calculation and Riemann-integration bounds into one closed object derivation still requires a proof in the chosen formal calculus. The only half-plane margin used in this argument is that on the right; deriving it uniformly at the stated height from the actual determinant data remains essential.

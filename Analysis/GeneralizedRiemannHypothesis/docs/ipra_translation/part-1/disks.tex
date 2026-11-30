@@ -1,0 +1,76 @@
+\section{A disk certificate for the half-plane theorem}\label{sec:disks}
+
+The two input reports use contour winding as one possible arithmetic target. Here is another target with a concrete interface to a proof of nonvanishing. It detects a zero of any finite multiplicity and yields an explicit degree bound for a polynomial witness on the nonvanishing side.
+
+\paragraph{The arithmetic test.}
+For $q\geq 1$, put $h=\varphi(q)$. Encode a character by a table of exponents modulo $h$ on the units and a distinguished symbol on nonunits. Check its value at the identity and its multiplication table by bounded loops. For the principal character take $F(s)=(s-1)L(s,\chi)$ with its removable value $F(1)=h/q$. For every other character take $F=L(\cdot,\chi)$. This includes the modulus-one zeta case and tests nonprincipal characters even at $1$.
+
+Here are the estimates used by the executable checker, taken from the first attached report. Write $a_n=\chi(n)$, let $\mu=h/q$ in the principal case and $0$ otherwise, and let $B(x)=\sum_{n\leq x}a_n-\mu x$. Periodicity gives $|B(x)|\leq 2q$ and $B(N)=0$ when $q\mid N$. Partial summation gives
+\[
+ L(s,\chi)=\sum_{n\leq N}a_nn^{-s}
+   +\frac{\mu N^{1-s}}{s-1}
+   +s\int_N^\infty B(x)x^{-s-1}\,dx .
+\]
+The middle term is omitted if $\mu=0$. At a point $\Re s\geq 1/2$, put $M\geq\max(1,|s|,|s-1|)$. After principal regularization the integral error is at most $4qM^2/\lfloor\sqrt{N}\rfloor$ in both cases. The program adds a specified dyadic error $2^{-b}$ for rational evaluation of the finite sum and correction. On a box, take $M$ to bound the same quantities throughout. Differentiating the integral starting at $1$ gives the derivative bound $D=1+8qM+8qM^2$, using $\int_1^\infty (\log x)x^{-\sigma-1}dx=\sigma^{-2}$.
+
+A certificate supplies the table and $c,A\in\mathbb Q(i)$, $r\in\mathbb Q_{>0}$ with $\Re c-r>1/2$, $A\ne0$, integers $m,k\geq1$, $q\mid N$ with $N>0$, and $b\geq0$. Set $f(w)=F(c+rw)$. Partition the unit circle into four rotated copies of
+\[
+ v(t)=\frac{1-t^2+2it}{1+t^2},\qquad 0\leq t\leq1,
+\]
+each split at $t=j/k$. At each left endpoint $w_j$ compute a rational $y_j$ and error $E_j$ for $f(w_j)$. The checker accepts exactly when every
+\[
+ U_j=\lVert y_j-Aw_j^m\rVert_1+E_j+
+        2(rD+m\lVert A\rVert_1)/k
+ \quad\hbox{satisfies}\quad U_j<\lVert A\rVert_\infty .
+\]
+Here the two norms act on real and imaginary coordinates. Since $|v'(t)|\leq2$, the last summand bounds variation on a whole panel. Acceptance gives a rational $\kappa=\max_jU_j/\lVert A\rVert_\infty<1$ with
+\[
+ |f(w)/(Aw^m)-1|\leq\kappa\qquad(|w|=1).                 \tag{D}
+\]
+The target is $\forall n\,\mathrm{BadDisk}(n)=0$. The code uses a sentinel bit followed by self-delimiting binary words, finite rational pairs and explicit size or precision parameters. Parsing is bounded by the input bit length. Validation, rational arithmetic, logarithm/exponential approximations with prescribed finite caps, and panel traversal are primitive recursive. A malformed code evaluates to zero.
+
+\paragraph{Classical correctness and a finite obstruction.}
+If $F$ were zero-free on the disk then $H(w)=Aw^m/f(w)$ would be holomorphic there. Condition (D) gives $\Re H(w)\geq (1-\kappa)/(1+\kappa)^2$ on the circle, contradicting the mean-value identity at $H(0)=0$. Conversely a zero $z$ has a first nonzero Taylor term $a_m(s-z)^m$, since $F$ is holomorphic and nonzero at $2+i\Im z$. On a sufficiently small rational radius $r$ about $z$, the remainder is uniformly $o(r^m)$. With $r$ fixed, replace $z$ as center by sufficiently close rational $c$, and $a_m r^m$ by sufficiently close Gaussian rational $A$. Uniform continuity preserves arbitrarily small relative error in $f(w)-Aw^m$ for $|w|=1$ (first choosing $r$ sufficiently small). In particular it can be made $<|A|/10$. Since $\lVert x\rVert_1\leq\sqrt2|x|$ and $\lVert A\rVert_\infty\geq |A|/\sqrt2$, increasing $k,N,b$ makes every strict test pass. This proves the standard-model equivalence.
+
+A finite alternative to the mean-value step uses any polynomial $P(w)$ satisfying
+\[
+ |1-f(w)P(w)|<e=(1-\kappa)^2/(1+\kappa)^2 \qquad(|w|=1).
+\]
+Indeed $|H|\leq 1/(1-\kappa)$ on the circle without any assumption on the interior. It follows that $\Re[Aw^mP(w)]>0$ there. We give a rational quadrature to contradict this strict inequality inside finite arithmetic.
+
+Let $J=m+\deg P$. For each $1\leq j\leq J$ put
+$u_j=(j+i)^2/(j^2+1)$ and $a_j=\Re(u_j^j)$. Then $a_j\leq0$.
+For $j=1$ it is zero, and at $j=2$ the real numerator is $-7$.
+For $j\geq3$, expand $\Re(j+i)^{2j}/j^{2j}=1-b_1+b_2-\cdots$ with
+$b_l=\binom{2j}{2l}/j^{2l}$. Here $b_1=2-1/j$, $b_2<2/3$,
+and $b_{l+1}/b_l\leq4/[(2l+1)(2l+2)]$ for $1\leq l<j$.
+The sum is at most $1-b_1+b_2<0$. Put masses
+$-a_j/(1-a_j)$ at $1$ and $1/[2(1-a_j)]$ at each of $u_j,\bar u_j$.
+They sum to one and their weighted $j$th power sums to zero.
+Multiply one node from each of the $J$ laws, weighting it by the product of the
+masses. The resulting rational law has at most $3^J$ entries and annihilates every
+power $1,\ldots,J$ by finite distributivity. The exact weighted mean of $Aw^mP(w)$
+therefore vanishes, contradicting the positive real parts. Every node is Gaussian
+rational. After rotating to the first quadrant its panel is located by the rational
+parameter $t=\Im w/(1+\Re w)$. This gives a proof target using only rational
+pairs, finite sums and bounded induction.
+
+A rational residual test uses the same panels. If $S=\sum_j\lVert P_j\rVert_1$, $T=\sum_j j\lVert P_j\rVert_1$, and $|F|\leq U$, add $SE_j+2(rDS+UT)/k$ to the sampled residual norm. This calculation is implemented in the pilot.
+
+\paragraph{A degree budget for the inverse witness.}
+Assume half-plane zero-freeness in the analytic intermediary. Define
+\[
+ \gamma=\Re c-r-\tfrac12,\quad r'=r+\gamma/4,\quad
+ a=\max(2,\Re c)+i\Im c,\quad
+ R=\Re a-\tfrac12-\gamma/4,\quad t=R-\gamma/2 .
+\]
+The disk of radius $r'$ about $c$ lies in $|s-a|\leq t<R$, and the radius-$R$ disk stays inside the half-plane. Set
+$M_0=\lceil3+\Re a+|\Im c|+2R\rceil$ and $U=2+M_0+4qM_0^2$.
+The integral at $1$ gives $|F|<U$ there.
+At $a$, $\sum_{n\ge2}n^{-\Re a}\leq 1/4+\int_2^\infty x^{-2}dx=3/4$, so $|F(a)|\geq1/4$, including after principal regularization. Apply disk Harnack to the positive harmonic function $\log(U/|F|)$. The Poisson kernel at radius $t$ is bounded by $(R+t)/(R-t)$ times its center value. Hence on $|s-c|\leq r'$,
+\[
+ |1/F(s)|\leq V=(4U)^{\lceil (R+t)/(R-t)\rceil}.
+\]
+With $\lambda=r/r'<1$, the Taylor tail of $1/f$ on $|w|=1$ past degree $d$ is at most $V\lambda^{d+1}/(1-\lambda)\leq V/[(d+1)(1-\lambda)^2]$ by Cauchy's coefficient bound and Bernoulli's inequality. Set $\eta=e/(2U)$ and $d=\lceil 2V/[\eta(1-\lambda)^2]\rceil$. The tail is $<\eta/2$. Round the first $d+1$ coefficients to Gaussian rationals with errors $<\eta/[2(d+1)]$. Then $|1-fP|<U\eta=e/2$, leaving a margin for finite checking. Each exact coefficient has modulus $\leq V$, so even the rounding grid and coefficient search space admit primitive-recursive bounds.
+
+The numerical bounds and the finite check are explicit. The remaining transfer must justify coded holomorphy of the reciprocal, Poisson/Harnack and Cauchy estimates from the chosen formulation of zero-freeness, and certify the rational approximations in the weak theory. In particular, a negative statement $F(s)\ne0$ does not by itself supply positive apartness data in intuitionistic logic. The inverse-witness bound assumes the zero-free conclusion of the analytic proof. Using it as an input to derive that conclusion would be circular. Its role is the final conversion to the arithmetic target. The files under \texttt{code/disk/} exercise the criterion, displaced and multiple model zeros, and a model inverse polynomial.

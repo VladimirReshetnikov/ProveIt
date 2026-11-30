@@ -1,0 +1,73 @@
+\section{A uniform arithmetic bound for the level primes}
+\label{sec:prime}
+The signed choice of the distant cutoff and the supply of level primes are different arguments. Here we treat the second. The quantifiers in the following theorem are those of \src{Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/Analytic/Primes.lean}{\texttt{New.exists\_prime\_modEq\_one\_log\_mem}}. We give a numerical threshold, a bounded search with strict endpoint margins, and a proof by polynomial averaging. It does not use GRH. We use the point-$1$ estimate of the second attachment for characters of one fixed period. The comparison with its specific proof obligations is in Section~\ref{sec:ledger}.
+
+\begin{theorem}[Level-prime window with a primitive recursive threshold]\label{thm:pwin}
+Fix a positive multiple $M$ of four and an integer $A\ge1$. The integer $W_*(M,A)$ specified below has the following property. If
+\[
+ W\ge W_*,\qquad k\ge2,\qquad q=M^k\le W^A,\qquad W\le U\le W^A ,
+\]
+there exists a prime $p\equiv1\pmod q$ with $U<\log p<U+W$. Given rational approximations of $W,U$ with errors at most $1/8$, the construction can use an integer search bound primitive recursive in $M,A$ and integer upper bounds for $W,U$.
+\end{theorem}
+
+\paragraph{A logarithmic, uniform collar.}
+Write $F_\chi(s)=L(s,\chi)$ except that $F_\chi(s)=(s-1)L(s,\chi)$ for the principal character. Let $m_0=M^2$, $B=4+\operatorname{bitlength}(q)$, and set
+\[
+   v=(256B)^{-16},\quad v_0=(2^{20}m_0^5)^{-1},\quad r=\min(v,v_0).
+\]
+For a power series $D(z)=\sum d_jz^j$ put $\|D\|_t=\sum |d_j|t^j$. For every character modulo $q$ the quotient $F'_\chi(1+z)/F_\chi(1+z)$ has an absolutely convergent power series on $|z|\le r$ with coefficient norm at $r$ at most $1/r$.
+
+For a nonprincipal $\psi$, split the Dirichlet series after $q$. Its tail at $s=1+z$ is $s\int_q^\infty S(x)x^{-s-1}\,dx$, since $S(q)=0$, where $|S(x)|\le q$ by periodicity. At $t=1/(2B)$, taking absolute Taylor coefficients of $x^{-z}$ replaces it by $x^t$; differentiation adds a factor $\log x$. Thus the head has norm at most $2(1+\log q)$ and derivative norm at most $2B^2$. For the tail set $\sigma=1-t\ge3/4$. The respective bounds are
+\[
+ \frac{2q^{1-\sigma}}{\sigma},\qquad
+ q^{1-\sigma}\left(\frac{1+2\log q}{\sigma}+\frac{2}{\sigma^2}\right).
+\]
+Here $q^{1-\sigma}<2$. In particular $\|L\|_t\le8B$ and $\|L'\|_t\le16B^2$.
+
+When $\chi^2$ is nonprincipal, expand the real logarithms of the Euler products at $1+v$. The identity $3+4\cos u+\cos(2u)=2(1+\cos u)^2$ and $\zeta(1+v)\le2/v$ imply
+\[
+ |L(1+v,\chi)|\ge (v^3/(64B))^{1/4}\ge128 B^2v .
+\]
+Primes dividing $q$ have only a nonnegative zeta contribution. The last inequality follows by substituting $v$. Moving to $1$ costs at most $16 B^2v$. The nonconstant part in coefficient norm at $r$ costs at most $16B^2r$. Geometric inversion in the coefficient norm now gives $\|F'/F\|_r\le16B^2/(96B^2v)\le1/r$.
+
+If $\chi^2=1$, the character reduces to period $m_0$ with the same values even on nonunits. Indeed a residue $1\bmod M^2$ has a square root modulo $M^k$. At odd prime powers lift a root near $1$ one digit at a time using its invertible derivative. At $2$ every residue $1\bmod8$ has an odd square root: at precision $2^j$, $j\ge3$, adding $2^{j-1}$ to the root toggles its square by $2^j$ modulo $2^{j+1}$. Combine roots by the finite Chinese remainder algorithm. Reduction of units is surjective by the same prime-power decomposition. Both moduli have the same prime divisors. Use attachment~II's bound $|F(1)|\ge1/(2048m_0^4)$ at period $m_0$. For clarity its coefficient bound comes from $I(z)=\int_1^\infty (S(x)-\mu x)x^{-2-z}\,dx$, $\mu$ the period mean. The coefficients of $I$ have modulus at most $2m_0$. The nonprincipal $F$ is $(1+z)I$, and the principal $F$ is $\mu(1+z)+z(1+z)I$. Thus $\|F'\|_{1/4}\le(4m_0+1)/(1-1/4)^2<16m_0$. Subtraction of the coefficient variation at $r\le v_0$, followed by geometric inversion, again gives $\|F'/F\|_r\le1/r$. This is why the fixed real-character level is important. A bound polynomial in the varying $q$ would give inadequate disk width.
+
+\paragraph{Choice of integers.}
+Put
+\[
+ \begin{split}
+ K&=4[256(8A+16)]^{16},\qquad d_*=6A+4,\\
+ X_*&=\max\{200,\ 4/v_0,\ 4^{K\,17!+1},\ 1000\,4^{d_*}d_*!\},\qquad
+ W_* =16X_*^2 .
+ \end{split}
+\]
+Round $W$ to a rational with error $\le1/8$ and let $X$ be the integer square root of the integer part of half this approximation. Then $X\ge X_*$, $W/4\le X^2\le3W/4$, and $q\le X^{3A}$. Select $j$ by approximating $U/\log2$ to $1/4$, taking its integer part and adding $2$. Such accuracy can either be requested of the input real, or obtained to error $<1/2$ from the stated $1/8$ approximation to $U$ and a sufficiently accurate logarithm. In either case $V=j\log 2$ satisfies $U<V<U+3$ with $V-U>(\log2)/2$. Then $X^2\le V\le X^{3A+1}$ and $[V,V+X^2]\subset(U,U+W)$. We have $B\le(8A+16)\log X$. For $t=\log X\ge K\,17!$, $e^t\ge t^{17}/17!\ge Kt^{16}$, so $X\ge4/r$. Also $e^{X/4}\ge (X/4)^{d_*}/d_*!>100 Vq$. These integer bounds allow ample rounding slack.
+
+\paragraph{Newman's circle, with a finite central-value test.}
+Let $a_n=\Lambda(n){\bf1}_{n\equiv1\bmod q}$, $h=\varphi(q)$, and
+\[
+ F(z)=h^{-1}\left(1-z\sum_{\chi\bmod q}F'_\chi(1+z)/F_\chi(1+z)\right),
+ \qquad P(z)=\sum_{n<2^j}a_n n^{-1-z}.
+\]
+Character orthogonality and the Euler series give $F(z)/z=\sum a_n n^{-1-z}$ for $\Re z>0$ in the disk. Thus $F(0)=1/h$, $\|F\|_{2/X}\le2$, and the sum of $a_n n^{-1-1/V}$ is at most $2V$. Let $b_n=\Lambda(n)$ on proper prime powers and zero elsewhere. A direct bound is
+\[
+ \sum b_n n^{-3/4}\le3\sum_{n\ge2}(\log n)n^{-3/2}\le48 ;
+\]
+use $\log n\le4n^{1/4}$ and integral comparison. In particular no prime number theorem is involved in disposing of the powers.
+
+Suppose the smaller window contains no required prime. For $|z|=1/X$ put $u=\Re z$, $t=X^2(1+Xu)/2$, and $E=2-(V+t)u$. Here $0\le t\le X^2$ and
+\[
+ E=\Re\{2-Vz-X(1+Xz)^2/4\}.
+\]
+If $u\le1/V$, then $E\ge0$, and for $n<2^j$ one has $(1/V-u)\log n\le E$. Indeed $1-Vu\le E$ as $tu\le1$. Consequently $|P|\le2Ve^E$ and $|F-zP|\le3Ve^E$. If $u\ge1/V$, write $F-zP$ as $z$ times the tail. Terms with $\log n\ge V+X^2$ cost at most $e^E$ times their weight at $1+1/V$, since $(V+t)/V\le2$. In the window, $a_n\le b_n$ and $(-1/4-u)\log n\le E$ because $tu\le V/X\le V/4$. Its terms cost at most $e^E$ times their weight at $3/4$. Adding both bounds, and using $X\ge200$, again gives $|F-zP|\le3Ve^E$.
+
+The function $G(z)=(F(z)-zP(z))\exp[-2+Vz+X(1+Xz)^2/4]$ therefore has $|G|\le3V$ on the circle but $G(0)=e^{X/4-2}/h> 10 V$ (use $e^2<9$). Here one needs only the following finite mean calculation. For any polynomial $D$ of degree $l$ and integer $J>l$, its average on the $J$ equally spaced points of a circle centered at zero is $D(0)$, by the finite geometric series. Approximate $G$ by a polynomial on $|z|\le1/X$ to error $<1/4$ and apply this identity. It would imply $|G(0)|\le3V+1/2$, a contradiction.
+
+For an explicit truncation bound put $T=\lceil 2V+10\rceil$ (an integer upper bound to this value suffices). On radius $2/X$,
+\[
+ \|P\|_{2/X}\le2^{2j}(1+j),\qquad
+ \|G\|_{2/X}\le D_*= [2+2^{2j+1}(1+j)]\,4^{4T+4X}.
+\]
+The first bound even allows one for each term's power of $n$ after discarding its decay. For the second use coefficient submultiplicativity and the exponential bound at $2/X$, whose exponent is at most $2+2V/X+9X/4$. Truncation after degree $l=4+\operatorname{bitlength}(\lceil D_*\rceil)$ costs at most $2^{-l}D_*$. The finite inversion and integral operations also admit bounded arithmetic evaluation. In the periodic Abel tail, the coefficient norm of the omitted integral from $N\ge q$ at any radius $\le1/4$ is at most $4q N^{-3/4}$; its differentiated tail is at most $64qN^{-1/2}$ by $\log N\le4N^{1/4}$. On integer integration panels the first $x$-derivative of the scaled coefficient integrand, for each Taylor index $0\le j\le l$, is bounded by $(4q+4)(l+2)(N+2)^{l+3}$ away from the panel endpoints. Use the value from the panel interior at a jump and partition until total variation error is below the assigned tolerance. For the Euler series on $\Re z\ge1/V$, its tail after $N$ is at most $8V^2 N^{-1/(2V)}$ by $\log n\le2V n^{1/(2V)}$. These bounds and the positive reciprocal margins above reduce the finite central-value test to rational approximations. The proof can also use exact finite cyclotomic sums for the mean, without deciding any real equality.
+
+Finally scan integers up to $4^{\lceil U+W\rceil+2}$, using any supplied integer upper bound. Test primality and the congruence exactly, and certify membership in the original window with approximations to the logarithms and endpoints. The smaller window has left slack $>(\log2)/2$ and right slack $>W/4-3$; refining within $1/32$ suffices when the endpoints are available to that accuracy. With endpoints known only to $1/8$, use their $1/8$ enclosures and an additional $1/32$ log error: the left endpoint loses at most $5/16<(\log2)/2$ and the right endpoint loses at most $9/16<W/4-3$. This proves termination of a bounded scan. The theorem is a paper reduction using the earlier period-$m_0$ point-$1$ lemma, finite character identities and their Abel/Euler readings. The complete derivation of these readings in the object calculus is a separate obligation.

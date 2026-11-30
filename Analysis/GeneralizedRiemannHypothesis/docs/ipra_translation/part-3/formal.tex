@@ -1,0 +1,167 @@
+\section{Checked arithmetic at the literal packet endpoint}
+\label{sec:formal-endpoint}
+
+Write $d,t$ for the two free input numbers, $m=d+1$, $n=t+100$,
+$L=1+\lfloor\log_2(2n)\rfloor$, and $h=\lfloor\sqrt n\rfloor$.
+Let $b_m(x)$ be the floor binary logarithm of the value of the repository's
+\texttt{primeProduct} program at $(m,0,0,1,x)$. This definition by
+program value is independent of any conjecture about Dirichlet functions.
+Set $a=b_m(2n)$, $b=b_m(n)$ and $X=mhL^2$.
+
+\begin{theorem}[Integer receiver for the compiled program]
+Let $d,t,h,M$ be arbitrary natural numbers, with $m,n,L,a,b,X$ as
+above except that $h$ can be any number satisfying $h^2\le n$.
+If
+\begin{align*}
+ a&\le 2M+22500X, & 2M&\le a+22500X,\\
+ b&\le M+15500X, & M&\le b+15500X,
+\end{align*}
+then the repository's \texttt{excess} at $(d,0,0,1,t)$ evaluates to zero.
+\end{theorem}
+
+\begin{proof}
+The kernel-checked theorem \texttt{PinnedPacket.excess\_eq} unfolds the
+two compiled cutoff calls, the binary logarithm and the allowance.
+It gives the exact value
+\[
+ \big((a\mathbin{\dot-}2b)+(2b\mathbin{\dot-}a)\big)^2
+ \mathbin{\dot-} n\,[4000(m+1)^4L^2]^2 ,
+\]
+where $x\mathbin{\dot-}y=\max(x-y,0)$. The four enclosures give
+$|a-2b|\le(22500+2\cdot15500)X=53500X$. Since
+$(m+1)^4\ge 16m$ for $m\ge1$,
+$53500X\le4000(m+1)^4hL^2$. Squaring and using $h^2\le n$ proves
+the result. \texttt{PinnedPacket.localized\_excess\_zero} checks
+the whole implication for arbitrary inputs in Lean~4.32.0.
+\end{proof}
+
+To apply the receiver for $1\le m\le n$, use the finite
+prime-power identity underlying the endpoint and suppose the analytic
+input at $y=n,2n$ gives per character
+$|\psi(y,\chi)-\delta_\chi y|\le6500\sqrt y L^2$.
+There are $m$ characters counted with their divisor moduli, and
+$\tau(m)$ principal linear contributions. Hence the natural-log
+error is at most $6500m\sqrt y L^2$ at each cutoff.
+Put $c=\tau(m)n/\log 2$. Take a nonnegative rational approximation to
+$c$ with error at most $1/4$, and round it to a nearest integer $M$.
+Then $|M-c|\le3/4$, including ties. This avoids deciding the exact
+floor of a general real. Each binary floor costs less than one, and
+$1/\log 2\le 2$, since $\log 2=\int_1^2 dx/x\ge1/2$.
+Here $h=\lfloor\sqrt n\rfloor\ge10$, hence
+$\sqrt n< h+1\le 11h/10$ and $\sqrt{2n}<33h/20$.
+Consequently the two errors at $n$ and $2n$ are bounded, respectively,
+by $14300X+2$ and $21450X+3$. As $X\ge1$, both fit the hypotheses.
+This computation explains precisely how an analytic estimate in
+natural logarithms can feed four inequalities about integers.
+
+\paragraph{Three object-calculus witnesses.}
+The raw scalar checker accepts the following explicit sequents. Write
+$2x=x+x$. All variables range freely over the natural numbers.
+In the upper sequent assume $a+s=2M+e$ and $M+t'=b+f$.
+The goal is $a+(s+2t')=2b+(2f+e)$.
+In the lower sequent assume $2M+s=a+e$ and $b+t'=M+f$.
+The goal is $2b+(2t'+s)=a+(2f+e)$.
+In each case the witness is obtained by adding twice the slack from
+the nearby cutoff and permuting the summands. In the squaring sequent
+assume $D+u=hA$ and $h^2+v=n$. The exact goal is
+\[
+ D^2+\big[(Du+u(D+u))+v A^2\big]=n A^2 .
+\]
+Its slack is a displayed term in nonnegative quantities. The checker
+constructs the required semiring rearrangements from iterator equations
+and native inductions. Deleting either hypothesis from each submitted
+proof, or incrementing its conclusion's right side, was rejected in
+all nine tests.
+
+\paragraph{Verification boundary.}
+The file \texttt{PinnedPacket.lean} retains the pinned repository
+namespaces and the source text for the PR constructors, compiled packet
+programs, evaluator, compiler-correctness proof and binary-log semantics.
+It replaces the project import graph by a standalone source slice using
+Lean's \texttt{Std}, one notation and a reflexive simplification lemma.
+The adjacent manifest identifies the original files, line intervals and
+hashes. Lean reported only \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound} for the semantic theorem. The three JSON
+derivations are independent object-calculus checks with their displayed
+two hypotheses. The indexed constructions below relate the outer packet computation to core arithmetic and identify precisely which input proofs must be supplied.
+
+\paragraph{The classical-to-intuitionistic adapter now replays.}
+The second standalone file, \texttt{ClosedAdapter.lean}, rebuilds
+\texttt{Fm}, \texttt{Prf}, \texttt{PRAAx}, the negative translation
+and the literal $G=\texttt{RiemannIPRA.GRH}$. For a core-only build,
+it spells out the small finite vectors and their cases. An object proof
+decides $s=t$ by deciding whether $s\mathbin{\dot-}t$ and
+$t\mathbin{\dot-}s$ are zero. If both are zero, the monus maximum
+identity gives equality. Any nonzero difference contradicts equality by
+substitution. This supplies the atomic-decidability input to the
+translation. Lean checks $G^N=G$ and the exact implication
+\[
+  \texttt{Prf CPRAAx [] }G\quad\Longrightarrow\quad
+  \texttt{Prf PRAAx [] }G .
+\]
+Both axiom reports contain only \texttt{propext} and \texttt{Quot.sound}.
+This discharges F1's adapter verification for the standalone reconstruction.
+The production of the classical derivation on the left remains the
+proof-theoretic obligation.
+
+\paragraph{An indexed derivation for the inequality itself.}
+\texttt{ObjectEndpoint.lean} also reconstructs the signed cancellation and
+squaring inside the same \texttt{Prf PRAAx} judgment used by the final
+goal. For arbitrary scoped terms $a,b,M,e,f,h,A,n$ and any context
+$\Gamma$, assume derivations of
+\[
+ a\le2M+e,\quad 2M\le a+e,\quad b\le M+f,\quad
+ M\le b+f,\quad 2f+e\le hA,\quad h^2\le n.
+\]
+With $D=(a\mathbin{\dot-}2b)+(2b\mathbin{\dot-}a)$ the output is
+an object derivation of $D^2\mathbin{\dot-}nA^2=0$ in that very
+context. The proof splits by the derived order totality of $a$ and $2b$,
+removes the zero monus in each case, and uses object monotonicity of
+multiplication. Its kernel axiom report contains \texttt{propext} and
+\texttt{Quot.sound}. The terms here use the core arithmetic symbols.
+The independent semantic theorem above reaches the exact packet evaluator.
+The last construction supplies the corresponding compiler equality in the object theory.
+
+\paragraph{Opening the compiled excess.}
+The theorem \texttt{readExcess} in
+\texttt{PacketEndpoint.lean} is an unconditional object proof. At
+arbitrary scoped terms $d,t$ it derives
+\[
+ \mathrm{excess}(d,0,0,1,t)
+   = D^2\mathbin{\dot-}nA^2 .
+\]
+Here $n=t+100$, $m=d+1$, $a$ and $b$ are the actual compiled
+\texttt{logProduct} applications at $2n$ and $n$, and $A$ is the actual
+compiled \texttt{allowance} application at $(m,0,n)$. The proof uses the defining axioms of PR projection, composition and recursion to read numerical literals, multiplication, addition and truncated subtraction. It opens the source's exponentiation at two by two successor steps and one zero step. It also checks the coefficient vectors and the original order of the two logarithms.
+
+The consuming theorem \texttt{packet\_from\_enclosures} takes four
+number terms $M,e,f,h$ in scope two and six empty-context object proofs
+of the displayed inequalities. Its conclusion is literally
+$\texttt{Prf PRAAx [] RiemannIPRA.GRH}$. Two applications of universal
+introduction discharge the degree-offset and cutoff-offset variables
+in their original order. Both new axiom reports contain only
+\texttt{propext} and \texttt{Quot.sound}. The two outer-program equalities leave the prime product and allowance available
+as their actual PR symbols. The standard-model reading of their numerical
+bounds by itself supplies no object proof of an enclosure.
+
+\paragraph{Explicit candidates for all four witness terms.}
+The following primitive recursive specification also handles $m>n$ without any analytic estimate. Put $h=\lfloor\sqrt n\rfloor$, computable as the largest $j\le n$ with $j^2\le n$. For $m\le n$ take $e=22500mhL^2$, $f=15500mhL^2$. To obtain a single rounded centre, set $N=4+\operatorname{bitlength}(mn)$ and use the rational
+\[
+ s_N=2\sum_{j=0}^{N-1}\frac{3^{-(2j+1)}}{2j+1},\qquad
+                 M=\left\lfloor\frac{n\tau(m)}{s_N}+\tfrac12\right\rfloor .
+\]
+The series for $2\operatorname{arctanh}(1/3)=\log2$ has tail at most $(3/4)9^{-N}$, and $s_N\ge2/3$. Hence $|1/s_N-1/\log2|<2\cdot9^{-N}$ and $|M-n\tau(m)/\log2|<3/4$. In the branch $m>n$ use instead $M=0$, $e=2mnL$, $f=mnL$. The elementary product bound of Section~\ref{sec:target} supplies its enclosures and $2f+e=4mnL\le h\,4000(m+1)^4L^2$. Divisor counts, integer square roots, rational summation with explicitly bounded length and integer division define number terms in principle. These definitions give a uniform candidate for each input of \texttt{packet\_from\_enclosures}; their defining formulas alone do not derive the four enclosures. A specialization removes the centre and leaves only the signed error itself.
+
+\paragraph{Two signed bounds suffice.}
+The file \texttt{OptionalRoot.lean} reconstructs the recurrence and its two order theorems from the repository's \src{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/Pairing.lean}{integer square root}. Internally it derives $h^2\le n<(h+1)^2$. Take $M=b$, $e=hA$, $f=0$. Two of the four enclosures become reflexive. The radius comparison follows from the zero laws. The resulting theorem \texttt{packet\_from\_signed\_bounds} has precisely the two empty-context scoped derivations
+\[
+            a\le (b+b)+hA,\qquad b+b\le a+hA
+\]
+as premises and $\mathtt{Prf\ PRAAx\ []\ RiemannIPRA.GRH}$ as its conclusion. The floor-root bound and the assembler report only \texttt{propext} and \texttt{Quot.sound} in the Lean metatheory. This price $hA$ is sufficient, and can be stricter than the squared target for nonsquare $n$.
+
+The loss from rounding $\sqrt n$ is covered quantitatively. For $m\le n$ the last bound in Section~\ref{sec:oneside-contour} gives
+\[
+ |a-2b|\le45501m\sqrt n L^2
+   \le (45501\cdot 11/10)mhL^2 <64000mhL^2\le hA .
+\]
+For $m>n$ the positive prime product gives $|a-2b|\le 2mnL$; since $n<m$, $h,L\ge1$ and $2m^2\le4000(m+1)^4$, this too is at most $hA$. The arithmetic bridge in these two sentences uses the finite-field reading of the compiled product and the reading of the compiled allowance. The project still needs proofs of those readings usable in the object calculus, and a uniform proof of the analytic bound. The assembler itself is independent of how the two signed proofs are produced.

@@ -1,0 +1,133 @@
+\section{An explicit uniform bound for the normalized CM theta section}
+\label{sec:vacuum-estimate}
+
+The compactness argument in \texttt{Lib/CM/FiniteLattices.lean} chooses
+a bound for all translated, normalized degree-one theta sections of
+the CM discriminant $-d$. It enters the integral vacuum estimate
+and the scale threshold. The following direct estimate eliminates the
+compactness and ideal-class choices in this analytic step.
+Write $A_\Lambda$ for the Euclidean area of a period parallelogram.
+
+\begin{theorem}\label{thm:vacuum-bound}
+Suppose $\Lambda\subset\mathbb C$ is a lattice stable under
+$\omega=(1+\sqrt{-d})/2$, $d\equiv3\pmod 4$.
+Let $\theta(0)=1$ be a degree-one theta section for the
+Hermitian form $\pi z\bar w/A_\Lambda$ with a sign semicharacter
+on $\Lambda$. Then, for every $u\in\mathbb C$,
+\[
+  e^{-\pi |u|^2/(2A_\Lambda)}|\theta(u)|
+       \le M_d:=6\exp(\pi\sqrt d/8) \le 6\cdot4^d .
+\]
+The left side is the absolute value at zero of the source's twisted
+translate by $u$. The semicharacter of the marked CM theta section
+has signs: the sigma multiplier has signs, and translating it by a
+point of order two multiplies it by the exponential of $2\pi i$
+times a half-integer on the lattice.
+\end{theorem}
+
+\begin{proof}
+Take a shortest nonzero period $v$. It is primitive, so it can be
+extended to a lattice basis. Choose the orientation and translate the
+other basis vector by a multiple of $v$ to obtain
+$\Lambda=v(\mathbb Z+\tau\mathbb Z)$, $|\Re\tau|\le1/2$ and
+$y=\Im\tau>0$. Minimality gives $|\tau|\ge1$, hence $y\ge\sqrt3/2$.
+Crucially $\omega v\in\Lambda$, so $\omega=m+t\tau$ with $m,t$
+integers, $t\ge1$. Thus $y=\sqrt d/(2t)\le\sqrt d/2$.
+For a finite lattice given by a nonsingular real $2\times2$ matrix
+$B$, a positive rational upper bound for $\|B^{-1}\|$ and a nonzero
+lattice vector of length $R$ bound the integer coordinates needed
+to find a shortest vector by $\|B^{-1}\|R$. On algebraic ideal
+lattices the squared-length comparisons reduce to exact algebraic
+comparisons after removing the common homothety.
+
+After rescaling by $v$, use the Jacobi series
+\[
+ J_{a,b}(z)=\sum_{k\in\mathbb Z}
+   \exp\bigl(\pi i\tau(k+a)^2+2\pi i(k+a)(z+b)\bigr),
+ \qquad a,b\in\{0,1/2\}.
+\]
+The signs on $1$ and $\tau$ determine $e^{2\pi ia}$ and $e^{-2\pi ib}$.
+The function $e^{\pi z^2/(2y)}J_{a,b}(z)$ has these multipliers
+with the required Hermitian exponential. For the second generator
+this follows by shifting $k$ by one. These multipliers also give
+uniqueness up to a scalar. Indeed, remove the common Gaussian
+factor and multiply by $e^{-2\pi iaz}$ to obtain an entire
+one-periodic function. Its Laurent expansion in $e^{2\pi iz}$ has
+coefficients related by the $\tau$-translation rule. Explicitly,
+for the series in modes $e^{2\pi i(k+a)z}$ this recurrence is
+$c_{k+1}=c_k e^{\pi i(2(k+a)+1)\tau+2\pi i b}$.
+It determines all coefficients from $c_0$. For
+$(a,b)=(1/2,1/2)$, pairing $k$ with $-k-1$ gives $J_{a,b}(0)=0$.
+The normalization rules out this characteristic. For each of the
+other three characteristics the normalized section is therefore
+$e^{\pi z^2/(2y)}J_{a,b}(z)/J_{a,b}(0)$.
+
+Set $q=e^{-\pi y}<1/8$. For $a=0$,
+$|J_{0,b}(0)|\ge1-2q/(1-q)>1/2$.
+For $(a,b)=(1/2,0)$ pair the two terms of smallest squared index
+and then the pairs $k,-1-k$, $k\ge1$. This gives
+\[
+ |J_{1/2,0}(0)|\ge
+    2 q^{1/4}\bigl(1-\textstyle\sum_{k\ge1}q^{k(k+1)}\bigr)
+    \ge 2q^{1/4}\left(1-\frac{q^2}{1-q^2}\right).
+\]
+Hence $|J_{a,b}(0)|\ge\tfrac12 e^{-\pi y/4}$ in all three cases.
+
+In the numerator, the Hermitian Gaussian cancels the real part of
+the holomorphic Gaussian except for $e^{-\pi(\Im z)^2/y}$.
+Completing the square then gives the upper bound
+$\sum_k q^{(k+a+\Im z/y)^2}$. Shift the center into $[-1/2,1/2]$.
+The sum is at most $1+2q^{1/4}/(1-q^2)<3$ because the squared
+exponents for the two tails start at $1/4$ and increase by at least
+two. Dividing proves the assertion. In these centered sums the terms
+with $|k|\ge B\ge1$ cost at most
+$2q^{(B-1/2)^2}/(1-q^{2B})$. Thus the series and the upper bound
+have explicit finite truncations for dyadic precision.
+\end{proof}
+
+\paragraph{Every translated jet at the same normalization.}
+Let $T_v$ be the twisted translation in the source,
+\[
+ (T_v\theta)(z)=e^{-\pi(z\bar v+|v|^2/2)/A_\Lambda}\theta(z+v).
+\]
+For all $z,v$, multiplication by $e^{-\pi |z|^2/(2A_\Lambda)}$
+gives exactly the absolute value from Theorem~\ref{thm:vacuum-bound}
+at $z+v$. Applying the Cauchy coefficient inequality on
+$|z|=\sqrt{j A_\Lambda/\pi}$ gives, for $j\ge1$,
+\[
+ \left|[z^j](T_v\theta)(z)\right|
+       \le M_d\left(\frac{\pi e}{j A_\Lambda}\right)^{j/2}.
+\]
+For a derivative multiply by $j!$. The constant term is bounded
+by $M_d$. The precise area factor depends on the chosen period and
+must be retained when transporting a jet by complex multiplication.
+
+\paragraph{The fixed scale constant.}
+In \texttt{IntegralVacuum.lean}, once CM reciprocity identifies the
+Galois conjugates of torsion values with translated sections of the
+same discriminant, the proof of
+\texttt{exists\_mul\_vacElem\_integral\_bounded} uses at most the
+ceiling of their uniform bound plus two for the rank-one vacuum
+constant. Its finite translate decomposition and integral-value
+theorem must also hold. Under those hypotheses we can use the
+integer $C_{\rm vac}=6\cdot4^d+2$ in the reconstructed definitions
+at all levels. A numerical upper bound for all the summands of the
+resulting \texttt{constantBound} is
+\[
+   C_{\rm vac}+2d+6+Q+1+4096d^5+Q^3 .
+\]
+Indeed the attached Z1 estimate gives $|L(1,\chi_d)|\ge(2048d^4)^{-1}$
+and Abel summation gives $|L'(1,\chi_d)|\le2d$. Also $|\gamma|\le1$.
+For primitive $Q$-th roots $z$, $|\Phi'_Q(z)|$ is a product of
+$\varphi(Q)-1$ distances between distinct $Q$-th roots, each between
+$4/Q$ and $2$ by the elementary sine inequality. Thus the sum of
+absolute logarithms is at most $Q^2\log Q\le Q^3$.
+An opaque Lean choice of vacuum constant need not equal this
+integer. The reconstructed scale and height statements must use the
+same concrete witness. This estimate controls the analytic size of
+the section and its jets, conditional only on the lattice and
+multiplier in the theorem. Identification of algebraic jet
+coordinates, Galois transport, integral normalization and the
+seesaw equality still require their own proofs.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/dfb23ca4949d4f8768d5a2db872459e5a5c729ec/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/CM/Sigma/ThetaSections.lean}{The CM section and its multipliers}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/dfb23ca4949d4f8768d5a2db872459e5a5c729ec/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/CM/FiniteLattices.lean}{The finite-lattice uniform bound}.
