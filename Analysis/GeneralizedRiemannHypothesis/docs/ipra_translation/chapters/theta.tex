@@ -1,0 +1,287 @@
+\section{The theta-lift estimates}\label{ch:theta}
+The theta argument needs three things for the same chain of lifts: short integral columns, enough of them, and a lower bound for the length of integral forms. The lower bound uses projections onto good lifts, pairings on certain lines and inverse ratios of critical Hecke values. At a given coefficient place one twist must serve all stages and all of these tests. This chapter first fixes the shape of the argument and its order of choices. It then gives exact finite reductions for the denominator of the projection test, a quantitative selection of translates and columns, a finite form of the terminal height comparison with a common multiplier at its mean local cost, and degree-independent precision and specialization caps for the Selmer and twist step. None of these reductions produces the automorphic inputs. Their global construction in weak arithmetic remains open; the resulting common estimate is stated in Section~\ref{ch:status}.
+
+\subsection{The argument to be translated}\label{th:structure}
+The public Lean predicate quantifies over every character modulo $q>0$ and states $L(s,\chi)\ne0$ for $\Re s>1/2$, with the pole exception $\chi=\mathbf1$, $s=1$. For an imprimitive character the extra Euler factors are nonzero for $\Re s>0$. The functional equation acts at the primitive conductor and can change the character to its inverse. Nonvanishing on $\Re s=1$ and the Euler product to its right must be retained when passing back from the open strip. The route is that of the ordinary-numbered Dirichlet chapters of the guide; its interleaved J chapters discuss a zeta-specific reconstruction with hypotheses of their own. Section~\ref{ch:target} gives the exact endpoint.
+\refs{\lsrc{Statements}{statement definitions}, \lsrc{New/Main}{reflection and public consequences}, \lsrc{Main}{exports}}
+
+\subsubsection{The three scales and the order of choices}\label{th:scales}
+Fix a candidate modulus $q$, a compact disk to the right of $1/2$ (or a hypothetical zero $\rho$) and $1/2<\beta$ strictly to its left. Inflate the character to modulus $Q=18480q$. The analytic proof selects a prime $d\equiv Q/2-1\pmod Q$ for which the quadratic twists are zero-free in the required height range (Section~\ref{ch:analytic}). The algebraic argument must supply a bound for \emph{each} such admissible $d$, stated for the signed remainders $R_Q$ and $R_1$ of Section~\ref{ch:status}.
+
+For fixed $d,Q$ choose rational $0<\epsilon<1/100$ small compared with $\beta-1/2$. For every sufficiently large integer $x$ put $W_0=x^{\epsilon/12}$. There must be a \emph{single} rational $0<c\le W_0^6$ such that every $W\in[W_0,W_0^2]$ admits data with
+\[
+   x_1=\lfloor e^W\rfloor,\quad W^6\le\log b\le W^6+1,\quad
+   c=\#\Phi_a/\#\Phi_b,\quad m\ge\sqrt x .
+\]
+Here $m$ is the length of the lift chain; it is independent of the degree variable in \eqref{eq:G}. The order of choices is: the fields and marked places fix $c$; the favorable $W$ comes next, by the signed distant-window selection of Section~\ref{ch:analytic}, which returns an integer $N=x_1$ with $W=\log N$, so that $\lfloor e^W\rfloor$ is known exactly; the level and scale data may then depend on $W$ (Section~\ref{ch:arithmetic}); the columns are chosen for these data; and only then are the coefficient-place twists chosen. The analytic auxiliary prime $d$, the level primes used to build the data and the later coefficient-place-dependent CM twists have different quantifiers and different mathematical roles. Integers used as level data must be certified by exact cutoffs or by constructing the data for the chosen integer; bounds on the remainders alone do not justify changing an exact level. For each $(d,Q,\epsilon)$ either a threshold must be kept or the corresponding eventual assertion must be proved inside the intermediary; asserting existence externally supplies neither kind of evidence.
+\refs{\lsrc{New/Reduction/Data/Existence}{admissible data}, \lsrc{New/Reduction/OneSidedBound}{fixed ratio, floor and exponents}, \lsrc{New/Reduction/Zeros/PrimeCutoff}{signed window}, \gu{scales}{scale construction}, \gu{comparison}{comparison}}
+
+\subsubsection{Short columns, enough columns and long integral forms}\label{th:ABC}
+For one admissible datum let $v$ be the target dimension, $a=xb$, $f$ the number of archimedean places as indexed in the construction, $U=fa(\log b)^4$, $H$ the main amount, $\Gamma$ the signed rounded gain and $\mathcal R$ the total remainder. Write $s$ for the dimension of the ramified source and $U_0=2x_1^2b+1$. The three inputs must refer to identical lifts, labels, lattices and norm normalizations.
+\begin{enumerate}[label=\textbf{\Alph*.}]
+\item \textbf{Short vectors and index.} Produce a spanning family of integral ramified-source vectors whose translated images have squared logarithmic norm at most $H-m\mathcal R+U+2\Gamma$, with one arithmetic normalization and a signed index estimate on any selected independent tuple. The finite index estimate pays an error per translate and per source dimension. For the jet part, truncate formal series at total degree $J$; in $u$ variables there are $\binom{u+J-1}{u}$ monomials of degree $<J$, and substitution of zero-constant series respects truncation since a discarded monomial contributes $J$ positive-degree factors. One must supply the order actually needed by the differential operators, the common denominators and their local valuations, the CM period normalization, the seesaw identity and bounds at \emph{all} relevant archimedean embeddings. Exact algebraic coefficients are needed for divisibility; rational enclosures can bound norms once those coefficients are identified. Section~\ref{ch:cmjets} handles the normalization of a single CM curve and its local derivatives at good primes. To derive A one must also build compatible integral CM models in the source's periods, carry the phases through its finite theta combinations, and prove the seesaw and signed divisibility estimates on those actual columns. A coarse bound on each separate derivative need not yield the gain for paired indices.
+\lsrc{New/Derivatives/FormalGroup/ThetaProducts}{Formal groups}, \lsrc{Lib/CM/ChowlaSelberg}{CM normalization}, \gu{jets-and-seesaw}{jets and seesaw}.
+\item \textbf{Rank with a price on translates.} Find a list $\mathcal T$ of translates with $|\mathcal T|s\le3v\log b$ whose joint image has rank $n>0$, $n\ge(1-1/U_0)v$. From the moment inequalities the source proves that while the missing fraction is above $1/U_0$, some translate reduces it by a factor at most $1-2s/(5v)$. The selected independent image columns, their source indices and the same list $\mathcal T$ must be carried into A and C; the stopping inequality must give both the coverage and the price. The source moment errors have scales $5b^{-4}$ and $9b^{-4}$, and the formal-degree and mass normalization used on both sides has to match. Support, errors and rationally bounded tails must be recorded for the unfolded noncompact integrals and the trace comparisons. An abstract stable-rank estimate alone loses the translate budget. Section~\ref{th:rank} reduces B to the two moment estimates.
+\lsrc{New/Spanning/Unfolding/MomentBounds}{Moments}, \lsrc{New/Spanning/SecondMoment/FewTranslates}{greedy selection}, \gu{rank}{quantitative rank argument}.
+\item \textbf{Long integral forms.} For this very tuple, with logarithmic squared covolume $V$ and index cost $\delta$, derive $v(H-3U)+2n\Gamma\le V+2\delta$. Complete the missing $v-n$ dimensions with auxiliary forms at total cost at most $vb$. Control the whole lift chain, the determinant ratios at every stage, and the common choice of twist at each coefficient place, retaining the signs of the finite-place bounds. This needs compatible integral lattices and pairings at conjugate coefficient places (Section~\ref{th:denominator}), for each test \emph{one} twist all of whose powers satisfy the good-lift and paired-line bounds along the entire chain, a local budget including the signed Hecke ratios and the weighted Selmer lengths (Section~\ref{th:selmer}), and the terminal height comparison (Section~\ref{th:heights}).
+\lsrc{New/Determinant/Twist/LongForms}{Integral forms are long}, \gu{lower}{lower bound}.
+\end{enumerate}
+A and B give $V\le n(H-m\mathcal R+U+2\Gamma)$ and $2\delta\le6vU$. With $n\le v$, $H+U\ge0$ and $10v\le11n$, cancelling $2n\Gamma$ in C gives
+\[
+ nm\mathcal R\le(n-v)H+(n+9v)U\le10vU\le11nU,\qquad\text{hence } m\mathcal R\le11U .
+\]
+A rational enclosure error $E$ on the combined inequality costs at most $E/n$ after division. The precision ledger must bound the combined error with the required dependence on $x$; a small relative error on a huge main term can swamp the saving. The passage from $m\mathcal R\le11U$ to the one-sided prime estimate, and the common estimate that remains to be proved, are in Section~\ref{ch:status}.
+\refs{\lsrc{New/Reduction/ShortAndEnough}{inputs A and B}, \lsrc{New/Reduction/MainInequality}{terminal comparison}}
+
+\subsection{The denominator and the projection cost}\label{th:denominator}
+In \lsrc{New/Congruences/FirstOrder/DenominatorBound}{the denominator theorem} an operator on a lift subspace $Z$ sends projections of integral forms orthogonal to the false lifts into the integral lattice. Its strengthened assertion also controls pairings with all forms integral at the places above $\ell$. The determinant of the operator must be sufficiently large in the $\ell$-adic norm. A scalar clearing every matrix entry may pay its valuation once per dimension. This section determines what the operator actually has to pay, and which lattices the test must use.
+
+\subsubsection{Which lattices to use}\label{th:lattices}
+Let $K$ be a number field stable under complex conjugation $c$, and fix a Hermitian form $h$ on $K^{r_h}$, conjugate-linear in its first argument and positive definite at the distinguished complex embedding. For each place $w$ above a rational prime $p$ let $M_w$ be a full lattice over the localization $R_w=\mathcal O_{K,w}$ in $K^{r_h}$. Write $\bar w=w\circ c$; $v_w$ is integer-normalized, with $e_w=v_w(p)$.
+
+\paragraph{The pairing at the conjugate place.}
+The simultaneous integral lattice $M_*=\bigcap_{w\mid p}M_w$ spans $M_v$ over $R_v$. For $y\in M_v$, choose exponents at the other primes high enough that multiplication by the corresponding prime-ideal powers carries $y$ into the required lattices. The Chinese remainder theorem gives $a\in\mathcal O_K$ congruent to $1$ at $v$ and to $0$ modulo all these powers. Then $ay\in M_*$ and $a$ is a unit at $v$. The argument also works after intersection with any fixed $K$-subspace. Consequently the condition $h(M_*,z)\subset R_v$ is equivalent to $h(b,z)\in R_v$ for $b$ in an $R_{\bar v}$-basis of $M_{\bar v}$: for necessity apply the preceding argument at $\bar v$ and divide by $c(a)$, a unit at $v$; sufficiency follows by conjugate linearity. This specifies which rows supply the paired output lattice at a split prime.
+
+\paragraph{The optimum in the source geometry.}
+Let $Z$ be the true lift space, $F\subset Z^\perp$ the span of the false-lift spaces used for the test, and $P$ the orthogonal projection onto $Z$. Put
+\[
+ T=M_v\cap F^\perp,\qquad J=P(T),\qquad
+ N=Z\cap M_v\cap\{z:h(M_*,z)\subset R_v\}.
+\]
+For the good-lift clause alone the last pairing condition can be dropped. Every $z\in N$ lies in $M_v\cap Z$, is orthogonal to $F$, and satisfies $Pz=z$; thus $N\subset J$. Both are full lattices in $Z$, since $M_v\cap Z$ is full and imposing integrality of finitely many rows still leaves a full lattice. (The actual definition intersects the image of an idempotent and the kernel of a Hecke operator with $Z^\perp$ at each tested place; see \lsrc{New/OneLift/TestedForms}{the definition of false lifts}.)
+
+\begin{proposition}[Least clearing cost]\label{th:clearing}
+The least value of $v_v(\det A)$ among invertible $A$ with $AJ\subset N$ is $\operatorname{length}_{R_v}(J/N)$. If $s_Z=\dim Z$ and $r_0$ is the rank of the source, the required logarithmic allowance per dimension and row is $\operatorname{length}(J/N)\log(p)/(e_vs_Zr_0)$ for $s_Zr_0>0$; the zero space costs zero.
+\end{proposition}
+\begin{proof}
+In a basis of $N$ let $S$ be a basis matrix of $J$. Then $AS$ is integral, so $v_v(\det A)\ge-v_v(\det S)$, with equality at $A=S^{-1}$. Smith diagonalization identifies $-v_v(\det S)$ with the length. Since $N\subset J$, the condition $AJ\subset N$ already implies $AN\subset N$.
+\end{proof}
+For bases $E$ of $Z$ and Gram matrix $G$ the projector is $E(E^*GE)^{-1}E^*G$; its coordinates in the basis $E$ are $(E^*GE)^{-1}E^*G$. Compute $T$ by a kernel over $R_v$ and $N$ by the lattice and conjugate-slot conditions. Unimodular left and right transformations to diagonal form certify that the zero-column directions give the entire kernel.
+
+A finite list of genuine false-lift spaces can suffice without proving that it spans every false lift. Their span $F_0$ is contained in the true $F$, so $M_v\cap F_0^\perp$ contains all tested inputs, and an upper bound for this enlarged module proves the required implication. Failure for the enlarged module is inconclusive. More generally, a model in which the tested projections do not generate a lattice containing $N$ imposes the stronger requirement $AN\subset N$; a failed budget for such a model leaves the original question open. The local calculation needs faithful algebraic presentations of the integral gauges and the true projector, valid under the coefficient extensions occurring in the actual tests.
+
+\paragraph{The cost as a gcd of minors.}
+Over $\mathbb Q$, with $N=\mathbb Z^{s_Z}$, $s_Z\ge1$, and $C$ the columns, in the basis of $N$, of the true projections of a set of generators of the tested input lattice, put
+\[
+ J=N+C\mathbb Z^t,\qquad B=[\,D I_{s_Z}\mid DC\,],\qquad
+ g=\gcd_{|I|=s_Z}|\det B_I|,
+\]
+where $D>0$ is a common denominator. For invertible rational $A$ with $AJ\subseteq N$ the least possible $|\det A|$ is
+\[
+                         [J:N]=D^{s_Z}/g .\tag{P}\label{th:P}
+\]
+Indeed $DJ$ has column lattice $B\mathbb Z^{s_Z+t}$ of index $g$ in $\mathbb Z^{s_Z}$ by Smith normal form, so $J$ has covolume $g/D^{s_Z}$. Since $AJ\subseteq N$, the integer $|\det A|g/D^{s_Z}$ is positive. A basis matrix $S$ of $DJ$ gives equality for $A=DS^{-1}$. To certify the column lattice supply integral matrices $U',V'$ with $B=SU'$ and $S=BV'$; both identities and the determinant are exact finite checks. For a local DVR with uniformizer $\pi$ and $D=\pi^a$,
+\[
+ \min v_\pi(\det A)=s_Za-\min_{|I|=s_Z}v_\pi(\det B_I),\qquad v_\pi(0)=+\infty .
+\]
+Over a number field use local free bases or fractional ideals, with $v_\ell=v_\pi/e$ when $v_\ell(\ell)=1$. Rank zero uses the empty determinant $1$.
+
+\textbf{A rational projection.} Give $\mathbb Q^3$ the Gram matrix
+\[
+   \begin{pmatrix}12&0&1\\0&12&1\\1&1&12\end{pmatrix}
+\]
+and project $\mathbb Z^3$ orthogonally for this metric onto the span of the first two coordinates. The third basis vector projects to $(1/12,1/12)$, while the first two project to themselves. The output lattice is $\mathbb Z^2$, and the Gram pairing with integral vectors is integral there. The least clearing determinant is $12$, attained by $\left(\begin{smallmatrix}12&0\\-1&1\end{smallmatrix}\right)$; scalar clearing by $12I$ costs $144$. The script \code{code/theta/projector_cost.py} computes the projector as $(E^tGE)^{-1}E^tG$, checks this example with the diagonal entry $12$ replaced by each of $2,3,5,12,25,72$ (the least cost equals that entry, the scalar operator overpays and the identity is rejected), and compares \eqref{th:P} with enumeration of $353$ finite subgroups. The test data are rational model lattices, separate from the automorphic input.
+
+\subsubsection{Exact main-pair cost}\label{th:mainpair}
+Let $u\ne0$ span a main-pair line, $P$ the projection onto it, $\nu=h(u,u)$, and $T_*$ the all-places lattice intersected with the required test subspace. Set $a_w=\min_{x\in T_*}v_w(h(u,x))$, computable from a basis of its localization at $w$. If all values vanish the pairing vanishes. Otherwise
+\[
+ \min_{x,y\in T_*}v_v(h(Px,Py))=a_{\bar v}+a_v-v_v(\nu).
+\]
+Indeed $h(Px,Py)=c(h(u,x))h(u,y)/\nu$, and the two independent minima can each be reached by the localization argument above. For $K=\mathbb Q(i)$, the standard form, $u=(1,2)$ and $T_*=(2+i)\mathcal O_{K,(5)}^2$, take $v=(2+i)$; here $\mathcal O_{K,(5)}$ is the intersection of the two local rings over $5$. Then $a_v=1$, $a_{\bar v}=0$ and $v_v(\nu)=1$, so the minimum is zero, attained at $x=y=(2+i,0)$. Using $v$ for both slots would give the wrong cost. A stage can take the maximum of the good-lift and all main-pair allowances. See \lsrc{New/Determinant/Twist/FitTwists}{the two clauses of the denominator assertion}.
+
+\subsubsection{A finite residue field for the last combination}\label{th:residue}
+The \lsrc{New/Congruences/FirstOrder/DenominatorBound}{source's last linear combination} of the individual clearing operators uses an infinite residue field. In its finite model suppose there are $a$ integral operator candidates and $t$ simultaneous eigenlines, and write $c_{ij}$ for their eigenvalues in a common local coefficient field. For each $j$ choose a nonzero $c_{i(j)j}$ of minimum valuation; the column $(c_{ij}/c_{i(j)j})_i$ has integral entries and at least one unit, and its reduction is a nonzero linear form on the coefficient tuple. A tuple on which every form survives attains each column's best valuation in one integral linear combination.
+
+Let the residue field have order $q_0$. Take any set $\Sigma$ of $t+1$ distinct residues, passing if necessary to the unramified extension of degree $u=\min\{u\ge1:q_0^u>t\}$. On $\Sigma^a$ each nonzero linear form vanishes at most $|\Sigma|^{a-1}$ times, by solving in a nonzero coordinate, so the union of the $t$ zero sets has at most $t|\Sigma|^{a-1}<|\Sigma|^a$ elements; the forms may have coefficients in a larger finite field containing $\Sigma$. Bounded lexicographic search finds a surviving tuple in at most $(t+1)^a$ trials (or $q_0^{ua}$ if the whole extended residue field is scanned). Lift it integrally. The combined operator attains every individual best valuation and preserves the clearing conditions whenever these form a module under integral linear combinations, as in the source's clearing step; its determinant is the product over eigenlines with their original multiplicities. A monic irreducible of degree $u$ over the residue field is found by a bounded monic scan, and a monic lift presents the unramified coefficient ring. For $t=0$ there is no avoidance condition. The local interface must include the finite-field construction, valuation normalization, permitted coefficient extension, a shared finite splitting presentation for the candidates, and descent of the resulting operator. The script \code{code/theta/local_combination.py} checks the three nonzero $\mathbb F_2$-forms in two coefficients: no common vector over $\mathbb F_2$, six over $\mathbb F_4$. This removes the infinite-field choice in this step only. The construction of the candidates by congruence ideals, auxiliary primes, reciprocity and the sharp Selmer length inequalities is a separate input. \gu{lower}{Combining the individual clearing operators}.
+
+\subsubsection{What one automorphic instance must contain}\label{th:instance}
+For one admissible datum and one coefficient place the input must specify all of the following.
+\begin{itemize}
+\item A finite coefficient presentation for normalized lift entries and Gram pairings, the actual place, conjugation data, source and target lattice bases, and a justified finite generating set for the tested vectors and pairing conditions. The algebraic projection must be shown to agree with the Hermitian projector used by the source.
+\item For the local twist $\tau$, a table covering all powers $\tau^j$, $1\le j\le m$, the good-lift subspaces and the required rank-one main-pair subspaces. A single $\tau$ at this place has to meet the determinant and Hecke-ratio bounds for all rows. The source allows another twist at another coefficient place.
+\item A bound on each clearing cost normalized by $\dim Z$ and source rank, with the extra class-number cost. The local bounds, summed against $\log\ell$ over every finite set of primes, must stay within $\mathrm{denominatorBudget}=fa(\log b)^3/(mk)$, where $k=r_0+1-m$ is the remaining rank parameter. A finite support list requires a proof of zero cost outside it or an explicit tail covering those primes.
+\end{itemize}
+The earliest falsifiable test is one actual admissible automorphic datum: construct the algebraic projector and lattice presentations, compute the conjugate-place paired denominator and the trace of Section~\ref{th:trace}, and compare them with that datum's budgets. The exact tests in \code{code/theta/} use finite algebraic examples; a genuine normalized automorphic instance was not available to them. A uniform proof needs theorems furnishing these inputs with the required bounds at every scale.
+\refs{\lsrc{New/Congruences/GaloisRepresentations/RowsFromEigensystems}{main summands}, \lsrc{New/Congruences/FitTwistsExist}{per-place twists and global budget}}
+
+\subsection{Translates and rank}\label{th:rank}
+The source rank argument proves B from two moment estimates for the normalized map. We extract from them a lower bound for a certifying minor, so that translates and columns can be selected at finite precision without computing ranks or spectral cutoffs of continuous matrices.
+
+Let $T$ be the normalized map on a source of dimension $S_0$ into a finite-dimensional unitary representation of a finite group $G$. Let $E$ be the $G$-equivariant orthogonal projection to the target of dimension $v>0$ and $D$ the inclusion of the ramified source of dimension $s>0$, in orthonormal coordinates. Write $Y=ETD$ and $\xi=s/S_0$. Suppose
+\begin{align}
+ \|ET\operatorname{pr}_{J}\|_{\rm HS}^2&\ge\dim J-\delta_1 S_0
+                   &&\text{for each source subspace }J,\label{th:first}\\
+ v\,|G|^{-1}\sum_{g\in G}\|T^*gT\|_{\rm HS}^2
+                 &\le(1+\delta_2)S_0^2.\label{th:second}
+\end{align}
+In the source $\delta_1=5b^{-4}$, $\delta_2=9b^{-4}$ and $\xi\ge1-b^{-8}$. We use the elementary scale check
+\begin{equation}
+ (1+\delta_2)/\xi^2-1+2\delta_1/\xi\ \le\ 1/(16U_0).\label{th:variance}
+\end{equation}
+For example $b\ge 32$ and $x_1^2\le b$ suffice: $1/\xi\le 1+2b^{-8}$, $1/\xi^2\le1+4b^{-8}$, so the left side is less than $21b^{-4}$, and $16\cdot21(2b^2+1)\le b^4$. At the source scales $x_1\le e^W$ and $\log b\ge W^6$.
+
+\begin{theorem}[A minor bound for the ramified translates]\label{th:minor}
+Under \eqref{th:first}--\eqref{th:variance}, given any previously covered target subspace of codimension $k>v/U_0$, some translate $gY$ gains at least $l=\lceil 2sk/(5v)\rceil$ columns. In orthonormal source coordinates some such $l$ columns, after projection to the uncovered complement, have Gram determinant at least
+\[
+                    (16U_0)^{-l}\Big/\binom{s}{l}.
+\]
+Successive selection reaches codimension at most $v/U_0$ at the source's price $|\mathcal T|s\le (5v/2)(1+\log U_0)$. A translate may be reused; it is counted once when forming $\mathcal T$.
+\end{theorem}
+\begin{proof}
+Clip the positive matrix $YY^*$ at $1$ on each eigenvalue, writing $C=\min(YY^*,I)$ in this spectral sense. Apply \eqref{th:first} to the span in the ramified source of the right singular vectors with squared singular value below one, including the kernel; this gives $\operatorname{tr} C\ge s-\delta_1 S_0$. Write $\mathcal A$ for averaging conjugations by $G$ and $H_0=(v/s)\mathcal A(C)$ on the target. It is positive, $0\le C\le I$ and $C\le YY^*$. From $DD^*\le I$,
+\[
+  0\le\mathcal A(C)\le E\mathcal A(TT^*)E.
+\]
+The trace of the square of a positive matrix is monotone in positive order (expand the trace of the difference and use nonnegativity of the trace of a product of positive matrices), and orthogonal compression decreases the Hilbert--Schmidt norm. Cyclicity of trace gives $\operatorname{tr}(\mathcal A(TT^*)^2)=|G|^{-1}\sum_g\|T^*gT\|_{\rm HS}^2$. Hence $v^{-1}\operatorname{tr}((H_0-I)^2)$ is at most the left side of \eqref{th:variance}. The argument permits moment bounds on the larger space.
+
+For the rank-$k$ projector $Q$ onto the uncovered complement, Cauchy--Schwarz for the Hilbert--Schmidt pairing yields $\operatorname{tr}(QH_0)\ge k-\sqrt{kv/(16U_0)}\ge3k/4$. Thus for one $g$ the trace of $QgCg^*Q$ is at least $3sk/(4v)$. This operator has rank at most $s$; its eigenvalues below $1/(16U_0)$ contribute at most $s/(16U_0)<sk/(16v)$ and all the others are at most one. Hence there are at least $11sk/(16v)\ge l$ other eigenvalues. Since $C\le YY^*$, the variational principle gives at least $l$ eigenvalues of $(QgY)(QgY)^*$ of size at least $1/(16U_0)$. The $l$th elementary symmetric function of the squared singular values is the sum of all $l$-column Gram determinants, by the coefficients of $\det(I+tY^*g^*QgY)$; one of its $\binom{s}{l}$ terms attains the claimed bound.
+
+Use the selected columns to enlarge the covered subspace. Its codimension decreases by at least the fraction $2s/(5v)$ until the stopping test holds, and the initial step shows that this fraction is at most one. Since $(1-u)^j\le e^{-uj}$, at most $\lceil (5v/2s)\log U_0\rceil$ blocks suffice, of total source dimension at most $(5v/2)\log U_0+s\le(5v/2)(1+\log U_0)$. The source inequality $(5/2)(1+\log U_0)\le3\log b$ gives its original price. Extra columns of each chosen translate may be included to compare the true span with the span used in the proof.
+\end{proof}
+
+\paragraph{Original labels and numerical certification.}
+A computation can search for these minors without evaluating a spectral cutoff. If $B_0$ is the $s$-by-$t$ matrix of the actual available source columns and $B_0B_0^*\ge\mu I$ with rational $\mu>0$, the same argument with $(QgYB_0)(QgYB_0)^*\ge\mu (QgY)(QgY)^*$ gives the bound $(\mu/(16U_0))^l/\binom{t}{l}$. A scalar converting the normalized map into the actual one multiplies this bound by its modulus to the power $2l$. Alternatively one may certify coverage in the normalized frame and then use a proved equality of spans and exact algebraic minors among the original columns; independently supplied coordinate identifications must preserve those spans. The final independent columns are selected by minors in the original translates, preserving the labels used by A and C. A spanning assertion for continuous columns gives by itself no uniform numerical lower bound for $\mu$.
+
+For numerical selection use the Schur complement identity: if $Z_0$ lists the selected columns and $J_0$ a new block, then
+\[
+       \det\operatorname{Gram}[Z_0,J_0]
+       =\det\operatorname{Gram}(Z_0)\,\det(J_0^*QJ_0).
+\]
+The product of the block bounds therefore certifies one full minor without division by an unresolved pivot. At each step accept a bound half the proved one, retaining a factor $1/2$ per block. For a Gram matrix of size $j$ with entry moduli at most $D_0\ge1$, perturbing each entry by at most $\eta\le1$ changes its determinant by at most $j!\,j(D_0+1)^{j-1}\eta$, by telescoping each signed product. Bound the entries first and propagate these tolerances backwards from the product bound; a precision smaller than one fourth of the new promised bound after this Lipschitz factor suffices for the comparison. Only finite matrix algebra is needed once the moments, the frame bound and the norm bounds are furnished. The paper argument diagonalizes finite Hermitian matrices; for algebraic entries this reduces to real-root isolation, and for coded continuous entries the measured minors can instead be compared after rational approximation with the strict slack. A proof of the two automorphic inequalities \eqref{th:first}--\eqref{th:second} for the actual normalized spaces, including the matching target dimension and the source's dimension normalization, remains necessary: it requires the normalized orbital-integral estimates and the comparison of Hecke multiplicities. Rank in a synthetic collection of matrices does not imply B for the source.
+
+\subsubsection{An alternative: a single trace test}\label{th:trace}
+A different sufficient condition for B with the original translate budget concerns only the ranges of the ramified maps and is insensitive to nonzero scalar normalizations. For each available translate $g$ let $R_g$ be the orthogonal projector onto its image in the target. Choose nonnegative weights $w_g$ of sum one and put $M=(v/s)\sum_g w_gR_g$. It suffices to prove
+\[
+             \operatorname{tr}((M-I)^2)\le \frac{9v}{25U_0}.
+\]
+Indeed let $Q$ project onto the uncovered complement, of dimension $k>v/U_0$. Cauchy--Schwarz gives $\operatorname{tr}(QM)\ge k-\sqrt{k\operatorname{tr}((M-I)^2)}\ge 2k/5$, so $\operatorname{tr}(QR_g)\ge 2sk/(5v)$ for one $g$. The dimension gained on adjoining that image is $\operatorname{rank}(QR_g)\ge\operatorname{tr}(QR_gQ)=\operatorname{tr}(QR_g)$, since $0\le QR_gQ\le I$. The contraction and the price then follow as in Theorem~\ref{th:minor}.
+
+When the images are the orbit of one subspace $Y_0$ under a finite unitary representation, the equal-weight average is computed from a basis of $Y_0$ and the matrices of group generators. The averaging operator $X\mapsto |G|^{-1}\sum_g gXg^*$ is idempotent and self-adjoint for the Hilbert--Schmidt pairing, with range the commutant. Thus solve $Xg_i=g_iX$ for the generators and project $R_{Y_0}$ orthogonally onto this solution space; no table of group elements is needed. The script \code{code/theta/translate_trace.py} compares this with the explicit average in dimension $4$ with $s=2$, $U_0=4$: the group of order $64$ generated by a cyclic shift and a sign change gives variance $0$ and is accepted, greedy selection of the original columns then reaches rank $4$ with two translates, and the trivial group gives variance $4>9/25$ and is rejected. This test needs exact projectors, hence known ranks, which is why Theorem~\ref{th:minor} is the primary route. The weighted criterion needs no orbit assertion, but on proposed finite theta data one must first prove that the ranges are the actual ones and that the indicated action produces the translates. The test permits mean square deviation $9/(25U_0)$ for the normalized projector average, while the source's two estimates concern differently normalized maps. It is an alternative finite target to prove uniformly; its validity for all admissible automorphic data does not follow from the finite argument.
+\refs{\lsrc{New/Spanning/SecondMoment/FewTranslates}{source translate argument}, \gu{rank}{source rank argument}}
+
+\subsection{Heights and the common multiplier}\label{th:heights}
+The source's \lsrc{New/Reduction/Lattices/Heights}{\texttt{HeightLe}} quantifies over isomorphisms $\mathbb C\simeq\overline{\mathbb Q}_\ell$ and a common nonzero complex multiplier, and permits distinct local twists. It combines three bounds for the completed untwisted Gram determinant: the integrality of the twisted Gram determinant after scaling, the inverse auxiliary scalars, and the ratio of untwisted to twisted volume. The same twist is tested on the two conjugate sides of the Gram pairing using the uniform index bound. A finite substitute must keep a common algebraic multiplier, match every relevant restriction of the two embeddings, and prove signed bounds on the family. Infinite ambient isomorphisms should be removed by proving that all expressions depend only on the finite restriction, or by constructing normalized algebraic objects directly. A claim that every twist at every place lies in a single bounded field is stronger than the source and would need proof; finite sets of places with compatible fields, descent of the fixed product and a certified tail give another design. Theorem~\ref{th:height} below needs only that the local data map consistently to each place of one fixed field $K$.
+
+\subsubsection{Finite support for the terminal comparison}\label{th:support}
+In this subsection $d=[K:\mathbb Q]$. For a constant $u\ne0$ in a specified number field $K$,
+\[
+ \sum_{\sigma:K\hookrightarrow\mathbb C}\log|\sigma u|
+       =\log|N_{K/\mathbb Q}(u)|
+       =\sum_{\mathfrak p} f_{\mathfrak p} v_{\mathfrak p}(u)\log p ,
+\]
+using all complex embeddings and integer-normalized prime-ideal valuations; in a rational basis the norm is the determinant of multiplication by $u$. Scalar comparisons at one embedding, or absolute values taken separately before cancellation, can erase the gain in $m$.
+
+Let $z\in K^\times$ be the completed untwisted Gram determinant and $h\in K^\times$ the product of the common height multipliers for the chain factors, with their actual exponents; fix both before making local choices. Suppose $\log|\sigma h|\le A_\infty$ and $\log|\sigma z|\le B_\infty$ at every complex embedding, and write $\mathcal N=N_{K/\mathbb Q}(hz)$. Take a finite set $S$ of rational primes containing the prime divisors of the denominator of $\mathcal N$ in lowest terms, and suppose that at every $p\in S$
+\[
+ -d^{-1}v_p(\mathcal N)\log p\le b_p .
+\]
+This follows, for example, from $\log|hz|_w\le b_p$ for each $w\mid p$ by weighting with $[K_w:\mathbb Q_p]/d$, where $|x|_w=p^{-v_w(x)/e_w}$. Then
+\[
+ 0\le A_\infty+B_\infty+\sum_{p\in S}b_p .
+\]
+At every omitted prime the term $-v_p(\mathcal N)\log p$ of the rational product formula is nonpositive; if $S$ also contains the numerator support, the omitted terms vanish. The support calculation concerns the rational norm, because opposite valuations above the same $p$ can cancel. A norm inequality proved in a finite extension at one place transfers to the restriction of that place to $K$ with the indicated normalization.
+
+For a signed gain $k_p$ choose $S$ so that also $g\le\sum_{p\in S}k_p\log p$. For an explicitly finitely supported gain include its support; for a gain known only through an eventual cutoff take a long enough prefix once its threshold is given or proved to exist in the intermediary. An arbitrary sparse set containing the denominator primes need not preserve the gain. If $b_p$ is the sum of positive charges minus $2nk_p\log p$, the finite-subsum bounds on the charges and this lower bound retain $-2ng$. Separate twists may be chosen for the finitely many required local tests; the twist for each test still serves all stages and both slots of the pairing.
+
+The source factors $z$ as $|\gamma|^{2n'}\operatorname{Gram}(\xi_0)$ times $|\gamma|^{-2n'}$ times the full lift volume ratio $Z(1)/Z(\xi_0)$, using the same completed basis, of which $n'$ columns are auxiliary. The argument above removes an infinite family of choices at the terminal inference, conditional on the descended common multiplier and untwisted determinant, the all-conjugate archimedean bounds, the factor identity and the correct signed local estimates on the selected primes. \refs{\lsrc{New/Reduction/Lattices/TwistedLattice}{completed Gram determinant}, \lsrc{New/Determinant/Twist/LongForms}{chain height and completion}}
+
+\subsubsection{A common multiplier at the mean local cost}\label{th:multiplier}
+Requiring a simultaneous scalar over the initial coefficient field introduces a principal-ideal constraint. In a finite algebraic extension there is an exact criterion for the archimedean cost, up to arbitrarily small slack, using a bounded box in an integral basis.
+
+\begin{theorem}[Simultaneous valuation bounds at their mean cost]\label{th:height}
+Let $K$ have degree $d$ with a presented integral basis $\omega_1,\dots,\omega_d$, and choose an integer $B_K\ge1$ bounding $|\sigma\omega_i|$ for all $\sigma,i$. Prescribe rational lower bounds $t_w$ at finitely many finite places $w$ of $K$, and set $t_w=0$ elsewhere. Write $v_w$ for the integer-normalized valuation and extend it to $L\supset K$ at $w'$ by $v_{w'}^{(w)}=v_{w'}/e(w'/w)$. Put
+\[
+                  c_K=\frac1d\sum_w t_w\log N\mathfrak p_w.
+\]
+For each rational $\epsilon>0$ there are a finite extension $L/K$ and $h\in L^\times$ with $v_{w'}^{(w)}(h)\ge t_w$ at every extension of every place and $\log|\sigma h|\le c_K+\epsilon$ at all complex embeddings. Every such $h$ has maximum archimedean logarithm at least $c_K$. The radical degree and the coefficient search are bounded primitive recursively in the presented data.
+\end{theorem}
+\begin{proof}
+Let $D$ clear the denominators of all $t_w$. Take $n_0=D(1+\lceil dB_K/\epsilon\rceil)$ and $I=\prod_w\mathfrak p_w^{n_0t_w}$. Multiply by an integer $a>0$ until $J=aI$ is integral; explicitly, for each underlying $p$ multiply by $p^{\max_{w\mid p}(0,-n_0t_w)}$ (integer exponents). Then $m_J=[\mathcal O_K:J]=a^d\prod_w(N\mathfrak p_w)^{n_0t_w}$. Compute $b_0=\lfloor m_J^{1/d}\rfloor$ by an integer root. The $(b_0+1)^d$ coefficient vectors in $[0,b_0]^d$ occupy at most $m_J$ classes modulo $J$, so two distinct vectors in one class give $0\ne\gamma\in J$ with all conjugates at most $dB_Kb_0$. Write $z_0=\gamma/a\in I$ and adjoin any root $h$ of $X^{n_0}-z_0$. At every place $v_{w'}^{(w)}(h)=v_w(z_0)/n_0\ge t_w$, and at infinity
+\[
+     |\sigma h|\le (dB_K)^{1/n_0}N(I)^{1/(dn_0)}\le e^{c_K+\epsilon}.
+\]
+No archimedean branch condition is needed for the root; a splitting field may be taken if desired. For necessity, the norm of $h$ to $K$ has $v_w(N_{L/K}h)\ge [L:K]t_w$ by the local degree formula, including the unlisted places; taking the rational norm and averaging the archimedean logarithms proves the claim. Computations with fractional ideals reduce to integral basis matrices, multiplication and integer normal forms; for example an inverse prime ideal is the set of $z$ for which multiplication by each basis vector of that ideal is integral, a system of rational lattice constraints. All powers, determinants, residue arrays and the pigeonhole box are bounded in terms of the finite input.
+\end{proof}
+
+\paragraph{Application to the theta cost.}
+Suppose that after choosing the \emph{same twist for all stages at a place}, the family $y_\iota$ satisfies $\log|y_\iota|_p\le (t_w/e_w)\log p$ whenever the embedding restricts to $w\mid p$, with $e_w=v_w(p)$. This is an upper envelope on the values and may retain a negative gain. Outside the finite list a proof of integrality or another proved tail estimate is needed. Theorem~\ref{th:height} makes $hy_\iota$ integral at each indicated embedding, so all local charges in the finite-support part of \code{HeightLe} can be taken to be zero, and the archimedean charge becomes
+\[
+  c_K+\epsilon=\sum_{p}\sum_{w\mid p}\frac{[K_w:\mathbb Q_p]}{d}
+             \frac{t_w}{e_w}\log p+\epsilon .
+\]
+It suffices that the local data map consistently to each $w$ over the fixed $K$; the twists and their fields may vary with $w$. The optimality statement concerns the prescribed valuations, including the zero lower bound at omitted places, and a loose envelope on the actual family can inflate its cost. Where a later inequality requires a closed bound, take all rational $\epsilon>0$ in that inequality; a single multiplier attaining the infimum need not be provided. For an integer budget containing finitely many powers and products, first divide the slack by the sum of their exponents plus one.
+
+For example, in $K=\mathbb Q(\sqrt{-5})$ the ideal $\mathfrak p=(2,1+\sqrt{-5})$ has norm $2$ and $\mathfrak p^2=(2)$, and no element of $\mathcal O_K$ has norm $2$ since $u^2+5v^2=2$ has no integer solution. Prescribing $t_{\mathfrak p}=1$ and zero elsewhere gives $c_K=\frac12\log2$, which the multiplier $h=\sqrt2$ attains exactly. Negative valuations must be retained already over $\mathbb Q$: the requirement $t_2=-1$ allows $h=1/2$, with archimedean logarithm $-\log2$. The script \code{code/theta/local_combination.py} checks $\mathfrak p^2=(2)$ and the absence of norm-$2$ elements.
+
+Theorem~\ref{th:height} resolves the scalar-gluing part of obligation C2 (Section~\ref{ch:status}) once the signed valuation bounds are available. The untwisted determinant must still be exhibited as one nonzero algebraic element, with its auxiliary basis, the identities for its determinant and all required conjugate estimates. The argument does not turn the analytic identification of a CM-normalized jet into a local valuation bound, and descent of the multiplier and the signed local estimates from the CM and automorphic constructions remain additional theorems. The decisive open theorem here is the \emph{uniform production and budget} of the objects of Sections~\ref{th:denominator}--\ref{th:heights}, followed by injectivity, auxiliary completion and the correct determinant-ratio identity for the whole chain.
+
+\subsection{Selmer and twist precision}\label{th:selmer}
+The local twist must be chosen after the polynomials that encode the tests are known, but the order of the roots of unity, the number of auxiliary primes and the precision must be bounded before. This section gives such bounds. Throughout, the global twisting and duality theorems and the local crystalline comparison are what prove the source's uniform bounds; a generic finite presentation of Galois modules gives no analogue on its own. Finite Galois quotients can have locally compatible traces and still fail the required global relation.
+\refs{\lsrc{New/Congruences/Selmer/TwistingTheorem}{simultaneous Selmer control}, \lsrc{New/Congruences/FitTwistsExist}{per-place twists and global budget}}
+
+\subsubsection{A degree-independent cap for simultaneous cyclotomic specialization}\label{th:cyclotomic}
+An auxiliary-prime construction returns integral polynomials $P_i$, each with its own good point $x_i$. The bound on the order of the roots of unity must be fixed \emph{before} the polynomials are produced. Normalize $v(p)=1$ and work in the integral elements of a fixed algebraic closure of $\mathbb Q_p$.
+
+\begin{proposition}[Cyclotomic specialization cap]\label{th:cap}
+Suppose there are at most $s$ variables, $m\ge1$, and rational $r,\epsilon>0$, $\kappa_i\ge0$ with $v(x_{iu})\ge r$ and $v(P_i(x_i))\le\kappa_i$. Define
+\[
+\begin{aligned}
+ B&=m\sum_i \kappa_i,&\rho&=r/m,&\delta&=\min(1,\epsilon)/(s+2),\\
+ L&=1+\lceil1/\rho\rceil,&t&=1+\lfloor2(B+1)/\delta\rfloor,&H&=L2^t .
+\end{aligned}
+\]
+There are roots of unity $\zeta_u$ of order dividing $p^H$ with $v(\zeta_u-1)\le\rho$ and
+\[
+ v\!\left(P_i((\zeta_u^j-1)_u)\right)\le v(P_i(x_i))+\epsilon
+ \qquad(\text{every }i,\ 1\le j\le m).
+\]
+The cap is primitive recursive in the rational codes and independent of the degrees.
+\end{proposition}
+\begin{proof}
+For integral $g(Y)$ let $w_\alpha(g)=\min_k(v(g_k)+k\alpha)$. The Gauss valuations of a product add: the first least-weight term of each factor gives a summed index at which no other pair of the same minimal weight contributes. Split $g$ into linear factors. At $y$ of valuation $\alpha$, $v(g(y))-w_\alpha(g)$ is the sum of $v(y-\theta)-\alpha$ over the roots $\theta$ of valuation $\alpha$, with multiplicities. Negative-valuation roots can be absorbed into factors $1-Y/\theta$ and a scalar; those factors have Gauss valuation zero for $\alpha\ge0$ and the remaining scalar has valuation $w_0(g)\ge0$. For the distinct radii $\alpha_h=1/\varphi(p^h)\le\rho$ and $R_h$ the multiset of roots of valuation $\alpha_h$, it follows that $\sum_h|R_h|\alpha_h\le w_\rho(g)$.
+
+Every $h\ge L$ has $\alpha_h\le\rho$, since $(p-1)p^{h-1}\ge h$ for $h\ge1$. In each block $L2^j\le h<L2^{j+1}$ the sum of $1/(h+1)$ is at least $1/2$, so $\delta\sum_{L\le h<H}1/(h+1)>B+1$. If $w_\rho(g)\le B+1$, some such $h$ has $|R_h|\alpha_h(h+1)\le\delta$.
+
+For any $\theta\in R_h$ the sum of $\min(v(\zeta-1-\theta),1)$ over the primitive $p^h$-th roots $\zeta$ is at most $h+1$: the polynomial $(Y+1+\theta)^{p^h}-1$ is monic with integral roots, its Gauss valuation at weight $1$ is the sum of all its truncated root valuations, and its linear coefficient $p^h(1+\theta)^{p^h-1}$ gives the bound $h+1$. Each primitive $\zeta$ has $v(\zeta-1)=\alpha_h$, since $\Phi_{p^h}(1+Y)$ is Eisenstein. Averaging over the $1/\alpha_h$ primitive roots gives one whose total truncated distance to $R_h$ is at most $\delta<1$. Every summand is then below $1$, so the truncations can be removed, and $v(g(\zeta-1))\le w_{\alpha_h}(g)+\delta$.
+
+For several polynomials specialize all but one coordinate at their current points and apply this to the product. For each factor the excess above $w_{\alpha_h}$ is nonnegative and the excesses sum to at most $\delta$; its old valuation is at least $w_\rho\ge w_{\alpha_h}$, because this coordinate still has valuation at least $\rho$. So both the individual increases and their sum are at most $\delta$, and at most $s$ replacements cost at most $\min(1,\epsilon)$. For all powers use the family $P_i((1+Y)^j-1)$ coordinatewise. For each coordinate choose a root $y$ of $(1+Y)^j-(1+x_{iu})$ of valuation at least $r/j$ (the roots are integral and the valuation of their product is $v(x_{iu})$; take $0$ when $x_{iu}=0$). These initial points have valuation at least $\rho$. The initial sum is at most $B$, so at every step $B+1$ bounds the Gauss valuation of the product.
+\end{proof}
+Given a finite valued field carrying the inputs, adjoin one primitive $p^H$-th root and scan at most $(p^H)^s$ tuples. For ramification index $e$ in that extension and $\kappa_{\max}=\max(\{0\}\cup\{\kappa_i\})$, reduction modulo $\pi^{1+\lfloor e(\kappa_{\max}+\epsilon)\rfloor}$ decides every upper-bound comparison of values, since above that precision all candidates exceed the cap; radii are determined separately by the order of each root. Compatible finite coefficient and point presentations are required. The script \code{code/theta/twist_precision.py} computes the cap for two polynomials in two variables and their first two powers ($p=2$, $r=1$, $\epsilon=1/4$), finds $16$ common tuples among the $64$ at order dividing $8$, and rejects a diagonal collision. The counting argument and the substitution for powers come from \lsrc{New/Congruences/Selmer/RootsOfUnity}{RootsOfUnity} and \lsrc{New/Congruences/Selmer/GeneralTheorem}{GeneralTheorem}; the cap and the precision implement their order of choices.
+
+\subsubsection{Strict precision for tied Selmer cocycles}\label{th:strict}
+Let $R$ be a DVR with uniformizer $\pi$, fraction field $L_R$, $v_\pi(p)=e$ and finite residue field of size $q_0$. Let $M$ be any $\pi$-primary torsion $R$-module. For a rational normalized allowance $\kappa\ge0$ put $a=1+\lfloor e\kappa\rfloor$. Then
+\[
+ \operatorname{length}_R M\le e\kappa\quad\Longleftrightarrow\quad
+ \operatorname{length}_R M[\pi^a]\le e\kappa .
+\]
+If $x$ has exact order $\pi^{c_x}$ with $c_x>a$, then $\pi^{c_x-a}x$ generates a length-$a$ submodule of $M[\pi^a]$, contradicting the right-hand side; so under the test $M=M[\pi^a]$. The proof allows modules of infinite length. The strict depth is necessary: at depth equal to the allowance, a cyclic module of arbitrarily larger length has the same truncated length, so a length computed modulo $\pi^a$ can equal $a$ for arbitrarily longer modules. The script \code{code/theta/twist_precision.py} checks the equivalence on $8555$ finite module types and allowances.
+
+Fix the source's lattice representation, a twist over $R$, the ramification set, the distinguished element at which the cocycle vanishes, and homogeneous integral linear restrictions on cocycle values. Take locally constant cocycles on the profinite Galois group with values in $(L_R/R)^{d_0}$ satisfying these conditions. Each has finite image by compactness, hence is killed by some power of $\pi$. Multiplication by $\pi^{-a}$ identifies $(R/\pi^a)^{d_0}$ with the coefficient subgroup killed by $\pi^a$, and under this injection the cocycle identity, vanishing conditions and linear relations agree term by term. Thus the finite-coefficient tied cocycles are exactly $M[\pi^a]$. Working instead with arbitrary cohomology classes modulo coboundaries would require an invariants calculation; the source uses a unit condition on the distinguished scalar to select tied representatives. See \lsrc{New/Congruences/Selmer/SelmerData}{SelmerData} and \lsrc{New/Congruences/Selmer/Line}{the divisible-length comparison in Line}.
+
+Suppose the linear restrictions, coefficient action and twist all descend to $R$. In a finite extension of local integer rings $R\subset R'$ keep the images of the restrictions. Since $R'$ is finite free over $R$, the quotient of its fraction field by $R'$ is $(L_R/R)\otimes_R R'$, and expansion in an $R$-basis of $R'$ identifies the solution module with $M\otimes_R R'$, the equations and local constancy holding componentwise. A composition series shows that finite length multiplies by $e(R'/R)$, so normalized length is unchanged. If the crystalline conditions in the extension impose additional relations, the target module embeds in this extended solution module and inherits its upper bound; persistence of the old relations must be established, and the corresponding source inclusion is in \lsrc{New/Congruences/Selmer/TwistingTheorem}{TwistingTheorem}. This handles all larger coefficient rings once an effective descended system with a sufficiently small kernel is given. For an upper bound, a verified finite list of necessary local linear tests suffices if its entire kernel passes the strict length test. The Galois modules themselves must still be presented at the specified precision, with local conditions, transition maps, trace polynomials, Hodge jumps and duality.
+
+\subsubsection{A bound for the ambient finite Galois search}\label{th:ambient}
+Take a fixed mod-$\pi^a$ action $\bar\rho$ of $G_E$ on $V=(R/\pi^a)^{d_0}$, unramified outside a specified finite set. A continuous cocycle $z$ gives a homomorphism $g\mapsto(z(g),\bar\rho(g))$ into $V\rtimes\mathrm{GL}_{d_0}(R/\pi^a)$, so the field fixed by its kernel has absolute degree at most
+\[
+ D=[E:\mathbb Q]\,q_0^{a(d_0+d_0^2)}.
+\]
+If $z$ vanishes on inertia away from the permitted places, the rational primes of ramification lie in a supplied set $S$ containing the primes ramifying in $E$ and the primes under the permitted or action-ramified places, and the absolute discriminant is at most $\Delta=\prod_{p\in S}p^{D(1+D)}$. Indeed a local extension of absolute ramification index $t$ is generated over its maximal unramified subfield by a uniformizer with Eisenstein polynomial; the valuations of the nonzero derivative terms have distinct residues modulo $t$, so the different exponent is at most $t-1+tv_p(t)$ by the leading term. Sum with residue degrees.
+
+These caps give a finite polynomial box. A field of degree $n_E\le D$ and absolute discriminant at most $\Delta$ contains $n_E$ independent algebraic integers with all conjugate moduli at most $C=2^{D+1}\Delta$: in the archimedean embedding take the body with all conjugate moduli at most one; its first minimum is at least one by integrality of the norm, and Minkowski's second theorem bounds the product of its successive minima by $2^{n_E}2^{-r_2}\sqrt\Delta/(2^{r_1}\pi^{r_2})$, which gives the weaker $C$. Among linear combinations of these integers with coefficients in $\{0,\ldots,n_E(n_E-1)/2\}$ some combination has distinct images under all embeddings: each pair excludes at most one coordinate value once the other coordinates are fixed, and a union count leaves a grid point. This primitive generator has a monic polynomial with all coefficient moduli at most $2^D(1+D^3 C)^D$; degree one is immediate. For the lattice inequality see \href{https://arxiv.org/abs/math/0204158}{M.~Henk, \emph{Successive minima and lattice points}}.
+
+Thus every field through which the affine map factors occurs, with its copies in a fixed algebraic closure, in a bounded list, and their compositum is a common finite quotient field for the ambient cocycles. This is a classical derivation of an explicit search bound; it does not by itself formalize the different or the lattice theorems in $\ipra$. It also requires the action, local inertia and exact relations to be identified in finite presentations.
+
+\subsubsection{The variable cap before the twist level}\label{th:varcap}
+In the source's descent a precision $p^M$ is chosen before the larger twist level $p^{N_\tau}$, $N_\tau>M$. In this paragraph put $a=eM$, regardless of the later strict cutoff for an individual final allowance. For each datum $i$ of rank $d_i$ apply the box bound at precision $a$ to its \emph{initial} ramification set; write $D_i,\Delta_i$ for its caps, $C_i=2^{D_i+1}\Delta_i$ and $B_i=2^{D_i}(1+D_i^3 C_i)^{D_i}$. Across degrees $1,\ldots,D_i$ there are at most $D_i(2B_i+1)^{D_i}$ monic polynomials in the box and at most $D_i$ embedded root fields per polynomial, so the common compositum has absolute degree at most
+\[
+                 A_i=D_i^{\,D_i^2(2B_i+1)^{D_i}} .
+\]
+Taking all copies in an algebraic closure gives a normal compositum over $\mathbb Q$; adjoining $E$ if necessary gives relative degree over $E$ at most $A_i$. The initial cocycles inject into functions from a finite quotient of order at most $A_i$ to $(R/\pi^a)^{d_i}$, whose entire function module has length at most $ad_iA_i$. Thus $L_i=ad_iA_i$ bounds the initial length even after dropping the initial crystalline and tied restrictions.
+
+In the source the descent rank of one datum is $(a+1)$ times its top tied length plus $a$ minus its first full-length cut. At the starting singleton auxiliary prime the slope is zero; the tie forces zero tame inertia there and at the conjugate, so the initial length is bounded as above without auxiliary primes. Each new prime decreases the total rank by at least one, conditional on the source's prime-existence and reciprocity step. Consequently a valid pre-specialization cap on the number of auxiliary primes is
+\[
+        s_1=1+\sum_i\big((a+1)L_i+a\big),
+\]
+the extra one counting the starting prime. Let $c_0$ be the maximum of $1$, all datum ranks and the lengths of the finite lists of Stickelberger exponents. The source takes $s_0=2c_0(1+s_1)$ as its variable-and-loss cap. This is an explicit primitive recursive majorant in the initial finite data, independent of $N_\tau$, of the later polynomials and of their degrees. It uses only a crude bound on all ambient cocycles; exact crystalline tests are needed for the sharp final length, not for this count. With rational $0<\eta<1$ as the desired twist error, choose $r=\eta/(2s_0)$, bound the individual initial costs by $\beta_i+1$ where rational upper bounds $\beta_i$ for the normalized initial terms are supplied, and apply Proposition~\ref{th:cap} with $\epsilon=\eta/2$. Then take $N_\tau\ge H$, $N_\tau>M$ and $N_\tau r\ge\max(M,M')$, with $M'$ exceeding the system bounds plus one, as stipulated in the line construction. This preserves every order of choice.
+
+What remains open in this step is the actual construction of a prime with the simultaneous Frobenius and tame-character constraints at each descent step, the terminal duality bound, the polynomial and good-point identities, the compatible local Galois and cohomological data, and the sharp total cost. See \lsrc{New/Congruences/Selmer/Descent}{the decreasing rank and its starting bound} and \lsrc{New/Congruences/Selmer/Line}{the variable and twist-level inequalities}.

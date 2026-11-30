@@ -1,0 +1,149 @@
+\section{Formal artifacts}\label{ch:formal}
+
+The arguments of the preceding sections are ordinary mathematics unless a proof object is named. This section describes every proof object that accompanies the report, what each one checks, and what it leaves to be proved. There are three kinds.
+\begin{itemize}
+\item \emph{Native scalar proofs} (\code{formal/native/}): raw derivations in the repository's equational presentation of $\ipra$, checked by the unmodified upstream checker, each with damaged negative controls.
+\item \emph{Standalone Lean files} (\code{formal/lean/}): a source slice of the pinned repository rebuilt on Lean~4.32.0 and its bundled \code{Std}. They check the compiled packet in the standard model, the classical-to-intuitionistic adapter, and object derivations in \code{Prf PRAAx} that reduce the closed judgment to two signed inequalities.
+\item \emph{The Lake-project adapter} \code{formal/lean/GRHEndpointAdapter.lean}: the same adapter written against the repository's own modules. It was matched against the pinned declarations but has not been compiled here.
+\end{itemize}
+The \texttt{\#print axioms} reports quoted below describe dependencies of the Lean \emph{metatheory}. The object theory of a result is determined by its indexed conclusion \code{Prf PRAAx} (or \code{Prf CPRAAx}) and its context. None of the artifacts derives the closed judgment \code{Prf PRAAx [] RiemannIPRA.GRH}; Section~\ref{ch:status} lists what is still required. Replay instructions are in \code{formal/README.md}; the top-level \code{python3 -B verify.py} replays the native proofs and \code{python3 -B verify.py --lean} also elaborates the Lean files. The recorded outputs are in \code{provenance/replay-logs/}.
+
+\subsection{Native scalar proofs}\label{frm:native}
+\paragraph{The checker and its syntax.}
+\code{formal/native/raw_checker.py} is the unmodified upstream \src{Logic/PrimitiveRecursiveArithmetic/ConciseIPRA/Artifacts/full_normalization/goal_checker/code/raw_checker.py}{goal-directed raw normal-form checker}; its input format is specified in the upstream \src{Logic/PrimitiveRecursiveArithmetic/ConciseIPRA/Artifacts/full_normalization/goal_checker/FORMAT.md}{format description}. Its Git blob is \code{54420de88335c456325f583e8522083798afb300} at both \code{dfc7589a651a} and \code{dfb23ca4949d}, and its SHA-256 is \code{6af3134ce7c917d54b77ce552038ac23bac359b2b77ef78b181ddde291848556}; every replay script refuses to run if the digest differs. It imports only \code{json} and \code{sys}, and acceptance means exit status zero and exactly \code{ACCEPT} on standard output. It accepts certificates for a scalar presentation of $\ipra$: de Bruijn terms built from $0$, successor and the iterator, a submitted goal sequent with a hypothesis context, and proofs using numerical variables, hypotheses, iterator equations, transport and induction. Write $I(n,t;u.h)$ for iterating the operation given by the body $h$ (in the bound variable $u$) on the seed $t$ through $n$ steps, and set
+\[
+ \mathrm{plus}(x,y)=I(y,x;u.\,Su),\qquad \mathrm{times}(p,x)=I(x,0;v.\,\mathrm{plus}(v,p)).
+\]
+Addition iterates successor on the first argument for the number of steps given by the second; multiplication by $p$ iterates adding $p$ on the seed $0$. All free variables range over the natural numbers. The Python generators (\code{make_prime_certificate.py}, \code{build_blocks.py}, \code{build_packet.py}) use named syntax only as an untrusted convenience for producing well-scoped de Bruijn terms; only the checker decides whether a tree proves its sequent. Each replay script regenerates the proof, compares it with the distributed JSON, and runs the checker in a fresh process on the proof and on its damaged controls. The upstream root license is distributed as \code{formal/UPSTREAM-LICENSE.txt}.
+
+\paragraph{Exponent aggregation (four variables, no hypotheses).}
+The free variables are, in order, $p,a,b,s$. With $P(p,k,s)=I(k,s;u.\,\mathrm{times}(p,u))$ the checked goal is
+\[
+ P(p,\mathrm{plus}(a,b),s)=P(p,b,P(p,a,s)),
+\]
+the exponent sum law $s\,p^{a+b}=(s\,p^a)\,p^b$ for seeded prime-power updates, valid for every natural $p$. The base case simplifies the zero iteration on both sides. The induction step unfolds a successor addition and both successor iterations, then transports the induction hypothesis through $\mathrm{times}(p,\cdot)$. This algebraic step folds several divisor contributions into one Euler-product exponent. The certificate \code{prime_exponent_native.json} (8246 bytes including its terminating LF, SHA-256 \code{824d6aacb96b830b22cdac76b43c28ec68ccd066e3fa573fbec5adda1fcf0750}) is accepted. Adding a successor to the right side of the goal, and deleting the induction step, are both rejected.
+
+\paragraph{Affine iteration in equal blocks (five variables, no hypotheses).}
+The free variables are, in order, $p,c,a,b,s$. Write $F(x)=px+c$ and let $U(n,s)$ iterate $F$ on $s$ for $n$ steps. The checked equation is
+\[
+ U(a\cdot b,s)=I\big(b,s;x.\,U(a,x)\big).
+\]
+The outer induction on $b$ unfolds $a(b+1)$ as $ab+a$. A separate internal induction proves $U(u+v,s)=U(v,U(u,s))$ for the symbolic arguments required at each outer step, and the certificate contains these nested proofs. At $c=0$ the equation groups $b$ identical prime-exponent blocks of length $a$. The 101\,608-byte certificate \code{affine_blocks.json} (SHA-256 \code{0752812fe6240397da1150e5d9fea84c5510d29428f60458bebbab66bde394a7}) is accepted; one extra update in each block (changing $a$ to $a+1$ on the right) and erasing all inner inductions are both rejected.
+
+\paragraph{Three packet sequents (two hypotheses each).}
+Write $2x=x+x$. These sequents carry the signed cancellation and the squaring used at the endpoint (Section~\ref{frm:receiver}).
+\begin{itemize}
+\item \code{dyadic_upper.json}: from $a+s=2M+e$ and $M+t'=b+f$ derive $a+(s+2t')=2b+(2f+e)$.
+\item \code{dyadic_lower.json}: from $2M+s=a+e$ and $b+t'=M+f$ derive $2b+(2t'+s)=a+(2f+e)$.
+\item \code{square_budget.json}: from $D+u=hA$ and $h^2+v=n$ derive
+ $D^2+\big[(Du+u(D+u))+vA^2\big]=nA^2$.
+\end{itemize}
+In the first two the witness adds twice the slack from the nearby cutoff and permutes the summands; in the third the slack is a displayed term in nonnegative quantities. The checker constructs the required semiring rearrangements from iterator equations and native inductions. The SHA-256 digests are \code{bedeffa8}\ldots, \code{eb0b5e3d}\ldots{} and \code{3527c7c4}\ldots (full values in \code{formal/README.md}). Deleting either hypothesis from each proof, or incrementing the right side of its conclusion, was rejected in all nine tests.
+
+\paragraph{What the native proofs do not do.}
+They are independent object-calculus checks of the displayed universal identities and implications. A further term-correspondence proof would be needed to identify these iteration programs with the packet's particular compiled multiplication and power codes. The full counting identity, the production of the actual prime exponents and the analytic estimates each require further derivations. The native replays perform no Lean elaboration and no translation of the global proof of GRH. The same signed cancellation and squaring are derived inside \code{Prf PRAAx} for arbitrary terms in Section~\ref{frm:object}.
+
+\subsection{The compiled packet in the standard model}\label{frm:receiver}
+Write $d,t$ for the two free input numbers, $m=d+1$, $n=t+100$, $L=1+\lfloor\log_2(2n)\rfloor$, and $h=\lfloor\sqrt n\rfloor$. Let $b_m(x)$ be the floor binary logarithm of the value of the repository's \code{primeProduct} program at $(m,0,0,1,x)$. This definition by program value is independent of any conjecture about Dirichlet functions. Set $a=b_m(2n)$, $b=b_m(n)$ and $X=mhL^2$. Under the finite-field reading of the compiled product (Section~\ref{ch:endpoint}), $a-2b=D_n(A_m)$ in the notation of \eqref{eq:G}; the compiled \code{allowance} at $(m,0,n)$ is $A=4000(m+1)^4L^2$.
+
+\begin{theorem}[Integer receiver for the compiled program; checked in Lean]\label{frm:thm-receiver}
+Let $d,t,h,M$ be arbitrary natural numbers, with $m,n,L,a,b,X$ as above except that $h$ may be any number with $h^2\le n$. If
+\begin{align*}
+ a&\le 2M+22500X, & 2M&\le a+22500X,\\
+ b&\le M+15500X, & M&\le b+15500X,
+\end{align*}
+then the repository's \code{excess} at $(d,0,0,1,t)$ evaluates to zero.
+\end{theorem}
+
+\begin{proof}
+The kernel-checked theorem \code{PinnedPacket.excess_eq} unfolds the two compiled cutoff calls, the binary logarithm and the allowance. It gives the exact value
+\[
+ \big((a\mathbin{\dot-}2b)+(2b\mathbin{\dot-}a)\big)^2
+ \mathbin{\dot-} n\,[4000(m+1)^4L^2]^2 ,
+\]
+where $x\mathbin{\dot-}y=\max(x-y,0)$. The four enclosures give $|a-2b|\le(22500+2\cdot15500)X=53500X$. Since $(m+1)^4\ge 16m$ for $m\ge1$, $53500X\le64000mhL^2\le4000(m+1)^4hL^2$. Squaring and using $h^2\le n$ proves the result. \code{PinnedPacket.localized_excess_zero} checks the whole implication for arbitrary inputs in Lean~4.32.0, through the auxiliary \code{DyadicEndpoint.packet_budget}; both report the axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+\end{proof}
+
+\paragraph{Feeding the receiver from an analytic estimate.}
+Take $1\le m\le n$ and use the finite prime-power identity underlying the endpoint (Section~\ref{ch:endpoint}): $\log A_m(y)=\sum_{q\mid m}\sum_{\chi\bmod q}\psi(y,\chi)$. Suppose the analytic input at $y=n,2n$ gives, for every character counted there,
+$|\psi(y,\chi)-\delta_\chi y|\le6500\sqrt y\,L^2$, with $\delta_\chi=1$ for principal and $0$ for nonprincipal $\chi$. There are $m$ characters counted with their divisor moduli and $\tau(m)$ principal linear contributions, so the natural-log error is at most $6500m\sqrt y\,L^2$ at each cutoff. Put $c=\tau(m)n/\log 2$. Take a nonnegative rational approximation to $c$ with error at most $1/4$ and round it to a nearest integer $M$; then $|M-c|\le3/4$, ties included. This avoids deciding the exact floor of a general real. Each binary floor costs less than one, and $1/\log2\le2$ since $\log2=\int_1^2dx/x\ge1/2$. Here $h=\lfloor\sqrt n\rfloor\ge10$, hence $\sqrt n<h+1\le11h/10$ and $\sqrt{2n}<33h/20$. Consequently the errors at $n$ and $2n$ are bounded by $14300X+2$ and $21450X+3$ respectively. As $X\ge1$, both fit the hypotheses of Theorem~\ref{frm:thm-receiver}. This computation shows precisely how an analytic estimate in natural logarithms feeds four inequalities about integers. It is a statement about the standard natural-number interpretation and carries no internal $\ipra$ sequent claiming GRH; the object-level counterpart is Section~\ref{frm:object}.
+
+\paragraph{Verification boundary of the standalone slice.}
+\code{formal/lean/PinnedPacket.lean} retains the pinned repository namespaces and the literal source text of the PR constructors, the compiled packet programs, the evaluator, the compiler-correctness proof and the binary-log semantics, from seven upstream files (\code{ConciseIPRA/PR.lean}, \code{ConciseIPRA/Syntax.lean}, and \obj{AnalyticNumberTheory/Riemann/PacketLanguage.lean}{\code{PacketLanguage}}, \obj{AnalyticNumberTheory/Riemann/CompilerSemantics.lean}{\code{CompilerSemantics}}, \obj{AnalyticNumberTheory/Riemann/PolynomialCode.lean}{\code{PolynomialCode}}, \obj{AnalyticNumberTheory/Riemann/Hypotheses.lean}{\code{Hypotheses}} and \obj{AnalyticNumberTheory/Riemann/ArithmeticReading.lean}{\code{ArithmeticReading}}). It replaces the project import graph by \code{Std} imports, one numerical notation, a simplification lemma proved by reflexivity, namespace delimiters and the new endpoint argument. The two numerical cutoffs are exactly $n$ and $2n$, with $n=t+100$, degree $m=d+1$ and level parameters $0,0,1$; the compiler evaluator and the floor-log reading are checked in the same file. The manifest \code{source-ranges.json} records, for each excerpt, the upstream path, Git blob, line interval, local line interval and SHA-256; \code{check_source.py} compares all seven excerpts and parent blobs with an external checkout at the pin. No project-wide rebuild is needed for this replay.
+
+\subsection{The classical-to-intuitionistic adapter}\label{frm:adapter}
+\code{formal/lean/ClosedAdapter.lean} rebuilds, on \code{Std} alone, the pinned scoped syntax with simultaneous substitution, the formulas \code{Fm}, natural deduction \code{Prf}, the primitive-recursion axioms \code{PRAAx} and \code{CPRAAx}, the atom-preserving negative translation \code{trN} with its \code{proof_translation}, and the literal formula $G=\code{RiemannIPRA.GRH}$ with its hierarchy and PR programs unchanged. For a core-only build it expresses short vectors by \code{Fin.cases}, proves the unit and two-element finite-case splits with \code{omega}, and uses core conversion syntax. The negative translation needs decidability of atomic equations; the file supplies a direct object derivation of it from the pinned monus laws. It decides whether each of $s\mathbin{\dot-}t$ and $t\mathbin{\dot-}s$ is zero. If both are zero, the monus maximum law proves $s=t$; a nonzero difference rules out equality by substitution and the self-monus law.
+
+\begin{theorem}[Adapter; checked in Lean]\label{frm:thm-adapter}
+\code{GRHPort.matrix_unchanged} proves $\code{trN}\,G=G$ by reflexivity, and
+\[
+ \code{GRHPort.classicalPRA_to_iPRA}\colon\quad
+ \code{Prf CPRAAx [] }G\ \Longrightarrow\ \code{Prf PRAAx [] }G .
+\]
+The theorem has exactly one hypothesis, an empty-context classical object derivation of $G$. Both axiom reports contain only \code{propext} and \code{Quot.sound}.
+\end{theorem}
+
+The two universal binders and the numerical equality are fixed by the translation, so its conclusion reduces to the original formula. Lean checks the proof bodies in this standalone build. The production of the classical derivation on the left is the remaining proof-theoretic obligation (F1 and F5 in Section~\ref{ch:status}).
+
+\code{GRHEndpointAdapter.lean} states the same two declarations against the repository's \obj{Foundations/NegativeTranslation.lean}{negative translation} and \obj{AnalyticNumberTheory/Riemann/Hypotheses.lean}{literal arithmetic definitions}, for the root Lake project at \code{dfb23ca4949d} with its \code{lean-toolchain} (Lean~4.32.0). It was checked against the source interfaces but has not been compiled here; the commands for that build are in \code{formal/README.md}. Rebuilding the full external Lake project with Mathlib is a separate operation from the standalone replay. The analytic Lean project uses its own toolchain and is not involved.
+
+\subsection{Object derivations at the literal endpoint}\label{frm:object}
+The files \code{ObjectEndpoint.lean}, \code{PacketEndpoint.lean} and \code{OptionalRoot.lean} import \code{ClosedAdapter} in that order and work in the same \code{Prf PRAAx} judgment as the final goal. Table~\ref{frm:tab} summarizes them.
+
+\paragraph{The inequality itself.}
+For arbitrary scoped terms $a,b,M,e,f,h,A,n$ and an arbitrary hypothesis context $\Gamma$, \code{GRHPort.object_endpoint} assumes derivations of
+\[
+ a\le2M+e,\quad 2M\le a+e,\quad b\le M+f,\quad
+ M\le b+f,\quad 2f+e\le hA,\quad h^2\le n,
+\]
+and outputs, with $D=(a\mathbin{\dot-}2b)+(2b\mathbin{\dot-}a)$, an object derivation of $D^2\mathbin{\dot-}nA^2=0$ in that very context. The proof splits by the derived order totality of $a$ and $2b$, removes the zero monus in each case, and uses object monotonicity of multiplication. Here the terms use the core arithmetic symbols for addition, multiplication and monus.
+
+\paragraph{Opening the compiled excess.}
+\code{GRHPort.Compiler.readExcess} in \code{PacketEndpoint.lean} is an unconditional object proof. At arbitrary scoped terms $d,t$ it derives
+\[
+ \mathrm{excess}(d,0,0,1,t)=D^2\mathbin{\dot-}nA^2,
+\]
+where $n=t+100$, $m=d+1$, $a$ and $b$ are the actual compiled \code{logProduct} applications at $2n$ and $n$, and $A$ is the actual compiled \code{allowance} application at $(m,0,n)$. The proof uses the defining axioms of PR projection, composition and recursion to read the projections, argument vectors, numerical literals including $100$, multiplication, addition, truncated subtraction and both compiled cutoff evaluations. It opens the source's exponentiation at two by two successor steps and one zero step, and checks the coefficient vectors and the original order of the two logarithms. The allowance symbol and both \code{logProduct} values remain the literal source terms.
+
+\paragraph{Closing the binders.}
+\code{GRHPort.Compiler.packet_from_enclosures} takes four number terms $M,e,f,h$ in scope two and six empty-context object proofs of the six displayed inequalities, with $a,b,A,n$ the literal terms above. Two universal introductions discharge the degree-offset and cutoff-offset variables in their original order, and the conclusion is literally \code{Prf PRAAx [] RiemannIPRA.GRH}. The standard-model reading of the numerical bounds (Section~\ref{frm:receiver}) by itself supplies no object proof of an enclosure.
+
+\paragraph{Explicit candidates for the four witness terms.}
+A primitive recursive specification handles both $m\le n$ and $m>n$. Put $h=\lfloor\sqrt n\rfloor$, computable as the largest $j\le n$ with $j^2\le n$. For $m\le n$ take $e=22500mhL^2$ and $f=15500mhL^2$. For a single rounded centre set $N=4+\operatorname{bitlength}(mn)$ and use the rational
+\[
+ s_N=2\sum_{j=0}^{N-1}\frac{3^{-(2j+1)}}{2j+1},\qquad
+ M=\left\lfloor\frac{n\tau(m)}{s_N}+\tfrac12\right\rfloor .
+\]
+The series for $2\operatorname{arctanh}(1/3)=\log2$ has tail at most $(3/4)9^{-N}$, and $s_N\ge2/3$. Hence $|1/s_N-1/\log2|<2\cdot9^{-N}$ and $|M-n\tau(m)/\log2|<3/4$. In the branch $m>n$ take $M=0$, $e=2mnL$, $f=mnL$. Since at most $y-1$ prime powers lie below $y$ and each exponent is at most $m$, the elementary product bound gives $0\le a\le 2mnL$ and $0\le b\le mnL$, which are the enclosures, and $2f+e=4mnL\le h\cdot4000(m+1)^4L^2$. Divisor counts, integer square roots, rational summation of explicitly bounded length and integer division define number terms in principle. These definitions give a uniform candidate for each input of \code{packet_from_enclosures}; their defining formulas alone do not derive the four enclosures. The following specialization removes the centre and leaves only the signed error.
+
+\paragraph{Two signed bounds suffice.}
+\code{OptionalRoot.lean} reconstructs the recurrence of the repository's \obj{Core/Pairing.lean}{integer square root} and its two order theorems \code{isqrt_le} and \code{lt_isqrt_succ_sq}, deriving internally $h^2\le n<(h+1)^2$ for $h=\code{isqrt}\,n$. Take $M=b$, $e=hA$, $f=0$. Two of the four enclosures become reflexive, and the radius comparison $2f+e\le hA$ follows from the zero laws.
+
+\begin{theorem}[Two signed bounds; checked in Lean]\label{frm:thm-signed}
+Let $a$ and $b$ be the literal compiled \code{logProduct} terms at $2n$ and $n$, $A$ the literal compiled \code{allowance} term and $h$ the object floor square root of the compiled cutoff $n$, all open terms in scope two. \code{GRHPort.Compiler.packet_from_signed_bounds} maps empty-context derivations
+\[
+ \code{Prf PRAAx []}\ \big(a\le (b+b)+hA\big),\qquad
+ \code{Prf PRAAx []}\ \big(b+b\le a+hA\big)
+\]
+to $\code{Prf PRAAx [] RiemannIPRA.GRH}$. It has exactly these two premises. It, \code{isqrt_le} and \code{lt_isqrt_succ_sq} report only \code{propext} and \code{Quot.sound}.
+\end{theorem}
+
+The price $hA$ suffices, and for nonsquare $n$ it is stricter than the squared target \eqref{eq:G}. The loss from rounding $\sqrt n$ is covered quantitatively. For $m\le n$ the bound of the one-sided contour argument (Section~\ref{ch:endpoint}) gives
+\[
+ |a-2b|\le45501\,m\sqrt n\,L^2
+   \le (45501\cdot 11/10)\,mhL^2 <64000\,mhL^2\le hA .
+\]
+For $m>n$ the positive prime product gives $|a-2b|\le 2mnL$; since $n<m$, $h,L\ge1$ and $2m^2\le4000(m+1)^4$, this too is at most $hA$. These two sentences use the finite-field reading of the compiled product and the reading of the compiled allowance on paper. The project still needs proofs of those readings usable in the object calculus (F2), and a uniform proof of the analytic bound. The assembler itself is independent of how the two signed proofs are produced.
+
+\begin{table}[ht]\centering\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{.265\linewidth}p{.29\linewidth}X@{}}\toprule
+\textbf{File} & \textbf{Main declarations} & \textbf{What is checked; axioms}\\\midrule
+\code{PinnedPacket.lean} & \code{excess_eq}, \code{localized_excess_zero} & Standard-model value of the compiled \code{excess}; Theorem~\ref{frm:thm-receiver}. \code{propext}, \code{Classical.choice}, \code{Quot.sound}.\\
+\code{ClosedAdapter.lean} & \code{matrix_unchanged}, \code{classicalPRA_to_iPRA} & Theorem~\ref{frm:thm-adapter}; one premise \code{Prf CPRAAx [] G}. \code{propext}, \code{Quot.sound}.\\
+\code{ObjectEndpoint.lean} & \code{object_endpoint} & Six enclosures imply $D^2\mathbin{\dot-}nA^2=0$ in any context. \code{propext}, \code{Quot.sound}.\\
+\code{PacketEndpoint.lean} & \code{readExcess}, \code{packet_from_enclosures} & Unconditional reading of the compiled excess; closed judgment from six empty-context premises. \code{propext}, \code{Quot.sound}.\\
+\code{OptionalRoot.lean} & \code{isqrt_le}, \code{lt_isqrt_succ_sq}, \code{packet_from_signed_bounds} & Theorem~\ref{frm:thm-signed}; two premises. \code{propext}, \code{Quot.sound}.\\
+\code{GRHEndpointAdapter.lean} & \code{matrix_unchanged}, \code{classicalPRA_to_iPRA} & Lake-project form of the adapter; not compiled here.\\\bottomrule
+\end{tabularx}
+\caption{Lean files in \code{formal/lean/}. All but the last were elaborated with Lean~4.32.0; their axiom reports are recorded in \code{provenance/replay-logs/}.}\label{frm:tab}
+\end{table}

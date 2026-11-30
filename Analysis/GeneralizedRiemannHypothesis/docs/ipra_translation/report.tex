@@ -1,0 +1,75 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=.96in,right=.96in,top=.91in,bottom=.9in,headheight=15pt,headsep=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx,enumitem,xcolor,fancyhdr,titlesec,hyperref}
+\definecolor{ink}{HTML}{193349}
+\definecolor{deep}{HTML}{12645C}
+\definecolor{muted}{HTML}{475B6B}
+\hypersetup{colorlinks=true,linkcolor=deep,urlcolor=deep,citecolor=deep,
+  pdftitle={Dirichlet GRH in intuitionistic primitive recursive arithmetic}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{deep}}{\thesubsection}{.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{ink}}{\thesubsubsection}{.6em}{}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlist{leftmargin=1.5em,topsep=4pt,itemsep=2pt,parsep=0pt}
+\setcounter{tocdepth}{2}
+\raggedbottom\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Dirichlet GRH in intuitionistic primitive recursive arithmetic}
+\fancyhead[R]{\small\sffamily\color{muted}Proof reconstruction}
+\fancyfoot[C]{\small\thepage}
+
+% ---- Links into ProveIt -------------------------------------------------
+% All Lean and iPRA sources are pinned to one revision. The Lean and iPRA
+% trees are identical at dfc7589a651a and dfb23ca4949d (only the guide
+% changed between them), so earlier links were moved to the later pin.
+\newcommand{\pin}{dfb23ca4949d4f8768d5a2db872459e5a5c729ec}
+\newcommand{\repo}{https://github.com/VladimirReshetnikov/ProveIt/blob/\pin}
+% \src{full/path/in/repository}{text}
+\newcommand{\src}[2]{\href{\repo/#1}{#2}}
+% \lsrc{path under the analytic Lean source tree, without .lean}{text}
+\newcommand{\lsrc}[2]{\href{\repo/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1.lean}{#2}}
+% \obj{path under the iPRA derivations package}{text}
+\newcommand{\obj}[2]{\href{\repo/Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/#1}{#2}}
+% \gu{guide chapter}{text}: the guide did change, so these keep their own pin.
+\newcommand{\gu}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/dfc7589a651afabeec88510a55a1177516dd95e3/Analysis/GeneralizedRiemannHypothesis/docs/guide/chapters/#1.tex}{#2}}
+\newcommand{\refs}[1]{\par{\small\color{muted}Source anchors. #1.}\par}
+
+% ---- Notation -------------------------------------------------------------
+\newcommand{\code}[1]{{\ifmmode\text{\small\ttfamily\detokenize{#1}}\else{\small\ttfamily\detokenize{#1}}\fi}}
+\newcommand{\ipra}{\mathsf{iPRA}}\newcommand{\PRA}{\mathsf{PRA}}
+\newcommand{\WKL}{\ensuremath{\mathsf{WKL}_0}}\newcommand{\ACA}{\mathsf{ACA}_0}\newcommand{\RCA}{\mathsf{RCA}_0}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\begin{document}
+\thispagestyle{plain}
+{\small\sffamily\bfseries\color{deep}MATHEMATICAL LOGIC\quad /\quad ANALYTIC NUMBER THEORY}\par
+\vspace{5pt}
+{\Huge\bfseries\color{ink}\raggedright Dirichlet GRH in intuitionistic\\ primitive recursive arithmetic\par}
+\vspace{3pt}
+{\Large\color{muted}Arithmetic bridges, analytic inputs, CM jets and a checked endpoint\par}
+\vspace{3pt}{\small\sffamily 29 November 2026\qquad ProveIt revision \texttt{dfb23ca4949d}}\par
+\vspace{2pt}\hrule\vspace{4pt}
+
+\input{chapters/front}
+\clearpage
+\tableofcontents
+\clearpage
+
+\input{chapters/target}
+\input{chapters/endpoint}
+\input{chapters/analytic}
+\input{chapters/disks}
+\input{chapters/arithmetic}
+\input{chapters/cm-jets}
+\input{chapters/theta}
+\input{chapters/formal}
+\input{chapters/status}
+\end{document}

@@ -1,0 +1,307 @@
+\section{From prime-power estimates to the literal sentence}
+\label{ch:endpoint}
+
+This section starts from the literal integer inequality \eqref{eq:G} of Section~\ref{ch:target}, with its $A_m$, $D_n$, $n=t+100$, $m=d_0+1$ and $L$, and with $b(v)=\lfloor\log_2v\rfloor$. It reduces \eqref{eq:G} to one estimate for each Dirichlet character, and that estimate to a numerical lower margin for the regularized Dirichlet function in a right-half-plane box. Three steps are involved. Subsection~\ref{end:identity} writes $\log A_m$ exactly as a sum of $m$ twisted prime-power sums. Subsection~\ref{end:oneside} proves the per-character estimate from a right-side margin by a contour argument with a single Gaussian-rational polynomial, without reflection, zero isolation or a global product. Subsection~\ref{end:floors} pays for the two binary floors. Subsection~\ref{end:split} gives an alternative route through ordinary split primes and two prefilters that bound every possible failure. Here $p$ always denotes a rational prime, logarithms without subscript are natural, $\Lambda$ is the von Mangoldt function and
+\[
+ \psi(y,\chi)=\sum_{r\le y}\chi(r)\Lambda(r),\qquad
+ \delta_\chi=\begin{cases}1,&\chi\ \text{principal},\\0,&\text{otherwise.}\end{cases}
+\]
+The constant $4000(m+1)^4$ in \eqref{eq:G} is the source allowance at the value zero of its free parameter; every comparison below refers to exactly this allowance. Keeping the prime powers in $A_m$, rather than passing to ordinary primes or to prime ideals, gives the shortest route.
+
+\subsection{The exact counting identity by characters}
+\label{end:identity}
+
+\subsubsection{The exponent as bounded arithmetic}
+\label{end:polybnd}
+For $p$ prime and $m,k\ge1$, the value of the repository function \code{rootDegree} at $(m,0,0,1,p,k)$ is $\gcd(m,p^k-1)$. Here is a bounded proof with decoded invariants. The specialization of \code{residueWord} is the lower coefficient word $p-1$ of $X^m-1$. At degree $e$ a monic word has $p^e$ possible lower parts. The product comparison checks the convolution coefficients; a monic quotient of degree $m-e$ is one of the $p^{m-e}$ words scanned by \code{divides}. A positive-degree word is therefore accepted by \code{irred} exactly when it has no monic divisor of degree $1$ through $e-1$. The bit in \code{factorSum} also requires $e\mid k$.
+
+Let $f$ be such an irreducible word, $\mathbb F=\mathbb F_p[X]/(f)$, $a=X\bmod f$ and $e=\deg f$. Reduction of a product to its unique remainder gives words of length $e$. A nonzero word acts by an injection on the $p^e-1$ nonzero words, since Euclidean division gives Bezout coefficients for a word coprime to $f$; finite cancellation makes this map a permutation, and multiplying the entries of the permuted list gives $u^{p^e-1}=1$ for $u\ne0$. Frobenius $u\mapsto u^p$ is a ring map (the binomial coefficients in degrees $1,\ldots,p-1$ are multiples of $p$) and its $e$th iterate is the identity. Its fixed words are exactly the constants: $Y^p-Y$ already has its $p$ constant roots, and repeated monic linear division proves the root bound over $\mathbb F$. Let $r\in[1,e]$ be the first return time of $a$. The coefficients of $\prod_{i<r}(Y-a^{p^i})$ are fixed, hence constant; its value at $a$ is zero, so $f$ divides it, which gives $e\le r$ and hence $r=e$. Dividing $k$ by $e$ proves
+\[
+       f\mid X^{p^k}-X\quad\Longleftrightarrow\quad e\mid k ,
+\]
+including the zero residue $a$ when $f=X$. The derivative of $X^{p^k}-X$ is $-1$, so its gcd with $X^m-1$ contains each common irreducible once, and its degree is the sum accumulated by the source. For a constructive factorization, peel the first proper monic divisor of smallest positive degree until only irreducibles remain; Euclidean Bezout gives Euclid's lemma, and the degree decreases at every step. Alternatively remove the accepted monic irreducibles from the square-free gcd in scan order: after the last word, a residual factor of positive degree would have a least-degree irreducible divisor already scanned. Finally $X$ is coprime to $X^m-1$ and $X^a-1=X^{a-b}(X^b-1)+(X^{a-b}-1)$ for $a\ge b>0$, so Euclidean descent on the exponents computes the degree as $\gcd(m,p^k-1)$, also when $p\mid m$.
+
+These constructions have elementary bounds, which distinguishes them from a proof through an arbitrary algebraic closure. Set $D=2(m+p^k+k+p+2)$, pad a polynomial of degree at most $D$ to $D+1$ digits and keep normalized remainders after each modular multiplication. A field word uses at most $m$ base-$p$ digits, a permutation list at most $p^m$ such words, the orbit polynomial at most $m+1$ field words and a monic factor list at most $D+1$ polynomial words; the bounds also cover products of two representatives before reduction. Euclidean steps may reduce extended coefficients modulo $f$ when constructing a modular inverse, and degree descent takes at most $D+1$ steps. A common bound for these arrays, their indices and the individual running products (reduced in the finite ring where appropriate) is
+\[
+ (p+2)^{(p+2)^{(D+2)^4}} .
+\]
+Only individual arrays need be retained. These bounds permit induction on a bounded word assertion in first-order arithmetic with exponentiation, so the argument is a paper proof of the specialization together with its interpretation in such arithmetic. An explicit \code{Prf} term equating the literal PR programs has not been serialized; it is needed if the direct object route is used. The script \code{code/endpoint/endpoint_checks.py} compares the source's word scan with the gcd on a finite domain.
+\refs{\obj{AnalyticNumberTheory/Riemann/PolynomialCode.lean}{PolynomialCode};
+\obj{AnalyticNumberTheory/Riemann/SplitPrimes.lean}{SplitPrimes, coefficient and divisor readings}}
+
+\paragraph{A checked scalar induction.}
+The grouping of $b$ equal prime-exponent contributions $a$ is available as a uniform object-calculus component: the five-variable affine-block identity $U(ab,s)=I(b,s;x.\,U(a,x))$ of Section~\ref{frm:native}, checked with empty context. Identifying these native iterations with the precise packet symbols still needs a term bridge.
+
+\subsubsection{Character orthogonality and the count of terms}
+\label{end:characters}
+With the usual one-element group and character at modulus $1$, finite orthogonality gives
+\begin{equation}
+ \log A_m(y)=\sum_{q\mid m}\sum_{\chi\bmod q}\psi(y,\chi).
+ \label{end:char}
+\end{equation}
+Indeed the coefficient of $\log p$ at $p^k$ is
+\[
+ \sum_{q\mid\gcd(m,p^k-1)}\varphi(q)=\gcd(m,p^k-1),
+\]
+by the count of residues of each additive order in a cyclic group. There are $\sum_{q\mid m}\varphi(q)=m$ character terms in \eqref{end:char}; the $\sigma_0(m)$ principal ones carry linear main terms summing to $\sigma_0(m)\,y$, where $\sigma_0$ is the divisor count.
+
+Here is a bounded character enumerator that also proves orthogonality. For the finite abelian unit group $G$ put $v=|G|$ and use additive phases in $\mathbb Z/v$. Start at the identity subgroup. Given $H\le G$ and $a\notin H$, take the first $r\ge1$ with $a^r\in H$. The cosets $H,aH,\ldots,a^{r-1}H$ form an enlarged subgroup of size $r|H|$ dividing $v$. For each old phase character $c$, solve $rb=c(a^r)\pmod v$; the right side is a multiple of $v/|H|$ by Lagrange's theorem, hence of $r$, so exactly $r$ phases work, each extending by $c(a^ih)=ib+c(h)$. This lists all $v$ characters. To separate $g\ne1$, first take a faithful character on $\langle g\rangle$ and extend it by this algorithm; translating the sum over characters by that extension forces it to vanish at $g$. Values on nonunits are zero. All scans for group elements and phases are bounded by the modulus, and a root-of-unity equality may be checked by reduction modulo the appropriate cyclotomic polynomial. The exact computation in \code{code/endpoint/endpoint_checks.py} uses this construction and checks \eqref{end:char} coefficientwise against the gcd.
+
+By Lemma~\ref{tgt:trivial-bound}, every input with $m>n$ satisfies \eqref{eq:G} without any analytic estimate.
+
+Consequently all analytic estimates are confined to characters modulo $q$ with $1\le q\le m\le n$, and any estimate with square-root error at $n$ and $2n$ whose coefficients fit Subsection~\ref{end:floors} suffices. The two signed inequalities consumed by the formal endpoint of Section~\ref{ch:formal} are of exactly this kind.
+
+\subsection{From a right-half-plane margin to the prime-power estimate}
+\label{end:oneside}
+
+Only an upper bound on the real parts of the zeros of an approximating polynomial enters the sizes of the contour residues. We exploit this asymmetry by choosing the left side of the rectangle after averaging over a short interval of abscissas: a pole arbitrarily close to one vertical line has bounded total cost over that interval. This gives a direct implication from the right-hand lower margins of obligation Z3 (Section~\ref{ch:analytic}) to the required prime-power error. It applies to the character at its given modulus, including an imprimitive principal character, so no passage to the primitive character is needed.
+
+\begin{theorem}[One-sided prime-power estimate]\label{end:thm-oneside}
+Fix integers $n\ge100$ and $1\le q\le n$, a Dirichlet character $\chi$ modulo $q$, and $y\in\{n,2n\}$; let $L$ be as in \eqref{eq:G}. Write $H=h=\lceil\sqrt y\rceil$, $Y=y+h$, $\delta=\delta_\chi$, and set
+\[
+ F(s)=(s-1)^\delta L(s,\chi),\qquad \tau=1/(16L),\qquad
+ J=H+10+10^6(q+20)^2(Y+1)^3,
+\]
+using the removable value of $F$ at $1$. Suppose a positive rational $\mu\le1$ satisfies
+\[
+ |F(s)|\ge\mu\qquad
+ (1/2+\tau\le\Re s\le 4,\quad |\Im s|\le J+8).
+\]
+Then
+\[
+ \bigl|\psi(y,\chi)-\delta y\bigr|\le 6500\sqrt y\,L^2.
+\]
+The proof uses only the right-side margin, the elementary Abel representation on $\Re s>0$, the Euler series on $\Re s=2$, arithmetic with split Gaussian-rational polynomials, and integration with explicit precision bounds. It requires no reflection theorem, no analytic zero isolation and no compactness search for a margin to the left of the critical line.
+\end{theorem}
+
+\paragraph{Getting the input from Z3.}
+Suppose the available margin is $\mu_0>0$ for the product of all regularized factors at the inflated level $Q=18480q$, on a box with a height enlarged in advance. Apply it on the smaller box ending at $\Re s=2$. The Abel formula bounds each of the other factors there by $B=32(Q+1)(J+20)^2$. With $v=\varphi(Q)$, the factor belonging to the inflation of $\chi$ has modulus at least $\mu_0/B^{v-1}$. Its extra Euler factors have product of moduli at most $2^{\omega(Q)}\le Q$, also at the removable principal value, so the original factor has modulus at least $\mu_0/(QB^{v-1})$. For $3/2\le\Re s\le4$ the reciprocal Euler series gives $|L(s,\chi)|\ge1/\zeta(3/2)\ge1/3$, and $|s-1|\ge1/2$. Hence the smaller of $1/6$ and $\mu_0/(QB^{v-1})$ is an admissible $\mu$. A bare assertion that some coded zero is absent contains no numerical margin. If only qualitative nonvanishing on the closed region is available in a coded classical intermediary, a positive lower bound follows by compactness: cover the box by successively finer dyadic squares; arbitrarily small values would give, by the ancestor test of Section~\ref{ch:disks}, an infinite tree computable in the evaluator and hence a coded zero. Equivalently, search finite grids for a strictly positive certified lower bound including the Lipschitz loss; compactness proves that the search terminates. No primitive recursive bound for that search is asserted, and the theorem above does not use it.
+
+\subsubsection{One polynomial with a known accuracy}
+\label{end:taylor}
+On $\mathcal B=[1/32,4]+i[-J-8,J+8]$ construct a Gaussian-rational Taylor polynomial approximating $F$ and $F'$ to accuracy $\xi/2$, then apply the splitting procedure of Subsection~\ref{end:split-roots} with tolerance $\xi/2$ to obtain $P$, where
+\[
+ \xi<\min\bigl\{\mu/2,\ 1/8,\ [1000(J+2)(Y+1)^2]^{-1}\bigr\}.
+\]
+In particular all zeros of $P$ in $\mathcal B$ have $\Re s<1/2+\tau$.
+
+Expand about the integer $a=1024(J+12)^2$ with radii $R_1=a-1/64$ and $R_2=a-1/128$. Squaring the distances to the corners shows that the first disk contains $\mathcal B$; in the second, $\Re s\ge1/128$. Let $m_0$ be the periodic mean of $\chi$ and $B_0(t)=\sum_{r\le t}\chi(r)-m_0t$, so $|B_0|\le2q$. With $I(s)=\int_1^\infty B_0(t)t^{-s-1}\,dt$ one has $F=sI(s)$ for a nonprincipal character and $F=m_0s+s(s-1)I(s)$ for a principal one. Thus $M=2048(q+1)(a+1)^2$ bounds $|F|$ on the second disk. Put $\nu=128a$, $\varrho=R_1/R_2$, choose $k_0$ with $2^{-k_0}<\xi/2$, and take the degree
+\[
+       N=2\nu\bigl(k_0+\lceil\log_2(64M\nu^2)\rceil+2\bigr).
+\]
+Indeed $1/2\le\varrho\le1-1/\nu$, $\varrho^\nu\le1/2$ and $j\varrho^{j/2}\le(1-\sqrt\varrho)^{-1}\le2\nu$, so Cauchy's coefficient bound and a geometric sum bound the value and derivative tails together by $16M\nu^2\varrho^{N/2}$. Approximate each Taylor coefficient with error at most $2^{-k_0-4}/[(N+1)^2(2a+2)^N]$. The order-$j$ coefficient of $I$ about $a$ is
+\[
+ \frac{(-1)^j}{j!}\int_1^\infty B_0(x)x^{-a-1}(\log x)^j\,dx,
+ \qquad |\cdot|\le 2q/a^{j+1},
+\]
+with log-power integrand; its tail beyond $X$ is at most $2q(2/a)^{j+1}X^{-a/2}$ after division by $j!$, by the exponential inequality for $(a\log x/2)^j/j!$. Integration on integer panels uses the one-sided endpoint values of $B_0$ and the bounded derivatives there. The bounds also cover a constant $P$.
+
+\subsubsection{Rational roots suffice}
+\label{end:split-roots}
+The entire computation can be done with a polynomial
+\[
+                     P(X)=\lambda\prod_{i=1}^{D_0}(X-z_i),\qquad z_i\in\mathbb Q(i),
+\]
+including its multiplicity data. Such polynomials approximate any nonzero Gaussian-rational polynomial and its derivative to prescribed accuracy on a bounded box. This avoids a real-algebraic root-isolation library; two exactly coincident rational roots are simply counted twice. (An alternative supplies all roots in the algebraic numbers, by square-free decomposition, resultant projection to the real and imaginary coordinates, for example the real roots of $\operatorname{Res}_z(P(z),\overline P(2X-z))$, signed Sturm chains and exact evaluation, or by effective real-algebraic root counting through Cauchy indices; \href{https://pnp.mathematik.uni-stuttgart.de/igt/eiserm/publications/roots.pdf}{M. Eisermann, real-algebraic root counting}. The rational route makes all of this unnecessary.)
+
+\begin{lemma}[Grid value]\label{end:lem-grid}
+Let $g$ be monic of degree $d\ge1$ with Gaussian-rational coefficients and let $0<\epsilon\le1$ be rational. Let $\kappa_0\ge1$ be an integer majorizing the moduli of all coefficients, $R=4(d+1)\kappa_0+2$ and $\kappa_1=d^2\kappa_0(2R)^d$. Divide $[-R,R]^2$ into squares of side $2R/N_1$ with $N_1=\lceil64R(d+1)\kappa_1/\epsilon\rceil$. Then some grid vertex $z$ satisfies $|g(z)|\le\epsilon$.
+\end{lemma}
+\begin{proof}
+The derivatives of $g$ and of $X^d$ are bounded by $\kappa_1$ on the square. If all vertex values had modulus $>\epsilon$, the polygon of $g$-values around every mesh square would lie in a disk of radius $\epsilon/8$ about one of its nonzero vertex values, missing the origin, and its winding would be zero. Summing over squares cancels each interior edge against its opposite, so the outer polygon would have winding zero. On the outer boundary $|g(z)-z^d|\le d\kappa_0|z|^{d-1}<|z|^d/4$, and at consecutive vertices $z,z'$ one has $|(z')^d-z^d|<\epsilon/8$. The four values $z^d,(z')^d,g(z'),g(z)$ thus lie in an origin-free disk about $z^d$, and adding the winding identities of these quadrilaterals equates the boundary winding with that of the sampled powers $z^d$. Each boundary edge changes the argument by less than $\pi/(2d)$, since its length divided by $R$ is $<1/(8d)$; the corresponding power edge has $d$ times that increment. The square boundary winds once, so the sampled powers wind $d$ times, a contradiction. Winding may be defined by signed intersections of polygon edges with a ray missing the finitely many vertex directions; each small origin-free disk lies in a half-plane avoiding the origin, where the endpoint angles telescope. The argument is available before any factorization or fundamental theorem of algebra.
+\end{proof}
+
+Write the given polynomial as $\lambda g_0$ with $g_0$ monic of degree $D_0\ge1$. On a disk $|X|\le S$ containing the box use the seminorm $\|G\|=\sup|G|+\sup|G'|$, which is submultiplicative. Start with $A_0'=1$. At step $i$, $0\le i<D_0$, use Lemma~\ref{end:lem-grid} to find $z_{i+1}$ with
+\[
+ |g_i(z_{i+1})|\le \epsilon_i=\min\bigl\{1,\ \Delta/[D_0(1+|\Re \lambda|+|\Im \lambda|)A_i']\bigr\},
+ \qquad \Delta=\xi/2 .
+\]
+Synthetic division gives the exact identity $g_i=(X-z_{i+1})g_{i+1}+g_i(z_{i+1})$; set $A_{i+1}'=A_i'(1+S+|\Re z_{i+1}|+|\Im z_{i+1}|)$. The successive error in the original polynomial is $\lambda g_i(z_{i+1})\prod_{l=1}^{i}(X-z_l)$, of seminorm at most $\Delta/D_0$, so after $D_0$ divisions the total error has seminorm at most $\Delta$. If $D_0=0$, keep the constant. All bounds, evaluations, divisions and finite scans are primitive recursive on rational codes, and the sizes grow by an explicit primitive recursion over the original degree. This replaces the algebraic roots of the Taylor polynomial by known Gaussian-rational roots of a new approximant while keeping both required accuracies. The script \code{code/endpoint/split_certificate.py} verifies such split certificates exactly for $X^2+2$ and $X^3-2$ on $|s|\le5$ at tolerance $2^{-30}$, with a failing perturbation as negative control.
+
+\subsubsection{A local estimate uniform in the degree}
+\label{end:local-estimate}
+For $j\ge0$ and either sign, center a disk at $s_j=2\pm i(j+1/2)$ and put $d_j=\log(1600q(j+8)^2)$; we use $0\le j\le J$. On $|s-s_j|\le63/32$ the Abel bounds and $\xi<1/8$ give $|P|\le200q(j+8)^2$, and $|P(s_j)|\ge1/8$ by the reciprocal Euler product at $2$ (where $|F|\ge1/4$). For any finite sublist of inner zeros, divide out their disk Blaschke factors $b_\alpha(z)=R(z-\alpha)/(R^2-\bar\alpha z)$ in the outer disk; they have modulus one on the boundary. Evaluating at the center and using the maximum bound shows that at most $d_j/\log((63/32)/r_0)$ zeros, counted with multiplicity, lie within radius $r_0<63/32$. This holds even when the outer boundary contains zeros.
+
+Choose a zero-free radius $123/64<R<77/40$; comparing squared rational distances with squared rational radii, a list of $1+\deg P$ distinct candidates suffices. There are at most $45d_j$ roots $\alpha$ inside, since $\log((63/32)/(77/40))\ge1/45$. Divide them out as Blaschke factors of radius $R$. For the zero-free remainder $V$, on $|s-s_j|\le u<R$,
+\[
+ |V'/V|\le \frac{2R}{(R-u)^2}\,d_j .
+\]
+Indeed the analytic logarithm of the upper bound divided by $V$ has nonnegative real part and real part at most $d_j$ at the center; Fourier integration of its real part bounds its degree-$k$ coefficient by $2d_j/R^k$ for $k\ge1$, and summing the derivative series gives the claim. For a polynomial, $V$ is a polynomial up to a nonzero constant, with all zeros outside the chosen disk, and its logarithm is a finite sum of logarithmic series; the disk maximum bound used above follows from the polynomial maximum principle or the bounded Cauchy integral. No infinite product theorem enters.
+
+The unit rectangle $1/4\le\Re s\le2$, $j\le|\Im s|\le j+1$ lies within radius $\sqrt{53}/4<233/128$ of $s_j$, so $R-u>1/10$. Each Blaschke logarithmic derivative contributes its simple pole and a correction $\bar\alpha/(R^2-\bar\alpha z)$ of modulus $\le1/(R-u)<10$. Consequently, off the roots,
+\begin{equation}
+ \left|P'(s)/P(s)\right|
+       \le 850d_j+\sum_{\alpha}|s-\alpha|^{-1},
+       \qquad \#\{\alpha\}\le45d_j.
+ \label{end:local}
+\end{equation}
+For the residue count, the same rectangle lies within radius $117/64$ and therefore contains at most $14d_j$ roots, by $\log(126/117)\ge1/14$. Roots anywhere to the left, repeated roots and roots arbitrarily close to $\Re s=1/4$ are all allowed.
+
+\subsubsection{Averaging the sides}
+\label{end:averaging}
+For a rectangle $E$ of area $|E|$ and any point $\alpha$,
+\[
+           \int_E |s-\alpha|^{-1}\,dA(s)\le2\sqrt{\pi|E|}<4\sqrt{|E|},
+\]
+by integrating the level-set bound $\min(|E|,\pi/t^2)$ over $t>0$; the same holds with $|s-\alpha|$ replaced by $\max(|s-\alpha|,\eta)$, where all integrands are bounded and continuous. Write $\Phi=-P'/P+\delta/(s-1)$. In the left strip $1/4\le c\le3/8$ the extra pole costs at most $2$ pointwise. By \eqref{end:local} and $4/\sqrt{1/8}<12$, the average over $c$ of $\int_j^{j+1}|\Phi(c\pm it)|\,dt$ is at most $1400d_j$. For either horizontal end strip $J\le T\le J+1$, of area $7/4$, the mean of $\int_{1/4}^{2}|\Phi(x\pm iT)|\,dx$ is less than $1800d_J$.
+
+Use the smoothing kernel
+\[
+ K(s)=\frac{Y^{s+1}-y^{s+1}}{h\,s(s+1)} .
+\]
+For $0<\sigma\le1/2+\tau$, integrating $v^s$ from $y$ to $Y$ and estimating the two endpoints give
+\[
+ |K(\sigma+it)|\le 2y^\sigma\min\bigl\{|s|^{-1},\ 2H/|s(s+1)|\bigr\},
+\]
+using $(Y/y)^{1+\sigma}<2$ and $y/h\le H$. Define $w_0=8$, $w_j=2/j$ for $1\le j<H$ and $w_j=4H/j^2$ for $j\ge H$; then on a unit bin of either left strip $|K|\le y^{3/8}w_j$. Choose one $c$ such that the $w_j$-weighted sum over both signs and $0\le j\le J$ is at most twice its mean bound, and one $T\in[J,J+1]$ such that the two horizontal integrals total at most $8000d_J$. Both choices can avoid all roots of $P$ on their lines. The vertical contribution, including $1/(2\pi)$, is then at most
+\[
+ (2800/\pi)\,y^{3/8}\sum_{j=0}^J w_j d_j .
+\]
+
+\paragraph{Explicit rational selections.}
+Let $D_0=\deg P$ (zero for a constant) and $\eta=1/[1024(D_0+1)]$. Discard abscissas within $2\eta$ of the real part of a root and heights within $2\eta$ of the absolute imaginary part of a root; each discarded fraction is $<1/16$. In Markov's inequality use $7/4$ times the mean bound, which leaves more than $1/4$ of each interval after the exclusions. To work with bounded integrands throughout, use the majorant \eqref{end:local} with distances truncated below at $\eta$ on all lines; on the retained lines it bounds the actual integrand. The slack in the threshold permits rounding the good parameters to a rational mesh, for example one containing both interval endpoints with width at most
+\[
+        \eta^2/[10^4(J+2)(Y+1)^2(D_0+1)] .
+\]
+At distance $\ge\eta$ from every root the partial-fraction formula bounds $|\Phi'|$ by $4(D_0+1)/\eta^2$ on the integration segments (the regularizer is separated there). Moving by one mesh unit alters the weighted vertical cost or the horizontal cost by less than $1/16$, since $w_j\le8$ and the total vertical length is $2(J+1)$. Evaluating the integrals on each admissible line with total error $<1/16$, by the same derivative bound and sufficiently fine partitions, a bounded scan with strict slack gives the two claimed bounds. All excluded ordinates and abscissas are explicitly rational, and the averaging argument uses only elementary area integrals of truncated kernels, which admit Riemann sums with mesh controlled by $\eta^{-2}$.
+
+\subsubsection{The contour identity and the numerical budget}
+\label{end:budget}
+The contour identity for $\Phi$ on the rectangle with sides $\Re s=c$, $\Re s=2$, $|\Im s|=T$ has a finite proof by partial fractions over $\mathbb Q(i)$. A root $\alpha$ of multiplicity $e$ contributes $-e/(s-\alpha)$ to $-P'/P$. The integral of $K(s)/(s-\alpha)$ is $2\pi iK(\alpha)$ for an interior pole and zero for an exterior one. For a polynomial numerator, divide by $s-\alpha$ and evaluate the remainder at $\alpha$: the quotient integrates to zero and the integral of $1/(s-\alpha)$ is the elementary winding of the rectangle. For an interior pole, subtracting $K(\alpha)$ in the numerator leaves a removable difference quotient; for an exterior pole the comparison of contour integrals needs only the positive distance from the boundary. The kernel $K$ has a uniformly convergent polynomial approximation on a slightly larger rectangle in $\Re s>0$, by its exponential series and the geometric expansions of $1/s$ and $1/(s+1)$ on a large disk. Only bounded intervals, polynomials and rational functions enter this identity, and no convergence of root lists as $J$ or the polynomial accuracy changes is used. The exact log-derivative identity for a split rational polynomial whose simple roots model a triple and a double zero is checked in \code{code/endpoint/polynomial_rectangle.py}.
+
+\paragraph{Left side.}
+For $j\ge H$, $d_j\le d_H+2\log(j/H)$. Summation over the blocks $2^\ell H\le j<2^{\ell+1}H$ gives
+\[
+ \sum_{j=0}^Jw_jd_j\le (18+2\log H)\,d_H+32\log 2
+                       \le \tfrac{41}{4}L^2 .
+\]
+Here $H+8\le 2\sqrt{2n}$ and $12800n^2\le(2n)^4$, so $d_H\le3L$ (using $\log2<0.7$); $\log H\le L/2$ since $H\le1.1\sqrt{2n}$ and $n\ge100$; and $L\ge8$. Since $y^{-1/8}<3/5$ and $\pi>3$, the left integral costs at most $5740\sqrt y\,L^2$.
+
+\paragraph{Residues.}
+Every root of $P$ crossed by the contour satisfies
+\[
+            c\le\Re\alpha<1/2+\tau,\qquad
+            y^{\Re\alpha}\le 2^{1/16}\sqrt y<(9/8)\sqrt y ,
+\]
+so $|K(\alpha)|\le(9/8)\sqrt y\,w_j$ on bin $j$. The count of $14d_j$ per bin and sign gives total absolute root residues at most $28\cdot(9/8)\cdot(41/4)\sqrt y\,L^2<323\sqrt y\,L^2$. The signs of the residues are not used. The pole of the principal character contributes exactly $K(1)=y+h/2$.
+
+\paragraph{Horizontal sides, tails and the right side.}
+On the horizontal sides $|K|\le2Y^3/(hJ^2)$ and $d_J\le(q+20)\sqrt J$. With the displayed $J$ these two sides, together with the Euler-line tails beyond $T$, cost less than $1$; for the tails use $|L'/L(2+it)|\le\sum_{r\ge2}\log(r)/r^2\le2$ and $|K(2+it)|\le2Y^3/(ht^2)$ for $|t|\ge1$. On the right side $|F|\ge1/4$, $|P|\ge1/8$ and $|F'/F|\le3$, so
+\[
+ \left|\frac{P'}{P}-\frac{F'}{F}\right|\le \frac{|P'-F'|}{|P|}+\left|\frac{F'}{F}\right|\frac{|F-P|}{|P|}\le 8\xi+24\xi=32\xi .
+\]
+(Equivalently, the error is at most $8|P'-F'|+32|F'|\,|P-F|$.)
+As $|K(2+it)|\le Y^2$, the integrated error on the right side is less than $1$ by the choice of $\xi$.
+
+\paragraph{Unsmoothing.}
+The Euler-line integral equals $h^{-1}\int_y^Y\psi(v,\chi)\,dv$. For rational $x>0$ the integral of $x^s/[s(s+1)]$ on $\Re s=2$, divided by $2\pi i$, is $(1-1/x)_+$: close to the left at $-B'-1/2$ if $x\ge1$ and to the right at $B'+2$ if $x<1$. The far vertical side costs $O(1/B')$ by integrating $(B'^2+t^2)^{-1}$, since $x^\sigma\le1$ there; horizontal sides at finite height $T_1$ cost $O((B'+3)\max(1,x^2)/T_1^2)$; the two residues cancel at $x=1$. Substitute $x=Y/r$ and $x=y/r$ and take the finite difference. The Euler-series tail on the initial line beyond $r=R'$ is at most $2/\sqrt{R'}$, using $\log r\le\sqrt r$, and $\int|K(2+it)|\,dt\le2\pi Y^3/h$. These estimates give independent cutoffs for every requested accuracy. Removing the average costs at most $h\log Y$, since the new integers lie in $(y,Y]$, and replacing $y+h/2$ by $y$ costs $h/2$. With $h\le1.1\sqrt y$, $\log Y\le L$, $\sqrt y\ge10$ and $L\ge8$, adding the left side, the residues, these two unsmoothing costs and the two errors below $1$ from the horizontal sides with tails and from the right side gives, in units of $\sqrt y\,L^2$,
+\[
+ 5740+323+\frac{1.1}{8}+\frac{1.1}{2\cdot 8^2}+\frac{2}{10\cdot8^2}<6500 ,
+\] which proves Theorem~\ref{end:thm-oneside}. The scalar budget (local root caps $45$ and $14$, the means $1400$ and $1800$, $41/4$, $5740$, $323$ and $6500$) is checked with exact rationals by \code{code/endpoint/contour_budget.py}.
+
+\paragraph{Status.}
+This is a mathematical proof of the per-character estimate, with primitive recursive numerical choices, conditional on the supplied margin $\mu$. Turning its Abel formulas, finite winding calculation and Riemann-integration bounds into one closed object derivation still requires a proof in the chosen formal calculus. The only half-plane margin used is the one on the right; deriving it uniformly at the stated height from the actual determinant data remains essential (Section~\ref{ch:status}).
+
+\paragraph{Two-sided variant.}
+If the zeros of $P$ in $\mathcal B$ are confined to the band $|\Re s-1/2|<\tau$, which requires a lower bound for $F$ on both closed parts with $|\Re s-1/2|\ge\tau$ and hence reflection at the primitive conductor in addition to half-plane nonvanishing, the left side can be fixed at $\Re s=1/4$. With $d_P(t)=\log(1600q(|t|+7)^2)$, each unit ordinate interval of the band lies within radius $13/8$ of $2+it$ at its midpoint, a left-boundary zero distance is at least $1/4-\tau>1/5$, and the pointwise left bound is $1080d_P(t)$ (from $256+63(5+8)+2<1080$). A common safe height in $[J,J+1]$ is found among $2+\lceil100d_P(J+3)\rceil$ equally spaced midpoints, the six unit intervals involved each containing at most $6d_P(J+3)$ roots. With $J=H+6+10^6(q+20)^2(Y+1)^3$ the left integral costs at most $5100\sqrt y\,L^2$, the band residues at most $230\sqrt y\,L^2$, and after the right-line comparison, unsmoothing and inflation from the primitive character, $5400\sqrt y\,L^2$ per character suffices. These budgets are the ones checked by \code{code/endpoint/polynomial_rectangle.py}. The variant uses the primitive reflection and, unless the band margin is given numerically, a compactness search with no primitive recursive bound; Theorem~\ref{end:thm-oneside} needs neither.
+
+\subsubsection{Comparison: the completed-function route}
+\label{end:completed}
+Classical analysis gives the sharper per-character constant $310$, at the price of global inputs that the one-sided route removes. Assume critical-line location of the zeros of each completed primitive Dirichlet function, including completed zeta:
+\[
+ \Xi(s)=[s(s-1)]^{\delta}
+ (q^*/\pi)^{(s+a)/2}\Gamma\bigl((s+a)/2\bigr)L(s,\chi^*),
+\]
+with $q^*$ the primitive conductor, $a$ its parity and $\delta=1$ only at $q^*=1$. Three further classical inputs are used: the genus-one product and functional equation of $\Xi$, Mellin inversion of the continuous ramp, and the residue theorem for rectangles. Critical-line location alone does not supply their coded versions. Let $\rho=1/2+i\gamma$ run over the zeros with multiplicity and $\ell(t)=\log(eq^*(|t|+3))$. Then
+\[
+ \beta(t)=\sum_\rho\frac{3/2}{(3/2)^2+(t-\gamma)^2}
+      =\Re\frac{\Xi'}{\Xi}(2+it)\le 5\ell(t).
+\]
+For the equality subtract the logarithmic derivatives of the product at $2+it$ and at a nonzero point $1/2+it_0$; the constants cancel, the difference converges absolutely, and the real parts at the critical line vanish by reflection. For the bound, $|L'/L(2+it)|<2$, the rational factors contribute at most $3/2$, and summing the digamma series through $N=\lceil|t|+2\rceil$ terms gives $\Re\Gamma'/\Gamma(z)\le2+\log(|t|+3)$ for $z=(2+a+it)/2$, with tail at most $1$. Every interval $[t,t+1]$ contains at most $11\ell(t)$ ordinates, each contributing at least $6/13$ to $\beta(t)$. On $s=1/4+it$, $|2+it-\rho|\le6|s-\rho|$; the product terms cost at most $7\beta(t)$, the gamma terms at most $4$ and the rational factors less than $7$, so $|L'/L(1/4+it)|\le42\ell(t)$. With the kernel $K$ above and termwise integration of the Euler series,
+\[
+ \frac1h\int_y^Y\psi(v,\chi^*)\,dv
+   =\delta\,(y+h/2)-\sum_\rho K(\rho)
+   +\frac{1}{2\pi i}\int_{1/4-i\infty}^{1/4+i\infty}
+                 -\frac{L'}L(s,\chi^*)K(s)\,ds .
+\]
+Horizontal sides are justified by choosing, for an integer $R\ge2$, one of $M=\lceil128(1+\ell(R+3))\rceil+1$ equally spaced midpoints in $[R,R+1]$ that keeps distance $1/(3M)$ from the at most $66\ell(R+3)$ ordinates in $\pm[R-1,R+2]$; there the ratio of zero distances to $2+it$ is at most $1+6M$, so each side costs $O(Y^3\ell(R+3)^2/(hR^2))$. With $\ell(H)\le2L$, $\log H\le L$ and $L\ge8$, the vertical integral costs at most $(84/\pi)y^{1/4}[(6+\log H)\ell(H)+2]\le120\sqrt y\,L^2$ and the zero sum at most $44\sqrt y[(7+\log H)\ell(H)+8\log2]\le180\sqrt y\,L^2$. Unsmoothing costs $h\log Y$ and $h/2$; passing from $\chi^*$ to $\chi$ omits only powers of the at most $\log_2q$ primes dividing $q$, each costing at most $\log y$. Hence $|\psi(y,\chi)-\delta y|\le310\sqrt y\,L^2$. For truncation at a finite height $R\ge H+3$ an elementary clock bounds the zero tail by $88H\sqrt y[2\ell(R)+4\log2]/R$, the vertical tail by $(168/\pi)y^{1/4}H(\ell(R)+1)/R$, the Euler-line tail by $2Y^3/(hR)$ and the two horizontal sides by $20000Y^3\ell(R+3)^2/(hR^2)$; all four together are at most $10^5(q+8)^2(Y+1)^3/\sqrt R$, so a tolerance $2^{-N}$ is reached at $R=\max\{H+3,[10^5(q+8)^2(Y+1)^32^N]^2\}$. This clock bounds the truncation once the analytic representations and certified ordinate clusters with multiplicities in the finite rectangles are available; it does not select multiplicities from an oracle for a continuous function, and a classical invocation of the genus-one product does not supply them. The budgets $120$, $180$, $310$ and $2200$ are checked in \code{code/endpoint/endpoint_checks.py}. For a sharper classical use of integrated character sums see \href{https://doi.org/10.1093/qmath/haad031}{E. S. Lee, \emph{The prime number theorem for primes in arithmetic progressions at large values} (2023)}.
+
+\subsection{Paying for the binary floors}
+\label{end:floors}
+Take the character sum before the binary floors.
+
+\begin{lemma}[Dyadic transfer]\label{end:lem-floors}
+Let $1\le m\le n$ and $C>0$. Suppose that for every $q\mid m$, every character $\chi$ modulo $q$ and $y\in\{n,2n\}$,
+\[
+ |\psi(y,\chi)-\delta_\chi y|\le C\sqrt y\,L^2 .
+\]
+Then
+\[
+ |D_n(A_m)|\le \frac{C(2+\sqrt2)}{\log 2}\,m\sqrt n\,L^2+2<(7C+1)\,m\sqrt n\,L^2 ,
+\]
+and \eqref{eq:G} holds at $(m,n)$ whenever $7C+1\le64000$, that is $C\le9142$.
+\end{lemma}
+\begin{proof}
+By \eqref{end:char}, $\log A_m(2n)-2\log A_m(n)$ is the sum over the $m$ characters of $[\psi(2n,\chi)-2\psi(n,\chi)]$. The main terms cancel, since $\delta_\chi(2n-2n)=0$, and the remaining errors total at most $mC(\sqrt{2n}+2\sqrt n)L^2$. Dividing by $\log2$ passes to binary logarithms, and the two floors in $D_n$ change the value by an amount in $(-1,2)$. Since $(2+\sqrt2)/\log2<7$ and $2\le\sqrt n\,L^2$, the second bound follows. Finally $(m+1)^4\ge16m$, so $(7C+1)m\sqrt nL^2\le4000(m+1)^4\sqrt n\,L^2$ when $7C+1\le64000$.
+\end{proof}
+
+\begin{corollary}[The literal endpoint from right-side margins]\label{end:cor-G}
+If for every $n\ge100$, every $q\le n$ and every character $\chi$ modulo $q$ the margin hypothesis of Theorem~\ref{end:thm-oneside} holds at $y=n$ and $y=2n$, then \eqref{eq:G} holds for all $m\ge1$, $n\ge100$; indeed
+\[
+ |D_n(A_m)|\le \frac{6500(2+\sqrt2)}{\log 2}\,m\sqrt n\,L^2+2
+             \le45501\,m\sqrt n\,L^2 <4000(m+1)^4\sqrt n\,L^2
+ \qquad(m\le n),
+\]
+and Lemma~\ref{tgt:trivial-bound} covers $m>n$.
+\end{corollary}
+
+The same lemma converts the other per-character constants of this section: $310$ gives $2200\,m\sqrt n\,L^2$, and $5400$ gives $38000\,m\sqrt n\,L^2$. Corollary~\ref{end:cor-G} is a mathematical proof of the endpoint implication; the margins themselves are the outstanding input, and the floor arithmetic, the character identity and the specialization of the exponent must still be derived in the object calculus. In the formal endpoint of Section~\ref{ch:formal} the conclusion is assembled from two signed inequalities about the literal compiled products, which is the form produced here.
+
+\subsection{An alternative through ordinary split primes}
+\label{end:split}
+
+The repository also contains an intermediate object sentence about ordinary primes in progressions. It is optional on the route above, but it gives a different factorization of the problem: an explicit prime ideal theorem for cyclotomic fields, a statement about ordinary primes, and a purely finite transfer to \eqref{eq:G}.
+
+\subsubsection{A sufficient estimate with explicit slack}
+Let $T_j(y)=\prod_{p\le y,\ p\equiv1\ (\mathrm{mod}\ j)}p$, with $D_n(V)$ as in Section~\ref{tgt:literal}. The alternative object formula \code{SplitPrimes.GRH .ordinary} asserts
+\begin{equation}
+ |D_n(T_j)|\le64\sqrt n\,L^2\qquad (j\ge2,\ n\ge100);
+ \tag{S}\label{end:S}
+\end{equation}
+squaring gives its literal integer test. For $y\in\{n,2n\}$ and $2\le j\le2n$, put $\mathbb K=\mathbb Q(\zeta_j)$ and $h_j=\varphi(j)$, and let $\psi_{\mathbb K}$ count prime ideal powers with logarithmic weights. It is enough to prove in the intermediate calculus that
+\begin{equation}
+  \bigl|\psi_{\mathbb K}(y)/h_j-y/h_j\bigr|\le 3\sqrt y\, L^2.
+  \tag{E}\label{end:E}
+\end{equation}
+Classically Dirichlet GRH implies RH for $\zeta_{\mathbb K}$ by factorization into primitive Dirichlet functions, and Greni\'e--Molteni, Corollary~1.2, bounds the error of $\psi_{\mathbb K}(y)$ for $y\ge100$ by
+\[
+ \sqrt y\left[\Bigl(\frac{\log y}{2\pi}+2\Bigr)\log|\Delta_{\mathbb K}|
+                       +\Bigl(\frac{\log^2 y}{8\pi}+2\Bigr)h_j\right].
+\]
+With the cyclotomic discriminant bound $\log|\Delta_{\mathbb K}|/h_j\le\log j$ and $\log j,\log y\le L$, one has $(L+2)L+L^2+2\le3L^2$ for $L\ge3$, which gives \eqref{end:E} with ample room. An internal proof of \eqref{end:E} for cyclotomic fields suffices; the general prime ideal theorem with its strongest constants need not be reconstructed. The explicit-formula input, its zero sums and its truncation estimates still require a weak proof. \href{https://arxiv.org/abs/1312.4463}{Greni\'e and Molteni, Corollary 1.2}.
+
+For $p\nmid j$ the normalized contribution of $p^k$ to $\psi_{\mathbb K}(y)/h_j$ is $\log p$ when $p^k\equiv1\pmod j$ and zero otherwise. The terms with $k\ge2$ use only $p\le\sqrt y$ and have total weight at most $\log y$ for each $p$. For $p\mid j$ the coefficient at $p^k$ is at most $\log p$, since $\sum_{\mathfrak p\mid p}e_{\mathfrak p}f_{\mathfrak p}=h_j$, and there are at most $L$ such primes. Hence
+\[
+ 0\le \psi_{\mathbb K}(y)/h_j-\log T_j(y)\le \sqrt y\,L+L^2,
+ \qquad |\log T_j(y)-y/h_j|\le5\sqrt y\,L^2 .
+\]
+Subtracting twice the estimate at $n$ from that at $2n$ cancels the linear terms, and rounding the two binary logarithms costs at most $2$, so
+\[
+ |D_n(T_j)|\le \frac{5(2+\sqrt2)}{\log 2}\sqrt n\,L^2+2< 64\sqrt n\,L^2 .
+\]
+For $j>2n$ both products are $1$. This proves the implication \eqref{end:E}$\Rightarrow$\eqref{end:S} on paper. To port it, a finite table of residue degrees and ramification indices with the cyclotomic laws used above is enough.
+
+\subsubsection{The finite transfer to the literal sentence}
+The implication \eqref{end:S}$\Rightarrow$\eqref{eq:G} holds at the same $n$. Define $C_j(y)=\prod_{p^k\le y,\ j\mid p^k-1}p$. Then
+\[
+ A_m=\prod_{j\mid m} C_j^{\varphi(j)},\qquad \sum_{j\mid m}\varphi(j)=m .
+\]
+The floor error between $b(A_m(y))$ and $\sum_{j\mid m}\varphi(j)\,b(C_j(y))$ lies in $[0,m-1]$. Higher powers change $b(C_j(y))-b(T_j(y))$ by a nonnegative amount at most $\lfloor\sqrt y\rfloor(1+b(y))$, and their contribution to the signed difference is at most $2\lceil\sqrt n\rceil L$. Finally $D_n(T_1)=D_n(T_2)-1$, since $T_1=2T_2$. Hence only $j\in\{2\}\cup\{j\mid m:j\ge2\}$ enter \eqref{end:S}, and
+\[
+ |D_n(A_m)|\le 68\,m\lceil\sqrt n\rceil L^2,
+\]
+which implies \eqref{eq:G}. To encode $|D_n|$ use signed pairs or the repository's two truncated subtractions. One equational ingredient of the multiplicative identity, the four-variable exponent identity, is checked as a native proof (Section~\ref{frm:native}).
+
+\subsubsection{Prefilters: a bound on all possible failures}
+\label{end:prefilters}
+The prefilter for \eqref{eq:G} is Lemma~\ref{tgt:trivial-bound}: a failure requires $m^2n>4{,}000{,}000(m+1)^8L^2$, so $m\le n$. For the split-prime sentence, $b(T_j(y))\le\lfloor(y-1)/j\rfloor L$, so a failure of \eqref{end:S} requires $32jL<\sqrt n$. Both are uniform tests, and both explain why small numerical tests say little about the open analytic estimates.

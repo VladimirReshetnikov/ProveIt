@@ -1,0 +1,214 @@
+\section{Normalized CM theta jets}\label{ch:cmjets}
+
+The short columns of the determinant comparison (obligation A) are built from Taylor jets of the normalized degree-one CM theta section of discriminant $-d$ and of its torsion translates. This chapter treats that rank-one section before the theta lifts are formed. We first bound it explicitly and uniformly, which removes a compactness choice from the scale constant. We then give a finite criterion that identifies algebraic coefficients from approximations, and supply the algebraicity it needs: one nonreal endomorphism of an algebraic CM curve determines every normalized Taylor coefficient, and a torsion order determines each translate up to one certified root of unity. Finally we bound the derivative denominators at odd good primes, and check everything at discriminant $-7$. The simultaneous integral theta-lift columns, their period transports, the pairing gains and their common signed index estimate are not supplied here and remain open (Section~\ref{ch:status}).
+
+\subsection{An explicit uniform bound for the normalized section}\label{cm:vacuum}
+
+The compactness argument in \lsrc{Lib/CM/FiniteLattices}{\texttt{Lib/CM/FiniteLattices.lean}} chooses a bound for all translated, normalized degree-one theta sections of the CM discriminant $-d$. It enters the integral vacuum estimate and the scale threshold of Section~\ref{ch:arithmetic}. The following direct estimate eliminates the compactness and ideal-class choices in this analytic step. Write $A_\Lambda$ for the Euclidean area of a period parallelogram.
+
+\begin{theorem}\label{cm:thm-vacuum}
+Suppose $\Lambda\subset\mathbb C$ is a lattice stable under $\omega=(1+\sqrt{-d})/2$, $d\equiv3\pmod 4$. Let $\theta(0)=1$ be a degree-one theta section for the Hermitian form $\pi z\bar w/A_\Lambda$ with a sign semicharacter on $\Lambda$. Then, for every $u\in\mathbb C$,
+\[
+  e^{-\pi |u|^2/(2A_\Lambda)}|\theta(u)|
+       \le M_d:=6\exp(\pi\sqrt d/8) \le 6\cdot4^d .
+\]
+The left side is the absolute value at zero of the source's twisted translate by $u$. The semicharacter of the marked CM theta section has signs: the sigma multiplier has signs, and translating it by a point of order two multiplies it by the exponential of $2\pi i$ times a half-integer on the lattice.
+\end{theorem}
+
+\begin{proof}
+Take a shortest nonzero period $v$. It is primitive, so it can be extended to a lattice basis. Choose the orientation and translate the other basis vector by a multiple of $v$ to obtain $\Lambda=v(\mathbb Z+\tau\mathbb Z)$, $|\Re\tau|\le1/2$ and $y=\Im\tau>0$. Minimality gives $|\tau|\ge1$, hence $y\ge\sqrt3/2$. Crucially $\omega v\in\Lambda$, so $\omega=m+t\tau$ with $m,t$ integers, $t\ge1$. Thus $y=\sqrt d/(2t)\le\sqrt d/2$. For a finite lattice given by a nonsingular real $2\times2$ matrix $B$, a positive rational upper bound for $\|B^{-1}\|$ and a nonzero lattice vector of length $R$ bound the integer coordinates needed to find a shortest vector by $\|B^{-1}\|R$. On algebraic ideal lattices the squared-length comparisons reduce to exact algebraic comparisons after removing the common homothety.
+
+After rescaling by $v$, use the Jacobi series
+\[
+ J_{a,b}(z)=\sum_{k\in\mathbb Z}
+   \exp\bigl(\pi i\tau(k+a)^2+2\pi i(k+a)(z+b)\bigr),
+ \qquad a,b\in\{0,1/2\}.
+\]
+The signs on $1$ and $\tau$ determine $e^{2\pi ia}$ and $e^{-2\pi ib}$. The function $e^{\pi z^2/(2y)}J_{a,b}(z)$ has these multipliers with the required Hermitian exponential. For the second generator this follows by shifting $k$ by one. These multipliers also give uniqueness up to a scalar. Indeed, remove the common Gaussian factor and multiply by $e^{-2\pi iaz}$ to obtain an entire one-periodic function. Its Laurent expansion in $e^{2\pi iz}$ has coefficients related by the $\tau$-translation rule. Explicitly, for the series in modes $e^{2\pi i(k+a)z}$ this recurrence is $c_{k+1}=c_k e^{\pi i(2(k+a)+1)\tau+2\pi i b}$. It determines all coefficients from $c_0$. For $(a,b)=(1/2,1/2)$, pairing $k$ with $-k-1$ gives $J_{a,b}(0)=0$. The normalization rules out this characteristic. For each of the other three characteristics the normalized section is therefore $e^{\pi z^2/(2y)}J_{a,b}(z)/J_{a,b}(0)$.
+
+Set $q=e^{-\pi y}<1/8$. For $a=0$, $|J_{0,b}(0)|\ge1-2q/(1-q)>1/2$. For $(a,b)=(1/2,0)$ pair the two terms of smallest squared index and then the pairs $k,-1-k$, $k\ge1$. This gives
+\[
+ |J_{1/2,0}(0)|\ge
+    2 q^{1/4}\bigl(1-\textstyle\sum_{k\ge1}q^{k(k+1)}\bigr)
+    \ge 2q^{1/4}\left(1-\frac{q^2}{1-q^2}\right).
+\]
+Hence $|J_{a,b}(0)|\ge\tfrac12 e^{-\pi y/4}$ in all three cases.
+
+In the numerator, the Hermitian Gaussian cancels the real part of the holomorphic Gaussian except for $e^{-\pi(\Im z)^2/y}$. Completing the square then gives the upper bound $\sum_k q^{(k+a+\Im z/y)^2}$. Shift the center into $[-1/2,1/2]$. The sum is at most $1+2q^{1/4}/(1-q^2)<3$ because the squared exponents for the two tails start at $1/4$ and increase by at least two. Dividing proves the assertion. In these centered sums the terms with $|k|\ge B\ge1$ cost at most $2q^{(B-1/2)^2}/(1-q^{2B})$. Thus the series and the upper bound have explicit finite truncations for dyadic precision.
+\end{proof}
+
+\paragraph{Every translated jet at the same normalization.}
+Let $T_v$ be the twisted translation in the source,
+\[
+ (T_v\theta)(z)=e^{-\pi(z\bar v+|v|^2/2)/A_\Lambda}\theta(z+v).
+\]
+For all $z,v$, multiplication by $e^{-\pi |z|^2/(2A_\Lambda)}$ gives exactly the absolute value from Theorem~\ref{cm:thm-vacuum} at $z+v$. Applying the Cauchy coefficient inequality on $|z|=\sqrt{j A_\Lambda/\pi}$ gives, for $j\ge1$,
+\begin{equation}\label{cm:eq-jet-bound}
+ \left|[z^j](T_v\theta)(z)\right|
+       \le M_d\left(\frac{\pi e}{j A_\Lambda}\right)^{j/2}.
+\end{equation}
+For a derivative multiply by $j!$. The constant term is bounded by $M_d$. The precise area factor depends on the chosen period and must be retained when transporting a jet by complex multiplication.
+
+\paragraph{The fixed scale constant.}
+In \lsrc{New/Derivatives/Vacuum/IntegralVacuum}{\texttt{IntegralVacuum.lean}}, once CM reciprocity identifies the Galois conjugates of torsion values with translated sections of the same discriminant, the proof of \texttt{exists\_mul\_vacElem\_integral\_bounded} uses at most the ceiling of their uniform bound plus two for the rank-one vacuum constant. Its finite translate decomposition and integral-value theorem must also hold. Under those hypotheses we can use the integer $C_{\rm vac}=6\cdot4^d+2$ in the reconstructed definitions at all levels. A numerical upper bound for all the summands of the resulting \texttt{constantBound} is
+\[
+   C_{\rm vac}+2d+6+Q+1+4096d^5+Q^3 .
+\]
+Indeed the point-$1$ estimate (obligation Z1) of Section~\ref{ch:analytic} gives $|L(1,\chi_d)|\ge(2048d^4)^{-1}$, and Abel summation gives $|L'(1,\chi_d)|\le2d$. Also $|\gamma|\le1$. For primitive $Q$-th roots $z$, $|\Phi'_Q(z)|$ is a product of $\varphi(Q)-1$ distances between distinct $Q$-th roots, each between $4/Q$ and $2$ by the elementary sine inequality. Thus the sum of absolute logarithms is at most $Q^2\log Q\le Q^3$. An opaque Lean choice of vacuum constant need not equal this integer. The reconstructed scale and height statements must use the same concrete witness.
+
+This estimate controls the analytic size of the section and its jets, conditional only on the lattice and multiplier in the theorem. Identification of algebraic jet coordinates, Galois transport, integral normalization and the seesaw equality still require their own proofs; Sections~\ref{cm:taylor} and~\ref{cm:good} supply the rank-one algebraic and local parts. \lsrc{Lib/CM/Sigma/ThetaSections}{The CM section and its multipliers}; \lsrc{Lib/CM/FiniteLattices}{the finite-lattice uniform bound}.
+
+\subsection{Identifying coefficients by height separation}\label{cm:separation}
+
+After normalizing periods, a truncated jet of order $J$ in $u$ variables has $\binom{J+u}{u}$ coefficients through total degree $J$. A substitution with zero constant term respects this truncation. Exact coefficient arithmetic, valuation and conjugate norm tests can then all refer to the same finite table. There is a useful separation test for a proposed way of recovering its entries.
+
+\begin{lemma}\label{cm:lem-separation}
+Suppose it is already proved that each relevant coefficient belongs to a specified number field $K$ of degree $D$, that multiplying by an integer $a>0$ makes it integral, and that every conjugate of each candidate has magnitude at most $B\ge1$. Two distinct candidates $z,z'$ then satisfy, in any fixed embedding,
+\[
+              |z-z'|\ \ge\ [a(2aB)^{D-1}]^{-1}.
+\]
+\end{lemma}
+
+\begin{proof}
+The nonzero algebraic integer $a(z-z')$ has nonzero integer norm, and the other $D-1$ factors of that norm have magnitude at most $2aB$.
+\end{proof}
+
+A complex approximation with error less than one third of this separation, matched to the same tolerance against a proposed candidate, certifies equality. For enumeration in an integral basis, invert the real embedding matrix (using real and imaginary coordinates at complex places); a certified inverse-norm upper bound times $aB$ bounds every integral coordinate. This is an explicit finite identification step once the height, the field, the denominator, and the identification of the normalized analytic jet with an algebraic element in this class are established. Approximations alone cannot certify membership in that class. For the actual short columns the needed inputs are the simultaneous CM normalization, the seesaw equality, local divisibility and norms at all embeddings, with the same period choices (\src{Analysis/GeneralizedRiemannHypothesis/docs/guide/chapters/jets-and-seesaw.tex}{revised guide to jets and the seesaw}). For one normalized CM section and its torsion translates, algebraicity, a field and a conjugate bound are supplied by Section~\ref{cm:taylor} and Theorem~\ref{cm:thm-vacuum}; the simultaneous statements for the theta-lift columns are not.
+
+\subsection{Reconstructing the Taylor series on one algebraic CM curve}\label{cm:taylor}
+
+Lemma~\ref{cm:lem-separation} requires an independent reason that the sought coefficients are algebraic. At the level of one normalized CM theta section and its torsion translates there is a direct answer. It uses the group law, one nonreal endomorphism and finite arithmetic on the algebraic elliptic curve. It works at torsion translates whose constant term vanishes as well.
+
+Let $E$ be a smooth elliptic curve over a presented number field $k$, with nonzero algebraic invariant differential $\delta$ and marked nonzero point $t\in E[2]$. Fix a complex uniformization $\mathbb C/\Lambda\simeq E(\mathbb C)$ compatible with the group origin and marking, and write $Z=\int_O^P\delta$ locally. If the original analytic coordinate is $z$ and $\delta=c\,dz$, then $Z=cz$. We compute expansions in $Z$. Returning to $z$ multiplies the coefficient at degree $j$ by $c^j$. Use the normalized section $\theta(0)=1$ of Theorem~\ref{cm:thm-vacuum}, with its simple zero at $t$ modulo the period lattice. These are the zero, multiplier and normalization of the marked sigma translate in \lsrc{Lib/CM/Sigma/ThetaSections}{\texttt{ThetaSections}}. Let $[\alpha]$ be a supplied algebraic CM endomorphism, with $[\alpha]^*\delta=\alpha\delta$, $\alpha$ a nonreal algebraic integer of $K=\mathbb Q(\sqrt{-d})$, $n=\alpha\bar\alpha>1$, and $[\bar\alpha][\alpha]=[n]$. One can use $\alpha=2\omega$ in a full $\mathcal O_K$ action. The degree is $n$, as is also seen from the index of $\alpha\Lambda$ in $\Lambda$.
+
+\paragraph{Constructing functions from the indicated divisors.}
+In characteristic zero we may use an ordinary Weierstrass equation. The line through $P,Q$ divided by the vertical line through $P+Q$ has divisor $[P]+[Q]-[P+Q]-[O]$. Use the tangent at a double point, the vertical line alone if $P+Q=O$, and the constant $1$ if one input is $O$. Repeated products therefore give a rational function with divisor $\sum_{i=1}^r[P_i]-[\sum P_i]-(r-1)[O]$ for a nonempty list. Dividing two such products constructs the function for a difference of equally long lists with the same group sum. Torsion or inverse-image coordinates can be adjoined in finite splitting fields. Scalar-normalized results descend whenever the marked data descend, by uniqueness up to scalar and invariance under change of the ordering of each list. Equivalently, one may work throughout in the finite splitting field.
+
+\begin{theorem}[The normalized section from an endomorphism]\label{cm:thm-pullback}
+Compute a rational function $H$ on $E$ of divisor $2[\alpha]^*[t]-2n[t]$, normalized by $H(O)=1$. Then in the formal parameter $Z$ the analytic coefficients of the normalized section satisfy
+\[
+ [Z^j]\log\theta(Z)=
+   \frac{[Z^j]\log H(Z)}{2(\alpha^j-n)}\qquad(j\ge1).
+\]
+Here $\theta(Z)$ denotes the section expressed in the invariant coordinate. Consequently its jet to any specified order is computable in the coefficient field from the pointed curve, differential and endomorphism.
+\end{theorem}
+
+\begin{proof}
+Choose $P_0$ with $[\alpha]P_0=t$. The preimages are $P_0+P$ for $P\in\ker[\alpha]$. Twice the sum of the kernel points is zero by the permutation $P\mapsto-P$. Also $nP_0=[\bar\alpha]t$ is killed by two. Thus the positive list, containing each preimage twice, and the negative list of $2n$ copies of $t$ have group sum zero. Neither contains $O$. The preceding construction supplies $H$ regular and nonzero at $O$, so its normalization is legitimate.
+
+The analytic function $\theta(\alpha z)/\theta(z)^n$ has only a sign as multiplier at a period $\lambda$. Indeed the Hermitian exponential for $\alpha\lambda,\alpha z$ is the $n$-th power of the one for $\lambda,z$. Its square thus descends to a meromorphic elliptic function with the displayed divisor and value one at $O$. The quotient with the constructed $H$ extends holomorphically and without zeros to the period torus, hence is constant. Equivalently it is bounded on a period parallelogram and therefore constant by the elementary Cauchy estimate for entire periodic functions. The normalization fixes that constant. Take the formal logarithm of $\theta(\alpha Z)^2/\theta(Z)^{2n}=H(Z)$. For $j\ne2$ the absolute values of $\alpha^j$ and $n$ differ. For $j=2$ equality $\alpha^2=n=\alpha\bar\alpha$ would give $\alpha=\bar\alpha$. In fact $|\alpha^j-n|\ge1$ at the complex place, since its squared modulus is a positive rational integer. This proves the recurrence.
+\end{proof}
+
+\paragraph{Evaluating $H$ without the uniformization.}
+There is no need to invert an analytic uniformization numerically to evaluate $H(Z)$. Choose a local algebraic parameter at $O$, for example $w=-x/y$ on a short Weierstrass equation. Use its Laurent expansions of $x,y$; on substituting $x=w^{-2}X$, $y=-w^{-3}X$ into $y^2=x^3+ax+b$ the equation becomes $X^2=X^3+a w^4X+b w^6$. The power series solution with $X(0)=1$ is determined successively by a unit linear coefficient. Express $\delta=g(w)\,dw$ with $g(0)\ne0$. Integrate formally and revert $Z=g(0)w+O(w^2)$ by division at each finite order. Rational evaluation, log and exp are then ordinary finite characteristic-zero recursions. At a removable zero or pole in a chosen presentation of $H$, first cancel the known vanishing orders. Orders of vanishing of nonzero rational numerators and denominators on $E$ are bounded by their pole degrees, computable from the finite line products. These steps give primitive recursive operations on supplied finite algebraic field and curve data. The source's arithmetically chosen period enters through the differential and its identification with the analytic coordinate.
+
+\begin{theorem}[Torsion translates up to a certified root]\label{cm:thm-translate}
+Let $u$ represent a point $U\in E$ of finite order $m\ge1$, and put $F_u=(T_u\theta)/\theta$. Construct a nonzero rational function $R$ with divisor $m[t-U]-m[t]$. Define
+\[
+     D_R=\prod_{i=0}^{m-1}R(P+iU).
+\]
+This is a nonzero constant. The following algebraic function on the elliptic curve is independent of the scalar chosen in $R$:
+\[
+               F_u^{\,2m^2}=R^{2m}/D_R^2 .
+\]
+It determines the entire translated Taylor series, in the invariant coordinate, up to a single root of unity of order dividing $2m^2$. Once its leading coefficient has been selected, every coefficient through order $J$ follows by finite arithmetic. The formula is valid also when $U=t$.
+\end{theorem}
+
+\begin{proof}
+The divisors defining $R$ have equal group sum since $mU=O$; the line-product construction applies, including when $t-U=O$. At a period $\lambda$ the quotient $F_u$ has multiplier $\exp(\pi(\bar\lambda u-\lambda\bar u)/A_\Lambda)$. Since $mu\in\Lambda$, its $m$-th power is one. Thus $F_u^m$ is elliptic with divisor $m[t-U]-m[t]$, and is equal to $C R$ for a nonzero constant $C$ by the same periodic quotient argument. The divisor of $D_R$ vanishes by cyclic cancellation of the translates of $[t]$. On the analytic cover, $T_u^m=T_{mu}$: the extra phase in composing collinear twists is one. For a meromorphic function $f$, $T_u(f\theta)(z)=f(z+u)(T_u\theta)(z)$, so iteration gives
+\[
+     \prod_{i=0}^{m-1}F_u(z+iu)=\frac{T_{mu}\theta}{\theta}
+     =\chi(mu)\in\{1,-1\},
+\]
+where in this product $i$ is an integer index. Raising to power $m$ and substituting $F_u^m=CR$ gives $C^mD_R=\chi(mu)^m$. Squaring removes the sign and gives the identity.
+
+Put $e=1$ if $U=t$, and $e=0$ otherwise. In the local coordinate write $R(Z)=r Z^{me}(1+B(Z))$ with $r\ne0$ and $B(0)=0$. Then
+\[
+      F_u(Z)=\lambda Z^e(1+B(Z))^{1/m},\qquad
+      \lambda^{2m^2}=r^{2m}/D_R^2 .
+\]
+Take the formal binomial series of constant term one and multiply by the normalized vacuum jet from Theorem~\ref{cm:thm-pullback}. This selects the true analytic translate once its leading coefficient $\lambda$ is selected. The constant $D_R$ can be evaluated as a function-field product, or by the leading coefficient of the full local product at $O$, where its order is zero.
+\end{proof}
+
+\paragraph{Branch choice and conjugates.}
+For $K_0=2m^2$, the candidates for $\lambda$ are separated at a fixed complex place by at least $4|\lambda|/K_0$. This follows from $2\sin(\pi/K_0)\ge4/K_0$. A positive lower bound for $|\lambda|$ follows from the norm of its specified nonzero algebraic $K_0$-th power, after clearing its denominator and bounding its other conjugates. An approximation to the analytic leading coefficient accurate to less than one fourth of the separation therefore selects its exact root when paired with root approximations of the same precision. For $U=t$, it is the first derivative in $Z$ that is compared. Computing this approximation requires the chosen complex period, invariant differential and lift of $U$.
+
+The expression $R^{2m}/D_R^2$ is preserved under conjugating all pointed curve data even if the rational representative of the divisor changes by a scalar. At a conjugate complex uniformization supporting the same kind of normalized section, the algebraically transported series and the actual translated series therefore differ by at most a single $K_0$-th root of unity, provided the differential, endomorphism and points are transported as well. For the unshifted section the normalized recurrence is unique. In particular absolute values of the individual translated constants satisfy Theorem~\ref{cm:thm-vacuum} at each such embedding. An identity involving sums of translates still needs the simultaneous phases. For the determinant argument one must additionally identify the finite tensor and adelic lift data, the chosen periods and the local valuation budgets. The two recurrences give algebraic coordinates on a supplied curve; they establish no uniform signed divisibility gain for whole columns.
+
+\subsection{Denominators of the normalized jets at good primes}\label{cm:good}
+
+The freedom to use a different CM endomorphism in each coefficient calculation of Theorem~\ref{cm:thm-pullback} matters arithmetically, since the resulting coefficient still belongs to the one fixed normalized section. We determine the unavoidable denominator in the pullback recurrence at every odd split or inert prime of $K$, and use this to bound the derivatives of that section at good reduction. The conclusion concerns the rank-one section before forming the theta lifts.
+
+\begin{lemma}[Residue obstruction]\label{cm:lem-res}
+Let $p$ be odd and unramified in $K$, let $w\mid p$, and normalize $v_w(p)=1$. For $j\ge1$ minimize $v_w(\alpha^j-\alpha\bar\alpha)$ over nonreal $\alpha\in\mathcal O_K$ of norm greater than one and prime to $p$. At a split prime the minimum is zero. At an inert prime the minimum is
+\[
+        \begin{cases}
+        1 &\text{if }j\equiv p+1\pmod{p^2-1},\\
+        0 &\text{otherwise}.
+        \end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+At a split prime choose $\alpha$ with residues $(1,2)$ ordered with $w$ first. Then $\alpha^j-\alpha\bar\alpha\equiv-1\pmod w$. At an inert prime conjugation on $\mathbb F_{p^2}$ is the $p$th power. For a generator $g$ of its multiplicative group the difference reduces to $g^j-g^{p+1}$, which proves both the nonresonant case and the obstruction for all residues in the remaining case. To attain valuation one, put $\alpha\equiv 1+pc\pmod {p^2}$. Modulo $p^2$ its difference is $p((j-1)c-\bar c)$. Frobenius on $\mathbb F_{p^2}$ cannot equal the scalar $j-1$: evaluating at $1$ would force that scalar to be one, and a nonbase element is not fixed. Choose such a $c$ by scanning the residue field. Lift in an integral basis; adding a multiple of $p^2$ times a nonreal basis element ensures that the lift is nonreal of norm greater than one. All the residue selections are bounded. Enlarging the coefficient field preserves the valuation normalized by $v(p)=1$.
+\end{proof}
+
+The script \code{code/arithmetic/resonance.py} exhausts the unit residues modulo $p$ and $p^2$ for this lemma in seven quadratic-field and prime pairs: inert $(d,p)=(7,3),(7,5),(11,7),(23,5)$ and split $(7,11),(11,3),(23,13)$, for $1\le j\le 2p^2+2$.
+
+\begin{theorem}[Good-reduction derivative bound]\label{cm:thm-good}
+In the pointed CM setting of Theorem~\ref{cm:thm-pullback}, assume a smooth proper elliptic model at a coefficient place above an odd unramified rational prime $p$, with a generating integral invariant differential. Assume the full $\mathcal O_K$ action extends to this model. The marked point $t$ is a nonzero point of order two. Put $D_j=j![Z^j]\theta$, $c_j=j![Z^j]\log\theta$. At split $p$ both $c_j$ and $D_j$ are integral. At inert $p$ one has
+\[
+ v_p(c_j)\ge-\mathbf1_{j\equiv p+1\bmod(p^2-1)},\qquad
+                      v_p(D_j)\ge-\lfloor j/(p+1)\rfloor.
+\]
+If necessary take a finite extension defining the marking and maps. All valuations in the display are normalized by $v_p(p)=1$.
+\end{theorem}
+
+\begin{proof}
+For each $j$ use a lift $\alpha$ from Lemma~\ref{cm:lem-res}. Let $H$ be its normalized rational function in Theorem~\ref{cm:thm-pullback}. The function $H$ is a unit at the closed origin of the integral model. Here are the geometric details of that assertion. The special fibre is integral; every vertical divisor is therefore a multiple of this fibre. For the horizontal divisor, $t$ specializes to a nonzero point because $2$ is invertible and $E[2]$ is finite \'etale (equivalently, reduction of prime-to-$p$ torsion is injective). The inverse images of $t$ under the extending endomorphism specialize to inverse images of its specialization. None is the origin. Thus the generic divisor of $H$ has no horizontal component through the closed origin. In the regular local ring there, $H$ is a power of a uniformizer times a unit; this follows by factoring its principal divisor in this regular local ring, or by the height-one valuation description of a normal local ring. Its restriction to the zero section has value $H(O)=1$. This forces the uniformizer exponent to be zero.
+
+Let $\partial$ be the invariant derivation dual to the given differential. It preserves the local ring at the closed origin because the differential generates the integral cotangent line. For $j\ge1$,
+\[
+ j![Z^j]\log H=\big[\partial^{j-1}(H^{-1}\partial H)\big](O)
+\]
+is integral. The same proof can start from a finite local certificate presenting $H$ as a quotient of integral regular functions with unit denominator and unit value; in that version the divisor argument is unnecessary once the certificate is proved to exist. Divide by $2(\alpha^j-\alpha\bar\alpha)$ as in the pullback recurrence. Since $p$ is odd the asserted bound for $c_j$ follows.
+
+Finally $D_j$ is a polynomial with integer coefficients in $c_1,\ldots,c_j$: differentiate $\theta'=\theta(\log\theta)'$, or sum over the partitions of a labelled $j$-element set, taking $c_{|B|}$ for each block $B$. Every nonintegral factor in the inert case corresponds to a block of size at least $p+1$. At most $\lfloor j/(p+1)\rfloor$ such blocks can occur. The ultrametric inequality proves the bound.
+\end{proof}
+
+The factor $j!$ is essential. Formal exponentiation over a finite residue characteristic without this factor would charge additional factorial denominators. Neither the residue calculation nor the Bell-polynomial estimate charges the height of the chosen endomorphism to the output coefficient. The proof of integrality of the numerator uses its geometry instead. All these assertions concern the invariant parameter $Z$. In another differential each derivative picks up its change-of-scale factor. Ramified primes, $p=2$, bad reduction, torsion-translate phases, and the savings from pairing different coordinates in a lift have separate contributions in the source's index bound.
+
+\paragraph{Torsion translates at the good places.}
+The same bound holds for $j![Z^j]T_u\theta$ when the order $m$ of the torsion point is prime to $p$. More generally, with $a=v_p(m)$ the change of translate costs at most $ja$ in addition to the displayed vacuum loss. To prove this, extend the DVR to contain $U$, and fix $R$ in Theorem~\ref{cm:thm-translate}. Multiplication by a constant makes its vertical order zero. Translation by an integral section preserves that order, since it preserves the special fibre. Thus $D_R=\prod_{i<m} R(P+iU)$ is a constant unit. In $F_u^m=C R$, $C^{2m}D_R^2=1$; in particular $C$ is algebraic and a local unit. The denominator divisor $[t]$ stays away from the closed origin. If the section $t-U$ meets the closed origin choose a local integral equation $l$ for it (a section of a smooth relative curve is a Cartier divisor). Otherwise put $l=1$. In the local ring, $R=l^m h$ with $h$ a unit. This argument also works for $U=O$ with the cancelling divisor removed. The formal germ $g=F_u/l$ has $g^m=Ch$ and $g(O)$ a unit. At the generic origin cancel a removable factor if needed. For every $i\ge1$,
+\[
+          \partial^i\log g=m^{-1}\partial^{i-1}(h^{-1}\partial h).
+\]
+The right side has valuation at least $-a$. The Bell formula gives $v_p(\partial^i g(O))\ge-ia$. The derivatives of $l$ are integral. Leibniz applied first to $F_u=lg$ and then to $T_u\theta=F_u\theta$ proves the assertion. A change of analytic branch by a root of unity preserves every valuation. This provides information about each translate even when a sum of translates needs their joint phases.
+
+\subsection{An exact check at discriminant $-7$}\label{cm:seven}
+
+On $E:y^2=x^3-35x-98$ take $\delta=dx/(2y)$, $t=(7,0)$, $\alpha=(1+\sqrt{-7})/2$ and $s=(-7+\sqrt{-7})/2=\alpha-4$. The two other roots of the cubic are $s$ and $\bar s$. The degree-two endomorphism with kernel $\{O,(s,0)\}$ is given by
+\[
+  x([\alpha]P)=\frac{x+b/(x-s)}{\alpha^2},\qquad
+  y([\alpha]P)=\frac{y(1-b/(x-s)^2)}{\alpha^3},
+       \qquad b=3s^2-35 .
+\]
+Indeed the numerator map is the degree-two quotient for this kernel (translate $s$ to $0$ and use the chord formula). Its target short equation has coefficients $-35-5b=-35\alpha^4$, $-98-7sb=-98\alpha^6$. Scaling returns to the indicated curve and multiplies the differential by $\alpha$. The normalized pullback function is
+\[
+   H=\frac{(x-7\alpha^2)(x-s)+b}{(x-7)^2}.
+\]
+To check its divisor, use $\mathrm{div}(x-7)=2[t]-2[O]$ and $\mathrm{div}(x-s)=2[(s,0)]-2[O]$. The numerator is $\alpha^2(x([\alpha]P)-7)(x-s)$. Since $x(Z)=Z^{-2}+O(Z^2)$, expanding at $O$ gives
+\[
+ [Z^2]\log H=28-4\sqrt{-7},\qquad
+ [Z^4]\log H=28+28\sqrt{-7}.
+\]
+Division by $2(\alpha^j-2)$ therefore gives $\log\theta(Z)=-4Z^2-\tfrac{28}3Z^4+O(Z^6)$ and $\theta(Z)=1-4Z^2-\tfrac43 Z^4+O(Z^6)$. For the translate $U=t$ take $m=2$, $R=1/(x-7)$. Addition by $t$ satisfies $(x(P)-7)(x(P+t)-7)=112$, hence $D_R=1/112$ and
+\[
+                      F_t^8=112^2/(x-7)^4.
+\]
+Here the translated section has a simple zero at $O$. Its first coefficient is one of the roots of $\lambda^8=112^2$, as predicted by the zero-safe construction of Theorem~\ref{cm:thm-translate}. The example uses the marking $t$ on which both CM generators act nontrivially, since the kernel of $[\alpha]$ is $\{O,(s,0)\}$.
+
+\paragraph{The period normalization.}
+Here $x(Z)=\wp(Z)$ for the indicated differential and $\wp''(t)=6\cdot 7^2-70=224$. Scaling the lattice and coordinate by a positive $c$ with $c^4=112$ makes the second derivative at the marked half-period equal to $2$, as in the source normalization. The coefficient of degree $j$ is divided by $c^j$. In particular the translated leading equation becomes $(\lambda/c)^8=1$, while the unshifted quadratic coefficient becomes $-4/\sqrt{112}$.
+
+The script \code{code/arithmetic/cm_seven.py} verifies, in exact arithmetic over $\mathbb Q(\sqrt{-7})$ and before this scaling, the endomorphism, the target coefficients and the pullback identity $\theta(\alpha Z)^2=H(Z)\theta(Z)^4$ through degree $18$. It also checks, for $p\in\{3,5,11,13,17,19\}$ and $j\le18$, that the coefficients $c_j$ and $D_j$ are rational and obey the denominator bounds of Theorem~\ref{cm:thm-good}. This is an example of the elliptic calculation only; the inflated Dirichlet level and the higher-rank lift data are additional requirements.
