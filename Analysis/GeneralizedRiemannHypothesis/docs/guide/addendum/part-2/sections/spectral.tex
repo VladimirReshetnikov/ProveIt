@@ -1,0 +1,128 @@
+\section{What the Bessel rows have to prove about the period maps}
+\label{sec:auditfiltered}
+The J reconstruction needs an estimate on the mean slope of a single target lattice $C$. There are two finite-dimensional issues in the passage from J13 to J14. Proportionality is imposed on each word even though only its action on a finite filtration matters. The estimates on two Gram moments then replace the ranks of the filtered images by upper bounds on their codimensions. The first addendum improves the subsequent average over source slopes. The following results give an alternative at the earlier steps and specify the data needed to apply it.
+
+\paragraph{Where to insert the argument.}
+See \texttt{J13.tex}, lines 62--87 and 128--161, \texttt{J14.tex}, lines 90--157 and 218--267, and the first addendum's \texttt{spread.tex}, lines 24--51. The J14 transfer assertion is a geometric hypothesis. Parts of it have finite-dimensional substitutes proved below. The estimates and maps for the different Dirichlet family are distinguished in \texttt{transition-period.tex}, line 19. In particular \texttt{New/Spanning/Unfolding/Moments.lean}, lines 444 and 531, concern the maps in that family.
+
+\subsection{A finite form of the filtered comparison}
+
+For an embedding $\sigma$, write $E_u=(\mathfrak N_u)_\sigma$ and $V=C_\sigma$. Let $h_u$ be the J13 height bound for the integral period map $B_u$. Write $F_u(t)=(\mathfrak N_{u,\ge t+h_u})_\sigma$ and $F(t)=(C_{\ge t})_\sigma$. The J13 determinant inequality gives $B_u F_u(t)\subset F(t)$ for every $t$. Let $L_u:E_u\to V$ denote the projected Bessel map in the prescribed column identification, namely $\operatorname{pr} A_u\widetilde{\mathrm{fr}}_u^{-1}$. Its domain, target and filtration are now the same as those of $B_u$.
+
+Take any complex basis $e_{ui}$ adapted to the source Harder--Narasimhan filtration, with $z_{ui}=\mu_i(\mathfrak N_u)-h_u$ the reduced source slope assigned to $e_{ui}$. Take a basis $v_j$ adapted to the target filtration with slopes $\gamma_j=\mu_j(C)$. Let $v_j^*$ be its algebraic dual basis. Concretely $F_u(t)$ is spanned by the $e_{ui}$ with $z_{ui}\ge t$, and $F(t)$ by those $v_j$ with $\gamma_j\ge t$. The following finite set of zero tests is equivalent to the entire filtered comparison in J14:
+\begin{equation}\label{eq:newflagzero}
+ v_j^*(L_u e_{ui})=0\quad\text{whenever}\quad \gamma_j<z_{ui}.
+\end{equation}
+In one direction take $t=z_{ui}$. In the other, every nonzero coefficient of a column of weight at least $t$ has target weight at least that column's weight. This proves the inclusion for every real $t$, including all slope ties. The rank argument uses only that inclusion. The tests involve the integrated row pairings; J14's unfolding theorem computes their values when its seed and row hypotheses are met.
+
+One can also avoid choosing target slope coordinates. For each distinct $t=z_{ui}$ set
+\[
+ S_B(t)=\sum_{u}B_u F_u(t)\subset F(t),\qquad
+ S_L(t)=\sum_{u}L_u F_u(t).
+\]
+The inclusion $S_L(t)\subset S_B(t)$ at this finite set of $t$ implies all the desired inclusions. It can be checked by the equality of ranks of $[B_{\ge t}\ L_{\ge t}]$ and $B_{\ge t}$, where the matrices concatenate all columns indicated by the subscript. This is sufficient even if some word contributes an image already reached by another. With exact data, a basis for $S_B(t)$ and the coefficients expressing each indicated Bessel column in that basis give witnesses. A nonzero component outside $S_B(t)$ refutes this sufficient test. It may still lie in $F(t)$, in which case the original filtered comparison can hold.
+
+Even if actual proportionality is desired, there is a simplification of the pointwise relation hypothesis in J14. For bilinear forms $b,l$ on $E_u\times V^*$, assume $b(e,y)=0$ implies $l(e,y)=0$ for every $e,y$ after integration. This alone gives $l=c b$. Indeed, fix $e$. If $b(e,\cdot)=0$ then $l(e,\cdot)=0$. Otherwise choose $y_0$ with $b(e,y_0)=1$. The vector $y-b(e,y)y_0$ belongs to the kernel of $b(e,\cdot)$ and hence to the kernel of $l(e,\cdot)$. Thus $l(e,y)=l(e,y_0)b(e,y)$ for every $y$. Equivalently, the induced maps $B,L:E_u\to V$ satisfy $\ker B\subset\ker L$, and the linear map $D:\operatorname{im}B\to V$ defined by $D(Be)=Le$ preserves every line in $\operatorname{im}B$. In dimensions at least two, apply this to $w,w'$ and $w+w'$ for independent $w,w'$ to equate the scalars. Dimensions zero and one are immediate. In particular the transfer of zero pairings on all pure tensors suffices, including for rank-one $B_u$. This argument uses bilinearity with respect to the dual coordinate. The conjugate-linear row parametrization and the conjugate-linear first Petersson variable in J14 give precisely that convention.
+
+For a finite test of actual proportionality, choose $v_1,\ldots,v_r$ mapping to a basis of $\operatorname{im}B_u$, and complete them by a basis of $\ker B_u$. For each basis column $v$, test a basis of the annihilator of $B_uv$ against $L_uv$. Do the same for $v_1+v_i$, $2\le i\le r$. The first tests put $L_uv_i=c_i B_uv_i$ on the image basis and kill all kernel columns. Independence of $B_uv_1,B_uv_i$ in each sum test gives $c_i=c_1$. If $r=0$ the kernel tests alone give $L_u=0$. The procedure uses the integrated pairings and also works at rank one.
+
+\subsection{A direct estimate from independent period columns}
+
+The following gives a replacement for the J13--J14 statistical rank bound when the actual arithmetic period maps are accessible. It also applies to Bessel columns once a filtered comparison such as \eqref{eq:newflagzero} is available. Let $r=\dim V>0$. Write $w_{ui}=B_ue_{ui}$, or take $w_{ui}=L_ue_{ui}$ under that comparison. Each column belongs to $F(z_{ui})$. Thus for every $t$,
+\[
+ d(t)=\operatorname{rank}\{w_{ui}:z_{ui}\ge t\}\ \le\ \dim F(t).
+\]
+Starting with the highest $z_{ui}$, retain a column precisely when it enlarges the span already retained. Ties can be processed in any order. Write $\omega_1\ge\cdots\ge\omega_k$ for the weights retained, so $k$ is the rank of all the columns. Sort the target slopes in decreasing order. Then
+\begin{equation}\label{eq:newweightedrank}
+ \gamma_i\ge\omega_i\quad(1\le i\le k).
+\end{equation}
+Indeed the chosen columns with weight at least $t$ span all those of weight at least $t$, since every discarded column was dependent on earlier ones. Hence their number is $d(t)$, and $\dim F(\omega_i)\ge d(\omega_i)\ge i$. This also proves optimality among independent lists from these columns. Any $i$th largest listed weight cannot exceed $\omega_i$, or the rank of a higher-weight prefix would be at least $i$.
+
+If $k=r$, this yields the replacement mean-slope inequality
+\[
+ \mu(C)\ge \frac1r\sum_{i=1}^r\omega_i .
+\]
+It dispenses with an independent lower bound for the least target slope. If $k<r$ and one knows $\gamma_r\ge L_0$, the analogous result, including directions for which the floor is stronger, is
+\[
+ \mu(C)\ge \frac1r\left(\sum_{i=1}^{k}\max\{\omega_i,L_0\}+(r-k)L_0\right).
+\]
+For J13's average reduced source slope $\bar\mu$ these formulas allow $e_3$ equal to the positive part of $\bar\mu$ minus the applicable right-hand side. The error then enters the seven-term accounting in J3 and J18 with its original coefficient one. The bound is proved by producing independent images and a list of their source thresholds. Computing all target slopes to test it is unnecessary when the columns are those of the integral period maps. A list of independent columns with certified lower bounds on their thresholds already gives the same inequality with those lower bounds and the length of the list. The determinant inequality and the prescribed height allowances remain essential.
+
+For example, take $r=2$ and four columns with reduced source slopes $H,H,0,0$, where $H>0$. Take the two top columns equal to $v_1$ and the other two equal to $v_2$, for a basis $v_1,v_2$. The retained weights are $H,0$ and the lower bound is $H/2$. If the two top columns are $v_1,v_2$, the bound becomes $H$. Both examples have the same source slopes and the same total image rank. Their conclusions differ because filtration-level ranks determine how much of the span comes from high slopes. If all columns lie in one line, the second target slope can be arbitrarily negative while all filtered inclusions hold. This explains why a lower bound for missed directions, or a spanning certificate, is indispensable.
+
+The conclusion is an explicit alternative premise for the arithmetic step. At each required mesh point it suffices to exhibit the integral maps and height bounds and a weighted independent family whose computed $e_3$ fits the common budget, together with the lower target bound if directions remain. Such a family gives the needed mean-slope inequality directly, regardless of whether separate Bessel moment bounds can be established. The existence of such certificates for the J-family on unbounded windows remains an arithmetic and geometric question.
+
+\subsection{Enough candidate words for the full-column dimension bound}
+
+One of J14.5's dimension requirements can be obtained by counting the words defined in J7. This distinguishes the supply of labels from the simultaneous estimates on their kernels. Fix a mesh point, $\Delta\ge1$, and all top data. Fix the two end entries at each place as prescribed in \texttt{J07.tex}, lines 95--116, making any one allowed choice of the off-top first entry. Write $s_i=4\Delta(k-1-i)$. For each $i=2,\ldots,k-1$, the interval $(s_i,s_{i-1})$ contains exactly $4\Delta$ half-integers. Choices in different intervals give strictly decreasing entries and therefore dominant shifted weights. Already this gives $(4\Delta)^{f(k-2)}$ words. One can preserve the sum of the entries at every place as well. Pair successive interior indices. For each pair $i,i+1$, independently at each place choose either
+\[
+ (s_i+\tfrac12,s_{i+1}+\tfrac32)
+ \quad\text{or}\quad
+ (s_i+\tfrac32,s_{i+1}+\tfrac12).
+\]
+Both lie in their required intervals and have the same sum. Fix any unpaired entry. The resulting family has at least $2^{f\lfloor(k-2)/2\rfloor}$ distinct weights with identical per-place sums. The prescribed row weight consists of the separators and the $-\kappa_l^\circ(\tau)$, hence is common to the entire family (\texttt{J15.tex}, lines 247--257).
+
+For fixed $c_{\rm cut}>0$, J15's inequalities $m\le x^{1/2+\varepsilon/2}$, $k\ge x^{9/2+10\varepsilon}$ and $\log b=x^\varepsilon$ give
+\[
+ \frac{m^5\log b}{k}\le x^{-2-13\varepsilon/2}\longrightarrow0 .
+\]
+Consequently $\log(2\mathrm{Orb}_0^2x^{c_{\rm cut}})=\log 2+2\mathrm{const}_{\rm Orb}fm^5\log b+c_{\rm cut}\log x=o(fk)$. The logarithm of our count is asymptotic to $(\log 2)fk/2$. Choose any subfamily $\mathcal W$ of at least $2\mathrm{Orb}_0^2x^{c_{\rm cut}}$ such words. If the individual bound $n_u\ge\mathrm{FD}^*/(2\mathrm{Orb}_0^2)$ of J15.7(vi) applies to them all, summation yields $\mathrm{FD}^*/\sum_{u\in\mathcal W}n_u\le x^{-c_{\rm cut}}$. This supplies the count requested in \texttt{J14.tex}, lines 243--247, for this choice. J15.7 states its own arithmetic premises. Any further restrictions needed on the simultaneous family, such as cancellation of the mixed orbital terms for its pairs, still require proof on a family of sufficient size.
+
+\subsection{Transfer errors measured in rank}
+
+The exact filtered comparison can be relaxed when the moment estimates have unused
+precision. Retain the metrics, the isometric column coordinates, the
+common surjection $P:\mathfrak H\to C_\sigma$ and the J13 Gram
+bounds. Put $r'_C=\dim\mathfrak H$, $r_C=\dim C_\sigma$,
+$r_{\mathcal W}=\sum_u r_u$, and let $K=\mu_{\rm cut}$ as in J13.
+For $0\le t\le K$, write $V_u(t)$ for the subspace in the orthonormal
+source coordinates corresponding to slopes at least
+$\bar\mu-t+\mathrm{ht}_u$. Write $W(t)=(C_{\ge\bar\mu-t})_\sigma$
+and $\pi_t:C_\sigma\to C_\sigma/W(t)$. Define
+\[
+ d_u(t)=\operatorname{rank}\big(\pi_t P\mathsf A_u|_{V_u(t)}\big),
+ \qquad
+ d(t)=\dim\sum_u\pi_t P\mathsf A_u V_u(t).
+\]
+These ranks involve the actual Bessel maps. If an exact arithmetic
+comparison gives filtered containment, all the ranks vanish. Otherwise
+the following additional term suffices in the mean-slope error:
+\[
+ \Delta_{\rm tr}=
+ \frac1{r_C}\int_0^K
+ \min\!\left\{d(t),\frac{4r'_C}{r_{\mathcal W}}\sum_u d_u(t)\right\}\,dt.
+\]
+In particular, under the remaining hypotheses of J14.6 one obtains
+$\bar\mu-\mu(C)\le8\,\mathrm{spr}_{\mathfrak N}+12b+\Delta_{\rm tr}$.
+The rank-weighted source-spread refinement from the first addendum can
+be applied in the same inequality.
+
+To prove this, let $S(t)=\sum_u\mathsf A_u V_u(t)$ and let
+$c(t)=\sum_u\operatorname{codim}V_u(t)/r_{\mathcal W}$.
+J13's rank lemma gives
+$\operatorname{codim}_{\mathfrak H} S(t)\le
+r'_C(e_{\rm mom}+4\sqrt{e_{\rm Gr}}+4c(t))$. Since $P$ is surjective,
+\begin{align*}
+ \operatorname{codim}_{C_\sigma} W(t)
+ &=\operatorname{codim}_{C_\sigma}(W(t)+P S(t))+d(t)\\
+ &\le \operatorname{codim}_{\mathfrak H} S(t)+d(t).
+\end{align*}
+Alternatively apply the same lemma to the kernels of
+$\pi_tP\mathsf A_u|_{V_u(t)}$. The total source codimension grows
+by $\sum_u d_u(t)$ and the projected combined image now lies in $W(t)$.
+This proves the second bound inside the minimum. Divide by $r_C$ and
+integrate J13's target count as at \texttt{J13.tex}, lines 140--160.
+The jumps occur only at the finitely many source and target slopes,
+so the integral of the minimum is an exact finite sum at a mesh
+point. For example, if all failed directions project into a common
+fixed subspace of dimension $b_0$ modulo the moving target, then
+$\Delta_{\rm tr}\le K b_0/r_C$. If the chosen word maps instead
+satisfy $P\mathsf A_u\widetilde{\mathrm{fr}}_u^{-1}=
+c_u B_{u,\sigma}+E_u$ with $\operatorname{rank}E_u\le b_u$,
+J13's filtration lemma gives
+$\Delta_{\rm tr}\le4Kr'_C\sum_u b_u/(r_C r_{\mathcal W})$.
+Both tests preserve the chosen embedding and the same words in the
+moment calculation. To use this alternative in J18 one must bound
+$\Delta_{\rm tr}$ within the available mesh-point reserve on the same
+windows. Exact cancellations or small numerical matrix entries alone
+provide no such rank estimate.

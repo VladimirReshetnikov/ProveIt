@@ -1,0 +1,298 @@
+\section{From a sharp local derivative to a nonzero global pairing}
+\label{sec:theta-witness}
+The affected passages are \texttt{lower.tex}, lines 103--156, and the
+first addendum, \texttt{rank-volume.tex}, lines 201--287. The latter
+explains how a unique lowest monomial in the reduced theta series
+produces a large coefficient. Three further identifications are needed
+to use that coefficient in the height argument. The frame must supply
+enough zeros to cancel prescribed poles, the formal coefficient must
+belong to an actual indicator datum, and the class sum of the resulting
+kernel must give a sufficiently large pairing with a genuine test form.
+The scalar appearing in this last bound includes two additional factors.
+
+\subsection{Choose the frame before choosing the prime}
+
+In line 120 of \texttt{lower.tex}, replace the identification with a
+resolution of the identity by the following normalization. Here $E$ is
+the cyclotomic CM field, $\Phi$ its CM type of size $f$, $\alpha$ the
+finite idele specifying the lattice, and $M$ the principal level. There
+are $w_i\in E\cap\alpha\widehat{\mathcal O}_E$ and positive integral
+multiplicities $c_i$ with
+\[
+ \sum_i c_i\,\sigma(w_i)\overline{\tau(w_i)}=M\delta_{\sigma\tau},
+ \qquad c_i\ge 6fb .
+\]
+For each embedding into $\mathbb C_p$, one can choose an index $i_0$
+whose normalized linear form $\mu_{i_0}$ has unit coefficient at
+\emph{every} $\tau$. Here
+$\mu_i(z)=v\sum_{\tau}\overline{\tau(w_i)}z_\tau$ with $v$ the
+period factor in the jet scale. The frame is common to the primes. The
+index $i_0$ is chosen after the embedding.
+\footnote{\jetref{Lib/General/LinearAlgebra/PolarDecomposition}{63}{76}{Definition of the frame operator}.
+\jetref{New/Derivatives/Vacuum/ShortVectors}{757}{782}{Simultaneous frame of length $M$}.}
+To recover the unit-length resolution, take $u_i=w_i/\overline{\pi_M}$,
+where $\pi_M\overline{\pi_M}=M$. The displayed Gram matrix is divided
+by $M$, and $\mu_i(z)=v\pi_M(u_i^\dagger z)$. For a nonsplit prime
+$p$, admissibility gives $p\nmid q_1M$. Since
+$q_1Mu_i=(q_1w_i)\pi_M$ is integral, $u_i$ is integral above such
+$p$. The scalar $v\pi_M$ is then a local unit, so this change preserves
+the unit coefficients of the first coupling terms at an inert prime.
+\footnote{\jetref{New/Derivatives/Sharpness/Cases}{110}{150}{Frame division and finite support}.
+\jetref{New/Derivatives/Sharpness/Cases}{152}{176}{Integrality after division}.
+\jetref{New/Derivatives/Sharpness/Cases}{233}{253}{Preservation of unit leading coefficients}.}
+
+Here is the elementary step that permits both the prescribed level and
+the multiplicities. The powers of a primitive $q_1$th root give a frame
+of length $q_1$. A second integral frame has length $h$ prime to $q_1$,
+with $1\le h\le b$. The union contains, at each place, a vector
+having the unit-coefficient property. Put $R=\lceil6fb\rceil$.
+For admissible data $M\ge R(q_1+h)+q_1 h$. Write the integer
+$M-R(q_1+h)=u q_1+v' h$ with $u,v'\ge0$. Indeed, choose
+$0\le v'<q_1$ in the appropriate residue class modulo $q_1$ and
+divide the remaining nonnegative difference by $q_1$. Take the two
+frames with multiplicities $R+u$ and $R+v'$. Their frame operators
+add and every member of the union still occurs.
+\footnote{\jetref{New/Derivatives/Vacuum/ShortVectors}{558}{578}{Coprime lengths and positive multiplicities}.
+\jetref{New/Derivatives/Vacuum/ShortVectors}{734}{755}{Unit forms in the union}.}
+
+The distinction matters even in one variable. The translated elliptic
+coordinate $y$ has a triple pole at a simple zero of the translated
+theta section $\theta$. Consequently $y^e\theta^c$ has order $c-3e$
+there. The pair $c=e=1$ produces a pole of order two. An arbitrary
+frame and an arbitrary power of its formal parameter cannot be used
+to build a holomorphic theta vector. For the degree vector $l$ of the
+guide, $|l|=\sum_\tau l_\tau\le 2fb$. Thus $3|l|\le c_i$ for every
+frame member, a single inequality which will cover every required
+monomial in every copy.
+
+\subsection{Why five copies cancel the theta factor}
+
+Work at a fixed $p$-adic embedding and put $\mathcal O=\mathcal O_{\mathbb C_p}$.
+The ring denoted by $\mathcal O[[y]]$ below is the image of substitution
+in the additive variable $z$ of the curve. The local coordinates
+satisfy $x^3+(1-a_1y)x-y^2=0$, with $x(0)=y(0)=0$ and $a_1$ integral.
+The coefficient of $x$ at the origin is one, so formal recursion puts
+$x$ in $\mathcal O[[y]]$. The normalized invariant derivation satisfies
+$y'=1+3x^2-a_1y$. The ring is therefore closed under $d/dz$. Taking the
+constant term after $n$ differentiations proves the assertion
+$\operatorname{Max}_n\le1$ called clear at line 105. Integrality in the
+formal parameter and integrality of the derivatives in the additive
+variable are linked by this normalization.
+\footnote{\jetref{Lib/CM/FormalGroup/IntegralParameter}{299}{343}{Implicit cubic and stable derivation}.
+\jetref{New/Derivatives/Sharpness/OneCurve}{183}{205}{Derivative norm bound}.}
+
+Write $g=-\log\theta$, where $\theta(0)=1$. The CM isogeny formula
+gives the integral quotient
+\[
+      \theta(nz)/\theta(z)^{n^2}\in\mathcal O[[y]],
+      \qquad n\in\mathbb N.
+\]
+The normalized quotient is $\exp(n^2g(z)-g(nz))$. Each coefficient
+depends continuously on $n$ in the $p$-adic topology. Since $y$ is a
+formal parameter with nonzero linear coefficient, its change-of-variable
+map and inverse act continuously coefficient by coefficient.
+The image of the closed set of integral coefficients is therefore closed.
+Density extends the assertion to $\exp(\delta^2g(z)-g(\delta z))$
+for every $\delta\in\mathbb Z_p$.
+\footnote{\jetref{Lib/CM/Integrality/LogTheta}{268}{295}{Integral isogeny quotient and closedness}.
+\jetref{Lib/CM/Integrality/LogTheta}{312}{324}{Continuity in the scale and degree}.}
+
+There exist $\delta_0=1,\delta_1,\ldots,\delta_4\in\mathbb Z_p$
+with $\sum_j\delta_j^2=0$. The image of the four-square map
+$\mathbb Z_p^4\to\mathbb Z_p$ is compact and contains every nonnegative
+integer by Lagrange's theorem. It therefore contains $-1$. Multiplication
+of the five integral quotients cancels the $g(z)$ terms and gives
+$\prod_j\theta(\delta_jz)\in\mathcal O[[y]]$ with constant coefficient
+one. Substituting the linear forms $\mu_i$ and raising to $c_i$ now gives
+\[
+ U(z)=\prod_{j=0}^4\Theta(\delta_j z),\quad
+ \Theta(z)=\prod_i\theta(\mu_i(z))^{c_i},\qquad
+ U,\ U^{-1}\in\mathcal O[[y(\mu_i(z)):\ i]] .
+\]
+This includes $p=2$.
+\footnote{\jetref{New/Derivatives/Sharpness/LeastValuation}{123}{131}{Four squares over $\mathbb Z_p$}.
+\jetref{New/Derivatives/Sharpness/LeastValuation}{320}{357}{Inverse in the substituted series ring}.}
+
+For example, let $F$ be a one-curve series whose derivative of order
+$n=|\nu|$ realizes $v_p(F^{(n)}(0))\le\omega_p n$, and let
+$G=F\circ\mu_{i_0}$. By the multinomial theorem
+\[
+       [z^\nu]G =
+          \frac{F^{(n)}(0)}{\prod_\tau\nu_\tau!}
+          \prod_\tau\mu_{i_0,\tau}^{\nu_\tau}.
+\]
+All the last factors are units. Insert $GU^{-1}$ into copy zero,
+whose scale is one, and use multiplier one on the remaining four
+copies. The product of the resulting scaled factors is $G$.
+The ultrametric inequality for its coefficient of degree $\nu$ gives
+a splitting of $\nu$ among five copies with product of coefficient
+norms at least $|[z^\nu]G|_p$. Removing each scale can only increase
+this product, since $|\delta_j|_p\le1$. This proves item (i) at
+lines 129--131 of the guide and supplies the integral unit used in the
+first addendum's coupling proof.
+\footnote{\jetref{New/Derivatives/Sharpness/LeastValuation}{359}{397}{Unit-form coefficient bound}.}
+
+\subsection{The twelve-copy indicator and its common multiplier}
+
+Use the ten-copy estimate at lines 142--145 of \texttt{lower.tex}.
+Append two copies with multiplier one and degree zero. Each supplies
+the constant $\Theta(0)=1$. For a fixed split $\alpha_b$ of $l$ between
+the twelve copies and any integral multiplier $H_b$ in the variables
+$y_i=y(\mu_i(z))$, the coefficient $[z^{\alpha_b}]H_b\Theta$ is an
+integral linear combination of the numbers
+\[
+   [z^{\alpha_b}]\Bigl(\prod_i y_i^{e_{bi}}\Bigr)\Theta,
+   \qquad \sum_i e_{bi}\le |\alpha_b|.
+\]
+There are finitely many, as $y_i(0)=0$. At least one has norm as large
+as the original coefficient. This argument allows a different monomial
+in every copy. For that choice $3e_{bi}\le3|l|\le c_i$.
+In the integral theta section basis the factors used at member $i$ of
+copy $b$ are
+\[
+       \theta^{c_i-3e_{bi}}(y\theta^3)^{e_{bi}} .
+\]
+They are holomorphic, they have section degree $c_i$, and the integral
+monomial-section construction applies to their product along the frame.
+It supplies a vector $F$ on
+$\operatorname{Hom}(E,E^{12})$ having integral finite values,
+the prescribed signed lattice periodicity at level $(\pi_M)$,
+and exactly this rescaled Taylor expansion.
+A single twelve-copy coefficient of $F$ is the product of the twelve
+one-copy coefficients, because the variables are disjoint.
+\footnote{\jetref{New/Derivatives/Sharpness/LeastValuation}{195}{199}{Padding by degree zero}.
+\jetref{New/Derivatives/Sharpness/LeastValuation}{217}{244}{Finite monomial witnesses}.
+\jetref{New/Derivatives/Sharpness/BoundAttained}{154}{214}{Integral realization and signed periods}.}
+
+To see the arithmetic cost of passing to a residue-class indicator,
+choose an adelic argument at which the unscaled vacuum has value
+$v_0$, with $c_0=c_{\rm vac}^{12}v_0\ne0$ fixed once.
+The finite Fourier inversion for the indicated periods, in the
+source normalization, reads $M^{12 f}F=\sum_a c_a T_a\mathrm{vac}$.
+The coefficient extraction in Fourier inversion also shows
+$|c_a v_0|_p\le1$ by integral values of $F$. Each translation
+on the right is a sum of indicator data $I_u$ times roots of unity.
+For every linear coefficient functional $D$ it follows that
+\[
+  |M^{12f}v_0D(F)|_p\le \max_{u}|D(I_u)|_p .
+\]
+This calculation retains the factor $M^{12f}$ also at primes dividing
+$M$. It requires the product $c_a v_0$ to be integral. It does not
+require $v_0$ to be a unit. Apply it to
+$D=c_{\rm vac}^{12}[z^\alpha]\circ\mathrm{Taylor}$.
+Define $B_\tau=((l_\tau-n)_++1)\cdots((l_\tau-n)_++n)$ where
+$n=\lceil 6b/k\rceil$. Incorporating the ten-copy error into the
+single nonzero scalar $t=M^{12f}c_0\prod_\tau B_\tau^2$ gives
+\[
+ v_p\left(t^{-1}c_{\rm vac}^{12}
+        \Bigl(\prod_\tau l_\tau!\Bigr)[z^\alpha]\mathrm{Taylor}(I_u)\right)
+       \le S_p,\qquad
+       \sum_{b=1}^{12}\alpha_{\tau b}=l_\tau ,
+\]
+where $S_p$ is the sum of the ordinary-direction gains at $p$.
+The chosen class $u$ and split $\alpha$ may vary with the embedding
+and with $p$. In contrast $t$ is fixed once $l$ and the data are given.
+The source bounds $|\sigma t|$ by
+$\exp(fmb/k)$ for all complex field automorphisms. Its estimate
+uses $B_\tau\le(2b+n)^n$ and the conjugate bound on the nonzero
+vacuum value.\footnote{\jetref{New/Derivatives/Sharpness/BoundAttained}{216}{270}{Fourier inversion at the chosen level}.
+\jetref{New/Derivatives/Sharpness/BoundAttained}{288}{321}{Inequality for an indicator}.
+\jetref{New/Derivatives/Sharpness/BoundAttained}{323}{367}{Sizes at infinity}.
+\jetref{New/Derivatives/Sharpness/BoundAttained}{381}{419}{Order of choices}.}
+
+\subsection{Recover the pairing after the class sum}
+
+Line 156 of \texttt{lower.tex} says that point forms realize this
+coefficient as a pairing. A pairing with the global lift includes a
+class sum, which can cancel. Even on a group of order two the values
+$1,-1$ give a zero average and a unit value at the identity. The
+following argument supplies the bound on the global pairing and
+identifies its multiplier.
+
+Write $z_*$ for the critical integer of a main pair, $\xi$ for the
+twist with conductor prime to $p$, $S_p$ for the same local sum and
+$\phi_\xi$ for the normalized lift. Split the $2z_*$ indices into
+blocks of sizes $12,4,4,2z_*-20$. The first block reads the monomial
+$\alpha$ of the indicator $I_u$; the other three carry empty-row lifts.
+One four-dimensional block carries the twist. The remaining two
+supply characters of the finite tame character group $T$. A vector of
+the integral coefficient representation reads the first-block monomial
+with its factorial multiplier $(\prod_\tau l_\tau!)/\alpha!$,
+where $\alpha!=\prod_{b,\tau}\alpha_{\tau b}!$. Taking a point form
+with this vector and summing in the other three blocks produces
+a test form $\Xi$. The source verifies that the innermost class sum
+is integral at every embedding over $p$ and annihilates false lifts,
+and that the remaining class sums preserve both properties. These
+conditions allow regularity to be applied later to the projected
+pairing.\footnote{\jetref{New/OneLift/TestedForms}{378}{395}{Test-form requirements}.
+\jetref{New/OneLift/HeckeValues/TwistedValueHeights}{557}{638}{Four-block factorization and test-form construction}.}
+
+Two finite averaging facts ensure that the appropriate class sum and
+the empty-row factors can be simultaneously large at the chosen place.
+First let $A$ be the rank-one finite class group at the free level,
+of order $N$. Write $s(g)$ for the indicator kernel on the first
+block. A single translation of the chosen representatives arranges
+that the representative of the identity is $1$. Define
+\[
+       A_\psi=N^{-1}\sum_{g\in A}\psi(g)s(\widetilde g)
+       \quad(\psi\in\widehat A),
+\]
+where $\widetilde g$ is the translated representative of $g$.
+By orthogonality $\sum_\psi A_\psi=s(1)$, so
+$|A_\psi|_p\ge |s(1)|_p$ for some $\psi$. The free level makes the
+stabilizer weights one, and these characters lift to allowed tame
+characters. The identity remains valid if $p\mid N$.
+Second let $a(\chi),b(\chi)$ be the nonzero integral algebraic parts
+of the untwisted empty-row pairs in the last two blocks. Choose $L$
+with $L^{|T|}=\prod_{\chi\in T}a(\chi)b(\chi)$. For any prescribed
+$\psi\in T$, the product over $\eta\in T$ of
+$a(\eta)b(\eta^{-1}\psi)$ is $L^{|T|}$. Some compatible pair thus
+has product $W$ with $|W|_p\ge |L|_p$. Only this factorization is
+chosen locally. $L\ne0$ is fixed globally and
+$|\sigma L|\le\exp(2x^{34})$ by the two empty-row bounds.
+\footnote{\jetref{New/OneLift/HeckeValues/TwistedValueHeights}{93}{155}{Character averaging on translated representatives}.
+\jetref{New/OneLift/HeckeValues/TwistedValueHeights}{157}{178}{Multiplicative pigeonhole}.
+\jetref{New/OneLift/HeckeValues/TwistedValueHeights}{660}{689}{Common geometric mean}.}
+
+For the twisted four-dimensional block denote its untwisted algebraic
+part by $A_2\ne0$ and its ratio at $\xi$ by $r_2(\xi)$. Let $c$ be the
+coefficient-to-kernel multiplier. With $J$ the period jet scale and $\pi_M$ the conjugate of the level generator called \texttt{piMBar} in the source, its exact value is
+\[
+ c=\frac{c_{\rm vac}^{12}}{t}\,\frac{\prod_\tau l_\tau!}{\alpha!}\,(\pi_M J)^{|l|}.
+\]
+Here $\alpha!=\prod_i\alpha_i!$ and the multi-index has degree $|l|$.
+Then $|cs(1)|_p\ge p^{-S_p}$. Summing the four-block
+factorization with the translated test form gives the normalized identity
+\[
+      t A_2 W\,c A_\psi
+          = N^2\langle\Xi,\phi_\xi\rangle/r_2(\xi).
+\]
+In the factorization before the last average there are three class-sum
+normalizations. One factor $N$ is returned by the unnormalized sum in
+the pairing, leaving $N^2$ here. Since $|N^2|_p\le1$, the exact consequence
+is
+\[
+ \boxed{\quad
+   |\langle\Xi,\phi_\xi\rangle|_p
+        \ge |C r_2(\xi)|_p\,p^{-S_p},
+   \qquad C=tA_2L\ne0 .\quad}
+\]
+For a fixed lift index, main pair and four-dimensional empty-row pair,
+choose $t$, $A_2$ and $L$ before choosing a prime, embedding or twist.
+For every complex field automorphism $\sigma$ their absolute values are
+bounded respectively by $\exp(fmb/k)$, $\exp(x^{34})$ and
+$\exp(2x^{34})$. Multiplying gives
+$|\sigma C|\le\exp(fmb/k+3x^{34})$. The extra $3x^{34}$ fits in the
+stated denominator budget. Finally
+apply the boxed estimate twice, at $\iota$ and at
+$\iota\circ\mathrm{conj}$, to the same twist. The resulting test forms
+$\Xi,\Xi'$ may differ. Hermitian symmetry and reality of $r_2$ give
+\[
+ |\langle\Xi,\phi_\xi\rangle\langle\phi_\xi,\Xi'\rangle|_\iota
+ \ge |C\overline C\,r_2(\xi)^2|_\iota\,p^{-2S_p}>0.
+\]
+This justifies division by the product in the guide's four-factor
+height estimate, with the multiplier and the conjugate choices made
+explicit.\footnote{\jetref{New/OneLift/HeckeValues/TwistedValueHeights}{691}{753}{Test-pairing bound and archimedean multiplier}.
+\jetref{New/OneLift/HeckeValues/TwistedValueHeights}{780}{849}{Class normalization and the $p$-adic inequality}.
+\jetref{New/OneLift/HeckeValues/TwistedValueHeights}{878}{906}{Conjugate tests and nonvanishing}.}

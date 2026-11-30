@@ -1,0 +1,86 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\ifdefined\pdfmapfile\pdfmapfile{+euler.map}\fi
+\usepackage[margin=0.95in,top=0.92in,bottom=0.93in,headheight=14pt,headsep=15pt,footskip=28pt]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,longtable,tabularx,array,enumitem,microtype}
+\usepackage{titlesec,fancyhdr,xurl}
+\usepackage[unicode,pdfencoding=auto,bookmarksnumbered=true,bookmarksopen=false]{hyperref}
+\definecolor{ink}{HTML}{192B3B}
+\definecolor{accent}{HTML}{116965}
+\definecolor{linkblue}{HTML}{215581}
+\hypersetup{colorlinks=true,urlcolor=linkblue,linkcolor=accent,citecolor=linkblue,
+pdftitle={A second mathematical addendum to the ProveIt guide to Dirichlet GRH},
+pdfsubject={Source audit, replacement arguments, and remaining hypotheses}}
+\urlstyle{same}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{3.2ex plus 1ex minus .2ex}{1.5ex}
+\titlespacing*{\subsection}{0pt}{2.5ex plus .7ex minus .2ex}{1.1ex}
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=1pt,topsep=4pt,leftmargin=*}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\repobase}{https://github.com/VladimirReshetnikov/ProveIt/blob/f210fad3baa046a83a7e0590ac5afe2c6a57bb8f/Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\oldbase}{https://github.com/leanprover-community/riemann-hypothesis/blob/40e56bab026552e089d7afcfeff08d2defb9c005/src/Formalism}
+\def\firstofrange#1--#2\relax{#1}
+\newcommand{\where}[2]{\href{\repobase/docs/guide/chapters/#1.tex\#L\firstofrange#2--\relax}{\texttt{#1}, lines #2}}
+\newcommand{\oldref}[3]{\href{\oldbase/#1.lean\#L#2}{\texttt{#3}}}
+\newcommand{\leanref}[3]{\href{\repobase/Lean/grh/src/#1.lean\#L#2}{#3}}
+\newcommand{\jetref}[4]{\href{\repobase/Lean/grh/src/#1.lean\#L#2-L#3}{#4}}
+\newcommand{\firstadd}[2]{\href{\repobase/docs/guide/addendum/sections/#1.tex}{#2}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\color{ink}ProveIt guide to Dirichlet GRH}
+\fancyhead[R]{\footnotesize\color{ink}Second mathematical addendum}
+\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+\setlength{\emergencystretch}{1.8em}
+\begin{document}
+\thispagestyle{plain}
+{\small\bfseries\color{accent} MATHEMATICAL SOURCE AUDIT \hfill 30 NOVEMBER 2026}\par
+\vspace{.8em}
+{\fontsize{28}{32}\selectfont\bfseries\color{ink} A second addendum to the ProveIt guide to Dirichlet GRH\par}
+\vspace{.65em}
+{\large Replacement arguments for the corrected guide}\par
+\smallskip
+\textcolor{accent}{\rule{\linewidth}{1.0pt}}
+\smallskip
+
+\textbf{Finding.} On the Dirichlet route, the gluing prime requires one extra lattice comparison. The rank proof needs a conjugacy average to transfer a bound for a regular projector to the Poincar\'e map. The lower-volume proof needs a frame of length $M$, a common scalar, and two possibly different local test forms. Sections~\ref{sec:upperlevel}--\ref{sec:deficit} supply these steps, the analytic inputs to twist selection, and a repair of the signed prime discrepancy.
+
+On the separate zeta route, the guide omits an orbit contribution to its source lattice, and its description of the auxiliary coefficient lattice admits two incompatible literal readings. Sections~\ref{sec:ray-base}--\ref{sec:auditfiltered} recover the common correction, realize the asserted dual index and replace several geometric hypotheses by exact matrix calculations. The existence of one compatible family of kernels, period maps and estimates on arbitrarily large windows remains to be shown for this route. Section~\ref{sec:remaining} locates those obligations.
+
+\smallskip
+\textbf{Reading convention.} A name such as J16 denotes a chapter of the guide. The first addendum is the set of corrections already under \texttt{docs/guide/addendum}. Those corrections are part of the baseline throughout. Equations and sections referenced by number alone belong to this document. The audit concerns GRH for Dirichlet $L$-functions, including imprimitive characters.
+\vspace{.15em}
+\begingroup
+\setlength{\parskip}{0pt}
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0em}{1.9em}}
+\makeatother
+\small\tableofcontents
+\endgroup
+\clearpage
+\input{sections/scope}
+\input{sections/upper-detail}
+\input{sections/rank-detail}
+\input{sections/theta}
+\input{sections/analytic}
+\input{sections/prime-deficit}
+\input{sections/arithmetic}
+\input{sections/orbits}
+\input{sections/source-index}
+\input{sections/projection}
+\input{sections/spectral}
+\input{sections/remaining}
+\appendix
+\input{sections/coverage}
+\end{document}
