@@ -5,7 +5,7 @@ For a Dirichlet character \(\chi\) of positive modulus, extend \(\chi\) periodic
 For every such \(\chi\), if \(\Re s>1/2\) and either \(\chi\) is nonprincipal or \(s\ne1\), then \(\mathrm L(s,\chi)\ne0\). Consequently every zero of \(\mathrm L(s,\chi)\) in \(0<\Re s<1\) has real part \(1/2\). Every zero of the Riemann zeta function other than the trivial zeros at \(-2,-4,\dots\), with its pole at \(1\) excluded, has real part \(1/2\).
 \end{statement}
 
-The universal half-plane theorem is the arithmetic output. Apply it to a zero of a character and the reflected zero of its inverse to obtain the strip version. For an imprimitive character the reflection passes through the primitive character inducing it, whose extra Euler factors vanish only on \(\Re s=0\) (Section~\ref{sec:reflection}). Specialization to level one then gives the zeta conclusion. In this section and the other unprefixed sections we use $R_Q$ as shorthand for $R_{d,Q}$ at a fixed quadratic prime $d$; this remainder is defined in Section~\ref{sec:observable}, and the symbols in the table that follows are collected in Section~\ref{sec:notation}.
+The universal half-plane theorem is the arithmetic output. Apply it to a zero of a character and the reflected zero of its inverse to obtain the strip version. For an imprimitive character the reflection passes through the primitive character inducing it, with the extra Euler factors of the induced function vanishing only on \(\Re s=0\) (Section~\ref{sec:reflection}). Specialization to level one then gives the zeta conclusion. In this section and the other unprefixed sections we use $R_Q$ as shorthand for $R_{d,Q}$ at a fixed quadratic prime $d$; this remainder is defined in Section~\ref{sec:observable}, and the symbols in the table that follows are collected in Section~\ref{sec:notation}.
 
 \begin{center}\small
 \renewcommand{\arraystretch}{1.17}
@@ -31,7 +31,7 @@ Fix a positive modulus \(Q\) divisible by \(18480\) and a prime \(d\equiv Q/2-1\
  R_{Q'}(y)=\sum_{l\le y}\Lambda_{d,Q'}(l)
  \left(\frac1l-\frac1y\right)-\frac{\log y}{\lvert(\mathbb Z/Q'\mathbb Z)^\times\rvert}-c_{Q'}.
 \]
-Here \(\Lambda(p^l)=\log p\) for \(l\ge1\) and is zero elsewhere. At a split prime the weight vanishes. At an inert prime it is \(2\log p\) at odd powers and zero at even powers, subject in each case to the congruence on the \emph{power}. At the ramified prime \(d\) it is \(\log d\) at every power allowed by the congruence. The constants \(c_{Q'}\) are fixed below by an analytic regularization. This is important because an arbitrary additive constant would be larger than the upper bound we intend to prove.
+Here \(\Lambda(p^l)=\log p\) for \(l\ge1\) and is zero elsewhere. At a split prime the weight vanishes. At an inert prime it is \(2\log p\) at odd powers and zero at even powers, subject in each case to the congruence on the \emph{power}. At the ramified prime \(d\) it is \(\log d\) at every power allowed by the congruence. The constants \(c_{Q'}\) are fixed below by an analytic regularization. The sign matters because the estimate is one-sided. For a fixed admissible pair, the centered remainder tends to zero by Section~\ref{x5:sec:ac-tail}. Replacing the subtracted constant $c_{Q'}$ by $c_{Q'}+u$ gives a remainder tending to $-u$. For $u>0$ its eventual upper bound by $y^{-1/2+\varepsilon}$ holds automatically, whereas for $u<0$ it fails eventually whenever $0<\varepsilon<1/2$. In the former case the positive-density transform in Section~\ref{sec:landau} acquires a positive residue $u$ at $s=1$. The exact centering removes that real obstruction.
 
 Let \(\mathrm L^\natural_\psi(s)\) be \(\mathrm L(s,\psi)\) for a nonprincipal character and the entire continuation of \((s-1)\mathrm L(s,\psi)\) for a principal character. Define
 \begin{equation}\label{eq:Gmean}
@@ -175,3 +175,48 @@ Letter & Meaning\\ \midrule
 Conventional & The zeta functions \(\zeta(s)\), \(\zeta_E\), the completed zeta function \(\widehat\zeta(s)\), the gamma functions \(\Gamma(s)\) and \(\Gamma_{\mathbb R}\), the arithmetic weights \(\Lambda(l)\) and \(\Lambda_{d,Q'}\), the M\"obius function \(\mathrm{Mob}\), the functions \(\mathrm L(s,\chi)\) and their relatives \(\mathrm L'\), \(\mathrm L^\natural_\psi\), \(\widehat{\mathrm L}\), \(O\), \(o\), \(\ll\), the valuations \(\mathrm v_p\), the Weierstrass \(\wp\), \(\mathrm g_2\), \(\mathrm g_3\), \(\log\), \(\exp\) and the differential \(\mathrm d\) keep their usual meanings; Euler's totient is written \(\lvert(\mathbb Z/Q\mathbb Z)^\times\rvert\).\\
 \bottomrule
 \end{longtable}}
+
+\supplementstart
+\subsection{The exact centering changes a one-sided zero test}\label{x7:endpoint-3}
+
+The previous edition of Section~\ref{sec:observable} explained the choice of $c_Q$ by the size of a constant
+compared to the desired error. Since the desired inequality is
+one-sided, the sign is decisive, as that section now says. For fixed $d,Q$ let $R$ be the
+centered remainder, let $b$ be real, and let $R_b=R-b$ correspond
+to subtracting $c_Q+b$. For $1/2<\beta<1$, the following alternatives
+hold.
+\begin{itemize}
+\item If $b>0$, then $R_b(x)\le x^{\beta-1}$ eventually,
+irrespective of a square-root estimate.
+\item If $b<0$, the same inequality fails for every sufficiently
+large $x$.
+\item If $b=0$, the centered transform is regular at $1$, so the
+one-sided bound participates in the Dirichlet zero criterion.
+\end{itemize}
+Indeed the centered $R(x)\to0$ for this fixed pair by the qualitative
+prime number theorem and the centered analytic germ (the proof in
+Section~\ref{x5:sec:ac-tail}). Thus $R_b\to-b$, whereas
+$x^{\beta-1}\to0^+$. This proves both strict-sign cases. In the
+transform convention of the guide,
+\[
+ \widehat R_b(s)=\widehat R(s)-\frac{b}{s-1}.
+\]
+For $b>0$ the nonnegative density in the Landau argument can be chosen
+as $Ce^{\beta t}-e^tR_b(e^t)$. Its transform is
+$C/(s-\beta)-\widehat R(s)+b/(s-1)$. Its residue at $1$ is $b>0$.
+Indeed the density divided by $e^t$ tends to $b$, so its actual
+abscissa of convergence is exactly $1$. This exhibits the real
+singularity that blocks the deduction for every upward perturbation,
+however small. The local calculation agrees with the regularization
+in Section~\ref{x1:add:moment}, and the residue argument in
+\texttt{New/Reduction/Zeros/Criterion.lean}, lines 54--84.
+
+A model isolates this failure without using an $L$-function. Choose
+$\beta<\alpha<1$ and $\tau>0$, and put
+$R_0^*(x)=x^{\alpha-1}\cos(\tau\log x)$. Its transform is
+$(s-\alpha)/((s-\alpha)^2+\tau^2)$, with two poles of residue $1/2$
+and no real pole. At $x_k=\exp(2\pi k/\tau)$ the ratio
+$R_0^*(x_k)/x_k^{\beta-1}=x_k^{\alpha-\beta}$ diverges. Subtracting
+any fixed $b>0$ makes the same upper bound true eventually while
+leaving both nonreal residues unchanged. The compensating real pole
+at $1$ is therefore essential to the sign argument.

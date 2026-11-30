@@ -11,8 +11,11 @@ Proposition~\ref{prop:field-window}. Fix the set $T_2\subset\mathcal H$
 of thick indices before choosing the weight indices
 $T\subset\mathcal H$.
 \rev{The count uses $T_2$ only through the size bound $n_2=|T_2|\ge n x^{-\varepsilon}$.}
-The construction in \citep[Proposition~5.17]{adriazola-grh} gives
-such a set. Write $\mathrm{dens}_2$ for the density of $T_2$ in
+To specialize \citep[Proposition~5.17]{adriazola-grh}, take $n_0=n$ (the target character has order one) and $2\le L=O(\log x)$. Its integer representatives $0\le s<n/(4L)$ map injectively to $\mathcal H$ upon choosing a cyclic generator. The stated cardinality is at least
+\[
+   \frac{n}{L}\exp(-36\sqrt{\log n\log L})\ge nx^{-\varepsilon}
+\]
+eventually, since $\log n=O_\varepsilon(\log x)$ and $\log L=O(\log\log x)$. The source also excludes $j(s_2-s_1)=i(s_3-s_1)$ for distinct $s_1,s_2,s_3$ and $0<|i|,|j|\le L$ with $i\ne j$. This separation holds modulo $n$ because the absolute value of the integer difference of the two sides is less than $n/2$, and is preserved by translation. The set $T_2=\mathcal H$ used to prove the numerical converse in J6 contains the triple $0,1,2$ with $j=2$, $i=1$, so that converse uses only the density condition. Write $\mathrm{dens}_2$ for the density of $T_2$ in
 $\mathcal H$, and put
 \[
   \mathrm{dens}_2=n_2/n,\qquad n_\ast=x^{-\varepsilon/8}n_2,\qquad
@@ -181,3 +184,67 @@ To bound $\mathcal X_{t_\circ}$ by Proposition~\ref{prop:accounting},
 the arithmetic
 construction must realize its seven inequalities for this $T$ and one
 shift $t_\circ$ with the weights and nodes in \eqref{eq:weight-ranges}.
+
+\supplementstart
+\subsection{Constructing the thick set used before the shift is chosen}\label{x7:endpoint-2}
+
+Section~\ref{subsec:J05-1} quotes a lower bound $|T_2|\ge nx^{-\varepsilon}$
+for an actual construction in a cyclic group of order $n$.
+The elementary lower bound alone also holds with $T_2$ equal to the
+entire group. J6 uses precisely that choice when starting from a bound
+for $G$. Here is the full specialization of the construction cited
+in J5 and sketched there, including the size of the coefficient range and the passage to
+the cyclic group.
+
+Fix $\varepsilon>0$ and
+$x^{2+8\varepsilon}\le n\le2x^{2+8\varepsilon}$. Fix a generator
+of $H\simeq\mathbb Z/n\mathbb Z$. Let $2\le L\le C\log x$ be
+an integer for a fixed $C$. For large $x$ there exists $T_2\subset H$
+of size at least $nx^{-\varepsilon}$ such that three distinct elements
+$s_1,s_2,s_3$ never satisfy
+\[
+ j(s_2-s_1)=i(s_3-s_1)\quad\text{in }H,\qquad
+        0<|i|,|j|\le L,\quad i\ne j .
+\]
+The property is preserved by simultaneous translation, as in the
+choice of the shift $t_\circ$. Compare the source's
+\href{https://github.com/jimjamzola/RH-Alpoge-Reconstruction/blob/b50dae1aa964142b04c11f791812ca7d4962e133/manuscript/sec5_auxiliary.tex#L619-L640}{Proposition 5.17 and its scale choice}.
+
+\emph{Proof.}
+Put $N=n/(4L)$, $D=\lfloor\sqrt{\log N/\log(8L)}\rfloor$,
+$B=\lfloor N^{1/D}\rfloor$ and $g=\lfloor B/(2L)\rfloor$.
+Uniformly in the indicated range, $D\to\infty$ and $N^{1/D}/L\to\infty$.
+For large $x$,
+$N^{1/D}/(8L)\le g\le N^{1/D}$.
+Associate to each $v\in\{0,\ldots,g-1\}^D$ the integer
+$s(v)=\sum_{k=0}^{D-1}v_kB^k<N$. The digit map is injective.
+There are at most $Dg^2+1$ values of $\sum_k v_k^2$.
+Choose a single sphere with at least $g^D/(Dg^2+1)$ vectors and take
+their images modulo $n$ as $T_2$. They remain distinct since
+$0\le s(v)<n$.
+
+For three of these representatives a cyclic relation as above has an
+integer left side $j(s_2-s_1)-i(s_3-s_1)$ of absolute value
+$<2LN=n/2$, so it must already be zero over the integers. Each
+coefficient in its base-$B$ expansion has absolute value at most
+$2L(g-1)<B$. Reduction modulo $B$ forces the bottom coefficient to
+vanish. Division by $B$ and iteration give the corresponding vector
+identity $j(v_2-v_1)=i(v_3-v_1)$. A real line through two distinct
+points of a sphere has at most two intersections with that sphere.
+This rules out three distinct vectors.
+
+Finally $Dg^2+1\le 2D N^{2/D}$, and
+$g^D\ge N(8L)^{-D}$. Consequently
+\[
+ \log \frac{n}{|T_2|}
+ \le \log(4L)+D\log(8L)+\log(2D)+\frac{2\log N}{D}
+   =O\!\left(\sqrt{\log n\,\log(8L)}+\log(8L)\right).
+\]
+This is $o(\log x)$ for $L=O(\log x)$, yielding the required
+density for each fixed $\varepsilon$. The full group contains the
+triple $0,1,2$ violating the relation with $j=2$, $i=1$ for $n>2$.
+Thus the flat construction from J6 loses an explicit arithmetic
+property of the cited thick set. The Bernoulli translate count in J5
+can be applied to the constructed $T_2$ after fixing it. Establishing
+the period and height hypotheses on the resulting family remains the
+separate question in J18.

@@ -193,7 +193,7 @@ Let \(S\) denote the forms on the definite space \(\mathbb X_0\) with the specif
 \[
              S_{\rm ram}=\operatorname{im}\prod_{\mathfrak P\mid\varpi_N}(1-\mathrm{scal}_{\mathfrak P}).
 \]
-The differences provide an integral way to impose the character condition. On a definite group at free level, a form is specified independently on each of finitely many lattice classes. Short integral spanning vectors for the weight representations give a short spanning set supported on those classes. Each application of \(1-\mathrm{scal}_{\mathfrak P}\) preserves integrality and costs at most a factor of four in the squared norm. The vectors obtained after applying all the differences span \(S_{\rm ram}\); their conjugate squared sizes are at most \(\exp(fa(\log b)^3)\). Passing to forms fixed by one scaling enlarges the free level by index at least \(N-1\), so class counting gives
+The differences provide an integral way to impose the character condition. On a definite group at free level, a form is specified independently on each of finitely many lattice classes. Short integral spanning vectors for the weight representations give a short spanning set supported on those classes. Each application of \(1-\mathrm{scal}_{\mathfrak P}\) preserves integrality and costs at most a factor of four in the squared norm. The vectors obtained after applying all the differences span \(S_{\rm ram}\); their conjugate squared sizes are at most \(\exp(fa(\log b)^3)\). To count the dimensions, let $K_0$ be the original level, and adjoin all the central scalings $z_w$ to give $K_*$. Both levels are free. Indeed, the scalings are supported above $N$ and preserve the congruence to the identity at the $f$ chosen places above $p_0$. If a rational unitary element $\gamma$ belongs to a conjugate of $K_*$, the algebraic integer $\operatorname{tr}(\gamma-I)$ vanishes at all those chosen places and has every conjugate of modulus at most $2k$. Since $p_0^f>(2k)^{2f}$, its norm forces $\operatorname{tr}\gamma=k$. Unitarity then gives $\|\gamma-I\|_{\mathrm F}^2=2k-2\Re\operatorname{tr}\gamma=0$. The last-row congruence defining $K_0$ at each $w\mid\varpi_N$ tests the residue of $z_w$ alone, which has order $N-1$. The supports are disjoint up to conjugation, so $K_*/K_0\simeq(\mathbb F_N^\times)^f$. The fine classes over each coarse class form a free orbit of this quotient by freeness at $K_*$. Evaluation on one such orbit gives the regular representation with multiplicity equal to the dimension of the coefficient space. Its characters surviving all the cyclic averages are exactly those nontrivial on every factor. Thus $r_{\rm ram}=((N-2)/(N-1))^f r_S$, and in particular
 \[
      r_S-r_{\rm ram}\le \frac{f}{N-1}r_S\le b^{-8}r_S,
      \qquad r_S=\dim S,\quad r_{\rm ram}=\dim S_{\rm ram}.
@@ -640,3 +640,51 @@ It follows by substituting $\lfloor u\rfloor=u-\{u\}$, also for negative $u$. Th
 
 Writing $q=\prod_{p\in S}p^{g_p^\flat}>0$, one has
 $\log\|v/q\|_\sigma^2=\log\|v\|_\sigma^2-2R_*$ precisely. Theorem A already gives an allowance $A_0+2G_*$ on $\log\|v\|_\sigma^2$ for its undivided vectors. Physical division would thus give $A_0-2(R_*-G_*)$. The proof instead retains the undivided columns, and C uses the inequality $-2nR_*\le-2nG_*$ for $n$ such columns. The common terms $2nG_*$ in the resulting two bounds cancel exactly. This explains the two equalities that could otherwise be conflated. The proof and the constant $11$ in the comparison are preserved. See \srcrange{New/Reduction/ShortAndEnough}{96}{128}{the rounded lower budget} and \srcrange{New/Reduction/MainInequality}{105}{146}{the common budget in the comparison}.
+
+\subsection{The arithmetic of the source in Theorem A}
+\label{x7:sec:new-source-orbits}
+\subsubsection{Why imposing ramification loses few dimensions}\label{x7:arithmetic-1}
+
+The dimension estimate at the beginning of Theorem A uses freeness at an enlarged level. Freeness at the original level and a subgroup index alone do not imply the estimate. The simplest counterexample is the double quotient with ambient group and rational group both equal to a cyclic group of order $t>1$. The trivial level is free, but enlargement to the whole group leaves a one-point double quotient at both levels. The space of scalar functions on the quotient still has dimension one. The arithmetic input missing from the previous edition, and now stated in Section~\ref{sec:bridge-short}, is the congruence retained at the other level primes. See \hyperref[sec:bridge-short]{the A dimension argument} and \srcline{New/UpperBound/Size/ShortColumns}{857}{the one-scaling fixed-space bound}.
+
+Here is a replacement proof, with an exact count. Use $K_0$ for the prescribed fine level, $\Gamma$ for the rational definite unitary group in its finite adelic group $G_f$, and $W$ for the complex coefficient space. Let $I$ be the $f$ primes $w$ of $E$ over $\varpi_N$ and set $t=N-1$. The central scaling $z_w$ has support at $w,\bar w$, is integral, and has residue generating $\mathbb F_N^\times$ at $w$. Let $K_*$ be the subgroup generated by $K_0$ and all these scalings. Three facts determine its action.
+
+\begin{enumerate}
+\item All the scalings belong to the larger integral level whose reduction at the auxiliary primes dividing the chosen half of $M=p_0p_1$ is the identity. If $k$ denotes the source rank and $g^{-1}\gamma g$ is in this level, $a=\operatorname{tr}(\gamma-I_k)$ is integral, by conjugacy invariance of the trace locally. It vanishes modulo each of the $f$ specified distinct primes above $p_0$. At every complex embedding the matrix is unitary, so $|\sigma a|\le 2k$. A nonzero $a$ would imply
+\[
+ p_0^f\le |N_{E/\mathbb Q}(a)|\le(2k)^{2f},
+\]
+whereas the scale construction gives $p_0>(2k)^2$. Thus $\operatorname{tr}\gamma=k$. At one complex embedding, $\|\gamma-I_k\|_{\rm F}^2=2k-2\Re\operatorname{tr}\gamma=0$. This proves $\Gamma\cap gK_*g^{-1}=1$ at every $g$. See \srcline{Lib/Shimura/HeckeTower/HeckeData}{894}{the trace proof of freeness} and \srcline{New/UpperBound/Objects/LiftChains}{507}{the rank and auxiliary-prime sizes}.
+\item Since the scalings are central, $K_0$ is normal in $K_*$. A product $\prod_w z_w^{a_w}$ lies in $K_0$ exactly when $t\mid a_w$ for every $w$. Indeed the extra fine-level test is the last-row congruence to the identity at every $w\in I$. For a scalar this is precisely congruence to one. No conjugate of a member of $I$ is in $I$, so only $z_w$ can change this test at $w$. Thus $H=K_*/K_0\cong (\mathbb Z/t\mathbb Z)^f$. In particular $K_*$ is a compact open level, being a finite union of $K_0$-cosets. See \srcline{New/UpperBound/Size/ShortColumns}{568}{the last-row criterion} and \srcline{New/UpperBound/Size/ShortColumns}{632}{the generators and their orders}.
+\item Every fiber of $\Gamma\backslash G_f/K_0\to\Gamma\backslash G_f/K_*$ is a free $H$-orbit. Indeed equality $\Gamma gkK_0=\Gamma gK_0$ with $k\in K_*$ would produce a member of $\Gamma\cap gK_*g^{-1}$. By the first step it is the identity, whence $k\in K_0$. Over one coarse class represented by $g$, use representatives $gk$ for the fine classes. Evaluation gives functions on $H$ with values in $W$. The rational stabilizer is trivial, so the values are arbitrary, and right translation permutes their arguments. Thus the scaling representation on the full source $S$ is a sum of regular representations of $H$. The same identification follows from the free-level evaluation isomorphism used in \srcline{New/UpperBound/Size/ShortColumns}{364}{the short spanning construction}.
+\end{enumerate}
+
+In a regular representation of $H$ each complex character occurs once. At the $w$-th factor the sum over its powers is $t$ times the projector onto its trivial character. The intersection of the kernels of all these averages therefore retains exactly $(t-1)^f$ of the $t^f$ character lines in each regular summand. Consequently
+\[
+      r_{\rm ram}=\left(1-\frac1{N-1}\right)^f r_S,
+      \qquad
+      r_S-r_{\rm ram}\le \frac{f}{N-1}r_S .
+\]
+The inequality uses $1-(1-u)^f\le fu$ for $0\le u\le1$. The exact formula here is a deduction from the level description. The Lean declaration used by the guide proves the upper bound by adjoining one scaling at a time and bounding the kernel of the product. The short integral spanning vectors still come from the integral differences $1-z_w$, so the dimension computation introduces no denominator in those vectors.
+
+\subsubsection{Which induced primes can actually be marked?}\label{x7:arithmetic-2}
+
+The discussion of exceptional primes instructs the reader to choose one prime from each conjugate pair induced by the long places $\Phi_a$. The definition requires every chosen prime itself to be induced by a long place. This needs a closure proof. The congruence $\tau\equiv1\pmod Q$ singles out one CM type, and applying complex conjugation to the embedding itself leaves that type. The correct permutation within $\Phi_a$ is induced by a power of Frobenius. See \hyperref[subsec:jets-and-seesaw-4]{the collision and mark argument} and \srcline{New/UpperBound/Divisibility/MarkedPrimes}{230}{the construction of a full mark}.
+
+Write $A=(\mathbb Z/Q_1\mathbb Z)^\times$, $B=\ker(A\to(\mathbb Z/Q\mathbb Z)^\times)=\Phi_a$. Fix the coefficient embedding above the exceptional prime $p$, and let $w(\tau)$ be the prime it induces after composition with $\tau$. Set
+\[
+ g=-p\pmod {Q_1},\qquad o=\operatorname{ord}_{Q_1}(-p),
+ \qquad o_0=\operatorname{ord}_{Q}(-p).
+\]
+Here $o_0$ is odd, $o_0\mid o$, and $m\mid o$ with $m$ even, by exceptionality and the large power of two in $Q_1$. In $\operatorname{Gal}(E/\mathbb Q)=\operatorname{Gal}(K/\mathbb Q)\times A$, Frobenius at $p$ is $(c_K,p)$ and absolute conjugation is $(c_K,-1)$. The decomposition group is generated by that Frobenius since $p$ is unramified in $E$. Its intersection with $\{1\}\times A$ has $A$-component $\langle p^2\rangle=\langle g^2\rangle$. Multiplying an odd Frobenius power by absolute conjugation gives the element of $A$ represented by the corresponding odd power of $g$. Hence even powers of $g$ preserve the induced prime and odd powers interchange it with its conjugate. The conclusion is independent of whether embeddings act by pullback or its inverse. See \srcline{New/Derivatives/Field/PrimeDecomposition}{726}{the stabilizer and conjugate-coset formulas}.
+
+In particular $g^{o_0}\in B$, and multiplication by $g^{o_0}$ permutes the long places and interchanges the primes they induce with their conjugates. The primes in such a pair are distinct because $o$ is even. This proves the closure needed for a full mark. It also yields exact multiplicities. The stabilizer in $B$ is
+\[
+ B\cap\langle g^2\rangle=\langle g^{2o_0}\rangle,
+ \qquad |B\cap\langle g^2\rangle|=\frac{o}{2o_0}.
+\]
+Indeed membership in $B$ of $g^{2i}$ is equivalent to $o_0\mid 2i$, or $o_0\mid i$. Thus every represented prime has $o/(2o_0)$ long places above it, and a full choice $\mathcal L$ has $n_a o_0/o$ members for $n_a=|\Phi_a|$. Every collision with odd exponent joins conjugate induced primes, one of which belongs to $\mathcal L$. In the notation $A_w=a\,|\{\tau\in\Phi_a:w(\tau)=w\}|$ used in the index estimate, this gives the exact total
+\[
+                  \sum_{w\in\mathcal L}A_w=\frac{a n_a}{2}.
+\]
+The estimate in \hyperref[x1:sec:add-seesaw]{the exceptional-prime index} only needs the coarser bound $fa$. This argument accounts for the same chosen set in both the valuation and the colength calculations.

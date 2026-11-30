@@ -19,7 +19,7 @@ def main():
         steps.append((notes/'check_reconstruction.py',[str(a.justrh.resolve())]))
     for part,names in [(1,['examples.py']),(2,['check_arithmetic.py','theta_checks.py','filtered_columns.py','local_corrections.py']),(3,['arithmetic_checks.py','geometry_checks.py','selmer_profiles.py']),(4,['run_examples.py'])]:
         steps.extend((hist/f'part-{part}'/'checks'/name,[]) for name in names)
-    steps += [(hist/'part-3/checks/import_closure.py',[str(lean)]),(g/'addendum/part-5/checks/run_examples.py',[])]
+    steps += [(hist/'part-3/checks/import_closure.py',[str(lean)]),(hist/'part-5/checks/run_examples.py',[])]
     for script,args in steps:
         print(f'\n[{script.relative_to(g)}]',flush=True)
         subprocess.run([sys.executable,str(script),*args],cwd=script.parent,check=True)

@@ -1489,3 +1489,68 @@ To obtain the inequality, factor the principal ideal of a representative $a$ as 
 The equality $\mathrm N(cv)=\mathrm Nv$ makes $R$ stable. For $v\ne cv$ in $R$, conjugation exchanges two one-dimensional summands. For $0\ne x\in U_v$, the vectors $x+cx$ and $x-cx$ are independent eigenvectors of signs $+$ and $-$, respectively. Each such unordered pair contributes exactly one to $r^-$. A fixed $v$ contributes either zero or one according to its sign. This sign can be calculated locally: choose $w\mid v$ and $\delta\in\Gamma$ with $\delta c(w)=w$. If the residue action of $\delta c$ acts by $\lambda$ on $k_w^\times/k_w^{\times\ell}$, the sign on $U_v$ is $\lambda/\theta(\delta)$. Indeed $\delta$ acts by $\theta(\delta)$ on $U_v$, and evaluation at $w$ identifies its line with the residue line. This proof also shows independence of the choices.
 
 For the example of Section~\ref{x5:sec:rayexample} $E=\mathbb Q(i)$, $\ell=5$, $h=3$, the two primes above $41$ are exchanged by $c$, so $r^-=1$. Here $K=\mathbb Q(i,\sqrt5)$ has trivial class group. The displayed formula gives $d_{\rm ray}^-=1$ before any unit is evaluated. The nontrivial unit residue in Section~\ref{x5:sec:rayexample} from the real unit $(1+\sqrt5)/2$ kills the plus line, recovering its total ray dimension one and identifying the surviving sign. The corollary in J17 asks for a $\Delta$-equivariant homomorphism and imposes no sign for $c$. Thus any such conjugate pair suffices to defeat an exclusion based solely on vanishing of that full eigenspace. Existence of a rank-two automorphic summand and the size of the corresponding lattice defect require additional arguments.
+
+\subsection[The character components in J17's finite test]{Selecting individual character components in J17's finite test}
+\label{x7:sec:new-j17-component}
+
+J17 computes the sum of finite-depth lengths in one parity by a cokernel on a real cyclotomic class group. Section~\ref{x6:sec:generator} allows one to keep a selected collection of components and use consecutive lengths to certify termination. To apply that instruction to an individual non-real character, the class-group projector must be specified. Its character is the inverse of the character on the Selmer group. A two-character example below shows why the choice matters even at depth one. See \hyperref[subsec:J17-3]{the definition of component length}, \hyperref[x3:geometry-6]{the finite-level class group formula}, and the stopping test of Section~\ref{x6:generators-2}.
+
+Fix a generator prime $g$, a twist $1\le i<\mathrm{inc}<g-1$, and a depth $a\ge1$. Write $\Omega=\operatorname{Gal}(E/\mathbb Q)$ and $F_a=E(\mu_{g^a})$, and let $O$ be the unramified splitting ring for the characters of $\Omega$ over $\mathbb Z_g$. Put $R=O/g^aO$. Since $E$ is unramified at $g$ and every nontrivial subextension of $\mathbb Q(\mu_{g^a})$ is ramified there,
+\[
+ \operatorname{Gal}(F_a/\mathbb Q)=\Omega\times\Delta_a,
+ \qquad \Delta_a=(\mathbb Z/g^a\mathbb Z)^\times .
+\]
+Use the lift of $\Omega$ in this product that fixes $\mu_{g^a}$. Let $T\subset\Delta_a$ have order $g-1$, let $\kappa$ be the cyclotomic character, and let $\gamma$ be the element with $\kappa(\gamma)=1+g\pmod {g^a}$ (identity at depth one). Define
+\[
+ C_a=\operatorname{Cl}(F_a)\otimes_{\mathbb Z}R,\qquad
+ C_{a,i,\psi}=e_{\psi^{-1}}^{\Omega}\,e_{\kappa^{-i}}^{T} C_a,
+\]
+where $e_\eta^J=|J|^{-1}\sum_{u\in J}\eta(u)^{-1}[u]$. Both averaging orders are units in $R$. Let $S_g(E,i)$ denote J17's strict Selmer group. Then
+\[
+\begin{split}
+ &\operatorname{length}_{O}\bigl((S_g(E,i)[g^a]\otimes_{\mathbb Z_g}O)_\psi\bigr)\\
+ &\hspace{1cm}=\operatorname{length}_{O}
+   \left(C_{a,i,\psi}\big/([\gamma]-(1+g)^{-i})C_{a,i,\psi}\right).
+\end{split}                                                     \tag{*}
+\]
+This covers both parities. All actions on the right concern the same finite class group, at the same depth $a$.
+
+\paragraph{Proof.}
+The tame cyclotomic inertia contains an element acting on $\mathbb Q_g/\mathbb Z_g(-i)$ by a scalar whose difference from $1$ is a unit. This holds globally and at each prime above $g$. The multiplication-by-$g^a$ sequence therefore identifies $g^a$-torsion classes with finite-coefficient classes there. Away from $g$ inertia acts trivially, so restriction to inertia commutes with the coefficient inclusion on continuous homomorphisms. For the finite module, $T$ has prime-to-$g$ order and acts through the nontrivial character $\kappa^{-i}$. Thus $T$-invariants and higher $T$-cohomology vanish. The extension by the wild cyclic group then has zero $\Delta_a$-cohomology in all degrees. Inflation--restriction identifies the global classes with $\Delta_a$-equivariant homomorphisms over $F_a$, and gives the same local injection at $g$. The allowed homomorphisms are unramified everywhere over $F_a$. The additional condition at primes over $g$ kills their ideal classes automatically: $\Delta_a$ fixes these primes by total ramification over $E$ and has no invariants on the target. Global class field theory and the finite free scalar extension to $R$ now give $\operatorname{Hom}_{R[\Delta_a]}(C_a,R(\kappa^{-i}))$.
+
+For $\sigma\in\Omega$ the formula for its action is $(\sigma f)(x)=f(\sigma^{-1}x)$, since the chosen lift acts trivially on the coefficients. Thus $\sigma f=\psi(\sigma)f$ says $f(\sigma x)=\psi(\sigma)^{-1}f(x)$. It selects the $\psi^{-1}$-summand of the source. For $u\in T$, equivariance reads $f(ux)=\kappa(u)^{-i}f(x)$, selecting the stated tame summand. The remaining condition is $f(\gamma x)=(1+g)^{-i}f(x)$. Taking the quotient by this relation gives the $R$-linear dual of the module in $(*)$. Over $R$ each cyclic summand $O/g^sO$, $s\le a$, has dual of length $s$, which proves the identity.
+
+Absolute complex conjugation in the product is $(c_E,-1)$. On $C_{a,i,\psi}$ it acts by $\psi(c_E)(-1)^i$. If this is $+1$, extension and norm identify the component with the corresponding part of $\operatorname{Cl}(F_a^+)\otimes R$. Their composites are multiplication by $2$ downstairs and $1+c$ upstairs. If the sign is $-1$, retain the minus part of the full class group. A sum of $(*)$ over the selected components gives the quantity to which the stopping test of Section~\ref{x6:generators-2} applies.
+
+For a check take $g=13$, $a=1$, and an abstract $\Omega=C_4$ with generator $u$. Give a one-dimensional residue class module the action $u\mapsto5\in\mathbb F_{13}^\times$ and the prescribed tame character on $T$. Since $5^2=-1\bmod13$, $5^{-1}=8\ne5$. The induced Hom line carries $u\mapsto8$. A computation looking for that Selmer character must keep the $5$-line on the class-group side. This example checks the projector and asserts no specific class group for the J family. Formula $(*)$ is a finite identity at a mesh point. A proof of the uniform residual estimate still requires bounds on the actual cokernels and the comparison with the integral Hecke lattices.
+
+\subsection[The local sign in the J17 ray test]{Computing the local sign left implicit in the J17 ray test}
+\label{x7:sec:ray}
+Section~\ref{x6:sec:six-rayminus} shows that a conjugate pair of resonant primes forces a minus direction in the ray group. At a prime fixed by complex conjugation it describes the sign using a lift of a local Galois automorphism. For J4's abelian field the lift can be eliminated. This gives a test using the rational prime, its residue degree and the action of complex conjugation on its residue field. It can certify that the proposed ray-vanishing argument has no chance to exclude a given constituent, even with only one allowed tame prime.
+
+Keep J17's notation $E$, $\ell>2$, $h=\mathrm{inc}$ odd, $\ell$ unramified in $E$ and $\theta=\kappa^{1-h}\ne1$, with $\kappa$ the mod-$\ell$ cyclotomic character on $\Delta=\operatorname{Gal}(E(\mu_\ell)/E)$. Let $K=E\,\mathbb Q(\mu_\ell)^{\ker\theta}$ under the natural identification of $\Delta$ with $\mathbb F_\ell^\times$. Absolute conjugation $c$ acts trivially on the real cyclotomic factor of $K$. A prime $v$ of $E$ above $p\ne\ell$ is resonant if $p^{fh}=1\pmod\ell$, where $f=[k_v:\mathbb F_p]$. At such $v$ the $\theta$-part $U_v$ of the product of the tame residue groups modulo $\ell$ is a line. Indeed, upstairs in $E(\mu_\ell)$ its local decomposition group over $E$ is generated by $p^f$, acting on the residue line as $p^f$. Frobenius reciprocity for the induced local module gives a line just when $(p^f)^{1-h}=p^f$; otherwise it gives zero. Descent to $K$ preserves this component by the prime-to-$\ell$ norm and extension maps.
+\sources{\hyperref[cor:twisted-ray]{rank-two necessity}; \hyperref[x5:sec:sp-ray]{local lines, virtual units and the ray sequence}; the minus calculation of Section~\ref{x6:sec:six-rayminus}.}
+
+\begin{proposition}
+For a resonant $v=cv$, put $j=0$ if $c$ acts trivially on $k_v$, and $j=f/2$ otherwise. Then the sign on $U_v$ is $p^{hj}\pmod\ell$. In the second case $f$ is even. For a conjugation-stable set $S$ away from $\ell$, the dimension of the minus part of the local space is exactly
+\[
+ \begin{aligned}r^-(S)={}&\#\{\{v,cv\}\text{ distinct resonant pairs in }S\}\\ &
+       +\#\{v=cv\in S:\ v\text{ resonant},\ p^{hj}\equiv-1\pmod\ell\}.\end{aligned}
+\]
+\end{proposition}
+\begin{proof}
+Use the full field $F=E(\mu_\ell)$, with its product Galois group since $E$ is unramified at $\ell$. Lift the involution of $E$ to $c_0=(c|_E,1)$ in this group. Its restriction to $K$ equals absolute complex conjugation on $K$, since $-1\in\ker\theta$. Choose a prime $w$ of $F$ above $v$. On $k_v$ the action of $c$ is the $p^j$-power automorphism, by cyclicity of the Galois group of a finite field. In the decomposition group at $w$ choose a lift of the $j$th power of arithmetic Frobenius at $p$. Its restriction to $E$ differs from $c|_E$ by inertia. Multiply the lift by an inertia element so its restriction agrees exactly with $c|_E$. This is possible because local inertia surjects onto inertia in a Galois subextension. The added inertia acts trivially on $\mu_\ell$ since $p\ne\ell$. The resulting element is $\delta c_0$ with $\kappa(\delta)=p^j$ and still acts by $p^j$ on the residue multiplicative quotient at $w$. Evaluation at $w$ identifies $U_v$ with that line at a resonant prime. On the $\theta$-component the action of $\delta$ is $(p^j)^{1-h}$. Division gives $p^{hj}$ for $c_0$. Its square is one by resonance when $2j=f$ and is trivially one if $j=0$. Distinct conjugate resonant lines are exchanged by an involution and supply one direction of each sign. Summation proves the formula.
+\end{proof}
+
+\paragraph{Passage to the actual ray modulus.}
+Write $d^-$ for the ordinary minus $\theta$-class dimension of $K$ and $d_{\rm ray}^-(S)$ for the ray analogue modulo the squarefree primes over $S$, with the primes over $\ell$ killed as in J17. The virtual-unit ray sequence gives
+\[
+ d_{\rm ray}^-(S)=d^-+r^-(S)-\operatorname{rank}(V_\theta^-\to U_\theta^-)
+ \ \ge\ \max\{d^-,r^-(S)\}.
+\]
+Here $V$ denotes classes of elements with valuations divisible by $\ell$, modulo $\ell$th powers. Indeed its unit kernel has zero minus part: $u/c(u)$ is an algebraic-integer unit all of whose conjugates have absolute value one, hence a root of unity by Kronecker's theorem, and $K$ contains no $\mu_\ell$. Thus $\dim V_\theta^-=d^-$ by the kernel--cokernel count for multiplication by $\ell$ on the corresponding finite class group component. The prime classes over $\ell$ are fixed by $\Delta$ and hence disappear on applying the nontrivial idempotent.
+
+If the allowed set $S$ is not stable, apply this lower bound to $S_0=S\cap cS$. The ray group at $S$ surjects onto the one at $S_0$. Representatives coprime to the larger modulus exist by weak approximation, and the congruence conditions for $S$ imply those for $S_0$. Reduction modulo $\ell$, quotienting by the designated prime classes, and applying $e_\theta$ preserve surjectivity. The full ray dimension for $S$ is therefore at least $r^-(S_0)$. Enlarging $S$ artificially to $S\cup cS$ reverses the logical use of this surjection. A nonzero group at a larger modulus gives no lower bound at the smaller one.
+
+\paragraph{Two fixed-prime examples in a J4 field.}
+Take $n=2$, $q=11$ and $d=263$. Their field is $E=\mathbb Q(\sqrt2,\sqrt{-11},\sqrt{-263})$, $\ell=5$, $h=3$. The cases $p=79$ and $p=41$ both have Legendre signs $(+,-,-)$ on the three listed radicands. Thus Frobenius equals absolute conjugation in $\operatorname{Gal}(E/\mathbb Q)$, and all four primes over each $p$ are fixed, with $f=2$ and $j=1$. Both rational primes are resonant since $p^6=1\pmod5$. But $79^3=-1\pmod5$ and $41^3=1\pmod5$. A single specified prime above 79 supplies a minus line. All four together give $d_{\rm ray}^-\ge4$, regardless of the ordinary class group. Above 41 these four local minus contributions vanish. The plus or ordinary components can still contribute there. These are examples of the local test in the field family. They assert no automorphic realization at these small parameters.

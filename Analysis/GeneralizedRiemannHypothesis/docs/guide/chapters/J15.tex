@@ -967,7 +967,7 @@ $(1-\beta)\log Q_*\gg Q_*^{-2}$, hence $1-\beta\gg B^{-3}$. This bound covers bo
    \gg \frac{B^{-3}}{\log X}.
 \]
 The same lower bound follows from $F'(T)=1/\log T$ in the other case. Each endpoint error before division by $g$ is $O((X/\log X)e^{-a\sqrt{\log X}})$, using $0\le F(T)\ll X/\log X$ in this range. The two errors are smaller than half the increment of the main term for sufficiently large $X$, since
-$hB^{-3}\ge e^{-4c\sqrt{\log X}}$ and we may take $4c<a$. Division by $g\ll B$ proves the bound. Neither an error bound for individual ray characters nor a zero-free disk for the full ray class field is required. The inputs and their two cases are in \href{https://doi.org/10.2140/ant.2019.13.1039}{J. Thorner and A. Zaman, \emph{A unified and improved Chebotarev density theorem}, Theorems 1.4, 3.3}. The exact version needed in the reconstruction is \href{https://github.com/jimjamzola/RH-Alpoge-Reconstruction/blob/b50dae1aa964142b04c11f791812ca7d4962e133/manuscript/sec5_auxiliary.tex#L728-L750}{statement (C9)}.
+$hB^{-3}\ge e^{-4c\sqrt{\log X}}$ and we may take $4c<a$. Division by $g\ll B$ proves the bound. Neither an error bound for individual ray characters nor a zero-free disk for the full ray class field is required. The exponent can also be returned to the original $2$. When the exceptional character is trivial, apply Stark's bound (1-4) there to $\zeta_K$, with degree $2$ and discriminant $d$. Otherwise it is quadratic, so the same zero belongs to $\zeta_E$ for a quadratic $E/K$ with relative discriminant $\mathfrak f_\chi\mid M_0\mathcal O_K$ by the conductor--discriminant formula. The absolute degree is then $4$ and $D_E\le d^2 M_0^2$. In either case (1-4) gives $1-\beta\gg(dM_0)^{-1/2}$, since $m^m\log D+D^{1/m}\ll\sqrt{dM_0}$ for the indicated $m,D$. With this bound the endpoint errors can be absorbed when $3c/2<a$, since $h(dM_0)^{-1/2}\ge hB^{-1/2}$. Moreover each ideal class contains an ideal of norm $O(\sqrt d)$, and at most $\tau(j)$ ideals have norm $j$, by the local Euler factors. Thus $h_K\ll\sqrt d\log(2d)$ by the elementary divisor sum, and $g\ll\sqrt d M_0^2\log(2d)$. The proof yields denominator $g\sqrt{dM_0}\ll d M_0^{5/2}\log(2d)\ll B^{5/4}$, which implies the originally quoted bound with denominator $B^2$. The inputs and their two cases are in \href{https://doi.org/10.2140/ant.2019.13.1039}{J. Thorner and A. Zaman, \emph{A unified and improved Chebotarev density theorem}, Theorems 1.4, 3.3}. The exact version needed in the reconstruction is \href{https://github.com/jimjamzola/RH-Alpoge-Reconstruction/blob/b50dae1aa964142b04c11f791812ca7d4962e133/manuscript/sec5_auxiliary.tex#L728-L750}{statement (C9)}.
 
 \paragraph{The two scales.}
 For the level pair take $M_0=4nqd$, $X=(kb)^8$ and $h=1$. The J4 bounds give $\log B=O_J(x^{\varepsilon/5}\log^2x+\log x)=o(\sqrt{\log X})$. Thus the count is at least $X^{9/10}$ eventually. It even permits the extra disjointness used in selecting the pair. For a candidate $g$ exclude $g$ itself and all primes $\ell$ such that $\ell^{4v_\ell(g^i-1)}>g^i$ for at least one $1\le i\le r$. For fixed $i$ there are at most three such primes, by multiplying their exact powers. Conversely fix $\ell,i$. If $w$ is least with $\ell^w>X^{i/4}$, any offending $g$ solves $g^i=1\bmod\ell^w$. There are at most $2i$ root classes by the structure of the units of a prime-power ring, and each has at most $1+X^{3/4}$ representatives in $[X,2X]$. The exclusions of one chosen prime meet those of at most
@@ -1040,3 +1040,94 @@ For the upper estimate of Section~\ref{x1:sec:fockslope} set $e_\tau=\lambda^{(0
               +(\log P)\sum_\tau(-e_\tau)_+ .
 \]
 This bound is uniform over the classes and passes to the orthogonal sum as in Section~\ref{x1:sec:fockslope}. Hence both base-slope estimates survive for self-dual coefficients ($t_L=0$), for the modified coefficients above ($t_L=\log P$), and for every intermediate integral index satisfying the displayed condition. Which coefficient lattice carries the actual prescribed maps remains a geometric identification. An identification with the unmodified self-dual coefficients would itself suffice for these numerical clauses.
+
+\subsection{Recovering the stated ray-class exponent in J15}\label{x7:endpoint-4}
+
+The external statement (C9) used in J15 and J18 asserts a lower bound for
+the number of rational primes $p=\pi\bar\pi$ with $\pi\equiv1$
+modulo $M\mathcal O_K$, where $K=\mathbb Q(\sqrt{-d})$,
+$d\equiv3\pmod4$ is prime and $M\ge1$. Its original justification
+claims exponent $2$ for $B=4dM^2$ and discusses a quadratic Hecke
+character. The merged correction (Section~\ref{x2:arithmetic-2}) covers the
+trivial Hecke character as well, with exponent $4$. The weaker bound
+suffices for J18. Both branches in fact give the original strength,
+with some room in the exponent. There are absolute effective constants $c,c'>0$ such that whenever
+$\log B\le c\sqrt{\log X}$ and $e^{-c\sqrt{\log X}}\le h\le1$, one has
+\[
+   \#\{X<p\le X(1+h):p=\pi\bar\pi,\ \pi\equiv1\bmod M\mathcal O_K\}
+       \ \ge\ \frac{c'hX}{B^{5/4}\log X}.
+\]
+The set in this display consists of rational primes and $\pi$ ranges
+over $\mathcal O_K$. The bound proves (C9) with the quoted exponent
+$2$ as well. Compare \href{https://github.com/jimjamzola/RH-Alpoge-Reconstruction/blob/b50dae1aa964142b04c11f791812ca7d4962e133/manuscript/sec5_auxiliary.tex#L728-L732}{the original C9}.
+
+\paragraph{Field degree and exceptional zero.}
+Let $L$ be the ray class field of modulus $M\mathcal O_K$, which is
+Galois over $\mathbb Q$ because conjugation preserves the modulus.
+Set $g=[L:\mathbb Q]$. The ray class exact sequence gives
+$g\le 2h_K M^2$. Every ideal class of $K$ contains an integral ideal
+of norm at most $C\sqrt d$ by Minkowski. The number of ideals of norm
+$m$ is at most the divisor function $\tau(m)$, as is seen separately
+at a split, inert or ramified prime. Summing divisors in either order
+gives $\sum_{m\le Y}\tau(m)\le Y(1+\log Y)$ for $Y\ge1$. Hence
+\[
+             g\ll M^2\sqrt d\log(2d).
+\]
+
+If an exceptional zero $\beta$ is present, write $\Delta=1-\beta$.
+When the exceptional Hecke character is trivial, $\beta$ is a zero of
+$\zeta_K$ and $[K:\mathbb Q]=2$, $D_K=d$. Otherwise its kernel
+defines a quadratic extension $E/K$, and
+$\zeta_E(s)=\zeta_K(s)L_K(s,\chi)$ has the zero $\beta$.
+The conductor--discriminant formula for a quadratic extension gives
+$\mathfrak d_{E/K}=\mathfrak f_\chi\mid M\mathcal O_K$.
+Consequently $[E:\mathbb Q]=4$ and
+$D_E=d^2\mathrm N\mathfrak f_\chi\le d^2M^2$.
+Apply Stark's bound in the form
+$\Delta\gg(m^m\log D+D^{1/m})^{-1}$ to the relevant Dedekind
+zeta function, where $m$ is its field degree and $D$ its absolute
+discriminant. In the quartic case
+$D^{1/4}\le\sqrt{dM}$, and $\log D\ll\sqrt{dM}$ as well.
+The quadratic case gives $\Delta\gg 1/\sqrt d$. We therefore have
+$\Delta\gg(dM)^{-1/2}$ in either case. These are exactly the two
+fields used in the published proof of Theorem 3.3. See
+\href{https://doi.org/10.2140/ant.2019.13.1039}{Thorner and Zaman,
+equation (1-4), Theorem 1.4, and the proof of Theorem 3.3}, and
+\href{https://www.jmilne.org/math/CourseNotes/CFTc.pdf}{Milne,
+\emph{Class Field Theory}, conductor--discriminant formula}.
+
+\paragraph{Subtracting endpoint counts.}
+For $T\in[X,2X]$ let $F(T)=\operatorname{Li}(T)$ in the ordinary case
+and $F(T)=\operatorname{Li}(T)-\operatorname{Li}(T^\beta)$
+in the exceptional case. The identity Frobenius class has exceptional
+character value $1$. Theorem 1.4 applied with the abelian subgroup
+$\operatorname{Gal}(L/K)$ gives the cumulative count of completely split
+rational primes as
+\[
+  g^{-1}\left(F(T)+
+        O\!\left(\frac{X}{\log X}e^{-a\sqrt{\log X}}\right)\right)
+\]
+for an absolute effective $a>0$. Indeed its conductor parameter is at
+most $4dM^2=B$, the base degree is $2$, and $F(T)\ll X/\log X$.
+Choose the constant $c$ in the range sufficiently small so the
+theorem applies at both endpoints, with $X$ above its absolute threshold.
+When $\beta$ is present,
+\[
+ F'(t)=\frac{1-t^{-\Delta}}{\log t}
+        \gg \frac{\min(1,\Delta\log X)}{\log X}
+        \gg \frac{(dM)^{-1/2}}{\log X}.
+\]
+The same bound follows immediately from $F'=1/\log t$ in the ordinary
+case. Since $h(dM)^{-1/2}\ge hB^{-1/2}
+\ge e^{-(3/2)c\sqrt{\log X}}$, the endpoint errors cost at most half
+the increment by taking $3c/2<a$ and $X$ large. Each completely
+split prime gives an integral ray generator of norm $p$.
+The count is therefore
+\[
+ \gg \frac{hX}{g\sqrt{dM}\log X}
+ \gg \frac{hX}{dM^{5/2}\log(2d)\log X}
+ \gg \frac{hX}{B^{5/4}\log X},
+\]
+where $\log(2d)\ll d^{1/4}$. This supplies the local prime-count
+input uniformly for the indicated short intervals. It does not
+construct the period or height data on which the J deduction depends.

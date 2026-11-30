@@ -753,3 +753,74 @@ This proves the estimate with coefficient one used in
 Section~\ref{x4:rank-3}. See
 \nolinkurl{RemainingTerms/Sum.lean}, lines 330--445,
 447--482 and 675--741.
+
+\subsection[Counting ramified translates in Theorem B]{Selecting the ramified translates by their contribution to the missing space}
+\label{x7:sec:moment}
+The guide proves Theorem B with a factor $3$ in the cost of the translates. That coefficient is valid. There is a shorter passage from its three moment estimates to a smaller cost. It also resolves a subtlety in using rank arguments on this source: an estimate for the energy of projected vectors requires an upper bound on how much energy a single direction can carry. Both the upper and lower information needed for that purpose are available before the greedy lemma. The resulting improvement of the determinant coefficient is an additional deduction, not needed elsewhere in this guide.
+
+\paragraph{Inputs and normalizations.}
+Let $s=r_S$, $a_0=r_{\rm ram}$, $r=r_V$. Give the full source its Euclidean coordinates, let $Q$ be the orthogonal projection onto the coordinate image of the ramified subspace, and let $P$ be the \emph{scaled} Poincar\'e map. On the target let $\Pi$ be the orthogonal good projector, with image $V$ of dimension $r>0$. The group $G$ acts unitarily by $g$, commuting with $\Pi$. Write $\mathbb E$ for uniform averaging over $g\in G$. The source proves
+\begin{align}
+ \|P^*P-I_s\|_{\rm HS}^2 &\le b^{-12}s,&
+ \|\Pi P Q\|_{\rm HS}^2 &\ge a_0-5b^{-4}s,\label{x7:eq:frameinput}\\
+ r\,\mathbb E\|P^*gP\|_{\rm HS}^2 &\le (1+9b^{-4})s^2,&
+ a_0&\ge (1-b^{-8})s.\label{x7:eq:frameinputb}
+\end{align}
+The first bound uses the identity Gram operator and comes from the cylinder estimate. The third uses the whole group. The second applies to every source subspace, in particular the one defining $Q$. The coordinate map and the nonzero scalar relating $P$ to the original map preserve the projected ranges for every $g$. These facts allow a selection made here to be used in Theorem A at the original integral normalization.
+\sources{\srcrange{New/Spanning/Unfolding/Moments}{432}{465}{identity Gram bound}; \srcrange{New/Spanning/SecondMoment/SpanningTheorem}{239}{308}{projected and global moments}; \srcrange{New/UpperBound/Size/ShortColumns}{942}{958}{dimension loss}; \srcrange{New/Reduction/ShortAndEnough}{319}{345}{ranges and logarithmic scale}.}
+
+\begin{proposition}
+At the scales of the guide, set $K=2x_1^2b+1$. There is a finite set $J\subseteq G$ such that
+\[
+ \dim\sum_{g\in J}\Pi gP(\operatorname{im}Q)\ \ge (1-K^{-1})r,
+ \qquad |J|a_0\ \le\frac {40}{33}r\log b .
+\]
+\end{proposition}
+\begin{proof}
+Put $B=\mathbb E(gPP^*g^*)$ on the ambient space and
+$A=\mathbb E(\Pi gPQ P^*g^*\Pi)|_V$. The action may be restricted to the finite span of $V$ and the translates of $\operatorname{im}P$. By cyclicity, expanding the double average gives $\operatorname{tr} B^2=\mathbb E\|P^*gP\|_{\rm HS}^2$. Moreover $0\le A\le(\Pi B\Pi)|_V$ and $\operatorname{tr} A^2\le \operatorname{tr} B^2$. Indeed, for $0\le X\le Y$ the trace of $(Y-X)(Y+X)$ is nonnegative by positivity and cyclicity. Orthogonal compression also contracts the Hilbert--Schmidt norm. Since $\Pi$ commutes with $g$, $\operatorname{tr} A=\|\Pi P Q\|_{\rm HS}^2$. Normalize $T=rA/s$. Equations \eqref{x7:eq:frameinput}--\eqref{x7:eq:frameinputb} give
+\[
+ \frac1r\operatorname{tr}(T-I_V)^2
+ \le (1+9b^{-4})-2(a_0/s-5b^{-4})+1
+ \le v_b:=19b^{-4}+2b^{-8}.
+\]
+If the currently missing subspace has relative dimension $u$ and projection $D$, Hilbert--Schmidt Cauchy--Schwarz gives
+\[
+ \mathbb E\|D\Pi gPQ\|_{\rm HS}^2
+ =\operatorname{tr}(DA)\ge s\bigl(u-\sqrt{v_bu}\bigr).
+\]
+Choose $g$ attaining at least this average. Let $H_g$ be the orthogonal complement of the kernel of $D\Pi gP|_{\operatorname{im}Q}$ within $\operatorname{im}Q$, of dimension $k_g$. The rank $k_g$ is exactly the increase in the dimension spanned. In an orthonormal basis of $H_g$, contraction by $D\Pi g$ and the first bound in \eqref{x7:eq:frameinput} give
+\[
+ \|D\Pi gP Q\|_{\rm HS}^2
+ \le \operatorname{tr}(\operatorname{pr}_{H_g}P^*P)
+ \le k_g+b^{-6}\sqrt{s k_g}\le k_g+b^{-6}s .
+\]
+The projection onto the kernel complement is essential here. Simply bounding the energy by the rank would assume a pointwise contraction for $P$.
+
+By admissibility $b\ge1000$, $1+\log K\le(6/5)\log b$, in particular $K\le b^2$. While $u>1/K$ the relative loss is
+\[
+ \sqrt{v_b/u}+b^{-6}/u
+ \le\sqrt{21}\,b^{-1}+b^{-4}<1/100 .
+\]
+Thus $k_g\ge(99/100)us\ge(99/100)u a_0$. Starting from $u=1$ also proves $0<\lambda:=99a_0/(100r)\le1$. A selected translate is new whenever the stopping test fails, since it adds positive rank. At each such step the residual fraction is at most $(1-\lambda)u$. After at most $\lceil\log K/\lambda\rceil$ steps it is at most $1/K$. Finally,
+\[
+ |J|a_0\le\frac{100r}{99}(\log K+\lambda)
+ \le\frac{100r}{99}(1+\log K)
+ \le\frac{40}{33}r\log b . \qedhere
+\]
+\end{proof}
+
+\paragraph{The determinant comparison on these same translates.}
+Write $E_0=fa(\log b)^4$, $\mathcal R$ for the long-row remainder, $G_*$ for the signed gain budget, and $H\ge0$ for the main amount. Choose independent short columns from the spanning family of the selected images, giving $n\ge(1-K^{-1})r$. A applies to this family and provides $\delta\le(40/33)r E_0$. C and Hadamard then give
+\[
+ r(H-3E_0)+2nG_*
+ \le n(H-m\mathcal R+E_0+2G_*)+2\delta .
+\]
+Cancel the common signed term. Since $n\le r$ and $H+E_0\ge0$, this yields $n m\mathcal R\le(212/33)rE_0$. Here $x_1\ge1$ and $b\ge1000$, hence $K\ge2001$, $r/n\le2001/2000$. In particular
+\[
+ \boxed{\displaystyle m\mathcal R\le
+ \frac{212\cdot2001}{33\cdot2000}\,fa(\log b)^4
+ <\frac{13}{2}\,fa(\log b)^4.}
+\]
+The strict inequality uses $E_0>0$. No division by the signed remainder occurs. The ordinary half-plane conclusion uses only a fixed constant here. The source exports the coefficient $11$; the estimate just derived is a paper corollary of the earlier component bounds.
+\sources{\hyperref[sec:bridge-closure]{guide's three error terms}; \srcrange{New/Reduction/MainInequality}{93}{146}{integral columns, index and cancellation}.}
