@@ -1,0 +1,70 @@
+\section{Explicit witness terms for the two disk implications}
+\label{sec:clocks}
+The fourth addendum's \texttt{DiskBridge} takes unspecified object terms and transfer premises. We give terms for the unmodified compiled disk code and the literal packet, together with seven checked derivations. The numerical bounds below concern the size of a witness, independently of the number of primitive recursive steps needed to test its code.
+
+Write $Q(d,t)$ for the equality $\mathtt{excess}(d,0,0,1,t)=0$ and $D(u)$ for $\mathtt{bad\_disk}(u)=0$. The positive search tests are the clipped disk program and the clipped excess, respectively. With $\mathbin{\dot-}$ denoting truncated subtraction, put
+\[
+  B(d,t)=2^{(2048+d+t)^{12}},\qquad
+  C(u)=2^{\,2^{(1024+u)^6}},\qquad
+  d(u)=\mathtt{word}(u,0)\mathbin{\dot-}1 .
+\]
+Use the existing \texttt{lastAt} scan, which returns a tested index below its exclusive limit when the associated \texttt{anyP} is one. Its default is zero. The two terms are the last disk hit below $B(d,t)$ and the last excess hit below $C(u)$ at degree input $d(u)$. On an accepted disk $d(u)=q-1$, since its first word field stores the modulus $q$. The forward search scans every code under the bound. The proof of coverage uses just the subset whose modulus divides $d+1$.
+
+\begin{proposition}[What the checked disk receivers require]
+Let $A_D(d,t)$ and $A_Q(u)$ denote $\mathtt{anyP}=1$ for the two bounded scans. The file \texttt{witness/BoundedTransfers.lean} gives the following rules in the repository calculus:
+\[
+\begin{array}{c}
+ A_D(d,t)\ \vdash\ \neg D(\mathtt{diskWitness}(d,t)),\\
+ A_Q(u)\ \vdash\ \neg Q(d(u),\mathtt{cutWitness}(u)).
+\end{array}
+\]
+An empty-context proof with two free variables of $\neg Q(d,t)\to A_D(d,t)$ yields an object proof of $\mathtt{noBadDisk}\to G$. An empty-context proof with one free variable of $\neg D(u)\to A_Q(u)$ yields an object proof of $G\to\mathtt{noBadDisk}$.
+\end{proposition}
+\begin{proof}
+The scanned row in the second direction has arguments $(t,d)$ in the search convention. Composition and projection identify its value with the original excess at $(d,0,0,1,t)$. The checked acceptance lemma returns a row with clipped value one. If the original row were zero, clipping it would give zero, contrary to $1\ne0$. Apply decidability of the individual natural equalities $Q(d,t)$ and $D(u)$ in the respective receivers. This uses neither decidability of $G$ nor a search over all natural numbers. Conversely the new rule \texttt{positiveRow} proves $j<L\land f(j)\ne0\Rightarrow\mathtt{anyP}(f,L)=1$ for every primitive recursive row, with arbitrary parameters. Its induction formula at limit $L$ asserts this implication for a free fixed $j$. When $j<L$ at the predecessor step the previous scan has value one and clipping preserves positivity. When $j$ is the newly added row, its positive value makes the updated sum a successor and clipping gives one. Thus an exhibited bounded witness suffices even if the excess is much larger than one. The two specializations \texttt{diskFoundAt} and \texttt{packetFoundAt} let the input proof supply a successful original row and its clock inequality in place of evaluating the scan. The first two displayed rules work in arbitrary ambient contexts. The implementation takes a derivation of the left side as its argument.
+\end{proof}
+
+\paragraph{Forward numerical coverage.}
+We show that the codes furnished by the \gh{docs/ipra_translation/addendum/part-3/disks.tex}{part~3 box alternative} fit below $B$. Put $K=2048+d+t$, $m=d+1$, $n=t+100$. For the relevant $q\mid m$, $y\in\{n,2n\}$, we have $q,n,L\le K$, with $L=1+\lfloor\log_2(2n)\rfloor$. Let $h=\lceil\sqrt y\rceil$, $Y=y+h\le4K$, $\tau=1/(16L)$, and use the source height
+\[
+ H=h+18+10^6(q+20)^2(Y+1)^3\le K^9 .
+\]
+Set $S=H+8\le K^{10}$, $r=1/16$, $M=16(q+1)S^2$ and $D_1=1+8qS+8qS^2$. Both $M,D_1\le K^{22}$. Here $\ell(x)$ is the least nonnegative integer $i$ with $2^i\ge x$. In the source notation,
+\[
+\begin{aligned}
+ J&=8\ell(64(M+1))\le K^2,&
+ e&=4+\ell(J+1)+6J\le K^3,\\
+ b&=6+\ell(J+1)\le K,&
+ u_0&=\max(2,\ell(2r/\tau),e+\ell M+6)\le K^4,\\
+ v&=e+J(u_0+2Jb)\le K^7,&\lambda&=2^{-v}.
+\end{aligned}
+\]
+Use at least one panel on each side, dividing it into $\max(1,\lceil\text{length}\cdot1024(D_1+1)2^v\rceil)$ equal pieces. Each panel count is at most $2^{K^8}$. For a midpoint its denominator is at most $32L$ times the panel count on the horizontal axis, and at most twice the panel count on the vertical axis. The numerator magnitudes are bounded by $(H+2)$ times these denominators. Endpoints of the mesh meet the same bounds. The radius has denominator $16\cdot2^{u_0+bi}$ with $i\le2J$, and each coordinate of the dyadic comparison coefficient has denominator $2^{v+8}$ and magnitude at most $M+1$. Finally, the cutoff and panel fields of the disk are
+\[
+ N=q(1+\lceil1024qS^2\,2^v\rceil)^2,\qquad
+ k=1+\lceil64(rD_1+2J(M+1))2^v\rceil .
+\]
+Consequently each natural field, including the encoded signed numerators, the offset denominators, the table entries, $N,k$, the order $\le J$, and the precision $v+8$, is less than $2^{K^9}$. The reference serializer prefixes the bit string by a sentinel. The word consists of $q+15$ fields. Each Elias gamma code of a field plus one takes at most $2K^9+3$ bits. The whole code has bit length at most $1+(q+15)(2K^9+3)<K^{11}$, hence lies strictly below $B(d,t)$. This proves dominance of the search clock. Its mathematical coverage inherits the box alternative, contour estimate and factor comparison of the cited corollary.
+
+\paragraph{Reverse numerical coverage.}
+For an accepted code $s$ put $K=1024+s$. The decoded modulus, magnitudes of rational numerators and positive denominators are at most $K$. If $a=\min(3/4,\Re c-r)$, the strict half-plane test and two denominators at most $K$ imply $a-1/2\ge1/(2K^2)$. Use the constants of the \gh{docs/ipra_translation/addendum/part-3/reverse.tex}{part~3 reverse theorem}. From $H=2+\lceil|\Im c|+r\rceil\le3K$, $S=2H+20\le8K$, $U=64(q+1)S^3\le K^6$, and $\alpha^{-1}=2^{72}q^4\le K^{12}$, we obtain
+\[
+ t_0^{-1}\le K^{19},\quad c_0^{-1}\le K^{45},\quad
+ x^{-1}\le K^{208},\quad \kappa^{-1}\le K^{208},\quad \delta^{-1}\le K^{215}.
+\]
+For example, $t_0=\alpha/(4U)$, $c_0=t_0^2/(8U)$, $x=(c_0/(4U))^4$. The last two constants are minima with $Ux$ and $\kappa/(4U)$, respectively. The propagation constants satisfy
+\[
+ \epsilon^{-1}\le4K^2,\quad w^{-1}\le K^3,\quad
+ N_*\le K^4,\quad B_*\le K^{16},\quad A_*\le K^{233}.
+\]
+Indeed $\epsilon=(a-1/2)/2$, $w=\min(1/64,\epsilon/8)$,
+$B_*=S\,10^6(q+1)^4(\epsilon^{-1}+2\epsilon^{-2}+2\epsilon^{-3})$,
+and $A_*=\lceil(q+2B_*)/\delta\rceil$. Since $p_*=(\kappa/2)^q$, $p_*^{-1}\le K^{209K}$. For $E_*=(20q+B_*)U^q$ we have $\ell(E_*)+5\le K^4$. Thus $z=\ell(4^{2A_*+3}/(\delta p_*))\le K^{237}$. In the recurrence $z_{i+1}=2z_i+\ell(E_*)+5$, $z_0=z$, this gives $z_{N_*}\le2^{K^4}(K^{237}+K^4)\le2^{2K^4}$. Including the prefactor and square, the stopping bound is
+\[
+  Y=\max(100,\lceil32qSU^q 2^{z_{N_*}}\rceil^2)\le2^{2^{K^6}}=C(s).
+\]
+If an integer witness $100\le n\le Y$ exists, its cutoff input $n-100$ lies strictly below $C(s)$ even in the equality case $Y=C(s)$. Invalid inputs and empty scans still denote total object terms.
+
+The supplementary \texttt{checks/witness\_clocks.py} checks the polynomial majorizations uniformly. If $a_i\ge0$ and $e_i\le D$, the ratio $\sum_i a_iK^{e_i}/K^D$ is decreasing or constant on $K\ge K_0$. An exact rational comparison at $K_0$ certifies the full range. For the forward integer logarithms one may use $\ell(K)\le K/4$ throughout: on $2^{j-1}<K\le2^j$ this follows from $4j\le2^{j-1}$ for $j\ge6$. The table checks the remaining positive-polynomial envelopes, including those bounding the bit lengths, without constructing either search limit. Its input assumptions are the displayed bounds on the source quantities.
+
+These estimates connect actual term syntax to the earlier ordinary-mathematical implications. The two \emph{coverage derivations} in the proposition are open. In particular, the forward direction needs the contour and first-layer arithmetic arguments in a suitable calculus. The reverse direction needs coded correctness of the disk and Mellin arguments with their given constants. Even with both coverage proofs, the equivalence would still require a proof on one side to produce iPRA GRH.

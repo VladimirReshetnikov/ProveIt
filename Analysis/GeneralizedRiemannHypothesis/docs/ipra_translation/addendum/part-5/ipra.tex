@@ -1,0 +1,101 @@
+\section{Computing the first packet exponent in the object calculus}
+\label{sec:packet-arithmetic}
+For a base $p\ge2$ and $m\ge1$ write
+\[
+ C_p(m,k)=\mathtt{rootDegree}(m,0,0,1,p,k),\qquad C_p(m)=C_p(m,1).
+\]
+In part~4 the native theorem \texttt{cycloFirstRootSum} identified $C_p(m)$ with a sum of equality bits. The $a$th bit compares $r_a^m\bmod p$ to one, where $r_a=(-a)\bmod p$. This sign enters because the tested monic linear factor is $X+a$. The following object derivations work with the same original exponentiation, remainder and packet symbols. All judgments below are in \texttt{Prf PRAAx}, with arbitrary well-scoped input terms and arbitrary contexts when stated as rules.
+
+\subsection{Exponent descent and a common-root count}
+Let $[x]$ denote the packet remainder modulo $p$ and put $V_b(i)=[b^i]$. At every base $p\ge2$ the new module \texttt{ExponentDescent} constructs object derivations of
+\[
+\begin{aligned}
+ V_b(i)=1&\ \Longrightarrow\ V_b(i+j)=V_b(j),\quad V_b(ik)=1,\\
+ V_b(L)=1,\quad L>0&\ \Longrightarrow\ V_b(m)=V_b(m\bmod L).
+\end{aligned}
+\]
+The second remainder uses the packet's original exhaustive quotient search. To prove the first rule, quantifier-free induction on $j$ gives the exact integer identity $b^{i+j}=b^i b^j$. A Euclidean decomposition $u=qp+r$ gives $[uv]=[rv]$ by division uniqueness. Substitution of $[b^i]=1$ now removes $i$ from the exponent. A second quantifier-free induction on $k$ gives the multiple rule. Writing $m=Lq+r$ and applying both rules proves the last equality. These deductions do not use field division.
+
+\begin{theorem}[Intersection of two root tests]
+Suppose $m,L,d$ are positive and the object context proves
+\[
+             m=du,\qquad L=dv,\qquad mA=LB+d .
+\]
+At every prefix $N$, with no restriction on the modulus beyond $p\ge2$,
+\[
+ \sum_{a<N}{\bf1}_{V_{r_a}(m)=1}{\bf1}_{V_{r_a}(L)=1}
+       =\sum_{a<N}{\bf1}_{V_{r_a}(d)=1}.
+\]
+At $N=p$ the right side is the literal $C_p(d)$. These equalities are replayed in \texttt{intersectionPrefix} and \texttt{intersectionPacket}.
+\end{theorem}
+\begin{proof}
+If both left predicates hold, exponent multiplication gives $V_b(mA)=V_b(LB)=1$. The signed identity makes the first value $V_b(LB+d)$, which equals $V_b(d)$ by absorption. Conversely a $d$th root is an $m$th and an $L$th root by the two multiple identities. For each equality the object calculus proves decidability. Splitting on the first two equality tests therefore changes this logical equivalence into equality of their product bit with the third bit. Equality of the prefix sums follows by quantifier-free induction. In the new general rule \texttt{prefixCongr} the row equality may use the shifted object context under a fresh row variable. Its induction formula is simply equality of the prefix terms. Thus even quantified hypotheses in that context do not require quantified induction.
+\end{proof}
+
+Only the usual Frobenius equality is needed to drop the second indicator. Suppose $V_b(L+1)=V_b(1)$. Multiplying the two represented powers by $b^h$ gives $V_b(L+m)=V_b(m)$ for $m=h+1$. If $V_b(m)=1$, absorption on the left also gives $V_b(L+m)=V_b(L)$. Thus each successful $m$th root has $V_b(L)=1$, including when the residue under examination was initially allowed to be zero. This argument avoids extracting an inverse of the input residue. The new theorem \texttt{packetReduction} accepts either sign of the natural B\'ezout equality,
+\[
+                mA=LB+d\qquad\hbox{or}\qquad LB=mA+d .
+\]
+For the reverse sign one interchanges $m$ and $L$ inside the common-root argument. Given the quotients $u,v$, these equations and a derivation of Frobenius for the fresh row $b=r_a$, the theorem returns the object equation $C_p(m)=C_p(d)$. For example $m=10$, $L=12$, $d=2$ admit $A=B=1$ with the reverse sign. At $p=13$ the two accepted residues are $1$ and $12$.
+
+\subsection{Unconditional families and the source of the certificates}
+The code proves, without field or B\'ezout premises,
+\[
+ 1\le C_p(m)\le p-1,\qquad C_2(m)=1,\qquad
+ C_p(1,k)=1\quad(p\ge2,\ m\ge1,\ k\ge0).
+\]
+The lower bound was available in part~4. For the sharper upper bound the zero word decodes to $r_0=0$. The defining successor equation of power makes its bit zero at every positive exponent. Every other bit is at most one. The quantifier-free induction invariant is $\sum_{a<j+1}\mathrm{bit}(a)\le j$. For $p=2$ this and the lower bound coincide. For degree one the earlier per-divisor equivalence demands $[aD_0]=p-1$, where $D_0=1$. For $a<p$ this means $a=p-1$, by uniqueness of small remainders. An induction up to $p-1$ proves the prefix before this last word is zero, and the known successful last word contributes one. For arbitrary $k>0$ the degree scan for $X-1$ consists of a single row. Its mask $[k\bmod 1=0]$ is one. The inner word summand is independent of $k$, as proved by expanding both actual compiled calls in a fresh row and applying prefix congruence. The separate $k=0$ branch returns the degree. The modules \texttt{PacketEdges} and \texttt{OneDegree} check all these steps. Together with the Frobenius and B\'ezout rule this gives \texttt{coprimePacket}, with value exactly one whenever the stated period and a signed certificate for $d=1$ are supplied.
+
+The combined build discharges both the Frobenius interface and the Euclidean interface in the original object calculus. In \texttt{StockFermat}, \texttt{powersAgree} proves $\mathrm{power}(b,j)=\mathrm{pw}(b,j)$ by quantifier-free induction on $j$. Both sides start at one and multiply by $b$ on a successor. For \texttt{remaindersAgree}, the library's Euclidean division supplies its quotient, reconstruction and strict remainder bound to the packet's division uniqueness rule. The theorem \texttt{primeAccepted} opens the library's universal prime predicate at a fresh divisor $e$. Its bounds $2\le e<p$ give a scan index $i=e-2<p-2$. If $e$ divided $p$, the quotient coming from the library's division would reject the literal prime bit at $i$. This contradicts the accepted bit. Applying the original \texttt{fermat\_at} and composing these identities gives \texttt{packetFrobenius} for every input term $b$ from acceptance of the literal prime bit alone. The original Euclidean algorithm supplies both B\'ezout signs and quotient witnesses. In particular the root filter at a nonunit representative $y\ne1$ now needs only primality, range and its root equation, as detailed in Section~\ref{sec:prime-field}. All eight stand-alone packet arithmetic modules also compile against the original project.
+\objlink{Core/Bezout.lean}{Signed B\'ezout identity},
+\objlink{Core/Gcd.lean}{Euclidean state and divisibility},
+\objlink{AnalyticNumberTheory/Fermat.lean}{object Frobenius theorem},
+\gh{docs/ipra_translation/addendum/part-4/native/RootIndicator.lean}{original root indicator}.
+
+
+In particular, \texttt{ProjectReduction.packetGcdAtPrime} takes a sole object premise that the packet prime bit at $p=s+2$ is one. With $m=h+1$ it returns the literal equality
+\[
+                        C_p(m)=C_p(\gcd(m,p-1)).
+\]
+The shifted row under the count receives Frobenius by weakening the same prime premise. The Euclidean algorithm of the original library supplies the divisor, both quotient witnesses and the signed B\'ezout equality. Its positivity lemma justifies the degree offset $\operatorname{pred}(\gcd(m,p-1))$ in the compiled syntax. The companion \texttt{packetCoprimeAtPrime} concludes $C_p(m)=1$ under the additional equality $\gcd(m,p-1)=1$.
+
+\subsection{The entire ordinary-RH prime product}
+A query about $m=1$ in the packet has two different literal arguments. The polynomial degree in \texttt{primeProduct} is one, and the degree offset in \texttt{excess} and in the closed \texttt{RiemannIPRA.RH} is zero. The new unary primitive-recursive symbol \texttt{chebyshev} multiplies the base $p$ itself on every successful row. Write its value as $H(x)$. The outer scan visits $0\le p\le x$ with the original prime mask, and for each accepted $p$ the inner scan visits $0\le j<\mathtt{logCode}(x)$ with guard $p^{j+1}\le x$. Each rejected row contributes one. Its ordinary mathematical value is $\prod_{p^k\le x,\ k\ge1}p$, equal to $\operatorname{lcm}(1,\ldots,x)$ with the empty least common multiple set to one. The native comparison uses the original mask and guard on both sides, so it requires no separate primality or floor-logarithm bridge.
+
+\begin{theorem}[Exact ordinary-RH specialization in iPRA]
+For every $x$, \texttt{primeProductDegreeOne} gives the unconditional object equation
+\[
+          \mathtt{primeProduct}(1,0,0,1,x)=H(x).
+\]
+Put $n=t+100$, $b(x)=\mathtt{logCode}(H(x))$, $g=|b(2n)-2b(n)|$ and $A=\mathtt{allowance}(1,0,n)$. The replayed theorem \texttt{rhEquivalence} proves in the object calculus
+\[
+         \mathtt{RiemannIPRA.RH}\ \longleftrightarrow\
+            \forall t\,\bigl(g^2\mathbin{\dot-}nA^2=0\bigr).
+\]
+\end{theorem}
+\begin{proof}
+For $p\ge2$, replace the exponent at the arbitrary fresh $j$ row by one using \texttt{allLayers} and evaluate $p^1=p$ by the literal recursion. If $p<2$ the first factor in \texttt{primeCode} is zero, so each outer branch contributes one. The general product-prefix rule has induction formula equality of the two prefix products. Apply it first to $j$ at the common log-code bound, then to $p$ at the common $x+1$ bound. The compiler's existing expansion of \texttt{excess} identifies the gap, the two squares and the truncated subtraction. Congruence replaces the two old log-products by $b(2n)$ and $b(n)$. At offset zero, $0+1=1$ sets the allowance degree as well. Universal introduction and elimination give both implications of the displayed closed equivalence.
+\end{proof}
+This closes the finite product-comparison step for ordinary RH. Its remaining right-hand estimate is still a universal number-theoretic assertion. For $m>1$, the literal higher layers continue to require separate control.
+
+\subsection{A power-sum proof of the missing field count}
+Part~4 uses two variable-degree polynomial root bounds to compute $C_p(d)$ for $d\mid p-1$. The following alternative computes the count with residue sums, the binomial theorem and one division in the prime field. It has no variable-degree polynomial division. We give a mathematical proof and the finite invariants needed for the remaining object implementation.
+
+\begin{theorem}[Residue-sum certificate]\label{thm:residue-sum-packet}
+Let $p$ be prime, $L=p-1$, $d\mid L$, $d>0$, and $t=L/d$. Then the number $C$ of $d$th roots of unity modulo $p$ satisfies
+\[
+                   tC\equiv L\pmod p,\qquad C=d .
+\]
+\end{theorem}
+\begin{proof}
+For $0\le e\le p-2$ put $S_e=\sum_{x=0}^{p-1}x^e$ in $\mathbb F_p$, taking $x^0=1$. Thus $S_0=0$. For $1\le e\le p-2$, translation by one permutes the residues. Expand the difference of the two sums of $(e+1)$st powers. The top-degree terms cancel and
+\[
+ 0=\sum_{j=0}^{e}\binom{e+1}{j}S_j=(e+1)S_e ,
+\]
+where induction gives the last equality. Since $0<e+1<p$, this proves $S_e=0$. Only the positive exponents will be used on the nonzero residues, on which dropping zero leaves $S_e$ unchanged.
+
+For $r\ne0$ set $y=r^d$ and $J(r)=1+y+\cdots+y^{t-1}$. Fermat gives $y^t=1$. If $y=1$ then $J=t$. Otherwise $(y-1)J=y^t-1=0$ forces $J=0$ in the field. Thus $tC=\sum_{r=1}^{p-1}J(r)$ in $\mathbb F_p$. Interchange the two bounded sums. The exponent $0$ contributes $L$. Every other exponent $dj$ for $0<j<t$ satisfies $1\le dj<L$, so its contribution is zero by the preceding calculation. This gives $tC\equiv L\equiv td\pmod p$. Since $1\le t\le L$, cancellation gives $C\equiv d\pmod p$. Both $C$ and $d$ are between $0$ and $p-1$, hence equal as integers. The proof covers $p=2$ and $d=L$, when no positive inner exponent occurs. Finally the packet enumerates $r_a=[-a]$, which fixes zero and reverses the positive residues, so it has the same count.
+\end{proof}
+For instance $p=13$, $d=4$ gives $t=3$ and $J=1+r^4+r^8$. The two positive power sums vanish, so $3C\equiv12\pmod{13}$ and lifting the small residue gives $C=4$. For a composite modulus the field step can fail. At $p=15$ the divisor $d=2$ of $14$ has four square roots of unity, namely $1,4,11,14$. The earlier intersection and prefix theorems remain valid for that base.
+
+For an object implementation, keep a clipped product of the equalities $S_j=0$ up to the current $e$. Its initial value is supplied by $S_0=p\bmod p=0$. The coefficient row $\binom{e+1}{j}$ comes from Pascal recursion. Reducing each entry and summand modulo $p$ bounds the stores by $p$ per digit. At most $p$ moments and $p$ coefficients at a time are needed. The step uses the identity for one binomial row and cancellation at a nonzero residue. The geometric loop has the two state entries $U=y^j$ and $J=\sum_{i<j}y^i$ with the sign-free invariant $yJ+1=J+U$ modulo $p$. The update $J\leftarrow J+U$, $U\leftarrow yU$ preserves it. Both loops have explicit primitive-recursive bounds. The theorem \texttt{RectangularSums.interchange} checks the interchange for an arbitrary PR summand $f(j,i,\vec x)$, arbitrary object limits $I,J$, and arbitrary parameters. For $T(I,J)=\sum_{i<I}\sum_{j<J}f(j,i,\vec x)$ the outer successor adds one column by primitive recursion. Induction on $I$ proves that the inner successor adds one row, using $(a+b)+(c+d)=(a+c)+(b+d)$. Another quantifier-free induction identifies $T(I,J)$ with the rectangular sum in reversed order, including $I=0$ or $J=0$. Reversing the nonzero words may be handled by the identity for the prefix plus its complementary suffix. The script \texttt{checks/residue\_trace.py} checks the moments, the geometric identity, the filtered row counts and both B\'ezout orientations on explicit bases. The theorem \texttt{traceToCount} already checks the final lift from the trace to the literal integer packet count for any $p\ge2$. If $t=k+1$ and $td=p-1$, its modular inverse is the explicit $p-d$, since $t(p-d)=kp+1$. Thus equality of the two remainders $[tC_p(m)]=[td]$ implies $[C_p(m)]=[d]$ by multiplying by $p-d$ and removing the multiple of $p$. The checked upper bound $C_p(m)\le p-1$ and the factorization bound $d\le p-1$ identify these small remainders with the integers themselves. The accompanying geometric-sum module supplies the recurrence and its algebraic evaluations. The variable-length moment table, its row-by-row connection to the specific root-count sum, and the higher-degree irreducible-factor budget still require object derivations.

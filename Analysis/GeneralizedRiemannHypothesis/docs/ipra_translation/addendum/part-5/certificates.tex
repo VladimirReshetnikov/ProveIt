@@ -1,0 +1,271 @@
+\section{Extracting a small value from the original disk test}
+\label{sec:signed-disk}
+In the fourth addendum, \texttt{DiskPort.d\_bad\_disk.code} is a unary
+primitive recursive symbol. The compiled test samples the regularized
+Dirichlet function at a rational circle. Its Boolean value is a finite
+calculation. The use of an accepting bit in a proof requires a theorem
+about that calculation. We give a sample modulus for the actual
+evaluator, then a finite extraction that uses only signs of its two
+rational output coordinates. The extraction gives the side of the
+disk bridge needed to turn a uniform lower bound into rejection.
+The other side, starting at failure of an integer packet, requires a
+different witness transformation.
+
+\subsection{A uniform Cauchy name with the reference error bound}
+For a valid table at period $q$ write $a_n=\chi(n)$, with zero at
+nonunits. Let $S(x)=\sum_{n\le x}a_n$, let $\mu$ be zero for a
+nonprincipal table and $\varphi(q)/q$ for a principal one, and put
+$R(x)=S(x)-\mu x$. A nonprincipal table has period sum zero:
+multiplication by a unit at which its value is $u\ne1$ permutes its unit
+entries and multiplies their sum by $u$. A witness is found in a scan
+of length $q$. For a nontrivial $h$th root with $h=\varphi(q)$ the
+chord length $|1-u|$ is at least $4/h$, by concavity of sine on
+$[0,\pi/2]$. Thus this cancellation also has an explicit
+apartness bound. The principal case follows by counting units.
+On each complete period $R$ returns to zero. On the remainder of the
+period $|R(x)|\le2q$, including nonintegral $x$.
+
+For $\sigma=\Re s\ge1/2$ put $I(s)=\int_1^\infty
+R(x)x^{-s-1}\,dx$. The regularized function $F$ used by the test is
+$sI(s)$ for a nonprincipal character and
+$\mu s+s(s-1)I(s)$ for the principal character. This follows by finite
+summation by parts, then taking the tail limit, first at $\sigma>1$.
+The displayed formulas themselves define continuation across $1$.
+For a positive multiple $N$ of $q$ take the finite approximation
+\[
+ U_N(s)=
+ \begin{cases}
+ \displaystyle\sum_{n\le N}a_n n^{-s}, & \chi\text{ nonprincipal},\\[2pt]
+ \displaystyle(s-1)\sum_{n\le N}a_n n^{-s}+\mu N^{1-s},
+                  & \chi\text{ principal}.
+ \end{cases}
+\]
+Summation by parts on $[1,N]$ cancels the endpoint $R(N)=0$. Thus
+$F-U_N$ equals $s\int_N^\infty R(x)x^{-s-1}\,dx$ in the first case
+and $(s-1)s$ times that integral in the second. In particular the
+formula holds at $s=1$. With
+$M(s)=\max(1,\|s\|_1,\|s-1\|_1)$ the respective bounds are
+$4qM(s)N^{-\sigma}$ and $4qM(s)^2N^{-\sigma}$. The rational decay
+factor in the original test is $1/N$ for $\sigma\ge1$, and
+$1/\lfloor\sqrt N\rfloor$ for $1/2\le\sigma<1$. It majorizes the
+required power throughout both ranges.
+
+There is a common rational cutoff for every derivative order.
+For $j\ge0$,
+\[
+ \left|\int_N^\infty R(x)(-\log x)^j x^{-s-1}\,dx\right|
+       \le 8q\,4^j j!\,N^{-1/4}.
+\]
+Indeed $e^{y/4}\ge (y/4)^j/j!$ for $y=\log x$, and
+$\int_N^\infty x^{-5/4}\,dx=4N^{-1/4}$. In a rational implementation
+the fourth power of the ceiling of $8q4^jj!/\lambda$ suffices for
+error $\lambda$. On each unit subinterval up to this cutoff the
+one-sided derivative in $x$ of the integrand is bounded by
+$[1+2q(j+\|s+1\|_1)](1+N)^j$.
+Here $R'=-\mu$ inside a unit interval. For $j=0$ the derivative of the
+logarithmic factor vanishes. Compute left endpoint rectangle sums
+using the right limit at each integer. If the last displayed bound
+is $V$, mesh spacing at most $\lambda/[N(V+1)]$ gives quadrature
+error at most $\lambda$, since the total interval length is at most $N$.
+Additional point-evaluation error $\lambda/N$ adds at most
+$\lambda$. Logarithms at positive rational arguments can be evaluated
+by subtracting the integer logarithms of numerator and denominator.
+These bounds specify finite real and imaginary Cauchy names for $I$
+and its derivatives. For first differentiation under the integral
+one can use $|e^z-1-z|\le |z|^2e^{|z|}/2$ with
+$z=-h\log x$ and $|h|\le1/8$. The extra
+$\log^2(x)x^{1/8}$ is integrable against $x^{-3/2}$.
+Thus the derivative is the integral with $j=1$, with an effective
+difference-quotient error bounded by $1024q|h|/27$, from integrating $q|h|(\log x)^2x^{-1-3/8}$. In particular $|I|\le4q$, $|I'|\le8q$,
+by direct integration of $1,\log x$ against $2q x^{-1-\sigma}$.
+For a circle of centre $c$ and radius $r$, let $M$ be the maximum
+of $M(s)$ at the four corners of the circumscribed square.
+Coordinate convexity bounds $M(s)$ on its interior.
+Differentiating the two formulas for $F$ gives precisely the usable
+common bound $D=1+8qM+8qM^2$. On the unit disk
+$f(w)=F(c+rw)$ is Lipschitz with constant $L=rD$.
+
+\paragraph{Error of the exact rational program.}
+In \texttt{attachment\_evaluator.py} a requested truncation error
+$0<\xi\le1$ sets $t=\xi/((3M(s)+1)N)$.
+For the logarithm of $n$, take $k=\lfloor\log_2 n\rfloor$.
+The nonnegative argument of each of the two atanh series is at most
+$1/3$. After $j$ terms, twice its omitted series is at most
+$(3/4)9^{-j}$. Multiplication of the first by $k$ gives total error
+at most $(k+1)2^{-j}$, paid by the stated bit-length rule. The
+two alternating arctangent series in Machin's formula have combined
+error at most $20\cdot 5^{-2j-1}$.
+For the exponential at $z$ put $u=\max(1,\lceil\|z\|_1\rceil)$.
+Beginning at term $2u$, the successive majorant ratios are at most
+$1/2$, and the term there is at most $u^{2u}$. Consequently the
+program's cap exceeds the first index guaranteeing the requested
+Taylor error. Rounding each coordinate down on the specified dyadic
+grid costs at most the remaining half of the tolerance in $\ell^1$.
+
+Both logarithm values are nonnegative. For $\sigma\ge1/2$,
+$|\frac{d}{dv}e^{-sv}|\le |s|$ on its interpolation interval.
+For a phase $k/h$, the angular error is at most twice the error in
+$\pi$ since $0\le k<h$. These facts justify error $t$ in each
+individual factor returned by \texttt{n\_pow\_minus\_s} and
+\texttt{root}. The product of the two approximations costs at most
+$2t+t^2\le3t$ per term. In the principal case multiplication of
+the sum by $s-1$ costs a factor at most $M(s)$ and the final
+$\mu N$ multiplier on the power approximation adds at most $Nt$.
+Thus $|y-U_N|\le\xi$. This verifies the literal reported error
+$E=\xi+\text{tail}$ for both kinds of table.
+
+For prescribed $0<\eta\le1$, a single precision and cutoff that
+work at every queried point in this square are
+\[
+  b=\operatorname{bitlength}(\lceil 2/\eta\rceil),\qquad
+  N=q\lceil 8qM^2/\eta\rceil^2 .
+\]
+Then $2^{-b}\le\eta/2$, $q\mid N$, and
+$\lfloor\sqrt N\rfloor\ge\lceil8qM^2/\eta\rceil$.
+The reference evaluator therefore returns $E\le\eta$ even for
+non-real tables or a disk containing $1$. The resulting name can be
+used in place of an unspecified real-value oracle. The estimates
+above are mathematical proofs about the programs. The available
+compiler theorem establishes semantics of primitive recursive syntax
+and does not by itself formalize the analytic error estimates.
+
+\subsection{A sign index with a linear bound on evaluations}
+Suppose the original monomial test accepts at $(c,r,A,m,k)$.
+Take any rational $0<\varepsilon\le1$ and put
+\[
+  \eta=\varepsilon/16,\qquad
+  T=2^{\lceil\log_2\max(1,32L/\varepsilon)\rceil}.
+\]
+Use the preceding fresh precision at every new point.
+For an integer implementation $T$ is the least power of two at least
+$\max(1,\lceil32L/\varepsilon\rceil)$.
+
+\begin{theorem}[One dyadic branch suffices]
+\label{thm:onediskbranch}
+From an accepted code one can extract a Gaussian rational $s$ in
+$|s-c|\le r$ satisfying $|F(s)|\le\varepsilon$. After checking
+acceptance, the extraction uses at most $12T+1$ fresh evaluations.
+The mesh parameter $T$ is independent of the slack in the acceptance
+inequalities. Its dependence on the size of the data is through
+$L=rD$ and $\varepsilon$.
+\end{theorem}
+
+\begin{proof}
+Use four rational maps from $[0,1]^2$ into the unit disk,
+\[
+  \Phi_j(u,t)=u i^j (1-t^2+2it)/(1+t^2),\qquad 0\le j<4 .
+\]
+The radial and angular variable speeds are at most $1$ and $2$.
+Sample $f$ at images of dyadic vertices as they are needed.
+Set $b(y)={\bf1}_{\Im y>0}$, $a(y)={\bf1}_{\Re y>0}$ and
+assign an oriented edge the integer
+\[
+       J(y,z)=a(y)a(z)\,[b(z)-b(y)] .
+\]
+It is antisymmetric, including on edges containing or ending at zero.
+
+First sample the $4T$ outer boundary vertices. If any label $y$ has
+$\|y\|_\infty\le\varepsilon/2$, the corresponding true value has
+norm at most $\sqrt2\varepsilon/2+\eta<\varepsilon$.
+Otherwise each consecutive label pair differs in each coordinate by
+at most $2L/T+2\eta<\varepsilon/4$. If the imaginary sign changes,
+both imaginary coordinates have magnitude less than $\varepsilon/4$.
+The real coordinates then have magnitude greater than
+$\varepsilon/2$ and have the same sign. Consequently $J$ equals the
+signed crossing of the positive real ray for the straight edge,
+with the half-open convention at vertices. All edges avoid the origin.
+The half-open rule also covers strings of horizontal edges: an
+upward exit from zero height is counted, a downward arrival at zero
+height is counted with opposite sign, and the horizontal edges
+themselves contribute zero. Equivalently translate all labels a
+sufficiently small distance down before applying the ordinary crossing
+rule. The finite nonzero heights and the positive distance to the
+origin ensure agreement.
+
+The polygon of fresh boundary labels has the winding of the original
+$f$ on the circle. Indeed each point of a true arc and the matching
+point of the interpolated edge are both in the open ball about the
+starting label of radius $\varepsilon/4$. The ball misses zero.
+The original checked samples bound $|f(w)-Aw^m|<|A|$ on every arc:
+the literal variation allowance is $2(L+m\|A\|_1)/k$. Hence
+straight interpolation to $Aw^m$ avoids zero everywhere, and
+the winding equals $m$. The base report's finite planar lemma gives
+the elementary argument computation of this last winding. This is
+the only place the circle winding enters the descent.
+
+Sum $J$ counterclockwise around the four parameter squares along
+unit mesh edges, with the radial parameter horizontal. Internal radial
+sides cancel, and the four collapsed $u=0$ sides have index zero.
+Their sum is the outer index $m$, so at least one square has nonzero
+index. Split it into four equal dyadic squares, computing each new
+side on the same fine vertex mesh. Their four indices sum to the
+parent index exactly. Continue with the first nonzero child. This
+step uses no analytic interpretation of indices on interior edges.
+In particular an interior sample or an entire cut may hit zero.
+
+At side $1/T$ the four labels cannot all have the same real sign bit:
+if positive, $J$ telescopes around the square, and otherwise $J$ is
+identically zero. Constant imaginary sign likewise forces zero
+index. Both coordinate ranges thus contain zero in their closed
+intervals. Every pair of these four labels differs by at most
+$3L/T+2\eta$ in each coordinate. At any of the four corners
+\[
+       |f|\le 2(3L/T+2\eta)+\eta\le\varepsilon/2 .
+\]
+Return the original point $s=c+r\Phi_j(u,t)$ for that corner.
+The four outer arcs and shared spokes cost at most $8T+1$
+distinct evaluations. The two dividing lines inside the chosen square
+of mesh side $v$ cost at most $2v$ new evaluations beyond its
+already sampled boundary. Summing over $v=T,T/2,\ldots,2$ costs
+less than $4T$. Cache shared points by their exact rational coordinates.
+\end{proof}
+
+\paragraph{Formal scope.}
+\texttt{finite/SignDescent.lean} proves antisymmetry, rectangle
+cancellation, correctness and bounds for the recursive selection,
+the unit-cell formula, and the two varying signs at a nonzero unit
+cell for \emph{arbitrary} Boolean labels. In particular its proof
+does not assume a successful simulation. It was compiled with Lean
+4.32.0 using the standard library. The audits for
+\texttt{splitBox}, \texttt{descendCorrect} and \texttt{unitSquare}
+list \texttt{propext} and \texttt{Quot.sound}. The finite truth-table
+theorem \texttt{hasBothSigns} lists no axioms. These are Lean-level
+theorems. The module contains no \texttt{Prf PRAAx} elimination
+of the analytic premises. A separate native module
+\texttt{finite/ObjectCut.lean} represents a signed sum by a pair of
+natural totals. If a cut has totals $(e_+,e_-)$ and the two external
+paths have totals $(x_+,x_-)$ and $(y_+,y_-)$, object theorem
+\texttt{cutGlue} derives equality of $x_++y_+$ and $x_-+y_-$ from
+$x_++e_+=x_-+e_-$ and $y_++e_-=y_-+e_+$ by additive cancellation.
+\texttt{cutSelect} turns external inequality into an object disjunction of
+the two child inequalities. \texttt{cellVariation} derives failure of
+constant sign in each coordinate from a nonzero four-edge index. Here
+the two edge totals are $a_i a_{i+1} b_{i+1}$ and $a_i a_{i+1} b_i$.
+All three are uniform derivations in \texttt{Prf PRAAx}. In the
+standalone kernel their host audits list \texttt{propext} and
+\texttt{Quot.sound}. The same three proof bodies also compile after
+replacing the standalone import by the original root project's
+\texttt{IPRADerivations.Core.Order}. That run lists
+\texttt{Classical.choice} in addition, as do the original project's
+elementary arithmetic lemmas used in those bodies. In both runs the
+object axiom family in their types is \texttt{PRAAx}.
+Iterating the selection on the encoded evaluator grid is still proved
+only at the Lean and mathematical levels in this archive. The grid can be coded as a bounded table,
+or its bits recomputed by the fixed PR evaluator. Every prefix sum
+on a side has absolute value at most $T$, and the depth is
+$\log_2 T$. In a target arithmetic implementation one may store
+positive and negative counts separately, comparing them by natural
+equality.
+
+The reference sources are the pinned \href{https://github.com/VladimirReshetnikov/ProveIt/blob/ccf0d9a5882726d5aa249585711ced3ee9b2c26b/Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/code/disk/attachment_evaluator.py}{rational evaluator} and \href{https://github.com/VladimirReshetnikov/ProveIt/blob/ccf0d9a5882726d5aa249585711ced3ee9b2c26b/Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/code/disk/disk_certificate.py}{monomial disk checker}. The companion \texttt{finite/disk\_descent.py} implements the same
+finite selection using local perimeter sums and shares rational
+samples. The wrapper calls the original \texttt{bad\_disk}, then the
+original evaluator at the authenticated modulus, table, centre and
+scale. Its output is in the original $s$-coordinate. Tests include
+multiple zeros, a non-real displacement, a reversed orientation,
+and a zero on an internal cut. For a lower bound $|F|\ge\lambda>0$
+on this disk, choosing $\varepsilon=\min(1,\lambda/2)$ makes
+acceptance impossible. The prime-estimate and continuation argument
+must still supply such a bound in the required theory for each
+accepted-code candidate. This extraction does not resolve existence
+of the automorphic input to that argument.

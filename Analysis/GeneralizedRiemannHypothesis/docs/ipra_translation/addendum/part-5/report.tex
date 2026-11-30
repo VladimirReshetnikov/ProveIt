@@ -1,0 +1,53 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.94in,top=0.91in,bottom=0.87in,headheight=16pt,headsep=16pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,longtable,array,microtype,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{153747}
+\definecolor{link}{HTML}{1C5966}
+\hypersetup{colorlinks=true,linkcolor=link,urlcolor=link,citecolor=link,
+ pdfauthor={Research addendum for the ProveIt project},
+ pdftitle={Dirichlet GRH in intuitionistic primitive recursive arithmetic: finite proof obligations}}
+\newcommand{\gh}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/ccf0d9a5882726d5aa249585711ced3ee9b2c26b/Analysis/GeneralizedRiemannHypothesis/#1}{#2}}
+\newcommand{\objlink}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/ccf0d9a5882726d5aa249585711ced3ee9b2c26b/Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/#1}{#2}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt plus 1pt}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Dirichlet GRH in weak arithmetic}
+\fancyhead[R]{\small\sffamily\color{ink}ProveIt \enspace / \enspace Translation addendum}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\sffamily\small\color{link}PROVEIT \hspace{0.7em} / \hspace{0.7em} TRANSLATION ADDENDUM V}\par
+\vspace{8pt}
+{\raggedright\LARGE\bfseries\color{ink} Translating Dirichlet GRH into intuitionistic primitive recursive arithmetic\par}
+\vspace{6pt}
+{\large Finite calculations for factor counts, disks, Selmer lengths, and determinants\par}
+\vspace{6pt}
+\noindent{\small November 30, 2026 \hfill Source revision \texttt{ccf0d9a58827}}\par
+\vspace{4pt}\noindent{\color{link}\rule{\linewidth}{0.7pt}}
+\paragraph{Result.}
+This report continues the four addenda in the cited repository. Its starting points are a first-layer factor count expressed as a sum of modular-power indicators and a compiled Boolean disk test. We give new iPRA object derivations for reduction to the gcd exponent at every prime, for the entire degree-one specialization, for modular geometric sums and rectangular summation, and for signed subdivision of a disk grid. We supply both primitive recursive witness terms for the disk--packet implications and prove the object rules that extract a witness from each successful bounded scan. For the automorphic part we give a finite upper test for the Selmer length of an already chosen twist, an arbitrary-precision truncation of the Poincar\'e correlation subject to its marked local inputs and source estimates, and a dual determinant inequality that can avoid evaluating the valuations of the short minors themselves. For the Bessel normalization the source period estimate reduces the calculation to one scalar integral with an explicit positive lower bound.
+
+The uniform one-sided prime estimate at the actual admissible scales remains unproved in a PRA-conservative system. In particular this addendum supplies no closed derivation of \texttt{Prf PRAAx [] RiemannIPRA.GRH}. The missing estimate concerns the same normalized short columns at all coefficient places and the size of their determinant. It is substantially stronger than finding a nonzero minor or running an exact verifier at finitely many input scales.
+
+\tableofcontents
+\newpage
+\input{start}
+\input{ipra}
+\input{filter}
+\input{field}
+\input{certificates}
+\input{witness}
+\input{analytic}
+\input{local}
+\input{dual}
+\input{end}
+\end{document}

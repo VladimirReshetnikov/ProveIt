@@ -1,0 +1,88 @@
+\section{A determinant lower test from dual linear forms}
+\label{sec:dual}
+
+Part~4 obtains a sufficient signed inequality from the position of the actual short exterior vector in every finite gauge. There is a second way to use the same local integrality statement. Pull global linear forms back through each gauge, then use the product formula on their scalar values. This can use a rank calculation in place of the valuations of the unknown minors. It can also use algebraicity of a specified set of scalar contractions when algebraicity of all the original entries has not been established.
+
+\paragraph{Data and compatible normalizations.}
+Let $n>0$ be the number of marked independent short columns in one admissible datum, $P$ their exterior vector, and let $h$ be the number of its coordinates. Write $K$ for a marked number field of degree $d$. At each archimedean embedding $\sigma$ counted separately, we are given the corresponding vector $P_\sigma$, positive definite compound metric $U_\sigma$, and squared norm $D_\sigma=P_\sigma^*U_\sigma P_\sigma$. At each finite place $w$ of $K$, choose the source embedding above $w$ and its marked exterior vector $P_w$. Let $A_w=\bigwedge^n T_w$ be the exterior power of the actual invertible untwisted gauge. Use integer-normalized $v_w$, extended to the local field of its entries with the same scaling. The part~4 index proof gives
+\[
+   \min_j v_w((A_wP_w)_j)\ge e_w(n k_p-\epsilon_p),\quad
+    \sum_{p<X}\epsilon_p\log p\le\delta,\quad
+    g\le \sum_{p<X} k_p\log p\quad\text{eventually}.
+    \tag{6}\label{eq:idx}
+\]
+Here $p$ lies below $w$, $e_w=v_w(p)$, and the same $g$ occurs in the upper estimate for the short columns. Taking minima in a local extension must use this normalization. If the full entries of $P_w$ are treated abstractly in the source algebraically closed valued field, (6) still makes sense there.
+
+Choose nonzero rows $l_i\in K^{1\times h}$. Require a scalar $z_i\in K$ with
+$\sigma z_i=l_i^\sigma P_\sigma$ at all archimedean marks and $\iota_w z_i=l_i^{\iota_w}P_w$ at the chosen finite marks. For globally presented minors this holds by construction. To use a smaller list of algebraic scalar values one must prove these compatibilities for that list. Define a rational local lower bound
+\[
+                   s_{wi}\le\min_j v_w((l_i^{\iota_w} A_w^{-1})_j).
+\]
+Use zero outside a proved finite support for these lower bounds. For example integral invertible gauges and integral row entries suffice there. A certified lower bound allows common cancellation in these row entries and needs no decision of whether a computed value is exactly zero. For each $\sigma$ choose $c_{\sigma i}>0$ with
+\[
+       U_\sigma-\sum_i c_{\sigma i}(l_i^\sigma)^* l_i^\sigma\succeq0.
+       \tag{7}
+\]
+For a single row one may take $c_{\sigma i}=1/(l_i^\sigma U_\sigma^{-1}(l_i^\sigma)^*)$. With scalar entries in marked algebraic fields, (7) can be checked by principal minors. Strict lower rational weights suffice. Define
+\[
+ b_i=\left(\prod_\sigma c_{\sigma i}\right)^{1/d}
+       \exp\!\left(\frac2d\sum_w f_w s_{wi}\log p_w\right).
+\]
+For rational weights and rational valuation bounds these are positive algebraic numbers, so elementary root isolation or outward rational enclosures give lower weights without testing equality of general reals.
+
+\begin{theorem}[Local dual rows and a global lower bound]\label{thm:dual}
+For any rows with the stated compatibilities,
+\[
+  \left(\prod_\sigma D_\sigma\right)^{1/d}
+      \ \ge\ e^{2ng-2\delta}\sum_{i:z_i\ne0} b_i.              \tag{8}\label{eq:dualtest}
+\]
+Suppose the short vector at the distinguished complex embedding is nonzero in a known subspace $V\subseteq K^h\otimes\mathbb C$ defined over $K$, of dimension $k>0$. One can replace the sum in (8) by
+\[
+ B_* = \sum_i b_i-
+       \max_{I:\,\operatorname{rank}((l_i|_V)_{i\in I})<k}\sum_{i\in I} b_i. \tag{9}
+\]
+This lower bound is positive if the rows separate points of $V$. With the fixed all-conjugates upper estimate from part~4, the inequality
+\[
+               \log B_*-2\delta\ \ge\ n(H-10U_0)
+                \tag{10}\label{eq:dualprice}
+\]
+suffices for $m_s\mathcal R\le11U_0$ at this scale. One can also use any certified lower weight sum on the support of the actual vector directly.
+\end{theorem}
+\begin{proof}
+At any finite place, $\iota_w z_i=(l_i^{\iota_w} A_w^{-1})(A_w P_w)$. The ultrametric inequality gives $v_w(z_i)\ge e_w(n k_p-\epsilon_p)+s_{wi}$. For a nonzero $z_i$, take a common prime cutoff beyond its nonunit valuations and the supports of the chosen lower weights, sufficiently large for (6). The norm formula and $\sum_{w\mid p}e_w f_w=d$ give
+\[
+ \frac1d\log|N_{K/\mathbb Q}(z_i)|^2
+ \ge 2ng-2\delta+\frac2d\sum_w f_w s_{wi}\log p_w .
+\]
+Multiplying the inequalities $D_\sigma\ge\sum_i c_{\sigma i}|\sigma z_i|^2$ from (7), and applying finite H\"older in its geometric-mean form, bounds the geometric mean from below by the sum of the geometric means of the individual terms. The preceding norm bound gives (8). Formula (9) follows because the rows vanishing on a nonzero vector cannot have full rank on $V$. In fact it is the smallest weighted support of \emph{any} nonzero vector in $V$: any rank-deficient row set has a nonzero common kernel. Pl\"ucker decomposability could make that lower bound conservative for actual exterior vectors.
+
+Finally the short-column upper bound is $d^{-1}\sum_\sigma\log D_\sigma\le n(H-m_s\mathcal R+U_0+2g)$. Taking logarithms in (8), using $B_*>0$ and (10), subtracts the very same $2ng$ from both sides. The result follows since $n>0$.
+\end{proof}
+
+\paragraph{Testing the rows without enumerating all subsets.}
+For each row $l_i$ a certified lower value for $s_{wi}$ is enough. On a presentation of $T_w^{-1}$ clear a common denominator and compute the compound minors or apply the dual action directly. To certify $v_w(a)\ge s$ it suffices to test zero at the required rounded-up integer precision after clearing denominators and passing to an integral normalization in the local extension. For a lower bound in (9) replace $b_i$ by rational lower bounds throughout. The minimum support is monotone in each weight. When the row restrictions span $V^*$ it suffices to enumerate the spans of independent $(k-1)$-tuples of restricted rows (use the zero subspace for $k=1$). Every maximal deficient set consists of the available rows in such a hyperplane. For each selected span sum the weights of rows \emph{outside} it, then take the least sum. This verifies the support term by rank computations alone. A simpler witness is a collection of disjoint spanning sets of rows. Each must contribute at least its smallest weight. The integer witnesses can be much shorter than a list of all projective minors at all coefficient places.
+
+\paragraph{An exact two-prime example.}
+Over $\mathbb Q$ take $h=2,n=1$, Euclidean metric and coordinate rows with both weights $c_i=1$. Let $T_2=\operatorname{diag}(2^{-a},1)$ and $T_3=\operatorname{diag}(1,3^{-b})$, with $a,b>0$, all other gauges the identity. Put $g=\delta=0$ and require $T_pP$ integral for every $p$. Formula (9) gives
+\[
+                 D\ge\min(2^{2a},3^{2b}).
+\]
+If both coordinates are known nonzero the bound is their sum. Both claims are attained, by an appropriate coordinate vector or by $(2^a,3^b)$. A placewise test retaining only the weakest expansion at each prime gives $D\ge1$. The difference comes from using the \emph{same} row at both primes before taking the minimum over possible supports. Multiplying a global row by a nonzero scalar in $K$ cancels between its archimedean and finite prices if its weight in (7) is scaled accordingly and the exact valuations are used. Thus an artificial scalar rescaling cannot pay (10).
+
+\paragraph{Using the fact that the vector is a wedge.}
+For a list of rows in (8), fix a rational target $B>0$ and positive rational lower weights $w_i\le b_i$. Call a support set $J$ too small if $\sum_{i\in J}w_i<B$. It suffices to consider inclusion-maximal such $J$. In the polynomial ring $K[X_1,\dots,X_h]$ form a list of homogeneous equations consisting of the linear equations of $V$, the quadratic Pl\"ucker relations for $\bigwedge^n$, and $l_iX=0$ for all $i\notin J$. For every coordinate $j$ give a positive integer $a_j$ and polynomial multipliers $g_{ju}$ satisfying the exact coefficient identity
+\[
+                         X_j^{a_j}=\sum_u g_{ju}(X) F_u(X)
+\]
+where the $F_u$ range over that list. Denominators can be cleared. Checking an offered certificate uses just finite coefficient arrays. If an actual nonzero wedge had support contained in $J$, evaluation at the distinguished embedding would make every right side zero, so all its coordinates would vanish. This proves a lower weight sum $B$ in (8). It is enough to verify the identities on the surviving coordinate charts. Equivalently on each chart $X_j=1$ one can exhibit $1$ as a combination of the dehomogenized equations. Chart rescaling preserves the homogeneous equations. Either form is sufficient, independent of an algorithm to discover such identities uniformly. The certificates use the specific subspace and row equations of the datum.
+
+For an example take $n=2$, underlying dimension four, and $V$ spanned by $e_{12}+e_{34}$ and $e_{13}$ in standard exterior coordinates. Its points have $P_{12}=P_{34}=a$, $P_{13}=b$, and all other coordinates zero. The Pl\"ucker relation $P_{12}P_{34}-P_{13}P_{24}+P_{14}P_{23}=0$ gives $a^2=0$, so every nonzero decomposable point has $b\ne0$. Choose the three coordinate rows $12,34,13$, Euclidean metric, $c_i=1$ and $K=\mathbb Q$. At $2$ use $T_2^{-1}=\operatorname{diag}(2^s,2^{-s},2^s,2^{-s})$ with integer $s\ge1$, elsewhere the identity. The three $b_i$ are $1,1,2^{4s}$. The linear-subspace formula (9) returns $2$, witnessed by $e_{12}+e_{34}$. For a wedge the bound improves to $2^{4s}$. Explicitly on the bad support impose $b=0$. The remaining coordinates vanish or have square $a^2$ given by the displayed relation after substitution. The resulting bound with $g=\delta=0$ is attained at $P=2^{2s}e_{13}$, for which $(\bigwedge^2T_2)P=e_{13}$. This example shows how algebraic relations among the actual minors may pay more of (10) even when the linear tests and gauge data stay fixed.
+
+\paragraph{Boundary of the reduction.}
+The source has shortness and index estimates after constructing actual translated lifts. A proof using (8) must exhibit rows for those lifts, establish their scalar identifications and normalized upper bound, and pay (10) at every required scale or supply the corresponding signed average. For some gauges the test is weak. Even the identity gauge with a unit coordinate vector can have $D=1$. There is no general theorem forcing the large positive term $nH$ in (10) from rank and integrality alone. This makes a failed finite test informative without turning it into a counterexample to the source theorem.
+\gh{docs/ipra_translation/addendum/part-4/restricted.tex}{Earlier short-span criterion},
+\gh{docs/ipra_translation/addendum/part-4/gauge.tex}{signed untwisted index}, and
+\gh{Lean/grh/src/New/Reduction/MainInequality.lean}{source signs and scale budgets}.
+
+The size of the unpaid term can be read off the Lean source. At an admissible scale $H\ge x^4fa$ and $x\ge(\log b)^{100}$. Since $U_0=fa(\log b)^4$, these imply $H/U_0\ge(\log b)^{396}$. Even for a single short column, (10) asks for a substantial lower bound in the scale parameter. A rank test can certify which prices contribute. It cannot by itself supply their size.
+\gh{Lean/grh/src/New/Reduction/PrimeSums.lean}{\texttt{le\_mainAmount}}.

@@ -1,0 +1,42 @@
+\section{The arithmetic endpoint and the source proof}
+\label{sec:start}
+The source theorem \texttt{LFunction\_ne\_zero\_of\_half\_lt\_re} covers all Dirichlet characters of every positive modulus, with the principal pole excepted. It is defined from \texttt{New.grh}. The conclusion sought on the arithmetic side is a particular sentence in the repository's first-order calculus. In the notation of its formula tree it is
+\[
+  G=\forall d_0\,\forall t\quad
+       \mathtt{excess}(d_0,0,0,1,t)=0 .
+\]
+The binder offsets are $m=d_0+1$ and $n=t+100$. If $c_m(p,k)$ denotes the \emph{literal} monic factor-word sum for $X^m-1$ and $b(x)=\lfloor\log_2 x\rfloor$ on positive integers, with $p$ ranging over primes, put
+\[
+ P_m(x)=\prod_{p^k\le x,\ k\ge1} p^{c_m(p,k)},\quad L=1+b(2n),\quad A=4000(m+1)^4 L^2 .
+\]
+The arithmetic matrix compares $[b(P_m(2n))-2b(P_m(n))]^2$ with $nA^2$. In ordinary finite-field mathematics $c_m(p,k)=\gcd(m,p^k-1)$, including primes dividing $m$. In an object derivation, identifying this finite-field reading with the actual syntactic programs is a theorem. The earlier addenda give a cheaper transfer using only the first-layer equality and a degree budget for higher layers. The two signed premises of the source-level arithmetic adapter can also be written as
+\[
+     2X\le Y^2\,2^e,\qquad Y^2\le X\,2^e,\qquad
+      X=P_m(2n),\quad Y=P_m(n),\quad e=\lfloor\sqrt n\rfloor A .
+\]
+They have empty assumption lists and the two free inputs above. Supplying both gives the required closed sequent by the repository's quantifier and arithmetic rules.
+\gh{Lean/grh/src/Main.lean}{Analytic endpoints},
+\objlink{AnalyticNumberTheory/Riemann/Hypotheses.lean}{literal formula},
+\gh{docs/ipra_translation/addendum/part-4/native/upstream/RawEndpoint.lean}{raw-product receiver}.
+
+\paragraph{What the foundations comparison requires.}
+A kernel proof in the source theory establishes its conclusion using that theory's types, elimination principles and classical instances. Small arithmetic complexity of the final sentence does not license transporting that proof into iPRA. Even consistency statements for powerful arithmetic theories have universal primitive recursive presentations. The constructive target also introduces a specific proof type, so proving a Lean theorem about standard natural-number values and constructing a Lean inhabitant of this type are distinct tasks. No comparison between the full strengths of Lean's universes and ZFC is required for this particular translation.
+
+One legitimate indirect route is a closed proof of the literal arithmetic sentence in $\mathsf{WKL}_0$, using codes for analysis and algebra and proving the needed statements about those codes internally. Effective $\Pi^0_2$ conservation over classical PRA applies in particular to this $\Pi^0_1$ equation. One must reconcile the primitive recursive definitions and the chosen calculi. The repository's atom-preserving negative translation fixes $G$ definitionally. Its checked implication takes a classical object proof of $G$ to an intuitionistic object proof. We rebuilt the original unmodified \texttt{GRHEndpointAdapter.lean} in the actual root Lake project, including the two authoritative imports and all nine locked external package revisions. The matrix identity checks by definitional equality. The receiver's Lean host audit is \texttt{[propext, Classical.choice, Quot.sound]}. Its output is an object proof with axiom family \texttt{PRAAx}. The required classical PRA derivation is still missing. On the direct route one works in the intuitionistic object calculus at the original raw-product receiver throughout.
+\href{https://sgslogic.net/t20/papers/hilbert.pdf}{S.~G.~Simpson, \emph{Partial realizations of Hilbert's program}},
+\objlink{Foundations/NegativeTranslation.lean}{object negative translation},
+\gh{docs/ipra_translation/formal/lean/GRHEndpointAdapter.lean}{packet specialization}.
+
+\paragraph{What is inherited from each addendum.}
+Part~1 isolates the first-layer comparison and bounds the cost of changing higher-power exponents. Its CM, level-prime, and signed bootstrap constructions fix an order of choices for the near and far scales. Part~2 develops the rank and index budget, the criterion for one twist to serve all stages at a coefficient place, and a signed-average alternative to a pointwise prime bound. Part~3 gives witness transformations between a bad disk and a failed integer packet and a finite prime-prefix horizon for one analytic box. Part~4 reaches the first-layer indicator sum in the object calculus, compiles the disk verifier, computes marked definite-class data, and gives local-relation and short-wedge tests. We use those starting points at the pinned revision. The arithmetic tests in this report refer to the same $G$ as the four addenda.
+\gh{docs/ipra_translation/chapters/status.tex}{Original obligations},
+\gh{docs/ipra_translation/addendum/part-1/sections/completion.tex}{part~1},
+\gh{docs/ipra_translation/addendum/part-2/status.tex}{part~2},
+\gh{docs/ipra_translation/addendum/part-3/ledger.tex}{part~3},
+\gh{docs/ipra_translation/addendum/part-4/remaining.tex}{part~4}.
+
+\paragraph{Where the new results enter.}
+The arithmetic results act on the local exponents $c_m(p,k)$. The disk argument turns a putative accepted disk into a rational small value using the original regularized Dirichlet function, the same character, and the same center. The other three sections treat independent premises of the one-sided prime estimate. The Poincar\'e calculation concerns the actual translates and their Gram matrices. The Selmer calculation can test the length component for an admissible candidate twist. The dual determinant calculation is an alternative to a completed-basis lower bound. There is no logical implication from passing one of these local tests to passing the others. The source proof needs common levels, markings, twists where required, and the same short family in the archimedean and finite estimates.
+\gh{docs/guide/chapters/rank.tex}{Guide to the moment argument},
+\gh{docs/guide/chapters/lower.tex}{guide to the lower bound},
+\gh{Lean/grh/src/New/Reduction/MainInequality.lean}{terminal comparison}.

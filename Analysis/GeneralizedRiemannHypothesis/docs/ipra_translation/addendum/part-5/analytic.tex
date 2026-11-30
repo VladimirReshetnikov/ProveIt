@@ -1,0 +1,175 @@
+\section{A finite truncation of the actual Poincar\'e correlations}
+\label{sec:orbit}
+
+The base report derives a detectable Gram minor from two moments. Part~1 writes the entries of that minor as correlations of the actual scaled Poincar\'e operator. Computing even one entry still requires a sum over rational isometries and an integral over a noncompact real group. We give a truncation with arbitrary prescribed error, an enclosure for every rational matrix to enumerate, and compact integration charts with the source's Haar normalization. The argument is an ordinary quantitative proof. Its analytic inputs and the work required to use it in the intermediary are specified below.
+
+\paragraph{The block to compute.}
+Use an admissible filling $S$ in the sense of \texttt{New.Filling.IsAdmissible} and assume $E$ contains a primitive $5040$th root of unity, as required by the summed majorant. The degree of the CM field $E$ is $2f$, the ambient matrix size is $r$, $n=\varrho+1$ in the source shape, and $b$ is the weight parameter. Let $I$ be the product of the local Bessel index sets, and let $\nu>0$ be \texttt{unipotentCovolume}. For source classes $c,d$ and a residue group element $s$, write $\mathcal T_{csd}$ for \texttt{termsOver}, $z=\gamma_\infty^{-1}y$, and $W(y)$ for the tensor of the full local Bessel functions. Up to the conjugation in the source convention, the matrix block is
+\[
+  \frac1\nu\sum_{\gamma\in\mathcal T_{csd}}
+       \int \beta_c(y)\beta_d(z) W(y)\otimes W(z)^*\,dy .
+  \tag{P1}
+\]
+Here $\beta_c$ is a counting-measure cutoff for $\Gamma_c$, the rational unipotents of class $c$ at the principal level. On taking the inner product conjugate-linear in its first variable, $P^*\rho(s)P$ has entries equal to the complex conjugates of the amplitude entries divided by $\nu$, with the class and coordinate order of part~1. No independent normalization of the columns is made.
+
+\paragraph{Why the cutoff can be chosen for the calculation.}
+The set $\mathcal T_{csd}$ is stable under left $\Gamma_c$ and right $\Gamma_d$. The actual finite-level marks make $W(y)$ invariant under $\Gamma_c$, and $W(z)$ under $\Gamma_d$. For each $y$ first sum over a right $\Gamma_d$-coset of $\gamma$. The sum of the weights at $z$ equals one. The resulting sum over the right cosets is left $\Gamma_c$-invariant as a function of $y$. Integrating it against any counting cutoff for $\Gamma_c$ gives the same answer. For example, insert the partition sum for a second cutoff, change variables in each term and sum the first cutoff over the group. For nonnegative kernels these operations follow by increasing finite sums. The source's integrable majorant gives absolute convergence for (P1). The same reasoning applies to the absolute kernel times any function of the two unipotent-invariant lengths. Individual amplitudes of individual $\gamma$ can change under this replacement. The complete residue block, which enters the finite Gram calculation, is independent of it.
+
+\subsection{A locally finite continuous partition}
+
+In normalized archimedean matrix coordinates set
+\[
+       h(y)=\max(1,\max_{v\mid\infty}\|y_v\|_F),
+\]
+where $\|\cdot\|_F$ is the Frobenius norm. This height is submultiplicative. The real Gram involution $J$ is unitary, so $y_v^{-1}=J y_v^*J$ and $h(y^{-1})=h(y)$. For each marked class put
+\[
+ m_c(y)=\min_{u\in\Gamma_c}h(u_\infty y),\qquad
+ k_c(y)=(2m_c(y)-h(y))_+,\qquad
+ \beta_c(y)=\frac{k_c(y)}{\sum_{u\in\Gamma_c}k_c(u_\infty y)} .
+ \tag{P2}
+\]
+The denominator is at least $m_c(y)\ge1$. Right multiplication permutes the elements used in the minimum, so $m_c$ is left $\Gamma_c$-invariant and $\sum_{u\in\Gamma_c}\beta_c(u_\infty y)=1$.
+
+Here are finite algorithms for both occurrences of $\Gamma_c$ in (P2). On $h(y)\le A$ the identity is a candidate of height at most $A$. A term affecting the minimum or the sum has $h(u_\infty y)\le 2A$, hence $h(u_\infty)\le2A^2$. Work in the rational, unscaled $E$-basis of the source. From the class lattice $L_c$ choose $a_c\ge1$ such that
+\[
+       a_c O_E^r\subseteq L_c\subseteq a_c^{-1} O_E^r .
+\]
+With part~4's marked class presentation the two inclusions can be checked on integer bases. Since a term $\gamma\in\mathcal T_{csd}$ carries $L_d$ onto $L_c$, every entry of $a_c a_d\gamma$ is integral. The same rule with $c=d$ covers $u$. Let $B_E$ be the real matrix of the Minkowski embedding of an integral basis and choose a rational upper bound for $\|B_E^{-1}\|_{\infty\to\infty}$. In the normalized basis, the entries of $\gamma_\infty$ differ from the embedded rational entries by the diagonal scale ratios in \texttt{ratToInf\_apply}. Let $D\ge1$ bound all reciprocal ratios in modulus. On $h(\gamma_\infty)\le H$, enumerate integral-basis coefficients in
+\[
+     [-K,K],\qquad K=\left\lceil
+       \|B_E^{-1}\|_{\infty\to\infty} a_c a_d D H\right\rceil .
+     \tag{P3}
+\]
+An integer majorant for the displayed expression suffices. Test the Hermitian isometry equation, the two lattice inclusions and the prescribed action on the two finite level markings. For $\Gamma_c$ also test the unitriangular shape in the rational flag. All are exact algebraic or integer tests. In (P2) one may keep the whole arithmetic list from the coordinate box. Entries beyond the true archimedean threshold cannot lower the minimum or contribute positive mass. Thus there is no need to decide equality with a computable real at a box boundary. Taking an open neighborhood with a larger $A$ shows that the cutoff is continuous. Finite minima, positive parts and a reciprocal with denominator bounded below by one give its local modulus. Rational upper bounds for heights, scale ratios and inverse embedding matrices can be obtained with outward rounding. One may use an algebraic determinant lower bound in inverting $B_E$.
+
+\paragraph{A uniform support bound.}
+Let $U_\infty$ be the full real unipotent group, and $U$ its rational form viewed over $\mathbb Q$ by restriction of scalars. We construct an integer $C_c\ge1$ such that every $u\in U_\infty$ has a left translate by $\Gamma_c$ of height at most $C_c$. This step turns small distance modulo the real Bessel group into bounded matrix entries.
+
+In a basis ordered by increasing flag level, the strict upper blocks form a nilpotent algebra with every $r$-fold product zero. The Lie algebra of $U$ is its rational subspace $X^*J+JX=0$ in the rational Hermitian coordinates. The truncated $\exp$ and $\log$ identify $U_\infty$ with the real points of this Lie algebra. Indeed the unitary identity says $J^{-1}u^*J=u^{-1}$, and applying the finite logarithm gives the linear identity. The converse follows from the exponential and the same finite identities. The grading by block distance defines a rational filtration whose brackets have at least the sum of the two distances. By exact row reduction choose a rational basis $B_1,\ldots,B_m$ respecting successive filtration quotients, in increasing order of distance. Multiply the basis vectors by positive integers so that $\exp(B_j)\in\Gamma_c$. For instance choose $D_j$ with $D_j B_j L_c\subseteq L_c$, then replace $B_j$ by $r! M D_j B_j$ before taking the exponential, where $M$ is the principal level. Every nonconstant term in $\exp(\pm r! M D_j B_j)$ carries $L_c$ into $M L_c$. This proves the two integral inclusions and identity reduction.
+
+Left multiplying by $\exp(tB_j)$ adds $t$ to the $j$th log coordinate, preserving earlier coordinates, since commutator corrections are of strictly higher filtration. This follows either by multiplying the two truncated series and taking logs modulo the next filtration, or by the finite Baker--Campbell--Hausdorff identity. Successive integral shifts put every log coordinate in $[-1,1]$. An approximation within $1/4$ suffices to choose a shift into that closed interval. Thus one may take an integer majorizing
+\[
+          C_c=\sqrt r +\sum_{j=1}^{r-1}
+                  \frac{(\sum_i\max_v\|(B_i)_{\infty,v}\|_F)^j}{j!}.
+     \tag{P4}
+\]
+The identity contributes $\sqrt r$ in these coordinates. No compact fundamental-domain theorem is required.
+
+At one real place let $\ell_v(y)$ denote the source's \texttt{besselLength}. If $\ell_v(y)\le R$ at every place, real unipotents $u_v$ can be chosen with $\|u_v y_v\|_{\rm op}\le R+1$. In fact the definition takes the infimum of $1+\|s y_v\|_{\rm op}$ over the Bessel group $U H$ and its compact factor acts unitarily on the left. One can move that factor to the left because it normalizes $U$. Apply (P4) to $u^{-1}$. There exists $\gamma\in\Gamma_c$ with
+\[
+      h(\gamma_\infty y)\le C_c\sqrt r(R+1).
+\]
+It follows directly from (P2) that $\beta_c(y)>0$ and $\max_v\ell_v(y)\le R$ imply $h(y)\le 2C_c\sqrt r(R+1)$. Only the integer bound must be computed. The minimizing rational or real group elements need not be selected when evaluating (P1).
+
+\subsection{An arbitrary-precision bound for both tails}
+
+Let $d_I=|I|$, $j=r^3 f$, and
+\[
+   L(y)=\prod_v\max(1,\ell_v(y)/b^{6n}),\qquad
+   A_0=2 b^{12n^3rf+400r^2 f}\,d_I .
+\]
+The normalized positive measure obtained by taking the norm of the tensor in (P1), summing over $d,\gamma$, and integrating, has the following moment bound:
+\[
+ \frac1\nu\sum_{d,\gamma}\int
+   \beta_c(y)\beta_d(z) \|W(y)\|\,\|W(z)\|
+                         [L(y)L(z)]^{2j}\,dy\ \le\ A_0 .
+ \tag{P5}
+\]
+We give the derivation because the fixed truncation error of the original filling theorem can exceed a requested Gram precision. For the source cutoff, at each real place the decay majorant supplies $w_v\le a_v$ with $\|W_v(y_v)\|\max(1,\ell_v(y_v)/b^{6n})^{3j}\le w_v(y_v)$. Keeping $2j$ powers in both slots bounds their product by $(\prod_v w_v(y_v))(\prod_v a_v)L(z)^{-j}$. The packing estimate for the sum of the weighted $L(z)^{-j}$ is $2b^{12n^3rf}$, and the integral of the first factor, times $\prod_v a_v$, is bounded by $\nu b^{400r^2f}d_I$. This is precisely the source's summed majorant. The invariance argument for (P1) applies to the entire integrand on the left of (P5), so (P5) also holds for (P2). This use of packing concerns the original cutoff where the source proves the estimate.
+
+Given a positive rational $\epsilon$, choose an integer $T\ge1$ with $A_0 T^{-2j}\le\epsilon$. For example replace $b$ by an integer upper enclosure in $A_0$ to obtain $\overline A_0$, then use $T=1+\lceil\overline A_0/\epsilon\rceil$. Put $R=b^{6n}T$ and choose integer $B\ge 2 \max_c C_c\sqrt r (R+1)$ by the same upper rounding. Multiply the integrand of (P1) by
+\[
+         u_B(y)u_B(z),\qquad
+         u_B(y)=\min(1,(2-h(y)/B)_+).
+\]
+On $L(y)L(z)\le T$, each local length in each slot is at most $R$. The support bound makes both multipliers equal to one wherever the class weights are positive. On the complement, (P5) bounds the total error in matrix norm by $A_0 T^{-2j}$. Each surviving matrix satisfies
+\[
+                h(\gamma_\infty)\le h(y)h(z^{-1})\le4B^2 .
+\]
+Equation (P3) with $H=4B^2$ now gives a finite list for the \emph{full} correlation to any requested accuracy. Neither a Bessel length nor a choice of Borel representatives is evaluated by this algorithm. The compact integrals and numerical $\nu$ still have to be evaluated with their own error allowances.
+
+\subsection{Compact integration in the source's Haar normalization}
+
+For a single $U(J)$ use the source chart $Y=\xi(1+X)(1-X)^{-1}$ with $X=J^{-1}\operatorname{skewOfReal}(t)/2$. Take the $r+1$ roots $\xi$ of unity of order dividing $r+1$. On the group define
+\[
+ w_\xi(Y)=\frac{(|\det(Y+\xi I)|^2-1/4)_+}
+ {\sum_\eta(|\det(Y+\eta I)|^2-1/4)_+}.
+\]
+The mean square of the monic polynomial $\det(Y+tI)$ on these roots is the sum of the squared moduli of its coefficients, by finite Fourier orthogonality. It is at least one. The denominator is at least $3/4$. Each active chart therefore satisfies $|\det(Y+\xi I)|>1/2$. Its inverse variable $X=(Y-\xi I)(Y+\xi I)^{-1}$ is bounded on $h(Y)\le2B$ by the adjugate formula. For example with $D=2B+1$ each entry of $X$ is at most $2r!D^r$, and each real chart coordinate is at most $8r!D^r$ for the signed permutation Gram involution of this filling. Conversely on that support,
+\[
+       |\det(1-X)|=2^r/|\det(Y+\xi I)|\ge 2^r/(r!D^r).
+\]
+These two inequalities allow the pullback to be integrated on a known cube. Its density with respect to $dt$ is exactly
+\[
+  \frac{|\det(1-X)|^{-2r}}{\mathrm{volU}(r)},\qquad
+  \mathrm{volU}(r)=\prod_{i=0}^{r-1}\frac{2\pi^{i+1}}{i!}.
+\]
+Indeed $|\det J|=1$ and the source uses $J^{-1}\operatorname{skewOfReal}(t)/2$, including the factor $1/2$. Rotation by the central unit $\xi$ preserves Haar measure. Multiply by $w_\xi$ before summing the charts. To evaluate near a singular chart denominator, compute an enclosure for its modulus of width less than a quarter of the displayed positive lower bound. Writing $\delta$ for that bound and $[l,u]$ for the rational enclosure, return zero if $u<\delta$. In the other branch $l>3\delta/4$, which certifies division. The cutoff makes the two prescriptions agree wherever both apply. Products of these charts handle all $f$ real factors.
+
+If $|F|\le H_0$ and $F$ has supremum-norm modulus on the resulting cube, midpoint quadrature times its volume yields an error of at most the volume times the modulus at the mesh diameter. This applies to each component. Known entry, determinant, adjugate and inverse bounds give a modulus for the rational chart operations, for (P2), and for $u_B$. For (P2), enlarge $A$ beforehand for every argument $y,z$ in the integration charts on which the group heights are evaluated. Equivalently return zero where a height exceeds the compact support with a fixed overlap. The finite list in (P3) then suffices on that whole chart region. A uniform modulus and evaluations of the \emph{normalized} $W_v$ on compact sets complete this quadrature. Divide the allowed integration error among the explicit number of matrices and charts, and use an enclosure bounded away from zero for $\nu$ (its displayed formula is a positive product in the scale data). With primitive recursive codes and moduli for these remaining analytic inputs, all new loops have primitive recursive bounds.
+
+\paragraph{A further local truncation.}
+For a presented point $x$, unit vector $v_0$ and compact representation, the unnormalized function is the graph-group average, for $s=(s_G,s_H)$, of
+\[
+ c_\lambda(x^{-1}s_G y)\,\operatorname{wave}(-\operatorname{simpleRootSum}(s_G))\,\pi(s_H^{-1})v_0.
+\]
+The phase has modulus one. Its modulus of continuity on boxes follows from the simple-root coordinate sum and the scalar exponential. In norms below the symbol $s$ denotes $s_G$. Write $m=9r^2$. For an integer $1\le a$ within the available gap, the source gives $|c_\lambda(g)|\le (2/\|g\|_{\rm op})^{m+a}$ and
+\[
+ \int (2/\|x^{-1}s y\|_{\rm op})^m\,ds
+                    \le16^m\,\mathrm{ballVol}(x).
+\]
+Consequently discarding where $\|x^{-1}s y\|_{\rm op}>U$ costs at most $16^m\,\mathrm{ballVol}(x)(2/U)^a$ in vector norm. A continuous taper equal to one up to $U$ and zero from $2U$ has the same error bound. The compact subgroup factor in $s=u k$ is unitary, so on this support $\|u\|_{\rm op}\le 2U\|x\|_{\rm op}\|y^{-1}\|_{\rm op}$. The finite logarithm in the strictly upper block algebra bounds the unipotent coordinates. In exponential coordinates Haar density is constant: the left translation in log coordinates is triangular with unit diagonal by the filtration used in (P4). The source's chosen normalization must be included. One may bound $\mathrm{ballVol}(x)$ by integrating this density on the log box for $\|u\|_{\rm op}\le2\|x\|_{\rm op}\|x^{-1}\|_{\rm op}$, with the compact factor of mass one. This gives an arbitrary precision cutoff for the inner integral given its marked local data, measure normalization, and coefficient evaluator.
+
+\subsection{Normalizing the local average with one scalar integral}
+
+There is a quantitative estimate for the specific average used in the filling. Write $k$ for the compact rank, $i_0$ for the dimension of the local value space, $e$ for its marked unit vector, $d_0>0$ for the formal degree, and $W_x$ for the unnormalized graph average. Let $V(x)$ be the graph measure of $\{s:\|x^{-1}s_Gx-I\|_{\rm op}\le1\}$ in the unitary sign frame. The period identity and the actual stationary estimate give
+\[
+ h_x=\Re\langle e,W_x(x)\rangle
+     =d_0\int\|W_x(y)\|^2\,d\mu_{U\backslash G}(y),
+ \qquad  V(x)\le b^{60(r+k)^2} h_x .
+\]
+The source chooses $x$ of Bessel length at most $b^{5n}$. The normalized full function can be taken to be $F(y)=\sqrt{i_0d_0/h_x}\,W_x(y)$ since its squared integral must equal $i_0$. The real scalar's choice of sign cancels in the correlation. The degree $d_0$ is the Weyl dimension polynomial evaluated on the source parameter. Thus computing one value of the original graph integral also gives the normalization, without a second quotient quadrature.
+\gh{Lean/grh/src/New/Spanning/Bessel/FillingData.lean}{Construction and stationary estimate},
+\gh{Lean/grh/src/New/Spanning/Bessel/LargeFunction.lean}{period identity, lines 709--755}, and
+\gh{Lean/grh/src/New/Spanning/Bessel/CutTailBound.lean}{normalization, lines 424--447}.
+
+\paragraph{A rational lower bound for the unit-ball volume.}
+Take an integer $G>1+b^{5n}$. The length bound supplies $g$ in the real Bessel group with $\|gx\|_{\rm op}\le G$. Its inverse has the same norm by the unitary Gram involution. The graph measure is left and right invariant, so conjugation within the graph shows $V(x)=V(gx)$. On the unipotent group use the coordinates of the actual Haar measure. Its pushforward map $u(\xi)$ is a product of \texttt{unipotentOf} and \texttt{liftUnitriangular}. Its entries are real-coordinate polynomials with algebraic coefficients, including the unitriangular adjugate. The coordinates $\xi$ have ordinary product Lebesgue measure, using two real coordinates for every complex entry. Write $d_U$ for their number. Compute an integer $C_U\ge1$ bounding the sum of moduli of all nonconstant monomial coefficients in all entries of $u-I$. For $\|\xi\|_\infty\le t\le1$ one has $\|u-I\|_{\rm op}\le C_Ut$. No arbitrary Haar factor enters this bound.
+\gh{Lean/grh/src/Lib/DiscreteSeries/Bessel/Basic.lean}{Unipotent coordinates and Haar measure, lines 424--464 and 615--628}, and
+\gh{Lean/grh/src/New/Spanning/Bessel/Average.lean}{product graph measure, lines 64--76}.
+
+Use the identity Cayley chart for $U(k)$ with each real coordinate at most $t$ in modulus. Its skew matrix $X$ in the Cayley fraction has $\|X\|_{\rm op}\le2kt$. Take, for example,
+\[
+ t=\big[1+4(k+1)+2G^2(C_U+8k+1)\big]^{-1}.
+\]
+Then $\|X\|_{\rm op}\le1/2$ and $\|h-I\|_{\rm op}\le4\|X\|_{\rm op}\le8kt$ for its unitary image $h$. The embedding of $h$ acts unitarily on the definite block and as the identity on its complement. The graph element $s_G=\operatorname{embed}(h)u$ therefore satisfies $\|s_G-I\|_{\rm op}\le(C_U+8k)t$. Conjugating by $gx$ costs at most $G^2$ and puts the whole coordinate box inside the defining unit ball. On this cube $|\det(I-X)|\le 2^k$. The Haar density above and $\pi<4$ give the rational bounds
+\[
+ V(x)\ge V_-=
+   \frac{(2t)^{d_U+k^2}}{2^{2k^2}\prod_{j=1}^k (2\cdot4^j/(j-1)!)} ,
+ \qquad h_x\ge h_-:=V_-\,\bar b^{-60(r+k)^2},
+\]
+where $\bar b\ge b$ is an integer upper enclosure. In particular the input need not contain a separately guessed nonvanishing precision.
+
+\paragraph{The position and the error budget.}
+For algebraically marked shape and weights the stationary position has a finite algebraic description. Use the variables for the column frame $v$, the isometry $i$, and $x$. Impose the source's \texttt{IsStationary} conditions (rank, Gram equations, the shift by the integer diagonal weight, compression of that weight, and the specified identity columns), the negative last Gram sign, and the two matrix equations $(xp)i=\mathrm{definiteCols}$, $(xp)v=\mathrm{frameCols}$ in its sign frame $p$. Impose the group equation for $x$ and exhibit $g$ in the graph with $1+\|gx\|_{\rm op}\le b^{5n}$. The last inequality is semialgebraic by a positive semidefinite matrix test. The stronger source bound $\ell(x)\le b^{4\varrho+3}< b^{5n}$ supplies this last witness with slack. The integral estimate is obtained from the stationary conditions and the two frame equations in the proof of \texttt{exists\_stationary\_point}. A real-algebraic sample point of this system is consequently an admissible choice when constructing the filling. This use of real closed field algorithms presupposes the input marks for the sign frame, the correct finite order of the weights and the algebraic scale (or a proved rational length allowance in the slack). For the compact representation write the positive Weyl Gram matrix as $B^*B$ by Cholesky in real algebraic coordinates. The source takes $e=Bv_{\rm highest}$, $\pi(h)=B\operatorname{Schur}(h)B^{-1}$ and intertwiner $B^*$, with the source's transposes on the target. Carry this same choice through the subsequent labels.
+\href{https://doi.org/10.1007/978-3-7091-9459-1_17}{Basu, Pollack and Roy, algebraic sample points},
+\gh{Lean/grh/src/New/Appendix/DiscreteSeries/Positions.lean}{stationary equations, lines 42--91}, and
+\gh{Lean/grh/src/New/Spanning/Bessel/LargeFunction.lean}{stationary point and its period, lines 348--478}.
+
+For numerical errors use an upper bound $M_W\ge16^{9r^2}V(x)$ from the compact volume enclosure above. The local decay integral gives $\|W_x(y)\|\le M_W$. If $|\widehat h-h_x|\le\eta_h$, project the approximate real scalar to $[h_-,\infty)$ before taking its reciprocal square root. If $\|\widehat W-W_x(y)\|\le\eta_W$, the propagated error, before final outward rounding, is at most
+\[
+ \sqrt{i_0d_0}\left(\frac{\eta_W}{\sqrt{h_-}}+
+                  \frac{M_W\eta_h}{2 h_-^{3/2}}\right).
+\]
+This is the derivative bound on $h^{-1/2}$ for $h\ge h_-$ and the triangle inequality. The relative error of the normalization multiplier is at most $\eta_h/(2h_-)$, by rationalizing the square-root difference. The earlier graph tail and quadrature apply at $y=x$ as well as at the requested $y$.
+
+\paragraph{Remaining input for B.}
+Equations (P2)--(P5) and the local normalization argument reduce numerical evaluation to bounded integration and finite matrix data for a consistently constructed filling. The stationary period inequality, period identity, measure and coefficient evaluators with moduli, and the global packing, moment and target-dimension estimates still need derivations at the required scales in the chosen weak system. The source proves the period inequality in its ambient analytic development. Isolating a stationary sample and providing an effective lower bound for its scalar integral do not transfer that proof. The radius $B$ evaluates a block and adds no index or height charge to the integral short columns.
+
+\paragraph{Source and replay.}
+Source declarations used here are
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/ccf0d9a5882726d5aa249585711ced3ee9b2c26b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Spanning/Unfolding/Setup.lean#L377}{the term and class definitions},
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/ccf0d9a5882726d5aa249585711ced3ee9b2c26b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Spanning/Unfolding/PoincareSeries.lean#L325}{unipotent invariance and normalization},
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/ccf0d9a5882726d5aa249585711ced3ee9b2c26b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Spanning/Unfolding/AmplitudeSums.lean#L453}{the summed majorant},
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/ccf0d9a5882726d5aa249585711ced3ee9b2c26b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/DiscreteSeries/Haar/CayleyChart.lean#L350}{the Haar chart and density}, and
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/ccf0d9a5882726d5aa249585711ced3ee9b2c26b/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Spanning/Bessel/LargeFunction.lean#L522}{the local coefficient and integral bounds}. The supplementary exact-arithmetic check illustrates a nonabelian counting cutoff and the Cayley rotation identity.
