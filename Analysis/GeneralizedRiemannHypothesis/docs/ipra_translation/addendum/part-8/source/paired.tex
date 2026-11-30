@@ -1,0 +1,131 @@
+\section{The paired divisibility of the marked jets}\label{sec:paired}
+
+The upper determinant estimate uses derivatives of a single normalized theta series in directions indexed by the infinite places of its CM field. Two different places enter the same term of its local exponential. Computing them independently can lose an entire unit of $p$-adic valuation. We give an exact finite formula for a fixed derivative, an integrality test for the underlying truncated normal form, and a consequence for the height-one columns of the source diagrams.
+
+Write $Q_0$ for the source modulus, $q_1=Q_0\,\mathrm{towerDeg}(s)$, and identify the places with $(\mathbb Z/q_1)^\times$. Fix a nonsplit prime $p$ in the imaginary quadratic field of discriminant $-d$. The source ensures $p\nmid q_1$. Let $v(p)=1$, let $\mathcal O$ be the local valuation ring and write $X=\{(\tau,i)\}$ for the finite set of variables, where $i$ can itself be a pair of matrix indices. The following definitions are exactly the ones in
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e34eaa298ffae084be3878b092d17914a13c464f/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Derivatives/Divisibility/NormalForm.lean#L35-L53}{\texttt{NormalForm.lean}, lines 35--53}
+and
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e34eaa298ffae084be3878b092d17914a13c464f/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Derivatives/FormalGroup/ThetaProducts.lean#L100-L111}{\texttt{ThetaProducts.lean}, lines 100--111}.
+\[
+ \Gamma_e(z)=\sum_{(\tau,i)\in X}z_{\tau i}^{p^e} z_{-p^e\tau,i},
+ \qquad c=\varpi^{p+1}/p,\qquad \rho=v(\varpi).
+\]
+At an inert prime, $e$ ranges over positive odd integers and $\rho=1/(p^2-1)$. At the ramified prime $p=d$, all $e\ge0$ occur and $\rho=1/(2p-2)$. The source normal form is
+\begin{equation}
+ F(\varpi z)=W(z)\exp\!\left(c\sum_{e,j}\lambda_{e j}\Gamma_e(z)^{p^j}\right),
+ \qquad W\in\mathcal O[[z]],\quad \lambda_{e j}\in\mathcal O .
+ \label{eq:pair-nf}
+\end{equation}
+Here $j\ge0$. The source proves this for its scaled jet series of standard data of level one, under a local integrality condition on the scaling multiplier. Its construction uses a CM resolution of the identity and the valuation of the period factor.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e34eaa298ffae084be3878b092d17914a13c464f/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Derivatives/Vacuum/Divisibility.lean#L170-L197}{\texttt{exists\_hasNormalForm\_jetSeries}}.
+
+\subsection{A sharp finite formula for a jet}
+
+Fix $P(z)=\sum_{|\alpha|=J}a_\alpha z^\alpha$. The output is $(P(\partial)F)(0)$, with $\alpha!=\prod_x\alpha_x!$. Keep the ordered list of pairs $u=(e,j)$ with $d_u=(p^e+1)p^j\le J$ and put $G_u=\Gamma_e^{p^j}$. For $k=(k_u)$ with $\sum k_ud_u\le J$, $K=\sum k_u$, and $|\beta|=J-\sum k_ud_u$, compute
+\[
+ B_{\beta k}=\sum_\alpha a_\alpha\,\alpha!\,
+           [z^{\alpha-\beta}]\prod_u G_u^{k_u}.
+\]
+A negative coordinate in $\alpha-\beta$ gives coefficient zero. Define the rational number, with the empty minimum equal to $+\infty$,
+\begin{equation}
+ V(P)=\min_{B_{\beta k}\ne0}
+ \left\{v(B_{\beta k})-J\rho+K((p+1)\rho-1)-\sum_u v_p(k_u!)\right\}.
+ \label{eq:pair-min}
+\end{equation}
+\textbf{Finite valuation theorem.}
+Every series satisfying \eqref{eq:pair-nf} through degree $J$ satisfies
+$v((P(\partial)F)(0))\ge V(P)$. Over a valuation ring with infinite residue field the bound is attained by some series of that normal form provided the minimum is finite. For coefficients in a marked finite extension of $\mathbb Q_p$ containing $\varpi$, extension of its residue field to more than $J$ elements suffices for attainment. Thus the sharpness concerns the family of normal forms, while the lower bound applies to each particular theta jet with that form.
+
+\emph{Proof.}
+In degree $\le J$ the exponential factors into finitely many truncated exponentials. Its contraction with $P$ is exactly
+\[
+ \sum_{\beta,k} [z^\beta]W\,\lambda^k\, \varpi^{-J}
+                   \frac{c^K}{\prod_u k_u!}\,B_{\beta k}.
+\]
+Taking valuations gives the lower bound. Fix a minimizing $\beta$ and take $W=z^\beta$. Divide the resulting polynomial in the independent $\lambda_u$ by one coefficient of minimum valuation. Every coefficient is integral and reduction gives a nonzero polynomial of degree at most $J$. Choosing residue values where it is nonzero proves sharpness. The elementary evaluation lemma follows by induction on the variables using the one-variable root bound. Lifting the chosen residues produces the required series via \eqref{eq:pair-nf}. If all $B_{\beta k}=0$, every such contraction vanishes. \hfill$\square$
+
+For \emph{all} integral direction matrices $y$ of \texttt{minorProd}, apply the same rule to the polynomial $P(z;y)$ with indeterminate entries of $y$. Expand each $B_{\beta k}(y)$ into monomials and take the minimum of the valuations of their integer coefficients in \eqref{eq:pair-min}. This gives a lower bound uniformly in $y$. Sharpness for the joint family follows by the same residue argument in $(\lambda,y)$, using a residue field larger than the total degree in these variables. The construction can instead use the integer polynomial of one prescribed Schur entry. Terms with the same $(\beta,k)$ and direction monomial must be added \emph{before} taking valuations. This preserves determinant cancellations. Variables absent from $P$ can be set to zero in all $G_u$, since all its derivatives have degree zero in those variables. No high-degree terms can re-enter through truncation.
+
+For integer coefficients the computation uses natural-number arrays for positive and negative parts. Each index $e,j,k_u,\beta_x$ is bounded by $J$ (and for $J=0$ only the constant survives). The coefficient arrays are bounded in length by the finite number of monomials of degree $\le J$. Polynomial multiplication, exponential-term indexing, factorial valuation by repeated division, and the minimum scan are primitive recursive. For marked algebraic coefficients one additionally needs their field operations and normalized valuations. The algorithm and the valuation theorem here are given as mathematics and exact code.
+
+\subsection{Testing whether a finite jet has the normal form}
+
+Suppose a marked finite local field $K$, uniformizer $\pi$, ramification index $E=v_\pi(p)$, and $\varpi\in K$ of the specified valuation are supplied. Take an exact truncated input $G=F(\varpi z)\bmod (z)^{J+1}$ and a nonnegative integer $C$ with every coefficient of $G$ of valuation at least $-C$. Define
+\[
+       \eta=1/(p-1)-v(c)
+            =\begin{cases}1 & p\text{ inert},\\[1pt]1/2 & p=d,\end{cases}
+       \qquad T=\lceil E(C+J\eta)\rceil .
+\]
+Enumerate one representative of each class in $\mathcal O_K/\pi^T$ for each retained $u$. For such a tuple $b$, form
+\[
+ H_b= G\prod_u\sum_{n=0}^{\lfloor J/d_u\rfloor}
+                 \frac{(-c b_u G_u)^n}{n!}
+      \pmod{(z)^{J+1}}.
+\]
+Accept precisely if the coefficients of one $H_b$ are integral. This decides the existence in $K$ of a representation \eqref{eq:pair-nf} through degree $J$. To prove it, finite positive and negative exponentials are inverses in the quotient. On changing the $b_u$ within their classes the difference of any integral coefficient monomial in these variables is divisible by $\pi^T$. For $K'=\sum k_u\le J$, the scalar $c^{K'}/\prod k_u!$ has valuation at least $-\eta K'$, by $v_p(n!)\le n/(p-1)$. Every coefficient of $H_b-H_{b'}$ has valuation at least $-C+T/E-J\eta\ge0$. Thus integrality is constant on the finite classes. The number of tuples is at most $|\mathcal O_K/(\pi)|^{T\#\{u\}}$. The proof allows $J=0$ and $T=0$. This is a finite-order test over the field supplied. Descent of a witness from $\mathbb C_p$ to that field, or a uniform bound for a coefficient extension of actual CM jets, requires a separate argument.
+
+\subsection{The long rows at the actual marked places}
+
+Call a subset of coordinates $S$ separated if no coupling edge $x\to y$ with $x,y\in S$ occurs in any retained $\Gamma_e$. Restricting to $S$ kills the full coupled exponential. More generally, take nonnegative rational weights $w_x$ satisfying $p^e w_x+w_y\ge1$ for every edge in each retained $\Gamma_e$; one need only impose edges that can occur in a retained monomial. Each monomial in $\prod_u G_u^{k_u}$ then has weighted degree at least $K$. Consequently
+\begin{equation}
+ v((P(\partial)F)(0))\ge
+ \min_{a_\alpha\ne0}\left\{v(a_\alpha\alpha!)-J\rho
+                  -\eta\sum_x w_x\alpha_x\right\}.
+ \label{eq:pair-cover}
+\end{equation}
+Indeed $K\le\sum w_x\alpha_x$ whenever a monomial contributes. The factorials in the exponential cost at most $K/(p-1)$ in valuation. For separated $S$, the indicator of the exterior is an admissible weight. For $P$ supported entirely in $S$, the exact value of \eqref{eq:pair-min} is $\min v(a_\alpha\alpha!)-J\rho$ because the sole coupling index is $k=0$, and the surviving coefficients belong to different monomials of $W$.
+
+In the source the $a$-places are \emph{exactly} the fibre $\tau=1\bmod Q_0$, and all height-one columns of the lift diagram occur there. Prime divisors of $q_1/Q_0$ already divide $Q_0$, so reduction on the unit labels covers the prescribed fibre. At an inert prime this entire fibre is separated at every degree precisely when
+\[
+ \text{there is no odd }e\ge1\text{ with }p^e=-1\pmod {Q_0}.
+\]
+Indeed either every $\tau$ in the fibre maps back into it for a given $e$, or none does. With $t=\mathrm{ord}_{Q_0}(p)$, such an odd exponent exists exactly when $t\equiv2\pmod4$ and $p^{t/2}=-1\bmod Q_0$. The order-two element of the cyclic subgroup generated by $p$ is unique, and $-1\ne1\bmod Q_0$. This checks separation by at most $Q_0$ modular multiplications. In particular every inert $p\equiv1\bmod4$ separates the fibre since $4\mid Q_0$. The same test on any divisor of $Q_0$ gives a sufficient separation criterion.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e34eaa298ffae084be3878b092d17914a13c464f/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Reduction/Data/AdmissibleData.lean#L232-L237}{Definition of the marked fibre};
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e34eaa298ffae084be3878b092d17914a13c464f/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/UpperBound/Objects/Weights.lean#L46-L60}{height-one multiplicities}.
+
+Here is a consequence for the actual filling convention. Group the height-one columns at $\tau$ by their filled row $r$ and write $h_{\tau r}$ for each multiplicity. They contribute $L_{\tau r}^{h_{\tau r}}$ to $P=\texttt{minorProd}$, where $L_{\tau r}=\sum_i y_{\tau i0}z_{\tau r i}$, and $y$ is integral at $p$. Write $H=\sum h_{\tau r}$ and let $b$ be the total degree on places outside the fibre, as read from the diagrams. Every monomial in $P$ has this exterior degree. If the fibre is separated, then
+\begin{equation}
+ v((P(\partial)F)(0))\ge
+ \frac{pH}{p^2-1}
+ -\sum_{\tau,r}\frac{s_p(h_{\tau r})}{p-1}
+ -\rho(J-H)-b .
+ \label{eq:pair-row}
+\end{equation}
+Here $s_p(h)$ is the sum of the base-$p$ digits of $h$. For the proof, each coefficient $a_\alpha\alpha!$ is divisible by $\prod_{\tau,r}h_{\tau r}!$ in the valuation ring. In a term of the expansion, each powered linear form contributes its factorial divided by the factorials of its variable exponents. Multiplication by $\alpha!$ clears all these denominators by the integer multinomial coefficient in each coordinate, including the exponents from the other minors. Apply \eqref{eq:pair-cover} and
+$v_p(h!)=(h-s_p(h))/(p-1)$, which follows by summing $\lfloor h/p^i\rfloor$. The identity $1/(p-1)-\rho=p/(p^2-1)$ gives \eqref{eq:pair-row}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e34eaa298ffae084be3878b092d17914a13c464f/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Derivatives/Divisibility/Count.lean#L112-L123}{Definition of the product of minors}.
+For a pure one-coordinate derivative of order $h$ the exact universal valuation is $ph/(p^2-1)-s_p(h)/(p-1)$ by taking $W=z^h$ in that coordinate. The negative $b$ in the mixed estimate matters. When many boxes occur at the other places, a direct substitution of \eqref{eq:pair-row} for the entire source estimate could spend its gain. One may instead use \eqref{eq:pair-min} or the source's rank- and filling-sensitive inequalities.
+
+\subsection{Computing the source's infinite prediction exactly}
+
+The threshold against which the source compares its jets is itself a rational number obtainable by a bounded computation. Let $a_\tau,c_\tau,b_\tau$ count respectively the columns of height one, the other columns, and the boxes in those other columns, in heights strictly below the cutoff rank. The letters in this paragraph refer only to these counts. Put $\tau_e=-p^e\tau$ and define
+\[
+ S_e=\sum_\tau\left[
+  (a_\tau/p^e-a_{\tau_e}-c_{\tau_e})_+
+  +(b_\tau/p^e-b_{\tau_e})_+-c_\tau/p^e\right]
+\]
+for allowed positive $e$, and $S_e=0$ otherwise. The source's \texttt{predictedDivisibility} is $\eta\sum_{e\ge1}S_e$, minus, at $p=d$, half the sum over $\tau$ of
+$\min(a_\tau,a_{\tau_0}+c_{\tau_0})+c_\tau+\min(b_\tau,b_{\tau_0})$.
+Let $E_0\ge1$ be the first index with $p^{E_0}>\max_\tau(a_\tau,b_\tau)$, taking the maximum as zero on an empty list. For $e\ge E_0$ write $S_e=A_e/p^e$. At allowed $e$ the coefficient is the integer
+\[
+       A_e=\sum_\tau \bigl(
+       a_\tau\mathbf1_{a_{\tau_e}+c_{\tau_e}=0}
+       +b_\tau\mathbf1_{b_{\tau_e}=0}-c_\tau\bigr);
+\]
+at other $e$ it is zero. This follows since a positive integer threshold dominates a fraction in $[0,1)$. Thus $A_e$ has period $L=\mathrm{lcm}(2,\mathrm{ord}_{q_1}(p))$; the factor 2 can be omitted at a ramified prime. The entire tail is exactly
+\[
+ \sum_{e\ge E_0}S_e
+ =\frac{p\sum_{r=0}^{L-1} A_{E_0+r}p^{L-1-r}}
+             {p^{E_0}(p^L-1)} .
+\]
+Use the same computation on an erased diagram if the row includes a filling charge. In comparing the resulting rational $D$ to any finite rational valuation $V$, the real logarithm in the loss $M(1+\log_p\max(B,1))$ can also be removed exactly. For $M>0$, write $(D-V-M)/M=u/v$ in lowest terms with $v>0$. If $u\le0$ the inequality $V\ge D-M(1+\log_p\max(B,1))$ holds. Otherwise it is exactly $p^u\le\max(B,1)^v$. When $M=0$ compare $V$ and $D$ directly. This decides equality at the boundary without an interval or unspecified precision.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e34eaa298ffae084be3878b092d17914a13c464f/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Derivatives/Divisibility/Count.lean#L408-L434}{Source predicted divisibility};
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e34eaa298ffae084be3878b092d17914a13c464f/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Derivatives/Vacuum/Divisibility.lean#L202-L259}{uncharged and charged jet bounds}.
+
+\paragraph{A calculation on genuine tower labels.}
+Take $Q_0=18480$, $d=138599$, $s=1$, $p=13$. Trial division proves the primality of $d$, its residue is $Q_0/2-1$, and Euler's criterion gives $(13/d)=-1$. Hence $q_1=8981280$ and the first partner of $1$ is $-13\bmod q_1$. Let $x,y$ be the corresponding two places of one component. On these variables the first coupling is $x^{13}y$. At degree fourteen, \eqref{eq:pair-min} gives $11/12$ for $P=x^{14}$ and $0$ for $P=x^{13}y$. With a second component $(x',y')$ the alternating operator
+$x^{13}y-(x')^{13}y'$ gives $11/12$ again, because the two terms involving $\lambda_{1,0}$ cancel before valuation. At order $411$ the single-coordinate valuation is $1711/56$, while the source prediction for a diagram of $411$ height-one columns at that place is $1781/56$. Their difference is the digit loss $15/12$. These are checks of the local arithmetic with the indicated labels and homogeneous test operators. The full automorphic datum and a theta series for those labels are not inputs to the calculation. The file \texttt{source/paired\_jets.py} also checks the ramified $e=0$ term and compares 36 exact predicted gains to independent partial-sum enclosures.
+
+The same two components give a sharp test for normal-form membership through degree fourteen. Work over $K=\mathbb Q_{13}(\pi)$ with $\pi^{168}=13$ and $\varpi=\pi$; the defining polynomial is Eisenstein. On the four indicated variables take the scaled jet $G=1+c(t_1 x^{13}y+t_2(x')^{13}y')$ through degree fourteen. In the inverse exponential the only surviving generator is $\Gamma_1=x^{13}y+(x')^{13}y'$. Thus $H_b$ is integral exactly when both $v_\pi(t_i-b)\ge154$, since $v_\pi(c)=14-168=-154$. The pair $(t_1,t_2)=(1,14)$ admits $b=1$; $(1,2)$ fails. A difference $\pi^{153}$ fails and $\pi^{154}$ passes. For an integral basis expansion $\sum_{i=0}^{167}a_i\pi^i$ the valuation is $\min_{a_i\ne0}(168v_{13}(a_i)+i)$ because the candidate valuations have distinct residues modulo 168. This gives the independent exact tests in the script. Independent witnesses for the two components would falsely accept every pair.
+
+For obligation A the calculations give an explicit finite decision for each proposed local norm inequality under \eqref{eq:pair-nf}, and a proof of the long-row estimate in its stated range. They still need the normalized series of the actual lifts in a marked model, local normal-form evidence or an internal uniform construction thereof, and the common archimedean normalization and signed index for the selected columns. The source's theorem about standard data includes these geometric identifications in its hypotheses or dependencies. The computations in this section have no bearing on whether a closed empty-context GRH sequent can already be obtained.

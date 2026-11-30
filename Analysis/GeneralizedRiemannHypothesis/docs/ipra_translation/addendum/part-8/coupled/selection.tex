@@ -1,0 +1,70 @@
+\section{Selecting one list of short columns for rank and height}
+\label{sec:selection}
+
+A translate can give the needed rank and another can have the desired projected minors. The index inequality must apply to the specific columns used in the height calculation. We give an exact finite test that retains their labels. It uses the group action on exterior powers, so it needs no bounds for mixing a generator walk. This is a way to replace the lower-tail test of Part~8 on a marked algebraic input. The source's quantitative rank theorem remains a way of proving that a test succeeds uniformly.
+\src{Lean/grh/src/New/Reduction/ShortAndEnough.lean}{Short columns and translate budget};
+\src{Lean/grh/src/New/Spanning/SecondMoment/FewTranslates.lean}{source rank argument};
+\src{docs/ipra_translation/addendum/part-8/spectral/spectral.tex}{Part 8, selection by a trace bound}.
+
+\subsection{The finite question}
+
+Let $E$ be a $v$-dimensional space over a presented field $K$. A marked list consists of actual short columns $a_1,\ldots,a_t\in E$ and generator matrices for the group of permitted translates. Suppose inverses are supplied or the generated group is finite. Let $b_0$ be the maximum number of permitted translate blocks and $1\le n\le v$ the desired rank. A block selects a single word $g$ and some distinct column labels, all translated by $g$. Its cost is one independently of the number of selected columns. A tuple of total degree $n$ has exterior vector
+\[
+ z=\bigwedge_{j=1}^l\left(\bigwedge_{i\in S_j}g_j a_i\right),
+ \qquad l\le b_0,\qquad \sum_j |S_j|=n .
+\]
+Ordering the groups and the labels specifies the sign. Repeated words are permitted and may be merged when counting distinct group elements. A nonzero exterior vector cannot contain the same translated column twice. The source's price is enforced by taking a certified integer $b_0$ with $b_0s\le3v\log b$, where $s$ is the ramified source dimension. A budget for a proposed index error can further restrict $b_0$.
+
+\begin{theorem}[Reachable exterior vectors]\label{thm:reach}
+For $j\le n$ one can compute the linear span $U_{b_0,j}$ of all attainable $j$-vectors, retaining a basis formed entirely of attainable vectors and their words and labels. For a specified linear map $D$ on $\bigwedge^n E$, there exists a tuple with $Dz\ne0$ exactly when $D U_{b_0,n}\ne0$. Every necessary word can be chosen of length at most $\max_{1\le h\le n}\binom vh$. All computations are finite field operations and zero tests over the input field.
+\end{theorem}
+
+\begin{proof}
+For $1\le h\le\min(t,n)$ start with the wedges of $h$ distinct marked columns. Enlarge their span by its images under each $\bigwedge^h g$ for generators $g$ until stable. This gives
+\[
+ M_h=\operatorname{span}\{\bigwedge_{i\in S}g a_i:|S|=h\}.
+\]
+A nonstationary pass increases dimension. If the initial rank is $d_h>0$, words of length $\binom vh-d_h$ already span. A zero starting space stays zero. Retain the original independent candidates, keeping eliminated coordinates separately for rank tests. This preserves a word and its original labels on every basis vector. For $M_0=K$, $U_{0,0}=K$, and $U_{0,j}=0$ for $j>0$, set
+\begin{equation}
+ U_{b+1,j}=\sum_{h=0}^{\min(j,t)} U_{b,j-h}\wedge M_h .
+ \label{eq:reachable}
+\end{equation}
+Here the wedge of spaces means the span of pairwise products. Bilinearity shows by induction that this is exactly the asserted space. Products of the retained bases span the next space, and each such product is the concatenation of two labelled tuples. Keeping independent products gives the claimed basis. At degree $n$ empty blocks can be suppressed, so $\min(b_0,n)$ passes suffice. A linear test on a spanning family is nonzero on its span if and only if it is nonzero on one of the actual retained tuples.
+\end{proof}
+
+In particular $D=1$ decides the rank-and-price question exactly on this input. It neither pays an extra translate for each selected vector nor assumes that an arbitrary linear combination of different translates is itself one of the permitted short columns. For example, in four dimensions the exterior operation between two degree-two blocks uses six signed complementary minors. Variable dimension can have exponential exterior dimension. Primitive recursion permits this cost. Exact algebraic entries can be represented in a single marked number field, with elimination over that field. For rational elimination replace every scalar entry by its full multiplication matrix in a field basis. The rational rank is then the field rank multiplied by the field degree. For numerical correlations with no equality test, a positive lower interval for an evaluated nonzero minor still certifies its labels. Failure of a finite-precision rank test does not establish unattainability.
+
+\subsection{Simultaneous rank and determinant tests}
+
+Fix the global flag $E_j=\langle e_1,\ldots,e_j\rangle$ of Part~8. Write $L_1,\ldots,L_v>0$ for its squared line prices. These are geometric means of the archimedean prefix Gram determinant ratios times the signed finite-place prefix-minor factors. The normalization and its product formula are those of \src{docs/ipra_translation/addendum/part-8/flags/section.tex}{Part 8, height of a subspace in a fixed flag}. For a nonzero decomposable $z$ write $I$ for the pivot indices where $\dim(\operatorname{span}(z)\cap E_j)$ increases; $\operatorname{span}(z)$ here means the $n$-plane represented by the wedge. Its $I$th coordinate is nonzero. Each nonzero coordinate $z_J$ has $J\preceq I$, meaning componentwise order on increasing $n$-tuples. This follows from a basis with prescribed last nonzero coordinates. Part~8 proves that the squared projective price of this plane is at least $\prod_{i\in I}L_i$ in every coefficient-field extension.
+
+For an upward-closed set $\mathcal U$ of pivot sets use the coordinate projection $D_{\mathcal U}$ retaining the rows in $\mathcal U$. Thus $D_{\mathcal U} z\ne0$ if and only if $I\in\mathcal U$. Lower bounds on ranks of several suffix projections in this flag give an upward-closed condition. For arbitrary grade order and price threshold $J_0$ use
+\[
+ \mathcal U=\left\{J:\min_{I\succeq J}\prod_{i\in I}L_i\ \ge J_0\right\}.
+\]
+It is safe to form a smaller accepted set by outward rational bounds. When prices increase along the flag, the minimum is the product at $J$. In this case the greatest pivot-price bound attainable at that budget is exactly
+\[
+ \max_{J:\ \text{the $J$th coordinate of }U_{b_0,n}\text{ is nonzero}}
+                 \prod_{j\in J}L_j .
+\]
+Indeed a witnessing tuple has pivot at least $J$, and the actual pivot of any maximizing tuple appears among the tested coordinates. This is an optimum for the flag lower bound; the true price of a plane can exceed its pivot bound. Part~8's comparison at a source scale accepts a price with $\log J_0\ge n(H-10U)+2\delta$ at its stated index budget. The selected basis record now supplies the very columns to which this inequality must be applied.
+
+Different flags or other polynomial nonvanishing conditions can require the same tuple. For a fixed $a\ge1$, start the $h$th orbit from $(\bigwedge_{i\in S}a_i)^{\otimes a}$ for each single $S$, and act by $(\bigwedge^h g)^{\otimes a}$. In \eqref{eq:reachable} use exterior multiplication separately in each tensor factor. This operation is bilinear on the two tensor spaces, by linear extension on pure tensors, so precisely the same proof gives the span of $z^{\otimes a}$ for actual tuples. A homogeneous polynomial of degree $a$ in the coordinates of $z$ is a linear functional on this tensor space, in every characteristic. Products of nonzero-test polynomials impose their conjunction on one tuple. A list of linear outputs can use tensor products of maps. Word lengths are bounded by $\binom vh^a$ for the $h$th orbit. Although exponential, all dimensions, list sizes, tensor entries and loops have primitive recursive bounds for fixed arithmetic presentations. For $E=\mathbb Q^2$ with columns $e_1,e_2$ and one vector requested, each coordinate row separately succeeds. Their product vanishes on every possible selection. Adding $e_1+e_2$ gives one simultaneous witness. Taking separate spans and then their tensor product at this stage would have accepted the two-column input incorrectly.
+
+\subsection{Upper rank conditions and arbitrary grade order}
+
+A rank upper bound requires certain minors to vanish. A linear projection detecting a nonzero coordinate cannot enforce that condition. For a finite marked algebraic action there is an exact finite-field solution. The following gives an explicit sufficient characteristic, even for tuples over a number field.
+
+Suppose the matrices and columns belong to a marked number field $K$ of degree $d$, and $B_G\ge |G|-1$ is given for the finite image. Take an integer $D\ge1$ clearing denominators into the ring of integers, and $M\ge\max(1,D)$ bounding the absolute values of all embeddings of all cleared entries. Every group element has a word of length at most $B_G$ by a shortest-path argument (include the identity). Each coordinate of $D^{B_G+1}g a_i$ is an algebraic integer of absolute value at most $(vM)^{B_G+1}$ at every embedding. This follows by matrix multiplication for the true word length, followed by padding with powers of $D$. Every minor of $n$ such columns has absolute norm at most
+\[
+ B_{\rm norm}=\big[n!(vM)^{(B_G+1)n}\big]^d .
+\]
+Choose a rational prime $p>\max(D,B_{\rm norm})$. A primitive recursive cap follows by taking a prime divisor of $\lceil\max(D,B_{\rm norm})\rceil!+1$. Reduction at any prime over $p$ preserves zero and nonzero for every final minor in this bounded family, since divisibility at that prime forces divisibility of the integral norm by $p$. The factor $D$ is invertible. One can work in a presented residue field, or enumerate ideals in the finite multiplication table of $\mathcal O_K/p$ and choose a maximal proper ideal when an integral basis is supplied. All reduced words lift to the corresponding original words.
+
+Over the residue field $\mathbb F_Q$ the homogeneous polynomial
+\[
+ z_I^{Q-1}\prod_{J\npreceq I}\big(z_I^{Q-1}-z_J^{Q-1}\big)
+\]
+is one exactly on the pivot chart $I$ and zero elsewhere on decomposable vectors, including the zero vector. The first factor tests $z_I\ne0$ and every other factor requires the vanishing of a forbidden coordinate. Conversely the true pivot itself is a nonzero coordinate and dominates all other nonzero coordinates. Testing this polynomial by the tensor construction decides the exact chart, so every grade order and every pair of upper and lower suffix-rank requirements can be handled. A smaller practical algorithm over a small residue field stores the distinct subspaces obtained by adding the available translated blocks, with their parents, or simply enumerates their labelled columns. These are bounded alternatives to the tensor powers. An exhaustive check of the chart indicator covers all 256 binary four-by-two matrices and all 729 ternary three-by-two matrices. The characteristic bound explains which negative results can be transported back to characteristic zero. A randomly chosen small prime gives a valid characteristic-zero witness for a nonzero minor, but can introduce false upper-rank information. For example $(1,p)$ reduces to the first coordinate line modulo $p$.
+
+In the accompanying rational regression, a cyclic permutation acts on four coordinates and the two marked columns are the first two coordinate vectors. Give the coordinates squared grades $1,9,1,16$, and order the global flag by increasing grade. A single block reaches only cyclically adjacent coordinate planes and the best pivot product is 16. Two blocks reach the plane of grades 9 and 16, giving 144. The implementation recovers the actual generator words and column indices. Independent enumeration of all tuples agrees with both the ordinary and the twofold tensor algorithms in 60 rational tests, including repeated columns. These are tests of the selection theorem. They do not provide the marked matrices or a price threshold at an automorphic scale.

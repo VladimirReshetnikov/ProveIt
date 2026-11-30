@@ -1,0 +1,140 @@
+\section{A degree range independent of higher-layer factor algebra}
+\label{sec:cutrange}
+
+Put $X=2y$, $h=\lfloor\sqrt y\rfloor$, $H=\lfloor\sqrt X\rfloor$ and
+$L=1+\lfloor\log_2 X\rfloor$. Let $A=4000(m+1)^4L^2$. The following
+test uses the literal target polynomial and its first-layer theorem.
+For $k\ge2$ it uses no residual factorization, field-extension
+identification, or bound $c_m(p,k)\le m$.
+
+\paragraph{The positive-degree guard.}
+At $p\ge2$, $k\ge1$, the six-argument program reads
+\[
+ c_m(p,k)=\sum_{1\le e\le m}
+ [k\bmod e=0]e\sum_{a<p^e} I(p,e,a)D(p,e,a,m,w).
+\]
+Here $I$ and $D$ are the literal irreducibility and divisibility masks
+and $w$ is the computed residue word of the target polynomial. The two
+masks have values in $\{0,1\}$ by their clipped universal and existential
+loops. At $e>k$ the remainder is $k>0$. Consequently, uniformly in the
+degree $m$ and the word $w$,
+\begin{equation}
+              0\le c_m(p,k)\le\sum_{e=1}^k ep^e
+                     \le 2k p^k.                         \label{eq:cut-words}
+\end{equation}
+The last inequality uses $p\ge2$ and the finite geometric sum.
+The checked object theorem \texttt{factor\_truncate} equates
+\texttt{factorSum} to the first $k$ rows whenever $1\le k\le m$.
+The proof reads the literal remainder test and uses quantifier-free
+induction on the number of rows after $k$. It works even at nonprime bases.
+For $m<k$ the original sum already stops before $k$.
+The module also proves that the inner count is at most $p^e$ by induction
+on its literal word scan. The total through $j$ rows is at most $2jp^j$:
+at the next row use $2jp^j\le(j+1)p^{j+1}$ and add the row bound.
+The cutoff and monotonicity in $j$ give \eqref{eq:cut-words} inside the object calculus.
+In particular \texttt{literal\_closed} closes all six arithmetic variables
+of the inequality $\mathtt{rootDegree}(d,H_0,u,v,p,k)\le2kp^k$ for
+$p\ge2$, $k\ge1$, with arbitrary coefficient parameters.
+
+\paragraph{The product inequalities.}
+At $k=1$ use the established literal theorem $c_m(p,1)=\gcd(m,p-1)$.
+Its total binary logarithm to $X$ is at most $mXL$. The alternate
+bound $(X-1)\tau(m)L$ from the divisor count also applies. At fixed
+$p$ with $p^2\le X$ take $K=\max\{k:p^k\le X\}$. By \eqref{eq:cut-words},
+\[
+ \sum_{k=2}^K c_m(p,k)\log_2 p
+ \le 2L\sum_{k=2}^K p^k \le 4XL.
+\]
+There are at most $H$ such primes. It follows that
+\[
+ \log_2 P_m(X)\le B=
+ L\big(\min\{mX,(X-1)\tau(m)\}+4XH\big).
+\]
+Set $V=P_m(y)$ and $W=P_m(2y)/P_m(y)$. Both are positive integers,
+$VW=P_m(X)$, and the two raw ratios at the endpoint are $W/V$ and
+$V/W$. Each is at most $VW\le2^B$. Thus $B+1\le hA$ gives
+$2P_m(2y)\le P_m(y)^2 2^{hA}$ and
+$P_m(y)^2\le P_m(2y)2^{hA}$. Alternatively one may avoid binary real
+logarithms entirely in these estimates: at fixed $p$ and $k$ use
+$(p^k)^{2p^k}\le2^{2L p^k}$ and sum the exponents. At the first layer
+$p^m\le2^{Lm}$, and the divisor-count variant uses the exact same
+power comparisons for each group of primes.
+
+In particular these inequalities hold whenever
+\begin{equation}
+                     y\le 200(m+1)^4 L.                   \label{eq:cutrange}
+\end{equation}
+Indeed $h\ge10$, $X/h\le4\sqrt y$ and $H\le2h$. The latter follows
+from $y<(h+1)^2$ and $2(h+1)^2\le4h^2$ for $h\ge3$.
+Thus $B/h\le 4m\sqrt{y}L+16yL$. Under \eqref{eq:cutrange} these terms are at most
+$60(m+1)^4L^2$ and $3200(m+1)^4L^2$, respectively. The remaining
+reserve pays for the factor of two in the first raw inequality.
+This includes $m>y$ and a range with $m$ of order $(y/L)^{1/4}$.
+The earlier divisor-count bound can reach further if the higher-layer
+degree budget is available. Here the large-degree reduction proceeds
+while that budget is still being formalized. The cutoff theorem is an
+object proof. The grouping of the prime-product program and assembly
+of this complete prefilter are proved above in ordinary arithmetic.
+
+\subsection{A closed object proof for the original excess}
+
+A second argument avoids the regrouping of prime powers and reaches the
+five-argument excess inside the proof checker. Write $b(x)$ for the
+literal \texttt{logCode}. For any polynomial packet and $x\ge1$,
+\texttt{prime\_product\_cap} proves in the object calculus
+\begin{equation}
+  \mathtt{primeProduct}(d,H_0,u,v,x)
+   \ \le\ \big((x^{2x})^{b(x)}\big)^{x+1}.                \label{eq:cut-raw}
+\end{equation}
+Consider a row $k=j+1$. Under its guard $p^k\le x$ and $p\ge2$, the
+checked degree envelope implies
+$p^{c}\le (p^k)^{2p^k}\le x^{2x}$. At $p\le1$, even an arbitrary
+natural exponent gives $p^c\le1$. When the guard fails the compiled
+conditional returns $1$ as well. A product-prefix induction raises the
+bound to the number $b(x)$ of inner slots, and a second induction raises
+that result to the number $x+1$ of outer slots. The latter handles the
+prime mask by both branches of the literal conditional. This bounds the
+actual nested product uniformly in all its degree and coefficient inputs.
+
+Fix the packet's $y=t+100$, $m=d_0+1$ and $X=2y$. The compiled floor
+inequalities give $2^{b(x)}\le x$ for $1\le x$, and $X<2^L$ for
+$L=b(X)+1$. For $1\le x\le X$, exponent comparison gives $b(x)\le L$,
+and $x\le2^L$. Substituting these bounds in \eqref{eq:cut-raw}, and using the lower
+floor inequality for the actual product, gives
+\[
+ b(P_m(x))\le 2X(X+1)L^2.
+\]
+Both $x=y$ and $x=2y$ are allowed. If $a=b(P_m(2y))$ and
+$b=b(P_m(y))$, the packet's sum of truncated differences is bounded
+by $a+2b\le6X(X+1)L^2\le36y^2L^2$ since $X+1\le3y$.
+Reading the three factors in the literal allowance gives, exactly,
+$4000(m+1)^4L^2$. It follows by squaring, multiplication by nonnegative
+integers, and the literal readback of \texttt{excess} that
+\begin{equation}
+ 36^2 y^3\le 4000^2(m+1)^8
+ \quad\Longrightarrow\quad
+ \mathtt{excess}(d_0,0,0,1,t)=0 .                        \label{eq:cut-cubic}
+\end{equation}
+This is the empty-context theorem \texttt{cubic\_closed} in
+\texttt{endpoint/LargeDegree.lean}, with the original two universal
+binders. Its proof uses the original packet's positive binary floor
+bounds and instantiates primitive-recursive powers. All matrices and
+comparisons are object formulas. In particular \eqref{eq:cut-cubic} covers
+$y\le (m+1)^2$, since $m+1\ge1$. The separate
+\texttt{large\_degree\_closed} gives a direct proof when $y\le m$.
+The checked two-way implication \texttt{bounded\_degree\_equiv}
+reduces the full packet to the literal excess under the guard $m<y$.
+It splits the two natural inputs by decidable order; it neither
+presupposes the final GRH sequent nor assumes the higher-layer degree
+budget. Test \eqref{eq:cutrange} can cover a larger range on paper, while \eqref{eq:cut-cubic} is
+already available as an object proof. For example at $y=10^6,m=10^2$,
+$36^2 y^3\le4000^2(m+1)^8$ even though $y>m^2$.
+
+The stronger object theorem \texttt{remaining\_equiv} gives the exact
+remaining task. It proves, within the repository's iPRA proof calculus,
+the equivalence between \texttt{RiemannIPRA.GRH} and the same two
+universal binders with the strict guard
+$4000^2(m+1)^8<36^2y^3$ on the literal excess equation. The complement,
+including equality of the two integers, is discharged by
+\texttt{cubic\_closed}. No statement about numerical testing or eventual
+truth is needed to remove those parameters.
