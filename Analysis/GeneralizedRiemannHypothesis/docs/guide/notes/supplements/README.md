@@ -1,6 +1,6 @@
 # Checks for the merged corrections
 
-The corrections and supplementary arguments in **riemann.pdf** come from seven mathematical audits of the previous edition of this guide. Their text has been merged into the chapters (see the paragraph *Corrections and supplements in this edition* in the overview, and the last subsection of the concordance chapter). This directory keeps the finite computations, source inventories and verification records that accompanied the seven audits, unchanged, in one subdirectory per audit.
+The corrections and supplementary arguments in **riemann.pdf** come from eight mathematical audits of the previous edition of this guide. Their text has been merged into the chapters (see the paragraph *Corrections and supplements in this edition* in the overview, and the last subsection of the concordance chapter). This directory keeps the finite computations, source inventories and verification records that accompanied the eight audits, unchanged, in one subdirectory per audit.
 
 | Directory | Audit baseline | Contents |
 | --- | --- | --- |
@@ -11,8 +11,9 @@ The corrections and supplementary arguments in **riemann.pdf** come from seven m
 | **part-5/** | ProveIt `cfeb59b7999a65c5467b8a617e92926099450e88` | `checks/run_examples.py` running `arithmetic_examples.py`, `check_geometric.py`, `spectral_checks.py`, `compression_checks.py` (the field discriminant and level window, exceptional-prime transport, trace and common-link counts, the oblique conjugate of an orthogonal projection and the restricted contraction), with outputs in `evidence/arithmetic.txt`, `geometric.txt`, `spectral.txt`, `compression.txt`; `checks/verify_sources.py` with `evidence/guide-blobs.tsv` (151 blobs), `lean-blobs.tsv` (820 blobs) and `source-locations.tsv`; the other `evidence/*.txt` record the reruns of the guide's and earlier audits' checks, the import scan (1,732 edges) and the verification context |
 | **part-6/** | ProveIt `30d212aab5bd05fdba328f864339b907886b5841` (the guide with parts 1-4 merged) | `checks/examples.py` (CM-type Frobenius counts, torsion and frame examples and the other finite cases of the sixth audit) with `evidence/new-examples.txt`; `checks/NumericalLemmas.lean` (five auxiliary inequalities, checked with Lean 4.32.0, see `evidence/numerical-lean.txt`); `checks/inventory.py`, `sources.py`, `replay.py` with `evidence/inventory.tsv` (954 blobs), `anchors.tsv` and the check records; `corrections.patch`, the audit's five literal corrections, which have been applied to the chapters (its hunk for this README was superseded) |
 | **part-7/** | ProveIt `e3e0eb6b52a7fbe3a7c9545b91852cf7d5c960a1` (the guide with parts 1-5 merged) | `checks/arithmetic_checks.py`, `check_theorem_c.py`, `moments_and_ray.py`, `check_endpoint.py` (regular-representation ranks, a full-mark orbit, the contragredient sign, the three lists of critical pairs, 38,464 cases of the factorial comparison, second-moment and fixed-prime computations) with outputs in `evidence/`; `checks/ScalarBounds.lean` (Lean 4.32.0); `checks/verify_sources.py` and `verify_external.py` (968 blob identities, 64 line citations, the original Lean archive and the reconstruction manuscript); `guide-corrections.patch`, applied where new (its other hunks repeat the sixth audit's edits). The TeX sources of the audit's edited copy of the guide were exactly the patched sources; the copy is not kept |
+| **part-8/** | ProveIt `6ca75c758ab6b4e72429a0455f24e1ade77595f4` (the guide with parts 1-6 merged) | `checks/hecke_values.py`, `hyperplane.py`, `ray_and_slopes.py`, `theta_examples.py` (local Hecke factors and the oriented conductor, pointwise hyperplane descent over the field with three elements, the singleton ray moduli at 41 and 281 and integral tensor norms, theta normalization and finite jet bounds) with outputs in `evidence/`; `checks/verify_source.py` (1,132 blob identities and 88 cited source ranges, from `evidence/source-blobs.tsv` and `new-source-citations.tsv`); `guide-corrections.patch`, applied where new (its ports of the seventh audit's edits were already present; its riemann.tex hunks (title page, addition macros, appended seventh-audit proofs), README and overview hunks are specific to the audit's reading edition). The TeX sources of that reading edition were exactly the patched sources; it is not kept, nor is the copy of the seventh audit it carried |
 
-The subtree `Lean/grh` is identical (tree `34f218717a54dd33ade5eba0883cdaff07d60e27`) at all seven baselines and at the guide's pinned revision `efa221e9`, so the Lean line numbers in these files agree with the links in the PDF.
+The subtree `Lean/grh` is identical (tree `34f218717a54dd33ade5eba0883cdaff07d60e27`) at all eight baselines and at the guide's pinned revision `efa221e9`, so the Lean line numbers in these files agree with the links in the PDF.
 
 ## Running the finite checks
 
@@ -36,8 +37,12 @@ These need Python 3.9 or later and only the standard library. Run them from this
     python3 part-7/checks/moments_and_ray.py
     python3 part-7/checks/check_endpoint.py
     lean part-7/checks/ScalarBounds.lean
+    python3 part-8/checks/hecke_values.py
+    python3 part-8/checks/hyperplane.py
+    python3 part-8/checks/ray_and_slopes.py
+    python3 part-8/checks/theta_examples.py
 
-Their recorded outputs are in `part-2/checks/results.txt`, `part-3/checks/example-results.txt`, `part-4/checks/example-results.txt`, `part-5/evidence/`, `part-6/evidence/` and `part-7/evidence/`. The part-4 Gaussian tests use truncated floating-point sums, so their residuals (of order 1e-16) can differ in the last digits between platforms.
+Their recorded outputs are in `part-2/checks/results.txt`, `part-3/checks/example-results.txt`, `part-4/checks/example-results.txt`, `part-5/evidence/`, `part-6/evidence/`, `part-7/evidence/` and `part-8/evidence/`. The part-4 Gaussian tests use truncated floating-point sums, so their residuals (of order 1e-16) can differ in the last digits between platforms.
 
 ## Source verifiers
 
@@ -53,6 +58,7 @@ The source verifiers read Git objects at the audits' pinned revisions, where the
     python3 part-6/checks/sources.py --repo /path/to/ProveIt
     python3 part-7/checks/verify_sources.py /path/to/GRH/docs/guide /path/to/GRH/Lean/grh
     python3 part-7/checks/verify_external.py /path/to/riemann-hypothesis /path/to/RH-Alpoge-Reconstruction/manuscript/sec5_auxiliary.tex
+    python3 part-8/checks/verify_source.py /path/to/ProveIt-at-6ca75c758a
     python3 part-6/checks/replay.py /path/to/GRH/docs/guide /path/to/GRH/Lean/grh --justrh /path/to/RH-Alpoge-Reconstruction/JustRH
 
-`part-1/checks/build_anchors.py` regenerated the first audit's citation index from its TeX sections; run it in a checkout of `b2958fc8`. The part-4 to part-7 verifiers expect the working files of revisions `1801dbbd85`, `cfeb59b799`, `30d212aab5` and `e3e0eb6b52` respectively (GRH denotes `Analysis/GeneralizedRiemannHypothesis`). The part-7 source verifier also rebuilds its citation list from the audit's own TeX sections, which are no longer in this directory; run it from a copy of `docs/guide/addendum/part-7` taken at commit `6ca75c758a`. None of the seven audits performed a fresh Lean build or kernel replay of the ProveIt package.
+`part-1/checks/build_anchors.py` regenerated the first audit's citation index from its TeX sections; run it in a checkout of `b2958fc8`. The part-4 to part-7 verifiers expect the working files of revisions `1801dbbd85`, `cfeb59b799`, `30d212aab5` and `e3e0eb6b52` respectively (GRH denotes `Analysis/GeneralizedRiemannHypothesis`). The part-7 source verifier also rebuilds its citation list from the audit's own TeX sections, which are no longer in this directory; run it from a copy of `docs/guide/addendum/part-7` taken at commit `6ca75c758a`. None of the eight audits performed a fresh Lean build or kernel replay of the ProveIt package.

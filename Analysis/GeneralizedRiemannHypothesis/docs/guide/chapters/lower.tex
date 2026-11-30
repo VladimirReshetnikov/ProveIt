@@ -93,11 +93,11 @@ Their tame parts are $\omega^j,\omega^j,\omega^{-j}$ respectively, and each entr
 
 Here is where the lower bound retrieves the ordinary-direction cost. For each main pair, lift its character from $\mathrm U(1)$ to a definite group of rank $2i$. The Rallis calculation relates the inverse ratio to the norm of the resulting normalized form $\phi_{\xi'}$ by
 \[
- \mathfrak r_{\chi,i}(\xi')^{-1}=(\mathrm{N}\operatorname{cond}(\xi'))^{2i-1}
+ \mathfrak r_{\chi,i}(\xi')^{-1}=N_{\xi'}^{2i-1}
              \frac{\|\phi_1\|^2}{\|\phi_{\xi'}\|^2},
 \]
-where $\operatorname{cond}(\xi')$ is the conductor of $\xi'$.
-Comparison with an empty weight row cancels the unknown infinite-place normalization. The factorials and CM periods in $\|\phi_1\|^2$ contribute the negative of the sum of the archimedean jet costs, with error $\mathcal B_{\rm den}$. For the reciprocal twisted norm choose integral test forms $\phi',\phi''$ and write $\mathrm{pr}_\phi$ for projection onto the line of $\phi_{\xi'}$. Then
+where $N_{\xi'}=\prod_{w\in Q_{\xi'}}Nw$ uses one representative of each split pair of primes supporting the varying tame twist. The ideal conductor of its base change to $E$ has absolute norm $N_{\xi'}^2$.
+Use the empty-row comparison pair $(\upsilon^{-i},i)$ of the same rank. The logarithm of the conjugated squared norm contains the positive jet sum. If $I_q$ is the nonzero integral algebraic part of the comparison pair, the multiplier $I_q/\|\phi_1\|^2$ cancels the common normalization and contributes the negative jet sum to its archimedean height bound. Its product with $\|\phi_1\|^2$ equals $I_q$ at every coefficient place. Section~\ref{x8:sec:theta-boundary} proves the finite and archimedean estimates. For the reciprocal twisted norm choose integral test forms $\phi',\phi''$ and write $\mathrm{pr}_\phi$ for projection onto the line of $\phi_{\xi'}$. Then
 \[
  \langle \mathrm{pr}_\phi\phi',\mathrm{pr}_\phi\phi''\rangle
    =\frac{\mathfrak A_{\xi'}}{\|\phi_{\xi'}\|^2},\qquad
@@ -1527,3 +1527,154 @@ The one-curve paragraph at \hyperref[subsec:lower-2]{the normalized special coef
 \]
 This root exists in $\mathbb C_p$. In the normalized series $Y(z)=T(\varpi z)/\varpi$, the formal-group theorem gives integrality and $Y-Y^q\equiv z\pmod\pi$. Since the quotient has characteristic $p$ and $q$ is a power of $p$, comparison of coefficients in increasing degree gives $Y\equiv\sum_{j\ge0}z^{q^j}\pmod\pi$. This is the asserted congruence. For a unit $u$, the equally valued scale $u\varpi$ instead gives $u^{-1}Y(uz)$. Its degree-$q$ coefficient reduces modulo the maximal ideal to $\bar u^{q-1}$. The residue field is $\overline{\mathbb F}_p$, so this can differ from $1$. Thus the valuation fixes the norm of the desired coefficient, while the stronger normalization specifies its residue. In particular $v_p([z^{q^j}]T)=-(q^j-1)v_p(\varpi)$, as required for the one-curve derivative estimate.
 See \srcrange{Lib/CM/FormalGroup/FormalParameter}{216}{248}{the root choice and normalization} and \srcrange{New/Derivatives/Sharpness/OneCurve}{252}{285}{the derivative estimate}.
+
+\subsection{Why vanishing for the first descent datum implies vanishing for every allowed datum}
+\label{x8:sec:spbottom}
+\supplements{Section~\ref{x5:analytic-3}}The base case of the induction on hyperbolic planes in Section~\ref{x5:analytic-3} invokes hyperplane-sum annihilation. The subgroup in \hyperref[subsec:rank-1]{the definition of good labels} fixes the hyperplane \emph{pointwise}. The issue is the passage from a single finite test function to an entire space of test functions. Vanishing for a single function and its scalar multiples alone gives no such implication. The geometry of the support and two distinct character calculations make the passage valid on the Dirichlet route.
+
+\subsubsection{The finite-group calculation at a chosen place}
+Let $k=\mathbb F_q$, $G=\mathrm{GL}_r(k)$, $\lambda$ a row, and $\chi:k^\times\to\mathbb C^\times$ the residue character of the descent pair at this place. Define
+\[
+ H_\lambda=\{I+v\lambda:\ v\in k^r,\ 1+\lambda v\ne0\},\qquad
+ S_{\chi,\lambda}=\sum_{h\in H_\lambda}\chi(\det h)^{-1}h.
+\]
+For $\lambda\ne0$, a linear map fixing $\ker\lambda$ pointwise differs from the identity by a map factoring through the one-dimensional quotient, hence has this form. In coordinates in which $\lambda$ is the last coordinate, its matrix has diagonal blocks $I_{r-1},a$ and upper-right block $b\in k^{r-1}$. Thus $|H_\lambda|=(q-1)q^{r-1}$ and $\det:H_\lambda\to k^\times$ is onto. At $\lambda=0$ the group consists of the identity and $S_{\chi,0}=1$. Each group element occurs once, including when $\lambda=0$.
+
+In any finite-dimensional complex representation of $G$, $S_{\chi,\lambda}/|H_\lambda|$ projects onto the vectors on which $h$ acts by $\chi(\det h)$. Indeed, multiplying on the left by $h_0$ and reindexing multiplies the sum by $\chi(\det h_0)$, and the normalized sum fixes every vector of this character. For the irreducible Green representation with squarefree label $c$, write $\Xi_c$ for its character and $a_\chi\in k^\times$ for the name of $\chi$ in the source's fixed Green parametrization. Its multiplicity on restriction is
+\[
+ \frac1{(q-1)q^{r-1}}
+ \sum_{a\in k^\times}\sum_{b\in k^{r-1}}\overline{\chi(a)}
+ \;\Xi_c\!\begin{pmatrix}I_{r-1}&b\\0&a\end{pmatrix}.
+\]
+Averaging first over $b$ takes invariants under the unipotent radical of the $(r-1,1)$ parabolic. Extracting the $\chi$ part for the scalar block gives a character of $\mathrm{GL}_{r-1}(k)$, evaluated here at the identity. For squarefree $c$, the Green product for $\Xi_c$ is the parabolic-induction product of the cuspidal factors attached to its distinct irreducible polynomial factors. In restriction to complementary ranks $r-1,1$, a cuspidal factor of degree $>1$ has zero restriction to any proper split of its degree. The restriction coproduct of a product is the product of the restriction coproducts. Consequently a degree-one contribution of character $\chi$ must come from a whole linear factor $X-a_\chi$. Equivalently this is the rank-one skew-operator calculation in \srcrange{Lib/LocalGL/Green/LabelCharacters}{322}{333}{the skew-character lemma} and \srcrange{Lib/LocalGL/Green/LabelCharacters}{392}{482}{its application to the group-algebra projector}. If $c(a_\chi)\ne0$, the multiplicity vanishes. The normalized projector has rank zero on the irreducible, and hence on every copy of it in the regular representation. Writing $e_c$ for the central projector gives $S_{\chi,\lambda} e_c=0$ in $\mathbb C[G]$.
+
+At the chosen place the actual character includes the prescribed level factor. It satisfies $\chi^{Q_2}=1$, so $a_\chi^{Q_2}=1$. The good-label exclusion gives $c(a_\chi)\ne0$ there. Multiplying each tuple projector by the tensor of hyperplane sums kills it as soon as one chosen row is nonzero. Summing over good tuples proves annihilation on the good forms. It is legitimate to isolate one place by taking all the other rows equal to zero. At a twist place the block action instead reduces to the scalar $\chi(\det h)^{-1}$, whose sum is zero by surjectivity of the determinant and nontriviality of $\chi$. These statements use \srcrange{New/UpperBound/Objects/LabelsAndIndexTypes}{404}{419}{the good-label exclusion}, \srcrange{New/OneLift/ComparisonOperator/GluingMaps}{772}{802}{its application to the actual twist}, \srcrange{New/OneLift/FalseLifts/BottomOfTower}{189}{245}{the hyperplane group}, and \srcrange{New/OneLift/FalseLifts/BottomOfTower}{1096}{1190}{the two block actions}.
+
+The pointwise distinction can be checked in $G=\mathrm{GL}_2(\mathbb F_3)$. In the permutation representation on nonzero column vectors let $v=[e_1]-[-e_1]$. For $\lambda=(0,1)$ and trivial $\chi$, the normalized sum over $H_\lambda$ fixes $v$. The normalized sum over the setwise stabilizer of $k e_1$ kills $v$, since $\operatorname{diag}(-1,1)$ negates it. Knowing that the latter sum vanishes therefore does not give the former vanishing.
+
+\paragraph{The archimedean input to the bottom step.}
+Let $y$ be a good form orthogonal to the range of the good lift. For every test form $f$, self-adjointness of the type projector $E$ and $Ey=y$ give $\langle L_{\rm full} f,y\rangle=\langle E L_{\rm full} f,y\rangle=0$, since $E L_{\rm full}f$ is a good lift. By adjointness the normalized descent of $y$ vanishes identically. It is a nonzero scalar times the conjugate of the descent $F_0$ at the harmonic highest-vector datum; hence $F_0=0$ at all arguments. The archimedean correspondence for the matching parameters supplies, for each Fock polynomial $P$, a compactly supported test function $\alpha_P$ on the real group such that descent of the highest-vector matrix coefficient using $P$ and the same finite block datum equals $\alpha_P*F_0$. This is zero. Removing the auxiliary character multiplies the descent by a nonzero determinant character and preserves the equality. The finite calculation below thus applies first to the highest-vector functional. After ascent in the tower, its real-group translates span the coefficient representation, and equivariance and linearity extend the asserted vanishing to the other coefficient functionals. These are distinct uses of group action. See \srcrange{Lib/Weil/Lift}{338}{363}{the real convolution formula}, \srcrange{New/OneLift/FalseLifts/PeriodsOfFalseLifts}{75}{109}{the harmonic descent}, and \srcrange{New/OneLift/FalseLifts/PeriodsOfFalseLifts}{138}{182}{the extension to all matrix coefficients}.
+
+\subsubsection{An annihilating row when a local block fails}
+The large definite space has rank $n$ and its distinguished block has rank $r$. At a representative of a split pair of places write the local matrix of a finite test variable as $z=\binom{A}{B}$ with $A$ square of size $r$. The desired condition is $A\in\mathrm{GL}_r(K_w)$ and $BA^{-1}$ integral. At a chosen place impose in addition $BA^{-1}\equiv0\pmod{\mathfrak p_w}$. Invertibility of $A$ is over the local field. Its determinant need not be a unit of the valuation ring.
+
+If the condition fails, there is an integral row $(l,l')$ with $(l,l')z=0$ and $\bar l\ne0$. At a twist place it can be chosen with $\bar l'=0$. For singular $A$, choose a nonzero left-kernel row, divide it by an entry of maximum absolute value and append zeros. For invertible $A$, choose an offending row $d$ of $BA^{-1}$, from row $j$ of $B$. Then $(-d,e_j^{\mathsf T})z=0$. At a chosen place an offending entry has absolute value at least one, and at a twist place an offending entry has absolute value strictly larger than one. Divide by an entry of $d$ with maximum absolute value. This produces precisely the reductions just asserted, including the case of an integral unit at a chosen place.
+
+For any $s=I+v\bar l\in H_{\bar l}$, lift $v$ to an integral column $\tilde v$ and use the matrix
+\[
+       h=I_n+\binom{\tilde v}{0}(l,l').
+\]
+The identity $(l,l')z=0$ gives $hz=z$, and $\det h=1+l\tilde v$ is a local unit because it reduces to $\det s$. At a chosen place its reduction has upper-left block $s$ and lower-left block zero. At a twist place the extra congruence $\bar l'=0$ forces its upper-right block to vanish as well. In split unitary coordinates take this element at $w$, its forced conjugate-dual component at $\bar w$, and the identity at the other pairs. Its action on the form is the prescribed block action. This uses that the chosen representatives are disjoint from their conjugates and the shear is in the maximal integral group with the specified stabilizer or parabolic action at the smaller level.
+
+Fix the archimedean test polynomial, the matrix-coefficient functional, and the adelic argument. Write $D(\Psi,y)$ for the resulting descent pairing, linear in the finite test function $\Psi$ and conjugate-linear in the form $y$. If $C$ is a product of scalar lattice cosets centered at $z$ (the entries at each $w$ share a lattice scale), the constructed integral $h$ fixes $C$ as a set. Equivariance gives $D(1_C,h y)=D(1_C,y)$ for each $s$. Summing over $s$ gives
+\[
+  |H_{\bar l}|D(1_C,y)=D\!\left(1_C,\sum_{s\in H_{\bar l}}h_s y\right)=0
+\]
+by the appropriate chosen-place or twist-place calculation. No choice of the lifts $h_s$ forming a group homomorphism is necessary. The exact hypotheses and constructions are in \srcrange{New/OneLift/FalseLifts/BottomOfTower}{261}{382}{the bad-ratio row lemma}, \srcrange{New/OneLift/FalseLifts/BottomOfTower}{831}{891}{the triangular action}, and \srcrange{New/OneLift/FalseLifts/BottomOfTower}{1192}{1278}{the resulting vanishing}.
+
+\subsubsection{The open orbit and arbitrary test functions}
+Suppose instead that the condition on $A,B$ holds at all exceptional places. Right-translate by a single split finite adelic element with component $A_w^{-1}$ at each representative $w$. The matrix then has first block $I$ and integral second block, reducing to zero in the second block at the chosen places. The translated standard block function $\Psi_0$ is equal to $1$ at this point. At a twist place this uses $\chi_w(\det I)=1$. By local constancy, some compact open neighborhood has the same value. The hypothesis on the initial block descent is vanishing at \emph{all adelic arguments}, for every prescribed archimedean polynomial. Translating the argument corresponds, up to a nonzero Weil scalar, to right translation of the block datum. It therefore gives $D(\Psi_0,y)=0$.
+
+For a product lattice coset $C$ contained in the neighborhood, it remains to show $D(1_C,y)=0$. For this implication we need the transformation law on the whole orbit of $C$. Average $1_C$ over its finite orbit under the level action on test functions, with the conjugate level-character multiplier included in that action. The orbit is finite by compactness and the open stabilizer of the coset and of the character. The resulting invariant function $f$ has $D(f,y)=D(1_C,y)$ by equivariance. Its support lies within the support of $\Psi_0$, which is invariant under the level group.
+
+On the local components at the exceptional places this latter support is one level-group orbit. To see this, multiply a point of the support on the right by the translating element and write the resulting matrix as $\binom{A'}{B'}$. It is integral and $A'$ is invertible modulo the maximal ideal. Complete its columns by the remaining standard basis vectors to get
+\[
+       \begin{pmatrix} A'&0\\B'&I\end{pmatrix}.
+\]
+This integral matrix is invertible. Its first columns have the prescribed reduction at chosen places and its upper-right block has the required zero reduction at twist places. It supplies a level element at each representative, with the forced component at the conjugate place. This proves the orbit assertion. The two functions $f,\Psi_0$ have the same level character, so $f/\Psi_0$ is constant on this orbit. Both functions vanish off its support and depend only on the selected components. Hence $f$ is a scalar multiple of $\Psi_0$ and $D(1_C,y)=0$.
+
+Finally a Schwartz--Bruhat test function is locally constant and compactly supported on the selected local coordinates. At points failing the block condition, centered lattice cosets of every sufficiently small size have zero pairing by the shear argument. At a point satisfying it, all cosets contained in the neighborhood just constructed have zero pairing. One may partition the compact support into finitely many cosets where the function is constant and the appropriate vanishing statement holds. For precision in this last assertion, if centered bad cosets of a common fine size occur alongside open good neighborhoods, take finitely many good neighborhoods and bad centered cosets furnishing an open cover, then take a common finer size. For any refined cell meeting a bad point use that point as its center. For a cell consisting of good points, use compactness of the cell to subordinate a further finite disjoint clopen partition to their good neighborhoods. Equivalently, the local coset lemma cited below implements this finite refinement. Linearity now gives $D(\Psi,y)=0$ for all allowed finite data, with the vacuum off the designated places. This is the base required by the subsequent induction in hyperbolic planes. The support, averaging and completion arguments are in \srcrange{New/OneLift/FalseLifts/BottomOfTower}{638}{824}{the orbit and its equivariance}, \srcrange{New/OneLift/FalseLifts/BottomOfTower}{944}{983}{translation of the pairing}, \srcrange{New/OneLift/FalseLifts/BottomOfTower}{995}{1086}{averaging inside a block}, \srcrange{New/OneLift/FalseLifts/BottomOfTower}{1280}{1313}{the completed descent theorem}, and \srcrange{Lib/Weil/MixedModel/SchwartzBruhat}{367}{388}{the local coset lemma}.
+
+\paragraph{Completion in the full space of data.}
+For each adelic argument the descent of a fixed automorphic form is a continuous linear functional of its Weil-model datum. On the chosen places and their conjugates, finite Heisenberg translates of the vacuum are the special Schrödinger operators of translated box indicators applied to that vacuum, up to their semicharacters. We have proved vanishing on these vectors paired with each archimedean polynomial vector. Polynomial vectors are total in the Fock space. Off the exceptional places the vacuum projection kills nonintegral translates and retains integral translates up to phase. The projected translates therefore span a dense subspace of the projected space. Continuity gives the required vanishing on every datum in that space. This is the quantifier used at the next stage of the descent. See \srcrange{Lib/Weil/Periods/DescentVanishing}{89}{120}{the continuous functional and special-data reduction} and \srcrange{Lib/Weil/Construction/VacuumProjections}{583}{620}{totality after projection}.
+
+\subsection{The boundary Hecke value in the three exchanges}
+\label{x8:sec:theta-boundary}
+\supplements{Sections~\ref{subsec:lower-2} and~\ref{x7:analytic-1}}The exchange factors and the rank-one norm formula use the following normalization and boundary argument. Each list starts at $1$. Absolute convergence settles all the entries from $2$ onwards. Section~\ref{x7:analytic-1} correctly cites a separate nonvanishing theorem for the remaining entry. The distinction also matters in the Rallis calculation, where one formula uses the character and another uses its inverse.
+
+\subsubsection{The two primes above a split place}
+
+Let $E/E^+$ have complex conjugation $c$ and let $\eta$ be one of the norm-one characters in the exchange formula, including its prescribed twist and sign. Its Hecke character on the ideles of $E$ is
+\[
+                         \lambda(a)=\eta(a/c(a)).
+\]
+If $\eta$ has angular weight $e_\tau$ on a norm-one circle, the infinity type of $\lambda$ there is $2e_\tau$. Indeed $z/\bar z=(z/|z|)^2$. Inversion changes its sign and the finite-order twists leave it unchanged. The critical-pair hypotheses give $|e_\tau|\ge i\ge1$. In particular each of $\lambda$ and $\lambda^2$ has nonzero angular type. The source defines the Hecke value of $\eta$ by this base change and deletes both members of every conjugate pair specified by $S$. See \srcrange{Lib/ClassField/Avatar/HeckeBaseChange}{69}{111}{the definition, weight calculation and boundary theorem}.
+
+Write $S^c=S\cup c(S)$ in this section and assume that it contains all ramification of $\lambda$. At $w\notin S^c$, put $a_w=\lambda_w(\pi_w)$ for any uniformizer. Then $|a_w|=1$ and $a_{c(w)}=a_w^{-1}$. The last identity follows by moving the uniformizer by $c$, which inverts $a/c(a)$, and using unramifiedness to discard the unit change of uniformizer. For $\sigma>1$ a two-element orbit therefore contributes
+\[
+        \bigl((1-a_wq^{-\sigma})(1-\bar a_wq^{-\sigma})\bigr)^{-1}
+                   =|1-a_wq^{-\sigma}|^{-2}>0,\qquad q=Nw.
+\]
+At a fixed place $a_w=a_w^{-1}$ is $1$ or $-1$, and the single factor is again positive. The product converges absolutely since the logarithms are majorized by the corresponding Dedekind zeta series. Reindexing by $c$ gives
+\[
+      L^{S^c}(\sigma,\lambda^{-1})=L^{S^c}(\sigma,\lambda)>0.
+\]
+The pairing of factors requires the symmetric deletion $S^c$. For instance with $a_w=\mathrm i$ and $q^{-\sigma}=1/5$, retaining only $w$ gives $(1-\mathrm i/5)^{-1}=(25+5\mathrm i)/26$ while retaining its inverse gives the conjugate. This is a local test of the argument. The formal reindexing occurs in \srcrange{Lib/ClassField/Avatar/HeckeBaseChange}{124}{173}{the inverse-character identity}.
+
+\subsubsection{Why the limiting value at one is strictly positive}
+
+Use the following local continuation input over $E$. A unitary Hecke character $\lambda$ with nonzero integral angular type has a real-analytic germ at $1$ agreeing on the right with its partial Euler product. The same holds for $\lambda^2$. A proof with adelic Poisson summation is short in this angular case. Choose the usual additive self-dual measure. At unramified places retained in the product take the characteristic function of the integers. At every deleted place take $\lambda_w^{-1}$ on the units, extended by zero, and normalize the multiplicative measure to give the units mass one. Their local zeta integrals are respectively $(1-a_wq_w^{-s})^{-1}$ and $1$. At a complex place with angular exponent $d$ take a Gaussian times $\bar z^{d}$ if $d\ge0$, and a Gaussian times $z^{-d}$ otherwise. Multiplication by the angular character leaves the radial power $|z|^{|d|}$. The local Mellin integral is a positive constant times $b^{-(s+|d|/2)}\Gamma(s+|d|/2)$, with $b>0$ the Gaussian parameter. It is holomorphic and nonzero near $1$.
+
+Write $\phi$ for the product of these functions. At a place with $d\ne0$ the polynomial vanishes at zero, and its angular integral is zero. Hence both $\phi(0)$ and $\widehat\phi(0)$ vanish. Unfolding the global zeta integral for $\Re s>1$ gives the product just computed. On the idele class group its summand uses $\Theta_\phi(a)=\sum_{x\in E^\times}\phi(ax)$. Additive Poisson summation gives $\Theta_\phi(a)=|a|^{-1}\Theta_{\widehat\phi}(a^{-1})$, with both constant terms gone. Split the integral at $|a|=1$ and invert the part below $1$. Both resulting integrals are over $|a|\ge1$ with exponents $s$ and $1-s$. Their theta sums decay faster than any inverse power of the module. Indeed, modulo $E^\times$ the module-one ideles have compact representatives, by the ideal-class theorem and Dirichlet's unit theorem. The finite support conditions restrict the sums to finitely many containing fractional lattices on those representatives. Writing $t=|a|$, one can dilate all infinite coordinates by $t^{1/[E:\mathbb Q]}$ and then apply Schwartz decay and the lattice point bound $O((1+R)^{[E:\mathbb Q]})$ to the nonzero terms. This gives local uniform convergence, also after any fixed number of $s$-derivatives. Dividing by the nonzero archimedean factors gives the claimed germ. The repository proves the real germ by a different test function, subtracting a translate of an adelic tent of the same module and nontrivial character value. Its extra power of decay makes the difference integrable left of $1$, and the nonvanishing factor at infinity permits division. See \srcrange{Lib/ClassField/HeckeL/ContinuationAtOne}{724}{757}{the translate estimate} and \srcrange{Lib/ClassField/HeckeL/ContinuationAtOne}{775}{831}{the continuation and finite-factor comparison}.
+
+For real $\sigma>1$ form the positive product
+\[
+ Z(\sigma)=
+   \zeta_E^{S^c}(\sigma)^3
+   |L^{S^c}(\sigma,\lambda)|^4
+   |L^{S^c}(\sigma,\lambda^2)|.
+\]
+In its logarithm the contribution at $w^k$ is
+\[
+ \frac{3+4\cos u+\cos(2u)}{kq_w^{k\sigma}}
+ =\frac{2(1+\cos u)^2}{kq_w^{k\sigma}}\ge0,
+ \qquad e^{\mathrm iu}=a_w^k.
+\]
+Thus $Z(\sigma)\ge1$. The first factor before cubing has a simple pole at $1$, by the Dedekind zeta pole theorem and nonzero finite correction factors. The last is bounded at $1$ since the angular type of $\lambda^2$ is nonzero. If the middle $L$ vanished there, real analyticity would give $L^{S^c}(\sigma,\lambda)=O(\sigma-1)$ and $Z(\sigma)=O(\sigma-1)$, a contradiction. Continuity and the positive product for $\sigma>1$ now give
+\[
+       L^{S^c}(1,\lambda)=L^{S^c}(1,\lambda^{-1})>0.
+\]
+Analyticity matters here. Continuity alone supplies no first-order upper bound at a zero. The Lean proof uses the same trigonometric polynomial on the prime means associated with the two orders of vanishing, obtaining $4m_1+m_2\le3$ and hence $m_1=0$. See \srcrange{Lib/ClassField/HeckeL/ContinuationAtOne}{916}{949}{the two-order argument} and \srcrange{New/OneLift/HeckeValues/TwistedRatio}{249}{274}{its use for every critical pair}. These are boundary values on the real axis. No zero-free assertion in the critical strip enters the proof.
+
+\subsubsection{Which conductor occurs in the Rallis quotient?}
+
+Let $Q_\vartheta$ contain one selected $E$-prime from each split pair where the varying tame twist $\vartheta$ (the character $\xi'$ of Section~\ref{subsec:lower-2}) ramifies, and put $N_\vartheta=\prod_{w\in Q_\vartheta}Nw$. The formal data include $Q_\vartheta\cap c(Q_\vartheta)=\varnothing$. At a split place $v$ of $E^+$ the two local factors form $E_v^{+\times}\times E_v^{+\times}$. If $\xi_v$ denotes the local norm-one character, its pullback is $(u_1,u_2)\mapsto \xi_v(u_1/u_2)$. A nontrivial tame residue character therefore gives conductor exponent one at each of $w,c(w)$. Consequently
+\[
+ N_{E/\mathbb Q}\mathfrak f(\operatorname{BC}\vartheta)=N_\vartheta^2.
+\]
+This is the conductor of the varying twist alone. The fixed character has its own level. Nontriviality of the powers up to $m$ keeps the two local exponents equal to one at each stage. See \srcrange{New/Reduction/Data/LevelAndTwists}{257}{283}{the oriented modulus} and \srcrange{New/Reduction/Data/LevelAndTwists}{359}{389}{the support of its powers}.
+
+For a main pair of index $i$ the Rallis identity uses rank $2i$ and places one factor $N_\vartheta^{2i-1}$ in the squared norm. All the fixed mass, residue-group, hook and archimedean normalization factors are common to the twisted and untwisted identities. Dividing them, using the inverse-character identity above and $N_1=1$, gives exactly
+\[
+     R_{\eta,i}(\vartheta)^{-1}
+        =N_\vartheta^{2i-1}\,
+                 \frac{\|\phi_1\|^2}{\|\phi_\vartheta\|^2}.
+\]
+Here $R$ is the quotient of the absolute partial values with the twisted and untwisted omission sets respectively. If the norm symbol of the previous edition, $\mathrm N\operatorname{cond}(\xi')$, were read as the full base-change conductor norm, one split pair of norm $q$ would instead contribute $q^{4i-2}$, which differs already at $i=2$. This ambiguity is invisible in estimates at auxiliary coefficient primes $\ell\nmid q$, where both expressions are units. The exact identity fixes it. See \srcrange{New/OneLift/HeckeValues/TwistedRatio}{73}{97}{the common constant and norm product} and \srcrange{New/OneLift/HeckeValues/TwistedValueHeights}{945}{956}{the exponent in the quotient}.
+
+\subsubsection{The sign of the archimedean jet cost}
+
+In the comparison with an empty row, the height and the norm have distinct roles. The conjugated squared norm of an untwisted main lift contains the jet sum with a \emph{positive} sign. Its negative appears in a bound for the archimedean size of the \emph{height multiplier}. The difference matters because the family-height definition bounds all conjugates of that multiplier and all finite images of its product with the original number. A small complex absolute value for the original number would give neither bound.
+
+Fix the critical point $i$ of a main pair $p$, put $n=2i$, and work at the trivial varying twist. Let $b_p=\|\phi_p\|^2>0$ and write $l_\tau$ for its row lengths. Form the auxiliary empty-row pair $q=(\upsilon^{-i},i)$ on the same rank $n$ with trivial tame character. Indeed its weight is $-i$ at every place and the row lengths are all zero. In contrast, the flat pair used in the later \emph{twisted pairing} is at $i=2$ on rank four with nontrivial tame part $\chi_M$. Substitution of that pair into the present comparison would change the rank-dependent common constant. See \srcrange{New/OneLift/HeckeValues/AlgebraicPartSize}{403}{436}{the flat-pair construction} and \srcrange{New/OneLift/HeckeValues/TwistedValueHeights}{864}{878}{the four-dimensional ramified pair}.
+
+Let $f=[E:\mathbb Q]/2$ and $J(a)=\log(a!)+a\log(M/\Omega)$. For a complex automorphism $\sigma$ fixing the given imaginary quadratic field, the conjugate-lift identity gives the same constant $C_{n,\sigma}$ in
+\[
+ \log|\sigma b_p|=C_{n,\sigma}+r_p+\sum_\tau J(l_\tau),
+ \qquad
+ \log|\sigma b_q|=C_{n,\sigma}+r_q.
+\]
+Here $r_p\ge-4f$ and $r_q\le4f$. To see why the bounds are asymmetric, the unscaled Rallis formula has a product of hook factorials, a Weyl dimension $d_p\ge1$, and a partial Hecke value at $i\ge2$. Its remainder after removing the factorials is $\log d_p+\log|L|$. In this half-plane,
+\[
+ |\log|L||\ \le\log\zeta_E(2)\le [E:\mathbb Q]\log\zeta(2)<4f.
+\]
+Indeed each local term is bounded in modulus by $-\log(1-(Nw)^{-2})$, and there are at most $[E:\mathbb Q]$ primes above a rational prime, each having norm at least that prime. On the empty row $d_q=1$, as its degree-zero Weyl representation is one-dimensional. No upper bound for $d_p$ is needed. For the normalized lifts the norm of the level scalar contributes $M^{\sum l_\tau}$ and the period comparison contributes $\Omega^{-\sum l_\tau}$ in absolute value. Permutation of the rows preserves the factorial product. In applying the conjugate-lift identity to the Hermitian form, the conjugated variable uses $c\sigma c$ with $c$ complex conjugation. The finite multipliers cancel in their paired product. This yields the two displays above, using \srcrange{New/OneLift/HeckeValues/AlgebraicPartSize}{263}{276}{the cancellation within the pairing} and \srcrange{New/OneLift/HeckeValues/AlgebraicPartSize}{279}{345}{the positive factorial and jet sums}.
+
+For $q$ let $D_q$ clear the coordinates of the empty-row form and $G$ be the integer clearing the stabilizer orders. The untwisted algebraic part
+$I_q=GD_q^2 b_q$ is nonzero and integral at all coefficient places. Indeed multiply both arguments in the finite class-sum pairing by $D_q$ and use the multiple $G$ of the stabilizer orders there. The trivial varying twist has empty modulus, so this integrality has no exceptional prime. Also $\log(GD_q^2)\le x^{33}$ by the flat denominator estimate. For the constant family $b_p$ the common multiplier is $H=I_q/b_p$. Every finite-place allowance may be taken to be zero, since $Hb_p=I_q$. At infinity,
+\[
+ \log|\sigma H|
+   =\log(GD_q^2)+r_q-r_p-\sum_\tau J(l_\tau)
+   \le x^{33}+8f-\sum_\tau J(\kappa(\tau)).
+\]
+The last step uses $l_\tau\ge\kappa(\tau)$ and monotonicity of $J$ on the admissible data. Any complex automorphism on the imaginary quadratic field acts by the identity or conjugation, so postcomposing by conjugation when necessary reduces to the above case and preserves absolute values. Finally $x^{33}+8f\le\mathcal B_{\rm den}$ by the scale bounds. Thus the signed family height of $b_p$ has the required upper bound $\mathcal B_{\rm den}-\sum J(\kappa(\tau))$. This gives the first term in the four-factor product with its correct sign and the required common multiplier. See \srcrange{New/OneLift/HeckeValues/AlgebraicPartIntegrality}{224}{259}{integrality at every coefficient isomorphism}, \srcrange{New/OneLift/HeckeValues/AlgebraicPartSize}{118}{130}{the empty-row denominator}, and \srcrange{New/OneLift/HeckeValues/AlgebraicPartSize}{469}{521}{the comparison of conjugates and height witnesses}.

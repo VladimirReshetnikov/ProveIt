@@ -59,7 +59,7 @@ Only an upper bound appears here. A negative discrepancy can make an arithmetic 
 \sources{\src{src/New/Reduction/Zeros/PrimeError.lean}{Weights, regularization and Dirichlet series}, \src{src/New/Reduction/OneSidedBound.lean}{eventual real-variable estimate}.}
 
 \subsection{Notation on the Dirichlet route}\label{sec:notation}
-The symbols below keep their meaning in the sections that carry out the theta construction, Sections~\ref{sec:setup}, \ref{sec:bridge-jets}, \ref{sec:bridge-short}, \ref{sec:bridge-enough-section}, \ref{sec:lower-volume} and~\ref{sec:bridge-closure}, and in the analytic Sections~\ref{sec:transform} and~\ref{sec:all-characters}. Each is introduced again where it is first used; the table is for reference. Each symbol of the two tables has one meaning wherever it is used in the guide.
+This table gives the notation for the numbered Dirichlet construction and its analytic conclusion. Section~\ref{sec:notation-zeta} gives the definitions used on the independent zeta route. In particular the two fields denoted by $E$ and the two scales denoted by $b$ have different definitions (Section~\ref{x8:sec:fields}).
 {\small
 \renewcommand{\arraystretch}{1.12}
 \begin{longtable}{@{}p{.19\linewidth}p{.77\linewidth}@{}}
@@ -100,7 +100,7 @@ Symbol & Meaning\\ \midrule
 \bottomrule
 \end{longtable}}
 \subsection{Notation on the zeta route}\label{sec:notation-zeta}
-The symbols below keep their meaning in Sections~\ref{sec:accounting}--\ref{sec:assembly} and in the two bridging sections. Where the two routes build corresponding objects they use the same symbol for them: \(x\), \(d\), \(K\), \(E\), \(\Phi\), \(f\), \(\tau\), \(m\), \(k\), \(r\), \(\mathrm{inc}\), \(a\), \(b\), \(p\), \(p_0,p_1\), \(M\), \(\Omega\), \(\mathrm{rd}_E\), \(\omega_p\), \(\mathrm{gain}_p\), \(\mathrm{gain}\) and \(\chi_d\) appear in both tables or in both texts. A symbol of one table is not used with another meaning on the other route, not even as the variable of a sum, an integral or a quantifier; the letters listed after the table have one meaning in every section. Section~\ref{sec:notation-differs} lists the places where these symbols differ from those of the sources.
+The following table specifies the notation of the J construction. Symbols such as $E,\Phi,f,b$ denote parameters of this construction. Section~\ref{sec:notation-differs} compares these conventions with those of the source manuscripts.
 {\small
 \renewcommand{\arraystretch}{1.12}
 \begin{longtable}{@{}p{.19\linewidth}p{.77\linewidth}@{}}
@@ -142,8 +142,8 @@ Symbol & Meaning\\ \midrule
 \(\mathrm{FD}^\ast,\ \mathrm{Orb}_0\) & The formal degree budget, the product of the archimedean formal degree, the volume of \([\mathbf G]\) and the value at the identity of the level idempotent; and the orbital constant in the bound for the nondegenerate part of the diagonal Bessel kernel, fixed as \(\mathrm{Orb}_0=\exp(\mathrm{const}_{\rm Orb}\,m^5f\log b)\) (Sections~\ref{sec:bessel-periods} and~\ref{sec:heights}).\\
 \bottomrule
 \end{longtable}}
-\paragraph{Letters with one meaning throughout.}
-Every letter keeps one meaning in all sections and on both routes, conventional symbols included, also when it is the variable of a sum, an integral or a quantifier, and a decorated form (with a prime, an index or an argument) denotes an object of the same kind. Besides the symbols of the two tables, the following letters occur in many sections.
+\paragraph{Other recurring symbols.}
+The table gives common uses of letters. Bound variables and chapter-specific quantities take the meanings specified in the surrounding definition.
 {\small
 \renewcommand{\arraystretch}{1.12}
 \begin{longtable}{@{}p{.19\linewidth}p{.77\linewidth}@{}}
@@ -160,10 +160,10 @@ Letter & Meaning\\ \midrule
 \(d,\ r_\cdot\) & The auxiliary prime \(d\), and dimensions and ranks, as \(r_S=\dim S\), \(r_u\) and \(r_C\); \(r\) itself is the rank of the target space.\\
 \(g\) & An element of a group.\\
 \(p,\ \ell\) & Rational primes; \(\ell\) is mostly the prime at which the coefficients are identified with \(\overline{\mathbb Q}_\ell\), or the residue characteristic of a finite place.\\
-\(\alpha,\ \beta,\ \theta\) & Real numbers: real parts, thresholds and fractions, and real exponents or parameters.\\
+\(\alpha,\ \beta,\ \theta\) & Often real parts, thresholds or exponents. In J17, $\theta=\kappa^{1-\mathrm{inc}}$ denotes a character.\\
 \(\nu,\ \vartheta\) & A nonnegative integer (an order, a degree, a rank or an index), and an exponent, as the exponents \(\vartheta_{jp}\), \(\vartheta^{\rm aux}_u\), \(\vartheta^{\rm ram}_j\), \(\vartheta^{\rm lev}_j\) of the finite correction (Section~\ref{sec:finite-correction}) and their parts \(\vartheta^{\rm orb}_\tau\), \(\vartheta^{\rm dig}_{jp}\).\\
 \(\varepsilon\) & A small positive exponent.\\
-\(\epsilon,\ \upsilon\) & A unit or scalar, and a scalar, such as an element of a field or of its ring of integers; roots of unity are units, as \(\epsilon_{Q_1}\) and \(\epsilon_{4n}\).\\
+\(\epsilon,\ \upsilon\) & Local scalar conventions include roots of unity such as $\epsilon_{Q_1}$. In the three exchanges of Theorem C, $\upsilon$ is the splitting character.\\
 \(\varpi\) & A local scale or a prime element; \(\varpi_\cdot\) are prime elements and uniformizers, as \(\varpi_p\), \(\varpi_w\) and \(\varpi_N\).\\
 \(\rho\) & A zero of \(\zeta\) or of an \(\mathrm L\)-function.\\
 \(\sigma,\ \iota\) & An embedding or automorphism of a field, and an embedding or identification.\\
@@ -220,3 +220,19 @@ $R_0^*(x_k)/x_k^{\beta-1}=x_k^{\alpha-\beta}$ diverges. Subtracting
 any fixed $b>0$ makes the same upper bound true eventually while
 leaving both nonreal residues unchanged. The compensating real pole
 at $1$ is therefore essential to the sign argument.
+
+\subsection{The fields behind the notation}\label{x8:sec:fields}
+\supplements{Sections~\ref{sec:notation}, \ref{sec:notation-zeta} and~\ref{sec:notation-differs}}The previous edition asserted, in the two notation tables and in the concordance, that every symbol has one meaning throughout; that is false. Carrying a unit or a field symmetry from one route to the other would cause a concrete error. The table below records the definitions before comparing their outputs.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+ & Numbered Dirichlet chapters & Independent zeta chapters\\
+\midrule
+$E$ & $K(\zeta_{Q_1})$, containing $\mathrm i$ since $4\mid Q_1$ & $\mathbb Q(\zeta_{4n})^+(\sqrt{-d},\sqrt{-q})$; only roots of unity $\pm1$ at the mesh scales\\
+$\Phi$ & Embeddings extending the chosen embedding of $K$, with the two sets of marked places & Type $(0,i_2,h)$ and a shift carrying the complementary type into it\\
+$b$ & Integer scale chosen together with the distant cutoff, with divisibility conditions & $\exp(x^\varepsilon)$ at a fixed mesh point\\
+Observable & $R_{d,Q}$ on one progression with inert-prime weight $1-\chi_d$ & $G$ with untwisted von Mangoldt weights and zeta centering\\
+\bottomrule
+\end{tabularx}
+\end{center}
+For the roots-of-unity claim on the right, $q,d>3$ are the only odd ramified primes and their inertia groups have order two, excluding any odd prime-order root of unity. Adjoining $\mathrm i$ would give a subfield fixed by both inertia groups, lying in the totally real field $\mathbb Q(\zeta_{4n})^+$. This excludes $\mathrm i$ and higher $2$-power roots. Consequently the two fields cannot even be isomorphic at these scales. The comparison that is actually needed is analytic. At $Q'=1$ the normalizations satisfy $yR_{d,1}(y)=G(y)-G_{\chi_d}(y)$ with the logarithmic derivative term in $G_{\chi_d}$. This relates functions and supplies no identification of the theta data. See \hyperref[subsec:J07-1]{the roots of unity in the J field} and \hyperref[sec:justobservable]{the conductor-one identity}.
