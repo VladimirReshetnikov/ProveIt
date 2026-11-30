@@ -1,0 +1,57 @@
+\section{A compiled predicate for off-line zero certificates}\label{sec:disk}
+The third addendum supplies bounded transformations between failures of the integer packet and a numerical certificate for a disk in $\Re s>1/2$. Its reference checker consumes a single natural number. One explicit obligation was to introduce the entire test, including the evaluator and malformed inputs, as a symbol in the target arithmetic. The archive constructs
+\[
+  \texttt{DiskPort.d\_bad\_disk.code}:\mathtt{PR}\;1,\qquad
+  \texttt{DiskPort.noBadDisk}:\mathtt{Fm}\;\mathtt{PTm}\;0 .
+\]
+The second expression is $\forall z\, B(z)=0$ for precisely the first symbol $B$. Its interpretation at every natural agrees, by a checked Lean theorem, with the executable evaluation of the supplied scoped program. The bridge to the upstream Python implementation is a separate algorithm comparison described below. The uniform bound against the analytic function remains a theorem for coded analysis to establish.
+
+\subsection{What the integer code computes}
+
+A valid input gives a character table modulo $q$, a centre $c$, radius $r$, Gaussian rational coefficient $A\ne0$, order $m\ge1$, panel count $k\ge1$, a truncation $q\mid N$, $N>0$, and a precision $2^{-b}$. It must satisfy $\Re c-r>1/2$. Let $F=L(s,\chi)$ for a nonprincipal character and $F=(s-1)L(s,\chi)$ with its removable singularity filled for a principal character. The certificate asks whether $F(c+rw)$ is dominated in error by the monomial $Aw^m$ on $|w|=1$. On each quadrant the nodes are rational rotations of
+\[
+          w(t)=\frac{1-t^2+2it}{1+t^2},\qquad t=j/k,\quad 0\le j<k.
+\]
+On a node the checker computes a Gaussian rational value $y$ and an error $E$. Put $M(s)=\max(1,\|s\|_1,\|s-1\|_1)$, let $M$ be its maximum at the four corners of the circumscribed square and put $D=1+8qM+8qM^2$. Every panel must satisfy the strict rational inequality
+\[
+       \|y-Aw^m\|_1+E+2(r D+m\|A\|_1)/k < \|A\|_\infty .
+\]
+The two norms, the strict comparison and the truncation multiples matter. Changing any one of them could produce a different Boolean.
+
+\paragraph{Natural codes for exact arithmetic.}
+The named source uses natural numbers throughout. For an integer it uses the upstream zigzag convention $0,-1,1,-2,2,\ldots$ in order of increasing code. A rational uses its reduced numerator and its denominator minus one. Pairs of naturals are represented by $\langle a,b\rangle=(a+b)(a+b+1)/2+b$. If the code is $t$, the diagonal is $\lfloor(\sqrt{8t+1}-1)/2\rfloor$. Subtracting its triangular number gives the right component. These internal pair codes do not change the external certificate format. Every operation has a value on all naturals. For example, a rational reciprocal at zero is totalized to zero and all divisions used by a valid analytic call have their prescribed positive denominators.
+
+The external framing uses a leading sentinel followed by the Elias gamma code of each natural field plus one. Suppose $r_0$ low bits remain after consuming the sentinel and previous words, and let $L(x)$ be the bit length, with $L(0)=0$. Then $z=r_0-L(t\bmod 2^{r_0})$ counts the leading zero bits. A next field exists exactly when $2z+1\le r_0$. Discarding $2z+1$ bits from the left and reading the lower $z+1$ bits of the consumed field recovers its value plus one. A fold with a failure state checks that exactly $q+15$ fields use every remaining bit. The separate length guard follows because each field occupies at least one bit. This also handles a trailing incomplete field, a zero input and the sentinel alone.
+
+\paragraph{Agreement with the numerical reference.}
+For the powers of $n$ and the character values, the program uses the same finite logarithm, Machin and exponential series as the reference. Normalization by the gcd after each operation preserves the exact rational value. At degree $j$ of the exponential, the reference's running bound is $u^j/j!$, where $u=\max(1,\lceil\|z\|_1\rceil)$. Its first acceptable index is the first $j\ge2u$ satisfying
+\[
+       2u^{j+1}/(j+1)!\le \varepsilon/2.
+\]
+The compiled fold retains that first index and forms the exact rational Taylor polynomial through it. The reference computes the same polynomial incrementally. Both round each coordinate down on precisely the same dyadic grid. For a negative coordinate the integer operation is minus the ceiling of the absolute numerator times the grid scale divided by the denominator. The cap in the reference suffices since the subsequent term ratios are at most $1/2$. Thus the default value after an unsuccessful bounded loop is unreachable on a valid call. The phase uses $2\pi k/\varphi(q)$ and nonunits are omitted. Multiplicative character-table validation is performed on the stored exponent residues, including $q=1$.
+
+For a sample at $s$ let $\eta=2^{-b}$ and $t=\eta/((3M(s)+1)N)$. Sum the approximations to $\chi(n)n^{-s}$ up to $N$. For a principal character multiply by $s-1$ and add the approximation to $(\varphi(q)/q)N^{1-s}$. In both implementations the returned error is $\eta$ plus $4qM(s)$ times the decay factor in the nonprincipal case and $4qM(s)^2$ times that factor in the principal case. It is $1/N$ for $\Re s\ge1$ and $1/\lfloor\sqrt N\rfloor$ otherwise. The circumcircle tests use these literal reported errors. These identities give an ordinary proof, by induction over the displayed loops, that the compiled arithmetic specification and the reference have the same accepted codes. \src{docs/ipra_translation/code/disk/disk_certificate.py}{Reference disk predicate};
+\src{docs/ipra_translation/code/disk/attachment_evaluator.py}{reference evaluator}.
+
+\subsection{What the compiler theorem certifies}
+
+The scoped language in \texttt{disk/DiskCore.lean} has variables, numerals, calls of previously defined symbols, local bindings, a conditional and a bounded fold. For each executable operation of arity $k$, a record gives its $\mathtt{PR}\;k$ symbol, a natural-number interpretation and a Lean proof of their pointwise agreement. In the fold the counter occupies index zero, the previous value occupies index one and the outer parameters follow. Compilation uses the repository's primitive recursion constructor with exactly that convention. Induction on expressions proves
+\[
+ \mathrm{value}(\mathrm{compile}(e),\rho)=\mathrm{interpret}(e,\rho)
+\]
+for all environments and all expressions. The induction covers arbitrary nesting and calls to previously certified operations. For the conditional, only the selected branch is executed by the optimized interpretation. In the primitive recursive syntax both branches have total meanings.
+
+The primitive leaves have verified natural interpretations. For example the gcd program is the maximum over $0\le i\le\max(a,b)$ with both remainders zero, taking row zero on a failure. For nonzero $(a,b)$ every contributing divisor divides the positive gcd, and the gcd contributes its own row. If $a=b=0$, the only row contributes zero. The square-root scan has the analogous maximum with $i^2\le a$. The two root inequalities for Lean's integer square root certify the upper bound and the last successful row. These arguments are checked in \texttt{ArithmeticBase.lean}, along with the connection to upstream quotient and floor-log semantics. Consequently the implementation may execute native gcd, division, logarithm of base two, and integer square root without introducing any such symbols as new object axioms.
+
+The bounded source is in \texttt{disk\_program.py}. Its restricted syntax is transcribed into \texttt{DiskProgram.lean} by a deterministic generator. The archive regenerates the latter and compares its exact bytes. The correctness theorem quantifies over the resulting Lean syntax. It does not purport to formalize the Python language. Separate exact comparisons use the pinned original rational evaluator, including nonreal characters, the principal correction, invalid tables and a genuine zeta sample for which one panel passes and another fails. The exhaustive framing check covers the positive inputs through 4095. Testing a successful panel does not assert an accepted Dirichlet zero certificate.
+
+\subsection{Two implications in the object calculus}
+
+Let $E(d,t)$ denote the literal atomic equality for the packet, with the degree and cutoff offsets still free. The module \texttt{DiskBridge.lean} checks both of the following rules. Here $\vdash$ is the repository's object judgment with empty hypotheses, and $w$ is a term of arity two while $u,v$ have arity one:
+\begin{align*}
+ \vdash [B(w(d,t))=0\to E(d,t)]&\quad\Longrightarrow\quad
+        \vdash [\texttt{noBadDisk}\to\texttt{GRH}],\\
+ \vdash [E(u(z),v(z))\to B(z)=0]&\quad\Longrightarrow\quad
+        \vdash [\texttt{GRH}\to\texttt{noBadDisk}].
+\end{align*}
+Universal introduction, instantiation and weakening are enough. In the reverse rule the terms are the degree offset and cutoff offset, so an accepted disk at $q$ and failing cutoff $n$ uses $q-1,n-100$. In the forward rule the two-offset input is converted to parameters $m=d+1$, $n=t+100$ before the bounded disk search. Part~3 gives mathematical algorithms for both witnesses. Uniform object proofs of the two displayed premises are still required. This formulation also identifies what is needed if only one direction is used. Proving the disk exclusion itself would need an additional analytic or automorphic argument.

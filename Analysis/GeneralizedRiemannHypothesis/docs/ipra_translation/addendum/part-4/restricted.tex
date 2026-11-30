@@ -1,0 +1,61 @@
+\section{A determinant estimate using only the short span}\label{sec:line}
+
+The original terminal comparison extends $n$ short columns to a basis of a $v$-dimensional target. Its lower bound uses twisted and untwisted volumes on that target. There is another possible comparison if the local maps can be evaluated on the span of the chosen columns. We give its precise local cost. It allows one to try a small number of short columns, even one. Its usefulness for the actual lifts depends on a signed estimate on their specific span.
+
+\paragraph{Archimedean lower bound.}
+Let $Y$ have $n\ge1$ independent columns and $h\ge n$ rows with a symmetric positive definite rational metric $G$. Write $P_I=\det Y_I$ for its maximal minors and $U=\bigwedge^n G$ for the corresponding compound matrix. Assume all $P_I$ lie in a number field $K$ of degree $d$. It suffices to present the minors, including their common normalization. For an embedding $\sigma:K\to\mathbb C$ put
+\[
+       D_\sigma=(\sigma P)^* U(\sigma P),\qquad
+       \mathfrak a=\textstyle\sum_I P_I O_K .
+\]
+Thus $D_\sigma$ is a squared norm obtained by conjugating \emph{after} applying $\sigma$. Where a matrix realization exists, it is the squared Gram volume at that embedding. Choose rational $u_I\ge0$ with $U-\operatorname{diag}(u_I)$ positive semidefinite. A small common positive $u$ always exists. For example $u=1/\operatorname{tr}(U^{-1})$ works. For each nonzero minor let $J_I=(P_I)\mathfrak a^{-1}$, an integral ideal, and put
+\[
+   B=\sum_{P_I\ne0}u_I N(J_I)^{2/d}.
+\]
+Use weights giving $B>0$. For every such choice,
+\begin{equation}
+   \frac1d\sum_\sigma\log D_\sigma
+   \ \ge\ \frac2d\log N\mathfrak a+\log B .
+   \label{eq:idealshort}
+\end{equation}
+Indeed $D_\sigma\ge\sum_I u_I|\sigma P_I|^2$. Apply the finite H\"older inequality to the nonnegative table $b_{\sigma I}=u_I|\sigma P_I|^2$ in the form
+$\prod_\sigma(\sum_I b_{\sigma I})^{1/d}\ge\sum_I\prod_\sigma b_{\sigma I}^{1/d}$.
+The norm identity $|N_{K/\mathbb Q}P_I|=N\mathfrak a\, N(J_I)$ gives \eqref{eq:idealshort}. Equivalently one may discard every minor except a selected nonzero one and use its dual metric coefficient. This version can be sharper if the metric is far from diagonal. The $J_I$ are invariant under multiplying $P$ by a scalar. For $G=I$ one can take $u_I=1$ and keep the contribution of every nonzero minor.
+
+\paragraph{A computation at one finite place.}
+Use the valuation $v_w$ normalized to have group $\mathbb Z$ on $K_w$. If a matrix is evaluated in a finite extension of $K_w$, extend this same valuation, allowing rational values. For a vector $x\ne0$ denote its minimum coordinate valuation by $\nu_w(x)$. Suppose a local map $T_w:K_w^h\to K_w^{h'}$, possibly over that extension, is injective on the short span. Define
+\[
+   d_w=\nu_w\big((\bigwedge^n T_w)P\big)-\nu_w(P).
+\]
+This difference depends only on the projective point $[P]$. To compute it, choose any $I_0$ with $P_{I_0}\ne0$ and use $P/P_{I_0}$ in both terms. For the first term compute each coordinate by the linear Cauchy--Binet formula using minors of $T_w$. This procedure retains cancellation when several terms have the same valuation. If $Y$ is known in coordinates one may take the minors of $T_wY$ directly. The choice of a nonzero pivot or of a minimizing coordinate can vary with $w$.
+
+Suppose the actual local lattice test proves
+$\nu_w((\bigwedge^n T_w)P)\ge a_w$. An image with integral columns whose wedge is divisible by a known scalar gives one such test. Then
+\[
+                     v_w(\mathfrak a)=\nu_w(P)\ge a_w-d_w .
+\]
+This argument works in a separate local extension at each place. All comparisons refer to the same global short wedge. Require the inequality at every finite place, with a finite list containing all nonzero right sides and with integrality proved elsewhere. The identity
+$\log N\mathfrak a=\sum_w f_w v_w(\mathfrak a)\log p_w$
+then yields the explicit bound
+\begin{equation}
+ \frac1d\sum_\sigma\log D_\sigma\ \ge \frac2d\sum_w f_w(a_w-d_w)\log p_w+\log B=:L_{\mathrm{short}}.
+ \label{eq:shortbound}
+\end{equation}
+One can replace $B$ by the easier lower bound $\sum_{P_I\ne0}u_I$, since $N(J_I)\ge1$. The tests use arithmetic in presented number fields and their finite residue rings. If the entries of $T_w$ are known only via local approximations, a proved nonzero minor with an upper bound on its valuation gives a sufficient precision to identify the minimum after clearing denominators. Without such a bound this particular decision procedure has no specified clock.
+
+\paragraph{The scalar comparison at a near scale.}
+Use the notation of the third addendum. Let $m_s>0$ be the chain length, $H$ its main amount, $g$ its signed gain and $U_0=fa(\log b)^4$ its error. Suppose the all-conjugates short-column upper estimate for these particular $P_I$ gives
+\[
+           \frac1d\sum_\sigma\log D_\sigma
+                   \le n(H-m_s\mathcal R+U_0+2g).
+\]
+Its usual supremum version suffices. Equations \eqref{eq:idealshort}--\eqref{eq:shortbound} now give the following sufficient test:
+\begin{equation}
+      L_{\mathrm{short}}\ge n(H+2g-10U_0)
+         \quad\Longrightarrow\quad m_s\mathcal R\le11U_0 .
+      \label{eq:sufficient}
+\end{equation}
+The cancellation of $2ng$ is exact. Neither the target dimension nor a complement of the short span occurs in this criterion. The price is that a bound on a full determinant generally supplies no bound on $d_w$. Establishing \eqref{eq:sufficient}'s premise for the actual restricted maps and genuine local lattices remains a number-theoretic problem. The source's available volume-ratio bound for a complete basis cannot be inserted in this premise.
+
+\paragraph{What can go wrong with a full-space test.}
+Take $K=\mathbb Q$, $n=1$, $G=I$, $Y=(2^a,0)^t$, $a\ge1$, and at $2$ let $T_2=\operatorname{diag}(2^{-a},2^b)$ for any integer $b$. Use identity maps elsewhere. The transformed column is integral, $d_2=-a$, and \eqref{eq:shortbound} is an equality $2a\log2$. Varying $b$ makes $v_2(\det T_2)=b-a$ arbitrary while preserving all short-span data. Conversely, the identity and $\operatorname{diag}(2^b,2^{-b})$ have the same determinant and arbitrarily different distortion on the first coordinate. The short-span condition targets information invisible to a full determinant. In the exact two-column example in \texttt{checks/short\_span.py}, a shear causes cancellation at a prime, and the ideal computation still gives equality with the real Gram determinant. For the original completed-volume route see \src{docs/ipra_translation/addendum/part-2/spine.tex}{the exterior-coordinate comparison} and \src{Lean/grh/src/New/Reduction/MainInequality.lean}{the terminal source inequality}.

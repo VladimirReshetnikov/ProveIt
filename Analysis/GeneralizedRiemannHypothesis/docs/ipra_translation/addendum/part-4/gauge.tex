@@ -1,0 +1,75 @@
+\subsection{The untwisted Weyl gauge gives a local lower bound}
+\label{sec:untwistedgauge}
+
+For the short columns $y_i$ let $Y$ be the matrix of the values of
+$\Theta_1y_i$ on one common set of terminal definite class representatives
+$g_c$, in the source's Weyl basis. Use its rational \texttt{valueMetric}.
+Suppose the marked minors $P$ of $Y$ have been identified in $K$. At
+each $w\mid p$ choose a full source embedding $\iota$ inducing $w$ on
+$K$. Form a block diagonal matrix $T_w$ with one block per representative.
+The block is the source weight action of $g_c^{-1}$ on the Weyl module,
+using, at each CM place $\tau$, the $p$-adic extension of the source's
+\texttt{weightEmbedding} for $(\iota,\tau)$. This convention includes
+its CM conjugation and signed determinant power. Thus the sup norm of
+the block on a value vector is precisely \texttt{weylGauge} at $g_c$.
+The blocks act over a finite local extension once the marked CM components
+are given. Global algebraicity of all individual entries of $Y$ is
+unnecessary for the exterior calculation.
+
+Write $k_p=\mathtt{gainExponent}(p)$, and suppose the source has
+$\mathtt{IndexLe}(y,\delta,k)$. Its witnesses are $\epsilon_p\ge0$
+with $\sum_{p\in S}\epsilon_p\log p\le\delta$ for every finite prime
+set $S$. At $\iota$ it supplies an integral $n\times n$ matrix $C_\iota$
+with $v_p(\det C_\iota)\le\epsilon_p$ for $v_p(p)=1$. Its rows give
+combinations for which $p^{-k_p}\sum_i(C_\iota)_{ji}y_i$
+becomes integral after every allowed lift. The trivial twist has modulus
+of norm one and is allowed at every $p$. Applying its integral-form test
+at the representatives gives an integral matrix
+\[
+             T_w\,\iota(Y)\,C_\iota^t\,p^{-k_p}.
+\]
+Here $\iota(Y)$ denotes entrywise application before the local gauge;
+it also makes sense for entries outside the presented field of the minors.
+Take any maximal minor. The determinant of the column operation is
+$p^{-nk_p}\det C_\iota$. Consequently, with $e_w=v_w(p)$,
+\[
+ \nu_w((\textstyle\bigwedge^n T_w)\iota(P))
+       \ \ge\ e_w(nk_p-\epsilon_p).
+\]
+The carrying determinant is charged once for the tuple. The signed
+prime rescaling is charged $n$ times.
+
+Let $d_w$ denote the distortion in Section~\ref{sec:line} with these
+gauges and set $D_{\rm loc}=(2/d)\sum_w f_wd_w\log p_w$.
+For the class representatives constructed above, gauge blocks are the
+identity away from finitely many rational primes. More generally an
+integral block with integral inverse has zero distortion. The sum
+therefore has finite support on such a presentation. Take a cutoff
+containing that support and all nonunit places of the nonzero fractional
+ideal $\mathfrak a$, large enough for the source's
+$g\le\sum_{p<X} k_p\log p$. Summing the individual inequalities and
+using $\sum_{w\mid p}e_wf_w=d$ gives
+\[
+  \frac1d\sum_\sigma\log D_\sigma
+     \ \ge\ 2ng-2\delta-D_{\rm loc}+\log B.
+\]
+This argument also handles infinitely supported index allowances,
+because only their finite prefix is used. In particular a sufficient
+remaining test on the chosen span is
+\[
+                  \log B-D_{\rm loc}-2\delta
+                    \ \ge\ n(H-10U_0).
+\]
+The source has an index allowance $\delta=|t|\,s\,\mathrm{errorUnit}$
+for a tuple from the original translates $t$ of the integral ramified
+source of dimension $s$. Its shortness argument gives the matching upper
+bound. On those hypotheses the displayed condition suffices for
+$m_s\mathcal R\le11U_0$. This uses the actual trivial-twist integral
+gauge. Success of the remaining inequality depends on the projective
+short wedge, its common normalization and its positions in those gauges.
+
+See the pinned \href{https://github.com/VladimirReshetnikov/ProveIt/blob/b2958fc80bbc0d9fb4f6095fc160895e4e5d467a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/Adelic/AutomorphicForms/SmoothAlgebraicForms.lean}{Weyl gauge},
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/b2958fc80bbc0d9fb4f6095fc160895e4e5d467a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/Adelic/AutomorphicForms/PAdicGauge.lean}{integral-form definition},
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/b2958fc80bbc0d9fb4f6095fc160895e4e5d467a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Reduction/IntegralTargetForms.lean#L62}{terminal coordinates},
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/b2958fc80bbc0d9fb4f6095fc160895e4e5d467a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Reduction/Lattices/TwistedLattice.lean#L176}{index witnesses}, and
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/b2958fc80bbc0d9fb4f6095fc160895e4e5d467a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Reduction/ShortAndEnough.lean}{signed gain}.

@@ -1,0 +1,81 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,array,booktabs,longtable,tabularx}
+\usepackage[letterpaper,left=1.01in,right=1.01in,top=.9in,bottom=.85in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,enumitem,titlesec,hyperref}
+\definecolor{ink}{HTML}{192F45}\definecolor{linkink}{HTML}{235F64}
+\hypersetup{colorlinks=true,linkcolor=linkink,urlcolor=linkink,pdftitle={Dirichlet GRH in iPRA: certificates and the remaining uniform estimate},bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink}Dirichlet GRH in iPRA}\fancyhead[R]{\small\color{ink}Certificates and the uniform estimate}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.55em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.55em}{}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .5ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .4ex}{.7ex}
+\titlespacing*{\paragraph}{0pt}{1.3ex}{.6em}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3.5pt plus .5pt}
+\setlist{itemsep=2pt,topsep=4pt}\setlength{\emergencystretch}{2.5em}\raggedbottom
+\newcommand{\baseurl}{https://github.com/VladimirReshetnikov/ProveIt/blob/b2958fc80bbc0d9fb4f6095fc160895e4e5d467a/}
+\newcommand{\repo}[2]{\href{\baseurl#1}{#2}}
+\newcommand{\src}[2]{\repo{Analysis/GeneralizedRiemannHypothesis/#1}{#2}}
+\newcommand{\obj}[2]{\repo{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/#1}{#2}}
+\newtheorem{theorem}{Theorem}[section]\newtheorem{lemma}[theorem]{Lemma}
+\begin{document}
+\thispagestyle{plain}
+{\small\sffamily\bfseries\color{linkink} ANALYTIC NUMBER THEORY \enspace / \enspace MATHEMATICAL LOGIC}\par
+\vspace{8pt}
+{\raggedright\fontsize{24}{27}\selectfont\bfseries\color{ink}Translating Dirichlet GRH into iPRA\par}
+\vspace{5pt}
+{\large\color{ink}Arithmetic certificates, definite unitary forms, and the remaining uniform estimate}\par
+\vspace{8pt}
+{\small November 30, 2026\hfill ProveIt \texttt{b2958fc80bbc}}\par
+{\color{linkink}\rule{\linewidth}{.65pt}}
+\textbf{Proof status.} We close several obligations in the base translation and its three addenda. The closed judgment $\mathtt{Prf\ PRAAx\ []\ RiemannIPRA.GRH}$ remains open. Its decisive missing input is a uniform estimate for the actual lifted columns at the near scales selected by the prime-sum argument. The results below give exact arithmetic and automorphic subproblems on which that claim can be tested.
+
+\textbf{In the target arithmetic.} We prove Euclidean division, positional digit extraction, and the reduction of the literal monic linear factor test to a two-term coefficient recurrence. For every monic linear candidate $X+a$ over a base $p\ge2$, the original bounded factor enumerator accepts it exactly when $(-a)^m=1\pmod p$, using the repository's literal power and remainder. Summing these bit identities gives the entire first-power packet exponent in the object calculus. Taking $a=p-1$ gives $X-1\mid X^m-1$ in every positive degree. This gives a lower bound on the compiled six-argument exponent at every power. We also compile the complete rational zero-disk test into a unary primitive recursive symbol and check the object-logic rules connecting its universal closure to the original packet, conditional on the two finite witness implications.
+
+\textbf{On the automorphic side.} For a presented definite Hermitian space and congruence level we give bounded rational isometry tests, exact marked double classes, and short spanning lists on the definite levels used by the source. Freeness gives an exact dimension for the ramified source and allows its basis to retain the original pointwise norm bound. At a presented Selmer stage a quadratic number of Frobenius tests suffices for the mirror argument. Finally a product-formula estimate on the exterior coordinates of the short span provides a different target for the signed comparison. These general mathematical arguments are given on paper. The archive distinguishes their finite and algebraic checks from derivations in iPRA.
+
+\smallskip
+\begin{tabularx}{\linewidth}{@{}p{.29\linewidth}X@{}}\toprule
+\textbf{Question} & \textbf{Where it is answered}\\\midrule
+Which GRH sentence? & Section~\ref{sec:goal} gives both offsets, the factor scan and the two signs.\\
+What runs in the weak language? & Sections~\ref{sec:exact-division} and~\ref{sec:disk} identify the checked object sequents, the executable symbol and the open premises.\\
+Where do the automorphic inputs enter? & Sections~\ref{sec:definiteclasses} and~\ref{sec:mirror} construct finite class, frame and Selmer data.\\
+What remains to be proved? & Sections~\ref{sec:line} and~\ref{sec:remaining} give signed inequalities, their quantifiers and a ledger covering the source obligations.\\\bottomrule
+\end{tabularx}
+\clearpage
+\section{The target and the two possible descents}\label{sec:goal}
+The analytic source exports nonvanishing of Dirichlet $L$-functions to the right of $1/2$ at every modulus, with its stated exception for $s=1$ and the trivial character. We use the Dirichlet part of the guide. The analytic source is read as the given theorem whose proof is to be translated. The analytic Lean project was not rebuilt in this work. The kernel replays here build the standalone object theory and the new modules with Lean~4.32. \src{Lean/grh/src/Statements.lean}{Statement types}, \src{Lean/grh/src/Main.lean}{proved exports}, \src{docs/guide/README.md}{guide and scope}.
+
+The original iPRA formula has two universal number variables. Let $d,t\ge0$, $m=d+1$, $n=t+100$, and set
+\[
+ c(m,p,k)=\mathtt{rootDegree}(m,0,0,1,p,k),\quad
+ P_m(y)=\prod_{p^k\le y,\;k\ge1}p^{c(m,p,k)},\quad b(x)=\lfloor\log_2 x\rfloor .
+\]
+In this display $p$ ranges over primes. If $L=1+\lfloor\log_2(2n)\rfloor$ and $A=4000(m+1)^4L^2$, the integer inequality read by the formula is
+\[
+             \bigl(b(P_m(2n))-2b(P_m(n))\bigr)^2\le nA^2 .
+\]
+Its actual matrix is the equality $\mathtt{excess}(d,0,0,1,t)=0$. The product and excess are programs in the repository's first-order syntax. The standard-model calculation $c(m,p,k)=\gcd(m,p^k-1)$ invokes finite-field algebra. To transport an estimate involving the gcd into the object theory one must validate the comparison on these programs. \obj{AnalyticNumberTheory/Riemann/Hypotheses.lean}{Packet definitions}, \obj{AnalyticNumberTheory/Riemann/PolynomialCode.lean}{polynomial enumerator}, \src{docs/ipra_translation/chapters/target.tex}{arithmetic reading}.
+
+\paragraph{Direct descent.}
+Let $X=P_m(2n)$, $Y=P_m(n)$ and $e=\lfloor\sqrt n\rfloor A$. Part~3's object proof takes two open sequents with empty hypotheses,
+\[
+                 2X\le Y^2 2^e,\qquad Y^2\le X2^e ,
+\]
+under the original two variables. Floor estimates, a square-root inequality, two quantifier introductions and the syntactic readback of the excess then give the requested closed object proof. The factor two on the left of the first inequality pays for the floor at the lower cutoff. Section~\ref{sec:exact-division} supplies unconditional derivations used earlier in that route. \src{docs/ipra_translation/addendum/part-3/formal_artifacts/RawEndpoint.lean}{Checked raw-product receiver}.
+
+\paragraph{Descent through coded analysis.}
+A second route proves the literal universal equality in $\mathsf{WKL}_0$, including definitions or verified codes for every primitive recursive term. Its $\Pi^0_2$-conservation over classical PRA then applies, since the target is already $\Pi^0_1$. A proof in a chosen presentation of classical PRA must be represented in the repository calculus. The repository's negative translation fixes this universally quantified equality and converts a classical object derivation into an intuitionistic one. The logical strength of the full Lean environment does not determine the strength needed for this one theorem. Here the missing step is to give a derivation of the quantitative number theory in the conservative intermediary, or the two raw-product sequents directly. \href{https://sgslogic.net/t20/papers/hilbert/node4.html}{S.~G.~Simpson, \emph{Partial Realizations of Hilbert's Program}}, \obj{Foundations/NegativeTranslation.lean}{object negative translation}.
+
+\paragraph{What the preceding reports supply.}
+The base report sets up the right-half-plane contour estimate, the one-sided prime criterion and the common determinant. Part~1 separates the first-power factor count from the higher-power degree budget and bounds the search for a prime in a specified compatible Frobenius cylinder. Part~2 treats finite marked coordinate lists, averages, ranks, completed minors and local costs. Part~3 supplies finite witnesses in both directions between a failed packet and a disk, and a horizon for the near-scale estimate for each analytic box. Its horizon depends on the initial allowance. A different argument for each standard input or a checker that terminates on each input leaves the universal truth of its output undecided in the object theory. \src{docs/ipra_translation/README.md}{Base translation}, \src{docs/ipra_translation/addendum/part-1/report.tex}{first addendum}, \src{docs/ipra_translation/addendum/part-2/status.tex}{second addendum ledger}, \src{docs/ipra_translation/addendum/part-3/ledger.tex}{third addendum ledger}.
+\input{formal}
+\input{root_count}
+\input{disk}
+\input{definite}
+\input{selmer}
+\input{restricted}
+\input{gauge}
+\input{remaining}
+\end{document}
