@@ -1,0 +1,97 @@
+\section{An exact finite test for the short determinant}\label{sec:height}
+
+The lower determinant estimate in C2 pays for the main term in the upper estimate for the \emph{same} short columns. Part~5 gives sufficient tests using algebraic linear forms on their exterior vector. An alternative becomes available when the minors themselves are presented in a marked number field. The source bounds the squared covolume at \emph{every} embedding. This permits a bounded search for a counterexample to the lower estimate. The index in that search can have unknown support and can be distributed over different primes. We eliminate its distribution at all unramified primes exactly.
+
+\subsection{Removing the signed gain}
+
+Write $n>0$ for the number of independent columns, $m_s$ for the chain length, $H$ for the main amount, $U_0=fa(\log b)^4$, $g$ for the gain budget, and $\mathcal R$ for the total remainder. Write $P$ for the nonzero wedge of the marked columns. Suppose the weak reconstruction supplies a field $K$ of degree $d$ containing its coordinates, in their actual normalization, and the following two estimates:
+\begin{align}
+D_\sigma(P)&\le\exp\{n(H-m_s\mathcal R+U_0+2g)\}\qquad(\sigma:K\hookrightarrow\mathbb C),\label{eq:eacharch}\\
+v_p(A_wP)&\ge nk_p-\epsilon_p\qquad(w\mid p),\qquad
+  \sum_{p\in S}\epsilon_p\log p\le\delta\quad(S\text{ finite}).\label{eq:eachplace}
+\end{align}
+Here $D_\sigma$ is the positive Hermitian form of the given compound metric on $\sigma(P)$, and $v_p$ of a vector means its least coordinate valuation, with $v_p(p)=1$. The matrices $A_w$ are the exterior powers of the marked Weyl gauges. They are invertible and may be computed in finite local extensions. A finite set containing all nonintegral gauges or inverses is part of the data. The $\epsilon_p$ are nonnegative. The determinant loss in \eqref{eq:eachplace} is charged once for the tuple. The rescaling is charged $n$ times. We allow a finite list of homogeneous polynomial equations and inequations with presented algebraic coefficients, defining a cone $\mathcal V$ containing $P$. They can include every Plücker relation and equations specific to the source.
+
+Let $a=\prod_p p^{k_p}\in\mathbb Q_{>0}$. The support of the source $k_p$ is contained in the small nonsplit primes and the one level prime $N$. Its eventual gain inequality therefore gives $g\le\log a$, including negative $k_p$. Put $Z=a^{-n}P$. Then $v_p(A_wZ)\ge-\epsilon_p$. If $m_s\mathcal R>11U_0$, every embedding satisfies
+\[
+ D_\sigma(Z)< \exp\{n(H-10U_0)+2n(g-\log a)\}\le\exp\{n(H-10U_0)\}.
+\]
+Thus it suffices to exclude nonzero $Z$ in the marked cone of permissible cost whose \emph{maximum} squared norm lies below the first threshold. A rational upper enclosure of that threshold gives a sufficient test, as does an upper enclosure of the second, weaker threshold. One must prove the bound \eqref{eq:eacharch} separately for all embeddings of the chosen field in the coded argument. The source's statement for complex automorphisms explains this choice of interface.
+\src{Lean/grh/src/New/Reduction/MainInequality.lean}{Short columns and the terminal comparison},
+\src{Lean/grh/src/New/Reduction/ShortAndEnough.lean}{finite support and gain},
+\src{Lean/grh/src/New/Reduction/Lattices/TwistedLattice.lean}{definitions of index and covolume},
+\src{docs/ipra_translation/addendum/part-4/gauge.tex}{passage to exterior gauges}.
+
+\subsection{Spending an index budget at finitely many ramified primes}
+
+For $Z\in K^h\setminus\{0\}$ define
+\[
+ t_p(Z)=\max\bigl(0,\max_{w\mid p}[-v_p(A_w Z)]\bigr),
+ \qquad H_\infty(Z)=\max_\sigma D_\sigma(Z).
+\]
+The maximum at each rational prime implements the \emph{common} source charge for all its places. The support is finite for each algebraic vector. Fix a finite set $B$ and an integer $E\ge1$ such that the tested valuations have values in $E^{-1}\mathbb Z$ at $B$ and are integral elsewhere. One may put in $B$ all primes of the discriminant of $K$ and of the exceptional gauge presentations, and take the least common multiple of the ramification indices of the indicated local fields there. Off the exceptional gauges an integral invertible gauge preserves the minimum coordinate valuation. This also handles a presentation with irrelevant larger local fields elsewhere. With $W\ge1$ a rational number, test
+\[
+             \prod_p p^{E t_p(Z)}\le W.                         \tag{H1}
+\]
+In the application use $W\ge e^{E\delta}$. With exact rational $W$, (H1) has an exact integer comparison after clearing its denominator. Enlarging $W$ weakens the exclusion test in a controlled direction.
+
+For $p\in B$ enumerate $j_p\ge0$ with $J(\boldsymbol j)=\prod_{p\in B}p^{j_p}\le W$. Define the lattice and the integer
+\begin{align*}
+ \Lambda_{\boldsymbol j}
+ &=\{ X\in K^h: v_p(A_wX)\ge-j_p/E\ (p\in B),
+                     \ v_p(A_wX)\ge0\ (p\notin B),\ w\mid p\},\\
+ c_{\boldsymbol j}
+ &=\max\{c\ge1:\ (c,\prod_{p\in B}p)=1,\quad
+                         c^E J(\boldsymbol j)\le W\}.
+\end{align*}
+The local inclusions are lattices under addition and $\mathcal O_K$-multiplication. They agree with the standard integral lattice outside a finite set. Write $\mu_{\boldsymbol j}$ for the least $H_\infty$ of a nonzero vector in $\mathcal V\cap\Lambda_{\boldsymbol j}$, with the value $+\infty$ on the empty set.
+
+\begin{theorem}[Exact minimum at a given index budget]\label{thm:profiles}
+Under these presentations, the infimum of $H_\infty(Z)$ over nonzero $Z\in\mathcal V$ satisfying (H1) is
+\[
+                 \min_{\boldsymbol j}\;\frac{\mu_{\boldsymbol j}}
+                                                {c_{\boldsymbol j}^{\,2}} .       \tag{H2}
+\]
+Every finite minimum is attained. Deciding whether it is below a given positive rational threshold has a primitive recursive bounded search on the explicit algebraic input presentations.
+\end{theorem}
+
+\begin{proof}
+For an eligible $Z$ take $j_p=Et_p(Z)$ on $B$ and $c=\prod_{p\notin B}p^{t_p(Z)}$. The good-prime exponents are ordinary nonnegative integers. Then $c^E J(\boldsymbol j)\le W$ and $cZ\in\Lambda_{\boldsymbol j}\cap\mathcal V$, since $c$ is a unit at every bad prime. This proves the lower inequality in (H2). Conversely for any eligible $X$ in the latter set, $Z=X/c_{\boldsymbol j}$ has bad-prime cost at most $j_p/E$ and good-prime cost at most $v_p(c_{\boldsymbol j})$. It satisfies (H1) even when some of these estimates are strict, and its height is $H_\infty(X)/c_{\boldsymbol j}^2$. This proves the reverse inequality. The following bounded test proves discreteness and attainment wherever the cone meets the lattice.
+\end{proof}
+
+When all relevant valuations are integral, one can take $E=1$ and $B=\varnothing$. The price is then exactly $\mu_{\varnothing}/\lfloor W\rfloor^2$. The multiplier can have a prime divisor outside the listed nonidentity gauges. Assuming that every index charge lies on their support can change the answer. In general (H2) replaces an unknown distribution outside $B$ by a single integer for each finite profile. The squared power matches the source's doubled index in logarithmic units. At ramified primes fractional charges can improve on every integral multiplier alone.
+
+\subsection{A primitive recursive box for each test}
+
+Write $U_\sigma$ for the positive definite matrix of $D_\sigma$. Give an integral basis $b_i$ of $\mathcal O_K$, its trace-dual basis $b_i^*$, multiplication and embedding data, and exact local presentations at the finitely many exceptional primes. Let $S$ contain $B$ and the exceptional gauges. Set $t=j_p/E$ on $B$ and $t=0$ elsewhere. For each $p\in S$ use any rational lower bound $l_{pw}\le\min v_p((A_w^{-1})_{ij})$ on nonzero entries and put
+\[
+        d_p=\max\{0,\lceil\max_{w\mid p}(t-l_{pw})\rceil\},\qquad D_0=\prod_{p\in S}p^{d_p}.
+\]
+For $X\in\Lambda_{\boldsymbol j}$, $D_0 X$ is integral everywhere by $X=A_w^{-1}A_wX$. For the threshold $H_\infty(X)<T c_{\boldsymbol j}^2$ one has
+\[
+ |\sigma X_i|\le c_{\boldsymbol j}\sqrt{T (U_\sigma^{-1})_{ii}} .
+\]
+This follows by Cauchy--Schwarz for the $U_\sigma$ metric. Write $D_0X_i=\sum_m z_{im}b_m$. Trace duality gives the integer coefficient bound
+\[
+ |z_{im}|\le D_0c_{\boldsymbol j}\sum_\sigma |\sigma(b_m^*)|
+                               \sqrt{T(U_\sigma^{-1})_{ii}}.                 \tag{H3}
+\]
+Rational upper bounds for the right sides suffice. Enumerate these signed integer intervals. Test each candidate on the cone, the exceptional local lattices, and the archimedean cap. Outside $S$ integrality follows from the displayed representation. At $p\in S$, multiply each local matrix by a known denominator and test the resulting integral linear combinations modulo the required uniformizer power. This checks a lower valuation bound, including a zero entry, with finite precision. For exact archimedean comparisons one may supply real-algebraic metrics with isolating intervals, rational metric matrices being the source case. Integer polynomial arithmetic and isolating-interval comparisons decide equality as well as sign, using squarefree gcd and separation bounds. Rational overestimates in (H3) affect only the scan length. No fundamental units are needed because all embeddings are bounded individually.
+
+All presented local bases, inverse-entry bounds, trace coefficients and archimedean boxes may instead be supplied as data with rational certificates. Finite lists and nested bounded loops then give the stated primitive recursion. For an arbitrary cone even finding an initial nonzero point by an unrestricted search would require justification. For a specified threshold exclusion (H3) needs no such point. To compute a finite minimum exactly, an exhibited nonzero member gives an initial upper bound. In Plücker coordinates decomposability also has a direct test: on a nonzero pivot minor $P_I$, set the pivot rows of a frame to the identity, recover its remaining entries from the signed one-row-replacement minors divided by $P_I$, and check all its maximal minors after scaling back by $P_I$. A genuine wedge passes on every nonzero pivot. Conversely a passing frame realizes it after one column is rescaled.
+
+\input{height_ray}
+
+\subsection{Two exact distinctions}
+
+Over $K=\mathbb Q(\sqrt2)$ let $h=n=1$, the metric be the usual squared modulus, and the zero-cost lattice be the ideal $(3+\sqrt2)$. This is the integral condition $a-3b=0\pmod7$ for $X=a+b\sqrt2$. It can be imposed by the single rank-one local gauge at the corresponding split place of $7$ and integral conditions elsewhere. The smallest geometric mean of the two squared norms is $7$, the minimum possible nonzero absolute norm of an ideal element. The smallest maximum of the two is
+\[
+      \min_{X\ne0} (|a|+\sqrt2|b|)^2=(1+2\sqrt2)^2=9+4\sqrt2 .
+\]
+Indeed below or at $1+2\sqrt2$ in the unsquared norm one has $|b|\le2$. For $b=0$ the first nonzero possible $|a|$ is $7$. For $|b|=1$ it is $3$. For $|b|=2$ it is $1$, attained with $(a,b)=(-1,2)$ or its negative. A required lower bound of $14$ is thereby certified, although the strongest possible lower bound for the geometric mean on exactly the same model is $7$.
+
+With ordinary integral gauges over the same field, $v_2(\sqrt2)=1/2$. For $E=2,W=2$ the profile $j_2=1$ allows $1/\sqrt2$. Its two squared norms are both $1/2$. The integral profile has minimum $1$ and the fractional profile has lattice $(\sqrt2)^{-1}\mathcal O_K$ and minimum $1/2$. Treating the charge at $2$ as an integer would miss the minimizing vector. In the rational tests in \texttt{checks/height\_profiles.py}, the gauge at $2$ requires $4\mid X_1$ and the gauge at $3$ requires $9\mid X_2$ at zero cost. The minimum drops from $16$ to $16/25$ when the index budget is $5$, attained by $(4/5,0)$. The script includes a true exterior-square test and a separate enumeration of fractional local gauge costs.
+
+These examples establish the distinction between the tests. They are presented lattice data, independent of the automorphic construction. An actual admissible field of minors, suitable gauges, its cone, and the required lower height at every called scale still need to be derived. Excluding every small vector in a cone containing the actual wedge is sufficient. Finding a small vector in a larger cone does not identify it with the source wedge.
+
+\input{c2_append}

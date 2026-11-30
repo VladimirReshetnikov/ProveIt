@@ -1,0 +1,285 @@
+\section{Exact local relations at zero negative Hodge jumps}\label{sec:local-saturation}
+
+The Selmer descent uses cocycles as functions, with the original global
+normalization at a distinguished element. Its condition at a place above
+$\ell$ consists of all finite integral linear relations on the crystalline
+local cocycles. This section constructs a rank-$t$ family of such cocycles
+from the action on a rank-$t$ lattice. At a place with no negative Hodge
+jumps this family determines the entire local condition. The test covers
+actions with fixed vectors modulo $\ell$ and actions with fixed vectors in
+characteristic zero. Both cases can occur in local Galois representations.
+At a place with negative jumps the construction yields an upper test.
+
+The comparison with the original crystalline space is a paper theorem. We
+use the source's rank formula, local arithmetic Frobenius and the unramified
+constants in the period ring. The computation after the comparison uses
+finite rings. Part~4, \texttt{selmer.tex}, describes evaluation given a
+basis of the entire rational crystalline space. Part~5,
+\texttt{local.tex}, Corollary 6.2, obtains an exact test from the action at
+zero jumps when a stack of residual coboundary matrices has full column
+rank. Here we construct the missing columns, specify the precision of the
+action, and give the equations for the test.
+
+\subsection{Inertia and Frobenius generators}
+
+Let $D$ be the absolute Galois group of a finite extension of
+$\mathbb Q_\ell$, $I$ its inertia, and $F$ a lift of arithmetic Frobenius.
+Let $T$ be an $O$-free lattice of rank $t$ with continuous action $\rho$,
+where $O$ is a coefficient DVR finite over $\mathbb Z_\ell$, with
+uniformizer $\pi$, fraction field $K$, and residue field $k$. Set
+$U=T^I$ and choose an integral complement $W$ so that $T=U\oplus W$.
+Such a complement exists because $U$ is saturated. For effective use we
+require the marked basis, a verification that inertia fixes $U$, and
+finitely many inertia elements whose stacked matrices $\rho(h)-1$ on $W$
+have full column rank over $K$. The last property always holds for some
+finite list, since the intersection of their kernels on $W_K$ is zero.
+This existence argument supplies no uniform precision for an arbitrary
+black-box representation.
+
+The invariants here are invariants of the actual inertia action on $T$.
+The normality of $I$ makes $U$ Frobenius-stable; the chosen complement
+$W$ can have arbitrary Frobenius cross-terms. We use arithmetic Frobenius,
+which acts positively on residue-field powers. In the source's convention
+for Weil pairs a positive geometric Frobenius is its inverse.
+Write $A=\rho(F)|_U$. For $a\in U$, define $u_a$ to be the unramified
+cocycle inflated from $D/I$ with value $a$ at $F$. Its value at $F^m$,
+$m\ge1$, is $\sum_{i=0}^{m-1}A^ia$. This prescription extends continuously:
+at each precision the affine map $x\mapsto Ax+a$ is a permutation of a
+finite set, and its powers define an action of the procyclic quotient there.
+For $b\in W$ use the actual coboundary $c_b(g)=(\rho(g)-1)b$. The functions
+\[
+                 (b,a)\longmapsto c_b+u_a
+                 \qquad(b\in W,\ a\in U)                       \tag{L1}
+\]
+have rank $t$. Indeed, restriction to inertia kills $u_a$ and detects $b$,
+and then evaluation at $F$ detects $a$. In particular all ordinary
+coboundaries lie in their rational span. For $v\in U$ its coboundary is
+$u_{(A-1)v}$.
+
+\paragraph{The crystalline condition for the extra columns.}
+The original definition asks for $1\otimes u_a(g)=g y-y$ in
+$B_{\max}\otimes_{\mathbb Z_\ell}T$. It suffices to use the unramified
+constants $W(\overline{\mathbb F}_\ell)$ there. These are the Witt vectors
+of the algebraic constants in the tilt, embedded through $A_{\inf}$.
+Inertia fixes them and arithmetic Frobenius acts on the residue field as
+$x\mapsto x^{\ell^f}$, where $f$ is the residue degree of the local base.
+Let $\sigma$ denote this action on Witt vectors. Solve
+$(A\sigma-1)y=1\otimes a$ in
+$W(\overline{\mathbb F}_\ell)\otimes_{\mathbb Z_\ell}U$. The equality on
+$F$ and inertia gives it on $D$ by continuity. The following clock also
+explains how to approximate $y$ without a period search.
+
+Choose a positive $d$ with $\bar A^d=1$ on $U/\pi U$. One can take
+$d=|\mathrm{GL}_u(k)|$ (take $d=1$ if $U=0$). To lift a solution by one
+$\pi$-digit, solve $(\bar A\sigma-1)z=v$ for the residual error, after
+division by the current power of $\pi$. The reduction of the
+coefficient module has the form
+$\overline{\mathbb F}_\ell\otimes_{\mathbb F_\ell}k^u$.
+Here $\sigma$ acts only on the first factor, so it commutes with $\bar A$.
+Solve $(\sigma^d-1)w=v$ first
+and use $z=\sum_{i<d}(\bar A\sigma)^iw$. To solve the scalar equations
+use an $\mathbb F_\ell$-basis of $k$ in the second tensor factor. If the
+current entries lie in $\mathbb F_{\ell^m}$, each equation is
+$x^{\ell^{fd}}-x=c$ there. Every root lies in
+$\mathbb F_{\ell^{\ell M}}$, $M=\operatorname{lcm}(m,fd)$. Indeed the
+difference $x^{\ell^M}-x$ is a sum of conjugates of $c$ in
+$\mathbb F_{\ell^M}$, and iteration $\ell$ times kills that difference.
+Existence follows from algebraic closure, or by the finite-field polynomial
+identity that $X^{\ell^{fd}}-X-c$ divides $X^{\ell^{\ell M}}-X$.
+Teichm\"uller lifts stay in the same unramified field of constants. Starting
+at zero, precision $j\ge1$ therefore needs constant residue degree dividing
+$fd\ell^j$ over $\mathbb F_\ell$. The successive digits are compatible,
+and the Witt-vector ring tensored with the finite free lattice is complete.
+This gives actual periods for the columns in (L1). For $O=\mathbb Z_\ell$,
+$f=d=1$, $A=1$ and $a=1$, the factor $\ell^j$ is necessary.
+A solution modulo $\ell^j$ over constant residue degree $m$ would give
+$0=\sigma^m y-y=m\pmod{\ell^j}$. Thus $\ell^j\mid m$.
+At $m=\ell^j$ one also obtains a direct solution using a normal integral
+basis of the unramified extension normalized so that its sum is one.
+The Frobenius shifts its coordinates cyclically, and the coefficients
+$0,-1,\ldots,1-m$ have cyclic first difference equal to one modulo
+$\ell^j$. A residue-field normal basis lifts to an integral one, and
+its trace is a unit by linear independence after reduction. The residue-degree clock
+is primitive recursive in the marked data. Identifying these Witt-vector
+periods with the source's period ring inside the weak theory is still a
+separate comparison.
+
+\paragraph{Consequence of the rank formula.}
+At a place $w$ the source obtains rank $t+\nu_w$, where $\nu_w$ counts
+the negative jumps with the prescribed embedding multiplicities. All
+functions (L1) are crystalline. Hence if $\nu_w=0$ they span exactly the
+rational crystalline space. Integral relations on it agree with integral
+relations on (L1), even if the displayed integral columns generate a proper
+sublattice. This uses only equality of rational spans. At positive
+$\nu_w$ the same proof identifies $t$ independent directions in the
+source space. See
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/d97f9ca4d86369358c8fd71c5f109a245ac1f305/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/PadicHodge/Crystalline/Basic.lean#L110}{the period condition},
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/d97f9ca4d86369358c8fd71c5f109a245ac1f305/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Congruences/Selmer/MainSummands.lean#L135}{the pointwise rank},
+and
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/d97f9ca4d86369358c8fd71c5f109a245ac1f305/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Congruences/Selmer/SelmerData.lean#L188}{the relations used by the Selmer module}.
+
+\subsection{The exact finite matrix test}
+
+Fix $j\ge1$. Write $R_j=O/\pi^j$, $u=\operatorname{rank} U$,
+$p:T\to T/U$, and $z:D\to T/\pi^jT$ for a candidate cocycle.
+For marked inertia elements $h_i$ form the matrix and vector
+\[
+ M=\begin{pmatrix}((\rho(h_i)-1)|_W)_i\\ p(\rho(F)-1)|_W\end{pmatrix},
+ \qquad
+ v=\begin{pmatrix}(z(h_i))_i\\p z(F)\end{pmatrix}.             \tag{L2}
+\]
+A basis identifies $T/U$ with $W$. The block of $u$ coordinates of $z(F)$
+along $U$ is free. Take $s\ge0$ such that the $W$-coordinate row lattice of
+$M$ contains $\pi^s O^{t-u}$. A nonzero full-column minor of valuation at
+most $s$ certifies this by the adjugate identity. The row-lattice
+condition itself is equivalent to the largest elementary-divisor exponent
+being at most $s$. This sharper certificate can save precision.
+For $W=0$ take $s=0$. First obtain $s$ on the initial marked list, then
+enlarge it by lifts of generators of the image of inertia in a common finite
+quotient carrying $\rho\bmod\pi^{j+s}$ and $z\bmod\pi^j$. Adding rows
+preserves the bound. This ordering avoids defining the list in terms of
+its own unknown precision.
+
+\medskip\noindent\textbf{Local comparison.}
+If $\nu_w=0$, the candidate obeys every integral source relation at $w$
+if and only if
+\[
+       \exists B\in (O/\pi^{j+s})^{t-u}
+       \qquad MB=\pi^s v\pmod{\pi^{j+s}} .                    \tag{L3}
+\]
+Multiplication by $\pi^s$ in (L3) is the canonical injection of $R_j$ into
+$O/\pi^{j+s}$ as an $O$-module.
+
+\emph{Proof.}
+Let $L\subset O^t$ be generated by all coordinate rows of (L1) for all
+$g\in D$. A candidate satisfying all relations gives an $O$-linear map
+$L\to R_j$ by assigning its coordinate values to the rows.
+Each relation among finitely many scalar rows is a source matrix relation
+with the coefficients placed in one output row. Conversely these scalar
+relations imply every matrix relation. Since $L$ is a free finite-rank
+module over a DVR, the map lifts to $L\to O$ by choosing representatives
+on a basis. The lift extends over $K$ to a rational linear combination
+$c_b+u_a$, integral on $D$ and reducing to $z$ there. On the rows
+(L2) this says $Mb$ is integral and reduces to $v$. The row-lattice
+bound implies $\pi^s b$ is integral; reduce it to obtain $B$ in (L3).
+
+Conversely lift $B$ and take $b=\pi^{-s}B\in W_K$. Choose $a\in U_K$
+so that the $U$ coordinates of $c_b(F)+u_a(F)$ equal an integral lift of
+the corresponding coordinates of $z(F)$. The remaining coordinates agree
+modulo $\pi^j$ by (L3), and $\pi^s a$ is integral. Equality modulo
+$\pi^j$ on inertia follows from the cocycle equation and the chosen
+generators. Indeed $u_a$ vanishes there, and elements in the kernel of the
+common finite quotient move $b$ by $\pi^jT$ and have candidate value zero.
+The agreement set for the two cocycles, viewed in
+$\pi^{-s}T/\pi^jT$, is a closed subgroup containing inertia and $F$,
+and hence all of $D$. The resulting integral-valued rational linear
+combination obeys the source relations and reduces to $z$. This argument
+also proves that (L3) always describes reductions of the saturated family
+(L1), at positive-jump places as well.\hfill$\square$
+
+\paragraph{Finite costs and a sharp precision example.}
+Smith elimination or a scan of $|k|^{(j+s)(t-u)}$ vectors decides (L3).
+In particular the test uses no Frobenius value of an unknown crystalline
+basis. In the general finite matrix problem one cannot discard the last
+precision digit. For $s,j\ge1$ the two columns
+$(\ell^s,0)^\intercal$ and $(\ell^s,\ell^{s+j-1})^\intercal$ coincide
+modulo $\ell^{s+j-1}$. Their saturations modulo $\ell^j$ are generated by
+$(1,0)^\intercal$ and $(1,\ell^{j-1})^\intercal$, respectively.
+
+\subsection{A sharper bound at places with negative jumps}
+
+For a common generating list let $E_w$ be the free $R_j$-module of evaluation
+coordinates, including the full Frobenius value, and let $S_w$ denote the
+values supplied by (L3) with their free $U$ coordinates. The saturation
+of $M W$ is the intersection of its rational column space with the
+integral coordinate lattice. It is a direct summand of rank $t-u$ over $O$,
+so $S_w$ is a direct summand of rank $t$ over $R_j$. Every element of
+$S_w$ comes from an integral local cocycle. For arbitrary choices of
+values passing (L3), integrality on the full group follows from integrality
+on inertia generators and $F$, the kernel condition for the action, and
+the cocycle identity. This assertion does not require a candidate already
+defined on the full group.
+
+Let $Y$ be a presented module containing the global Selmer candidates,
+with their correct marked local evaluations. Write
+$Q_w:Y\to E_w/S_w$ for evaluation followed by projection. If $C\subseteq Y$
+is the actual Selmer module at precision $j$, then
+\[
+               \mu(Q_w C)\le\nu_w,                              \tag{L4}
+\]
+where $\mu$ counts generators over $R_j$. Indeed, as in part~5, the
+coordinate rows for an integral basis of the rational crystalline space
+span a free $O$-module of rank at most $t+\nu_w$. The submodule of evaluations
+allowed by their relations embeds in the image of its $R_j$-valued dual,
+so is contained in a module generated by at most $t+\nu_w$ elements.
+That module contains $S_w$. Splitting off the free summand $S_w$ and
+using the socle description of the generator count for submodules over a
+finite chain ring proves (L4). Only the proof uses the unknown additional
+crystalline directions.
+
+For any subset $J$ of marked places let $Q_J$ stack their maps.
+If $a_{w,1}\ge a_{w,2}\ge\cdots$ are the cyclic summand lengths of
+$Q_wY$, padded by zeros, then
+\[
+ \operatorname{length} C\le
+ \operatorname{length}\ker Q_J+
+ \min\!\left\{\operatorname{length}\operatorname{im}Q_J,              \sum_{w\in J}\sum_{i=1}^{\nu_w}a_{w,i}\right\}.    \tag{L5}
+\]
+In fact $Q_J C$ injects into $\bigoplus_{w\in J}Q_w C$.
+An $h$-generated submodule of a module with invariant lengths $a_i$
+has length at most $\sum_{i\le h}a_i$, by bounding the socle of each
+successive multiple by $\pi$. Rank and length here count cocycles with
+the stipulated global ties and normalization. In particular (L5) can be
+used in the strict-cut test of part~5 at precision $j=b+1$ with bound $b$,
+for the selected twist and all required stages. The use here is for the
+actual crystalline relations of that twisted lattice. In the original
+passage from old relations to the twisted Selmer bound the source requires
+its character to be trivial on the chosen decomposition groups above
+$\ell$; being unramified alone does not imply that hypothesis. For such a
+character the whole local action agrees after coefficient extension.
+Every stage must retain its original marked action, Frobenius and global
+normalization. This local calculation leaves the choice of an affordable
+global twist open. See
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/d97f9ca4d86369358c8fd71c5f109a245ac1f305/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Congruences/Selmer/TwistingTheorem.lean#L73}{the source relation inclusion}.
+
+\paragraph{A local example with ramification and fixed vectors.}
+Take $T=\mathbb Z_2(\chi)\oplus\mathbb Z_2$, where $\chi$ is the
+ramified quadratic character of $\mathbb Q_2(i)/\mathbb Q_2$.
+This finite-image representation is potentially crystalline of weight zero.
+Choose an inertia element $h$ with $\chi(h)=-1$ and a Frobenius lift with
+$\chi(F)=1$. In the quotient comprising this ramified quadratic field and
+the unramified extension of degree $2^j$, write
+$z(h)=(x,y)$ and $z(F)=(a,b)$. The group is
+$C_2\times C_{2^j}$, and its cocycle relations give $2y=2a=0$.
+Here $U$ is the second coordinate, $W$ is the first and
+$M=(-2,0,0)^\intercal$. Equation (L3) with $s=1$ requires exactly
+$y=a=0$. The $x$ coordinate is obtained by a half-integral cobounding vector,
+and the free $b$ coordinate comes from (L1)'s unramified cocycle.
+Thus $2^{2j}$ of the $4\cdot2^{2j}$ candidate pairs on this quotient are
+allowed. At $j=1$ the full residual action is trivial, so raw residual
+coboundaries all vanish. This is an example at a local Galois group;
+a global automorphic realization is unnecessary for that calculation.
+
+\paragraph{What was replayed.}
+\texttt{ObjectRows.lean} constructs \texttt{Prf PRAAx} derivations
+\texttt{lowerRow}, \texttt{raiseRow}, \texttt{pivotRow},
+\texttt{diagonalPacket}, and \texttt{indexedDiagonal} in the original object calculus. After supplying a
+Smith diagonal presentation over the ordinary integers, a pivot $p$ with
+$p d=S$ accepts the explicit coordinate $d x$ at scale $S$.
+A tail congruence $Sx=Sy+Smk$ with positive $S$ reduces to $x=y+mk$ with
+the same signed quotient $k$. The object theorem combines the two directions
+over any supplied finite lists of signed pivot and tail terms in an
+arbitrary open context. In \texttt{indexedDiagonal} a first-order
+object quantifier ranges over all row indices. Guards can select
+$i<N$ for an arbitrary object term $N$, and signed entry expressions can
+read a whole presentation from a free input. Thus this version handles a
+variable number of rows in a single object formula. It assumes certified
+pivot factorizations and the indicated quotient witnesses. A code computing
+the original coefficient ring's Smith presentation from its local action
+has yet to be verified in the calculus.
+\texttt{SaturatedRows.lean} separately proves the diagonal equivalence
+for ordinary integers in Lean's standard library. The Python replay checks
+the local example through $j=4$, the sharp depth pairs, sheared
+two-pivot matrices, and the Frobenius digit estimates in finite fields and
+cyclic unramified normal-basis coordinates. General coefficient rings, rank comparison with the
+source and the arithmetic supply of marked lattices remain paper-level.

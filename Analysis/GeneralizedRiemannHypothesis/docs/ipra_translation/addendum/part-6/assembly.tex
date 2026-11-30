@@ -1,0 +1,84 @@
+\section{Assembly and the outstanding uniform estimate}\label{sec:assembly}
+\subsection{From the arithmetic theorem to the two raw comparisons}
+
+The new first-layer theorem fixes the leading prime weight. To see what a complete F2 will buy, let $g(p,k)=\gcd(m,p^k-1)$ and assume a proof of $0\le c(p,k)\le m$ for $k\ge2$ for the original monic-word program. The first layers agree, so the ratio
+\[
+   \frac{P_c(2n)P_g(n)^2}{P_g(2n)P_c(n)^2}
+\]
+has exponents only from higher powers. Its reciprocal and itself are bounded by $(2n)^{m\lfloor\sqrt{2n}\rfloor}$: primes involved have $p\le\lfloor\sqrt{2n}\rfloor$, and their product contribution at each base before the exponent $m$ is $p^{K-1}\le 2n$, where $K$ is the largest accepted power at the cutoff. Accounting for both floor errors gives $|D_c-D_g|\le m\lfloor\sqrt{2n}\rfloor L+2$ for $D_i=b(P_i(2n))-2b(P_i(n))$. This is the part~1 stability theorem. It eliminates extension-field point counting from the remaining object proof on this route.
+
+For the comparison sequence $g$, character orthogonality on each divisor $q\mid m$ gives
+\[
+ \log P_g(y)=\sum_{q\mid m}\sum_{\chi\bmod q}\sum_{r\le y}\chi(r)\Lambda(r).
+\]
+Indeed the coefficient of $\log p$ at $p^k$ is $\sum_{q\mid(m,p^k-1)}\varphi(q)=(m,p^k-1)$. There are $m$ characters counting all the divisors, including modulus one. A principal character's linear term cancels in the difference at $y=n,2n$. On the established paper route a positive lower margin for every regularized factor on the prescribed right-side box yields a per-character error of $6500\sqrt y\,L^2$ if $q\le n$. Binary conversion and flooring give $|D_g|\le45501m\sqrt n L^2$. With $h=\lfloor\sqrt n\rfloor\ge10$, the stability bound gives $|D_c|<51000mhL^2$ for $m\le n$. As $(m+1)^4\ge16m$, the budget $e=4000(m+1)^4hL^2$ leaves at least two spare binary units. For $m>n$, the same degree budget bounds $\log_2 P_c(y)\le myL$ by grouping powers at each $p\le y$. Both $b(X)$ and $2b(Y)$ are at most $2mnL$, also strictly inside $e-2$.
+
+For any positive integers $X,Y$, write $a=b(X),b_0=b(Y)$. If $a+2\le2b_0+e$ and $2b_0+2\le a+e$, the bit-log enclosures give
+\[
+    2X<2^{a+2}\le2^{2b_0+e}\le Y^2 2^e,\qquad
+    Y^2<2^{2b_0+2}\le2^{a+e}\le X2^e.
+\]
+This is precisely the direction into the raw-product receiver. The spare units matter: $X=3,Y=1,e=1$ obey $|b(X)-2b(Y)|\le e$ and fail the first raw inequality. Thus one must carry the quantified slack when moving from the contour theorem to the stronger raw interface. The transfer at $m>n$ is independent of any zero-free margin.
+\src{docs/ipra_translation/chapters/endpoint.tex}{One-sided contour and floors},
+\src{docs/ipra_translation/addendum/part-1/sections/packet.tex}{higher-power stability},
+\src{docs/ipra_translation/addendum/part-4/native/upstream/RawEndpoint.lean}{raw receiver}.
+
+\input{bitbridge}
+
+\subsection{The theorem that would supply the missing margins}
+
+Here is one sufficient continuation of the proof in the original notation. Fix a character modulus $q$ and a closed rectangle to the right of $1/2$. Set $Q=18480q$. Choose the analytic twist prime $d\equiv Q/2-1\pmod Q$ together with bounds on the larger box and at $1$. Choose a rational abscissa $\beta>1/2$ to the left of the target and $0<5\eta<\beta-1/2$. The constants of the continuation estimate and its initial interval must be fixed before computing part~3's finite prime horizon.
+
+For every required sufficiently large near scale $x$, construct the marked field and the two sets of places. Fix their ratio $c$ \emph{before} the distant cutoff $x_1$ is chosen. For $u=1,Q$ the normalized remainders are
+\[
+ R_u(y)=\sum_{\substack{h\le y\\h\equiv1\ ({\rm mod}\ u)}}
+     \Lambda(h)\bigl(1-(h/d)\bigr)(h^{-1}-y^{-1})
+             -\frac{\log y}{\varphi(u)}-c_u ,
+\]
+where $(h/d)$ is the quadratic character and $c_u$ is the prescribed constant at one. Choose $x_1$ so that $R_Q(x_1)-cR_1(x_1)\le x^{-1}$. At this $x_1$ choose the levels and construct \emph{one} normalized family of lifts. Its shortness at the archimedean places, its index at the finite places and the rank of its translates must all be proved for that family. The corrected second-moment proof requires both the global second-moment estimate and the error on each of the indicated restricted sets. Section~\ref{sec:fjeval} supplies the compact coefficient evaluation in this calculation. It still needs marked inputs, the noncompact estimates with weak proofs and the comparison of dimensions.
+
+For the lower bound one can use the original basis completion, including a single admissible twist per coefficient place that works for all required stages at that place. Section~\ref{sec:local-saturation} tests the local crystalline relations after the required Galois and integral data have been constructed. The short-span alternative in Section~\ref{sec:height} requires descent of the minors to the marked $K$, actual gauges and a certified empty small-height search for a cone containing the actual vector. It can use the trivial twist in this particular determinant test. The local index input used to define this gauge bound still comes from the actual lifts. Neither computation produces its input representations.
+
+With the lower and upper estimates proved together one obtains $m_s\mathcal R\le 11U_0$. The signed source comparison then gives
+\[
+ R_Q(x)\le
+ \frac{11\varphi(Q)c(\log b)^4}{m_s}
+      +R_Q(x_1)-cR_1(x_1)
+ \le176\varphi(Q)x^{-1/2+5\eta}+x^{-1}.
+\]
+In the second inequality $m_s\ge\sqrt x$, $c\le x^\eta$ and $\log b\le2x^\eta$. Integer-to-real interpolation costs $O((1+\log y)/y)$. The strict exponent reserve absorbs it and the fixed coefficient, giving $R_Q(y)\le y^{\beta-1}$ eventually. Effective thresholds are needed for use at a prescribed horizon. Part~3's positive continuation then gives a positive lower margin for the product on the box, and bounds for the other factors and the extra Euler factors give the requested individual margin. The original arithmetic argument consumes it at $n$ and $2n$. A signed prefix estimate through the horizon at the weights of part~2 is an alternative. Bounding each separate summand by an absolute value can lose the sign which pays for the exponent.
+\src{Lean/grh/src/New/Reduction/MainInequality.lean}{Source common-data inequality},
+\src{docs/ipra_translation/chapters/status.tex}{quantified source obligations},
+\src{docs/ipra_translation/addendum/part-2/averages.tex}{signed averaging},
+\src{docs/ipra_translation/addendum/part-3/horizon.tex}{finite horizon},
+\src{docs/ipra_translation/addendum/part-5/end.tex}{comparison at the far cutoff}.
+
+\paragraph{Where the quantifier remains.}
+For a chosen box the horizon and every search in this report are finite once their marked input data are supplied. A weak proof needs to establish that the requisite data exist and their tests succeed \emph{for every input} to the closed sentence. A procedure that returns an explicit vector of small height is informative about a proposed cone; that vector may lie outside the true source family. A failed stronger exclusion therefore does not disprove the source estimate. A procedure that returns no vector on one instance proves exactly that instance. The source's uniform implication from the automorphic data can only be imported after it has been reconstructed in a conservative theory. The existence of a final iPRA derivation remains undecided by this work.
+
+\input{uniform}
+
+\subsection{Status of the original obligations}
+
+\small
+\begin{longtable}{@{}p{0.095\linewidth}p{0.845\linewidth}@{}}
+\toprule \textbf{ID} & \textbf{Result at this revision and outstanding input}\\\midrule\endhead
+F0, F1 & The target is fixed. The pre-existing classical-to-intuitionistic receiver takes a closed classical PRA derivation of this very formula. Its premise remains open.\\
+F2 & The entire first layer and a prime-guarded degree-budget rule are object theorems. The direct route still needs the object degree budget for higher layers or a proved equivalent comparison. The higher-layer argument in Section~\ref{sec:risingmoments} gives a bounded proof on paper.\\
+F3 & Ordinary split primes are optional when the original prime powers are compared directly.\\
+E0, E1 & Right-side margins imply the $6500$ character bound on paper. The object-checked two-bit transfer pays for the asymmetric raw requirements. The coded contour, character and product estimates must enter the same derivation.\\
+Z0, Z1 & The compiled checker and paper evaluator estimates are available. Its internal error theorem and uniform quantitative bounds at $s=1$ and on its collar remain.\\
+Z2 & The auxiliary twist and its enlarged-box margin are proved on paper in the earlier reports. Its weak uniform prime-supply and twist estimates are still required.\\
+S0 & The marked place ratio precedes the far cutoff. A weak construction of the compatible fields, levels and representation data through every required horizon remains.\\
+A & Integral short columns, the seesaw normalization, their signed index and the common archimedean estimates must still be reconstructed together.\\
+B & Section~\ref{sec:fjeval} evaluates the actual archimedean coefficient with a precision modulus and Haar moments. The global normalized rank and dimension estimates for the marked spaces remain.\\
+C0, C1 & Section~\ref{sec:local-saturation} tests the zero-negative-jump relation module and bounds the remaining dimensions at other places under its marked hypotheses. The uniform Galois realization, allowed common twist and aggregate cost are open.\\
+C2 & Section~\ref{sec:height} decides a specified short-wedge exclusion under a field and gauge presentation, with exact optimization of rational-prime charges. A lower bound of the required size for the actual wedges at all scales, or the completed determinant theorem, remains.\\
+S1, S2 & The scalar deduction works for a common family; the uniform signed remainder or sufficient weighted prefix bound remains unproved in the intermediary.\\
+Z3, Z4 & Positive continuation is conditional on that remainder. A hypothetically accepted disk now gives a PR Cauchy zero on paper. The compiled one-step correctness and the two directions of internal disk--packet coverage remain separate obligations.\\
+F4, F5 & A closed proof of $G$ in a PRA-conservative calculus, and a proof term of \texttt{Prf PRAAx [] RiemannIPRA.GRH}, both remain open.\\
+\bottomrule
+\end{longtable}
+\normalsize
+\paragraph{Verification.}
+The archive contains the new Lean modules, exact reference calculations, source pins and replay instructions. Host axiom audits describe the Lean proofs constructing the object derivations. Their use of standard host axioms is distinct from the object axiom family \texttt{PRAAx}. Source inspection and the finite replays do not constitute a rebuild of the entire analytic Lean project. The analytic and Galois comparison theorems in this report are paper results.

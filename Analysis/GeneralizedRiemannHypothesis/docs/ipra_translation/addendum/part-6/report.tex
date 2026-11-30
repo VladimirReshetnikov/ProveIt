@@ -1,0 +1,51 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.93in,top=0.86in,bottom=0.88in,headheight=15pt,headsep=13pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,array,booktabs,longtable,tabularx,microtype,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142E3D}
+\definecolor{link}{HTML}{175C66}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,pdfauthor={Research report for ProveIt},pdftitle={Dirichlet GRH in iPRA: first-layer arithmetic and finite analytic certificates},bookmarksopen=false}
+\newcommand{\src}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/d97f9ca4d86369358c8fd71c5f109a245ac1f305/Analysis/GeneralizedRiemannHypothesis/#1}{#2}}
+\newcommand{\obj}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/d97f9ca4d86369358c8fd71c5f109a245ac1f305/Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/#1}{#2}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ipra}{\ensuremath{\mathsf{iPRA}}}
+\newcommand{\WKL}{\ensuremath{\mathsf{WKL}_0}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2pt plus 1pt}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Dirichlet GRH in iPRA}
+\fancyhead[R]{\small\sffamily\color{ink}Translation addendum VI}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\sffamily\small\bfseries\color{link}PROVEIT\quad /\quad TRANSLATION ADDENDUM VI}\par
+\vspace{9pt}
+{\raggedright\color{ink}\LARGE\bfseries Dirichlet GRH in intuitionistic primitive recursive arithmetic\par}
+\vspace{5pt}
+{\large First-layer arithmetic and finite analytic certificates\par}
+\vspace{7pt}
+\noindent{\small November 30, 2026\hfill Repository revision \texttt{d97f9ca4d863}}\par
+\noindent{\color{link}\rule{\linewidth}{0.65pt}}\par
+\paragraph{Results.}
+For every positive degree $m$ and every prime $p$ accepted by the repository's primality test, we derive inside its intuitionistic primitive recursive calculus that the first-layer exponent of the literal GRH packet is $\gcd(m,p-1)$. The derivation connects the original polynomial word checker to a variable-degree power-sum calculation by quantifier-free induction. For higher layers, a composite-modulus counterexample identifies a missing prime guard in a proposed use of the residual-degree rule. We give a checked guarded rule and a bounded general degree argument on paper. For the optional analytic endpoint we give a primitive recursive Cauchy name for a zero from any accepted monomial disk. The construction preserves the character and gives successively nested accepted certificates. We also give a finite evaluator for the archimedean Flensted--Jensen coefficient, a local crystalline relation test at zero negative Hodge jumps, and a bounded decision procedure for the determinant lower bound on a presented cone of short exterior vectors. The latter retains the source's bound at each complex embedding and optimizes how the local index budget is spent.
+\paragraph{Proof status.}
+The first-layer identity and the indicated arithmetic rules have checked object derivations. The analytic results and the general determinant and crystalline comparisons are mathematical proofs with explicit input hypotheses. The construction of short integral lifts and the simultaneous rank and height estimates for the required scales remain open in a PRA-conservative calculus. This report provides no closed iPRA derivation of the final GRH sentence.
+\tableofcontents
+\clearpage
+\input{target}
+\input{arithmetic}
+\input{disks}
+\input{iteration}
+\input{analytic}
+\input{spectral}
+\input{height}
+\input{assembly}
+\end{document}

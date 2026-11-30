@@ -1,0 +1,129 @@
+\section{A finite evaluator for the discrete-series coefficient}
+\label{sec:fjeval}
+
+Part~5 of the translation addenda reduces the normalized local Bessel function to graph integrals of one particular coefficient. Its final paragraph on obligation B still requires coefficient evaluators and moduli. We give both for the Flensted--Jensen coefficient on every marked operator-norm ball. The construction also evaluates its finite-order derivatives along rational group charts. The principal-minor gaps below are uniform in the compact integration variable. They allow the infinite compact integral to be replaced, at each precision, by exact polynomial arithmetic.
+
+\paragraph{The source function.}
+Order the signs of the fixed frame into $p$ positive and $q$ negative signs, put $r=p+q\ge1$, $J=\operatorname{diag}(I_p,-I_q)$, and $K=U(p)\times U(q)$. Let $gJg^*=J$, $\|g\|_{\rm op}\le H$, $H\ge1$. Write $A$ for the matrix retaining the two diagonal blocks of $g$, and $Z=A^{-1}g$. For an integer weight $u$ put $a_u=\min_i u_i$, $S_t(u)=\{i:u_i\ge t\}$ for $a_u<t\le\max_i u_i$, and write $\prod_{S\in u}$ for the product over this list with multiplicities. The standard weight-minor identity reads
+\[
+ m_u(M)=\det(M)^{a_u}\prod_{S\in u}\det M_{S,S}.
+\]
+It follows directly by cancelling the constant full determinants below the lowest weight. In the source let $\mu=\operatorname{paramAddRho}(l)$, $\Lambda=\operatorname{lowestKType}(l)$, $w=-\mu$. In particular $l$ stores the \emph{doubled} Harish-Chandra parameter. The source uses Haar probability on $K$ and the normalization
+\[
+ c_0=\int_K |m_\Lambda(k)|^2\,dk,\qquad
+ c_l(g)=\frac1{c_0}\int_K
+     \frac{m_\Lambda(Ak)\overline{m_\Lambda(k)}}{m_w(k^*Zk)}\,dk .
+ \tag{B1}
+\]
+These formulas are the definitions
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/d97f9ca4d86369358c8fd71c5f109a245ac1f305/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/DiscreteSeries/FlenstedJensen/Defs.lean#L155-L194}{\texttt{kTypeNormSq}, \texttt{flenstedJensen}, \texttt{dsCoeff}}
+and the
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/d97f9ca4d86369358c8fd71c5f109a245ac1f305/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/General/LinearAlgebra/MinorProducts.lean#L73-L80}{finite weight-minor formula}.
+For the empty sign space the single value is $1$.
+
+\subsection{Denominator gaps and normalization}
+
+Write $g=\left(\begin{smallmatrix}A_+&B\\ C&A_-\end{smallmatrix}\right)$.
+The row identities are $A_+A_+^*-BB^*=I$,
+$A_-A_-^*-CC^*=I$, and $A_+C^*=BA_-^*$. They imply that both diagonal blocks have least singular value at least one. Moreover
+\[
+ Z=\begin{pmatrix}I&R\\R^*&I\end{pmatrix},\qquad
+ R=A_+^{-1}B,\qquad I-RR^*=A_+^{-1}A_+^{-*}\ \ge H^{-2}I .
+\]
+For any $k\in K$ and index set $S$, the compression of $k^*Zk$ has the same form with $R$ replaced by a rectangular compression $R_S$ of $k_+^*Rk_-$. Let $p_S,q_S$ count the two signs in $S$. Block elimination, followed by the bound $\|R_S\|^2\le1-H^{-2}$, gives
+\[
+ H^{-2\min(p_S,q_S)}
+ \le \det (k^*Zk)_{S,S}
+ =\prod_{j=1}^{\min(p_S,q_S)}(1-\sigma_j(R_S)^2)\le 1 .
+ \tag{B2}
+\]
+For an empty sign block the minor equals one. The real positivity of every denominator factor matters for the truncation.
+
+Set $a=a_\Lambda$, $b=a_w$, $D_u=\sum_{S\in u}|S|$, and define
+\begin{align*}
+ Q(k)&=\prod_{S\in w}\det(k^*Zk)_{S,S},\qquad
+ v=H^{-2\sum_{S\in w}\min(p_S,q_S)},\\
+ P(k)&=\det(A)^{a+b}\det(g)^{-b}
+        \prod_{S\in\Lambda}\det(Ak)_{S,S}\,
+                \overline{\det k_{S,S}},\\
+ M&=H^{D_\Lambda+r\max(a+b,0)},\qquad
+ d_\Lambda=\prod_{S\in\Lambda}\binom{r}{|S|}.
+\end{align*}
+At each $k$, the integrand in (B1) is $P/Q$. Indeed $\det k$ has modulus one and $\det Z=\det(g)/\det(A)$. Also $1\le |\det A|\le H^r$. A compression of $Ak$ of size $s$ has determinant of modulus at most $H^s$. Together these prove $|P|\le M$ and $v\le Q\le1$.
+
+The normalization is itself the integral of a polynomial in the entries of $k$ and their conjugates. It has a useful price that depends only on the weight:
+\[
+                  d_\Lambda^{-1}\le c_0\le 1. \tag{B3}
+\]
+For a proof, use the tensor product of the exterior powers $\bigwedge^{|S|}\mathbb C^r$, with unit vector $u=\bigotimes_S e_S$. The product of the principal minors on $k$ is $\langle u,\rho(k)u\rangle$. The determinant character drops out on taking its absolute square. Average the rank-one projector onto $\rho(k)u$ to obtain $T$. It has trace one and commutes with $\rho(K)$. Therefore $\operatorname{tr}(T^2)=\langle u,Tu\rangle=c_0$, whereas Hilbert--Schmidt Cauchy--Schwarz gives $1\le d_\Lambda\operatorname{tr}(T^2)$. The empty tensor product has dimension one.
+
+\subsection{Exact Haar moments and a positive finite rule}
+
+For a unitary block of size $h$, remove its columns in reverse order. Given the first $j-1$ columns $u_c$, the $j$th column $x$ is a uniform unit vector in the complement, with dimension $d=h-j+1$ and projector $E=I-\sum_{c<j}u_c u_c^*$. Its conditional polynomial moments vanish for unequal numbers of entries and conjugated entries. For equal numbers $s$ they are
+\[
+ {\cal H}\!\left(\prod_{t=1}^s x_{i_t}\overline{x_{m_t}}
+            \,\middle|\,u_1,\ldots,u_{j-1}\right)
+     =\frac{\displaystyle\sum_{\sigma\in S_s}
+                   \prod_{t=1}^s E_{i_t,m_{\sigma(t)}}}
+             {d(d+1)\cdots(d+s-1)} .
+ \tag{B4}
+\]
+To verify the formula, in an orthonormal basis take independent uniform phases and squared magnitudes uniform on the $d-1$ simplex. This is the sphere law, for example by dividing a standard complex Gaussian by its norm: the squared magnitudes before division are independent exponentials. With coordinate multiplicities $a_i$, phase averaging forces matching multiplicities and the simplex moment is $\prod_i a_i!/(d)_s$, by successive integration of integer powers. Exactly that many permutations survive in the numerator of (B4) in these coordinates. Change basis to an isometric frame for the complement to obtain $E$. Sampling consecutive orthogonal columns gives Haar by invariance and normalization. Independent blocks give the product rule.
+
+Expanding each projector in earlier columns preserves the total-degree bound and removes one column. The recursion has at most $r$ column stages and at most $s!$ pairings per monomial at a stage. It yields a rational linear functional on monomials and a Gaussian rational answer on Gaussian rational coefficients. Algebraic coefficients pass through the same rational functional.
+
+For passage to finite arithmetic one needs positivity on functions bounded on the group. Here is a \emph{finite positive rule of every requested total degree $D$} realizing (B4). In a standard complex sphere of dimension $d$, use all $(D+1)$st roots of unity independently for each phase. This kills each nonzero exponent of absolute value at most $D$. Generate the squared magnitudes by taking successive fractions $t_j$ of the remaining mass for $j=1,\ldots,d-1$; the last coordinate takes the remainder. For $t_j$ use the density $(d-j)(1-t_j)^{d-j-1}$ on $[0,1]$. The resulting simplex moments equal those used in (B4) by the beta integral for integer exponents. After phase averaging, every surviving monomial is a polynomial in the squared magnitudes. In each $t_j$ its degree including the density is at most $D+d$. Thus an ordinary positive Gauss--Legendre rule on $[0,1]$ with $L=D+d+1$ nodes suffices; multiply its weights by the displayed density. The resulting weights sum to one. At each node take the nonnegative algebraic square roots of the squared magnitudes.
+
+Here only finite real algebraic arithmetic is needed to construct the rule. The monic Legendre polynomial is obtained by orthogonalizing $1,t,\ldots,t^L$ with moments $1/(i+1)$. It has $L$ distinct roots in $(0,1)$, since multiplying by its factors at the interior sign changes would otherwise give a polynomial of constant sign with nonzero integral in contradiction to orthogonality. For each root use its Lagrange basis polynomial $e_i$ and weight $\int_0^1 e_i$. Polynomial division by the degree-$L$ orthogonal polynomial gives exactness up to $2L-1$. Applying exactness to $e_i^2$ gives positivity of the weight. The integrals of polynomials in these computations are finite rational coefficient operations, extended by the algebraic node coordinates. The usual root isolation for univariate algebraic numbers can be budgeted by coefficient and degree bounds; equivalently the sorted roots and sign conditions are a finite real-algebraic specification. The rational recurrence (B4) for the actual evaluator needs none of these nodes.
+
+At each previously sampled tuple of columns choose an algebraic orthonormal basis of its complement by projecting the coordinate basis, skipping zero vectors and applying Gram--Schmidt. Apply the sphere rule in that basis. For a conditional monomial of total degree $\le D$, (B4) gives its exact value on every tuple, and this is a polynomial of degree $\le D$ in the previous columns, including the remaining factors of the monomial. Induction therefore gives an exact positive rule on all of $K$. The number of nodes, counting repeated nodes, is at most
+\[
+       \big[(D+1)(D+r+1)\big]^{r(r+1)/2}.
+\]
+This argument constructs a finite choice tree and needs no continuous selection of complement bases. In particular, for polynomials $U,V$ of degree at most $D$, a pointwise bound $|U(k)-V(k)|\le e$ on unitary matrices implies $|{\cal H}(U)-{\cal H}(V)|\le e$ by a finite weighted sum. The trace calculation in (B3) also follows with this polynomial functional: the conditional moment formula is equivariant under a common block unitary rotation of all columns, giving left invariance for the degrees used there.
+
+\subsection{A precision clock, a modulus, and coefficient jets}
+
+Put
+\[
+    C_N(g)=c_0^{-1}{\cal H}\!\left(P\sum_{j=0}^{N-1}(1-Q)^j\right).
+\]
+Both $c_0$ and the numerator are computed by (B4). Since
+$1/Q-\sum_{j<N}(1-Q)^j=(1-Q)^N/Q$, one has
+\[
+                   |c_l(g)-C_N(g)|\le d_\Lambda M(1-v)^N/v .
+                   \tag{B5}
+\]
+This also bounds $|C_{N'}-C_N|$ for $N'\ge N$ directly by a finite positive rule of their joint degree. For error $\epsilon>0$ take
+$N=\lceil 1/v\rceil s$ with $s\ge1$ such that $2^s\ge d_\Lambda M/(v\epsilon)$. The bit length of the ceiling on the right suffices. Indeed $(1-v)^{\lceil1/v\rceil}\le1/2$ by Bernoulli's inequality, with $v=1$ handled directly. All degrees, permutation lists, integer exponents and precision clocks are primitive recursive. The rate can make generic evaluation expensive. It gives a proof-theoretic bound even when symbolic expansion at that rate is impractical.
+
+For clarity, the same estimates give a genuine input modulus. For two group points on the norm ball, let $e=\|g-g'\|$. Masking to the two sign blocks contracts operator norm, whence $\|A-A'\|\le e$, $\|A^{-1}-A'^{-1}\|\le e$ and $\|Z-Z'\|\le(1+H)e$. For matrices of norm at most $B$, a size-$s$ minor has difference at most $s B^{s-1}$ times the matrix difference, by telescoping the determinant in its columns and Hadamard's bound. Propagate bounds $(T,L)$ on magnitude and Lipschitz constant along the displayed products defining $P,Q$: a product uses $(T_1T_2,T_1L_2+T_2L_1)$, and a reciprocal with absolute lower bound $h$ uses $(1/h,L/h^2)$. Use $B=H$ for $Ak,g,A$, and $B=2$ for $k^*Zk$. Negative powers in the scalar of $P$ have base modulus at least one. With the resulting $L_P,L_Q$ a Lipschitz constant for $c_l$ is
+\[
+                   d_\Lambda ( L_P/v+M L_Q/v^2 ).
+\]
+For a fast Cauchy matrix name, evaluate the fixed finite expression $C_N$ to an independent rounding allowance. It uses only rational operations on the input coordinates, with the proven lower bounds for $\det A$, $\det g$ and $c_0$ at divisions. Interval arithmetic on its straight-line operations yields a primitive recursive precision request: propagate magnitude and absolute-error bounds, require error below half each divisor gap before dividing, and round each gate to its allotted budget. This does not require the rational approximants to the input matrix themselves to be group elements.
+
+The literal coefficient also admits finite jets. Choose algebraically marked Lie algebra matrices $X_j$ with $X_j^*J+JX_j=0$ and use the path $g(t)=g\prod_j (I+t_j X_j/2)(I-t_j X_j/2)^{-1}$ with real parameters. Each inverse exists on a rational neighborhood set by the norms of the $X_j$, and $g(t)$ remains in the group. For a requested multi-index $\alpha$ let $m=|\alpha|$, expand $P(t),Q(t)$ in truncated multivariate power series through degree $m$, and put $Q_0=Q(0)$. All their coefficients are compact-variable polynomials; inverses from $A(t)$ and scalar determinants at the center have the same known gaps. The coefficient of $t^\alpha$ in $P/Q$ has denominator $Q_0^{m+1}$ and numerator
+\[
+      [t^\alpha]\sum_{j=0}^m (-1)^j P(t)
+                    (Q(t)-Q_0)^j Q_0^{m-j}.
+\]
+This is formal finite division. The denominator lies in $[v^{m+1},1]$. Bound the numerator by its coefficient $\ell^1$ norm using $|k_{ij}|\le1$ and apply (B5) with these new bounds, multiplying by $\alpha!$ for the derivative. The identification with the continuous derivative under the compact integral follows from uniform Taylor expansion: shrink the chart by the finite product and inverse bounds until $|Q(t)-Q_0|\le v/2$ uniformly, then use the finite geometric remainder and the Taylor bounds for the rational matrix entries. This computes local jets of the Flensted--Jensen coefficient. The CM jets used for the global short integral columns have separate source definitions.
+
+\subsection{Inserting the evaluator in the local graph integral}
+
+In \href{https://github.com/VladimirReshetnikov/ProveIt/blob/d97f9ca4d86369358c8fd71c5f109a245ac1f305/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Spanning/Bessel/Average.lean#L143-L155}{\texttt{besselIntegrand}} the coefficient is read in the marked sign frame and evaluated at $x^{-1}s_G y$. On each compact chart in part~5, multiplication of the supplied matrix bounds gives an $H$ for this argument after the frame change. The other two factors are a unit-modulus exponential of an explicit linear coordinate sum, and a compact representation at $s_H^{-1}$ applied to its marked vector. The exponential on the resulting bounded interval has elementary Taylor evaluation. For the compact factor the source chooses $B^*B$ equal to the Weyl Gram matrix, uses $B\operatorname{Schur}(h)B^{-1}$, and takes $B$ times the highest vector. In a consistently marked tableau basis the compact factor has polynomial evaluation. Expand each basis minor product $b_i(hy)$ and solve the coefficient equations along the polynomial basis $b_j(y)$ by a fixed full-rank rational submatrix, verifying the unused rows coefficientwise. The Gram coordinates similarly follow by expanding the polynomial Weyl kernel in $b_i(x)b_j(y)$, and algebraic Cholesky computes $B$. Retaining the basis is essential when the same input later occurs in the arithmetic lattice.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/d97f9ca4d86369358c8fd71c5f109a245ac1f305/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/GLn/SchurModule/Basic.lean#L331-L386}{Schur and Gram coordinates};
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/d97f9ca4d86369358c8fd71c5f109a245ac1f305/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Spanning/Bessel/FillingData.lean#L82-L151}{compact representation and normalization}.
+
+Consequently part~5's local graph truncation and its normalizing scalar now have a coefficient evaluator with a known modulus, conditional on the marked inputs and on the quoted graph tail and period theorems. The finite moment calculation neither constructs the global family nor supplies the quantitative stationary period, global packing, near-full rank, or prime estimate inside weak arithmetic. The identification of the finite coefficient name with the original Haar definition is proved above in ordinary mathematics. The positive rule and explicit Cauchy bound give a finite statement to formalize in the object calculus; its complete object derivation remains to be written.
+
+\paragraph{Independent checks.}
+The archive's \texttt{haar\_coeff.py} implements (B1)--(B5) on Gaussian rational group inputs and evaluates each chosen finite truncation exactly. Tests include an actual large-gap parameter on $U(1,1)$. With $h=5/3$, off-diagonal entries $4/3$, and $l=(8001,-8001)$, the denominator polynomial is identically one and the coefficient is $(9/25)^{4001}$. A mixed example in $U(2,1)$ uses $l=(2,-2,0)$ and the boost on the first and last coordinates, fixing the middle coordinate. Writing $\beta=16/25$ and $t=|k_{12}|^2$, one obtains $P=h^{-3}(1-t)^2$, $Q=(1-\beta t)^2$, $c_0=1/3$, and $t$ is uniform on $[0,1]$. Independent integration gives
+\[
+        c_l(g)=\frac6{h^3}\sum_{j\ge0}
+                     \frac{\beta^j}{(j+2)(j+3)} .
+\]
+With 64 terms and a geometric remainder, the resulting enclosure is
+\[ 0.333242774778 < c_l(g) < 0.333242774779. \]
+ The program compares six polynomial truncations with a separate univariate calculation. This second example exercises a nonconstant denominator at small weights.

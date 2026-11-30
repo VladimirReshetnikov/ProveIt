@@ -1,0 +1,95 @@
+\section{The first prime layer in the object calculus}
+\label{sec:risingmoments}
+
+Part V proves the first-layer reduction to $d=\gcd(m,p-1)$ and gives a paper proof of the remaining residue count. Its implementation stops at the variable-degree power moments. The file \texttt{RisingMoments.lean} derives all these moments inside the repository's intuitionistic calculus, for an arbitrary prime term $p$ and an arbitrary exponent term $e$. Its only direct import is the repository's object derivation of Fermat's theorem. The exponent never occurs as a parameter controlling the construction of a different metatheorem for each numeral.
+
+\paragraph{The change of basis.}
+For $x,k,N,e\in\mathbb N$, use the rising factorial and its mixed moments
+\[
+ R(x,0)=1,\quad R(x,k+1)=R(x,k)(x+k),\qquad
+ M_N(e,k)=\sum_{x=1}^N x^e R(x,k).
+\]
+The endpoint $x=N$ is included. Empty sums are zero and $x^0=1$ throughout. The implementation uses \texttt{rec2} for $R$ and \texttt{sumF} with the pair $(e,k)$ for $M$. These are primitive-recursive symbols of the existing syntax. Three identities drive the proof:
+\begin{align}
+ R(x,k+1)&=xR(x+1,k),\label{eq:rise-front}\\
+ (k+1)M_N(0,k)&=R(N,k+1),\label{eq:rise-base}\\
+ M_N(e+1,k)+kM_N(e,k)&=M_N(e,k+1).\label{eq:rise-step}
+\end{align}
+For \eqref{eq:rise-front}, induct on $k$ and use the defining recursion at the two bases $x$ and $x+1$. For \eqref{eq:rise-base}, the initial value on the right is zero by \eqref{eq:rise-front}. In the successor step the difference between $R(N+1,k+1)$ and $R(N,k+1)$ is $(k+1)R(N+1,k)$, by the back and front recursions. For \eqref{eq:rise-step} multiply $R(x,k+1)=(x+k)R(x,k)$ by $x^e$ and sum. The object derivation checks the equality of the two prefixes by induction on $N$. All three induction formulas are equations.
+
+\paragraph{Divisibility across the full triangular range.}
+For a prime $p=s+1$,
+\[
+                  k+e<s \quad\Longrightarrow\quad p\mid M_p(e,k).
+\]
+When $e=0$, equations \eqref{eq:rise-front} and \eqref{eq:rise-base} give
+$(k+1)M_p(0,k)=pR(p+1,k)$. Euclid's lemma in the project then gives the required divisibility since $1\le k+1<p$. At the next exponent, divisibility of the two entries at $(e,k)$ and $(e,k+1)$ implies divisibility of the entry at $(e+1,k)$, by \eqref{eq:rise-step} and subtraction of multiples. To make this a legal \emph{quantifier-free} induction with variable $p$, define
+\[
+ T_s(e,L)=\sum_{k<L}\bigl(M_{s+1}(e,k)\bmod (s+1)\bigr).
+\]
+The induction formula is the single equality $T_s(i,s\mathbin{\dot-}i)=0$, with the truncated subtraction of the object language. The nonnegative summands let one extract either lower-row hypothesis from a zero prefix. If $i<s$, write $s=i+1+r$ to obtain $s\mathbin{\dot-}i=1+(s\mathbin{\dot-}(i+1))$. Thus both cells needed for a new entry are available at the previous width, even in the last column. Universal introduction and the bounded-sum lemma assemble the smaller zero prefix. At zero width no cell is read. This proves the asserted divisibility by extracting the $k$th entry. The mechanism is implemented by \texttt{extract\_cell}, \texttt{full\_row} and \texttt{field\_mixed}.
+
+\paragraph{The exact range for the geometric filter.}
+Putting $k=0$ gives the sum of $e$th powers from $1$ through $p$. For $1\le e<p-1$ the final summand $p^e$ is a multiple of $p$. The two machine-checked conclusions are therefore
+\[
+ \sum_{x=1}^{p-1}x^e\equiv0\pmod p\quad(1\le e<p-1),
+ \qquad \sum_{x=1}^{p-1}x^0=p-1.
+\]
+At $p=2$ the positive-exponent range is empty. At $e=p-1$ the sum of the nonzero powers is $p-1$ modulo $p$, so the strict inequality matters. These conclusions are \texttt{nonzero\_power\_moment} and \texttt{zeroth\_power\_moment}. Every numerical input is an object term. The theorem conclusions have type \texttt{Prf PRAAx} and the Lean kernel's axiom audit is recorded in the archive.
+
+\subsection{The full first-layer theorem in the iPRA calculus}
+
+For $d,t>0$ with $dt=p-1$, let $C$ count the positive residue representatives $x<p$ with $[x^d]_p=1$. Put $J(y,t)=\sum_{j<t}y^j$ and let
+\[
+ U(N,d,t)=\sum_{x=1}^N J(x^d,t).
+\]
+The proof has two independent evaluations of $U$. The column recurrence
+\[
+ U(N,d,t+1)=U(N,d,t)+\sum_{x=1}^N x^{dt}
+\]
+follows by induction on $N$ and the power-of-a-power law. At $N=p-1$ the first column has sum $p-1$. Every further column through the specified limit has exponent $dj$ with $1\le dj<p-1$, hence its sum is zero modulo $p$. This gives $U(p-1,d,t)\equiv p-1\pmod p$ by bounded induction, including $t=1$.
+
+For the row calculation, first derive $x^{p-1}\equiv1$ when $1\le x<p$. Fermat gives $x\cdot x^{p-1}\equiv x$. If $b\ge1$ and $ab\equiv a$, then $p\mid a(b-1)$. Apply Euclid's lemma at $a=x$ and use the strict bound on $x$. Set $y=x^d$ and hence $y^t\equiv1$. If $y\equiv1$ then $y^j\equiv1$ and $J(y,t)\equiv t$ by simultaneous quantifier-free induction. In the other case, the natural-number identity
+\[
+             yJ(y,t)+1=J(y,t)+y^t
+\]
+gives $p\mid(y-1)J(y,t)$. If $p\mid(y-1)$ one has $y\equiv1$. Euclid's lemma therefore gives $p\mid J(y,t)$. This handles the unreduced positive integer $y=x^d$ directly. Induction on the residue prefix adds these row identities to obtain $U(p-1,d,t)\equiv tC\pmod p$. This is the object rule \texttt{FieldTrace.root\_trace}.
+
+The actual monic-factor scan in the target uses a different enumeration. Its word $a$ represents $X+a$, so the tested residue is $[-a]_p$. Part V's first-layer formula has the zero row at $a=0$ followed by decreasing positive residues. For $a=i+1$ with $0\le i<p-1$, the canonical representative is
+\[
+        p-(i+1)=1+\bigl((p-1)\mathbin{\dot-}(i+1)\bigr).
+\]
+Modulo reduction leaves this small representative fixed. The new module identifies its power and remainder with those in the library, using Part V's equality proofs for the two programs. It then proves by bounded prefix induction that the scan after $j+1$ words equals the first $j$ terms of the reflected list. At $j=0$ this uses the failed zero row. At $j=p-1$ the original \texttt{Core.SumReflect} identity identifies the reflected sum with $C$. This proves \texttt{count\_agrees}, including at $p=2$.
+
+Write $C_p(m)=\mathtt{rootDegree}(m,0,0,1,p,1)$. Combining $tC\equiv p-1=td$ with Part V's small-residue cancellation rule gives $C_p(d)=d$ under $dt=p-1$. Explicitly, $t(p-d)=(t-1)p+1$ makes $p-d$ a modular inverse, and $C_p(d),d<p$ removes the modulus. For any $m>0$, use the previously checked $C_p(m)=C_p(\gcd(m,p-1))$. The Euclidean library supplies an actual quotient $t>0$ for $p-1$ by this gcd, so the divisibility premise costs no assumption. We obtain the closed object theorem
+\[
+ \vdash_{\mathrm{iPRA}}\ \forall s\,\forall h\,
+  \left(\mathtt{primeCode}(s+2)=1\ \longrightarrow\
+  C_{s+2}(h+1)=\gcd(h+1,s+1)\right).
+\]
+The declaration is \texttt{PacketRootCount.first\_layer\_closed}. Its companion \texttt{packet\_gcd} instantiates the same argument in any context at arbitrary terms. The displayed offsets are those of the literal predicate. For instance $p=13$, $m=8$ yield the four accepted residues $1,5,8,12$. This first layer now needs no unproved field-count premise.
+
+\subsection{A higher-layer degree proof with bounded annihilator searches}
+
+For $k\ge1$, the literal higher-layer count sums $e$ over distinct marked pairs $(e,a)$, $1\le e\le m$, for which $e\mid k$ and $a<p^e$ encodes a monic irreducible divisor $g$ of $F=X^m-1$. For any such finite list we prove
+\[
+                           D:=\sum_g\deg g \ \le\ m .
+\]
+The argument applies to every monic $F$ of degree $m$, including one with repeated factors. It gives an alternative to Part IV's iterated coprimality certificates. The following proof and numerical certificates do not yet constitute a \texttt{Prf PRAAx} derivation of the higher-layer rule.
+
+Form the finite coefficient words $V_g=\mathbb F_p[X]/g$ and $A=\mathbb F_p[X]/F$. Each admitted label comes with a monic quotient $q_g$ with $gq_g=F$. Define
+\[
+ I_g(v)=vq_g\pmod F,\qquad
+ B((v_g)_g)=\sum_g I_g(v_g)\pmod F .
+\]
+Multiplication by $X$ in each source commutes with its target action, since replacing $v$ by $v+ug$ changes $vq_g$ by $uF$. On representatives of degree below $\deg g$, $I_g$ is injective. Indeed, the highest nonzero coefficient of $v$ survives in $vq_g$, whose degree is strictly less than $m$.
+
+Here is a finite test that explains why different labels cannot cancel. For $0\ne v\in V_g$, scan the monic polynomials in increasing degree until finding a least-degree $b$ with $b(X)v=0$ in $V_g$. The scan ends by degree $\deg g$ since $g$ annihilates $v$. Its degree is positive because $1$ fails. If $h$ also annihilates $v$, divide $h=qb+r$ with $\deg r<\deg b$. This is ordinary monic long division. The remainder annihilates $v$. A nonzero $r$ could be multiplied by the inverse of its leading coefficient to give a smaller monic annihilator. Thus $r=0$. In particular $b\mid g$, so $b=g$ by irreducibility. For a different irreducible label $h$, we deduce $h(X)v\ne0$ since otherwise $g\mid h$. Distinct monic irreducible labels cannot divide one another: equal degrees force equality, and smaller positive degree contradicts the proper-divisor test.
+
+If a kernel tuple had nonzero $g$-coordinate, apply each other label $h(X)$ in sequence, on every coordinate and on $A$. After each step the kernel relation stays true, the $g$-coordinate stays nonzero, the $h$-coordinate is killed, and previous zeros persist. At the end $I_g$ kills a nonzero vector. This contradicts its injectivity. Subtracting two tuples now proves injectivity of $B$. Fixed-width concatenation gives precisely $p^D$ possible inputs and $p^m$ target words. If $D>m$, the inputs $0,\ldots,p^m$ alone violate finite pigeonhole. The repository's \texttt{Pigeonhole.pigeonhole} supplies the pair of colliding indices once the range premise for the encoded $B$ is proved. This proves the degree budget.
+
+All search limits can be fixed before the proof of $D\le m$. At most $mp^m$ monic candidates are inspected, so $D\le H:=m^2p^m$ is an a priori bound. Tuple words can be stored below $p^H$. The annihilator scan for a factor of degree $e$ inspects at most $1+\sum_{j=1}^ep^j$ words; each monic division takes at most $2m+1$ leading cancellations on products used in the elimination loop, with coefficient representatives below $p$. A nonzero leading scalar $c$ has inverse $[c^{p-2}]_p$. Degree, coefficient equality, annihilation, and membership in an index range can all be tested by bounded scans. Coefficient equalities in a moving prefix can be conjoined by a sum of failure bits. This gives quantifier-free induction invariants for the kernel elimination. The outstanding object work is to derive the monic word arithmetic, its compatibility with the actual multiplication and irreducibility masks, and the encoded injection/range rules. No search for a prime extension field, polynomial gcd, or factorization of $F$ is used in the construction.
+
+For explicit instances, the $m\times D$ coefficient matrix of $B$ has columns $X^j q_g$ for $0\le j<\deg g$. The supplied program records a $D\times m$ left inverse and verifies its product with the reconstructed matrix entry by entry. It recomputes all selected labels and inspects all monic proper-divisor candidates for each dividing polynomial. The archive includes 28 complete scans across seven prime/degree pairs and four layers, including $X^{12}-1$ over $\mathbb F_2$, where multiple factors are essential. A damaged witness with a zero first row is rejected. These computations check the finite certificates independently of the general injectivity proof.
+
+\input{higher_interface}

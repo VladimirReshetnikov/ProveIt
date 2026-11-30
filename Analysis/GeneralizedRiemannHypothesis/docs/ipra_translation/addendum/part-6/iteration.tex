@@ -1,0 +1,7 @@
+\subsection{What has been checked in the disk object language}
+In \texttt{iteration\_art/DiskIteration.lean}, the state for a ternary PR step $f$ has the certified equations $S_f(0,z)=z$ and $S_f(i+1,z)=f(i,S_f(i,z),z)$. For any unary PR test $b$, let $B(x)$ abbreviate the quantifier-free formula $b(x)\ne0$. The theorem \texttt{closedIteration} supplies a proof with empty context and no free variables of
+\[
+ [\forall z,x,i\,(B(x)\to B(f(i,x,z)))]\ \to\
+       \forall z,i\,(B(z)\to B(S_f(i,z))).
+\]
+The induction formula is $B(z)\to B(S_f(i,z))$. The outer hypothesis can be specialized at the current state under the induction without becoming part of its induction formula. The companion \texttt{closedDiskIteration} instantiates $b$ at the literal compiled disk symbol. The latter specialization is useful for a step which preserves acceptance on \emph{every} accepted state. To formalize the scheduled step in Theorem~\ref{thm:nested}, the appropriate general instance packs the origin, current disk, stage, containment information and guaranteed slack into a state and tests that stronger invariant. One must still compile that state transition, establish its rational and analytic one-step preservation, and project its disk component. The generic iteration proof by itself neither supplies that premise nor excludes an initial disk.

@@ -1,0 +1,58 @@
+\section{Nested certificates for a zero of the coded function}\label{sec:disks}
+
+An accepted monomial disk gives a nonzero winding and rational points of arbitrarily small function value. Choosing one point independently at each precision does not ensure convergence. The original \src{docs/ipra_translation/chapters/disks.tex}{disk chapter} used a binary tree and weak König's lemma to extract a Cauchy zero. Two later finite arguments, combined with the \emph{numerical slack} in the actual checker, give a primitive recursive sequence of nested accepted disks. This supplies a direct name for a hypothetical zero, retaining its original character. The statement is conditional on acceptance of the initial code and on the analytic correctness estimates of the previous reports.
+
+\begin{theorem}[Coherent refinement of the original disk predicate]\label{thm:nested}
+There is a primitive recursive operation on an original disk code $u$ and an integer $j$. If $u$ is accepted, it produces codes $u_j$ with $u_0=u$, all accepted for the same character, such that the closed disk of $u_{j+1}$ lies strictly inside that of $u_j$. Its radius is at most $2^{-j-1}$, and its center $z_{j+1}$ satisfies $|F_\chi(z_{j+1})|\le 2^{-j-2}$. Consequently the centers from $j=1$ onward form a rapidly Cauchy name of a zero in the original disk. The algorithm uses bounded arithmetic at each refinement and ordinary primitive recursion over $j$.
+\end{theorem}
+
+\paragraph{The gap separating the center from the boundary.}
+Write $F=F_\chi$ for the regularized function, so at a principal pole it takes its removable value. On a certificate with monomial $Aw^m$ let $U_i$ be the checker's rational upper bounds for $|F(c+rw)-Aw^m|$ on the arcs. Its positive slack is
+\[
+       \gamma=\|A\|_\infty-\max_i U_i .
+\]
+The entire boundary has $|F|\ge\gamma$ because $|A|\ge\|A\|_\infty$. If a rational point in that disk has $|F(z)|\le\gamma/4$ and $D\ge1$ bounds the derivative there, comparison with the nearest radial boundary point gives
+\[
+             r-|z-c|\ \ge\ 3\gamma/(4D).                       \tag{Z1}
+\]
+At the center one may compare with $c+r$. The radial comparison is along a segment in the closed disk. A child centered at $z$ of radius at most $\gamma/(4D)$ therefore fits strictly inside, even when the first disk has multiple zeros.
+
+\paragraph{Fixed data for the whole recursion.}
+From the initial center $c$ and radius $r$ choose
+\[
+ H=1+\lceil|\Im c|+r\rceil,\quad \tau=\min(1/4,\Re c-r-1/2),\quad
+ S=H+8,\quad M=16(q+1)S^2 .
+\]
+Let $D_1=1+8qS+8qS^2$ and $D$ be the maximum of $D_1$ and the checker's original circumscribed-square derivative bound. On every nested disk this bounds the derivative. Put $r_*=1/16$ and let $\ell(x)$ be the least nonnegative integer $i$ with $2^i\ge x$. Define
+\begin{gather*}
+ J=8\ell(64(M+1)),\quad e=4+\ell(J+1)+6J,\quad b=6+\ell(J+1),\\
+ C=\max\{4,\ell(2r_*/\tau), e+\ell M+6,\ell(4D)+3\}.
+\end{gather*}
+Initialize $s_0=\ell(1/\gamma_0)$. At step $j$, a slack lower bound $2^{-s_j}$ is available. Set
+\[
+ u'=s_j+j+C,\quad v=e+J(u'+2Jb),\quad \lambda=2^{-v},\qquad
+ \varepsilon=\min(1/32,\lambda/32,2^{-s_j-2},2^{-j-2}).
+\]
+Part~5's finite sign descent at precision $\varepsilon$ returns a rational $z$ in the parent disk with $|F(z)|\le\varepsilon$. Its argument uses the original arc checks, a dyadic grid, and cancellation of signed edge counts. If the parent extends far to the right, the point nevertheless lies at $\Re z<2$: for $\Re z\ge2$ the reciprocal Euler series gives $|L(z,\chi)|\ge1/\zeta(2)>1/2$, and for a principal character $|z-1|\ge1$. Thus $z$ belongs to part~3's box $[1/2+\tau,2]+i[-H,H]$. This ensures that its Taylor estimates apply at every step.
+
+\paragraph{Producing a child with a reusable slack.}
+For clarity, the numerical part of the small-value alternative used here is recalled. On $z+r_* w$, write $F=\sum a_iw^i$. Part~3's Euler-line estimate proves that some $|a_i|>2^{-e}$ for $0\le i\le J$, with $|a_i|\le M4^{-i}$. Its proof compares with $F(2+i\Im z)$ on a radius-$7/4$ disk by a disk automorphism and the Taylor remainder. The input $|a_0|\le\lambda/32$ ensures that a positive index works. At mesh scales $h_i=2^{-u'-bi}$ for $0\le i\le2J$, maximize $|a_m|h_i^m$ over $1\le m\le J$. A maximizing degree decreases or stays fixed as the radius shrinks. Among the even indices there are adjacent ones with the same maximizing degree, giving an intervening odd scale $h$ at which every other positive degree through $J$ costs at most $2^{-b}$ times the winning size $V=|a_m|h^m$. Here $V>\lambda$ by the lower coefficient bound. The constant, the competing degrees, and the tail above $J$ cost at most $V/32,V/64,V/32$ respectively. In this argument $u'$ may be increased arbitrarily: $v$ increases with it so the small-value premise remains sufficient.
+
+The child radius is $r_*h$. It is at most $2^{-j-1}$ and $2^{-s_j}/(4D)$ by the definition of $C$. Estimate (Z1) proves strict containment. The bounded search enumerates the odd scale, the degree, and a Gaussian dyadic $A$ of denominator $2^{v+8}$ bounding both coordinates by $M+1$. One can take $|A-a_m h^m|\le\lambda/128$. In the literal disk checker use precision $v+8$, cutoff and panels
+\[
+ N=q(1+\lceil1024qS^2/\lambda\rceil)^2,\qquad
+ k=1+\lceil64(r_*D_1+2J(M+1))/\lambda\rceil .
+\]
+The evaluator error is at most $\lambda/128$ and the panel variation at most $\lambda/32$. Thus each computed arc upper bound is at most
+\[
+ 2(5V/64+2\lambda/128)+\lambda/128+\lambda/32\le29V/128 .
+\]
+Also $\|A\|_\infty\ge (V-\lambda/128)/2\ge127V/256$. The certified slack is at least $69V/256>\lambda/8$. Require this last weaker rational bound in the scan, in addition to strict containment. Taking the first passing candidate then preserves the induction invariant with $s_{j+1}=v+3$. Merely returning the first accepting candidate would lose this particular precision estimate. The new center is exactly $z$, so its stated value bound also holds.
+\src{docs/ipra_translation/addendum/part-3/disks.tex}{Small-value alternative and coefficient bounds},
+\src{docs/ipra_translation/addendum/part-5/certificates.tex}{original evaluator and finite sign descent}.
+
+\paragraph{Primitive recursion and the zero.}
+Every search above has specified limits from the input and the current precision. Use a distinguished rejected default on invalid input or an exhausted search. Membership in the tighter child disk uses the rational squared-distance test after checking the radius difference is positive. With an accepted initial code both failure branches are excluded by the preceding argument. Encoding the previous result, the stage and parameters in a primitive-recursion state gives one total PR operation. In fact the exponents themselves obey the affine recurrence $s_{j+1}=Js_j+Jj+e+J(C+2Jb)+3$; there is no unbounded search for a separation radius. For $k\ge j\ge1$ the center of disk $k$ is in closed disk $j$ and $|z_k-z_j|\le2^{-j}$. Evaluating $F$ on this name gives zero since the modulus of continuity is known and the certified center values tend to zero with the stated rate. In the language of coded analysis this conclusion is an assertion on a specified PR sequence of rational pairs, for which completion is just the Cauchy-name convention. The bounded proofs of the Taylor and evaluator estimates are the remaining analytic prerequisites to an internal derivation.
+
+\paragraph{Executable scope.}
+\texttt{disks/nested.py} implements the recurrence and the stricter test using the pinned reference modules. Its default replay checks rejection by the original decoder, exact nesting and literal rational-circle dominance for displaced polynomial zeros of orders one to three, and the growth of the precision schedule. There is no known accepting Dirichlet input in this work. The enormous clocks specify a total operation on codes; tests on polynomial functions exercise the geometry. A construction of a Cauchy zero from a supplied disk does not derive a lower margin for each box or a proof that all initial codes reject.
