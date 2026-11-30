@@ -123,6 +123,19 @@ literal formula `RiemannIPRA.GRH`. To build with `Std` alone, it writes short
 vectors with `Fin.cases` and proves the unit and two-element case splits with
 `omega`. It also derives atomic decidability directly from the pinned monus laws.
 
+## In the Derivations library
+
+The endpoint is now part of the Lake library under
+[`Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH`](../../../../../Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/).
+It is checked against the library itself, not against the standalone reconstruction above.
+`ExcessReading.readExcess` is the reading of the compiled excess. `SignedEndpoint.grh_of_signed_bounds`
+is `packet_from_signed_bounds`. `SignedEndpoint.grh_of_classical` is the adapter of
+`GRHEndpointAdapter.lean`. `grh_of_classical_signed_bounds` also accepts classical-PRA derivations
+of the two signed premises. The order lemmas and the floor square root come from the library's
+`Core` modules. The formalization ledger is
+[`GRH-CLAIMS.md`](../../../../../Logic/PrimitiveRecursiveArithmetic/Derivations/GRH-CLAIMS.md).
+The files in `lean/` stay as the report's replay record.
+
 ## lean/GRHEndpointAdapter.lean: Lake-project form, not compiled here
 
 This file states the same two declarations as `ClosedAdapter.lean`. Here they
