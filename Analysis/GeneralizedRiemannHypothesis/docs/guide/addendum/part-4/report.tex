@@ -1,0 +1,73 @@
+\documentclass[11pt,letterpaper]{article}
+\pdfmapfile{+euler.map}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools,microtype}
+\usepackage[letterpaper,inner=1.03in,outer=1.03in,top=.87in,bottom=.88in,headheight=14pt,headsep=17pt,footskip=28pt]{geometry}
+\usepackage{graphicx,xcolor,fancyhdr,booktabs,tabularx,array,longtable,enumitem,titlesec}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,pdfencoding=auto,psdextra,bookmarksnumbered=true]{hyperref}
+\usepackage{bookmark}
+\definecolor{ink}{HTML}{1C2C35}\definecolor{accent}{HTML}{176262}\definecolor{muted}{HTML}{495E64}
+\hypersetup{linkcolor=accent,urlcolor=accent,pdftitle={A fourth addendum to the ProveIt guide to Dirichlet GRH},pdfauthor={Prepared for the ProveIt guide}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{muted}THE DIRICHLET GRH GUIDE}
+\fancyhead[R]{\footnotesize\sffamily\color{muted}FOURTH ADDENDUM}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}ProveIt\, /\, 1801dbbd85a9}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.55em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{3ex plus .4ex}{1.1ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .3ex}{.7ex}
+\setlist{leftmargin=*,topsep=4pt,itemsep=3pt}
+\setcounter{tocdepth}{1}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.48em plus .12em minus .06em}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\urlstyle{same}
+\newcommand{\base}{https://github.com/VladimirReshetnikov/ProveIt/blob/1801dbbd85a917c56fc31d484546e773fd6c8866/Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\sGuide}[4]{\href{\base/docs/guide/chapters/#1.tex\#L#2-L#3}{#4}}
+\newcommand{\sLean}[4]{\href{\base/Lean/grh/src/#1.lean\#L#2-L#3}{#4}}
+\newcommand{\partfile}[3]{\href{\base/docs/guide/addendum/part-#1/sections/#2.tex}{#3}}
+\newcommand{\ch}[1]{\href{\base/docs/guide/chapters/#1.tex}{\nolinkurl{#1}}}
+\providecommand{\aLean}[4]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/1801dbbd85a917c56fc31d484546e773fd6c8866/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/#1.lean\#L#2-L#3}{#4}}
+\providecommand{\aGuide}[4]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/1801dbbd85a917c56fc31d484546e773fd6c8866/Analysis/GeneralizedRiemannHypothesis/docs/guide/#1.tex\#L#2-L#3}{#4}}
+\begin{document}
+\thispagestyle{empty}
+{\sffamily\small\bfseries\color{accent} MATHEMATICAL AUDIT\quad /\quad NOVEMBER 2026}\par\vspace{1.0em}
+{\fontsize{31}{34}\selectfont\color{ink} A fourth addendum to the\par ProveIt guide to Dirichlet GRH\par}
+\vspace{.3em}{\large\itshape Periods, integral basis completion, and the independent zeta construction}\par
+\vspace{.35em}{\color{accent}\hrule height 1pt}\vspace{.8em}
+The unnumbered assumption hidden in the determinant argument is a simultaneous one. A common period must detect every good form. The extra vectors used to complete a basis must also be short at all complex embeddings and integral at every permitted coefficient prime. This addendum supplies both arguments, including the hook factor needed to recover integral vector coordinates from integral pairings. It supplies the Poisson recurrence needed for near-full rank and a version of the analytic endpoint that allows both sparse power windows and real zeros.
+
+For the interleaved zeta reconstruction we give a uniform integral frame theorem for all the self-dual lattice pairs at the prescribed level, propagate the published differential-degree repair through the Hecke inequalities, give a quantitative substitute for exact transfer of period rows, and reduce the possible tame part of a rank-two ray-class obstruction. The proof still requires the actual normalized theta sections and uniform period and slope estimates for the same geometric data. The public Dirichlet theorem already implies classical RH. That implication does not realize the particular maps assumed in the reconstruction.
+
+\smallskip
+\begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries}p{.23\linewidth}X@{}}
+\toprule
+Revision & \href{https://github.com/VladimirReshetnikov/ProveIt/tree/1801dbbd85a917c56fc31d484546e773fd6c8866/Analysis/GeneralizedRiemannHypothesis}{\texttt{1801dbbd85a917c56fc31d484546e773fd6c8866}}\\
+Text under review & All 31 guide chapters, together with published addenda I, II and III.\\
+Formal reference & The pinned readable \texttt{Lean/grh} package. Source and declaration checks were run locally. A new kernel replay of this edition was outside the verification achieved here.\\
+Companion files & Rebuildable \LaTeX{}, executable mathematical examples, source-blob manifest and verification record.\\
+\bottomrule
+\end{tabularx}
+\vfill
+{\small The guide credits Levent Alp\"oge with Claude for the proof, Ye Yu for an earlier exposition, Vladimir Reshetnikov for the ProveIt guide, and Jimmie Adriazola for the independent reconstruction. The additions below concern that exposition and its published amendments.}
+\clearpage
+\tableofcontents
+\input{sections/scope}
+\input{sections/rank}
+\input{sections/period}
+\input{sections/completion}
+\input{sections/fourier}
+\input{sections/window}
+\input{sections/derivatives}
+\input{sections/frame}
+\input{sections/transport}
+\input{sections/transfer}
+\input{sections/ray}
+\input{sections/conclusion}
+\input{sections/merge}
+\end{document}

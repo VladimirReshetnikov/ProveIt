@@ -1,0 +1,58 @@
+\section{Detecting Dirichlet zeros on power windows}
+\label{sec:audit-window}
+
+The comparison in \aGuide{chapters/normalization}{23}{28}{the normalization chapter} raises a question about the strength of the analytic input. The Dirichlet proof in \aGuide{chapters/characters}{49}{58}{the guide} applies Landau to a density which is nonnegative at every sufficiently large argument. The proof in \aGuide{chapters/J02}{216}{278}{J2} tolerates gaps, under the assumption that its transform has no positive real pole. A putative real Dirichlet zero prevents that hypothesis from being used verbatim. The following extension supplies an alternative forward deduction from the Dirichlet arithmetic estimate. It allows both gaps and real zeros, including coincident zeros of several characters. It concerns the actual progression observable $R_{d,Q}$ and is independent of any identification of the J-family of period maps.
+
+\paragraph{A qualification to J2's pole statement.}
+In \sGuide{J02}{108}{120}{J2's paragraph on conjugation}, specify the domain of the last sentence. Conjugation preserves the full pole set. In $\Re s>0$ its poles occur in distinct conjugate pairs because J2 has excluded every positive real pole. Globally there are real poles fixed by conjugation. For example at $s=-2$ the simple trivial zero gives residue $-1/[(-2)(-3)]=-1/6$ in J2's formula for $\widehat G$. At $s=0$ its residue is $\zeta'(0)/\zeta(0)=\log(2\pi)$. All the rational correction terms in that formula are regular at both points. The nearest-poles lemma in J2 already has the right hypothesis for its application. The treatment below also allows a real pole inside the domain of interest.
+
+\paragraph{A signed version of the window lemma.}
+Let $0<\theta<1$. Suppose $A$ is real and locally integrable on $[1,\infty)$ with $|A(x)|\le Mx^a$ for some fixed $a>1$ and $M>0$. Suppose its Mellin transform
+\[
+                  H(s)=\int_1^\infty A(x)x^{-s-1}\,dx
+\]
+continues meromorphically to $\Re s>\theta$. All its poles there are simple and have real part at most $1$. Require that at each real pole in this region the residue is positive. If for some fixed $J>1$, $C>0$, and arbitrarily large $Y$ one has
+\[
+                    A(x)\le Cx^\theta\qquad(Y\le x\le Y^J),
+                    \tag{W1}
+\]
+then $H$ has no pole in $\Re s>\theta$. The sign at a real pole is necessary in general. For $A(x)=-x^\alpha$ with $\theta<\alpha<1$, (W1) holds on every window while $H(s)=-1/(s-\alpha)$.
+
+\paragraph{The nearest singularity.}
+Suppose $\rho_0$ is such a pole and put $\theta'=(\theta+\Re\rho_0)/2$. For all sufficiently large real $B>a$,
+$|B-\rho_0|<B-\theta'$, by squaring. The closed disk of this latter radius lies inside the domain of continuation and contains finitely many poles. The nearest are either a single real pole or exactly one conjugate pair, if one avoids a countable set of choices of $B$. In fact two poles of unequal real parts can be equidistant from a real center for only one value of that center. Points of the same real part and equal distances are equal or conjugate. Reality of $A$ gives $H(\bar s)=\overline{H(s)}$ by continuation. If $D$ is the nearest distance, then
+\[
+            B-1\le D<B-\theta',\qquad D/(B-a)\longrightarrow1 .
+\]
+In particular all nearest poles have real part $>\theta'$. There is a radius $R>D$, still inside the half-plane of continuation, on whose closed disk subtracting the principal parts of the nearest poles gives a holomorphic function.
+
+For $n\ge1$ let $b_n=(-1)^{n-1}H^{(n-1)}(B)/(n-1)!$. If a real pole of residue $r$ is nearest, Cauchy's estimate gives $D^n b_n=r+O((D/R)^n)$. The sign assumption makes this positive and bounded below at every sufficiently large $n$. In the conjugate case write $B-\rho=D e^{-i\omega}$ with $0<\omega<\pi/2$ for the upper pole. Then
+\[
+              D^n b_n=2|r|\cos(\arg r+n\omega)+O((D/R)^n).
+\]
+Every block of $\lceil2\pi/\omega\rceil$ consecutive indices contains a cosine at least $1/2$: a step smaller than $\pi/2$ cannot jump across the full positive arc of length $2\pi/3$, and the span of the block exceeds $4\pi/3$. Thus in either case there are constants $c>0$ and $L\in\mathbb N$ such that every sufficiently late block of $L$ consecutive indices contains $D^n b_n\ge c$. No sign condition is needed on a nonreal residue.
+
+\paragraph{Localizing the derivatives.}
+Here are details to allow elementary growth $|A(x)|\ll x^a$ in place of J2's linear growth. Choose $1<J'<J''<J$. With $T(z)=z-1-\log z$, put
+\[
+    c_0=\min\{T(1/J'),T(J/J'')\}>0,\qquad \lambda=B-a .
+\]
+Choose $B$ in the preceding argument large enough that $\log(D/\lambda)<c_0/2$. For all integers $n\in[J'\lambda\log Y,J''\lambda\log Y]$, differentiation at $B$ gives
+\[
+ b_n=\int_0^\infty A(e^v)e^{-Bv}\frac{v^{n-1}}{(n-1)!}\,dv.
+\]
+For the two outer intervals $v<\log Y$ and $v>J\log Y$, use the envelope $M e^{av}$. The density $\lambda^n e^{-\lambda v}v^{n-1}/(n-1)!$ has total mass one. Its lower or upper tail at $v=nz/\lambda$, with $z<1$ or $z>1$ respectively, has mass at most $e^{-nT(z)}$. Indeed compare to the density at rate $\lambda/z$; its likelihood ratio is $z^n e^{(\lambda/z-\lambda)v}$, which is at most $e^{-nT(z)}$ on the applicable tail. Each outer interval therefore costs at most $M\lambda^{-n}e^{-c_0n}$. On the middle interval (W1) supplies the upper bound $C(B-\theta)^{-n}$. Consequently
+\[
+ D^n b_n\le 2M e^{-c_0n/2}
+              + C\bigl(D/(B-\theta)\bigr)^n.
+\]
+This tends to zero. The interval of allowed $n$ has length $(J''-J')\lambda\log Y\to\infty$ and hence contains a late block of length $L$. This contradicts its positive lower bound.
+
+\paragraph{Application with the detecting twist fixed.}
+Fix a zero candidate $\rho$ in $1/2<\Re\rho<1$ of a character of modulus $N_0$. Set $Q=18480N_0$, fix $1/2<\theta<\Re\rho$, and choose $d$ to clear the twist rectangle with $\Re s\ge\theta$, $|\Im s|\le|\Im\rho|$. Set $h=\varphi(Q)$ and $A(x)=xR_{d,Q}(x)$. This is real, continuous and $O_{Q,d}(x(1+\log x))$, so $a=2$ suffices. Its Mellin transform is $H(s)=(\mathrm{ld}_Q(s)/s-c_Q)/(s-1)$, with $s=1$ removable. The Euler product excludes poles for $\Re s>1$. In $\Re s>\theta$, its poles are at most simple. At every \emph{real} pole there the residue is
+\[
+         \frac{\sum_{\psi\bmod Q}\operatorname{ord}_s L^\natural_\psi}
+                   {h\,s(1-s)}>0,
+\]
+the missing twisted orders vanish by the rectangle choice, and an actual pole has nonzero numerator. At $\rho$ the same formula has nonzero numerator, since inflation from level $N_0$ preserves the zero and contributes its multiplicity. The lemma therefore contradicts even the following weakening of the arithmetic bound: for this fixed $(d,Q,\theta)$, some $J>1,C>0$ satisfy $R_{d,Q}(x)\le C x^{\theta-1}$ on arbitrarily large windows $[Y,Y^J]$. The guide supplies this at all sufficiently large $x$ with $C=1$. On the boundary $\Re s=1$, \aGuide{addendum/part-2/sections/analytic}{6}{26}{Part II's nonvanishing proof} treats the regular points, and the principal pole is excepted. Together with the Euler product on $\Re s>1$ this covers the full half-plane in the public statement. One need not clear zeros of twists at all heights. A different nonreal pole nearer to $B$ still forces positive coefficients on a sequence with bounded gaps. This deduction also covers $\Im\rho=0$. For the formal eventual version and its choice of rectangle see \aLean{New/Reduction/Zeros/Criterion}{31}{55}{the criterion}, and for the signs see \aLean{New/Reduction/Zeros/PrimeError}{425}{463}{the residue computation}. The window weakening proved here is a deduction in this supplement.
+

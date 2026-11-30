@@ -1,0 +1,95 @@
+
+\section{Injectivity of the common period map}
+\label{sec:audit-period-peak}
+
+In \aGuide{chapters/lower}{48}{67}{the passage from the three exchanges to the compression ratio}, two assertions need different proofs. The exchange calculation gives an equality of maps. The positive determinant used two lines later requires that the component period functionals jointly separate the good forms. Part~3 derives the Gram form of the whole chain and transfers the determinants of its stems. This passage concerns the additional map obtained by applying the adjoint of gluing to an individual stem. Even an injective stem can have image orthogonal to all the glued forms. For example, the inclusion of the first coordinate in $\mathbb C^2$ followed by projection onto the second is zero. Multiplying this composite by any nonzero exchange scalar preserves its kernel.
+
+\paragraph{The map before division.}
+Fix the stage $j$. Let $L_\xi$ denote the theta lift on good forms on $W_j$, $G_\xi$ the gluing map from the space of tuples on the smaller definite space, and $d_\xi$ the twist factor. Use the undivided identity
+\[
+                   d_\xi G_\xi^* L_\xi=P,\qquad
+                   P=d_1G_1^*L_1 .
+\]
+For a tuple $v$ and a good form $y$ the exchange and gluing computation gives
+\[
+ \langle v, P y\rangle
+   =\sum_i a_i\int_{[U(W_j)]} y(g) f_i(g)\, B(v_i,g)\,dg .
+\]
+Here $i$ ranges over the finite kernel data, each $a_i$ is nonzero, $f_i$ is the corresponding integral against the fixed auxiliary form, and $B$ pairs a definite-space tuple component with the complementary theta kernel. A tuple with only one nonzero component shows that $P y=0$ implies vanishing of every individual integral, for every allowable $v_i$. The coefficients of a single sum could cancel if its tuple argument were fixed. The freedom to test one component is essential. See \aLean{New/OneLift/ComparisonOperator/GluingMaps}{930}{979}{the gluing identity} and \aLean{New/OneLift/ComparisonOperator/GluingMaps}{993}{1016}{the component test}.
+
+\paragraph{Real-group tests from these periods.}
+Put $F=\overline y$, of holomorphic weight $u$, and write $m_w(h)$ for the real-group model coefficient of weight $w$, normalized by $m_w(1)=1$. It is a product of ratios of principal minors at the infinite places. Write $u'$ for the complementary kernel weight. With the chosen order both $u$ and $u'$ are dominant on each sign block, both gaps from a positive to a negative index are at least $300N$, and $|u_{\tau i}|\le5b$. Here
+\[
+                t=5r,\qquad N=2ft^3,\qquad B_*=b^N.
+\]
+Throughout this section $|h|$ is the largest of the archimedean matrix operator norms, at least one. Stable-range reproduction on the definite complementary block converts vanishing of the adelic periods to
+\[
+   \int \overline{F(xh)} K_x(h)m_{u'}(h)\,dh=0,\qquad
+   K_x(h)=\sum_i c_i f_i(xh)
+   \tag{P1}
+\]
+for every $x$ and every choice of coefficients $c_i$. Here $xh$ means $x(h,1)$ on the adeles. The rank of the definite group in this reproduction is strictly greater than twice the row rank. Its test polynomials span the translates of its highest-weight vector. Applying reproduction to $y\sum c_i f_i$ expresses the left side as a linear combination of the component periods already known to vanish. Products have the requisite rapid decay at the fixed level. The functions $K_x$ are holomorphic of weight $u-u'$. See \aLean{New/OneLift/ComparisonOperator/ProductsSpan}{777}{842}{the reproduction and the span of test polynomials}.
+
+\paragraph{Where approximation works.}
+Suppose $F\ne0$. It is bounded, so some point $z$ satisfies $|F(z)|>\tfrac12\sup|F|$. Call every such point a peak. At every peak $x$, the first lattice minimum, truncated at $1$, is at least $(5b^{24})^{-1/2}$. One uses both the weight and the level here. In general, with weight entries of absolute value at most $A$, sign gap at least one, and imaginary level element of archimedean imaginary parts at most $A'$, a vector shorter than $(AA')^{-1/2}$ at a peak is isotropic. Its self-pairing is an algebraic integer with norm of modulus less than one, hence is zero. The transvection along the vector is rational before the change of base point and has finite component in the principal level. It therefore gives period one along the complexified transvection. In the upper half-plane coordinate $s$, the value at $s=i$ is $F(x)$. Triangular factorization and the weight gap give a bound $e^2\sup|F|$ for this holomorphic periodic function and give limit zero at imaginary infinity. In $q_0=e^{2\pi i s}$ it extends across the origin with value zero. Schwarz's lemma bounds $|F(x)|$ by $e^{2-2\pi}\sup|F|<\tfrac12\sup|F|$, a contradiction. The exact triangular-factor and level hypotheses appear in \aLean{Lib/DiscreteSeries/Holomorphic/PeaksAwayFromCusp}{421}{448}{the transvection estimate} and \aLean{Lib/DiscreteSeries/Holomorphic/PeaksAwayFromCusp}{547}{621}{its application to the first minimum}.
+
+Choose once a peak $g_1$ of the auxiliary form $\phi$ on the group of signature $(2m,m)$. Its first minimum is at least $(5b^{3/2})^{-1/2}$. Adjoining the prescribed definite summands to the $W_j$ lattice preserves the required lower bound. The product of the two minimum bounds is $b^{-51/4}/5$, at least $b^{-13}$ for $b^{1/4}\ge5$. The level and the separation estimate on the lattice of homomorphisms now let one choose a finite datum whose theta kernel approximates the Fock matrix coefficient $c_D(h',h)$ of the prescribed product $D$ of minors. More explicitly the datum is a finite average of additive characters, weighted by the conjugate kernel values at the two base points. Orthogonality annihilates all terms outside the level congruence. The surviving zero vector is the desired Fock coefficient. The remaining vectors have separation at least $b^6$ in the scaled coordinates. If $d_D\le b^{3/2}$ is the polynomial degree, use the tail estimate with $q'=2N$ greater than the number of complex variables. Its relative prefactor is bounded by
+\[
+      \left(\frac{100(d_D+4N)}{b^{12}}\right)^{2N}\le b^{-20N}.
+\]
+The error at $(h',h)$ is at most this factor times $(|h'||h|)^{6N}|c_D(1,1)|$. The datum may depend on the two base points. The polynomial and its nonzero coefficient at the identity stay fixed. See \aLean{New/OneLift/ComparisonOperator/ThetaKernelEstimates}{469}{517}{the sparse theta estimate} and \aLean{New/OneLift/ComparisonOperator/ProductsSpan}{103}{171}{the separation and exponent choices}.
+
+In the first variable, integrate the approximation against $\phi(g_1h')m_{w_1}(h')$. Stable-range reproduction on the auxiliary definite block and finite Fourier inversion put the resulting theta integral in the span of the $f_i$. Specifically, multiply the residue test by the second test on the direct sum, expand this product in additive characters of its finite matrix group, and use the product formula for theta kernels on a direct sum. The corresponding integral of $c_D$ defines a bounded function $K_*(h)$ independent of $x$. Reproduction at $1$ gives
+\[
+                  K_*(1)=J\phi(g_1)c_D(1,1),\qquad
+                  J=\int|m_{w_3}(h')|^2\,dh'>0.
+\]
+Here $w_1$ is the auxiliary kernel weight and $w_3$ is the auxiliary reproducing weight. For these weights,
+$\int|m_{w_1}(h')|\,|h'|^{6N}dh'\le B_*J$. Together with
+$|\phi|\le2|\phi(g_1)|$ this proves that for each peak $x$ there is a choice in (P1) satisfying
+\[
+         |K_x(h)-K_*(h)|\le\delta |h|^{6N},
+         \qquad \delta=2 B_*^{-19}|K_*(1)|.               \tag{P2}
+\]
+For the norm estimate on either real group, put $I=\int|m_u|^2$. The discrete-series coefficient identity gives $I=(\prod_\tau d_\tau)^{-1}>0$ with formal degrees $d_\tau$. At rank $n\le t$ the integrand $|m_{u'}(h)|\,|h|^{6N}$ is bounded by $2^{6N}I$ times the product of $d_\tau(2/\|h_\tau\|)^{10n^3}$. Each factor is integrable with integral at most $2^{13t^3}b^{14t^2}$ for the prescribed parameters. Their product times $2^{6N}$ is at most $B_*$. Thus
+\[
+          0<I,\qquad \int |m_{u'}(h)|\,|h|^{6N}\,dh\le B_* I .
+                                                               \tag{P3}
+\]
+The same estimate gives the stated auxiliary bound with $w_3,w_1$. See \aLean{New/OneLift/ComparisonOperator/ProductsSpan}{454}{506}{the finite Fourier expansion}, \aLean{New/OneLift/ComparisonOperator/ProductsSpan}{599}{691}{the comparison integral}, and \aLean{New/OneLift/ComparisonOperator/ThetaKernelEstimates}{778}{826}{the weighted tail estimate}.
+
+\paragraph{Why a common comparison at every peak suffices.}
+Let $r_\theta$ rotate by $\operatorname{diag}(e^{2\pi i\theta o(i)})$ at every real group, where $o$ is the order putting the positive signs first, and let $\chi_u(r_\theta)$ be the weight character of modulus one. Each $z r_\theta$ remains a peak. Write
+\[
+ W_\theta(h)=\overline{F(zr_\theta h)/\chi_u(r_\theta)} .
+\]
+Its absolute value is everywhere at most $2|F(z)|$. The holomorphic circle-mean identity and normalized Haar probability on the circle give
+\[
+             \int W_\theta(h)\,d\theta
+                 =\overline{F(z)m_u(h)} .
+\]
+Use (P2) at $z$ to fix a single function $K_z$. At $z r_\theta$ use (P1) with the possibly different approximant $K_{z r_\theta}$. Their difference has absolute value at most $2\delta|h|^{6N}$. Subtracting the vanishing integral and applying (P3) gives
+\[
+       \left|\int W_\theta(h)K_z(h)m_{u'}(h)\,dh\right|
+                      \le 4\delta |F(z)| B_* I .
+\]
+Only $K_z$ is averaged over $\theta$. This keeps the integrand measurable without any regularity assumption on the choice of the other approximants. The common bound for $K_*$ and (P2)--(P3) give an integrable majorant independent of $\theta$. By Fubini the circle average of the integral on the left, before taking absolute values, is
+\[
+       \overline{F(z)}\int K_z(h)m_{u'}(h)\overline{m_u(h)}\,dh
+                     =\overline{F(z)} I K_z(1).
+\]
+The last equality is the reproducing identity for the holomorphic function $K_z m_{u'}$ of weight $u$. Thus $|K_z(1)|\le4\delta B_*$. By (P2) at the identity,
+\[
+        |K_*(1)|\le(4B_*+1)\,2 B_*^{-19}|K_*(1)| .
+\]
+Here $B_*>10$, so $2(4B_*+1)<B_*^2\le B_*^{19}$. Since $K_*(1)\ne0$, this is impossible. Hence $y=0$ and $P$ is injective. See \aLean{Lib/DiscreteSeries/Holomorphic/ModelFunction}{188}{245}{the circle mean and reproduction}, \aLean{New/OneLift/ComparisonOperator/ThetaKernelEstimates}{961}{1031}{their use at the circle of peaks}, and \aLean{New/OneLift/ComparisonOperator/ProductsSpan}{844}{907}{the final contradiction}.
+
+\paragraph{The determinant cancellation.}
+There are nonzero good forms in this positive target dimension. If $d_\xi=0$ the undivided identity would give $P=0$, contradicting injectivity. Put $H=c_{\rm stab}c_{\rm hook}^2>0$. We can now form
+\[
+ U^\circ=H|d_1|^{-2}P^*P,\qquad
+ L_\xi^*\bigl(HG_\xi G_\xi^*\bigr)L_\xi
+        =\frac{|d_1|^2}{|d_\xi|^2}U^\circ .
+\]
+The first operator is positive definite, so its determinant can be canceled at the two twists. The scalar in the second formula is precisely the twisted-to-untwisted Hecke-value ratio of the guide. The argument supplies the further nonvanishing required by its compression formula even after one grants all the stem injectivity statements in Part~3. See \aLean{New/OneLift/LiftVolumeHeight}{196}{246}{the scalar normalization and comparison operator}.
+
