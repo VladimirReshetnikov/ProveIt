@@ -1,0 +1,160 @@
+\section{A checked object proof for the entire first-power scan}
+\label{sec:first-power-native}
+
+The first equality required by F2 concerns a six-argument PR program.
+The addendum identifies its intended value by an ordinary finite-field
+argument. We can remove both nested scans over degrees and irreducibility
+at $k=1$ within the object theory itself. This gives a new
+\(\mathtt{Prf\ PRAAx}\) derivation with arbitrary input terms, in the
+same syntax in which the final arithmetic sentence is written.
+
+\paragraph{The exact identity.}
+Let $p=S(Su)$, $d=Si$, where $S$ is the successor symbol and $u,i$ are
+arbitrary scoped terms. Let $H,U,V$ be three more such terms and put
+$w=\mathtt{residueWord}(d,H,U,V,p)$. Define the right-hand side by
+the exclusive sum with the repository's original monic-divisibility
+predicate. The theorem \texttt{GRHPort.Scan.rootOne} constructs, for
+every context $\Gamma$, an object proof of
+\begin{equation}
+\mathtt{rootDegree}(d,H,U,V,p,1)
+ \doteq \sum_{0\leq a<p}\mathtt{divides}(p,1,a,d,w).
+\tag{F1a}
+\end{equation}
+Here $\doteq$ is the object formula for equality. The displayed sum is
+a term constructed by the same PR recursion used by
+\texttt{PacketLanguage.program}. There is no hypothesis of primality,
+degree bound on $w$, field semantics, or numerical testing in the proof.
+The successor presentation of $p,d$ covers the relevant inputs
+$p\geq2,d\geq1$. In particular, the result specializes at $H=U=0,V=1$.
+
+\paragraph{Why the original code is delicate.}
+The outer counter is $t=e-1$, and the weight of the degree-$e$ word
+scan is $[1\bmod e=0]e$.
+In this language the remainder uses a quotient computed by scanning
+all possible answers. At numerator 1 there are exactly two candidates,
+0 and 1. The zero candidate always contributes zero. The candidate 1
+contributes 1 for denominator 1 and zero for denominator $S(Sj)$.
+Unfolding the actual maximum twice proves in \texttt{Prf PRAAx} that
+$1/1=1$ and $1/S(Sj)=0$. Interpreting the zero tests, clipping,
+products, and truncated subtractions then proves that the weight at
+$t=0$ is 1 and all weights at $t=Sj$ are zero. Reduction at the
+first step followed by quantifier-free induction over the remaining
+prefix gives \texttt{factorOne}, with the original word scan at the
+head.
+
+The test \texttt{irred} at degree 1 multiplies the true positive-degree
+bit by a universal scan of length $1\mathbin{\dot-}1=0$. Its value is
+1 for every candidate word and every $p$. The upper bound computed by
+the original word scan is $p^{0+1}$, which the recursion equations
+identify with $p$. A second object induction over the word counter
+therefore replaces each product of two bits by the single original
+\texttt{divides} bit. The outer guard $2\leq p$ succeeds and the
+zero-exponent guard fails. Composing these equalities proves (F1a).
+
+The additional checked theorem \texttt{firstPowerBound} proves
+$\mathtt{rootDegree}(d,H,U,V,p,1)\leq p$ unconditionally.
+The original \texttt{divides} code is a product of a comparison bit and
+a bounded existential bit. At an empty prefix the second bit is zero;
+at a successor prefix the original compiler clips its value to zero or
+one. Quantifier-free induction therefore bounds the count at every
+prefix by its length. This gives the $k=1$ degree budget throughout
+$p\leq d$ without any polynomial algebra.
+
+\paragraph{The cyclotomic coefficient word, proved in the object theory.}
+Write $p=S(S\ell)$. At the actual GRH inputs, the further theorem
+\texttt{residueCyclo} gives
+\[
+ \Gamma\vdash_{\mathrm{iPRA}}
+ \mathtt{residueWord}(d,0,0,1,p)\doteq S\ell.
+\]
+The hardest reductions are caused by the exhaustive definition of
+integer division. Two inductions on the maximum-scan prefix give
+$b/(b+1)=0$ and $(b+1)/(b+1)=1$. In the first scan the candidate
+$j+1$ fails since $(j+1)(b+1)-b=j(b+1)+1$. In the second scan the
+candidate 1 succeeds and every candidate $j+2$ fails because
+$(j+2)(b+1)-(b+1)=(j+1)(b+1)>0$. The proof also derives positivity of
+the compiled powers of 2 by induction, and exhibits each $2^{j+1}$ in
+the form $S(St)$. Thus the binary word 1 has digit 1 at zero and
+digit 0 at successors. In the residue sum the constant term becomes
+$(p-1)\bmod p=p-1$ and each later coefficient becomes $p\bmod p=0$.
+One last prefix induction handles every positive degree. The composed
+object theorem \texttt{cycloFirst} has the exact right side
+$\sum_{a<p}\mathtt{divides}(p,1,a,d,p-1)$.
+
+\paragraph{The remaining linear-divisor arithmetic.}
+For $X^d-1$ there is a direct quotient witness. It avoids generic
+finite-field factorization. Assume $p$ is prime and represent all
+coefficients by their residues in $[0,p)$. For a candidate $a<p$ put
+$r=(-a)\bmod p$. The only possible monic quotient by $X+a=X-r$ is
+\[
+ Q_a(X)=\sum_{j=0}^{d-1}r^{d-1-j}X^j,
+ \qquad
+ b_a=\sum_{j=0}^{d-2}(r^{d-1-j}\bmod p)p^j.
+\]
+The leading coefficient is implicit, so $0\leq b_a<p^{d-1}$ is in
+the exact search range, including $d=1$. The coefficient comparison
+in \texttt{productEquals} gives
+$(X-r)Q_a=X^d-r^d$ by cancellation of adjacent terms.
+Conversely any quotient accepted by that comparison has leading
+coefficient 1 and, from degree $d-1$ down through degree 1, the
+recurrence $q_{j-1}=rq_j\bmod p$. Its constant equation forces
+$r^d\equiv1\pmod p$. Thus the inner quotient search has one
+explicit possible successful word. This calculation works over any
+residue ring. Over a prime field, Fermat's identity and the
+square-free factorization of $X^{p-1}-1$ identify the number of
+these words with $\gcd(d,p-1)$ by polynomial Euclid.
+For the compiled specialization the code of $X^d-1$ is
+now supplied by \texttt{residueCyclo}. The remaining formal premises
+for the gcd formula are the correspondence between the literal
+coefficient/quotient comparison and this Horner recurrence, and the
+finite-field root count. The explicit quotient witness uses only
+bounded word operations.
+
+\paragraph{The general degree budget as a two-premise object rule.}
+For general $k$, write $f(j,x)$ for the actual degree-$j+1$ summand
+in \texttt{factorSum}, including its mask and all the candidate tests;
+$x=(p,k,d,w)$. Suppose a PR symbol $R(j,x)$ has two empty-context
+object proofs at arbitrary variables,
+\[
+ R(0,x)\doteq d,\qquad f(j,x)+R(Sj,x)\doteq R(j,x).
+\tag{F1b}
+\]
+The theorem \texttt{factorBound} produces
+\[
+ \Gamma\vdash_{\mathrm{iPRA}}\;
+    \mathtt{factorSum}(p,k,d,w)\mathbin{\dot-}d\doteq0
+\]
+at arbitrary terms. Its more general lemma \texttt{residual} proves that
+the compiled prefix plus its residual equals the initial budget, at
+every prefix and for every bound. Its induction formula is a single
+equality. The proposed polynomial residual uses the degree remaining
+after removing all selected irreducibles. A caller still needs its PR
+code and the two derivations (F1b); the rule gives an exact receiver
+for those derivations. The field argument needs this rule only at prime $p$.
+The further checked theorem \texttt{primeFactorBound} takes both
+derivations in (F1b) under the single hypothesis
+$\mathtt{primeCode}(p)\doteq1$. It proves the degree bound under the
+same hypothesis by inducing on the quantifier-free implication
+\[
+ [\mathtt{primeCode}(p)\doteq1]\;\longrightarrow\;
+ [\operatorname{sumPrefix}(f,j,x)+R(j,x)\doteq d].
+\]
+The prime guard depends only on the fixed parameters. A caller can
+therefore restrict all polynomial algebra, including cancellation,
+to its valid domain. The step premise as written is uniform even for
+$j\geq d$; there all candidate degrees exceed the target and the
+residual can be held constant.
+
+\paragraph{Reproducibility and scope.}
+Run \texttt{python3 native/replay.py} with Lean 4.32.0 on the path.
+The runner builds in a fresh directory, checks six upstream Git blob
+identities, and compares the complete packet-language and polynomial
+namespaces in the standalone adapter with the original repository
+modules. The new proofs compile against that adapter and its object
+arithmetic library. The reported Lean axiom dependencies for all eight audited new
+theorems, including \texttt{residueCyclo} and \texttt{cycloFirst},
+are precisely \texttt{propext} and \texttt{Quot.sound}.
+Those are dependencies of the Lean proofs about syntax and derivability.
+Each conclusion has type \texttt{Prf PRAAx} in the object calculus.
+The same build checks the inherited two-premise receiver in \texttt{OptionalRoot.lean}. The replay checks these specific modules, independently of the full
+analytic Lean project.

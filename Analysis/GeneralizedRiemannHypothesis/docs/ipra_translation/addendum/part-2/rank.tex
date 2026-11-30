@@ -1,0 +1,51 @@
+\section{How much rank the terminal inequality actually uses}
+\label{sec:rank-budget}
+
+The near-full rank in \texttt{ShortAndEnough.lean} pays for completing the short columns to a basis. Keeping that expense in the final comparison gives a weaker rank requirement. It also makes a one-sided spectral test possible, with no penalty for large positive eigenvalues.
+
+\paragraph{A joint inequality for rank and translate cost.}
+In this section let $H=\mathtt{mainAmount}\ge0$, $U=fa(\log b)^4$, $E=U/\log b$, $C=2x_1^2b^2+b$, $v=\mathtt{targetDim}$ and $s=\dim(\mathtt{ramifiedSourceForms})$. Write $R$ for the source's \texttt{totalRemainder}. Take any $t$ distinct original translates giving $n>0$ independent short labels and put $r=v-n$. Assume the source bounds for these columns and the long-form inputs used \emph{before} the final rank estimate. In detail, their log covolume satisfies $c\le n(H-mR+U+2g)$, their index satisfies $\delta\le tsE$, the full volume-ratio height is at most $v(b+U-H)$, and $r$ compatible auxiliary columns completing them have inverse-scalar height allowance $b$ and log squared-norm allowance $2x_1^2b^2$ each. Here $g$ is the source's \texttt{gainBudget} on both sides. Then
+\[
+ n mR\ \le\ (n+v)U+vb+2tsE+r(C-H).
+ \tag{B3}
+\]
+Indeed the terminal inequality at these very data is
+$0\le c+2\delta-2ng+rC+v(b+U-H)$.
+Substitution cancels $2ng$, and $nH-vH=-rH$. This is the step at which the proof in \texttt{LongForms.lean} separately bounds $rC$ by $vb$. Taking $ts\le3v\log b$ in (B3) proves $mR\le11U$ whenever
+\[
+                r(C-H+10U)\ \le\ v(3U-b).                  \tag{B4}
+\]
+In particular a sufficient missing fraction, independent of the exact $H$, is
+\[
+          \frac rv\ \le\ \eta_*:=\frac{3U-b}{C+10U}.        \tag{B5}
+\]
+For the source $0<b\le U$ and $C$ is positive, so $0<\eta_*<1$. Its original missing fraction was $b/C=(2x_1^2 b+1)^{-1}$. For $C\ge20b$ and $U\ge b$, (B5) strictly enlarges this fraction: multiplying the two positive denominators gives $(3C-10b)U>2bC$. When $b\ll U\ll C$, their ratio is asymptotic to $3U/b$. For example, with budget ratios $U/b=100$, $C/b=10^6$, the allowable fraction rises from $10^{-6}$ to $299/1001000$. These numbers illustrate the algebra. No actual automorphic datum is certified by them. For other translate prices use (B3) directly. In particular one can trade a smaller codimension against a higher index bill without changing the final constant $11$.
+
+There is a further refinement when actual completed Gram data are available. For the matrix $(Y,Z)$ of the untwisted lifted coordinates at one embedding, project the columns of $Z$ orthogonally off the span of $Y$ using the positive rational metric $G$. The log determinant of their projected Gram matrix is the difference between the completed and short log Gram determinants, by block Gaussian elimination. If this difference is bounded above by $L$ at every archimedean embedding, replace $rC$ in the pre-substitution terminal inequality by $L+rb$. The factor $rb$ still accounts for the local inverse auxiliary scalars. This replacement follows directly from the mixed-conjugate inequality applied to the completed Gram, with upper log bound $c+L$; it permits small transverse components even when individual auxiliary norms are large.
+
+\paragraph{Determining $v$ from the auxiliary path.}
+The correlations of the short columns alone cannot see a target summand orthogonal to their full orbit. The source already has a second family capable of seeing it. Its construction of auxiliary forms starts with short forms spanning the last, definite grid level, applies a surjective restriction followed by a nonzero scalar, and then applies the good projection onto the target. Thus the images of a \emph{finite labelled spanning list at that definite grid level}, after these maps, give a list $A$ spanning the actual target. Apply the injective map $\Theta_1$ and take its terminal value coordinates. The column rank of this explicit matrix is exactly $v$. Proof: the image of the list spans $\Theta_1(V)$ and the rational positive metric makes the coordinate map injective. For the same reason, the rank of the columns $\Theta_1\rho(g)ePz$ with fixed labels is precisely their rank in the actual target (with the source's coordinate and nonzero scalar identifications understood). Computing both ranks in this one space dispenses with a separate target dimension deduced from equality of multiplicities. This does require certifying the auxiliary spanning and surjectivity assertions in the conservative theory. A finite list consisting of a few promising auxiliaries gives only a lower bound on $v$. All-conjugate shortness of each individual auxiliary, where it holds on a rational polynomial presentation, gives algebraicity of every single coordinate by (D2) with one column; its rank can then be computed exactly. The common-coordinate alternative uses a specific part of the C2 producer in B and keeps the order of choices intact. The source uses equality of multiplicities once more in the single-lift height theorem \texttt{heightLe\_liftDeterminant\_ratio}. Counting the terminal image deals only with the dimension needed for rank; that additional use requires its own comparison or a different route to the full volume bound.
+
+\paragraph{A one-sided spectral certificate.}
+Work in this $v$-dimensional terminal image space with any chosen positive Hermitian form. For each considered original translate $g$, let $R_g$ be the orthogonal projection onto its available short-column span. Choose nonnegative rational weights of sum one on a finite list of translates, and form
+\[
+ M=\frac{v}{s}\sum_g w_gR_g .
+\]
+Suppose at most $d_0$ eigenvalues of $M$ are below $\alpha>0$, with $s>0$ and $0<\alpha s/v\le1$. For every positive integer $t_0$ there is a list of at most $t_0$ distinct translates missing at most
+\[
+ d_0+(v-d_0)(1-\alpha s/v)^{t_0}
+ \tag{B6}
+\]
+dimensions. It suffices to use preselected translates for which the projectors have been computed. With algebraic data the eigenvalue count can be certified by symmetric elimination determining the inertia of $M-\alpha I$ in an orthonormal basis, or $A-\alpha G_0$ for a Hermitian matrix of a form relative to a positive Gram matrix $G_0$.
+
+\emph{Proof.}
+Let $P_b$ project onto the eigenspace with eigenvalues strictly below $\alpha$. Positivity gives $M\ge\alpha(I-P_b)$. For the projection $Q$ onto $k$ currently missing dimensions,
+$\operatorname{tr}(QM)\ge\alpha(k-d_0)$ because $0\le\operatorname{tr}(QP_b)\le d_0$. The weighted average of $\operatorname{tr}(QR_g)$ is consequently at least $(\alpha s/v)(k-d_0)$. A maximizing $g$ increases the span's dimension by $\operatorname{rank}(QR_g)$, at least $\operatorname{tr}(QR_g)$ since the eigenvalues of $QR_gQ$ lie in $[0,1]$. When $k>d_0$ such a label is new. The positive part of $k-d_0$ therefore contracts by $1-\alpha s/v$ per step. Stop if $k\le d_0$; otherwise iteration gives (B6). Each accepted dimension can be realized by an original labelled column, by elimination in the quotient by the preceding span. \hfill$\square$
+
+For instance take $t_0=\lfloor3v\log(b)/s\rfloor$ when this is positive. If (B6) is at most $v\eta_*$, the selected original translates satisfy both (B5) and the budget in (B4). This uses no upper bound on unusually large eigenvalues. To see the difference from a trace-square test, let the diagonal sign-change group in $v$ coordinates act on a line whose unit vector has squared coordinates $(v+1)/(2v),1/(2v),\ldots,1/(2v)$. The group-averaged $M$ with $s=1$ has diagonal $((v+1)/2,1/2,\ldots,1/2)$. Thus $\alpha=1/2$ and $d_0=0$ work for every $v$, while $\operatorname{tr}((M-I)^2)=v(v-1)/4$. The large variance comes entirely from concentration compatible with uniform lower spectral coverage. To apply this alternative uniformly one must still furnish the actual common auxiliary spanning map, the short terminal coordinates, and the stated eigenvalue count or successful direct ranks. These statements are not implied by their verification on the example.
+
+\smallskip\noindent
+\emph{Source anchors.}
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/b668b4bd86d087cd626d830b10af32cc8ad18b09/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Reduction/MainInequality.lean#L85}{\texttt{MainInequality.lean}, exact index and covolume inputs};
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/b668b4bd86d087cd626d830b10af32cc8ad18b09/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Determinant/AuxiliaryForms/SpanningForms.lean#L743}{\texttt{SpanningForms.lean}, definite-grid span and surjectivity};
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/b668b4bd86d087cd626d830b10af32cc8ad18b09/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Determinant/Twist/LongForms.lean#L56}{\texttt{LongForms.lean}, good projection and completion allowances}.

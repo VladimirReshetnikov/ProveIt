@@ -1,0 +1,101 @@
+\section{A signed average suffices for positive continuation}\label{sec:averages}
+
+The upper estimate at the special integer of each dyadic block in the addendum is a pointwise estimate. The determinant has another sufficient target: the sum of the signed remainders over a whole prefix. One can choose the hardest prefix in each dyadic block by exact arithmetic. The new hypothesis permits cancellation across near scales. This changes what a uniform determinant producer would have to prove.
+
+Fix the inflated modulus $Q=18480q$ and one of the auxiliary primes $d$ used for the current height box. Write $h=\varphi(Q)$, $b_a=\Lambda(a)\mathbf 1_{a\equiv1\pmod Q}(1-\chi_d(a))$, $P_0(y)=\sum_{a\le y}b_a$, and retain the source's real constant $c$ at this pair. Put
+\[
+ R(y)=\sum_{a\le y}b_a(1/a-1/y)-h^{-1}\log y-c,
+ \qquad M(y)=\frac1y\int_1^y R(t)\,dt .
+\]
+Every hypothesis below concerns the same $Q,d,c$ throughout a prefix. Distinct near scales in a prefix may have different admissible fields and far cutoffs in their individual determinant arguments.
+
+\begin{theorem}[A signed prefix criterion]\label{thm:cesaro}
+Fix $1/2<\beta<1$. Suppose that for some $1/2\le\gamma<\beta$ and constants $K,N_0$, at all integers $N\ge N_0$,
+\[
+                \sum_{k=1}^N R(k)\ \le K N^{\gamma}. \tag{5}\label{eq:prefix}
+\]
+Assume the source's transform identity, its point-one collar, and its auxiliary-twist lower margin on an enlarged box containing the target box and the real segment from its left edge to $2$. Choose the enlarged left edge strictly between $\beta$ and the target's left edge. Then the untwisted regularized product has a positive lower margin on the target box. Thus signed prefix bounds for each required box, with $\gamma<\beta$ arbitrarily close to $1/2$, suffice for the repository's right-half-plane argument.
+\end{theorem}
+
+\begin{proof}
+Off the integers, $R'(t)=(P_0(t)-t/h)/t^2$. Since $0\le b_a\le2\log a$, $|R'(t)|\le(2\log(2t)+1)/t$. The finite-sum expression gives
+$|R(t)|\le |c|+\log(2t)+2\log(2t)(1+\log t)$. For $N=\lfloor y\rfloor$, compare $\int_1^yR$ with $\sum_{k=1}^{N}R(k)$ on each unit interval using the derivative bound; the last partial interval costs at most the displayed bound on $|R|$ and its local variation. The error is $O((1+|c|)(1+\log(2y))^2)$, by summing $(2\log(2k+2)+1)/k$. Consequently $M(y)\le C y^{\beta-1}$ for all $y\ge1$, after increasing $C\ge1$ to handle the initial interval.
+
+Use the convention $\widehat f(s)=\int_1^\infty f(y)y^{-s}\,dy$. Initially $\Re s>1$. Fubini gives $\widehat M(s)=\widehat R(s)/s$ by integrating $y^{-s-1}$ from $t$ to infinity. Absolute convergence follows from the logarithmic growth bound. Let $P=\prod_{\chi\bmod Q}F_\chi$ and $T=\prod_{\chi\bmod Q}F_{\chi\chi_d}$, using the source's regularized factors. Define
+\[
+ H(s)=\frac C{s-\beta}-\widehat M(s)
+     =\int_0^\infty \big(C e^{\beta v}-e^v M(e^v)\big)e^{-sv}\,dv .
+\]
+The integrand before $e^{-sv}$ is nonnegative. The source's differentiated product identity becomes
+\[
+ \frac{P'}P=\frac{T'}T-1-hsc
+       +h s^2(1-s)\left(\frac C{s-\beta}-H(s)\right).\tag{6}\label{eq:ode}
+\]
+In particular the extra factor from averaging is $s$, with positive sign on the real continuation interval.
+
+Here is a classical proof that the right side of \eqref{eq:ode} extends through the required region. Let $b$ be an enlarged left edge with $\beta<b<\inf\Re K_0$ for the target compact box $K_0$. If the real abscissa of convergence $a$ of the positive transform lies above $b$, then $a\le1$ and $H$ must be singular at $a$. Indeed if $H$ were analytic in a disk about $a$, a Taylor expansion at $a+u$ with radius greater than $u$ would converge at $a-u'$ for small $u'>0$. Its terms there are the nonnegative moments of the integrand times $(u+u')^j/j!$. The monotone limit of the integrated Taylor polynomials gives convergence at $a-u'$, a contradiction. The source chooses $c=G(1)$ for its regularized germ $G$, so its numerator $G(s)/s-c$ vanishes at $1$. This cancellation and the point-one collar make $\widehat R/s$ regular there, excluding $a=1$. On $(b,1)$ the formula for $H$ from \eqref{eq:ode} is meromorphic near $a$, and $T$ has no zero there. Its agreement on the right follows by the meromorphic identity theorem and the initial overlap. Thus a singularity would require a zero of $P$ of order $m\ge1$. It would give a pole of $H$ with residue $-m/[h a^2(1-a)]<0$. This would force $H(x)<0$ for $x>a$ sufficiently close to $a$, contrary to positivity. Hence the transform converges for $\Re s>b$.
+
+On the target rectangle the right side of \eqref{eq:ode} is holomorphic. Call it $A$. The identity $P'=AP$ extends from the original overlap. Integrating the scalar differential equation along a segment, or along finitely many segments inside the enlarged box starting at $2$, gives $|P(z)|\ge |P(2)|e^{-L\sup|A|}$, where $L$ bounds the path length. The initial Euler products give $|P(2)|\ge4^{-h}$. The existing passage from a product margin to the individual character bounds applies unchanged.
+\end{proof}
+
+\paragraph{Numerical moduli for the weak-system route.}
+The classical abscissa argument has a finite alternative once numerical input bounds are available. In the positive Taylor step of the original translation replace the nonnegative density there by $C e^{\beta v}-e^vM(e^v)$. The moment estimate and the exponential tail bound involve only its positivity and an upper bound on the analytic germ on a disk. At the collar divide the regular germ for $\widehat R$ by $s$, permitted on disks separated from zero. On the real segment $[b,x_0]\subset(\beta,1)$, $0\le x^2(1-x)\le1$ gives
+\[
+ (\log|P(x)|)'\le \sup|T'/T|+1+h|c|+hC/(b-\beta)
+\]
+wherever the step has reached and the quotient is defined. The same lower-margin integration and disk enlargement as in the original report now propagate the real chain. In computing disk bounds for $H$ from the two products, the additional factor $1/s$ is bounded by the reciprocal of the left edge of the disk. On the complex part, the coefficient of $H$ is bounded using $h|s|^2|1-s|$. These substitutions preserve finite Taylor degrees and a primitive recursive precision budget when the original constants and the thresholds in \eqref{eq:prefix} are supplied with such moduli. Evaluating $M$ on a finite interval can use its one-dimensional integral, split at integers with the derivative estimate above and rational mesh refinement. Neither this adaptation nor the quantitative integral identities have been checked in the object calculus.
+
+\subsection{Choosing one prefix exactly}
+Set $N=2^j$ and $D=\operatorname{lcm}(1,\dots,2N)$. For $1\le k\le2N$ define the positive rational
+\[
+ V_k=k^{-D}\!
+ \prod_{\substack{a=p^e\le k\\a\equiv1\pmod Q}}
+ p^{h(1-\chi_d(a))(D/a-D/k)},\qquad Z_L=\prod_{k=1}^{L}V_k .
+\]
+All exponents in the product over prime powers are integers. Then
+\[
+ \frac1L\sum_{k=1}^L R(k)=\frac{\log Z_L}{hDL}-c.
+\]
+For $A,B\in[N,2N]$, the comparison of the means at $A$ and $B$ is exactly the comparison of $Z_A^B$ and $Z_B^A$. The least maximizer $L_*$ is a primitive recursive function of $Q,d,j$ by cross-multiplication and a bounded scan. It requires neither the regularized constant nor a real equality test. A bound
+$\sum_{k\le L_*}R(k)\le K L_*^\gamma$ on every large block implies \eqref{eq:prefix} with at most a factor $2^{1-\gamma}$ in $K$ (choose $K\ge0$). Indeed the selected mean dominates all the other means, and $L_*/L\in[1/2,2]$. There is still a whole prefix of contributions in the test at $L_*$. The addendum chooses the maximum of a single \emph{value} $R(k)$, which is a different task.
+
+For a calculation with smaller integers exchange the finite sums. With $H_m=\sum_{i=1}^m1/i$, $H_0=0$,
+\[
+ \sum_{k=1}^L(R(k)+c)
+ =\sum_{a\le L} b_a\left(\frac{L-a+1}{a}-H_L+H_{a-1}\right)
+       -h^{-1}\log(L!).
+\]
+The code compares the two resulting rational coefficient vectors on the prime logarithms exactly. It orders them using certified logarithm intervals or equality of the vectors. For an example with $Q=1,d=5$, the maximizing prefixes on the five blocks starting at $2,4,8,16,32$ are respectively $2,4,8,16,64$.
+
+\paragraph{How the determinant can enter the sum.}
+For a fixed $Q,d$ suppose a valid comparison at a scale $k$ gives an upper bound $r_k$ on $R(k)$; the original comparison has $r_k=176h\,k^{-1/2+5\epsilon}+k^{-1}$. One can retain tighter signed upper bounds where the determinant has a surplus. For a scale without a comparison one can always use the upper bound on $|R(k)|$ in the proof. If these certified prices satisfy $\sum_{k\le L_*} r_k\le K L_*^\gamma$ for every selected prefix, the theorem applies. Within each scale every rank, lift and local gain used to prove $R(k)\le r_k$ must still refer to its own common data. There is no condition identifying the chains for different $k$. Summation only follows after each contribution or an independent aggregate bound is justified. The inequalities obtained by taking the crude $|R(k)|$ at all scales fall far short of this target.
+
+
+\subsection{What stationarity at the selected maximum implies}\label{sec:stationary}
+The addendum asks whether knowing $hP_0(x_*)=x_*+O(1)$ at an interior dyadic maximum gives quantitative leverage. The following sharp comparison isolates the information supplied by positivity and the shape of the prime remainder. Write $R_+=\max(R,0)$.
+
+\begin{proposition}[Height of a positive peak]\label{prop:peak}
+For $y_0\in[N,2N]$ with $R(y_0)=a>0$,
+\[
+ \int_{N/2}^{4N} R_+(y)\,dy\ \ge\ \frac{Na}{8}
+       \min\{1/8,\sqrt{ha}/4\}.
+\]
+In particular a positive-part mass bound $O(\sqrt N)$ implies a pointwise bound $R(y)\le O_h(N^{-1/3})$ on the block. The exponent $-1/3$ is sharp for positive discrete weights, even at interior jump-free maxima satisfying the addendum's stationarity inequalities.
+\end{proposition}
+\begin{proof}
+In the variable $u=1/y$, the summands $b_k(1/k-u)_+$ are convex and the only concave term is $h^{-1}\log u$. Its second derivative is at least $-16N^2/h$ on $[1/(4N),2/N]$. At $u_0=1/y_0$, a supporting line to $R(1/u)+(8N^2/h)u^2$ therefore gives
+$R(1/u)\ge a+s(u-u_0)-(8N^2/h)(u-u_0)^2$ for some $s$. On the side with $s(u-u_0)\ge0$ the lower bound is at least $a/2$ up to distance
+$N^{-1}\min\{1/8,\sqrt{ha}/4\}$. This interval lies inside the stated domain, and $|dy/du|\ge N^2/4$. Integration gives the inequality. If its left side is $O(\sqrt N)$, first $a=o(1)$ uniformly and then $Na^{3/2}=O_h(\sqrt N)$.
+
+For sharpness let $N$ run through sufficiently large powers $2^{6j}$, put $W=N^{5/6}$ and $x=3N/2$, and place one bump
+\[
+ R_N(y)=\kappa(W/N)^2\big(1-((y-x)/W)^2\big)_+^3,
+ \qquad \kappa=(1000h)^{-1},
+\]
+on each such dyadic block. Their supports are disjoint. The sum $R^*$ is twice continuously differentiable. Set $P^*(y)=y/h+y^2(R^*)'(y)$. For $\psi(z)=(1-z^2)_+^3$ one has $|\psi'|\le6$, $|\psi''|\le30$. On a support, $|2yR_N'+y^2R_N''|\le144\kappa$, so $1/(2h)\le(P^*)'\le2/h$ everywhere. This gives a positive counting measure and at every bump maximum $hP^*(x)=x$. Each peak has height $\kappa N^{-1/3}$, and its total area is exactly $(32/35)\kappa\sqrt N$ by polynomial integration. Geometric summation bounds the mass of all earlier peaks by $O_h(\sqrt N)$.
+
+To get integer atoms, sample $P^*$ on one fixed arithmetic grid $1+L\mathbb Z_{\ge0}$, $L$ a multiple of $Q$ with $L\ge2h$, and keep it constant up to the next grid point. Beyond the initial point each jump is at least $1$. The new cumulative mass differs from $P^*$ by at most $2L/h$. The corresponding remainders have derivative difference $O_{Q,h,L}(y^{-2})$, hence after choosing the centering constant their difference is $O_{Q,h,L}(1/y)$. Integrality of the sampling locations and this last bound preserve the peak order and the positive-part estimate. More explicitly, summing a single bump over integers differs from its integral by at most its total variation, twice its height. The perturbation contributes $O(\log N)$ to a prefix. Each representative block has an interior integer maximizer because its endpoints have remainder $O(1/N)$ and its integer center is of order $N^{-1/3}$. The adjacent differences of $R$ at this maximizer $k$ give
+$k-1<hP_0(k-1)\le hP_0(k)<k+1$ as in the addendum. For $h\ge4$ no jump of size at least one occurs at $k$. This proves sharpness with the extra local information.
+\end{proof}
+
+These constructed weights lie on a single progression and need not be von Mangoldt weights of prime powers. Thus the proposition identifies the point at which prime arithmetic or automorphic information must enter an improvement based on stationarity. Theorem~\ref{thm:cesaro} obtains the right-half-plane conclusion from a weaker \emph{signed} prefix bound by using the exact Dirichlet transform; a square-root pointwise estimate for $R$ is unnecessary for that argument.
