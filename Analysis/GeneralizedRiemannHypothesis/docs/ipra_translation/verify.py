@@ -4,7 +4,7 @@ Run from any directory with Python 3.10 or later:
 
     python3 -B verify.py              # scalar proofs and all exact checks
     python3 -B verify.py --lean       # also elaborate the Lean files (Lean 4.32.0)
-    python3 -B verify.py --artifacts  # also run the replays under artifacts/part-1 ... part-6
+    python3 -B verify.py --artifacts  # also run the replays under artifacts/part-1 ... part-7
 
 With --artifacts and --lean together, each artifact runner also performs its
 own Lean builds, one after another (never in parallel).
@@ -78,7 +78,7 @@ def run_lean(lean):
 
 
 # Each artifact bundle has its own runner; its paths are relative to the bundle.
-ARTIFACTS = tuple(f"artifacts/part-{n}" for n in range(1, 7))
+ARTIFACTS = tuple(f"artifacts/part-{n}" for n in range(1, 8))
 
 
 def run_artifacts(lean, lean_bin):
@@ -87,7 +87,9 @@ def run_artifacts(lean, lean_bin):
         args = [sys.executable, "-B", "verify.py"]
         if lean:
             # Part 1 has no Lean step; part 6 takes the executable as an argument.
-            if bundle.endswith("part-6"):
+            if bundle.endswith("part-7"):
+                pass  # part 7 has no Lean option; its kernel transcripts are recorded
+            elif bundle.endswith("part-6"):
                 args += ["--standalone", "--lean", lean_bin]
             elif not bundle.endswith("part-1"):
                 args.append("--lean")
@@ -101,7 +103,7 @@ def main():
     parser.add_argument("--lean", action="store_true", help="also elaborate formal/lean")
     parser.add_argument("--lean-bin", default="lean", help="Lean 4.32.0 executable")
     parser.add_argument("--artifacts", action="store_true",
-                        help="also run the replays of artifacts/part-1 ... part-6")
+                        help="also run the replays of artifacts/part-1 ... part-7")
     args = parser.parse_args()
     for relative in NATIVE + CHECKS:
         print(f"\n== {relative}", flush=True)

@@ -20,7 +20,10 @@ Throughout, for $q\ge1$ and a Dirichlet character $\chi$ modulo $q$, write
 $F_\chi=L(\cdot,\chi)$ if $\chi$ is nonprincipal and
 $F_\chi(s)=(s-1)L(s,\chi)$ if $\chi$ is principal, with its removable value
 $F_\chi(1)=\varphi(q)/q$ (this includes $q=1$). All statements about these
-functions in this chapter are paper theorems. Their inequalities give explicit
+functions in this chapter are paper theorems. Where an integer inequality used
+inside such a proof has a closed object derivation (Sections~\ref{sec:quadratic-smoothing}
+and~\ref{sec:euler}), this is stated explicitly; such a derivation supports the
+paper proof and does not by itself internalize the analytic theorem. Their inequalities give explicit
 input and precision bounds for a coded proof. The coded Cauchy calculus, its
 agreement with the prime transform, and the theta-lift estimates that supply
 the one-sided bound are separate prerequisites for an object proof; their
@@ -150,8 +153,13 @@ polynomial in a varying modulus would give too narrow a disk there.
 
 \paragraph{Status.}
 Theorem~\ref{ana:thm-point-one} and the collar are proved on paper for all
-characters. A coded proof must formalize the bounded Taylor positivity, the
-finite cyclotomic identities and the reduction from conductor to modulus.
+characters. A coded proof of this route must formalize the bounded Taylor
+positivity, the finite cyclotomic identities and the reduction from conductor
+to modulus. Sections~\ref{sec:quadratic-smoothing} and~\ref{sec:euler} give
+finite proofs at the modulus itself, with constants of order $1/q$ and an
+inverse power of $\log q$; for real characters the former uses no Taylor
+truncation and no cyclotomic-field input. Section~\ref{ana:point-one-compare}
+compares the routes.
 
 \subsubsection{A conductor-free real proof with a smaller constant}\label{sec:positive-point-one}
 The argument above treats a real nonprincipal character by detecting
@@ -277,7 +285,422 @@ $\beta-1/2$ and the exponent savings used at growing scale are unchanged.
 \paragraph{Status of the alternative.}
 Theorem~\ref{ana:thm-real-margin} is a paper
 proof; its internalization still requires the finite-sum, integral and
-power-series identities of the coded real calculus.
+power-series identities of the coded real calculus. Under the same hypotheses
+(real nonprincipal, imprimitive included, at the modulus) the quadratic
+smoothing of Section~\ref{sec:quadratic-smoothing} gives the stronger bound
+$3/(8q)$ from a finite harmonic sum. With it and Section~\ref{sec:euler} the
+common value $\alpha(q)\ge2^{-24}/q$ exceeds $\alpha'_q$. The recipe above
+remains valid with $\alpha'_q$, which is still a lower bound;
+Section~\ref{sec:euler} gives the collar that goes with $\alpha(q)$.
+
+\subsubsection{A finite lower bound for real characters at one}\label{sec:quadratic-smoothing}
+Theorem~\ref{ana:thm-real-margin} gives $L(1,\chi)\ge 2^{-72}q^{-4}$ for a real
+nonprincipal character modulo $q$ by bounding Taylor coefficients. A stronger
+bound begins with a single rational sum of length $4q^2$. Its proof uses the
+positivity of the same divisor convolution and a different weight, a rational
+quadratic smoothing, for which the total discretization error is bounded
+independently of the cutoff. A sharper version uses only the largest negative
+excursion of the partial sums of the given character and can give a shorter
+certificate. Both versions apply directly to imprimitive characters.
+
+\begin{theorem}[Real character margin in finite arithmetic]\label{ana:thm-smoothing}
+Let $\chi$ be a real nonprincipal Dirichlet character modulo $q$. For every
+integer $Y\ge 4q^2$,
+\[
+ T_Y=\sum_{b=1}^Y\frac{\chi(b)}{b}\ \ge\ \frac{3}{8q}.
+\]
+More precisely, put $C_j=\sum_{b=1}^j\chi(b)$ and
+$B=\max_{0\le j\le q}(-C_j)$. Then
+\[
+ Y\ge 4(B+1)^2 \quad\Longrightarrow\quad T_Y\ge \frac{3}{8(B+1)} .
+\]
+In particular $L(1,\chi)\ge 3/(8q)$. If $T_Y^+$ and $T_Y^-$ denote the
+sums of $Y!/b$ over $b\le Y$ with $\chi(b)=1$ and $\chi(b)=-1$, respectively,
+the finite assertion is the single natural-number comparison
+\[
+ 8q\,T_Y^+\ \ge\ 3Y!+8q\,T_Y^- .
+\]
+\end{theorem}
+
+\paragraph{The quadratic weight.}
+For $0<t\le1$ rational put $f(t)=(1-t)_+^2$, where $x_+=\max(0,x)$, and
+define $f$ by the same formula for larger $t$. Write
+\[
+ K(t)=\sum_{a=1}^{\lfloor1/t\rfloor}(1-at)^2,\qquad
+ H(t)=K(t)-\frac1{3t}.
+\]
+We claim that $H$ increases on $(0,1]$ and lies in $[-1/2,-1/3]$ there.
+On a single interval $[1/(h+1),1/h]$, $h\ge1$, finite summation gives
+\[
+ H_h(t)=h-Pt+\frac{P(2h+1)}{6}t^2-\frac1{3t},\qquad P=h(h+1).
+\]
+The new summand vanishes at either shared endpoint. For rational $x<y$
+in this interval, put $A=P(2h+1)/2$. The difference quotient obeys
+\[
+ 3\frac{H_h(y)-H_h(x)}{y-x}=Ax+Ay+(xy)^{-1}-3P\ \ge\ 0 .
+\]
+Indeed the product of the three positive terms on the right before the
+subtraction is $A^2=P^3+P^2/4$. The cubed arithmetic--geometric mean
+inequality and order reflection for cubes prove the claim in rational
+arithmetic. Between arbitrary positive rationals it suffices to split at
+the intervening reciprocal integers. At $t=1/h$ we have
+$H(1/h)=-1/2+1/(6h)$, and $H(1)=-1/3$. This proves both endpoint bounds
+by finite comparisons.
+
+\paragraph{Extracting positive mass from squares.}
+Fix a positive integer $N$, put $X=N^2$, and $a_n=\sum_{b\mid n}\chi(b)$. For
+$p^e\Vert n$ the local factor is $1+\chi(p)+\cdots+\chi(p)^e$. This is
+positive for $\chi(p)\in\{0,1\}$, and for $\chi(p)=-1$ it is $1$ for even $e$
+and $0$ for odd $e$. Multiplication over the prime divisors gives $a_n\ge0$
+and $a_{k^2}\ge1$, including primes dividing the modulus. We therefore have a
+lower bound for the finite convolution
+\[
+ S=\sum_{n\le X} a_n f(n/X)
+ \ \ge\ \sum_{k=1}^{N}\left(1-\frac{k^2}{N^2}\right)^2
+ =\frac{8N}{15}-\frac12-\frac1{30N^3}
+ \ \ge\ (N-1)/2 .
+\]
+For the identity, expand the square and use the sums of the second and
+fourth powers. Clearing denominators gives
+$30\sum_{k=1}^N(N^2-k^2)^2=16N^5-15N^4-N$.
+The last inequality amounts to $N^4\ge1$.
+
+\paragraph{The one-sided prefix bound.}
+A unit on which $\chi=-1$ interchanges the positive and negative residues.
+Their common count is $\varphi(q)/2$. Thus $C_j$ is periodic in $j$,
+$C_j\ge -B$ for every $j$, and $B\le q/2$. For $t>1$ put $K(t)=0$,
+$H(t)=-1/(3t)$. The extended function $-H(t)$ is nonnegative and decreasing.
+If $Y\ge X$, changing the order of two finite sums gives, for this very $Y$,
+\[
+ S=\sum_{b\le Y}\chi(b)K(b/X)
+   = (X/3)T_Y+E_Y,\qquad E_Y=\sum_{b\le Y}\chi(b)H(b/X).
+\]
+Set $w_b=-H(b/X)$. Finite summation by parts, including the final term, gives
+\[
+ E_Y=-C_Yw_Y-\sum_{b=1}^{Y-1}C_b(w_b-w_{b+1})
+     \ \le\ B w_1
+     =B\left(\frac12-\frac1{6X}\right).
+\]
+The signs explain why only the negative partial sums can reduce the lower
+bound for $T_Y$. For this character every integer $1\le N\le\sqrt Y$
+therefore gives the explicitly computable lower estimate
+\[
+ T_Y\ge\frac{3}{N^2}\left[
+      \frac{8N}{15}-\frac12-\frac1{30N^3}
+        -B\left(\frac12-\frac1{6N^2}\right)\right].
+\]
+Choosing $N=2(B+1)$, the coarser estimates $S\ge(N-1)/2$ and $E_Y\le B/2$
+give $T_Y\ge3/[8(B+1)]$. Since $q\ge2$ and $B\le q/2$, $B+1\le q$. This yields
+the announced modulus-only comparison. For a table with $B=0$, the choice
+$N=2$ in the sharper estimate gives $T_Y\ge27/64$ for all $Y\ge4$, regardless
+of its modulus. For example the real nonprincipal character modulo~$3$ has
+$B=0$.
+
+For the limiting statement, partial summation on any interval starting at a
+multiple $Z$ of $q$ gives $|T_Y-T_Z|\le q/[2(Z+1)]$ for every $Y\ge Z$ since
+$C_Z=0$ and $|C_b|\le q/2$. This supplies a Cauchy modulus. At $s=1$ the
+nonprincipal regularized function in the Abel representation used by the
+evaluator of Section~\ref{dsk:certificate} is the same limit.
+
+\paragraph{Arithmetic implementation.}
+One can use a natural code for a word with letters $0,+1,-1$. Check its
+multiplicative table on the $q^2$ residue pairs, zero on nonunits,
+$\chi(1)=1$, and the presence of $-1$. The bounded divisor sum and all
+multiplicative consequences above have elementary finite proofs: one
+enumerates prime factors up to $n$, obtains divisors by independent choices
+of exponents, and multiplies the three signed geometric sums. A completely
+rational implementation uses denominators dividing $6X^2 Y!$ for $H(b/X)$,
+and $Y!$ for $T_Y$. The partition proving monotonicity between two successive
+grid points involves at most $X$ reciprocal intervals. Equations of finite
+sums can be proved by induction on their upper bounds. After clearing
+denominators, every sign and every equality used in that induction is
+decidable on explicit natural numbers. This gives a first-order
+finite-arithmetic proof specification with no Taylor truncation or
+cyclotomic-field input for this part of Z1.
+
+\paragraph{Object derivations and replay.}
+For $x=a/m$, $y=b/m$ the secant sign, multiplied by $6abm$, is
+\[
+ 6Pabm\le P(2h+1)(a+b)ab+2m^3 .
+\]
+The declaration \code{secant_closed} in
+\codepath{artifacts/part-7/smoothing/QuadraticSmoothing.lean} proves the
+universal closure of this integer inequality in \code{Prf PRAAx []}, that is,
+with empty context. The proof derives the cubed three-term
+arithmetic--geometric mean inequality, \code{three_term_amgm}, as an object
+rule on arbitrary terms and contexts, by ordering the three natural inputs
+and expanding the gaps. For ordered terms $r,r+u,r+u+v$ the difference
+between the cube of their sum and $27$ times their product is
+$9r(u^2+uv+v^2)+(2u+v)^3$. Apply this rule to $P(2h+1)a^2 b$, $P(2h+1)ab^2$
+and $2m^3$, then reflect the cube comparison. The second closed object proof,
+\code{square_mass_closed}, proves the displayed mass identity after moving
+negative terms to the other side. Its two power-sum identities use
+quantifier-free induction on a variable bound. The repository already
+supplies the separately proved generic finite summation-by-parts formula
+\code{Sums.abel_summation}. The remaining object-level work for
+Theorem~\ref{ana:thm-smoothing} is to specialize the finite sums to a
+compiled character table and weights, connect divisor positivity and period
+cancellation to that table, and assemble their inequalities.
+The exact-arithmetic replay
+\codepath{artifacts/part-7/smoothing/check_smoothing.py} checks the full
+calculation on all 28 real nonprincipal character tables through modulus 20
+(output \codepath{artifacts/part-7/smoothing/examples.txt}). It validates each
+enumerated character against its entire multiplication table and checks each
+smoothed weight, convolution identity, rational error and bounded sample
+tails, in integer and exact rational arithmetic; the option
+\code{--max-modulus 32} includes more tables. The theorem itself ranges over
+every modulus and every larger cutoff.
+\refs{\rsrc{\pinG}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/Sums.lean}{finite summation by parts, \code{Sums.abel_summation}}}
+
+\paragraph{A signed Abel rule in the object calculus.}
+The separate module \codepath{artifacts/part-7/smoothing/SignedAbel.lean}
+supplies the two numerical forms of Abel summation used above. Let
+$p_i,m_i,w_i$ be natural PR rows with a common parameter. Set
+$P_j=\sum_{i<j}p_i$, $M_j=\sum_{i<j}m_i$ and $T_j=\sum_{i<j}(p_i-m_i)w_i$.
+Given object derivations of $w_{i+1}\le w_i$ and $P_{i+1}\le M_{i+1}+B$ for
+every $i$, the rule \code{balance_from_rows} derives
+\[
+ T_j \le (P_j-M_j)w_j+B(w_0-w_j)
+\]
+with signed terms moved to opposite sides. The preceding right side minus the
+left side increases by $[B-(P_{j+1}-M_{j+1})](w_j-w_{j+1})$. This supplies
+the explicit nonnegative slack in the quantifier-free induction.
+\code{zero_mass_budget} specializes it to $P_j=M_j$, and
+\code{endpoint_budget} derives $T_j\le B w_0$ under $P_j-M_j\le B$.
+Exchanging the two rows gives the other sign. Apply the endpoint rule with the
+negative character increments as the positive row, with weight $-H$ times a
+common denominator. This uses the one-sided prefix bound $B$ even when the
+endpoint is inside a period. For the Cauchy estimate, use $1/b$ after a full
+period in both signs. Rows may be extended constantly in the weights and by
+zero in the increments after the requested finite interval. These three
+declarations are uniformly quantified rules for arbitrary PR rows, parameters
+and contexts, not closed sequents; their hypotheses must still be derived for
+the concrete tables and weights.
+
+Both modules import only the repository modules
+\rsrc{\pinG}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/CommonLemmas.lean}{\code{Core.CommonLemmas}}
+and
+\rsrc{\pinG}{Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Core/BoundedSums.lean}{\code{Core.BoundedSums}}
+of the root object calculus, and were compiled in the root Lean~4.32.0
+environment with the repository-pinned Mathlib. The build checkout was
+\code{ccf0d9a58827}; the two imports matched their Git blob identities at the
+revision \code{40245fbaea8b}
+(\codepath{artifacts/part-7/smoothing/README.md}). The analytic Lean project,
+which has its own toolchain, is not involved. The host
+axiom report \codepath{artifacts/part-7/smoothing/kernel-audit.txt} lists
+\code{propext}, \code{Classical.choice} and \code{Quot.sound} for each of the
+six declarations \code{secant_closed}, \code{square_mass_closed},
+\code{three_term_amgm}, \code{balance_from_rows}, \code{zero_mass_budget} and
+\code{endpoint_budget}.
+
+\paragraph{At the evaluator interface.}
+The stored residue of a unit is an exponent modulo $h=\varphi(q)$. The entries
+of a real nonprincipal table are $-1$ (nonunit), $0$ (positive value), and
+$h/2$ (negative value, with $h$ even). These map to $0,1,-1$ respectively in
+the signed sums. At $s=1$ take the evaluator's cutoff $64q^2$ and request
+error $\eta=1/(64q)$. Its published enclosure $(w,E)$ has
+$E=\eta+4q/(64q^2)=5/(64q)$. Assuming the evaluator error theorem of
+Section~\ref{dsk:certificate}, $\Re w-E\ge 3/(8q)-2E=7/(32q)>0$. This gives a
+fixed positive check on the evaluator's actual return format at this point.
+Theorem~\ref{ana:thm-smoothing} already yields the margin with exact rational
+character values; the last calculation identifies the error theorem needed to
+transport that conclusion to rounded complex evaluations.
+
+\subsubsection{A finite Euler inequality for nonreal characters}\label{sec:euler}
+The proof at one for a nonreal character uses the same three Euler products as
+the paragraph on characters of order greater than two in
+Section~\ref{ana:point-one}. Here the inequality at each good prime is a closed
+theorem about four natural numbers in the object calculus. A cutoff at one
+period also improves the dependence of the lower bound on $q$.
+
+\begin{theorem}[Nonreal character margin]\label{theo:nonreal}
+Let $q\ge1$, $h=2+\lceil\log_2 q\rceil$, and let $\chi$ be a Dirichlet
+character modulo $q$ whose image contains a nonreal value. Then
+\[
+ |L(1,\chi)|\ge\frac1{128h^7}.
+\]
+For $Y\ge512qh^7$ one has $|\sum_{n\le Y}\chi(n)/n|\ge 1/(256h^7)$. The
+estimates apply at the given modulus, including for imprimitive characters.
+\end{theorem}
+
+\paragraph{A polynomial identity for each Euler factor.}\label{ana:euler-local}
+Put $0\le r\le 1/2$, $|z|=1$, $x=\Re z$. The local assertion, after squaring,
+is
+\begin{equation}
+ (1-r)^6(1-2rx+r^2)^4\big((1+r)^2-4rx^2\big)\le1. \label{eq:local}
+\end{equation}
+The third factor is $|1-rz^2|^2$. At a prime dividing $q$ the two character
+factors disappear. Its remaining factor $(1-r)^6$ satisfies the bound by
+itself.
+
+For the arithmetic certificate put $D=2R+S$, $E=X+Y$, and $V=R+S$, where all
+four input letters are natural numbers. Set $r=R/D$. For the positive sign use
+$x=X/E$, $T=Y$. For the negative sign use $x=-X/E$, $T=2X+Y$. After
+multiplication by $D^{16}E^6$, \eqref{eq:local} becomes
+\begin{equation}
+ V^6(V^2E+2DRT)^4\big(V^2E^2+4DRY(2X+Y)\big)\ \le\ D^{16}E^6.
+ \label{eq:homogeneous}
+\end{equation}
+For either choice the right side minus the left side equals
+\[
+ \sum_{i=0}^{16}\sum_{j=0}^6 c_{ij}
+                    R^i S^{16-i} X^jY^{6-j},\qquad c_{ij}\in\mathbb N .
+\]
+There are 112 strictly positive coefficients for $x\ge0$ and 110 for
+$x\le0$. The generator \codepath{artifacts/part-7/euler/generate.py} uses
+ordinary convolution on four exponent indices to compute the two tables
+(\codepath{artifacts/part-7/euler/coefficients.json}). Independently, Lean
+proves the resulting polynomial identities in a commutative semiring.
+Interpreting each identity in the quotient of the term semiring by provable
+equality gives a derivation that the right side is the sum of the left side
+and the displayed slack. The object's order rule then gives
+\eqref{eq:homogeneous}. Universally closing the four variables gives
+\code{positive_phase_closed} and \code{negative_phase_closed}. Both are
+closed object derivations, of type \code{Prf PRAAx []} with empty context.
+Their declarations and coefficient lists are in
+\codepath{artifacts/part-7/euler/EulerEntry.lean}, generated from
+\code{EulerTemplate.txt} there. The driver
+\codepath{artifacts/part-7/euler/replay.py} regenerates the module, builds
+\code{IPRADerivations.Core.Tactic} and \code{IPRADerivations.Core.Order} in
+the root checkout, requires Lean~4.32.0, compiles the module and accepts only
+if exactly these two declarations are reported with host axioms among
+\code{propext}, \code{Classical.choice} and \code{Quot.sound}; the report in
+\codepath{artifacts/part-7/euler/kernel-audit.txt} lists all three for both.
+The aggregate check regenerates both coefficient tables and the module and
+finds them byte-identical with the packaged copies. The remaining steps are
+paper arguments: rationals in the indicated boxes have the required
+presentations by clearing denominators, and scaling and continuity give
+\eqref{eq:local} for real inputs, including the boundary.
+
+\paragraph{A real shift with finite tails.}\label{ana:euler-shift}
+Put $K=128h^9$, $v=1/K$ and $\sigma=1+v$. For any nonprincipal character
+$\psi$, the sum over a complete period vanishes, and partial sums have modulus
+at most $q$. The head through $q$ of $L(\sigma,\psi)$ has modulus at most
+$1+\ell$ where $\ell=\lceil\log_2 q\rceil$, by grouping into dyadic blocks.
+Abel summation from a period endpoint bounds the tail by
+$q(q+1)^{-\sigma}\le1$. Hence $|L(\sigma,\psi)|\le h$.
+
+The small change of exponent can be bounded discretely. Set
+$g(n)=(1-n^{-1/K})/n$. For $n\le q$,
+\[
+ 1-n^{-1/K}\le \ell(1-2^{-1/K})\le\ell/K .
+\]
+The last inequality follows from $(1+1/K)^K\ge2$. For $n\ge3$ the weight
+$g(n)$ decreases. Indeed
+\[
+ n(n+1)\big(g(n)-g(n+1)\big)
+  =1-n^{-1/K}\big[1+n\{1-(1+1/n)^{-1/K}\}\big].
+\]
+Bernoulli's inequality bounds the bracket by $1+1/K$ and $(1+1/K)^K<3\le n$
+bounds $n^{1/K}$ from below. For the strict inequality at $3$, expand the
+binomial and bound by $\sum_{j=0}^K 1/j!<3$. A nonreal character requires
+$q\ge3$. The absolute head cost of replacing $n^{-\sigma}$ by $n^{-1}$
+through $q$ is at most $\ell(1+\ell)/K$. The tail has modulus at most
+$qg(q+1)\le\ell/K$ by finite summation by parts followed by its limit. Thus
+\begin{equation}
+ |L(1,\chi)-L(\sigma,\chi)|\le h^2/K .  \label{eq:shift}
+\end{equation}
+
+The dyadic blocks also give $\zeta(\sigma)\le(1-2^{-1/K})^{-1}\le2K$. The
+second step follows from $(1-1/(2K))^K\ge1/2$. Apply \eqref{eq:local} with
+$z=\chi(p)$, $r=p^{-\sigma}$ to the primes through a common cutoff. Then let
+the cutoff grow. Since $\chi^2$ is nonprincipal this proves
+\[
+ 1\le\zeta(\sigma)^3|L(\sigma,\chi)|^4
+                      |L(\sigma,\chi^2)|\le(2K)^3 h |L(\sigma,\chi)|^4.
+\]
+The chosen $K$ gives $|L(\sigma,\chi)|\ge2h^2/K$. Subtracting \eqref{eq:shift}
+proves the first bound of Theorem~\ref{theo:nonreal}. Abel summation gives
+error at most $2q/Y$ at an arbitrary harmonic cutoff, which proves the second.
+
+All limits in this argument have explicit clocks. The Euler product up to
+$P\ge2^b$ sums over the integers with no prime factor exceeding $P$. Its
+difference from the full series has modulus at most $2K\,2^{-b/K}$, by the
+same dyadic majorant. The expansion follows from finite geometric sums and
+unique prime factorization, passing to the limit with this convergent
+majorant. The weights $n^{-a/b}$ for integers $a,b>0$ can be enclosed to
+$2^{-k}$ by taking the largest $j\le2^k$ with $j^b n^a\le2^{kb}$. Roots of
+unity can be presented in a marked cyclotomic field or by rational enclosures
+of their phases. The closed object theorems establish \eqref{eq:homogeneous}
+only. The tail estimates, finite Euler multiplication and character-table
+readings give the mathematical transfer to Theorem~\ref{theo:nonreal}; they
+are paper arguments.
+
+\paragraph{A common lower bound and its collar.}\label{ana:common-collar}
+Define
+\[
+ \alpha(q)=\min\!\left\{\frac{3}{8q},\frac{1}{128h^7}\right\}.
+\]
+Theorems~\ref{ana:thm-smoothing} and~\ref{theo:nonreal} and the principal
+value $F_{\bf1}(1)=\varphi(q)/q\ge1/q$ give $|F_\chi(1)|\ge\alpha(q)$ for every
+character. One convenient coarse common value is $2^{-24}/q$. Indeed
+$q\ge2^{h-3}$ and $h^7/2^{h-3}\le2^{17}$. Check the nine integers
+$2\le h\le10$, then use $(1+1/h)^7/2<1$ for $h\ge10$. This coarse value
+already exceeds the common value $\alpha'_q=2^{-72}q^{-4}$ of
+Section~\ref{sec:positive-point-one}. Any previously proved stronger bound for
+an individual case, such as $\alpha_q$ of Theorem~\ref{ana:thm-point-one}, can
+be retained.
+
+Write $F=(s-1)^{\delta_\chi}L(s,\chi)$, $\mu_\chi=q^{-1}\sum_{j=1}^q\chi(j)$,
+$C(t)=\sum_{j\le t}\chi(j)-\mu_\chi t$, and
+$I=\int_1^\infty C(t)t^{-s-1}\,dt$. For a nonprincipal character $F=sI$. For
+a principal character $F=\mu_\chi s+s(s-1)I$. In either case $|C(t)|\le q$ by
+periodicity. For the principal table both cumulative quantities within one
+period belong to $[0,q]$. On the disk of radius $1/8$ about any real
+$u\in[1/2,2]$ we have $\Re s\ge3/8$, $|s|\le3$, and $|s-1|\le2$. Integration
+gives $|I|\le8q/3$, $|I'|\le64q/9$ and hence $|F'|\le D_q=64(q+1)$. Therefore
+\[
+ |s-1|\le\frac{\alpha(q)}{2D_q}
+ \quad\Longrightarrow\quad
+ |F_\chi(s)|\ge\alpha(q)/2,\qquad
+ |F'_\chi(s)/F_\chi(s)|\le2D_q/\alpha(q).
+\]
+At the two levels $Q$ and $Qd$ the smaller of these radii supplies the common
+neighborhood of one used in centering the prime transform. It plays the role
+of the collar $|s-1|\le4r_q$ in the paragraph on the explicit neighborhood
+above, with $\alpha(q)$ in place of $\alpha_q$.
+
+\subsubsection{The bounds at one compared}\label{ana:point-one-compare}
+The following table lists, for each proof of the bound at one, the characters
+it covers, the constant it gives at modulus $q$ and what has been checked. Here
+$h=2+\lceil\log_2q\rceil$ and $B=\max_{0\le j\le q}(-\sum_{b\le j}\chi(b))$.
+All routes cover imprimitive characters. All except the cyclotomic
+separation work at the modulus itself; that route passes through the
+conductor.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.22\linewidth}>{\raggedright\arraybackslash}p{.2\linewidth}>{\raggedright\arraybackslash}p{.22\linewidth}X@{}}\toprule
+Proof & Characters & Constant & Checked\\\midrule
+Shifted Euler product (Section~\ref{ana:point-one}) & order $>2$ & $1/(2048q^4)$ & paper proof\\
+Cyclotomic separation (Theorem~\ref{ana:thm-point-one}) & real nonprincipal, via the conductor & $1/(2048q^4)$ & paper proof; exact unit-trace or signed-sum calculation for nineteen real characters by \codepath{code/analytic/cyclotomic_margin.py}\\
+Conductor-free Taylor segment (Theorem~\ref{ana:thm-real-margin}) & real nonprincipal & $2^{-72}q^{-4}$ & paper proof\\
+Quadratic smoothing (Theorem~\ref{ana:thm-smoothing}) & real nonprincipal & $3/(8q)$; finite sum $T_Y\ge3/(8q)$ for $Y\ge4q^2$, and $T_Y\ge3/(8(B+1))$ for $Y\ge4(B+1)^2$ & paper proof; closed object derivations \code{secant_closed}, \code{square_mass_closed}; object rules \code{three_term_amgm} and the signed Abel rules; exact replay on 28 tables\\
+Finite Euler inequality (Theorem~\ref{theo:nonreal}) & with a nonreal value & $1/(128h^7)$; finite sum $\ge1/(256h^7)$ for $Y\ge512qh^7$ & paper proof; local inequality \eqref{eq:homogeneous} by the closed object derivations \code{positive_phase_closed}, \code{negative_phase_closed}\\
+Principal value & principal & $\varphi(q)/q\ge1/q$ & exact\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Theorem~\ref{ana:thm-point-one} combines the first two rows and the principal
+value into
+$\alpha_q=1/(2048q^4)$ for every character, with the collar radius
+$r_q=\alpha_q/(64L_q)$. Section~\ref{sec:positive-point-one} combines the first,
+third and last rows into $\alpha'_q=2^{-72}q^{-4}$. The last three rows give
+$\alpha(q)=\min\{3/(8q),1/(128h^7)\}\ge2^{-24}/q$ for every character, with the
+collar radius $\alpha(q)/(2D_q)$ of Section~\ref{sec:euler}.
+
+\paragraph{Status.}
+Theorems~\ref{ana:thm-smoothing} and~\ref{theo:nonreal} and the common bound
+$\alpha(q)$ with its collar are paper proofs. The closed object derivations
+are integer statements inside them: the secant sign and the square-mass
+identity of the smoothing, and the cleared local Euler inequality
+\eqref{eq:homogeneous} in both signs. An object proof of Z1 along these routes
+still needs, for real characters, the specialization of the finite sums and
+of the signed Abel rules to a compiled character table and its weights, with
+divisor positivity and period cancellation derived for that table; for
+nonreal characters, the tail estimates, finite Euler multiplication and the
+character-table readings. Transport to the rounded outputs of the evaluator
+needs the evaluator's error theorem.
 
 % ---------------------------------------------------------------------------
 \subsection{The auxiliary twist}\label{ana:twist}
@@ -546,14 +969,181 @@ $M$ are $7009$, $21031$ and $21044$. This example evaluates the bound exactly
 and illustrates the cost of a uniform proof. It does not enumerate an
 auxiliary prime at that scale.
 
+\subsubsection{Supply of primes from real-axis values}\label{sec:involution-primes}
+The analytic twist argument uses primes $d\equiv a_0=Q/2-1\pmod Q$, where
+$Q=18480q$. Its theta estimates bound the total weight
+$\sum_{d\ {\rm bad}}(\log d)/d$ of the excluded primes by $B_0$. The proof of
+Theorem~\ref{ana:thm-twist} forces the remaining prime by character
+orthogonality for logarithmic derivatives. For this particular class a value
+bound at one supplies a second proof. It replaces the logarithmic-derivative
+calculation in the prime-supply step and gives a larger search cap. The box
+estimate that marks the bad primes and the construction of the marked objects
+keep their own hypotheses. For $t>0$ let $\ell(t)=\min\{j\ge0:2^j\ge t\}$.
+
+\begin{theorem}[An involution class outside bounded prime mass]\label{ana:thm-involution}
+Let $Q\ge2$, $h=\varphi(Q)$ and $a^2=1$ in $G=(\mathbb Z/Q\mathbb Z)^\times$.
+Suppose $0<\alpha\le1$ is rational and $|L(1,\chi)|\ge\alpha$ for every
+nonprincipal $\chi$ modulo $Q$. Let $B\ge0$ be a rational upper bound on
+$\sum (\log p)/p$ over every finite set of excluded primes in class $a$. Take
+integers
+\[
+ \begin{split}
+ D&=\lceil\max(Q,2/\alpha)\rceil,\\
+ K&=1+\max\big\{\ell(4Q/\alpha),\
+      \ell(Q)+(h-1)\ell(D)+4h(\lceil B\rceil+2)\big\},\\
+ Z&=2^{(K+1)2^K}.
+ \end{split}
+\]
+Some prime $p\le Z$ in class $a$ is outside the excluded set. For a primitive
+recursive bad-prime test this gives a primitive recursive bounded search using
+its actual verdicts.
+\end{theorem}
+
+\begin{proof}
+Set $\delta=2^{-K}$, $\sigma=1+\delta$. For nonprincipal characters the
+real-axis Abel formula with partial sums bounded by $Q$ gives
+$|L(\sigma,\chi)|\le Q$. Differentiating the same formula on $[1,2]$ gives
+$|L'(s,\chi)|\le2Q$, since the two positive integrals after bounding have sum
+$2Q/s$. Thus $1/D\le |L(\sigma,\chi)|\le D$. These estimates alternatively
+serve directly as the input at the single real point $\sigma$. For the
+principal character, integration of $x^{-1-\delta}$ gives
+$\zeta(\sigma)\ge1/\delta$, and the finite Euler factors leave
+$L(\sigma,\chi_0)\ge \varphi(Q)/(Q\delta)\ge1/(Q\delta)$.
+
+All $\chi(a)$ are real signs. Taking real logarithms of the positive moduli of
+the Euler products gives the absolutely convergent identity
+\[
+ \sum_{\chi\bmod Q}\chi(a)\log|L(\sigma,\chi)|
+ =h\sum_{\substack{p,\ k\ge1\\p^k\equiv a\ ({\rm mod}\ Q)}}
+                                  \frac{p^{-k\sigma}}{k}.
+\]
+Indeed the coefficient at $p^k$ is the real part of the character sum at
+$a^{-1}p^k$, which is $h$ at the identity and zero elsewhere. Primes dividing
+$Q$ contribute zero. The left side is at least
+$\log(1/(Q\delta))-(h-1)\log D$. Dividing by $h$ gives at least
+$4(\lceil B\rceil+2)\log2\ge 2B+4$ by the choice of $K$. After this division,
+all powers $k\ge2$ together cost at most $\sum_{n=2}^\infty 1/[n(n-1)]=1$. The
+terms $k=1,p>Z$ cost at most $\int_Z^\infty t^{-1-\delta}\,dt=Z^{-\delta}/\delta=1/2$.
+Thus the $p\le Z$ in class $a$ have total $\sum 1/p>2B$. The excluded primes
+among them have total $\sum 1/p\le B/\log2\le 2B$. At least one remains. In
+the required class, $a_0^2=1$ follows from $4\mid Q$, so the theorem applies.
+\end{proof}
+
+The hypothesis on $\alpha$ can be met by any of the bounds at one of
+Section~\ref{ana:point-one}, for example $\alpha_Q$ or $\alpha(Q)$.
+
+\paragraph{The finite local identity.}
+For a prime $p\nmid Q$, put $g=p\bmod Q$, $r=\operatorname{ord}(g)$. At any
+real $0<x<1$ the local factor $\prod_{\chi}|1-\chi(g)x|^{-\chi(a)}$ equals
+\[
+ \begin{cases}
+  1, & a\notin\langle g\rangle,\\
+  (1-x^r)^{-h/r}, & a=1,\\
+  \big[(1+x^{r/2})/(1-x^{r/2})\big]^{h/r},
+     & a\in\langle g\rangle,\ a\ne1 .
+ \end{cases}
+\]
+In the third case $r$ is even and $a=g^{r/2}$. Each character of
+$\langle g\rangle$ has $h/r$ extensions. When $a$ is outside the subgroup, the
+extension signs cancel on every fiber, since a character of the quotient takes
+value $-1$ on the nonidentity image of $a$. Inside it the sign in the third
+case is the parity sign of the frequency. Multiplying the even and odd root
+factors separately gives $1-x^{r/2}$ and $1+x^{r/2}$. This provides a finite
+verification via character tables. At $x=p^{-1-2^{-K}}$ the factor is real
+algebraic, with its positive root specified by $x^{2^K}p^{2^K+1}=1$. The
+elementary series tails above give explicit truncations for the proof on the
+real axis. The program \codepath{artifacts/part-7/smoothing/check_involution.py}
+verifies these weighted character fibers for all units and all classes of
+order dividing two through modulus 40 (1441 group and frequency profiles,
+recorded in \codepath{artifacts/part-7/smoothing/involution-audit.txt}). It
+also implements the prime horizon $Z$ as an exponent pair, which avoids
+expanding very large powers of two; for $Q=12$, $\alpha=1/256$ and $B=2$ it
+returns $(h,D,K)=(4,512,96)$.
+
+This argument proves a conditional prime-supply theorem on paper. A weak
+derivation must establish its Euler reading on the real axis and the finite
+character identities for the actual group. The unconditional existence of the
+good common theta data remains a separate part of the translation.
+
+\paragraph{Matching the detector and its output bounds.}
+Fix $Q,\beta,H$ before choosing any prime. With $\eta=\beta-1/2$,
+$\lambda=\eta/9$, the Gaussian lower bound $g_*=2^{-G_*}$ and the shell
+marking above, the detector excludes all shells $2^{j-1}<d\le2^j$ through
+$J_0$, and in later shells marks a candidate on the prescribed threshold for at
+least one of the $h$ characters. Use $B=B_0$ or a rational upper enclosure,
+including the early shells. The shell moment estimate of
+Lemma~\ref{ana:lem-shell} is exactly the bound on the excluded
+$\sum(\log d)/d$ consumed by Theorem~\ref{ana:thm-involution}. The detector
+asks for one unmarked prime for the whole character family and for the given
+height window. It imposes no prescribed output shell. A prime found below $Z$
+is in a shell $J_0<j\le E$, where $E=(K+1)2^K$. The actual shell scale
+$T=Q\,2^{\lceil j/2\rceil}$ obeys $T\le2^t$ for $t=\ell(Q)+\lceil E/2\rceil$.
+Thus the box estimate on passing the detector, as in
+\codepath{code/analytic/twist_budget.py}, gives its required product lower
+bound $2^{-M}$ with
+\[
+ M=h\,[2G_*+t+5+2(\ell(Q)+E)] .
+\]
+The formula for $M$ includes the cost of restoring the imprimitive Euler
+factors. For the example $Q=18480$, $\beta=3/4$, $H=4$ above, take
+$\alpha=1/(2048Q^4)$, the bound $\alpha_Q$ of
+Theorem~\ref{ana:thm-point-one}. The exact schedule returns $h=3840$,
+$G_*=91$, $J_0=6984$, and $K$ has 7011 binary digits. The exponent $E$ itself
+then has $K+7011$ binary digits. It is stored symbolically as the pair
+$(K+1,K)$ for the product $(K+1)2^K$ (recorded in
+\codepath{artifacts/part-7/smoothing/involution-audit.txt}). The
+logarithmic-derivative proof of Theorem~\ref{ana:thm-twist} gives a much
+smaller cap for this example: there $k$ has 7009 binary digits and
+$E=16k^3$ has 21031. The reason for the present choice is that the supply
+argument needs only value enclosures at one real abscissa. No exponent reserve
+at the subsequent near scale is spent by changing these constants: that scale
+comes after the choice of $d$. The level primes in prescribed logarithmic
+windows at later scales (Section~\ref{ch:arithmetic}) and the Chebotarev
+primes for Selmer descent (Section~\ref{ch:selmer}) have additional
+requirements. They require their own supply arguments. Likewise if the
+separate sparse-scale variant of Section~\ref{sec:grid-bootstrap} asks that
+this same $d$ also be determinant-good, one must bound the joint exclusions or
+prove sufficient mass for the determinant-good subfamily. The unrestricted
+progression estimate above does not imply such a bound.
+
+\paragraph{Cutoffs for the real-axis Euler reading.}
+At $\delta=2^{-K}$ a requested $2^{-j}$ error for a raw $L(1+\delta,\chi)$ can
+be paid before any multiplication. Take
+\[
+ U=2^{(K+j+2)2^K},\qquad J=K+j+5.
+\]
+Expand the product over $p\le U$, with each geometric factor truncated after
+exponent $J$. It contains each $n$ with no prime greater than $U$ and no prime
+exponent greater than $J$, once, with the correct coefficient. An omitted term
+of the Dirichlet series either has $n>U$ or is a multiple of $p^{J+1}$ for some
+$p$. The first possibility costs at most $U^{-\delta}/\delta=2^{-j-2}$. The
+second costs at most $(1+2^K)\sum_{p}p^{-(J+1)}\le(1+2^K)3\,2^{-J-1}$, by the
+integral comparison $\sum_{n\ge2}n^{-e}\le3\,2^{-e}$ for $e\ge2$. Their sum is
+below $2^{-j}$. These error bounds hold also for the unrestricted geometric
+products, by omitting the second possibility. For logarithms of moduli bounded
+below by $1/D$, an input error $u\le1/(2D)$ changes the real logarithm by at
+most $2Du$. For example $2^{-j}\le1/(16hD)$ costs at most $1/8$ in the
+character sum before division by $h$. In the logarithm series the powers past
+$J$ cost at most $\sum_{e>J}3\,2^{-e}=3\,2^{-J}$ per character, without
+truncating in the prime first. Thus finite multiplication, bounded integer
+factorization and real value enclosures suffice to implement the Euler
+identity at this point with an explicit reserve. A direct implementation at
+such a large clock has mathematical rather than numerical value.
+
 \paragraph{Status.}
 The selection is an ordinary mathematical bound without conditions, with two
 exponents evaluated exactly. Its proof in a conservative formal calculus still
 needs the coded Gaussian fold, the reciprocal mollifier identities, the
 character-sum bound, finite Cauchy integration, and the finite-calculus
-correctness proofs for these. The progression primes used to build CM level
-data obey short-window restrictions and are treated separately in
-Section~\ref{ch:arithmetic}.
+correctness proofs for these. Theorem~\ref{ana:thm-involution} is a second,
+conditional paper proof of the supply step alone: it pays for any proved bound
+on the excluded logarithmic prime mass, and its finite group identities are
+checked by exact computation through modulus 40. A weak derivation of its
+real-axis Euler reading and of the finite character identities for the actual
+group is missing, as is a weak proof of the detector's moment and box
+estimates for one prime common to all base characters. The progression primes
+used to build CM level data obey short-window restrictions and are treated
+separately in Section~\ref{ch:arithmetic}.
 
 % ---------------------------------------------------------------------------
 \subsection{Positive Laplace continuation}\label{ana:continuation}

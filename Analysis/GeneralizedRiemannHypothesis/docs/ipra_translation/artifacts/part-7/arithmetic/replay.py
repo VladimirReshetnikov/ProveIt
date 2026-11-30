@@ -35,7 +35,9 @@ def main():
     parser.add_argument("--lake", default="lake")
     args = parser.parse_args()
     root = args.root.resolve()
-    part5 = root / P5
+    # The part-5 bundle now lives beside this one (artifacts/part-5); the old
+    # path is kept for checkouts of the pinned revision.
+    part5 = root / P5 if (root / P5).is_dir() else HERE.parent.parent / "part-5"
     pins = json.loads((HERE / "inputs.json").read_text())
     for name, digest in pins["root_git_blobs"].items():
         data = (root / name).read_bytes()

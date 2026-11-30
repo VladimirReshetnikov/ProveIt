@@ -148,7 +148,7 @@ def main():
     args = parser.parse_args()
     output = Path(__file__).with_name('certificates.json')
     if args.regenerate:
-        output.write_text(json.dumps(examples(), indent=2)+'\n')
+        output.write_text(json.dumps(examples(), indent=2)+'\n', newline='\n')
     data = json.loads(output.read_text())
     assert all(parse_record(record) for record in data)
     for record in data:

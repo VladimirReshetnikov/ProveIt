@@ -23,11 +23,11 @@ PRA-conservative calculus, remains open, so the closed judgment is not proved.
 Section 10 states that estimate and gives the status of all 21 obligations.
 `provenance/obligations.tsv` has the same ledger in tabular form.
 
-The report was assembled from a base report and six later continuation reports,
+The report was assembled from a base report and seven later continuation reports,
 merged by topic into one text. The base report's source links are pinned to
 ProveIt revision `dfb23ca4949d4f8768d5a2db872459e5a5c729ec`. Material from the
 later reports keeps the revision it was written against, through the pins
-`\pinA`–`\pinF` in `report.tex`. No change to the repository is needed to read
+`\pinA`–`\pinG` in `report.tex`. No change to the repository is needed to read
 the report or replay the checks.
 
 ## Reading the report
@@ -59,7 +59,7 @@ the report or replay the checks.
 | `formal/native/` | Three scalar proofs in the repository's native format with the unmodified checker |
 | `formal/lean/` | The Lean endpoint, the standalone adapter and the Lake-project adapter |
 | `formal/README.md` | Replay instructions and provenance of the formal files |
-| `artifacts/part-1/` … `artifacts/part-6/` | Proof objects, checks and provenance of the later material, one bundle per continuation report, each with its own `README.md` and `verify.py` and pinned to its own revision. The report cites them as `artifacts/part-N/...` |
+| `artifacts/part-1/` … `artifacts/part-7/` | Proof objects, checks and provenance of the later material, one bundle per continuation report, each with its own `README.md` and `verify.py` and pinned to its own revision. The report cites them as `artifacts/part-N/...` |
 | `provenance/` | Obligation ledger, source map, source pins, the pinned endpoint formula and replay logs |
 | `provenance/merge/` | One table per chapter recording, for every section of the continuation reports, whether it was merged (and where), or omitted as a duplicate or as superseded |
 
@@ -81,7 +81,7 @@ Lean 4.32.0 on PATH (`--lean-bin /path/to/lean` for another location). Those
 files use only the bundled standard library. The latest output is in
 `provenance/replay-logs/current-suite.txt`.
 
-`--artifacts` also runs the six bundle runners under `artifacts/`, one after
+`--artifacts` also runs the seven bundle runners under `artifacts/`, one after
 another. Their default checks use only Python. With `--lean` they also rebuild
 their Lean modules, one at a time. Some bundles have further options, such as
 replays against a root-project checkout; their READMEs describe them.

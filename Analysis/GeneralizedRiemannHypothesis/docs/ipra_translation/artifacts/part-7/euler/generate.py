@@ -61,8 +61,8 @@ def main():
     for name, rows in data.items():
         terms = ',\n  '.join('(%d,%d,%d)' % tuple(row) for row in rows)
         source = source.replace('@'+name+'@', terms)
-    (HERE/'EulerEntry.lean').write_text(source)
-    (HERE/'coefficients.json').write_text(json.dumps(data, indent=1)+'\n')
+    (HERE/'EulerEntry.lean').write_text(source, newline='\n')
+    (HERE/'coefficients.json').write_text(json.dumps(data, indent=1)+'\n', newline='\n')
     print('Positive coefficients in the two slack polynomials:',
           {name: len(rows) for name, rows in data.items()})
 

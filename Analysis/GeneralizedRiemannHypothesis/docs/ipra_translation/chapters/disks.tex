@@ -16,7 +16,10 @@ coded zero (so that a coded zero-free theorem gives the no-disk equation), an
 inverse-polynomial witness, and then the two implications between the disk
 sentence and the literal packet: bounded witness maps in ordinary mathematics in
 both directions, the corresponding rules of the object calculus, and explicit
-primitive recursive witness terms for them. It closes with a primitive recursive
+primitive recursive witness terms for them. A positive counterpart, one rational
+convolution certificate verifying the lower margins of all characters of a
+modulus (or of a prescribed twist family) on a disk, including the principal
+pole, sits with the small-value alternative. The chapter closes with a primitive recursive
 Cauchy name for a zero, built from an accepted disk by successively nested
 accepted certificates without weak K\"onig's lemma, and with the
 object-language iteration rule that such a construction would use.
@@ -99,7 +102,10 @@ particular, with $M\ge\max(1,|s|,|s-1|)$ and $\Re s\ge1/2$, the error is
 $\le 4qM^2/\lfloor\sqrt N\rfloor$ in both cases. The same summation by parts on
 $[N,N']$ bounds the difference of two exact finite expressions by this bound at
 the smaller cutoff. This gives a Cauchy code even before an analytic limit is
-named.
+named. For all characters of one modulus at once, these finite approximations
+are the character evaluations of a single rational vector in the group algebra
+of $(\mathbb Z/q)^\times$; Section~\ref{sec:group} uses this to certify
+simultaneous lower margins on a disk.
 
 On a box, take $M$ to bound the same quantities throughout: for a circle of
 centre $c$ and radius $r$, let $M$ be the maximum of $M(s)$ at the four corners
@@ -745,8 +751,8 @@ circular. Its role is only the final conversion to the arithmetic target.
 % ---------------------------------------------------------------------------
 \subsection{A bounded disk witness from a small value}\label{sec:disk}\label{dsk:forward}
 
-This and the next two subsections treat the two implications between the disk
-sentence and the literal packet. Here the direction is from a failure of the
+This subsection and Sections~\ref{sec:reverse} and~\ref{sec:clocks} treat the
+two implications between the disk sentence and the literal packet. Here the direction is from a failure of the
 packet to an accepted disk. Write $F=F_\chi=(s-1)^{\delta_\chi}L(s,\chi)$ with
 its removable value at $1$, where $\delta_\chi=1$ for the principal character
 and $0$ otherwise. The predicate accepts when this regularized factor on a
@@ -898,9 +904,198 @@ Section~\ref{ch:endpoint}. The file \codepath{artifacts/part-3/checks/disk_bound
 evaluates all precision exponents with integer arithmetic and checks the
 scale-selection argument on polynomial examples, including a change of dominant
 degree and an arbitrarily close pair of roots. It implements both witness maps
-of this and the next subsection, using the semantic finite-field reading of the
-integer bit; byte-pinned copies of the repository disk predicate and evaluator
-it calls are in \codepath{artifacts/part-3/checks/upstream/}.
+of this subsection and Section~\ref{sec:reverse}, using the semantic
+finite-field reading of the integer bit; byte-pinned copies of the repository
+disk predicate and evaluator it calls are in
+\codepath{artifacts/part-3/checks/upstream/}.
+
+On the second branch of Theorem~\ref{thm:disk} the lower margin need not be
+taken on trust character by character: Section~\ref{sec:group} turns it into
+one positive rational certificate, checkable by group convolution, for all
+characters of the modulus at once.
+
+% ---------------------------------------------------------------------------
+\subsection{One rational certificate for every character of a modulus}\label{sec:group}\label{dsk:group}
+
+The analytic continuation in the source uses products indexed by characters.
+For a numerical verification it is possible to work directly with rational
+vectors indexed by reduced residues. This treats the principal pole exactly and
+provides a short certificate for the simultaneous lower bounds, that is, for a
+positive margin rather than the monomial dominance of
+Section~\ref{dsk:certificate}. It also works for the particular family of
+quadratic twists required in the proof (Section~\ref{ana:twist}). Throughout,
+$F_\chi=(s-1)^{\delta_\chi}L(s,\chi)$ is the regularized factor of
+Section~\ref{sec:disk}, $\alpha(q)$ is the common lower bound at one and
+$D_q=64(q+1)$ the derivative bound on radius-$1/8$ disks about real points of
+$[1/2,2]$, both from Section~\ref{sec:euler}.
+
+\subsubsection{Arithmetic in the unit group}\label{dsk:group-algebra}
+Let $G=(\mathbb Z/q)^\times$, $v=|G|$, with the one-element group at $q=1$.
+Write $[a]$ for a group basis element. In the commutative group algebra let
+$e=[1]$, $E=v^{-1}\sum_{g\in G}[g]$, and let $a*b$ denote convolution (in this
+subsection $e$ and $E$ have only this meaning). Evaluating at a character gives
+$\widehat a(\chi)=\sum_g a_g\chi(g)$. Thus $\widehat e=1$ and $\widehat E$ is
+the indicator of the principal character. Put $\|a\|_1=\sum_g |a_g|$. Then for
+any two rational or Gaussian-rational vectors $U,V$ and any character,
+\[
+ |\widehat U(\chi)|\ \ge\ \frac{1-\|e-U*V\|_1}{\|V\|_1}
+ \qquad(V\ne0).
+\]
+Indeed $|1-\widehat U\widehat V|\le\|e-U*V\|_1$ and $|\widehat V|\le\|V\|_1$.
+For Gaussian rationals an upper bound from sums of absolute real and imaginary
+parts can replace the norms on the right. The verifier only evaluates finite
+sums, products and inequalities.
+
+\begin{proposition}[A simultaneous zero-free disk]\label{thm:cert}
+Let $u\in[1/2,2]$ be rational and let $0\le r\le1/8$. Suppose the evaluations
+of $U$ differ from $F_\chi(u)$ by at most $\epsilon$ for every character. If
+\begin{equation}
+ \|e-U*V\|_1+\|V\|_1\big(\epsilon+D_qr+\eta\big)\ \le 1
+ \qquad (V\ne0,\ \eta>0),
+ \label{dsk:group-residual}
+\end{equation}
+then $|F_\chi(s)|\ge\eta$ on $|s-u|\le r$ for every character modulo $q$.
+\end{proposition}
+\begin{proof}
+Use the group inequality, subtract $\epsilon$, and integrate the derivative
+bound $D_q$ of Section~\ref{sec:euler} along the line from $u$ to $s$.
+\end{proof}
+
+\subsubsection{The actual rational evaluator}\label{dsk:group-evaluator}
+Take a positive multiple $N$ of $q$, set $\mu=v/q$, and form the vector
+\[
+       A_N(s)=\sum_{\substack{n\le N\\(n,q)=1}}n^{-s}[n\bmod q].
+\]
+The regularized truncation is
+\begin{equation}
+ \mathcal U_N(s)=(e-E)*A_N(s)
+       +E*\big((s-1)A_N(s)+\mu N^{1-s}e\big).
+ \label{dsk:group-truncation}
+\end{equation}
+For a nonprincipal character this gives its ordinary truncated series. In the
+principal character the eigenvalue is $(s-1)\widehat A_N+\mu N^{1-s}$. These
+are exactly the per-character approximations $U_N(s)$ of
+Section~\ref{dsk:certificate}. Partial summation, using $B(N)=0$ for the
+periodic remainder $B$ of that section, gives the nonprincipal tail
+$s\int_N^\infty B(t)t^{-s-1}dt$, and the principal tail has one further factor
+$s-1$. In particular \eqref{dsk:group-truncation} at $s=1$ gives the correct
+$\mu$ on the principal character. On the real interval $[1/2,2]$ either tail is
+at most $qN^{-u}$.
+
+At $u=a/b$, with positive integral $a,b$, replace $n^{-u}$ by
+$w_n=2^{-k}\lfloor 2^k n^{-u}\rfloor$ using the integer-root comparison of
+Section~\ref{sec:euler} (the largest $j\le2^k$ with $j^bn^a\le2^{kb}$). Also
+replace $N^{1-u}$ by $Nw_N$. With $A=\sum w_n[n]$ on the unit residues, the
+rational coefficient at $g$ becomes
+\[
+     U_g=A_g+\frac{(u-2)\sum_{h\in G}A_h+\mu Nw_N}{v}.
+\]
+Rounding costs at most $N2^{-k}$ for a nonprincipal factor and at most
+$(|u-1|+\mu)N2^{-k}\le2N2^{-k}$ for the principal factor. A single usable error
+bound is therefore
+\begin{equation}
+                  \epsilon=q(w_N+2^{-k})+2N2^{-k}.
+ \label{dsk:group-error}
+\end{equation}
+Every entry and comparison in
+\eqref{dsk:group-residual}--\eqref{dsk:group-error} is rational. A producer
+solves the rational convolution system $U*V=e$ and may round $V$ before
+submission. Even an erroneous producer must meet the displayed residual test.
+
+\subsubsection{A uniform size bound at one}\label{dsk:group-size}
+An a priori lower margin also implies existence of a certificate, with a bounded
+search. At $u=1$ take $\alpha=\alpha(q)$ and $N=q\lceil32v/\alpha\rceil$. Choose
+$k$ with $(q+2N)2^{-k}\le\alpha/(32v)$. Then $\epsilon\le\alpha/(16v)$ by
+\eqref{dsk:group-error}. All eigenvalues of the rational convolution by $U$ have
+modulus at least $\alpha-\epsilon>0$. The character table diagonalizes that
+matrix, so it has an inverse over $\mathbb Q$. For its inverse vector $V$ the
+finite Parseval equality and Cauchy--Schwarz give
+\[
+      \sum_g|V_g|^2=\frac1v\sum_\chi\frac1{|\widehat U(\chi)|^2},
+      \qquad \|V\|_1\le\frac{\sqrt v}{\alpha-\epsilon}.
+\]
+Consequently the guaranteed margin at the centre from
+\eqref{dsk:group-residual} with $r=0$ is at least
+$(\alpha-\epsilon)/\sqrt v-\epsilon\ge\alpha/(2v)$. The rational disk of radius
+$\alpha/(4vD_q)$ passes with margin $\alpha/(4v)$. Elimination has a direct PR
+bound: if $b$ clears the denominators of $U$ and
+$M=\max(1,\max|bU_g|,b)$, the numerator and denominator of each solution
+coordinate from Cramer's rule have absolute value at most $v!M^v$. This gives an
+integer bound for the certificate even without a matrix inversion primitive.
+The construction depends only on the modulus. The direct collar about $1$ in
+Section~\ref{sec:euler}, of radius $\alpha(q)/(2D_q)$, can be wider.
+
+\subsubsection{Which twist product needs a certificate}\label{dsk:group-twist}
+Let $d$ be an odd prime coprime to the base modulus $Q$, and
+$\kappa(n)=(n/d)$. The auxiliary twist of Section~\ref{ana:twist} requires only
+the family $\chi\kappa$ with $\chi\bmod Q$. For it use the $v=\varphi(Q)$
+dimensional vector
+\begin{equation}
+         U_N^\kappa(s)=\sum_{\substack{n\le N\\(n,Q)=1}}
+                     \kappa(n)n^{-s}[n\bmod Q],\qquad Qd\mid N.
+ \label{dsk:group-twist-vector}
+\end{equation}
+Each twisted table has mean zero over $Qd$ by the Chinese remainder theorem,
+since its $d$-component is nonprincipal. All tails at real $u$ are bounded by
+$QdN^{-u}$. In the program \eqref{dsk:group-error} becomes
+$Qd(w_N+2^{-k})+N2^{-k}$, and $D_{Qd}$ suffices on the disk. There is no
+principal correction in \eqref{dsk:group-twist-vector}. Testing every character
+of $Qd$ would also test the original untwisted family. Using
+\eqref{dsk:group-twist-vector} avoids assuming the untwisted conclusion while
+searching for the auxiliary prime.
+
+\paragraph{General complex boxes.}
+For a rational centre $s_0$ with $\sigma=\Re s_0>0$, the truncation error in
+\eqref{dsk:group-truncation} is at most
+$q\max(1,|s_0-1|)|s_0|N^{-\sigma}/\sigma$, before rounding. The analogous bound
+for \eqref{dsk:group-twist-vector} uses $Qd|s_0|N^{-\sigma}/\sigma$. Replace
+each complex power by a Gaussian rational enclosure and include its radius, with
+the two multipliers in \eqref{dsk:group-truncation}, in $\epsilon$. The periodic
+Abel formula bounds the derivative on a larger box using
+$\int_1^\infty t^{-\sigma-1}dt=1/\sigma$ and its logarithmic moment
+$1/\sigma^2$. Cover the box by cells whose circumradii times this derivative
+bound fit the chosen margin. At each centre \eqref{dsk:group-residual} then
+checks an explicit common margin. The supplied executable implements the
+real-centre version, including disks of positive complex radius. For arbitrary
+complex centres the repository's complex-power evaluator (such as the one of
+Section~\ref{dsk:certificate}) supplies the additional scalar approximations.
+
+Given a positive input margin $\nu$ for the entire box and a derivative bound
+$D$, choose evaluation error $\le\nu/(16v)$ and mesh circumradii
+$\le\nu/(8v(D+1))$. The same Parseval calculation gives room to round each
+coordinate of the inverse: for an exact inverse with bound $v/(\nu-\epsilon)$,
+changing it by $\ell^1$ error $\delta$ costs at most $\|U\|_1\delta$ in the
+residual. For example take $\delta\le1/[16(1+\|U\|_1)(1+\nu)]$, or retain the
+exact Gaussian-rational inverse. Rational upper bounds for the coefficient sizes
+and the common denominators give the same determinant bound as above, with the
+Gaussian norms enlarged to cover real and imaginary parts. This yields a bounded
+producer given a starting margin. Alternatively, the small-value alternative of
+Theorem~\ref{thm:disk} already gives, for a prescribed untwisted box, a bounded
+search that either finds a bad disk in the right half-plane or yields a margin
+on the box. On that second branch it can now return a positive certificate
+checkable by group convolution. A bad disk from the first branch can extend
+beyond the original box. This alternative does not establish which branch
+occurs on every input.
+
+\paragraph{Checks on numerical inputs.}
+\codepath{artifacts/part-7/group/box_certificates.py} contains the producer,
+which solves the convolution system by exact elimination and rounds only the
+candidate inverse, and the verifier, which only constructs the truncation,
+convolves two rational vectors and checks the strict rational inequalities.
+Its 28 records in \codepath{artifacts/part-7/group/certificates.json} are as
+follows. Twenty-four certificates cover the eight moduli
+$1,3,4,5,8,12,15,16$ at centres $3/4,1,5/4$. Four more treat the twist pairs
+$(Q,d)=(1,7),(4,3),(5,3),(8,7)$ at $3/4$. For instance, modulo $5$ the verifier
+gives $|F_\chi(s)|\ge5/32$ for $|s-3/4|\le5/12288$, using $N=1280$. Modulo $8$
+it gives $41/256$ on radius $41/147456$ at the same centre, with $N=2048$.
+Replacing the claimed margin or damaging an inverse entry in each record
+produces 56 rejected certificates. The output is in
+\codepath{artifacts/part-7/group/replay.txt}; \codepath{artifacts/part-7/verify.py}
+also regenerates all 28 records in a temporary directory and compares them byte
+for byte (transcript in \codepath{artifacts/part-7/provenance/verification.txt}).
+These are tests at the indicated periods and disks. They leave the source's
+required twist existence and large-box estimates as uniform theorems to be
+supplied.
 
 % ---------------------------------------------------------------------------
 \subsection{An accepted disk forces a failure at its own modulus}\label{sec:reverse}\label{dsk:reverse}
@@ -1487,7 +1682,20 @@ object derivations in \code{Prf PRAAx}; iterating the selection on the encoded
 evaluator grid is proved only at the Lean and mathematical levels. The
 direction from a zero or small value to an accepted certificate has the
 effective paper form of Theorem~\ref{thm:disk}, and is optional for any
-output. Both implications between the disk sentence and the literal packet have
+output. In the positive direction, one rational convolution certificate
+verifies the margins of all characters of a modulus on a real-centred disk,
+with the principal pole regularized exactly (Proposition~\ref{thm:cert}), or of
+the twist family $\chi\kappa$ needed for the auxiliary prime without assuming
+the untwisted conclusion (Section~\ref{dsk:group-twist}). At the centre $1$ the
+common bound $\alpha(q)$ gives such a certificate with a size bound depending
+only on the modulus, and the small-value alternative can return one on its
+margin branch, though it does not decide which branch occurs. These are paper
+proofs about rational arithmetic; the producer for general complex centres is
+described but the executable treats real centres only. The exact verifier
+accepts $28$ certificates for small moduli and twist pairs and rejects $56$
+corrupted ones. They verify individual collections of disks only: the required
+twist existence and the large-box estimates, that is, uniform coverage of the
+required boxes, remain uniform theorems to be supplied. Both implications between the disk sentence and the literal packet have
 bounded witness transformations in ordinary mathematics
 (Corollary~\ref{cor:forward}, Theorem~\ref{thm:reverse}), explicit object terms
 with checked receivers and paper clock dominance
