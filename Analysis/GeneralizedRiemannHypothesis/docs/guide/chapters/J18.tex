@@ -13,7 +13,7 @@ spread $\mathrm{spr}_{\mathfrak M}$ above the mean. Write
               -\langle\mu(\mathfrak M_u)+A\log q_u\rangle .
 \]
 
-\subsection{The loss at a mesh point}
+\subsection{The loss at a mesh point}\label{subsec:J18-1}
 
 \begin{lemma}\label{lem:assembly-spread}
 Suppose the source lattices satisfy the hypotheses of
@@ -119,7 +119,7 @@ premise~(viii) of \citep[Proposition~18.11]{adriazola-grh}. This bound
 is open. The comparison $\log(\max_uq_u/\min_uq_u)\ll\log k$ of
 \citep[(K7)]{adriazola-grh} is not needed.}
 
-\subsection{Selection on the windows}
+\subsection{Selection on the windows}\label{subsec:J18-2}
 
 \rev{\begin{remark}
 Two of the inputs above have partial reductions elsewhere.
@@ -240,8 +240,8 @@ Lemma~\ref{lem:inert-integrality};
 \item Hypothesis~\ref{hyp:loss-hecke-layers};
 \item Hypotheses~\ref{hyp:period-maps}, \ref{hyp:bessel-transfer}
 and~\ref{hyp:bessel-estimates};
-\item Hypotheses~\ref{hyp:height-norms}, \ref{hyp:height-dimensions}
-and~\ref{hyp:height-base},
+\item Hypotheses~\ref{hyp:height-norms} and~\ref{hyp:height-base}
+\textup(Hypothesis~\ref{hyp:height-dimensions} holds by Theorem~\ref{x1:thm:mass}\textup),
 \end{enumerate}
 with constants uniform in the mesh point and the window, and the budget
 \eqref{eq:assembly-budget} with this $c_{\rm marg}$. Then the Riemann
@@ -306,3 +306,34 @@ relative width $1/(fk)$, and condition (D5) for primes in
 $[(kb)^8,2(kb)^8]$, of logarithmic width $\log2$; the lemma gives
 neither.
 \end{remark}}
+
+\supplementstart
+\subsection{The remaining mathematical assertion on the J route}\label{x3:sec:closure}
+
+The changes above determine polynomial symbols, several integral lattices and finite quantities. What remains is a simultaneous existence statement. It is useful to state a sufficient version as a theorem, because it settles the direction of every implication and makes an erroneous closure of the proof detectable.
+
+\paragraph{Sufficient hypothesis.} For arbitrarily small fixed $0<\varepsilon<1/52$ suppose there are constants $c_{\rm mesh}>0$, $0<c_{\rm marg}<1$ and arbitrarily large $Y$ with a single field pair $q,d$ valid on a window covering $[Y,Y^{3/2}]$. Select a mesh there with the endpoint coverage of J6 and gaps at most $c_{\rm mesh}x^{3/4}$. At each $x$ choose one admissible thick set, one weight set, one shift and one family of words with positive ranks. Use the following conditions on that same choice.
+\begin{enumerate}
+\item Realize one consistent diagram convention from Section~\ref{x3:sec:jet-degree-audit} by rational period maps $B_u$ with the specified Hecke actions, CM trivializations, input and output frames, and inner products. On the inert orbits J9 needs the expansion of the \emph{normalized true kernel} after the formal substitutions. A bound on the finite jet defects in Section~\ref{x3:sec:geo-j8} suffices at its tested orders. Enter each such defect in the source index or in the height if it is paid by scalar clearing.
+\item Use the actual period matrices on the corresponding ramified sources to form $N_u^*$ in \eqref{x3:eq:max-integral-source}, or use the source of Section~\ref{x2:sec:index} with its own measured deficiencies. In either case verify the local membership and endpoint pairings for that choice. For the first option use its $E_u^*$ and $D_M$ in \eqref{x3:eq:max-source-budget}. All indices and the normalized differentials must refer to these lattices.
+\item On the archimedean side bound the heights of $B_u$ and the mean slope of the common target with the allowances used in the proof of \eqref{x3:eq:max-source-budget}. Prove the filtered row comparison, its Gram and mixed moment estimates and its cutoff for these sources. Alternatively, prove the independent-column rank estimate of Section~\ref{x2:sec:auditfiltered} and use its own error accounting. If the projected Hecke defect of J17 is used to obtain the target bound, its measured lengths, geometric remainder and class-group costs need uniform bounds. The finite tests of Section~\ref{x3:sec:geo-sha} give the generator-prime part of the relevant parity once the class groups and their actions are known.
+\item For the exact filtered comparison and $N^*_u$, require the total of $\mathfrak S^{(d)}+9\langle(E^*_u)_+\rangle+8D_M$ and any additional nonabsorbed allowances to be at most $(1-c_{\rm marg})x^{5\varepsilon}\mathcal B$. The implicit constant on $\mathcal B\log b$ in \eqref{x3:eq:max-source-budget} must be uniform in the mesh, window and word choices. For the original sources the corresponding budget is $e_1+9\bar e_2+8\mathrm{spr}_{\mathfrak M}$. For the modified sources of Section~\ref{x2:sec:index} use its stated replacement and the measured filtered-transfer loss. Distinct choices give distinct sufficient hypotheses.
+\end{enumerate}
+
+\paragraph{Consequence and proof.} Those conditions imply RH by the J route. Indeed $\log b=x^\varepsilon$, so for $Y$ with $Y^{4\varepsilon}\ge C_\varepsilon/c_{\rm marg}$ the remaining $C_\varepsilon\mathcal B\log b$ fits the reserve at every mesh point. Equation~\eqref{x3:eq:max-source-budget} gives $\mathcal X_{t_\circ}\le x^{5\varepsilon}\mathcal B$. By J5--J6 the normalization incurs $\mathcal B/\mathcal Q\ll x^{1/2+3\varepsilon}$ and an additive $O(x^{1/2+\varepsilon})$. Therefore the zeta prime observable $G(x)$ satisfies $G(x)\ll_\varepsilon x^{1/2+8\varepsilon}$ on the mesh. Between successive points $u<v$ the convexity of $G(y)+y\log y$ gives the interpolated endpoint bound plus the error of the chord of $y\log y$. The second derivative is $1/y$, so that error is at most $(v-u)^2/(8u)=O(u^{1/2})$. This supplies the same estimate on the entire window. For a putative zero with real part $\sigma>1/2$ choose $8\varepsilon<\sigma-1/2$ before taking $Y\to\infty$. The J2 window criterion gives the contradiction. Symmetry of the completed zeta function gives the assertion in the full strip.
+\sources{\hyperref[subsec:J18-2]{The window hypotheses and deduction}, Section~\ref{x2:sec:remaining}.}
+
+\paragraph{Disposition.} The differential discrepancy can be repaired algebraically. The descent and determinant passages on the Dirichlet side have the needed arithmetic inputs in the pinned Lean sources. For the independent J deduction the additional claims above concern particular maps with specified integral structures and uniform constants. Checking symbols, constructing frames, evaluating a finite example, or applying the public theorem to zeta does not supply those claims. This audit proves the indicated conditional implication and identifies the inputs that would turn it into a self-contained second proof.
+
+\subsection{What is still needed for the independent zeta proof}
+\label{x4:sec:remain}
+The remaining assertion concerns simultaneous choices. Changing the word or the shift between the finite and infinite estimates can destroy the implication, even if every separate estimate holds for some choice.
+\begin{enumerate}
+\item Fix a sufficiently small $\varepsilon>0$. For arbitrarily large $Y$, choose one pair of auxiliary fields on $[Y,Y^{3/2}]$, an endpoint-covering mesh of spacing $O_\varepsilon(x^{3/4})$, and at each mesh point a single admissible thick set, word family and shift. Carry these same data through the following tests. The constants are uniform over the resulting mesh points, words and windows.
+\item At the levels and weights of one consistent diagram convention realize rational theta maps with the specified Hecke intertwiners and endpoint pairings. Section~\ref{x4:sec:allframes} supplies integral resolutions of the required length. The actual CM-normalized section under changes of frame still has to give the expansion in J8--J9, at least at the finitely many tested orders with bounded defects. Sections~\ref{x4:sec:factorial} and \ref{x4:sec:further-transport} give the differential convention and the Hecke price on maps with these properties. Record a defect in the height of its clearing scalar or in the source index, once. Clearing the coefficients separately at different embeddings requires a proof of the corresponding global height.
+\item Choose an integral source for each word and bound its normalized index and reduced slope losses. For the maximal integral source $N_u^*$ of Section~\ref{x3:sec:source-cap}, use its elementary divisors, the correction $E_u^*$ there and the common target correction $D_M$. For a different source recompute the heights and flags there. If J17 supplies the target estimate, its geometric remainder and projected congruence lengths need bounds. Section~\ref{x4:sec:further-ray} reduces one necessary condition at a rank-two endpoint.
+\item On those sources establish the archimedean map heights, target cutoff, Gram and mixed second moments. For comparison of rows one may prove exact filtered inclusion, the rank estimate of Section~\ref{x2:sec:auditfiltered}, or the weighted squared-error estimate in Section~\ref{x4:sec:energytransfer}. In the last case add $4D(rW)^{-1}\int E(t)\,dt$ to the mean-slope allowance and propagate it with its multiplier in the final budget. The conditions on the projection $P$ and the norm in that section matter.
+\item For the choice $N_u^*$ of Section~\ref{x3:sec:source-cap} the excess to be absorbed includes
+$\mathfrak S^{(d)}+9\langle(E_u^*)_+\rangle+8D_M$ in the notation of its \hyperref[x3:sec:closure]{closure theorem}. Add any nonabsorbed costs from the foregoing estimates with their budget coefficients. A sufficient upper bound is $(1-c)x^{5\varepsilon}\mathcal B$ with $c>0$ independent of the windows. For the unmodified sources the corresponding three terms are $e_1+9\bar e_2+8\operatorname{spr}_{\mathfrak M}$. The required bound must hold for arbitrarily small fixed $\varepsilon$.
+\end{enumerate}
+Suppose these conditions hold. On taking $Y$ large, $C_\varepsilon\mathcal B\log b$ fits the reserve $cx^{5\varepsilon}\mathcal B$ since $\log b=x^\varepsilon$. The selected excess is at most $x^{5\varepsilon}\mathcal B$. The J5--J6 normalization $\mathcal B/\mathcal Q\ll_\varepsilon x^{1/2+3\varepsilon}$ and the remaining additive error give $G(x)\ll_\varepsilon x^{1/2+8\varepsilon}$ at the mesh. To interpolate across $u\le y\le v$, use convexity of $G(y)+y\log y$. The chord excess for $y\log y$ is bounded by $(v-u)^2/(8u)$, since its second derivative is $1/y$. The mesh spacing thus costs $O_\varepsilon(u^{1/2})$. A zero of zeta with real part $\sigma>1/2$ contradicts J2 on these windows after choosing $8\varepsilon<\sigma-1/2$. Reflection in the functional equation finishes the implication. Items 2--5 specify the outstanding geometric and uniform estimates. See \hyperref[subsec:J18-2]{J18's one-shift hypothesis and deduction}.

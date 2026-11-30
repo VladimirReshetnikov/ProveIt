@@ -2,7 +2,7 @@
 
 Fix admissible data. The Taylor series to be differentiated comes from a theta kernel on a definite unitary group. The standard test function, called the vacuum, uses a Gaussian at infinity and a lattice function at the finite places. Translating it, taking linear combinations, and summing over rational vectors produces the kernel. Its derivatives prescribe the algebraic representation in which a lift takes its values. A single derivative has two numerical consequences. Its order controls its complex size, and its divisibility at a rational prime depends on the way Frobenius permutes the coordinates of the kernel. The permutation is what makes it possible to measure an arithmetic progression.
 
-\subsection{The partners of an embedding}
+\subsection{The partners of an embedding}\label{subsec:jets-and-seesaw-1}
 
 Identify the infinite places \(\Phi\) of \(E=K(\epsilon_{Q_1})\) by choosing the embedding over a fixed embedding of \(K=\mathbb Q(\sqrt{-d})\) in each conjugate pair. Write \(-p^l\tau\) for the partner of \(\tau\) specified by the cyclotomic class of \(-p^l\). At a nonsplit prime the class is a unit. Put \(\varpi_p=p\) at an inert prime and \(\varpi_d=\sqrt{-d}\) at the ramified prime. At the chosen \(p\)-adic embedding, the congruence
 \[
@@ -34,7 +34,7 @@ At the ramified prime one subtracts the half-weighted contribution of the zero-e
 \(fn_{\rm row}^3(1+\log_p\max(n_{\rm tot},1))\), with \(f=|\Phi|\). The argument chooses linear substitutions which make the troublesome couplings divisible in the degrees tested. Applying the factorial estimate there and accounting for the cost of the substitutions gives the displayed two positive parts. Passing from products of minors to entries of the Schur matrices preserves the bound. This estimate is used with the varying diagrams of the chain. The proof also establishes a sharpness result using other, specially chosen test vectors. That result enters the lower determinant estimate, which needs valuations in the opposite direction.
 \sources{\src{src/New/Derivatives/Divisibility/Count.lean}{Minor products and Schur jets}, \src{src/New/UpperBound/Divisibility/JetExponent.lean}{valuation for the lifting diagrams}.}
 
-\subsection{Reading the two cutoffs}
+\subsection{Reading the two cutoffs}\label{subsec:jets-and-seesaw-2}
 
 Write \(\kappa(\tau)=a/x=b\) on \(\Phi_b\) and \(\kappa(\tau)=a/x_1\) elsewhere. The divisibility at \(p\) requested from a row of length \(y\), with \(0\le y\le a\), is
 \[
@@ -71,6 +71,122 @@ The uncentered logarithms left by this sum are
 A positive \(\mathcal R\) is now an explicit excess of logarithmic divisibility over a specified main term. The job of the next estimates is to bound that excess from above.
 \sources{\src{src/New/Reduction/PrimeSums.lean}{The place count and the exact remainder identity}.}
 
+\supplementstart
+\subsection{The CM period at every embedding}
+\label{x1:sec:add-cm}
+\supplements{Section~\ref{subsec:scales-3}, Section~\ref{subsec:jets-and-seesaw-5}}
+
+A mean of logarithms of periods would suffice for an averaged height.
+Theorem A bounds the untwisted jet at each embedding separately. The passage from the class mean to this pointwise identity uses one specific number with unit norm at every finite place. Here is its construction.
+
+\paragraph{A compatible family of ideals.}
+Let $K=\mathbb Q(\sqrt{-d})$ with the admissible prime $d\equiv7\pmod 8$, let $h=|\operatorname{Cl}(K)|$, and fix the normalized CM lattice $\Lambda$ used in the theta series. Squaring permutes the ideal classes. To see this, let an integral ideal $I$ have $I^2=(\alpha)$ and let $n=\mathrm N I$. Then $\alpha\bar\alpha=n^2$. Change the sign of $\alpha$ so $\bar\alpha+n\ne 0$. The ideal $J=(\bar\alpha+n)I$ satisfies
+\[
+ J^2=((\bar\alpha+n)^2\alpha)=(\mathrm N J),
+ \qquad
+ (\bar\alpha+n)^2\alpha
+       =n(\bar\alpha+n)(\alpha+n).
+\]
+Write $\mathrm N J=s^2r$ with $r$ squarefree. The fractional ideal $J/(s)$ squares to $(r)$ and is integral by unique factorization of ideals. If a rational prime $p\mid r$ were unramified, the valuation of $(r)$ at each prime above $p$ would be one. Thus $r=1$ or $d$. In the latter case $(d)=(\sqrt{-d})^2$. In either case $J/(s)$ is principal, hence $I$ is principal. The kernel of the square map on the finite class group is trivial. Now choose any representatives $\mathfrak b_c$ and put
+\[
+ \mathfrak c_c=\mathfrak b_{c^2}/\mathfrak b_c.
+\]
+Then $[\mathfrak c_c]=c$ and $\prod_c\mathfrak c_c=(1)$ as actual fractional ideals. This stronger equality is used at each finite place.
+\sources{\srcline{Lib/CM/ChowlaSelberg}{104}{\nolinkurl{classGroup_sq_bijective}}, \srcline{Lib/CM/ChowlaSelberg}{632}{\nolinkurl{QuadField.exists_mk_eq_and_prod_eq_one}}.}
+
+\paragraph{The common scalar.}
+The normalized CM models give lattices $D_c=\mu_c\mathfrak c_c\Lambda$. Write $\Delta_c=a_1(D_c)^4-64$ for their model discriminants. Choose in $\mathbb C$ a root
+\[
+                    u^{12h}=\prod_c \mu_c^{12}\Delta_c .
+\]
+In these models $|\Delta_c|_p=1$ at each $p$-adic embedding. The CM integrality assertion used here is that a scalar carrying one normalized CM lattice into another has $p$-adic norm at most one. Apply this to $\mu_c\mathfrak c_c$, multiply, and use $\prod_c\mathfrak c_c=(1)$ to see that $\prod_c\mu_c$ is integral. Applying the same argument to the inverse scaled ideals proves that its inverse is integral as well. Taking norms in the displayed equation gives $|u|_p=1$ for every choice of $p$ and embedding.
+
+For $\sigma\in\operatorname{Aut}(\mathbb C/K)$ let $A_\sigma$ be the area of the conjugate normalized lattice, and $A_{c,\sigma}$ that for $D_c$. Compatibility of complex multiplication with conjugation gives
+$A_{c,\sigma}=|\sigma\mu_c|^2\mathrm N(\mathfrak c_c)A_\sigma$. Multiply over $c$, insert the preceding root, and take real positive sixth roots. This gives
+\[
+   \prod_c A_{c,\sigma}|\sigma\Delta_c|^{1/6}
+          =(A_\sigma|\sigma u|^2)^h .
+\]
+The conjugate models still represent one of each ideal class. The class sum of Kronecker's limit formula evaluates the logarithm of the left side as
+$h[\gamma-\Re(L'/L)(1,\chi_d)+\log(2/\sqrt d)+2\log\pi]$.
+Consequently, for the \emph{same} $u$ and every such $\sigma$,
+\[
+ A_\sigma|\sigma u|^2
+      =\pi\exp\bigl(\gamma-\Re(L'/L)(1,\chi_d)\bigr)
+                    \frac{2\pi}{\sqrt d}.
+\]
+The multiplication over the ideal classes is performed for each fixed $\sigma$. This order of operations explains why an average over classes can determine an individual area after rescaling.
+\sources{\srcline{Lib/CM/ChowlaSelberg}{488}{\nolinkurl{CMLattice.prod_norm_eq_one}}, \srcline{Lib/CM/ChowlaSelberg}{581}{\nolinkurl{CMLattice.sum_kronecker_terms}}, \srcline{Lib/CM/ChowlaSelberg}{696}{\nolinkurl{CMLattice.chowla_selberg}}.}
+
+\paragraph{From areas to jet norms.}
+Let $v$ denote the root supplied by the finite Weil character, so
+$|\sigma v|^2=\mathrm{rd}_E/\sqrt d$. Choose $\omega_\sigma$ representing the area by $A_\sigma=|\omega_\sigma|^2\sqrt d/2$ and set
+$t_\sigma=\sigma(v/u)\sqrt{2\pi/\sqrt d}/\omega_\sigma$. The preceding identities imply
+\[
+ |t_\sigma|^2=
+ \frac{\pi|\sigma v|^2}{A_\sigma|\sigma u|^2}
+ =\frac{\mathrm{rd}_E}{2\pi}
+   \exp\bigl(-\gamma+\Re(L'/L)(1,\chi_d)\bigr)=\Omega^{-1}.
+\]
+Complex multiplication transports the translated theta coefficients, permutes their place indices and changes their complex scale to $t_\sigma$. Thus a derivative of degree $y$ has squared scaling factor $\Omega^{-y}$. At a nonsplit $p$ the cyclotomic conductor is prime to $p$ and the period factor $v/u$ has $p$-adic norm one there. These are the compatible normalizations needed in the size estimate and in the finite normal form. The period identity here quantifies over automorphisms fixing $K$. For an arbitrary automorphism $\sigma$ of $\mathbb C$, either $\sigma$ or its composition on the left with complex conjugation fixes $K$. These two maps give identical absolute values on every coefficient, so the resulting absolute-value bounds extend to all automorphisms.
+\sources{\srcline{New/Derivatives/Field/WeilData}{518}{\nolinkurl{norm_gal_vacuumRoot}}, \srcline{New/Derivatives/Vacuum/IntegralVacuum}{472}{\nolinkurl{norm_gal_periodFactor_div_mul_areaScale_sq}}, \srcline{New/Derivatives/Vacuum/IntegralVacuum}{595}{\nolinkurl{exists_isJetConjugate_translates}}, \srcline{New/Derivatives/Vacuum/IntegralVacuum}{386}{\nolinkurl{exists_algEquiv_norm_eq}}.}
+
+\subsection{The local jet estimate, including the passage to matrix entries}
+\label{x1:sec:add-jets}
+\supplements{Section~\ref{subsec:jets-and-seesaw-1}}
+
+Use the valuation $v(p)=1$ on $\mathbb C_p$. Write $\pi_p=p$ for inert $p$ and $\pi_d=\sqrt{-d}$ for the ramified prime. Write $\varpi$ for the power series rescaling factor. The two have different valuations. With $q_p=p^2$ at an inert prime and $q_d=d$,
+\[
+ \rho=v(\varpi)=\frac{v(\pi_p)}{q_p-1},\qquad
+ \gamma_p=\frac1{p-1}-\rho,\qquad
+ v\left(\frac{\varpi^{p+1}}p\pi_p\right)=\frac1{p-1}.
+\]
+The last identity makes a coupling divisible by $\pi_p$ sufficiently small for its formal exponential to be coefficientwise integral. In fact $v(k!)\le k/(p-1)$ for each $k$. The bound also applies at equality in the last display. Only formal coefficients of a fixed degree enter. For the actual level-one data the factorization follows by writing its jet series as a product of one-variable theta factors times an integral series, using the resolution of the identity, and rescaling by the integral number $c(v/u)$ at $p$. The standard datum and the assumption $|c|_p\le1$ are needed here.
+\sources{\srcline{New/Derivatives/Vacuum/Divisibility}{170}{\nolinkurl{exists_hasNormalForm_jetSeries}}, \srcline{New/Derivatives/FormalGroup/ThetaProducts}{114}{\nolinkurl{norm_pow_succ_div_mul_piPrimeInt}}.}
+
+\paragraph{What a change of directions costs.}
+Let $n$ denote the row cutoff and $B$ the number of boxes in columns of height strictly less than $n$. At $\tau$ put $t_\tau=$ number of singleton columns, $r_\tau=$ number of other columns below the cutoff and $b_\tau=$ number of boxes in those other columns. Then $B=\sum_\tau(t_\tau+b_\tau)$. For each exponent $e$ put $\tau'=-p^e\tau$, and define
+\[
+ d_e(\tau)=
+  \min(t_\tau/p^e,t_{\tau'}+r_{\tau'})
+       +r_\tau/p^e+\min(b_\tau/p^e,b_{\tau'}).
+\]
+To bound a product of minors, change its $h$ column directions at $(\tau,h)$ by an integral matrix $g_{\tau,h}$. For $e\le\lfloor\log_p B\rfloor$ in the allowed set, require each transported pairing $\sum_i \beta_i^{p^e}\beta'_i$ to be divisible by $\pi_p$. A condition imposed on the partner side costs $v(\pi_p)$, whereas on the source side it costs $v(\pi_p)/p^e$. Indeed, take $p^e$th roots of the partner coefficients and require divisibility of the resulting linear form by a $p^e$th root of $\pi_p$. Raising to $p^e$ gives the desired congruence because $\pi_p\mid p$. An identically zero condition costs nothing. For any other linear congruence with modulus $\alpha$, choose a row whose value on the form has least valuation. Subtract integral multiples of this row to kill the other values and multiply the selected row by $\alpha$. This operation costs at most $v(\alpha)$ in determinant. Subsequent integral operations preserve the divisibilities already achieved.
+
+For a singleton on the source side, choose between forcing the source entries and imposing one pairing condition at each partner column. These are the two quantities in the first minimum. For the other source columns pay one pairing condition at each such column to handle a singleton partner. For two nonsingletons impose all entry congruences on the cheaper side, giving the last minimum. In imposing all these conditions, use linear forms constructed from the original directions, so the separate choices are simultaneous. A congruence on all entries survives every opposite change of directions, and for a pairing with a singleton the opposite change is just scalar multiplication. With $\kappa_{\tau,h}$ the column multiplicities and $I_p^\circ$ the allowed exponents (including zero at $d$), the resulting determinant loss satisfies
+\[
+ \sum_{\tau,h<n}\kappa_{\tau,h}\,v(\det g_{\tau,h})
+   \le v(\pi_p)\sum_{\substack{e\in I_p^\circ\\e\le\lfloor\log_p B\rfloor}}\sum_\tau d_e(\tau).
+\]
+The degree-zero jet follows immediately from the integral constant term. Take $B\ge1$ in the derivation with logarithms.
+\sources{\srcline{New/Derivatives/Divisibility/NullFrames}{334}{\nolinkurl{New.exists_newDirection_dvd}}.}
+
+\paragraph{Chain rule and factorials.}
+After direction change and rescaling by $\varpi$, the new series is integral in degree $B$. Each relevant coupling carries $\pi_p$, and the remaining couplings have degree greater than $B$. The differential polynomial in the new variables is homogeneous of degree $B$ and integral. If $\alpha$ is a multi-index of total degree $B$ in $s$ variables, Legendre's formula gives
+\[
+ v\left(\prod_i\alpha_i!\right)
+ =\frac{B-\sum_i s_p(\alpha_i)}{p-1}
+ \ge \frac{B}{p-1}-s(1+\lfloor\log_p B\rfloor),
+\]
+where $s_p(k)$ is the base-$p$ digit sum. Here $s\le |\Phi|n^3$. The chain rule for alternating minors multiplies the original jet by
+$\varpi^B\prod_{\tau,h<n}\det(g_{\tau,h})^{\kappa_{\tau,h}}$.
+Subtracting the valuations of the two factors, one obtains a lower bound
+\[
+ \gamma_p B-v(\pi_p)\sum_{\substack{e\in I_p^\circ\\ e\le\lfloor\log_p B\rfloor}}\sum_\tau d_e(\tau)
+       -|\Phi|n^3(1+\lfloor\log_p B\rfloor).
+\]
+One may extend the deduction sum to all allowed $e$ because its terms are nonnegative and summable. For positive $e$ the available amount is $v(\pi_p)B/p^e$, since $\gamma_p=v(\pi_p)\sum_{e\in I_p}p^{-e}$. Subtracting $d_e(\tau)$ from $(t_\tau+b_\tau)/p^e$ now gives exactly the two positive parts and the negative $r_\tau/p^e$ in the guide. At $p=d$ there is also the deduction $-\tfrac12\sum_\tau d_0(\tau)$, with no positive $e=0$ allocation. For marked places one deletes their height-one columns in the predicted divisibility. The charged variant assumes, for every exempt pair that occurs, that one endpoint in the relevant common row has a positive integral $p$-charge. Its valuation replaces the missing coupling congruence. In symbols, if $B^\circ$ is the retained box count and $W$ the sum of charge exponents on the filling, then
+\[
+  v(\text{jet})+W\ \ge  \operatorname{pred}(\kappa^\circ)+\gamma_p(B-B^\circ)
+    -|\Phi| n^3(1+\log_p\max\{1,B\}).
+\]
+\sources{\srcline{New/Derivatives/Divisibility/Count}{585}{\nolinkurl{norm_jet_minorProd_le_of_isChargeExponent}}, \srcline{New/Derivatives/Divisibility/Count}{505}{\nolinkurl{mul_tsum_deductionAt}}, \srcline{New/Derivatives/Divisibility/Count}{662}{\nolinkurl{norm_jet_minorProd_le_of_charges}}.}
+
+\paragraph{Why a scalar bound controls each Schur entry.}
+Fix a row of the Schur jet for a diagram fitting the ranks, and denote its entries by $a_i$. Expanding a product of minors in the tableau basis and applying the jet gives
+$J(y)=\sum_i a_i b_i(y)$ for every integral direction matrix $y$. The integral polynomials $b_i$ are the tableau basis elements times a common determinant power. Their reductions are linearly independent: the basis survives base change, and multiplication by a fixed nonzero polynomial is injective. If some $a_i\ne0$, choose $i_0$ maximizing $|a_i|_p$. The reductions of $a_i/a_{i_0}$ give a nonzero linear combination of the $\bar b_i$ because its $i_0$th coefficient is one. The residue field of $\mathbb C_p$ is infinite, so this polynomial takes a nonzero value somewhere. Lift that point to integral $y$. Then $|J(y)|_p=|a_{i_0}|_p$. Thus a uniform bound for the minor products gives the identical bound for every entry, including in residue characteristic dividing a possible change-of-basis determinant. The all-zero case is immediate.
+\sources{\srcline{New/Derivatives/Divisibility/Count}{772}{\nolinkurl{minorProd_eq_sum}}, \srcline{New/Derivatives/Divisibility/Count}{730}{\nolinkurl{exists_norm_le_norm_sum_mul_eval}}, \srcline{New/Derivatives/Divisibility/Count}{800}{\nolinkurl{exists_norm_schurJet_le_norm_jet_minorProd}}.}
+
 \section{Theorem A. Building short images with controlled index}\label{sec:bridge-short}
 
 Let \(S\) denote the forms on the definite space \(\mathbb X_0\) with the specified weight and level. At each of the \(f\) primes \(\mathfrak P\) of \(E\) above \(\varpi_N\), a scaling \(\mathrm{scal}_{\mathfrak P}\) has order dividing \(N-1\) on \(S\). The ramified source \(S_{\rm ram}\) consists of forms whose average under every such cyclic group vanishes. Decomposing each operator into its root-of-unity eigenspaces gives
@@ -85,7 +201,7 @@ The differences provide an integral way to impose the character condition. On a 
 Thus very few source dimensions were lost in imposing a condition needed for the lifting identity.
 \sources{\src{src/New/UpperBound/Size/ShortColumns.lean}{Ramified forms and short spanning vectors}, \src{src/New/Reduction/ShortAndEnough.lean}{source dimension bounds}.}
 
-\subsection{Two descriptions of the same vector}
+\subsection{Two descriptions of the same vector}\label{subsec:jets-and-seesaw-3}
 
 A theta lift integrates an automorphic form against the theta kernel associated with a pair of unitary groups. Equivalently, one may use the realization by class sums when the spaces are definite. The target is the good subspace \(V\) of forms on \(\mathbb Y_0\), with projector \(\mathrm{pr}_0\) and finite level group \(\mathfrak G\). Write \(\mathcal P\) for the Poincar\'e series map from \(S\) to principal-level forms on \(\mathbb Y_0\), and \(\Theta_\xi\) for the chain on \(V\) with twist \(\xi\). Two compositions connect a source form with a form on the final space \(\mathbb Y_m\).
 \begin{itemize}
@@ -119,7 +235,7 @@ For fixed real evaluation data there is one nonzero scalar \(c_{\rm ss}\) such t
 Pair the left side with any final test form. Unfolding the Poincar\'e series gives an integral against the character of the Bessel subgroup, called a Bessel period. At a single step the theta kernel transfers this period and shortens the extra block. Each transfer contributes a real integral and a finite sum of classes. After the last transfer the pairing is exactly the pairing with a restricted definite lift. The reciprocals of stabilizer indices in the finite sums introduce denominators only above the conductor of the twist. This supplies the required integrality of the coefficients away from that conductor. For the trivial twist the sum of their complex sizes is bounded as well. The scalar in \eqref{eq:bridge-seesaw} is common to all twists and all vectors. The coefficient family can depend on the twist. The rank of the resulting images will be obtained from a separate calculation.
 \sources{\src{src/New/UpperBound/Seesaw/SeesawIdentity.lean}{The iterated seesaw identity}.}
 
-\subsection{Recovering the requested powers on a large submodule}
+\subsection{Recovering the requested powers on a large submodule}\label{subsec:jets-and-seesaw-4}
 
 The requested gain across the chain is
 \[
@@ -143,7 +259,7 @@ The remaining issue is its index. In the model of diagonal elementary divisors \
 At \(p=N\), where the upper description has gluing denominators, the cost is treated separately. In elementary terms, homogeneous monomials of degree \(a\) in \(k\) variables have mean degree \(a/k\) in each coordinate by symmetry. For diagonal rescaling by \(N\) in that coordinate, the colength is the sum of the degrees over the monomials. The corresponding mean-degree bound on the relevant weight coordinates controls the changes of local lattices under the \(m/2\) powers of the level operator. The formal bound allows the exponent \(2mfb\) for the local loss. The gain \(\mathrm{gain}_N\) itself is zero, because \(N\ge x_1\); at \(N\) the statement is only that the valuation is at least \(-2mfb\), a bounded denominator. The allowed errors are the numbers \(e_p\) just defined at the nonsplit primes below \(x_1\), the number \(e_N=2mfb\), and \(e_p=0\) at every other prime. These allowed errors satisfy \(\sum_p e_p\log p\le \mathcal E:=fa(\log b)^3\) (\srcline{New/UpperBound/Size/Estimates}{343}{the sum of the allowed errors}). Indeed, at a nonsplit \(p<x_1\) we have \(\log p\le\log x_1\). If \(p\not\equiv\pm1\pmod m\), then \(e_p\log p\le2fa(\log b)^2\log x_1/p\). If \(p\equiv\pm1\pmod m\), the positive integer \(\lfloor(p+1)/m\rfloor\) satisfies \(p=m\lfloor(p+1)/m\rfloor\pm1\), hence \(m\le2p/\lfloor(p+1)/m\rfloor\) and \(e_p\log p\le4fa(\log b)^2\log x_1/\lfloor(p+1)/m\rfloor\); each value of this integer comes from at most two primes. As the reciprocals of the integers up to \(x_1\) add up to at most \(1+\log x_1\), the primes below \(x_1\) contribute at most \(10fa(\log b)^2\log x_1(1+\log x_1)\). At the level, \(\log N\le24m\log b+\sqrt{\log b}\) by \eqref{eq:Nlevel} and \(\log N_{\min}\le24m\log b\), so \(m^2\le4x\) gives \(e_N\log N\le2mfb(24m\log b+\sqrt{\log b})\le200fa\log b\). Both bounds together are at most \(\mathcal E\), since \((\log x_1)^6\le\log b\). At each embedding there is a submodule of the integral source forms, of colength dividing \(p^l\) with \(l\le e_pr_S/2\), on whose ramified members \(\Theta^{\rm def}_{\xi,\mathrm{cd}}\) has valuation at least \(\mathrm{gain}_p-e_p\). Ramification is needed for the valuation only at \(p=N\). One submodule works for every twist of conductor prime to \(p\) and every permitted chain datum.
 \sources{\src{src/New/UpperBound/Divisibility/ColengthAtLevel.lean}{Mean degree at the level prime}, \src{src/New/UpperBound/Divisibility/LocalDivisibility.lean}{simultaneous local bounds}.}
 
-\subsection{The complex size, the level, and the index}
+\subsection{The complex size, the level, and the index}\label{subsec:jets-and-seesaw-5}
 
 Put
 \[
@@ -203,3 +319,213 @@ The index in (b) has the following meaning. There are \(\delta_p\ge0\) with \(\s
 \sources{\src{src/New/Reduction/ShortAndEnough.lean}{The two assertions of Theorem A}.}
 
 The size bound is longer by \(2\,\mathrm{gain}\) than that of a vector divided by its gains, and the index is measured after that division. In the product formula behind Theorem C each of the \(n_y\) vectors \(\mathbf y_1,\ldots,\mathbf y_{n_y}\) of the family contributes \(-2\sum_p\mathrm{gain}^\flat_p\log p\le-2\,\mathrm{gain}\) on the finite side. The two occurrences of \(\mathrm{gain}\) cancel exactly in Section~\ref{sec:bridge-closure}. No rational normalization of the vectors is needed, and the gains may have either sign.
+
+\supplementstart
+\subsection{The seesaw scalar and the cost of keeping enough integral vectors}
+\label{x1:sec:add-seesaw}
+\supplements{Section~\ref{subsec:jets-and-seesaw-3}, Section~\ref{subsec:jets-and-seesaw-4}}
+
+\paragraph{Weighted finite cuts.}
+Let $m=2\varrho+2$. Pair the lower chain on $\mathbb Y_m$ with a test form and move its last theta lift to the test form by transposition. At stage $j$ the unfolded integral is over a rational Bessel quotient. Its finite part is restricted to a finite cut $T_j$ of classes modulo the level. If $\nu_j(t)$ translates cover a point, each has weight $1/\nu_j(t)$, so their total weight is one. More precisely, the integral of the weighted indicator over the Bessel orbit is one on the covered support, when the reference compact subgroup has mass one. The lattice bounds on nonzero unfolded coefficients put all contributing orbits in the cover. The cut is stable under the reference subgroup. Integrability of the unfolded function against the descended test form justifies the integral decomposition. Consequently, when the inside period factors into an archimedean function $a$ and a finite function $S$, removing one integration gives
+\[
+            c(a)\sum_{t\in T_j}\frac{S(t)}{\nu_j(t)}.
+\]
+Its dependence on other finite variables is through $S$. The base cut has multiplicities one. Induction, with $a$ and $S$ variable, produces the nested weighted finite sum over the $m$ cuts and a single scalar $c_0$ attached to the initial archimedean data. At the terminal embedding of $\mathbb Y_m$ the inner integral is the pairing with the restriction of the upper chain. Linearity moves the weighted sum into its finite datum $D_\xi$. Equality against every terminal test form implies the vector identity
+\[
+              L_\xi\mathcal P\phi=c_0\,U_\xi(D_\xi)\phi
+                    \qquad(\phi\in S_{\mathrm{ram}}).
+\]
+Here $L_\xi$ is the raw lower chain and $U_\xi$ includes the terminal restriction. The ramified source condition supplies the support bounds in the induction.
+\sources{\srcline{New/UpperBound/Seesaw/IntegralAsCosetSum}{210}{\nolinkurl{lintegral_indicator_inv_coverMultiplicity}}, \srcline{New/UpperBound/Seesaw/SeesawIdentity}{287}{\nolinkurl{integrable_unfoldStage_mul}}, \srcline{New/UpperBound/Seesaw/SeesawIdentity}{413}{\nolinkurl{exists_integral_mul_lowerChainUpTo_eq_cutSum}}, \srcline{New/UpperBound/Seesaw/SeesawIdentity}{540}{\nolinkurl{exists_lowerChainUpTo_poincareAt_eq}}.}
+
+\paragraph{Clearing the common denominator.}
+The cut multiplicities divide powers of the conductor norm $q_\xi$. Passing from the evaluated tensors in the cut to translated integral vacua requires a second calculation. Set $B_0=M^{f n_m^2}$, where $n_m=\dim\mathbb X_m$, and $d_0=B_0^{2m}$. There is one complex constant $C$ such that
+\[
+ D_\xi=\sum_x r_{\xi,x}\,C v_x,\qquad
+ d_0 r_{\xi,x}\text{ integral away from }q_\xi.
+\]
+Here $v_x$ is a translated glued vacuum, the sum is finite and its support is admissible. For empty conductor support,
+$\sum_x|\sigma r_{\xi,x}|\le B_0^m$ for every complex field automorphism $\sigma$. The tensor $D_\xi$ is invariant under simultaneous upper-level translations because the weighted finite cut is stable under those translations.
+
+If $c_0C\ne0$, set $c_{\mathrm{ss}}=c_0C/d_0$ and take the chain coefficients $d_0r_{\xi,x}$. Then $c_0 D_\xi=c_{\mathrm{ss}}\sum_x d_0r_{\xi,x}v_x$. If $c_0C=0$, take $c_{\mathrm{ss}}=1$ and all chain coefficients zero. Both sides of this last identity vanish. Each translate can be replaced by one supported at the allowed places with the same glued vacuum. The resulting tensor is invariant and the untwisted sum of coefficient norms is at most
+\[
+ d_0 B_0^m=B_0^{3m}=M^{3fm n_m^2}.
+\]
+This proves that one can choose a nonzero $c_{\mathrm{ss}}$ for all twists and all ramified source forms, and explains the uniform factor that clears the intermediate denominators. The assertion about nonzero scalar is existential. Rank information enters through Theorem B. Scaling $\mathcal P$ by $c_{\mathrm{ss}}^{-1}$ before estimating its images absorbs this scalar at all places without an estimate for its height.
+\sources{\srcline{New/UpperBound/Seesaw/Cut}{356}{\nolinkurl{isAdmissibleCombination_cutSum}}, \srcline{New/UpperBound/Seesaw/SeesawIdentity}{509}{\nolinkurl{isInvariant_seesawDatum}}, \srcline{New/UpperBound/Seesaw/SeesawIdentity}{592}{\nolinkurl{exists_isAdmissibleCombination_seesawDatum}}, \srcline{New/UpperBound/Seesaw/AdmissibleCombinations}{650}{\nolinkurl{normUnit_smul}}, \srcline{New/UpperBound/Seesaw/SeesawIdentity}{624}{\nolinkurl{seesaw_identity}}, \srcline{New/Reduction/ShortAndEnough}{156}{\nolinkurl{exists_lowerChain_poincare_eq}}.}
+
+\paragraph{The exceptional-prime index.}
+Fix $p$ and an embedding. Let $M_p$ be the integral source module, of ambient complex dimension $r_S$. For modules $M,L$ over the valuation ring define $\mathcal C(M,L;z)$ to mean that for every finite tuple in $M$ there is an integral square matrix $T$ on the tuple with $\det T\mid z$ whose rows take it into $L$. Thus valuations of determinants are bounded above by $v(z)$. This definition works for dependent tuples and for nondiscrete valuations. Composing two changes multiplies their determinant bounds. A linear map transports the property to its image by lifting the tuple and applying the same change. The corresponding pullback uses the original tuple's membership in its designated domain.
+\sources{\srcline{New/Reduction/Lattices/Colength}{32}{\nolinkurl{ColengthDvd}}.}
+
+For an exceptional prime let $Y$ be the product of scaled Hecke operators over a full mark $\mathcal L$ (one side of each relevant conjugate pair). Put $J=\lceil2mfa/p\rceil$. The module used in the upper bound is
+\[
+                       Y^mM_p+p^J M_p.
+\]
+The marked valuation estimate applies on the first summand. The scalar $p^J$ pays the crude collision loss on the second. The ultrametric inequality then gives the same valuation on their sum. Merely having this divisibility leaves the size of the sum to be proved.
+
+Here is the determinant calculation underlying the size bound. In the edge model, the Hecke matrix factors as $D'{}^{t} A D$, where $D,D'$ compare the two full lattices with their edge restrictions and $A$ pairs the two normalized edge images. Let the free module in this calculation have rank $R$. The near inverse to the pairing gives a scalar multiple of the identity modulo a power of $\sqrt p$. Combining it with the dimension bound on the residue classes of admissible edge values and the local-ring generator lemma yields
+\[
+              p^{c_2}O^R\subseteq A O^R+\langle s\rangle,
+              \qquad |s|\le\theta R.
+\]
+The source gives $c_2=2N_c c_0'$, where $N_c$ is the length of the Frobenius cycle and $c_0'$ its multinomial exponent, with $c_2\le2c_{\rm div}$. The two endpoint determinants together have valuation at most $c_{\rm div}R$. For any precision $j$, the colength divisor after adding $p^jO^R$ is bounded in valuation by
+\[
+             v(\det D')+c_2R+v(\det D)+j|s|
+                     \le (3c_{\rm div}+\theta j)R .
+\]
+Indeed the first $p^{c_2}$ costs $c_2$ for each coordinate. Passing through $D$ and $D'{}^t$ multiplies the divisor by their determinants. Killing the remaining generators modulo $p^j$ costs $j$ for each generator. This last term explains why the loss involving the potentially large precision $j$ is paid only on a small fraction of directions.
+\sources{\srcline{New/UpperBound/ElementaryDivisors/ElementaryDivisorTheorem}{954}{\nolinkurl{IsEdgeCondition.pow_dvd_mul_sub_smul_one}}, \srcline{New/UpperBound/ElementaryDivisors/ElementaryDivisorTheorem}{1007}{\nolinkurl{IsEdgeCondition.exists_finset_smul_top_le_range_sup_span}}, \srcline{New/UpperBound/ElementaryDivisors/ElementaryDivisorTheorem}{228}{\nolinkurl{colengthDvd_mul_mul_of_smul_top_le}}, \srcline{New/UpperBound/ElementaryDivisors/ElementaryDivisorTheorem}{1162}{\nolinkurl{elementary_divisors}}.}
+
+In the specialization at $w\in\mathcal L$ set
+$A_w=a\,\#\{\tau\in\Phi_a:\tau\text{ induces }w\}$ and $\theta=1/(m^2 f)$.
+The cycle inequalities give $3c_{\rm div}\le12 A_w/(mp)$. The edge presentation maps onto the actual source lattice, so the determinant bound descends with it. To see why the precision-$J$ bound adds under products, observe that if two endomorphisms $Y_1,Y_2$ preserve $M_p$, applying $Y_1$ to
+$Y_2 M_p+p^JM_p$ preserves the error submodule $p^J M_p$, and transitivity of $\mathcal C$ adds the two bounds. Across all $w$ and $m$ copies one obtains an exponent at most
+\[
+ r_S\left(\frac{12}{p}\sum_{w\in\mathcal L}A_w+
+               \frac{|\mathcal L|J}{mf}\right)
+ \le r_S\left(14fa/p+1/m\right)\le r_S e_p/2 .
+\]
+Here $\sum A_w\le fa$, $|\mathcal L|\le f$, $J\le2mfa/p+1$, and the last inequality uses the scale bound $14fa+p/m\le fa(\log b)^2$ at these $p$. This identifies the same module on which the gain and the index hold. It is chosen before the twist. Restrict it to integral ramified forms, push it along the normalized projected Poincar\'e map, and take one clearing matrix on each translate block. Every matrix works for all locally permitted twists because every vector of the chosen module satisfies the valuation estimate for all such twists. The block determinants multiply. This gives the index charge $|\mathcal J|r_{\rm ram}\sum_pe_p\log p$ since $r_S/2\le r_{\rm ram}$.
+\sources{\srcline{New/UpperBound/Divisibility/MarkOperator}{345}{\nolinkurl{IsMarked.isOntoUpToColength_scaledHeckeOperator}}, \srcline{New/UpperBound/Divisibility/LocalDivisibility}{329}{\nolinkurl{IsMarked.isOntoUpToColength_prod_scaledHeckeOperator_pow}}, \srcline{New/UpperBound/Divisibility/LocalDivisibility}{393}{\nolinkurl{exists_colengthDvd_gaugeLe_compositeLift}}, \srcline{New/Reduction/ShortAndEnough}{297}{\nolinkurl{indexLe_projectedPoincare}}.}
+
+\paragraph{Scope of the transfer to the J chapters.}
+The local calculation above uses an actual cyclotomic CM kernel and a full mark in its Frobenius orbits. In J8--J12 the corresponding application first needs the normalized kernel at the J field, a shared frame on the prescribed edge lattices, and source and terminal lattice inclusions for the same word. Likewise, the primary seesaw identifies a fixed Poincar\'e map with chains depending on the twist. The J14 moment inequality sums cross terms between maps associated with different words, potentially with different auxiliary primes. These are distinct quantifier requirements. Specializing the primary Dirichlet theorem to zeta supplies the stated zero-location conclusion along the primary route. The assertions about particular J lattices and their pairings retain their stated hypotheses.
+\supplements{Section~\ref{sec:justperiod}, Section~\ref{sec:alternative-slopes}}
+
+\subsection{Simultaneously integral and short columns at a free level}
+\label{x1:add:short-source}
+\supplements{Section~\ref{sec:bridge-short}}
+The first paragraph of Theorem A uses short spanning vectors for each lattice
+class. The class representative changes the finite lattice in the weight
+space. Moreover the weight contains integral powers of determinants,
+including negative powers. Here is how to choose one family that satisfies
+the local conditions at every prime and the size bound at every conjugate.
+
+\paragraph{Short frames for a class.}
+Let $g$ represent a double coset of the definite rank-$k$ group, and let
+$L_g=E^k\cap g\widehat{\mathcal O}_E^k$. Write $f$ for the number of
+complex places. For any positive integer $D_0$ in the different, set
+$C=6D_0(fk)^2$. There is $Y(g)\in\mathrm{GL}_k(E)$ satisfying
+\[
+ g^{-1}Y(g)\in M_k(\widehat{\mathcal O}_E),\qquad
+ |\sigma(Y(g)_{ij})|\le C
+ \quad(\sigma:E\hookrightarrow\mathbb C).
+\]
+Its columns are an $E$-basis contained in $L_g$.
+For the origin of the constant, consider the archimedean image of
+$(2/D_0)L_g$ in real dimension $2fk$. Its trace-dual has first minimum
+at least the cut-off first minimum of the definite lattice, which is one.
+The trace-dual assertion uses $D_0$ in the different and self-duality of
+the hermitian lattice at the finite places. The weak transference bound
+therefore gives covering radius at most $r=(2fk)^2$ for that image.
+Vectors of length at most $3r$ span the ambient real space. Indeed, if
+their span were proper, choose a unit normal $u$ and approximate $2ru$
+within distance $r$ by a lattice vector. That vector has length at most
+$3r$ and has nonzero component along $u$. Undoing the scaling gives
+length at most $3rD_0/2=C$. Real spanning in all complex coordinates
+implies $E$-spanning, since an $E$-linear functional annihilating the
+vectors would give a vanishing real-linear functional in each embedding.
+These observations also apply to $g^e$ for every integer $e$, with the
+same $C$. See \srcline{Lib/Adelic/Reduction/FirstMinimumShortBases}{792}{\nolinkurl{exists_norm_sub_archCoords_le}}
+and \srcline{Lib/Adelic/Reduction/FirstMinimumShortBases}{892}{\nolinkurl{exists_short_basis_stdSpace}}.
+
+\paragraph{A spanning set on the unit circle.}
+Realize the polynomial part of the weight by the Weyl evaluation vectors
+$v(y)=(P_j(y))_j$, where the $P_j$ are the linearly independent integral
+tableau polynomials (products of minors) and $y$ is an array of entries
+for their variables. Use roots of unity for every entry of $y$.
+All such vectors span over $\mathbb C$. If a linear functional kills
+them all, its polynomial $\sum_j a_jP_j$ vanishes on the product of
+the sets of roots of unity in the finitely many relevant variables.
+An induction on the number of variables, using the univariate
+finite-root bound at each step, makes this the zero polynomial. Then
+all $a_j$ vanish. A root of unity maps to an element of absolute value
+one at every finite place and under every complex conjugation of the
+coefficient field. This gives a single test family for both sets of norms.
+See \srcline{Lib/GLn/SchurModule/WeylKernel}{193}{\nolinkurl{ext_weylEval}}.
+
+Let $e_\tau\in\mathbb Z$ be the determinant weight at the complex
+place $\tau$ and let $S_\kappa$ denote the polynomial matrix action on
+the Weyl module for the diagrams $\kappa$. For each $g$ use the values
+\[
+ v_g(y)=
+ \left(\prod_\tau\det\bigl(\tau Y(g^{e_\tau})\bigr)\right)
+ S_\kappa\bigl((\tau Y(g))_\tau\bigr)v(y).
+\]
+Here $\tau$ denotes the chosen embedding at the place. The scalar is
+nonzero and $S_\kappa$ of invertible matrices is invertible, so these
+still span. At a finite coefficient embedding, applying the weight action
+of $g^{-1}$ to $v_g(y)$ leaves the polynomial action of $g^{-1}Y(g)$
+and scalar factors
+$\det((g^{e_\tau})^{-1}Y(g^{e_\tau}))$, in the corresponding
+embeddings. All these matrices have integral entries. Choosing the
+frame at $g^{e_\tau}$ is what keeps the assertion valid for a negative
+determinant weight. The integral polynomials in $y$ consequently pass
+every finite gauge test.
+
+\paragraph{The cost in squared norm.}
+Write $t$ for the total number of boxes in the polynomial diagrams after
+the determinant part has been removed. Under any complex coefficient
+automorphism the entries of each short frame still have modulus at most
+$C$. Multiplying one of the frames by the square block of $y$ used to
+form $v(y)$ gives entries of modulus at most $kC$. The squared singular
+values are at most the sum of squares of all entries, hence at most
+$k^4C^2\le C^6$. In the invariant Gram norm the action on a degree-$t$
+Schur representation of these blocks takes the unit highest-weight
+evaluation vector to a vector of squared norm at most $(C^6)^t$.
+Indeed, use singular value decomposition. On polynomial tensors every squared singular value is a product of $t$
+of the one-box squared singular values, with repetition. Taking a
+Schur summand preserves this upper bound. Each of the $f$ determinants
+contributes at most $(C^6)^k$ to the squared bound by Hadamard.
+Thus $\|v_g(y)\|^2\le C^{6(t+fk)}$ at every conjugation.
+See \srcline{New/UpperBound/Size/ShortColumns}{281}{\nolinkurl{weylNormSq_det_smul_weylRep_mulVec_weylEval_le}}.
+
+At free level, the delta form supported on the double coset of $g$ takes
+the prescribed value $v_g(y)$ at $g$. The rational stabilizer is trivial,
+so transport within the coset introduces one rational isometry and the
+level action. The defining integral gauges transport along it and
+the conjugate archimedean squared norm retains the same bound.
+Taking all classes gives a spanning family on the source. In the
+admissible data one can take $D_0=Q_1d$, and $t\le fa$. The scale
+bound used here is precisely
+\[
+  4^f\{6Q_1d(fk)^2\}^{6(kf+fa)}
+       \le \exp\!\bigl(fa(\log b)^3\bigr).
+\]
+To enter the ramified source, apply $\prod_{w\mid\varpi_N}(1-T_w)$,
+where $T_w$ is translation by an integral scaling. These commuting
+finite-order operators are simultaneously diagonalizable over
+$\mathbb C$. The product has image exactly the sum of simultaneous
+eigenspaces on which every eigenvalue differs from one, as required.
+Each factor preserves integrality and increases the squared bound by
+at most four by the triangle inequality. The $4^f$ in the scale bound
+has reserved that cost. The image of the original spanning family now
+supplies the columns used before applying the Poincar\'e maps.
+\sources{\srcline{New/UpperBound/Size/ShortColumns}{339}{\nolinkurl{isShort_deltaForm}}, \srcline{New/UpperBound/Size/ShortColumns}{1002}{\nolinkurl{span_isShort_ramifiedSourceForms_eq_top}}.}
+
+\subsection{The source index at the gluing prime in Theorem A}\label{x2:sec:upperlevel}
+
+At $p=N$, Section~\ref{subsec:jets-and-seesaw-4} invokes the mean degree of monomials. To use that observation, one must pass to the coefficient module at each lattice class and compare integrality before and after every use of the level operator. The absolute-value bound $N^{2mfb}$ for a glued lift and the determinant bound on a family of source forms count different operations.
+
+Fix an identification of the coefficients at $N$, and write $O$ for its valuation ring, normalized by $v(N)=1$. A colength bound $e$ from a module $M_1$ to a module $M_2$ means that every finite tuple from $M_1$ admits an integral matrix of row operations with determinant valuation at most $e$ that takes the tuple into $M_2$. This formulation works even over a nondiscrete valuation ring. Linear pullback preserves the assertion, since the same matrix changes the images and their preimages. Composing two such assertions adds their exponent bounds. These are the properties used in \srcrange{New/Reduction/Lattices/Colength}{27}{65}{the definition and functoriality of colength}.
+
+\paragraph{The degree of the diagonal map.}
+The source level is free, so let $J$ be the pairs of a double coset and a coefficient tableau. Then $|J|=r_S$. For $i\in J$ let $d_{iu}$ count occurrences of the symbol $u\in\{1,\ldots,k\}$ in its tableaux, summed over all $f$ places. Put $L_u=\sum_{i\in J}d_{iu}$. Applying $\operatorname{diag}(1,\ldots,2,\ldots,1)$, with $2$ at position $u$ at every place, has determinant $2^{L_u}$ on the sum of these coefficient spaces. Conjugating by a permutation matrix interchanges the positions of the $2$. Taking determinants proves $L_u=L_{u'}$, without requiring that permuting entries sends each standard tableau to a standard tableau. The total number of boxes is fixed for each $i$. In fact the source has $a$ one-box columns for $\tau\in\Phi_a$, none elsewhere, and zero last determinant weight. This also qualifies the opening paragraph of Section~\ref{x1:add:short-source}. Its construction allows negative determinant weights in general. In the source space $X_0$ used here every such exponent is zero. Thus $k L_k=r_S n_a a\le r_S f a$. The general determinant argument and the upper bound occur in \srcrange{New/UpperBound/Divisibility/ColengthAtLevel}{34}{73}{the determinant comparison at the gluing prime}. The sharper equality uses \srcrange{New/UpperBound/Objects/Weights}{47}{73}{the level-zero diagram and last weight}, \srcrange{New/UpperBound/Objects/Weights}{340}{351}{its column lengths}, and \srcrange{Lib/GLn/SchurModule/SchurMatrix}{707}{713}{the diagonal Schur action}.
+
+\paragraph{Which integral lattices are compared.}
+Write $A_0,A_L,A^\vee$ for forms integral for the standard point, the point $\delta$ defining $L_0$, and the point $\delta^\vee$ defining its dual. Use the split half $\Sigma_N$ of primes above $N$ chosen for this embedding. If $D_N$ acts by $\operatorname{diag}(1,\ldots,1,N)$ at all these places, then $\delta$ applies that diagonal at the places of $\Sigma_N$ above $\varpi_N$, and $\delta^\vee=\delta D_N^{-1}$. The inverse change from the standard gauge to the dual gauge acts integrally on the source polynomial representation, giving $A_0\subset A^\vee$.
+
+One can choose a representative $r$ of each double coset so that $r\delta^\vee$ and $D_N^{-1}r\delta$ are integral and invertible above $N$. Take an initial representative $c$ and write $x=c\delta^\vee$. Require $\gamma x$ and $D_N^{-1}(\gamma x)D_N$ to be integral and invertible above $N$. These are open local conditions and both hold at $\gamma=x^{-1}$. Weak approximation gives a single rational $\gamma$ meeting them above $N$, and $r=\gamma c$ works. In these coordinates a form in $A^\vee$ has integral values. If its $i$th evaluation coordinate is divisible by $N^{d_{ik}}$ for every $i$, its values are integral in the $L_0$ gauge, since these are the diagonal entries of the Schur action of $D_N$. This test persists on the full class. The source level conjugated by $\delta$ gives integral invertible matrices above $N$ by the last-row congruence, and left rational translation transports the value and gauge together. See \srcrange{New/UpperBound/Divisibility/ColengthAtLevel}{77}{172}{the choice of representatives and evaluation congruences} and \srcrange{New/UpperBound/Divisibility/SetupAtLevel}{191}{207}{the last-row congruence}.
+
+Imposing these coordinate divisibilities costs at most $L_k$ for \emph{every} finite tuple. For one coordinate choose a tuple value of least valuation, use it to eliminate that coordinate in the other rows by integral subtraction, then multiply the chosen row by the desired power $N^{d_{ik}}$. If all values are zero the cost is zero. Later integral operations preserve every congruence already achieved. This proves the colength estimate from $A^\vee$ to $A_L$.
+
+\paragraph{The extra comparison before iteration.}
+The level operator $U$ is a sum of translates with root-of-unity coefficients. Each translating point has the form $\delta^\vee h\delta^{-1}$ with $h$ integral above $N$. Hence $U(A_L)\subset A^\vee$ by the ultrametric inequality. To take a tuple from $A_0$ into $(U^t)^{-1}A_L$, first impose the $A_L$ conditions using $A_0\subset A^\vee$. Each application of $U$ puts the current values in $A^\vee$, where imposing the next $A_L$ conditions costs at most $L_k$. Applying the changes to the original tuple works by linearity. There are $t+1$ comparisons, including the initial one. At $t=m/2$ the resulting exponent satisfies
+\[
+ e\le (m/2+1)L_k
+       \le (m/2+1)r_S fa/k\le m f b\,r_S.
+\]
+Indeed $a=xb$, $k=r+1-m\ge x$ for large $x$, and $m/2+1\le m$. The module is chosen before the twist or chain datum. See \srcrange{New/UpperBound/Divisibility/ColengthAtLevel}{175}{248}{the iterative colength argument}.
+
+For a ramified member of this module the gluing identity converts the glued chain to the direct chain on $U^{m/2}\phi$. Its scalar has absolute value at most $N^{mfb}$, since the $m/2$ gluing factors cost at most $N^{2fb}$ each and the remaining factors are integral. Each of the $m$ direct lifts costs at most $N^{fb}$, and the final change of lattice accounts for the normalization of the restriction. This gives $N^{2mfb}$ for the output gauge. Thus with $e_N=2mfb$ the determinant charge is at most $r_Se_N/2$, while the valuation of the tested output is at least $-e_N$. Both estimates apply to the same input tuple after its common change of coordinates. The gluing and gauge statements are \srcrange{New/UpperBound/Divisibility/ValuationAtLevel}{403}{439}{the glued identity} and \srcrange{New/UpperBound/Divisibility/ValuationAtLevel}{506}{556}{the valuation bound}. Their simultaneous use is in \srcrange{New/UpperBound/Divisibility/LocalDivisibility}{393}{400}{the tuple argument} and \srcrange{New/UpperBound/Divisibility/LocalDivisibility}{446}{456}{its final bounds}.

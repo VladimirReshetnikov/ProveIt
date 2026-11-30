@@ -11,6 +11,8 @@ The script needs Python 3 and git. It
   declaration in the current file (it stops if a declaration is gone: edit the row first);
 * moves every \\srcline{path}{line}{text} anchor in chapters/*.tex to the current line of the
   declaration that stood at that line in the old revision;
+* keeps every \\srcrange{path}{first}{last}{text} anchor whose file is unchanged, and stops,
+  listing them, if a ranged anchor points into a changed file;
 * recomputes the ProveIt column of upstream-comparison.tsv;
 * replaces the old revision by the new one in riemann.tex, README.md, check_sources.py,
   zeta-concordance.txt and chapters/concordance.tex;
@@ -100,6 +102,18 @@ def main():
         writer.writerows(rows)
 
     # 2. Line anchors in the chapters.
+    # A range \srcrange{path}{first}{last}{text} cannot be relocated by a declaration name, so
+    # it is kept when its file is unchanged and otherwise reported for revision by hand.
+    ranges = re.compile(r"\\srcrange\{([^}]*)\}\{(\d+)\}\{(\d+)\}")
+    stale = []
+    for path in sorted((GUIDE / "chapters").glob("*.tex")):
+        for match in ranges.finditer(path.read_text(encoding="utf-8")):
+            relative = f"src/{match.group(1)}.lean"
+            if git("show", f"{old}:{PREFIX}{relative}").splitlines() != source(relative)[1]:
+                stale.append(f"{path.name}: {match.group(0)}")
+    if stale:
+        print("\n".join(stale))
+        raise SystemExit("These line ranges point into changed files; revise them by hand and run again.")
     anchor = re.compile(r"\\srcline\{([^}]*)\}\{(\d+)\}")
     moved = 0
     for path in sorted((GUIDE / "chapters").glob("*.tex")):

@@ -22,8 +22,15 @@
 \newcommand{\proveiturl}{https://github.com/VladimirReshetnikov/ProveIt/blob/\proveitrev/Analysis/GeneralizedRiemannHypothesis/Lean/grh}
 \newcommand{\src}[2]{\href{\proveiturl/#1}{#2}}
 \newcommand{\srcline}[3]{\href{\proveiturl/src/#1.lean\#L#2}{#3}}
+\newcommand{\srcrange}[4]{\href{\proveiturl/src/#1.lean\#L#2-L#3}{#4}}
+\newcommand{\oldsrc}[3]{\href{https://github.com/leanprover-community/riemann-hypothesis/blob/40e56bab026552e089d7afcfeff08d2defb9c005/src/Formalism/#1.lean\#L#2}{#3}}
 \newcommand{\justsrc}[2]{\href{https://github.com/jimjamzola/RH-Alpoge-Reconstruction/blob/c062bca17a28940ea2d203b3c629f784158457ed/JustRH/#1}{#2}}
 \newcommand{\sources}[1]{\par\smallskip{\small\noindent\color{muted}\textit{Source.} #1\par}}
+\newcommand{\supplements}[1]{\par{\small\noindent\color{muted}\textit{Supplements} #1.\par}\smallskip}
+% Subsections merged from the audits are numbered S1, S2, ... after the chapter's own subsections,
+% so that their numbers cannot be confused with the numbers of results (e.g. J15.S1 versus Hypothesis J15.5).
+\newcommand{\supplementstart}{\setcounter{subsection}{0}\renewcommand{\thesubsection}{\thesection.S\arabic{subsection}}\renewcommand{\theHsubsection}{\theHsection.S\arabic{subsection}}}
+\AddToHook{cmd/section/before}{\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}\renewcommand{\theHsubsection}{\theHsection.\arabic{subsection}}}
 \newcommand{\rev}[1]{#1}\newcommand{\revp}[1]{#1}
 \newcommand{\openinput}{\normalfont\sffamily\bfseries\color{clay}Open input}
 \DeclareMathOperator{\ord}{ord}
@@ -58,6 +65,8 @@
 \titleformat{\subsection}{\normalfont\large\bfseries\color{ink}}{\thesubsection}{.55em}{}
 \titlespacing*{\section}{0pt}{16pt plus 3pt minus 3pt}{6pt}
 \titlespacing*{\subsection}{0pt}{10pt plus 3pt minus 2pt}{3pt}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\color{ink}}{\thesubsubsection}{.5em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt plus 2pt minus 2pt}{2pt}
 \newcommand{\routehead}{Theta lifts and Dirichlet zeros}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\color{muted}\routehead}
@@ -84,7 +93,7 @@
 \vspace{.28in}
 \noindent Fix a scale $x$. A chain of about $\sqrt{x}$ theta lifts turns excess prime-power divisibility into shorter integral forms. The construction produces enough independent forms to measure their squared volume. A second computation recovers the ordinary derivative costs at the same precision. What survives the subtraction is an upper bound for the prime excess. A Mellin transform and a choice of quadratic character convert that one-sided bound into a zero-free half-plane.
 \vfill
-{\sffamily\small\color{muted} 28 November 2026\par}\smallskip
+{\sffamily\small\color{muted} 30 November 2026\par}\smallskip
 {\small ProveIt \texttt{\proveitshort}\qquad JustRH \texttt{c062bca1}\par}
 \end{titlepage}
 \pagenumbering{roman}\hypersetup{pageanchor=true}

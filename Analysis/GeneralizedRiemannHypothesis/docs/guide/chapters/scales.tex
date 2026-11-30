@@ -1,7 +1,7 @@
 \section{Constructing the arithmetic data at a prescribed scale}\label{sec:setup}
 The proof must bound \(R_Q(x)\) at every sufficiently large \(x\), while using level primes and CM fields with special properties. It achieves this by prescribing a sufficiently large integer \(x\) first. The auxiliary levels, degrees and weights may then depend on it. In this section the modulus \(Q\) and the prime \(d\) of Section~\ref{sec:observable} are fixed, together with a small positive \(\eta<1/100\).
 
-\subsection{A field whose places can detect a progression}
+\subsection{A field whose places can detect a progression}\label{subsec:scales-1}
 Take \(m\) to be the least power of two at least \(\sqrt{x}\), and \(r\) the least power of three at least \(x^5\). Then \(m\le2\sqrt{x}\) and \(r\le3x^5\). Put \(k=r+1-m\) and let the rank increment be \(\mathrm{inc}=5r\). Choose the integer \(l_2\) with \(2^{l_2}=m^{22}\). If \(n_3\) is the least power of three strictly larger than \(27l_2\), set
 \[
  n_a=3n_3\,2^{l_2},\qquad Q_1=Qn_a,\qquad Q_2=(Qd)^{l_2+6},
@@ -52,7 +52,7 @@ To see the selection rule in a small group, reduce the units modulo \(21\) to th
 shows how a sum of derivative valuations distinguishes the residue \(1\bmod Q\).
 \sources{\src{src/New/Reduction/Data/FieldsAndPlaces.lean}{Fields, embeddings and place classes}, \src{src/New/Reduction/Data/AdmissibleData.lean}{data and weights}, \src{src/New/Reduction/PrimeSums.lean}{the fibre count}.}
 
-\subsection{Density and sparsity of the marked places}
+\subsection{Density and sparsity of the marked places}\label{subsec:scales-2}
 If \(\Phi_b\) were very small, the term involving \(R_Q(x)\) would be swamped when we divide a total excess by \(a|\Phi_b|\). On the other hand, clusters of large weights at places related by small prime powers would destroy a bound for simultaneous local divisibility. The construction proves both
 \[
         |\Phi_b|\log b\ge|\Phi_a|
@@ -71,7 +71,7 @@ The geometric ingredient is a sphere of integer digit vectors. Partition the vec
 Here the exponents \(\vartheta\) label places with unit class \(-(1+3n_3Q)^\vartheta\). The power-of-two component of \(Q_1\) is \(2^{l_2}\) times the exact power of two dividing \(Q\), and \(1+3n_3Q\) has order \(2^{l_2}\) in the units modulo it. For odd \(p\), raising two hypothetical prime-power congruences to powers \(2l'\) and \(2l\) removes their signs and produces the same \(p^{2ll'}\). The resulting congruence for the three exponents has coefficients \(2(l'-l),2l\) and sum \(2l'\le2n_3\). The digit lemma forces equality of the exponents. The remaining order condition would imply \(2^{l_2}\le2l(p+1)\), which the construction prevents by \(2n_3(k\,\mathrm{inc}+1)<2^{l_2}\). For \(p=2\) the odd part of the modulus still contains \(3n_3\), and the order of \(4\) there excludes the two relations. The set is constructed before \(W\) is chosen. It satisfies \(|\Phi_b|\ge n_a/W_0^6\). Indeed, the maximality of \(n_{\rm rng}\) gives \(2^{l_2}/W_0<(2n_{\rm rng})^{n_{\rm dig}}\), so the largest sphere has more than \(2^{l_2}/(W_0\,n_{\rm dig}2^{n_{\rm dig}}n_{\rm rng}^2)\) points. Distinct points have distinct codes below \(Q_{\rm dig}=2^{l_2}\), the order of \(1+3n_3Q\), and so label distinct places. The second, third and fifth inequalities give \(3n_3\le7776\log x\le W_0\), \(2^{n_{\rm dig}}\le W_0\) and \(n_{\rm dig}\le W_0\). Together with \(n_{\rm rng}\le W_0\) this gives \(n_a=3n_3\,2^{l_2}\le W_0^6|\Phi_b|\). Since \(W_0^6\le W^6\le\log b\) for every \(W\) in the window, the density \(|\Phi_b|\log b\ge|\Phi_a|\) holds whichever \(W\) is used later. The ratio \(\mathrm{rat}_{ab}=|\Phi_a|/|\Phi_b|\le W_0^6\) does not depend on \(W\). This independence is what allows the distant cutoff to be selected at the very end.
 \sources{\src{src/New/Reduction/Data/Existence.lean}{Sphere lemma, multiplicative orders and existence of sparse places}.}
 
-\subsection{Levels, periods and the two chains of spaces}
+\subsection{Levels, periods and the two chains of spaces}\label{subsec:scales-3}
 Two primes \(p_0,p_1\in[b^{10},b^{11}]\), both \(1\bmod Q_2^2\), give \(M=p_0p_1\). Since \(d\equiv3\pmod4\), the field \(K\) lies in the cyclotomic field of conductor \(d\), so \(E\) lies in that of conductor \(Q_1d\), which divides \(Q_2\). A prime \(\equiv1\bmod Q_2\) therefore splits completely in \(E\), and in particular in \(K\). We need to write \(M\) as the norm of an algebraic integer in \(K\). One split prime by itself can represent a nontrivial ideal class. Take \(|\operatorname{Cl}(K)|+1\) distinct split primes in admissible windows, one more than the class number, and choose one prime ideal above each. Two of the selected ideals have the same class. The product of one of them with the conjugate of the other is then principal, and its generator has norm the product of the two primes below them. This supplies the required pair.
 
 A further prime \(N\equiv1\bmod Q_2^2\) lies in the window
@@ -99,3 +99,51 @@ The geometric maps are built on two sequences of Hermitian spaces. With \(0\le j
 
 At the finite coefficient places a target vector has to meet several tests at once. For a prime \(\ell\) and an identification of the coefficients with \(\overline{\mathbb Q}_\ell\), take the intersection of the inverse images of the integral lattices under all admissible lifts \(\Theta_\xi\) of conductor prime to \(\ell\). The index of a family \(\mathbf y_i\) is measured relative to prescribed integers \(\mathrm{gain}^\flat_\ell\), one for each prime, which vanish outside a finite set and may have either sign. A bound \(\delta\) on the index means that there are numbers \(\delta_\ell\ge0\), with the sum of \(\delta_\ell\log\ell\) over every finite set of primes \(\ell\) at most \(\delta\), such that at each identification at \(\ell\) some integral matrix takes the tuple, divided by \(\ell^{\mathrm{gain}^\flat_\ell}\), into this intersection and has determinant of \(\ell\)-adic absolute value at least \(\ell^{-\delta_\ell}\). In the application the \(\mathrm{gain}^\flat_\ell\) are the rounded gains \(\mathrm{gain}^\flat_p\) of Section~\ref{sec:bridge-short}. Thus a single change of coordinates works for all allowed twists at that identification. At infinity, the assertion that the log squared covolume is at most \(e_{\rm vol}\) bounds by \(\mathrm e^{e_{\rm vol}}\) the absolute Gram determinant computed from the conjugated coordinates of the \emph{untwisted} lifts, for every coefficient conjugation. These are the two quantities compared in A and C. The following sections construct the forms to which they apply.
 \sources{\src{src/New/Reduction/Data/Existence.lean}{Level primes and norm generators}, \src{src/Lib/Analytic/Primes.lean}{primes in logarithmic windows}, \src{src/Lib/CM/ChowlaSelberg.lean}{period normalization}, \src{src/New/UpperBound/Size/ArchimedeanSize.lean}{level compensation}, \src{src/New/Reduction/Lattices/TwistedLattice.lean}{index and Gram bound}, \src{src/New/Reduction/IntegralTargetForms.lean}{target realization}.}
+
+\supplementstart
+\subsection{The progression, its exceptional primes, and the two cutoffs}\label{x1:sec:arithmetic}
+\supplements{Section~\ref{subsec:scales-1}}The proof uses the same marked places twice. Their density controls the price of the rank comparison. Their spacing controls a loss in the integral theta lifts. Here are the arithmetic checks that allow both uses, including the exclusions at primes dividing a modulus.
+
+\subsubsection{What the congruence on the auxiliary prime buys}\label{x1:arithmetic-1}
+Fix $18480\mid Q$ and write $d=Qh+Q/2-1$ with $d$ prime. Thus
+$d+1=(Q/2)(2h+1)$, so $Q\mid2(d+1)$ and $Q\nmid d+1$. In particular $d\equiv7\pmod 8$. At an odd prime $p\mid Q$, one has $d\equiv-1\pmod p$. Quadratic reciprocity in its discriminant form gives
+$\chi_d(p)=(\frac{-d}{p})=1$. At $p=2$ the supplementary law gives $(\frac{2}{d})=1$. Since $Q_1/Q$ has only 2 and 3 as prime divisors, every prime dividing $Q_1$ splits in $K=\mathbb Q(\sqrt{-d})$. Each prime power of nonzero weight $\Lambda(n)(1-\chi_d(n))$ is therefore a unit modulo $Q_1$. This includes powers of $d$ itself, for which the weight is $\log d$.
+
+The conductor $d$ is coprime to $Q_1$. The Chinese remainder decomposition for the cyclotomic field of conductor $Q_1d$ makes the $Q_1$-part independent of the quadratic quotient at $d$. The $K$-embeddings of $E=K(\zeta_{Q_1})$ are consequently indexed by $(\mathbb Z/Q_1)^\times$. Fixing the complex embedding of $K$ selects precisely one member of every conjugate pair. Reduction to $(\mathbb Z/Q)^\times$ is surjective, with fibres of size $Q_1/Q$ because no new primes divide $Q_1$. Thus $f=\varphi(Q)n_a$, where $n_a$ is the size of the fibre over $1$.
+\sources{\srcline{New/Reduction/Data/FieldsAndPlaces}{210}{\nolinkurl{irreducible_cyclotomic}}, \srcline{New/Reduction/Data/FieldsAndPlaces}{143}{\nolinkurl{chiK_eq_one_of_dvd}}, \srcline{New/Reduction/Data/FieldsAndPlaces}{361}{\nolinkurl{card_placeClass_eq_one_eq_towerDeg}}.}
+
+\subsubsection{Why a repeated marked place also violates sparsity}\label{x1:arithmetic-2}
+Put $s=l_2$, $t=n_3$ and $v=v_2(Q)$. In the guide the sphere argument shows that three exponent codes $e_1,e_2,e_3$ must agree. Equality of the codes alone permits a repeated place. Here is the missing last calculation. Write $g=1+3tQ$ and mark the classes $-g^e$. Since $v\ge2$ and $3tQ/2^v$ is odd, repeated squaring gives
+\[
+ v_2(g^{2^u}-1)=v+u\quad(u\ge0).
+\]
+Indeed every successive factor $g^{2^u}+1$ has valuation one. Taking an odd power preserves the valuation. The order of $g$ modulo $2^{s+v}$ is therefore $2^s$.
+
+Suppose that for an odd prime $p\le k\,\mathrm{inc}$ two ratios from one marked place are congruent to $\pm p^i,\pm p^j$, with $0<i<j<t$, modulo the prime-to-$p$ part of $Q_1$. Reduction modulo $2^{s+v}$ retains both congruences. Raising them to $2j$ and $2i$ respectively removes the signs. Comparison of the exponents of $g$ gives
+$2j e_2\equiv2(j-i)e_1+2i e_3\pmod{2^s}$. The carry-free sphere argument in the guide applies since $2j\le2t$. With all three codes equal, the first ratio gives $p^{2i}\equiv1\pmod{2^{s+1}}$.
+For odd $p$,
+\[
+ v_2(p^{2i}-1)=v_2(p-1)+v_2(p+1)+v_2(i).
+\]
+To see this, first remove the odd part of $i$ using geometric factorization, and then repeatedly square $p^2\equiv1\pmod 8$. One of $p-1,p+1$ has valuation exactly one. Consequently
+$2^{v_2(p^{2i}-1)}\le 2(p+1)i$. In particular $2^s\le2(p+1)i$, contrary to the scale inequality $2t(k\,\mathrm{inc}+1)<2^s$.
+
+For $p=2$ reduce instead modulo $3t$. Every ratio is $1$ there. Already the first ratio would give $4^i\equiv1\pmod{3t}$. Write $t=3^a$. The identity $v_3(4^i-1)=1+v_3(i)$ follows by cubing $1+3u$ and by removing prime-to-three powers. Thus $3t\mid4^i-1$ implies $t\mid i$, contrary to $0<i<t$. This proves the exclusion for all triples, including repetitions. The construction and both order obstructions appear in \srcline{New/Reduction/Data/Existence}{164}{\nolinkurl{Parameters.exists_large_isSparse}} and \srcline{Lib/General/NumberTheory/ImaginaryQuadraticField}{468}{\nolinkurl{two_pow_le_of_pow_eq_one}}.
+
+\subsubsection{A direct calculation of the main term that cancels}\label{x1:arithmetic-3}
+Let $\Phi_b$ be the marked subset of the fibre over $-1$, of size $n_b$. Write $h_z(n)=(1/n-1/z)_+$ and
+$S_{q}(z)=\sum_{n\ge1}\Lambda(n)(1-\chi_d(n))\mathbf1_{n\equiv1\bmod q}h_z(n)$.
+The ordinary weight is $a/x$ at the marked places and $a/x_1$ elsewhere. For $\tau\in\Phi_a$, the partner $-n\tau$ is marked for exactly $n_b$ choices of $\tau$ if $n\equiv1\pmod Q$, and for zero choices otherwise. For unit $n$ this follows by translation of the fibre, and the preceding calculation deals with every nonunit contributing to the weighted sum by giving it weight zero. Subtracting the distant-cutoff term before summing gives the exact identity
+\[
+ a^{-1}\sum_{\tau\in\Phi_a} \mathrm{div}_{\rm fin}(a,\tau)
+  = n_a S_1(x_1)+n_b\bigl(S_Q(x)-S_Q(x_1)\bigr).
+\]
+The mean log weight over all $f$ places is
+$\log\bar\kappa=\log(a/x_1)-(n_b/f)\log(x/x_1)$.
+Hence $n_a[\log(a/\bar\kappa)+c_1]=n_a(\log x_1+c_1)+(n_b/\varphi(Q))\log(x/x_1)$.
+Substituting $S_q(z)=R_{d,q}(z)+\log(z)/\varphi(q)+c_q$ now cancels the whole main term. The constants $c_Q$ disappear in a difference. The long-row excess is therefore
+\[
+ \mathcal R=a\{n_b[R_{d,Q}(x)-R_{d,Q}(x_1)]+n_a R_{d,1}(x_1)\}.
+\]
+In particular the distant quantity that can be selected from a signed moment has coefficient $n_a/n_b$ and sign $R_{d,Q}-(n_a/n_b)R_{d,1}$. The construction of $\Phi_b$ precedes the choice of the distant cutoff precisely so that this coefficient can be held fixed. \srcline{New/Reduction/PrimeSums}{177}{\nolinkurl{totalRemainder_eq}};
+\sources{\srcline{New/Reduction/OneSidedBound}{55}{\nolinkurl{eventually_exists_fixed_ratio}}.}

@@ -2,7 +2,7 @@
 
 The size bound for a family of vectors is compatible with every vector lying on one line, even with every vector being zero. What rules that out here is a pair of moment calculations. One keeps track of the norm surviving the projection to the target. The other measures how much of the same norm can keep appearing in overlapping translates. The normalization coefficients of their automorphic inputs are essential because a fixed multiplicative error in the second moment could leave a fixed fraction of all the target dimensions unaccounted for.
 
-\subsection{The finite projector and a common mass}
+\subsection{The finite projector and a common mass}\label{subsec:rank-1}
 
 The group \(\mathfrak G\) acting at the chosen places above \(p_0,p_1\) is a product of finite general linear groups of rank \(r\). At a chosen place above \(p_i\) (\(i=0,1\)), with residue field \(\mathbb F_{p_i}\), a monic squarefree polynomial of degree \(r\) with nonzero constant term labels a Green character and hence a central projector. The good projector \(\mathrm{pr}_0\) sums the tensor projectors for the families of labels satisfying both of the following tests. At every chosen place the polynomial has no root in \(\mathbb F_{p_i}\) of order dividing \(Q_2\). Above each of \(p_0,p_1\), at least one polynomial has as a root a generator of \(\mathbb F_{p_i^r}^\times\). This last polynomial is irreducible. Its local test function is cuspidal, meaning that its integrals along the unipotent radicals of proper parabolics vanish. It supplies a place for a trace comparison. The root exclusion has a different purpose: a weighted average over the subgroup fixing a specified hyperplane acts as zero on the retained types whenever its character parameter is a forbidden root. This vanishing will also be used for the periods of false lifts. Requiring a primitive place above both level primes permits the subsequent Galois argument to choose a witness away from a given coefficient prime.
 
@@ -16,7 +16,7 @@ Let \(r_V=\dim V\). Matching traces of spherical Hecke operators on these good s
 Here the mass is the sum of the inverse orders of lattice automorphism groups. Exactly the same product \(\operatorname{fdeg}_\infty\operatorname{mass}_r\) occurs in the denominator in the second moment. The match is why a dimension estimate involving these particular local types is required.
 \sources{\src{src/New/Spanning/Multiplicities/EqualMultiplicities.lean}{Comparison of Hecke multiplicities}, \src{src/New/Spanning/SecondMoment/SpanningTheorem.lean}{the target dimension}.}
 
-\subsection{The two moment estimates}
+\subsection{The two moment estimates}\label{subsec:rank-2}
 
 For this calculation let \(\widetilde{\mathcal P}\) be the normalized Poincar\'e map on the full source of dimension \(r_S\), taking values in the entire principal-level space. Its scalar normalization is determined by the Haar volume and the covolume of the unipotent quotient. The scalar and coordinates differ from those used for \(\mathcal P_g\); the ranges after projection and restriction agree up to nonzero scalar. For any subspace \(S'\) of the source, let \(\operatorname{pr}_{S'}\) denote the orthogonal projection onto it; the same notation \(\operatorname{pr}_{V'}\) is used for a subspace \(V'\) of the target. The two estimates are
 \begin{align}
@@ -28,14 +28,15 @@ The Hilbert--Schmidt norm squared is the sum of the squared absolute values of m
 
 One can see exactly which matrix entries are being counted. Label a source coordinate by the class of a definite lattice \(D\) and an index \(i\) of the Bessel function at infinity. In the block \((D,g,D')\), unfolding gives a sum of matrices indexed by rational \(g_{\mathbb Q}\) for which \(g_D^{-1}g_{\mathbb Q}g_{D'}\) is integral and reduces to \(g\), where \(g_D\) is an adelic representative of the class of \(D\) and \(g_{D'}\) one of \(D'\). An entry is an integral pairing two Bessel components at \(g_\infty\) and \(g_{\mathbb Q}^{-1}g_\infty\) against the class cutoffs. The block is obtained with the reciprocal of the unipotent covolume as a factor (and conjugation according to the matrix-entry convention). Its squared Frobenius norm therefore sums over pairs \(g_{\mathbb Q},g'_{\mathbb Q}\) in the same block.
 
-Write \(\mathrm{Gram}_g=\widetilde{\mathcal P}^*g\widetilde{\mathcal P}\), and \(\mathrm{Gram}^\circ_g\) for the part of \(\mathrm{Gram}_g\) that comes from the rational elements in the Bessel subgroup. It vanishes unless \(g\) lies in the image \(\mathfrak G_0\) of that subgroup in \(\mathfrak G\), and for \(g\in\mathfrak G_0\) it is unitary; at the identity it is the identity operator. Put \(\mathrm{mom}_{\rm id}=|\mathfrak G_0|r_S\), the second moment of \(g\mapsto\mathrm{Gram}^\circ_g\). The unfolding estimates give
+Write \(\mathrm{Gram}_g=\widetilde{\mathcal P}^*g\widetilde{\mathcal P}\), and \(\mathrm{Gram}^\circ_g\) for the part of \(\mathrm{Gram}_g\) that comes from the rational elements in the Bessel subgroup. It vanishes unless \(g\) lies in the image \(\mathfrak G_0\) of that subgroup in \(\mathfrak G\), and for \(g\in\mathfrak G_0\) it is unitary; at the identity it is the identity operator. Put \(\mathrm{mom}_{\rm id}=|\mathfrak G_0|r_S\), the second moment of \(g\mapsto\mathrm{Gram}^\circ_g\). For \(i=0,1\) let \(\Omega_i\subset\mathfrak G\) be the set of elements whose component above \(p_i\) agrees with that of some element of \(\mathfrak G_0\). The unfolding estimates give
 \[
-        \sum_{g\in\mathfrak G}\|\mathrm{Gram}_g-\mathrm{Gram}^\circ_g\|_{\rm HS}^2\le b^{-12}\,\mathrm{mom}_{\rm id}.
+        \sum_{g\in\Omega_i}\|\mathrm{Gram}_g-\mathrm{Gram}^\circ_g\|_{\rm HS}^2\le b^{-12}\,\mathrm{mom}_{\rm id}\qquad(i=0,1).
 \]
-For \(g\in\mathfrak G_0\) the difference is \((\widetilde{\mathcal P}^*\widetilde{\mathcal P}-\mathrm{id})\,\mathrm{Gram}^\circ_g\), which has the same norm as \(\widetilde{\mathcal P}^*\widetilde{\mathcal P}-\mathrm{id}\). Dividing by \(|\mathfrak G_0|\) gives \(\|\widetilde{\mathcal P}^*\widetilde{\mathcal P}-\mathrm{id}\|_{\rm HS}^2\le b^{-12}r_S\). Controlling the same pairings after applying the two complementary type projectors bounds the portion discarded by \(\mathrm{pr}_0\), which proves \eqref{eq:bridge-isom} for every \(S'\). The constant is \(5=1+2+2\): one \(b^{-4}r_S\) for the defect of \(\widetilde{\mathcal P}^*\widetilde{\mathcal P}\), and \(2b^{-4}r_S\) for the complement of the type projector at each of the two level primes, whose identity coefficient is at most \(b^{-8}/2\). For the full-group average, the Bessel function at each real place is multiplied by a cutoff. Measure an element by its \emph{length}, the least operator norm in its coset under the Bessel subgroup, increased by one. The cutoff equals one up to length \(b^{3m+2}/2\) and vanishes beyond \(b^{3m+2}\); the exponent \(3m\) is six times one more than the number \((m-2)/2\) of hyperbolic planes of \(\mathbb Y_0\). Because the discrete-series weights have a large gap, the normalized Bessel function decays as the power \(-3r^3f\) of the length measured in units of \(b^{3m}\). Write \(\|\cdot\|_2\) for the norm of square integration on the quotient by the unipotent subgroup. The squared norm \(\|\cdot\|_2^2\) of the normalized Bessel function is the dimension of its space of values, and the squared \(\|\cdot\|_2\)-distance between the function and its cut is at most \(b^{-2r^3f}\) times that dimension. Integral bounds for the cut Bessel kernels control each orbit. Squaring the class sums leads to two different arithmetic counts. Write \(\mathrm{mom}_{\rm main}=r_S^2/(\operatorname{fdeg}_\infty\operatorname{mass}_r)\) for the main term. The scales give \(b^{11kf}\,\mathrm{mom}_{\rm id}\le\mathrm{mom}_{\rm main}\), so a bounded multiple of the identity second moment \(\mathrm{mom}_{\rm id}\) is negligible.
+The sum runs over the cylinder \(\Omega_i\), not over all of \(\mathfrak G\): a common component above \(p_i\) is what supplies the local intersection bound in the unfolding. A bound of this size on the whole group would be false. Indeed \eqref{eq:bridge-isom} for the whole source, the dimension bound \(r_V\le|\mathfrak G|\operatorname{fdeg}_\infty\operatorname{mass}_r\) below and Cauchy--Schwarz give \(\sum_{g\in\mathfrak G}\|\mathrm{Gram}_g\|_{\rm HS}^2\ge(1-5b^{-4})^2\,\mathrm{mom}_{\rm main}\), whereas a whole-group error bound would give at most \((1+b^{-6})^2\,\mathrm{mom}_{\rm id}\), and \(b^{11kf}\,\mathrm{mom}_{\rm id}\le\mathrm{mom}_{\rm main}\) (Section~\ref{x1:sec:add-moments}).
+For \(g\in\mathfrak G_0\subseteq\Omega_i\) the difference is \((\widetilde{\mathcal P}^*\widetilde{\mathcal P}-\mathrm{id})\,\mathrm{Gram}^\circ_g\), which has the same norm as \(\widetilde{\mathcal P}^*\widetilde{\mathcal P}-\mathrm{id}\). Dividing by \(|\mathfrak G_0|\) gives \(\|\widetilde{\mathcal P}^*\widetilde{\mathcal P}-\mathrm{id}\|_{\rm HS}^2\le b^{-12}r_S\). Controlling the same pairings after applying the two complementary type projectors bounds the portion discarded by \(\mathrm{pr}_0\); right convolution by a central projector in the other level factor maps the cylinder sum to itself, and the conjugacy average of Section~\ref{x2:sec:rank-detail} transfers the regular-representation count to the Poincar\'e map. This proves \eqref{eq:bridge-isom} for every \(S'\). The constant is \(5=1+2+2\): one \(b^{-4}r_S\) for the defect of \(\widetilde{\mathcal P}^*\widetilde{\mathcal P}\), and \(2b^{-4}r_S\) for the complement of the type projector at each of the two level primes, whose identity coefficient is at most \(b^{-8}/2\). For the full-group average, the Bessel function at each real place is multiplied by a cutoff. Measure an element by its \emph{length}, the least operator norm in its coset under the Bessel subgroup, increased by one. The cutoff equals one up to length \(b^{3m+2}/2\) and vanishes beyond \(b^{3m+2}\); the exponent \(3m\) is six times one more than the number \((m-2)/2\) of hyperbolic planes of \(\mathbb Y_0\). Because the discrete-series weights have a large gap, the normalized Bessel function decays as the power \(-3r^3f\) of the length measured in units of \(b^{3m}\). Write \(\|\cdot\|_2\) for the norm of square integration on the quotient by the unipotent subgroup. The squared norm \(\|\cdot\|_2^2\) of the normalized Bessel function is the dimension of its space of values, and the squared \(\|\cdot\|_2\)-distance between the function and its cut is at most \(b^{-2r^3f}\) times that dimension. Integral bounds for the cut Bessel kernels control each orbit. Squaring the class sums leads to two different arithmetic counts. Write \(\mathrm{mom}_{\rm main}=r_S^2/(\operatorname{fdeg}_\infty\operatorname{mass}_r)\) for the main term. The scales give \(b^{11kf}\,\mathrm{mom}_{\rm id}\le\mathrm{mom}_{\rm main}\), so a bounded multiple of the identity second moment \(\mathrm{mom}_{\rm id}\) is negligible.
 \begin{itemize}
  \item Two rational elements in one block give lattice frames congruent at the level. For frames with different link subspaces, or with a degenerate discriminant, the common lattice and its discriminant supply a saving. Congruence at the primes of \(M\) forces a divisibility of discriminants. Bounding the number of lattices of a given corank and using a weighted Schur estimate makes the combined contribution of these terms at most \(b^{-kf}\,\mathrm{mom}_{\rm id}\).
- \item For pairs with the same link in the open cell, unfolding gives local orbital integrals. At finite places these give generalized Kloosterman sums. The real and finite positive kernel estimates combine into a global sieve via Poisson summation. Fixing a nonzero frame vector at each place of a set \(I\) of selected places saves a factor \(b^{-6k|I|}\) in \(\mathrm{mom}_{\rm main}\). On the other reductions one controls the failure of a leading minor to be nonzero by finite-field averaging. Together with the degenerate-pair bounds and the terms on the scalar cosets, this yields
+ \item For pairs with the same link in the open cell, unfolding gives local orbital integrals. At finite places these give generalized Kloosterman sums. The real and finite positive kernel estimates combine into a global sieve via Poisson summation. Section~\ref{x4:sec:further-sieve} carries out this summation and shows that the leading constant tends to one. Fixing a nonzero frame vector at each place of a set \(I\) of selected places saves a factor \(b^{-6k|I|}\) in \(\mathrm{mom}_{\rm main}\). On the other reductions one controls the failure of a leading minor to be nonzero by finite-field averaging. Together with the degenerate-pair bounds and the terms on the scalar cosets, this yields
  \[
        \sum_{g\in\mathfrak G}\|\widetilde{\mathcal P}^*g\widetilde{\mathcal P}\|_{\rm HS}^2
           \le (1+9b^{-4})\frac{r_S^2}{\operatorname{fdeg}_\infty\operatorname{mass}_r}.
@@ -46,7 +47,7 @@ The pieces are assembled by an extremal argument. Consider all choices of a set 
 Multiplying by the dimension bound gives \eqref{eq:bridge-moment}. The coefficient approaching one, and the independence from the unknown mass, both matter to the application.
 \sources{\src{src/New/Spanning/Unfolding/Moments.lean}{The operator and amplitude identities}, \src{src/New/Spanning/RemainingTerms/Sum.lean}{pairs of lattice frames}, \src{src/New/Spanning/MainTerm/EnergyEstimate.lean}{the open-cell sieve}, \src{src/New/Spanning/Unfolding/MomentBounds.lean}{the whole-group estimate}.}
 
-\subsection{Restriction followed by greedy selection}
+\subsection{Restriction followed by greedy selection}\label{subsec:rank-3}
 
 There is a short argument from these two estimates to rank. Put \(\theta_0=1/(8b^2)\), which bounds both \(5b^{-4}\) and \(9b^{-4}\). Inside the target let the subspace \(V'\) have dimension \(\alpha r_V\), and set \(\mathrm{avg}_{\mathfrak G}=|\mathfrak G|^{-1}\sum_{g\in\mathfrak G}g\widetilde{\mathcal P}\widetilde{\mathcal P}^*g^{-1}\). Cyclicity of trace gives \(\operatorname{tr}(\mathrm{avg}_{\mathfrak G}^2)=|\mathfrak G|^{-1}\sum_g\|\widetilde{\mathcal P}^*g\widetilde{\mathcal P}\|_{\rm HS}^2\). Thus Cauchy--Schwarz for the matrices \(\operatorname{pr}_{V'},\mathrm{avg}_{\mathfrak G}\) shows that the average of \(\|\operatorname{pr}_{V'} g\widetilde{\mathcal P}\|_{\rm HS}^2\) is at most \(r_S\sqrt{\alpha(1+\theta_0)}\). Choose a \(g\) at or below this average. On the inverse image of \(V'\) under \(\mathrm{pr}_0g\widetilde{\mathcal P}\), the maps \(\mathrm{pr}_0g\widetilde{\mathcal P}\) and \(\operatorname{pr}_{V'}g\widetilde{\mathcal P}\) agree. Since \(\mathrm{pr}_0\) commutes with translation and the action is unitary, \eqref{eq:bridge-isom} applies to the first map on that subspace. Using \(\sqrt{\alpha(1+\theta_0)}\le (1+\alpha+\theta_0)/2\), we obtain
 \[
@@ -76,3 +77,378 @@ The target dimension $r_V$ is positive, and there is a set $\mathcal J\subset\ma
 \end{named}
 The parameter $\Upsilon$ is determined by the next step. Each missing dimension later costs at most $2x_1^2 b^2+b=b\Upsilon$ in the scalar completion allowance. Missing at most $r_V/\Upsilon$ therefore costs at most $b r_V$. Spending extra translates to reach a different stopping threshold would alter the finite index on the upper side. The two inequalities in \eqref{eq:bridge-enough} have to be used together.
 \sources{\src{src/New/Spanning/SecondMoment/FewTranslates.lean}{greedy codimension bound}, \src{src/New/Reduction/ShortAndEnough.lean}{current Theorem B}, \src{src/New/Determinant/Twist/LongForms.lean}{cost of completing a basis}.}
+
+\supplementstart
+\subsection{The two moment bounds in Theorem B}
+\label{x1:sec:add-moments}
+
+\subsubsection{The summation range in the near-isometry estimate}\label{x1:rank-volume-1}
+\supplements{Section~\ref{subsec:rank-2}}
+This corrects the displayed inequality of Section~\ref{subsec:rank-2}, which is now stated on the cylinders $\Omega_i$. Write
+$G=K_0\times K_1$ for the finite level group, where $K_i$ collects the
+factors above $p_i$, and $R\subset G$ for the image of the Bessel subgroup.
+Set $P=\widetilde{\mathcal P}$, $B_g=P^*\rho(g)P$, $U_g=\mathrm{Gram}^{\circ}_g$,
+$E_g=B_g-U_g$, and $D_{\rm id}=|R|r_S$. For either $i=0,1$, put
+\[
+  \Omega_i=\{g\in G:\text{ there is }t\in R
+                    \text{ with }g_i=t_i\}.
+\]
+The estimate provided by the unfolding is
+\begin{equation}\label{x1:eq:add-cylinder}
+       \sum_{g\in\Omega_i}\|E_g\|_{\rm HS}^2\le b^{-12}D_{\rm id}.
+\end{equation}
+Indeed, subtracting the Bessel contribution deletes the rational Bessel terms
+in each unfolded matrix block. A common component above $p_i$ forces the
+two frames to meet at every selected place above this prime and at their
+conjugates. The product recording these local intersections is at least
+$p_i^{2f}\ge(M/b)^f$, where $M=p_0p_1$. The link estimate bounds the square
+of its contribution by
+\[
+ \left(\frac{b^{2f}}{(M/b)^f}\right)^k D_{\rm main}
+ \le b^{-3kf}D_{\rm id}\le b^{-30}D_{\rm id}.
+\]
+Here the first bound uses the admissible upper comparison
+$D_{\rm main}\le(M/b^6)^{kf}D_{\rm id}$. The remaining terms cost at most
+$b^{-15}\sqrt{D_{\rm id}}$ in the square-root estimate. Adding these bounds
+before squaring gives at most $4b^{-30}D_{\rm id}\le b^{-12}D_{\rm id}$.
+The equality of one full component supplies the local intersection bound in
+this calculation.
+\sources{\srcline{New/Spanning/Unfolding/SquareExpansion}{644}{\nolinkurl{secondMoment_compl_besselS_le}}, \srcline{New/Spanning/Unfolding/Moments}{410}{\nolinkurl{HasAmplitudeBlocks.sum_hilbertSchmidtNorm_sub_besselTranslate_sq_le}}.}
+
+Two uses of \eqref{x1:eq:add-cylinder} explain the choice of set. First,
+$R\subset\Omega_i$. For $t\in R$, $U_t$ is unitary, and covariance gives
+$E_t=(P^*P-I)U_t$. Restriction to $R$ and division by $|R|$ yield
+$\|P^*P-I\|_{\rm HS}^2\le b^{-12}r_S$. On a subspace $S'$ with orthogonal
+projection $Q$, it follows that
+\[
+  \big|\|PQ\|_{\rm HS}^2-\dim S'\big|
+   = |\mathrm{tr}(Q(P^*P-I))|
+   \le\sqrt{\dim S'}\,b^{-6}\sqrt{r_S}\le b^{-6}r_S .
+\]
+Second, for a central projection $e=\sum_{k\in K_{1-i}}e(k)k$ in the
+other level factor, use the function $F(g)=1_{\Omega_i}(g)E_g$, with values
+in the Hilbert space of operators. Right convolution by $e$ is an orthogonal
+projection for the unitary right regular action, hence a contraction.
+For $t\in R$ every $tk$ lies in $\Omega_i$ and $E_{tk}=U_tE_k$.
+Consequently
+\[
+ |R|\left\|\sum_k e(k)E_k\right\|_{\rm HS}^2
+ =\sum_{t\in R}\left\|\sum_k e(k)F(tk)\right\|_{\rm HS}^2
+ \le\sum_{g\in G}\|F(g)\|_{\rm HS}^2\le b^{-12}D_{\rm id}.
+\]
+One may now apply the source's trace estimate for $\sum e(k)U_k$
+to each discarded projection, whose coefficient at the identity is at most
+$b^{-8}/2$. This gives a loss of at most $2b^{-4}r_S$ at each of the two
+primes. Together with $b^{-6}r_S\le b^{-4}r_S$, this recovers the
+stated $5b^{-4}r_S$ loss for every $S'$.
+\sources{\srcline{New/Spanning/Unfolding/Moments}{571}{\nolinkurl{HasAmplitudeBlocks.hilbertSchmidtNorm_sum_smul_sub_besselTranslate_sq_le}}, \srcline{New/Spanning/Unfolding/Moments}{1187}{\nolinkurl{HasAmplitudeBlocks.isNearIsometry_piTensorElem_comp}}.}
+
+\paragraph{Why the unrestricted display changes the mathematics.}
+The other estimates in the guide actually preclude a bound of the same
+size on all of $G$. Let $\Pi$ be the good projector of rank $r_V>0$
+and $A=|G|^{-1}\sum_{g}\rho(g)PP^*\rho(g)^*$. Cyclicity of trace gives
+$\sum_g\|B_g\|_{\rm HS}^2=|G|\,\mathrm{tr}(A^2)$. Since $\Pi$ commutes
+with the action, $\mathrm{tr}(\Pi A)=\|\Pi P\|_{\rm HS}^2
+\ge(1-5b^{-4})r_S$. Hilbert--Schmidt Cauchy--Schwarz applied to $\Pi,A$ and
+the dimension bound $r_V\le |G|\operatorname{fdeg}_\infty\operatorname{mass}_r$
+therefore give
+\[
+ \sum_g\|B_g\|_{\rm HS}^2\ge
+ \frac{|G|}{r_V}(1-5b^{-4})^2 r_S^2
+ \ge (1-5b^{-4})^2D_{\rm main},\qquad
+ D_{\rm main}=\frac{r_S^2}{\operatorname{fdeg}_\infty\operatorname{mass}_r}.
+\]
+On the other hand $\sum_g\|U_g\|_{\rm HS}^2=D_{\rm id}$, since $U_g$
+is unitary on $R$ and zero off $R$. The guide's unrestricted inequality
+would imply, by the triangle inequality in the Hilbert direct sum over $g$,
+$\sum_g\|B_g\|_{\rm HS}^2\le(1+b^{-6})^2D_{\rm id}$. This contradicts
+the displayed lower bound because admissibility also gives
+$D_{\rm main}\ge b^{11kf}D_{\rm id}$, with $b\ge1000$ and $kf\ge1$.
+Thus the global moment and the restricted error estimate have genuinely
+different scales. Both comparisons use the scaled map on the full source: its
+coordinate dimension is the number of class and Bessel-coordinate pairs,
+and the source dimension theorem proves it is positive.
+\sources{\srcline{New/Spanning/Unfolding/PoincareSeries}{981}{\nolinkurl{finrank_levelSpace_eq_sourceDim}}, \srcline{New/Spanning/Unfolding/Setup}{477}{\nolinkurl{mainSecondMoment}}, \srcline{New/Spanning/SecondMoment/SpanningTheorem}{93}{\nolinkurl{targetDim_le_card_mul_besselDegree_mul_mass}}, \srcline{New/Spanning/Unfolding/MomentBounds}{113}{\nolinkurl{pow_mul_identitySecondMoment_le_mul_mainSecondMoment}}.}
+
+\subsubsection{Why few vector stabilizers bound the mass of singular minors}\label{x1:rank-volume-2}
+\supplements{Section~\ref{subsec:rank-2}}
+The step from the maximizing selection to the open cell uses a finite
+Fourier inequality. Here is the argument with its dimension dependence.
+For the mass $\beta(g)=\|P^*\rho(g)P\|_{\rm HS}^2$, put
+$u_g=\rho(g)PP^*\rho(g)^*$ in the Hilbert space of endomorphisms.
+Cyclicity of trace gives
+$\langle u_a,u_b\rangle=\beta(a^{-1}b)$. This realizes the required
+positive-type kernel on every subgroup $\Gamma\subset G$.
+
+Let $\pi:\Gamma\to\mathrm{GL}_r(\mathbb F_q)$ be its action at a
+remaining place, let $C_0,C_1$ be $r\times t$ matrices, and put
+$Z_s=C_1^T\pi(s)C_0$. Write $T=\sum_{s\in\Gamma}\beta(s)$.
+Assume that for every $v\ne0$ in $\mathbb F_q^t$ the stabilizer of $C_0v$
+in $\pi$ and the stabilizer of $C_1v$ in $\pi^{-T}$ each have mass
+at most $Y$. Then
+\begin{equation}\label{x1:eq:add-minor}
+  q\sum_{\substack{s\in\Gamma\\ \det Z_s=0}}\beta(s)
+       \le 2T+q^{t+r/2}Y.
+\end{equation}
+To prove this, choose a nontrivial additive character $\psi$ of
+$\mathbb F_q$. In $\ell^2(\mathbb F_q^r)$ let $e_z$ be the point basis
+and $c_x(w)=q^{-r/2}\psi(-x^Tw)$ the Fourier basis. For fixed
+$x=C_1y$, $z=C_0v$ with $y,v\ne0$, form
+\[
+ X=\sum_{a\in\Gamma}c_{\pi(a)^{-T}x}\otimes u_a,\qquad
+ Z=\sum_{a\in\Gamma}e_{\pi(a)z}\otimes u_a.
+\]
+Orthonormality gives $\|X\|^2=|\Gamma|\sum_{s:\pi(s)^{-T}x=x}\beta(s)$
+and the analogous identity for $Z$. Their inner product is
+$|\Gamma|q^{-r/2}\sum_s\psi(x^T\pi(s)z)\beta(s)$. Cauchy--Schwarz
+bounds the absolute value of the latter sum by $q^{r/2}Y$.
+Character orthogonality now counts left-kernel vectors exactly:
+\[
+ \#\ker Z_s^T= q^{-t}\sum_{y,v\in\mathbb F_q^t}\psi(y^T Z_s v).
+\]
+A singular $Z_s$ has at least $q$ such vectors. Sum this identity against the
+nonnegative weights $\beta$. Terms on the two axes $y=0$ or $v=0$
+contribute at most $2T$ after division by $q^t$. The remaining terms
+contribute at most $q^t q^{r/2}Y$. This proves \eqref{x1:eq:add-minor}.
+\sources{\srcline{New/Spanning/SecondMoment/PositiveType}{134}{\nolinkurl{card_mul_sum_det_eq_zero_le}}.}
+
+For the maximizing selection $I$, take $\Gamma$ to be its simultaneous
+fixer and $T=\mathrm{mom}_I$. At a place outside $I$, adjoining any
+frame vector bounds its stabilizer mass by $Y=b^{-6k}T$. The choices
+of frame vectors include those at the conjugate place, which give precisely
+the contragredient stabilizers. For a leading minor use the first $t$
+frame columns for $C_0$ and their images under the split Gram matrix for
+$C_1$. At $q=p_0$ the scale inequality is
+$q^{t+r/2}\le b^{6k}$. Thus the mass on which this minor vanishes is at
+most $3T/q\le3T/b^{10}$. If no place witnesses openness, at the
+chosen remaining place at least one of its tested leading minors vanishes.
+There are $n=\varrho+1$ tests and $3n\le b^6$, so their union has mass
+at most $b^{-4}T$. Adding the open-cell bound now gives the global estimate
+at scale $D_{\rm main}$ used by the greedy rank argument.
+\sources{\srcline{New/Spanning/Unfolding/MomentBounds}{330}{\nolinkurl{sum_leadingMinor_eq_zero_le}}, \srcline{New/Spanning/Unfolding/MomentBounds}{399}{\nolinkurl{sum_not_isOpenElement_le}}, \srcline{New/Spanning/Unfolding/MomentBounds}{441}{\nolinkurl{sum_secondMoment_le}}.}
+
+\subsection{From the regular projector to the surviving Poincar\'e mass}
+\label{x2:sec:rank-detail}
+
+Section~\ref{subsec:rank-1} counts polynomial labels, and Section~\ref{subsec:rank-2} uses that count to control the part removed by the projector. The corrected cylinder argument of Section~\ref{x1:rank-volume-1} reduces the latter step to a trace bound and quotes that bound. The following supplies the intervening estimates. A projector can have arbitrarily small trace in the regular representation and still act as the identity in another representation. For example the projector onto constants for a cyclic group of order $N$ has identity coefficient $1/N$ and acts as identity on the trivial representation. The conjugacy average in the Bessel trace supplies the extra information for these forms.
+
+\subsubsection{The weight used to count bad types}\label{x2:rank-detail-1}
+
+Fix one level prime $q=p_i$. Assume $1<r<q$. Put
+\[
+ m_q=\frac{1-r/q}{q^r},\qquad
+ A_q=2r(2r\log q+1),\qquad
+ \epsilon_q=\frac{1+Q_2+2r}{q}\le1 .
+\]
+A degree-$r$ label $c$ has projector mass
+$|\chi_c(1)|^2/|\mathrm{GL}_r(\mathbb F_q)|\ge m_q$, by
+\srcline{Lib/LocalGL/Green/TauFunctions}{772}{Green's degree bound}.
+Product labels have product mass. The auxiliary count assigns weight $m_q$
+to \emph{every} degree-$r$ monic polynomial, including those which do not
+label a representation. Thus errors in this count must be applied to a
+lower bound for the sum of the good projector masses.
+
+At most $(1+Q_2)q^{r-1}$ monic polynomials have a forbidden linear factor,
+including the factor $X$. A repeated irreducible of degree $d\ge1$ produces
+a factorization $P^2B$ with at most $q^d q^{r-2d}\le q^{r-1}$ choices
+for each $d\le r/2$. Consequently the number $N_a$ of allowed polynomials
+satisfies $m_qN_a\ge1-\epsilon_q$, by multiplying the lower bound
+$1-(1+Q_2+r)/q$ for the allowed fraction by $1-r/q$.
+Let $N_p$ count the primitive polynomials and put $a=q^r-1$.
+The generators of $\mathbb F_{q^r}^\times$ occur in Frobenius orbits of size
+$r$, so $rN_p\ge\varphi(a)$. If $a$ has $j$ distinct prime factors,
+the $h$-th smallest is at least $h+1$ and
+\[
+ \frac{\varphi(a)}a\ge\prod_{h=1}^j\frac{h}{h+1}
+  =\frac1{j+1},\qquad j\le\frac{\log a}{\log 2}\le2\log a .
+\]
+Together with $q^r\le2a$ this gives $N_p/q^r\ge1/A_q$. Therefore the
+auxiliary weight of the nonprimitive polynomials is bounded by
+$m_q(q^r-N_p)\le1-N_p/q^r\le\exp(-1/A_q)$. These are the
+\srcline{New/Spanning/MainTerm/BadTypes}{137}{allowed-count} and
+\srcline{New/Spanning/MainTerm/BadTypes}{162}{primitive-count} estimates.
+
+For the $f$ places above $q$, a tuple of allowed polynomials is good if
+at least one component is primitive. Subtracting the auxiliary mass of
+\emph{all} tuples without a primitive component gives
+\[
+ \sum_{\text{good tuples}}\frac{|\chi(1)|^2}{|G_i|}
+ \ge (m_qN_a)^f-\{m_q(q^r-N_p)\}^f
+ \ge 1-f\epsilon_q-e^{-f/A_q}.
+\]
+This proves the assertion for the actual projector, without any upper
+bound on an individual Green-character degree. Write $x_i$ for the
+complementary central projector. The scale conditions are
+$f\ge9A_q\log b$ and $f\epsilon_q+b^{-9}\le b^{-8}/2$ at each level
+prime. They give $\Re x_i(1)\le b^{-8}/2$.
+See the \srcline{New/Spanning/MainTerm/BadTypes}{228}{tuple inequality}
+and its \srcline{New/Spanning/SecondMoment/SpanningTheorem}{221}{specialization to the data}.
+
+\subsubsection{The conjugacy average and its normalization}\label{x2:rank-detail-2}
+
+Put $G=G_0\times G_1$, embed each factor by $\iota_i$, and write $r_S$
+for the full source dimension. Let $U_s$ denote the Bessel part of the
+Gram operator in the corrected rank chapter. Let $\psi$ be the character
+of the reduced integral Bessel unipotent group, extended by zero on $G$,
+and put $\psi^\natural(s)=|G|^{-1}\sum_{g\in G}\psi(gsg^{-1})$.
+For $s=\iota_i(t)$ the diagonal-block trace is
+\[
+                     \operatorname{tr}U_s=r_S\psi(s).
+\]
+Indeed each rational element in a diagonal Bessel block has a unipotent
+part and a definite Levi part. Its conjugate by the same class
+representative on both sides is integral and reduces to the identity
+at the other level prime. The Levi part is integral, has this same
+identity reduction, and is a rational stabilizer for that principal
+level. Freeness makes it the identity. Hence only unipotent reductions
+contribute. Translation by a lift gives $\psi(s)$ times the block at
+identity with its original covolume normalization. The trace sums one
+such diagonal entry per source coordinate. This is the
+\srcline{New/Spanning/Unfolding/Moments}{660}{Levi freeness argument}
+and the \srcline{New/Spanning/Unfolding/Moments}{715}{one-factor trace formula}.
+
+Here the required full-group estimate is the \emph{unnormalized} sum
+$\sum_{s\in G}|\psi^\natural(s)|^2\le2$. To see the origin of the
+constant, take the product of the completions at the chosen places and
+their conjugates. Write $K$ for the integral unitary group, $H=K(p_0p_1)$
+for the congruence subgroup, and $v$ for the filling datum's Haar volume.
+Let $\chi_M$ be the local extension by zero of the unipotent character on
+unipotent cosets modulo $H$. For any lifts $\sigma_s$ of the finite
+reductions, put
+\[
+ a(z)=\int_K\chi_M(yzy^{-1})\,dv(y),\qquad
+ a(\sigma_s)=v(K)\psi^\natural(s).
+\]
+For the equality, average the Haar integral after translating $y$ by
+the lifts of all $g\in G$. The integrand depends only on the reduction
+at these places, and conjugation by a lift induces conjugation by $g$ on reductions. Moreover $a$ is constant on each $\sigma_s H$ and
+distinct reductions give disjoint cosets. The local mass-integral theorem
+at $Q=2$, with exponent $n=\varrho+1$ and
+$k\ge n+2\cdot10^9n^4$, gives
+\begin{align*}
+ v(H)\sum_{s\in G}|a(\sigma_s)|^2
+  &\le\int |a(z)|^2\,dv(z)\\
+  &\le v(K)v(H)\{v(K)+2^{-n}\}\le2v(K)^2v(H).
+\end{align*}
+The last inequality uses the filling datum's volume lower bound
+$v(K)\ge2^{-n}$ at this chosen set of places. Both compact open groups
+have finite positive volume. Cancelling gives the asserted unnormalized
+bound. The deep input occurs in the
+\srcline{New/Spanning/Frames/FiniteShells}{632}{mass-integral theorem};
+the \srcline{New/Spanning/Unfolding/Moments}{804}{integral identity},
+\srcline{New/Spanning/Unfolding/Moments}{894}{rank and volume substitutions},
+and \srcline{New/Spanning/Unfolding/Moments}{948}{resulting finite sum}
+track its normalization.
+
+\subsubsection{The actual loss and the factor of two}\label{x2:rank-detail-3}
+
+Write $x=x_i=\sum_t x(t)t$ and let $\rho$ denote the unitary action.
+Since $x=x^*=x^2$, the identity coefficient of $xx^*$ gives
+$\sum_t |x(t)|^2=\Re x(1)$. Centrality makes the function $x(t)$ constant
+on conjugacy classes. In its pairing with $\psi(\iota_i(t))$ one may
+therefore replace $\psi$ by $\psi^\natural$ by averaging and reindexing
+the finite sum. Cauchy--Schwarz, using injectivity of $\iota_i$, gives
+\[
+ \left|\sum_t x(t)\operatorname{tr}U_{\iota_i(t)}\right|
+ \le r_S\sqrt{\Re x(1)}\,
+   \left(\sum_{s\in G}|\psi^\natural(s)|^2\right)^{1/2}
+ \le b^{-4}r_S .
+\]
+This is the \srcline{New/Spanning/Unfolding/Moments}{990}{trace estimate}
+quoted in Section~\ref{x1:rank-volume-1}. In particular there is no factor
+$|G|^{1/2}$ on the right. The coefficients $x(t)$ contain the
+group-algebra normalization.
+
+Let $P$ be the scaled Poincar\'e map. The corrected cylinder estimate
+bounds the Hilbert--Schmidt norm of
+$P^*\rho(x)P-\sum_t x(t)U_{\iota_i(t)}$ by $b^{-6}\sqrt{r_S}$.
+Its trace in absolute value costs at most another factor $\sqrt{r_S}$.
+Since $\rho(x)$ is an orthogonal projector,
+$\|\rho(x)P\|_{\rm HS}^2\le (b^{-4}+b^{-6})r_S$.
+The two complementary projections $X_i=\rho(x_i)$ commute and the good
+projection is $E=(1-X_0)(1-X_1)$. The positive operator inequality
+$1-E=X_0+X_1-X_0X_1\le X_0+X_1$ bounds the discarded mass by the
+sum of the two losses. For every orthogonal source projection $Q$,
+the corrected identity cylinder also gives
+$\|PQ\|_{\rm HS}^2\ge\operatorname{rank}Q-b^{-6}r_S$.
+Orthogonal Pythagoras now gives the slightly sharper bound
+\[
+ \|EPQ\|_{\rm HS}^2\ge\operatorname{rank}Q-(2b^{-4}+3b^{-6})r_S .
+\]
+In the last step $\|(1-E)PQ\|_{\rm HS}\le\|(1-E)P\|_{\rm HS}$.
+Since $b\ge1000$, the loss is at most the original $5b^{-4}r_S$.
+The source implements the relaxed constant in the
+\srcline{New/Spanning/Unfolding/Moments}{1187}{two-prime near-isometry}
+and applies it in
+\srcline{New/Spanning/SecondMoment/SpanningTheorem}{257}{Theorem B's normalized map}.
+This proof uses the full group only for the mean of the character.
+The small Gram error continues to be used on its corrected cylinder.
+
+\subsection{The Poisson estimate inside the rank argument}
+\label{x4:sec:further-sieve}
+
+\supplements{Section~\ref{subsec:rank-2}}
+Section~\ref{x1:rank-volume-2} proves the finite-field inequality that controls vanishing minors from bounds on stabilizers. That argument already has the mass of the open cell as an input. We give the other calculation used in the same paragraph: how summing over rational entries of the open cell preserves a leading constant tending to one. Two different errors enter at each removal of an entry. Positive semidefiniteness is used before Poisson summation. Some individual orbital integrals can be complex.
+
+\subsubsection{A single entry, with its measure and its frequencies}\label{x4:rank-1}
+
+Let $E$ be the CM field of the numbered proof, $f$ its number of complex places, $M$ its two-prime level, and $\delta_E$ its chosen generator of the different. In this subsection $T$ is a finite conjugation-stable set of finite places. For a finite set $A\subset E^\times$, enlarge $T$ so that $t,t^{-1}$ for $t\in A$ and $M^{-1}$ are integral away from $T$. When applying the class-sum identity include the denominators of $N^{-1}$, the lattice basis and its inverse as well. Write $E_{\infty,T}=\prod_{v\mid\infty}\mathbb C\times\prod_{w\in T}E_w$. At entry $i$ let $r_{vi}>0$ denote the squared frame scale in the source. Put
+\[
+ x_i(t)=\big((r_{vi}\Phi_v(t))_v,(t)_w\big),\qquad
+ c_i=\frac{\mathrm{vol}(\widehat{\mathcal O}_E)}{\prod_v r_{vi}^{\,2}}.
+\]
+Here the measure conventions are those of the adelic character used in the proof. Each complex coordinate contributes a real two-dimensional Jacobian.
+
+If $F\ge0$ is integrable and lower semicontinuous at the finitely many $x_i(t)$ being summed, the estimate needed here is
+\begin{equation}\label{x4:eq:further-one-poisson}
+ \sum_{t\in A}F(x_i(t))\le c_i\left(\int F+\epsilon H\right).
+\end{equation}
+The hypotheses on the transform are $|\widehat F(\xi)|\le H\beta(\xi)$ at the componentwise nonzero frequencies and $\sum_{y\in Y}\beta(\xi_i(y))\le\epsilon$ for every finite set $Y$ of nonzero $T$-integers. Here $H\ge0$ and the archimedean entries of $\xi_i(y)$ are $2\pi\mathrm i\Phi_v(y)/(\Phi_v(\delta_E)r_{vi})$. The finite components are $y$ in the normalized character at $T$. To see \eqref{x4:eq:further-one-poisson}, extend $F$ to the adeles by the scaling above and by the indicator of integrality off $T$. Translation invariance by the local integral subgroup off $T$ forces its Fourier transform at $y/\delta_E$ to vanish unless $y$ is a $T$-integer. On the surviving rational frequencies the transform is $c_i\widehat F(\xi_i(y))$. At $y=0$ its modulus is $c_i\int F$. Every nonzero rational $y$ has nonzero image at every completion. Thus every finite sum of moduli of Fourier coefficients is at most the right side of \eqref{x4:eq:further-one-poisson}. The one-sided adelic Poisson inequality for nonnegative integrable functions, with lower semicontinuity at the selected points, gives the assertion. This last hypothesis prevents falsely bounding sampled values by Fourier data after changing a function on a null set.
+
+\textit{Source.} In \srcrange{New/Spanning/MainTerm/GlobalSieve}{188}{212}{\nolinkurl{New/Spanning/MainTerm/GlobalSieve.lean}}, lines 188--212, 227--284, 398--470, the different, the Jacobian, the zero frequency and the support off $T$ occur explicitly. All Lean source paths in this section are relative to \nolinkurl{Lean/grh/src/}.
+
+\subsubsection{Why the recursion has two error terms}\label{x4:rank-2}
+
+The finite-place density and the real Bessel densities give kernels $J_i(P,Q)$ for pairs of prefixes $P,Q$ of length $i$. Entries after the indicated prefix are set equal to $1$ in the source convention. Suppress the scaling in the prefixes. The defining integral of $J_i$ identifies it with $J_{i+1}$ integrated over one common next entry. Let $W_i=\sum_{P\in A^i}\Lambda_i(P)$ be the sum of the nonnegative weights of the prefixes. Define
+\begin{align*}
+ H_i&=\Re\sum_{P,Q\in A^i}J_i(P,Q),\qquad D_0=H_0,\\
+ D_{i+1}&=\Re\sum_{t\in A}\sum_{P,Q\in A^i}J_{i+1}(Pt,Qt).
+\end{align*}
+In particular $H_i$ includes prefixes with different last entries, whereas $D_i$ uses a common last entry. The function $F(x)=\sum_{P,Q}J_{i+1}(Px,Qx)$ is real and nonnegative: it is the quadratic form of the common-entry kernel on the all-ones vector. Positivity propagates down from the last kernel under integration, and products of local positive semidefinite kernels retain positivity. The source proves its lower semicontinuity at these entries and integrability. Its integral is $H_i$ and the triangle inequality for its transform gives $|\widehat F(\xi)|\le\beta(\xi)W_i^2$. Applying \eqref{x4:eq:further-one-poisson} gives
+\[
+ D_{i+1}\le c_i(H_i+\epsilon W_i^2).
+\]
+For $i>0$, split $H_i$ into equal and different last entries. For $t\ne s$ the frequency comes from $y=(t^{-1}-s^{-1})/M\ne0$, a $T$-integer. The decay estimate also holds at these scales: the scale on $y$ at infinity is $M/r_{v,i-1}$, and the finite component is $y$. Apply the singleton case of the decay bound to the off-diagonal pointwise estimate for $J_i$. Each of these terms has real part at most $\epsilon\Lambda_i(P)\Lambda_i(Q)$. Summing gives
+\[
+ H_i\le D_i+\epsilon W_i^2,\qquad
+ D_{i+1}\le c_i(D_i+2\epsilon W_i^2).
+\]
+At $i=0$ there are no unequal last entries. If $H_0\le B$ and $W_i^2\le \Gamma\prod_{a<i}c_a$, division by the positive product of the $c_a$ and induction give
+\begin{equation}\label{x4:eq:further-sieve-rec}
+ D_n\le\left(\prod_{a<n}c_a\right)(B+2n\Gamma\epsilon).
+\end{equation}
+These are two applications of the decay bound, with different frequencies. An argument pricing only the nonzero Fourier frequencies in \eqref{x4:eq:further-one-poisson} has no estimate for $H_i-D_i$. The precise hypotheses and recurrence are in \srcrange{New/Spanning/MainTerm/GlobalSieve}{483}{506}{\nolinkurl{New/Spanning/MainTerm/GlobalSieve.lean}}, lines 483--506, 599--648 and 676--750.
+
+\subsubsection{Putting the error on the correct scale}\label{x4:rank-3}
+
+Here $n=\varrho+1$ is the number of frame entries, $k$ is the rank of $X_0$, and $s=|I|\le f$ is the number of fixed places. In \eqref{x4:eq:further-sieve-rec} one may take $\Gamma=b^{400n^9f}$ and $\epsilon=b^{2002n^9f}C_{\rm dec}$, with $C_{\rm dec}$ the product of the archimedean decay factors of the scaled Bessel functions. Thus $2n\Gamma\epsilon\le b^{2403n^9f}C_{\rm dec}$, since $2n\le k\le b$. The finite mass is bounded by $(1+b^{-6})b^{-6ks}$. The archimedean leading mass contributes the product of $(1+b^{-10})/\operatorname{deg}_v$. The saving $b^{-6ks}$ multiplies the main term. The raw Fourier error in \eqref{x4:eq:further-sieve-rec} need not contain that saving.
+
+For the error, the normalization by the Siegel and Poisson constants costs at most $b^{n^9 f}$ times the number of Bessel coordinates on the identity scale. That number is at most $b^{2kf}$. Use the admissibility comparisons $512000n^9\le k$ and $b^{11kf}D_{\rm id}\le D_{\rm main}$. The elementary exponent check is
+\[
+  2403n^9 f+n^9 f+2kf+10+6ks\le 11kf.
+\]
+After removing the common normalizing factors, the error thus fits in $b^{-10}T_I$, where $T_I=b^{-6ks}D_{\rm main}$. The main factors themselves fit because, with $u=1/b\le 1/1000$,
+\[
+ (1+u^6)((1+u^9)^2(1+u^6)+u^{10})\le1+u^4.
+\]
+Indeed $u^6,u^9,u^{10}\le u^4/100$ and expanding the left side with these replacements gives the inequality. In this calculation the product of archimedean errors satisfies $(1+b^{-10})^f\le 1+b^{-9}$ since $f\le b/1000$. The full local normalizing identity and the bound on $C_{\rm dec}$ are arithmetic inputs to this calculation. They occur in \srcrange{New/Spanning/MainTerm/EnergyEstimate}{150}{187}{\nolinkurl{New/Spanning/MainTerm/EnergyEstimate.lean}}, lines 150--187, 264--345. The finite-to-global construction and numerical choices are in \srcrange{New/Spanning/MainTerm/GlobalSieve}{1113}{1193}{\nolinkurl{New/Spanning/MainTerm/GlobalSieve.lean}}, lines 1113--1193.
+
+What the sieve now bounds is the sum over links of the squared norms of \emph{cut} class sums with nonzero discriminant. Its bound is $(1+b^{-4})T_I$ times the square of the unipotent covolume, before the block normalizing factor. Indeed over the open reductions every proper leading minor is nonzero over $E$, since at one chosen place its integral reduction is nonzero. Every nonzero cut block gives a floor representative whose link it determines. Distinct blocks give distinct tuples of the two classes, the reduction and that representative. Apply the finite class-sum estimate to each finite collection of these tuples, and then take the supremum of the sums of nonnegative terms. This explains why arbitrary independent choices of a finite cutoff in the global classes would be insufficient. See \srcrange{New/Spanning/MainTerm/EnergyEstimate}{56}{98}{\nolinkurl{New/Spanning/MainTerm/EnergyEstimate.lean}}, lines 56--98 and 631--682.
+
+To return to $P^*gP$, let $C=(1+b^{-4})T_I$. The mixed-link and degenerate-pair bound gives at most $C+b^{-kf}D_{\rm id}$ for the normalized cut second moment. Over open reductions the scalar Bessel cosets are absent. The full-minus-cut bound costs at most $b^{-20}\sqrt{D_{\rm id}}$ in the square root of the moment. Since $kf\ge40$, the triangle inequality and $\sqrt{a+b}\le\sqrt a+\sqrt b$ give
+\[
+  \sqrt{\mathrm{mom}_{\rm open,full}}
+    \le \sqrt C+2b^{-20}\sqrt{D_{\rm id}}
+    \le \sqrt C+b^{-15}\sqrt{D_{\rm id}}.
+\]
+As $D_{\rm id}\le T_I$ and $b^{-15}\le b^{-4}/2$, the square is at most $(1+b^{-4})^2T_I\le(1+4b^{-4})T_I$. This proves the open-mass bound at the point where the finite-field inequality of Section~\ref{x1:rank-volume-2} can be applied. The distinction between the square root and the moment itself matters because expanding the square creates a mixed term. See \srcrange{New/Spanning/RemainingTerms/Sum}{675}{688}{\nolinkurl{New/Spanning/RemainingTerms/Sum.lean}}, lines 675--688, \srcrange{New/Spanning/Unfolding/SquareExpansion}{549}{592}{\nolinkurl{New/Spanning/Unfolding/SquareExpansion.lean}}, lines 549--592, and \srcrange{New/Spanning/Unfolding/MomentBounds}{260}{302}{\nolinkurl{New/Spanning/Unfolding/MomentBounds.lean}}, lines 260--302.

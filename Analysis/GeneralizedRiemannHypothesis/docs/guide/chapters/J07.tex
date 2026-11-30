@@ -6,7 +6,7 @@ as in Lemma~\ref{lem:weight-count}, and one shift $t_\circ\in\mathcal H$.
 Each of the $m$ lifts uses the top places $(0,0,t)$,
 $t\in T$, and the thick places $(0,1,h)$, $h\in T_2+t_\circ$.
 
-\subsection{The nodes and the highest weights}
+\subsection{The nodes and the highest weights}\label{subsec:J07-1}
 
 Choose even $k,m$ and an odd rank increment $\mathrm{inc}>0$ as in
 \citep[Proposition~5.15]{adriazola-grh}, so that $k,m$ satisfy
@@ -128,7 +128,7 @@ dominant. These are the definite ranks and weights of
 \citep[\S11.1.2]{adriazola-grh}. For $g=(1,i_2,h)$, the node in
 \eqref{eq:weight-excess} is $\kappa_j(\varsigma_tg)=\kappa_j(0,i_2+1,h+t)$.
 
-\subsection{The lift and the period map}
+\subsection{The lift and the period map}\label{subsec:J07-2}
 
 Give $E^{k_j}$ its standard positive definite hermitian form and write
 $\mathbf G_{k_j}=\{g\in\mathrm{GL}_{k_j}(E):g^*g=1\}$ for its unitary group.
@@ -159,8 +159,8 @@ The level data specify a finite linear combination of Heisenberg
 translates of the theta function. In the polynomial model, substitute
 $\mathsf X=\mathsf Y\mathsf D$ in the input polynomial times
 $\prod_\tau\det(\mathsf X_\tau)^{\mathrm{dex}_\tau}$,
-replace each monomial in $\mathsf D$ by the corresponding normalized derivative of the
-kernel at zero, and project to $\mathbb V_{\lambda^{(j)}}$. \rev{Here $\mathsf X_\tau$ is the square
+replace each monomial $\mathsf D^\alpha$ by the corresponding ordinary derivative $\partial^\alpha$ of the
+normalized kernel at zero, that is, contract as in \eqref{x4:eq:apolar}, which weights the kernel coefficient $a_\alpha$ of the monomial indexed by $\alpha$ by $\alpha!$ (taking the coefficient itself instead can erase the whole valuation gain of J10--J12; see Section~\ref{x4:sec:factorial}), and project to $\mathbb V_{\lambda^{(j)}}$. \rev{Here $\mathsf X_\tau$ is the square
 $k_{j-1}\times k_{j-1}$ matrix of variables of the polynomial model of $\mathrm{GL}_{k_{j-1}}$ in which
 $\mathbb V_{\lambda^{(j-1)}}$ is realized \citep[\S7.3 and Definition~11.1]{adriazola-grh}, so that
 $\det(\mathsf X_\tau)$ is defined. It is not the variable of the theta kernel in
@@ -177,6 +177,7 @@ $\mathbb V_{\lambda^{(j-1)}}$ and $\mathbb V_{\lambda^{(j)}}$ differ from their 
 determines the infinity type $\mathrm{ity}_\tau$. Since $k_j-k_{j-1}=\mathrm{inc}+1$, the
 first then gives $\mathrm{dex}_\tau=\mathrm{tw}_\tau-\mathrm{tw}'_\tau-(\mathrm{inc}+1)/2$
 \citep[\S7.3 and Proposition~7.9(iii)]{adriazola-grh}.
+In the normalized polynomial models of \S\ref{sec:integral-lifts}, $\mathrm{tw}_\tau=-\lambda^{(j-1)}_\tau(k_{j-1})$ and $\mathrm{tw}'_\tau=\kappa_j(\tau)$, so this exponent equals $-H_\tau-(\mathrm{inc}+1)/2<0$, where $H_\tau=\lambda^{(j-1)}_\tau(k_{j-1})+\kappa_j(\tau)\ge0$ is the number of full columns in the polynomial transfer there. A negative power of $\det(\mathsf X_\tau)$ has a pole on generators of the polynomial model (already at $\mathsf X_\tau=\operatorname{diag}(1,\ldots,1,0)$), so the substitution is not defined as printed. Section~\ref{x3:arithmetic-2} replaces it by the polynomial transfer $P\mapsto P(\mathsf X)\det(\mathsf X)^{H_\tau}$ and computes its covariance; Section~\ref{x3:sec:jet-degree-audit} also shows that the derivative order of this transfer differs from the row degrees used in J15--J16.
 
 \begin{proposition}\label{prop:chain-lift}
 Take compatible level data and a Hecke character of infinity type
@@ -223,3 +224,24 @@ integral lattices of \S\ref{sec:accounting} and prove its seven
 inequalities with the total error of \S\ref{sec:arithmetic-bound}.
 Every word must use the chosen $T,t_\circ$ and the nodes
 \eqref{eq:chain-nodes}.
+
+\supplementstart
+\subsection{Which derivative enters a CM-normalized theta lift?}
+\label{x4:sec:factorial}
+\supplements{Section~\ref{subsec:J07-2}}The following convention applies once the determinant exponent has been fixed as in Section~\ref{x3:arithmetic-2}. Two normalizations occur at different points of the definition. The period, section trivialization, polar correction and changes of variables identify a scalar kernel $F(X)$ in the chosen additive coordinates. The differential contraction on that kernel uses ordinary derivatives:
+\begin{equation}
+ P(U)=\sum_{|\alpha|=D}c_\alpha U^\alpha,\quad
+ F(X)=\sum_\alpha a_\alpha X^\alpha,\qquad
+ (P(\partial)F)(0)=\sum_{|\alpha|=D}c_\alpha\alpha!a_\alpha ,
+ \qquad \alpha!=\prod_i\alpha_i!. \label{x4:eq:apolar}
+\end{equation}
+The formula also applies to each multihomogeneous component. If a polar-corrected expansion is used as an intermediate, first undo that intermediate correction as prescribed by J9 to recover the kernel on which the operator acts. If one works with $F(\varpi X)$, divide its order-$D$ contraction by $\varpi^D$ to recover the contraction on $F(X)$. These scalar and coordinate operations are independent of the factorial in \eqref{x4:eq:apolar}. See \hyperref[subsec:J09-1]{the stated pairing and the scale}, \hyperref[subsec:J09-2]{the polar factor and additive coordinates}, and \hyperref[subsec:J11-2]{the frame-polynomial pairing}.
+
+There is an intrinsic way to check the normalization. Contract the symbol $(\sum_i t_iU_i)^D$ against a homogeneous polynomial $F_D$. By the chain rule the result is the ordinary $D$th derivative at zero of $F_D(ut)$ with respect to $u$, hence $D!F_D(t)$. Taking $F_D=X^\alpha$ shows that a diagonal contraction which gives weight $w_\alpha$ to matching monomials must satisfy $\binom D\alpha w_\alpha=D!$. This gives precisely \eqref{x4:eq:apolar}. In particular dividing every ordinary monomial derivative by $D!$ does not give coefficient extraction: its multiplier on $a_\alpha$ would be $1/\binom D\alpha$. Under a frame change, transform the differential directions and the kernel by the dual changes of variables before applying the formula. An integral change of coordinates in a homogeneous polynomial preserves integral coefficients. That fact alone says nothing about replacing the dual operator by coefficient extraction.
+
+\paragraph{A local example detecting a wrong interpretation.}
+Take the abstract orbit inequality of J9 with $p=5$, an orbit of length two, $k_-=k_+=1$, a single even top, and $N=625$ height-one columns there. Write $X$ for its coordinate and set $F=X^{625}$. The local class condition holds with $i=0$ since $F(\varpi X)$ is integral. There is no opposite top or remaining column. The inequality for the coefficient of the corresponding frame monomial therefore asks for
+\[
+ \mathrm{gain}^{\rm I}=625\,\frac5{24}-(5+5^2)=\frac{2405}{24}>100.
+\]
+J9 uses digit \emph{length}, here five. The ordinary derivative is $625!$, of valuation $125+25+5+1=156$. The Hasse derivative $[X^{625}]F=1$ has valuation zero and violates the inequality. This is a local test of the operator, with freely chosen rank and prime. In the large-window field construction fixed small primes eventually split; this example makes no assertion about a selected inert prime in that construction. The local formal example extends to $N=p^4$ with any odd $p\ge5$. J9 already specifies the correct operator. The insertion removes an ambiguity in J7 which can otherwise erase the entire valuation gain in J10--J12.

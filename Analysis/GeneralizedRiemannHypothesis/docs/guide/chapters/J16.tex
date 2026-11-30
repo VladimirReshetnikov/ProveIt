@@ -12,7 +12,7 @@ that $a=xb$ and $\log b=x^\varepsilon$, and put
 The cutoff for the finite exponents is $xnZ$. The prime sum in
 \S\ref{sec:inert-gain} uses $2xnZ$.
 
-\subsection{The sum over places}
+\subsection{The sum over places}\label{subsec:J16-1}
 
 Take the coefficient field $F$ containing $E$. In $K=\mathbb Q(\sqrt{-d})$
 write $p_i=\varpi_i\bar\varpi_i$ and $q_u=\varpi_u\bar\varpi_u$ for distinct
@@ -60,6 +60,8 @@ The auxiliary prime has exponent \citep[definition of \texttt{EatT}]{alpoge-fini
  \vartheta^{\rm aux}_u=2\sum_\tau\mathrm{wmax}_u(\tau)+fk_m+
                   n_T(\mathrm{inc}+1)(m+1)/4 .
 \end{equation}
+
+The row degrees in the next definition are the shapes of the kernel polynomials only under the translated-node convention \eqref{x3:eq:translated-nodes}; the diagrams of \S\ref{sec:integral-lifts} as printed have total degree larger by $k_{j-1}k_j/2$ at each place. With those diagrams the doubled correction at lift $j$ changes by an explicit word-independent amount, computed in Section~\ref{x3:arithmetic-3}, whose sum over $j$ is $o(b)$.
 
 \rev{\begin{definition}\label{hyp:finite-realization}
 Let $u$ be a word, $1\le j\le m$ and $\tau\in\Phi$, and let
@@ -122,8 +124,8 @@ source defines the correction $\mathrm{fc}(w)$ in $\mathcal L$ of
 \S\ref{sec:inert-gain} as $\sum_j\mathrm{fc}_j(w)$, with $\mathrm{fc}_j(w)=-\tfrac12\mathcal D_j$
 above $p_0p_1$, $\mathrm{fc}_j(w)$ equal to the first term of $\vartheta^{\rm ram}_j$
 above $d$, an orbit term above the inert primes $p\le xnZ$, and zero
-elsewhere. This manuscript does not yet state the orbit term.}
-\rev{So $\mathcal L$ is not yet fully determined. The hypotheses of \S\ref{sec:inert-gain} and
+elsewhere. Adriazola's manuscript does not state the orbit term; Section~\ref{x2:sec:orbits} restores it from the older formal development as the linear-programming exponent \eqref{x2:eq:commonfc}.}
+\rev{With that term $\mathcal L$ is determined. The hypotheses of \S\ref{sec:inert-gain} and
 Hypothesis~\ref{hyp:height-norms} are required for one common choice of the finitely supported
 $\mathrm{fc}(w)$. The value of $\mathcal L$ then cancels: it enters \eqref{eq:acct-source} and
 \eqref{eq:acct-height} with opposite signs, so it drops out of the proof of
@@ -153,7 +155,7 @@ $\vartheta^{\rm aux}_u\log q_u$. The stabilizer term occurs once at every ration
 prime other than $q_u$. Summing the remaining rows gives the identity.
 \end{proof}
 
-\subsection{The inert exponents}
+\subsection{The inert exponents}\label{subsec:J16-2}
 
 For $p\in\mathcal I_{\mathsf c}$ the local exponent of
 \citep[definition of \texttt{EatC}]{alpoge-finite-exponents} is
@@ -225,7 +227,7 @@ Their weighted sum is $o(fb)$. Finally Mertens' estimate in
 $\sum_{p\le xnZ}(\log p)/p\ll\log(2xnZ)\ll_\varepsilon x^{\varepsilon/3}$.
 \end{proof}
 
-\subsection{The bound at one shift}
+\subsection{The bound at one shift}\label{subsec:J16-3}
 
 \rev{\begin{proposition}\label{hyp:finite-sizes}
 Let $0<\varepsilon<1/52$, $c_{\rm gap}\ge402$, $c_\Delta\ge0$ and
@@ -348,3 +350,79 @@ Proposition~\ref{prop:height-prime}. The term $mA\log M$ cancels in
 Proposition~\ref{prop:accounting}. In \eqref{eq:period-spread} one
 also has $\max_u|\mathrm{fin}_u-\langle \mathrm{fin}_u\rangle|\le2e_5$. The period comparison
 still requires a bound for the twisted congruence defect at this shift.
+
+\supplementstart
+\subsection{The missing common finite correction in J16}\label{x2:sec:orbits}
+
+Section~\ref{subsec:J16-1} states that an inert-prime orbit term is missing. It determines a fractional lattice even though its global degree later cancels. Theorem~\ref{x1:thm:mass} gives the mass input to the estimate for the \emph{word-dependent} correction. Its chapter map leaves the common exponent unspecified. The missing definition is available in the older Lean development to which J16 refers. The following formula supplies the orbit term left open in Section~\ref{subsec:J16-1}. Use the precision of the original definitions when evaluating a floor.
+
+\subsubsection{The orbit term}\label{x2:orbits-1}
+
+At a mesh point let $K=\mathbb Q(\sqrt{-d})$, let $p_0,p_1$ be the two level primes, let $k$ be the initial rank, and fix a lift $j$. Put $D(\tau)=(k-1)\kappa_j(\tau)$ for $\tau\in\Phi$. The set $\mathcal I_Z$ in J16 consists of the unramified primes inert in $K$ with $p\le xnZ$. It can be larger or smaller than the set $\mathcal I$ on which J12 uses a chain gain. For $p\in\mathcal I_Z$, write $g_p=(1,i_p,h_p)$ and $c=(1,1,0)$. Translation by $g_p+c$ acts on $\Phi$. Its orbits have common length $r$, the order of this translation. Let $O$ be one such orbit and label its entries cyclically by $s\in\mathbb Z/r$. Put $D_s=D(\tau_s)$ and $S_O=\sum_s D_s$.
+
+For $r\ge2$ let $T_p(O)$ be the maximum of $\sum_{s,l} y_{s,l}$ in the following linear program. The displacement $l$ ranges over the positive odd integers strictly less than $r$. For each $s$ require
+\[
+ y_{s,l}\ge0,\qquad
+ \sum_l\bigl(p^l y_{s,l}+y_{s-l,l}\bigr)\le D_s .
+\]
+The zero array is feasible. Each variable has the finite upper bound $D_s/p^l$, so the maximum exists. Put
+\[
+ F_p(O)=\frac{p}{p^2-1}S_O-T_p(O).
+\]
+In terms of the Fock degree $\mathcal D_j$ defined in J16, set, for every $w\mid p$,
+\begin{equation}\label{x2:eq:commonfc}
+ f_j(p)=
+ \begin{cases}
+  -\mathcal D_j/2, &p=p_0\text{ or }p=p_1,\\[2pt]
+  -\dfrac{k-1}{2}\displaystyle\sum_h
+    \min\{\kappa_j(0,0,h),\kappa_j(0,1,h)\},&p=d,\\[4pt]
+  \displaystyle\sum_{\tau\in\Phi}\dfrac{D(\tau)}{p^2-1},
+       &p\in\mathcal I_Z,\ g_p=c,\\[4pt]
+  \displaystyle\sum_{O\subset\Phi}F_p(O),
+       &p\in\mathcal I_Z,\ g_p\ne c,\\[2pt]
+  0,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+In the fourth row the index is the set of distinct orbits. The common correction and its degree in the guide's doubled convention are
+\begin{equation}\label{x2:eq:commonL}
+ \mathrm{fc}(w)=\sum_{j=1}^m f_j(p),\qquad
+ \mathcal L=2\sum_p\sum_{j=1}^m f_j(p)\log p.
+\end{equation}
+The level primes are principal split primes in $K$, disjoint from the inert and ramified cases. The list is finitely supported and is independent of the word $u$ and of the choice of $w$ over $p$. The last equality follows from $\sum_{w\mid p}e_w\log Nw=[F:\mathbb Q]\log p$ for the common coefficient field $F$.
+
+\paragraph{Derivation.}
+In the original archive, \oldsrc{LocalRingCardinality/DataForced}{99}{FOrb} applies \texttt{lpF} to the node weights on an orbit. The capacity at each position contains the factor $k-1$. The feasible set and the objective are defined in \href{https://github.com/leanprover-community/riemann-hypothesis/blob/40e56bab026552e089d7afcfeff08d2defb9c005/src/Formalism/LocalRingCardinality/DataParams\%E2\%82\%82.lean\#L51-L59}{\texttt{DataParams}$_2$, definitions of \texttt{lpFeasible} and \texttt{lpF}}. Cyclic permutation of the variables preserves feasibility and objective, hence $F_p(O)$ is independent of the starting point. \oldsrc{LocalRingCardinality/DataForced}{112}{FInert} sums over all starting positions and divides by $r$. This agrees with the sum over distinct orbits. The special Frobenius $g_p=c$ has $r=1$. Applying the empty-displacement program there would give $pS_O/(p^2-1)$, a factor $p$ too large. The third row of \eqref{x2:eq:commonfc} is a separate branch in the source. The last three definitions needed are \oldsrc{LocalRingCardinality/DataForced}{116}{FRamD}, \oldsrc{LocalRingCardinality/DataForced}{122}{FTypeG}, and \oldsrc{LocalRingCardinality/DataForced}{126}{FvalP}. The archive cutoff $X''=a/(b'/(xn))$ equals $xnZ$, since $b'=a/Z$.
+
+The full-orbit sum in \eqref{x2:eq:commonfc} differs from the sum restricted to $\Phi_p$ in the word-dependent \texttt{EatI} of \oldsrc{LocalRingCardinality/DataErr}{147}{DataErr}. In particular one cannot obtain $f_j$ by removing the displayed word index from J16's table. A step of the archive packages the definition of $f_j$ into a datum only after verifying its support and its required vanishing on untwisted places (\oldsrc{LocalRingCardinality/DataForced}{269}{withFval}). Formula \eqref{x2:eq:commonfc} gives the number at the modified J-nodes as well. Identifying it with the divisor of an actual normalized kernel on those nodes remains a geometric assertion.
+
+\subsubsection{Exact checks for the orbit calculation}\label{x2:orbits-2}
+
+For $r\ge2$ both bounds in
+\begin{equation}\label{x2:eq:orbitsandwich}
+ \frac{S_O}{p^2-1}\ \le\ F_p(O)\ \le\ \frac{pS_O}{p^2-1}
+\end{equation}
+are immediate to evaluate with rational arithmetic. Sum the capacity inequalities over $s$. Each $y_{s,l}$ occurs with coefficient $p^l+1\ge p+1$. Thus $T_p(O)\le S_O/(p+1)$, giving the left inequality. The right inequality uses feasibility of zero. This recovers the lower bound in the original archive's \oldsrc{PeriodIntegrals/UnitaryGroupMassFormula/LinearProgramLowerBound/LpFeasibleLe}{15}{feasible-sum lemma}.
+
+There is a practical test for equality on the left. Every positive variable of an optimal solution reaching $S_O/(p+1)$ must have $l=1$, and every capacity must be exhausted. Write $y_s=y_{s,1}$. The cyclic equations and their unique solution are
+\[
+ p y_s+y_{s-1}=D_s,\qquad
+ y_s=\frac{\sum_{a=0}^{r-1}(-1)^a p^{r-1-a}D_{s-a}}
+                   {p^r-(-1)^r}.
+\]
+Iteration around the orbit gives the displayed denominator. The equality test is that all these numbers are nonnegative. For bounds without equality, a feasible $y$ and nonnegative $t_s$ with $p^l t_s+t_{s+l}\ge1$ for all $(s,l)$ prove
+$\sum y_{s,l}\le T_p(O)\le\sum_s D_s t_s$.
+The upper estimate follows by multiplying the capacity inequalities by $t_s$ and summing, then maximizing. Matching values certify an exact LP result.
+
+For $r=2$, only $l=1$ occurs. The maximum is
+\[
+ \min\{D_0,D_1,(D_0+D_1)/(p+1)\}.
+\]
+If $D_1>pD_0$, set $y_0=0$, $y_1=D_0$. The opposite case follows by exchange. In the remaining case the cyclic solution is nonnegative. For $p=3$ and capacities $(1,10)$ the maximum is $1$ and $F_p(O)=25/8$. For capacities $(4,4)$ the maximum is $2$ and $F_p(O)=1$. These two cases detect both an erroneous equality assumption in \eqref{x2:eq:orbitsandwich} and a repeated count of the starting position.
+
+\paragraph{Why the missing definition affects the proof.}
+Write $\mathrm{fc}_u(w)$ for the separate exponent formed from all the rows of J16's word table, and $g_p$ hereafter for the numerical chain gain $\mathrm{gain}_p$. Then the lattice in J12 is
+\[
+ \mathfrak N_{u,w}=\varpi_w^{-\lfloor e_w(g_p+\mathrm{fc}(w)-\mathrm{fc}_u(w))\rfloor}
+                       \mathfrak L_{uw}.
+\]
+An increase by one of $\mathrm{fc}(w)$ enlarges this source by precisely $e_w$ uniformizer steps and increases its contribution to global doubled mean degree by $2e_w\log Nw/[F:\mathbb Q]$. A map integral before that change may cease to be integral afterwards. The cancellation of $\mathcal L$ in J3 takes place after the source and target inequalities have both been verified with this choice.

@@ -7,7 +7,7 @@ Theorem~\ref{thm:chain-divisibility}. Fix a lift $j$ and an orbit $v$.
 Write $k_-=k_{j-1}$ and $k_+=k_j$,
 and let $\mathsf s$ be a position on the orbit, with its node $\kappa_j(\tau_{\mathsf s})$.
 
-\subsection{The edge and the two polynomial transfers}
+\subsection{The edge and the two polynomial transfers}\label{subsec:J11-1}
 
 For a dominant weight $\lambda^+$ of length $k_+$, put
 $\bar\lambda^+=\lambda^+-\lambda^+(k_+)\cdot(1,\ldots,1)$. In the standard frame take the
@@ -104,8 +104,9 @@ Now $\lambda^+(k_+)=-\lambda(1)$ and the odd normalization is $i\kappa_j(\tau_{\
       =\sum_l|\mathbf I_l\cap[i]| .\qedhere
 \]
 \end{proof}
+Each even term has total differential order $|\tilde\lambda|=\sum_i(\lambda(i)+\kappa_j(\tau_{\mathsf s}))$. This exceeds the sum $\mathcal N_{uj}(\tau)$ of the row degrees of Definition~\ref{hyp:finite-realization}, which J15 and J16 attribute to the same kernel polynomial, by exactly $k_{j-1}k_j/2$ at each place (Section~\ref{x3:arithmetic-1}). Two homogeneous differential functionals of different orders cannot agree, so one convention has to be chosen for the whole arrow: either translate the diagram nodes by $h_j$ as in \eqref{x3:eq:translated-nodes}, which reproduces every row degree of J16, or keep these diagrams and carry the larger degrees through J15--J16, at a cost computed in Section~\ref{x3:arithmetic-3}.
 
-\subsection{What the shared frame detects}
+\subsection{What the shared frame detects}\label{subsec:J11-2}
 
 For a normalized source partition $\lambda^-$ of either parity put
 $\Pi_{\lambda^-}(\mathsf X)=\prod_l\operatorname{det}_{[(\lambda^-)'(l)]}(\mathsf X)$,
@@ -209,7 +210,7 @@ for the row choices in Proposition~\ref{prop:true-polynomials}, using
 the complementary source rows at odd positions. Here $\mathrm{Th}_{j,u,p}$ is the
 prescribed kernel and $z$ is the shared-frame bound.
 
-\subsection{The split Hecke relation}
+\subsection{The split Hecke relation}\label{subsec:J11-3}
 
 Write $\operatorname{len}(L)=-\mathrm v_p(\det\mathsf g)$ at a place $\mathfrak P\mid v$ of $E$.
 The length exponent $\mathrm{lexp}_v$ is the same at every lift,
@@ -372,7 +373,7 @@ $l$ in $p^{\nu_v\,\mathrm{inc}},p^{\nu_v(\mathrm{inc}-2)},\ldots,p^{-\nu_v\,\mat
 \eqref{eq:chain-one-hecke} modulo $\mathsf X^{l_{\rm He}+1}$.
 \end{proof}
 
-\subsection{The prescribed lattices}
+\subsection{The prescribed lattices}\label{subsec:J11-4}
 
 \begin{corollary}\label{cor:true-integral-chain}
 \rev{Assume Hypotheses~\ref{hyp:inert-kernel-integrality}
@@ -413,3 +414,256 @@ $\mathrm v_p(\mathrm{pair}_u(\phi)(\phi'))\ge-e_{\mathrm{tgt}}$ on generators $\
 $\mathfrak R_w$. Identifying this source and controlling the two
 losses for the prescribed period map remain the endpoint input
 of Hypothesis~\ref{hyp:chain-endpoints}.
+
+\supplementstart
+\subsection{Passing from shared-frame jets to the full coefficient lattice}
+\label{x1:sec:framecost}
+\supplements{Section~\ref{subsec:J11-2}, Section~\ref{sec:chain-divisibility}, Section~\ref{sec:inert-gain}, Section~\ref{subsec:J13-1}}
+
+The shared-frame span can have positive index in the full coefficient
+lattice. J11 exhibits a loss of one power of $p$ already for a single
+row of length $p$. There is nevertheless a uniform quantitative
+replacement for the full-lattice clause in J11. It uses the source
+partition at each position, including the dual partition at an odd
+position. The argument preserves all the column-dependent edge
+corrections, and the new loss is paid once per lift.
+
+\begin{lemma}\label{x1:lem:frame-cost}
+Let $r\ge1$, let $\lambda$ be a partition with at most $r$ rows, let
+$D=|\lambda|$, and let $P(X)$ be the product of the leading principal
+minors of an $r\times r$ matrix, one minor for each column of
+$\lambda$, of size equal to its height. Write $W$ for the integral
+span of products of flag minors with arbitrary row sets and these
+column heights. Let $S$ be the integral span of the coefficient
+polynomials $[Z^\alpha]P(ZX)$. Over any local coefficient ring
+$\mathcal O_w$ above $p$ one has
+\[
+           p^{c_p(r,D)}W_{\mathcal O_w}\ \subseteq           S_{\mathcal O_w}\ \subseteq\ W_{\mathcal O_w},
+   \qquad c_p(r,D)=r^2\lceil\log_p(D+1)\rceil .
+\]
+One can take $c_p(r,D)=0$ when $D<p$.
+\end{lemma}
+
+\begin{proof}
+Cauchy--Binet gives the second inclusion. For the first, use the
+Fischer pairing in the $r^2$ matrix variables, in which the monomials
+are orthogonal with squared norm $\alpha!=\prod_i\alpha_i!$.
+Set $H=(P,P)_F$. For every $f\in W$,
+\begin{equation}\label{x1:eq:frame-reproduce}
+ Hf(X)=\sum_{|\alpha|=D} f_\alpha\,\alpha!\,
+                 [Z^\alpha]P(Z^{\mathsf t}X),
+ \qquad f(Z)=\sum_\alpha f_\alpha Z^\alpha .
+\end{equation}
+Indeed $P(Y^*X)$ is invariant under simultaneous left unitary
+translation of $X,Y$. By Cauchy--Binet it belongs to
+$\overline{W_{\mathbb C}}\otimes W_{\mathbb C}$ in $Y,X$.
+Contraction in $Y$ with the Fischer pairing therefore gives an
+equivariant operator on $W_{\mathbb C}$. The complex flag-minor
+realization of the Schur module of highest weight $\lambda$ is
+irreducible, so this operator is scalar. At $f=P$ and $X=I_r$ its
+value is $H$, as $P(I_r)=1$ and $P(Y^*)=\overline{P(Y)}$.
+Taking coefficients gives \eqref{x1:eq:frame-reproduce} over
+$\mathbb Q$. Transposing the indeterminate matrix only permutes its
+coefficient labels.
+
+Here $H$ is a positive integer dividing $D!$. For completeness take
+$V=\mathbb C^r$ with its standard metric. For each column height $h$
+take the unit tensor obtained by antisymmetrizing
+$e_1\otimes\cdots\otimes e_h$ and normalizing it. Its matrix
+coefficient against $g^{\otimes h}$ is the leading $h$-minor of
+$g$. The tensor $v$ of these unit vectors therefore has matrix
+coefficient $P(g)$ against $g^{\otimes D}$. Wick contraction of the
+$D$ entries of $g$ with the $D$ conjugate entries gives
+\[
+ H=\sum_{\pi\in S_D}|\langle v,\pi v\rangle|^2.
+\]
+Explicitly, matching the $i$-th entry with the $\pi(i)$-th conjugate
+entry forces equality of their row indices and of their column
+indices. These two contractions give conjugate matrix coefficients.
+The tensor $v$ is a unit highest vector of weight $\lambda$. By
+Schur--Weyl duality the highest-vector space of that weight in
+$V^{\otimes D}$ is a single irreducible $S_D$-representation of
+dimension $d_\lambda$ (P.~Etingof, \emph{Lie Groups and Lie
+Algebras}, Theorem~27.3). This also verifies the
+flag-minor realization used above. The $\mathrm{GL}(V)$-span of
+$v$ is a single copy of the highest-weight module, since its
+highest line in the Schur factor has dimension one. The coefficients
+of $g^{\otimes D}v$ against tensors of exterior basis vectors are
+exactly the products of flag minors, and those tensors span the
+ambient tensor product of exterior powers. Restriction to the cyclic
+module therefore gives its full dual as the space of coefficients.
+Averaging the rank-one orthogonal projection
+onto $v$ over $S_D$ gives the scalar $1/d_\lambda$ on that
+representation, by invariance and trace. Evaluating at $v$ yields
+$H=D!/d_\lambda$. Since the coefficients of $P$ and the monomial
+Fischer norms are integers, $H$ is integral. This proves the
+divisibility. The constant polynomial case has $H=1$.
+
+For $D\ge1$ and $|\alpha|=D$, Legendre's formula and its digit-sum
+form give
+\[
+ v_p(H)-v_p(\alpha!)\le
+ v_p\binom{D}{\alpha}
+ =\frac{\sum_i s_p(\alpha_i)-s_p(D)}{p-1}
+ \le r^2\lceil\log_p(D+1)\rceil ,
+\]
+where $s_p$ denotes the base-$p$ digit sum. If $D<p$ every
+factorial in this display is a unit at $p$. Multiplication of
+\eqref{x1:eq:frame-reproduce} by $p^{c_p}/H$ now gives an integral
+linear combination of the shared coefficients. The same coefficient
+identity extends over $\mathcal O_w$, including ramified rings.
+\end{proof}
+
+\paragraph{The loss at one mesh point.}
+Keep the first, geometric clause of the local-model hypothesis in J11:
+the indicated transfers in the indicated frames, with their length
+factor and integral remaining factors, must be the prescribed jets.
+Keep also the prescribed-kernel integrality in J08. At lift $j$ and
+position $\mathsf s$ put $r=k_{j-1}$ and let $D_{juw\mathsf s}$ be
+the size of the normalized source partition of the relevant parity.
+The determinant twists contribute a free rank-one factor in each
+adapted frame. Apply Lemma~\ref{x1:lem:frame-cost} to the independent
+frame at each position and tensor the inclusions. J11's shared-frame
+lemma gives the full transfer with $z$ replaced by
+\[
+ z-c_{juw},\qquad
+ c_{juw}=\sum_{\mathsf s}
+            c_p(k_{j-1},D_{juw\mathsf s}).
+\]
+The sum runs over all positions at all orbits being used. Indeed every
+full-lattice generator, after multiplication by $p^{c_{juw}}$, is an
+integral combination of shared-span inputs. The shared-frame lemma
+already includes the edge corrections on each such input. No division
+is made separately on the target or at a Hecke edge. This gives
+the same subtraction for every choice of edge types.
+
+For every $p\in\mathcal I$ define the nonnegative integer
+$C_p=\max_{u,w\mid p}\sum_{j=1}^{m}c_{juw}$. Subtracting $c_{juw}$
+from every one-step estimate in the induction of J10 shows that
+$\mathrm{lift}_{\le m}D_B\subseteq
+p^{\mathrm{gain}_B-C_p}\mathrm{Int}_m$. The differences between
+two edge gains, hence the thresholds in $D_B$, are unchanged.
+Under the original remaining hypotheses of J12's inert-integrality
+lemma, its rounding computation gives
+$\mathsf B_u(\mathfrak N_{u,w})\subseteq p^{-C_p} C_w$.
+Since $C_p$ is an integer, the ceiling at $w$ shifts by exactly
+$\mathrm{ram}_w C_p$. At primes outside $\mathcal I$, retain J13's
+finite integrality assumption. Put $M=\prod_{p\in\mathcal I}p^{C_p}$.
+Then $M\mathsf B_u$ is integral everywhere, on the original
+lattices, and all the maps have the same extra height allowance
+$\delta=2\log M$. At the chosen complex embedding multiplication by
+$M$ preserves every image subspace used in the filtered rank argument.
+Equivalently, scalar multiplication can be absorbed into its
+surjective row map. Thus the J13 slope proof applies with
+$\mathrm{ht}_u+\delta$ in place of $\mathrm{ht}_u$. Its mean
+$\bar\mu$ decreases by $\delta$, its spread is unchanged, and a
+previously admissible cutoff remains admissible. In terms of the
+original heights the period mean inequality therefore costs at most
+one additional $\delta$. This argument needs only the height bound on
+the original periods and their original image comparisons.
+
+\paragraph{Size of the correction.}
+For each fixed $\varepsilon$ the J7 ranks $k_j$, number $m$ of
+lifts, and number $|\Phi|=2n$ of positions are all bounded by
+fixed powers of $x$. The weight formulas of J7 give
+$\log(2+D_{juw\mathsf s})=O_\varepsilon(\log b+\log x)$:
+the degree is at most the rank times the difference between the
+largest and smallest entries, and those entries are bounded by
+$b x^{O(1)}$ at every lift. Consequently $C_p\ll_\varepsilon
+x^{A_0}$ for a fixed $A_0$, uniformly over all words, coefficient
+places, shifts and mesh points. If the chosen family uses chain gains
+only at primes $p\le 2xnZ$, the cutoff for nonzero prime-sum terms
+in J12, then, even summing over all positive integers up to the cutoff,
+\[
+ \delta\ll_\varepsilon x^{A_0}(2xnZ)\log(2xnZ)=o(b).
+\]
+Here $Z=\exp(x^{\varepsilon/3})$ and $b=\exp(x^\varepsilon)$.
+This fits inside the fixed positive margin of J18 at large $x$.
+For any other finite set of retained primes the exact additional cost
+is $2\sum_{p\in\mathcal I}C_p\log p$; its absorption must be
+checked for that set. The support of the numerical prime sum alone
+places no restriction on the chosen lattice family. The deduction
+replaces the full-lattice divisibility clause by a bounded loss on
+the active range. It still requires the first local-model clause,
+the prescribed-kernel normalization, the endpoint comparison, and
+the other simultaneous inputs of the guide.
+
+\subsection{Which homogeneous Taylor coefficient does a J lift use?}
+\label{x3:sec:jet-degree-audit}
+
+The guide assigns two different orders of differentiation to one arrow. This can be tested before constructing either the theta function or an integral frame. Section~\ref{x2:sec:remaining} asks for compatible kernels and lattices. The following computation specifies a change that is necessary for such a comparison under the displayed definitions.
+See \hyperref[subsec:J07-1]{the word and appended weights},
+\hyperref[subsec:J11-1]{the even differential symbol},
+\hyperref[subsec:J15-1]{the row degrees in the height}, and
+\hyperref[subsec:J16-1]{the numerical definition}.
+The pinned older source also gives the latter formula as
+\href{https://github.com/leanprover-community/riemann-hypothesis/blob/40e56bab026552e089d7afcfeff08d2defb9c005/src/Formalism/LocalRingCardinality/DataDIVDefs.lean\#L62-L72}{\texttt{srcPar} and \texttt{nuRow}}.
+
+\subsubsection{An exact difference at every level}\label{x3:arithmetic-1}
+
+Fix one place and put $c=\mathrm{inc}+1$, $k_j=k+jc$, $r=k_{j-1}$ and $s=k_j$. Both ranks and $c$ are even. Write $w_i=\mathrm{wd}_i$ and omit the place subscript. In J11 the polynomial shape at an even position has nonzero part
+\[
+             d_i=\lambda^{(j-1)}(i)+\kappa_j,\qquad 1\le i\le r.
+\]
+A minor of height $h$ has degree $h$ in the differential variables $D$. Each product in J11 has exactly the column heights of this diagram, hence differential order $\sum_i d_i$. In particular its highest-weight bideterminant is a nonzero polynomial of that degree before it is paired with a kernel. The notation $d_i$ here is the row length of the diagram. For a general bideterminant the degree in a specific coordinate row can vary with the row sets of its minors. The total order is independent of those choices.
+
+Write $R_i$ for J16's $\mathrm{rdeg}_{j\tau}(i)$. For the first $k$ rows, substitution of $w_i=\lambda^{(0)}(i)+(k+1)/2-i$ gives
+\[
+  R_i=\lambda^{(0)}(i)+\kappa_j-h_j,\qquad
+  h_j=\frac{k+(2j-1)c}{2}.
+\]
+For $1\le t<j$, the block of $c$ rows appended at the $t$th lift has $d_i=\kappa_j-\kappa_t$. J16 gives
+$R_i=(j-t)(\mathrm{gap}-c)$ on that block. Indeed put $i=k+(t-1)c+i'$ in its definition and substitute the shifted word entry $-\kappa_t+(c+1-2i')/2$. The terms in $i'$ cancel. Since $\kappa_j-\kappa_t=(j-t)\mathrm{gap}$, this proves
+\begin{equation}
+\label{x3:eq:jet-degree-gap}
+   \sum_{i=1}^r d_i-\sum_{i=1}^r R_i
+      = k h_j+c^2\sum_{t=1}^{j-1}(j-t)
+      =\frac{rs}{2}.
+\end{equation}
+At the first arrow the discrepancy is already $k k_1/2$ and every row differs by $k_1/2$. For instance at $k=c=2$, $\lambda^{(0)}=(5,-1)$, $\kappa_1=10$ and $\kappa_2=20$, the first partitions are $(15,9)$ and $(13,7)$. At the second arrow they are $(25,19,10,10)$ and $(21,15,8,8)$. These are diagram examples, independent of the large-scale selection hypotheses.
+
+Scaling $D$ by an indeterminate $z$ multiplies the two symbols by distinct powers of $z$. Transposing the variables, choosing another basis, or multiplying by a fixed nonzero frame scalar preserves these powers. A nonzero constant-coefficient differential functional of order $N$ on formal Taylor series can be distinguished from every homogeneous functional of lower order by testing on a monomial of degree $N$ with nonzero symbol coefficient. Consequently J11's local differential calculation and J15's identification of J16's degree with that of the same kernel polynomial cannot both be used as written. Equality for a particular special theta function would require a further differential identity.
+
+\subsubsection{The sign of the full determinant}\label{x3:arithmetic-2}
+
+The issue also appears within the description of the source polynomial in
+\hyperref[subsec:J07-2]{J7's jet and covariance equations}.
+Use precisely J11's normalized polynomial models. For a signed weight $\lambda$ with bottom entry $l=\lambda(r)$ the polynomial model has shape $\lambda-l\mathbf 1$. To recover the signed representation one tensors it by $\det^l$. J7 denotes this twist by $\det^{-\mathrm{tw}}$, so $\mathrm{tw}=-l$. The target has bottom entry $-\kappa_j$, hence $\mathrm{tw}'=\kappa_j$.
+J7's two equations imply that the multiplier of the input polynomial is $\det(X)^{\mathrm{dex}}$ with
+\[
+       \mathrm{dex}=-l-\kappa_j-c/2.
+\]
+The polynomial transfer in J11 requires $H=l+\kappa_j\ge0$ full columns. The printed exponent is therefore $-H-c/2<0$. For $j\ge2$, $H=\mathrm{gap}$.
+
+This negative exponent cannot be canceled on all generators. Choose the highest-weight product of leading principal minors for $\lambda-l\mathbf 1$. Every minor in this product has height strictly less than $r$, since the last row length is zero. On $X=\operatorname{diag}(1,\ldots,1,0)$ the product is one, while $\det X=0$. Thus the indicated quotient has a pole. The instruction to replace each differential monomial by its normalized derivative at zero is undefined on that rational expression. A different convention for the source polynomial has to specify the corresponding change in the scalar covariance formula.
+
+For the even symbol the polynomial replacement itself is forced. Write $D$ as an $r\times s$ matrix, let $Y$ be $s\times s$ and put $X=(DY)_{[:,1:r]}$. For a normalized input $P$ take
+\[
+                      \mathcal T(P)=P(X)\det(X)^H.
+\]
+The old columns of $P$ and the $H$ new full columns give exactly the prescribed target diagram, by Cauchy--Binet. Under $D'=g^{\mathsf T}D(g')^{-\mathsf T}$ and $Y'=(g')^{\mathsf T}Y$ one has $X'=g^{\mathsf T}X$. The extra determinant contributes $(\det g)^H$. Including the inverse source twist and the target twist leaves $(\det g/\det g')^{\kappa_j}$, as computed in \hyperref[subsec:J11-2]{the frame transformation}. The contragredient position uses the inverse character there. This proves covariance of the polynomial symbols with their explicit character factors. Global covariance additionally requires the actual normalized kernel and its character to supply the matching inverse factors. The bare equations in J7 do not establish that identification.
+
+\subsubsection{A convention that realizes all the J16 row degrees}\label{x3:arithmetic-3}
+
+One can preserve J15's archimedean parameters and obtain the exact polynomial shapes in J16. Reserve $\kappa_j$ for those archimedean parameters. For the local diagrams put
+\begin{equation}
+\label{x3:eq:translated-nodes}
+   \eta_j(\tau)=\kappa_j(\tau)-h_j
+       =b_1(\tau)-k/2+(j-\tfrac12)(\mathrm{gap}-c).
+\end{equation}
+Start with the same $\lambda^{(0)}$ and append $c$ entries $-\eta_t$ at each step $t$. At step $j$ use the output polynomial diagram whose first $r$ rows are the previous signed weight plus $\eta_j$. On an original row its length is $\lambda^{(0)}(i)+\eta_j=R_i$. On a row introduced at $t<j$ its length is $\eta_j-\eta_t=(j-t)(\mathrm{gap}-c)=R_i$. This proves row-by-row equality. Within this form of the construction, the first $k$ rows determine $\eta_j$ uniquely. The full determinant in the polynomial replacement above uses $H=l+\eta_j$ with the updated source bottom weight $l$.
+
+The shift is integral. The minimum original node grows faster than every power of $x$, and $h_j$ is polynomial in $x$. At a top the reserve $\kappa_1-b_t\ge\lfloor b'/x\rfloor$ grows faster than every such power. Away from the tops all initial signed weights have polynomial size. It follows that $H\ge0$ at the first arrow for large $x$, and $H=\mathrm{gap}-c>0$ thereafter. These are dominant weights. Subtracting the place-independent $h_j$ preserves the evenness condition for $-1$ because $|\Phi|=2n$ is even. On each even-length split orbit it preserves the difference of sums over even and odd positions in J11, since the two counts are equal. It also preserves the number of height-one columns at each top (the difference of the first two row lengths, with $k\ge2$).
+
+The induced perturbation of the smoothed arithmetic observable can be bounded directly if one elects to compare the two systems of nodes there as well. Put $H_*=\max_j h_j$. For large $x$ the two minima are at least $b/(2n Z)$ and $a_t\le2xb$. The function $v\mapsto (a_t p^{-l}-v)_+$ is $1$-Lipschitz and vanishes for either choice when $p^l>4xnZ$. There are at most $4xnZ$ distinct prime powers up to that bound. For each $(j,t)$ the weighted changes from all inert primes are bounded by $2H_*(4xnZ)\log(4xnZ)$. The ramified term has the same bound up to an absolute constant, by the inertia average in J4. Summing over $(j,t)$ costs a polynomial factor. The change in $\mathcal M$ of J3 is at most
+\[
+       m A\frac{2nZH_*}{b},\qquad A=\sum_t a_t ,
+\]
+by the mean value theorem for $\log$ at the minimum node. Both changes are $o(b)$ because $\log Z=x^{\varepsilon/3}$, $\log b=x^\varepsilon$ and $A\le2n_Txb$. This estimate concerns the prime observable only.
+
+A second possible convention retains the J7 signed weights and uses $d_i$ for the diagram rows in the J15 and J16 calculations. Its numerical effect in the displayed J16 table can be given exactly. Put $P_j=rs/2$. At each place $\mathcal N_{uj}(\tau)$ increases by $P_j$. The difference of the first two rows at a top is unchanged, because both increase by $h_j$. The extra first-row term in $\mathcal N'_{uj}(h)$ at a top increases by $h_j$. Hence the sum that occurs in J16's ramified correction increases by $nP_j+n_T h_j$, independently of the word, and its maximum increases by the same amount. Holding the rest of the numerical table fixed therefore changes the word's doubled correction at lift $j$ by
+\[
+      fP_j\log(p_0p_1)+(nP_j+n_T h_j)\log d .
+\]
+Indeed the first part comes from the selected half over each level prime and the second from twice the half in the ramified correction. See \hyperref[subsec:J16-1]{the two affected exponents and their weights}. Summing over $j$ gives $o(b)$ because all factors except the logarithms have polynomial size, and the logarithms are $O(\log b)$. The entropy term can be treated just as explicitly. If $t\ge0$ and $a'$ is a positive integer with $t$ integral, then
+$|\operatorname{ent}(t+a')-\operatorname{ent}(t)|\le a'(1+\log(2+t+a'))$, by integrating $\log u$ and handling $[0,1]$ separately. Since every corrected row is $O(xb)$, this costs at most $P_j(1+O(\log(xb)))$ per place. The term in the height table multiplying $\log\Omega$ changes by $P_j|\log\Omega|$ per place, again polynomial in $x$. For the classical hook product the corresponding perturbation is also small. Pass between the nested diagrams by $P_j$ legal one-box additions. At each addition the changed old hooks lie in one row and one column. Within either set their lengths are distinct positive integers at most $D+r$, where $D$ is the maximum row length of the larger diagram. Thus the product of ratios $(h+1)/h$ within each set is at most $D+r+1$ by telescoping, and the new box has hook one. The logarithm of the hook product changes by at most $2P_j\log(D+r+1)$. These computations preserve the error orders of the numerical estimates. The norm of the new differential functional and the identification of the true frame factors still require an argument. In either convention one must verify the geometric normalization, the Hecke transport and the period and height comparison for the same arrow. Formula~\eqref{x3:eq:translated-nodes} repairs the polynomial degrees. Its use by an actual theta kernel remains an additional mathematical assertion. The discrepancies above concern the independent J construction; the numbered Dirichlet proof uses a different chain.
