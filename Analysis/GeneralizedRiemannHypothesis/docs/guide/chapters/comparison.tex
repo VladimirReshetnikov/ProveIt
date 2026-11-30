@@ -18,7 +18,7 @@ The last step is the count $|\mathcal J|r_{\rm ram}\le3r_V\log b$ from Theorem B
        r_V(H-3\mathcal E\log b)+2n_y\,\mathrm{gain}\le e_{\rm vol}+2\delta
                   \le n_y(H-m\mathcal R+\mathcal E\log b+2\,\mathrm{gain})+6r_V\mathcal E\log b .
 \]
-The terms $2n_y\,\mathrm{gain}$ cancel. Both occurrences of $H$ count the $mk$ ordinary derivative directions with the same local and archimedean normalization. Since $n_y\le r_V$ and $H+\mathcal E\log b\ge0$, one has $n_y(H+\mathcal E\log b)\le r_V(H+\mathcal E\log b)$. Hence
+The terms $2n_y\,\mathrm{gain}$ cancel. Both occurrences of $H$ count the $mk$ ordinary derivative directions with the same local and archimedean normalization. Here $H\ge0$, since at each place the archimedean cost $\mathrm{div}_\infty(\kappa(\tau))$ exceeds the finite gain $\mathrm{div}_{\rm fin}(\kappa(\tau),\tau)$ by at least $\kappa(\tau)\log b$ (\srcline{New/Reduction/PrimeSums}{253}{the cost of one direction}). Since $n_y\le r_V$ and $H+\mathcal E\log b\ge0$, one has $n_y(H+\mathcal E\log b)\le r_V(H+\mathcal E\log b)$. Hence
 \[
         n_y\,m\mathcal R\le n_y(H+\mathcal E\log b)-r_V(H-3\mathcal E\log b)+6r_V\mathcal E\log b\le10r_V\mathcal E\log b .
 \]
@@ -41,7 +41,7 @@ Fix $0<\eta<1/100$, and for a large integer $x$ put $W_0=x^{\eta/12}$. The field
 \begin{equation}\label{eq:bridge-window}
             R_Q(\mathrm e^W)-\mathrm{rat}_{ab}\,R_1(\mathrm e^W)\le W_0^{-c_{\rm exp}}.
 \end{equation}
-Use that $W$. Passing from $\mathrm e^W$ to its integer part changes the left side by at most $2(1+12\,\mathrm{rat}_{ab})\mathrm e^{-W}$, which is also at most $W_0^{-c_{\rm exp}}$. This follows from the elementary increment bounds, valid for $0<y\le y'$ and $Q'=1,Q$,
+Use that $W$. Passing from $\mathrm e^W$ to its integer part $x_1$ increases the left side by at most $(1+12\,\mathrm{rat}_{ab})/x_1\le2(1+12\,\mathrm{rat}_{ab})\mathrm e^{-W}$, which is also at most $W_0^{-c_{\rm exp}}$; only an upper bound is needed. By the left inequality of the elementary increment bounds below, $R_Q(x_1)\le R_Q(\mathrm e^W)+1/x_1$, and by the right one, $-\mathrm{rat}_{ab}R_1(x_1)\le-\mathrm{rat}_{ab}R_1(\mathrm e^W)+12\,\mathrm{rat}_{ab}/x_1$. The increment bounds are valid for $0<y\le y'$ and $Q'=1,Q$:
 \begin{equation}\label{eq:bridge-increment}
         -\frac{y'-y}{y}\ \le\ R_{Q'}(y')-R_{Q'}(y)\ \le\ \frac{12(y'-y)}{y}.
 \end{equation}
@@ -57,7 +57,7 @@ Here $176=11\cdot 2^4$. The five powers $x^\eta$ come from the four logarithms a
                  R_{d,Q}(y)\le y^{-1/2+\varepsilon}
              \qquad (y\text{ sufficiently large for }d,Q,\varepsilon).
 \end{equation}
-There are three different quantifiers here. The character modulus is fixed, the auxiliary prime may then be any prime in the indicated progression, and the data of the theta construction are rebuilt for each large integer, the distant cutoff last of all. The analytic argument can therefore select a prime in response to a putative zero, and only afterwards let $y$ tend to infinity.
+This holds for every modulus $Q$ divisible by $18480$ and every prime $d\equiv Q/2-1\pmod Q$, the hypotheses of Section~\ref{sec:observable}. There are three different quantifiers here. The character modulus is fixed, the auxiliary prime may then be any prime in this progression, and the data of the theta construction are rebuilt for each large integer, the distant cutoff last of all. The analytic argument can therefore select a prime in response to a putative zero, and only afterwards let $y$ tend to infinity.
 \sources{\src{src/New/Reduction/PrimeSums.lean}{the exact two-cutoff identity},
 \src{src/New/Reduction/Zeros/PrimeError.lean}{the increment bounds},
 \src{src/New/Reduction/OneSidedBound.lean}{the frozen ratio, the near-cutoff bound and the passage from integers to reals}.}
