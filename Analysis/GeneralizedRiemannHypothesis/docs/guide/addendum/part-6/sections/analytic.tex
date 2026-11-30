@@ -1,0 +1,163 @@
+\section{The error from pairs of rational frames in Theorem B}
+\label{sec:pair-audit}
+
+The first item in \nolinkurl{chapters/rank.tex}, lines 37--39, attributes the
+saving for different links and singular terms to the discriminant of a common
+lattice. Line 448 uses this saving with leading coefficient one on the retained
+terms. An equal-link pair in a lower cell can have \emph{no gain from the
+level} at this step. Its smallness comes from the separate bound for the
+amplitude of a lower-cell orbit. The following replaces the first item and
+explains how to reconstruct the cut second moment. Part V supplies the trace
+comparison and the all-places-fixed case.
+
+\paragraph{The two dimensions in the count.}
+Let $k$ be the dimension of the definite space $X_0$, $f$ the
+number of infinite places of the CM field, and $n=\varrho+1$ the length
+of the standard frame. Put $u=kf$ and $\tau=b^{u/4}$. Write $D_0$ and
+$D_1$ for the identity and main second moments. A pair consists of chosen
+representatives $\gamma,\gamma'$ of near rational orbits over the same
+agreeing block $(c,s,c')$ in the unfolded sum. The link of a term is the
+linear relation between its two middle-coordinate spaces defined by the
+frame. Distinguish
+\[
+ i=k+1-\dim_E(\operatorname{link}\gamma\cap
+                 \operatorname{link}\gamma'),\qquad
+ \ell=k-\dim_E\bigl(\operatorname{commonLink}(\gamma,\gamma')\bigr).
+\]
+The first intersection is in the direct sum of the middle-coordinate
+spaces. The second space consists of the first $X_0$-coordinates of pairs in that intersection whose two middle vectors are perpendicular to the distinguished vector of negative norm. The geometric dimension inequality
+is $\ell\le i+(j-\varrho)_+$ for cell rank $j\le\varrho+1$. In particular
+$\ell\le i+1$, and $i=0$ characterizes equal links. Let $d$ be the
+discriminant of the common lattice in the second space. One has $d\ge1$
+even when the scalar term discriminant $\mathfrak g(\gamma)$ vanishes.
+Degeneracy here refers to this latter scalar. The two discriminants enter
+different estimates. See \nolinkurl{Unfolding/Terms.lean}, lines 53--70,
+and \nolinkurl{RemainingTerms/Sum.lean}, lines 63--105 and 307--328.
+Lean paths in this section are relative to \nolinkurl{src/New/Spanning}.
+
+\paragraph{Orbit size, congruence and count.}
+Denote the positive level gauges of a pair by $G,G'$ and the common
+positive counting normalization by $N_{\rm pair}$. The size majorant
+$w_\gamma$ for the orbit amplitude after division by the unipotent covolume satisfies
+\[
+ w_\gamma^2\le\frac{\tau^4D_j}{N_{\rm pair}G^k},\qquad
+ D_j=\begin{cases}D_1,&j=\varrho+1,\\
+                    D_0/\tau^{16},&j\le\varrho .
+       \end{cases}
+\]
+This bounds the sum over a chosen orbit. To see the role of the
+weighted Schur inequality, write $A_y,B_y$ for the norms of the
+cut Bessel functions at $y,\gamma^{-1}y$. Their pairing has norm at
+most $A_yB_y$. On the joint support of the class cutoffs $C,C'$, use
+$V(y)=\prod_v\nu_v(\gamma,y_v)^{-(k+a)}>0$, with
+$a=\min(\varrho,j)$ and $\nu_v$ the ratio of projected frame volumes.
+After swapping the frames at $\gamma^{-1}y$, this weight becomes
+$1/V(y)$. Split the integrand by
+\[
+ CC'A_yB_y=
+  (CC' A_y^2 V(y))^{1/2}(CC' B_y^2/V(y))^{1/2}.
+\]
+Cauchy--Schwarz in $y$, left invariance of Haar measure, and then
+Cauchy--Schwarz in the orbit index bound the squared orbit sum by the
+forward Schur sum times the reverse Schur sum for the inverse orbit.
+The frame and minor estimates in \nolinkurl{RemainingTerms/SchurOrbit.lean},
+lines 867--912, bound that product. The complementary open-cell estimate
+applies when the term discriminant dominates the minor. The combination
+giving the stated size majorant occurs in \nolinkurl{RemainingTerms/Size.lean},
+lines 654--706 and 737--754, and \nolinkurl{RemainingTerms/Sum.lean},
+lines 148--163.
+
+The level congruence gives
+\[
+   (d\eta)^2\le GG',\qquad \eta=(M/2)^{if}.
+\]
+For equal links at the top cell one can instead use
+$\eta=z$ if the norm of the product of the places where the frames
+meet is at least $z\ge1$. The common lattice is the intersection of the
+two term lattices restricted to their common space.
+Its index in the common part of the first term divides the torsion index
+of the second. Swapping the terms gives the other index bound.
+Multiplying the bounds supplies $d^2$.
+The cross-pairing of complementary columns is integral after division
+by $M$, since both frames have the same reduction. Pairings involving
+a common column vanish in the difference form. Thus the determinant
+estimate counts the $i$ complementary columns, which explains the level
+factor and its disappearance for $i=0$.
+See \nolinkurl{RemainingTerms/Gain.lean}, lines 309--344,
+706--719 and 814--855.
+
+The counting theorem for near representatives of fixed $\ell$ is
+\[
+ \sum_{(\gamma,\gamma')\text{ of corank }\ell} d^{-k}
+         \le N_{\rm pair}\tau^{\ell+2}.
+\]
+The sum includes both class indices. Its hypotheses
+$\ell\le n^3$ and $d\le b^{n^3 f}$ hold: the gauges are
+at most $b^{n^3f}$, so $b^{18if}d\le b^{n^3f}$ follows from the
+congruence bound and $M/2\ge b^{18}$. Use $d\ge1$ and
+$\ell\le i+1$ (the admissible $n$ is at least two).
+A pair supplies a common label and a lattice $L$. If $H$ representatives
+lie over that label and lattice, at most $H^2$ ordered pairs do.
+Weight each by $\operatorname{disc}(L)^{-k}$, sum the corank-$\ell$
+lattice bound over classes, and charge the two frame counts. More
+explicitly, with $C$ classes, $N$ the auxiliary prime, and $T$ labels,
+the class sum of lattice weights is at most
+$(C/N^{kf})\tau^{\ell+1}$. The square of the frame count is at most
+$\tau$. Multiplication gives the displayed bound with
+$N_{\rm pair}=TC/N^{kf}$. See
+\nolinkurl{RemainingTerms/Count.lean}, lines 145--175 and 177--212.
+The inputs are the frame count in \nolinkurl{FramesOverLattice.lean},
+lines 520--535 and 585--599, and the class sum in
+\nolinkurl{LatticesOfCorank.lean}, lines 742--764 of the same directory.
+
+\paragraph{Summing the discarded pairs.}
+Fix $B\ge0$. Allow each pair its own $D\ge\max(D_j,D_{j'})$ and
+$\eta>0$. Suppose $\tau^{\ell+6}D/\eta^k\le B$. Taking square roots
+of the size estimates and using the gain gives
+\[
+ w_\gamma w_{\gamma'}\le
+  \frac{\tau^4D}{N_{\rm pair}\eta^k}d^{-k}
+  \le \frac{B}{N_{\rm pair}\tau^{\ell+2}}d^{-k}.
+\]
+The weighted count costs at most $B$ per corank. The admissible
+scales give $n^3+1\le\tau$, so the total costs at most $\tau B$.
+No independence of the representatives is assumed.
+
+For discarded pairs take $B=D_0/\tau^{10}$.
+If $i=0$ and one term has zero scalar discriminant, equality of links
+forces both scalars to vanish. Both cells are below the top,
+$\ell=0$, and the rule holds with $\eta=1$, since
+$\tau^6 D_0/\tau^{16}=B$.
+
+If $i\ge1$, take $D=D_1$ and $\eta=(M/2)^{if}$. Admissibility gives
+$D_1\le (M/b^6)^uD_0$, $M\ge b^{19}$ and $b\ge2$. Set
+$h=\tau(2/M)^u\le1$ and use $\ell\le i+1$. Then
+\[
+ \frac{\tau^{\ell+6}D_1}{\eta^k}
+ \le\tau^7h^iD_1\le\tau^7hD_1
+ \le\tau^8(2/b^6)^uD_0
+ \le b^{-3u}D_0=\tau^{-12}D_0\le B .
+\]
+The discarded pairs therefore contribute at most
+$D_0/\tau^9\le b^{-kf}D_0$. For comparison, an equal-link top-cell
+pair has $\ell\le1$. If its meeting norm is at least $z$, the same rule
+gives $\tau^8D_1/z^k=(b^{2f}/z)^kD_1$. Taking $z=1$ would lose a
+factor $b^{2kf}$ here. Sharp control on these retained terms requires the
+separate open-cell calculation.
+
+\paragraph{Why the leading coefficient survives.}
+In each block expand the squared norm of the cut amplitude by ordered
+pairs. Keep the squared norm of the sum \emph{within} each common
+nondegenerate link, with its phases intact. Bound other pairings by
+$w_\gamma w_{\gamma'}$ times the square of the unipotent covolume.
+A term with fixed $c,c'$ determines its reduction $s$, so summing
+over a subset of reductions introduces no group-order factor.
+Division by the squared covolume shows that a normalized bound $W$
+on the retained link moment gives
+\[
+       D_{\rm cut,remaining}\le W+b^{-kf}D_0 .
+\]
+This proves the estimate with coefficient one used by the corrected
+guide at \nolinkurl{chapters/rank.tex}, line 448. See
+\nolinkurl{RemainingTerms/Sum.lean}, lines 330--445,
+447--482 and 675--741.

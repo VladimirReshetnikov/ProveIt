@@ -1,0 +1,28 @@
+\subsection{How errors on intermediate lattice classes can cancel}
+
+The maximum over all class pairs at every stage in \geoGuide{chapters/J08}{395}{405}{J8's finite-jet allowance} is sufficient. When a common scalar varies from class to class there is a potentially smaller sufficient bound that can be tested on the original composite. It takes into account which class pairs actually occur together and permits positive divisibility at an intermediate class to pay for a denominator on the next arrow.
+
+Fix one word and one coefficient place $w\mid p$, with $v_p(p)=1$. At each stage group the coefficients by definite lattice class and choose integral bases of their local lattices. One may work in the full tuple spaces if the class-sum formula defines the blocks there; alternatively use the actual classwise stabilizer-invariant modules on which the operators are defined. For a linear matrix block $D$ set $m(D)=\min_{i,k}v_p(D_{ik})$, with $m(0)=+\infty$. This is invariant under integral basis changes with integral inverses. Directly from matrix multiplication, $m(D_2D_1)\ge m(D_2)+m(D_1)$, and $m(\sum_i D_i)\ge\min_i m(D_i)$.
+
+To retain the Hecke improvement fix a summand $S\subseteq B$ in the definition of the source $D_B$ in J10. Let $S_j^+$ be the subset selected by the positive Hecke gain at stage $j$, let $g_{Sj}$ be the stage gain including the stabilizer allowance, and let
+\[
+ D_j=\left(\prod_{v\in S_j^+}(c^{\rm He}_{vj})^{-1}\mathrm{Hk}_v^{(j)}\right)
+                  \mathrm{lift}_j .
+\]
+Use the actual normalized blocks of $D_j$, so their entries include the edge sums, their coefficients, and the stabilizer factors. Assuming the original polynomial intertwinings, the operator identity in \geoGuide{chapters/J10}{242}{267}{the proof of the J10 composite} expands by induction to
+\[
+ \mathrm{lift}_{\le m}\mathrm{Hk}_S^m
+  =D_m\cdots D_1\prod_{j=1}^m \mathrm{Hk}_{S\setminus S_j^+}.
+\]
+At each induction step the unused level-zero operators commute with each other and move to the right; their product preserves the original level-zero lattice. For each chain of classes $a_0,\ldots,a_m$ with nonzero successive blocks form
+\[
+ d(a_0,\ldots,a_m)=
+    \sum_{j=1}^m\left(g_{Sj}-m\bigl(D_j[a_j,a_{j-1}]\bigr)\right).
+\]
+The composite on the $S$ summand loses at most $\max(0,\max d)$ relative to its summed gains, with zero loss if there is no such path. Indeed each block of the composite is the sum of the products along its paths. The two valuation inequalities give the claim, including when it improves through cancellation inside an individual block. Impose the original initial scalar on this summand and take the largest of these losses over $S\subseteq B$. Then the claimed $D_B$ inclusion holds with this loss. The final pairing can be included as one more block with its own prescribed bound. Using lower bounds for the actual block contents in the formula also gives a valid certificate.
+
+For example, a bound $m(D_j[b,a])\ge g_{Sj}+h_j(b)-h_{j-1}(a)-\eta_j$ loses at most
+\[
+ \max\left(0,\max_{a_0} h_0(a_0)-\min_{a_m}h_m(a_m)+\sum_j\eta_j\right).
+\]
+The intermediate $h_j$ telescope along every path. The simple product of $\operatorname{diag}(p^{-k},p^k)$ and $\operatorname{diag}(p^k,p^{-k})$ between rank-one class blocks has exact loss zero at baseline $g_{Sj}=0$, although the sum of the two separate worst losses is $2k$. This argument requires the intertwinings for the very maps whose blocks are being estimated; changing independently the normalization of individual Hecke edges can invalidate the expansion. For the J family one must still bound the actual signed block contents or exhibit the indicated classwise values $h_j$. The result gives a precise substitute if it is the cumulative normalization, rather than the worst normalization at each step, that can be controlled.
