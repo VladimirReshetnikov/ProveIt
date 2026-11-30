@@ -1,0 +1,33 @@
+\section[The character components in J17's finite test]{Selecting individual character components in J17's finite test}
+\label{vii:sec:new-j17-component}
+
+J17 computes the sum of finite-depth lengths in one parity by a cokernel on a real cyclotomic class group. Part VI allows one to keep a selected collection of components and use consecutive lengths to certify termination. To apply that instruction to an individual non-real character, the class-group projector must be specified. Its character is the inverse of the character on the Selmer group. A two-character example below shows why the choice matters even at depth one. See \arref{docs/guide/chapters/J17.tex}{589}{the definition of component length}, \arref{docs/guide/chapters/J17.tex}{1175}{the finite-level class group formula}, and \arref{docs/guide/addendum/part-6/sections/generators.tex}{33}{Part VI's stopping test}.
+
+Fix a generator prime $g$, a twist $1\le i<\mathrm{inc}<g-1$, and a depth $a\ge1$. Write $\Omega=\operatorname{Gal}(E/\mathbb Q)$ and $F_a=E(\mu_{g^a})$, and let $O$ be the unramified splitting ring for the characters of $\Omega$ over $\mathbb Z_g$. Put $R=O/g^aO$. Since $E$ is unramified at $g$ and every nontrivial subextension of $\mathbb Q(\mu_{g^a})$ is ramified there,
+\[
+ \operatorname{Gal}(F_a/\mathbb Q)=\Omega\times\Delta_a,
+ \qquad \Delta_a=(\mathbb Z/g^a\mathbb Z)^\times .
+\]
+Use the lift of $\Omega$ in this product that fixes $\mu_{g^a}$. Let $T\subset\Delta_a$ have order $g-1$, let $\kappa$ be the cyclotomic character, and let $\gamma$ be the element with $\kappa(\gamma)=1+g\pmod {g^a}$ (identity at depth one). Define
+\[
+ C_a=\operatorname{Cl}(F_a)\otimes_{\mathbb Z}R,\qquad
+ C_{a,i,\psi}=e_{\psi^{-1}}^{\Omega}\,e_{\kappa^{-i}}^{T} C_a,
+\]
+where $e_\eta^J=|J|^{-1}\sum_{u\in J}\eta(u)^{-1}[u]$. Both averaging orders are units in $R$. Let $S_g(E,i)$ denote J17's strict Selmer group. Then
+\[
+\begin{split}
+ &\operatorname{length}_{O}\bigl((S_g(E,i)[g^a]\otimes_{\mathbb Z_g}O)_\psi\bigr)\\
+ &\hspace{1cm}=\operatorname{length}_{O}
+   \left(C_{a,i,\psi}\big/([\gamma]-(1+g)^{-i})C_{a,i,\psi}\right).
+\end{split}                                                     \tag{*}
+\]
+This covers both parities. All actions on the right concern the same finite class group, at the same depth $a$.
+
+\paragraph{Proof.}
+The tame cyclotomic inertia contains an element acting on $\mathbb Q_g/\mathbb Z_g(-i)$ by a scalar whose difference from $1$ is a unit. This holds globally and at each prime above $g$. The multiplication-by-$g^a$ sequence therefore identifies $g^a$-torsion classes with finite-coefficient classes there. Away from $g$ inertia acts trivially, so restriction to inertia commutes with the coefficient inclusion on continuous homomorphisms. For the finite module, $T$ has prime-to-$g$ order and acts through the nontrivial character $\kappa^{-i}$. Thus $T$-invariants and higher $T$-cohomology vanish. The extension by the wild cyclic group then has zero $\Delta_a$-cohomology in all degrees. Inflation--restriction identifies the global classes with $\Delta_a$-equivariant homomorphisms over $F_a$, and gives the same local injection at $g$. The allowed homomorphisms are unramified everywhere over $F_a$. The additional condition at primes over $g$ kills their ideal classes automatically: $\Delta_a$ fixes these primes by total ramification over $E$ and has no invariants on the target. Global class field theory and the finite free scalar extension to $R$ now give $\operatorname{Hom}_{R[\Delta_a]}(C_a,R(\kappa^{-i}))$.
+
+For $\sigma\in\Omega$ the formula for its action is $(\sigma f)(x)=f(\sigma^{-1}x)$, since the chosen lift acts trivially on the coefficients. Thus $\sigma f=\psi(\sigma)f$ says $f(\sigma x)=\psi(\sigma)^{-1}f(x)$. It selects the $\psi^{-1}$-summand of the source. For $u\in T$, equivariance reads $f(ux)=\kappa(u)^{-i}f(x)$, selecting the stated tame summand. The remaining condition is $f(\gamma x)=(1+g)^{-i}f(x)$. Taking the quotient by this relation gives the $R$-linear dual of the module in $(*)$. Over $R$ each cyclic summand $O/g^sO$, $s\le a$, has dual of length $s$, which proves the identity.
+
+Absolute complex conjugation in the product is $(c_E,-1)$. On $C_{a,i,\psi}$ it acts by $\psi(c_E)(-1)^i$. If this is $+1$, extension and norm identify the component with the corresponding part of $\operatorname{Cl}(F_a^+)\otimes R$. Their composites are multiplication by $2$ downstairs and $1+c$ upstairs. If the sign is $-1$, retain the minus part of the full class group. A sum of $(*)$ over the selected components gives the quantity to which Part VI's stopping test applies.
+
+For a check take $g=13$, $a=1$, and an abstract $\Omega=C_4$ with generator $u$. Give a one-dimensional residue class module the action $u\mapsto5\in\mathbb F_{13}^\times$ and the prescribed tame character on $T$. Since $5^2=-1\bmod13$, $5^{-1}=8\ne5$. The induced Hom line carries $u\mapsto8$. A computation looking for that Selmer character must keep the $5$-line on the class-group side. This example checks the projector and asserts no specific class group for the J family. Formula $(*)$ is a finite identity at a mesh point. A proof of the uniform residual estimate still requires bounds on the actual cokernels and the comparison with the integral Hecke lattices.

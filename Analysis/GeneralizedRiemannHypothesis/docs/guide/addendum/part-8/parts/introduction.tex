@@ -1,0 +1,40 @@
+\section{The theorem and the two source texts}
+The public assertion in \audlean{Statements}{3}{15}{the Lean statements} is about Dirichlet characters. For every $N\ge1$, Dirichlet character $\chi\bmod N$ and $s\in\mathbb C$,
+\[
+   \Re s>\tfrac12,\qquad(\chi\ne\mathbf 1\;\text{or}\;s\ne1)
+             \quad\Longrightarrow\quad L(s,\chi)\ne0 .
+\]
+The public strip assertion covers all such characters, including imprimitive ones. The zeta assertion excludes $1$ and the negative even integers when locating its zeros. The five exports are in \audlean{Main}{3}{22}{the public interface}. The guide interleaves this argument with a second construction for the zeta function. The latter has the conditional conclusion in J18. The half-plane theorem implies RH by specialization to conductor one, irrespective of whether the second construction can be completed.
+
+The audit uses ProveIt commit \pinhash. The top-level guide at this revision has already merged six rounds of corrections. Part VII remains in \texttt{addendum/part-7}; it contains both an extended audit and an edited copy of an \emph{older} chapter layout. For example, the main guide's J17 has 1,491 lines against 1,354 in that copy. Replacing the current chapters wholesale would discard the merged finite-depth and conjugation arguments. We compared the 31 chapters with their common earlier base. Seven of the 19 contiguous chapter edits in the seventh addendum were already present; 12 still had to be ported. The reading edition in this archive starts from the current chapters, applies those 12 edits, and incorporates the additional repairs proved here. The longer proofs in Part VII retain their original revision, and its stand-alone report is included for use with this edition.
+
+\subsection{Where the mathematical corrections enter}
+\begin{tabularx}{\linewidth}{@{}p{.18\linewidth}X@{}}
+\toprule
+Passage & Finding and disposition in this edition\\
+\midrule
+Theta vacuum, A & The CM change of variable alone leaves a scalar in the vector. Two finite Fourier identities give one scalar valid at all places, then an integral local expansion.\\
+Good labels, C & The subgroup fixes a hyperplane pointwise. A shear, a character average, and a density argument extend the first descent test to the full space of allowed data.\\
+Hecke values, C & The list begins at $1$, where absolute convergence is unavailable. The continuation and positivity proof supplies this entry. The split conductor uses one selected prime per pair.\\
+Jet height, C & The sign printed for the squared norm is wrong. The negative jet term bounds a common multiplier whose product with the squared norm is integral at every finite place.\\
+J8 and J11 & A prime-to-$p$ product cover exists on the specified Hom lattice. Its coordinate degrees give a single finite jet that tests a section's content once the prescribed frame is identified.\\
+J15 and J18 & In the self-dual coefficient model, averaging tensor generators gives the base lower slope even for very small fixed spaces. The actual coefficient model and the remaining geometric estimates still require proof.\\
+J17 & The referenced example is in a different subsection. A Kummer pairing computes the ray dimension for the actual, possibly asymmetric modulus. A singleton at $41$ and one at $281$ give opposite answers.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{The fields behind the notation}
+The assertion in the opening tables and in the concordance that symbols have one meaning throughout is false. This causes a concrete error if a unit or a field symmetry is carried across the two routes. The table below records the definitions before comparing their outputs. \audloc{opening}{60}{119}{The two symbol tables}. \audloc{concordance}{63}{69}{The concordance convention}.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+ & Numbered Dirichlet chapters & Independent zeta chapters\\
+\midrule
+$E$ & $K(\zeta_{Q_1})$, containing $\mathrm i$ since $4\mid Q_1$ & $\mathbb Q(\zeta_{4n})^+(\sqrt{-d},\sqrt{-q})$; only roots of unity $\pm1$ at the mesh scales\\
+$\Phi$ & Embeddings extending the chosen embedding of $K$, with the two sets of marked places & Type $(0,i_2,h)$ and a shift carrying the complementary type into it\\
+$b$ & Integer scale chosen together with the distant cutoff, with divisibility conditions & $\exp(x^\varepsilon)$ at a fixed mesh point\\
+Observable & $R_{d,Q}$ on one progression with inert-prime weight $1-\chi_d$ & $G$ with untwisted von Mangoldt weights and zeta centering\\
+\bottomrule
+\end{tabularx}
+\end{center}
+For the roots-of-unity claim on the right, $q,d>3$ are the only odd ramified primes and their inertia groups have order two, excluding any odd prime-order root of unity. Adjoining $\mathrm i$ would give a subfield fixed by both inertia groups, lying in the totally real field $\mathbb Q(\zeta_{4n})^+$. This excludes $\mathrm i$ and higher $2$-power roots. Consequently the two fields cannot even be isomorphic at these scales. The comparison that is actually needed is analytic. At $Q'=1$ the normalizations satisfy $yR_{d,1}(y)=G(y)-G_{\chi_d}(y)$ with the logarithmic derivative term in $G_{\chi_d}$. This relates functions and supplies no identification of the theta data. \audloc{J07}{67}{91}{Roots of unity in the J field}. \audloc{normalization}{4}{28}{Conductor-one identity}.

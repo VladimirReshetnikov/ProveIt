@@ -1,0 +1,26 @@
+\section[The statement and the two prime sums]{The statement, the two observables, and the editions used}
+\label{sec:scope}
+The theorem audited here concerns Dirichlet $L$-functions. For every positive integer $N$, every Dirichlet character $\chi$ modulo $N$, and every complex $s$, the half-plane statement is
+\[
+   \Re s>\tfrac12,\quad (\chi\ne\mathbf1\text{ or }s\ne1)
+        \quad\Longrightarrow\quad L(s,\chi)\ne0 .
+\]
+The second public statement puts every zero in the open strip $0<\Re s<1$ on its central line, including for imprimitive characters. The separate zeta statement excludes the negative even integers and the point $1$ when identifying zeros on the line. The proof credits in the repository name Levent Alpöge with Claude. The five exports and the exact exceptions can be read directly in the \lean{Statements}{3}{15}{definitions} and \lean{Main}{4}{22}{public conclusions}.
+
+\paragraph{Which prime sum is estimated?}
+Write $Q=18480N$ and select a prime $d\equiv Q/2-1\pmod Q$. Let $\chi_d$ be its quadratic character, $\Lambda$ the von Mangoldt function, and $Q'\in\{1,Q\}$. The Dirichlet construction bounds
+\[
+ R_{d,Q'}(x)=\sum_{\substack{n\le x\\n\equiv1\bmod Q'}}\Lambda(n)(1-\chi_d(n))
+ (1/n-1/x)-\frac{\log x}{\varphi(Q')}-c_{d,Q'}
+\]
+at $Q'=Q$. The constant $c_{d,Q'}$ is fixed by regularity of the centered transform at $1$. The J chapters instead study the conductor-one prime sum
+\[
+ G(x)=\sum_{n\le x}\Lambda(n)(x/n-1)-x\log x+(1+\gamma)x .
+\]
+Even at $Q'=1$ there is a second observable: $xR_{d,1}(x)=G(x)-G_{\chi_d}(x)$, where $G_{\chi_d}$ uses the twisted coefficients and adds $xL'(1,\chi_d)/L(1,\chi_d)$. This follows by expansion since $c_{d,1}=-1-\gamma+L'(1,\chi_d)/L(1,\chi_d)$. At the enlarged modulus the projection yields an average of primitive-character differences. Exchange of these two observables would discard the very twist that detects an individual zero. See the \guide{normalization}{6}{27}{normalizations} and \guide{characters}{75}{126}{progression identity}.
+
+\paragraph{Which corrections apply?}
+At the pinned revision the guide has already incorporated Parts I--V into the chapters. Part VI, written against an earlier layout, is still under \texttt{addendum/part-6}. We use all six audits. In particular VI already repairs a projected Poincaré map and a strict valuation margin in A, the cut-kernel second moment in B, a nonzero local period in C, and the inert-place scope of a J11 frame calculation. Those arguments are prerequisites here. The chapter survey in Section~\ref{sec:chapter-disposition} gives their placement. The present source patch reapplies VI's mathematical chapter edits at their current locations and corrects the path of the fifth audit's replay.
+
+\paragraph{How to read the result.}
+The numbered Dirichlet proof uses the upper bound for short columns (A), spanning by translates (B), and a determinant lower bound (C). Sections~\ref{sec:new-source-orbits}--\ref{sec:closing} give replacement deductions with the component results they invoke. Sections~\ref{sec:endpoint-audit}--\ref{sec:base} treat deductions in or about the independent zeta account attributed to Jimmie Adriazola. They include a test which can refute a proposed ray-vanishing route and a weaker sufficient condition for a base-lattice bound. Neither test supplies the common geometric witness required by J18. References to line numbers are to the unedited pinned source. Longer auxiliary improvements are proved in this document and the accompanying patch changes the defective passages in the guide.

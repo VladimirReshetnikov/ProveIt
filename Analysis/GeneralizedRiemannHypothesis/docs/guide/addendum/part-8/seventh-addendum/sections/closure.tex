@@ -1,0 +1,25 @@
+\section{From the determinant to each Dirichlet zero}
+\label{sec:closing}
+The preceding repairs meet at a comparison on a \emph{single} independent family of integral columns. The upper size bound, the finite index of that family, and the determinant lower bound all use the same local rescaling. If $G_*$ is the lower bound for the sum of the rounded local exponents times $\log p$, the size and determinant bounds both contain $2nG_*$. The estimate for $G_*$ is one-sided. Substituting the unrounded exponent sum on either side before canceling introduces a sign error. Part VI derives this point and also shows how the same family yields the guide's original coefficient $11$. Section~\ref{sec:moment} permits any coefficient $C_0\ge13/2$ in what follows. See the \partref{spectral}{48}{65}{rounded gain} and \guide{comparison}{1}{29}{determinant comparison}.
+
+\paragraph{Order of the distant choice.}
+For fixed $Q,d$ and small $\eta>0$, put $W_0=x^{\eta/12}$ at a large integer $x$. First fix the field and the two sets of places, and with them their ratio $r_{ab}=n_a/n_b\le W_0^6$. The family exists for \emph{every} $W\in[W_0,W_0^2]$ with this ratio, $x_1=\lfloor e^W\rfloor$, $m\ge\sqrt x$ and $W^6\le\log b\le W^6+1$. Dividing the determinant bound by $man_b$ and applying the exact fiber count gives
+\[
+ R_{d,Q}(x)\le C_0\varphi(Q)r_{ab}(\log b)^4/m
+                   +R_{d,Q}(x_1)-r_{ab}R_{d,1}(x_1).
+\]
+The centered moment estimates give some $W$ where the signed difference at $e^W$ is at most $W_0^{-c}$ for any fixed integer $c$. The floor costs at most $2(1+12r_{ab})e^{-W}$. With $c\ge12/\eta$, $r_{ab}\le x^\eta$ and $\log b\le2x^\eta$, the total is $O_{d,Q,\eta}(x^{-1/2+5\eta})$. The elementary increment inequality extends this to real $x$. Taking $6\eta\le\varepsilon$ absorbs the constant and gives $R_{d,Q}(x)\le x^{-1/2+\varepsilon}$ eventually. This order permits threshold dependence on $d,Q,\varepsilon$, including on the detecting twist chosen for the next argument. See the \guide{comparison}{31}{75}{fiber calculation and rounding} and \partref{closure}{15}{23}{analytic handoff}.
+
+\paragraph{Poles and the abscissa of convergence.}
+Suppose $L(\rho,\chi)=0$ and $1/2<\Re\rho<1$. Choose $1/2<\beta<\Re\rho$. At $Q=18480N$, simultaneous twist selection gives an admissible $d$ for which the twisted factors have no zeros in the required rectangle $\Re s\ge\beta$, $|\Im s|\le|\Im\rho|$. Inflation of $\chi$ to $Q$ preserves its zero. In this rectangle the centered transform of $e^t R_{d,Q}(e^t)$ has residue
+\[
+     \frac{n(s)}{\varphi(Q)s(1-s)},\qquad
+     n(s)=\sum_{\psi\bmod Q}\operatorname{ord}_s L^{\rm ent}(\,\cdot\,,\psi)
+     \quad(s\ne1),
+\]
+where $L^{\rm ent}$ removes the principal pole. The numerator at $\rho$ is positive, because the inflated character contributes at least one, all other orders are nonnegative, and the twisted orders are zero. At a real $s\in(\beta,1)$ the transform of $e^tR_{d,Q}(e^t)$ has only possible simple poles of nonnegative residue. The exact centering removes the pole at $1$. Section~\ref{sec:endpoint-audit} exhibits a change of constant that would invalidate precisely this step.
+
+Choose $C$ so $Ce^{\beta t}-e^t R_{d,Q}(e^t)\ge0$ for $t\ge0$, applying the preceding estimate with $\varepsilon<\beta-1/2$ and then enlarging $C$ on a compact interval. The nonnegative density has Laplace transform equal, initially on $\Re s>1$, to $C/(s-\beta)$ minus the centered transform. Its abscissa of convergence is at most $1$ by the elementary logarithmic growth of $R_{d,Q}$, and so if greater than $\beta$ it gives a real singularity by Landau's theorem. Meromorphic continuation permits at most a simple pole there. Approach from the right makes its residue positive. At $1$ the function is regular and on $(\beta,1)$ all possible real residues are nonpositive. This rules out that abscissa. The integral is therefore holomorphic on $\Re s>\beta$, contradicting the surviving pole at $\rho$. Classical nonvanishing covers $\Re s\ge1$ with the principal-character exception. This use of a positive measure is why estimates in absolute value at the near cutoff are unnecessary. See the \lean{New/Reduction/Zeros/Criterion}{31}{89}{zero criterion} and \guide{characters}{4}{65}{twist and pole calculations}.
+
+\paragraph{Reflection.}
+In $0<\Re s<1$ the finite Euler factors relating $\chi$ to its primitive inducer $\chi^*$ are nonzero, since $|\chi^*(p)p^{-s}|<1$. The completed primitive function has a finite nonzero gamma factor there. Its functional equation sends the zero to $1-s$ for $(\chi^*)^{-1}$. Applying the half-plane statement to the pair gives $\Re s\le1/2$ and $1-\Re s\le1/2$. The zeta statement also uses $\zeta(0)=-1/2$ and its completed functional equation away from the negative even integers. These deductions cover the quantifiers in Section~\ref{sec:scope}. See \lean{New/Main}{20}{65}{the formal reflections}.

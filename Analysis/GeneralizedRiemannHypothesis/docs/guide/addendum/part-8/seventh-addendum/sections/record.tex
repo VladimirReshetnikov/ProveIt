@@ -1,0 +1,39 @@
+\section[Remaining hypotheses and verification record]{Remaining hypotheses and the evidence for this audit}
+\label{sec:record}
+\paragraph{What an unconditional J18 proof would still have to produce.}
+Fix arbitrarily small $0<\varepsilon<1/52$. There must be a mesh constant and a positive margin, independent of the window, on arbitrarily large $[Y,Y^{3/2}]$. One prime pair $q,d$ must work on an entire window. At each mesh point choose a sufficiently large $T_2$, associated weights $T$, one shift $t_\circ$, and one finitely supported correction. The following estimates have to hold for those choices together and for the required words.
+\begin{enumerate}
+\item On the given chain construct the rational period maps with the indicated endpoint metrics. Match the CM frames and differential degrees at successive arrows. Establish the integral estimate for the \emph{prescribed} normalized theta kernel at the inert places. An integral formal expansion in some frame is insufficient to identify the normalization of that section.
+\item Show the source lattices used in the maps are Hecke-stable, with positive-rank saturated selected sources. Establish endpoint pairing and the divisibility of the successive Hecke layers there. If a proper integral preimage is used, compute its index and use its filtered slopes and images in all later moments.
+\item Provide the period-row comparison, mixed moments and cutoff for the actual selected word family. Prove the finite and archimedean bounds for its base and target heights. J15 establishes the mass for the standard genus and a maximal-slope estimate for its specified model. Identifying that model with the source of the geometric maps is an additional premise. Via J17, the requisite target bound needs a comparison to the projected integral Hecke lattice and uniform control of the unpaid components. Sections~\ref{sec:new-j17-component} and~\ref{sec:ray} identify exact local tests. Fixed-data finiteness supplies no growth estimate along the windows.
+\item On the same choices, let $e_1$ be the target height deficiency, $\bar e_2$ the rank-weighted source loss, $\mathrm{spr}_{\mathfrak M}$ the base spread and $\mathcal B$ the budget scale. Under the guide's base-mean hypotheses the margin required is
+\[
+ e_1+9\bar e_2+8\mathrm{spr}_{\mathfrak M}
+       \le (1-c_{\rm marg})x^{5\varepsilon}\mathcal B .
+\]
+When using the weakened base hypothesis in Section~\ref{sec:base}, restore the direct mean term as proved there. For any substitution, include all new source, height, or comparison costs at their actual coefficients. Good shifts for four individual conditions need not have a common member. Indeed on a two-point set the success sets of two conditions can be disjoint singletons.
+\end{enumerate}
+These requirements suffice. All remaining $O_\varepsilon(\mathcal B\log b)$ terms fit within the reserve for large $Y$ since $\log b=x^\varepsilon$. J18's height comparison yields $G(x)\ll_\varepsilon x^{1/2+8\varepsilon}$ at the mesh points. Between $u,v$ the interpolation error is at most $(v-u)^2/(8u)\ll u^{1/2}$. To exclude a zeta zero with real part $\sigma>1/2$, first choose $8\varepsilon<\sigma-1/2$ and then let the windows tend to infinity. The analytic window criterion yields the contradiction. The forward window proof in Section~\ref{sec:endpoint-audit} gives an independent way to obtain the numerical estimate from the original Dirichlet archive; it produces no identification of that archive's families with the above period maps. See \guide{J18}{214}{254}{the full joint hypothesis} and \partref{closure}{25}{40}{Part VI's accounting}.
+
+\clearpage
+\subsection*{Source and verification record}
+\paragraph{Files and revisions.}
+The following object IDs identify the material before editorial changes.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+ProveIt commit & \texttt{e3e0eb6b52a7fbe3a7c9545b91852cf7d5c960a1}\\
+\href{\repobase/docs/guide}{Guide tree} & \texttt{743f7dc68a30d8c1f7db71edd4033eabdfa951cb}\\
+\href{\repobase/Lean/grh}{Lean package tree} & \texttt{34f218717a54dd33ade5eba0883cdaff07d60e27}\\
+\bottomrule
+\end{tabular}\end{center}
+The declaration index in the guide retains its original pin \texttt{efa221e9}. File contents were checked against the present pin. The JustRH concordance uses \href{https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/c062bca17a28940ea2d203b3c629f784158457ed/JustRH}{\texttt{c062bca1}}. Section~\ref{sec:endpoint-audit} separately uses the original Lean archive at \texttt{40e56bab} and the manuscript version \texttt{b50dae1a} where cited.
+
+\paragraph{Checks performed.}
+The archive contains manifests for 148 guide blobs and 820 Lean package blobs, including 805 Lean files under \texttt{src/}. The guide scripts matched 243 declared locations in 99 Lean blobs and 186 anchors in 18 reconstruction source files. A textual import traversal reached all 805 local source modules from \texttt{Main}; the challenge skeleton is a separate file. The new examples include small regular-representation ranks, a full-mark orbit, the contragredient character sign, the three lists of critical pairs, 38,464 integer cases of the factorial comparison, and the second-moment and fixed-prime computations. An auxiliary Lean file verifies the cleared integer coefficient manipulations with Lean 4.32.0 and its standard library. The scripts, outputs and reproduction instructions are included with the patch.
+
+\paragraph{Status of the formal evidence.}
+The \href{https://math.mit.edu/~drew/shortgrh/}{independent verification record} reports builds, axiom checks and multiple kernel checks of the upstream readable and compact editions. For the upstream readable edition at \texttt{72fead10}, 526 source paths match the current ProveIt package byte for byte, 273 common paths differ, six are unique to ProveIt and four are unique to that upstream edition. The public statement and endpoint files agree. The present audit traced mathematical dependencies in the source and verified the finite checks. It did not rebuild and replay the full ProveIt project in its pinned Lean 4.35.0 toolchain. In particular the sharper constants and the additional J estimates in this report are deductions on paper. The reproduced finite cases test details of the proofs.
+
+\paragraph{Credits.}
+The underlying proof is credited to Levent Alpöge with Claude. The ProveIt guide by Vladimir Reshetnikov incorporates Ye Yu's English account and adapts Jimmie Adriazola's zeta-specific reconstruction. The published effective prime theorem used here is due to Jesse Thorner and Asif Zaman, with the field-discriminant exceptional-zero bound of Harold Stark. The supplied mathematical edits and all revised labels are identified by the accompanying patch. Original notices and acknowledgments are retained in \texttt{attribution/}.

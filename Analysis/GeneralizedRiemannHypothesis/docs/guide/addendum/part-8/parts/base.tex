@@ -1,0 +1,53 @@
+\section{A lower slope bound for stabilizer invariants on the self-dual base}
+\label{aud:base}
+In J15 the proposed base is an orthogonal sum of stabilizer-invariant coefficient lattices. The intended bound is on the \emph{mean slope} of the base. The paper computes the ambient mean by a determinant character. Restricting to invariants can lower it. Part VII bounds the loss using the ratio of ambient rank to invariant rank. The self-dual option already allowed in J15 admits a proof independent of this ratio. This matters for large groups with very few fixed vectors. The proof uses the generators of the actual products-of-minors lattice.
+\audloc{J15}{616}{664}{The two integral forms and the invariant-mean hypothesis}. \audloc{J15}{780}{885}{Normalized Fock metric and upper slope}. \audloc{J15}{1022}{1042}{Self-dual option}. \audref{docs/guide/addendum/part-7/sections/base.tex}{1}{34}{Part VII's invariant-rank estimate}.
+
+\paragraph{A height inequality.}
+Let $E$ be a CM field and use the doubled normalized Arakelov slope of the guide. For an injection of lattices $j:B\to T$ over $\mathcal O_E$ with operator norm at most $C\ge1$ at every embedding,
+\[
+                 \mu_{\max}(B)\le \mu_{\max}(T)+2\log C .
+\]
+Indeed, restrict to a saturated rank-$a$ test lattice in $B$. On its top exterior power the archimedean norm increases by a factor at most $C^a$. Passing from its image to its saturation in $T$ only increases the degree. The normalized degree inequality follows on summing the local inequalities and dividing by $a$. If $T$ has an integral positive hermitian form inducing the metrics, $\mu_{\max}(T)\le0$. On a saturated sublattice the restricted form embeds its lattice into its hermitian dual, whose slope is the negative of its slope. The same conclusion holds for a self-dual $T$ and its dual. Here and below the hermitian identification with the conjugate module is understood in the ordinary linear dual notation.
+
+\paragraph{The map that presents the polynomial lattice.}
+Let $L=L^\#$ have rank $k$. For a partition $\lambda$ of $D$ with column heights $h_1,\ldots,h_b$ define an integral multilinear map
+\[
+        F_\lambda:L^{\otimes D}\longrightarrow
+                     \mathbb W_\lambda(L) .
+\]
+Use the covariant variables of the displayed Fock pairing in J15 (the dual convention gives the conjugate-dual construction for a self-dual lattice). On a simple tensor, group the factors by diagram columns. For a column of height $h$, alternate its $h$ factors over the first $h$ slots of a $k$-slot frame, then multiply the resulting polynomials over all columns. In a local basis these are exactly products of the prescribed flag minors. They span $\mathbb W_\lambda(L)$ by its definition, so this is a lattice surjection, including for projective $L$ by localization. It gives the products-of-minors form used in J15. The integral Weyl form obtained by divided powers may be smaller.
+
+Use the Hilbert tensor norm upstairs. In the unnormalized Fock metric, multiplication from $U^{\otimes D}$ to $\mathrm{Sym}^D U$, $U=L^{\oplus k}\otimes_\sigma\mathbb C$, has operator norm at most $\sqrt{D!}$. Indeed the image of a tensor has Fock norm $\sqrt{D!}$ times the Hilbert norm of its orthogonal symmetrization. This follows first for monomials from the squared norm $\prod_i\alpha_i!$ and then by linearity on the symmetric tensor basis. For each summand of the column alternations the slot assignment gives an isometry into $U^{\otimes D}$. Hence the triangle inequality gives
+\[
+   \|F_\lambda\|\le
+      \frac{\sqrt{D!}\,\prod_{c=1}^{b} h_c!}{\sqrt{H_\lambda}}
+            \le \sqrt{D!}\,k^D .
+\]
+Here $H_\lambda\ge1$ is the unnormalized squared norm of the standard highest-weight polynomial. Normalizing it to one divides squared norms by $H_\lambda$. The empty diagram gives the identity on the unit lattice. All inequalities hold at every embedding.
+
+\paragraph{A bound that survives very small fixed spaces.}
+For one lattice class in J15 set
+\[
+ P=\bigotimes_{\tau\in\Phi}\left(
+    \mathbb W_{\lambda^\flat_\tau}(L_\tau)\otimes
+                  (\det L_\tau)^{e_\tau}\right),\qquad
+ D_\tau=|\lambda^\flat_\tau|,\qquad e_\tau=\lambda^{(0)}_\tau(k).
+\]
+Tensor the maps $F_{\lambda^\flat_\tau}$ and the identities on the determinant factors. The resulting integral surjection $F:T\to P$ has
+\[
+ \|F\|\le C:=\prod_\tau \sqrt{D_\tau!}\,k^{D_\tau}.
+\]
+Its source $T$ and its dual are self-dual hermitian lattices, since conjugated self-dual lattices, their tensor products and either sign of their determinant powers are self-dual. If $H$ is the finite stabilizer acting isometrically on $P$, put $A=P^H$ and assume its rank is positive. Composing $F$ with the sum $\sum_{h\in H}h$ gives an integral map $T\to A$ of norm at most $|H|C$. Its image contains $|H|A$, so it is surjective over $E$. Dualizing gives an injection $A^\vee\hookrightarrow T^\vee$. The height inequality and $\mu(A^\vee)=-\mu(A)$ give
+\[
+ \boxed{\displaystyle
+      \mu(A)\ge-2\log|H|-\sum_\tau
+             \big(\log(D_\tau!)+2D_\tau\log k\big).}
+ \tag{B}
+\]
+In fact the proof bounds the maximal slope of the dual. It uses the archimedean norm of the sum of the stabilizer actions and requires no division in the integral lattice. If the coefficient lattices are extended from $E$, the estimate persists by base change of the maps and of the source metrics. A maximal-slope bound for the base change of the self-dual tensor follows directly over CM extensions with their induced forms, or by Galois descent of the first Harder--Narasimhan subspace as in J15.
+
+The factorial sum is $O_\varepsilon(n_Ta\log b)$ by $\sum D_\tau\ll n_Ta$ and $\log\max(2,k,\max D_\tau)\ll_\varepsilon\log b$. At the scales of J15, $2\log |H|=o(b)$ uniformly. In detail, the ambient lattice is free of rank $s=k[E:\mathbb Q]$ over $\mathbb Z$. Reduction modulo $3$ is injective on its finite automorphism group of isometries: a nonidentity prime-order kernel element $I+3^t B$ with $B\not\equiv0\pmod3$ has a nonzero term of least $3$-adic order in its prime-order power, by the binomial expansion (order $t$ for prime order different from $3$ and $t+1$ for order $3$). Thus $|H|\le3^{s^2}$; $s$ is polynomial in $x$ while $b=\exp(x^\varepsilon)$. Taking rank-weighted means of (B) over all positive-rank summands proves the required base lower bound, regardless of their fixed-space dimensions. The upper bound follows from J15's integral Fock pairing. Under the specified isometric integral identification with self-dual coefficients, both base estimates in J18 now follow without the invariant-mean clause, without freeness, and without the density assumption on fixed ranks in Part VII.
+
+\paragraph{The exact limitation at a marked prime.}
+Self-duality entered through the integrality of the form on $T^\vee$. An index bound for $L^\#/L$ controls a determinant, but may concentrate on a single direction. For example in the Euclidean lattice $\Lambda=\mathbb Z e_1\oplus\mathbb Z e_2$ take $L=\mathbb Z q e_1\oplus\mathbb Z e_2$ and let $H$ fix $e_1$ and negate $e_2$. In degree one the fixed line in $L$ has doubled slope $-2\log q$ and the ambient lattice has mean $-\log q$. The example can equally be extended to an imaginary quadratic coefficient field. In J15 the genuinely marked integral model at $q_u$ has one elementary divisor $q_u$ at each modified component. Its fixed lines require either the free-level description already proved for the specified marked classes, an index on the actual invariant sublattice, or a suitable comparison to a self-dual model. Formula (B) alone does not identify the coefficients of the geometric period maps.
