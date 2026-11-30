@@ -1,0 +1,72 @@
+\section{How many near scales does one zero-free box need?}\label{sec:horizon}
+The remaining determinant estimate in part 2 bounds a prime remainder at a growing sequence of near scales. For an individual target box the analytic deduction can be made from a \emph{finite} prefix with a computable terminal scale. We describe the order of choices, which matters because increasing the allowed constant can increase the required length of the prefix.
+
+\subsection{One finite step of positive continuation}
+For a locally integrable real density $g$ put $H_L(s)=\int_0^L g(v)e^{-sv}\,dv$. This is entire for finite $L$. The two cutoffs in the following lemma let us use positivity while retaining an approximation to a holomorphic germ. The germ need only be supplied on the current disk.
+
+\begin{lemma}[Finite positive step]\label{lem:finite-step}
+Let $w>0$ be rational, $r=w/8$, and suppose $H_*$ is holomorphic on the closed radius-$8w$ disk about $x\in\mathbb R$, with supremum at most the integer $B\ge1$. Given $k\ge1$ and an integer lower bound $L_{\min}$, there are prescribed integers $L'\ge L_{\min}$ and $p$ with this property. If $L\ge L'$, $g\ge0$ on $[0,L]$, and
+\[
+             |H_L-H_*|\le 2^{-p}\quad (|s-x|\le2r),
+\]
+then
+\begin{align*}
+ |H_{L'}(s)|&\le4(B+1) &&(\Re s\ge x-2w),\\
+ |H_{L'}-H_*|&\le2^{-k} &&(|s-(x-w)|\le2r).
+\end{align*}
+The latter estimate also holds on the real interval $[x-w,x]$.
+\end{lemma}
+\begin{proof}
+Let $M=5(B+1)$ and $T(j)=2j+\ell(M)+5$. Put $t=T^9(k)$, where the superscript denotes nine iterations. Take
+\[
+ L'=\max\{L_{\min},1,\lceil(t+\ell(B+1)+3)/r\rceil\},\quad
+ J=\lceil8wL'\rceil+\ell(B+1)+4,\quad
+ p=\max\{t+3,4(J+1)+3\}.
+\]
+Compare the degree-$J$ Taylor polynomial of $\exp(2wv)$ integrated against $g e^{-xv}$ on $[0,L']$ with the same polynomial on $[0,L]$. Positivity bounds the first by the second. Each term of the second differs from the corresponding term of the Taylor expansion of $H_*(x-2w)$ by at most $2^{-p}8^j$, by Cauchy on the radius-$2r$ disk and differentiation of the finite integral. The total error is below one. The sum of the absolute values of the analytic Taylor terms is at most $4B/3$, by Cauchy on the $8w$ disk. The discarded exponential terms on $[0,L']$ cost at most $(B+1)2^{-J}e^{4wL'}<1$, since $0\le H_{L'}(x)\le H_L(x)\le B+1$. Thus $H_{L'}(x-2w)\le4(B+1)$, and positivity bounds $|H_{L'}|$ on the full half-plane indicated.
+
+On $|s-x|\le r$ the tail between $L'$ and $L$ is bounded by $e^{-rL'}H_L(x-2r)\le(B+1)e^{-rL'}$. Hence $|H_{L'}-H_*|\le2^{-t}$ on that disk. On every radius-$4r$ disk along $[x-w,x]$ the difference is bounded by $M$. The two-radius Taylor estimate used in Section~\ref{sec:reverse} propagates accuracy $T(j)$ on radius $r$ to accuracy $j$ on radius $2r$. Use eight shifts of length $r$ and one final enlargement. This gives the stated disk bound and covers the real interval.
+\end{proof}
+
+\subsection{Application to the determinant input}
+Fix $Q=18480q$ and an admissible auxiliary prime $d$ with the part 1 twist-box and point-one estimates. Here $P,T$ denote the products of regularized factors at the untwisted and twisted levels, $h=\varphi(Q)$ and $c$ is the source's centering constant. For a chosen $1/2<\beta<b$ to the left of the target box put
+\[
+ g(v)=C e^{\beta v}-e^v R(e^v),\qquad C\ge1 ,
+\]
+where $R$ is the source prime remainder. Alternatively replace $R(y)$ by $y^{-1}\int_1^yR(u)\,du$ throughout. Write $D(s)=hs(1-s)$ in the first case and $D(s)=hs^2(1-s)$ in the second. In both cases, on the Euler side the source transform gives
+\[
+ P'=\left[\frac{T'}{T}-1-hsc+
+                   D(s)\left(\frac C{s-\beta}-H_*(s)\right)\right]P,
+ \qquad H_*(s)=\int_0^\infty g(v)e^{-sv}\,dv .
+ \tag{P}\label{eq:positiveode}
+\]
+Off $s=1$, away from zeros of $P,T$ and the other displayed denominators, the same equation defines the local analytic germ $H_*$ algebraically from the products and their derivatives. At $1$ the source's centering cancels the apparent pole. Bounds on a slightly larger point-one collar give a bound on this divided difference by Cauchy. These facts about the germ use no bound for the prime remainder at distant scales.
+
+\begin{theorem}[Finite prefix for one box]\label{thm:horizon}
+Fix the box, a rational $C\ge1$, and numerical inputs for the two regularized products, the twist lower margin on an enlargement, the point-one collar, and the Euler transform identity \eqref{eq:positiveode}. Assume bounds for values and first derivatives on the indicated boxes from the source Abel formulas. There is a primitive recursive integer $V$ in these inputs such that $g(v)\ge0$ for $0\le v\le V$ implies a computable positive margin for $|P|$ on the target box. In particular the determinant producer for this particular use need only pay the remainder on a bounded range of near scales.
+\end{theorem}
+\begin{proof}
+We detail the construction to exclude dependence of a stopping bound on an unknown minimum of $|P|$. Choose rational $x_s>1>x_0>b$ so that the closed segment $[x_0,x_s]$ and a rational neighborhood lie in the point-one collar. On overlaps the germs agree by the same product formula and its removable value at one. Choose the enlarged twist box to contain $[b,2]$, the target and a rational neighborhood of their convex hull, lying strictly right of $\beta$. Bounds may be rounded upwards to integers.
+
+Let $p_0>0$ bound $|P(x_0)|$ below from the collar. On the real segment $[b,x_0]$, whenever $P\ne0$ and $H_*\ge-1$, \eqref{eq:positiveode} gives $(\log|P|)'\le M_0$, where one may take
+\[
+ M_0=\left\lceil\sup|T'/T|+1+h|c|+h(C/(b-\beta)+1)\right\rceil .
+\]
+Here $0\le D(x)\le h$. Set $p_*=p_0 4^{-M_0-1}$. Partition the real segment from $x_s$ to $b$ with a common rational step $w$, with $x_0$ a grid point. Subdivide until the following explicit conditions hold. Disks of radius $8w$ on the collar portion stay inside its known domain. Disks on $[b,x_0]$ stay in the enlarged twist box and a known positive distance from $0,1,\beta$, and $8w\sup|P'|<p_*/2$. The initial disk of radius $w/4$ lies in $\Re s>1$. A common denominator of the three rational endpoints followed by integer subdivision below the minimum of the indicated clearances and derivative ratio gives such a mesh by bounded arithmetic.
+
+At any reached centre of the lower segment with $|P(x)|\ge p_*$, its $8w$ disk has $|P|\ge p_*/2$. Substitution into the formula for $H_*$ in \eqref{eq:positiveode} gives a uniform $B$ for that disk from the product/derivative bounds, the twist margin and the distances to the denominators. Increase $B$ to cover the collar. Lemma~\ref{lem:finite-step} guarantees $H_*\ge-1$ on the next real segment, since $H_{L'}$ there is nonnegative and the germ real there. Integrating the displayed differential inequality from $x_0$ across the already covered segments gives $|P|\ge p_*$ at the new centre. This proves the induction invariant. On the collar itself $P$ and the germ are controlled from the start. At the last step, from $b+w$ to $b$, the lemma bounds the final truncated transform by $4(B+1)$ on $\Re s\ge b-w$.
+
+To prescribe the \emph{last} accuracy in the real chain, replace $H_*$ by this final $H_{L'}$ on the right of \eqref{eq:positiveode}, and call the bracket $A$. Both $A$ and $E=P'-AP$ have uniform upper bounds on a rational neighborhood of the convex hull of $b$, $2$ and the target, of width at most $w/2$. These bounds follow by substitution of $4(B+1)$, the twist lower bound and the given upper bounds. Near $b$, on the disk of radius $w/4$, $|E|\le \sup|DP|2^{-k}$. From this disk propagate a small defect to any point of the hull using disks of radius $r_1\le w/16$ with $4r_1$ within the known neighborhood. The rule $j\mapsto 2j+\ell(\sup|E|+1)+5$ and $1+\lceil\operatorname{diam}/r_1\rceil$ steps give a required initial precision from any desired final precision. For a path of length $L_0\ge1$ from $2$, choose the final defect below
+\[
+ 4^{-h}\,4^{-2\lceil L_0\sup|A|\rceil}/(4L_0).
+\]
+Since $|P(2)|\ge4^{-h}$, variation of constants as in Section~\ref{sec:reverse} gives $|P|\ge (4^{-h}/2)4^{-\lceil L_0\sup|A|\rceil}$. This fixes a sufficient $k$ for the last real step by arithmetic on known bounds.
+
+Now run Lemma~\ref{lem:finite-step}'s instructions \emph{backwards} over the real grid, starting from this $k$ and $L_{\min}=1$. At each step its returned $p,L'$ are the required output accuracy and minimum cutoff for the preceding step. At the initial Euler-side disk about $x_s$ there is an unconditional bound $|g(v)|\le K(1+v)^2e^v$, by the elementary logarithmic growth of $R$ (and of its average). For a rational $d_0>0$ with $\Re s\ge1+d_0$ there, its tail after $V$ is at most
+\[
+ K e^{-d_0 V/2}\int_0^\infty (1+v)^2 e^{-d_0 v/2}dv.
+\]
+The integral is $2/d_0+8/d_0^2+16/d_0^3$. Choose $V$ above the first required cutoff and large enough that this bound is at most $2^{-p}$. The nonnegativity now used by every real step is confined to $[0,V]$. All loops have the finite mesh lengths specified above, and every clock uses bounded arithmetic or primitive recursion. This proves the theorem.
+\end{proof}
+
+For the pointwise route it suffices to control $1\le y\le 4^V$. On the averaged route the unit-interval quadrature and initial-interval allowances of part 2 convert bounds on signed integer prefixes through $\lceil4^V\rceil+1$ into the corresponding bound for the averaged remainder on $[1,e^V]$, using the same reserve in the exponent as in that report. In either use the constant $C$ and collar data are fixed \emph{before} computing $V$. The theorem permits different finite horizons for different boxes. Proving that all these finite tests pass, uniformly across inputs, still needs number theory. Applying unbounded exhaustive checks separately at externally chosen boxes would supply no uniform proof object.

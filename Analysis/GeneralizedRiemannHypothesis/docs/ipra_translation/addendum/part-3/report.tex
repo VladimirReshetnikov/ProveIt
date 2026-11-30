@@ -1,0 +1,84 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,array,booktabs,longtable,tabularx}
+\usepackage[letterpaper,left=1.02in,right=1.02in,top=.87in,bottom=.87in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,enumitem,titlesec,hyperref}
+\definecolor{ink}{HTML}{133646}\definecolor{accent}{HTML}{106965}\definecolor{quiet}{HTML}{465D67}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdftitle={Finite witnesses for the translation of Dirichlet GRH into iPRA},pdfauthor={Research report},bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{quiet}Dirichlet GRH in intuitionistic primitive recursive arithmetic}
+\fancyhead[R]{\small\color{quiet}Research report}\fancyfoot[R]{\thepage}\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.6em}{}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .5ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .4ex}{.7ex}
+\titlespacing*{\paragraph}{0pt}{1.3ex}{.6em}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3.5pt plus .5pt}
+\setlist{itemsep=2pt,topsep=4pt}\setlength{\emergencystretch}{2em}\raggedbottom
+\newtheorem{theorem}{Theorem}[section]\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\repourl}{https://github.com/VladimirReshetnikov/ProveIt/blob/29644a22c50a9f8ffff06c90e50f0f97ceb41f64/}
+\newcommand{\gh}[2]{\href{\repourl#1}{#2}}
+\newcommand{\gr}[2]{\gh{Analysis/GeneralizedRiemannHypothesis/#1}{#2}}
+\newcommand{\trn}[2]{\gr{docs/ipra_translation/#1}{#2}}
+\begin{document}
+\thispagestyle{plain}
+{\small\sffamily\bfseries\color{accent} MATHEMATICAL LOGIC \quad / \quad ANALYTIC NUMBER THEORY}\par
+\vspace{7pt}
+{\raggedright\fontsize{27}{30}\selectfont\bfseries\color{ink}Finite witnesses for the translation\\of Dirichlet GRH into iPRA\par}
+\vspace{5pt}
+{\large\color{quiet}Arithmetic endpoints, finite positive continuation, and CM height calculations}\par
+\vspace{8pt}
+{\small November 30, 2026 \hfill ProveIt \texttt{29644a22c50a}}\par
+{\color{accent}\rule{\linewidth}{.6pt}}
+\textbf{Result.} A failure of the repository's integer test at one degree and cutoff yields a bounded search for a disk witnessing a zero. Conversely, an accepted disk at modulus $q$ forces the integer test to fail at degree $q$ below a prescribed cutoff. We prove both witness transformations with primitive recursive bounds. A second localization theorem turns the positive-Laplace step at a given box into a prime-remainder test on a finite prefix. In the object calculus we prove the binary-log inequalities for the actual compiled prime products and show that the literal factor exponent at degree one equals one for every power. An adapter takes two raw integer inequalities to the exact GRH sentence.
+
+For the automorphic argument, a product of isogeny-quotient discriminants computes the common CM normalization. We derive all-prime bounds for the rank-one theta derivatives and evaluate the CM scale at the first prime in the required progression for $Q=18480$. On a finite algebraic presentation, ideal norms determine the best signed height, including an exact CM criterion at the boundary. A bounded CM torus class table enumerates the critical-pair labels at fixed input.
+
+\textbf{Proof status.} The object-arithmetic results have kernel replays. The analytic witness transformations and the CM and height theorems are mathematical proofs with finite implementations where indicated. The remaining obstacle is a uniform way to construct and bound actual theta-lift columns, ranks, and local costs for the same determinant, or to prove the requisite prime estimate by another method. No unconditional derivation of \texttt{Prf PRAAx [] RiemannIPRA.GRH} is supplied.
+
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}X@{}}\toprule
+\textbf{To examine} & \textbf{Where to read} \\ \midrule
+The logical target & Section~\ref{sec:initial} fixes the literal matrix and separates the source and target calculi.\\
+Arithmetic witnesses & Sections~\ref{sec:disk} and \ref{sec:reverse} give the two reductions. Section~\ref{sec:formal-floors} states the replayed object derivations.\\
+Uniform analytic input & Section~\ref{sec:horizon} computes how far a fixed remainder bound needs to hold for one box.\\
+CM and local inputs & Sections~\ref{sec:cm-unit}--\ref{sec:qtorus} give the explicit field, derivatives, heights and label table.\\
+Final assembly & Section~\ref{sec:ledger} identifies the missing joint estimate, its quantifiers, and the current status of every predecessor obligation.\\ \bottomrule
+\end{tabularx}
+
+\clearpage
+\section{The exact mathematical and proof-theoretic target}\label{sec:initial}
+The source exports a Dirichlet $L$-function nonvanishing theorem for every modulus and every character, including imprimitive characters, in $\Re s>1/2$, with the usual principal pole exception. This report uses that declaration as the source theorem to be translated. The repository's guide distinguishes the Dirichlet spine from its interleaved zeta-specific reconstruction. We followed the Dirichlet spine. The analytic Lean project and all of Mathlib were not rebuilt in this investigation. The checked object proofs in this archive have their own standalone build. \gr{Lean/grh/src/Main.lean}{Analytic exports}; \gr{Lean/grh/src/Statements.lean}{statement types}; \gr{docs/guide/README.md}{guide and verification scope}.
+
+Put $m=d_0+1$, $n=t+100$, $L=1+\lfloor\log_2(2n)\rfloor$, $A=4000(m+1)^4L^2$. The target calculus is intuitionistic first-order arithmetic with defining equations for primitive recursive functions and quantifier-free induction. Its judgment is
+\[
+  \mathtt{Prf\ PRAAx\ []\ RiemannIPRA.GRH}.
+\]
+Its outer binder is the degree offset $d_0$. The inner binder is the cutoff offset $t$. The matrix reads $\mathtt{excess}(d_0,0,0,1,t)\doteq0$. Write
+\[
+ c_{m,p,k}=\mathtt{rootDegree}(m,0,0,1,p,k),\quad
+ P_m(y)=\prod_{p^k\le y,\ k\ge1}p^{c_{m,p,k}},\quad
+ b_{2}(z)=\lfloor\log_2 z\rfloor.
+\]
+Put $D_m(n)=b_2(P_m(2n))-2b_2(P_m(n))$. The test is $D_m(n)^2\le nA^2$. Standard finite-field algebra gives $c_{m,p,k}=\gcd(m,p^k-1)$ at primes. The addenda reduce the internal arithmetic requirement to its $k=1$ case and the upper bound $c_{m,p,k}\le m$ for $k>1$. The earlier formal files reduce the first-power test to counting monic linear divisors and compute its coefficient word to be $p-1$. The compiled programs and their object identities must be tracked throughout. \trn{chapters/target.tex}{Literal formula and semantic reading}; \trn{addendum/part-1/sections/packet.tex}{shortened finite transfer}; \trn{addendum/part-2/native.tex}{existing object proofs}.
+
+The two witness transformations can therefore be stated as universal arithmetic claims. Write $g(m,n)$ for the good bit of this test and $b(e)$ for the disk acceptance bit. With the input restrictions incorporated into the codes, the matrix of each proposed connecting lemma is a primitive recursive Boolean expression:
+\[
+       g(m,n)=1\ \lor\ b(W(m,n))=1,\qquad
+       b(e)=0\ \lor\ g(q(e),N(e))=0 .
+\]
+Here $N(e)$ is a selected failing cutoff in a bounded search, with the harmless default case handled outside $n\ge100$. Malformed disks have bit zero. These claims yield the desired implications between the two universal sentences by propositional reasoning and substitution. Sections~\ref{sec:disk} and \ref{sec:reverse} give paper proofs of the claims. The file \texttt{checks/disk\_bounds.py} implements the witness maps using the finite-field reading of the integer bit. An object or conservative-system proof of these identities still has to certify that reading, the compiled disk predicate, and the analytic inequalities used below.
+
+A classical route uses $\mathsf{WKL}_0$ with coded reals and rational error moduli. Its $\Pi^0_2$ conservation over PRA applies to a derivation of the literal universal equality, including its primitive recursive definitions. The existing negative translation maps a classical object proof of this particular equality to its intuitionistic object proof. The foundational strength of all of Lean does not answer how much strength this specific argument needs. In particular, knowing that each individual finite check terminates does not prove that all of its outputs are correct in a weaker theory. \href{https://sgslogic.net/t20/papers/hilbert/node4.html}{S. G. Simpson, \emph{Partial Realizations of Hilbert's Program}}; \trn{chapters/target.tex}{the negative-translation adapter}.
+
+\input{disks}
+\input{reverse}
+\input{formal}
+\input{horizon}
+\input{analytic}
+\input{quant}
+\input{paired}
+\input{torus}
+\input{ledger}
+\end{document}

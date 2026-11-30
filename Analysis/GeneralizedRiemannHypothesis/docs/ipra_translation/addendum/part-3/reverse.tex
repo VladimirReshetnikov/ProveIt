@@ -1,0 +1,86 @@
+\section{An accepted disk forces a failure at its own modulus}\label{sec:reverse}
+The converse in the base report assumes the integer inequalities at every cutoff and analytically continues a Mellin transform. For a given disk we can specify a finite prefix in advance. This gives a second witness transformation with the opposite direction.
+
+\begin{theorem}[Finite arithmetic obstruction]\label{thm:reverse}
+For a valid disk at modulus $q$ one can compute a primitive recursive integer $Y$ from $q$, its centre and radius, such that acceptance implies failure of the literal inequality for $m=q$ at some integer $100\le n\le Y$. Given the disk code, bounded scan returns a failing $n$ whenever the disk accepts. No counts of zeros or multiplicities occur in the scan.
+\end{theorem}
+We give generous constants to make the uniformity of the cutoff transparent. The operators below on rational numbers, including ceilings of binary logarithms, use integer arithmetic. Exponentials used for estimates are majorized by integer powers of $4$.
+
+\subsection{A collar across the dyadic resonances}
+Let the disk have centre $c$ and radius $r$ and set
+\[
+ a=\min(3/4,\Re c-r),\quad H=2+\lceil|\Im c|+r\rceil,\quad
+ S=2H+20,\quad U=64(q+1)S^3.
+\]
+Thus $a>1/2$. On the bounded neighborhoods used around $[a,2]+i[-H,H]$, including the separate evaluations at ordinate $2t$ when $|t|\le H$, the factors $F_\psi$ of levels $j\mid q$ and their derivatives are bounded by $U$. For instance the periodic Abel formula gives $|F|\le S+4qS^2$ and $|F'|\le 1+8qS+8qS^2$ when $\Re s\ge1/2$ and the relevant coordinate norms are at most $S$. Put $\alpha=2^{-72}q^{-4}$, a common lower bound at $1$ by the base report and part 1. Write
+\[
+ t_0=\alpha/(4U),\quad c_0=t_0^2/(8U),\quad x=(c_0/(4U))^4,
+ \quad \kappa=\min(\alpha/2,Ux),\quad \delta=\min(1/8,\kappa/(4U)).
+\]
+Then every such factor has modulus at least $\kappa/2$ on $|\Re s-1|\le\delta$, $|\Im s|\le H$. To see this, first consider the line $1+it$. For $|t|\le t_0$ integrate the derivative from $1$. For $t_0\le|t|\le H$ the Euler products at $\sigma=1+x$ give
+\[
+ 1\le\zeta(\sigma)^3|L(\sigma+it,\psi)|^4|L(\sigma+2it,\psi^2)|.
+\]
+In each unramified Euler term use $3+4\cos\theta+\cos 2\theta\ge0$; the missing Euler factors at bad primes leave a positive zeta contribution. The last factor is at most $U/t_0$ even if principal, and $\zeta(1+x)\le2/x$. Restoring the principal factor at $\sigma+it$ costs at most a factor $t_0^{-1}$ in a lower bound. Thus $|F_\psi(1+x+it)|\ge c_0 x^{3/4}=4Ux$. Moving to $1+it$ costs at most $Ux$. A subsequent horizontal movement of $\delta$ costs at most $\kappa/4$. Also for $\Re s\ge1+\delta$ the reciprocal Euler series gives $|F_\psi(s)|\ge\delta^2/2$. This treats every zero of $2^s-2$ on the line $\Re s=1$, including the nonreal resonances.
+
+\subsection{Truncating the Mellin transform}
+Define
+\[
+ \Theta(t)=\sum_{p^k\le t}\gcd(q,p^k-1)\log p,\quad
+ B(t)=\Theta(2t)-2\Theta(t),\quad
+ P(s)=\prod_{j\mid q}\ \prod_{\psi\bmod j} F_\psi(s),\quad d=\#\{j:j\mid q\}.
+\]
+There are exactly $q$ factors and $d$ of them are principal. Suppose the literal inequalities at degree $q$ hold for every integer $100\le n\le Y$. Then, with $C=10^6(q+1)^4$,
+\begin{equation}
+ |B(t)|\le C\sqrt t(1+\log t)^2 \quad (1\le t\le Y).
+ \label{eq:finiteprefix}
+\end{equation}
+At an integer $n\ge100$ this follows by the finite-field identification and the two floor errors, which contribute less than $2\log2$ after conversion. It also follows from the shorter first-layer comparison: at most $q\lfloor\sqrt{2n}\rfloor(1+\lfloor\log_2(2n)\rfloor)+2$ additional binary units suffice. On $[n,n+1)$ there can be one additional prime-power jump of size at most $q\log(2n+1)$. For $t<100$ use $|B(t)|\le4qt\log(2t)$, valid at every $t\ge1$ by bounding each prime power separately. The stated $C$ covers all these terms, since $1+\lfloor\log_2(2n)\rfloor\le 2(1+\log n)$.
+
+Put $W(s)=2^s-2$ and $M_Y(s)=s\int_1^Y B(t)t^{-s-1}\,dt$. For $\Re s>1$ the Euler sums and a change of variable give the exact identity
+\[
+ W(s)P'(s)+\left(M_\infty(s)-d\frac{W(s)}{s-1}\right)P(s)=0.
+\]
+Indeed the Mellin transform of $\Theta$ is the sum of the negative logarithmic derivatives of the unregularized factors, by character orthogonality; $\Theta$ vanishes on $[1,2)$. Removing $d$ poles at $1$ gives the displayed signs. Define $E_Y$ by the left side with $M_Y$ in place of $M_\infty$. Here $W(s)/(s-1)$ is entire, including at $1$. On $\Re s\ge7/4$ near the initial Euler-line segment we have
+\[
+ |E_Y(s)|\le32qS U^qY^{-1/2}.
+\]
+Use the unconditional bound on $B(t)$ above, $\log(2t)\le4t^{1/4}$ and integrate the tail. This estimate needs no tests beyond $Y$.
+
+Let $\epsilon=(a-1/2)/2$, $w=\min(1/64,\epsilon/8)$, and
+\[
+ B_*=SC(\epsilon^{-1}+2\epsilon^{-2}+2\epsilon^{-3}),\qquad
+ E_*=(20q+B_*)U^q.
+\]
+On every radius-$4w$ disk centred in $[a,2]+i[-H,H]$, (\ref{eq:finiteprefix}) gives $|M_Y|\le B_*$ by integrating $t^{-1-\epsilon}(1+\log t)^2$. The bounds $|W|\le10$, $|W/(s-1)|\le8$, $|P'|\le qU^q$ give $|E_Y|\le E_*$. The divided difference bound follows also from $2\log2\int_0^1 2^{u(s-1)}du$. Both bounds are independent of $Y$ under the stated finite tests.
+
+\subsection{A stopping bound for the arithmetic search}
+Set
+\[
+ A_*=\lceil(q+2B_*)/\delta\rceil,\quad p_*=(\kappa/2)^q,\quad
+ z=\ell\!\left(4^{2A_*+3}/(\delta p_*)\right),\quad
+ N_*=1+\lceil2/w\rceil .
+\]
+Starting at $z_0=z$ iterate $z_{i+1}=2z_i+\ell(E_*)+5$ through $N_*$ steps. A sufficient cutoff is
+\begin{equation}
+ Y=\max\{100,\lceil32qSU^q 2^{z_{N_*}}\rceil^2\}.
+ \label{eq:cutoff}
+\end{equation}
+To verify this, suppose an analytic function is bounded by $2^{-z_{i+1}}$ on a disk of radius $w$ and by $E_*$ on the concentric disk of radius $4w$. Its first $K=z_i+\ell(E_*)+3$ Taylor terms and its remaining geometric tail bound the function on the $2w$ disk by $2^K2^{-z_{i+1}}+2E_*2^{-K}\le2^{-z_i}$. Propagate horizontally from the disk about $2+it$ to each target point. Its initial radius-$w$ disk lies to the right of $7/4$ and the Euler tail there meets $2^{-z_{N_*}}$ by (\ref{eq:cutoff}). Each centre moves by at most $w$, and $N_*$ bounds the number of steps. Hence $|E_Y|\le2^{-z}$ throughout the rectangle. This is quantitative propagation of a small defect; a finite prefix gives an approximation, so applying the exact identity theorem to $E_Y$ would be invalid.
+
+For $a\le\Re s\le1-\delta$ one has $|W|\ge2-2^{1-\delta}\ge\delta/2$. The last bound follows, for example, by concavity of $1-2^{-t}$ on $[0,1]$. Along a horizontal segment moving left from $1-\delta+it$, the equation is
+\[
+ P'=\left(\frac{d}{s-1}-\frac{M_Y}{W}\right)P+E_Y/W .
+\]
+Its coefficient has modulus at most $A_*$ and the error is at most $2^{1-z}/\delta$. At the starting point $|P|\ge p_*$. The integrating factor on a segment of length at most one has forward modulus at most $4^{A_*}$ and modulus at least $4^{-A_*}$. Variation of constants gives
+\[
+ |P(s)|\ge p_*4^{-A_*}-4^{A_*}2^{1-z}/\delta
+       \ge \tfrac12p_*4^{-A_*}.
+\]
+Divide by the bound $U^{q-1}$ for the other factors to get a margin for the specified $F_\chi$. In the collar and to its right the preceding direct bounds apply, including beyond $\Re s=2$. Thus throughout the square containing the test disk we have the rational lower bound
+\[
+ \min\left\{\kappa/2,\ \delta^2/2,\ p_*/(2\cdot4^{A_*}U^{q-1})\right\}>0.
+\]
+If the disk accepts, the base report's finite planar lemma produces a rational approximate zero inside its polygon at any prescribed positive accuracy. Taking half this lower bound contradicts acceptance. This proves Theorem~\ref{thm:reverse}.
+
+The cutoff depends on the position and extent of the disk, even before its order, panel count and sampling accuracy are examined. Its size precludes numerical enumeration in typical applications. The conclusion concerns existence and uniform boundedness of a first-order witness transformation. It leaves the arithmetic of the compiled packet and the analytic estimates to be certified in the chosen calculus.

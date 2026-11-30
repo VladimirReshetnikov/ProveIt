@@ -1,0 +1,395 @@
+\section{Computing the common CM period unit}\label{sec:cm-unit}
+The second addendum constructs the normalized marked curves and transports torsion
+jets. At the end of its isogeny calculation it leaves the common
+Chowla--Selberg scale for the conjugate archimedean norms as a further theorem.
+The following formula gives a single radical over the field of the marked CM
+model. Its coefficients can be computed without evaluating a period or choosing
+a complex automorphism.
+
+Let $d$ be a prime congruent to $7$ modulo $8$, $K=\mathbb Q(\sqrt{-d})$,
+and $h$ its class number. Start with the marked normalized curve $E$ and its
+invariant differential over a finite field extension $F/\mathbb Q$ containing
+$K$ and the defining maps of its full $\mathcal O_K$-action. At the
+distinguished embedding its period lattice is $\Lambda$. For a curve with
+differential, $\Delta$ denotes the Weierstrass discriminant in that
+differential. In particular $\Delta(s\Lambda)=s^{-12}\Delta(\Lambda)$.
+On the model $Y^2+aXY=X^3+X$, with differential $dX/(2Y+aX)$, it is
+$a^4-64$.
+
+Choose fractional ideals $I_c$, one per class, with $\prod_c I_c=\mathcal O_K$.
+For an explicit choice take an ideal $B_c$ from a reduced form in each
+class and set $I_c=B_{c^2}/B_c$. Squaring permutes the classes since $h$ is
+odd. For each $c$ choose a positive rational integer $r_c\in I_c$ and let
+\[
+   J_c=r_c I_c^{-1}\subset\mathcal O_K,\qquad
+   H_c=E[J_c],\qquad D_c=E/H_c .
+\]
+Compute $H_c$ by taking the common kernel of the two endomorphisms from a
+$\mathbb Z$-basis of $J_c$ on $E[N(J_c)]$. The norm is the order of the
+kernel, since its complex points are $(I_c/r_c)\Lambda/\Lambda$.
+Normalize the quotient differential by pullback to the given differential
+of $E$. Define
+\begin{equation}
+   P_E=\prod_{c}\frac{\Delta(D_c)}{r_c^{12}}\in F^\times,
+   \qquad u^{12h}=P_E .                                    \tag{U1}
+\end{equation}
+Any root $u$ gives the same archimedean norms at the corresponding
+embeddings. The relative extension degree for this common scale is at most
+$12h$. This bound concerns the unit alone.
+
+\paragraph{Construction and finite places.}
+The subgroup $H_c$ is Galois stable over $F$. For example, to compute the
+quotient on a short Weierstrass model with its specified differential, use
+$x(P)+\sum_{Q\in H_c\setminus\{O\}}(x(P+Q)-x(Q))$ as abscissa, and
+one half of its invariant derivative as ordinate. Their Laurent expansions
+at $O$ give the two short coefficients, by matching poles and the constant
+coefficient in the cubic. The symmetric sums descend to $F$. Short coordinates
+are used in characteristic zero, including for computing the element whose
+valuations will be tested at $2$ and $3$.
+The lattice of $D_c$ in the quotient differential is
+$(I_c/r_c)\Lambda$. Thus each factor of (U1) is exactly
+$\Delta(I_c\Lambda)$, independent of the chosen $r_c$. Replacing $I_c$
+by $s_c I_c$ while keeping their product the unit ideal multiplies (U1)
+by $(\prod_c s_c)^{-12}=1$, since the units in $K$ are $\{1,-1\}$.
+
+Over a finite extension, normalize $I_c\Lambda$ by a scalar $\mu_c$
+to a marked lattice $\Lambda_c=\mu_c I_c\Lambda$ with
+$\wp''(T_c)=2$. The scalar is algebraic. On the algebraic quotient
+choose the marked two-torsion abscissas $e_T,e_B,e_D$ and a fourth root
+$\ell_c$ of $(e_T-e_B)(e_T-e_D)$, using the quotient differential.
+Then $\mu_c=\ell_c/r_c$. The second addendum's finite isogeny cycle gives
+each normalized curve a good integral equation at every finite place, with
+generating differential and unit $\Delta_c$. Equation (U1) becomes
+$P_E=\prod_c\mu_c^{12}\Delta_c$.
+
+For every $a\in I_c$, multiplication by $\mu_c a$ maps $\Lambda$ into
+$\Lambda_c$, and for $b\in I_c^{-1}$ multiplication by $\mu_c^{-1} b$
+maps $\Lambda_c$ into $\Lambda$. These maps are algebraic isogenies
+when the multiplier is nonzero. One can see algebraicity by quotienting by
+the finite torsion kernel and comparing models and differentials. At a finite
+place where both curves have good reduction, an isogeny extends between
+their smooth proper elliptic models. Pullback on the lines of integral
+invariant differentials therefore has integral scalar. Thus over a common
+splitting field, at each valuation ring $R$,
+$\mu_c I_cR\subset R$ and $\mu_c^{-1} I_c^{-1}R\subset R$.
+The two fractional ideals are inverses and hence both equal $R$.
+Taking the product over $c$ proves that $\prod_c\mu_c$, $P_E$, and
+$u$ are units at every finite place. This argument uses the good-reduction
+extension property for homomorphisms of elliptic curves. The source
+proves the differential integrality it needs via the CM formal group.
+For a supplied field presentation the resulting unit condition can
+also be checked directly on $P_E$ and $P_E^{-1}$.
+
+\paragraph{The constant at all archimedean embeddings.}
+Let $\sigma$ fix $K$ and put $A_\sigma=\operatorname{area}(\Lambda^\sigma)$.
+The isogeny quotient and differential commute with embedding. Consequently
+$\sigma(P_E)=\prod_c\Delta(I_c\Lambda^\sigma)$. Areas multiply by
+$N(I_c)$, whose product is $1$. Write
+\[
+      W(L)=\operatorname{area}(L)|\Delta(L)|^{1/6}.
+\]
+This positive number is homothety invariant. The ideals $I_c$ traverse the
+whole class group, so the lattices $I_c\Lambda^\sigma$ give each shape
+once. In particular
+\begin{equation}
+  A_\sigma|\sigma u|^2
+   =\left(\prod_c W(I_c\Lambda^\sigma)\right)^{1/h}
+   =\frac{2\pi^2}{\sqrt d}
+       \exp\!\left(\gamma-\frac{L'(1,\chi_{-d})}{L(1,\chi_{-d})}\right).
+                                                               \tag{U2}
+\end{equation}
+The first equality proves uniformity across conjugates even before
+the common constant is identified. Complex conjugation preserves the
+absolute values and covers embeddings interchanging the two embeddings of $K$.
+
+Here is a quantitative derivation of the second equality and its normalization.
+Put $k=2/\sqrt d$ and take a reduced basis $v(1,\tau)$,
+$\tau=x+iy$, $y\ge\sqrt3/2$. Set
+$E(\tau,s)=\sum' y^s|m+n\tau|^{-2s}$ for real $s>1$, with the zero
+pair omitted. At $s=1$ its pole has residue $\pi$ and its constant term is
+\[
+   \pi\bigl(2\gamma-\log(\operatorname{area}(L)/\pi^2)
+                      -\tfrac16\log|\Delta(L)|\bigr).         \tag{U3}
+\]
+For detail, isolate $n=0$, insert the gamma integral for
+$((m+nx)^2+n^2y^2)^{-s}$, and apply the periodized Gaussian Fourier formula
+$\sum_m e^{-(m+u)^2t}=\sqrt{\pi/t}\sum_b e^{-\pi^2b^2/t}e^{2\pi ibu}$.
+The zero Fourier coefficient gives
+$2\sqrt\pi\,\Gamma(s-1/2)\zeta(2s-1)y^{1-s}/\Gamma(s)$ and the $n=0$
+term is $2\zeta(2s)y^s$. The remaining sum is
+\[
+ \frac{8\pi^s\sqrt y}{\Gamma(s)}
+ \sum_{a,b\ge1}(b/a)^{s-1/2}\cos(2\pi abx)K_{s-1/2}(2\pi aby).
+\]
+The integral substitution in the nonzero Fourier terms is the usual
+integral for the modified Bessel function.
+For $1\le s\le3/2$, $t\ge5$ and $1/2\le\nu\le1$,
+\[
+ K_\nu(t)=\int_0^\infty e^{-t\cosh z}\cosh(\nu z)\,dz
+ \le e^{-t+1/(2t)}\sqrt{2\pi/t}<4e^{-t}.
+\]
+Thus the tail outside $1\le a,b\le B$ has absolute value at most
+$10^4(B+1)2^{-3B}$ for $B\ge1$. Indeed $(b/a)^{s-1/2}\le b$,
+$\Gamma(s)>1/4$, $\sqrt y e^{-\pi aby}\le1$, and
+$e^{-\pi aby}\le 2^{-3ab}$; sum two geometric tails using
+$ab\ge a+b-1$. The constant term is therefore obtained by substituting
+$s=1$ in this sum. Since $K_{1/2}(t)=\sqrt{\pi/(2t)}e^{-t}$, it becomes
+$-4\pi\sum_{b\ge1}\log|1-e^{2\pi ib\tau}|$.
+In the zero coefficient, the logarithmic derivative
+$\psi(1/2)-\psi(1)=-2\log 2$ follows from gamma duplication.
+Combining the terms gives
+$2\pi(\gamma-\log 2-\log(\sqrt y|\eta(\tau)|^2))$, which yields
+(U3) by $\Delta(L)=(2\pi/v)^{12}\eta(\tau)^{24}$. The latter identity
+also follows by inserting the even theta constants into the three
+half-period differences and multiplying their Jacobi products.
+
+Finally, summing $k^s E(\tau_c,s)$ over the reduced ideal shapes gives
+$2\zeta(s)L(s,\chi_{-d})$. For a lattice homothetic to an ideal $I$,
+a term indexed by $0\ne a\in I$ corresponds to the integral ideal
+$(a)/I$ of norm $|a|^2/N(I)$. Each ideal in the corresponding class
+is counted twice by the two units of $K$. The Euler factors give
+$\zeta_K=\zeta L$ including at $d$. Comparison of residues gives
+$2L(1)=h\pi k$. Comparison of constants, using (U3) and the term
+$\log k$ from $k^s$, gives
+$h^{-1}\sum_c\log W(I_c\Lambda^\sigma)=
+ \log(k\pi^2)+\gamma-L'(1)/L(1)$, proving (U2).
+All shapes and all quotient kernels in (U1) are finite lists.
+Internal arithmetization of Gaussian Fourier summation, the special-function
+identities and the isogeny extension argument is still needed for a proof
+of (U1)--(U2) in the designated conservative system.
+
+\paragraph{An exact unit polynomial in class number three.}
+For $d=23$ write $\mathfrak p,\bar{\mathfrak p}$ for the primes over $2$,
+taking $\mathfrak p$ in the forward direction of the addendum's isogeny
+cycle. The class group has order three and $\mathfrak p$ is nonprincipal.
+Use $I_0=\mathcal O_K$, $I_+=2\mathfrak p^{-2}$ and
+$I_-=2\bar{\mathfrak p}^{-2}$. These are mutually inverse for the two
+nontrivial classes. Let $x_i$ be the forward step ratio of discriminants
+in the unchanged quotient differential. This is precisely
+$16/(w_i(w_i-1))$ in the addendum. Indeed for the equation
+$y^2=u(u^2+A u+C)$ the two-isogenous equation has
+$A'=-2A$, $C'=A^2-4C$. The discriminant ratio is
+$16(A^2-4C)/C=16/(w_i(w_i-1))$. A backward step at vertex $i$ has
+ratio $2^{12}/x_{i-1}$, since consecutive opposite steps reach
+$\tfrac12\Lambda$, and the ratio is invariant under homothety.
+Thus with indices modulo three and $\Delta=\Delta(\Lambda)$,
+\[
+   P_E=\Delta^3 2^{-24}
+      (x_0x_1)\frac{2^{24}}{x_2x_1}
+      =\Delta^3 x_0/x_2=-\Delta^2.
+\]
+The last equality is the addendum's cycle normalization
+$\Delta=-x_2/x_0$. For the principal lattice the pinned calculation
+gives $\Delta^3-22\Delta^2+853\Delta+1=0$ and
+$-1/600<\Delta<-1/1200$. Elimination yields the explicit unit
+\[
+ u^{36}=-\Delta^2,\qquad
+ u^{108}-1222u^{72}+727653u^{36}+1=0.
+\]
+The independent numerical evaluation of both sides of (U2) gives
+$11.18078251007390028985\ldots$.
+The $d=23$ computation checks a nonprincipal class cycle. The theorem
+holds for the stated family of CM models; a complete inflated Dirichlet
+level requires further data.
+
+\paragraph{Sources.}
+The existing CIC result constructs the radical with analytic scaling
+factors in
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/29644a22c50a9f8ffff06c90e50f0f97ceb41f64/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/CM/ChowlaSelberg.lean#L649}{\texttt{ChowlaSelberg.lean}, lines 649--757}.
+Formula (U1) computes its radicand as a product of quotient discriminants
+in the marked base field. The cycle coordinates come from
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/29644a22c50a9f8ffff06c90e50f0f97ceb41f64/Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-2/analytic.tex}{part 2, finite isogeny cycle}.
+The special-function normalizations are recorded in
+\href{https://dlmf.nist.gov/10.32}{DLMF 10.32},
+\href{https://dlmf.nist.gov/20.4}{20.4},
+\href{https://dlmf.nist.gov/23.6}{23.6} and
+\href{https://dlmf.nist.gov/23.15}{23.15}.
+
+\section{An all-prime computation of the rank-one jets}\label{sec:cm-trace}
+Use the normalized equation and differential above, write $Z=\int\delta$,
+and put $\epsilon=\sqrt{-d}$, $\omega=(1+\epsilon)/2$ and $T=(0,0)$.
+The theta section has value one at $O$, is even, and has its sole simple
+zero at $T$. Define $c=(\log\theta)''(0)$. With $X$ the unshifted abscissa,
+form two finite fibre sums
+\[
+    S_\alpha=\sum_{[\alpha]Q=T} X(Q),\qquad
+    \alpha\in\{\omega,\bar\omega\}.
+\]
+Each lies in the base field and is an algebraic integer. The two fibres
+are Galois stable, and on the good model each such $Q$ has integral affine
+coordinates at every place. Indeed $Q$ reducing to $O$ would give
+$T$ reducing to $O$ under the extending endomorphism. The sections $T$
+and $O$ remain distinct even in characteristic two.
+We have
+\begin{equation}
+             \epsilon c=S_{\bar\omega}-S_\omega .                \tag{J1}
+\end{equation}
+For the proof, let $n=N(\alpha)$. The rational function
+\[
+       H_\alpha(P)=\prod_{[\alpha]Q=T}
+                       (1-X(Q)/X(P))
+\]
+has divisor $2[\alpha]^*[T]-2n[T]$. This follows from the divisor of
+$X-X(Q)$, since the fibre is stable under negation and $X(T)=0$.
+It has value one at $O$. Hence the normalized theta pullback identity
+gives $H_\alpha=\theta(\alpha Z)^2/\theta(Z)^{2n}$ (the quotient has
+the same divisor, multipliers and normalization). At the origin
+$1/X=Z^2+O(Z^3)$. Comparing the $Z^2$ coefficients gives
+$(\alpha^2-n)c=-S_\alpha$. Sum the resulting equations for
+$\omega\epsilon c=-S_\omega$ and
+$\bar\omega\epsilon c=S_{\bar\omega}$ to obtain (J1).
+Thus a single trace difference replaces repeated endomorphism searches
+indexed by the derivative order and the residue characteristic.
+
+Put $b(Z)=X(T+P(Z))$ and $b_j=b^{(j)}(0)$. The logarithmic second
+derivative of $\theta$ is elliptic, since a logarithmic first derivative
+changes by a constant under a period. Its principal part at $T$ is
+$-(Z-T)^{-2}$, so $(\log\theta)''+b$ is elliptic without poles and is
+constant. Its value at zero is $c$. The two invariant derivatives on the
+normalized equation are $X'=2Y+aX$ and $Y'=3X^2+1-aY$.
+Consequently $b''=6b^2+a^2b+2$, with $b_0=b_1=0$. In derivative
+coordinates the recursion is
+\[
+  b_{j+2}=6\sum_{i=0}^j \binom{j}{i}b_i b_{j-i}
+                     +a^2 b_j+2\mathbf 1_{j=0}.
+\]
+In particular every $b_j$ is integral. Write
+$C_j=(\log\theta)^{(j)}(0)$, $D_j=\theta^{(j)}(0)$.
+Then $C_1=0$, $C_2=c$, $C_j=-b_{j-2}$ for $j\ge3$, and
+\[
+ D_0=1,\qquad
+ D_{j+1}=\sum_{i=0}^j \binom{j}{i}C_{i+1}D_{j-i}.
+\]
+These finite recursions, including the binomial coefficients, use
+bounded iteration over the jet order after (J1). They produce the actual
+divided-power coordinates $j![Z^j]\theta$ in the fixed field $F$.
+Every Bell monomial for $D_j$ contains at most $\lfloor j/2\rfloor$
+copies of $C_2$; all other factors are integral. This proves
+\begin{equation}
+  \epsilon^{\lfloor j/2\rfloor}D_j\in\mathcal O_F
+   \quad(j\ge0),\qquad C_j\in\mathcal O_F\quad(j\ge3).        \tag{J2}
+\end{equation}
+In particular all $D_j$ are integral at every prime distinct from $d$,
+including the inert primes and $2$. This improves on the
+$-\lfloor j/(p+1)\rfloor$ inert loss in the starting translation.
+At $p=d$ with $v_p(p)=1$ the lower bound is
+$-\tfrac12\lfloor j/2\rfloor$. The quadratic term of the $d=7$
+example is $c=-2/\sqrt7$ for the positive normalized differential
+scale of the original example, so a ramified loss already occurs at
+order two.
+
+For a torsion shift of denominator $m$ write $T_u\theta=F_u\theta$
+with the phase fixed by part 2's midpoint rule.
+The normalized midpoint function is integral at the origin of the
+good model and gives $m^i F_u^{(i)}(0)$ integral at all places.
+Leibniz and (J2) show that
+\[
+  m^j\epsilon^{\lfloor j/2\rfloor}(T_u\theta)^{(j)}(0)
+           \text{ is integral}.
+\]
+More sharply its valuation loss at $p$ is at most
+$\max\{jv_p(m),\lfloor j/2\rfloor v_p(\epsilon)\}$.
+Indeed for a term differentiated $i$ times on $F_u$ the loss
+is at most $i v_p(m)+\lfloor(j-i)/2\rfloor v_p(\epsilon)$.
+At $p\ne d$ only the first summand can be nonzero. At $p=d$ the
+number $v_d(m)$ is either zero or at least one and $v_d(\epsilon)=1/2$,
+so the stated maximum bounds every term. Products of any number of
+these shifted sections along integral linear forms have the same degree-$j$
+bound for mixed derivatives if a common $m$ is used. Expand by the
+multinomial Leibniz rule; the assigned derivative orders sum to $j$.
+This also applies to an integral linear combination of such products.
+A frame denominator clearing the coefficients of all the linear forms
+costs at most its $j$-th power. The common phase and period factors
+in the actual Weil representation, its seesaw and the signed column
+index are further inputs.
+
+The underlying logarithmic differential identity and the integrality of
+$\sqrt{-d}\,(\log\theta)''(0)$ already occur in
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/29644a22c50a9f8ffff06c90e50f0f97ceb41f64/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/CM/Integrality/LogTheta.lean#L197}{\texttt{LogTheta.lean}, lines 197 and 353}.
+Equations (J1)--(J2) give their finite implementation and propagate them
+through the simultaneous torsion marking of the addendum.
+
+\subsection*{The first CM discriminant in the inflated progression}
+For the starting modulus $q=1$, the source inflates to $Q=18480$.
+The least positive integer in its auxiliary progression is
+$d=Q/2-1=9239$, and this integer is prime. Here the unit construction
+applies to an actual permissible congruence class from the translation.
+
+Enumerate the reduced primitive forms $(A,B,C)$ of discriminant $-9239$:
+$1\le A\le55$, $|B|\le A\le C$, $4AC=B^2+9239$ and
+$\gcd(A,B,C)=1$. Use $B\ge0$ when $|B|=A$ or $A=C$ to identify
+boundary duplicates. There are exactly $139$ forms. The bound follows
+from $3A^2\le9239$. Since $139$ is prime and the norm form
+$u^2+uv+2310v^2=(u+v/2)^2+(9239/4)v^2$ never represents $2$,
+either prime over $2$ generates the class group.
+The stand-alone Lean file \texttt{checks/CM9239.lean} verifies the divisor
+tests and the exact reduced-form count by kernel reduction. The identification
+of that count with $h$ uses the classical reduced-form theorem.
+
+One can also specify the radical exactly in the Landen coordinates of
+the actual curve. Put $s=69$ and choose the $139$ representatives
+$I_k=2^k\mathfrak p^{-2k}$, $-s\le k\le s$. Their product is
+$\mathcal O_K$, and $2$ is invertible modulo $139$ in the class exponents.
+Let $x_i$ be the forward discriminant ratio at step $i$ of the marked
+$\mathfrak p$-cycle through the principal lattice, with subscripts modulo $139$.
+Using the backward ratio $2^{12}/x_{i-1}$ as in the class-number-three
+calculation yields
+\[
+ u^{1668}=\Delta^{139}
+  \prod_{k=1}^{69}
+   \frac{\prod_{i=0}^{2k-1}x_i}
+        {\prod_{i=139-2k}^{138}x_i}.
+\]
+This specifies the radicand along a single marked closed cycle; evaluating
+the size uses the much smaller reduced-form sum.
+
+For $\tau=(-B+i\sqrt d)/(2A)=x+iy$ put $r=e^{-2\pi y}$.
+The logarithm of the term $W$ in (U2) is
+\[
+ 2\log(2\pi)+\log y-\pi y/3-
+ 4\sum_{l\ge1}\frac{\sigma_1(l)}l r^l\cos(2\pi l x).
+\]
+Since $\sigma_1(l)/l\le l$ and $r<1/100$, truncating at $B_0=22$
+costs at most $8(B_0+2)100^{-(B_0+1)}$ in each logarithm. At the
+principal shape $\tau=(1+i\sqrt d)/2$, write $\rho=e^{-\pi\sqrt d/2}$.
+The second addendum's three half-period differences give
+$\Delta=-1024b^2(1-b^2)^2/(1+b^2)^4$ with
+$2\rho/(1+2\rho^4/(1-\rho))\le b\le2\rho/(1-\rho^8)$.
+Recover the area of the principal normalized model by
+$A_0=(\sqrt d/2)|\Delta(\mathcal O_K)/\Delta|^{1/6}$.
+The eta product for $\Delta(\mathcal O_K)$ has nome $-\rho^2$,
+and the tail beyond its leading term costs at most
+$24\rho^2/(1-\rho^2)^2$ in its logarithm. Finally
+$|u|^2=(A_0|u|^2)/A_0$. Slightly outward-rounded intervals are
+\[
+\begin{array}{rl}
+ A_0|u|^2 &\in[2.43818595287290547237,\ 2.43818595287290547239],\\
+ 10^{128}\Delta &\in[-2.94368210640524171530,\ -2.94368210640524171529],\\
+ A_0 &\in[474.33179106590265462780,\ 474.33179106590265462782],\\
+ |u|^2 &\in[0.00514025414023777520,\ 0.00514025414023777521].
+\end{array}
+\]
+The integer-interval program \texttt{checks/cm\_9239.py} retains $704$
+binary fractional digits and rounds each operation outwards. Machin's
+arctangent formula bounds $\pi$. Convergent series with explicit tails
+bound the elementary functions. The displayed common area uses all $139$
+ideal classes. These results verify the congruence, the CM model, and its
+period scale. The same prime also passes a simultaneous analytic test on a thin box.
+Indeed put $M=Qd=170736720$, $H=2$, and apply the all-character
+collar of Section~\ref{sec:reverse} at modulus $M$. Its constants are
+$S=24$, $U=151056923590656$ and $\alpha=2^{-72}M^{-4}$.
+Substitution into the rational formulas in that section gives
+$\delta\ge 2^{-2243}$ and $\kappa/2\ge 2^{-2195}$; the replay checks
+these inequalities with integer numerators and denominators.
+Every character $\chi\bmod Q$ twisted by $(\cdot/d)$ is nonprincipal
+at level $M$, by restriction to residues $1\bmod Q$ and the Chinese
+remainder theorem. Thus its regularized factor is its ordinary $L$-function.
+Put $\eta=2^{-2243}$. The collar gives the second of the preceding margins
+for $|\Re s-1|\le\eta$ and $|\Im s|\le2$. At $\Re s\ge1+\eta$ the
+absolutely convergent inverse series gives
+$|L(s)|\ge1/\zeta(1+\eta)\ge\eta/(1+\eta)\ge\eta/2$.
+Consequently this explicit $d$ works for every twist on the entire box
+$\Re s\ge1-2^{-2243}$, $|\Im s|\le2$, with lower margin $2^{-2244}$.
+This example uses the point-one estimates already proved on paper.
+Wider boxes reaching towards $1/2$ and the complete automorphic data for
+this level require the separate uniform arguments.

@@ -1,0 +1,161 @@
+\section{The binary logarithm and the original prime products inside iPRA}
+\label{sec:formal-floors}
+
+The second addendum leaves the binary-log floor inequalities on the
+original products among the remaining F2 tasks. The files
+\texttt{LogFloor.lean} and \texttt{RawEndpoint.lean} discharge this
+obligation and supply a direct interface from two integer inequalities
+to the closed packet. Throughout this section inequalities denote
+object formulas: $a\le b$ abbreviates $a\mathbin{\dot-}b=0$, and
+$a<b$ abbreviates $Sa\le b$, where $S$ is successor.
+
+\paragraph{An unconditional object theorem.}
+Let $T$ be any vector of five scoped iPRA terms, in the repository's
+order $(d,H,u,v,x)$. Write $A(T)=\mathtt{primeProduct}(T)$ and
+$a(T)=\mathtt{logProduct}(T)$. Then for every object context $\Gamma$
+we have derivations
+\[
+ \Gamma\vdash_{\rm iPRA} 1\le A(T),\qquad
+ \Gamma\vdash_{\rm iPRA}
+    \big(2^{a(T)}\le A(T)\big)\ \wedge    \big(SA(T)\le 2^{Sa(T)}\big).
+\]
+The symbols for exponentiation, the logarithm and both products are
+the actual compiled primitive-recursive programs. No assumptions on
+the input degree, size, coefficients, primality, or cutoff occur in
+these theorems. For the general scalar logarithm
+$L(x)=\mathtt{logCode}(x)$ the lower inequality holds on $x=St$.
+The upper inequality holds for every $x$, and the proof also gives
+$L(0)=0$.
+
+\paragraph{A quantifier-free invariant for the maximum scan.}
+Put $P(i)=2^i$ and let $M_i(x)$ be the compiled maximum of
+$j[2^j\le x]$ for $0\le j<i$, with $M_0=0$.
+One object induction gives $M_i\le i$. When $P(i)\le x$, the next
+row is $i$, and the new maximum is exactly $i$. In the other branch
+the row is zero, hence $M_{i+1}=M_i$. The branches come from the
+object-theory disjunction that $P(i)\mathbin{\dot-}x$ is zero or
+a successor. For $x>0$, induction now gives $P(M_i)\le x$.
+For the upper bound the induction invariant is
+\[
+   M_{i+1}(x)=i \quad\lor\quad
+   Sx\le P\big(SM_{i+1}(x)\big).
+\]
+The initial row is zero. A successful next row establishes the first
+alternative. After a failed row, an earlier strict upper bound persists.
+If the preceding successful index was $i$, failure at $i+1$ gives
+$Sx\le P(i+1)$, exactly the second alternative. At the terminal prefix
+$i=x$, the exceptional first alternative is discharged by $Sx\le
+P(Sx)$. The needed growth lemma $Sj\le P(j)$ follows from
+$P(0)=1$ and $P(Sj)=P(j)+P(j)$. This uses quantifier-free
+induction on a disjunction inside iPRA, with no induction over
+functions or sets.
+
+\paragraph{Why the integer product is positive on arbitrary terms.}
+Both bounded products start at one. The proof establishes a general
+object rule that positivity of every row gives positivity of every
+prefix. In a selected inner row the base is $p$ and the exponent is
+the literal \texttt{rootDegree}. If $p$ is a successor, exponentiation
+preserves positivity for every exponent, by quantifier-free induction.
+At $p=0$, the $2\le p$ test inside \texttt{rootDegree} fails, giving
+exponent zero and the value $0^0=1$ under the compiled recursion.
+All branches with value one are immediate. This proof bypasses the
+need to infer a field structure from \texttt{primeCode} for the
+specific purpose of positive-product certification.
+
+\paragraph{A sufficient pair of inequalities without floor logarithms.}
+For any two parameter vectors $T,U$, put $A=A(T)$, $B=A(U)$,
+$a=a(T)$, $b=a(U)$, and let $e$ be any iPRA term. The new derivation
+\texttt{rawSigned} gives the implication at the level of object proofs
+\[
+   2A\le B^2 2^e,\qquad B^2\le A2^e
+       \quad\Longrightarrow\quad
+   a\le 2b+e,\qquad 2b\le a+e .
+\]
+Indeed, the upper and lower floor bounds yield
+\[
+  2^{a+1}\le 2A\le B^2 2^e <2^{2b+2+e},
+  \qquad
+  2^{2b}\le B^2\le A2^e < 2^{a+1+e}.
+\]
+Every strict comparison is an integer successor bound, and the
+compiled exponential satisfies $2^{c+d}=2^c2^d$. Order reflection
+uses the decidable cases $c\le d$ or $Sd\le c$ and excludes
+$S(2^c)\le2^c$. In particular the first strict inequality yields
+$a+1\le 2b+1+e$, exactly the required forward bound. The factor of
+two in front of $A$ pays for the two lower-cutoff floors: in general
+$B<2^{b+1}$ allows $B^2$ to come arbitrarily close to $2^{2b+2}$.
+The resulting criterion is sufficient and can be stronger than the
+original signed statement. For example $A=B=1$ and $e=0$ satisfy both
+signed statements, while $2A\le B^2 2^e$ fails.
+
+\paragraph{Specialization to the pinned closed formula.}
+Take $T=(m,0,0,1,2n)$ and $U=(m,0,0,1,n)$, where $m=d+1$ and
+$n=t+100$ are built from the same two free object variables $d,t$
+as in the repository. Take $e=\mathtt{priceAt}$, the compiled product
+of the integer square root of $n$ and the packet allowance.
+\texttt{packet\_from\_raw\_products} accepts empty-hypothesis
+object derivations of the two raw-product inequalities at these free
+variables, applies \texttt{rawSigned}, and returns
+\texttt{Prf PRAAx [] RiemannIPRA.GRH} using the original signed
+assembler. Providing those inputs remains a uniform number-theoretic
+task. Positivity, floor calibration, and this final change of
+inequality are now discharged object-theoretically.
+
+
+\subsection{All prime-power exponents at degree one}
+\label{sec:zeta-degree}
+The literal polynomial at $m=1$ is $X-1$. For all scoped object terms
+$s,j$, put $p=S(Ss)$ and $k=Sj$. The new theorem
+\texttt{zetaRootDegree} constructs the derivation
+\[
+ \Gamma\vdash_{\rm iPRA}
+ \mathtt{rootDegree}(1,0,0,1,p,k)=1 .
+\]
+The further theorem \texttt{zetaRootDegreeAll} also includes the totalized
+$k=0$ branch, where the code returns the input degree, one.
+It covers every admissible prime in every prime-power layer and
+works for composite bases $p\ge2$ as well. Thus the original iPRA
+factor-count program at the zeta specialization has its intended
+value uniformly. The analytic estimate for the zeta packet at all
+cutoffs remains a separate problem.
+
+The monic polynomial $X-1$ has coefficient word $w=p-1$ by the
+checked \texttt{residueCyclo}. At degree one the entire scan consists of
+the row $e=1$, with mask $[k\bmod 1=0]$. The proof first analyzes
+the exhaustive quotient code. Before testing position $i$, its maximum
+is at most $i$. At denominator one the final candidate $i=k$ succeeds
+and yields $k/1=k$. If $a<p$, every positive candidate $i$ at
+denominator $p$ fails because $p\le ip$. One guarded quantifier-free
+induction gives $a/p=0$. Applying these identities twice to the literal
+digit expression yields that the least significant digit of the word $a$ equals $a$
+whenever $a<p$.
+
+The only monic quotient in the degree-zero quotient search has word
+zero and represents 1. The original convolution on the row for $X+a$
+has constant coefficient $a\cdot1=a$ and leading coefficient
+$a\cdot0+1\cdot1=1$. The analogous coefficients of the target are
+$w$ and $1$. Thus the two original coefficient tests reject a word
+$a<w$ and accept $a=w$. The irreducibility test accepts every
+degree-one word. Finally the quantifier-free induction invariant
+\[
+ i\le w\ \longrightarrow\ \text{the original word-scan prefix of length }i
+ \text{ equals }0
+\]
+pays for all $w$ earlier candidates. At the last candidate $w$ the
+sum increases to one. The outer masks and the residue word reduce
+by object equalities, giving the stated six-argument formula.
+The proof uses neither field factorization nor a test for primality.
+The analogous assertion at arbitrary $m$ still requires polynomial or
+group arithmetic.
+
+\paragraph{Audit.}
+The archive contains the three new Lean sources, all imported project
+modules, Git blob pins and a fresh-build replay. Run
+\texttt{python3 formal\_artifacts/replay.py} with Lean 4.32.0 on the
+path or set the environment variable \texttt{LEAN}. The audit verifies
+the imported Git blobs and the compiler namespaces before building in
+a temporary directory. The Lean axiom audit of the twelve new public
+theorems reports \texttt{propext} and \texttt{Quot.sound}. These are
+host dependencies of metatheorems whose conclusions assert object
+derivability in the explicitly defined calculus. The two input
+proof objects of the final adapter are hypotheses in its Lean type.
