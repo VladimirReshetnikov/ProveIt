@@ -27,7 +27,16 @@ derivations) with the axiom report `propext`, `Classical.choice`, `Quot.sound`.
 
 ## The current reduction
 
-The strongest endpoint so far is `GRH/FactorBudget.grh_of_ratio_bounds_wide`:
+The strongest endpoint so far is `GRH/ProgressionEndpoint.grh_of_progression_bounds`:
+
+    largeRange ⟶ progForward,  largeRange ⟶ progBackward   ⊢   Prf PRAAx [] RiemannIPRA.GRH
+
+Its premises are inequalities about the products `P(y; r)` of the primes `p ≤ y`, `p ≡ 1 (mod r)`,
+over the divisors `r ∣ m` with the weights `φ(r)`, `F_m(y) = Π_{r ∣ m} P(y; r)^φ(r)`, with the higher prime
+powers moved into an explicit error `E_m(y) = (y^m)^(b(y)(isqrt(y) + 1))` (`GRH/ProductPhi`, `GRH/HigherBound`):
+`2·F_m(2n)·E_m(2n) ≤ F_m(n)²·2^(hA)` and `F_m(n)²·E_m(n)² ≤ F_m(2n)·2^(hA)`. This is the form that GRH for the
+Dirichlet characters modulo `r` controls; both are open. It is reached through the endpoint
+`GRH/FactorBudget.grh_of_ratio_bounds_wide`:
 
     largeRange ⟶ ratioForward,  largeRange ⟶ ratioBackward   ⊢   Prf PRAAx [] RiemannIPRA.GRH
 
@@ -102,6 +111,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/LinearRoots`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/LinearRoots.lean) | Evaluation at `−a` as the residue modulo the monic `X + a` (`resL`). The residue laws of `GRH/ResidueMod` make it multiplicative mod `p` (`res_mul`); `X^n` has residue `(p − a)^n` (`res_pow`), and `X^m − 1` has residue `(p − a)^m − 1` (`res_cyclo`). `X + a` divides a monic word exactly when its residue is `0` (`res_of_divides`, `divides_of_res`). |
 | [`GRH/FirstLayerRead`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/FirstLayerRead.lean) | At `k = 1` the packet's mask keeps only the degree-1 row and every degree-1 label is irreducible (`irred_one`), so `factorSum(p, 1, d, w)` is the number of linear divisors, `Σ_{a<p} divides(p, 1, a, d, w)` (`first_layer_count`). |
 | [`GRH/RootCount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/RootCount.lean) | The first-layer exponent at a prime: `factorSum(p, 1, m, p ∸ 1) = gcd(m, p − 1)` (`first_layer_gcd`) and `rootDegree(m, 0, 0, 1, p, 1) = gcd(m, p − 1)` (`root_degree_one`). Roots of `X^m − 1` are roots of `X^g − 1` by Fermat and Bézout (`count_eq_gcd`); at most `g` of them by `factor_budget`; at least `g` because `X^(p−1) − 1 = J·(X^g − 1)` (`cyc_cofactor`), every nonzero residue is a root of it, and `J` has at most `p − 1 − g` roots (`count_gcd_lower`). No primitive root is used. |
+| [`GRH/FirstLayerPhi`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/FirstLayerPhi.lean) | The first layer as products over progressions: `Π_{p ≤ x prime} p^gcd(m, p − 1) = Π_{r ≤ m, r ∣ m} P(x; r)^φ(r)` (`first_layer_phi`), with `P(x; r)` the product of the primes `p ≤ x` with `p ≡ 1 (mod r)` (`apProd`). From `GcdPhiSum.gcd_phi_sum`, `ProductPowers.prod_pw_of` and an exchange of two products (`prod_fubini`). |
+| [`GRH/LayerSplit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/LayerSplit.lean) | The compiled product splits off its first layer: `A_m(x) = F_m(x) · H_m(x)` (`prime_product_split`), where the first-layer exponent is `gcd(m, p − 1)` at each prime (`RootCount.root_degree_one`) and `H_m(x)` (`higherLayers`) collects the prime powers `p^k ≤ x`, `k ≥ 2`. |
+| [`GRH/ProductPhi`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ProductPhi.lean) | `A_m(x) = (Π_{r ∣ m} P(x; r)^φ(r)) · H_m(x)` for `m ≥ 1`, `x ≥ 2` (`prime_product_phi`). |
+| [`GRH/HigherBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HigherBound.lean) | `degreeBound` is closed (`degree_bound_closed`), so `TrivialRange.primeProduct_le` and `bits_le` hold unconditionally (`primeProduct_le_closed`, `bits_le_closed`). The higher layers are small: only primes `p ≤ isqrt(x)` contribute, so `H_m(x) ≤ (x^m)^(b(x)(isqrt(x) + 1))` (`higher_layers_le`, binary-log form `higher_bits_le`). |
+| [`GRH/ProgressionEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ProgressionEndpoint.lean) | GRH from bounds on primes in progressions: the two ratio premises follow from `progForward` (`2·F_m(2n)·E_m(2n) ≤ F_m(n)²·2^(hA)`) and `progBackward` (`F_m(n)²·E_m(n)² ≤ F_m(2n)·2^(hA)`), with `F_m(y) = Π_{r ∣ m} P(y; r)^φ(r)` and the explicit error `E_m(y)` of the higher layers (`ratio_forward_of_prog`, `ratio_backward_of_prog`); hence `grh_of_progression_bounds` and its classical form. |
 
 ## Obligations
 
