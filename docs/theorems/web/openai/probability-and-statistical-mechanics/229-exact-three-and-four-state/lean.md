@@ -1,0 +1,14 @@
+# OpenAI 229. Exact three- and four-state reconstruction thresholds and four-state tree capacity: Lean proofs and exact formalization scope
+
+[Web catalog](../../../README.md) › [OpenAI](../../README.md) › [Probability and statistical mechanics](../README.md) › [229. Exact three- and four-state reconstruction thresholds and four-state tree capacity](README.md)
+
+[Repository scope page](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/229.md).
+
+The formalization proves the supercritical direction of reconstruction for the symmetric three-state broadcast channel, whose parameter satisfies $-1/2\le\lambda\le1$. On a regular $b$-ary tree, reconstruction holds when $b\lambda^2>1$; on an observed Poisson Galton–Watson tree of mean $d$, it holds when $d\lambda^2>1$. In each case the root-estimation advantage converges to a positive limit, with the Poisson advantage averaged over trees and spins.
+
+The selected statements cover reconstruction above the Kesten–Stigum threshold. Non-reconstruction at or below the threshold and the stochastic-block-model consequences in the paper are outside them.
+
+| Formalized result / declaration | Lean statement | Lean proof source | Configuration |
+|---|---|---|---|
+| `OAI.ThreeState.regular_supercritical`<br>`OAI.ThreeState.poisson_supercritical` | [Supercritical reconstruction on regular and Poisson trees](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThreeStateSupercritical.lean) | [`OAI.ThreeState.regular_supercritical`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeState/Main.lean); [`OAI.ThreeState.poisson_supercritical`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeState/Main.lean) | [Comparator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThreeStateSupercritical.json) |
+| `OAI.ThreeState.TreeClauses.Tree.regular_reconstructs_above_KS`<br>`OAI.ThreeState.TreeClauses.Tree.poisson_reconstructs_above_KS` | [Three-state reconstruction above the Kesten–Stigum threshold](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThreeStateTreeClauses.lean) | [`OAI.ThreeState.TreeClauses.Tree.regular_reconstructs_above_KS`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeStateClauses/Main.lean); [`OAI.ThreeState.TreeClauses.Tree.poisson_reconstructs_above_KS`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeStateClauses/Main.lean) | [Comparator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThreeStateTreeClauses.json) |

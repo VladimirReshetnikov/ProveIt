@@ -1,0 +1,5 @@
+# OpenAI 338. Yau's uniformization conjecture: Lean proofs and exact formalization scope
+
+[Web catalog](../../../README.md) › [OpenAI](../../README.md) › [Differential geometry](../README.md) › [338. Yau's uniformization conjecture](README.md)
+
+No family-specific Lean proof is listed in the inspected repository catalog.

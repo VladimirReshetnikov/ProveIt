@@ -1,0 +1,14 @@
+# OpenAI 111. One-sample matroid prophet inequalities against an almighty adversary: Lean proofs and exact formalization scope
+
+[Web catalog](../../../README.md) › [OpenAI](../../README.md) › [Theoretical computer science](../README.md) › [111. One-sample matroid prophet inequalities against an almighty adversary](README.md)
+
+[Repository scope page](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/111.md).
+
+The formalization proves a one-sample matroid prophet inequality with expected reward at least $2^{-310}$ times the expected offline optimum. Each element has one independent sample paired with an identically distributed nonnegative online value, and all coordinates are independent. The rule and finite seed law depend only on the labeled matroid; choices are irrevocable and feasible after every prefix. The arrival order may depend measurably on all samples, values, and the seed, and only the offline optimum must be integrable.
+
+A supporting hidden-vector selection result for fixed nonnegative matroid weights gives expected worst-order reward at least $2^{-293}$ times the optimum, again with a finite seed law and prefix feasibility.
+
+| Formalized result / declaration | Lean statement | Lean proof source | Configuration |
+|---|---|---|---|
+| `OAI.MatroidProphet.one_sample` | [One-sample matroid prophet inequality against an almighty adversary](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidProphet.lean) | [`OAI.MatroidProphet.one_sample`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/MatroidProphet/Main.lean) | [Comparator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidProphet.json) |
+| `OAI.MatroidProphet.Assigned.one_sample`<br>`OAI.MatroidProphet.Assigned.hidden_vector`<br>`OAI.MatroidProphet.Assigned.secretary` | [Hidden-vector matroid selection with worst-order guarantee](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidSecretary.lean) | [`OAI.MatroidProphet.Assigned.one_sample`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/MatroidSecretary/Main.lean); [`OAI.MatroidProphet.Assigned.hidden_vector`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/MatroidSecretary/Main.lean); [`OAI.MatroidProphet.Assigned.secretary`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/MatroidSecretary/Main.lean) | [Comparator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidSecretary.json) |

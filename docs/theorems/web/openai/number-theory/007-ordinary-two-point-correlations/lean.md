@@ -1,0 +1,14 @@
+# OpenAI 007. Ordinary two-point correlations and the corrected Elliott conjecture: Lean proofs and exact formalization scope
+
+[Web catalog](../../../README.md) › [OpenAI](../../README.md) › [Number theory](../README.md) › [007. Ordinary two-point correlations and the corrected Elliott conjecture](README.md)
+
+[Repository scope page](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/007.md).
+
+The formalization proves ordinary two-point cancellation for multiplicative functions. For the Liouville function on every fixed pair of nonproportional affine forms, the correlation sum up to $X$ is $O(X/(\log X)^c)$ for an absolute $c>0$, with the implied constant depending on the forms.
+
+For two one-bounded multiplicative functions, if at least one is uniformly nonpretentious against all Dirichlet-character twists with frequency $|t|\le N$, then their shifted and nonproportional affine correlation sums divided by $N$ tend to zero. These are ordinary averages, with no logarithmic averaging.
+
+| Formalized result / declaration | Lean statement | Lean proof source | Configuration |
+|---|---|---|---|
+| `OAI.OrdinaryCorrelations.binary_corrected_elliott` | [Ordinary Elliott cancellation under uniform nonpretentiousness](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OrdinaryElliott.lean) | [`OAI.OrdinaryCorrelations.binary_corrected_elliott`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/OrdinaryCorrelations/Elliott/Main.lean) | [Comparator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OrdinaryElliott.json) |
+| `OAI.OrdinaryTwoPointCorrelations.liouville_log_saving`<br>`OAI.OrdinaryTwoPointCorrelations.binary_corrected_elliott`<br>`OAI.OrdinaryTwoPointCorrelations.affine_corrected_elliott` | [Ordinary Liouville and multiplicative two-point correlations](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OrdinaryTwoPointCorrelations.lean) | [`OAI.OrdinaryTwoPointCorrelations.liouville_log_saving`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/TwoPointCorrelations/FinalMain.lean); [`OAI.OrdinaryTwoPointCorrelations.binary_corrected_elliott`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/TwoPointCorrelations/FinalMain.lean); [`OAI.OrdinaryTwoPointCorrelations.affine_corrected_elliott`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/TwoPointCorrelations/FinalMain.lean) | [Comparator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OrdinaryTwoPointCorrelations.json) |

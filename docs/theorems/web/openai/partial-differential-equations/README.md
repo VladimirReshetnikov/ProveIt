@@ -1,0 +1,20 @@
+# OpenAI: Partial differential equations
+
+[Web catalog](../../README.md) › [OpenAI](../README.md)
+
+- [OpenAI 362. Global smoothness for relativistic Vlasov–Maxwell](362-global-smoothness-for-relativistic/README.md)
+- [OpenAI 363. Nonuniqueness with local conservation for the hard-sphere Boltzmann equation](363-nonuniqueness-with-local-conservation/README.md)
+- [OpenAI 364. Kinetic limits and fluctuations over the Boltzmann lifespan](364-kinetic-limits-and-fluctuations-over/README.md)
+- [OpenAI 365. Joint metric and connection recovery from one boundary patch](365-joint-metric-and-connection-recovery/README.md)
+- [OpenAI 366. The planar Mumford–Shah regularity conjecture and local weak-L4 gradient bounds](366-the-planar-mumford-shah-regularity/README.md)
+- [OpenAI 367. The critical dimension for the one-phase Bernoulli problem](367-the-critical-dimension-for-the-one/README.md)
+- [OpenAI 368. The three-dimensional Ball–Evans approximation problem](368-the-three-dimensional-ball-evans/README.md)
+- [OpenAI 369. The hot spots conjecture for simply connected planar domains](369-the-hot-spots-conjecture-for-simply/README.md)
+- [OpenAI 370. The Lane–Emden and Hénon–Lane–Emden conjectures](370-the-lane-emden-and-henon-lane-emden/README.md)
+- [OpenAI 371. Stable blowup for the defocusing Schrödinger equation](371-stable-blowup-for-the-defocusing/README.md)
+- [OpenAI 372. Global uniqueness in smooth isotropic elasticity](372-global-uniqueness-in-smooth-isotropic/README.md)
+- [OpenAI 373. Nonattainment of the three-marginal Coulomb Monge problem](373-nonattainment-of-the-three-marginal/README.md)
+- [OpenAI 374. Sharp one-third stability of Brenier maps](374-sharp-one-third-stability-of-brenier/README.md)
+- [OpenAI 375. De Giorgi's conjecture in dimension eight](375-de-giorgis-conjecture-in-dimension-eight/README.md)
+- [OpenAI 376. Universal computation in forced Navier–Stokes flows](376-universal-computation-in-forced-navier/README.md)
+- [OpenAI 377. Interior $C^{1,\alpha}$ regularity for infinity-harmonic functions](377-interior-regularity-for-infinity/README.md)

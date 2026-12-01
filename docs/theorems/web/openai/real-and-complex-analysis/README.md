@@ -1,0 +1,20 @@
+# OpenAI: Real and complex analysis
+
+[Web catalog](../../README.md) › [OpenAI](../README.md)
+
+- [OpenAI 071. Koebe’s circle-domain conjecture](071-koebes-circle-domain-conjecture/README.md)
+- [OpenAI 072. Brennan's conjecture and the integral-means spectrum](072-brennans-conjecture-and-the-integral/README.md)
+- [OpenAI 073. The Falconer distance conjecture](073-the-falconer-distance-conjecture/README.md)
+- [OpenAI 074. Kakeya in three and four dimensions](074-kakeya-in-three-and-four-dimensions/README.md)
+- [OpenAI 075. The $L\log L$ Fourier-convergence conjecture](075-the-fourier-convergence-conjecture/README.md)
+- [OpenAI 076. Real ultraflat Littlewood polynomials and unbounded binary merit factors](076-real-ultraflat-littlewood-polynomials/README.md)
+- [OpenAI 077. Fourier restriction for positively curved surfaces](077-fourier-restriction-for-positively/README.md)
+- [OpenAI 078. The three-dimensional Bochner–Riesz conjecture](078-the-three-dimensional-bochner-riesz/README.md)
+- [OpenAI 079. Local smoothing for the Euclidean wave equation](079-local-smoothing-for-the-euclidean-wave/README.md)
+- [OpenAI 080. The exact Sobolev endpoint for Schrödinger convergence](080-the-exact-sobolev-endpoint/README.md)
+- [OpenAI 081. Riesz transforms and rectifiability in higher codimension](081-riesz-transforms-and-rectifiability/README.md)
+- [OpenAI 082. Annular variation and dyadic absolute bounds for the triangular Hilbert transform](082-annular-variation-and-dyadic-absolute/README.md)
+- [OpenAI 083. Hilbert transforms along Lipschitz directions](083-hilbert-transforms-along-lipschitz/README.md)
+- [OpenAI 084. The geometric case of the Erdős similarity conjecture](084-the-geometric-case-of-the-erdos/README.md)
+- [OpenAI 085. Endpoint Sobolev regularity of centered disk averages](085-endpoint-sobolev-regularity-of-centered/README.md)
+- [OpenAI 086. An L3 bound for the trilinear Hilbert transform](086-an-l3-bound-for-the-trilinear-hilbert/README.md)

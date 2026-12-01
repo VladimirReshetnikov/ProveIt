@@ -1,0 +1,22 @@
+# OpenAI: Algebra
+
+[Web catalog](../../README.md) › [OpenAI](../README.md)
+
+- [OpenAI 193. Serre’s intersection-multiplicity conjecture](193-serres-intersection-multiplicity/README.md)
+- [OpenAI 194. Lech’s multiplicity conjecture](194-lechs-multiplicity-conjecture/README.md)
+- [OpenAI 195. A counterexample to the small Cohen–Macaulay module conjecture](195-a-counterexample-to-the-small-cohen/README.md)
+- [OpenAI 196. A counterexample to Kaplansky’s zero-divisor conjecture](196-a-counterexample-to-kaplanskys-zero/README.md)
+- [OpenAI 197. A torsion-free group algebra that is not directly finite](197-a-torsion-free-group-algebra-that-is/README.md)
+- [OpenAI 198. A counterexample to finitistic-dimension finiteness](198-a-counterexample-to-finitistic/README.md)
+- [OpenAI 199. Counterexamples to Auslander–Reiten, Tachikawa and related homological conjectures](199-counterexamples-to-auslander-reiten/README.md)
+- [OpenAI 200. Eisenbud–Green–Harris and lex-plus-powers](200-eisenbud-green-harris-and-lex-plus/README.md)
+- [OpenAI 201. A counterexample to Kurosh’s division-ring problem](201-a-counterexample-to-kuroshs-division/README.md)
+- [OpenAI 202. The blockwise Alperin weight conjecture](202-the-blockwise-alperin-weight-conjecture/README.md)
+- [OpenAI 203. Donovan's conjecture over fields and complete mixed-characteristic DVRs](203-donovans-conjecture-over-fields/README.md)
+- [OpenAI 204. Tensor saturation for even spin groups](204-tensor-saturation-for-even-spin-groups/README.md)
+- [OpenAI 205. Saxl’s conjecture and universal tensor squares](205-saxls-conjecture-and-universal-tensor/README.md)
+- [OpenAI 206. Finite lattice representation and undecidability](206-finite-lattice-representation/README.md)
+- [OpenAI 207. The ℓ¹-Bass conjecture for all discrete groups](207-the-l1-bass-conjecture-for-all-discrete/README.md)
+- [OpenAI 208. Finite symmetric tensor categories and the Verlinde tower](208-finite-symmetric-tensor-categories/README.md)
+- [OpenAI 209. Integral counterexamples to Gersten’s conjecture](209-integral-counterexamples-to-gerstens/README.md)
+- [OpenAI 210. Foulkes' conjecture for sixth powers and quadratic stabilization](210-foulkes-conjecture-for-sixth-powers/README.md)

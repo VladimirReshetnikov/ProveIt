@@ -1,0 +1,23 @@
+# OpenAI: Operator algebras
+
+[Web catalog](../../README.md) › [OpenAI](../README.md)
+
+- [OpenAI 285. Counterexamples to Baum–Connes and Kadison–Kaplansky](285-counterexamples-to-baum-connes/README.md)
+- [OpenAI 286. Rigidity and arithmetic of lattice von Neumann algebras](286-rigidity-and-arithmetic-of-lattice-von/README.md)
+- [OpenAI 287. Isomorphism of the free group factors](287-isomorphism-of-the-free-group-factors/README.md)
+- [OpenAI 288. Kadison's similarity conjecture](288-kadisons-similarity-conjecture/README.md)
+- [OpenAI 289. Strong Kadison–Kastler stability and its spatial boundaries](289-strong-kadison-kastler-stability/README.md)
+- [OpenAI 290. Relative bicentralizers and modular spectral recovery](290-relative-bicentralizers-and-modular/README.md)
+- [OpenAI 291. Cuntz comparison, nuclear dimension, and equivariant Jiang–Su stability](291-cuntz-comparison-nuclear-dimension/README.md)
+- [OpenAI 292. Kirchberg's $\mathcal O_2$ norm-ultrapower embedding problem](292-kirchbergs-norm-ultrapower-embedding/README.md)
+- [OpenAI 293. Invariant projections, hyperinvariant subspaces, and transitive algebras](293-invariant-projections-hyperinvariant/README.md)
+- [OpenAI 294. Kaplansky's quasitrace conjecture and failure of tensor-product stable finiteness](294-kaplanskys-quasitrace-conjecture/README.md)
+- [OpenAI 295. The Kadison–Ringrose cohomology conjecture](295-the-kadison-ringrose-cohomology/README.md)
+- [OpenAI 296. The generator problem for finite factors](296-the-generator-problem-for-finite-factors/README.md)
+- [OpenAI 297. A ZFC counterexample to Naimark's problem](297-a-zfc-counterexample-to-naimarks-problem/README.md)
+- [OpenAI 298. Two notions of free entropy differ even when both are finite](298-two-notions-of-free-entropy-differ-even/README.md)
+- [OpenAI 299. The Kirchberg–Rørdam character criterion and infinite tensor-power Jiang–Su stability](299-the-kirchberg-rrdam-character-criterion/README.md)
+- [OpenAI 300. Approximation and quadratic strong-operator paving](300-approximation-and-quadratic-strong/README.md)
+- [OpenAI 301. Trace cones and Razak–Jacelon stabilization](301-trace-cones-and-razak-jacelon/README.md)
+- [OpenAI 302. Radius of comparison equals half the mean dimension](302-radius-of-comparison-equals-half/README.md)
+- [OpenAI 303. Weak pure infiniteness and Cuntz-algebra absorption](303-weak-pure-infiniteness-and-cuntz/README.md)

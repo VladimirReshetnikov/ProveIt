@@ -28,12 +28,6 @@ in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-GitHub's Markdown viewer renders only about the first 1,200 formulas of a
-page, and `RESULTS.md` has 6,071. Formulas after that point appear on
-github.com as "Unable to render expression", with their LaTeX source shown.
-A local Markdown viewer with math support, such as VS Code's preview, renders
-the whole file.
-
 - 727 results have a proof in their paper.
 - 3 are cited in their paper without a proof there.
 - 37 are imported inputs: published or upstream results that a package
@@ -62,9 +56,9 @@ The statements were extracted mechanically from the LaTeX sources:
 - Inline mathematics is written as `` $`…`$ `` and displayed mathematics as a
   `math` block, so Markdown does not reinterpret formulas.
 - Multi-line displays use `aligned` or `gathered`.
-- Constructs that GitHub's renderer rejects are rewritten to equivalents:
-  `\operatorname{X}` as `\mathop{\mathrm{X}}`, `<` and `>` as `\lt` and
-  `\gt`, and `\{`, `\}` as `\lbrace`, `\rbrace`.
+- A few constructs are written in equivalent forms: `\operatorname{X}` as
+  `\mathop{\mathrm{X}}`, `<` and `>` as `\lt` and `\gt`, and `\{`, `\}`
+  as `\lbrace`, `\rbrace`.
 - A cross-reference appears as its LaTeX label in brackets, such as
   `[thm:main]`, and a citation as its BibTeX key.
 - Theorem numbers are not reproduced, because they depend on the LaTeX run.
