@@ -1,0 +1,84 @@
+PROOF STATUS AND DEPENDENCIES
+
+Source snapshot:
+  VladimirReshetnikov/ProveIt
+  f603220ecfc81dd603069f155ce79e67bda6a44e
+  Read on December 1, 2026.
+
+ACCEPTED INPUTS
+
+A. spectral_permanent_research/paper.tex, thm:main:
+   Exact, Laurent-border, and bounded-size pointwise permanent hardness
+   on local symmetric involutions S(Q), with exponent
+   exp(Omega((log m)^(4/3))).
+   Its upstream premise is the generic permanent lower bound cataloged
+   as AF-V02 under docs/theorems/web/anthropic/.
+
+B. The same source, thm:bit:
+   A polynomial-bit reduction from an n x n zero-one permanent to one
+   rational orthogonal-square permanent with Q of order 4n.
+   This source theorem does not depend on input A or AF-V02.
+
+Both source results are accepted under the user's explicit instruction.
+Their full proofs are not re-audited or Lean-compiled in this package.
+
+PROVED HERE IN ORDINARY MATHEMATICS
+
+1. Squared-minor expansion for per[[I,alpha A],[alpha A^T,I]].
+2. Exact permanent of the doubled orthogonal rotation lift.
+3. Symmetry-induced degree bound for every minor-square layer.
+4. All-parameter top-coefficient extraction and m+1-sample interpolation.
+5. Explicit small rational samples, local-radius bounds, bit lengths.
+6. Exact, Laurent, and bounded-degree pointwise local-to-component extension.
+7. Uniform all-center arithmetic consequence, including odd block sizes.
+8. Constant-diagonal rank-half projection consequence.
+9. One-query modular extraction for rational orthogonal matrices.
+10. Rational Cayley localization, including a deterministic sign choice
+    avoiding the -1 eigenvalue obstruction.
+11. #P-hardness at explicit centers with one query, and at supplied rational
+    centers with polynomially many nonadaptive queries.
+12. Uniform treatment of polynomial-time polynomial-bit shrinking parameters.
+
+VERIFICATION
+
+The three provided programs passed 105 exact cases (24 + 72 + 9).
+Integer-scaled Ryser and subset-dynamic-program permanent implementations
+are used to check separate finite formulas. The rational localization
+checks include singular initial Cayley denominators and zero generators.
+The modular checks test exact integrality and residue recovery.
+
+These finite computations supplement the written proof. They do not prove
+the general identities, asymptotic lower bound, or #P-hardness by themselves.
+
+FORMALIZATION
+
+No new Lean or Rocq proof is claimed. No local Lean toolchain was available.
+The source web catalog's proof links are preserved in the provenance files.
+FORMALIZATION.txt gives a proof-interface plan, not a checked development.
+
+NOVELTY
+
+The inspected source explicitly asks whether its finite parameter exception
+set can be removed for every rational alpha, particularly 1/2, and whether
+the method covers rank-half orthogonal projections. The new identity proves
+both extensions. Broad orthogonal/positive-semidefinite permanent hardness
+already exists in the literature and is not claimed as new.
+
+A targeted literature comparison did not establish historical priority for
+the exact lifting identity or equivalent formulations. The manuscript says
+this explicitly. The justified novelty claim is relative to the pinned
+source packet and the inspected catalog.
+
+NOT CLAIMED
+
+* An independently verified upstream AF-V02 theorem.
+* A new Boolean circuit lower bound or a proof of P != NP.
+* Hardness of numerical approximation at a specified finite tolerance.
+* A one-query reduction at every arbitrary rational center (the one-query
+  statement is at explicit lifted source centers; general localization uses
+  additional queries).
+* An algorithm at a noncomputable real center in the bit model.
+* Local hardness at every point of the full non-bipartite fixed-diagonal
+  isospectral variety.
+* Entrywise nonnegative matrix instances.
+* A formal proof of the new theorems in Lean.

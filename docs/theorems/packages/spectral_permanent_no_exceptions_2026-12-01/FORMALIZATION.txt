@@ -1,0 +1,90 @@
+FORMALIZATION INTERFACES -- PLAN ONLY
+
+This file gives a dependency structure for a future Lean development.
+It contains no claim of compiled declarations or completed formal verification.
+No theorem is to be accepted merely because a future file contains `sorry`
+or a new axiom. The only designated imported research premise is the source
+arithmetic hardness result, and its exact scope must be retained.
+
+MODULE 1: FINITE PERMANENT ALGEBRA
+
+Work over a characteristic-zero field. Define permanent by a finite sum
+over permutations. Index block matrices by disjoint unions of finite types.
+
+Required statements:
+  per(I+T) = sum over index sets L of per(T[L,L]).
+  per([[0,A],[A^T,0]]) = per(A)^2.
+  per([[I,alpha A],[alpha A^T,I]])
+    = sum_k alpha^(2k) sum_{|I|=|J|=k} per(A[I,J])^2.
+  Invariance of each squared-minor sum under signed row/column permutations.
+
+The diagonal-selection proof supplies an explicit bijection of terms.
+There is no need to use positivity or orthogonal matrices in this module.
+
+MODULE 2: ROTATION LIFT
+
+Define B(c,s;Q) = [[cI,sI],[-sQ,cQ]].
+Prove per B = (c^2-s^2)^m per Q by partitioning the top-row selections.
+Prove B^T B = I under Q^T Q = I and c^2+s^2=1.
+Prove the three sign/swap matrix identities used in Lemma 4.2.
+
+MODULE 3: POLYNOMIAL DEGREE AND EXTRACTION
+
+Use a bivariate polynomial ring for c,s. Separate evenness turns the
+polynomial into one in u=c^2,v=s^2. Swap invariance makes it symmetric.
+Prove the integer-coefficient recurrence for u^j+v^j in u+v,uv.
+Track the homogeneous degree so the power of uv is at most floor(k/2).
+Substitute u+v=1, uv=(1-y)/4.
+
+Conclude degree(G)<=m and coefficient_m(G)=alpha^(4m)per(Q)^2.
+Prove leading-coefficient Lagrange extraction under pairwise distinct nodes.
+Rational unit-circle samples and distinctness can be handled with explicit
+polynomial inequalities on 0<=t<=1/64.
+
+MODULE 4: CIRCUITS AND APPROXIMATION
+
+Keep arithmetic gate cost separate from binary length.
+Formalize O(ms+m^3) circuit composition of m+1 affine substitutions and a
+linear combination. Treat interpolation weights as fixed scalar constants.
+Show coefficientwise Laurent residue commutes with this finite composition
+when each promised input has zero negative coefficients.
+
+Imported bridge:
+  the accepted source local lower bound for per S(Q).
+The generic source declaration is Statement.MainTheoremApprox, proved by
+Solution.mainTheoremApprox at the pinned Anthropic commit. The source's
+orthogonal-filter reduction must be imported or separately formalized to
+bridge that generic premise to the local symmetric-involution promise.
+Do not pretend the generic statement alone already has the local promise.
+
+MODULE 5: LOCALITY AND ALL CENTERS
+
+Exact/Laurent route:
+  connected real-analytic determinant components of O(d), plus the identity
+  theorem, or an explicit rational Cayley-chart identity argument.
+Pointwise route:
+  polynomial restrictions of bounded degree form a finite-dimensional space;
+  evaluations from a relatively open patch separate this space; choose a
+  finite separating subfamily and transfer convergence of coordinates.
+Handle the two components via row-sign invariance, and odd block dimension
+by the scalar padding identity F_alpha(B directsum I)=(1+alpha^2)F_alpha(B).
+
+MODULE 6: RATIONAL BIT ALGORITHMS
+
+One-query algorithm:
+  Clear denominators with T=4^m(bH)^(4m), prove T G in Z[y].
+  Prove the modular coprimality for q a power of 2.
+  Recover the nonnegative leading coefficient by a least-residue calculation.
+  Bound bit lengths and retain the orthogonality precondition for the
+  factorial coefficient bound.
+
+Rational localization:
+  Multiaffine determinant sign selection with unfinished coordinates zero.
+  Rational skew inverse Cayley transform and its endpoints.
+  Denominator-cleared degree <=2d^2.
+  Exact norm bound for all small sample matrices.
+  Rational Lagrange interpolation and bit-complexity accounting.
+
+To claim #P-hardness formally, also supply the source rational orthogonal
+reduction and the precise zero-one permanent counting-hardness formalization.
+The residue algorithm is not a division-free arithmetic circuit.

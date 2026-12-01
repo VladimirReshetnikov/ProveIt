@@ -1,0 +1,595 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={The sharp regularity threshold for Hilbert--Schmidt ellipsoid enclosure},pdfauthor={Research synthesis for Vladimir Reshetnikov}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\Ecost}{\mathcal E_2}
+\newcommand{\J}{\mathcal J}
+\newcommand{\Q}{Q_d}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle}
+\setlength{\emergencystretch}{2em}
+\title{The sharp regularity threshold for\newline Hilbert--Schmidt ellipsoid enclosure\\[5pt]
+{\large A weighted Dini criterion, its exact logarithmic boundary,\newline and flat counterexamples in every critical even dimension}}
+\author{Research synthesis for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Which derivative moduli force the image of a smooth cube in Hilbert space to lie in an ellipsoid with square-summable semiaxes? A recent ProveIt package proves a Dini sufficient condition for a two-dimensional domain and leaves the exact modulus question open. We prove a sharp criterion. In dimension $d=2m$, for a $C^m$ map with modulus $\omega$ of its $m$th derivative, the relevant integral is
+\[
+ \J(\omega)=\int_0^{1/2}
+       \frac{\omega(t)}{t\sqrt{\log(e/t)}}\dd t.
+\]
+For every normalized increasing modulus satisfying $\omega(2t)\le D\omega(t)$ with $D<2$, universal enclosure holds exactly when this integral is finite. The optimal uniform enclosing cost is comparable to $1+\J(\omega)$. If the integral diverges, there are exact flat $C^m$ embeddings, arbitrarily close to the ordinary inclusion, whose intersection with every such ellipsoid has zero intrinsic volume. In particular, for logarithmic moduli the critical exponent is $1/2$, and at that exponent the precise iterated-logarithm boundary is $1$. The proof combines a second grouping of Fourier energy scales with an explicit sequence construction that preserves derivative-modulus bounds while forcing divergent enclosing cost. All new mathematical assertions are proved in the paper; finite computational checks are ancillary.
+\end{abstract}
+
+\section{The question and the contribution}
+
+A Hilbert--Schmidt ellipsoid is a set $z+T(B_U)$, where $U,H$ are real Hilbert spaces, $B_U$ is the closed unit ball of $U$, and $T:U\to H$ is Hilbert--Schmidt. Its semiaxes are the singular values of $T$, and their squared sum is $\norm{T}_{\HS}^2$. For a compact set $K\subset H$ put
+\begin{equation}\label{eq:cost}
+ \Ecost(K)=\inf\{\norm{T}_{\HS}:K\subset z+T(B_U)\},
+ \qquad \inf\varnothing=+\infty.
+\end{equation}
+The centre, orientation and auxiliary Hilbert space are all unrestricted. The definition is translation invariant and homogeneous. Orthogonal projection cannot increase the cost.
+
+The ProveIt paper \emph{A flat square that escapes every Hilbert--Schmidt ellipsoid} \cite{repo} establishes three relevant facts. It constructs a $C^1$ flat square meeting every Hilbert--Schmidt ellipsoid in area zero; it computes the exact enclosing cost of an orthogonal trigonometric image; and it proves enclosure when the first derivative has a Dini modulus,
+\[
+ \int_0^1\omega(t)\frac{\dd t}{t}<\infty.
+\]
+Its last substantive paragraph asks which derivative moduli force a common upper bound for all maps with that modulus and bounded $C^1$ norm.
+
+The present result answers that question for the broad class of moduli with upper dyadic growth strictly below the Lipschitz exponent. This class includes all logarithmic and iterated-logarithmic moduli after an immaterial normalization at large scales. The Dini integral above is replaced by a strictly weaker integral with an additional square root of a logarithm in the denominator. The same threshold holds for $C^m$ maps in every dimension $2m$.
+
+There are two distinct assertions. The positive assertion applies to \emph{every} map satisfying the stated regularity bounds. The negative assertion constructs, for \emph{each} modulus on the other side of the threshold, a particularly strong counterexample. It does not say that every map with a bad modulus fails enclosure: an affine map is enclosed regardless of which upper modulus is assigned to it.
+
+\subsection*{Relation to the earlier literature}
+
+Shklyaev's 2025 paper proves enclosure for Lipschitz images of compact subsets of the line and discusses the higher-dimensional problem \cite[Proposition~4]{shk25}. His 2026 paper concerns density of sums generated by planar Lipschitz images \cite{shk26}. Our direct predecessor is the ProveIt package \cite{repo}. The harmonic-analysis tools used below have classical relatives in absolute convergence of Fourier series; novelty is claimed for the geometric criterion and its sharp flat obstructions relative to the inspected source collection, not for Parseval's identity or the Cauchy--Schwarz method. Targeted literature searches did not locate the same criterion. These searches do not establish exhaustive historical priority.
+
+\section{Statements and normalization}
+
+Fix an integer $m\ge1$, set $d=2m$, and write $Q_d=[0,1]^d$. Derivatives of order $r$ are normed as bounded $r$-linear maps from $(\R^d)^r$ to the target Hilbert space. A $C^m$ map on the cube means the restriction of a $C^m$ map on a neighborhood, or equivalently a map whose derivatives extend continuously to the faces with the usual compatibility. For $f:Q_d\to H$ define
+\[
+ M_m(f)=\max_{1\le r\le m}\sup_{x\in Q_d}\norm{D^r f(x)}.
+\]
+No bound on $f(0)$ is needed because the cost is translation invariant.
+
+\begin{definition}\label{def:modulus}
+A normalized modulus in this paper is a continuous nondecreasing function $\omega:[0,1]\to[0,1]$ such that
+\[
+ \omega(0)=0,\quad \omega(1)=1,\quad \omega(t)>0\ (t>0),
+\]
+and, for some fixed $1<D<2$,
+\begin{equation}\label{eq:doubling}
+ \omega(2t)\le D\omega(t)\qquad(0<t\le1/2).
+\end{equation}
+The modulus seminorm is
+\[
+ [D^m f]_{\omega}
+ =\sup_{\substack{x,y\in Q_d\\0<|x-y|\le1}}
+       \frac{\norm{D^m f(x)-D^m f(y)}}{\omega(|x-y|)}.
+\]
+Set
+\begin{equation}\label{eq:J}
+ \J(\omega)=\int_0^{1/2}
+       \frac{\omega(t)}{t\sqrt{\log(e/t)}}\dd t,
+\end{equation}
+and define the universal cost
+\begin{equation}\label{eq:universal}
+ \mathfrak E_m(\omega)
+ =\sup\bigl\{\Ecost(f(Q_d)):
+  M_m(f)\le1,\ [D^m f]_{\omega}\le1\bigr\},
+\end{equation}
+where the supremum ranges over all real Hilbert targets and all such $C^m$ maps.
+\end{definition}
+
+No separability assumption on the target is needed: the compact image and the continuous derivative images lie in a separable closed subspace, to which all arguments may be restricted.
+
+\begin{theorem}[Sharp criterion and uniform cost]\label{thm:main}
+For each $m\ge1$ and $1<D<2$ there are constants $0<c_{m,D}\le C_{m,D}<\infty$ such that every modulus in Definition~\ref{def:modulus} satisfies, in the extended nonnegative reals,
+\begin{equation}\label{eq:sharp-cost}
+ c_{m,D}\bigl(1+\J(\omega)\bigr)
+ \le \mathfrak E_m(\omega)
+ \le C_{m,D}\bigl(1+\J(\omega)\bigr).
+\end{equation}
+If $\J(\omega)<\infty$, every $f$ with $M=M_m(f)<\infty$ and $K=[D^m f]_{\omega}<\infty$ obeys
+\begin{equation}\label{eq:individual}
+ \Ecost(f(Q_d))\le C_{m,D}\bigl(M+K\J(\omega)\bigr).
+\end{equation}
+Consequently the following are equivalent:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item $\J(\omega)<\infty$;
+\item $\mathfrak E_m(\omega)<\infty$;
+\item every $C^m$ map with $[D^m f]_{\omega}<\infty$ has image in some Hilbert--Schmidt ellipsoid.
+\end{enumerate}
+\end{theorem}
+
+The failure in (iii) is much stronger than an unbounded sequence of finite costs.
+
+\begin{theorem}[Flat null-intersection obstruction]\label{thm:flat}
+Suppose $\J(\omega)=\infty$. For every $\varepsilon>0$ there is a $C^m$ embedding
+\[
+ G:Q_d\longrightarrow\R^d\oplus\ell^2
+\]
+such that, with $\iota(x)=(x,0)$,
+\begin{align}
+ \norm{G-\iota}_{C^m}&<\varepsilon,\label{eq:close}\\
+ \ip{DG(x)v}{DG(x)w}&=\ip vw
+       \quad(x\in Q_d,\ v,w\in\R^d),\label{eq:flat}\\
+ [D^mG]_{\omega}&<\varepsilon,\label{eq:small-modulus}\\
+ |G^{-1}(E)|&=0
+       \quad\text{for every translated Hilbert--Schmidt ellipsoid }E.
+       \label{eq:null}
+\end{align}
+Here $|\cdot|$ is $d$-dimensional Lebesgue measure. By \eqref{eq:flat}, it is also the intrinsic volume measure on the embedded cube. In particular, no countable union of Hilbert--Schmidt ellipsoids covers the image up to positive intrinsic volume.
+\end{theorem}
+
+The constants in \eqref{eq:sharp-cost} need not remain bounded as $D\uparrow2$. The strict inequality in \eqref{eq:doubling} is an explicit hypothesis of the general theorem, not an unstated endpoint assertion.
+
+\begin{remark}[An eventual doubling condition is enough]\label{rem:eventual}
+If \eqref{eq:doubling} holds only for all sufficiently small $t$, all finiteness equivalences and the flat obstruction still hold, with constants allowed to depend on the fixed coarse-scale portion of the modulus. One may either repeat the proof while absorbing finitely many coarse frequency scales or replace $\omega(t)$ by $\omega(at)/\omega(a)$ for a sufficiently small fixed $a>0$. These moduli are comparable by fixed positive constants: at small scales this follows by a finite iteration of doubling and at the remaining scales by compactness and positivity. Thus the regularity class and convergence of \eqref{eq:J} are unchanged.
+\end{remark}
+
+\section{Three elementary analytic tools}
+
+\subsection{Absolute vector series give an ellipsoid}
+
+\begin{lemma}\label{lem:series}
+Suppose $g:X\to H$ has a representation
+\[
+ g(x)=z+\sum_{\nu\ge1} a_\nu\psi_\nu(x),\qquad
+ \sup_{x,\nu}|\psi_\nu(x)|\le B,\qquad
+ A=\sum_\nu\norm{a_\nu}<\infty.
+\]
+Then $\Ecost(g(X))\le BA$.
+\end{lemma}
+\begin{proof}
+Discard zero coefficients and assume $A>0$. On $\ell^2$ define
+\[
+ Te_\nu=B\sqrt A\,\frac{a_\nu}{\sqrt{\norm{a_\nu}}},
+ \qquad
+ v_\nu(x)=\frac{\sqrt{\norm{a_\nu}}\,\psi_\nu(x)}{B\sqrt A}.
+\]
+Then $\norm{v(x)}\le1$, $Tv(x)=g(x)-z$, and
+$\norm{T}_{\HS}^2=B^2A^2$. If $A=0$, use the zero operator.
+\end{proof}
+
+\subsection{A second grouping of scales}
+
+\begin{lemma}[Condensation]\label{lem:condensation}
+Put $a_j=\omega(2^{-j})$ for $j\ge1$. The series
+\begin{equation}\label{eq:condensed}
+ B(\omega)=\sum_{q\ge0}2^{q/2}a_{2^q}
+\end{equation}
+converges if and only if $\J(\omega)$ is finite. Under \eqref{eq:doubling} and normalization, $B(\omega)$ is comparable to $1+\J(\omega)$ with constants depending only on $D$.
+\end{lemma}
+\begin{proof}
+With $t=2^{-u}$, the integral in \eqref{eq:J} is comparable to
+\[
+ \int_1^\infty \omega(2^{-u})u^{-1/2}\dd u.
+\]
+On $2^q\le u\le2^{q+1}$, monotonicity gives upper and lower bounds by positive absolute multiples of $2^{q/2}a_{2^q}$ and $2^{q/2}a_{2^{q+1}}$, respectively. The two corresponding series differ only by an index shift and the first term. Finally $a_1\ge D^{-1}$ and $a_2\ge D^{-2}$, so this first term and an added constant are controlled uniformly.
+\end{proof}
+
+\begin{lemma}[Energy-tail estimate]\label{lem:energy}
+Let $g$ be a $C^m$ Hilbert-valued function on the torus $(\R/3\Z)^d$. Suppose
+\begin{equation}\label{eq:periodic-modulus}
+ \norm{D^m g(x+h)-D^m g(x)}
+ \le A\omega(|h|)+B|h|\qquad(|h|\le1),
+\end{equation}
+and $\norm{g-\bar g}_{L^2}+\norm{D^m g}_{L^2}\le M_0$.
+Write $\widehat g(k)$ for the complex Fourier coefficients in the complexification of the target, and put
+\[
+ e_j^2=\sum_{2^j\le\norm{k}_\infty<2^{j+1}}
+                 |k|^{2m}\norm{\widehat g(k)}^2\qquad(j\ge0).
+\]
+There are constants depending only on $m,D$ such that
+\begin{equation}\label{eq:tail}
+ \sum_{j\ge J}e_j^2
+ \le C_{m,D}\bigl(A^2\omega(2^{-J})^2+B^2 4^{-J}\bigr)
+ \qquad(J\ge1).
+\end{equation}
+If $d=2m$ and $\J(\omega)<\infty$, then
+\begin{equation}\label{eq:absolute-fourier}
+ \sum_{k\ne0}\norm{\widehat g(k)}
+ \le C_{m,D}\bigl(M_0+B+A\J(\omega)\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For the first assertion apply Parseval to the full tensor of derivatives of order $m$. Its Hilbert--Schmidt norm as a tensor is equivalent, in the fixed dimension, to the multilinear operator norm. The identity
+\[
+ \sum_{|\alpha|=m}\frac{m!}{\alpha!}k^{2\alpha}=|k|^{2m}
+\]
+shows that its Fourier energy, apart from $(2\pi/3)^{2m}$, is the weighted energy used in the definition of $e_j$.
+
+Average the squared $L^2$ norm of its translation difference over $h$ uniform in the cube $[-r,r]^d$, with $r=c_m2^{-J}$ and $c_m>0$ small enough that $|h|\le1$. The Fourier multiplier is
+\[
+ 2\left(1-\prod_{i=1}^d
+       \operatorname{sinc}(2\pi k_i r/3)\right),
+ \qquad \operatorname{sinc}(s)=\frac{\sin s}{s}.
+\]
+If $\norm{k}_\infty\ge2^J$, one argument has absolute value at least the fixed positive number $2\pi c_m/3$. The supremum of $|\operatorname{sinc}(s)|$ on this closed set bounded away from zero is strictly less than one. Thus the multiplier is bounded below by a positive constant depending only on $m$. The pointwise hypothesis \eqref{eq:periodic-modulus}, with monotonicity and finitely many applications of doubling, bounds the averaged difference by the right-hand side of \eqref{eq:tail}. This proves the tail estimate.
+
+There are $O_m(2^{dj})$ lattice frequencies in shell $j$. Cauchy--Schwarz therefore gives
+\begin{equation}\label{eq:shell}
+ \sum_{2^j\le\norm{k}_\infty<2^{j+1}}
+    \norm{\widehat g(k)}
+ \le C_m 2^{(d/2-m)j} e_j=C_m e_j.
+\end{equation}
+The last equality is the critical-dimension step. A direct use of the modulus separately on each $e_j$ would lead to the stronger Dini condition. Instead group the \emph{indices} $j$ once more:
+\begin{align*}
+ \sum_{j=2^q}^{2^{q+1}-1}e_j
+ &\le 2^{q/2}\left(\sum_{j\ge2^q}e_j^2\right)^{1/2}\\
+ &\le C_{m,D}2^{q/2}
+       \bigl(A\omega(2^{-2^q})+B2^{-2^q}\bigr).
+\end{align*}
+Sum over $q\ge0$. The $B$-series converges absolutely; the $A$-series is controlled by Lemma~\ref{lem:condensation}. The finitely many lowest frequencies are controlled by $M_0$. This yields \eqref{eq:absolute-fourier}.
+\end{proof}
+
+\section{The positive theorem}
+
+We give the extension step explicitly so that the proof applies to cubes with boundary and does not assume periodic input data.
+
+\begin{lemma}[An elementary extension]\label{lem:extension}
+Let $f:Q_d\to H$ be $C^m$, $M=M_m(f)$ and $K=[D^m f]_\omega$. After subtracting $f(0)$ there is a $C^m$ function $g$ on $(\R/3\Z)^d$ agreeing with $f$ on $Q_d$ and satisfying
+\begin{align}
+ \norm{g}_{C^m}&\le C_m M,\label{eq:extension-size}\\
+ \norm{D^m g(x+h)-D^m g(x)}
+ &\le C_{m,D}\bigl(K\omega(|h|)+M|h|\bigr)
+          \qquad(|h|\le1).\label{eq:extension-modulus}
+\end{align}
+\end{lemma}
+\begin{proof}
+Put $a=1/(m+1)$ and
+\begin{equation}\label{eq:reflection-coeff}
+ c_l=(-1)^{l-1}l\binom{m+2}{l+1},\qquad1\le l\le m+1.
+\end{equation}
+Lagrange interpolation at the nodes $-1,-2,\ldots,-m-1$, evaluated at $1$, gives
+\begin{equation}\label{eq:reflection-identities}
+ \sum_{l=1}^{m+1}c_l(-l)^r=1\qquad(0\le r\le m).
+\end{equation}
+In one coordinate extend to $[-a,1+a]$ by
+\[
+ Ef(x)=
+ \begin{cases}
+  \sum_{l=1}^{m+1}c_l f(-lx),&-a\le x<0,\\
+  f(x),&0\le x\le1,\\
+  \sum_{l=1}^{m+1}c_l f(1-l(x-1)),&1<x\le1+a.
+ \end{cases}
+\]
+All arguments remain in $[0,1]$. Equations~\eqref{eq:reflection-identities} match values and derivatives through order $m$ at both seams. Apply these commuting extensions in each coordinate. The resulting map on $[-a,1+a]^d$ is $C^m$, including across intersections of faces.
+
+Choose a fixed smooth cutoff supported in $(-a,1+a)^d$ and identically one on $Q_d$. Multiply the extension by this cutoff and then regard it as a $3$-periodic function on $[-1,2]^d$. Because $f(0)=0$ and $\sup\norm{Df}\le M$, we have $\sup_{Q_d}\norm f\le\sqrt d M$. Every derivative of the extension and cutoff product through order $m$ is therefore bounded by $C_mM$.
+
+On each reflection region, differentiating the finite formulas bounds the difference of the $m$th derivative by $C_mK\omega(C_m|h|)$. A segment crosses only a bounded number of seams; splitting it there gives the same bound with another dimensional constant. Doubling compares $\omega(C_m|h|)$ with $\omega(|h|)$ when $C_m|h|\le1$. At larger distances the uniform derivative bound is absorbed by the $M|h|$ term. Finally, terms in the derivative of the cutoff product involving a lower derivative of the extension are Lipschitz, with constant $C_mM$, because that lower derivative has a bounded next derivative. This proves \eqref{eq:extension-modulus}.
+\end{proof}
+
+\begin{proof}[Proof of the upper bounds in Theorem~\ref{thm:main}]
+Apply Lemmas~\ref{lem:extension} and \ref{lem:energy}. They give
+\[
+ S=\sum_{k\ne0}\norm{\widehat g(k)}
+      \le C_{m,D}\bigl(M+K\J(\omega)\bigr).
+\]
+The complex Fourier series converges absolutely and uniformly in the complexified Hilbert space. By Fourier uniqueness it equals $g$ in $L^2$, hence everywhere by continuity. Pair $k$ with $-k$ to write it as a real sine/cosine series. The sum of the norms of its real coefficient vectors is at most $\sqrt2S$: for a coefficient $a+ib$, use $\norm a+\norm b\le\sqrt2\norm{a+ib}$. The scalar sine and cosine functions are bounded by one. Lemma~\ref{lem:series} now gives \eqref{eq:individual}. Taking $M,K\le1$ proves the upper bound in \eqref{eq:sharp-cost}.
+\end{proof}
+
+\section{A sequence with small energy tails and large mass}
+
+The lower construction must use the full modulus and cannot simply put independent large oscillations at every scale. The following elementary sequence lemma is the main balancing step.
+
+\begin{lemma}\label{lem:sequence}
+Let $a_j=\omega(2^{-j})$. There are nonnegative numbers $e_j$, $j\ge1$, such that
+\begin{equation}\label{eq:sequence-tail}
+ \sum_{l\ge j}e_l^2\le a_j^2\qquad(j\ge1)
+\end{equation}
+and
+\begin{equation}\label{eq:sequence-mass}
+ c_D\bigl(1+\J(\omega)\bigr)
+   \le\sum_{j\ge1}e_j
+   \le C_D\bigl(1+\J(\omega)\bigr),
+\end{equation}
+where both inequalities are interpreted in the extended reals. Also $\sum_je_j^2=a_2^2\le1$.
+\end{lemma}
+\begin{proof}
+Put $b_q=a_{2^q}$ and
+\[
+ \delta_q=b_{q+1}^2-b_{q+2}^2\ge0.
+\]
+For $2^q\le j<2^{q+1}$ define
+\begin{equation}\label{eq:energy-allocation}
+ e_j^2=2^{-q}\delta_q.
+\end{equation}
+If $j$ belongs to this block, telescoping gives
+\[
+ \sum_{l\ge j}e_l^2
+ \le\sum_{r\ge q}\delta_r=b_{q+1}^2\le a_j^2,
+\]
+because $a_j$ decreases. Summing from $j=1$ gives total energy $b_1^2=a_2^2$.
+
+Write
+\[
+ L=\sum_j e_j=\sum_{q\ge0}2^{q/2}\sqrt{\delta_q}.
+\]
+The upper bound $L\le\sum_q2^{q/2}b_{q+1}$ is immediate. For the reverse comparison use $b_q\downarrow0$ and
+\[
+ b_{q+1}=\left(\sum_{r\ge q}\delta_r\right)^{1/2}
+           \le\sum_{r\ge q}\sqrt{\delta_r}.
+\]
+Nonnegative summation yields
+\begin{align*}
+ \sum_{q\ge0}2^{q/2}b_{q+1}
+ &\le\sum_{r\ge0}\sqrt{\delta_r}\sum_{q=0}^r2^{q/2}\\
+ &\le\frac{\sqrt2}{\sqrt2-1}
+       \sum_{r\ge0}2^{r/2}\sqrt{\delta_r}.
+\end{align*}
+The shifted series is comparable to $B(\omega)$: its omitted first term is controlled because $b_1=a_2\ge a_1/D=b_0/D$. Lemma~\ref{lem:condensation} proves \eqref{eq:sequence-mass}.
+\end{proof}
+
+\begin{remark}
+The naive allocation $e_j^2=a_j^2-a_{j+1}^2$ also gives the desired energy tails, but need not give the required large $\ell^1$ mass for a modulus with long plateaus. Equation~\eqref{eq:energy-allocation} distributes each energy decrement across an entire block of scale indices. This is why the construction applies beyond smooth regularly varying moduli.
+\end{remark}
+
+\section{The exact trigonometric obstruction}
+
+The next identity is the central geometric idea imported from \cite{repo}. We reproduce its proof, in arbitrary domain dimension, to keep the new theorem self-contained.
+
+Choose one representative from each pair $\{k,-k\}$ in $\Z^d\setminus\{0\}$, and call the resulting set $I$. For $c_k\ge0$ with $\sum_kc_k^2<\infty$ let
+\begin{equation}\label{eq:trigonometric}
+ F_c(x)=\bigl(c_k\cos(2\pi k\cdot x),
+              c_k\sin(2\pi k\cdot x)\bigr)_{k\in I}.
+\end{equation}
+The series converges uniformly in Hilbert norm.
+
+\begin{proposition}[Exact cost and null intersections]\label{prop:exact}
+For every $d\ge1$,
+\begin{equation}\label{eq:exactcost}
+ \Ecost(F_c(Q_d))=\sqrt2\sum_{k\in I}c_k.
+\end{equation}
+If the sum diverges, then $|F_c^{-1}(E)|=0$ for every translated Hilbert--Schmidt ellipsoid $E$.
+\end{proposition}
+\begin{proof}
+For a finite set $J\subset I$ define $v_J(x)$ by putting
+$(\sqrt2\cos(2\pi k\cdot x),\sqrt2\sin(2\pi k\cdot x))$ in the selected coordinate pairs and zero elsewhere. The selected scalar coordinates are orthonormal in $L^2(Q_d)$ and have mean zero, while
+\[
+ \ip{F_c(x)}{v_J(x)}=\sqrt2\sum_{k\in J}c_k.
+\]
+Suppose $F_c(A)\subset z+T(B_U)$ for a measurable $A\subset Q_d$. The support-function bound gives
+\[
+ \ip{F_c(x)-z}{v_J(x)}\le\norm{T^*v_J(x)}\qquad(x\in A).
+\]
+Orthogonality gives
+\[
+ \int_{Q_d}\norm{T^*v_J}^2\le\norm T_{\HS}^2,
+ \qquad
+ \int_{Q_d}|\ip z{v_J}|^2\le\norm z^2.
+\]
+Integrating over $A$ and using Cauchy--Schwarz therefore yields
+\begin{equation}\label{eq:null-support}
+ |A|\sqrt2\sum_{k\in J}c_k
+ \le |A|^{1/2}\bigl(\norm T_{\HS}+\norm z\bigr).
+\end{equation}
+If $\sum c_k=\infty$, exhausting $I$ forces $|A|=0$. Taking $A=Q_d$, the centre term integrates to zero, which gives the exact lower bound in \eqref{eq:exactcost}.
+
+For the upper bound let $S=\sum c_k<\infty$. If $S>0$, use the diagonal ellipsoid with both semiaxes at frequency $k$ equal to $\sqrt{Sc_k}$. Each point of $F_c(Q_d)$ belongs to it because the sum of its squared normalized coordinates is $\sum_kc_k/S=1$. The Hilbert--Schmidt norm is $\sqrt2S$. The case $S=0$ is immediate.
+\end{proof}
+
+\section{Construction at the critical dimension}
+
+Let $e_j$ be supplied by Lemma~\ref{lem:sequence}. For $j\ge1$ define symmetric frequency shells, represented modulo sign, by
+\[
+ I_j=\{k\in I:2^j\le\norm{k}_\infty<2^{j+1}\},\qquad
+ N_j=|I_j|,\qquad W_j=\sum_{k\in I_j}|k|^{2m}.
+\]
+Since $d=2m$,
+\begin{equation}\label{eq:shell-counts}
+ N_j\asymp_m2^{dj},\qquad
+ W_j\asymp_m2^{(d+2m)j},\qquad
+ \frac{N_j}{\sqrt{W_j}}\asymp_m1.
+\end{equation}
+Choose
+\begin{equation}\label{eq:coefficients}
+ c_k=\frac{e_j}{\sqrt{W_j}}\quad(k\in I_j),
+\end{equation}
+and put $c_k=0$ at the finitely many remaining frequencies. Then
+\begin{equation}\label{eq:construction-identities}
+ \sum_{k\in I_j}|k|^{2m}c_k^2=e_j^2,
+ \qquad
+ \sum_{k\in I_j}c_k\asymp_me_j.
+\end{equation}
+Write $F=F_c$.
+
+\begin{lemma}[Regularity and constant metric]\label{lem:construction}
+The map $F:\R^d\to\ell^2$ is $C^m$, with
+\begin{align}
+ \norm F_{C^m(Q_d)}&\le C_m,\label{eq:F-size}\\
+ [D^mF]_{\omega}&\le C_{m,D},\label{eq:F-modulus}\\
+ \ip{DF(x)v}{DF(x)w}&=\lambda^2\ip vw,\label{eq:F-metric}
+\end{align}
+where
+\begin{equation}\label{eq:lambda}
+ \lambda^2=\frac{(2\pi)^2}{d}
+                   \sum_{k\in I}|k|^2c_k^2<\infty.
+\end{equation}
+Also
+\begin{equation}\label{eq:F-cost}
+ \Ecost(F(Q_d))\asymp_m\sum_j e_j
+               \asymp_{m,D}1+\J(\omega).
+\end{equation}
+If $\J(\omega)=\infty$, every Hilbert--Schmidt ellipsoid has null preimage under $F$.
+\end{lemma}
+
+\begin{proof}
+For $0\le r\le m$, the squared norm of an $r$th derivative tail in fixed unit directions is bounded by
+\[
+ (2\pi)^{2r}\sum_{k\text{ in the tail}}|k|^{2r}c_k^2
+ \le C_m\sum_{j\text{ in the tail}}e_j^2.
+\]
+The last series converges, so the function and every derivative through order $m$ converge uniformly in their operator norms. This proves $C^m$ regularity and \eqref{eq:F-size}.
+
+For the modulus, the two coordinates at frequency $k$ have a translation difference bounded by $\min(2,2\pi|k||h|)$ times their unshifted derivative amplitude. Orthogonality of the target coordinate pairs gives
+\begin{equation}\label{eq:F-difference}
+ \norm{D^mF(x+h)-D^mF(x)}^2
+ \le C_m\sum_{j\ge1}e_j^2\min(1,4^j|h|^2).
+\end{equation}
+Choose $J\ge0$ with $2^{-J-1}<|h|\le2^{-J}$. For $J\ge1$ the high-frequency part $j\ge J$ is at most $a_J^2$ by \eqref{eq:sequence-tail}. For $1\le j<J$, doubling gives $a_j\le D^{J-j}a_J$, while $e_j^2\le a_j^2$. Hence the low-frequency contribution is at most
+\[
+ a_J^2\sum_{r\ge1}\left(\frac{D^2}{4}\right)^r,
+\]
+which is finite because $D<2$. Moreover $a_J\le D\omega(|h|)$. The case $J=0$ follows from total energy at most one and $\omega(|h|)\ge\omega(1/2)\ge1/D$. This proves \eqref{eq:F-modulus}.
+
+Differentiation of the paired sine/cosine coordinates gives
+\[
+ \ip{DF(x)v}{DF(x)w}
+  =(2\pi)^2\sum_{k\in I}c_k^2(k\cdot v)(k\cdot w).
+\]
+Each shell has equal coefficients and is invariant, modulo reversal of the representative, under all coordinate sign changes and permutations. The off-diagonal sums therefore vanish and all diagonal sums agree. Taking the trace proves \eqref{eq:F-metric}--\eqref{eq:lambda}. Finally \eqref{eq:F-cost} and the null-preimage assertion follow from \eqref{eq:construction-identities}, Lemma~\ref{lem:sequence}, and Proposition~\ref{prop:exact}.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+Choose a constant $L_{m,D}$ exceeding the constants in \eqref{eq:F-size} and \eqref{eq:F-modulus}. The translated and scaled map
+\[
+ f(x)=L_{m,D}^{-1}\bigl(F(x)-F(0)\bigr)
+\]
+belongs to the normalized class defining $\mathfrak E_m(\omega)$. By homogeneity and translation invariance its cost is bounded below by $c_{m,D}(1+\J(\omega))$. This proves the lower bound in \eqref{eq:sharp-cost}, including when the integral diverges. In that case the map has no containing ellipsoid at all, by the null-preimage assertion, so (iii) fails. The positive theorem proved earlier establishes all remaining implications.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:flat}]
+With $F$ and $\lambda$ from Lemma~\ref{lem:construction}, define
+\begin{equation}\label{eq:G}
+ G_\delta(x)=
+  \frac{\bigl(x,\delta(F(x)-F(0))\bigr)}
+       {\sqrt{1+\delta^2\lambda^2}},\qquad\delta>0.
+\end{equation}
+Equation~\eqref{eq:F-metric} gives \eqref{eq:flat} exactly. The first coordinate projection is a positive scalar multiple of the identity, so $G_\delta$ is an injective immersion with a Lipschitz inverse on its image. In particular it is an embedding.
+
+As $\delta\downarrow0$, $G_\delta\to\iota$ in $C^m$. For $m=1$ the constant derivative of the first projection makes no contribution to derivative differences; for $m\ge2$ its $m$th derivative is zero. Thus $[D^mG_\delta]_\omega\to0$. Choose $\delta$ small enough for \eqref{eq:close} and \eqref{eq:small-modulus}.
+
+If $G_\delta(A)$ lies in a translated Hilbert--Schmidt ellipsoid, project that ellipsoid to the $\ell^2$ summand and rescale by $\sqrt{1+\delta^2\lambda^2}/\delta$. Composing a Hilbert--Schmidt operator with a bounded operator remains Hilbert--Schmidt. After translating back by $F(0)$ we obtain an ellipsoid containing $F(A)$. Proposition~\ref{prop:exact} forces $|A|=0$. This proves \eqref{eq:null}. Countable unions of null sets remain null.
+\end{proof}
+
+\section{The logarithmic boundary and a quantitative blowup}
+
+Consider, for sufficiently small $t$, the moduli
+\begin{equation}\label{eq:logmodulus}
+ \omega_{\alpha,\beta}(t)
+  =\bigl(\log(e/t)\bigr)^{-\alpha}
+   \bigl(\log\log(e^e/t)\bigr)^{-\beta},
+\end{equation}
+where $\alpha>0$, $\beta\in\R$, or $\alpha=0$, $\beta>0$. They are eventually increasing as functions of $t$, tend to zero at zero, and have doubling ratios tending to one. Modify and normalize them at large scales as in Remark~\ref{rem:eventual}.
+
+\begin{corollary}[Complete logarithmic phase line]\label{cor:logs}
+In every critical dimension $d=2m$, all $C^m$ maps with $m$th derivative modulus $O(\omega_{\alpha,\beta})$ admit Hilbert--Schmidt ellipsoid enclosure exactly in the parameter region
+\begin{equation}\label{eq:phase}
+ \boxed{\quad\alpha>\tfrac12
+      \quad\text{or}\quad
+       \alpha=\tfrac12\ \text{and}\ \beta>1.\quad}
+\end{equation}
+For every parameter pair outside this region, Theorem~\ref{thm:flat} supplies arbitrarily small flat $C^m$ perturbations of the inclusion with that derivative-modulus bound and null intersection with every Hilbert--Schmidt ellipsoid.
+\end{corollary}
+\begin{proof}
+With $u=\log(1/t)$, the integrand in \eqref{eq:J} is asymptotic, up to a fixed positive factor, to
+\[
+ u^{-\alpha-1/2}(\log u)^{-\beta}\dd u.
+\]
+The integral test gives precisely \eqref{eq:phase}. Apply Theorems~\ref{thm:main} and \ref{thm:flat}.
+\end{proof}
+
+The endpoint $\alpha=1/2,\beta=1$ is on the failure side. In contrast, the earlier Dini test only guaranteed enclosure when $\alpha>1$, or when $\alpha=1$ and $\beta>1$. Thus the new positive range contains a full interval of exponents that was not covered by that result, and the negative construction proves that the new boundary cannot be improved within this modulus scale.
+
+For the simpler normalized modulus
+\[
+ \omega_\alpha(t)=\bigl(\log(e/t)\bigr)^{-\alpha},\qquad\omega_\alpha(0)=0,
+\]
+the size of the best uniform enclosing cost also has a sharp critical rate.
+
+\begin{corollary}[Blowup at the critical exponent]\label{cor:blowup}
+For each fixed $m\ge1$, uniformly for $1/2<\alpha\le1$,
+\begin{equation}\label{eq:blowup}
+ \mathfrak E_m(\omega_\alpha)
+       \asymp_m\frac{1}{\alpha-1/2}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+Throughout this interval the global doubling ratio is bounded by
+$1+\log2<2$, so the constants in Theorem~\ref{thm:main} can be chosen independently of $\alpha$. Direct substitution $u=\log(e/t)$ gives
+\[
+ \J(\omega_\alpha)
+  =\int_{1+\log2}^\infty u^{-\alpha-1/2}\dd u
+  =\frac{(1+\log2)^{1/2-\alpha}}{\alpha-1/2}.
+\]
+Equation~\eqref{eq:sharp-cost} proves the claim.
+\end{proof}
+
+\section{What is new, what is assumed, and what was checked}
+
+\subsection*{Mathematical contribution}
+
+The paper proves a necessary and sufficient modulus criterion, including a two-sided quantitative cost bound, in the critical dimension $d=2m$. Its two-dimensional $m=1$ instance resolves the finer uniform-modulus question explicitly posed at the end of \cite{repo}, for all normalized moduli satisfying the stated doubling condition. The new work consists of the improved positive Fourier estimate, the energy-allocation lemma, their matching counterexample construction at each modulus, and the extension to every critical even dimension. The logarithmic endpoint and cost blowup are explicit consequences of the full criterion.
+
+The null-intersection support argument and the constant-metric sine/cosine device are inherited ideas from \cite{repo}; they are credited and reproved here. The present result does not claim the original flat-square obstruction as new.
+
+\subsection*{Assumptions and limitations}
+
+No unproved theorem from the source collection is needed for the mathematical validity of this paper: the inherited geometric ingredient is reproved in Proposition~\ref{prop:exact}. Standard Hilbert-space integration, Parseval's identity, elementary Fourier uniqueness, Lagrange interpolation and Cauchy--Schwarz are used explicitly. The statement is restricted to the critical relation $d=2m$ and to the specified modulus class. It does not assert necessity for every continuous modulus lacking the strict doubling bound, or resolve other domain/regularity pairs. The results are human-readable proofs, not a completed Lean formalization.
+
+\subsection*{Computational checks}
+
+The accompanying \texttt{verify\_enclosure.py} verifies finite lattice-shell counts, rotational symmetry of the discrete metric, the reflection identities, and finite truncations of the energy-tail construction. Its deterministic output is recorded separately. These checks catch indexing and normalization errors; they do not establish the infinite-dimensional or universal statements, which follow from the proofs above.
+
+\subsection*{Source snapshot and search scope}
+
+The predecessor was read from
+\begin{center}\small
+\texttt{docs/theorems/packages/}\allowbreak
+\texttt{proveit\_flat\_square\_and\_companion\_theorems/}\allowbreak
+\texttt{plane/flat\_square.tex}
+\end{center}
+in \texttt{VladimirReshetnikov/ProveIt}, at repository commit
+\begin{center}\small\texttt{f603220ecfc81dd603069f155ce79e67bda6a44e}.\end{center}
+The inspected file's Git blob was
+\begin{center}\small\texttt{3236d1b2f943a8789693b079dba2cff5cf0e0ee9}.\end{center}
+The comparison also used the repository's complete package statement index. Targeted searches on December 1, 2026 included the phrases ``Hilbert--Schmidt ellipsoid'' with ``modulus'', ``Dini'', and ``Lipschitz image'', along with the named Shklyaev papers. The publisher records and the predecessor's stated question support the comparison above. Specialist literature review remains appropriate before asserting historical priority beyond these checked sources.
+
+\begin{thebibliography}{9}
+\bibitem{repo}
+ProveIt research collection,
+\emph{A flat square that escapes every Hilbert--Schmidt ellipsoid},
+November 28, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/f603220ecfc81dd603069f155ce79e67bda6a44e/docs/theorems/packages/proveit_flat_square_and_companion_theorems/plane/flat_square.tex}{Pinned source manuscript}; file blob
+\texttt{3236d1b2f943a8789693b079dba2cff5cf0e0ee9}.
+
+\bibitem{shk25}
+K.~S.~Shklyaev,
+On the density of the additive semigroup generated by a subset of a Hilbert--Schmidt ellipsoid,
+\emph{Sbornik: Mathematics} \textbf{216} (2025), 864--875.
+\href{https://doi.org/10.4213/sm10132e}{DOI: 10.4213/sm10132e}.
+See Proposition~4 and the subsequent discussion.
+
+\bibitem{shk26}
+K.~S.~Shklyaev,
+Density of sums of elements of a Lipschitz image of a two-dimensional compact set in a Hilbert space,
+\emph{Izvestiya: Mathematics} \textbf{90}:5 (2026), 1049--1062.
+\href{https://doi.org/10.4213/im9719}{DOI: 10.4213/im9719}.
+\end{thebibliography}
+
+\end{document}

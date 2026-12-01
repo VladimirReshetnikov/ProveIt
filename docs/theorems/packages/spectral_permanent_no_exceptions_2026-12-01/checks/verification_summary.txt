@@ -1,0 +1,33 @@
+EXACT VERIFICATION SUMMARY
+
+All provided checks were executed successfully in the delivered code layout.
+
+Spectral lifting: 24 cases, PASS.
+  m = 1,2,3; arbitrary rational and orthogonal Q;
+  alpha = 1/2, 1, 1/1000, -3/7.
+  Full permanents vs independently computed squared-minor expansion;
+  sign/swap symmetries; layer top coefficients; interpolation;
+  orthogonality, fixed spectrum, projection idempotence/diagonal/trace.
+
+Rational localization: 72 cases, PASS.
+  d = 1,2,3; multiple orthogonal centers and targets;
+  54 initially singular C+B cases, 24 nonzero Cayley generators;
+  radii 1/1000 and 3/2; alpha = 1/2,1,1/1000.
+  Greedy sign invariants, exact inverses, skew generators, endpoints,
+  orthogonal samples, strict radius bound, polynomial interpolation at
+  t=1 and an additional independent check at t=2.
+
+One-query modular extraction: 9 cases, PASS.
+  m = 1,2,3; rational orthogonal Q;
+  alpha = 1/2,1,-2/3.
+  One exact oracle call per case, integer integrality, modulus bound,
+  modular inverse, and exact squared-permanent recovery.
+
+Total: 105 exact rational diagnostic cases.
+
+The code uses Python's standard library; no floating-point comparison is
+used. Machine-readable details are in the three JSON reports.
+
+These checks supplement the general mathematical proofs in paper.pdf.
+They do not establish the asymptotic source lower bound or #P-hardness
+by finite testing. No Lean compilation of the new paper is claimed.

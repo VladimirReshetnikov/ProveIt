@@ -1,0 +1,256 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\A}{\mathbb A}
+\newcommand{\Fix}{\operatorname{Fix}}\newcommand{\Per}{\operatorname{Per}}\newcommand{\oddpart}{\operatorname{oddpart}}
+\title{\textbf{Diophantine universality in reversible quadratic dynamics}\\[4pt]\large One-translation families, smooth fixed schemes, and symplectic undecidability}
+\author{Research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the single-fold Diophantine representation theorem catalogued in ProveIt's \texttt{docs/theorems/web} directory, we realize every computably enumerable relation by the coordinate projection of the integer periodic points of a one-parameter family of reversible quadratic polynomial automorphisms. Both a map and its inverse have degree two, all maps preserve volume, and the parameter enters only through an integer translation in one coordinate. Every real periodic point is fixed; indeed every bounded two-sided real orbit is stationary. Each fixed scheme in the volume-preserving construction is smooth, geometrically integral, satisfies rational weak approximation, and has nonsingular integral local points everywhere. There are two versions: finite signed-integer fibers and single-fold nonnegative-integer fibers. A second construction realizes the same arithmetic and dynamical assertions by symplectic quadratic maps, with a smooth underlying real fixed locus (not a smooth fixed scheme). Thus existence and finiteness of bounded lattice orbits are respectively $\Sigma^0_1$- and $\Sigma^0_2$-complete in fixed dimension, and finite periodic-point counts have no computable bound even given a fixed point. The proof uses the quartic smoothing and local-section methods in ProveIt, a uniform parameter construction, and a new reversible second-difference mechanism. The downstream proofs are supplied; upstream results are assumed and publication priority is not asserted.
+\end{abstract}
+\tableofcontents
+
+\section{Main results}
+Write $\N=\{0,1,\ldots\}$. If $T$ is a polynomial automorphism defined over $\Z$, let $\Fix(T)$ be the affine scheme defined by its coordinate differences $T(X)-X$. For a set of real or integer points, $\Per(T)$ denotes points fixed by some positive iterate. A bounded forward orbit has bounded Euclidean norm for all nonnegative iterates. By a translation we mean addition of a fixed vector to the output coordinates. The hypotheses concerning geometric integrality, smoothness and weak approximation refer to the characteristic-zero fixed variety, not its reduction at every prime.
+
+\begin{theorem}[Universal quadratic automorphisms]\label{thm:main}
+Assume the single-fold theorem stated in Theorem~\ref{thm:sf}. Let $S\subseteq\N\times\N^k$, $k\ge1$, be computably enumerable. There are a fixed even dimension $2D$, an integer polynomial automorphism $T_0$ of $\A^{2D}$, an integer coordinate unit translation $\tau$, and a coordinate projection $\pi$ to $k$ coordinates such that, for $n\in\N$, the map
+\[
+ T_n=\tau^n\circ T_0
+\]
+has the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item Both $T_n$ and $T_n^{-1}$ have total degree two and integer coefficients. They preserve volume, and the same linear involution reverses every $T_n$. The dimension and all coefficients except one constant coefficient are independent of $n$.
+\item Every bounded two-sided real orbit of $T_n$ is fixed. In particular $\Per(T_n)(\R)=\Fix(T_n)(\R)$ as sets, and every compact invariant real set consists of fixed points.
+\item The fixed scheme over $\Q$ is smooth, geometrically integral, and satisfies rational weak approximation. It has two polynomial rational sections over $\Z[1/2]$ and $\Z[1/3]$, respectively. For every prime $p$ one of them is a $\Z_p$-point with smooth reduction on the fixed scheme over $\Z_p$. There is consequently a fixed point modulo every positive integer.
+\item In the signed-integer version, $\pi(\Per(T_n)(\Z))=S_n=\{b:(n,b)\in S\}$, and every fiber of this projection over $S_n$ is finite and nonempty. In the nonnegative-integer version, $\pi(\Per(T_n)\cap\N^{2D})=S_n$ and every fiber is a singleton. These are two possibly different families. In the latter version no uniqueness on the full signed lattice is claimed.
+\end{enumerate}
+The same conclusions concerning the periodic points hold for bounded forward integer orbits (with the initial point in the specified lattice). The map description has bit length $O(\log(n+2))$ in a fixed coordinate encoding. In particular the input $n$ can be viewed as the value of a conserved coordinate of a \emph{single} reversible, volume-preserving quadratic polynomial automorphism of $\A^{2D+1}$ whose inverse is also quadratic.
+\end{theorem}
+
+\begin{theorem}[Symplectic version]\label{thm:symplmain}
+There are families as in Theorem~\ref{thm:main}(i), (ii), (iv) with $T_n$ symplectic for the standard form $\sum_{i=1}^D dX_i\wedge dY_i$. They again have the one-translation form and the two explicit local fixed sections, including fixed points modulo every positive integer. Their real fixed loci, as sets, are embedded smooth manifolds isomorphic to the real loci of the smooth varieties used in Theorem~\ref{thm:main}. In fact their sets of rational points correspond to those varieties and satisfy rational weak approximation on the indicated reduced real-algebraic locus. The full fixed scheme of this version is generally nonreduced; smoothness of that scheme, or equality of its complex or $p$-adic points with the underlying arithmetic variety, is not asserted.
+\end{theorem}
+
+\begin{theorem}[Arithmetic complexity of bounded lattice dynamics]\label{thm:complex}
+For a suitable single fixed one-translation family from each theorem, parameterized by $n\in\N$, the following hold on the signed lattice (and, separately, on the nonnegative lattice using its own family).
+\begin{enumerate}[label=(\alph*)]
+\item Existence of a bounded forward orbit is $\Sigma^0_1$-complete, even on inputs promised to have finitely many periodic points. In the nonnegative version it is hard even when at most one such point exists.
+\item Finiteness of the set of bounded-orbit initial points is $\Sigma^0_2$-complete. Infinitude is $\Pi^0_2$-complete. Hardness persists when one fixed point is supplied with the input.
+\item There is no total computable upper bound on the number of bounded-orbit initial points on inputs where that number is finite, even when an explicit fixed point is supplied. The same is true of their maximum coordinate height. In the finite-fiber existence reduction there is no computable upper bound on the minimum height of a fixed point when one exists.
+\end{enumerate}
+All instances have real, rational and everywhere-local integral fixed points. In the smooth-scheme version this remains true under all the geometric promises of Theorem~\ref{thm:main}(iii).
+\end{theorem}
+
+\section{Inputs from the theorem collection}
+The main source is the OpenAI family 242 entry in the mathematical-logic section of \texttt{docs/theorems/web/openai}, which records the following assertion \cite{sf,webcat}.
+\begin{theorem}[Single-fold representation, assumed]\label{thm:sf}
+For every computably enumerable relation $E\subseteq\N^r$ with $r\ge1$ there exist $m\ge1$ and an integer polynomial $F(A_1,\ldots,A_r,W_1,\ldots,W_m)$ such that for every $a\in\N^r$,
+\[
+ \#\{w\in\N^m:F(a,w)=0\}=\mathbf 1_E(a).
+\]
+The uniqueness concerns the entire auxiliary tuple.
+\end{theorem}
+We use this assertion as requested, not as an independently checked theorem. The catalogue says that the single-fold representation is formalized, and that some constants are existential rather than numerically specified. Our proof only needs one fixed polynomial per relation. Hard-coding that polynomial proves existence of a computable family, not a practical numerical universal construction.
+
+Two packages in the main directory are particularly relevant: \emph{Universal integral-point complexity on smooth quartics with weak approximation} \cite{quartic}, which develops the finite-fiber selector and four-square suspension, and \emph{Computational universality in locally soluble, smooth geometrically rational quartics} \cite{uniform}, which develops the generic regular-value and parameter-padding argument. We reproduce and combine the needed parts below to obtain a uniform, affine-in-parameter quadratic system. This avoids assuming that an arbitrary computable smoothing family automatically depends affinely on the parameter. The new dynamics transfer is independent of the proof of the single-fold theorem and of the geometry of the input.
+
+The main directory index lists 117 packages and the web index lists 375 OpenAI families plus Anthropic and AxiomMath entries \cite{maincat,webcat}. Both indexes and the two relevant package sources were inspected, as were the Anthropic counting and AxiomMath ERH statements. The latter two are not needed for this proof. We did not exhaustively read every theorem, nor assert that this result has never appeared elsewhere.
+
+\section{Uniform arithmetic varieties}\label{sec:arith}
+\begin{lemma}[Uniform smooth quartic transfer]\label{lem:quartic}
+For every $S$ as in Theorem~\ref{thm:main} there are two fixed integer polynomials $H(N,Z)$ (one for each lattice convention), each of degree four in its witness variables for all $N=n\in\N$, with the following properties. Write $V_n=V(H(n,-))$.
+\begin{enumerate}[label=(\roman*)]
+\item Each $V_n$ is smooth and geometrically integral over $\Q$, has rational weak approximation and has constant rational points over $\Z[1/2]$ and $\Z[1/3]$ at which one witness partial derivative is $-1$.
+\item The first $k$ witness coordinates project the signed-integer points of the signed version onto $S_n$ with finite nonempty fibers; in the nonnegative version they project $V_n(\N)$ bijectively onto $S_n$.
+\end{enumerate}
+The number of witness coordinates is at least two. The full symbolic polynomial is fixed; its degree in $N$ need not be four.
+\end{lemma}
+\begin{proof}
+Define the computably enumerable padded relation
+\[
+ E=\{(a,b):a>0,\ ((\oddpart(a)-1)/2,b)\in S\},
+\]
+where $\oddpart(a)$ is the positive odd part. Take a single-fold polynomial $F(a,b,w)$ for $E$. Split it as $F_+-F_-$ with nonnegative coefficients. Compute the two polynomials using addition and multiplication gates, imposing the usual residual $g-u-v$ or $g-uv$ for each internal gate and one final equality of outputs. Constants and $a$ are input wires. The resulting list $Q_i(a,x)$ has degree at most two in the witness tuple $x$, which includes $b,w$ and all gates. It has unique gate extensions over every ring. All gate values are nonnegative on nonnegative inputs.
+
+For the signed version add, for each original coordinate $v$ of $b,w$, the residual $v-\sum_{j=1}^4 s_{vj}^2$ with fresh integer variables. These force $v\ge0$ and each allowed value has a finite nonempty set of extensions by Lagrange's theorem. For the nonnegative version omit these residuals. In the signed version the exact cardinality over an accepted $b$ is
+\begin{equation}\label{eq:r4}
+ \prod_{v\in(b,w(a,b))} r_4(v),\qquad
+ r_4(v)=\#\{s\in\Z^4:\textstyle\sum s_j^2=v\}.
+\end{equation}
+The full gate tuple is unique, and the only multiplicities are the independent four-square choices. In the nonnegative version every accepted $b$ has precisely one extension in $\N$.
+
+For both versions, following \cite{quartic}, introduce a selector $t$ and put
+\begin{align*}
+ R(t)&=(2t-1)(3t-1), & B_0(t)&=t(4t-1)R(t),\\
+ \widetilde Q_i(a,x,t)&=Q_i(a,x)+Q_i(a,0)(R(t)-1),\\
+ h(a,x,t)&=\sum_i \widetilde Q_i(a,x,t)^2+B_0(t).
+\end{align*}
+For an integer $c\ge2$ and four new coordinates $z_j$, use
+\begin{equation}\label{eq:quartic}
+ H_c^*(a,x,t,z)=h(a,x,t)+\sum_{j=1}^4(cz_j^2-z_j).
+\end{equation}
+On integer arguments each summand is nonnegative, since $B_0(t)>0$ for integer $t\ne0$ (all four factors have the same sign), and $cz^2-z\ge0$ with equality only at zero. Thus zeros are exactly the original residual zeros extended by $t=z=0$. For fixed real $a$, the coefficient of $t^4$ is $24+36\sum_i Q_i(a,0)^2>0$, so the degree in witnesses is exactly four. The points $(x,t,z)=(0,1/2,0)$ and $(0,1/3,0)$ are zeros for every $a$, and $\partial_{z_1}H_c^*=-1$ there. This is the two-section local gadget: at $p\ne2$ use the first point, at $p=2$ the second.
+
+We now choose \emph{one} $c$ for all required parameters. Over the algebraic closure of $\Q(a)$, the polynomial $h(a,-)$ has finitely many critical values. Indeed its critical locus has finitely many irreducible components, and the differential of $h$ vanishes in the function field of each; in characteristic zero the kernel of the universal differential over an algebraically closed base consists of constants. Hence $h$ is constant on each component. Choose $c\ge2$ such that $1/c$ is not a critical value. The ideal
+\[
+ (\partial_{x_j}h,\partial_t h,ch-1)\subseteq\Q(a)[x,t]
+\]
+is the unit ideal by the Nullstellensatz. Clearing denominators in an identity for $1$ gives a nonzero polynomial $q(a)\in\Z[a]$ in the corresponding ideal over $\Z[a,x,t]$ (clearing rational denominators as well). Consequently for every rational $a$ with $q(a)\ne0$ the specialized ideal is the unit ideal over $\Q$. Choose a fixed $\ell\ge0$ so large that $2^\ell$ exceeds every positive real root of $q$ (or choose any $\ell$ if there is none). For every $n\ge0$ set
+\[
+ a=2^\ell(2n+1),\qquad H(n,x,t,z)=H_c^*(2^\ell(2n+1),x,t,z).
+\]
+All choices are effective given the source polynomial: use successive exact ideal tests over $\Q(a)$ and a root bound for a cleared certificate. No effective numerical choice of the source polynomial from the upstream theorem is needed for the existential result. Padding ensures $E_a=S_n$.
+
+For smoothness, any complex singular point of the specialized hypersurface would have $z_j=1/(2c)$ for all $j$, $dh=0$ in witness directions, and $h=1/c$, excluded by the certificate. For geometric integrality use $K=\C(x,t)$: the polynomial in $z$ has homogeneous degree-two part $c\sum_j z_j^2$ of rank four. A factorization over $K$ would have two linear factors, whose product has rank at most two. It is primitive in $\C[x,t][z]$ because a coefficient equals the nonzero constant $c$. Gauss's lemma proves irreducibility, hence geometric integrality.
+
+For weak approximation, use the invertible rational affine change $Y_j=2cz_j-1$, obtaining the fibration
+\begin{equation}\label{eq:wa}
+ \sum_{j=1}^4Y_j^2=B(x,t),\qquad B=4-4ch.
+\end{equation}
+At every characteristic-zero zero of $B$ the gradient of $B$ is nonzero by the unit-ideal certificate. Given finitely many local points and neighborhoods, include the real place (using one of the rational sections if necessary). First perturb each local point, within its neighborhood, to one with $Y\ne0$. If initially $Y=0$, vary $Y$ slightly to a nonzero tuple and adjust a base coordinate using the implicit function theorem at a nonzero base derivative. At the real place the perturbed value $B$ is positive. At each perturbed point a $Y$-partial is nonzero, so all sufficiently close base points admit a local lift arbitrarily close to the prescribed $Y$. Choose a common rational base point by weak approximation in affine space, preserving positivity at the real place. Its positive rational $B$ is a sum of four rational squares: if $B=r/s$ with positive integers $r,s$, represent $rs$ as a sum of four integer squares and divide by $s^2$. The smooth affine quadric over this rational base therefore has a rational point and satisfies weak approximation, by rational parametrization from a rational point (the rational chart is dense in its local points by smoothness and geometric integrality). Approximate the chosen local lifts on this single quadric. This proves weak approximation on $V_n$.
+\end{proof}
+
+\begin{lemma}[A quadratic graph presentation with one varying coefficient]\label{lem:graph}
+For either family of Lemma~\ref{lem:quartic}, there is a fixed number $d$ of coordinates $u$ and $r<d$ equations
+\[
+ P_n(u)=(P_{n,1},\ldots,P_{n,r}),\qquad P_{n,1}=u_j-n,
+\]
+of degree at most two, all remaining $P_{n,i}$ independent of $n$, such that the scheme $X_n=V(P_n)$ over $\Z$ is isomorphic to the integral model $V_n$ by a coordinate projection. The isomorphism preserves the stated nonnegative-integer point sets, and the constant rational sections lift to polynomial sections in $n$ over the same localized rings. At the lifted local sections the Jacobian of $P_n$ has a unit $r\times r$ minor.
+\end{lemma}
+\begin{proof}
+Introduce a coordinate $A$ with equation $A-n=0$. Use $A$ as an input to a fixed circuit for $H(A,Z)$, again separating positive and negative coefficients, with a variable for each internal gate and one final output equality. All residuals are linear or quadratic in $u=(Z,A,\text{gates})$. Since the circuit is acyclic, successively eliminating the copied parameter and gate variables identifies the quotient ring with $\Z[Z]/(H(n,Z))$. With $g$ gates and $d_0$ original witness variables, $d=d_0+1+g$, $r=g+2$, so $d-r=d_0-1\ge1$. Nonnegative inputs have nonnegative gate extensions. Row elimination in the Jacobian, using the unit triangular block for the copied parameter and gates, reduces the last row to the derivatives of $H(n,-)$; at either chosen section its $z_1$-partial is $-1$. This proves the minor assertion. The sections on the graph model depend on $n$ through $A$ and the gate evaluations: they are polynomial in $n$ with coefficients in the same localized ring, rather than constant in all coordinates.
+\end{proof}
+\begin{remark}\label{rem:sections}
+The two sections in Theorems~\ref{thm:main} and \ref{thm:symplmain} are explicit polynomial sections over the parameter line, with fixed denominator support, not coordinatewise constant after adding the copied parameter. The original quartic coordinates in Lemma~\ref{lem:quartic} are constant. All local-solubility conclusions use just the sections over the two localized integer rings.
+\end{remark}
+
+\section{The dynamics transfer}\label{sec:dynamics}
+We next give the new mechanism. It applies to arbitrary quadratic systems, regardless of the arithmetic theorem above. Suppose $P=(P_1,\ldots,P_r)$ is a list of degree-at-most-two integer polynomials in $d\ge r+1$ coordinates $u$. Adjoin $v\in\A^r$ and $t\in\A^1$, write $q=(u,v,t)$, $D=d+r+1$, and define the quadratic vector field (a polynomial vector, not a continuous-time flow)
+\begin{equation}\label{eq:G}
+ G(q)=\left((v_1,\ldots,v_r,t,0,\ldots,0),\ P(u),\ t^2+\sum_{i=1}^r v_i^2\right).
+\end{equation}
+Its first block has exactly $d$ entries. Define, on two copies of $\A^D$,
+\begin{equation}\label{eq:T}
+ T_G(X,Y)=(Y,\,2Y-X+G(Y)).
+\end{equation}
+
+\begin{proposition}[Reversible quadratic embedding]\label{prop:transfer}
+For every such $P$, $T_G$ is a volume-preserving quadratic polynomial automorphism over $\Z$ with quadratic inverse and common reversing involution $I(X,Y)=(Y,X)$. Its fixed scheme over $\Z$ is isomorphic to $V(P)$ by $u\mapsto((u,0,0),(u,0,0))$. Every bounded two-sided real orbit is fixed.
+\end{proposition}
+\begin{proof}
+The inverse formula is
+\[
+ T_G^{-1}(X,Y)=(2X-Y+G(X),X)=I T_G I(X,Y).
+\]
+Both maps have degree two because of the last coordinate of $G$. Their Jacobian matrices have block form
+\[
+ \begin{pmatrix}0&I_D\\-I_D&2I_D+DG(Y)\end{pmatrix};
+\]
+the determinant is $1$ by interchanging the two block rows and then taking the block triangular determinant, since $(-1)^{D^2+D}=1$. The fixed ideal is $(Y-X,G(Y))$: the first block forces equality, and the second differs from $G(Y)$ by a linear combination of these equality equations. In $G$ the first block forces $v=t=0$, the second imposes $P(u)=0$, and the last is then redundant. This proves the scheme isomorphism over every base ring, not just a real bijection.
+
+Write a two-sided orbit as $(q_{j-1},q_j)$, $j\in\Z$. Equation \eqref{eq:T} is equivalent to
+\begin{equation}\label{eq:second}
+ q_{j+1}-2q_j+q_{j-1}=G(q_j).
+\end{equation}
+Taking the last coordinate gives
+\begin{equation}\label{eq:convex}
+ t_{j+1}-2t_j+t_{j-1}=t_j^2+\sum_i v_{j,i}^2\ge0.
+\end{equation}
+A bounded two-sided real sequence with nonnegative second differences is constant: its first differences are nondecreasing, and any positive or negative first difference makes it unbounded in at least one time direction. Thus the right-hand side of \eqref{eq:convex} vanishes at every time, implying $t_j=v_j=0$. The $v$-equations give $P(u_j)=0$, and the $u$-equations reduce to zero second differences. A bounded affine sequence is constant. Therefore the whole orbit is a fixed point.
+\end{proof}
+
+\begin{corollary}[Periodic and bounded lattice orbits]\label{cor:bounded}
+The set of periodic real points is the fixed set. For a polynomial automorphism over $\Z$ with integer inverse, any bounded forward lattice orbit repeats a point and hence is periodic. In the above construction it is therefore fixed. Each nonfixed lattice orbit escapes every bounded set in both time directions: all its iterates are distinct, and a bounded set contains finitely many lattice points.
+\end{corollary}
+This argument is for the ambient signed lattice; in the nonnegative case we count initial points in the nonnegative orthant, without claiming the orthant is invariant under the map. Because bounded forward orbits are fixed, the same count is obtained if nonnegativity is required at all iterates.
+
+\begin{proposition}[Symplectic embedding]\label{prop:sympl}
+For the same quadratic system $P$, set
+\begin{equation}\label{eq:potential}
+ \Phi(u,v,t)=\sum_{i=1}^r v_iP_i(u)+t\sum_{i=1}^r v_i^2+t^3,
+ \qquad G^\mathrm{sp}=\nabla\Phi.
+\end{equation}
+The map $T_{G^\mathrm{sp}}$ given by \eqref{eq:T} is an integer symplectic polynomial automorphism with integer quadratic inverse, reversed by $I$. It has exactly the same real fixed and periodic point sets as $T_G$, and every bounded two-sided real orbit is fixed. The fixed points furnished by $V(P)$ are fixed over every ring, even though extra nonreal fixed points and scheme multiplicities are possible.
+\end{proposition}
+\begin{proof}
+The inverse and determinant computations are unchanged. The gradient is quadratic, with blocks
+\[
+ G^\mathrm{sp}=(DP(u)^\top v,\ P(u)+2tv,\ 3t^2+\textstyle\sum_i v_i^2).
+\]
+For $\omega=\sum_i dX_i\wedge dY_i$ the pullback is
+\[
+ T_{G^\mathrm{sp}}^*\omega
+ =\sum_i dY_i\wedge(2dY_i-dX_i+\sum_j \Phi_{ij}(Y)dY_j)=\omega,
+\]
+by symmetry of the Hessian. In \eqref{eq:convex} the right side becomes $3t_j^2+\sum_i v_{j,i}^2$, still nonnegative and zero precisely when $v_j=t_j=0$. The remaining proof of bounded-orbit stationarity is identical: $G^\mathrm{sp}_u$ vanishes and $G^\mathrm{sp}_v=P(u)$. Conversely at any solution of $P(u)=0$, the displayed point with $v=t=0$ and $X=Y$ is fixed, an identity over every ring. The real fixed locus is exactly the smooth embedded real locus of $V(P)$ when that variety is smooth.
+\end{proof}
+\begin{remark}[Why the scheme claim differs]\label{rem:nilpotent}
+At a characteristic-zero fixed point coming from a smooth complete intersection with $DP$ of rank $r$, a nonzero $r\times r$ minor stays invertible on an open neighborhood. There $DP^\top v=0$ implies $v=0$ algebraically, so the remaining fixed ideal is $(P(u),t^2)$ after imposing $X=Y$. Thus there is actually a doubled transverse $t$-direction in the symplectic fixed scheme near such a point. The real points have $t=0$, but the scheme is nonreduced. In contrast \eqref{eq:G} forces $t=0$ linearly and gives a smooth fixed scheme. These are separate conclusions and are not conflated.
+\end{remark}
+
+\section{Uniformity and completion of the main theorems}
+Apply Proposition~\ref{prop:transfer} and Proposition~\ref{prop:sympl} to the graph presentation of Lemma~\ref{lem:graph}. The projection $\pi$ extracts the original $b$ coordinates of $u$ in either copy of $q$. Over the signed lattice, fixed points are in bijection with the integral model of Lemma~\ref{lem:quartic}; formula \eqref{eq:r4} is therefore also the exact periodic-point fiber cardinality. The nonnegative version is a bijection in the specified orthant. The scheme isomorphism of Proposition~\ref{prop:transfer} preserves smoothness, geometric integrality, and weak approximation. The unit-minor condition from Lemma~\ref{lem:graph} and the fixed scheme isomorphism give smooth reduction at the indicated local points. In either version, for each prime power $p^a$ reduce the corresponding integral local point; the Chinese remainder theorem then supplies a fixed point modulo any positive integer. The two sections are as described in Remark~\ref{rem:sections}. In the symplectic case use the explicit embedded points; no smooth reduction of its full fixed scheme is needed.
+
+Since $P_{n,1}=A-n$ and all other $P_{n,i}$ are independent of $n$, $G_n$ differs from $G_0$ only by $-n$ in its first $v$-coordinate. In the symplectic case $\Phi_n=\Phi_0-nv_1$ and the same statement holds for the gradient. Hence $T_n=\tau^nT_0$, where $\tau$ subtracts one from that coordinate of the \emph{second} block. The inverse is quadratic in the state variables and in the external parameter jointly; only the one constant coefficient varies. With all the finitely many other coefficients hard-coded, the bit length of the input map is $O(\log(n+2))$, and it is produced in polynomial time in the binary length of $n$. This is not a bound on the cost of finding the hard-coded source polynomial.
+
+The conserved-parameter map in the volume-preserving theorem is explicitly
+\[
+ \mathcal T(a,X,Y)=(a,Y,2Y-X+G_a(Y)).
+\]
+Its inverse fixes $a$ and has the same formula as before for $X,Y$. Both have degree two jointly; the Jacobian is block triangular with a leading diagonal entry 1 and the determinant-one fiber block. The involution fixes $a$ and swaps $X,Y$. On the invariant hyperplane $a=n$, all properties of $T_n$ apply. No symplectic form on this odd-dimensional extension is asserted. This proves Theorems~\ref{thm:main} and \ref{thm:symplmain}, with the clarification about sections in Remark~\ref{rem:sections}.
+
+\section{Computability consequences}\label{sec:complex}
+Fix a standard acceptable effective enumeration $W_e$ of computably enumerable subsets of $\N$ (e.g. domains of enumerated machines). Take the single relation $S=\{(e,b):b\in W_e\}$, which is computably enumerable. Apply the preceding construction once for each chosen lattice convention and map type. All reductions below operate on the same fixed one-translation family for that choice. A fixed-point predicate for a given integer tuple is decidable by direct polynomial evaluation; the projection fibers are nonempty exactly over $W_e$ and finite, with cardinality one in the nonnegative version. Thus the set $L_e$ of bounded-orbit initial points is empty iff $W_e$ is empty, and finite iff $W_e$ is finite. It is not necessary to search over orbit lengths.
+
+\paragraph{Existence.} The upper bound is $\Sigma^0_1$, by enumerating tuples. For hardness, given a machine index $j$, effectively construct an index $e(j)$ with $W_{e(j)}=\{0\}$ if that machine halts on its designated input, and $W_{e(j)}=\varnothing$ otherwise. Every resulting $L_e$ is finite; in the nonnegative version it has at most one point. Halting reduces to nonemptiness. If a total computable radius bounded the minimum height whenever a fixed point exists on these inputs, finite search in the corresponding box would decide halting.
+
+\paragraph{Finiteness.} The upper bound is expressed by
+\[
+ \exists R\in\N\ \forall x\in\Z^{2D}\quad
+ \bigl(\|x\|_\infty>R\Longrightarrow T_e(x)\ne x\bigr),
+\]
+with $x$ restricted to $\N^{2D}$ for that version. This is $\Sigma^0_2$. For completeness, recall the finiteness index set $\mathrm{FIN}=\{e:W_e\text{ is finite}\}$. To see its hardness directly, write any $\Sigma^0_2$ predicate as $\exists a\forall b\,R(j,a,b)$ with decidable $R$. At stage $s$ enumerate the least $a\le s$ satisfying $R(j,a,b)$ for all $b\le s$, or $s+1$ if none. If a true witness exists the output eventually stabilizes at the least true witness, yielding a finite set. Otherwise the stage outputs tend to infinity and the set is infinite. This gives a uniform many-one reduction to FIN, hence to finiteness of $L_e$. Complementation gives $\Pi^0_2$-completeness for infinitude.
+
+To enforce a supplied fixed point, transform any index $e$ into $g(e)$ enumerating $\{0\}\cup\{b+1:b\in W_e\}$. Finiteness is unchanged. A fixed point projecting to zero is guaranteed; enumerate integer tuples in the appropriate lattice and test the equations until one is found. This is a total computable procedure for these inputs, and so gives a valid many-one reduction with a supplied point. It need not be polynomial-time, and we do not claim a fast procedure for finding that point.
+
+\paragraph{No computable count or height bound.} Given a machine $j$, compute an index $h(j)$ enumerating $0$ immediately, and, if the machine halts after $s$ steps, also enumerating $1,2,\ldots,s+1$. This set is finite and nonempty for every $j$. Compute a supplied point as in the previous paragraph. A total computable upper bound on $|L_{h(j)}|$, even depending on that supplied point, bounds $s+2$ whenever $j$ halts because each accepted output has a distinct fixed-point fiber. Running the machine for the computed bound would decide halting. A total computable height bound would give a count bound by counting the lattice points in the box, so cannot exist either. In particular no exact counting algorithm terminates correctly on every finite promised instance. All reductions are into the fixed family, and preserve the geometric and local promises by construction. This proves Theorem~\ref{thm:complex}.
+
+\section{Additional dynamical consequences and limitations}
+\begin{corollary}[No nonstationary recurrent real dynamics]\label{cor:recurrence}
+For either family, every forward recurrent real point is fixed. Every invariant Borel probability measure is supported on the fixed-point set, and every compact invariant subsystem has zero topological entropy.
+\end{corollary}
+\begin{proof}
+A recurrent initial state has a subsequence of forward iterates returning to it. The last-coordinate first differences in \eqref{eq:convex} are nondecreasing; if one is positive then $t_j$ diverges forward, contradicting recurrence. Otherwise the $t_j$ are nonincreasing, and a subsequence returning to its initial value forces the sequence to be constant. The nonnegative second difference then implies $v_j=t_j=0$ at positive times, and recurrence gives the same at the initial state. The remaining $u$-coordinates are affine in time, and recurrence makes them constant. Thus the state is fixed. Poincar\'e recurrence applied to a countable base of open sets in Euclidean space gives recurrence almost everywhere for any invariant probability measure; its mass is concentrated on the closed fixed set. On a compact invariant subsystem every orbit is bounded two-sided, so the restriction is the identity and its topological entropy is zero.
+\end{proof}
+This distinguishes the result from computational universality that relies on simulating a chaotic or long orbit. Even the identity action on the entire compact invariant part does not make the arithmetic of its lattice points decidable. The arithmetic obstruction is in locating stationary points, not in computing the fate of a specified integer initial point (which can be decided here by one evaluation).
+
+\paragraph{Degree optimality.} In the natural class of affine maps over $\Z$ with integer inverse, a fixed point is a solution of linear equations and can be decided over $\Z$ by Smith normal form, or over $\N$ by Presburger arithmetic. Thus degree two is minimal for this fixed-point existence phenomenon in polynomial automorphisms. This argument does not claim a general lower bound for periodic-orbit problems of affine maps without the stationarity promise.
+
+\paragraph{Comparison and scope.} The source packages \cite{quartic,uniform} concern arithmetic varieties, not the reversible dynamical normal form \eqref{eq:T}--\eqref{eq:potential}. The new content is a degree-two/inverse-degree-two transfer, the exclusion of all higher real periods, the one-translation and conserved-parameter forms, the symplectic version, and the consequences for bounded lattice dynamics. A limited literature search for integer periodic-point undecidability and quadratic symplectic polynomial automorphisms did not establish priority. The underlying general idea of encoding Diophantine problems in dynamics is not claimed new. In particular neither the upstream theorem nor the derived results have been independently peer-reviewed or formally checked here. No rational-point undecidability result is asserted: every fixed variety in the construction has rational points. Existence of an integer periodic point is different from existence of a real or rational one.
+
+\paragraph{Further research questions.} Can one remove the upstream single-fold assumption for the finite-fiber and $\Sigma^0_2$ assertions? Can one realize the signed-integer single-fold property itself while maintaining the local promises? Can a symplectic quadratic embedding be made scheme-theoretically smooth without losing the finite integral fibers and the exclusion of nonfixed real periodic orbits? Can a numerically explicit low-dimensional universal map be constructed from an explicit single-fold polynomial? Can similar arithmetic hardness be attained by polynomial automorphisms with a prescribed compact ambient real phase space, where escape is unavailable? These are not claims of the present note.
+
+\section*{Reproducibility}
+The accompanying \texttt{verify.py} implements a quadratic circuit compiler and both map formulas. It runs symbolic checks on a small polynomial system, checks exact fixed-section lifting on a decidable stand-in family, and verifies inverse identities on integer and rational test states. These tests are not a formal proof of the general statements and do not instantiate the unspecified universal single-fold polynomial. The smoothness proof uses a finite critical-value argument and a symbolic Nullstellensatz certificate whose existence is proved, not computed for an unspecified universal source. See \texttt{README.md} and \texttt{verification.txt}.
+
+\begin{thebibliography}{9}
+\bibitem{maincat} ProveIt, \emph{Theorems: package index}, main branch, inspected 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/README.md}{GitHub source}.
+\bibitem{webcat} ProveIt, \emph{Web theorem catalog}, snapshot dated 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/README.md}{GitHub source}.
+\bibitem{sf} OpenAI mathematics release, \emph{Single-fold Diophantine representations}, 24 September 2026, main theorem and formalization scope. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/mathematical-logic/242-single-fold-diophantine-representations/242.1-single-fold-diophantine-representations.md}{Catalog statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Single-fold-Diophantine-representations-September-24-2026/build/main.tex}{pinned original source}.
+\bibitem{quartic} ProveIt research package, \emph{Universal integral-point complexity on smooth quartics with weak approximation}, 30 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/quartic_integral_points/paper.tex}{Source manuscript}, particularly the finite-fiber coding, selector and four-square suspension, and weak approximation.
+\bibitem{uniform} ProveIt research package, \emph{Computational universality in locally soluble, smooth geometrically rational quartics}, 30 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/smooth_quartic_universality/paper.tex}{Source manuscript}, particularly the uniform critical-value argument and padded parameter.
+\end{thebibliography}
+\end{document}

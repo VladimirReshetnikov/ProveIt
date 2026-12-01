@@ -1,0 +1,744 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,array,graphicx,xcolor}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{2em}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\TC}{\operatorname{TC}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\KL}{D}
+\newcommand{\src}[1]{\texttt{\detokenize{#1}}}
+\title{Three entropy scales in biased quantum recombination\\[4pt]
+\large Exact contraction, three Gaussian transition windows,\\and the crossover from balanced to biased donors}
+\author{Research report prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Starting from the weighted-donor entropy identity in ProveIt, we determine the
+asymptotic behavior of the largest fraction of total correlation retained by
+repeated biased quantum recombination. For a fixed nonuniform donor law $p$,
+the central transition occurs at $\log n/H(p)$, has a window of order
+$\sqrt{\log n}$, and has a Gaussian profile. Two other Gaussian windows describe
+the onset of the support-count and pair-collision approximations; the exact
+boundary prefactors are $1/2$ and $1/4$. Between these windows the rates are
+given by a Legendre transform, yielding a complete five-regime description.
+For donor laws tending to uniformity, we prove a lognormal smoothing formula
+for the transition profile and an explicit positive derivative with respect
+to the accumulated bias variance. All assertions concern the sharp universal
+quantum entropy ratio, with fixed finite local dimensions at least two.
+The underlying occupancy and size-bias mechanisms have established antecedents
+in trie analysis and classical mixing theory; no priority claim is made for
+those mechanisms. Complete proofs and reproducible computations are supplied.
+\end{abstract}
+\tableofcontents
+
+\section{The question and the scope of the contribution}
+
+Take $n$ quantum subsystems, possibly entangled. Independently at every site,
+choose one of $m$ independent preparations of their joint state, retaining
+that site's subsystem from the chosen preparation. Sites choosing the same
+preparation retain their original joint marginal; sites choosing different
+preparations come from independent copies. The choice probabilities are
+$p=(p_1,\ldots,p_m)$, with $m\ge2$, $p_i>0$, and $\sum_i p_i=1$.
+Repeating this procedure requires independent preparations of the preceding
+output at each round. We study the worst possible \emph{fraction} of total
+correlation left after $t$ rounds.
+
+The exact finite formula is inherited from the ProveIt package
+\begin{quote}\small\src{quantum_decorrelation_2026-11-28},\end{quote}
+Proposition ``Weighted donors''
+\cite{ProveIt}. We give a short independent proof using strong subadditivity,
+then analyze the formula. The source already gives the balanced binary
+profile and the general weighted composition law. The results developed here
+are the joint biased asymptotic description, its three transition windows,
+the general information-distribution transfer principle, and the
+vanishing-bias interpolation with its exact variance derivative.
+
+The scalar quantity in the formula is the expected number of occupied boxes,
+or equivalently the number of distinct prefixes in a memoryless trie. Its
+large-deviation behavior has a substantial prior literature
+\cite{Nicodeme,Ahmadi}. The entropy center and size-biased Gaussian mechanism
+also have close predecessors \cite{CQS}. Accordingly, this is a proved
+extension and synthesis in the precise quantum entropy problem below,
+not a claim to have discovered occupancy asymptotics or Gaussian cutoff.
+Section~\ref{sec:status} records the limits of the novelty assessment.
+
+\section{Exact reduction from quantum entropy to occupancy}
+
+All logarithms are natural. For a state $\rho$ on
+$\mathcal H_1\otimes\cdots\otimes\mathcal H_n$, with
+$2\le\dim\mathcal H_i<\infty$, write $\rho_A$ for its marginal on $A$ and
+\[
+ S(\rho)=-\Tr(\rho\log\rho),\qquad
+ \TC(\rho)=\sum_{i=1}^n S(\rho_i)-S(\rho).
+\]
+Thus $\TC(\rho)=D(\rho\Vert\bigotimes_i\rho_i)$, and it vanishes exactly on
+product states. Empty tensor factors below are omitted and the other factors
+are returned to their original sites.
+
+For a probability vector $w$ on a finite donor set $\mathcal D$, define
+\begin{equation}
+ \RR_w(\rho)=\sum_{a\in\mathcal D^n}
+       \left(\prod_{i=1}^n w_{a_i}\right)
+       \bigotimes_{j:a^{-1}(j)\ne\varnothing}\rho_{a^{-1}(j)}.
+ \label{eq:map}
+\end{equation}
+This is a nonlinear map of $\rho$ implemented by a linear quantum channel on
+independent copies. It is not a linear channel acting on one copy.
+
+\begin{theorem}[Inherited sharp coefficient, with proof]\label{thm:exact}
+For $n\ge2$, put
+\begin{equation}
+ K_n(w)=\sum_j\bigl[1-(1-w_j)^n\bigr],\qquad
+ \eta_n(w)=\frac{n-K_n(w)}{n-1}.
+ \label{eq:occupancy}
+\end{equation}
+Then
+\[
+ \sup_{\TC(\rho)>0}\frac{\TC(\RR_w(\rho))}{\TC(\rho)}=\eta_n(w).
+\]
+The supremum is unchanged when restricted to classical binary states.
+Moreover $\RR_p\circ\RR_q=\RR_{p\otimes q}$.
+\end{theorem}
+\begin{proof}
+For fixed $\rho$, the set function
+$f(A)=\sum_{i\in A}S(\rho_i)-S(\rho_A)$ is supermodular by strong
+subadditivity \cite{LR}; it is zero on the empty set and on singletons.
+Let $a_k$ be its average on the $k$-element subsets. Supermodularity implies
+that $a_{k+1}-a_k$ is nondecreasing: couple uniformly random nested subsets
+and average the increasing marginal increments. Since $a_1=0$, convexity
+of this sequence gives
+\begin{equation}
+ a_k\le\frac{k-1}{n-1}a_n\qquad(1\le k\le n).
+ \label{eq:chord}
+\end{equation}
+The random partition into equal donor labels is invariant under site
+permutations. If it has $C_k$ blocks of size $k$ and $K$ blocks in total,
+entropy concavity and tensor-product additivity give
+\[
+ \TC(\RR_w(\rho))\le\E\sum_{B}f(B)
+   =\sum_k(\E C_k)a_k
+   \le\frac{n-\E K}{n-1}\TC(\rho).
+\]
+A donor is used with probability $1-(1-w_j)^n$, so $\E K=K_n(w)$.
+
+For sharpness, let $\rho_\varepsilon$ be the diagonal state corresponding
+to one common Bernoulli$(\varepsilon)$ bit on all sites. Its total
+correlation is $(n-1)b(\varepsilon)$, where $b$ is binary entropy.
+Conditional on the donor partition, the $K$ blocks receive independent
+copies of this bit. The probability of an output other than all zeros is
+$\varepsilon\E K+O_n(\varepsilon^2)$. Its joint entropy therefore is
+$\varepsilon\E K\log(1/\varepsilon)+O_n(\varepsilon)$: separate the
+all-zero outcome from the at most $2^n-1$ other outcomes. Marginals remain
+Bernoulli$(\varepsilon)$. The entropy ratio tends to $(n-\E K)/(n-1)$.
+
+For composition, ancestral labels are pairs, with probabilities $p_iq_j$,
+independently at the sites. Expanding the finite mixtures in
+\eqref{eq:map} proves the identity, without a commutativity assumption.
+\end{proof}
+
+For $t$ rounds put $w_v=\prod_{s=1}^t p_{v_s}$, $v\in\{1,\ldots,m\}^t$,
+and abbreviate
+\[
+ K_{n,t}=K_n(p^{\otimes t}),\qquad \eta_{n,t}=\eta_n(p^{\otimes t}).
+\]
+At $t=0$, there is one donor and $\eta_{n,0}=1$. The coefficient is
+nonincreasing with $t$: refining every donor into subdonors can only
+increase the expected number of occupied labels.
+
+\subsection{Three exact changes of measure}
+
+Let $X=-\log p_J$ with $\Pp(J=j)=p_j$, and $S_t=X_1+\cdots+X_t$.
+Define
+\begin{align}
+ \Lambda(\theta)&=\log\sum_j p_j^{1-\theta},&
+ q_\theta(j)&=p_j^{1-\theta}e^{-\Lambda(\theta)},\label{eq:tilt}\\
+ a_\theta&=\Lambda'(\theta),&V_\theta&=\Lambda''(\theta).
+ \nonumber
+\end{align}
+Under $q_\theta$, the single-letter variable $-\log p_J$ has mean $a_\theta$
+and variance $V_\theta$. We use the following names:
+\begin{equation}
+ H=a_0,\quad V=V_0,\quad
+ A=a_1=\frac1m\sum_j(-\log p_j),\quad B=a_{-1},\quad
+ r_2=\sum_jp_j^2,\quad H_2=-\log r_2.
+ \label{eq:parameters}
+\end{equation}
+For nonuniform $p$, all $V_\theta$ are positive, and strict convexity gives
+\begin{equation}
+ 0<B<H_2<H<\log m<A.
+ \label{eq:ordering}
+\end{equation}
+For example, $H_2$ is the secant slope of $\Lambda$ on $[-1,0]$,
+while $B$ and $H$ are its endpoint derivatives. The other inequalities
+follow in the same way on $[0,1]$.
+
+For $0<w\le1$, introduce the finite kernels
+\begin{align}
+ g_n(w)&=\frac{1-(1-w)^n}{nw},&
+ h_n(w)&=\frac{n}{n-1}\bigl(1-g_n(w)\bigr),\label{eq:kernels}\\
+ A_n(w)&=1-(1-w)^n,&
+ B_n(w)&=\frac{nw-1+(1-w)^n}{\binom n2w^2}.
+ \nonumber
+\end{align}
+Their values at zero are defined by continuity.
+
+\begin{lemma}[Exact tilted identities]\label{lem:tilts}
+For all $n\ge2$ and $t\ge0$,
+\begin{align}
+ \frac{K_{n,t}}n&=\E_p g_n(e^{-S_t}),&
+ \eta_{n,t}&=\E_p h_n(e^{-S_t}),\label{eq:sizebiased}\\
+ \frac{K_{n,t}}{m^t}&=\E_{q_1} A_n(e^{-S_t}),&
+ \frac{\eta_{n,t}}{(n/2)r_2^t}&=\E_{q_{-1}} B_n(e^{-S_t}).
+ \label{eq:outertilts}
+\end{align}
+All four kernels take values in $[0,1]$. In particular,
+\begin{equation}
+ B_n(w)=2\int_0^1(1-v)(1-wv)^{n-2}\,dv.
+ \label{eq:B}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The law of a word under $p^{\otimes t}$ has probability $w_v$;
+multiplying each summand by this factor proves \eqref{eq:sizebiased}.
+Under $q_1$ words are uniform. Under $q_{-1}$ their probabilities are
+$w_v^2/r_2^t$. Substitution proves \eqref{eq:outertilts}.
+Taylor's integral formula for $(1-w)^n$ proves \eqref{eq:B}; the other
+bounds follow from their finite geometric-sum representations.
+\end{proof}
+
+\begin{lemma}[Threshold bounds]\label{lem:bounds}
+There are absolute positive constants $c_0,c_1$ such that, for $y=nw$,
+\begin{align}
+ c_0\min(1,y)&\le h_n(w)\le\min(1,y/2),\label{eq:hbound}\\
+ c_1\min(1,y^{-1})&\le g_n(w)\le\min(1,y^{-1}).\label{eq:gbound}
+\end{align}
+One may take $c_0=(1-e^{-1/2})/2$ and $c_1=1-e^{-1}$.
+If $L=\log n$, then
+\begin{equation}
+ \left|h_n(e^{-s})-\ind_{\{s\le L\}}\right|
+       \le2e^{-|s-L|}\qquad(s\ge0).
+ \label{eq:step}
+\end{equation}
+As $n\to\infty$, $h_n(y/n)$ tends locally uniformly for $y>0$ to
+\begin{equation}
+ f(y)=1-\frac{1-e^{-y}}y=\int_0^1(1-e^{-vy})\,dv.
+ \label{eq:f}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use
+$h_n(w)=(n-1)^{-1}\sum_{j=1}^{n-1}[1-(1-w)^j]$.
+The upper bound follows from $1-(1-w)^j\le jw$.
+At least half the summands have $j\ge n/2$, which proves the lower bound
+using $1-(1-w)^j\ge1-e^{-jw}$. The geometric-sum formula for $g_n$ and
+$1-(1-w)^n\ge1-e^{-nw}$ prove \eqref{eq:gbound}.
+For $s\ge L$, use $h_n\le ne^{-s}/2$. For $s\le L$, use
+$1-h_n=(ng_n-1)/(n-1)\le2/(ne^{-s})$. Finally
+$(1-y/n)^n\to e^{-y}$ locally uniformly.
+\end{proof}
+
+\section{The central cutoff and its sharp time scale}
+
+\begin{theorem}[Gaussian entropy profile]\label{thm:central}
+Let $p$ be fixed and nonuniform. For every real $z$, set
+\begin{equation}
+ t_n(z)=\left\lfloor\frac{\log n}{H}
+             +z\sqrt{\frac{V\log n}{H^3}}\right\rfloor.
+ \label{eq:time}
+\end{equation}
+Then
+\begin{equation}
+ \eta_{n,t_n(z)}\longrightarrow\Phi(-z),
+ \label{eq:central}
+\end{equation}
+where $\Phi$ is the standard normal distribution function. More quantitatively,
+there is a finite $C_p$ such that, for all $n\ge2$, $t\ge1$,
+\begin{equation}
+ \left|\eta_{n,t}
+   -\Phi\!\left(\frac{\log n-tH}{\sqrt{tV}}\right)\right|
+       \le\frac{C_p}{\sqrt t}.
+ \label{eq:BE}
+\end{equation}
+For each fixed $0<\varepsilon<1$, the first integer time with
+$\eta_{n,t}\le\varepsilon$ satisfies
+\begin{equation}
+ t_\varepsilon(n)=\frac{\log n}{H}
+       +\Phi^{-1}(1-\varepsilon)\sqrt{\frac{V\log n}{H^3}}+O_{p,\varepsilon}(1).
+ \label{eq:mixing}
+\end{equation}
+\end{theorem}
+\begin{proof}
+The Berry--Esseen inequality applies because $X$ has finite support.
+It bounds the difference between the distribution function of $S_t$ and
+the indicated Gaussian by $C'_p/\sqrt t$. It also implies the concentration
+bound
+\[
+ \sup_x\Pp\{S_t\in[x,x+1]\}\le C''_p/\sqrt t.
+\]
+To justify endpoints, apply the distribution-function bound to half-open
+intervals and take one-sided limits; any atom is also $O_p(t^{-1/2})$.
+Partition the line into intervals of length one around $L=\log n$ and
+sum the exponential envelope in \eqref{eq:step}. This gives
+\[
+ \bigl|\eta_{n,t}-\Pp(S_t\le L)\bigr|\le C'''_p/\sqrt t,
+\]
+which proves \eqref{eq:BE} and then \eqref{eq:central}.
+
+For \eqref{eq:mixing}, insert a time of the stated form with an additional
+bounded shift $u$. Taylor expansion of $(L-tH)/\sqrt{tV}$ has derivative
+of order $-L^{-1/2}$, uniformly for bounded $u$. The normal density at the
+fixed quantile is positive. A sufficiently large positive, respectively
+negative, constant shift dominates the error in \eqref{eq:BE} and the
+$O(L^{-1/2})$ expansion error. Monotonicity in $t$ brackets the first
+crossing time. Integer rounding changes it by at most a constant.
+\end{proof}
+
+Balanced donors are singular in this theorem. If $p_j=1/m$, then $V=0$,
+every ancestral word has mass $m^{-t}$, and
+\begin{equation}
+ \eta_{n,t}=\frac{n-m^t[1-(1-m^{-t})^n]}{n-1}.
+ \label{eq:balanced}
+\end{equation}
+Along sequences with $\log n-t\log m\to a$, the limit is $f(e^a)$.
+Thus the balanced window has bounded width, whereas every fixed nonuniform
+law has a window of order $\sqrt{\log n}$.
+
+\section{The complete five-regime law}
+
+Define the rate function
+\begin{equation}
+ I(a)=\sup_{\theta\in\R}\{\theta a-\Lambda(\theta)\}.
+ \label{eq:rate}
+\end{equation}
+It is infinite outside the convex hull of the values $-\log p_j$.
+Only its interior values between $B$ and $A$ are required below.
+
+\begin{theorem}[Logarithmic rates and exact exterior equivalents]\label{thm:five}
+Fix nonuniform $p$. Suppose $n,t\to\infty$ and $\log n/t\to a>0$.
+For $a<H$,
+\begin{equation}
+ -\frac1t\log\eta_{n,t}\longrightarrow
+ \begin{cases}
+ H_2-a,&0<a\le B,\\
+ I(a),&B\le a<H.
+ \end{cases}
+ \label{eq:late}
+\end{equation}
+For $a>H$,
+\begin{equation}
+ -\frac1t\log(1-\eta_{n,t})\longrightarrow
+ \begin{cases}
+ I(a),&H<a\le A,\\
+ a-\log m,&a\ge A.
+ \end{cases}
+ \label{eq:early}
+\end{equation}
+At the strict exterior ranges there are sharper equivalents:
+\begin{align}
+ 1-\eta_{n,t}&\sim\frac{m^t}{n}&&\text{if }a>A,\label{eq:support}\\
+ \eta_{n,t}&\sim\frac n2 r_2^t&&\text{if }0<a<B.\label{eq:collision}
+\end{align}
+Both rate expressions agree at their joining endpoints.
+\end{theorem}
+
+In increasing order of time, these are the support-count range, an early
+large-deviation range, the central Gaussian transition, a late
+large-deviation range, and the pair-collision range. A precise table is
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Time relative to $L=\log n$ & Quantity & Leading description\\
+\midrule
+$t<L/A$ & $1-\eta$ & $m^t/n$\\
+$L/A<t<L/H$ & $1-\eta$ & $\exp\{-tI(L/t)+o(t)\}$\\
+$t=L/H+O(\sqrt L)$ & $\eta$ & Gaussian transition\\
+$L/H<t<L/B$ & $\eta$ & $\exp\{-tI(L/t)+o(t)\}$\\
+$t>L/B$ & $\eta$ & $(n/2)r_2^t$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The strict inequalities in this informal table mean limiting ratios bounded
+away from the boundary values; Theorems~\ref{thm:five} and~\ref{thm:outer}
+give the precise versions. At $L/t\to H$ without finer scaling, the limiting
+value of $\eta$ is not determined by that condition alone.
+
+\begin{proof}[Proof of Theorem~\ref{thm:five}]
+For a word of length $t$, let $q$ be its empirical distribution and put
+$x(q)=\sum_jq_j(-\log p_j)$. Its type has probability between
+$(t+1)^{-m}e^{-tD(q\Vert p)}$ and $e^{-tD(q\Vert p)}$.
+These inequalities follow by the multinomial coefficient estimates
+$(t+1)^{-m}e^{tH(q)}\le\binom{t}{tq_1,\ldots,tq_m}\le e^{tH(q)}$.
+There are at most $(t+1)^m$ types. Combining these bounds with
+\eqref{eq:hbound}--\eqref{eq:gbound}, and approximating any probability
+vector by types, yields
+\begin{align}
+ -t^{-1}\log\eta_{n,t}&\longrightarrow
+       \min_q\{D(q\Vert p)+(x(q)-a)_+\},\label{eq:varlate}\\
+ -t^{-1}\log(K_{n,t}/n)&\longrightarrow
+       \min_q\{D(q\Vert p)+(a-x(q))_+\}.
+ \label{eq:varearly}
+\end{align}
+The polynomial type factors disappear after division by $t$.
+Continuity of $D(q\Vert p)$ on the compact simplex is available since
+every $p_j>0$. Thus both the upper and lower bounds have the displayed
+minima, even when the limiting $a$ lies outside the support of $X$.
+
+Minimizing $D(q\Vert p)$ subject to $x(q)=x$ gives $I(x)$.
+Indeed, for an exponential tilt with mean $x$,
+$D(q\Vert p)=D(q\Vert q_\theta)+\theta x-\Lambda(\theta)$;
+the endpoints follow by limits. Hence \eqref{eq:varlate} equals
+$\min_x[I(x)+(x-a)_+]$. For $a<H$, its minimizing $x$ is $a$ until
+$I'(a)$ reaches $-1$, and is $B$ thereafter. Since
+$I'(B)=-1$ and $I(B)=H_2-B$, this is \eqref{eq:late}.
+Similarly, \eqref{eq:varearly} equals
+$\min_x[I(x)+(a-x)_+]$. For $a>H$ its minimizer is $a$ until
+$I'(a)=1$, and is $A$ thereafter. Here $I(A)=A-\log m$.
+
+It remains to replace $K/n$ by $(K-1)/(n-1)=1-\eta$.
+For $p_* =\max_jp_j<1$, the elementary inequality
+$1-(1-w)^n\ge nw/(1+nw)$ gives
+\[
+ K_{n,t}\ge\frac{n}{1+np_*^t}.
+\]
+The right side grows exponentially in $t$ when $\log n/t\to a>0$.
+Therefore $(K-1)/(n-1)\sim K/n$, proving \eqref{eq:early}.
+
+Under the uniform tilt $q_1$, $S_t/t\to A$ in probability. If $a>A$,
+then $ne^{-S_t}\to\infty$ and $A_n(e^{-S_t})\to1$ in probability.
+Boundedness and \eqref{eq:outertilts} prove \eqref{eq:support}.
+Under $q_{-1}$ the mean is $B$. If $a<B$, then $ne^{-S_t}\to0$;
+\eqref{eq:B} gives $B_n(e^{-S_t})\to1$. This proves
+\eqref{eq:collision}. The displayed values of $I(A)$ and $I(B)$ prove
+agreement of the endpoint rates.
+\end{proof}
+
+\section{Two additional Gaussian windows and the boundary constants}
+
+\begin{theorem}[Support and collision windows]\label{thm:outer}
+For $\theta\in\{1,-1\}$ and fixed $z\in\R$, set
+\[
+ t_\theta(n,z)=\left\lfloor\frac{\log n}{a_\theta}
+                   +z\sqrt{\frac{V_\theta\log n}{a_\theta^3}}\right\rfloor.
+\]
+Then
+\begin{align}
+ \frac{1-\eta_{n,t_1(n,z)}}{m^{t_1(n,z)}/n}
+      &\longrightarrow\Phi(-z),\label{eq:outerone}\\
+ \frac{\eta_{n,t_{-1}(n,z)}}{(n/2)r_2^{t_{-1}(n,z)}}
+      &\longrightarrow\Phi(z).\label{eq:outertwo}
+\end{align}
+In particular, at the rounded centers $t=\lfloor L/A\rfloor$ and
+$t=\lfloor L/B\rfloor$, respectively,
+\begin{equation}
+ 1-\eta_{n,t}\sim\frac{m^t}{2n},\qquad
+ \eta_{n,t}\sim\frac n4r_2^t.
+ \label{eq:halves}
+\end{equation}
+These results hold for arithmetic and nonarithmetic donor logarithms alike.
+\end{theorem}
+\begin{proof}
+Under $q_\theta$, the central limit theorem gives
+$(S_t-ta_\theta)/\sqrt{tV_\theta}\Rightarrow N(0,1)$, while at the stated
+time $(L-ta_\theta)/\sqrt{tV_\theta}\to-z$.
+The kernel $A_n(e^{-s})$ tends uniformly to one below
+$L-\delta\sqrt t$ and to zero above $L+\delta\sqrt t$.
+The kernel $B_n(e^{-s})$ has the reverse limits. To see the latter,
+use \eqref{eq:B} for small $ne^{-s}$ and the bound
+$B_n(w)\le2/((n-1)w)$ for large $nw$.
+The probability of the intervening strip tends to a Gaussian interval
+probability, which vanishes as $\delta\downarrow0$.
+Apply \eqref{eq:outertilts}. In the first ratio the difference between
+$K/n$ and $(K-1)/(n-1)$ is negligible relative to $m^t/n$, since
+$m^t\to\infty$. This proves both limits; $z=0$ gives \eqref{eq:halves}.
+\end{proof}
+
+The two exterior profiles concern \emph{normalized} small tails, rather than
+additional transitions of $\eta$ between zero and one. The only such central
+transition is Theorem~\ref{thm:central}. Distinguishing these meanings avoids
+confusing the three different time scales.
+
+\section{A transfer principle and the vanishing-bias crossover}
+
+\subsection{An arbitrary donor distribution}
+
+For a donor vector $w^{(n)}$, choose its label with probabilities $w^{(n)}$
+and define the associated surprisal $S_n=-\log w^{(n)}_J$.
+
+\begin{proposition}[Transfer of the surprisal distribution]\label{prop:transfer}
+Let $n\to\infty$.
+\begin{enumerate}
+\item If $(S_n-c_n)/b_n\Rightarrow Z$, $b_n\to\infty$, and
+$(\log n-c_n)/b_n\to x$ at a continuity point of the distribution of $Z$,
+then $\eta_n(w^{(n)})\to\Pp(Z\le x)$.
+\item If $\log n-S_n\Rightarrow Z$ on a bounded scale, then
+$\eta_n(w^{(n)})\to\E f(e^Z)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For the first assertion, split at $S_n=\log n\pm\delta b_n$ and use
+\eqref{eq:step}. Take the weak limit and then let $\delta\downarrow0$.
+For the second, tightness restricts $\log n-S_n$ to a compact interval
+with arbitrarily high probability. The locally uniform kernel limit in
+Lemma~\ref{lem:bounds} applies there. The kernels are bounded by one,
+so the remaining probability contributes arbitrarily little.
+\end{proof}
+
+This proposition includes time-varying donor schedules. If round $j$ uses
+$p^{(j)}$, ancestral weights are the tensor product of these laws, and
+$S_n$ is the sum of their independent surprisals. A Lindeberg central limit
+theorem therefore gives a cutoff governed by the cumulative Shannon
+entropies and cumulative variances. Identical distributions are unnecessary.
+
+\subsection{A critical bias of order \texorpdfstring{$1/\sqrt{\log n}$}{1/sqrt(log n)}}
+
+\begin{theorem}[Lognormal crossover]\label{thm:crossover}
+Fix $m\ge2$, and let integer system sizes $n$ tend to infinity along
+a sequence. Let $p^{(n)}\to(1/m,\ldots,1/m)$ and let $t_n\to\infty$
+be integers. Suppose
+\begin{equation}
+ \log n-t_n\log m\to a\in\R,\qquad
+ t_n\Var_{p^{(n)}}(-\log p^{(n)}_J)\to v\in[0,\infty).
+ \label{eq:crossoverhyp}
+\end{equation}
+Then
+\begin{equation}
+ \eta_{n,t_n}(p^{(n)})\longrightarrow
+ F(a,v):=\E f\!\left(\exp(a+v/2+\sqrt v\,Z)\right),
+ \qquad Z\sim N(0,1).
+ \label{eq:F}
+\end{equation}
+The interpretation at $v=0$ is $F(a,0)=f(e^a)$. For binary donors
+$p^{(n)}=(1/2+b/\sqrt{\log n},1/2-b/\sqrt{\log n})$, with fixed $b$,
+the accumulated variance is $v=4b^2/\log2$ whenever the first limit in
+\eqref{eq:crossoverhyp} holds.
+\end{theorem}
+\begin{proof}
+Write $p^{(n)}_j=(1+\delta_{n,j})/m$, where $\sum_j\delta_{n,j}=0$ and
+$\max_j|\delta_{n,j}|\to0$. Let $Y_n=-\log(1+\delta_{n,J})$, with
+$J$ sampled according to $p^{(n)}$. Taylor expansion with a uniform remainder
+gives, for $u_n=m^{-1}\sum_j\delta_{n,j}^2$,
+\begin{equation}
+ \E Y_n=-\tfrac12u_n+o(u_n),\qquad
+ \Var(Y_n)=u_n+o(u_n).
+ \label{eq:taylordrift}
+\end{equation}
+Each remainder is bounded by a constant times
+$u_n\max_j|\delta_{n,j}|$ for all sufficiently large $n$.
+Hence $t_n\E Y_n\to-v/2$ and
+$t_n\Var(Y_n)\to v$. The centered summands are uniformly infinitesimal.
+For $v>0$ the triangular-array Lindeberg theorem applies and gives
+\[
+ \sum_{s=1}^{t_n}Y_{n,s}\Rightarrow N(-v/2,v).
+\]
+For $v=0$, the same statement with a point mass follows from the mean and
+variance estimates and Chebyshev's inequality. Since
+$S_{t_n}=t_n\log m+\sum_sY_{n,s}$,
+$\log n-S_{t_n}\Rightarrow N(a+v/2,v)$.
+Proposition~\ref{prop:transfer} proves \eqref{eq:F}. For the binary example,
+$u_n=4b^2/\log n$ and $t_n\sim\log n/\log2$.
+\end{proof}
+
+The sequence qualification in \eqref{eq:crossoverhyp} is necessary: integer
+rounding retains a phase in the bounded-width balanced window. In contrast,
+integer rounding disappears in all the $\sqrt{\log n}$ windows above.
+
+\begin{theorem}[Exact penalty for accumulated bias]\label{thm:penalty}
+For $a\in\R$, $v\ge0$, the crossover profile obeys
+\begin{equation}
+ \partial_v F=\frac12(\partial_{aa}F+\partial_aF)
+   =\frac12\E[Xe^{-X}]>0,
+ \qquad X=e^{a+v/2+\sqrt vZ}.
+ \label{eq:derivative}
+\end{equation}
+At $v=0$ the derivative is the right derivative. Thus accumulated donor bias
+strictly increases the retained entropy fraction at every fixed balanced-time
+phase $a$. More explicitly,
+\begin{equation}
+ F(a,v)=f(e^a)+\frac v2e^{a-e^a}+O_a(v^2)\quad(v\downarrow0).
+ \label{eq:smallv}
+\end{equation}
+For fixed $a$, $F(a,v)\to1$ as $v\to\infty$. On the recentered scale,
+\begin{equation}
+ F(-v/2+z\sqrt v,v)\longrightarrow\Phi(z)
+ \qquad(v\to\infty).
+ \label{eq:recovery}
+\end{equation}
+\end{theorem}
+\begin{proof}
+For $\phi(a)=f(e^a)$, \eqref{eq:F} is the heat semigroup with drift $1/2$:
+$F(a,v)=\E\phi(a+v/2+\sqrt vZ)$. The relevant derivatives of $\phi$
+are bounded and smooth; differentiation or the Gaussian heat equation gives
+the first equality in \eqref{eq:derivative}. Direct differentiation of
+\eqref{eq:f} gives
+\[
+ y f'(y)+\tfrac12y^2f''(y)=\tfrac12ye^{-y}.
+\]
+This proves the second equality and strict positivity. A second application
+of the semigroup generator bounds the second $v$ derivative locally, proving
+\eqref{eq:smallv}. For fixed $a$, $a+v/2+\sqrt vZ\to+\infty$ in
+probability, so bounded convergence gives the first limit. For
+\eqref{eq:recovery}, the logarithm becomes $\sqrt v(z+Z)$; $f(e^u)$ tends
+to one as $u\to+\infty$ and to zero as $u\to-\infty$. The Gaussian has
+no atom at $-z$, so dominated convergence gives $\Pp(Z>-z)=\Phi(z)$.
+\end{proof}
+
+\section{One family witnesses the whole logarithmic-time picture}
+
+The supremum in Theorem~\ref{thm:exact} allows the input to depend on $n$ and
+does not require the one-site spectra to be bounded away from zero. This is
+essential to the meaning of its sharpness.
+
+\begin{proposition}[Uniform witnesses]\label{prop:witness}
+Let $R\ge\log n$ and $\varepsilon=e^{-R}$, and use the common-bit state
+$\rho_\varepsilon$ from Theorem~\ref{thm:exact}. For every donor vector $w$,
+\begin{equation}
+ 0\le\eta_n(w)-\frac{\TC(\RR_w(\rho_\varepsilon))}{\TC(\rho_\varepsilon)}
+ \le\frac{n+n^2\log2}{(n-1)R}.
+ \label{eq:witness}
+\end{equation}
+In particular, taking $R=e^n$ gives one input family, independent of $p$ and
+$t$, whose additive error is $O(ne^{-n})$. It witnesses every fixed
+logarithmic-time rate in Theorem~\ref{thm:five} and all three transition
+profiles, with relative error tending to zero for their polynomially small
+tails.
+\end{proposition}
+\begin{proof}
+Let $b$ denote binary entropy, $k=\E K$, and let $q$ be the probability
+that the routed output is not all zero. Then
+$\varepsilon\le q\le k\varepsilon\le n\varepsilon$.
+Its entropy $H_{\rm out}$ satisfies
+$H_{\rm out}\ge k b(\varepsilon)$ by entropy concavity. Separating the
+all-zero outcome gives
+$H_{\rm out}\le b(q)+qn\log2$.
+Since $\log(1/q)\le R$ and
+$-(1-q)\log(1-q)\le q$, we have
+$b(q)\le k\varepsilon R+n\varepsilon$.
+Also $kb(\varepsilon)\ge k\varepsilon R$. Thus
+\[
+ 0\le H_{\rm out}-kb(\varepsilon)
+       \le n\varepsilon+n^2\varepsilon\log2.
+\]
+Divide by $(n-1)b(\varepsilon)\ge(n-1)\varepsilon R$.
+The exponentially small error at $R=e^n$ is negligible compared with every
+fixed power of $n^{-1}$. For the early tail apply the same bound to the
+complementary fractions. Theorems~\ref{thm:five} and~\ref{thm:outer} show
+that the relevant tails have precisely such polynomial scales, up to
+subpolynomial factors.
+\end{proof}
+
+The initial correlations of these witnesses are extremely small.
+These theorems therefore do not assert a trace-distance cutoff for a family
+with fixed nondegenerate marginals, and they do not settle that separate
+classical mixing problem.
+
+\section{Figures and reproducibility}
+
+\IfFileExists{figures/central_collapse.pdf}{
+\begin{figure}[htbp]\centering
+\includegraphics[width=.9\linewidth]{figures/central_collapse.pdf}
+\caption{The exact scalar coefficient on the central standardized time scale,
+compared with the normal limit. Integer times are retained.}
+\end{figure}}{}
+\IfFileExists{figures/five_regimes.pdf}{
+\begin{figure}[htbp]\centering
+\includegraphics[width=.95\linewidth]{figures/five_regimes.pdf}
+\caption{Logarithmic early- and late-tail rates for biased binary donors.
+The two outer transitions and the central entropy time are distinct.}
+\end{figure}}{}
+\IfFileExists{figures/near_uniform_crossover.pdf}{
+\begin{figure}[htbp]\centering
+\includegraphics[width=.9\linewidth]{figures/near_uniform_crossover.pdf}
+\caption{The lognormal crossover $F(a,v)$ for increasing accumulated variance.
+The strict ordering follows analytically from Theorem~\ref{thm:penalty}.}
+\end{figure}}{}
+
+The included code evaluates the finite occupancy identity using exact
+rational arithmetic on small examples and uses the binomial type formula
+for the large binary examples. Figure data and the actual verification log
+are included. The asymptotic proofs above do not rely on numerical evidence.
+No complete Lean formalization or Lean kernel check is asserted.
+
+\section{Source boundary and novelty assessment}\label{sec:status}
+
+The ProveIt source is pinned at
+\begin{center}\small
+\src{f603220ecfc81dd603069f155ce79e67bda6a44e}.
+\end{center}
+Its exact coefficient and weighted composition law are inherited and
+explicitly reproved in Section~2. Thus the present quantum statements need
+only standard finite-dimensional entropy facts plus the written arguments,
+even though the research direction came from the accepted repository.
+
+Caputo--Sinclair \cite{CS} already compute a sharp averaged-block entropy
+constant for biased Bernoulli crossover. Their one-step entropy inequality
+is credited; merely writing that coefficient would not constitute a new
+result. Caputo--Labb\'e--Lacoin \cite{CLL} prove classical total-variation
+cutoff, and Kim--Seo \cite{KS} extend that theory to finite alphabets and
+inhomogeneous nondegenerate marginal distributions. These are different
+metrics and constraints. Caputo--Quattropani--Sau \cite{CQS} give
+size-biased entropic Gaussian cutoff for mean-field exchange processes,
+a direct methodological precedent for our central-limit argument.
+
+The expected distinct-prefix profile of a trie equals $K_{n,t}$ for a
+memoryless source. In particular, Nicod\`eme \cite{Nicodeme} and
+Ahmadi--Ward \cite{Ahmadi} provide prior analyses of closely related profile
+asymptotics, including saturation and saddle-point transitions. We do not
+claim the five scalar ranges as historically new. The proposed extension is
+their exact universal quantum entropy formulation together with the full
+three-window treatment and the vanishing-bias profile and derivative.
+A targeted comparison did not locate this combined statement, but it does
+not certify priority, and no claim of resolving a prominent open conjecture
+is made. The proofs are complete written proofs; the report is not an
+externally reviewed or fully formalized research publication.
+
+\begin{thebibliography}{99}
+\bibitem{ProveIt} ProveIt research package,
+\emph{The exact copy cost of erasing quantum correlations},
+28 November 2026. See the sections ``Unequal donor
+weights'' and ``The exact profile of repeated binary recombination''.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/f603220ecfc81dd603069f155ce79e67bda6a44e/docs/theorems/packages/quantum_decorrelation_2026-11-28}{Pinned source}.
+\bibitem{LR} E. H. Lieb and M. B. Ruskai,
+Proof of the strong subadditivity of quantum-mechanical entropy,
+\emph{J. Math. Phys.} \textbf{14} (1973), 1938--1941.
+\href{https://doi.org/10.1063/1.1666274}{doi:10.1063/1.1666274}.
+\bibitem{CS} P. Caputo and A. Sinclair,
+Entropy production in nonlinear recombination models,
+\emph{Bernoulli} \textbf{24}(4B) (2018), 3246--3282.
+\href{https://arxiv.org/abs/1609.06897}{arXiv:1609.06897}.
+\bibitem{CLL} P. Caputo, C. Labb\'e, and H. Lacoin,
+Cutoff phenomenon in nonlinear recombinations,
+\emph{Ann. Appl. Probab.} \textbf{35}(2) (2025), 1164--1197.
+\href{https://arxiv.org/abs/2402.11396}{arXiv:2402.11396}.
+\bibitem{KS} J. Kim and I. Seo,
+Cutoff Phenomenon for Inhomogeneous Nonlinear Recombination in Arbitrary
+Finite Product Spaces, \emph{J. Stat. Phys.} \textbf{193}, article 69 (2026).
+\href{https://arxiv.org/abs/2510.02136}{arXiv:2510.02136}.
+\bibitem{CQS} P. Caputo, M. Quattropani, and F. Sau,
+A universal cutoff phenomenon for mean-field exchange models (2025).
+\href{https://arxiv.org/abs/2506.12816}{arXiv:2506.12816}.
+\bibitem{Nicodeme} P. Nicod\`eme,
+Average profiles, from tries to suffix-trees (2005).
+\url{https://dmtcs.episciences.org/3390}.
+\bibitem{Ahmadi} L. Ahmadi and M. D. Ward,
+Asymptotic Analysis of the $k$th Subword Complexity,
+\emph{Entropy} \textbf{22}(2), 207 (2020).
+\href{https://doi.org/10.3390/e22020207}{doi:10.3390/e22020207}.
+\end{thebibliography}
+\end{document}

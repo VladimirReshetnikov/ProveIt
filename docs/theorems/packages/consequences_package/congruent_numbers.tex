@@ -1,0 +1,415 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem*{inputG}{Input G}
+\newtheorem*{inputF}{Input F}
+\newtheorem*{inputC}{Input C}
+\newtheorem*{inputB}{Input B}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Sha}{\mathrm{Sha}}
+\newcommand{\Sel}{\mathrm{Sel}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+
+\title{The congruent number problem after the low-corank\\ Birch--Swinnerton-Dyer theorems}
+\author{}
+\date{1 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A positive integer is \emph{congruent} if it is the area of a right triangle with rational
+sides. We take as given four theorems from the OpenAI mathematics collection (families 002 and 006):
+Goldfeld's density conjecture for quadratic twists, the finite $2$-descent criterion, the
+Selmer converse at every prime, and the exact Birch--Swinnerton-Dyer formula in Selmer corank
+at most one. From them we derive the following.
+(A) The congruent numbers have natural density exactly $1/2$ among the positive integers; more
+precisely, $100\%$ of the integers whose squarefree part is $5,6,7 \bmod 8$ are congruent and
+$100\%$ of those whose squarefree part is $1,2,3\bmod 8$ are not.
+(B) A squarefree $n$ whose Monsky matrix has corank one is congruent, the curve
+$E_n\colon y^2=x^3-n^2x$ has rank exactly one, and its Tate--Shafarevich group is finite of odd order.
+(C) Whenever $L(E_n,1)\neq0$, the order of the Tate--Shafarevich group is
+$\#\Sha(E_n/\Q)=(\tau_n/2^{t})^2$, where $\tau_n$ is Tunnell's difference of
+ternary representation numbers and $t$ is the number of odd primes dividing $n$.
+(D) The converse of Tunnell's criterion holds for every $n$ for which a single primary part
+$\Sha(E_n/\Q)[p^\infty]$ is finite.
+(E) Tunnell's number satisfies $2^{t}\mid\tau_n$, and $\tau_n/2^{t}$ is odd exactly when
+Monsky's matrix is nonsingular.
+All five statements depend on the four inputs, which we have not verified. The
+arithmetic in (B), (C) and (E) is checked numerically for every squarefree $n\le700$.
+\end{abstract}
+
+\section{Introduction}
+
+For a positive integer $n$ let
+\[
+E_n\colon\ y^2=x^3-n^2x .
+\]
+It is classical that $n$ is congruent if and only if $E_n(\Q)$ has positive rank, that
+$E_n(\Q)_{\mathrm{tors}}=E_n[2]$ has order $4$, and that only the squarefree part of $n$ matters
+\cite[Ch.~I]{Koblitz}. The curve $E_n$ is the quadratic twist by $n$ of $E_1\colon y^2=x^3-x$, and
+$E_n=E_{-n}$.
+
+Tunnell \cite{Tunnell} gave an elementary necessary condition for $n$ to be congruent and showed that it is
+also sufficient if the Birch--Swinnerton-Dyer conjecture holds for $E_n$. The problem has since been
+tied to the arithmetic of the twist family $(E_n)$: Heath-Brown \cite{HB94} determined the distribution
+of the $2$-Selmer ranks using Monsky's matrix, Tian, Yuan and Zhang \cite{TYZ} and Smith \cite{Smith16}
+obtained positive proportions of congruent numbers, and Smith \cite{Smith25} determined the
+distribution of the $2^\infty$-Selmer coranks. The last result shows that $100\%$ of the squarefree
+$n\equiv1,2,3\pmod 8$ are not congruent and reduces the complementary statement for $n\equiv5,6,7\pmod 8$ to a
+converse theorem at the prime $2$.
+
+This note records what follows for the congruent number problem from four theorems of the OpenAI
+mathematics collection \cite{OAI002a,OAI002b,OAI006}. They are stated in Section~\ref{sec:inputs} as
+Inputs G, F, C and B, and they are used as black boxes. \emph{Every result below that is not attributed to the
+classical literature is conditional on these inputs being correct.} We did not check their proofs.
+
+\subsection*{Notation}
+Throughout, $n$ is a squarefree positive integer, $t=t(n)$ is the number of odd primes dividing $n$,
+and
+\[
+\varpi=\int_1^\infty\frac{dx}{\sqrt{x^3-x}}=2.6220575542921198\ldots .
+\]
+For an elliptic curve $E/\Q$ we write $r(E)$ for the rank of $E(\Q)$, $a(E)=\ord_{s=1}L(E,s)$,
+$s_p(E)$ for the $\Z_p$-corank of $\Sel_{p^\infty}(E/\Q)$, and
+$d_2(E)=\dim_{\F_2}\Sel_2(E/\Q)-\dim_{\F_2}E(\Q)[2]$.
+
+\subsection*{Tunnell's number}
+For $n$ odd put
+\[
+\tau_n=\#\{(x,y,z)\in\Z^3: 2x^2+y^2+32z^2=n\}-\tfrac12\#\{(x,y,z)\in\Z^3: 2x^2+y^2+8z^2=n\},
+\]
+and for $n$ even put
+\[
+\tau_n=\#\{(x,y,z)\in\Z^3: 4x^2+y^2+32z^2=n/2\}-\tfrac12\#\{(x,y,z)\in\Z^3: 4x^2+y^2+8z^2=n/2\}.
+\]
+The second count is even, since $(x,y,z)\mapsto(-x,-y,-z)$ has no fixed point, so $\tau_n\in\Z$.
+Tunnell's theorem \cite{Tunnell} (see \cite[Ch.~IV]{Koblitz}; the constants are confirmed numerically in Section~\ref{sec:numerics}) is
+\begin{equation}\label{eq:tunnell}
+L(E_n,1)=\frac{\varpi\,\tau_n^2}{4\sqrt n}\quad(n\text{ odd}),\qquad
+L(E_n,1)=\frac{\varpi\,\tau_n^2}{2\sqrt n}\quad(n\text{ even}).
+\end{equation}
+By the theorem of Coates and Wiles \cite{CW}, $\tau_n\ne0$ implies that $n$ is not congruent.
+
+\subsection*{Monsky's matrix}
+Let $p_1,\dots,p_t$ be the odd primes dividing $n$. Over $\F_2$, let $A=(a_{ij})$ be the $t\times t$
+matrix with $a_{ij}=1$ if $i\neq j$ and $\leg{p_j}{p_i}=-1$, with $a_{ij}=0$ for the other pairs $i\ne j$,
+and with $a_{ii}=\sum_{j\ne i}a_{ij}$. For $u\in\{2,-1,-2\}$ let $D_u$ be the diagonal matrix whose $i$th
+entry is $1$ if $\leg{u}{p_i}=-1$ and $0$ otherwise. Put
+\[
+M_n=\begin{pmatrix}A+D_2&D_2\\ D_2&A+D_{-2}\end{pmatrix}\ (n\text{ odd}),\qquad
+M_n=\begin{pmatrix}D_2&A+D_2\\ A^{\mathsf T}+D_2&D_{-1}\end{pmatrix}\ (n\text{ even}),
+\]
+and $s(n)=2t-\rk_{\F_2}M_n$. Monsky's theorem \cite[Appendix]{HB94} states that
+\begin{equation}\label{eq:monsky}
+d_2(E_n)=s(n),
+\end{equation}
+and that the parity of $s(n)$ agrees with the root number of $E_n$: $s(n)$ is even for
+$n\equiv1,2,3\pmod 8$ and odd for $n\equiv5,6,7\pmod 8$.
+
+\section{The four inputs}\label{sec:inputs}
+
+\begin{inputG}[{\cite[Theorem ``Goldfeld's analytic density conjecture'']{OAI006}}]
+Let $E/\Q$ be an elliptic curve and $\mathcal D(X)$ the set of squarefree integers $d$ with $0<|d|\le X$.
+For $j\in\{0,1\}$,
+\[
+\lim_{X\to\infty}\frac{\#\{d\in\mathcal D(X): a(E^{(d)})=j\}}{\#\mathcal D(X)}=\frac12 .
+\]
+\end{inputG}
+
+\begin{inputF}[{\cite[Corollary ``A finite Selmer criterion'']{OAI006}}]
+If $d_2(E)\in\{0,1\}$, then $a(E)=r(E)=d_2(E)$, the group $\Sha(E/\Q)$ is finite, and
+$\Sha(E/\Q)[2^\infty]=0$.
+\end{inputF}
+
+\begin{inputC}[{\cite[Theorem ``The unrestricted low-corank Selmer converse'']{OAI002b}}]
+For every elliptic curve $E/\Q$, every prime $p$ and $r\in\{0,1\}$: if $s_p(E)=r$, then
+$a(E)=r(E)=r$ and $\Sha(E/\Q)$ is finite.
+\end{inputC}
+
+\begin{inputB}[{\cite[Main theorem]{OAI002a}}]
+Let $E/\Q$ be an elliptic curve and $q$ a prime with $s_q(E)\in\{0,1\}$. Then $r=r(E)=a(E)=s_q(E)$,
+$\Sha(E/\Q)$ is finite, and
+\[
+\frac{L^{(r)}(E,1)}{r!}=\frac{\Omega_E\,\mathrm{Reg}_E\,\#\Sha(E/\Q)\prod_{\ell}c_\ell(E)}{\#E(\Q)_{\mathrm{tors}}^2}.
+\]
+Here $\Omega_E=\int_{E(\R)}|\omega|$ for a N\'eron differential $\omega$ (both components are counted
+when there are two), $c_\ell$ are the Tamagawa numbers, and $\mathrm{Reg}_E$ is the regulator for the height
+$H(P)=\lim_{k\to\infty}4^{-k}h_x(2^kP)$, with $\mathrm{Reg}_E=1$ in rank $0$.
+\end{inputB}
+
+\section{Results}
+
+\begin{theorem}[Density]\label{thm:density}
+Assume Input G.
+\begin{enumerate}
+\item[(i)] Among the squarefree $n\le X$ with $n\equiv1,2,3\pmod 8$, the proportion with $r(E_n)=0$
+tends to $1$. Hence $100\%$ of them are not congruent.
+\item[(ii)] Among the squarefree $n\le X$ with $n\equiv5,6,7\pmod 8$, the proportion with
+$a(E_n)=r(E_n)=1$ tends to $1$. Hence $100\%$ of them are congruent.
+\item[(iii)] The set of congruent numbers has natural density $1/2$ in the positive integers:
+\[
+\lim_{X\to\infty}\frac{\#\{m\le X: m\text{ congruent}\}}{X}=\frac12 .
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Descent criterion]\label{thm:descent}
+Assume Inputs F and B. Let $n$ be squarefree.
+\begin{enumerate}
+\item[(i)] If $M_n$ is nonsingular, then $n$ is not congruent, $L(E_n,1)\ne0$, and $\Sha(E_n/\Q)$ is finite
+of odd order.
+\item[(ii)] If $M_n$ has corank $1$, then $n$ is congruent, $r(E_n)=a(E_n)=1$, $n\equiv5,6,7\pmod8$,
+and $\Sha(E_n/\Q)$ is finite of odd order. If $P$ generates $E_n(\Q)$ modulo torsion, then
+\[
+L'(E_n,1)=\frac{\varpi}{\kappa\sqrt n}\,4^{t}\,H(P)\,\#\Sha(E_n/\Q),\qquad
+\kappa=4\ (n\text{ odd}),\quad \kappa=2\ (n\text{ even}).
+\]
+\end{enumerate}
+\end{theorem}
+
+The non-congruence in (i) is classical $2$-descent and needs no input. The rank-one formula is the
+counterpart of \eqref{eq:tunnell}: the quantity $4^tH(P)\#\Sha$ takes the place of $\tau_n^2$.
+
+\begin{theorem}[Exact order of $\Sha$ in analytic rank zero]\label{thm:sha}
+Assume Input B. Let $n$ be squarefree with $\tau_n\neq0$. Then
+\[
+\#\Sha(E_n/\Q)=\Bigl(\frac{\tau_n}{2^{t}}\Bigr)^2 .
+\]
+\end{theorem}
+
+\begin{theorem}[Tunnell's criterion with one primary part]\label{thm:converse}
+Assume Input C. Let $n$ be squarefree with $\tau_n=0$. If $\Sha(E_n/\Q)[p^\infty]$ is finite for at
+least one prime $p$, then $n$ is congruent. Equivalently, if $\tau_n=0$ and $n$ is not congruent, then
+$\Sha(E_n/\Q)$ contains a copy of $(\Q_p/\Z_p)^2$ for every prime $p$.
+\end{theorem}
+
+\begin{corollary}[A congruence for ternary representation numbers]\label{cor:ternary}
+Assume Inputs F and B. For every squarefree $n$:
+\begin{enumerate}
+\item[(i)] $2^{t}$ divides $\tau_n$;
+\item[(ii)] $\tau_n/2^{t}$ is odd if and only if $M_n$ is nonsingular;
+\item[(iii)] if $\tau_n\ne0$, then $2^{\,t+s(n)/2}$ divides $\tau_n$.
+\end{enumerate}
+\end{corollary}
+
+\begin{remark}[What is new relative to the literature]
+Part (i) of Theorem~\ref{thm:density} follows unconditionally from Smith's theorem on
+$2^\infty$-Selmer coranks \cite{Smith25}; we include it because Input G gives it in one line. To our knowledge parts (ii) and (iii), the pointwise statement
+of Theorem~\ref{thm:descent}(ii) for an arbitrary number of prime factors, and the full
+(all primes, including $2$) formula of Theorem~\ref{thm:sha} were previously available only under the
+Birch--Swinnerton-Dyer conjecture or under additional hypotheses. For $n$ with at most two odd prime
+factors, Theorem~\ref{thm:descent}(ii) recovers the classical results of Heegner, Birch and Monsky \cite{Monsky90};
+see Table~\ref{tab:two}. Divisibility statements of the type in Corollary~\ref{cor:ternary} have been
+studied directly on the $L$-value side, and some cases are known unconditionally.
+\end{remark}
+
+\begin{remark}[How often the descent criterion applies]
+Heath-Brown \cite{HB94} proved that among odd squarefree $n$ in a fixed class
+$h\bmod 8$, the proportion with $s(n)=r$ tends to
+$d_r=\lambda\,2^r\prod_{j=1}^r(2^j-1)^{-1}$ when $r$ has the parity of $s(n)$ in that class, where
+$\lambda=\prod_{k\ge1}(1+2^{-k})^{-1}=0.41942\ldots$. Thus Theorem~\ref{thm:descent} decides
+$d_1=83.88\%$ of the odd $n\equiv5,7\pmod 8$ and $d_0=41.94\%$ of the odd $n\equiv1,3\pmod 8$ by
+linear algebra over $\F_2$ on Legendre symbols. Theorem~\ref{thm:density} covers $100\%$, but it does not
+name the exceptional $n$.
+\end{remark}
+
+\section{Proofs}
+
+\subsection{Local data for $E_n$}
+
+\begin{lemma}\label{lem:local}
+Let $n$ be squarefree. The equation $y^2=x^3-n^2x$ is a global minimal model of $E_n$, and
+\[
+\Omega_{E_n}=\frac{2\varpi}{\sqrt n},\qquad \#E_n(\Q)_{\mathrm{tors}}=4,\qquad
+\prod_\ell c_\ell(E_n)=\begin{cases}2\cdot4^{t}& n\text{ odd},\\ 4\cdot4^{t}& n\text{ even}.\end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+The discriminant is $64n^6$. At an odd prime $p\mid n$ its valuation is $6<12$, so the model is minimal at
+$p$. The reduction is additive of Kodaira type $\mathrm I_0^*$, and by Tate's algorithm $c_p$ is one more
+than the number of roots in $\F_p$ of $T^3-(n/p)^2T$, which has three distinct roots. So $c_p=4$.
+
+At the prime $2$ we use the following observation. If $n=n'v$ with $v=\pm w^2$ and $w\in\Z_2^\times$, then
+$(x,y)\mapsto(x/w^2,y/w^3)$ is an isomorphism over $\Z_2$ from the model of $E_n$ to the model of
+$E_{n'}$, because $n^2/w^4=n'^2$. A change of variables by a $2$-adic unit preserves minimality,
+the Kodaira type and the Tamagawa number. Since $\Z_2^\times/\pm(\Z_2^\times)^2$ has the two classes
+$\{\pm1\},\{\pm3\}$ modulo $8$, it suffices to treat $n\in\{1,3\}$ for odd $n$ and $n\in\{2,6\}$ for
+even $n$. For these four curves Tate's algorithm (we used PARI/GP; see \texttt{code/cong\_check.py}) gives:
+the model is minimal at $2$; the type is $\mathrm{III}$ with $c_2=2$ for $n=1,3$; the type is
+$\mathrm I_2^*$ with $c_2=4$ for $n=2,6$.
+
+Since the model is minimal, $\omega=dx/(2y)$ is a N\'eron differential. The real locus has two
+components, and each contributes the same integral, namely
+$\int_n^\infty dx/\sqrt{x^3-n^2x}$. The substitution $x=nu$ gives $\varpi/\sqrt n$ for it, so
+$\Omega_{E_n}=2\varpi/\sqrt n$. The torsion statement is classical \cite[Ch.~I, \S9]{Koblitz}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:sha}}
+By \eqref{eq:tunnell}, $L(E_n,1)\ne0$. By the theorems of Coates--Wiles \cite{CW} and
+Rubin \cite{Rubin87}, $E_n(\Q)$ and $\Sha(E_n/\Q)$ are finite, so $s_q(E_n)=0$ for every prime $q$ and
+Input B applies with $r=0$. With Lemma~\ref{lem:local},
+\[
+\#\Sha(E_n/\Q)=\frac{16\,L(E_n,1)}{\Omega_{E_n}\prod_\ell c_\ell}
+=\frac{16\,\varpi\tau_n^2/(4\sqrt n)}{(2\varpi/\sqrt n)\cdot2\cdot4^{t}}=\frac{\tau_n^2}{4^{t}}
+\]
+for $n$ odd, and for $n$ even
+$\#\Sha(E_n/\Q)=\dfrac{16\,\varpi\tau_n^2/(2\sqrt n)}{(2\varpi/\sqrt n)\cdot4\cdot4^{t}}=\dfrac{\tau_n^2}{4^{t}}$.
+\qed
+
+\subsection{Proof of Theorem~\ref{thm:descent}}
+By \eqref{eq:monsky}, $d_2(E_n)=s(n)$.
+
+(i) If $s(n)=0$, then $\Sel_2(E_n/\Q)$ is the image of $E_n[2]$, so $E_n(\Q)/2E_n(\Q)$ has order $4$
+and $r(E_n)=0$; this is the classical argument. Input F gives $a(E_n)=0$, finiteness of $\Sha$, and
+$\Sha[2^\infty]=0$.
+
+(ii) If $s(n)=1$, Input F gives $a(E_n)=r(E_n)=1$, finiteness of $\Sha(E_n/\Q)$, and the vanishing of its
+$2$-primary part. In particular $n$ is congruent. Since $a(E_n)$ is odd,
+Lemma~\ref{lem:root} below gives $n\equiv5,6,7\pmod 8$.
+As $\Sha$ is finite, $s_2(E_n)=r(E_n)=1$, and Input B with $r=1$ and $\mathrm{Reg}=H(P)$ gives
+\[
+L'(E_n,1)=\frac{\Omega_{E_n}H(P)\,\#\Sha\,\prod_\ell c_\ell}{16}.
+\]
+Inserting Lemma~\ref{lem:local} gives the displayed formula. \qed
+
+\subsection{Proof of Theorem~\ref{thm:converse}}
+Since $\tau_n=0$, \eqref{eq:tunnell} gives $a(E_n)\ge1$. Suppose $\Sha(E_n/\Q)[p^\infty]$ is finite.
+Then $s_p(E_n)=r(E_n)$. If $r(E_n)=0$, Input C with $r=0$ would give $a(E_n)=0$, a contradiction. Hence
+$r(E_n)\ge1$ and $n$ is congruent. For the second formulation, suppose $n$ is not congruent, so
+$r(E_n)=0$, and fix $p$. If $s_p(E_n)\le1$, Input C gives $a(E_n)=r(E_n)=s_p(E_n)$, which forces
+$a(E_n)=0$, again a contradiction. So $s_p(E_n)\ge2$, and since $r(E_n)=0$ the divisible part of
+$\Sha(E_n/\Q)[p^\infty]$ has corank at least $2$. \qed
+
+\subsection{Proof of Corollary~\ref{cor:ternary}}
+If $\tau_n=0$, then (i) is trivial, and for (ii) we must show $s(n)\ne0$: if $s(n)=0$, then
+Theorem~\ref{thm:descent}(i) gives $L(E_n,1)\neq0$, contradicting \eqref{eq:tunnell}.
+
+Let $\tau_n\ne0$. By Theorem~\ref{thm:sha}, $(\tau_n/2^{t})^2=\#\Sha(E_n/\Q)$ is an integer, so
+$k=|\tau_n|/2^{t}$ is an integer; this is (i). Since $r(E_n)=0$, the descent sequence
+$0\to E_n(\Q)/2E_n(\Q)\to\Sel_2(E_n/\Q)\to\Sha(E_n/\Q)[2]\to0$ and $E_n(\Q)/2E_n(\Q)=E_n[2]$ give
+$\dim_{\F_2}\Sha(E_n/\Q)[2]=d_2(E_n)=s(n)$. Therefore $k^2=\#\Sha$ is odd if and only if $s(n)=0$,
+which is (ii), and $2^{s(n)}$ divides $k^2$, which is (iii). \qed
+
+\subsection{Proof of Theorem~\ref{thm:density}}
+
+\begin{lemma}\label{lem:root}
+For squarefree $n>0$ the root number of $E_n$ is $+1$ if $n\equiv1,2,3\pmod 8$ and $-1$ if
+$n\equiv5,6,7\pmod8$ \cite{BS}. Consequently $a(E_n)$ is even in the first case and odd in the second.
+\end{lemma}
+
+\begin{lemma}\label{lem:sqfree}
+Let $Q(X)$ be the number of squarefree $n\le X$. For each $h\in\{1,2,3,5,6,7\}$ the number of
+squarefree $n\le X$ with $n\equiv h\pmod 8$ is $Q(X)/6+o(X)$, and $Q(X)=6X/\pi^2+o(X)$.
+\end{lemma}
+
+\begin{proof}
+For odd $h$, the squarefree integers in the class $h\bmod 8$ have density
+$\tfrac18\prod_{p>2}(1-p^{-2})=1/\pi^2$ \cite{Prachar}. For $h\in\{2,6\}$ write $n=2m$ with $m$ odd
+and squarefree in a fixed class modulo $4$; these $m\le X/2$ number $(X/2)(2/\pi^2)+o(X)$. No squarefree
+integer is $0$ or $4$ modulo $8$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:density}]
+Let $S_j(X)$ be the number of squarefree $0<n\le X$ with $a(E_n)=j$. Since $E_1^{(d)}=E_{|d|}$ for
+every squarefree $d$, Input G for $E=E_1$ gives $S_j(X)/Q(X)\to1/2$ for $j=0,1$.
+
+By Lemma~\ref{lem:root}, every $n$ counted by $S_0$ lies in the classes $1,2,3\bmod8$, and every $n$
+counted by $S_1$ lies in the classes $5,6,7\bmod 8$. By Lemma~\ref{lem:sqfree} each of these two sets of
+classes contains $Q(X)/2+o(X)$ squarefree integers up to $X$. Hence the proportion of $n\le X$ in
+the classes $1,2,3$ with $a(E_n)=0$ tends to $1$, and the proportion in the classes $5,6,7$ with
+$a(E_n)=1$ tends to $1$. If $a(E_n)=0$ then $r(E_n)=0$ by Coates--Wiles \cite{CW}. If $a(E_n)=1$ then
+$r(E_n)=1$ by Gross--Zagier and Kolyvagin \cite{GZ,Kol}. This proves (i) and (ii).
+
+For (iii), let $c(Y)$ be the number of squarefree congruent $n\le Y$. By (i), (ii) and
+Lemma~\ref{lem:sqfree}, $c(Y)=3Y/\pi^2+o(Y)$. Every positive integer is uniquely $m=nk^2$ with $n$ squarefree,
+and $m$ is congruent exactly when $n$ is. So the number of congruent $m\le X$ is
+$C(X)=\sum_{k\le\sqrt X}c(X/k^2)$. Fix $\varepsilon>0$ and $Y_0$ with $|c(Y)-3Y/\pi^2|\le\varepsilon Y$
+for $Y\ge Y_0$. The terms with $X/k^2\ge Y_0$ contribute
+$\frac{3X}{\pi^2}\sum_{k\le\sqrt{X/Y_0}}k^{-2}$ up to an error of at most $\varepsilon X\zeta(2)$. The other
+terms contribute at most $\sum_{k>\sqrt{X/Y_0}}X/k^2\le 2\sqrt{XY_0}$. Since
+$\sum_{k\ge1}k^{-2}=\pi^2/6$, we get $\limsup_X|C(X)/X-1/2|\le\varepsilon\zeta(2)$, and $\varepsilon$ was arbitrary.
+\end{proof}
+
+\section{Numerical checks and tables}\label{sec:numerics}
+
+The scripts in \texttt{code/} use PARI/GP through \texttt{cypari2}. They are sanity checks of the
+arithmetic above and are not part of any proof.
+
+\begin{itemize}
+\item \texttt{cong\_check.py}: for every squarefree $n\le700$ it verifies minimality of the model,
+$\Omega_{E_n}=2\varpi/\sqrt n$, $\prod c_\ell=c_2\cdot4^t$ with $c_2=2$ or $4$, the root number,
+formula \eqref{eq:tunnell} to $18$ digits, the parity of $s(n)$, the identity
+$16L(E_n,1)/(\Omega\prod c_\ell)=(\tau_n/2^t)^2$, the equivalence in Corollary~\ref{cor:ternary}(ii),
+and that PARI's descent finds rank exactly $1$ whenever $s(n)=1$.
+\item For every squarefree $n\le3000$, $s(n)$ computed from $M_n$ agrees with the $2$-Selmer rank
+reported by PARI's \texttt{ellrank}.
+\item \texttt{rank1\_check.py}: for the $38$ squarefree $n\le110$ with $s(n)=1$, the quotient
+$16L'(E_n,1)$ divided by $\Omega\,H(P)\prod c_\ell$ equals $1$ to twelve decimal places, in
+agreement with Theorem~\ref{thm:descent}(ii) and $\#\Sha=1$.
+\item \texttt{stats.py}: among squarefree $n\le4000$ in the classes $1,2,3\bmod 8$, $195$ of $1210$
+have $\tau_n=0$. For the others Theorem~\ref{thm:sha} gives the orders of $\Sha$ shown in
+Table~\ref{tab:sha}.
+\end{itemize}
+
+\begin{table}[h]\centering
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+$\#\Sha(E_n/\Q)$&1&4&9&16&25&36&49&64&81&100&169\\
+number of $n$&439&235&156&84&42&26&19&8&3&2&1\\
+\bottomrule
+\end{tabular}
+\caption{Orders of $\Sha(E_n/\Q)$ for the $1015$ squarefree $n\le4000$ with $\tau_n\ne0$, from
+Theorem~\ref{thm:sha}.}\label{tab:sha}
+\end{table}
+
+\begin{table}[h]\centering
+\begin{tabular}{lll}
+\toprule
+$n$&$s(n)=1$ (congruent, rank $1$)&$s(n)=0$ (not congruent)\\
+\midrule
+$p$&$p\equiv5,7$&$p\equiv3$\\
+$2p$&$p\equiv3,7$&$p\equiv5$\\
+$pq$&$(3,5)$; $(3,7)$; $(1,5)^-$; $(1,7)^-$&$(3,3)$; $(1,3)^-$; $(5,7)^-$\\
+$2pq$&$(3,5)$; $(5,7)$; $(1,3)^-$; $(1,7)^-$&$(3,3)$; $(5,5)$; $(1,5)^-$; $(3,7)^-$\\
+\bottomrule
+\end{tabular}
+\caption{The cases $s(n)\le1$ of Theorem~\ref{thm:descent} for at most two odd prime factors.
+Pairs are the classes of $(p,q)$ modulo $8$, and the superscript $-$ means $\leg pq=-1$
+(for $(3,7)^-$ and $(5,7)^-$, $p$ is the prime in the first class). Produced by \texttt{table2.py}.}\label{tab:two}
+\end{table}
+
+\begin{thebibliography}{99}\small
+\bibitem{BS} B. J. Birch and N. M. Stephens, \emph{The parity of the rank of the Mordell--Weil group}, Topology \textbf{5} (1966), 295--299.
+\bibitem{CW} J. Coates and A. Wiles, \emph{On the conjecture of Birch and Swinnerton-Dyer}, Invent. Math. \textbf{39} (1977), 223--251.
+\bibitem{GZ} B. H. Gross and D. B. Zagier, \emph{Heegner points and derivatives of $L$-series}, Invent. Math. \textbf{84} (1986), 225--320.
+\bibitem{HB94} D. R. Heath-Brown, \emph{The size of Selmer groups for the congruent number problem II} (with an appendix by P. Monsky), Invent. Math. \textbf{118} (1994), 331--370.
+\bibitem{Koblitz} N. Koblitz, \emph{Introduction to Elliptic Curves and Modular Forms}, 2nd ed., Springer, 1993.
+\bibitem{Kol} V. A. Kolyvagin, \emph{Finiteness of $E(\mathbb Q)$ and $\Sha(E,\mathbb Q)$ for a subclass of Weil curves}, Izv. Akad. Nauk SSSR Ser. Mat. \textbf{52} (1988), 522--540.
+\bibitem{Monsky90} P. Monsky, \emph{Mock Heegner points and congruent numbers}, Math. Z. \textbf{204} (1990), 45--67.
+\bibitem{OAI002a} OpenAI, \emph{Exact Birch--Swinnerton-Dyer formula from low Selmer corank}, manuscript of 7 October 2026, family 002 of \url{https://github.com/openai/math}.
+\bibitem{OAI002b} OpenAI, \emph{The Selmer converse for elliptic curves at every prime}, manuscript of 7 October 2026, family 002 of \url{https://github.com/openai/math}.
+\bibitem{OAI006} OpenAI, \emph{Goldfeld's analytic density conjecture and the $2$-converse for elliptic curves}, manuscript of 7 October 2026, family 006 of \url{https://github.com/openai/math}.
+\bibitem{Prachar} K. Prachar, \emph{\"Uber die kleinste quadratfreie Zahl einer arithmetischen Reihe}, Monatsh. Math. \textbf{62} (1958), 173--176.
+\bibitem{Rubin87} K. Rubin, \emph{Tate--Shafarevich groups and $L$-functions of elliptic curves with complex multiplication}, Invent. Math. \textbf{89} (1987), 527--559.
+\bibitem{Smith16} A. Smith, \emph{The congruent numbers have positive natural density}, arXiv:1603.08479.
+\bibitem{Smith25} A. Smith, \emph{$2^\infty$-Selmer groups, $2^\infty$-class groups, and Goldfeld's conjecture}, arXiv:1702.02325.
+\bibitem{TYZ} Y. Tian, X. Yuan and S. Zhang, \emph{Genus periods, genus points and congruent number problem}, Asian J. Math. \textbf{21} (2017), 721--773.
+\bibitem{Tunnell} J. B. Tunnell, \emph{A classical Diophantine problem and modular forms of weight $3/2$}, Invent. Math. \textbf{72} (1983), 323--334.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,276 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{xurl}
+\hypersetup{pdftitle={Exact Inference Is Hard Arbitrarily Close to a Gaussian},pdfauthor={Research note prepared for Vladimir Reshetnikov}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Exact inference near a Gaussian}\fancyhead[R]{\small Research note --- 1 December 2026}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\E}{\mathbb E}\newcommand{\perm}{\operatorname{per}}\newcommand{\TV}{\mathrm{TV}}\newcommand{\op}{\mathrm{op}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\title{Exact Inference Is Hard Arbitrarily Close to a Gaussian\\[4pt]\large A permanent encoding with bounded analytic features and invisible lower moments}
+\author{Research manuscript prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct explicit even real-analytic densities in dimension $n+1$ with known minimizer, Hessian condition number at most $1+\beta$ for any $0<\beta\le1$, and pointwise density ratio $1+O(\beta/n^2)$ to a known Gaussian. Their Gaussian-relative partition functions encode the permanent of an arbitrary bounded real $n\times n$ matrix by an affine identity. A single specified coordinate has exactly Gaussian moments through order $2k-1$, but its normalized moment of order $2k$ encodes the same permanent by a fractional-linear identity. Both targets are rational for rational inputs; either target alone suffices to recover the permanent. The construction has size polynomial in $n,k$ and the input bit length. Exact evaluation, and evaluation to explicitly specified polynomial-bit precision for $0$--$1$ input, are therefore \#P-hard. Accepting the recent Anthropic arithmetic-circuit lower bounds cataloged in ProveIt, the targets require $n^{\Omega((\log n)^{1/3})}$ scalar arithmetic operations in the nonuniform rational circuit model. The partition function also inherits the border lower bound. A multiplicative variant has a known exact partition function and all joint moments below order $2k$ exactly Gaussian, yet the designated $2k$-th moment is an affine permanent encoding and inherits the border lower bound as well. For $k\ge2$, this variant is exactly isotropic after a known rescaling. Accepting a separate ProveIt numerical transfer theorem yields an analogous precision-uniform lower bound for randomized arithmetic decision programs. In contrast, a known Gaussian gives a zero-potential-query approximate sample with the stated total-variation error. The construction and reductions are proved here; historical priority is not certified.
+\end{abstract}
+\tableofcontents
+
+\section{Main results and scope}
+For a positive integer $d$, let $\gamma_{d,b}$ be the centered Gaussian probability measure with covariance $b^{-1}I_d$, and let $\gamma_d=\gamma_{d,1}$. We take all matrix inputs in $[-1,1]^{n\times n}$. Arithmetic circuits are scalar straight-line programs over the reals with $+,-,\times$ and, when specified, division, with arbitrary real constants independent of the input. We count scalar gates or operations; polynomial differences between conventions do not affect our asymptotic claims. Transcendental evaluation, input-dependent lookup, and a sampling oracle are not allowed in these lower-bound models. The \emph{description} of the density, in contrast, may use elementary analytic functions.
+
+The premise adopted from the user's theorem collection is the claimed lower bound AF-V01/02/05 of Anthropic's arithmetic-circuit project \cite{anthropic}: in characteristic zero, the $n\times n$ permanent requires more than $n^{c(\log_2 n)^{1/3}}$ gates, both exactly and in the Laurent-series approximation sense, for some absolute $c>0$ and sufficiently large $n$. We do not independently verify that upstream result. The explicit construction, Gaussian moment identities, and counting reductions below do not depend on it.
+
+\begin{theorem}[Near-Gaussian encoding]\label{thm:main}
+Let $n,k\ge1$, $0<\beta\le1$, $b=1+\beta/2$, $m=2n$, and $\delta=\beta/(256m^2)$. There is a positive analytic function $R_A:\R^{n+1}\to\R$ for each $A\in[-1,1]^{n\times n}$, explicitly described using $O(n^2+k)$ elementary operations and rational constants when $\beta$ is rational, with the following properties.
+\begin{enumerate}
+\item $V_A(u)=b\norm{u}^2/2-\log R_A(\sqrt b\,u)+\log R_A(0)$ is even, $V_A(0)=0$, $\nabla V_A(0)=0$, and for all $u$,
+\[ I_{n+1}\preceq\nabla^2 V_A(u)\preceq (1+\beta) I_{n+1}. \]
+\item If $\pi_A$ has Lebesgue density proportional to $e^{-V_A}$, then at every point
+\[ \left|\frac{d\pi_A}{d\gamma_{n+1,b}}-1\right|\le4\delta,
+\qquad \norm{\pi_A-\gamma_{n+1,b}}_{\TV}\le2\delta. \]
+\item Put $\lambda=\delta/(8n)^n$ and $Z_A=\E_{\gamma_{n+1}} R_A$. Then
+\[ Z_A=1+\lambda\perm(A),\qquad
+\mathcal Z_A:=\left(\frac b{2\pi}\right)^{(n+1)/2}\int_{\R^{n+1}} e^{-V_A(u)}\,du=\frac{Z_A}{R_A(0)}. \]
+The positive number $R_A(0)$ is independent of $A$ and is explicitly rational for rational $\beta$.
+\item Let $Y$ denote the last coordinate under $\pi_A$. Its moments of all integer orders $0\le j<2k$ agree exactly with those of $N(0,b^{-1})$. For a positive, explicitly rational constant $C_k$ depending only on $k$,
+\[ M_A:=\frac{b^k\E_{\pi_A} Y^{2k}}{(2k-1)!!}=1+\frac{\delta}{C_k Z_A}. \]
+In particular for $k=1$ the mean is zero and the encoded statistic is a single variance. Either $\mathcal Z_A$ or $M_A$ determines $\perm(A)$ by a fixed rational expression of constant arithmetic size.
+\end{enumerate}
+\end{theorem}
+
+The density's description length is polynomial for rational input of polynomial bit length and $k$ polynomial in $n$; the elementary-operation count does not expand the product into monomials. It is important that $R_A$ may be signed in its perturbation, but the entire multiplier is uniformly positive. The construction gives hardness for a particularly simple finite description of an analytic density, not an information-theoretic oracle lower bound.
+
+\begin{corollary}[Precision separation]\label{cor:main}
+For rational $\beta>0$, evaluating either of the two rational-valued targets in Theorem~\ref{thm:main} exactly is \#P-hard under polynomial-time reductions on $0$--$1$ matrix inputs. More precisely, with $a=\delta/C_k$, additive accuracy
+\[
+ \varepsilon_{\mathcal Z}=\frac{\lambda}{4R_A(0)},\qquad
+ \varepsilon_M=\frac{a\lambda}{16}
+\]
+suffices to recover the exact integer permanent by a single call and rounding. When $k$ and the bit length of $\beta$ are polynomial in $n$, both error tolerances have polynomial bit length. For fixed $k$ and $\beta\ge n^{-O(1)}$, $O(n\log n)$ bits of absolute precision suffice.
+
+Assuming AF-V01/02/05, any exact rational arithmetic circuit for either target on the input cube has size $n^{\Omega((\log n)^{1/3})}$, and the polynomial $\mathcal Z_A$ (with $k,\beta$ fixed per dimension) has the same lower bound for division-free border size. With the numerical transfer theorem in \cite{numerical}, the exact arithmetic lower bound also has a precision-uniform randomized decision-program counterpart (Section~\ref{sec:numerical}).
+\end{corollary}
+
+\section{The bounded permanent encoding}
+The key replacement for unbounded Gaussian monomials is a bounded odd feature whose squared Gaussian norm is rational. Define
+\[
+ \phi(t)=t\exp(-3t^2/4),\quad
+ f_i(x)=\frac1n\sum_{j=1}^n a_{ij}\phi(x_j),\quad
+ H_A(x)=\prod_{i=1}^n f_i(x)\prod_{j=1}^n \phi(x_j).
+\]
+Every factor is odd under simultaneous sign change of $x$ and every factor has absolute value at most $1$. Hence $H_A$ is even under $x\mapsto-x$, $H_A(0)=0$, and $|H_A|\le1$ globally. Nothing requires $A$ to be symmetric, invertible, or positive semidefinite.
+
+\begin{lemma}[Orthogonality isolates permutations]\label{lem:per}
+For $X\sim\gamma_n$,
+\[ \E H_A(X)=\frac{\perm(A)}{(8n)^n}. \]
+\end{lemma}
+\begin{proof}
+For $G\sim\gamma_1$, symmetry makes $\E\phi(G)^r=0$ for odd $r$. By a change of variables in the Gaussian integral,
+\[\E\phi(G)^2=\E[G^2 e^{-3G^2/2}]=4^{-3/2}=1/8.\]
+Expand the first product in $H_A$. A term indexed by a map $\sigma:[n]\to[n]$ is the coefficient $n^{-n}\prod_i a_{i,\sigma(i)}$ times the product of $\phi(X_j)^{1+c_j}$, where $c_j=|\sigma^{-1}(j)|$. Independence and odd symmetry annihilate the term unless every $c_j$ is odd. Since each such $c_j\ge1$ and $\sum_j c_j=n$, the surviving maps are exactly the permutations. Each contributes $(1/8)^n$. This proves the identity, including for signed matrices.
+\end{proof}
+
+\begin{lemma}[Uniform derivative bounds]\label{lem:der}
+Writing $m=2n$, we have
+\[ |H_A|\le1,\quad \norm{\nabla H_A}\le2m,\quad
+\norm{\nabla^2H_A}_{\op}\le8m^2. \]
+\end{lemma}
+\begin{proof}
+The elementary derivatives are
+\begin{align*}
+\phi'(t)&=(1-3t^2/2)e^{-3t^2/4},\\
+\phi''(t)&=(-9t/2+9t^3/4)e^{-3t^2/4}.
+\end{align*}
+The maxima of $|t|^p e^{-3t^2/4}$ occur at $t^2=2p/3$ for $p>0$. In particular for $p=1,3$ these maxima are below $1$. Also $\sup_{v\ge0}v e^{-v}=1/e$, so $|\phi'|\le1+2/e<2$ and $|\phi''|\le 9/2+9/4<8$. Each coordinate factor consequently has gradient norm at most $2$ and Hessian operator norm at most $8$. Each row factor has the same bounds, by the triangle inequality and $\sum_j|a_{ij}|/n\le1$ (or directly by diagonality). The product rule bounds the gradient by $2m$ and the Hessian by $8m+4m(m-1)\le8m^2$. No division by a factor is used, so zeros cause no difficulty.
+\end{proof}
+
+\section{A gate invisible to low-order moments}
+We construct an even bounded analytic perturbation $h_k$ of a one-dimensional Gaussian. Let
+\[
+ r_j=(j+1)^{-2},\quad q_j=(j+1)^2-1,\quad
+ w_j=\prod_{\substack{0\le i\le k\\i\ne j}}(r_j-r_i)^{-1},\quad c_j=(j+1)w_j
+ \qquad(0\le j\le k).
+\]
+All $r_j$ are distinct, and all constants are rational. Define
+\[
+ C_k=2(k+1)^2\sum_{j=0}^{k}|c_j|,\qquad
+ h_k(t)=\frac1{C_k}\sum_{j=0}^{k}c_j e^{-q_j t^2/2}.
+\]
+This function is not identically zero. In particular, its designated moment below is strictly positive.
+
+\begin{lemma}[Moment filter]\label{lem:filter}
+For $G\sim\gamma_1$,
+\[
+ \E[G^{2\ell}h_k(G)]=0\quad(0\le\ell<k),\qquad
+ \E[G^{2k}h_k(G)]=\frac{(2k-1)!!}{C_k}.
+\]
+Moreover $|h_k|,|h'_k|,|h''_k|\le1$ everywhere; every odd moment against $h_k\,d\gamma_1$ is zero.
+\end{lemma}
+\begin{proof}
+Lagrange interpolation at the $k+1$ nodes $r_0,\ldots,r_k$ gives, by taking the coefficient of $t^k$ in the interpolation formula for $t^\ell$,
+\[ \sum_{j=0}^k w_j r_j^\ell=\begin{cases}0&\ell<k,\\1&\ell=k.\end{cases}\]
+We use the convention $(-1)!!=1$. Gaussian rescaling yields
+\[ \E[G^{2\ell}e^{-q_jG^2/2}]=(2\ell-1)!!(j+1)^{-1}r_j^\ell. \]
+Combining proves the identities. The odd moments vanish by evenness. For $q\ge0$ the suprema of the absolute value, first derivative and second derivative of $e^{-qt^2/2}$ are at most $1,\sqrt q,2q$, respectively; the last bound follows from $|v^2-1|e^{-v^2/2}\le1+2/e<2$. These bounds also cover $q=0$. Since $q_j<(k+1)^2$, our choice of $C_k$ dominates all three weighted sums.
+\end{proof}
+
+For example $k=1$ gives $c_0=4/3$, $c_1=-8/3$, $C_1=32$, and
+\[h_1(t)=\frac{1-2e^{-3t^2/2}}{24}.\]
+It has Gaussian mean zero and $\E[G^2h_1(G)]=1/32$. For $k=2$, the variance as well as the mean of the last coordinate will be exactly Gaussian; the first encoded moment is the fourth. More generally $k$ may grow with $n$.
+
+\section{Proof of the near-Gaussian theorem}
+Define on $\R^{n+1}$, with coordinates $(x,y)$,
+\[ R_A(x,y)=1+\delta H_A(x)+\delta h_k(y). \]
+Then $1-2\delta\le R_A\le1+2\delta$. The expression is even, analytic, and positive on the entire real space. Also $R_A(0)=1+\delta h_k(0)$ is independent of $A$. The construction uses $n$ univariate feature evaluations, $n^2$ matrix coefficients, $2n$ factors and $k+1$ exponentials for the gate. Scaling $R_A(\sqrt b\,u)$ introduces no irrational input coefficient if desired: $\phi(\sqrt b\,t)=\sqrt b\,t e^{-3bt^2/4}$, and the $2n$ factors yield the single factor $b^n$.
+
+\paragraph{Curvature.} By Lemmas~\ref{lem:der} and \ref{lem:filter},
+\[ \norm{\nabla R_A}\le\delta(2m+1)\le 3\delta m,
+\quad \norm{\nabla^2 R_A}_{\op}\le\delta(8m^2+1)\le9\delta m^2.\]
+Using $R_A\ge1/2$ and $\delta\le1/8$, the logarithmic Hessian satisfies
+\begin{align*}
+\norm{\nabla^2\log R_A}_{\op}
+&\le 2\norm{\nabla^2 R_A}_{\op}+4\norm{\nabla R_A}^2\\
+&\le18\delta m^2+36\delta^2m^2\le23\delta m^2<\beta/4.
+\end{align*}
+The Hessian of $V_A(u)$ is $b[I-\nabla^2\log R_A(\sqrt b\,u)]$. Since
+\[
+ (1+\beta/2)(1-\beta/4)\ge1,
+ \qquad (1+\beta/2)(1+\beta/4)\le1+\beta,
+\]
+we have the asserted spectral sandwich, including at infinity. Evenness and differentiability give zero gradient at the origin; strict convexity makes it the unique minimizer. The additive constant enforces $V_A(0)=0$.
+
+\paragraph{Normalizer and density ratio.} Lemmas~\ref{lem:per} and \ref{lem:filter} give
+\[ Z_A=1+\delta\E H_A+\delta\E h_k=1+\lambda\perm(A),\qquad |Z_A-1|\le\delta.\]
+Rescaling the Gaussian integral gives $\mathcal Z_A=Z_A/R_A(0)$. The density relative to $\gamma_{n+1,b}$ is $R_A(\sqrt b\,u)/Z_A$. Therefore
+\[
+ \left|\frac{R_A(\sqrt b\,u)}{Z_A}-1\right|
+ \le\frac{3\delta}{1-\delta}\le4\delta.
+\]
+The total variation bound follows by half the integral of this absolute difference.
+
+\paragraph{Local marginal.} In the unscaled coordinates $(X,W)=\sqrt b\,(x,Y)$, integrating over $x$ gives the exact marginal
+\begin{equation}\label{eq:marginal}
+ \frac{d\mathcal L(W)}{d\gamma_1}(w)=1+\frac{\delta h_k(w)}{Z_A}.
+\end{equation}
+All dependence on the $n^2$ entries of $A$ is through the single scalar $Z_A$. The moment filter annihilates every lower moment of this perturbation and gives
+\[\E W^{2k}=(2k-1)!!\left(1+\frac{\delta}{C_kZ_A}\right).\]
+Since $W=\sqrt b\,Y$, this proves the final identity. The Gaussian moments of lower order follow by the same rescaling. Finally the inverse formulas are
+\begin{equation}\label{eq:inverse}
+ \perm(A)=\frac{R_A(0)\mathcal Z_A-1}{\lambda}
+ =\frac{a/(M_A-1)-1}{\lambda},\qquad a=\delta/C_k.
+\end{equation}
+All denominators are nonzero since $\delta,C_k,Z_A>0$. This completes the proof of Theorem~\ref{thm:main}.
+
+\begin{remark}[Known shape, unknown amplitude]
+Equation~\eqref{eq:marginal} gives an even more general transfer. Any specified integrable function $g$ with $\E[g(G)h_k(G)]\ne0$ has an expectation that is an affine function of $Z_A^{-1}$. The pointwise ratio of the marginal density at any fixed $w$ with $h_k(w)\ne0$ has the same property. Thus the phenomenon is not specific to unbounded polynomial test functions. For arithmetic statements about such a function, its two Gaussian integrals may be treated as input-independent real constants; rational bit-complexity claims in this paper use the explicit moment identities.
+\end{remark}
+
+\section{A stronger moment theorem: known normalization and exact joint matching}\label{sec:joint}
+The additive gate is useful when both normalization and local inference must be hard in the same family. A multiplicative gate is stronger when only the local statistic is at issue. It removes the uncertainty about the partition function entirely.
+
+\begin{theorem}[Joint Gaussian moment matching with hard next moment]\label{thm:joint}
+Use the parameters and features of Theorem~\ref{thm:main}, and set
+\[ \widehat R_A(x,y)=1+\delta H_A(x)h_k(y),\qquad
+\widehat V_A(u)=b\norm{u}^2/2-\log\widehat R_A(\sqrt b\,u). \]
+The potential is analytic, even, normalized at its known minimizer $0$, and satisfies $I\preceq\nabla^2\widehat V_A\preceq(1+\beta)I$. The associated probability law $\widehat\pi_A$ has Gaussian-relative partition function exactly $1$, and
+\[ \left|\frac{d\widehat\pi_A}{d\gamma_{n+1,b}}-1\right|\le\delta,
+\qquad\norm{\widehat\pi_A-\gamma_{n+1,b}}_{\TV}\le\delta/2. \]
+For every real polynomial $p$ of total degree less than $2k$,
+\begin{equation}\label{eq:allmoments}
+\E_{\widehat\pi_A}p=\E_{\gamma_{n+1,b}}p.
+\end{equation}
+In particular for $k\ge2$, the entire unscaled law is centered and isotropic, with covariance $I_{n+1}$ (the displayed scaled law has covariance $b^{-1}I_{n+1}$). Its first $n$ coordinates are jointly exactly Gaussian, irrespective of $k$. Nevertheless, for its final coordinate $Y$,
+\begin{equation}\label{eq:jointencoded}
+ \widehat M_A:=\frac{b^k\E_{\widehat\pi_A}Y^{2k}}{(2k-1)!!}
+ =1+\frac{\lambda}{C_k}\perm(A).
+\end{equation}
+Hence the exact value of just this local moment is \#P-hard on rational descriptions; additive accuracy $\lambda/(4C_k)$ suffices to recover the $0$--$1$ permanent. The assumed AF-V01/02 bounds imply $n^{\Omega((\log n)^{1/3})}$ exact rational circuit and division-free border circuit lower bounds for $\widehat M_A$. The numerical transfer theorem also applies to this polynomial as in Section~\ref{sec:numerical}.
+\end{theorem}
+\begin{proof}
+The multiplier is positive and even, with $\widehat R_A(0)=1$ and $\E\widehat R_A=1$ by the mean-zero gate and independence. Its first derivative norm is bounded by $\delta(2m+1)\le3\delta m$, and its Hessian norm by $\delta(8m^2+4m+1)\le11\delta m^2$, since $m\ge2$. These follow from the same product rule, now including one more factor. Thus $\norm{\nabla^2\log\widehat R_A}_{\op}\le22\delta m^2+36\delta^2 m^2\le27\delta m^2<\beta/4$, using $\widehat R_A\ge1/2$. The rescaling argument of Theorem~\ref{thm:main} proves the curvature and minimizer assertions. The pointwise and total variation bounds follow immediately from $|H_Ah_k|\le1$ and the known normalization.
+
+By linearity it suffices in \eqref{eq:allmoments} to take a monomial $p(x,y)=x^\alpha y^j$ in unscaled coordinates. Its change of expectation is
+\[ \delta\,\E_{\gamma_n}[X^\alpha H_A(X)]\,\E_{\gamma_1}[G^j h_k(G)]. \]
+If $|\alpha|+j<2k$, then $j<2k$ and the second factor is zero by Lemma~\ref{lem:filter}, irrespective of the first. The identity survives the known rescaling. Integrating over $y$ likewise makes the entire first-$n$-coordinate marginal Gaussian. Setting $\alpha=0$ and $j=2k$ gives \eqref{eq:jointencoded} by the permanent identity and the nonvanishing gate moment. It is an affine encoding, so the one-call decoding is simply $\perm(A)=C_k(\widehat M_A-1)/\lambda$. Rounding at the stated error recovers the integer permanent; the circuit, border, and numerical lower bounds follow from the same constant-size affine decoding and the target-degree division elimination below.
+\end{proof}
+
+\paragraph{Exact sampling in a separate model.} In the standard idealized random-real model allowing exact Gaussian and independent uniform draws and elementary analytic evaluation, the product-gate law can actually be sampled exactly by rejection: propose $U\sim\gamma_{n+1,b}$ and accept with probability $\widehat R_A(\sqrt b\,U)/(1+\delta)$. The accepted law is precisely $\widehat\pi_A$, with acceptance probability $1/(1+\delta)$; expected proposals equal $1+\delta$. The additive-gate family admits the same method with envelope $1+2\delta$ and acceptance probability $Z_A/(1+2\delta)$. Each proposal uses $O(n^2+k)$ elementary evaluations given the constants. This is an exact-real sampling statement, not an exact sampler in a finite-bit model, and it does not allow such draws or exponential evaluations as free operations in the arithmetic lower bounds. It highlights that simple exact sampling, known normalization, and exact Gaussian low moments do not by themselves give exact high-moment evaluation.
+
+\section{Bit complexity and explicit accuracy}
+For rational $\beta$ and rational entries, both $Z_A$ and $M_A$ are rational. The constants $r_j,q_j,w_j,c_j,C_k$ admit exact rational computation in polynomial time in $k$: each difference $r_j-r_i$ has numerator and denominator of $O(\log(k+1))$ bits, so each product of $k$ inverses has $O(k\log(k+1))$ bits. Summing $k+1$ such rationals by a common denominator costs at most $O(k^2\log(k+1))$ bits, and the same bound holds for $C_k$ and its inverse. The constants and the constructed expression therefore have polynomial encoding length. All rational factors after the Gaussian integrations are known, including $R_A(0)$. This avoids the need to compute or round an irrational Gaussian normalization constant.
+
+Valiant's \#P-completeness of the $0$--$1$ permanent \cite{valiant}, combined with \eqref{eq:inverse}, proves exact \#P-hardness under one-call polynomial-time postprocessing. This reduction is unconditional; the assumed recent arithmetic lower bounds are used only in the next sections. For approximate targets let $A$ be $0$--$1$, so the desired output is an integer. If $|\widetilde{\mathcal Z}-\mathcal Z_A|\le\lambda/(4R_A(0))$, the first inverse formula estimates the permanent within $1/4$.
+
+If $|\widetilde M-M_A|\le a\lambda/16$, then $\lambda\le1$ and $Z_A\in[1-\delta,1+\delta]\subset[7/8,9/8]$. Consequently
+\[ \widetilde M-1\ge a/(1+\delta)-a/16>a/2.\]
+Putting $\widetilde Z=a/(\widetilde M-1)$, exact subtraction yields
+\[
+ |\widetilde Z-Z_A|=\frac{Z_A|\widetilde M-M_A|}{|\widetilde M-1|}
+ \le4|\widetilde M-M_A|/a\le\lambda/4.
+\]
+Again nearest-integer rounding recovers the permanent. A relative-error guarantee of smaller order also suffices because the targets are bounded above and below by positive absolute constants for this family. The displayed additive errors have logarithmic inverse bounded by
+\[O\big(n\log(n+1)+\log(1/\beta)+k^2\log(k+1)\big)\]
+for the normalizer or moment, with the $k$ term only needed for the moment (and optional for $R_A(0)$). More precisely this is an upper bound on required bits of precision, not a necessary lower bound on accuracy. If $\beta=2^{-n^r}$ for a fixed $r>0$ (using integer exponents, e.g. $\lceil n^r\rceil$), the global closeness may be exponentially small and the precision and input length remain polynomial. For fixed $k$ and inverse-polynomial $\beta$, the required precision is $O(n\log n)$ bits.
+
+\section{Arithmetic and border lower bounds}
+Fix any sequence $\beta_n\in(0,1]$ and $k_n\ge1$; the following statements allow arbitrary real constants depending on both. The identical argument applies to the affine moment $\widehat M_A$ of Theorem~\ref{thm:joint}. The input variables are the $n^2$ matrix entries. A circuit computing $\mathcal Z_A$ or $M_A$ exactly on the open cube $(-1,1)^{n^2}$ computes the corresponding polynomial or rational function identically; this follows from polynomial identity on a full-dimensional open set after clearing denominators. By \eqref{eq:inverse}, a circuit of size $s$ gives a rational circuit for $\perm(A)$ of size $s+O(1)$.
+
+\begin{lemma}[Division elimination at target degree]\label{lem:division}
+If a rational circuit of size $s$ computes a polynomial $F$ of total degree at most $D$ in $N$ variables, it gives a division-free circuit over $\R$ of size $O((s+N+1)(D+1)^2)$.
+\end{lemma}
+\begin{proof}
+Choose a real point $A_0$ at which all intermediate rational expressions are defined and all divisor expressions are nonzero. Such a point exists because each forbidden zero set is that of a nonzero polynomial and a finite union cannot cover an open set. Substitute $A=A_0+T(A-A_0)$ at the inputs and carry coefficients in $T$ through degree $D$ at every gate. Addition is componentwise; multiplication is truncated convolution costing $O((D+1)^2)$. For division by $q(T)$, the coefficient $q_0$ is a nonzero real constant (the value at $A_0$), and the coefficients of its inverse are generated by $r_0=q_0^{-1}$ and $r_j=-r_0\sum_{i=1}^j q_i r_{j-i}$. The inverse uses only scalar constants and division-free operations. Multiply by the numerator via convolution. At the output, since $F$ has degree at most $D$, summing the retained coefficients is exactly evaluation at $T=1$, giving $F(A)$. The input and output overhead is included in the bound.
+\end{proof}
+
+Take $D=n$ and $N=n^2$. Under AF-V01/05, Lemma~\ref{lem:division} implies $O((s+n^2+1)(n+1)^2)>n^{c(\log_2 n)^{1/3}}$ for large $n$. Absorbing the fixed polynomial loss gives $s\ge n^{c'(\log_2 n)^{1/3}}$ for some $c'>0$. This holds for $k=1$ (exact covariance entry), or for any selected higher moment including a growing $k$.
+
+For the polynomial $\mathcal Z_A$, a division-free Laurent-series approximating circuit of size $s$ can be followed by the affine first inverse formula in \eqref{eq:inverse}; its coefficients have no negative powers of the approximation parameter and its constant coefficient is $\perm(A)$. This yields the AF-V02 border lower bound, losing only $O(1)$ gates. We do not use or assert a definition of border complexity for arbitrary rational-function outputs. The same proof applies to $Z_A$ itself.
+
+\section{Precision-uniform randomized arithmetic lower bounds}\label{sec:numerical}
+For this additional result we use a second, explicitly separate accepted input from ProveIt, the numerical anti-concentration theorem of \cite{numerical}. In the model of adaptive arithmetic programs with $+,-,\times,/$ and charged comparisons, a seed independent of the input, and arbitrary real constants, it states the following: if the complex border size of a degree-$D$ real polynomial $F$ in $N$ variables exceeds $100(s+N+1)(D+1)^2$, then on a fixed full-dimensional compact cube $K$, every such program of depth at most $s$ satisfies
+\[
+ \Pr\{|\mathrm{output}-F(A)|\le\epsilon\}
+ \le\min(1,C_{F,s,K}\epsilon^{1/(2^s+D)}).
+\]
+The constant is independent of the program, its constants, and the seed distribution. Invalid division is an unsuccessful computation. The source is assumed correct as requested; we do not reprove the compactness and Remez steps here.
+
+\begin{theorem}[Transfer to near-Gaussian inference]\label{thm:numeric}
+Assume AF-V02 and the numerical theorem just stated. There is $c_0>0$ so that for all sufficiently large $n$, with $s_n=\lfloor n^{c_0(\log_2 n)^{1/3}}\rfloor$, and any fixed $k,\beta$ in the permitted ranges, every randomized arithmetic decision program of depth at most $s_n$ for any $T\in\{\mathcal Z_A,M_A,\widehat M_A\}$ obeys
+\[ \Pr\{|\mathrm{output}-T(A)|\le\epsilon\}
+ \le\min(1,C_{n,k,\beta}\epsilon^{\alpha_n}),
+ \qquad \alpha_n=\frac1{2^{s_n+c_1}+n},\]
+where $A$ is uniform on $[0,1]^{n^2}$, $c_1$ is an absolute integer, and $C_{n,k,\beta}$ is finite and independent of the program and its precision-dependent constants. In particular, no polynomial operation bound independent of precision attains uniform success probability $2/3$ at arbitrarily small error.
+\end{theorem}
+\begin{proof}
+Use the corresponding inverse formula as a constant-depth postprocessing of the program output $v$. For the normalizer it produces a permanent estimate with error at most $R_A(0)\epsilon/\lambda$. For the affine moment $\widehat M_A$ the error is at most $C_k\epsilon/\lambda$. For the additive-gate moment, if $\epsilon\le a/16$, success implies $v-1>a/2$, and the calculation in the bit-complexity section bounds the permanent error by $4\epsilon/(a\lambda)$. A comparison can detect $v=1$ and avoid invalid division; this branch is not reached on successful small-error runs. Thus in either case the success event is contained in the success event for a depth $s_n+c_1$ program estimating the permanent to $L\epsilon$, for a finite input-independent $L$. Apply the accepted theorem with $F=\perm$, $D=n$, $N=n^2$, $K=[0,1]^{n^2}$. Its border hypothesis follows from AF-V02 on choosing $c_0$ sufficiently small. Absorb $L^{\alpha_n}$ in the constant; enlarge it for the excluded larger errors where the right-hand side can be made $1$. All quantifiers hold uniformly over program and constants. The claimed worst-case consequence follows from the uniform-input bound.
+\end{proof}
+
+This is not a lower bound at the explicit polynomial-bit precision of the bit-complexity section in the unrestricted exact-real model. The numerical theorem has a nonexplicit constant and a very small exponent, and its precision threshold may be much smaller than that used in the \#P reduction. The two results address different computational models.
+
+\section{The easy side: approximation and prior work}
+The origin and covariance of the reference Gaussian are known. Theorem~\ref{thm:main} proves that sampling that Gaussian, with no potential queries, already produces an error at most $2\delta$ in total variation. This is an oracle statement allowing generation of a known Gaussian, not a claim about exact finite-bit Gaussian sampling. At any fixed error tolerance, or even at tolerance above $2\delta$, the target is trivial to approximate in this metric. The normalizer is similarly within $\delta/R_A(0)$ of the known value $1/R_A(0)$, while the moment is within $a/(1-\delta)$ of $1$. These facts are consistent with the subpolynomial-query approximate sampler in OpenAI family 139 \cite{sampler}; its class $I\preceq\nabla^2 V\preceq2I$ contains the family constructed here. The ProveIt normalization phase diagram \cite{phase} concerns randomized first-order oracle queries for relative approximation over the whole smooth potential class. Our result instead concerns arithmetic complexity of explicitly parameterized exact inference in a small analytic subfamily. None of these statements implies a fixed-accuracy lower bound on sampling.
+
+\paragraph{Closest earlier ideas.} Barvinok's 2021 result \cite{barvinok} represents permanents of Hermitian positive-definite matrices with spectrum in $[1,2]$ as log-concave Gaussian integrals and derives an FPRAS. His work on products of quadratic forms \cite{quadratic} studies a related class of Gaussian integrals. General hardness of exact log-concave normalization is also noted in Ge--Lee--Lu \cite{ge}. Therefore neither Gaussian integration of permanents nor generic hardness of exact normalization is claimed as new. The proposed contribution is the conjunction of an affine permanent encoding for arbitrary bounded real matrices, globally bounded analytic density ratios, arbitrarily tight uniform curvature, and the moment filter with exact agreement of all lower joint moments in the known-normalizer variant. The bounded feature parity identity and the additive marginal gate provide the explicit new reduction. In the ProveIt catalog, nearby packages on exact smooth convex volume, local matching probabilities, and numerical hardness address other observables or settings. The catalog index and selected relevant papers were reviewed, not all 787 package results or 2,899 OpenAI catalog entries line by line.
+
+\paragraph{Limits and further research.} The representation uses exponential features and a logarithm in the potential; arithmetic lower bounds concern the rational-valued parameter-to-answer map, not algorithms endowed with arbitrary transcendental primitives or an oracle for integration. The proof does not establish a Boolean lower bound from \#P-hardness alone, nor a resolution of a previously named open problem. Interesting next steps are (i) a simultaneously hard normalizer and exact isotropy of the \emph{whole} joint law in the same family, (ii) bounded-degree algebraic or rational density descriptions with an analogous pointwise ratio, (iii) sparse local factor graphs with constant arity and bounded degree, and (iv) explicit exact-real precision thresholds. A formalization could separate the Gaussian rescaling and parity lemma from the combinatorial interpolation and algebraic lower-bound import. No Lean verification is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{anthropic} Anthropic, \emph{Arithmetic circuit lower bounds and VP versus VNP}, AF-V01, AF-V02, AF-V05, in ProveIt web theorem catalog, snapshot 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md}{Catalog statements}; upstream snapshot \texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+\bibitem{numerical} ProveIt research package, \emph{Border Hardness Forces Numerical Anti-Concentration: Adaptive, randomized arithmetic approximation of the permanent}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/numerical_hardness_and_spin_currents_2026-12-01/robust_arithmetic_lower_bounds.tex}{Source manuscript}.
+\bibitem{sampler} OpenAI, \emph{Subpolynomial query complexity for well-conditioned log-concave sampling}, family 139.1, 26 September 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/139-subpolynomial-query-complexity-for-log/139.1-subpolynomial-query-complexity-for-well.md}{Catalog statements}; upstream snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{phase} ProveIt research package, \emph{Optimal query exponents for log-concave normalization: A product sampling reduction and a curvature--accuracy phase diagram}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/normalization_query_phase_diagram_2026-12-01/README.txt}{Delivery summary}.
+\bibitem{valiant} L. G. Valiant, The complexity of computing the permanent, \emph{Theoretical Computer Science} 8 (1979), 189--201. \url{https://doi.org/10.1016/0304-3975(79)90044-6}.
+\bibitem{barvinok} A. Barvinok, A remark on approximating permanents of positive definite matrices, \emph{Linear Algebra and its Applications} 608 (2021), 399--406. \url{https://arxiv.org/abs/2005.06344}.
+\bibitem{quadratic} A. Barvinok, Integrating products of quadratic forms, \emph{Discrete \& Computational Geometry} 72 (2024), 603--621. \url{https://arxiv.org/abs/2002.07249}.
+\bibitem{ge} R. Ge, H. Lee and J. Lu, Estimating normalizing constants for log-concave distributions: algorithms and lower bounds, STOC 2020, 579--586. \url{https://doi.org/10.1145/3357713.3384289}.
+\end{thebibliography}
+\end{document}

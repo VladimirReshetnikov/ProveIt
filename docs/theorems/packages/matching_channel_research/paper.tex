@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Psd}{\operatorname{rank}_{\rm psd}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\PM}{\mathcal M}
+\newcommand{\cut}{\delta}
+\newcommand{\capc}{\mathsf C}
+\newcommand{\Q}{\mathsf Q}
+\newcommand{\Unif}{\mathsf U}
+\title{\textbf{Vanishing-information channels with exponentially large exact quantum message dimension}\\[5pt]\large A matching-cut construction, a fractional-matching capacity law, and a sharp noise scale on high-girth cubic graphs}
+\author{Research note}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct full-support finite channels with inputs perfect matchings and outputs odd vertex cuts. Their exact unassisted one-way quantum simulation requires $\Omega(N)$ qubits for complete graphs on $N$ vertices and $\Omega(\sqrt N)$ qubits for an explicit logarithmic-girth cubic family, assuming the recent positive-shift matching PSD-rank theorem and the odd-cut-preserving cubic construction cataloged in ProveIt. Yet their Shannon capacities are $N^{-1}+O(N^{-2})$ and $2/(3N)+O(N^{-2})$ nats, respectively. More generally, for every graph with a perfect matching, the leading capacity is determined by the minimum squared Euclidean norm in its matching polytope. A uniform-noise admixture of exactly $4(1-\rho)/N$ turns the channel into one with a simple logarithmic-bit exact simulation; every fixed fractional distance below this noise threshold retains the exponential dimension lower bound. At the threshold the worst-case total-variation perturbation is only $\Theta(N^{-3/2})$. In contrast, exact public-coin simulation takes $2+O(N^{-1})$ expected bits with unbounded worst-case length, and zero-message approximation has optimal order $N^{-1/2}$. All new deductions are proved explicitly; the imported claims are accepted as requested, not independently verified. Historical novelty is not certified.
+\end{abstract}
+
+\section{Setting and main theorem}
+Let $G=(V,E)$ be a simple graph on an even number $N\ge10$ of vertices, with $\PM(G)\ne\varnothing$ its set of perfect matchings. Put $m=N/2$, $b=m/2=N/4$, and $L=2^{N-1}$. Let $\mathcal O$ consist of all odd-cardinality vertex subsets, with uniform law $u(U)=1/L$. For $M\in\PM(G)$ define
+\begin{equation}\label{eq:channel}
+ \begin{gathered} D_M(U)=|M\cap\cut(U)|,\quad a=1-\rho,\quad \mu=b-a,\\
+ W_\rho(U\mid M)=\frac{D_M(U)-a}{L\mu},\quad 0<\rho\le1.\end{gathered}
+\end{equation}
+An odd set is crossed by an odd positive number of matching edges. In particular $W_\rho$ has full support. We will prove that $\E_u D_M=b$, so that $W_\rho$ is a channel. The entrywise formula involves only counting matching edges, not a hard evaluation problem. Throughout, entropy and mutual information use natural logarithms; communication costs use base-two logarithms.
+
+An \emph{exact unassisted one-way quantum simulation} uses an input-dependent density matrix $\sigma_M$ on $\mathbb C^d$ and one input-independent POVM $(E_U)_{U\in\mathcal O}$ with $\tr(\sigma_M E_U)=W_\rho(U\mid M)$. Alice and Bob have private randomness and local operations but no shared randomness or preshared entanglement. The cost $\Q(W_\rho)$ is the minimum $\lceil\log_2 d\rceil$. We allow arbitrary real/complex parameters and no bounds on the local computation. Thus this is a dimension lower bound, not a circuit-time lower bound.
+
+Define the matching polytope $P(G)=\operatorname{conv}\{\mathbf1_M:M\in\PM(G)\}$ and its minimum squared norm
+\begin{equation}\label{eq:s}
+ s_G=\min_{x\in P(G)}\sum_{e\in E}x_e^2.
+\end{equation}
+For channels $W,W'$ with the same alphabets write $d_{\rm TV}(W,W')=\max_M\TV(W(\cdot\mid M),W'(\cdot\mid M))$, and let $\Unif$ be the input-independent uniform channel.
+
+\begin{theorem}[Capacity and simulation separation]\label{thm:main}
+For all such $G$, uniformly in $0<\rho\le1$,
+\begin{align}
+ \capc(W_\rho)&=\max_\pi I_\pi(M;U)
+ =\frac{m-s_G}{8\mu^2}+O(N^{-2})\notag\\
+ &=\frac{1-2s_G/N}{N}+O(N^{-2}),\label{eq:capacity}\\
+ d_{\rm TV}(W_\rho,\Unif)&\sim\frac{1}{\sqrt{\pi N}}.\label{eq:tv}
+\end{align}
+The constant in the error in \eqref{eq:capacity} is absolute. Every channel $W_\rho$ admits exact public-coin simulation with $m/\mu=2+O(N^{-1})$ expected bits, without a worst-case length bound. Its ordinary matrix rank is at most $|E|$, and its maximum likelihood ratio against $u$ is at most $m/\mu$.
+
+Assume the two inputs in Section~\ref{sec:inputs}. For $K_N$ and for the cubic graphs $G_n$ of that section, respectively,
+\begin{equation}\label{eq:dense-sparse}
+\begin{array}{c|cc}
+ &K_N&G_n,\ N=n(2n-3)\\\hline
+ \capc(W_\rho)&N^{-1}+O(N^{-2})&2/(3N)+O(N^{-2})\\
+ \Q(W_\rho)\ (\rho<1\text{ fixed})&\Omega(N)&\Omega(\sqrt N).
+\end{array}
+\end{equation}
+For these two families, the best input-independent output law has worst-case TV error $\Theta(N^{-1/2})$.
+\end{theorem}
+
+\begin{theorem}[Uniform-noise threshold]\label{thm:noise}
+Fix $0<\rho<1$, and set
+\[
+ W^{(t)}=(1-t)W_\rho+t\Unif,\qquad t_* =\frac{4(1-\rho)}N=\frac a b.
+\]
+On every graph, if $t\ge t_*$, then $W^{(t)}$ can be simulated exactly with at most $\lceil\log_2(|E|+1)\rceil$ classical bits, without shared resources. At $t=t_*$, $W^{(t)}=W_1$, and
+\[
+ d_{\rm TV}(W_\rho,W_1)\sim\frac{4(1-\rho)}{\sqrt\pi\,N^{3/2}}.
+\]
+For the two hard graph families, assuming the inputs in Section~\ref{sec:inputs}, for every fixed $0<\eta<1$ the lower bounds in \eqref{eq:dense-sparse} persist uniformly for $0\le t\le(1-\eta)t_*$. This is a threshold at the stated asymptotic scale, not a claim about all sequences $t<t_*$ approaching the endpoint.
+\end{theorem}
+
+\section{Imported mathematical results}\label{sec:inputs}
+We use two precise inputs from the requested repository. Their correctness is assumed, as specified in the research request. No stronger version of either is needed.
+
+\paragraph{Input A (web catalog, OpenAI family 126).} For even $n$, define the real nonnegative matrix
+\[
+ A_n(\rho)_{U,M}=|M\cap\cut_{K_n}(U)|-1+\rho
+ \quad(U\text{ odd},\ M\in\PM(K_n)).
+\]
+For every fixed $0<\rho<1$ and sufficiently large even $n$,
+\begin{equation}\label{eq:inputA}
+ \Psd^{\R} A_n(\rho)\ge 2^{cn}
+\end{equation}
+for an absolute $c>0$ (the threshold may depend on $\rho$). Here real PSD rank is the minimum order of real symmetric positive semidefinite factors reproducing every matrix entry by a trace product. This is the main theorem of the cataloged manuscript~\cite{shifted}. We use its paper-level statement, not a claim that all of it is Lean-verified.
+
+\paragraph{Input B (local package, structural theorem).} For every even $n\ge32$, a deterministic polynomial-time construction produces a connected, bridgeless, simple cubic graph $G_n$ on $N=n(2n-3)$ vertices with girth at least $\lfloor\log_2 n\rfloor-2$. There are an odd-path vertex partition $(V_i)_{i=1}^n$ and an injective lift $M\mapsto\widehat M$ of the perfect matchings of $K_n$ into those of $G_n$, such that for $\widehat U=\bigcup_{i\in U}V_i$,
+\begin{equation}\label{eq:inputB}
+ |\widehat U|\equiv |U|\pmod2,\qquad
+ |\widehat M\cap\cut_{G_n}(\widehat U)|=|M\cap\cut_{K_n}(U)|.
+\end{equation}
+This is part (ii) of the structural transfer theorem of the local package~\cite{cubic}; the other parts specify the partition and matching lift. The source also gives an executable graph construction. We use all perfect matchings of the cubic host as the input alphabet, not just its lifted face. That distinction is important for the capacity formula.
+
+\paragraph{Classical background.} We use the perfect matching polytope theorem of Edmonds~\cite{edmonds}: $P(G)$ is characterized by nonnegative edge weights, vertex sums one, and odd-cut sums at least one. We also use the standard central limit theorem and elementary finite-dimensional PSD factorization. The normalizations and all other estimates are supplied below.
+
+\section{Odd-cut probability and moments}
+Write $\xi_v=(-1)^{\mathbf1_{v\in U}}$. Under $u$, the sign vector is uniform subject to $\prod_v\xi_v=-1$. Every proper subset of coordinates consists of independent fair signs. Consequently, a monomial in these signs has zero expectation if the set of coordinates with odd exponents is nonempty and proper, expectation one if that set is empty, and expectation minus one if it is all of $V$.
+
+\begin{lemma}[Parity-conditioned binomial]\label{lem:bin}
+For every perfect matching $M$, $D_M$ has the law of $B\sim\operatorname{Bin}(m,1/2)$ conditioned on $B$ odd. For $m\ge5$,
+\begin{align*}
+ \E_u D_M&=b,&\E_u(D_M-b)^2&=m/4,\\
+ \E_u(D_M-b)^3&=0,&\E_u(D_M-b)^4&=(3m^2-2m)/16.
+\end{align*}
+Moreover $(D_M-b)/\sqrt{m/4}$ converges in law to a standard Gaussian as $m\to\infty$.
+\end{lemma}
+\begin{proof}
+For each matching edge $e=vw$ the crossing indicator is $(1-\xi_v\xi_w)/2$. Under independent fair vertex signs these $m$ indicators are independent fair bits, and the odd-set condition says their sum is odd, since each crossing contributes one vertex to $U$ modulo two. Conditional on odd parity, any $m-1$ indicators remain independent fair bits: the last one is determined. Therefore all joint moments involving at most four distinct indicators agree with the unconditioned model when $m\ge5$. Centering gives the displayed moments (in the fourth moment, only four occurrences of a single centered bit or two each of two bits contribute). For the CLT, take the first $m-1$ independent bits and set the last by parity. Its centered contribution is bounded by $1/2$ and disappears after scaling. The standard independent-bit CLT completes the proof.
+\end{proof}
+
+The lemma proves normalization and, together with $D_M\ge1$, full support. In particular $0<W_\rho(U\mid M)/u(U)\le m/\mu$. The finite-size correction $a$ in the numerator is small relative to typical crossings, but it changes the exact PSD rank dramatically.
+
+\begin{lemma}[Moments of averaged crossings]\label{lem:avg}
+Let $\pi$ be an arbitrary distribution on $\PM(G)$, let $x_e=\Pr_\pi(e\in M)$, and write $\bar D=\E_\pi D_M$. Then
+\begin{align}
+ \E_u\bar D&=b, & \E_u(\bar D-b)^2&=\frac14\sum_e x_e^2,\label{eq:varavg}\\
+ \E_u(\bar D-b)^3&=-\frac34\sum_{\{i,j,k\}\text{ triangle}}x_{ij}x_{jk}x_{ki},\label{eq:third}\\
+ \E_u(\bar D-b)^4&\le(3m^2-2m)/16.\label{eq:fourth}
+\end{align}
+In particular the signed third moment in \eqref{eq:third} is bounded in magnitude by $N/8$.
+\end{lemma}
+\begin{proof}
+Use $\bar D-b=-\frac12\sum_{vw\in E}x_{vw}\xi_v\xi_w$, since $\sum_e x_e=m$. Distinct edges have zero covariance under $u$ because their product contains a nonempty proper set of signs with odd exponents. This gives \eqref{eq:varavg}. A triple of edges contributes to the third moment only when each vertex has even degree in the edge multiset; with three edges in a simple graph that is exactly a triangle with three distinct edges. As $N>6$, no parity-all-vertices term can occur. Each unordered triangle contributes $3!$ ordered triples, giving \eqref{eq:third}. If $X$ is the symmetric weighted adjacency matrix with entries $x_{ij}$ (zero for nonedges), then $X$ is nonnegative with row sums one. Hence its real eigenvalues have modulus at most one (e.g. the maximum absolute coordinate argument). Its trace $\tr X^3=6\sum x_{ij}x_{jk}x_{ki}$ is nonnegative and at most $N$. Finally, Jensen's inequality gives \eqref{eq:fourth} from Lemma~\ref{lem:bin}.
+\end{proof}
+
+\section{The capacity law and the best zero-message approximation}
+\begin{proof}[Proof of the capacity assertion in Theorem~\ref{thm:main}]
+Fix an input distribution $\pi$. Define $f(t)=t\log t$ with $f(0)=0$. For $r_M=(D_M-a)/\mu=1+(D_M-b)/\mu$ and $\bar r=\E_\pi r_M$, the mutual information is exactly
+\begin{equation}\label{eq:mut}
+ I_\pi=\E_u\E_\pi f(r_M)-\E_u f(\bar r).
+\end{equation}
+This follows by expanding the relative entropies of $W_\rho(\cdot\mid M)$ and its mixture against $u$. Both likelihood ratios belong to $[0,3]$ since $N\ge10$ and $a<1$. There is an absolute $C$ such that
+\begin{equation}\label{eq:taylor}
+ \left|f(1+z)-z-\frac{z^2}{2}+\frac{z^3}{6}\right|\le C|z|^4\quad(-1\le z\le2).
+\end{equation}
+Indeed the quotient by $z^4$ extends continuously at zero by Taylor's theorem and at $-1$ by continuity of $f$; compactness gives a finite bound. This avoids any lower-bound assumption on the smallest likelihood ratio.
+
+Apply \eqref{eq:taylor} to \eqref{eq:mut}. Both linear terms vanish. The cubic contribution is $O(N/\mu^3)=O(N^{-2})$ by Lemmas~\ref{lem:bin}--\ref{lem:avg}; the fourth-order remainders are $O(N^2/\mu^4)=O(N^{-2})$. Uniformly over all $\pi,\rho,G$ we obtain the more informative identity
+\begin{equation}\label{eq:uniformcapacity}
+ I_\pi=\frac{m-\sum_e x_e^2}{8\mu^2}+O(N^{-2}).
+\end{equation}
+The attainable $x$ are exactly $P(G)$, and its compactness gives a minimizer of \eqref{eq:s}. The uniform error permits maximization on both sides; this proves \eqref{eq:capacity}. Since $0\le s_G\le m$ and $\mu=N/4-O(1)$, the second form follows by expansion. In particular a minimum-norm fractional matching produces an input distribution that is capacity-optimal up to $O(N^{-2})$.
+\end{proof}
+
+\begin{corollary}[Regular graphs with a uniform fractional matching]\label{cor:regular}
+If $G$ is $d$-regular and all odd cuts have at least $d$ edges, then
+\[
+ s_G=\frac{N}{2d},\qquad \capc(W_\rho)=\frac{1-1/d}{N}+O(N^{-2}).
+\]
+In particular this applies to complete graphs and bridgeless cubic graphs.
+\end{corollary}
+\begin{proof}
+Every $x\in P(G)$ has $\sum_e x_e=m$; Cauchy--Schwarz yields $\sum_e x_e^2\ge m^2/|E|=N/(2d)$. The vector with every entry $1/d$ belongs to $P(G)$ by Edmonds' theorem, since it has vertex sums one and odd-cut sums at least one. It attains the lower bound. Complete graphs have all nontrivial cuts of size at least $N-1$. In a cubic graph the parity of an odd cut is odd, since $3|U|=2|E(U)|+|\cut(U)|$; a cut of size one would be a bridge. This proves the claims. For complete graphs $d=N-1$, the $1/(N(N-1))$ correction is absorbed by the stated error.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:tv}]
+By Lemma~\ref{lem:bin}, the TV error against uniform is exactly
+\begin{equation}\label{eq:tvexact}
+ \TV(W_\rho(\cdot\mid M),u)=\frac{\E_u|D_M-b|}{2\mu}.
+\end{equation}
+This does not depend on $M$ or $G$. The normalized centered crossing counts have bounded second moment one, hence are uniformly integrable in first absolute moment. Their CLT gives $\E|D_M-b|\sim\sqrt{m/4}\sqrt{2/\pi}$. Substitution gives \eqref{eq:tv}, uniformly in the shift because $\mu/b=1+O(N^{-1})$.
+\end{proof}
+
+\begin{proposition}[Optimal order without a message]\label{prop:no-msg}
+Suppose $m-s_G\ge\kappa N$ for a fixed $\kappa>0$. Then
+\[
+ \inf_q\max_{M\in\PM(G)}\TV(W_\rho(\cdot\mid M),q)=\Theta_\kappa(N^{-1/2}),
+\]
+uniformly in $0<\rho\le1$, where $q$ ranges over all output laws. Thus the error order of uniform output is optimal on the two hard families.
+\end{proposition}
+\begin{proof}
+Choose a distribution attaining the fractional minimum $s_G$. Two independent draws satisfy $\E|M\cap M'|=s_G$, so there is a pair with $|M\cap M'|\le s_G$. Let $Z=D_M-D_{M'}$. As in Lemma~\ref{lem:avg}, distinct crossing indicators have zero covariance, giving
+\[
+ \E_u Z^2=\tfrac14|M\triangle M'|\ge(m-s_G)/2\ge\kappa N/2.
+\]
+The inequality $(v-w)^4\le8(v^4+w^4)$ and Lemma~\ref{lem:bin} give $\E_u Z^4\le3m^2$. By H\"older, $\E|Z|\ge(\E Z^2)^{3/2}/(\E Z^4)^{1/2}=\Omega_\kappa(\sqrt N)$. Their output laws have TV distance $\E_u|Z|/(2\mu)$. For every $q$, at least one of its distances to these two laws is at least half this distance by the triangle inequality. The upper bound follows from \eqref{eq:tv}. Corollary~\ref{cor:regular} gives the hypothesis for both families.
+\end{proof}
+
+\section{Exact dimension and the noise scale}
+\begin{lemma}[PSD factors and exact channel simulation]\label{lem:psd}
+For a column-stochastic nonnegative matrix $W$, the least complex quantum message dimension in the unassisted model equals its complex Hermitian PSD rank. Moreover
+\[
+ \Psd^{\mathbb C}W\le \Psd^{\R}W\le2\Psd^{\mathbb C}W.
+\]
+PSD rank is invariant under positive scalar multiplication and cannot increase on taking a submatrix. Adding a nonnegative constant matrix increases PSD rank by at most one.
+\end{lemma}
+\begin{proof}
+A protocol supplies a factorization by the POVM effects and density matrices. Conversely let $W_{U,M}=\tr(F_U H_M)$ for Hermitian PSD factors. Put $S=\sum_U F_U$, restrict to its support (every $F_U$ is supported there), and set $E_U=S^{-1/2}F_U S^{-1/2}$ and $\sigma_M=S^{1/2}H_M S^{1/2}$. These are positive, $\sum E_U=I$ on the support, and $\tr\sigma_M=\sum_U W_{U,M}=1$. Cyclicity gives the desired probabilities. A real factorization is also complex. For the other direction replace each Hermitian matrix $A=B+iC$ with $\mathcal R(A)=\left(\begin{smallmatrix}B&-C\\ C&B\end{smallmatrix}\right)$, which is real PSD if $A$ is PSD. Then $\tr(\mathcal R(A)\mathcal R(D))=2\tr(AD)$ for Hermitian $A,D$. Rescale one side by $1/2$. Scaling and submatrices are immediate; for addition, append one scalar block to each factor. This also proves the stated bounds for the real rank used by Input A.
+\end{proof}
+
+\begin{proof}[Proof of the dimension bounds in Theorem~\ref{thm:main}]
+For the complete graph, $W_\rho$ is a positive scalar multiple of $A_N(\rho)$. Lemma~\ref{lem:psd} and \eqref{eq:inputA} imply $d\ge2^{cN-1}$, hence $\Q\ge cN-1$. For the cubic family, use rows $\widehat U$ and columns $\widehat M$ from \eqref{eq:inputB}: the resulting submatrix is a positive scalar multiple of $A_n(\rho)$, with normalization still $L\mu$ for the \emph{host} graph. Thus $d\ge2^{cn-1}=2^{\Omega(\sqrt N)}$. The rank upper bound follows by the identity
+\[
+ W_\rho(U\mid M)=\frac{1}{L\mu}\sum_{e\in E}\left(\mathbf1_{e\in\cut(U)}-a/m\right)\mathbf1_{e\in M}.
+\]
+This is an ordinary signed rank decomposition, not a nonnegative one. For comparison a classical exact upper bound is $\lceil\log_2|\PM(G)|\rceil$ bits by sending the matching, at most $O(N\log N)$ for the complete graph and $O(N)$ for the cubic graph. The lower bound holds for any unassisted fixed-message alphabet even if the decoder's local computation is unbounded.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:noise}]
+For $0\le t<1$ an algebraic rearrangement gives
+\begin{equation}\label{eq:shift}
+ W^{(t)}(U\mid M)=\frac{D_M(U)-a_t}{L(b-a_t)},\qquad
+ a_t=\frac{a-tb}{1-t},\qquad \rho_t=1-a_t.
+\end{equation}
+At $t=t_*$, $a_t=0$, so $W^{(t_*)}=W_1$. To realize $W_1$, Alice chooses a uniformly random edge $e$ of her matching and sends its index to Bob. Bob chooses a uniform odd set crossing that edge. Exactly half the odd sets cross a fixed edge by the sign calculation. Therefore the probability of $U$ is $D_M(U)\cdot2/(mL)=W_1(U\mid M)$. For $t\ge t_*$, the channel is a convex mixture of $W_1$ and $\Unif$, of weight $(1-t)/(1-t_*)$ on $W_1$. Alice chooses the mixture component using private randomness and sends either an edge or a special symbol. This is the claimed size-$|E|+1$ alphabet (size $|E|$ at the threshold itself). Bob needs no shared resource.
+
+If $t\le(1-\eta)t_*$, then $a_t\ge\eta a>0$ and $\rho_t\le1-\eta a<1$. For all such $t$, the constant-shift matrix at $1-\eta a$ is obtained from the matrix at $\rho_t$ by adding a nonnegative constant matrix. By Lemma~\ref{lem:psd}, its real PSD rank is at most that of the latter plus one. Input A at the single fixed shift $1-\eta a$, and the same submatrix argument for the cubic graphs, prove the uniform lower bounds (also after the real-to-complex factor of two). This avoids an unjustified use of the source's fixed-shift result at a varying shift tending to one.
+
+Finally the exact identity $W_1-W_\rho=t_*(\Unif-W_\rho)$ shows that $d_{\rm TV}(W_1,W_\rho)=t_*d_{\rm TV}(\Unif,W_\rho)$. Equation~\eqref{eq:tv} gives the asymptotic constant. No claim is made that arbitrary perturbations of TV size below this scale preserve large PSD rank.
+\end{proof}
+
+\begin{corollary}[A shared-resource tradeoff]\label{cor:tradeoff}
+Suppose a simulation is permitted a shared classical seed with at most $K$ values, and, for each seed, a preshared pure entangled state of Schmidt rank at most $R$. If the communicated quantum register has dimension $d$, then in the fixed-shift hard cases
+\[
+ \log_2 K+\log_2 R+\log_2 d\ge\begin{cases}cN-1&K_N,\\cn-1&G_n,\end{cases}
+\]
+for all sufficiently large parameters. The same order bound holds in the below-threshold uniform-noise regime of Theorem~\ref{thm:noise}.
+\end{corollary}
+\begin{proof}
+For a fixed seed the received register and Bob's initial Schmidt support have joint dimension at most $dR$. Bob's local operations can be absorbed into a POVM on this joint system. Alice's input-dependent operation produces a density matrix on it; local ancillas do not increase the necessary support. Thus that conditional channel has complex PSD rank at most $dR$. A convex mixture of $K$ such matrices has PSD rank at most $KdR$ by block diagonal factors (multiply one side by the seed probability). Lemma~\ref{lem:psd} and the hard real rank lower bound prove the assertion, with an immaterial change of absolute constant for the minus-one rank correction below the threshold. This is a bound on seed support, not on its Shannon entropy. It does not exclude unlimited shared resources.
+\end{proof}
+
+\section{An exact public-coin protocol and information bounds}
+Alice and Bob share a sequence of independent pairs $(U_j,T_j)$ with $U_j\sim u$ and $T_j\sim\operatorname{Unif}[0,1]$, all independent. Alice finds the first $J$ such that
+\[
+ T_J\le (D_M(U_J)-a)/m.
+\]
+Acceptance has probability $\mu/m$, regardless of the input; $J$ is geometrically distributed. Alice sends the prefix-free unary word $0^{J-1}1$, and Bob outputs $U_J$. Summing the geometric series proves
+\[
+ \Pr(U_J=U)=\frac{u(U)(D_M(U)-a)/m}{\mu/m}=W_\rho(U\mid M).
+\]
+Its expected length is $m/\mu=2+O(N^{-1})$, finite uniformly over inputs. For rational shifts this protocol can be implemented with fair random bits and rational comparisons almost surely in finite time; ideal uniform randomness is an equivalent description. This is an exact expected-length result with unlimited common randomness, not a bounded-length unassisted protocol. In the absence of common randomness and with a fixed quantum register the PSD lower bound still applies.
+
+For an additional information measure, the max-information radius is bounded by choosing $u$ as reference:
+\[
+ \max_{M,U}\log\frac{W_\rho(U\mid M)}{u(U)}\le\log\frac m\mu=\log2+O(N^{-1}).
+\]
+Likewise maximal leakage, defined here as $\log\sum_U\max_M W_\rho(U\mid M)$, is no larger. Thus even a worst-case likelihood-ratio information bound remains constant while exact dimension grows exponentially. This result does not contradict the reverse Shannon theorem, which concerns asymptotic approximate simulation under resource assumptions different from the exact single-shot model studied here.
+
+\section{Interpretation, verification, and open questions}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & complete graphs & cubic graphs \\
+\midrule
+Graph vertices & $N$ & $N=n(2n-3)$\\
+Ordinary matrix rank upper bound & $\binom N2$ & $3N/2$\\
+Capacity (nats) & $1/N+O(N^{-2})$ & $2/(3N)+O(N^{-2})$\\
+Exact private qubits (lower bound) & $\Omega(N)$ & $\Omega(\sqrt N)$\\
+Exact bits after threshold noise & $O(\log N)$ & $O(\log N)$\\
+Exact public-coin expected bits & $2+O(N^{-1})$ & $2+O(N^{-1})$\\
+Best no-message TV error & $\Theta(N^{-1/2})$ & $\Theta(N^{-1/2})$\\
+Threshold TV perturbation & $\Theta(N^{-3/2})$ & $\Theta(N^{-3/2})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The salient phenomenon is an exact-versus-approximate resource discontinuity, quantified on two natural families without adding a rare informative flag or artificially enlarging the output alphabet with dummy outcomes. High girth and degree three constrain the underlying graph, not the support of the channel outputs. The capacity law is not merely a corollary of the rank lower bound: it identifies the fractional-matching geometry that governs the first-order information content for every simple graph with a perfect matching. Even when exact simulation is difficult, centralized sampling is easy: a single agent holding $M$ can use ordinary rejection sampling with the same constant expected number of trials.
+
+\paragraph{Scope and novelty.} The underlying prepare-and-measure/PSD-factorization equivalence and shared-randomness rejection techniques are established ideas; see, for example, \cite{fiorini,jain,channel}. The previous ProveIt cubic matching package establishes the sparse structural transfer and SDP lower bounds, not the channel capacity or communication statements developed here. The local geometric SDP package also treats shifted matching matrices but addresses cost-independent optimization formulations, a different operational task. Targeted literature searches identified general channel-simulation and correlation-complexity work; they did not establish the firstness of our particular capacity law and noise threshold. This is a candidate research contribution with written proofs conditional on the two expressly accepted inputs where indicated, not a certified resolution of a further named conjecture or a peer-reviewed breakthrough.
+
+\paragraph{Checks.} The accompanying standard-library Python program exhaustively enumerates odd subsets and matchings for the complete graph on ten vertices and the hexagonal prism, verifies the parity moments, mixed-input moments, channel normalizations, edge decoder and noise identities in exact rational arithmetic, and reports numerical mutual information for several explicit input distributions and capacities of complete graphs. It also checks the binomial TV formula for larger even $N$. These checks validate finite identities and examples; neither the PSD lower bound nor the asymptotic capacity expansion follows merely from computations. No new Lean proof was built.
+
+\paragraph{Further research questions.} Can one prove an exponential-in-$N$ PSD lower bound directly on a cubic or bounded-degree expander family, instead of via a quadratic-size embedding? What is the precise minimum message dimension when $t_*-t=o(1/N)$? Is the $N^{-3/2}$ upper bound for efficient approximation optimal against \emph{arbitrary} small-message channels, rather than the specific uniform admixture? Can one derive an all-order expansion of the capacity using cycle and fractional-matching statistics, with uniform control of its optimizer? What is the exact fixed-length public-coin cost and minimum seed support for these channels? These are questions rather than claims.
+
+\begin{thebibliography}{9}
+\bibitem{shifted} OpenAI Math Release, \emph{Exponential PSD rank of positively shifted matching matrices}, family 126, October 5, 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Exponential-PSD-rank-of-positively-shifted-matching-matrices-October-5-2026}{Pinned source}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/126-exponential-semidefinite-complexity}{ProveIt web catalog}. Main theorem, catalog blob \texttt{0f2f60a3}\texttt{93dbde08}\texttt{a7f7ba16}\texttt{a881620f}\texttt{5c0c12da}.
+\bibitem{cubic} ProveIt research package, \emph{Hard perfect matching on logarithmic-girth cubic graphs}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/cubic_matching_research/paper.tex}{Source}, structural transfer theorem, part (ii), blob \texttt{0e61a6ed}\texttt{030ae932}\texttt{458310bc}\texttt{d4a77257}\texttt{292d2e64}.
+\bibitem{edmonds} J. Edmonds, Maximum matching and a polyhedron with 0,1-vertices, \emph{J. Res. Nat. Bur. Standards B} 69B (1965), 125--130.
+\bibitem{fiorini} S. Fiorini, S. Massar, S. Pokutta, H. R. Tiwary and R. de Wolf, Linear vs. semidefinite extended formulations: exponential separation and strong lower bounds, STOC 2012. \href{https://homepages.cwi.nl/~rdewolf/publ/qc/ext_form_qc_conf.pdf}{Manuscript}, Section 3 (related communication model).
+\bibitem{jain} R. Jain, Y. Shi, Z. Wei and S. Zhang, Efficient protocols for generating bipartite classical distributions and quantum states, \emph{IEEE Trans. Inf. Theory} 59 (2013), 5171--5178. \href{https://www.cse.cuhk.edu.hk/~syzhang/papers/QStateGen.pdf}{Manuscript}.
+\bibitem{channel} \emph{Channel Simulation: Finite Blocklengths and Broadcast Channels}, \emph{IEEE Trans. Inf. Theory} 70 (2024), 6780--6808, \href{https://doi.org/10.1109/TIT.2024.3445998}{DOI: 10.1109/TIT.2024.3445998} (related assisted simulation setting).
+\end{thebibliography}
+\end{document}

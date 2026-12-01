@@ -1,0 +1,614 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\per}{per}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\adj}{adj}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathrm F}
+\newcommand{\Id}{I}
+\newcommand{\Ogrp}{\mathrm O}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\hashP}{\#\mathsf P}
+\newcommand{\snap}{\nolinkurl{f603220ecfc81dd603069f155ce79e67bda6a44e}}
+\title{Permanent Hardness at Every Balanced Two-Point Spectrum\\[4pt]
+\large An exact rotation identity, local rational reductions,\\
+and constant-diagonal orthogonal projections}
+\author{Research note prepared with AI assistance for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The supplied ProveIt package on spectral permanent complexity proves a superpolynomial arithmetic lower bound for positive definite correlation matrices with fixed eigenvalues $1\pm\alpha$, but leaves finitely many possible exceptional parameters in each dimension. It explicitly asks whether rational parameters, especially $\alpha=1/2$, and rank-half orthogonal projections can be covered. We resolve both questions within its accepted framework. For every real $\alpha\ne0$, an unconditional identity extracts $(\per Q)^2$ from $m+1$ permanents of order $4m$, all with the same spectrum when $Q\in\Ogrp(m)$. A modular refinement uses only one rational oracle call in the bit model. Combined with the accepted upstream lower bound, the identity gives $\exp(\Omega((\log N)^{4/3}))$ exact and border arithmetic complexity on every relative neighborhood in the bipartite fixed-spectrum family, uniformly in the parameter and radius. At $\alpha=1$ it gives the same conclusion for orthogonal projections with every diagonal entry $1/2$. A rational Cayley interpolation makes exact evaluation $\hashP$-hard near any effectively supplied rational orthogonal block center; this bit-complexity conclusion does not use the new arithmetic lower-bound premise. We give full proofs, explicit scope boundaries, and 105 exact rational diagnostic cases. Historical priority beyond the inspected sources is not asserted.
+\end{abstract}
+
+\section{What is new}
+The permanent of a $d\times d$ matrix is
+\[
+\per A=\sum_{\sigma\in S_d}\prod_{i=1}^d A_{i,\sigma(i)}.
+\]
+It is an algebraic cousin of the determinant with no permutation signs. Prescribing the spectrum makes the determinant constant, but the result here shows that it need not simplify exact permanent computation.
+
+For $B\in\Ogrp(d)$, define
+\begin{equation}\label{eq:families}
+ S(B)=\begin{pmatrix}0&B\\B^{\mathsf T}&0\end{pmatrix},\qquad
+ M_\alpha(B)=I_{2d}+\alpha S(B),\qquad
+ F_\alpha(B)=\per M_\alpha(B).
+\end{equation}
+Every $M_\alpha(B)$ has diagonal $1$ and eigenvalues $1+\alpha,1-\alpha$, each with multiplicity $d$. For $0<|\alpha|<1$ it is a positive definite correlation matrix, with
+\begin{equation}\label{eq:conditioning}
+ \det M_\alpha(B)=(1-\alpha^2)^d,\qquad
+ \operatorname{cond}_2 M_\alpha(B)=\frac{1+|\alpha|}{1-|\alpha|}.
+\end{equation}
+For $\alpha=1$, the scaled matrix
+\begin{equation}\label{eq:projection}
+ \Pi(B)=\frac12M_1(B)
+\end{equation}
+is an orthogonal projection of rank $d$ and diagonal $(1/2,\ldots,1/2)$.
+
+The source package \cite{spectral} already proves hardness on local symmetric involutions and, by interpolation in $\alpha$, hardness for all transcendental $\alpha\in(0,1)$ and all but finitely many parameters in each dimension. Its final paragraph explicitly leaves open every fixed rational parameter and rank-half projections. Our interpolation varies a rotation of $B$ while \emph{keeping $\alpha$ fixed}. Its leading coefficient is an explicit nonzero multiple of the hard polynomial for every $\alpha\ne0$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.25\textwidth}p{0.32\textwidth}p{0.34\textwidth}@{}}
+\toprule
+Issue & Accepted source package & Result proved here\\
+\midrule
+Spectral parameter & Every transcendental parameter; at most finitely many exceptions per dimension & Every real $\alpha\ne0$; no exceptions\\[4pt]
+Rational example & $\alpha=1/2$ explicitly left open & Spectrum $\{1/2,3/2\}$, condition number $3$\\[4pt]
+Projection endpoint & Rank-half projection question left open & Rank-half projections, every diagonal entry $1/2$\\[4pt]
+Local arithmetic promise & Explicit source centers & Every orthogonal block center and every positive radius\\[4pt]
+Rational bit promise & Local symmetric involutions & Fixed-spectrum matrices and projections, including any effectively supplied rational block center\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These comparisons concern the specified source packet, not a claim that a general literature search can certify first publication. Classical hardness of unrestricted real orthogonal and positive semidefinite permanents was established by Grier and Schaeffer \cite{grier}; those broader facts are not claimed as new here.
+
+\section{Models, accepted inputs, and main results}
+\subsection{The local promise and the three arithmetic models}
+For $C\in\Ogrp(d)$ and $r>0$, write
+\[
+ U(C,r)=\{B\in\Ogrp(d):\|B-C\|_{\F}<r\},\qquad
+ \mathcal M_\alpha(C,r)=\{M_\alpha(B):B\in U(C,r)\}.
+\]
+The radius is measured in the orthogonal block. In the full matrix metric,
+\[
+ \|M_\alpha(B)-M_\alpha(C)\|_{\F}
+ =\sqrt2|\alpha|\|B-C\|_{\F},\qquad
+ \|\Pi(B)-\Pi(C)\|_{\F}=\|B-C\|_{\F}/\sqrt2.
+\]
+Thus an arbitrary positive radius in either convention gives the same local conclusions. ``Every center'' below means every $C$ in this bipartite family. It does not assert a local theorem at every point of the larger constant-diagonal isospectral variety.
+
+Arithmetic circuits have scalar inputs and constants, and binary addition and multiplication gates; multiplication by $-1$ supplies subtraction. Constants are arbitrary real numbers and each scalar constant has unit gate cost. A circuit is required to agree with the permanent only on its promised set.
+
+We use three models:
+\begin{enumerate}
+\item \emph{Exact}: a real polynomial circuit agrees on the promise.
+\item \emph{Laurent border}: a circuit over $\R((\varepsilon))$ has output with no negative powers and constant term equal to the permanent at every real promised input. Away from the promise, negative powers are allowed.
+\item \emph{Pointwise bounded-size approximation}: a sequence of real circuits, each of size at most $s$, converges at every promised input to its permanent. Neither a common topology nor a convergence rate is imposed.
+\end{enumerate}
+The third model concerns arbitrarily accurate convergence with a fixed gate budget, not one specified nonzero error tolerance.
+
+\subsection{Accepted source inputs}
+The user asked that all claimed source results be accepted. We isolate exactly what is used.
+
+\paragraph{Input A: arithmetic hardness on symmetric involutions.}
+Theorem \texttt{thm:main} of \cite{spectral} supplies explicit algebraic $Q_m^0\in\Ogrp(m)$ and constants $a>0,m_0$ such that, for $m\ge m_0$ and every $r>0$, computing
+\[
+ \per S(Q)=(\per Q)^2\qquad(Q\in U(Q_m^0,r))
+\]
+requires more than $\exp(a(\log(2m))^{4/3})$ gates in each of the three models above. The constants are independent of $r$. That packet derives Input A from the generic permanent lower bound AF-V02 in the \texttt{web} catalog \cite{web,anthropic}. We use Input A as a proved source theorem under the stated premise; we do not claim a fresh verification of its Lean dependency.
+
+\paragraph{Input B: rational orthogonal-square reduction.}
+Theorem \texttt{thm:bit} of \cite{spectral} reduces the permanent of an $n\times n$ zero--one matrix, in polynomial bit time, to one evaluation of $(\per Q)^2$ for a rational $Q\in\Ogrp(4n)$, with polynomial bit length, followed by polynomial rational arithmetic and integer square root. For any fixed prescribed radius, $Q$ can be taken in the corresponding neighborhood of $Q_{4n}^0$, for all sufficiently large $n$. This reduction is independent of Input A and of AF-V02. Together with the classical zero--one permanent completeness theorem \cite{valiant}, it is the starting point for our bit-complexity consequences.
+
+\paragraph{Dependency accounting.}
+The new rotation identity, coefficient extraction, and rational localization are unconditional algebraic statements. Our numerical exponent in the arithmetic lower bound uses Input A. The $\hashP$-hardness uses Input B and classical counting hardness, and does not use Input A. This separation matters: arithmetic gate lower bounds and bit-time complexity are different models.
+
+\begin{theorem}[Uniform local arithmetic hardness]\label{thm:main}
+Under Input A, there are absolute constants $b>0,N_0$ such that for every even $N=2d\ge N_0$, every real $\alpha\ne0$, every $C\in\Ogrp(d)$, and every $r>0$, the permanent on $\mathcal M_\alpha(C,r)$ has exact and Laurent-border arithmetic complexity greater than
+\begin{equation}\label{eq:lower}
+ \boxed{\exp\!\bigl(b(\log N)^{4/3}\bigr).}
+\end{equation}
+No sequence of real circuits with a common size bound at or below this quantity converges pointwise to the permanent on this promise. The constants $b,N_0$ are independent of $\alpha,C,r$. In particular, $\alpha$ and $r$ may vary with $N$ and tend to zero arbitrarily quickly.
+\end{theorem}
+
+\begin{corollary}[Constant-diagonal projections]\label{cor:projection}
+Under Input A, the same arithmetic lower bound holds on every set
+\[
+ \{\Pi(B):B\in U(C,r)\}.
+\]
+Every matrix in this set is a symmetric orthogonal projection of rank $N/2$, with every diagonal entry equal to $1/2$. The conclusions hold in all three arithmetic models.
+\end{corollary}
+
+\begin{theorem}[Exact rational hardness, including shrinking parameters]\label{thm:bit}
+For each even order $N=2d$, let $\alpha_N\in\Q\setminus\{0\}$, $r_N\in\Q_{>0}$, and $C_d\in\Ogrp(d,\Q)$ be computable in polynomial time with polynomial bit length. Exact permanent evaluation on rational members of
+\[
+ \mathcal M_{\alpha_N}(C_d,r_N)
+\]
+is $\hashP$-hard under polynomial-time nonadaptive Turing reductions. It suffices to use the orders $N=16n$. This conclusion uses Input B, not Input A.
+
+If $0<|\alpha_N|<1$, every instance is positive definite. In particular the theorem applies to $C_d=I_d$, $\alpha_N=1/2$, and to $\alpha_N=2^{-N^2}$, with, for example, $r_N=2^{-N^2}$. Exact permanent evaluation on the rational projections $\Pi(B)$ in the corresponding neighborhoods is likewise $\hashP$-hard.
+\end{theorem}
+
+The shrinking-parameter assertion is about exact computation. It does not give a lower bound for approximation to any fixed absolute or relative tolerance. Very small parameters can make simple numerical approximations excellent while exact evaluation remains hard.
+
+\section{A squared-minor expansion}
+The algebraic identities in this and the next section hold for arbitrary real matrices; orthogonality is imposed only to obtain the spectral promises.
+
+For a $d\times d$ matrix $A$ and $0\le k\le d$, define
+\begin{equation}\label{eq:Ck}
+ C_k(A)=\sum_{\substack{I,J\subseteq[d]\\|I|=|J|=k}}
+          \per(A_{I,J})^2,
+ \qquad C_0(A)=1.
+\end{equation}
+Rows and columns of a submatrix are taken in increasing order; the square makes this convention immaterial.
+
+\begin{lemma}[Expansion and invariance]\label{lem:minor}
+For every real $d\times d$ matrix $A$ and every real $\alpha$,
+\begin{equation}\label{eq:minor}
+ F_\alpha(A)=\sum_{k=0}^d\alpha^{2k}C_k(A).
+\end{equation}
+Each $C_k$ is invariant under arbitrary signed permutations of the rows and independently of the columns. Moreover, $C_d(A)=(\per A)^2$.
+\end{lemma}
+\begin{proof}
+For any square matrix $T$, expansion using the selected diagonal $1$'s gives
+\[
+ \per(I+T)=\sum_{L}\per T_{L,L}.
+\]
+Take $T=\alpha S(A)$. If $L$ has $k$ indices in the first block and $\ell$ in the second block, its permanent vanishes unless $k=\ell$: every selected row must be matched to the opposite block. For equal sizes, the two matching choices are independent and yield
+\[
+ \alpha^{2k}\per A_{I,J}\per(A^{\mathsf T})_{J,I}
+ =\alpha^{2k}\per(A_{I,J})^2.
+\]
+Summing proves \eqref{eq:minor}. A row or column sign multiplies each affected submatrix permanent by a sign, which disappears on squaring. A permutation merely permutes the collection of submatrices. The assertion at $k=d$ follows from its single summand.
+\end{proof}
+
+\begin{remark}
+The identity is a sum of squares for real $A$ and real $\alpha$. It is an algebraic identity, and its proof does not depend on positivity. The direct principal-minor expansion also fixes all factorial conventions: there are no missing binomial or occupation-number factors in \eqref{eq:minor}.
+\end{remark}
+
+\section{The rotation that isolates the hard term}
+For an arbitrary $m\times m$ matrix $Q$, put
+\begin{equation}\label{eq:B}
+ B(c,s;Q)=\begin{pmatrix}cI_m&sI_m\\-sQ&cQ\end{pmatrix}
+ =\diag(I_m,Q)\begin{pmatrix}cI_m&sI_m\\-sI_m&cI_m\end{pmatrix}.
+\end{equation}
+If $Q$ is orthogonal and $c^2+s^2=1$, then $B$ is orthogonal. Thus $M_\alpha(B)$ has order $4m$ and the required fixed spectrum.
+
+\begin{lemma}[Full permanent of the lift]\label{lem:full}
+For every $Q,c,s$,
+\begin{equation}\label{eq:full}
+ \per B(c,s;Q)=(c^2-s^2)^m\per Q.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Each of the top $m$ rows can use only one of two columns, $i$ or $m+i$. If row $i$ uses its left entry $c$, the complementary column available below is $c$ times column $i$ of $Q$, giving the combined factor $c^2$. If it uses its right entry $s$, the complementary column below is $-s$ times column $i$ of $Q$, giving $-s^2$. The remaining lower permanent is $\per Q$ times these column factors. Summing independently over the $m$ choices gives $\prod_i(c^2-s^2)\per Q$.
+\end{proof}
+
+\begin{lemma}[Degree reduction by symmetry]\label{lem:degree}
+Fix $Q$ and $0\le k\le2m$. On $c^2+s^2=1$, the expression $C_k(B(c,s;Q))$ is a polynomial in
+\begin{equation}\label{eq:y}
+ y=(c^2-s^2)^2
+\end{equation}
+of degree at most $\lfloor k/2\rfloor$.
+\end{lemma}
+\begin{proof}
+The expression is a homogeneous polynomial of degree $2k$ in $c,s$. Let
+\[
+ D=\diag(I_m,-I_m),\qquad J=\begin{pmatrix}0&I_m\\I_m&0\end{pmatrix}.
+\]
+Direct block multiplication gives
+\begin{align*}
+ B(c,-s;Q)&=D B(c,s;Q)D,\\
+ B(-c,s;Q)&=-B(c,-s;Q),\\
+ B(s,c;Q)&=D B(c,s;Q)J.
+\end{align*}
+Lemma~\ref{lem:minor} therefore implies that $C_k(B)$ is separately even in $c$ and $s$, and symmetric under their interchange. It is consequently a symmetric homogeneous polynomial of degree $k$ in $u=c^2,v=s^2$.
+
+Every such polynomial is a linear combination of
+\[
+ (u+v)^{k-2j}(uv)^j,\qquad 0\le j\le\lfloor k/2\rfloor.
+\]
+For completeness, group a symmetric polynomial into terms $(uv)^a(u^b+v^b)$ and, when applicable, $(uv)^a$. The recurrence
+\[
+ u^b+v^b=(u+v)(u^{b-1}+v^{b-1})-uv(u^{b-2}+v^{b-2})
+\]
+proves the asserted spanning property by induction. On $u+v=1$, we have $uv=(1-y)/4$, giving the stated degree bound.
+\end{proof}
+
+\begin{theorem}[Exact spectral extraction]\label{thm:extract}
+For every real $m\times m$ matrix $Q$ and every real $\alpha$, there is a polynomial $G_{Q,\alpha}$ of degree at most $m$ such that
+\begin{equation}\label{eq:G}
+ F_\alpha(B(c,s;Q))=G_{Q,\alpha}((c^2-s^2)^2)
+ \quad(c^2+s^2=1).
+\end{equation}
+Its leading coefficient is exactly
+\begin{equation}\label{eq:top}
+ \boxed{[y^m]G_{Q,\alpha}(y)=\alpha^{4m}(\per Q)^2.}
+\end{equation}
+For $\alpha\ne0$, take $m+1$ unit-circle pairs $(c_j,s_j)$ with distinct $y_j=(c_j^2-s_j^2)^2$. Then
+\begin{equation}\label{eq:interpolation}
+ \boxed{(\per Q)^2=\alpha^{-4m}\sum_{j=0}^m
+ \frac{\per M_\alpha(B(c_j,s_j;Q))}
+ {\displaystyle\prod_{\ell\ne j}(y_j-y_\ell)}.}
+\end{equation}
+The pairs can all be rational and arbitrarily close to $(1,0)$.
+\end{theorem}
+\begin{proof}
+Combine Lemmas~\ref{lem:minor} and \ref{lem:degree}. Every term with $k<2m$ has degree at most $m-1$ in $y$. The term with $k=2m$ is, by Lemma~\ref{lem:full},
+\[
+ \alpha^{4m}C_{2m}(B)
+ =\alpha^{4m}(c^2-s^2)^{2m}(\per Q)^2
+ =\alpha^{4m}y^m(\per Q)^2.
+\]
+This proves \eqref{eq:top}. The coefficient of $y^m$ in the Lagrange interpolation basis at node $y_j$ is $1/\prod_{\ell\ne j}(y_j-y_\ell)$, which gives \eqref{eq:interpolation}. The rational parametrization in the next section supplies the final assertion.
+\end{proof}
+
+This proof explains why there can be no exceptional nonzero parameter: the desired coefficient is a single monomial $\alpha^{4m}$ times the hard target. No possible cancellation between different powers of $\alpha$ remains.
+
+\section{Explicit small samples and their cost}\label{sec:samples}
+Choose a rational $0<r_0\le\min(r,1)$ and define
+\begin{equation}\label{eq:samples}
+ \delta=\frac{r_0}{64m^2},\qquad t_j=j\delta,\qquad
+ c_j=\frac{1-t_j^2}{1+t_j^2},\quad
+ s_j=\frac{2t_j}{1+t_j^2}\quad(0\le j\le m).
+\end{equation}
+Then $0\le t_j\le1/64$. On this interval
+\[
+ x(t)=c(t)^2-s(t)^2=1-\frac{8t^2}{(1+t^2)^2}
+\]
+is positive and strictly decreasing except for its zero derivative at the single endpoint $t=0$; its values at distinct nonnegative points are distinct. Hence $y(t)=x(t)^2$ also gives distinct interpolation nodes.
+
+Let $R_j$ denote the rotation block in \eqref{eq:B}. Orthogonal invariance of the Frobenius norm and the triangle inequality give
+\begin{align}
+ \|B(c_j,s_j;Q)-\diag(I_m,Q_0)\|_{\F}
+ &\le\|Q-Q_0\|_{\F}+\|R_j-I_{2m}\|_{\F}\nonumber\\
+ &\le\|Q-Q_0\|_{\F}+2\sqrt{2m}\,t_j\nonumber\\
+ &\le\|Q-Q_0\|_{\F}+\frac{r_0\sqrt2}{32\sqrt m}.
+ \label{eq:local-bound}
+\end{align}
+Indeed, $\|R_j-I\|_{\F}^2=8mt_j^2/(1+t_j^2)$. Therefore $\|Q-Q_0\|_{\F}<r/2$ puts every query in the radius-$r$ ball about $\diag(I_m,Q_0)$.
+
+For rational $\alpha\ne0,r_0$, the entries of the rotations have bit length
+\[
+ O(\bits(r_0)+\log(m+2)).
+\]
+Each interpolation weight in \eqref{eq:interpolation}, including the factor $\alpha^{-4m}$, has bit length
+\begin{equation}\label{eq:weight-bits}
+ O\bigl(m(\bits(\alpha)+\bits(r_0)+\log(m+2))\bigr).
+\end{equation}
+This follows by forming the $m$ rational differences and their product. Numerator and denominator lengths add under products, so nodes can be extremely close numerically without requiring superpolynomial binary descriptions.
+
+For a circuit of size $s$ supplied for the spectral promise, constructing and evaluating all $m+1$ queries costs
+\begin{equation}\label{eq:gate-cost}
+ O(ms+m^3)
+\end{equation}
+arithmetic gates. No division by an input polynomial is needed: all divisions in \eqref{eq:interpolation} are by fixed nonzero scalar constants.
+
+\begin{remark}[Error amplification is visible]
+If each queried value is replaced by a value with error at most $\epsilon$, the recovered square has error at most
+\[
+ \epsilon |\alpha|^{-4m}
+ \sum_{j=0}^m\left|\prod_{\ell\ne j}(y_j-y_\ell)^{-1}\right|.
+\]
+This finite, explicit amplification factor can be large. The theorem does not hide it behind a claim of fixed-precision hardness. Gate cost, bit length, and numerical stability are separate quantities.
+\end{remark}
+
+\section{Why every local arithmetic center is hard}
+We first record the local identity principle in the exact form required by the approximation statements.
+
+\begin{lemma}[Local-to-component extension]\label{lem:continuation}
+For $d\ge2$, let $V$ be a nonempty relatively open subset of one determinant component $\mathcal C$ of $\Ogrp(d)$.
+\begin{enumerate}
+\item A polynomial zero on $V$ is zero on $\mathcal C$.
+\item A polynomial with Laurent coefficients whose negative coefficients vanish on $V$ has those coefficients zero throughout $\mathcal C$. If its constant coefficient equals a fixed polynomial on $V$, the equality holds throughout $\mathcal C$.
+\item If polynomials $p_j$ have uniformly bounded degree and converge to a polynomial $p$ pointwise on $V$, they converge to $p$ pointwise throughout $\mathcal C$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Each determinant component of $\Ogrp(d)$ is a connected real analytic manifold. Connectedness follows, for instance, by decomposing an element of $\mathrm{SO}(d)$ into planar rotations and deforming each angle to zero; the other component is its translate by a reflection. The real analytic identity theorem proves (1). Alternatively, compose with a Cayley chart, clear its nonzero denominator, and use the ordinary polynomial identity principle, then extend through overlapping charts.
+
+For (2), every Laurent coefficient is a real polynomial in the matrix entries. Apply (1) to each negative coefficient and to the constant coefficient error. A polynomial in finitely many Laurent constants has a lower bounded valuation, so only finitely many negative coefficients occur.
+
+For (3), take the finite-dimensional vector space of restrictions to $\mathcal C$ of polynomials whose degree is at most the common degree bound, enlarged to include $p$. Evaluations at points of $V$ separate this space, by (1). A finite subcollection of these evaluations therefore forms an injective linear map into a finite-dimensional coordinate space. Convergence at those finitely many points implies convergence of coordinates in the restriction space, and hence convergence at every point of $\mathcal C$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Begin with $d=2m$ and center $\diag(I_m,Q_m^0)$. A circuit of size $s$ on the spectral neighborhood, substituted into \eqref{eq:interpolation} using \eqref{eq:samples}, computes $(\per Q)^2=\per S(Q)$ on a neighborhood of $Q_m^0$ with cost \eqref{eq:gate-cost}. Input A implies
+\[
+ K(ms+m^3)>\exp\!\bigl(a(\log(2m))^{4/3}\bigr)
+\]
+for an absolute $K$. Since the right side grows faster than every polynomial, this gives \eqref{eq:lower} after decreasing the positive exponent constant and increasing the dimension threshold.
+
+The same construction works for Laurent-border circuits: the interpolation coefficients and the substitutions are independent of $\varepsilon$. At each promised $Q$, all negative coefficients vanish and the residues combine to $(\per Q)^2$. It also preserves pointwise convergence of bounded-size real circuits, because only finitely many evaluations and a fixed linear combination are involved.
+
+For a general $d=2m+\ell$, $\ell\in\{0,1\}$, pad the lifted orthogonal block by $I_\ell$. Up to a simultaneous row and column permutation of the full matrix,
+\begin{equation}\label{eq:padding}
+ F_\alpha(B\oplus I_\ell)=(1+\alpha^2)^\ell F_\alpha(B).
+\end{equation}
+The factor is nonzero for real $\alpha$, so division by this scalar extends the reduction to every sufficiently large even total order $N=2d$.
+
+Now suppose the circuit is correct only on $U(C,r)$ for an arbitrary $C\in\Ogrp(d)$. Its difference from $F_\alpha$, after the affine substitution \eqref{eq:families}, is a polynomial in $B$. Lemma~\ref{lem:continuation} extends equality to the entire determinant component containing $C$. Restrict the source matrices to $Q\in U(Q_m^0,\min(r/2,1))$, as Input A permits. This fixes their determinant component, since opposite orthogonal components are at Frobenius distance at least $2$. All lifted hard samples then lie in one component: the rotation has determinant $1$. If necessary, multiply the first row of every sample by $-1$ to move them to the component of $C$. Lemma~\ref{lem:minor} gives $F_\alpha(DB)=F_\alpha(B)$, so the value is unchanged. We may therefore use the same reduction.
+
+For Laurent circuits apply part (2) of Lemma~\ref{lem:continuation}. For pointwise size-$s$ approximants, their degrees are at most $2^s$, uniformly in the sequence; the affine input substitution preserves this bound up to an irrelevant fixed degree adjustment. Part (3) gives convergence on the component before interpolation. Hence all three conclusions hold at every center.
+
+The gate bound has no dependence on the numerical magnitudes of $\alpha$, the interpolation weights, or the chosen small radius. Constants are counted as gates, not by their binary lengths. This proves the stated uniformity of $b,N_0$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:projection}]
+Since $S(B)^2=I$ and $S(B)$ is symmetric with trace zero, \eqref{eq:projection} satisfies $\Pi(B)^2=\Pi(B)$ and $\tr\Pi(B)=d$. Its rank is $d$, and its diagonal is identically $1/2$. Finally
+\[
+ \per\Pi(B)=2^{-2d}F_1(B).
+\]
+Scalar rescaling of inputs and outputs has polynomial gate cost and preserves the three approximation models. Apply Theorem~\ref{thm:main} at $\alpha=1$. Choose the common constants for that theorem and this corollary once, decreasing $b$ and increasing $N_0$ if necessary to absorb this polynomial rescaling overhead.
+\end{proof}
+
+\section{A single rational query by modular extraction}\label{sec:one-query}
+For bit algorithms, the $m+1$ samples can be compressed to one. This refinement uses integer residues; it is not used in the division-free arithmetic-circuit proof.
+
+\begin{theorem}[One-query extraction]\label{thm:one-query}
+Given $Q\in\Ogrp(m,\Q)$ and $\alpha\in\Q\setminus\{0\}$, one exact evaluation of $F_\alpha$ at an explicitly constructed rational lift $B(c,s;Q)\in\Ogrp(2m,\Q)$ determines $(\per Q)^2$ in polynomial bit time. The pair $(c,s)$ can be required to be arbitrarily close to $(1,0)$ with polynomial bit cost in the binary description of the prescribed positive rational tolerance.
+\end{theorem}
+\begin{proof}
+Write $\alpha=a/b$, where $a\in\mathbb Z\setminus\{0\}$ and $b\in\mathbb Z_{>0}$, and choose an integer $H\ge1$ such that $HQ$ is integral. The product of the entry denominators is one possible choice. Put
+\[
+ T=4^m(bH)^{4m}.
+\]
+We first prove that $T G_{Q,\alpha}(y)$ is in $\mathbb Z[y]$. Each layer $\alpha^{2k}C_k(B(c,s;Q))$ has coefficient denominators dividing $(bH)^{2k}$. Multiplication by $(bH)^{4m}$ therefore makes its coefficients integral. Separate evenness and swap symmetry turn it into an integer symmetric polynomial in $u=c^2,v=s^2$. The recurrence used in Lemma~\ref{lem:degree} expresses it with integer coefficients in $u+v,uv$, with degree at most $m$ in $uv$. Setting $u+v=1$ and $uv=(1-y)/4$ introduces denominators dividing $4^m$, which the remaining factor clears.
+
+Write
+\[
+ T G_{Q,\alpha}(y)=\sum_{k=0}^m A_k y^k,\qquad A_k\in\mathbb Z.
+\]
+By Theorem~\ref{thm:extract} and $|Q_{ij}|\le1$,
+\begin{equation}\label{eq:coefficient-bound}
+ 0\le A_m=T\alpha^{4m}(\per Q)^2
+ \le U:=4^m(|a|H)^{4m}(m!)^2.
+\end{equation}
+Choose a power of two $q\ge4$ such that $q^8>U$, and enlarge it as needed for locality. Set
+\begin{align*}
+ c&=\frac{q^2-1}{q^2+1},&s&=\frac{2q}{q^2+1},\\
+ p&=(q^4-6q^2+1)^2,&h&=(q^2+1)^4.
+\end{align*}
+Then $y=(c^2-s^2)^2=p/h$. Reduction modulo $q^2+1$ gives
+\[
+ q^4-6q^2+1\equiv8\pmod{q^2+1}.
+\]
+Since $q$ is even, $q^2+1$ is odd; hence $\gcd(p,h)=1$. Also $h>q^8>U\ge A_m$.
+
+One oracle call gives $g=G_{Q,\alpha}(p/h)$. The integer
+\[
+ V=T h^m g=\sum_{k=0}^m A_k p^k h^{m-k}
+\]
+satisfies $V\equiv A_m p^m\pmod h$. Thus
+\begin{equation}\label{eq:modular}
+ A_m=\operatorname{res}_{[0,h)}\!\left(V(p^m)^{-1}\bmod h\right),
+ \qquad (\per Q)^2=\frac{A_m}{T\alpha^{4m}}.
+\end{equation}
+The modular inverse exists, and \eqref{eq:coefficient-bound} makes the least nonnegative residue unambiguous. No magnitude or sign bound on any lower coefficient $A_0,\ldots,A_{m-1}$ is needed: all their terms vanish modulo $h$.
+
+The binary length of $H$ is polynomial in the input. Moreover
+\[
+ \log U=O\bigl(m(\log(|a|+1)+\log(H+1)+\log(m+2))\bigr),
+\]
+so $q$ can have polynomial bit length. To make the lift local, impose also $q\ge16m/r_0$ for a prescribed rational $0<r_0\le\min(r,1)$. For $Q\in U(Q_0,r/2)$, \eqref{eq:local-bound} with $t=1/q$ gives
+\[
+ \|B(c,s;Q)-\diag(I_m,Q_0)\|_{\F}
+ <r/2+2\sqrt{2m}/q<r.
+\]
+All query entries, the exact oracle answer, and $T,h^m,V$ have polynomial bit length. Euclid's algorithm computes the modular inverse in polynomial time. This proves all assertions.
+\end{proof}
+
+\section{Rational localization in every prescribed neighborhood}\label{sec:rational}
+Analytic continuation proves an arithmetic identity, but by itself is not a bit algorithm for obtaining distant values from local oracle queries. The following construction supplies that algorithm.
+
+\begin{theorem}[Effective rational localization]\label{thm:localize}
+Given $d\ge1$, $\alpha\in\Q\setminus\{0\}$, $C,B\in\Ogrp(d,\Q)$, and $r\in\Q_{>0}$, one can compute $F_\alpha(B)$ from at most $2d^2+1$ evaluations of $F_\alpha$ at rational members of $U(C,r)$. The queries are nonadaptive, and their construction and the exact rational postprocessing take polynomial bit time in the supplied data. All query entries and all intermediate rational quantities have polynomial bit length.
+\end{theorem}
+\begin{proof}
+\textbf{Step 1: choose row signs without search.}
+Consider the multiaffine polynomial
+\[
+ f(x_1,\ldots,x_d)=\det(C+\diag(x_1,\ldots,x_d)B).
+\]
+It is nonzero at the all-zero vector because $f(0)=\det C=\pm1$. Set the coordinates successively to $+1$ or $-1$, leaving unassigned coordinates zero. The two candidate values at a step average to the current nonzero value, so at least one is nonzero. Two exact determinant tests per step find an admissible sign. The resulting diagonal sign matrix $D$ satisfies
+\[
+ \det(C+DB)\ne0.
+\]
+
+\textbf{Step 2: construct a rational Cayley path.}
+Set
+\begin{equation}\label{eq:K}
+ R=C^{\mathsf T}DB,\qquad K=(R-I)(R+I)^{-1}.
+\end{equation}
+The matrix $R$ is rational orthogonal, and $R+I=C^{\mathsf T}(DB+C)$ is invertible. Orthogonality gives $K^{\mathsf T}=-K$: transpose \eqref{eq:K}, substitute $R^{\mathsf T}=R^{-1}$, and cancel the commuting polynomials in $R$. Define
+\begin{equation}\label{eq:path}
+ A(t)=C(I+tK)(I-tK)^{-1}.
+\end{equation}
+For all real $t$, $I-tK$ is invertible because
+\[
+ (I-tK)^{\mathsf T}(I-tK)=I+t^2K^{\mathsf T}K\succeq I.
+\]
+The path is orthogonal, $A(0)=C$, and $A(1)=DB$. By Lemma~\ref{lem:minor}, $F_\alpha(A(1))=F_\alpha(B)$.
+
+\textbf{Step 3: clear a controlled denominator.}
+Let $q(t)=\det(I-tK)$. Its real values are positive and at least one: skew-symmetric eigenvalues occur in imaginary conjugate pairs, each contributing $1+t^2\lambda^2$. Equivalently this follows from an orthogonal block decomposition of $K$ into two-dimensional skew blocks. The entries of
+\[
+ q(t)A(t)=C(I+tK)\adj(I-tK)
+\]
+are polynomials of degree at most $d$. The entries of $q(t)M_\alpha(A(t))$ have the same degree bound. Consequently
+\begin{equation}\label{eq:H}
+ H(t)=q(t)^{2d}F_\alpha(A(t))
+\end{equation}
+is a polynomial of degree at most $D_0=2d^2$.
+
+\textbf{Step 4: sample only inside the requested ball.}
+Use the rational upper bound $A_0=\sum_{i,j}|K_{ij}|\ge\|K\|_{\F}$ and set
+\begin{equation}\label{eq:local-samples}
+ \delta=\frac{\min(r,1)}{8D_0(A_0+1)},\qquad
+ t_j=j\delta\quad(0\le j\le D_0).
+\end{equation}
+Since $\|(I-tK)^{-1}\|_2\le1$,
+\[
+ \|A(t_j)-C\|_{\F}
+ =\|2t_jK(I-t_jK)^{-1}\|_{\F}
+ \le2t_j\|K\|_{\F}<r/4.
+\]
+Every query is therefore strictly inside $U(C,r)$. Query $F_\alpha(A(t_j))$ and multiply by $q(t_j)^{2d}$ to obtain the $D_0+1$ distinct rational samples of $H$.
+
+\textbf{Step 5: interpolate and return.}
+Lagrange interpolation evaluates $H(1)$ exactly. The answer is
+\begin{equation}\label{eq:local-output}
+ F_\alpha(B)=\frac{H(1)}{q(1)^{2d}},
+\end{equation}
+whose denominator is nonzero.
+
+Rational determinants and inverses have polynomial bit complexity and output bit length. For example, clearing input denominators first bounds every determinant numerator by a factorial times a product of polynomial-bit integers. This also bounds inverse numerators and denominators by the adjugate formula. Thus $K,A_0,\delta,t_j$ and all $A(t_j)$ have polynomial bit length, even when $A_0$ is numerically large. Powers have polynomial exponents, and interpolation uses only polynomially many rational sums, products, and nonzero differences. Each oracle answer has polynomial length: a common denominator can be taken as the product of all matrix-entry denominators, and the numerator is bounded using the $N!$ permanent expansion. This proves the complexity assertion. All queries are constructed before seeing any oracle value.
+\end{proof}
+
+\begin{remark}[Why the signs are needed]
+The direct inverse Cayley transform fails when $R$ has eigenvalue $-1$. This is not a negligible case: it includes $B=-C$ in many dimensions. The greedy multiaffine determinant step handles it exactly, including opposite determinant components, and the target value is preserved by row signs. The verification artifact explicitly exercises these singular starting cases.
+\end{remark}
+
+\section{Exact bit hardness and concrete consequences}
+\begin{proof}[Proof of Theorem~\ref{thm:bit}]
+Let $X$ be an $n\times n$ zero--one matrix. Input B provides a rational $Q\in\Ogrp(m)$, $m=4n$, such that its square permanent determines $\per X$ with polynomial bit postprocessing. Set $N=4m=16n$ and use the given $\alpha_N\ne0$. Theorem~\ref{thm:one-query} expresses $(\per Q)^2$ through one rational value $F_{\alpha_N}(B_*)$ on $\Ogrp(2m,\Q)$ and polynomial bit postprocessing.
+
+Apply Theorem~\ref{thm:localize} with $d=2m$, center $C_d$, and radius $r_N$. The one evaluation is replaced by at most $2d^2+1=8m^2+1$ queries inside the specified neighborhood, without changing the matrix order or the spectral parameter. Thus the composite reduction makes at most
+\begin{equation}\label{eq:query-count}
+ 8m^2+1=128n^2+1
+\end{equation}
+nonadaptive queries, all of order $16n$. This is polynomial. The entries and all integer and rational coefficients have polynomial bit length, by Theorems~\ref{thm:one-query} and \ref{thm:localize}, since the parameters and centers have that property. Recover $(\per Q)^2$, then use Input B's rounding and integer-square-root postprocessing to obtain $\per X$. Classical $\hashP$-hardness follows.
+
+For the projection promise, use $\alpha=1$ throughout and replace every query $M_1(A)$ by $\Pi(A)=M_1(A)/2$. Multiply the returned permanent by $2^{2d}$ before the localization and modular postprocessing. All operations remain exact and polynomial in bit length.
+\end{proof}
+
+\begin{proposition}[One query at source-derived centers]\label{prop:fewer}
+For a fixed rational $\alpha\ne0$ and fixed positive rational radius, a single query of order $16n$ suffices if the centers are the explicit lifted source centers $\diag(I_{4n},Q_{4n}^0)$. The same statement holds for projections after scaling. The remaining computation is polynomial-time integer and rational arithmetic.
+\end{proposition}
+\begin{proof}
+Use Input B's local version with half the desired radius, and choose $q$ in Theorem~\ref{thm:one-query} sufficiently large. The one rotation query already lies in the requested neighborhood, so Theorem~\ref{thm:localize} is unnecessary. For a projection oracle, multiply its answer by $2^{4m}$ before forming $V$ in \eqref{eq:modular}. Finitely many small input sizes can be handled by direct computation, as in the source reduction.
+\end{proof}
+
+\begin{corollary}[A completely explicit rational spectrum]\label{cor:half}
+Under Input A, the local arithmetic lower bound \eqref{eq:lower} holds for real symmetric positive definite matrices with diagonal $1$ and spectrum
+\[
+ \underbrace{\tfrac12,\ldots,\tfrac12}_{N/2},
+ \underbrace{\tfrac32,\ldots,\tfrac32}_{N/2}.
+\]
+Their condition number is exactly $3$, trace is $N$, and determinant is $(3/4)^{N/2}$. Independently of Input A, exact evaluation on the rational such matrices in the prescribed block-family neighborhoods is $\hashP$-hard.
+\end{corollary}
+
+\begin{corollary}[Every prescribed positive condition number above one]
+Under Input A, for each real $\kappa>1$, choosing $\alpha=(\kappa-1)/(\kappa+1)$ gives the arithmetic lower bound on positive definite correlation matrices of condition number exactly $\kappa$, with both eigenvalues fixed. For rational $\kappa>1$, the rational bit-hardness conclusion also applies, independently of Input A. A polynomial-time rational sequence $\kappa_N>1$ of polynomial bit length is allowed as well.
+\end{corollary}
+\begin{proof}
+Substitute this value of $\alpha$ in \eqref{eq:conditioning}. The numerator and denominator lengths in this rational transformation remain polynomial.
+\end{proof}
+
+\begin{corollary}[Exact hardness arbitrarily near the identity]
+Theorems~\ref{thm:main} and \ref{thm:bit} apply to $\alpha_N=2^{-N^2}$. Every instance then has
+\[
+ \|M_{\alpha_N}(B)-I_N\|_2=2^{-N^2},\qquad
+ \operatorname{cond}_2M_{\alpha_N}(B)=
+ \frac{1+2^{-N^2}}{1-2^{-N^2}}.
+\]
+All instances at order $N$ still have exactly the same two eigenvalues. The arithmetic conclusion uses Input A; the rational exact-evaluation conclusion uses Input B only.
+\end{corollary}
+
+\section{Examples, verification, and formalization scope}
+\subsection{A one-dimensional check with all constants visible}
+When $m=1$, take $Q=(q)$. Direct calculation gives
+\[
+ C_1(B)=(c^2+s^2)(1+q^2),\qquad
+ C_2(B)=(c^2-s^2)^2q^2.
+\]
+On the unit circle,
+\begin{equation}\label{eq:example}
+ G_{q,\alpha}(y)=1+\alpha^2(1+q^2)+\alpha^4q^2y.
+\end{equation}
+Thus two distinct $y$-values recover $q^2$ by a difference quotient divided by $\alpha^4$. For the orthogonal choice $q=1$ and $\alpha=1/2$, this is $G(y)=3/2+y/16$. The general theorem uses the same principle, with symmetry forcing every lower minor layer below the desired degree.
+
+\subsection{Exact diagnostic artifacts}
+The companion code uses Python's standard library and exact integer or rational arithmetic. It is not an empirical substitute for the preceding proofs.
+\begin{itemize}
+\item \texttt{code/verify\_spectral\_lift.py}: 24 cases with $m=1,2,3$, arbitrary rational and rational orthogonal $Q$, and $\alpha\in\{1/2,1,1/1000,-3/7\}$. It compares the full order-$4m$ permanent, computed by an integer-scaled Ryser formula, with the independent squared-minor expansion. It checks signed and swap symmetries, the layer-degree bound, interpolation recovery, orthogonality, the fixed-spectrum identity, and projection identities at $\alpha=1$.
+\item \texttt{code/verify\_rational\_localization.py}: 72 cases in dimensions $d=1,2,3$. It checks the greedy sign choices, skew-symmetry, endpoints, exact orthogonality, sample distances, denominator clearing, interpolation at $t=1$, and an independent extra evaluation at $t=2$. The cases include $B=-C$, opposite determinant components, and singular $C+B$. Of the 72 cases, 54 start with singular $C+B$ and 24 produce nonzero $K$.
+\item \texttt{code/one\_query\_reference.py}: nine cases with $m=1,2,3$ and $\alpha\in\{1/2,1,-2/3\}$. It executes the one-query modular reduction, checking integrality, the top-coefficient bound, existence of the modular inverse, and recovery against an independent direct permanent.
+\end{itemize}
+All three scripts and their machine-readable reports are included. All 105 cases passed. The small dimensions test identities and edge cases; they do not test an asymptotic lower bound, which follows deductively from the stated inputs.
+
+\subsection{Formalization roadmap}
+The new proof is a complete ordinary mathematical derivation, not a compiled Lean formalization. The source catalog links AF-V02 to the declaration \texttt{Solution.mainTheoremApprox}. Its proposition is \texttt{Statement.MainTheoremApprox}, at the pinned Anthropic commit \cite{anthropic}. No local Lean toolchain was available for compiling a new development.
+
+A direct formalization can be split into five modules: (i) permanent expansion over principal submatrices and signed-permutation invariance; (ii) the block permanent identity; (iii) the symmetric bivariate polynomial lemma and Lagrange leading coefficient; (iv) circuit composition and residue preservation; and (v) orthogonal-group local identity extension and the effective rational Cayley algorithm. The first three are finite algebra over a characteristic-zero field. The fourth isolates the imported complexity statement. The fifth needs real analytic connectedness or a rational-chart replacement. The included \texttt{FORMALIZATION.txt} records these interfaces without presenting uncompiled declarations as checked proofs.
+
+\section{Novelty, limitations, and source traceability}
+\paragraph{The precise contribution.}
+The unconditional contribution is the identity \eqref{eq:interpolation} and its efficient local use. Relative to \cite{spectral}, it removes the finite exceptional set, settles the specifically named rational case $\alpha=1/2$, and settles its constant-diagonal rank-half projection question. The effective rational localization strengthens the result to every supplied rational block center and to parameters with polynomial descriptions that shrink with dimension.
+
+\paragraph{The mathematical boundaries.}
+The arithmetic lower bound is in the accepted source framework and counts real constants at unit cost. It does not prove a Boolean circuit separation. The rational theorem is exact $\hashP$-hardness under nonadaptive polynomial-time Turing reductions, with a single-query refinement at the explicit source-derived centers. It is not a claim that the rational-valued problem belongs to $\hashP$ as ordinarily defined. The modular extraction is a bit algorithm, not a small division-free arithmetic circuit. No fixed additive-error or relative-error hardness is proved. Off-diagonal entries may have either sign. The results do not impose entrywise nonnegativity. For $\alpha=0$, the spectral family collapses to $I$ and the theorem correctly does not apply.
+
+\paragraph{Locality.}
+Arithmetic hardness holds at every real orthogonal block center, without an effectiveness assumption. The bit statement uses rational, effectively supplied centers and radii. It does not make an algorithmic claim about a noncomputable real center. The neighborhoods are inside the explicitly defined bipartite family, which is a subfamily of the relevant fixed-spectrum or projection promise.
+
+\paragraph{Prior work and priority.}
+The distinction from the source package is exact and checkable. Targeted searches of fixed-spectrum permanents, two-eigenvalue restrictions, orthogonal-projection permanents, and related positive semidefinite complexity located the classical Grier--Schaeffer result \cite{grier} and related general literature, but did not establish whether an equivalent rotation identity has appeared elsewhere. We therefore claim a proved extension of the inspected sources and resolution of their two stated questions, not certified historical priority or resolution of a separately established famous open problem.
+
+\paragraph{Snapshot.}
+The ProveIt repository was read at commit \snap. Both the package and the \texttt{web} subdirectory were inspected. The source paths, blob hashes, and upstream declaration links are recorded in \texttt{provenance/source\_manifest.json} and \texttt{provenance/SOURCES.txt}. The accepted source statuses and the new proof status are kept separate in \texttt{PROOF\_STATUS.txt}.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{spectral}
+Vladimir Reshetnikov, ProveIt research collection,
+\emph{Permanent Hardness on Fixed Spectral Orbits: A constant-overhead orthogonal filter, local border lower bounds, and almost perfectly conditioned correlation matrices}, December 1, 2026.
+Pinned source: \href{https://github.com/VladimirReshetnikov/ProveIt/blob/f603220ecfc81dd603069f155ce79e67bda6a44e/docs/theorems/packages/spectral_permanent_research/paper.tex}{\texttt{docs/theorems/packages/spectral\_permanent\_research/paper.tex}}.
+Used labels: \texttt{thm:main}, \texttt{thm:spd}, \texttt{thm:bit}, and the final research-questions paragraph.
+
+\bibitem{web}
+ProveIt, \emph{Web theorem catalog: arithmetic circuit lower bounds and VP versus VNP}, at the same pinned commit.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/f603220ecfc81dd603069f155ce79e67bda6a44e/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md}{Statements AF-V01--AF-V05};\quad
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/f603220ecfc81dd603069f155ce79e67bda6a44e/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/lean.md}{Lean declaration catalog}.
+
+\bibitem{anthropic}
+Anthropic, \emph{VP $\ne$ VNP over every field}, repository \texttt{anthropics/formal-math}, pinned commit \nolinkurl{487d55985d80f85f6b749248c513ec43eae38336}.
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Statement.lean}{\texttt{vp-vnp/Statement.lean}}, \texttt{MainTheoremApprox};
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Solution.lean}{\texttt{vp-vnp/Solution.lean}}, \texttt{Solution.mainTheoremApprox}, underlying \texttt{Paper.thm\_approx}.
+These source claims are accepted as requested, not independently rebuilt here.
+
+\bibitem{grier}
+Daniel Grier and Luke Schaeffer,
+\emph{New Hardness Results for the Permanent Using Linear Optics},
+33rd Computational Complexity Conference, LIPIcs 102 (2018), 19:1--19:29.
+\url{https://doi.org/10.4230/LIPIcs.CCC.2018.19};
+\url{https://arxiv.org/abs/1610.04670}.
+
+\bibitem{valiant}
+Leslie G. Valiant, \emph{The complexity of computing the permanent},
+Theoretical Computer Science 8 (1979), 189--201.
+\url{https://doi.org/10.1016/0304-3975(79)90044-6}.
+\end{thebibliography}
+\end{document}

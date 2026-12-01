@@ -1,0 +1,118 @@
+VALIDATION RECORD
+1 December 2026
+=================
+
+Mathematical scope
+------------------
+
+Both manuscripts contain written proofs for their full stated parameter
+ranges. Arithmetic classification and realization depend on the explicitly
+accepted repository theorems. The quantum starting identity is inherited
+and also reproved from standard finite-dimensional entropy facts.
+
+Independent internal proof review found no remaining mathematical gap.
+Particular checks included the intrinsicness of the rank-census invariants,
+the deletion of the zero Walsh frequency, base-rank endpoint restrictions,
+signed examples, entropy-kernel estimates, integer-time phase restrictions,
+three different Gaussian windows, and the rare-common-bit witness bound.
+This review is not external peer review or a Lean kernel check.
+
+Executed computational checks
+----------------------------
+
+1. rank_spectrum/code/verify_spectrum.py
+
+   Exact integer arrays and binary Gaussian elimination.
+   Every homogeneous quadratic in r=3,4,5,6 is enumerated.
+
+      r    homogeneous quadratics    full quadratic perturbations covered
+      3                         8                                    128
+      4                        64                                  2,048
+      5                     1,024                                 65,536
+      6                    32,768                              4,194,304
+   TOTAL                   33,864                              4,262,016
+
+   For each cubic perturbation Q+x1*x2*x3, the independently calculated
+   invariants reproduce every absolute Walsh multiplicity. Parseval is
+   checked. Quadratic-only transforms are also computed; their union with
+   cubic transforms gives precisely the claimed complete bias set.
+   Every affine term is covered by frequency shifts and global sign.
+
+   Result: PASS.
+   Full output: rank_spectrum/code/verify_spectrum_results.json.
+
+2. rank_spectrum/code/audit_walsh.py
+
+   Independent standard-library implementation.
+   Seed: 20261201.
+   1,240 randomly chosen full quadratic perturbations in dimensions 3--12.
+   Checks the absolute census, Parseval, and the signed first Walsh moment.
+
+   Result: all passed.
+   Full output: rank_spectrum/code/audit_walsh_results.json.
+
+3. biased_recombination/code/verify.py
+
+   Exact rational arithmetic: 90 cases, 450 assertions. PASS.
+   Binary numerical comparison against fractions: 42 cases. PASS.
+   Maximum absolute eta error: 4.996003610813204e-16.
+   Maximum absolute complementary-gap error: 7.771561172376096e-16.
+   Numerical tolerance: 2e-12.
+
+   Crossover derivative identity: symbolic residual exactly 0.
+   Nine finite-difference comparisons: PASS.
+   Maximum absolute derivative error: approximately 9.70e-11.
+   Derivative comparison tolerance: 2e-6.
+
+   Full outputs:
+     biased_recombination/verification/verification_results.json
+     biased_recombination/verification/verification_results.txt
+
+4. biased_recombination/code/make_figures.py
+
+   Successfully generated three scientific figures in PDF and PNG, plus
+   their CSV data. The numerical evaluator uses binomial types and stable
+   kernels. Near-uniform profiles use 256-node Gaussian quadrature.
+
+   Central normal-profile maximum errors on the plotted integer grids:
+     n=2^16:   0.03586681073435234
+     n=2^64:   0.01507546189354643
+     n=2^256:  0.006838505582984086
+
+   These are observed numerical discrepancies on specified grids, not
+   certified global error bounds or evidence replacing the written proof.
+
+Reproducibility driver
+----------------------
+
+The included reproduce.py was executed successfully for --verify --figures
+and for --pdf. The PDF run used an existing local pdfLaTeX format and
+explicit Latin Modern, Computer Modern, and AMS font maps. The driver
+exposes those optional settings; ordinary TeX Live needs neither override.
+ENVIRONMENT.json records the actual Python/library versions used.
+
+PDF verification
+----------------
+
+rank_spectrum/rank_spectrum.pdf: 10 pages.
+biased_recombination/paper.pdf: 12 pages.
+
+Both were successfully compiled in three passes with all references
+resolved. Final compiler logs contain no undefined-reference warnings,
+overfull boxes, or underfull boxes. All 22 pages were rendered to PNG and
+visually reviewed, including equations, tables, plots, and bibliographies.
+No clipping, overlapping text, missing mathematical symbols, or broken
+table rows was found.
+
+The final package is a clean source/PDF/code/data bundle. Intermediate
+compiler files, temporary renders, and interpreter caches are excluded.
+MANIFEST.sha256 covers all payload files except the manifest itself.
+
+Limits
+------
+
+Finite Boolean enumeration does not compute actual elliptic-curve ranks,
+produce numerical field discriminants, or verify BSD. Rational occupancy
+checks and plots do not constitute computer-certified asymptotic proofs.
+No complete Lean formalization, external review, or worldwide-priority
+certification is asserted.

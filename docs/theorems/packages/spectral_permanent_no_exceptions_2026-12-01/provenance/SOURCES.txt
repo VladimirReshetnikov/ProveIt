@@ -1,0 +1,77 @@
+SOURCE LEDGER
+Read December 1, 2026.
+
+1. Repository snapshot
+   https://github.com/VladimirReshetnikov/ProveIt/commit/f603220ecfc81dd603069f155ce79e67bda6a44e
+
+   Main catalog:
+   https://github.com/VladimirReshetnikov/ProveIt/blob/f603220ecfc81dd603069f155ce79e67bda6a44e/docs/theorems/README.md
+
+   Full package results list:
+   https://github.com/VladimirReshetnikov/ProveIt/blob/f603220ecfc81dd603069f155ce79e67bda6a44e/docs/theorems/RESULTS.md
+
+   Web catalog:
+   https://github.com/VladimirReshetnikov/ProveIt/blob/f603220ecfc81dd603069f155ce79e67bda6a44e/docs/theorems/web/README.md
+
+   These catalogs were inspected to select a result extending an explicit
+   source question rather than merely restating an existing theorem.
+
+2. Direct mathematical source
+   Permanent Hardness on Fixed Spectral Orbits
+   https://github.com/VladimirReshetnikov/ProveIt/blob/f603220ecfc81dd603069f155ce79e67bda6a44e/docs/theorems/packages/spectral_permanent_research/paper.tex
+
+   Labels used:
+   thm:main   -- exact, Laurent-border, and pointwise local hardness for
+                 symmetric involutions S(Q); paper's Input A here.
+   thm:spd    -- old all-but-finitely-many/transcendental spectral theorem;
+                 used for comparison, not as an input to the new extraction.
+   thm:bit    -- rational orthogonal-square one-query reduction;
+                 paper's Input B here.
+   lem:border -- background on the source approximation models.
+   Further research questions -- explicitly asks for every fixed rational
+                 alpha, specifically alpha=1/2, and rank-half projections.
+
+3. Web source: arithmetic lower bound
+   https://github.com/VladimirReshetnikov/ProveIt/blob/f603220ecfc81dd603069f155ce79e67bda6a44e/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md
+   Read AF-V01 through AF-V05, especially AF-V02, the Laurent-series
+   lower bound over every characteristic, specialized to the reals.
+
+   https://github.com/VladimirReshetnikov/ProveIt/blob/f603220ecfc81dd603069f155ce79e67bda6a44e/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/lean.md
+   Read the recorded declaration mapping and proof links.
+
+4. Upstream formal statement links (as recorded by the inspected catalog)
+   Repository: anthropics/formal-math
+   Commit: 487d55985d80f85f6b749248c513ec43eae38336
+
+   https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Statement.lean
+   Declaration: Statement.MainTheoremApprox.
+
+   https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Solution.lean
+   Declaration: Solution.mainTheoremApprox; underlying Paper.thm_approx.
+
+   These are provenance links. This package does not claim a fresh build
+   of the source Lean project or direct formalization of the new reduction.
+
+5. Classical comparison
+   Daniel Grier and Luke Schaeffer.
+   New Hardness Results for the Permanent Using Linear Optics.
+   CCC 2018, LIPIcs 102, 19:1-19:29.
+   https://doi.org/10.4230/LIPIcs.CCC.2018.19
+   https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.CCC.2018.19
+   https://arxiv.org/abs/1610.04670
+
+   The publication page and abstract were inspected. The work establishes
+   general real-orthogonal and positive-semidefinite permanent hardness.
+   We do not claim either broad hardness statement as new.
+
+6. Classical counting-hardness input
+   Leslie G. Valiant.
+   The complexity of computing the permanent.
+   Theoretical Computer Science 8 (1979), 189-201.
+   https://doi.org/10.1016/0304-3975(79)90044-6
+   Author-paper copy located:
+   https://cs-web.bu.edu/faculty/gacs/courses/cs535/papers/Valiant_permanent.pdf
+
+Exact Git blob hashes for the three direct source files are supplied in
+source_manifest.json. The new proof is independently written; this archive
+does not redistribute the complete upstream research collection.

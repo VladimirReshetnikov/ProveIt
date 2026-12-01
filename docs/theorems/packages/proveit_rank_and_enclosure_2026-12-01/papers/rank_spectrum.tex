@@ -1,0 +1,1326 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{inputtheorem}{Accepted input}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Sha}{\mathop{\mathrm{Sha}}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Sset}{\mathcal S}
+\newcommand{\Bset}{\mathcal B}
+\newcommand{\Cset}{\mathcal C}
+\newcommand{\Hset}{\mathcal H}
+\title{Exact rank spectra and growth slopes\\in real multiquadratic extensions\\[5pt]
+\large Sparse total ranks, five subfield ranks, and a dyadic local test}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+\hypersetup{pdftitle={Exact rank spectra and growth slopes in real multiquadratic extensions},
+pdfauthor={Research note prepared for Vladimir Reshetnikov}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the exact total-rank spectrum in the minimal quadratic-constituent
+regime of the ProveIt multiquadratic rank-pattern theorem. In degree $2^r$,
+$r\ge3$, there are exactly $4\lfloor(r+1)/2\rfloor+1$ possible ranks:
+only a number linear in $r$ among $2^r+1$ integers. Every listed value is
+realized with full Birch--Swinnerton-Dyer over every intermediate field,
+under the accepted repository inputs. The spectrum gives an optimal
+power-of-two divisibility law and identifies global ranks that force the
+completion at $2$ to have degree eight. A second theorem shows that the
+index-two subfields of any one such extension have at most five distinct
+ranks, and five is attained in every degree at least sixteen. Finally, we
+give a polynomial-time algorithm for the entire subfield-rank histogram,
+and classify all eventual rank-growth slopes in totally real multiquadratic
+towers with finitely many nonminimal constituents, and realize every slope
+in a nested tower with full BSD throughout. The Boolean calculations are
+classical consequences of quadratic Gauss sums and known cubic
+Reed--Muller normal forms; the contribution is their arithmetic synthesis.
+In particular, the exact spectrum answers an explicit follow-up question
+in the source rank-pattern paper.
+\end{abstract}
+
+\section{The exact arithmetic spectrum}\label{sec:main}
+
+Let $E/\Q$ be an elliptic curve and
+\[
+ K=\Q(\sqrt{d_1},\ldots,\sqrt{d_r})
+\]
+a totally real multiquadratic extension of degree $D=2^r$, with independent
+positive rational squareclasses $d_1,\ldots,d_r$. Put $V=\F^r$ and let $d_x$
+be the positive squarefree representative of $\prod_i d_i^{x_i}$.
+In particular $d_0=1$. The $D$ curves $E^{(d_x)}/\Q$ are the
+\emph{quadratic-character constituents} of $E/K$.
+
+\begin{definition}
+The pair $(E,K)$ is \emph{minimal in its constituents} if, for every $x\in V$,
+\begin{equation}\label{eq:minimal}
+ \rk E^{(d_x)}(\Q)=\ord_{s=1}L(E^{(d_x)},s)\in\{0,1\}.
+\end{equation}
+\end{definition}
+All rank restrictions below carry this hypothesis. A constituent of higher
+rank lies outside the classification.
+
+For $r\ge3$ define
+\begin{align}
+ h_r&=\left\lfloor\frac{r+1}{2}\right\rfloor,\qquad D_r=2^r,\label{eq:h}\\
+ \Bset_r&=\{0,1,-1\}
+ \ \cup\ \{\pm2^{-k}:1\le k\le h_r\}
+ \ \cup\ \{\pm3\cdot2^{-k}:2\le k\le h_r\},\label{eq:B}\\
+ \Sset_r&=\left\{\frac{D_r}{2}(1-b):b\in\Bset_r\right\}.\label{eq:S}
+\end{align}
+The elements in these displays are ordinary rational numbers and integers,
+not elements of $\F$.
+
+\begin{theorem}[Complete total-rank classification]\label{thm:rank}
+Accept the repository rank-pattern theorem stated as
+Input~\ref{inp:R}. Then the following hold for every $r\ge3$.
+\begin{enumerate}
+\item Every minimal pair $(E,K)$ with $[K:\Q]=D_r$ satisfies
+\[
+ \rk E(K)=\ord_{s=1}L(E/K,s)\in\Sset_r.
+\]
+\item Every element of $\Sset_r$ occurs. Each can occur in infinitely many
+collectively linearly disjoint degree-$D_r$ extensions for a fixed curve,
+with full BSD over every intermediate field of each extension.
+\item For either $c\in\{0,1\}$, the source's single universal curve
+$E_{r,c}/\Q$, of base rank $c$, realizes exactly
+\[
+ \Sset_{r,c}:=(\Sset_r\setminus\{0,D_r\})\cup\{cD_r\}
+\]
+as its possible total ranks in this regime. Thus
+$|\Sset_r|=4h_r+1$ and $|\Sset_{r,c}|=4h_r$.
+\end{enumerate}
+\end{theorem}
+
+For example, the complete degree-$1024$ list is
+\begin{equation}\label{eq:1024}
+\begin{split}
+0,\ 128,\ 256,\ 320,\ 384,\ 416,\ 448,\ 464,\ 480,\ 496,\ 512,\\
+528,\ 544,\ 560,\ 576,\ 608,\ 640,\ 704,\ 768,\ 896,\ 1024.
+\end{split}
+\end{equation}
+There are $21$ values, compared with $1025$ integers between zero and the
+degree. The source paper gives the coarser conclusion that any
+nonendpoint rank lies in $[128,896]$ \cite{patterns}. The exact list
+excludes most of that interval.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$r$ & Degree $D_r$ & Number of possible ranks & Optimal common divisor\\
+\midrule
+3 & 8 & 9 & 1\\
+4 & 16 & 9 & 2\\
+5 & 32 & 13 & 2\\
+6 & 64 & 13 & 4\\
+7 & 128 & 17 & 4\\
+8 & 256 & 17 & 8\\
+9 & 512 & 21 & 8\\
+10 & 1024 & 21 & 16\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proof combines two existing structural facts with an exact calculation.
+First, the source identifies the constituent-rank functions as
+\[
+ q(x)=Q(x)+A(x)B(x)C(x),
+\]
+where $Q$ is quadratic and $A,B,C$ are homogeneous linear forms over $\F$.
+Second, a quadratic sign sum can be eliminated in pairs of variables.
+Only three variables remain to control the possible deviations of total
+rank from $D_r/2$. Sections~\ref{sec:boolean} and \ref{sec:arithmetic}
+give the complete argument, including sharpness and the fixed-base-rank
+qualification.
+
+There are two further arithmetic conclusions.
+Section~\ref{sec:five-subfield-ranks} proves that all index-two subfields
+of a single minimal pair have at most five distinct ranks.
+Section~\ref{sec:towers} determines every possible eventual slope of rank
+growth in an infinite totally real multiquadratic tower with finitely many
+exceptional constituents. These statements concern the accepted inputs'
+minimal-constituent regime, rather than unrestricted ranks over arbitrary
+number fields.
+
+\section{Inputs, provenance, and rank decomposition}\label{sec:inputs}
+
+The principal arithmetic source is
+\path{docs/theorems/packages/multiquadratic_rank_patterns/rank_patterns.tex}
+in ProveIt \cite{patterns}. Its theorem and local-dependence lemma are
+accepted as requested. The source's closing research question (ii)
+explicitly asks for the exact integer weights of $Q+ABC$ in general
+dimension. The Boolean calculation used here has classical predecessors;
+its arithmetic interpretation supplies the answer.
+
+\begin{inputtheorem}[Rank-pattern rigidity and universality]\label{inp:R}
+For every elliptic curve $E/\Q$ and every totally real multiquadratic
+$K/\Q$, the root-number function
+\[
+ w(E^{(d_x)})=(-1)^{q_E(x)}
+\]
+has the form $q_E=Q+ABC$ described above. Under the source's Goldfeld and
+full-BSD inputs, for every $r\ge1$ and $c\in\{0,1\}$ there is a curve
+$E_{r,c}/\Q$ of analytic and algebraic rank $c$ such that every function
+$q=Q+ABC$ with $q(0)=c$ is realized as all the constituent ranks in
+\eqref{eq:minimal}. Each prescribed pattern has infinitely many
+collectively linearly disjoint realizations. Full BSD holds for the curve
+over every intermediate field of every realization.
+\end{inputtheorem}
+
+Collectively linearly disjoint here means that the compositum of any
+$m$ distinct realizing degree-$2^r$ fields has degree $2^{rm}$.
+
+The infinite-tower construction will use the density and BSD inputs
+explicitly, so we record precisely the part needed.
+\begin{inputtheorem}[Goldfeld density and low-rank BSD]\label{inp:GB}
+\textbf{G.} For every fixed elliptic curve $F/\Q$, the number of positive
+squarefree integers $d\le X$ for which $F^{(d)}$ has analytic rank at least
+two is $o(X)$.
+
+\smallskip
+\noindent
+\textbf{B.} Every elliptic curve over $\Q$ of analytic rank zero or one
+satisfies full BSD, including algebraic-rank equality and finiteness of
+$\Sha$.
+\end{inputtheorem}
+These are consequences of the accepted OpenAI families 006 and 002,
+respectively, as explained in the source paper. More explicitly, family
+006's density-zero exceptional set among signed squarefree parameters
+remains density zero when restricted to positive parameters. Family 002
+assumes full $p^\infty$-Selmer corank zero or one. For a curve of analytic
+rank zero or one, modularity and Gross--Zagier--Kolyvagin give rank equality
+and finite $\Sha$; the Selmer exact sequence then supplies that corank.
+Thus B is precisely the application needed here, without replacing
+Selmer corank by algebraic rank in an unproved general case
+\cite{goldfeld,bsd}.
+
+\begin{inputtheorem}[Finite local dependence]\label{inp:local}
+For a fixed $E/\Q$, let $S_E$ be its odd bad primes and
+\[
+ T_E=\Q_2^\times/\Q_2^{\times2}
+       \oplus\bigoplus_{p\in S_E}\Q_p^\times/\Q_p^{\times2}.
+\]
+There are functions $f_2$ and $f_p$ on these local squareclass spaces such
+that, for positive squareclasses $d$,
+\begin{equation}\label{eq:local}
+ q_E(d)=q_E(1)+f_2([d]_2)+\sum_{p\in S_E}f_p([d]_p).
+\end{equation}
+The dyadic squareclass space has dimension three over $\F$; each odd local
+space has dimension two. Each $f_p$ vanishes at the trivial squareclass.
+\end{inputtheorem}
+This is the source's finite local dependence lemma. In particular a
+function on an odd local space is quadratic, while the dyadic function is
+a quadratic plus at most one cubic monomial. The maps from global to
+local squareclasses are linear. This explains the special form $Q+ABC$,
+and will also identify the source of every forced cubic rank.
+
+We use the standard character decomposition
+\begin{align}
+ \rk E(K)&=\sum_{x\in V}\rk E^{(d_x)}(\Q),\label{eq:rankdecomp}\\
+ L(E/K,s)&=\prod_{x\in V}L(E^{(d_x)},s).\label{eq:Ldecomp}
+\end{align}
+For \eqref{eq:rankdecomp}, tensor $E(K)$ with $\Q$ and decompose using the
+rational character idempotents of the elementary abelian $2$-group
+$\Gal(K/\Q)$. The $x$-eigenspace is the rational point space of the
+corresponding twist. Equation \eqref{eq:Ldecomp} is Artin formalism for
+the Tate module and includes ramified Euler factors. Orders of vanishing
+add. In the minimal regime, functional-equation parity makes the
+constituent rank equal to $q_E(x)$, so
+\begin{equation}\label{eq:weightrank}
+ \rk E(K)=\sum_{x\in V}q_E(x)=\wt(q_E).
+\end{equation}
+The sum is an integer sum.
+
+For the full-BSD assertions we also use its usual compatibility with
+products, isogenies and Weil restriction. In this setting
+\[
+ \operatorname{Res}_{K/\Q}(E_K)\ \sim_\Q\
+           \prod_{x\in V}E^{(d_x)}.
+\]
+Consequently full BSD of all rational constituents gives full BSD over
+$K$ and over any intermediate field; see \cite{milne,patterns}.
+The present calculation introduces no additional analytic hypothesis.
+
+\section{The classical Boolean calculation}\label{sec:boolean}
+
+Write $\Cset_r$ for the functions $\F^r\to\F$ of the form $Q+ABC$.
+Polynomial degree is always taken in the Boolean quotient
+$\F[x_1,\ldots,x_r]/(x_i^2-x_i)$. Set
+\[
+ \wt(q)=|\{x:q(x)=1\}|,\qquad
+ \bias(q)=2^{-r}\sum_x(-1)^{q(x)}
+        =1-\frac{2\wt(q)}{2^r}.
+\]
+
+\subsection{Quadratic elimination}
+
+\begin{lemma}[Quadratic sign sums]\label{lemma:quadratic}
+Let $F:\F^m\to\F$ have degree at most two. Its sign average is either zero
+or $\pm2^{-s}$ for some $0\le s\le\lfloor m/2\rfloor$. Every value in
+this list, including zero when $m\ge1$, occurs.
+\end{lemma}
+\begin{proof}
+The polarization
+\[
+ B_F(u,v)=F(u+v)+F(u)+F(v)+F(0)
+\]
+is alternating bilinear. A nonzero alternating pairing admits a pair
+$u,v$ with $B_F(u,v)=1$. Their span is nondegenerate; split it off by
+subtracting the appropriate multiples of $u,v$ from every remaining basis
+vector. Iterating produces $s$ paired coordinates and a radical. Thus
+after an invertible linear change of variables,
+\[
+ F=c+\sum_{i=1}^s(u_iv_i+\alpha_i u_i+\beta_i v_i)
+                       +\sum_j\gamma_j z_j,
+\]
+where the $z_j$ are radical coordinates and $2s\le m$.
+
+For a paired block,
+\begin{equation}\label{eq:pair}
+ \frac14\sum_{u,v\in\F}(-1)^{uv+\alpha u+\beta v}
+       =\frac12(-1)^{\alpha\beta}.
+\end{equation}
+For a radical variable the average is zero if its coefficient is one
+and one otherwise. Hence the claimed list follows. Conversely a sum of
+$s$ disjoint products has bias $2^{-s}$; its complement has the negative
+bias. The function $x_1$ is balanced.
+\end{proof}
+
+\begin{lemma}[Reduction to an affine subset of three bits]\label{lemma:reduction}
+Suppose $q\in\Cset_r$ has degree three. There are integers
+$s\ge0$ and $k=r-3-2s\ge0$, affine linear forms $N_1,\ldots,N_k$ on
+$\F^3$, and a quadratic $Q_1$ on $\F^3$ such that
+\begin{equation}\label{eq:reduce}
+ \bias(q)=2^{-s-3}
+    \sum_{\substack{x\in\F^3\\N_j(x)=0\ \forall j}}
+        (-1)^{x_1x_2x_3+Q_1(x)}.
+\end{equation}
+If the affine solution set is nonempty of codimension $t$, then
+$0\le t\le\min(k,3)$.
+\end{lemma}
+\begin{proof}
+If the three linear forms in $ABC$ were dependent, the product would
+have degree at most two. Since $q$ has degree three, they are independent
+and can serve as the first three coordinates $x_1,x_2,x_3$. Let $y$ be
+the remaining $r-3$ coordinates.
+
+Apply the polarization elimination of Lemma~\ref{lemma:quadratic} to the
+restriction of the quadratic part to the $y$-space, without changing the
+$x$-coordinates. Its paired coordinates are $u_i,v_i$, $1\le i\le s$,
+and its radical coordinates are $z_j$, $1\le j\le k$. All cross terms
+between $x$ and these coordinates are absorbed into affine linear
+coefficient functions. The result is
+\begin{equation}\label{eq:normal}
+\begin{split}
+ q={}&x_1x_2x_3+Q_0(x)\\
+ &+\sum_{i=1}^s
+       \bigl(u_iv_i+L_i(x)u_i+M_i(x)v_i\bigr)
+       +\sum_{j=1}^k N_j(x)z_j.
+\end{split}
+\end{equation}
+There are no quadratic terms among radical coordinates, since the
+polarization vanishes there; any square becomes a linear term in the
+Boolean quotient.
+
+For each fixed $x$, formula \eqref{eq:pair} eliminates every paired
+block and contributes $2^{-s}(-1)^{\sum_i L_i(x)M_i(x)}$.
+Averaging the radical coordinates kills exactly those $x$ for which
+some $N_j(x)$ is nonzero. Put
+$Q_1=Q_0+\sum_iL_iM_i$, which is still quadratic. Finally average the
+three $x$-coordinates. This gives \eqref{eq:reduce}. The last assertion
+is the rank bound for $k$ affine equations in three variables.
+\end{proof}
+
+\subsection{Exact spectrum and dimension bounds}
+
+\begin{theorem}[Bias spectrum of a quadratic plus one decomposable cubic]
+\label{thm:boolean}
+For $r\ge3$,
+\[
+ \{\bias(q):q\in\Cset_r\}=\Bset_r.
+\]
+\end{theorem}
+\begin{proof}
+If $q$ is quadratic, Lemma~\ref{lemma:quadratic} gives a value already in
+$\Bset_r$. Otherwise apply Lemma~\ref{lemma:reduction}. An empty affine
+solution set gives zero.
+
+Suppose first that $t=0$. The solution set is all of $\F^3$.
+The parity of the number of ones of a three-bit function is its
+$x_1x_2x_3$ coefficient: summing any proper monomial over the full cube
+gives an even integer, while summing $x_1x_2x_3$ gives one. The function
+$x_1x_2x_3+Q_1$ therefore has odd weight, namely $1,3,5$, or $7$.
+Its sign sum is respectively $6,2,-2$, or $-6$. Thus
+\[
+ \bias(q)\in\{\pm2^{-(s+2)},\ \pm3\cdot2^{-(s+2)}\}.
+\]
+Since $2s\le r-3$, the index satisfies
+\[
+ 2\le s+2\le\left\lfloor\frac{r+1}{2}\right\rfloor=h_r.
+\]
+
+Now suppose $t\ge1$. Parameterize the solution set by its
+$d=3-t\le2$ affine coordinates. Every function of those coordinates is
+quadratic. By Lemma~\ref{lemma:quadratic}, its sign sum is zero or
+$\pm2^{d-a}$ for some $0\le a\le\lfloor d/2\rfloor$. Hence
+\[
+ \bias(q)=0\quad\hbox{or}\quad
+ \bias(q)=\pm2^{-(s+t+a)}.
+\]
+The relevant dimension accounting is
+\[
+ r=3+2s+k\ge3+2s+t.
+\]
+For completeness, the three possibilities are
+\[
+\begin{array}{c|c|c|c}
+ t&d&\text{possible }a&\text{largest exponent }s+t+a\\
+\hline
+1&2&0,1&s+2\\
+2&1&0&s+2\\
+3&0&0&s+3
+\end{array}
+\]
+and each exponent is at most $\lfloor r/2\rfloor$. All these values
+belong to \eqref{eq:B}. This proves necessity.
+
+For sufficiency, constants give $\pm1$ and the linear function $x_1$
+gives zero. The product $x_1x_2$ gives $1/2$. For $2\le k\le h_r$ set
+\begin{align}
+ F_k(x)&=x_1x_2x_3+
+                 \sum_{j=1}^{k-2}x_{2j+2}x_{2j+3},\label{eq:F}\\
+ G_k(x)&=x_1x_2x_3+x_1+
+                 \sum_{j=1}^{k-2}x_{2j+2}x_{2j+3}.\label{eq:G}
+\end{align}
+These use $2k-1\le r$ coordinates. The first three-bit block has bias
+$3/4$ for $F_k$ and $1/4$ for $G_k$; every disjoint pair contributes
+$1/2$. Consequently
+\[
+ \bias(F_k)=3\cdot2^{-k},\qquad
+ \bias(G_k)=2^{-k}.
+\]
+Complements give the negatives. Every value in $\Bset_r$ is attained.
+\end{proof}
+
+\begin{remark}[Classical status of the Boolean result]\label{rem:classical}
+Theorem~\ref{thm:boolean} is not presented as a new result in Boolean
+function theory. Braeken--Borissov--Nikova--Preneel classify the relevant
+coset $x_1x_2x_3+\mathrm{RM}(2,r)$ by four canonical types, together
+with independent quadratic pairs, in Lemma~3 of their author manuscript
+\cite{bbnp}. The spectrum follows from those normal forms.
+The preceding proof is a short self-contained version adapted to the
+arithmetic application. Its treatment of dimensions and attainability
+is included so that the arithmetic theorem does not depend on an
+unstated finite enumeration.
+\end{remark}
+
+\section{Arithmetic proof, exact gaps, and dyadic detection}
+\label{sec:arithmetic}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rank}]
+For a minimal pair, Input~\ref{inp:R} gives $q_E\in\Cset_r$ and
+\eqref{eq:weightrank} gives $\rk E(K)=\wt(q_E)$. Theorem~\ref{thm:boolean}
+therefore proves necessity.
+
+Conversely let $R\in\Sset_r$. Choose a Boolean witness from the proof of
+Theorem~\ref{thm:boolean} with weight $R$. Input~\ref{inp:R} realizes
+that witness, with its value at zero as the base rank, and supplies all
+the disjointness and BSD conclusions.
+
+For the stronger assertion about a fixed $c$, suppose $0<R<D_r$.
+The witness $q$ is nonconstant, so there is an $a\in\F^r$ with $q(a)=c$.
+The translation $q_a(x)=q(x+a)$ preserves weight. Expanding
+\[
+ A(x+a)B(x+a)C(x+a)
+\]
+changes $A(x)B(x)C(x)$ only by a polynomial of degree at most two.
+Translation therefore preserves $\Cset_r$, and $q_a(0)=c$.
+The universal curve $E_{r,c}$ realizes $q_a$.
+
+Weight zero forces the constant-zero function, and weight $D_r$ forces
+the constant-one function. These endpoints require base ranks zero and
+one respectively. Thus precisely one endpoint remains for each fixed
+$c$.
+
+Finally the positive nonzero numbers in $\Bset_r$ are $1$, the $h_r$
+powers $2^{-k}$, and the $h_r-1$ numbers $3\cdot2^{-k}$. They are
+distinct: equality between a power of two and three times a power of
+two is impossible. There are $2h_r$ positive values, their negatives,
+and zero, giving $4h_r+1$ ranks in total.
+\end{proof}
+
+\begin{corollary}[Optimal divisibility and central gap]\label{cor:divisor}
+For $r\ge3$ put $g_r=2^{\lfloor r/2\rfloor-1}$. Every total rank in
+Theorem~\ref{thm:rank} is divisible by $g_r$. This is the greatest
+common divisor of all possible total ranks, even with either prescribed
+base rank $c$. Moreover either $R=D_r/2$ or
+\[
+ |R-D_r/2|\ge g_r,
+\]
+and equality occurs on both sides for either base rank.
+\end{corollary}
+\begin{proof}
+The smallest positive bias in \eqref{eq:B} is $2^{-h_r}$, and
+\[
+ \frac{D_r}{2}\,2^{-h_r}
+ =2^{r-h_r-1}=2^{\lfloor r/2\rfloor-1}=g_r.
+\]
+Every displacement from $D_r/2$ is an integer multiple of this number,
+and $D_r/2$ itself is divisible by it. The two interior ranks
+$D_r/2$ and $D_r/2-g_r$ are attained for either $c$.
+Their greatest common divisor is $g_r$, proving optimality.
+The two smallest nonzero biases give equality in the gap.
+\end{proof}
+
+\begin{corollary}[An isolated first nonzero rank]\label{cor:first}
+If $0<R<D_r/4$ in the same setting, then $R=D_r/8$.
+If $3D_r/4<R<D_r$, then $R=7D_r/8$.
+\end{corollary}
+\begin{proof}
+The only bias in $\Bset_r$ strictly between $1/2$ and $1$ is $3/4$.
+Apply \eqref{eq:S}; the upper assertion follows by symmetry.
+\end{proof}
+
+\begin{proposition}[Ranks forcing a cubic term]\label{prop:cubic}
+Define the quadratic-only bias spectrum
+\begin{equation}\label{eq:quadB}
+ \Bset_r^{(2)}
+   =\{0\}\cup\{\pm2^{-k}:0\le k\le\lfloor r/2\rfloor\}.
+\end{equation}
+These are exactly the biases of quadratic Boolean functions.
+Consequently an attainable total rank forces its root-sign pattern to
+have degree three exactly when its bias lies in
+\begin{equation}\label{eq:cubicdetect}
+ \{\pm3\cdot2^{-k}:2\le k\le h_r\}
+ \quad\cup\quad
+ \begin{cases}
+   \{\pm2^{-h_r}\},&r\text{ odd},\\
+   \varnothing,&r\text{ even}.
+ \end{cases}
+\end{equation}
+Here \emph{forces} means that no quadratic pattern has that rank.
+\end{proposition}
+\begin{proof}
+Lemma~\ref{lemma:quadratic} proves necessity of \eqref{eq:quadB};
+sums of disjoint quadratic pairs, constants, and a nonzero linear
+function prove its sufficiency. Subtracting \eqref{eq:quadB} from
+\eqref{eq:B} gives precisely \eqref{eq:cubicdetect}.
+Ranks in the complement have quadratic witnesses and therefore cannot,
+by their total alone, force a cubic term.
+\end{proof}
+
+\begin{theorem}[A global-rank test for the dyadic completion]
+\label{thm:dyadic}
+Let $(E,K)$ satisfy the minimal-constituent hypothesis. If the bias
+$1-2\rk E(K)/[K:\Q]$ belongs to \eqref{eq:cubicdetect}, then for every
+place $w$ of $K$ above $2$,
+\[
+ [K_w:\Q_2]=8.
+\]
+Equivalently, $K_w$ is the compositum of all quadratic extensions of
+$\Q_2$. Every detecting rank in \eqref{eq:cubicdetect} is attained.
+\end{theorem}
+\begin{proof}
+Let $L_2:V\to\Q_2^\times/\Q_2^{\times2}$ be localization.
+If its image has dimension at most two, any function on that image,
+including $f_2$, is quadratic. Composing with a linear map preserves
+that bound on degree. By Input~\ref{inp:local}, the odd local terms are
+already quadratic, so the entire root-number function would be
+quadratic, contrary to Proposition~\ref{prop:cubic}. Thus $\im L_2$
+has dimension three and equals the entire dyadic squareclass space.
+
+The completion $K_w$ is obtained by adjoining to $\Q_2$ square roots of
+these localized classes. Local Kummer theory gives
+$[K_w:\Q_2]=2^{\dim\im L_2}=8$. The full squareclass image gives every
+quadratic extension. Since $K/\Q$ is Galois, all completions above $2$
+have the same degree. Attainability follows from Theorem~\ref{thm:rank}.
+\end{proof}
+
+In degree $1024$, rank $416$ has bias $3/16$ and forces local degree
+eight at $2$. Rank $448$ has bias $1/8$ and does not force it by this
+test. In degree $512$, the two closest noncentral ranks $248$ and
+$264$ also force local degree eight: their biases are $\pm1/32$,
+the additional cubic-only values in odd dimension.
+
+\begin{remark}[A root-number statement without minimality]
+All of the spectrum, divisibility, and dyadic-detection necessity
+statements also apply to the number of negative root numbers among
+the constituents, without \eqref{eq:minimal}. This is just the weight of
+$q_E$, irrespective of constituent ranks. Input~\ref{inp:R}'s local
+rigidity assertion and Input~\ref{inp:local} are the only source facts
+needed for that sign-count version; the recent density and BSD inputs
+enter the rank realizations.
+\end{remark}
+
+\section{Only five ranks across all index-two subfields}
+\label{sec:five-subfield-ranks}
+
+The total-rank spectrum does not describe how ranks vary within one
+extension.  A stronger rigidity statement holds for its largest proper
+subfields: however large the extension is, their ranks occupy at most
+five levels.  The Walsh analysis used below is classical in origin:
+Lemma~3 of Braeken, Borissov, Nikova and Preneel~\cite{bbnp} gives a
+normal form for the coset
+$x_1x_2x_3+\operatorname{RM}(2,r)$ modulo affine functions.
+We include a direct proof of the precise consequence needed here.
+The arithmetic application and its sharp subfield multiplicities are the
+new conclusions of this section, relative to the imported realization
+theorem.
+
+For a Boolean function $q:\F^r\to\F$, define its unnormalized Walsh
+transform by
+\[
+ W_q(a)=\sum_{x\in\F^r}(-1)^{q(x)+a\cdot x},
+ \qquad a\in\F^r.
+\]
+The dot product and the exponent are calculated in $\F$.
+
+\begin{lemma}[Five-value Walsh bound]
+\label{walsh:five-values}
+Suppose $q=Q+ABC$, where $\deg Q\le2$ and $A,B,C$ are homogeneous
+linear forms.  Then the set of all values of $W_q$ has cardinality at
+most five.  More precisely, if $q$ has degree exactly three, there are
+integers $s,\ell,t\ge0$ with
+\[
+ r=3+2s+\ell,\qquad 0\le t\le\min(3,\ell),
+ \qquad H=2^{s+\ell},
+\]
+for which the following table gives a containing set for its Walsh
+values:
+\[
+\begin{array}{c|c}
+ t&\text{possible values of }W_q(a)\\ \hline
+ 0&\{0,\ \pm2H,\ \pm6H\}\\
+ 1&\{0,\ \pm2H,\ \pm4H\}\\
+ 2&\{0,\ \pm2H\}\\
+ 3&\{0,\ \pm H\}.
+\end{array}
+\]
+A containing set need not be attained in full.  If $\deg q\le2$, its
+Walsh values belong to $\{0,\pm2^{r-s}\}$ for some
+$0\le s\le\lfloor r/2\rfloor$.
+\end{lemma}
+
+\begin{proof}
+If $A,B,C$ are linearly dependent, their product has Boolean degree at
+most two.  Indeed, after taking a basis of their span, it is a function
+of at most two variables.  We first treat the remaining case.
+
+An invertible linear change of variables makes $A,B,C$ the first three
+coordinates $x=(x_1,x_2,x_3)$.  Such a change permutes the frequencies of
+the Walsh transform.  On the remaining $r-3$ coordinates, the polar form
+of the quadratic part has even rank $2s$.  A symplectic basis for this
+alternating form splits these coordinates into $s$ pairs $(u_i,v_i)$
+and $\ell$ radical coordinates $z_j$.  Consequently
+\[
+\begin{split}
+q(x,u,v,z)={}&x_1x_2x_3+Q_0(x)
+ +\sum_{i=1}^{s}\bigl(u_iv_i+u_iL_i(x)+v_iM_i(x)\bigr)\\
+ &+\sum_{j=1}^{\ell}z_jN_j(x),
+\end{split}
+\]
+where $\deg Q_0\le2$ and $L_i,M_i,N_j$ are affine functions of $x$.
+All affine terms of the original polynomial have been retained in
+these functions.
+
+Fix a frequency $(a,b,c,d)$ in these coordinates.  The elementary
+two-variable identity
+\[
+ \sum_{u,v\in\F}(-1)^{uv+u\lambda+v\mu}
+       =2(-1)^{\lambda\mu}
+\]
+eliminates each pair $(u_i,v_i)$.  Summing over the radical coordinates
+vanishes unless $N(x)=d$, and otherwise contributes $2^\ell$.
+Thus
+\begin{equation}
+\label{walsh:reduced-transform}
+ W_q(a,b,c,d)
+   =2^{s+\ell}
+     \sum_{x\in L_d}(-1)^{x_1x_2x_3+Q_{a,b,c}(x)},
+ \qquad
+ L_d=\{x\in\F^3:N(x)=d\},
+\end{equation}
+where $Q_{a,b,c}$ has degree at most two.
+
+Let $t$ be the rank of the linear part of $N$.  This is fixed by $q$,
+not by the frequency.  Every nonempty $L_d$ is an affine subspace of
+dimension $3-t$.  If $t=0$, it is all of $\F^3$.  The coefficient of
+$x_1x_2x_3$ in the reduced phase is one, so its truth table has odd
+Hamming weight.  To see this, sum the algebraic normal form over all
+eight inputs in $\F$: every monomial of degree below three sums to
+zero, and $x_1x_2x_3$ sums to one.  Its integer signed sum is therefore
+one of $-6,-2,2,6$.
+
+If $t=1$, a nonempty $L_d$ has four elements, whose signed sum lies
+in $\{-4,-2,0,2,4\}$.  If $t=2$, it has two elements and signed sum
+in $\{-2,0,2\}$.  If $t=3$, it has one element and signed sum $\pm1$.
+Empty fibers contribute zero.  Multiplying by $2^{s+\ell}$ proves
+the displayed table.
+
+Finally, if $\deg q\le2$, apply the same symplectic elimination to
+all $r$ variables, without reserving the first three.  The radical sum
+is either zero or a signed power $2^{r-2s}$, and the $s$ pairs contribute
+$2^s$.  Hence every nonzero Walsh value has magnitude $2^{r-s}$.
+\end{proof}
+
+\begin{theorem}[Five ranks in all largest proper subfields]
+\label{walsh:five-subfields}
+Let $K/\Q$ be a totally real multiquadratic extension of degree
+$D=2^r$, with $r\ge1$, and let $E/\Q$ be in the
+minimal-constituent regime of the imported classification theorem.
+Write
+\[
+ R=\rk E(K).
+\]
+Then
+\[
+ \#\{\rk E(F):\Q\subseteq F\subset K,\ [K:F]=2\}\le5.
+\]
+In fact the ranks are contained in a translate of one of the sets
+$\{0,\pm h,\pm3h\}$, $\{0,\pm h,\pm2h\}$ or
+$\{0,\pm h\}$, centered at $R/2$.
+Here $h=2^j$ for an integer $j\ge-1$; only the
+integer-valued levels that actually occur are included.
+
+For every $r\ge4$ and every prescribed base rank $c\in\{0,1\}$,
+the bound five is attained.  More explicitly, put $m=2^{r-4}$.
+For the fixed curve $E_{r,c}$ supplied by the imported realization
+theorem, infinitely many collectively linearly disjoint extensions
+$K/\Q$ of degree $D$ have
+\[
+ \rk E_{r,c}(K)=D/2
+\]
+and the following exact distribution among their $D-1$ index-two
+subfields:
+\[
+\begin{array}{c|ccccc}
+ \text{rank}&2m&3m&4m&5m&6m\\ \hline
+ c=0&1&6&D-11&2&1\\
+ c=1&1&2&D-11&6&1.
+\end{array}
+\]
+Every constituent twist has analytic and algebraic rank zero or one,
+and full BSD holds over every intermediate field in these realizations.
+\end{theorem}
+
+\begin{proof}
+Identify the quadratic-character group with $V=\F^r$, and let
+$q:V\to\{0,1\}$ be its constituent rank pattern.  The imported rigidity
+theorem says that $q=Q+ABC$.  Every index-two subfield corresponds to a
+unique nonzero functional $a\in V^*$, or equivalently to the
+hyperplane $U_a=\ker a$ in the character group.
+Character decomposition gives
+\[
+ \rk E(F_{U_a})=\sum_{x\in U_a}q(x).
+\]
+Since
+$\mathbf1_{U_a}(x)=(1+(-1)^{a\cdot x})/2$ and
+$q(x)=(1-(-1)^{q(x)})/2$ as real numbers,
+\begin{align}
+ \rk E(F_{U_a})
+   &=\frac D4-\frac{W_q(0)+W_q(a)}4
+     =\frac R2-\frac{W_q(a)}4.
+ \label{walsh:rank-transform}
+\end{align}
+The first assertion and the containing level sets follow directly
+from Lemma~\ref{walsh:five-values}.
+
+For sharpness, start with four variables and define
+\[
+ q_*(x_1,x_2,x_3,x_4)
+   =(x_1+1)(x_2x_3+x_4)+x_2
+   =x_1x_2x_3+x_2x_3+x_1x_4+x_4+x_2.
+\]
+It has the required form and $q_*(0)=0$.  Summing first over $x_4$
+gives the exact Walsh formula
+\[
+ W_{q_*}(a)=
+ \begin{cases}
+  8(-1)^{a_1},&
+    a_4=0,\ a_2=1,\ a_3=0,\\
+  0,&
+    a_4=0,\ (a_2,a_3)\ne(1,0),\\
+  4(-1)^{(1+a_2)a_3},&
+    a_4=1.
+ \end{cases}
+\]
+For completeness, the $x_4$ sum forces $x_1=1+a_4$.  If $a_4=0$,
+the remaining phase in $x_2,x_3$ is linear, and its sum is four
+precisely when $(a_2,a_3)=(1,0)$.  If $a_4=1$, the pair sum is
+$2(-1)^{(1+a_2)a_3}$ by the two-variable identity used above.
+
+In particular $W_{q_*}(0)=0$, and on the fifteen nonzero frequencies
+the value multiplicities are
+\[
+\begin{array}{c|rrrrr}
+ \text{Walsh value}&8&4&0&-4&-8\\ \hline
+ \text{multiplicity}&1&6&5&2&1.
+\end{array}
+\]
+Equation~\eqref{walsh:rank-transform} gives the five ranks
+$2,3,4,5,6$, with those multiplicities.
+
+For $r\ge4$, let
+\[
+ q_{r,c}(x)=q_*(x_1,x_2,x_3,x_4)+c,
+\]
+independent of the final $r-4$ coordinates.
+Its Walsh transform vanishes if any frequency in those last
+coordinates is nonzero.  Otherwise it is
+$(-1)^c m$ times the four-variable transform.
+There are ten nonzero Walsh coefficients, none at frequency zero.
+Thus among the $D-1$ nonzero frequencies the zero value occurs
+$D-11$ times, and the other multiplicities are as displayed.
+Also $W_{q_{r,c}}(0)=0$, so the total rank is $D/2$.
+Finally $q_{r,c}(0)=c$, and the imported simultaneous realization
+theorem realizes this entire pattern on the fixed curve $E_{r,c}$
+with the stated disjointness and BSD conclusions.
+\end{proof}
+
+\begin{remark}[What the theorem adds]
+The bound concerns all subfields of degree $D/2$ inside a single
+extension, simultaneously.  It is independent of the dimension $r$
+and is much stronger than separately placing each subfield rank in
+the total-rank spectrum.  Its Boolean spectral ingredient follows
+from classical quadratic and cubic theory; the added conclusion is
+the sharp arithmetic restriction, together with simultaneous
+realization and the explicit multiplicity table.
+\end{remark}
+
+
+
+
+\section{Every possible eventual slope in an infinite tower}
+\label{sec:towers}
+
+Let $V_\infty$ be an infinite-dimensional $\F$-subspace of the positive
+rational squareclasses, and let
+\[
+ K_\infty=\Q(\sqrt d:d\in V_\infty).
+\]
+Every finite subfield is totally real and multiquadratic. For a
+finite-dimensional $W\le V_\infty$, write $K(W)=\Q(\sqrt d:d\in W)$,
+so $[K(W):\Q]=|W|$.
+
+Define the countable slope set
+\begin{equation}\label{eq:slopes}
+\begin{split}
+ \Sset_\infty={}&\left\{0,\frac12,1\right\}\\
+ &\cup\left\{\frac{1\pm2^{-k}}2:k\ge1\right\}
+ \cup\left\{\frac{1\pm3\cdot2^{-k}}2:k\ge2\right\}.
+\end{split}
+\end{equation}
+Its unique accumulation point is $1/2$. The extreme interior slope is
+$1/8$ and the next one is $1/4$; thereafter the values approach $1/2$
+through the two displayed families and their reflections.
+
+\begin{theorem}[Complete eventual slope law]\label{thm:towernecessity}
+Fix $E/\Q$. Suppose all but finitely many squareclasses
+$d\in V_\infty$ have
+\[
+ \rk E^{(d)}(\Q)=\ord_{s=1}L(E^{(d)},s)\in\{0,1\}.
+\]
+There are a finite subfield $K_0\subset K_\infty$, a slope
+$\beta\in\Sset_\infty$, and integers $C_{\rm alg},C_{\rm an}$ such that
+for \emph{every} finite $K_0\subseteq L\subset K_\infty$,
+\begin{align}
+ \rk E(L)&=\beta[L:\Q]+C_{\rm alg},\label{eq:towerrank}\\
+ \ord_{s=1}L(E/L,s)&=\beta[L:\Q]+C_{\rm an}.\label{eq:toweranalytic}
+\end{align}
+If every constituent is minimal, then both constants are zero.
+The slope is uniquely determined. In particular, along any increasing
+exhaustion of $K_\infty$ by finite subfields, normalized rank is
+eventually $\beta+C_{\rm alg}/[L:\Q]$.
+\end{theorem}
+\begin{proof}
+Use the finite local space $T_E$ of Input~\ref{inp:local} and its
+localization map
+\[
+ \lambda:V_\infty\longrightarrow T_E.
+\]
+Its image $H$ is finite-dimensional. Choose finitely many global
+squareclasses whose images span $H$. Let $W_0\le V_\infty$ contain those
+classes and every exceptional, nonminimal class. This is possible
+because there are finitely many exceptions. Put $K_0=K(W_0)$.
+
+Equation \eqref{eq:local} defines a Boolean function $f_E:H\to\F$
+such that $q_E(d)=f_E(\lambda(d))$. For every finite $W\supseteq W_0$,
+the map $\lambda|_W$ is onto $H$, and every fiber has size $|W|/|H|$.
+Consequently
+\begin{equation}\label{eq:slopecount}
+ \sum_{d\in W}q_E(d)
+       =\frac{\wt(f_E)}{|H|}|W|.
+\end{equation}
+Set $\beta=\wt(f_E)/|H|$.
+
+The local-dimension argument from Input~\ref{inp:local} shows that the
+restriction $f_E$ to the vector space $H$ has the form $Q+ABC$.
+Thus Theorem~\ref{thm:boolean} puts its weight fraction in
+$\Sset_\infty$ when $\dim H\ge3$. For smaller dimension, the same
+conclusion follows by adjoining unused coordinates until the dimension
+is three, which does not change the weight fraction.
+
+For a class $d$ define the integer defects
+\[
+ \epsilon_{\rm alg}(d)=\rk E^{(d)}(\Q)-q_E(d),\qquad
+ \epsilon_{\rm an}(d)=\ord_{s=1}L(E^{(d)},s)-q_E(d).
+\]
+Both vanish outside the finite exceptional set. Hence for every
+$W\supseteq W_0$ their sums are fixed integers
+\[
+ C_{\rm alg}=\sum_{d\in W_0}\epsilon_{\rm alg}(d),\qquad
+ C_{\rm an}=\sum_{d\in W_0}\epsilon_{\rm an}(d).
+\]
+Combine these identities with \eqref{eq:slopecount}, character rank
+decomposition, and $L$-function factorization. They give
+\eqref{eq:towerrank}--\eqref{eq:toweranalytic} for every such $W$,
+equivalently every finite $L\supseteq K_0$.
+
+If there are no exceptions then the defects vanish. Finally the finite
+degrees in $K_\infty$ are unbounded, so dividing
+\eqref{eq:towerrank} by $[L:\Q]$ proves uniqueness of the slope.
+An increasing exhaustion eventually contains the finitely generated
+field $K_0$, giving the last assertion.
+\end{proof}
+
+The theorem holds on the entire collection of finite fields containing
+$K_0$, not just on one preselected chain. Nor does it require a rate of
+Goldfeld convergence: its necessity statement starts with the displayed
+finite-exception hypothesis.
+
+\begin{lemma}[Extending a minimal finite pattern]\label{lemma:extend}
+Assume G and B from Input~\ref{inp:GB}. Suppose $E/\Q$ and a finite
+positive squareclass space $W$ give minimal constituents. Then there is
+a positive squarefree $d$ independent of $W$ such that:
+\begin{enumerate}
+\item $d$ is a square in $\Q_p$ at $p=2$ and at every odd bad prime of $E$;
+\item all constituents indexed by $W+\F d$ are minimal and satisfy B;
+\item the root-number pattern on the new coset $dW$ is the same as the
+pattern on $W$.
+\end{enumerate}
+The new representative can be required to have no prime factor in any
+specified finite set of additional primes.
+\end{lemma}
+\begin{proof}
+Impose the trivial local squareclass at the finite set
+$\{2\}\cup S_E$, and avoid the additional primes and all primes occurring
+in the finitely many representatives of $W$. These conditions hold on
+a fixed positive-density family of positive squarefree integers.
+
+Here is an elementary way to see the density claim in this particular
+case. Impose $d\equiv1\pmod8$ and $d\equiv1\pmod{p^2}$ at all odd
+specified primes; let $M$ be the resulting modulus. Squarefree counting
+by $\mathbf1_{\rm sf}(n)=\sum_{a^2\mid n}\mu(a)$ gives
+\[
+ \#\{d\le X:d\equiv1\pmod M,\ d\text{ squarefree}\}
+ =\frac{X}{M}\prod_{p\nmid M}(1-p^{-2})+O_M(\sqrt X),
+\]
+with a positive leading coefficient. The congruences imply the required
+local squares and nondivisibilities.
+
+For every fixed $b\in W$, apply G to the fixed rational curve $E^{(b)}$.
+The parameters $d\le X$ for which $(E^{(b)})^{(d)}$ has analytic rank at
+least two form an $o(X)$ set. Since $W$ is finite, their union is still
+$o(X)$ and cannot cover the positive-density candidate family. Choose
+a candidate outside that union with $d>1$.
+
+All prime factors of $d$ avoid the supports of $W$, so $d$ is independent
+of $W$. Every new constituent has analytic rank zero or one, and B gives
+algebraic equality and full BSD. The old constituents remain unchanged.
+Finally $\lambda(d)=0$ in the local space for $E$; hence
+$q_E(bd)=q_E(b)$ by \eqref{eq:local}. This proves every assertion.
+\end{proof}
+
+\begin{theorem}[Every slope occurs in a full-BSD tower]\label{thm:towersufficient}
+Assume Inputs~\ref{inp:R} and \ref{inp:GB}. For every
+$\beta\in\Sset_\infty$ there are an elliptic curve $E/\Q$ and a nested
+infinite totally real multiquadratic extension $K_\infty/\Q$ with:
+\begin{enumerate}
+\item every rational quadratic constituent minimal and satisfying full BSD;
+\item full BSD for $E$ over every finite subfield of $K_\infty$;
+\item a finite $K_0\subset K_\infty$ such that for every finite
+$K_0\subseteq L\subset K_\infty$,
+\[
+ \rk E(L)=\ord_{s=1}L(E/L,s)=\beta[L:\Q].
+\]
+\end{enumerate}
+If $0<\beta<1$, either base rank $c=0$ or $c=1$ can be prescribed.
+For $\beta=0$ and $\beta=1$ the construction has respectively base rank
+zero and one.
+\end{theorem}
+\begin{proof}
+Choose $m\ge3$ large enough that $\beta\in 2^{-m}\Sset_m$.
+The explicit witnesses \eqref{eq:F}--\eqref{eq:G}, together with
+constants and linear functions, do this for every slope in
+\eqref{eq:slopes}. If $0<\beta<1$, translation sets the value at zero to
+either chosen $c$. For an endpoint use the corresponding constant.
+
+Input~\ref{inp:R} realizes this finite pattern on some $W_0$ with
+$|W_0|=2^m$, for a curve $E=E_{m,c}$. Starting from $W_0$, repeatedly
+apply Lemma~\ref{lemma:extend}, at each step also avoiding the prime
+supports of all earlier generators. This constructs an independent
+sequence of new positive squareclasses. Every finite stage is minimal,
+and the new local classes are trivial at all relevant places of $E$.
+Let $V_\infty$ be the span of the resulting sequence together with $W_0$.
+
+Every element of $V_\infty$ lies in a finite stage, so all constituents
+are minimal and satisfy B. The root-sign function on $V_\infty$ is the
+original function on $W_0$, repeated on each coset of the new-generator
+space. For every finite $W\supseteq W_0$, the projection to $W_0$ is
+onto and has equal-size fibers. Its total weight is therefore
+$\beta|W|$. Character decomposition proves the exact rank and analytic
+rank formula for every corresponding $L$.
+
+For an arbitrary finite subfield, even one that does not contain $K_0$,
+all its constituents are among these minimal rational twists. Their
+full BSD transfers by the product/isogeny/Weil-restriction argument of
+Section~\ref{sec:inputs}. This proves the second assertion as well.
+\end{proof}
+
+\begin{remark}[Earlier tower constructions]
+The earlier ProveIt tower packages already construct sophisticated
+towers with exact half-degree laws and additional local, height, and BSD
+properties \cite{tower1,tower2}. We do not claim tower existence or
+half-degree rank growth as new. The additional conclusions here are the
+complete list \eqref{eq:slopes}, necessity for every totally real tower
+with finitely many nonminimal constituents, and realization of
+\emph{every} listed slope. No effective bound for a first generator,
+discriminant, or Goldfeld exceptional-set threshold is asserted.
+\end{remark}
+
+\section{Computing the entire subfield-rank histogram in polynomial time}
+\label{sec:rank-histogram}
+
+The multiplicities of the five possible rank levels can be found without
+listing exponentially many subfields. The first four Walsh moments determine
+the complete histogram, and all four moments reduce to a constant number
+of quadratic sums.
+
+\begin{theorem}[Succinct exact histogram]
+\label{histogram:algorithm}
+Let $r\ge1$.  Given the coefficients over $\F$ of a quadratic
+polynomial $Q$ and three homogeneous linear forms $A,B,C$ on $\F^r$,
+there is a deterministic algorithm, polynomial in $r$, that computes
+\[
+ \bigl\{(h,N_h):
+   N_h=\#\{U\le\F^r:\dim U=r-1,\ \sum_{x\in U}q(x)=h\}>0\bigr\},
+ \qquad q=Q+ABC.
+\]
+The output has at most five entries.  Its counts sum to $2^r-1$.
+The algorithm also computes $\wt(q)$ and the complete Walsh-value
+histogram.  It evaluates at most $584$ quadratic Gauss sums, in at
+most $3r$ variables each, together with polynomial-time linear algebra
+over $\F$ and rational linear algebra of order at most five.
+Its working space is polynomial in $r$.
+
+Under the imported arithmetic classification, this gives the complete
+rank distribution among all index-two subfields from the succinct
+constituent-pattern coefficients.  The input is this Boolean
+description; the algorithm does not decide whether an arbitrary
+elliptic curve and number field satisfy the minimal-constituent
+hypothesis.
+\end{theorem}
+
+\begin{proof}
+We first determine a containing set $S$ for all Walsh values, with
+$|S|\le5$, using only linear algebra.  This step is needed because the
+moment equations alone would not locate their unknown support.
+
+Define the quadratic polar form
+\[
+ B_Q(u,v)=Q(u+v)+Q(u)+Q(v)+Q(0).
+\]
+If $A,B,C$ are independent, put
+$U=\ker A\cap\ker B\cap\ker C$ and let the rank of $B_Q|_{U\times U}$
+be $2s$.  Its radical $Z$ has dimension
+$\ell=r-3-2s$.  The map
+\[
+ Z\longrightarrow (V/U)^*,\qquad
+ z\longmapsto\bigl(v+U\longmapsto B_Q(z,v)\bigr)
+\]
+is well defined, since $B_Q(z,U)=0$.
+Let its rank be $t$.  These are precisely the integers $s,\ell,t$
+in Lemma~\ref{walsh:five-values}; in coordinates, the last map records
+the coupling of radical coordinates to the first three variables.
+Gaussian elimination computes all of them.  The table in that lemma
+then supplies $S$.
+
+If the three forms are dependent, their product is a quadratic
+Boolean polynomial.  Its coefficients can be recovered from its
+values at $0$, the standard basis vectors and the sums of pairs of
+basis vectors.  Add those coefficients to $Q$, compute its polar
+rank $2s$, and take $S=\{0,\pm2^{r-s}\}$.
+This includes constant and affine polynomials.
+
+Set $D=2^r$ and
+\[
+ M_j=\sum_{a\in\F^r}W_q(a)^j,\qquad M_0=D,
+\]
+where the zeroth moment counts all frequencies, including those
+with Walsh value zero.  Orthogonality of the additive characters
+gives, for $j\ge1$,
+\begin{equation}
+\label{histogram:moment}
+ M_j=
+ D\sum_{x_1,\ldots,x_{j-1}\in\F^r}
+ (-1)^{
+      q(x_1)+\cdots+q(x_{j-1})
+       +q(x_1+\cdots+x_{j-1})}.
+\end{equation}
+Indeed, expand the $j$th power of the Walsh sum and then sum over
+$a$.  This gives zero unless $x_1+\cdots+x_j=0$, in which case it
+gives $D$.  Eliminate $x_j$ using that equation.
+In particular,
+\[
+ M_1=D(-1)^{q(0)},\qquad M_2=D^2.
+\]
+
+Only $M_3$ and $M_4$ require further work.  Put $k=j-1$.
+The quadratic portion of the exponent in
+\eqref{histogram:moment} is
+\begin{equation}
+\label{histogram:quadratic}
+ P_j(x_1,\ldots,x_k)
+   =(j\bmod2)\,Q(0)
+      +\sum_{1\le i<h\le k}B_Q(x_i,x_h).
+\end{equation}
+This identity follows by expanding $Q(x_1+\cdots+x_k)$:
+its linear terms and its within-block quadratic terms cancel the
+corresponding terms in $\sum_iQ(x_i)$.
+
+The cubic portion depends only on the $3k$ bits
+\[
+ A(x_i),\ B(x_i),\ C(x_i),\qquad 1\le i\le k.
+\]
+For each of their at most $2^{3k}$ assignments, solve the resulting
+linear equations on $kr$ variables.  If the fiber is nonempty,
+parametrize it as an affine space.  On that fiber the cubic portion
+is constant, and the pullback of $P_j$ is quadratic.  A quadratic
+Gauss sum, evaluated by elimination of symplectic pairs and radical
+variables, gives its contribution exactly.
+Thus $M_3$ uses at most $2^6=64$ such sums, and $M_4$ at most
+$2^9=512$.  Their variable counts are at most $2r$ and $3r$,
+respectively.  No sum over $2^r$ vectors is performed.
+
+List the distinct elements of $S$ as $s_1,\ldots,s_m$, with
+$m\le5$, and let $n_i$ be their unknown multiplicities.
+Solve
+\[
+ \sum_{i=1}^{m}n_i s_i^j=M_j,\qquad 0\le j<m.
+\]
+The coefficient matrix is Vandermonde, with determinant
+$\prod_{i<h}(s_h-s_i)\ne0$.  Hence the solution is unique.
+The actual Walsh multiplicities satisfy these equations, so the
+rational solution consists of nonnegative integers; entries of
+multiplicity zero may be discarded.
+
+Evaluate $W_q(0)$ by fixing $A,B,C$ and taking at most eight more
+quadratic sums.  This gives
+$R=\wt(q)=(D-W_q(0))/2$.
+Delete one occurrence of $W_q(0)$ from the Walsh histogram, to
+remove the zero frequency.  For every remaining value $w$, replace it
+by
+\[
+ h=R/2-w/4
+\]
+and retain its multiplicity.  Equation~\eqref{walsh:rank-transform}
+shows that this is exactly the desired hyperplane-weight histogram.
+
+There are at most $64+512+8=584$ quadratic sums.
+All involved matrices have order $O(r)$.
+The Walsh values have $O(r)$ bits, and
+$|M_j|\le D^{j+1}$, so all moments used have $O(r)$ bits as well.
+A constant-order rational solve therefore also has polynomial bit
+cost.  Standard Gaussian elimination and quadratic-sum elimination
+complete the claimed polynomial-time and polynomial-space bounds.
+\end{proof}
+
+\begin{remark}[Reproducible implementation]
+The accompanying \texttt{rank\_histogram.py} implements this
+algorithm using exact integers and rational numbers.  Its containing
+set is obtained from the kernel and radical maps in the proof, and
+its third and fourth moments are evaluated by the displayed affine
+fibers.  The verification script compares its results with an
+independent fast Walsh transform and direct hyperplane counting in
+small dimensions.  It also checks the sharp five-level distribution
+in dimension $64$, where the histogram accounts for
+$2^{64}-1=18446744073709551615$ hyperplanes.
+These are exact Boolean checks; they neither construct the
+elliptic curves nor verify the imported arithmetic assumptions.
+\end{remark}
+
+
+\section{Exact evaluation, verification, and scope}\label{sec:verification}
+
+\subsection{Polynomial-size evaluation from a local pattern}
+
+\begin{proposition}[Exact weight evaluation]\label{prop:algorithm}
+Given the coefficients of $Q$ and the linear forms $A,B,C$ for
+$q=Q+ABC$ on $\F^r$, its integer weight can be computed using
+$O(r^3)$ field operations over $\F$, followed by a constant number of
+operations on integers of $O(r)$ bits.
+\end{proposition}
+\begin{proof}
+Determine the rank of the three supplied linear forms and extend a
+basis of their span to a coordinate system. If their rank is less than
+three, the product is quadratic and Lemma~\ref{lemma:quadratic} computes
+the answer by symplectic elimination.
+
+If their rank is three, change coordinates so that they are the first
+three coordinates, and perform the elimination of
+Lemma~\ref{lemma:reduction}. Matrix coordinate transformations and
+Gaussian or symplectic elimination take $O(r^3)$ field operations.
+There are only eight possible remaining $x$-values; checking their
+affine constraints and summing their signs takes $O(r)$ further field
+operations and a constant number of signed integer additions after
+collecting the surviving signs. Multiplication by the explicit power
+of two and the relation
+$\wt(q)=2^{r-1}(1-\bias(q))$ give the exact integer answer.
+\end{proof}
+
+The input here is a coefficient description of the local Boolean
+pattern. This is not an algorithm for proving arbitrary elliptic-curve
+ranks: the arithmetic interpretation retains
+\eqref{eq:minimal}. The calculation can be accompanied by a short
+certificate consisting of the invertible coordinate change, the
+paired quadratic expression \eqref{eq:normal}, the affine constraints,
+and the at most eight final signs.
+
+\subsection{What computation can and cannot establish}
+
+The finite Boolean assertions admit exact independent checks:
+enumerate quadratic coefficient vectors for small dimensions, compare
+all resulting weights with \eqref{eq:S}, evaluate the witnesses
+\eqref{eq:F}--\eqref{eq:G}, and enumerate the sharp five-rank example's
+Walsh transform. These checks detect errors in exponents, parity,
+constant terms, and the fixed-base-rank restriction. The proofs above
+handle all dimensions independently of such tests.
+
+The companion scripts \texttt{rank\_spectrum.py}, \texttt{verify\_ranks.py},
+\texttt{rank\_histogram.py}, and \texttt{verify\_rank\_histogram.py} implement
+and independently check the finite statements. The recorded exact runs give:
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Verification family & Cases passing\\
+\midrule
+Exhaustive quadratic and fixed-cubic cosets, $0\le r\le6$ & 8,524,054\\
+Randomized elimination and translation checks & 1,350\\
+Fixed-base-rank witness checks & 584\\
+Exhaustive three-variable histogram checks & 256\\
+Random histogram checks against direct transforms & 96\\
+Structural histogram cases & 8\\
+Dimension-$64$ histogram cases & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+The dimension-$64$ outputs account for all $2^{64}-1$ index-two character
+hyperplanes without enumerating them. Evidence files include
+\texttt{rank\_verification.json} and \texttt{rank\_histogram\_checks.json}.
+The artifacts record the inputs, outputs, and accepted source snapshots. They are
+not a Lean formalization, an independent proof of G or B, or a
+numerical construction of the realizing elliptic curves. The existence
+proof uses positive-density local conditions against a finite union of
+density-zero exceptional sets at each stage; it never assumes that a
+density-one set intersects an arbitrary sparse parametrized family.
+
+\subsection{Contribution and priority}
+
+The precise additions to the selected repository package are:
+the complete sparse total-rank spectrum, the optimal divisor and
+central gap, the criterion forcing the full dyadic completion, the
+sharp five-value law for index-two subfields, its polynomial-time exact
+histogram algorithm, and the classification and
+realization of eventual tower slopes. The first resolves the explicit
+weight-spectrum follow-up in \cite{patterns}. The tower statements are
+compared with the earlier half-degree constructions above.
+
+The Boolean machinery is classical and explicitly credited to
+\cite{bbnp}; the argument is reproduced to make all arithmetic
+implications reviewable. Focused literature searches support treating
+the arithmetic combination as a candidate new synthesis, not as a
+guarantee of global priority or peer-reviewed status. Every substantive
+dependency on the recent repository claims has been stated as an
+accepted input. The novelty claim does not include Goldfeld's
+conjecture, low-rank BSD, or the source's rank-pattern universality
+theorem.
+
+\begin{thebibliography}{99}
+
+\bibitem{patterns}
+ProveIt research package,
+\emph{A sharp classification of minimal elliptic-curve rank patterns in
+real multiquadratic extensions: Boolean cubic rigidity, simultaneous
+realization, and full BSD in every subfield}, 30 November 2026.
+Main theorem, local-dependence lemma, and closing research question (ii).
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/multiquadratic_rank_patterns/rank_patterns.tex}{Source manuscript}.
+Inspected source Git blob:
+\texttt{ead45ef2f53e34e457b3dc75a87034d59cfbfd51}.
+
+\bibitem{bbnp}
+A.~Braeken, Y.~Borissov, S.~Nikova, and B.~Preneel,
+\emph{Classification of cubic $(n-4)$-resilient Boolean functions},
+IEEE Transactions on Information Theory \textbf{52}(4) (2006), 1670--1676.
+\href{https://doi.org/10.1109/TIT.2006.871063}{doi:10.1109/TIT.2006.871063}.
+\href{https://eprint.iacr.org/2005/332.pdf}{Author manuscript},
+especially Lemma~3.
+
+\bibitem{goldfeld}
+OpenAI, \emph{Goldfeld's analytic density conjecture and the $2$-converse
+for elliptic curves}, 7 October 2026, family 006.
+\href{https://github.com/openai/math/tree/main/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026}{Manuscript and sources}.
+Catalogued in ProveIt,
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/number-theory/006-goldfelds-conjecture-densities-and-mean}{web/OpenAI/family 006}.
+
+\bibitem{bsd}
+OpenAI, \emph{Exact Birch--Swinnerton-Dyer Formula from Low Selmer
+Corank}, 7 October 2026, family 002.
+\href{https://github.com/openai/math/tree/main/preprints/Exact-Birch-Swinnerton-Dyer-Formula-from-Low-Selmer-Corank-October-7-2026}{Manuscript and sources}.
+Catalogued in ProveIt,
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/number-theory/002-the-full-bsd-formula-from-low-selmer}{web/OpenAI/family 002}.
+
+\bibitem{milne}
+J.~S.~Milne, \emph{On the arithmetic of abelian varieties},
+Inventiones Mathematicae \textbf{17} (1972), 177--190.
+Weil restriction and BSD compatibility, as used in \cite{patterns}.
+
+\bibitem{tower1}
+ProveIt research package, \emph{A universal multiquadratic tower with
+exact rank growth and persistent BSD defects: simultaneous low-rank
+character components, effective Northcott bounds, and real/CM subfields}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/universal_arithmetic_tower/tower.tex}{Source manuscript}.
+
+\bibitem{tower2}
+ProveIt research package, \emph{A universal multiquadratic tower with
+exact half-degree elliptic rank growth, Northcott property, and eventual
+BSD control}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/universal_multiquadratic_tower/universal_tower.tex}{Source manuscript}.
+
+\end{thebibliography}
+\end{document}
+
+

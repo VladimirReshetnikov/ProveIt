@@ -1,0 +1,700 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype,geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!55!black]{hyperref}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Sha}{\operatorname{Sha}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\srcpin}{\texttt{f603220ecfc81dd603069f155ce79e67bda6a44e}}
+
+\title{A two-scale law for elliptic ranks across multiquadratic subfields\\[5pt]
+\large Exact subfield censuses, a complete total-rank spectrum, and simultaneous arithmetic realization}
+\author{Research report prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $K/\Q$ be a totally real multiquadratic extension and suppose the
+quadratic-character constituents of an elliptic curve have analytic and
+algebraic rank zero or one. We give an exact census of the deviations
+$|2\rk E(F)-\rk E(K)|$ as $F$ runs over every index-two subfield of $K$.
+There are at most two nonzero deviation sizes; when both occur, their ratio
+is either two or three. Their multiplicities are specified by three
+intrinsic binary-linear-algebra invariants. We also classify every possible
+total rank: for $[K:\Q]=2^r$, $r\ge3$, the bias $2^r-2\rk E(K)$ is zero,
+a signed power $2^e$ with $\lfloor r/2\rfloor\le e\le r$, or a signed
+$3\cdot2^e$ with $\lfloor r/2\rfloor\le e\le r-2$. Every listed value is
+realized, with the necessary endpoint restriction at the base rank.
+For each fixed dimension and base rank, one curve suffices for all the
+realizations, with full BSD over every subfield. The arithmetic input is
+the ProveIt classification of constituent patterns as $Q+ABC$, accepted
+as stipulated in the research task. The Boolean normal forms belong to
+classical coding theory and are explicitly credited; we give a
+self-contained proof. The contribution is the arithmetic census and its
+sharp realization, rather than a claim of a new Boolean classification.
+\end{abstract}
+
+\section{The main arithmetic theorem}
+
+Let $V=\F^r$. Choose independent positive rational squareclasses
+$d_1,\ldots,d_r$ and put
+\[
+ K=\Q(\sqrt{d_1},\ldots,\sqrt{d_r}),\qquad D=[K:\Q]=2^r.
+\]
+For $x=(x_1,\ldots,x_r)\in V$, write $d_x$ for the positive squarefree
+representative of $\prod_i d_i^{x_i}$. Thus $d_0=1$, and $V$ is the
+quadratic-character group of $\Gal(K/\Q)$. Throughout the arithmetic
+statements we impose the following precise hypothesis:
+\begin{equation}\label{eq:minimal}
+ \operatorname{ord}_{s=1}L(E^{(d_x)},s)
+ =\rk E^{(d_x)}(\Q)=q(x)\in\{0,1\}\qquad(x\in V).
+\end{equation}
+This is a promise about all constituent twists, not a statement about
+arbitrary multiquadratic extensions. For $U\le V$, let
+$F_U=\Q(\sqrt{d_x}:x\in U)$. The familiar character decomposition gives
+\begin{equation}\label{eq:ranks}
+ R:=\rk E(K)=\sum_{x\in V}q(x),\qquad
+ R_U:=\rk E(F_U)=\sum_{x\in U}q(x).
+\end{equation}
+These sums are in $\Z$. The pattern $q$, in contrast, is also viewed as a
+Boolean polynomial, with polynomial operations in $\F$.
+
+The accepted ProveIt input says that $q=Q+ABC$, where $Q$ has degree at
+most two and $A,B,C$ are homogeneous linear forms. The input, its scope,
+and the distinction between old and new ingredients are stated in
+Section~\ref{sec:inputs}.
+
+Define the integer Walsh coefficients by
+\begin{equation}\label{eq:walsh}
+ \W_q(\lambda)=\sum_{x\in V}(-1)^{q(x)+\lambda(x)},
+ \qquad \lambda\in V^*.
+\end{equation}
+The transform is a convenient proof device; the theorem below is a
+statement about ordinary ranks and subfields.
+
+\begin{theorem}[Exact two-scale subfield census]\label{thm:main}
+Assume \eqref{eq:minimal}, and use the accepted pattern classification.
+Let $M(a)$ be the number of $\lambda\in V^*$ with
+$|\W_q(\lambda)|=a$.
+
+If $q$ has degree at most two, let $2s$ be the rank of its polarization.
+Then
+\begin{equation}\label{eq:quad-census}
+ M(2^{r-s})=4^s,\qquad M(0)=2^r-4^s,
+\end{equation}
+and $M$ is zero at all other arguments.
+
+If $q$ has degree three, write $q=Q+ABC$ with $A,B,C$ independent and set
+\[
+ W=\ker A\cap\ker B\cap\ker C,
+ \qquad B_Q(u,v)=Q(u+v)+Q(u)+Q(v)+Q(0).
+\]
+Define $s,k,t$ intrinsically by
+\begin{align}
+ 2s&=\rk(B_Q|_{W\times W}),\label{eq:s}\\
+ Z&=\{z\in W:B_Q(z,w)=0\text{ for all }w\in W\},\notag\\
+ T:Z&\longrightarrow(V/W)^*,\qquad
+       T(z)(v+W)=B_Q(z,v),\notag\\
+ k&=\rk T,\qquad t=\dim\ker T=r-3-2s-k.\label{eq:kt}
+\end{align}
+Then $0\le k\le3$, $s,t\ge0$. With $m=2^{s+t}$, the entire nonzero
+census is the following table; $M(0)$ is $2^r$ minus the sum of the listed
+multiplicities.
+\begin{center}
+\begin{tabular}{ccl}
+\toprule
+$k$ & nonzero magnitude & multiplicity\\
+\midrule
+$0$ & $2m$ & $7\cdot4^s$\\
+    & $6m$ & $4^s$\\[2pt]
+$1$ & $4m$ & $8\cdot4^s$\\
+    & $8m$ & $2\cdot4^s$\\[2pt]
+$2$ & $8m$ & $16\cdot4^s$\\[2pt]
+$3$ & $8m$ & $64\cdot4^s$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For every integer $a\ge0$, the number of index-two subfields $F\subset K$
+with $|2\rk E(F)-R|=a$ is exactly
+\begin{equation}\label{eq:arithmetic-census}
+ \boxed{\ M(2a)-\one_{\{|D-2R|=2a\}}\ }.
+\end{equation}
+Consequently the nonzero deviations have at most two sizes. If there are
+two, their ratio is three in the case $k=0$ and two in the case $k=1$.
+The table is an absolute-deviation census; it does not by itself specify
+how many subfields have ranks above or below $R/2$.
+\end{theorem}
+
+The subtraction in \eqref{eq:arithmetic-census} is essential, including
+when $D-2R=0$. The zero character does not correspond to an index-two
+subfield. Section~\ref{sec:proof-main} proves the theorem, including the
+independence of the invariants from the chosen representation of the
+cubic term.
+
+\begin{corollary}[Complete total-rank spectrum]\label{cor:total}
+For $r\ge3$, define
+\begin{equation}\label{eq:bias-set}
+ \mathcal B_r=\{0\}
+ \cup\{\pm2^e:\lfloor r/2\rfloor\le e\le r\}
+ \cup\{\pm3\cdot2^e:\lfloor r/2\rfloor\le e\le r-2\}.
+\end{equation}
+Under \eqref{eq:minimal},
+\[
+ D-2\rk E(K)\in\mathcal B_r.
+\]
+Every value $(D-b)/2$, $b\in\mathcal B_r$, occurs under the accepted
+arithmetic inputs. Thus the full spectrum contains exactly
+$4\lceil r/2\rceil+1$ ranks. All ranks are divisible by
+$2^{\lfloor r/2\rfloor-1}$.
+
+More precisely, for each $c\in\{0,1\}$ there is one curve $E_{r,c}/\Q$
+of analytic and algebraic rank $c$ that realizes every interior rank in
+the spectrum in infinitely many collectively linearly disjoint totally
+real degree-$D$ fields. It also realizes rank $0$ when $c=0$, or rank $D$
+when $c=1$, and cannot realize the other endpoint under
+\eqref{eq:minimal}. Full BSD holds over every subfield of every such
+realization. The number of possible ranks for a fixed $c$ is therefore
+$4\lceil r/2\rceil$.
+\end{corollary}
+
+For example, degree $64$ permits exactly
+\[
+ 0,8,16,20,24,28,32,36,40,44,48,56,64.
+\]
+This is stronger than an interval restriction or a divisibility
+condition. In particular, the multiples of four $12$ and $52$ are excluded,
+even though both lie in the interval $[8,56]$.
+
+\section{Inputs, source boundary, and novelty}\label{sec:inputs}
+
+\subsection{The exact arithmetic input}
+
+We use the theorem \emph{Classification and universality} and the
+proposition \emph{Root-number cubic rigidity} from the ProveIt package
+\texttt{multiquadratic\_rank\_patterns} \cite{proveit}. Its relevant
+conclusions can be expressed as follows.
+
+\begin{enumerate}
+\item Every pattern satisfying \eqref{eq:minimal} over a totally real
+multiquadratic extension is a Boolean function $Q+ABC$.
+\item For every $r$ and $c\in\{0,1\}$ there is a curve $E_{r,c}/\Q$ with
+base rank $c$ that realizes every such function with $q(0)=c$. Each
+pattern occurs in infinitely many collectively linearly disjoint fields
+of degree $2^r$; all constituents are minimal and full BSD holds over
+every intermediate field.
+\end{enumerate}
+
+The source derives rigidity from the two-dimensional odd-adic
+squareclass groups and the three-dimensional dyadic squareclass group.
+Its realization theorem uses the Goldfeld density and low-Selmer-corank
+full BSD results in the OpenAI collection \cite{goldfeld,bsd}. Those
+source results are accepted here as the user requested. No quantitative
+Goldfeld rate, discriminant bound for the realizing fields, or procedure
+for certifying \eqref{eq:minimal} is inferred from them.
+
+The source snapshot is the ProveIt commit
+\begin{center}\srcpin.\end{center}
+The source file, \texttt{rank\_patterns.tex}, belongs to the
+\texttt{multiquadratic\_rank\_patterns} package.
+The pinned URL is in the bibliography. The local finite-dimensional
+arguments in the present paper do not assume either Goldfeld or BSD;
+those inputs enter when translating the Boolean statements to ranks and
+when proving arithmetic attainability.
+
+\subsection{What is new here, and what is classical}
+
+The Boolean family $Q+ABC$ is classical. In particular,
+Braeken--Borissov--Nikova--Preneel \cite[Lemma 3]{bbnp} give the four cubic
+cores used below, together with disjoint quadratic pairs. Related Walsh
+classifications appear in Carlet--Charpin \cite{carletcharpin}. We
+explicitly attribute that normal-form structure and include a full
+proof to make the arithmetic argument independently readable. The
+quadratic Gauss-sum calculation is also standard.
+
+The proposed contribution is the exact census across \emph{all}
+index-two arithmetic subfields, expressed through the intrinsic
+invariants \eqref{eq:s}--\eqref{eq:kt}; its complete total-rank spectrum;
+and the simultaneous realization of the census and spectrum with full
+BSD using the accepted ProveIt theorem. These statements are not stated
+in the inspected ProveIt source, which gives the structural pattern
+classification and a sharp one-eighth rank gap. The source explicitly
+lists the exact-weight problem as follow-up question (ii).
+Proposition~\ref{prop:bias} answers that question in all dimensions
+(the small dimensions are treated at the end of Section~\ref{sec:total-proof}).
+A targeted search found the coding-theoretic antecedents, but did not
+identify an earlier
+arithmetic statement of this census. That is a qualified novelty
+assessment, not a proof of worldwide priority or a claim that a named
+open problem has been settled.
+
+All fields used in the realizations are totally real. Accordingly, the
+AxiomMath theorem \cite{axiom}, if adopted as in the task, additionally
+gives its stated zero-free half-plane for their pole-removed Dedekind
+zeta functions and norm-composed Dirichlet twists. This is a separate
+property of the realizing fields, not an ingredient in the rank census.
+
+\section{Walsh transforms and quadratic elimination}
+
+All functions in this section take values in $\F$ and are represented
+by their unique multilinear polynomials, with $x_i^2=x_i$.
+
+\begin{lemma}[Elementary transform identities]\label{lem:transform}
+For a function $f:\F^n\to\F$:
+\begin{enumerate}
+\item $\W_f(0)=2^n-2\wt(f)$.
+\item $\sum_{\lambda\in(\F^n)^*}\W_f(\lambda)^2=2^{2n}$ and
+$\sum_\lambda\W_f(\lambda)=2^n(-1)^{f(0)}$.
+\item Adding an affine function to $f$, or composing $f$ with an
+invertible affine change of its arguments, preserves the multiset of
+absolute Walsh coefficients.
+\item If $f(x,y)=f_1(x)+f_2(y)$ on a direct product, then
+$\W_f(\lambda,\mu)=\W_{f_1}(\lambda)\W_{f_2}(\mu)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The first identity separates the zero and one values of $f$. For the
+second, expand the square and use
+$\sum_\lambda(-1)^{\lambda(x+y)}=2^n\one_{x=y}$; the unsquared sum uses
+the same orthogonality with $y=0$. Addition of a linear function permutes
+the frequency $\lambda$, and addition of a constant changes a global
+sign. For an affine substitution, change variables in the defining sum;
+the resulting frequency permutation is accompanied only by signs.
+Finally, the sum defining the transform factors over a direct product.
+\end{proof}
+
+\begin{lemma}[Quadratic census]\label{lem:quad}
+Let $Q$ be a quadratic Boolean function on $\F^n$ and suppose its
+polarization has rank $2s$. Exactly $4^s$ Walsh coefficients are nonzero,
+each with magnitude $2^{n-s}$.
+\end{lemma}
+\begin{proof}
+The polarization is alternating. Successively choose a pair with pairing
+one and split off its nondegenerate two-dimensional span. This gives a
+linear basis in which, up to an affine summand,
+\[
+ Q=\sum_{i=1}^s u_i v_i,
+\]
+with $n-2s$ unused coordinates. The function $uv$ has four Walsh
+coefficients, all of magnitude two. The zero function on $n-2s$
+coordinates has one nonzero coefficient, equal to $2^{n-2s}$.
+Lemma~\ref{lem:transform} now gives $4^s$ nonzero products, each of
+magnitude $2^s2^{n-2s}=2^{n-s}$. Affine summands only permute magnitudes.
+\end{proof}
+
+\section{The cubic normal form and its intrinsic invariants}\label{sec:normal}
+
+Suppose $f=Q+ABC$ has degree three. The forms $A,B,C$ must be independent:
+if their span has dimension at most two, every function of them has
+Boolean degree at most two. Choose quotient coordinates $x_1,x_2,x_3$
+equal to $A,B,C$ and define $W,Z,T,s,k,t$ as in
+\eqref{eq:s}--\eqref{eq:kt}.
+
+\begin{lemma}[The invariants are well-defined]\label{lem:intrinsic}
+The map $T$ is well-defined, and the integers $s,k,t$ depend only on $f$,
+not on the chosen expression for its decomposable cubic part or on any
+choice of basis. They are unchanged by affine changes of variables and
+addition of affine functions.
+\end{lemma}
+\begin{proof}
+For $z\in Z$, adding an element of $W$ to $v$ does not change $B_Q(z,v)$.
+This proves that $T$ is well-defined and also shows $k\le\dim(V/W)=3$.
+The alternating form on $W$ has even rank $2s$, so
+$\dim Z=r-3-2s$, whence $t=\dim Z-k\ge0$.
+
+For intrinsicness, consider the third additive derivative of $f$,
+\[
+ C_f(u,v,w)=\sum_{\epsilon\in\F^3}
+  f(\epsilon_1u+\epsilon_2v+\epsilon_3w).
+\]
+For $ABC$ this is the determinant, over $\F$, of the three coordinate
+vectors $(A(u),B(u),C(u))$, $(A(v),B(v),C(v))$ and
+$(A(w),B(w),C(w))$. Its radical, meaning the vectors whose insertion
+makes this trilinear form identically zero, is exactly $W$. Thus $W$ is
+intrinsic to $f$. Any second expression $Q'+A'B'C'$ has the same $W$.
+The difference $P=ABC+A'B'C'$ is quadratic and satisfies
+$P(v+w)=P(v)$ whenever $w\in W$. Consequently $B_P(w,v)=0$ for all
+$w\in W,v\in V$. The two quadratic remainders therefore give identical
+pairings with one argument in $W$. This fixes both $s$ and $T$, hence
+$k,t$.
+
+An affine translation changes the cubic product by a polynomial whose
+polarization vanishes whenever one argument lies in $W$. Adding an
+affine function has zero polarization. Linear changes carry all the
+spaces and pairings to their isomorphic counterparts. This proves the
+last assertion.
+\end{proof}
+
+\begin{proposition}[Four-core reduction; cf.\ \cite{bbnp}]\label{prop:normal}
+Up to an invertible affine change of arguments and addition of an affine
+function, $f$ is
+\begin{equation}\label{eq:normal-form}
+ f_k=x_1x_2x_3+\sum_{i=1}^k x_i z_i
+                +\sum_{j=1}^s u_jv_j,
+\end{equation}
+with $t$ further unused coordinates. The number of variables is
+$r=3+k+2s+t$, and $s,k,t$ are the invariants above.
+\end{proposition}
+\begin{proof}
+Split $W=H\oplus Z$, where the polarization is nondegenerate on the
+$2s$-dimensional subspace $H$. Extend to a decomposition
+$V=U\oplus H\oplus Z$ with $\dim U=3$. Nondegeneracy on $H$ lets us
+eliminate the quadratic cross terms between $H$ and $U$: for each
+$u\in U$, there is a unique $h(u)\in H$ representing the functional
+$B_Q(u,\cdot)|_H$. Replacing the $H$ coordinate by itself plus $h(u)$
+kills these cross terms, and only changes the quadratic polynomial on
+$U$. The cubic product depends on $U$ alone and is unchanged. The
+quadratic part on $H$ is a sum of $s$ independent products, modulo an
+affine term. There are no quadratic cross terms between $H$ and $Z$,
+and the restriction to $Z$ is affine.
+
+The remaining bilinear pairing between $Z$ and $U$ has rank $k$. Choose
+bases in these spaces to put it in the form
+$\sum_{i=1}^k x_i z_i$, leaving $t$ unused coordinates of $Z$. Any
+invertible change of three quotient coordinates preserves the cubic
+coefficient of $x_1x_2x_3$: the determinant over $\F$ is one. Its only
+other effect on that product is a quadratic or lower-degree remainder.
+Absorb this in a polynomial $P(x_1,x_2,x_3)$ of degree at most two.
+
+Ignore affine summands, which are allowed in the proposition. Every
+quadratic monomial of $P$ involving some $x_i$ with $i\le k$ can be
+removed by replacing $z_i$ by $z_i+L_i(x)$ for a suitable linear form.
+These substitutions are invertible and do not change the cubic term.
+Thus the quadratic remainder involves only the last $3-k$ quotient
+coordinates. If $k=2$ or $3$, no quadratic monomial remains. If $k=1$,
+the only possible remainder is $\epsilon x_2x_3$; translating $x_1$ by
+$\epsilon$ removes it, introducing only an affine term in $z_1$. If
+$k=0$, the three coefficients of the quadratic remainder are removed by
+translating the three coordinates: the quadratic part of
+$(x_1+a)(x_2+b)(x_3+c)+x_1x_2x_3$ is
+$a x_2x_3+b x_1x_3+c x_1x_2$. Again the leftover terms are affine.
+This proves \eqref{eq:normal-form} with the claimed parameters.
+\end{proof}
+
+\section{Exact transform calculation and proof of the census}\label{sec:proof-main}
+
+We compute the four cores
+\[
+ g_k(x,z)=x_1x_2x_3+\sum_{i=1}^k x_i z_i,
+ \qquad 0\le k\le3,
+\]
+on $3+k$ variables. Write the frequencies on the $x$ coordinates as
+$\alpha=(\alpha_1,\alpha_2,\alpha_3)$ and those on the $z$ coordinates
+as $\beta=(\beta_1,\ldots,\beta_k)$.
+
+For $k=0$, the function $x_1x_2x_3$ is one at exactly one point. Therefore
+\[
+ \W_{g_0}(\alpha)=8\one_{\alpha=0}
+                 -2(-1)^{\alpha_1+\alpha_2+\alpha_3}.
+\]
+There is one coefficient of magnitude six and seven of magnitude two.
+
+For $k=1$, sum first over $z_1$. This forces $x_1=\beta_1$ and gives
+\begin{equation}\label{eq:k1}
+ \W_{g_1}(\alpha,\beta_1)
+ =2(-1)^{\alpha_1\beta_1}
+   \sum_{x_2,x_3}(-1)^{\beta_1x_2x_3+\alpha_2x_2+\alpha_3x_3}.
+\end{equation}
+When $\beta_1=0$, the sum vanishes except at
+$\alpha_2=\alpha_3=0$, where it is four. This gives two coefficients of
+magnitude eight. When $\beta_1=1$, each of the four inner coefficients
+has magnitude two; the two choices of $\alpha_1$ give eight coefficients
+of magnitude four. The other six coefficients vanish.
+
+For $k=2$, summing over $z_1,z_2$ forces
+$x_1=\beta_1,x_2=\beta_2$. The remaining sum over $x_3$ is nonzero
+precisely when $\alpha_3=\beta_1\beta_2$, in which case the magnitude is
+eight. There are four choices of $(\beta_1,\beta_2)$ and four of
+$(\alpha_1,\alpha_2)$, so sixteen coefficients have magnitude eight and
+sixteen vanish.
+
+For $k=3$, summing over all three $z_i$ fixes all three $x_i$. Every one
+of the $64$ coefficients has magnitude eight.
+
+Tensoring with the $s$ quadratic pairs multiplies every nonzero
+magnitude by $2^s$ and every nonzero multiplicity by $4^s$.
+The $t$ unused coordinates multiply each surviving magnitude by $2^t$
+and contribute no further nonzero coefficients. Lemma~\ref{lem:transform}
+and Proposition~\ref{prop:normal} now give exactly the table in
+Theorem~\ref{thm:main}; Lemma~\ref{lem:quad} gives its quadratic case.
+
+It remains to prove the arithmetic translation. Each nonzero
+$\lambda\in V^*$ determines one hyperplane $U=\ker\lambda$, and every
+hyperplane occurs exactly once because the ground field has two
+elements. These are precisely the degree-$2^{r-1}$ subfields. For
+$\lambda\ne0$, write $q(x)=(1-(-1)^{q(x)})/2$ as an identity of real
+numbers and use $\sum_x(-1)^{\lambda(x)}=0$ to obtain
+\begin{align}
+ \sum_{x\in V}q(x)(-1)^{\lambda(x)}&=-\frac12\W_q(\lambda),\notag\\
+ R_{\ker\lambda}
+ &=\frac12\sum_xq(x)\bigl(1+(-1)^{\lambda(x)}\bigr)
+  =\frac R2-\frac14\W_q(\lambda).\label{eq:rank-walsh}
+\end{align}
+Hence $|2R_{\ker\lambda}-R|=|\W_q(\lambda)|/2$.
+The sole omitted frequency is zero, with coefficient
+$\W_q(0)=D-2R$. Removing it proves
+\eqref{eq:arithmetic-census} and completes the proof of
+Theorem~\ref{thm:main}.
+
+\section{Completeness of the total-rank spectrum}\label{sec:total-proof}
+
+\begin{proposition}[Exact Boolean bias spectrum]\label{prop:bias}
+For $r\ge3$, the set of integer biases
+$\sum_x(-1)^{q(x)}$ of all functions $q=Q+ABC$ on $\F^r$ is precisely
+$\mathcal B_r$ in \eqref{eq:bias-set}.
+\end{proposition}
+\begin{proof}
+If $q$ is quadratic, Lemma~\ref{lem:quad} says its bias is zero or
+$\pm2^{r-s}$ for $0\le s\le\lfloor r/2\rfloor$. These are allowed
+powers in \eqref{eq:bias-set}.
+
+For a genuine cubic, the transform table gives only signed powers of
+two or signed three times powers of two. In the $k=0$ row the exponent
+of the power-of-two factor is
+$e=1+s+t=r-s-2$, with $2s\le r-3$. Thus
+$\lfloor r/2\rfloor\le e\le r-2$.
+In the other rows the exponents are, respectively,
+\[
+\begin{array}{c|c|c}
+k& e & \text{constraint}\\\hline
+1&r-s-2\text{ or }r-s-1&2s\le r-4\\
+2&r-s-2&2s\le r-5\\
+3&r-s-3&2s\le r-6.
+\end{array}
+\]
+Each is at least $\lfloor r/2\rfloor$ and at most $r$. Only $k=0$
+produces a factor three. This proves necessity.
+
+For sufficiency, fix
+$\lfloor r/2\rfloor\le e\le r-2$ and put
+\[
+ s=r-e-2,\qquad t=2e-r+1.
+\]
+Both are nonnegative and $3+2s+t=r$. On these variables the two functions
+\begin{align*}
+ q_{3,e}&=x_1x_2x_3+\sum_{j=1}^s u_jv_j,\\
+ q_{1,e}&=x_1x_2x_3+x_1+\sum_{j=1}^s u_jv_j
+\end{align*}
+have biases $6\cdot2^s2^t=3\cdot2^e$ and
+$2\cdot2^s2^t=2^e$, respectively. The extra $t$ coordinates are unused.
+The zero function realizes $2^r$, the function $x_1x_2$ realizes
+$2^{r-1}$, and $x_1$ realizes zero. Adding the constant one negates each
+bias. This accounts for every member of $\mathcal B_r$.
+\end{proof}
+
+We now prove all claims of Corollary~\ref{cor:total}. The relation
+$R=(D-\W_q(0))/2$ and Proposition~\ref{prop:bias} give the exact numerical
+list. The two nonzero families in \eqref{eq:bias-set} are disjoint. They
+contain $2(\lceil r/2\rceil+1)$ and
+$2(\lceil r/2\rceil-1)$ elements, respectively; including zero yields
+$4\lceil r/2\rceil+1$.
+
+For any interior weight, the witnessing Boolean function is nonconstant.
+For either prescribed $c\in\{0,1\}$, select $v\in V$ with $q(v)=c$ and
+replace $q(x)$ by $q(x+v)$. Translation preserves its weight, and the
+result still has the form quadratic plus a product of three homogeneous
+linear forms: expanding the translated product changes only its
+quadratic and lower-degree part. The accepted universal-curve theorem
+therefore realizes that weight on the single curve $E_{r,c}$, with the
+claimed disjointness and BSD properties. Weight zero forces $q(0)=0$;
+weight $D$ forces $q(0)=1$. These are the only endpoint restrictions.
+
+Finally every bias in \eqref{eq:bias-set} is divisible by
+$2^{\lfloor r/2\rfloor}$, and so is $D$. Division by two proves the
+rank divisibility assertion. For $r=1,2$, every Boolean function is
+quadratic, and all integer weights $0,1,\ldots,2^r$ occur; those small
+cases are separate from the formula \eqref{eq:bias-set}. In dimension
+$r=0$, the two constant functions have weights zero and one.
+
+\section{Sharp realization of every census and concrete examples}
+
+\begin{corollary}[Every invariant row occurs arithmetically]\label{cor:sharp}
+Fix integers $s,t\ge0$ and $k\in\{0,1,2,3\}$, and put
+$r=3+k+2s+t$. For either prescribed base rank $c=0$ or $1$, the cubic
+census in Theorem~\ref{thm:main} with these invariants occurs for the
+fixed universal curve $E_{r,c}$ in infinitely many totally real
+degree-$2^r$ extensions satisfying \eqref{eq:minimal}. Full BSD holds
+over every intermediate field. The quadratic census is equally
+realizable for every permitted quadratic rank $2s\le r$.
+\end{corollary}
+\begin{proof}
+Use the normal form \eqref{eq:normal-form}, adding $c$ to fix its value
+at zero. Its invariants are exactly $s,k,t$: on $W$, the hyperbolic pairs
+give rank $2s$; the $z_i$ give cross-pairing rank $k$; the other $t$
+coordinates give the kernel. Apply the accepted universal realization
+theorem. For the quadratic assertion use $\sum_{i=1}^s u_iv_i+c$.
+\end{proof}
+
+\subsection{A degree-sixteen example with all four subfield ranks}
+
+Take the four-variable pattern
+$q(x_1,x_2,x_3,z)=x_1x_2x_3+x_1z$.
+Its weight is four and its base value is zero. Hence the source input
+supplies a rank-zero curve and a totally real field $K$ of degree $16$
+with $\rk E(K)=4$. Among the fifteen degree-eight subfields, the ranks are
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+rank over the subfield&0&1&2&3\\
+number of subfields&1&4&6&4\\
+\bottomrule
+\end{tabular}
+\end{center}
+For completeness, \eqref{eq:k1} gives two coefficients $+8$, four $+4$,
+four $-4$ and six zero coefficients. The coefficient at the origin is
+$+8$. Delete it and apply \eqref{eq:rank-walsh}. Thus the displayed
+signed rank distribution is calculated, not inferred from absolute
+magnitudes alone. All the fields and constituent twists can be chosen
+with full BSD as above.
+
+\subsection{A square-root separation at every even exponent}
+
+For $r=6+2s$ use the cubic core with $k=3,t=0$ and $s$ hyperbolic pairs.
+Every coefficient has magnitude $2^{s+3}=\sqrt D$, and the origin
+coefficient is $+\sqrt D$. Therefore
+\[
+ \rk E(K)=\frac{D-\sqrt D}{2}.
+\]
+Because $q(0)=0$, Lemma~\ref{lem:transform} says the sum of all Walsh
+coefficients is $D$. It follows that $(D+\sqrt D)/2$ coefficients are
+positive and $(D-\sqrt D)/2$ are negative. Removing the origin gives
+the exact arithmetic distribution
+\begin{center}
+\begin{tabular}{cc}
+\toprule
+rank over a degree-$D/2$ subfield&number of subfields\\
+\midrule
+$D/4-\sqrt D/2$&$(D+\sqrt D)/2-1$\\[2pt]
+$D/4$&$(D-\sqrt D)/2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $D=64$, this is a rank-zero rational curve with rank $28$ over $K$,
+rank $12$ over exactly $35$ of its degree-$32$ subfields, and rank $16$
+over the other $28$. In particular no such subfield has rank $14$, even
+though $14$ is half the rank over $K$. This holds in infinitely many
+fields for the same curve supplied by the source theorem.
+
+\section{Computing the census without enumerating the character cube}
+
+\begin{proposition}[Polynomial algebra after the local data are given]\label{prop:algorithm}
+Suppose the coefficients of $Q$ and the three forms $A,B,C$ are supplied
+over $\F$, in $r$ variables. The bias $\W_q(0)$, the complete absolute
+Walsh census, and hence the exact absolute-deviation census
+\eqref{eq:arithmetic-census}, can be computed using $O(r^3)$ binary-field
+operations, together with a constant number of integer operations on
+$O(r)$-bit integers. In the arithmetic setting this computes the rank
+and census under the promise \eqref{eq:minimal}.
+\end{proposition}
+\begin{proof}
+If the cubic forms are dependent, reduce their product to a quadratic
+function and use quadratic elimination. Otherwise find a basis of their
+common kernel, compute the restricted alternating matrix, its radical,
+and the cross-pairing matrix. Gaussian elimination gives $s,k,t$ in
+$O(r^3)$ operations, after which the table gives the census directly.
+
+For the signed coefficient at zero, choose quotient coordinates
+$(x_1,x_2,x_3)=(A,B,C)$ and sum over their eight assignments. For each
+assignment, the remaining polynomial is quadratic in $r-3$ variables.
+Quadratic elimination computes its signed exponential sum: after
+splitting off the hyperbolic pairs, a nonzero linear term on the radical
+makes the sum zero; otherwise the product of the two-variable sums and
+the recorded constant gives its sign and magnitude. Each elimination
+costs $O(r^3)$ operations and there are only eight. Their signed sum is
+$\W_q(0)$. Its absolute value is at most $2^r$, so $O(r)$ bits suffice
+for the integers, ranks and multiplicities.
+\end{proof}
+
+This is a statement in the compact coefficient model. It does not charge
+for factoring an elliptic-curve discriminant or obtaining local
+root-number data, and it does not give a polynomial-time test of the
+minimality promise. An explicit list of all $2^r-1$ subfields or their
+individual ranks would have exponential output length; the theorem
+computes the compact census instead.
+
+\section{Reproducibility and scope of verification}
+
+The accompanying program \texttt{code/verify\_spectrum.py} performs
+exact integer Walsh transforms for every homogeneous quadratic in
+dimensions $3$ through $6$, both with and without the fixed cubic
+$x_1x_2x_3$. It independently computes $s,k,t$ by binary matrix
+elimination, checks the full absolute census, verifies Parseval, and
+checks equality with the predicted complete bias set. Linear
+perturbations are covered by all Walsh frequencies, and constants by
+global sign. Thus its $33{,}864$ homogeneous quadratic cases cover
+$4{,}262{,}016$ complete affine quadratic perturbations. All checks pass;
+the recorded output is in \texttt{code/verify\_spectrum\_results.json}.
+
+An independent implementation and its recorded audit are supplied as
+\texttt{code/audit\_walsh.py} and \texttt{code/audit\_walsh\_results.json}.
+These finite checks are useful against indexing, multiplicity and
+endpoint errors. They supplement the proofs for arbitrary $r$; they are
+not a substitute for those proofs and do not certify any elliptic
+curve's BSD statement. No machine-checked Lean proof of this manuscript
+is claimed.
+
+\begin{thebibliography}{99}
+
+\bibitem{proveit}
+ProveIt research package, \emph{A sharp classification of minimal
+elliptic-curve rank patterns in real multiquadratic extensions: Boolean
+cubic rigidity, simultaneous realization, and full BSD in every
+subfield}, 30 November 2026. Theorem ``Classification and universality''
+and proposition ``Root-number cubic rigidity.'' Snapshot
+\srcpin.\par
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/f603220ecfc81dd603069f155ce79e67bda6a44e/docs/theorems/packages/multiquadratic_rank_patterns/rank_patterns.tex}{Pinned LaTeX source in ProveIt}.
+
+\bibitem{goldfeld}
+OpenAI mathematics collection, \emph{Goldfeld's analytic density
+conjecture and the 2-converse for elliptic curves}, 7 October 2026,
+family 006. An upstream input to \cite{proveit}.\par
+\href{https://github.com/openai/math/tree/main/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026}{Repository manuscript and sources}.
+
+\bibitem{bsd}
+OpenAI mathematics collection, \emph{Exact Birch--Swinnerton-Dyer
+Formula from Low Selmer Corank}, 7 October 2026, family 002. An upstream
+input to \cite{proveit}.\par
+\href{https://github.com/openai/math/tree/main/preprints/Exact-Birch-Swinnerton-Dyer-Formula-from-Low-Selmer-Corank-October-7-2026}{Repository manuscript and sources}.
+
+\bibitem{bbnp}
+A. Braeken, Y. Borissov, S. Nikova and B. Preneel,
+Classification of cubic $(n-4)$-resilient Boolean functions,
+\emph{IEEE Transactions on Information Theory} \textbf{52}(4) (2006),
+1670--1676. DOI: \href{https://doi.org/10.1109/TIT.2006.871063}{10.1109/TIT.2006.871063}.
+In particular Lemma 3 of the authors' preprint gives the four cubic
+normal forms with disjoint quadratic pairs.\par
+\url{https://eprint.iacr.org/2005/332.pdf}.
+
+\bibitem{carletcharpin}
+C. Carlet and P. Charpin, Cubic Boolean functions with highest
+resiliency, \emph{IEEE Transactions on Information Theory}
+\textbf{51}(2) (2005), 562--571.
+DOI: \href{https://doi.org/10.1109/TIT.2004.840902}{10.1109/TIT.2004.840902}.\par
+\url{https://www.rocq.inria.fr/secret/PUBLICATIONS/RESUMES/CarCha04.html}.
+
+\bibitem{axiom}
+AxiomMath, \emph{The extended Riemann hypothesis for totally real
+fields}, repository README and \texttt{main.lean}, accessed
+1 December 2026. The public results have the three literature inputs
+documented in that repository.\par
+\url{https://github.com/AxiomMath/erh-totally-real}.
+
+\end{thebibliography}
+\end{document}
