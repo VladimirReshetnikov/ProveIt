@@ -1,0 +1,60 @@
+# Pinned incoming source scan
+
+Repository: VladimirReshetnikov/ProveIt
+
+Commit: 07b3e6b677f33fa089e16d33ba914615db1dbe5b
+
+Incoming tree: 70ddb0e74627e30adfff317c3af184232c9e089e
+
+The recursive tree returned 1,458 entries with `truncated: false`.
+All 331 `.tex` and `.md` files were fetched successfully at this exact
+commit, with no failures. Their combined content is 4,706,352 Unicode
+characters. The list of paths, Git blob SHAs, and source sizes is in
+`incoming_scan_manifest.json`. The source texts were fetched for analysis; they are not redistributed in this archive.
+
+The exhaustive source search
+
+```
+rg -n -i 'generic.{0,20}rigid|global.{0,20}rigid|Gortler|Thurston|equilibrium stress|rigidity matrix' incoming_pinned --glob '*.tex' --glob '*.md'
+```
+
+returned no matches. A broader `rigid` search found unrelated uses
+(number-field rigidity, entropy extremizers, rigid curves, etc.) and
+one proposed question about distance and rigidity in lattice recovery.
+No fetched incoming source states a generic global rigidity algorithm,
+the Gortler--Healy--Thurston criterion, or a stress-matrix construction.
+This is a bounded duplicate check against the entire available text
+corpus at the pinned commit, not a proof of novelty in the literature
+and not a claim about later commits or unsearched PDFs/code.
+
+## Exact PIT dependency
+
+Source path:
+`docs/incoming/pit-from-permanent-hardness/paper/paper.tex`
+
+Pinned URL:
+https://github.com/VladimirReshetnikov/ProveIt/blob/07b3e6b677f33fa089e16d33ba914615db1dbe5b/docs/incoming/pit-from-permanent-hardness/paper/paper.tex
+
+Git blob: 4ad90d673e438497d5cb800c3927ec47634685a2
+
+SHA-256 of fetched UTF-8 file:
+f1e1eae90419e3c82343620ebe14bbae6aee154afd8e9d2c3e566f060ec218b0
+
+The main hitting-set theorem, source label `t:main`, uses only its
+Input B (OpenAI's claimed permanent border lower bound). It gives
+time and size exp(exp(O(sqrt(log N) log log N))) for circuits of size
+and degree at most N in characteristic zero. The source `t:mainA`
+uses only Input A (the Anthropic claimed border lower bound) and gives
+exp(exp(O((log N)^(3/4)))).
+
+The stronger quasipolynomial theorem `t:ports` is explicitly conditional
+on characteristic zero admitting ports. It is not used in the proposed
+rigidity result. Accepting all claimed source theorems does not convert
+that additional hypothesis into a theorem. No quasipolynomial or
+polynomial rigidity runtime is claimed here.
+
+The incoming PIT paper already treats deterministic symbolic rank,
+Edmonds's problem and Exact Matching. Those are prior source results,
+not contributions of the rigidity manuscript. It only remarks on
+factorization rather than proving that application. None of the 331
+texts mentions generic global rigidity, as the scan above records.

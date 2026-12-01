@@ -1,0 +1,57 @@
+MATHEMATICAL AUDIT AND SCOPE
+
+Main theorem: deterministic generic global rigidity in
+exp(exp(O(sqrt(log n) log log n))) bit time, under the accepted incoming
+PIT theorem. Uniform dimension input in the nontrivial range.
+
+Checks completed:
+1. Rank computed through nonzero bordered minors; termination certified by
+   a zero Schur complement over the rational-function field.
+2. Determinants represented by polynomial-size circuits, not expanded
+   monomials. Newton identities use only fixed rational constants 1/j.
+3. Stress chart orientation: B = R[I,J]; pivot stress is
+   -adj(B)^T R[F,J]^T t, and free stresses are det(B)*t.
+4. R^T w = 0 is a polynomial identity. On det(B) != 0, the chart spans
+   the full stress space. All larger rigidity minors are identically zero.
+5. A nonzero stress minor stays a nonzero polynomial in the free
+   stress parameters at every algebraically generic real placement.
+6. No special-position false YES: verifier checks full rigidity rank,
+   affine span, exact equilibrium, and target stress rank separately.
+7. Nonzero product for certificate construction:
+   Q = rigidity pivot * stress minor * affine-span determinant.
+8. Degree D = r+k(r+1)+d = r(n-d)+n-1 <= n^3.
+   At most 2n^2 variables; at most O(n^5) small-box PIT calls.
+9. All rank computations and certificate construction together use
+   O(n^6) PIT calls. A single polynomial parameter N=C(n+1)^12
+   dominates all relevant variables, degrees, and circuit sizes.
+10. Integer heights controlled by determinant bounds; the final stress
+    satisfies |w_e| <= max(1,m) r! D^(r+1).
+    No unit-cost arithmetic on unbounded integers is assumed.
+11. Large binary-encoded dimension handled by completeness testing,
+    without constructing an enormous coordinate array.
+12. Extra 'ports' hypothesis from the source is not used.
+13. Small-box search sharpens coordinate height, not merely polynomial
+    certificate existence. The earlier geometric certificate method and
+    symbolic stress algorithm are fully attributed.
+
+14. Polynomial space: source H_N = G_a,N({0,...,N}^U), |U|<2a^4,
+    a=N^o(1), streamed with a mixed-radix seed counter, polynomial-size
+    design, and Ryser subset counter. Accumulator magnitude is at most
+    2^a(aN)^a. No stored image set or deduplication is needed.
+
+Internal mathematical reviews found no remaining gap in these steps.
+This is not external refereeing or a machine-checked proof.
+
+Executable checks are in verification_results.json. They validate concrete
+certificates and implementation behavior, not the asymptotic PIT engine.
+The generator is deterministic and all rank computations are exact.
+
+Novelty boundary:
+- Classical global-rigidity characterization is imported.
+- The symbolic rank -> kernel -> stress-rank algorithm is classical.
+- The source already establishes PIT, Edmonds rank and Exact Matching.
+- The derived all-dimensional quantitative deterministic bound is the
+  research contribution advanced here.
+- No claim of worldwide priority, a polynomial-time algorithm, or
+  practical speed is made.
+

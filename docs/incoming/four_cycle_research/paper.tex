@@ -1,0 +1,230 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Cfour}{\mathcal C_4}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\MM}{\operatorname{MM}}
+\newcommand{\g}{\gamma_\star}
+\newcommand{\tstar}{\tau_\star}
+\title{\vspace{-1.1em}\bfseries Sparse Four-Cycle Counting and All-Edge Sensitivity\thanks{Research derivation from the repository results accepted as premises in the problem. The upper bound is conditional on the stated rectangular matrix multiplication theorem. Priority is not asserted.}\\[.4em]
+\large A deterministic exponent of $(13-\sqrt{19})/6$}
+\author{Research note}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the exact rectangular matrix multiplication exponent formula reported in OpenAI's November 2026 mathematics repository. We prove that weighted, non-induced four-cycles in an arbitrary simple undirected graph with $m$ edges can be counted exactly in deterministic $O_\eps(m^{\gamma_\star+\eps})$ word time for polynomially bounded integer weights, where $\gamma_\star=(13-\sqrt{19})/6=1.440183509409\ldots$. A three-class degree decomposition suffices: each of the 81 cyclic class patterns is evaluated either by enumerating three-edge walks through two low-degree vertices, by joining two sparse wedge tables, or by a rectangular product with dimensions bounded by $m^{1-\tau/2},m^{1-\tau},m^{1-\tau}$. Reverse differentiation and a constant-degree polynomial extension give all edge and vertex incidences, Hessian-vector products, and, for an arbitrary designated set of edges, all edge-conditioned distributions of the number of designated edges in a cycle, within the same exponent. The classical square-exponent substitution gives $16/11=1.454545\ldots$ under the same source's square bound. A published reduction yields the same improved exponent for exact length-four permutation profiles. We give a bit-complexity and uniformity audit and finite exact reference tests.
+\end{abstract}
+
+\section{Statements and model}
+Let $G=(V,E)$ be a finite, simple, undirected, explicitly represented graph, $m=|E|$, and let $w=(w_e:e\in E)$ be integer edge weights, possibly zero or negative. A cycle is an unoriented cyclic ordering of four distinct vertices, modulo rotation and reversal, with all four edges present. Chords are allowed. Define the multiaffine polynomial
+\begin{equation}\label{eq:poly}
+ F_G(w)=\sum_{C\in\Cfour(G)}\prod_{e\in E(C)}w_e.
+\end{equation}
+We view the support $E$ as fixed even when some weights are zero. Isolated vertices can be discarded from an edge list; if an answer is requested for every vertex, include the input and output cost $O(|V|)$ separately. Below, $M=\max(2,m)$. Assume the active graph uses consecutive vertex IDs or IDs fitting in $O(\log M)$ bits; ordinary coordinate compression handles such IDs. If larger IDs or an explicit vertex list are supplied, add the cost of reading and sorting those labels and writing the corresponding outputs.
+
+\begin{theorem}[Main algorithm]\label{thm:main}
+Assume the rectangular upper bound \eqref{eq:mm} below. For every fixed $\eps>0$ there is a uniform deterministic algorithm which, given $G$, integer vectors $w,h\in\Z^E$ with $|w_e|,|h_e|<2^B$, computes
+\[
+F_G(w),\qquad \nabla F_G(w),\qquad \nabla^2 F_G(w)h
+\]
+exactly, using $O_\eps(M^{\g+\eps})$ word operations when $B=O(\log M)$, where words have $O(\log M)$ bits. More generally, its random-access bit-cost is at most
+\begin{equation}\label{eq:bit}
+ O_\eps\big(M^{\g+\eps}(B+\log M)^2\big),\qquad
+ \g=\frac{13-\sqrt{19}}6.
+\end{equation}
+The same bound, with $O(|V|)$ additional words for explicit isolated vertices, gives all weighted edge and vertex participation totals. All computation paths satisfy the time bound; no randomized hashing is needed.
+\end{theorem}
+
+Here ``uniform'' means that for each fixed accuracy slack $\eps$ and a fixed constant in the word-size assumption, a single finite algorithm works for all $m$. The theorem does not assert a practical algorithm, an effective bound on the constants as $\eps\to0$, a multitape Turing-machine time bound, or attainment at $\eps=0$. Random-access bit-cost charges ordinary arithmetic according to bit length and charges address manipulation polylogarithmically; a word RAM is the customary model for the graph algorithms compared here.
+
+\begin{theorem}[Marked-edge distributions]\label{thm:marked}
+Under the same assumption, for any designated subset $S\subseteq E$, the exact integers
+\[
+D_{e,j}=\#\{C\in\Cfour(G):e\in E(C),\ |E(C)\cap S|=j\}
+\quad (e\in E,\ 0\le j\le4)
+\]
+can all be computed within $O_\eps(M^{\g+\eps})$ word time, as can the unconditional histogram $D_j$ and the analogous vertex-conditioned histograms. Integer-weighted versions have the cost \eqref{eq:bit}. More generally a fixed number of marked edge sets can be handled simultaneously, with a constant depending on that number.
+\end{theorem}
+
+\section{Imported theorem and its exact computational meaning}
+The sole nonclassical mathematical premise is the upper-bound half of the rectangular formula in \cite{openai107,openai379,challenge}. Given positive real shape parameters $a,b,c$, write their decreasing rearrangement as $x\ge y\ge z>0$. The reported formal arithmetic exponent over every field is
+\begin{equation}\label{eq:mm}
+ \omega(a,b,c)=x+y+\frac{\big(\max(0,(x+y)z-xy)\big)^2}{4xyz}.
+\end{equation}
+In particular, for each fixed positive shape and each positive slack $\eta$, matrices of dimensions $\lceil N^a\rceil\times\lceil N^b\rceil$ and $\lceil N^b\rceil\times\lceil N^c\rceil$ admit division-free, formally correct arithmetic programs of size $O_\eta(N^{\omega(a,b,c)+\eta})$ over $\Q$. This is the exact formal polynomial product, not merely a numerical or border approximation. Permuting the shape parameters does not change the stated formula. We use only the upper bound, specifically at $(x,y,y)$. We do not use the asserted lower bound, VP/VNP separation, or RH.
+
+The comparator statement defines the exponent through an infimum of admissible exponents, with positive slack and an existential program at each $N$. The paper-level claim therefore suffices for existence of finite programs of the desired size. It does not itself, just from that statement, imply a uniform bit algorithm. Section~\ref{sec:uniform} supplies that step by choosing one finite base algorithm over $\Q$, then using tensor powers and a fixed prime-power coefficient ring. The source's claims are accepted as requested, not independently proved or rebuilt here.
+
+\section{Why the new exponent has this form}
+Set
+\[
+ \tstar=\frac{7-\sqrt{19}}6=0.440183509409\ldots,\qquad
+ \g=1+\tstar.
+\]
+For $0<t<1$, let $x=1-t/2$ and $y=1-t$. Substitution in \eqref{eq:mm} gives
+\begin{align}
+ \omega(x,y,y)&=x+y+\frac{y^2}{4x}\\
+ &=2-\frac{3t}{2}+\frac{(1-t)^2}{4-2t}.\label{eq:shape}
+\end{align}
+The balance $\omega(x,y,y)=1+t$ is equivalent to $6t^2-14t+5=0$. The unique solution in $(0,1)$ is $\tstar$, in fact $2/5<\tstar<1/2$. As $t$ increases, all matrix dimensions decrease, so the exponent upper bound cannot increase (or differentiate \eqref{eq:shape} directly). For any sufficiently small rational $\tau>\tstar$,
+\begin{equation}\label{eq:strict}
+ \omega(1-\tau/2,1-\tau,1-\tau)<1+\tau.
+\end{equation}
+Use $\tau\in(\tstar,\min(1/2,\tstar+\eps/4))$ throughout. Rational thresholds make comparisons with integer degrees effective using fixed integer powers. All implicit constants may depend on $\eps$.
+
+\section{The three-class cyclic-join algorithm}\label{sec:join}
+We first compute $T=\tr(A^4)$, with $A$ the symmetric weighted adjacency matrix of the input. This counts ordered closed walks of length four, including repeats. We never form the full adjacency matrix on all vertices.
+
+Assign every nonisolated vertex to exactly one class:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Class & Degree restriction & Cardinality bound\\
+\midrule
+$L$ & $1\le d(v)\le M^{\tau/2}$ & $2m$\\
+$P$ & $M^{\tau/2}<d(v)\le M^\tau$ & $2m/M^{\tau/2}$\\
+$H$ & $d(v)>M^\tau$ & $2m/M^\tau$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two bounds follow by summing degrees. Use adjacency lists and sorted dictionaries of edges. For any class tuple $(a,b,c,d)\in\{L,P,H\}^4$, let $A_a,A_b,A_c,A_d$ denote four labeled layer copies of the corresponding vertex sets, and define
+\begin{equation}\label{eq:join}
+ J(a,b,c,d)=\sum_{u\in A_a,v\in A_b,z\in A_c,x\in A_d}
+ w_{uv}w_{vz}w_{zx}w_{xu}.
+\end{equation}
+Here a nonedge has weight zero. The vertex copies are separate, so opposite layers can contain the same original vertex. Each ordered length-four closed walk belongs to exactly one tuple, and $T=\sum J$. Empty classes contribute zero. The sum is invariant under cyclic rotation or reversal of the four layer labels by symmetry of weights. These operations are reindexings of the sum, not additional counts. There are just 81 tuples.
+
+\paragraph{Strategy I: adjacent low layers.}
+If two adjacent classes are $L$, rotate to put them in the first two positions. For each edge $uv$ from $A_a$ to $A_b$, enumerate neighbors $z$ of $v$ in $A_c$ and $x$ of $u$ in $A_d$. Test $zx\in E$ by a sorted dictionary and, if present, add the four-edge product. There are at most $2m$ choices of ordered central edge and at most $M^{\tau/2}$ choices for each neighbor. Thus the number of arithmetic operations and lookups is $O(M^{1+\tau})$, with at most logarithmic lookup overhead. Every tuple in \eqref{eq:join} with all edges present is considered exactly once, even when a walk repeats an opposite vertex.
+
+\paragraph{Strategy II: two non-high opposite intermediates.}
+If either pair of opposite classes consists entirely of $L$ or $P$, put these classes in positions $b,d$. Define the two wedge tables on endpoint pairs $(u,z)$ by
+\begin{equation}\label{eq:wedge}
+ P_b(u,z)=\sum_{v\in A_b}w_{uv}w_{vz},\qquad
+ P_d(u,z)=\sum_{x\in A_d}w_{ux}w_{xz}.
+\end{equation}
+Then $J=\sum_{u,z}P_b(u,z)P_d(u,z)$. To form a wedge table for an intermediate class $B$ of maximum degree $D\le M^\tau$, enumerate its ordered pairs of neighbors in the required endpoint classes, sort the endpoint keys, and sum the corresponding weight products. The number of pairs is at most $\sum_{v\in B}d(v)^2\le 2mD$. The representation keeps keys according to the support, not according to whether a numerical sum cancels. Merge the two sorted lists by common keys to take the inner product. The complexity is $O(M^{1+\tau}\log M)$ including sorting and lookup. No pair of vertices with no wedge in either table needs to be represented.
+
+\paragraph{Strategy III: adjacent high layers and a non-low endpoint.}
+Suppose neither previous strategy applies. The failure of Strategy II implies an $H$ in each opposite parity pair, hence two adjacent $H$ classes. The remaining two classes are adjacent; by failure of Strategy I they cannot both be $L$. Rotate or reverse the tuple so that $a=b=H$ and $c\in\{P,H\}$. The class $d$ is arbitrary. Thus
+\[
+ |A_a|,|A_b|\le 2M^{1-\tau},\qquad |A_c|\le 2M^{1-\tau/2}.
+\]
+Evaluate the first table of \eqref{eq:wedge} by dense rectangular multiplication of the restricted adjacency blocks. Its three dimensions, in some order, are bounded by the fixed shape $(M^{1-\tau/2},M^{1-\tau},M^{1-\tau})$ up to constants. Padding and \eqref{eq:strict} give $O_\eps(M^{1+\tau+\eps/4})$ arithmetic operations, including allocating dense inputs and outputs. In particular the largest pairwise exponent is $2-3\tau/2\le1+\tau$, since $\tau>2/5$.
+If $d=H$, use the same padded multiplication for the second table. If $d=L$ or $P$, form that table by sparse wedge enumeration. Compute the inner product by scanning the dense table when both are dense, or by looking up the dense entries at sparse keys otherwise. This is no more expensive than constructing the tables. The second table is not mistakenly padded to high-intermediate dimensions when $d$ is not high.
+
+\begin{lemma}[Join circuit]\label{lem:join}
+For every $\eps>0$ and fixed graph support $E$, the polynomial $T=\tr(A^4)$ admits a division-free arithmetic circuit of size $O_\eps(M^{\g+\eps})$ over $\Q$, generated by a uniform deterministic graph-dependent procedure. Sorting, graph traversal and circuit indexing have the same bound up to polylogarithmic factors, which are absorbed in the slack.
+\end{lemma}
+\begin{proof}
+The three strategies cover all tuples, as the preceding argument proves; each evaluates exactly \eqref{eq:join}. Their costs are bounded by $O_\eps(M^{1+\tau+\eps/4}\log^{O(1)}M)$. Since $\tau<\tstar+\eps/4$, the claimed bound follows after absorbing polylogarithms. The program structure depends on the graph support and class sizes, not on weights. All products and sums after the support computation are polynomial operations, so the equality is formal over $\Q$. Uniform generation of the padded matrix-product circuit is detailed in Section~\ref{sec:uniform}.
+\end{proof}
+
+\begin{remark}[Balance of the three strategies]
+In the degree-exponent cost model, a tuple with two adjacent high and two adjacent lower degrees with degrees approximately $(M^t,M^t,M^{t/2},M^{t/2})$ produces the balance. Enumeration around the low pair costs $M^{1+t}$; either diagonal uses a high-intermediate wedge table costing up to $M^{1+t}$ by enumeration or a rectangular product of exponent \eqref{eq:shape}. At $t=\tstar$ these agree. This explains the choice of threshold. It is not a lower bound for the graph problem or even for optimized algorithms using additional sparsity information.
+\end{remark}
+
+\section{Removing repeats without losing weighted information}
+A length-four closed walk in a simple loopless graph is non-simple exactly when either its first and third vertices agree or its second and fourth vertices agree. Let
+\[
+ R=\sum_{u\in V}\left(\sum_{v:uv\in E} w_{uv}^2\right)^2,
+ \qquad Q=\sum_{e\in E}w_e^4.
+\]
+The contribution of walks with equality of the first and third vertices is $R$; equality of the second and fourth also gives $R$. Their intersection consists of two-vertex alternating walks with total weight $2Q$. Every simple unoriented four-cycle contributes its weight eight times to $T$. Inclusion--exclusion proves the polynomial identity
+\begin{equation}\label{eq:correction}
+ 8F_G=T-2R+2Q.
+\end{equation}
+The correction costs $O(m)$ operations. The factor of eight is essential; counting all closed walks and dividing without correcting repeats is not valid. Identity \eqref{eq:correction} is valid with signed and zero edge weights, and it identifies the formal polynomials, not just their values on a Boolean cube. In particular no spurious derivatives from repeated walks remain after subtracting $R,Q$.
+
+\section{All-edge information and directional sensitivities}\label{sec:ad}
+For completeness, we give the differentiation algorithm rather than appealing to the Baur--Strassen theorem \cite{baur} as a black box. Let a division-free straight-line circuit have inputs $w_e$, constants, binary $+,-,\times$ gates and one scalar output $f$. Evaluate all gates once and store their values. Initialize the adjoint of the output to 1 and every other adjoint to 0. Visit gates in reverse topological order. For $z=x+y$ add $\bar z$ to $\bar x,\bar y$; for $z=x-y$ add $\bar z$ and $-\bar z$, respectively; for $z=xy$ add $y\bar z$ to $\bar x$ and $x\bar z$ to $\bar y$. Accumulate both contributions when both operands coincide. The formal chain rule proves that each input adjoint is $\partial f/\partial w_e$. Each gate uses only constantly many additional operations. Shared subexpressions cause no problem, as adjoints add contributions from all outgoing wires.
+
+To obtain a Hessian-vector product in the same complexity, work in the dual-number ring $R_0[\delta]/(\delta^2)$ over the chosen coefficient ring $R_0$, substituting $w_e+\delta h_e$ as each input. Addition and multiplication of pairs of scalars use constantly many base operations. Reverse differentiation of the original circuit with dual-number gate values yields
+\[
+ \bar w_e=\partial_e f(w)+\delta\sum_{j\in E}\partial_e\partial_j f(w)h_j.
+\]
+The forward scalar output also supplies $f(w)$ and its directional derivative. This construction works over any commutative ring because the formal chain rule is a polynomial identity. We use $f=8F_G$ from \eqref{eq:correction} and divide the reconstructed integers by eight. Equivalently one can divide in an odd prime-power coefficient ring.
+
+For each edge set $E(C)$, the monomial in \eqref{eq:poly} is squarefree. Consequently $w_e\partial_e F_G$ is the total weight of cycles using edge $e$, and $\frac12\sum_{e\ni v}w_e\partial_e F_G$ is the total weight through vertex $v$. At $w_e=1$ these are the integer incidence counts. In particular
+\begin{align*}
+ F_G(w\text{ with }w_e\leftarrow0)&=F_G(w)-w_e\partial_eF_G(w),\\
+ F_{G-v}(w)&=F_G(w)-\tfrac12\sum_{e\ni v}w_e\partial_eF_G(w).
+\end{align*}
+These identities give every single-edge and single-vertex deletion answer simultaneously. At $w=\mathbf 1$ with $h=\mathbf 1_S$, $(\nabla^2F_G(w)h)_e$ counts pairs $(C,f)$ in which $e\in C$, $f\in S\cap E(C)$ and $f\ne e$. It does not count each cycle only once when several marked edges occur. The next theorem gives the complete distribution instead.
+
+\begin{proof}[Proof of Theorem~\ref{thm:marked}]
+Introduce an indeterminate $z$, and substitute $w_f z$ for $w_f$ on $S$, leaving the other weights unchanged. The resulting scalar $P(z)$ has degree at most four. The $e$th weighted adjoint, multiplied by its substituted input, is the polynomial
+\[
+ P_e(z)=\sum_{C:e\in E(C)}\left(\prod_{f\in E(C)}w_f\right)z^{|S\cap E(C)|}.
+\]
+Its five coefficients are the required weighted histogram; at unit weights these are the $D_{e,j}$. Evaluate at $z=0,1,2,3,4$ using the scalar-and-gradient algorithm, then invert the fixed $5\times5$ Vandermonde matrix over $\Q$ in $O(1)$ arithmetic operations per output. These integer coefficients can be recovered exactly from the exact integer evaluations; the possible extra bit length is constant. Alternatively run the circuit and reverse pass over a truncated polynomial ring of degree four. Vertex histograms follow by summing incident edge histograms and dividing by two. With a fixed number $k$ of sets, use $k$ variables, each of degree at most four, and a grid of $5^k$ evaluation points; this is a constant for fixed $k$. Overlap of marked sets is allowed. No distinctness or positivity of weights is required.
+\end{proof}
+
+\section{Uniformity, exact modular arithmetic, and complexity}\label{sec:uniform}
+\paragraph{Finite rectangular base scheme.}
+The input bound is existential over arithmetic programs. Fix $\eps$ and rational $\tau$ as above. Let $a,b,c$ be the relevant shape exponents, any permutation of $(1-\tau/2,1-\tau,1-\tau)$. Pick a sufficiently large \emph{constant} integer $K$ and one division-free rational circuit for the product of dimensions $p=\lceil K^a\rceil,q=\lceil K^b\rceil,r=\lceil K^c\rceil$, of size $O(K^{\omega(a,b,c)+\eta})$. Choose $\eta>0$ small enough within the allowed slack. For each gate, retain components of bidegree $(0,0),(1,0),(0,1),(1,1)$ in the entries of the two input matrices. The bilinear component of a product is the sum of constant multiples of previous bilinear components and at most two products of linear forms (one in each input). Thus, by expanding the bilinear components linearly at the output, a circuit of size $s$ gives a bilinear scheme of rank at most $2s$. Its coefficients are rational numbers. The dense linear maps of this finite scheme are allowed to be large, but are fixed once $K$ is fixed. This argument uses formal correctness even in small characteristic and does not require an approximation or interpolation limit.
+
+Use the scheme recursively for block products at dimensions $(p^\ell,q^\ell,r^\ell)$. If its rank is $R_1$, the number of leaf scalar products is $R_1^\ell$. A bilinear product of these dimensions has rank at least $\max(pq,qr,pr)$, by the three tensor flattenings (each contains that many independent slices). At a recursion node the additions and scalar multiplications of block entries are bounded by a fixed constant times the sizes of its input and output blocks. These are at most $R_1^{\ell-1}$ at the root, and summing over levels gives $O(\ell R_1^\ell)$ operations. All three orientations may be implemented by transposition or by choosing three fixed schemes. If desired, the finite circuit can be chosen by exhaustive enumeration of rational programs and exact polynomial-identity checking at this fixed size; no bound on this constant-time preprocessing in $m$ is asserted. Picking $K$ sufficiently large absorbs the rank factor and the constant in the asymptotic premise into any prescribed exponent slack. For input scale $M$, take $\ell=\lceil\log_K(2^{1/\min(a,b,c)}M)\rceil$ (or an equivalent integer power comparison). The padded dimensions cover the constant factor of two in the degree bounds, and the running time is $O_\eps(M^{\omega(a,b,c)+\eps/4})$ after choosing the internal slack sufficiently small. This gives one algorithm for all $M$, not a nonuniform circuit chosen anew at each input length.
+
+\paragraph{Avoiding unbounded real constants and huge intermediate integers.}
+Choose a fixed odd prime $p_0$ not dividing any denominator in the finitely many rational base schemes. Its existence follows from finiteness of the set of prime divisors. The identities over $\Q$ hold over $\Z[1/D]$, where $D$ is the product of the denominators. Hence they specialize to the commutative ring $\Z/p_0^k\Z$ for every $k\ge1$. This provides a formally valid recursive algorithm over this ring even though it is not a field. Compute each constant's modular inverse using the extended Euclidean algorithm, with a polynomial bit cost per fixed constant (alternatively lift via repeated squaring/Newton iteration). No other divisions are needed. The derivative computations, including the dual-number variant, remain valid over this ring.
+
+There are at most $(2m)^4$ ordered four-tuples of nonisolated vertices, so the absolute values of $8F_G$, its first partials, and its Hessian-vector products for $|w_e|,|h_e|<2^B$ are bounded, very conservatively, by $2^{4B+16}M^4$. The derivative estimates follow term by term: the gradient has degree three, and the Hessian-vector has at most three summands per cycle each of degree two in $w$ and one in $h$. The forward directional derivative also has at most four terms per cycle of degree four including $h$. Choose $k$ so that $p_0^k>2\cdot 2^{4B+16}M^4$; then $k=O(B+\log M)$ for fixed $p_0$. Construct the modulus, evaluate the circuit modulo it, take the unique centered signed representative, and divide by eight for the output of \eqref{eq:correction} and its derivatives. This exactly recovers all integers. The modulus is not obtained by searching for a growing prime or assuming a fast integer-factorization algorithm. Using a prime power also avoids nonuniform choices of algorithms over many different finite fields.
+
+Every ring operation costs $O((B+\log M)^2)$ elementary bit operations by schoolbook multiplication and division with remainder. The fixed-constant inverses and modulus preparation have cost polynomial in $B+\log M$; in fact extended Euclidean inversion here can be done using the fixed denominators and reduction modulo each denominator, then a single multiplication and exact division, within the same quadratic bound. Sorting support keys and circuit addressing require $O(\log M)$-bit indices and at most polylogarithmic overhead in $M$, already absorbed by the positive exponent slack. In the word model with polynomial weights, all these ring elements fit in $O(1)$ logarithmic words; even if multiplication is charged at schoolbook bit cost the extra polylogarithms are absorbed. If bit-cost includes addressing $B$-bit values, logarithms of their bit lengths are bounded by the quadratic arithmetic budget. The memory cost can be bounded by the number of stored circuit values and adjoints, each of the above bit length, plus the input/output and support storage. No linear-space claim is made.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Construct the support-dependent join circuit from Lemma~\ref{lem:join} and add the correction \eqref{eq:correction}. Generate its dense subcircuits via the fixed recursive schemes above. Run the forward and reverse evaluations over the dual-number ring of the fixed prime-power modulus, reconstruct the scalar and input adjoints, and divide by eight. The estimates in Sections~\ref{sec:ad}--\ref{sec:uniform} give exactly the stated outputs and time. Choose the internal slacks smaller than the requested $\eps$ so all polylogarithmic overhead and rounding are absorbed. The case $m=0$ returns zero and empty edge vectors directly. For explicit isolated vertices include their zero entries at output cost $O(|V|)$ words. This proves the theorem.
+\end{proof}
+
+\section{Consequences and comparison}
+\begin{corollary}[Permutation profiles]
+Under the same rectangular premise, for a permutation of length $n$, all 24 exact counts of order-isomorphic subsequences of length four can be computed deterministically in time $O_\eps(n^{\g+\eps})$ in the word model.
+\end{corollary}
+\begin{proof}
+Apply the reduction of Dudek and Gawrychowski, with near-linear preprocessing and polylogarithmic overhead, \cite{perm} from hard four-pattern counting to sparse non-induced four-cycle counting, and their easy-pattern algorithms (or their full-profile corollary). That reduction is an external classical result, not a new reduction here. The reduction's graph-size overhead and calls are polylogarithmic in the exponent accounting of their theorem. Theorem~\ref{thm:main} at unit weights supplies the oracle, with smaller internal slack to absorb these factors. There are only 24 patterns, so computing all of them preserves the exponent.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Bound for sparse exact four-cycle counting & Exponent\\
+\midrule
+Classical square formula, $\omega\le2.371339$ & $1.4776\ldots$\\
+Same formula, $\omega=9/4$ & $16/11=1.454545\ldots$\\
+This note, rectangular premise & $(13-\sqrt{19})/6=1.440183\ldots$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first two rows are evaluations of the published square-exponent bound $(4\omega-1)/(2\omega+1)=2-3/(2\omega+1)$, see \cite{yz,perm,degeneracy}. Their difference from the third is in the exponent, not a benchmark or estimate of practical speed. Compared with the direct square substitution, the saving is $16/11-\g=0.014362\ldots$; for any sufficiently small positive slack this is a strict asymptotic improvement. We do not claim the first two rows exhaust all algorithms known at the stated date.
+
+The degree-bucketing and path-contraction idea goes back to Yuster and Zwick \cite{yz}; the derivative principle is classical \cite{baur}. Burkhardt and Harris \cite{bh} already give practical per-edge and per-vertex four-cycle algorithms, with an $O(m\bar\delta)$ worst-case upper bound, where $\bar\delta\le O(\sqrt m)$. Our contribution is the explicit balance for the newly reported rectangular shape, its short three-class proof, exact weighted and all-edge sensitivity outputs, and the uniform prime-power implementation argument. The marked-edge profiles extend the simultaneous output beyond plain incidence counts. The result is not an induced-four-cycle algorithm, not a sub-$m^{4/3}$ detection algorithm, and not a lower bound for any problem. A priority search of all recent results, including possible unpublished uses of the same degree pattern and rectangular exponent, has not been completed. Thus this is a rigorously derived candidate research improvement relative to the stated premise and comparator, not a certification of a world record or a newly solved named conjecture.
+
+\section{Reproducibility and further research}
+The accompanying \texttt{verify.py} implements all three support-dependent strategies using classical exact integer matrix products, the repeat correction, and reverse-mode differentiation over integer dual numbers. It tests all labeled simple graphs on five vertices with seeded signed weights, under two cutoff policies, and additional random weighted and unweighted graphs. A further 300 marked-edge evaluation checks compare the degree-four histogram polynomials with direct enumeration. Cutoff overrides exercise all strategy branches on small inputs; they do not affect the identities being tested. The implementation compares against independent enumeration of the three cyclic orders on each four-element vertex set. \texttt{exponents.py} checks the root bracket with rational arithmetic and exhausts all 81 class patterns. The test logs give the actual outputs. Python dictionaries in this reference are for convenience; the theoretical algorithm uses sorted keys for deterministic worst-case bounds. Neither the fast recursive base scheme nor the imported theorem was implemented or kernel-checked in this work. The proof is conventional, not a new Lean formalization.
+
+Possible next steps include (1) exploiting sparsity within the critical rectangular block rather than padding it; (2) generalizing the explicit degree balance to length-five and length-six colored cycles and to other sparse conjunctive queries; (3) dynamic batched updates using the marked-edge distribution and fixed-support multilinearity; (4) formally verifying the 81-pattern coverage, repeat correction and chain rule in Lean, with a single abstract rectangular arithmetic premise; and (5) assessing how the method compares against all 2026 rectangular-multiplication-based sparse cycle algorithms. The target $m^{4/3}$ for exact four-cycle counting is not reached.
+
+\begin{thebibliography}{9}
+\bibitem{openai107} OpenAI mathematics repository, \emph{Exact square and rectangular matrix multiplication exponents over every field}, family 107. \url{https://github.com/openai/math/blob/main/lean/docs/107.md}. Retrieved December 1, 2026.
+\bibitem{openai379} OpenAI mathematics repository, \emph{Euclidean tensor geometry and its applications to complexity and combinatorics}, family 379. \url{https://github.com/openai/math/blob/main/lean/docs/379.md}. Retrieved December 1, 2026.
+\bibitem{challenge} OpenAI mathematics repository, \texttt{MatrixExponent.lean}, comparator definitions and statements, especially lines 92--131. \url{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/MatrixExponent.lean}. Comparator statements are not themselves the solution proofs.
+\bibitem{yz} R. Yuster and U. Zwick, \emph{Detecting short directed cycles using rectangular matrix multiplication and dynamic programming}, SODA 2004. \url{https://math.haifa.ac.il/raphy/papers/cyc.pdf}.
+\bibitem{perm} B. Dudek and P. Gawrychowski, \emph{Counting 4-Patterns in Permutations Is Equivalent to Counting 4-Cycles in Graphs}, ISAAC 2020, LIPIcs 181, Article 23. \url{https://doi.org/10.4230/LIPIcs.ISAAC.2020.23}.
+\bibitem{degeneracy} \emph{Subgraph Counting in Subquadratic Time for Bounded Degeneracy Graphs}, ICALP 2025, LIPIcs 334, Article 124, Section 6. \url{https://doi.org/10.4230/LIPIcs.ICALP.2025.124}.
+\bibitem{baur} W. Baur and V. Strassen, \emph{The complexity of partial derivatives}, Theoretical Computer Science 22 (1983), 317--330. \url{https://doi.org/10.1016/0304-3975(83)90110-X}.
+\bibitem{bh} P. Burkhardt and D. G. Harris, \emph{Simple and efficient four-cycle counting on sparse graphs}, arXiv:2303.06090. \url{https://arxiv.org/abs/2303.06090}.
+\end{thebibliography}
+\end{document}

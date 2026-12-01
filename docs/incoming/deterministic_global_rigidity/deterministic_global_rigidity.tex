@@ -1,0 +1,1000 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,graphicx}
+\usepackage{xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,breaklinks=true]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\hypersetup{
+pdftitle={Deterministic recognition of generic global rigidity in subexponential time},
+pdfauthor={ChatGPT, prepared for Vladimir Reshetnikov},
+pdfsubject={Quantitative consequence of the supplied permanent-hardness and identity-testing theorems},
+pdfkeywords={generic global rigidity, deterministic algorithms, polynomial identity testing, stress matrices}
+}
+\definecolor{ink}{RGB}{22,44,66}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Deterministic generic global rigidity}
+\fancyhead[R]{\small December 1, 2026}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{15pt}
+\setlist{itemsep=3pt,topsep=5pt}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\affdim}{affdim}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\PIT}{\mathsf{PIT}}
+\newcommand{\GB}{\exp\!\exp\!\bigl(O(\sqrt{\log n}\,\log\log n)\bigr)}
+\newcommand{\GA}{\exp\!\exp\!\bigl(O((\log n)^{3/4})\bigr)}
+\title{\color{ink}\bfseries Deterministic recognition of generic global rigidity\\[5pt]
+\large in time \(\exp\exp(O(\sqrt{\log n}\,\log\log n))=2^{n^{o(1)}}\)}
+\author{Research derivation prepared by ChatGPT\\
+\small for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Taking the supplied repository results as correct, we derive a deterministic
+Turing algorithm for recognizing generic global rigidity of a graph on \(n\)
+vertices in time
+\[
+ \exp\exp(O(\sqrt{\log n}\log\log n))=2^{n^{o(1)}}.
+\]
+The dimension is an input, the bound is uniform for \(1\le d\le n-2\),
+and the algorithm uses polynomial working space.
+The algebraic input is the explicit characteristic-zero hitting-set theorem in
+the incoming paper \emph{Deterministic identity testing in time
+\(2^{n^{o(1)}}\) for arithmetic circuits and for the closure of \(\mathsf{VP}\)},
+derived there from the supplied permanent lower bounds.
+We prove the reduction, its bit complexity, and a constructive refinement:
+every accepted graph receives integer coordinates bounded by \(O(n^3)\) and
+an integer equilibrium stress, with \(O(n^2\log n)\) bits per stress entry.
+A polynomial-time verifier checks this certificate of the graph's
+\emph{generic} global rigidity.
+Using the weaker Anthropic lower-bound input alone gives
+\(\exp\exp(O((\log n)^{3/4}))\), still \(2^{n^{o(1)}}\).
+The geometric characterization and the symbolic stress algorithm are due to
+Connelly and Gortler--Healy--Thurston; the contribution here is the quantified
+deterministic bound, a complete reduction with controlled degrees and heights,
+and explicit certificate construction. This manuscript is not a Lean
+formalization, and the accompanying executable verifies finite examples
+rather than implementing the asymptotic hitting-set engine.
+\end{abstract}
+\clearpage
+\tableofcontents
+\clearpage
+
+\section{The result and its meaning}\label{sec:result}
+
+Suppose a graph records which pairwise distances are measured among a collection
+of points. Do these measurements determine the whole configuration, up to
+translation, rotation, and reflection? Even when small continuous flexes are
+impossible, a different, disconnected configuration can have exactly the same
+measured distances. The distinction is the difference between local and global
+rigidity.
+
+\begin{definition}
+A framework is a graph \(G=([n],E)\) with positions
+\(p=(p_1,\ldots,p_n)\in(\R^d)^n\). It is globally rigid in \(\R^d\) if
+every \(q\in(\R^d)^n\) satisfying
+\[
+ \|q_i-q_j\|^2=\|p_i-p_j\|^2\qquad(ij\in E)
+\]
+is congruent to \(p\). A configuration is algebraically generic if its \(nd\)
+coordinates are algebraically independent over \(\Q\). The graph is
+generically globally rigid in dimension \(d\) if every algebraically generic
+framework of that graph is globally rigid.
+\end{definition}
+
+The input problem in this paper consists of \(G\) and \(d\), not a list of
+possibly exceptional measured lengths or coordinates. Genericity is a
+precise algebraic condition. We never assert that an integer configuration
+has algebraically independent coordinates.
+
+\begin{theorem}[Main result]\label{thm:main}
+Assume the characteristic-zero hitting-set result stated in
+\cref{sec:input}, in its stronger form. There is one deterministic algorithm
+which, given a simple graph \(G=([n],E)\) and a dimension
+\(1\le d\le n-2\), decides generic global rigidity in \(\R^d\) in
+\begin{equation}
+ \GB=2^{n^{o(1)}}
+ \label{eq:time}
+\end{equation}
+bit operations and \(n^{O(1)}\) working space.
+The hidden constants are independent of \(d\).
+
+On a YES instance put
+\begin{equation}
+ r=nd-\binom{d+1}{2},\quad k=n-d-1,\quad
+ D=r+k(r+1)+d=r(n-d)+n-1.
+ \label{eq:params}
+\end{equation}
+The algorithm also outputs
+\begin{equation}
+ p\in\{0,\ldots,D\}^{n\times d},\qquad w\in\Z^{E},
+ \label{eq:certificate}
+\end{equation}
+such that
+\begin{equation}
+ \affdim p=d,\quad \rank R(p)=r,\quad
+ R(p)^Tw=0,\quad \rank\Omega(w)=k.
+ \label{eq:checks}
+\end{equation}
+Here \(R\) is the rigidity matrix and \(\Omega\) the stress matrix, defined
+in \cref{sec:geometry}. We have \(D\le n^3\) for \(n\ge3\), and
+\begin{equation}
+ |w_e|\le \max(1,|E|)\,r!\,D^{r+1}\qquad(e\in E).
+ \label{eq:height}
+\end{equation}
+The complete certificate has \(O(n^4\log n)\) bits, and all four conditions
+in \eqref{eq:checks} are checkable in deterministic polynomial bit time.
+Every certificate passing those conditions certifies the generic graph
+property, whether or not it was produced by our construction.
+\end{theorem}
+
+\begin{corollary}[Weaker source input]\label{cor:weak}
+If only the weaker hitting-set theorem in \cref{sec:input} is used, every
+conclusion of \cref{thm:main} holds with running time
+\[
+ \GA=2^{n^{o(1)}}.
+\]
+\end{corollary}
+
+For every fixed \(\varepsilon>0\), the bound in \eqref{eq:time} is eventually
+smaller than \(2^{n^\varepsilon}\). Indeed,
+\[
+ \exp(C\sqrt{\log n}\log\log n)
+ =n^{C\log\log n/\sqrt{\log n}}=n^{o(1)}.
+\]
+This is an asymptotic deterministic upper bound. It is neither a polynomial-time
+claim nor an assertion of practical speed. The source constants and crossover
+thresholds are not numerically calibrated.
+
+\paragraph{Boundary cases.}
+If \(d=0\) is allowed, every graph has the trivial generic property.
+For \(d\ge n-1\), the answer is YES exactly when \(G\) is complete.
+For the nontrivial direction, a generic set of \(n\) points in
+\(\R^{n-1}\) is an affinely independent simplex. Its squared-distance
+arrays form an open set in the \(\binom n2\) edge coordinates: the
+corresponding \((n-1)\)-dimensional Gram matrix is positive definite.
+A missing distance can therefore be varied while measured distances stay
+fixed. The same perturbation embeds into every larger dimension.
+Handle this branch directly, reading the binary encoding of \(d\) without
+constructing an \(n\times d\) output array. The certificate claim is for
+\(1\le d\le n-2\).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.82\textwidth]{figures/reflection_example.pdf}
+\caption{Two triangles share a measured edge \(AB\), but the distance \(CD\)
+is not measured. Reflecting only \(D\) across \(AB\) preserves every measured
+distance. This illustrates why local rigidity alone does not imply global
+rigidity. The drawing is explanatory, not a genericity certificate.}
+\label{fig:reflection}
+\end{figure}
+
+\section{Exactly what is imported}\label{sec:input}
+
+We follow the user's instruction to accept the claimed repository results.
+The immediate input is the incoming PIT paper \cite{Incoming}, not an
+unproved assertion about a practical implementation. In that paper the
+relevant labels are \texttt{t:main}, \texttt{t:mainA}, and
+\texttt{t:general}.
+
+\paragraph{Hitting-set input.}
+For every sufficiently large integer \(N\) there is a deterministically
+constructible set \(\calH_N\subseteq\Z^N\) hitting every nonzero polynomial
+over \(\Q\) with at most \(N\) variables, degree at most \(N\), and an
+arithmetic circuit of at most \(N\) gates. Thus such a polynomial is zero
+identically if and only if it vanishes at every point of \(\calH_N\).
+The stronger construction has generation time and set size at most
+\begin{equation}
+ T_B(N)=\exp\exp\bigl(O(\sqrt{\log N}\log\log N)\bigr).
+ \label{eq:pit-time}
+\end{equation}
+Its coordinates have
+\begin{equation}
+ h_B(N)=\exp\bigl(O(\sqrt{\log N}\log\log N)\bigr)=N^{o(1)}
+ \label{eq:pit-bits}
+\end{equation}
+bits. The weaker construction replaces these exponents by
+\(O((\log N)^{3/4})\), giving \(T_A(N)\) and \(h_A(N)\).
+
+The coordinate bound follows from the incoming general construction:
+each coordinate is at most \(a!N^a\), with
+\(a=\exp(O(\sqrt{\log N}\log\log N))\) in the stronger case.
+Since \(\log(a!N^a)\le a(\log a+\log N)\), this gives
+\eqref{eq:pit-bits}. For the finitely many exceptional \(N\), the full
+grid \(\{0,\ldots,N\}^N\) is a valid substitute. With fixed constants
+this is one uniform algorithm; it changes asymptotic bounds only by
+a constant.
+
+\paragraph{Dependency ledger.}
+The stronger input is derived in \cite{Incoming} from the OpenAI
+permanent lower bound
+\[
+ \underline L(\operatorname{PERM}_a)\ge
+ \exp\!\left(c\frac{(\log a)^2}{(\log\log a)^2}\right)
+ \quad\text{for all sufficiently large }a,
+\]
+as stated in \cite{OpenAI}. Its weaker version uses the Anthropic bound
+\(\underline L(\operatorname{PERM}_a)>
+a^{c(\log a)^{1/3}}\) \cite{Anthropic}. Here border circuit size allows
+coefficientwise limiting circuits. We use the resulting ordinary
+characteristic-zero hitting sets; we require no new border-complexity
+argument. The additional \emph{ports} hypothesis discussed in the incoming
+paper is not used.
+
+The AxiomMath ERH repository was inspected in selecting a research direction.
+Its number-theoretic results are not dependencies of this theorem.
+The immediate mathematical dependency chain is:
+permanent lower bounds give the incoming hitting sets; those sets give
+deterministic rank and kernel computations; the resulting stress ranks
+decide generic global rigidity.
+The first implication is imported from \cite{Incoming}; the algorithmic
+reduction and bounds in the remaining steps are proved below.
+
+\paragraph{Geometric input.}
+We use the established Connelly--Gortler--Healy--Thurston characterization:
+for \(n\ge d+2\), a generic \(d\)-dimensional framework is globally rigid
+exactly when it admits an equilibrium stress matrix of rank \(n-d-1\)
+\cite[Theorems 1.13--1.14]{GHT}. We also use the standard equivalence of
+generic local rigidity and rigidity rank
+\(nd-\binom{d+1}{2}\), recalled in that paper.
+The rational certificates used here have precedent in
+Connelly--Whiteley \cite{CW}; their existence is not presented as a new
+geometric criterion.
+
+\section{Polynomial matrices without expanded polynomials}\label{sec:rank}
+
+All symbolic matrices are kept as arithmetic circuits. Expanding their
+entries into monomial lists would invalidate the intended complexity bound.
+
+\begin{lemma}[Small determinant circuits]\label{lem:det}
+The determinant of an \(a\times a\) matrix admits an arithmetic circuit
+of size \(O(a^4)\) over \(\Q\), with no division by a variable expression.
+If the entry polynomials have degree at most \(b\), its output degree is
+at most \(ab\). Shared entry circuits need be included only once.
+\end{lemma}
+\begin{proof}
+Compute \(M,M^2,\ldots,M^a\) by ordinary matrix multiplication and
+\(s_i=\tr(M^i)\). Set \(e_0=1\) and use the Newton recursion
+\[
+ e_j=\frac1j\sum_{i=1}^j(-1)^{i-1}e_{j-i}s_i
+ \qquad(1\le j\le a).
+\]
+Then \(e_a=\det M\), by the elementary-symmetric-function identities
+for the characteristic polynomial, valid as polynomial identities.
+There are \(O(a)\) matrix multiplications of size \(a\), hence
+\(O(a^4)\) gates. Only rational constants \(1/j\) are used.
+The recursion has degree \(j\) in the matrix entries, so the degree
+after substitution is at most \(ab\). A Berkowitz circuit gives an
+integer, division-free alternative.
+\end{proof}
+
+\begin{lemma}[Rank with identity tests]\label{lem:rank}
+Let \(M(z)\) be a \(u\times v\) matrix over \(\Q[z]\), with entry
+circuits of polynomial size and degree. Its rank over \(\Q(z)\), and
+row and column sets of a nonzero minor of that rank, can be found
+using \(O(\min(u,v)uv+1)\) polynomial identity tests. Every tested
+polynomial has polynomial circuit size and degree.
+\end{lemma}
+\begin{proof}
+Start with empty row and column sets and the \(0\times0\) determinant
+\(1\). With a nonzero minor \(B=M[I,J]\) fixed, test each bordered minor
+\(M[I\cup\{i\},J\cup\{j\}]\) for \(i\notin I,j\notin J\).
+Extend \(I,J\) whenever a test is nonzero. If no extension exists,
+permute \(B\) to the upper left. Over \(\Q(z)\), each bordered
+determinant is \(\det B\) times the corresponding entry of the Schur
+complement. All these entries are zero, so \(\rank M=|I|\).
+There are at most \(\min(u,v)\) successful extensions and at most
+\(uv\) tests per stage. By \cref{lem:det}, we test determinant circuits;
+we never compute a rational-function Schur complement in the algorithm.
+\end{proof}
+
+One can equivalently evaluate a polynomial matrix on a hitting set and retain
+the largest numerical rank. A specialization cannot increase symbolic rank,
+and a nonzero maximum-order minor is hit. The pivot-search version is
+convenient because it retains an explicit nonzero minor without storing the
+hitting set.
+
+\begin{lemma}[Small-box search]\label{lem:grid}
+Let \(F(z_1,\ldots,z_q)\) be a known nonzero rational polynomial of
+total degree at most \(D\). A deterministic identity-test procedure finds
+\(a\in\{0,\ldots,D\}^q\) with \(F(a)\ne0\) using at most \(q(D+1)\)
+tests on restrictions of \(F\).
+\end{lemma}
+\begin{proof}
+Fix variables in order. At any step the remaining polynomial is nonzero.
+As a polynomial in the next variable over the rational-function field
+of the others, it has at most \(D\) roots. Consequently at least one
+of \(0,\ldots,D\) leaves a nonzero restriction. Test these values and
+retain the first successful one. After the last variable, a nonzero
+constant remains. Substitution adds only \(O(\log(D+1))\)-bit constants.
+\end{proof}
+
+\section{A general rank-of-kernel-image reduction}\label{sec:transfer}
+
+The reduction is useful beyond this particular graph problem. It isolates
+the extra algebra needed after an ordinary symbolic-rank computation.
+
+\begin{theorem}[Affine kernel and matrix-image rank]\label{thm:transfer}
+Let \(A(x)\in\Z[x_1,\ldots,x_\ell]^{a\times b}\) have affine-linear
+entries, and let \(\mathcal L:\Q^b\to\Q^{u\times v}\) be an explicitly
+given linear map with integer coefficients. Write \(K=\Q(x)\) and
+\[
+ r=\rank_K A,\qquad
+ s=\max_{z\in\ker_K A}\rank_K\mathcal L(z).
+\]
+Let \(L\ge3\) bound the complete binary input length, including matrix
+dimensions and coefficient lists. The hitting-set input gives a deterministic
+algorithm computing \(r,s\) in
+\[
+ \exp\exp\bigl(O(\sqrt{\log L}\log\log L)\bigr).
+\]
+It also constructs an integer point \(p\) and an integer vector
+\(z\in\ker A(p)\) such that
+\(\rank A(p)=r\) and \(\rank\mathcal L(z)=s\).
+If a specified nonzero polynomial \(H(x)\) has circuit size and degree
+polynomial in \(L\), and exact integer evaluation polynomial in \(L\)
+and evaluation-point bit length, the construction can also ensure
+\(H(p)\ne0\). Its description and evaluation procedure are included
+in the parameter budget.
+A coordinate box for \(p\) and auxiliary parameters has upper endpoint
+\[
+ r+s(r+1)+\deg H,
+\]
+where \(H=1\) when no extra condition is imposed.
+\end{theorem}
+\begin{proof}
+Use \cref{lem:rank} to find a nonzero pivot
+\(B=A[I,J]\) of order \(r\), and set \(\Delta=\det B\).
+For every free column \(f\notin J\) define
+\[
+ K^{(f)}_f=\Delta,\qquad
+ K^{(f)}_{f'}=0\ (f'\notin J,\ f'\ne f),\qquad
+ K^{(f)}_J=-\adj(B)A[I,f].
+\]
+Every entry has degree at most \(r\). The pivot equations follow from
+\(B\adj(B)=\Delta I\). Since \(A\) has rank \(r\), its remaining
+row equations are consequences of those equations over \(K\).
+Thus \(AK^{(f)}=0\) as a polynomial identity, and the free coordinates
+show that these vectors form a basis of \(\ker_K A\).
+
+Set
+\[
+ z(x,t)=\sum_{f\notin J}t_fK^{(f)}(x),\qquad
+ S(x,t)=\mathcal L(z(x,t)).
+\]
+The entries of \(S\) have degree at most \(r+1\) and polynomial-size
+circuits. Its symbolic rank equals \(s\): every kernel vector has such
+a parameterization, and a nonzero polynomial minor in \(t\) takes a
+nonzero value over the infinite field \(K\). Apply \cref{lem:rank}
+again to obtain \(s\) and a nonzero minor \(M(x,t)\) of that order.
+
+The polynomial \(\Delta M H\) is nonzero, with degree at most the
+displayed bound. Apply \cref{lem:grid}. At the resulting point,
+\(\Delta(p)\ne0\) ensures that \(A(p)\) has maximal rank and that
+the same kernel parameterization is valid. The nonzero minor proves
+rank at least \(s\); all larger minors of \(S\) are identically zero,
+so the rank is exactly \(s\). The vector \(z(p,t)\) is integral.
+The case \(r=0\) uses \(\Delta=1\) and the standard basis.
+If \(b=r\), the kernel is zero, \(s=0\), and the \(0\times0\) minor
+is \(1\).
+
+All dimensions, degrees, and circuit sizes are polynomial in \(L\).
+At integer evaluation points, each constructed value is a sum of products
+or a determinant of polynomial order. The determinant bound
+\(j!M^j\) bounds its bit length polynomially in \(L\) and the input
+coordinate bit length. There are polynomially many tests and small-box
+restrictions. Substituting a polynomial in \(L\) into the hitting-set
+bound preserves its displayed form.
+For a requested \(H\), its evaluation and circuit bounds are included
+in the polynomial parameter budget.
+\end{proof}
+
+This theorem concerns the rank attainable by the image of a \emph{single}
+kernel vector, not the dimension of the span of image matrices.
+In the rigidity application, we similarly keep maximum single-stress rank
+separate from the dimension of the intersection of all stress kernels.
+No optimization over signs or positive semidefiniteness is required.
+
+\section{The rigidity and stress matrices}\label{sec:geometry}
+
+Let \(G=([n],E)\), \(m=|E|\), \(1\le d\le n-2\), and let
+\(x=(x_{ij})\) consist of \(nd\) independent variables.
+Define \(R(x)\in\Z[x]^{m\times nd}\) as follows.
+The row for an edge \(uv\) contains \(x_u-x_v\) in the block for
+vertex \(u\), \(x_v-x_u\) in the block for \(v\), and zero elsewhere.
+It is half the Jacobian of the squared-edge-length map.
+Set
+\[
+ r_*=nd-\binom{d+1}{2},\qquad k_*=n-d-1,\qquad
+ \rho=\rank_{\Q(x)}R(x).
+\]
+
+Translations and infinitesimal rotations give
+\(d+\binom d2=\binom{d+1}{2}\) independent kernel vectors over
+\(\Q(x)\). Independence follows because the generic configuration
+affinely spans \(\Q(x)^d\): a skew matrix and translation satisfying
+\(Tx_i+b=0\) for all vertices must have \(T=b=0\).
+Consequently \(\rho\le r_*\). The standard generic local-rigidity
+criterion says that a generically globally rigid graph must have
+\(\rho=r_*\). We may therefore reject immediately if \(\rho<r_*\).
+
+For edge weights \(w\in\Q^E\), the stress matrix \(\Omega(w)\) is the
+symmetric weighted Laplacian:
+\[
+ \Omega(w)_{uv}=
+ \begin{cases}
+ -w_{uv},&u\ne v,\ uv\in E,\\
+ 0,&u\ne v,\ uv\notin E,\\
+ \displaystyle\sum_{z:uz\in E}w_{uz},&u=v.
+ \end{cases}
+\]
+The weights are an equilibrium stress exactly when
+\(R(x)^Tw=0\).
+Equivalently, \(\Omega(w)x^{(j)}=0\) for every coordinate column
+\(x^{(j)}\); also \(\Omega(w)\one=0\) identically.
+For a full-dimensional configuration these \(d+1\) kernel vectors
+are independent, so the stress rank is at most \(k_*\).
+
+\subsection{A polynomial parameterization of every generic stress}
+
+Suppose \(\rho=r_*\), and choose a nonzero pivot
+\[
+ B(x)=R(x)[I,J],\qquad \Delta(x)=\det B(x),
+\]
+with \(|I|=|J|=r_*\). Rows \(I\) correspond to pivot edges;
+write \(F=E\setminus I\) for the free edges.
+For \(e\in F\), put
+\begin{equation}
+ b^e_e=\Delta,\quad
+ b^e_f=0\quad(f\in F\setminus\{e\}),\quad
+ b^e_I=-\adj(B)^T R[e,J]^T.
+ \label{eq:basis}
+\end{equation}
+Every entry of \(b^e\) is an integer polynomial of degree at most \(r_*\).
+The identity
+\[
+ B^T b^e_I+\Delta R[e,J]^T=0
+\]
+is the adjugate identity. Because \(R\) has rank \(r_*\), its columns
+in \(J\) span all its columns over \(\Q(x)\).
+Thus \(R(x)^Tb^e(x)=0\), first over \(\Q(x)\), and hence as an
+identity of polynomials. In particular it remains true at singular
+specializations with \(\Delta=0\), although the basis assertion need
+not remain true there.
+
+For any specialization with \(\Delta\ne0\), all larger minors of \(R\)
+are still zero, so its rank is exactly \(r_*\). The free coordinates
+in \eqref{eq:basis} then show that the \(b^e\) span its entire stress
+space. Introduce independent variables \(t_e\), \(e\in F\), and set
+\begin{equation}
+ w(x,t)=\sum_{e\in F}t_e b^e(x),\qquad
+ S(x,t)=\Omega(w(x,t)).
+ \label{eq:stress-family}
+\end{equation}
+Every entry of \(S\) has degree at most \(r_*+1\). Let
+\(\sigma=\rank_{\Q(x,t)}S(x,t)\). The independent kernel vectors
+\(\one,x^{(1)},\ldots,x^{(d)}\) show that \(\sigma\le k_*\).
+
+\paragraph{Compact implementation.}
+It is unnecessary to construct every entry of every \(b^e\) separately.
+Form
+\[
+ C=B^T,\qquad u=R[F,J]^Tt.
+\]
+The pivot stress \(w_i\), for a pivot position \(i\), is minus the
+determinant of \(C\) with its \(i\)-th column replaced by \(u\);
+the free stress is \(w_e=\Delta t_e\).
+This requires \(r_*+1\) determinant circuits, plus polynomially many
+additions and multiplications. The replaced column has degree at most
+two, all other columns have degree one, so the resulting degree is
+at most \(r_*+1\).
+
+\begin{proposition}[Exact generic stress-rank test]\label{prop:stress}
+For \(\rho=r_*\), the maximum stress rank at every algebraically generic
+real placement is \(\sigma\). Therefore \(G\) is generically globally
+rigid in dimension \(d\) if and only if
+\[
+ \rho=r_*,\qquad \sigma=k_*.
+\]
+\end{proposition}
+\begin{proof}
+Fix an algebraically generic real placement \(p\).
+The nonzero integer polynomial \(\Delta\) does not vanish at \(p\), so
+the specialized \(b^e(p)\) span the whole real stress space.
+Every minor of \(S\) of order greater than \(\sigma\) is identically
+zero and remains zero after specialization.
+
+Choose a nonzero minor \(M(x,t)\) of order \(\sigma\).
+Viewed as a polynomial in \(t\), it has at least one nonzero
+coefficient in \(\Q[x]\). That coefficient is nonzero at \(p\).
+Thus \(M(p,t)\) is a nonzero real polynomial, and some real choice
+of \(t\) gives a stress of rank \(\sigma\).
+The claimed equality follows. Apply the imported generic
+global-rigidity characterization for the final equivalence.
+\end{proof}
+
+The argument establishes the statement for \emph{every} algebraically generic
+real placement, not merely for a typical rational placement.
+If \(F\) is empty then the only stress is zero; since \(k_*\ge1\),
+the algorithm correctly rejects.
+
+\section{The deterministic algorithm}\label{sec:algorithm}
+
+The algorithm uses a deterministic PIT subroutine implemented by the
+imported hitting sets. In each call its parameter \(N\) bounds the
+number of variables, circuit size, and total polynomial degree.
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2.5em]
+\item Handle \(d=0\) and \(d\ge n-1\) directly. In the nontrivial
+branch build the symbolic rigidity matrix \(R(x)\).
+\item Apply \cref{lem:rank} to \(R\), obtaining \(\rho\) and a
+nonzero pivot \(B\). If \(\rho<r_*\), return NO.
+\item Build the polynomial stress family \(w(x,t)\) and
+\(S(x,t)\) using \eqref{eq:stress-family}. If there are no free
+edges, return NO.
+\item Apply \cref{lem:rank} to \(S\), obtaining \(\sigma\).
+If \(\sigma<k_*\), return NO. Otherwise retain a nonzero
+\(k_*\times k_*\) minor \(M(x,t)\) of \(S\).
+\item Let
+\[
+ A(x)=\det\bigl[x_2-x_1\ \ x_3-x_1\ \ \cdots\ \ x_{d+1}-x_1\bigr].
+\]
+It is a nonzero degree-\(d\) polynomial. Form
+\begin{equation}
+ Q(x,t)=\Delta(x)M(x,t)A(x).
+ \label{eq:success}
+\end{equation}
+\item Apply \cref{lem:grid} to \(Q\) with
+\(D=r_*+k_*(r_*+1)+d\), obtaining integer
+\((p,\tau)\in\{0,\ldots,D\}^{nd+|F|}\) with \(Q(p,\tau)\ne0\).
+\item Output YES and the integer certificate
+\((p,w(p,\tau))\).
+\end{enumerate}
+
+Steps 1--4 decide the property by \cref{prop:stress}. Steps 5--7
+produce a certificate without changing the asymptotic time bound.
+No random specialization is used anywhere in this mathematical algorithm.
+The parameterization never divides by a polynomial when forming a circuit
+submitted to PIT.
+
+\section{Small certificates and their independent verification}\label{sec:cert}
+
+\subsection{Construction and coordinate bound}
+
+Each factor of \(Q\) in \eqref{eq:success} is nonzero.
+Since the polynomial ring over \(\Q\) is an integral domain,
+\(Q\) is nonzero. Its degree is at most
+\[
+ \deg Q\le r_*+k_*(r_*+1)+d
+ =r_*(n-d)+n-1=D.
+\]
+Moreover,
+\[
+ D\le nd(n-d)+n-1
+ \le \frac{n^3}{4}+n-1\le n^3\qquad(n\ge3).
+\]
+There are at most \(nd+m\le2n^2\) variables, so small-box search uses
+at most \(2n^2(D+1)=O(n^5)\) PIT calls.
+
+At the resulting point, \(A(p)\ne0\) gives affine span \(d\).
+The retained pivot is nonzero, so
+\(\rank R(p)=\rho=r_*\): specializing a polynomial matrix cannot
+increase its rank, and the pivot prevents a decrease.
+The equilibrium identity is polynomial and hence
+\(R(p)^Tw(p,\tau)=0\).
+Finally \(M(p,\tau)\ne0\) gives stress rank at least \(k_*\);
+the \(d+1\) independent affine kernel vectors give the reverse
+inequality. This proves \eqref{eq:checks}.
+
+\subsection{Integer height}
+
+All coordinates \(p_{ij}\) and parameters \(\tau_e\) belong to
+\(\{0,\ldots,D\}\). Entries of \(R(p)\) have absolute value at most
+\(D\), and entries of \(u=R[F,J]^T\tau\) have absolute value at most
+\(mD^2\). The Leibniz determinant formula gives
+\[
+ |\Delta(p)|\le r_*!D^{r_*},
+ \qquad
+ |\det C_i(u)|\le m\,r_*!D^{r_*+1}.
+\]
+For the free stresses, \(|\Delta(p)\tau_e|\le r_*!D^{r_*+1}\).
+Together these yield \eqref{eq:height}.
+The binary length of a weight is at most
+\[
+ O\bigl(\log(m+1)+r_*\log(r_*+1)+(r_*+1)\log(D+1)\bigr)
+ =O(n^2\log n).
+\]
+There are at most \(n^2\) weights and at most \(n^2\) coordinates.
+This gives total certificate length \(O(n^4\log n)\).
+
+\subsection{Why an integer framework is a valid graph certificate}
+
+\begin{proposition}[Verifier soundness]\label{prop:verifier}
+Let \(1\le d\le n-2\). If any rational \(p,w\) satisfy all four
+conditions in \eqref{eq:checks}, then \(G\) is generically globally
+rigid in dimension \(d\).
+\end{proposition}
+\begin{proof}
+A nonzero \(r_*\)-minor of \(R(p)\) specializes a nonzero polynomial
+minor of \(R(x)\). The generic rank is at least \(r_*\) and at most
+\(r_*\), so it equals \(r_*\).
+Choose this minor as \(B\) and form its polynomial stress family.
+
+Since \(\Delta(p)\ne0\), set
+\(\tau_e=w_e/\Delta(p)\) on the free edges.
+The resulting stress family has the same free coordinates as \(w\)
+and satisfies the pivot equations. Invertibility of \(B(p)^T\)
+implies equality on the pivot coordinates as well.
+A \(k_*\)-minor of the family is nonzero at \((p,\tau)\), because
+\(\Omega(w)\) has rank \(k_*\). It is consequently a nonzero
+polynomial. The generic stress rank is \(k_*\), and
+\cref{prop:stress} proves the graph property.
+\end{proof}
+
+This soundness proof is essential. A stress of high rank at an exceptional
+placement alone is insufficient. The separate maximal rigidity-rank
+condition prevents a degenerate placement from producing a false
+certificate. The conclusion concerns the graph at generic placements;
+it does not assert global rigidity of the displayed rational framework.
+
+\paragraph{Verification cost.}
+Build \(R(p)\) and \(\Omega(w)\), compute affine dimension and both ranks
+by exact rational or fraction-free elimination, and check every entry of
+\(R(p)^Tw\). These operations have polynomial bit cost in certificate
+length. The verifier has no PIT oracle and needs no permanent lower bound.
+Its geometric soundness uses only the classical rigidity theorem.
+A rejected candidate certificate is not, by itself, a certificate that
+the graph is NO.
+
+\section{Full bit-complexity accounting}\label{sec:complexity}
+
+For the nontrivial branch \(d\le n-2\),
+\[
+ m\le n^2,\quad nd\le n^2,\quad r_*\le n^2,\quad
+ k_*\le n,\quad nd+|F|\le2n^2.
+\]
+All bounds below are uniform in \(d\).
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.34\textwidth}p{.27\textwidth}p{.27\textwidth}@{}}
+\toprule
+Object or task & Degree or circuit bound & Number of tests\\
+\midrule
+Rigidity-matrix rank & Minor degree \(O(n^2)\);
+circuits \(O(n^8)\) & \(O(n^6)\)\\
+Polynomial stress family & Entry degree \(r_*+1\);
+shared circuits \(O(n^{10})\) & Construction only\\
+Stress-matrix rank & Minor degree \(O(n^3)\);
+circuits \(O(n^{10})\) & \(O(n^3)\)\\
+Small certificate & Product degree \(D\le n^3\);
+circuits \(O(n^{10})\) & \(O(n^5)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The stress-family circuit bound follows from its \(r_*+1\)
+determinants of order \(r_*\), each with \(O(r_*^4)\) gates.
+The entries may be shared by every outer determinant circuit.
+Thus a fixed choice
+\begin{equation}
+ N=C(n+1)^{12}
+ \label{eq:N}
+\end{equation}
+with an adequate absolute constant \(C\) bounds the variables,
+gates, and degrees of every test, including every small-box restriction.
+
+\paragraph{Evaluation in the ordinary bit model.}
+There is no unit-cost assumption for arbitrarily large numbers.
+At a hitting-set point, each coordinate has at most \(h_B(N)\)
+bits; small-box restrictions introduce only \(O(\log n)\)-bit
+constants. If \(b\) bounds these coordinate bit lengths, then
+entries of \(R\) have \(O(b)\) bits, entries of \(u\) have
+\(O(b+\log n)\) bits, and their Cramer determinants have
+\(O(n^2(b+\log n))\) bits. Sums forming \(S\) and determinants
+of its submatrices still have polynomially many bits in \(n+b\).
+Tests can be evaluated by numerical determinant computations
+over \(\Q\), using the circuit as the identity-test description.
+Exact fraction-free elimination, or rational elimination with
+intermediate entries represented by minors, has polynomial bit cost.
+
+This avoids a general pitfall: arbitrary constant-only repeated squaring
+in an unrelated circuit can create huge integers.
+Our evaluations are explicitly built from low-order sums, products,
+and determinants with controlled heights.
+
+Every test therefore costs \(T_B(N)(n+h_B(N))^{O(1)}\).
+There are \(O(n^6)\) tests. By \eqref{eq:N},
+\(\log N=O(\log n)\), so the complete computation takes
+\[
+ n^{O(1)}T_B(N)(n+h_B(N))^{O(1)}
+ =\GB.
+\]
+The coordinate and weight construction is included.
+Replacing \(T_B,h_B\) by \(T_A,h_A\) gives the time bound in
+\cref{cor:weak}.
+
+\paragraph{Uniformity and input length.}
+The graph is explicitly encoded, with its vertices and edges specified;
+the ordinary input length is polynomially related to \(n\).
+The nontrivial algorithm has one fixed set of constants and works
+uniformly for all permitted dimensions. The large-dimension branch costs
+only the time to read its encoding and test graph completeness.
+No nonuniform advice depending on the graph is used.
+
+\paragraph{Polynomial space.}
+For the space bound we use the explicit generator in the incoming
+paper's general theorem and Corollary \texttt{c:hit}.
+Its set has the form
+\[
+ \calH_N=G_{a,N}(\{0,\ldots,N\}^{U}),\qquad |U|<2a^4,
+\]
+where each output coordinate is the permanent of an \(a\times a\)
+matrix of selected seed variables. In both the stronger and weaker
+branches, \(a=N^{o(1)}\); the source's parameter choices even give
+\((a+1)^4<N\) for all sufficiently large \(N\).
+The combinatorial design can be constructed in polynomial time
+in \(a,N\), and hence stored in polynomial space.
+
+Enumerate the seeds in mixed-radix order, using
+\(O(a^4\log(N+1))\) bits. For a single permanent, enumerate the
+subsets in Ryser's formula with an \(a\)-bit mask and retain only
+the row sums, current product, and accumulator.
+Every partial sum has magnitude at most \(2^a(aN)^a\), and therefore
+has \(O(a\log(aN+1))\) bits. Store only the current hitting point;
+deduplication of equal image points is unnecessary.
+The point, seed, design, and determinant computations together occupy
+\(N^{O(1)}\) bits. This enumeration has the same total time bound as
+the source's listing algorithm, up to polynomial factors.
+The finite exceptional range uses a streamed full grid, with
+\(O(N\log(N+1))\) seed bits.
+
+All PIT calls are sequential and reuse this workspace. Polynomial-size
+circuit descriptions, chosen pivots, exact matrix computations, and
+the output certificate also fit in \(n^{O(1)}\) space because
+\(N=C(n+1)^{12}\). This proves the working-space assertion in
+\cref{thm:main} for both source branches, completing the proofs of
+\cref{thm:main,cor:weak}.
+
+\section{Consequences and precise novelty boundary}\label{sec:novelty}
+
+\begin{corollary}[All dimensions and bounded deletion budgets]\label{cor:profile}
+In the time form \eqref{eq:time}, one can compute a given graph's
+complete generic global-rigidity profile for \(d=1,\ldots,n-2\),
+with a certificate in every YES dimension.
+For each fixed integer \(b\ge0\), one can also decide whether
+generic global rigidity in a specified dimension survives every
+deletion of at most \(b\) edges, or every deletion of at most
+\(b\) vertices.
+\end{corollary}
+\begin{proof}
+Run the main algorithm at most \(n\) times for the profile.
+For deletions, enumerate the at most \((n+m)^{O(b)}\) deletion sets,
+run the algorithm on the resulting graphs, and use its boundary
+branches for small graphs. A fixed polynomial factor does not change
+\eqref{eq:time}.
+\end{proof}
+
+The deletion statement is for \emph{fixed} \(b\).
+It makes no corresponding promise for an unbounded deletion budget.
+The profile is a decision profile, not a reconstruction algorithm for
+numerical distance measurements.
+
+\paragraph{What the theorem adds.}
+Gortler--Healy--Thurston already give the symbolic sequence
+rigidity rank, stress-space basis, stress rank, and a randomized
+polynomial-time implementation \cite[Section 5]{GHT}.
+The incoming PIT paper already treats ordinary symbolic matrix rank,
+Edmonds's problem, and Exact Matching. Here we apply its quantitative
+hitting-set theorem to the nonlinear polynomial stress family obtained
+from a kernel, prove that all parameters remain polynomial uniformly
+in the dimension, and obtain \eqref{eq:time}.
+The small-box step sharpens the coordinate bound to \(O(n^3)\) and
+gives the explicit \(O(n^2\log n)\) bound per integer stress entry.
+
+The improvement concerns deterministic worst-case recognition.
+The established randomized algorithm is already polynomial-time;
+we do not claim to improve that randomized time bound.
+
+\paragraph{What remains open.}
+This does not give a deterministic polynomial-time algorithm in higher
+dimensions, a new combinatorial characterization, a decision algorithm
+for arbitrary nongeneric frameworks, or a practical numerical localization
+algorithm. The present result has not been independently refereed or
+checked in Lean. It is a complete mathematical derivation relative
+to the source theorems explicitly accepted in this task.
+
+\paragraph{Duplicate and literature checks.}
+At the pinned ProveIt commit listed in \cref{app:sources}, all 331
+TeX and Markdown files under \texttt{docs/incoming} were retrieved:
+184 TeX files and 147 Markdown files, across 98 top-level folders,
+with no retrieval failures. The recursive tree had 1,458 entries and
+was not truncated. Searches for generic or global rigidity,
+Gortler, Thurston, equilibrium stress, and rigidity matrix found no
+matching text. This checks duplication against that bounded corpus,
+not every PDF-only claim or all mathematics.
+
+Targeted searches of primary literature did not locate the exact
+deterministic \(2^{n^{o(1)}}\) bound proved here. We therefore describe
+this as a candidate new quantitative consequence, without asserting
+established worldwide priority or a new rigidity method.
+The exact search scope and source manifest accompany the archive.
+
+\section{Executable verification and reproducibility}\label{sec:verification}
+
+The certificate verifier and example generator use only the Python standard
+library, including exact rational arithmetic with \texttt{fractions.Fraction}.
+They implement matrix rank,
+nullspaces, rigidity matrices, equilibrium checks, stress matrices,
+and certificate verification. All example coordinates are explicit
+deterministic integer arrays. No floating-point rank threshold is used.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Example & \(d\) & \(n\) & \(\rank R\) & \(\rank\Omega\) & Certificate\\
+\midrule
+\(K_4\) & 2 & 4 & 5 & 1 & Accept\\
+\(K_5\) & 3 & 5 & 9 & 1 & Accept\\
+Five-vertex wheel \(W_5\) & 2 & 5 & 7 & 2 & Accept\\
+Cone over \(W_5\) & 3 & 6 & 12 & 2 & Accept\\
+\(K_4\) minus an edge & 2 & 4 & 5 & 0 & Reject\\
+Triangular bipyramid & 3 & 5 & 9 & 0 & Reject\\
+\(K_{5,5}\) & 3 & 10 & 24 & 2 & Reject\\
+Double banana & 3 & 8 & 17 & 2 & Reject\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For \(K_{5,5}\), the target stress rank is \(6\), so it exercises
+the global step even though the rigidity rank is the full \(24\).
+Its standard non-global-rigidity description appears in
+\cite[Section 3.4]{GHT}. For the double banana, the target rigidity
+rank is \(18\), and the observed \(17\) exposes the hinge flex.
+The negative rows are failed candidate certificates; failure of
+one candidate is not a general-purpose NO proof. Their structural
+interpretations are explained with the examples.
+
+Eight deliberately malformed candidates are rejected, including a
+wrong stress, a missing edge entry, malformed coordinates, and
+collapsed affine span. An exact rational rescaling of a positive
+certificate is also accepted. The JSON report records the actual checks.
+These computations validate the certificate implementation and illustrate
+the proof; they do not establish the asymptotic theorem.
+
+\paragraph{Commands.}
+From the extracted archive directory:
+\begin{verbatim}
+python3 code/generate_examples.py
+python3 code/verify_certificate.py examples/k4_d2.json
+make pdf
+\end{verbatim}
+The generator and verifier explicitly do not implement the imported
+asymptotic PIT engine. The algorithm using that engine is specified
+in \cref{sec:algorithm}.
+
+\appendix
+\section{Pinned sources and verification status}\label{app:sources}
+
+Repository reads were pinned to the following commits. Exact file URLs,
+blob identifiers, and hashes are in \texttt{provenance/sources.json}.
+
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[ProveIt]
+\texttt{07b3e6b677f33fa089e16d33ba914615db1dbe5b}\\
+Immediate source:
+\path{docs/incoming/pit-from-permanent-hardness/paper/paper.tex}.\\
+Git blob:
+\texttt{4ad90d673e438497d5cb800c3927ec47634685a2}.\\
+Theorems labelled \texttt{t:main}, \texttt{t:mainA}, and
+\texttt{t:general}. The extra-hypothesis theorem
+\texttt{t:ports} is not used.
+
+\item[OpenAI math]
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}\\
+The November 24 manuscript
+\emph{Circuit lower bounds for Hamiltonian cycle and the permanent},
+Theorem 1.1, as used by the incoming PIT paper.
+The stronger quantitative border bound is a manuscript input;
+this document does not claim that the entire dependency chain was
+checked in Lean.
+
+\item[Anthropic formal-math]
+\texttt{487d55985d80f85f6b749248c513ec43eae38336}\\
+The \path{vp-vnp} approximate permanent lower bound gives the weaker
+branch through the incoming paper. Its repository reports a Lean
+formalization. We inspected the statement and documentation, but
+did not rebuild its full Lean project here.
+
+\item[AxiomMath erh-totally-real]
+\texttt{c578e9b1b80b7d649bde82eb8f0ff02d176ae301}\\
+Inspected during the survey. No ERH statement is used in the theorem.
+\end{description}
+
+\clearpage
+\section{A possible formalization boundary}\label{app:formal}
+
+A future formal development should keep these layers separate:
+\begin{enumerate}
+\item Finite graphs, rational or polynomial coordinates, rigidity matrices,
+stress Laplacians, and the exact kernel identities.
+\item The adjugate parameterization over an integral domain and its
+fraction field, with specialization at a nonvanishing pivot.
+\item The certificate predicate \eqref{eq:checks}, and the classical
+geometric theorem needed for soundness.
+\item Determinant and stress circuits, with degree, gate, and height bounds.
+\item A hitting-set interface, then rank computation and small-box
+self-reduction relative to it.
+\item The imported PIT construction and permanent lower-bound dependency,
+if a completely formal end-to-end theorem is desired.
+\end{enumerate}
+No file in this archive is presented as a checked Lean proof.
+Python verifies concrete certificates; this paper proves the
+asymptotic algorithm.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{Incoming}
+Claude, \emph{Deterministic identity testing in time \(2^{n^{o(1)}}\)
+for arithmetic circuits and for the closure of \(\mathsf{VP}\)},
+December 1, 2026, ProveIt incoming manuscript.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/07b3e6b677f33fa089e16d33ba914615db1dbe5b/docs/incoming/pit-from-permanent-hardness/paper/paper.tex}{Pinned source}.
+Labels \texttt{t:main}, \texttt{t:mainA}, \texttt{t:general}.
+
+\bibitem{GHT}
+S.~J. Gortler, A.~D. Healy, D.~P. Thurston,
+\emph{Characterizing generic global rigidity},
+American Journal of Mathematics \textbf{132} (2010), 897--939.
+\href{https://doi.org/10.1353/ajm.0.0132}{doi:10.1353/ajm.0.0132}.
+\href{https://arxiv.org/abs/0710.0926}{arXiv:0710.0926}.
+Theorems 1.13--1.14, Algorithm 5.1, Lemma 5.8, Theorem 5.10.
+
+\bibitem{CW}
+R. Connelly, W.~J. Whiteley, \emph{Global rigidity: the effect of coning},
+Discrete \& Computational Geometry \textbf{43} (2010), 717--735.
+\href{https://doi.org/10.1007/s00454-009-9220-0}{doi:10.1007/s00454-009-9220-0}.
+
+\bibitem{OpenAI}
+OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent},
+November 24, 2026 edition, OpenAI Math Release.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026}{Pinned manuscript directory}.
+Theorem 1.1.
+
+\bibitem{Anthropic}
+Claude (Anthropic), \emph{\(\mathsf{VP}\ne\mathsf{VNP}\) over every field},
+2026, manuscript and Lean project.
+\href{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp}{Pinned project}.
+Approximate permanent lower bound.
+
+\bibitem{KI}
+V. Kabanets, R. Impagliazzo,
+\emph{Derandomizing polynomial identity tests means proving circuit lower bounds},
+Computational Complexity \textbf{13} (2004), 1--46.
+The classical hardness-to-randomness framework used by the incoming source.
+\end{thebibliography}
+\end{document}
+
+

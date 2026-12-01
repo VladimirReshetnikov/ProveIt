@@ -1,0 +1,282 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\cl}{\mathcal C}
+\newcommand{\D}{\mathcal D}
+\newcommand{\cost}{\Phi}
+\title{Subexponential exact partition functions\\for low-rank interaction systems}
+\author{Research derivation based on recent tensor-contraction theorems}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a deterministic exact algorithm for finite-domain, pairwise weighted constraint systems with explicit rational interaction matrices. The exponential parameter is the sum of the logarithms of the matrix ranks on a reduced interaction graph, not the number of bits in its original spin variables. In particular, for bounded-degree graphs with $n$ vertices and bounded interaction ranks, the partition function is computed in $L^{O(1)}2^{O(n/\sqrt{\log(2+n)})}$ bit operations, with no bound on the cardinalities of the explicitly given spin domains. For graphs with long degree-two paths or extensive rank-one interactions, the exponent can instead depend on the cycle rank of the reduced graph. We prove a uniform bit-complexity transfer using balanced grouping, the Anthropic clique-contraction theorem, and Chinese remaindering, and a polynomial-space version for residues using OpenAI's Boolean contraction theorem. Integer and rational weights may have arbitrary signs and bit lengths. Nonnegative systems also admit exact sampling with the same exponential parameter. The upstream theorems are accepted as premises; the reductions and bounds below are proved independently of their internal proofs.
+\end{abstract}
+\tableofcontents
+
+\section{Problem and principal theorems}
+All logarithms are to base two. Set
+\[
+ \cost(t)=\frac{t}{\sqrt{\log(2+t)}}\qquad(t\ge0).
+\]
+A finite loopless undirected multigraph $G=(V,E)$ is given, with an ordering of the endpoints of each edge. Parallel edges are allowed. Vertex $v$ has a nonempty domain $[q_v]$, an explicitly listed unary weight vector $w_v\in\Q^{q_v}$, and each ordered edge $e=(u,v)$ has a dense explicitly listed matrix $A_e\in\Q^{q_u\times q_v}$. The input length $L$ counts the entire binary encoding, including every rational entry, every vertex and edge, and the domains. In particular $L\ge |V|+|E|+\sum_v q_v$ up to a fixed constant. The partition function is
+\begin{equation}\label{eq:Z}
+ Z(G)=\sum_{x\in\prod_{v\in V}[q_v]}\prod_{v\in V}w_v(x_v)\prod_{e=(u,v)\in E} A_e(x_u,x_v).
+\end{equation}
+A transposition is used if an edge is traversed opposite its given order. All arithmetic is exact. The empty product and empty sum over assignments have value $1$ when the graph is empty. The output is a signed numerator and positive denominator, reducible by a gcd. Zero matrices, empty feasible sets and cancellation are all allowed.
+
+The preprocessing in Section~\ref{sec:core} removes rank-one edges, isolated vertices, leaves, and degree-two vertices until every remaining vertex has degree at least three and every remaining edge has rank at least two. Zero factors may produce an immediate zero answer. A scalar multiplier and rational scaling denominator are retained. Denote the remaining graph by $G_*$, and define
+\begin{align}
+ b_e&=\lceil\log\rk_{\Q}(A_e)\rceil\quad(e\in E(G_*)),& s&=\sum_{e\in E(G_*)}b_e,\\
+ d_b(v)&=\sum_{e\ni v}b_e,& H&=\{v:d_b(v)>\lceil s^{9/10}\rceil\},\\
+ B&=\sum_{v\in H}\log q_v.
+\end{align}
+The ranks and sizes here refer to the actual remaining matrices and vertex domains, and are polynomial-time computable. For $s=0$ set $H=\varnothing$ and $B=0$. We can also work on each connected component separately; the theorem states a single global bound for simplicity.
+
+\begin{theorem}[Rank-sensitive exact counting]\label{thm:main}
+Assume the uniform clique-contraction theorem in Section~\ref{sec:upstream}. One deterministic algorithm computes \eqref{eq:Z}, for every instance as above, in bit time
+\begin{equation}\label{eq:time}
+ \boxed{L^{O(1)}2^{O(\cost(s)+B)}.}
+\end{equation}
+The hidden constants are absolute once the upstream algorithm is fixed. No rank decomposition is supplied by the user; ranks and factorizations are computed in polynomial time. No restriction on signs, domain sizes, or weight bit lengths is needed. In particular $B=0$ if every weighted degree is at most $\lceil s^{9/10}\rceil$. In general, writing $q_{\max}=\max_v q_v$ for the surviving domains,
+\begin{equation}\label{eq:B}
+ B\le 2s^{1/10}\log q_{\max}\quad(s\ge2).
+\end{equation}
+\end{theorem}
+The bound may be combined with the elementary algorithm of enumerating all rank labels, taking the smaller of $2^s$ and the bound in \eqref{eq:time}, with polynomial overhead. In the main asymptotic regimes this alternative is unnecessary.
+
+\begin{corollary}[Unbounded alphabets]\label{cor:sparse}
+For a fixed degree bound $\Delta$ and fixed rank bound $R$, an $n$-vertex instance satisfies the deterministic exact bit bound
+\begin{equation}\label{eq:sparse}
+ L^{O(1)}2^{O_{\Delta,R}(\cost(n))}.
+\end{equation}
+The $q_v$ can be arbitrarily large. Moreover, if $R$ is fixed, the same result holds without a degree bound whenever $|E(G)|=O(n)$ and $\log q_{\max}=O(n^{4/5})$ (where this maximum can be taken over the original vertices).
+\end{corollary}
+\begin{corollary}[Cycle-rank improvement]\label{cor:cycle}
+Delete all original rank-one edges and call the resulting graph $G_0$. Let $\beta=|E(G_0)|-|V(G_0)|+c(G_0)$ be its cycle rank, counting all components, and suppose every original interaction has rank at most $R\ge2$. Put $t=3\beta\lceil\log R\rceil$. Then the time is at most
+\begin{equation}\label{eq:cycle}
+ L^{O(1)}2^{O(\cost(t)+t^{1/10}\log q_{\max})},
+\end{equation}
+with polynomial time if $\beta=0$. If the maximum degree of $G_0$ and $R$ are bounded constants, the second term is unnecessary, even for unbounded domains, and the bound becomes $L^{O(1)}2^{O_{\Delta,R}(\cost(\beta))}$. If $q_{\max}$ is polynomial in $2+\beta$ and $R$ is fixed, the same bound holds without a degree restriction.
+\end{corollary}
+
+\begin{theorem}[Polynomial-space residues]\label{thm:mod}
+Assume OpenAI's Boolean contraction theorem (Section~\ref{sec:upstream}). For integer weights, the residue $Z(G)\bmod 2^P$ can be computed with polynomial working space and bit time
+\[
+ (L+P)^{O(1)}2^{O(\cost(\max\{s,P,2\})+B)}.
+\]
+Here $P\ge1$ is the number of output bits, and $s,B$ have the meaning above. In particular, if $P=O(1+s)$, the exponential part is as in \eqref{eq:time}. For integer instances with a certified magnitude bound $|Z|<2^{P-1}$ and $P=O(1+s)$, this is also an exact, polynomial-space algorithm. For rational instances the same applies to the integer numerator after clearing the input denominators. We do not assert polynomial space for the general exact bound in Theorem~\ref{thm:main}.
+\end{theorem}
+
+\section{Imported mathematical results}\label{sec:upstream}
+The following are the two nonclassical inputs. They are assumed correct as stipulated in the research task. The article does not claim to re-prove either upstream theorem or to have rebuilt their Lean projects.
+
+\begin{theorem}[Anthropic clique contraction, assumed]\label{thm:clique}
+There is an increasing, effectively selectable sequence of integers $K_j\ge2$ with $\log K_j=\Theta(2^j)$, and one uniform algorithm for the following problem at every level $K=K_j$. Each unordered pair of distinct sites has a $\lambda$-bit label $z_{ij}=z_{ji}$. Given query access to integer-valued functions $W_i$ of their incident labels with $|W_i|<2^h$, the algorithm computes
+\[
+ \cl_K(W)=\sum_{(z_{ij})}\prod_{i=1}^K W_i((z_{ij})_{j\ne i})
+\]
+with both counted operations and state size bounded by
+\begin{equation}\label{eq:clique}
+ T=2^{O(K^2\lambda/\sqrt{\log K})}\bigl(K(\lambda+h+1)\bigr)^{O(K^2)}.
+\end{equation}
+Each operation is a query or a fixed polynomial-time operation on its state. The largest level with $K_j\le M$ can be selected in time polynomial in $M$ (unary $M$ suffices).
+\end{theorem}
+This is the form of theorems A(b), B and D(b) of the Anthropic paper recorded in \texttt{eth/proof/PaperIndex.lean} \cite{anthropic,index}. The index explicitly discusses the counted-operation model and state bound. Relevant aliases (with the common \texttt{PaperIndex.} prefix omitted) are:
+\begin{quote}\small\ttfamily\raggedright
+cliquesOfAllLevelsInCountedOperations\\
+theRecursionMeetsTheHypothesis\\
+oneLog.PairsToBound.thetaOfThePairs\\
+oneLogFromLevels.QueryMachines.Bridge.pickOfFacts
+\end{quote}
+ The earlier ProveIt note on sparse-plus-low-rank permanents and hafnians uses this same clique input for cubic binary networks \cite{prior}. Our use of the clique theorem below allows polynomial-time implicit local entries and unbounded degrees up to $s^{9/10}$, and differs in its rank-sensitive graph reduction.
+
+\begin{theorem}[OpenAI Boolean contraction, assumed]\label{thm:bool}
+Fix constants $C,A,b>0$. A bipartite Boolean-edge tensor network with at most $Cu$ edges, maximum degree at most $\lceil u^{9/10}\rceil$, polynomially many vertices in $u\ge2$, and entries in $\Z/2^P\Z$, $1\le P\le Cu$, admits uniform deterministic contraction in
+\[
+ (u+\mathcal L)^{O(1)}2^{O(u/\sqrt{\log u})}
+\]
+bit time and $(u+\mathcal L)^{O(1)}$ bits of space. Here $\mathcal L$ is the description length, and the entries must be uniformly computable in time $(u+\mathcal L)^b2^{Au^{9/10}}$ and polynomial space.
+\end{theorem}
+This is the special case $\ell=1$ of the Boolean tensor contraction theorem in Appendix D of \emph{The Exponential Time Hypothesis is False} \cite{openai}. We inspected the actual LaTeX theorem statement, not only a headline about SAT. It is stated for the dyadic ring and bounded precision; it cannot simply be applied to arbitrary integer weights with unbounded output bit length at size parameter $s$. Theorem~\ref{thm:main} instead uses Theorem~\ref{thm:clique} with small-prime residues. AxiomMath's ERH result is not a dependency of these deductions.
+
+\section{Exact algebraic core reduction}\label{sec:core}
+First clear denominators of each unary vector and each interaction matrix separately, multiplying the factor by the product (or lcm) of its positive denominators. If $D$ is the product of these scaling factors, the scaled integer partition function $Z_I$ satisfies $Z=Z_I/D$. The bit length of $D$ is $O(L)$. All subsequent exact graph preprocessing uses integer entries.
+
+\begin{lemma}[Core reduction]\label{lem:core}
+In polynomial bit time, either $Z_I=0$ is established or \eqref{eq:Z} is transformed into an integer scalar $a$ times an instance on $G_*$. The steps do not increase the maximum degree, the cycle rank after initial rank-one deletions, or the maximum rank of the interaction matrices. All intermediate integer entries have polynomial bit length.
+\end{lemma}
+\begin{proof}
+The following transformations preserve the partition function, with the scalar bookkeeping indicated. First exhaust rank-one edge deletion, then repeat the transformations in a deterministic order, always prioritizing rank-one edges; zero unary vectors or zero edge matrices immediately yield zero.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+\item If an edge has rank one, write its integer matrix as $A=uv^{\mathsf T}$ with integer vectors. To do this, take a nonzero column, divide by the gcd of its entries to obtain a primitive integer vector $u$, and note that every integer column proportional to a primitive vector is an integer multiple of it (B\'ezout). Recover the multipliers by an exact division at any nonzero coordinate. Multiply the endpoint unaries by $u$ and $v$ pointwise, then delete the edge. A rank-zero matrix has already been handled.
+\item For an isolated vertex, multiply the scalar by $\sum_x w_v(x)$ and remove it.
+\item For a leaf $v$ adjacent to $u$, sum out $x_v$, multiplying the unary at $u$ by the vector $x_u\mapsto\sum_{x_v}A_{uv}(x_u,x_v)w_v(x_v)$, then delete $v$ and its edge.
+\item At a degree-two vertex $v$ with distinct neighbors $u,z$, replace its two matrices, oriented along the path, by
+\[
+ C_{uz}=A_{uv}\operatorname{diag}(w_v)A_{vz}.
+\]
+Remove $v$ and its incident edges, and insert $C_{uz}$ as a new edge, even if another $uz$ edge exists. If the two incident edges instead have the same neighbor $u$, multiply its unary by $\sum_{x_v} w_v(x_v)A_1(x_u,x_v)A_2(x_u,x_v)$ and remove both edges and $v$.
+\end{enumerate}
+Each equality follows by carrying out the indicated finite sum or rank-one product. In the distinct-neighbor case the new rank is no larger than either old rank. Degrees never increase. Edge deletion cannot increase cycle rank; isolated or leaf removal preserves it, two-edge path suppression preserves it, and removing a double edge to the same neighbor decreases it by one. The graph remains loopless. Each step deletes a vertex or strictly decreases the number of edges, so there are at most $O(|V|+|E|)$ steps. The ranks are found by ordinary polynomial-bit rational linear algebra.
+
+For a nonzero factor $f$ write $M_f=\max |f|\ge1$. At any stage, bound the sum of the logarithms of the maxima (also including the nonzero scalar) by its initial value plus $\sum_{v\text{ eliminated}}\log q_v$. A summation step replaces a product of maxima by at most that product times $q_v$. For rank-one splitting, $\max|u|\max|v|=\max|A|$, since the maximum of a product with independent row and column indices is the product of the maxima. Thus the potential never increases for that step. Zero factors can be detected at once. After the initial clearing of denominators the potential is $O(L)$: each factor scaling contributes at most the sum of denominator bit lengths, and each maximum is bounded by the largest numerator times the scale. Also $\sum_v\log q_v=O(L)$. Integer bit sizes are therefore $O(L)$ (polynomial suffices). A newly inserted matrix has at most $\max_v q_v^2\le L^{O(1)}$ entries. All operations and the total storage are polynomial in $L$.
+\end{proof}
+
+If the core is nonempty, it has minimum degree three, hence $2m_*\ge3n_*$. Consequently, if $\beta_*=m_*-n_*+c_*$, then
+\begin{equation}\label{eq:coreedges}
+ m_*\le3(\beta_*-c_*)\le3\beta\qquad\text{and}\qquad s\le3\beta\lceil\log R\rceil.
+\end{equation}
+A forest is completely eliminated. This bound is not a claim that the original graph is small or sparse: its explicit rank-one background and long paths can be arbitrarily extensive.
+
+\section{Compressing the spin alphabet by edge rank}\label{sec:rank}
+\begin{lemma}[Integral rank factorization]\label{lem:integer}
+For every integer matrix $A$ of rank $r$ over $\Q$, integer matrices $U,V$ with $r$ columns satisfy $A=UV^{\mathsf T}$, and can be computed in polynomial bit time with polynomial bit length.
+\end{lemma}
+\begin{proof}
+The lattice generated by the columns of $A$ has rank $r$ and is a free abelian subgroup of $\Z^{q_u}$. Column Hermite normal form, or the Smith normal form with unimodular multipliers, computes a basis of this lattice and the integer coordinates of each original column in that basis. Polynomial bit algorithms with multiplier matrices are classical \cite{kannan}. Explicitly, if $P A Q$ is rectangular diagonal with $r$ nonzero entries and $P,Q$ unimodular, then take the first $r$ columns of $P^{-1}$ multiplied by those diagonal entries and the first $r$ rows of $Q^{-1}$. Inverses of unimodular matrices of polynomial bit length have polynomial bit length by the cofactor bound. Rectangular matrices can alternatively be padded with zeros to square matrices. This proves the claim with integer, not merely rational, factors.
+\end{proof}
+
+Apply Lemma~\ref{lem:integer} to surviving edges, obtaining
+\[
+ A_e(x_u,x_v)=\sum_{j=0}^{r_e-1} F_{u,e}(x_u,j)F_{v,e}(x_v,j),
+ \qquad r_e=\rk_{\Q}(A_e).
+\]
+After expansion and interchange of finite sums we obtain the key identity
+\begin{equation}\label{eq:rankexp}
+ Z(G_*)=\sum_{(j_e)\in\prod_e\{0,\ldots,r_e-1\}}\prod_{v\in V(G_*)} T_v((j_e)_{e\ni v}),\qquad
+ T_v=\sum_{x=1}^{q_v} w_v(x)\prod_{e\ni v}F_{v,e}(x,j_e).
+\end{equation}
+No entry table of $T_v$ is constructed. A local entry is evaluated by one explicit sum over the original domain. The integer factors have polynomial bit length by Lemma~\ref{lem:integer}, so local evaluation is polynomial bit time and space. For the exact algorithm one may instead factor each edge over $\F_p$ for each small prime $p$: the rank cannot increase on reduction because all larger minors are identically zero. Padding these factors to $r_e$ columns preserves the identity modulo $p$. This latter option is convenient in an implementation, but the integer factorization is essential for direct dyadic residues without dividing by possibly even denominators.
+
+Encode each $j_e$ by exactly $b_e$ bits, with a fixed order of bits and a separate wire for each bit. Both endpoints give entry zero whenever any incident code is at least $r_e$. Valid codes are in bijection with the rank labels, so \eqref{eq:rankexp} is precisely a Boolean-edge tensor contraction on a loopless multigraph with $s$ wires. A rank that is not a power of two introduces no spurious terms. Its bit degree is $d_b(v)$, not $\deg(v)\log q_v$.
+
+\paragraph{High-degree branching.}
+Before contraction, fix all spins at vertices in $H$ in every possible way. Such assignments are disjoint in the original sum. Edges between fixed vertices give scalar factors. Edges from fixed vertices to unfixed vertices give unary factors (one row or column of the original matrix). Remove fixed vertices and these edges; then the surviving weighted degrees are at most $\lceil s^{9/10}\rceil$, using the original rank labels on retained edges. Isolated vertices can be evaluated immediately. The number of branches is $\prod_{v\in H}q_v=2^B$. All branch descriptions and scalar factors have polynomial size, and branches can be processed sequentially. Since $\sum_v d_b(v)=2s$, there are at most $2s^{1/10}$ heavy vertices, proving \eqref{eq:B}. For $s$ small one may enumerate rank labels directly; no bound involving the number of assignments of the original large domains is needed in this case.
+
+\section{Balanced grouping and exact bit complexity}\label{sec:group}
+The following transfer extends the cubic-network method used in \cite{prior}. It is useful because the graph topology after rank compression is not necessarily cubic; many parallel Boolean wires can meet the same site.
+
+\begin{lemma}[Implicit Boolean network transfer]\label{lem:group}
+Assume Theorem~\ref{thm:clique}. Let a loopless Boolean-edge tensor network have at most $s$ wires and maximum degree at most $\lceil s^{9/10}\rceil$. Its non-isolated vertices have polynomially described integer entry procedures, with polynomial bit size and polynomial entry-evaluation time in the total description length $L'\ge s$. Then its exact contraction is computable deterministically in $(L')^{O(1)}2^{O(\cost(s))}$ bit time. Isolated vertices are evaluated separately. The result remains valid for a polynomial-bit scalar multiplier.
+\end{lemma}
+\begin{proof}
+For $s$ below an absolute cutoff, simply enumerate its Boolean wires. Otherwise choose the largest clique level $K\le s^{1/100}$ as supplied by Theorem~\ref{thm:clique}. From the growth condition and maximality,
+\begin{equation}\label{eq:K}
+ \log K=\Theta(\log s),\qquad K\ge s^\eta
+\end{equation}
+for some absolute $\eta>0$ at sufficiently large $s$. Indeed, the ratio of successive logarithms is bounded; the logarithm of the next level exceeds $(\log s)/100$. The finite exceptional range can be absorbed in the constant of the final bound. Write $\Delta_b\le\lceil s^{9/10}\rceil$ for the maximum degree and $m\le s$ for the actual number of wires.
+
+\paragraph{A balanced grouping exists and is computable.}
+Assign each vertex independently and uniformly to one of $K$ groups. Let $X_i$ be the sum of degrees of vertices in group $i$; let $Y_{ij}$ for $i<j$ count wires with one endpoint in each of groups $i,j$. Parallel wires are counted separately. Then
+\[
+ \mathbb E X_i=2m/K,\qquad \operatorname{Var}(X_i)\le 2s\Delta_b/K,
+ \qquad \mathbb E Y_{ij}=2m/K^2.
+\]
+For the last variance, wire indicators with disjoint endpoints are independent. There are at most $\sum_v d(v)^2\le2s\Delta_b$ ordered pairs of wires sharing an endpoint, including identical wires. Each covariance has magnitude at most one. Hence $\operatorname{Var}(Y_{ij})\le 2s\Delta_b$. Define the nonnegative potential
+\begin{equation}\label{eq:pot}
+ \Psi=\sum_i\frac{(X_i-2m/K)^2}{(s/K)^2}+\sum_{i<j}\frac{(Y_{ij}-2m/K^2)^2}{(s/K^2)^2}.
+\end{equation}
+Its expectation is at most $2\Delta_b K^2/s+\Delta_b K^6/s=O(s^{-1/25})$ (the ceiling only changes a constant). It is less than one for sufficiently large $s$. Conditional expectations of $\Psi$ under a partial assignment are exactly computable in polynomial time: expand the squares into products of at most two indicators, each depending on at most four vertex group choices, and sum the remaining choices for those vertices. The common denominators are polynomial-bit powers of $K$ and $s$; enumeration over at most $K^4$ choices per term is polynomial. Assign vertices successively to a group minimizing the conditional expectation, with deterministic tie breaking. The final $\Psi<1$, so
+\begin{equation}\label{eq:balanced}
+ X_i<3s/K,\qquad Y_{ij}<3s/K^2.
+\end{equation}
+This constructive argument does not require guessing a balanced grouping or enumerating $K^{|V|}$ partitions.
+
+\paragraph{Clique tables.}
+Set $\lambda=\max(1,\max_{i<j}Y_{ij})=O(s/K^2)$, padding the wires between each pair of groups to exactly $\lambda$ bits. All padding bits must be zero. Each clique entry $W_i$ takes the bits incident to group $i$, checks its padding, and sums the product of its vertex tensors over every internal wire of group $i$. For a valid padding, the number of terms is at most $2^{X_i/2}=2^{O(s/K)}$; the number of possible external inputs is at most $2^{(K-1)\lambda}=2^{O(s/K)}$. Empty groups give weight one on valid padding. For any coefficient ring, summing the product of the resulting clique entries is exactly the original contraction. This follows by choosing the original external wire assignment once, then distributing products over the independent internal wire sums. Requiring zero padding prevents multiplication by unwanted powers of two.
+
+\paragraph{Why large weights do not cost a large exponent.}
+Let $M_v$ be any computable upper bound on the absolute value of a local entry, with $\log(1+M_v)$ polynomial in $L'$. In the use in Section~\ref{sec:rank}, this follows directly from the description of the finite sum and integer factors. More generally a fixed polynomial bound on the entry bit size supplies such $M_v$. Set $Q=2+s+\sum_v\lceil\log(1+M_v)\rceil$, a polynomial in $L'$. The signed result satisfies $|Z|<2^{Q-1}$. Generate the first $Q+2$ primes with a sieve; the elementary bound $p_j=O(j\log(j+2))$ guarantees polynomial bit time. Their product exceeds $2^{Q+1}$. For each prime $p$ compute the clique entries modulo $p$, using their representatives in $[0,p)$ as integer inputs to Theorem~\ref{thm:clique}. Thus $h=O(\log(L'+2))$ and the exact integer clique output, reduced modulo $p$, is the desired residue. We never assume that the upstream integer algorithm is defined over an odd finite field. Tables cost $(L')^{O(1)}2^{O(s/K)}$ time, and may be stored or queried by scanning. The small-prime trick is important: applying \eqref{eq:clique} directly to entries with polynomially many bits in $L'$ would introduce a nonconstant power of $L'$.
+
+\paragraph{Time audit.}
+By \eqref{eq:K}--\eqref{eq:balanced}, $K^2\lambda=O(s)$ and the first exponent in \eqref{eq:clique} is $O(\cost(s))$. The logarithm of its second factor is at most
+\[
+ O\bigl(K^2\log(s+2)+K^2\log\log(L'+3)\bigr).
+\]
+For real $a,x\ge1$ one has $a\log(1+x)=O(a\log(2+a)+x)$: if $x\le a$ use the first term; if $x>a$, split $\log(1+x)$ at $\log(1+a)$ and use $\log(x/a)=O(x/a)$. Apply this with $a=K^2$, $x=\log(L'+3)$. Since $K\le s^{1/100}$, the whole expression is $O(\cost(s)+\log(L'+3))$. Also $s/K=O(\cost(s))$ by the lower bound in \eqref{eq:K}. Each counted operation on a state of size at most $T$, including a query implemented by the table scan, takes time at most a fixed polynomial in $T$, $L'$ and the table size. Multiplying by the number of operations, and using the same bound for a multitape simulation if necessary, therefore preserves $(L')^{O(1)}2^{O(\cost(s))}$. The polynomial number of primes, centered Chinese remainder reconstruction and isolated scalar products preserve this estimate. The reconstruction is unique in the signed interval of width the modulus because the modulus exceeds twice the magnitude bound. This completes the uniform bit-time proof.
+\end{proof}
+
+\section{Finishing the algorithms and corollaries}\label{sec:finish}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Carry out Lemma~\ref{lem:core}. If the core is empty, the answer is already known. Otherwise use the branching and rank-label construction of Section~\ref{sec:rank}. Every branch has a polynomial description in $L$, at most $s$ Boolean wires, degree bounded by $\lceil s^{9/10}\rceil$, and polynomial-time local entry computation. Isolated vertices and factors on fixed sites are scalar multipliers. Lemma~\ref{lem:group}, with global size parameter $s$ even when the branch is smaller, evaluates it exactly. There are $2^B$ branches and their integer contributions add to $Z_I$ after the core scalar is restored. Partial sums have polynomial bit size: the elementary magnitude bound for the original scaled instance also bounds the sum of absolute values of the original terms, and the reductions implement partial finite sums of these terms (one may alternatively use the polynomial per-factor bounds and the bit length $B=O(L)$). Return the quotient by $D$, reducing by gcd if desired. Every preprocessing, rank computation, choice of levels, grouping, callback and reconstruction is uniform. This proves \eqref{eq:time}.
+\end{proof}
+\begin{proof}[Proof of Corollary~\ref{cor:sparse}]
+If $\Delta,R$ are fixed, the weighted degree after reduction is at most $\Delta\lceil\log R\rceil$ and $s=O(n)$. For all sufficiently large $s$, $H=\varnothing$; the remaining bounded values of $s$ can use direct rank-label enumeration with constant exponential factor. Thus \eqref{eq:sparse} follows even when $q_v$ grows without bound. If only $|E|=O(n)$ and fixed $R$ are assumed, $s=O(n)$, so \eqref{eq:B} gives $B=O(n^{9/10})$ under $\log q_{\max}=O(n^{4/5})$. Since $n^{9/10}=O(\cost(n))$, the same bound follows.
+\end{proof}
+\begin{proof}[Proof of Corollary~\ref{cor:cycle}]
+Combine \eqref{eq:coreedges} and \eqref{eq:B}, and use monotonicity of $\cost$. The fixed-degree case has bounded weighted degree, as in the previous proof. For polynomial domain sizes in $2+\beta$ and fixed $R$, the extra term is $O(\beta^{1/10}\log(2+\beta))=O(\cost(\beta))$. A forest reduces completely. Initial zero edges give a trivial zero answer rather than a counterexample to the bound.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:mod}]
+Use integer core preprocessing and integer rank factorizations (Lemma~\ref{lem:integer}), followed by the same $2^B$ branches. Work in the ring $\Z/2^P\Z$ for all tensor evaluations. Subdivide each Boolean wire once by a binary equality tensor, producing a bipartite multigraph: old sites form one part and subdivision sites the other. The equality tensors identify the two copies of each original bit, giving exactly the same contraction, with at most $2s$ wires and unchanged old-site degree. Remove isolated sites as scalars. Set $u=\max(s,P,2)$; the bound on maximum degree is $\max(2,\lceil s^{9/10}\rceil)\le\lceil u^{9/10}\rceil$, the number of sites is $O(s+1)$, and $P\le u$. The local callbacks require polynomial time and space in $L+P$. All hypotheses of Theorem~\ref{thm:bool} hold with fixed constants. Its cost times $2^B$ is the asserted bound. Process branches sequentially, using a $P$-bit residue accumulator and polynomial space. The interval $(-2^{P-1},2^{P-1})$ has a unique signed representative for the true answer when the magnitude promise holds. Initial denominator scaling is an exact external division, not an inversion modulo $2^P$.
+\end{proof}
+
+\section{Consequences and comparisons}
+\subsection{Large alphabets on sparse high-treewidth graphs}
+As an illustrative family, take bounded-degree graphs, including families of cubic expanders, with $q_v=n^{10}$ and rank-two interactions of the form $A_e=a_e b_e^{\mathsf T}+c_e d_e^{\mathsf T}$ with arbitrary rational vectors of the required lengths. Explicit representation has polynomial length if the entries have polynomial bit length. Domain enumeration has $n^{10n}$ assignments. Even after rank expansion, enumeration of all labels takes $2^{|E|}$ terms in the generic rank-two case. The derived bound is $2^{O(n/\sqrt{\log n})}$ times a polynomial, with no appeal to small treewidth or planarity. The comparison is to these two elementary algorithms, not a claim that every member of the family requires that time by other methods. Standard graph independent-set counting is already contained in the special case with $q_v=2$, unaries all one, and the rank-two edge matrix $\left(\begin{smallmatrix}1&1\\1&0\end{smallmatrix}\right)$.
+
+More generally, on bounded-degree $n$-vertex graphs with all ranks at most $R(n)$, for $R(n)\le 2^{o(\sqrt{\log n})}$, one has $s\le O(n\log(2+R(n)))$ and the bound is $L^{O(1)}2^{o(n)}$. To justify the weighted-degree condition when $s$ is atypically small, observe that it is enough either that $s\le n^{1/2}$, in which case direct rank-label enumeration is already $2^{o(n)}$, or that $s>n^{1/2}$, in which case $\Delta\lceil\log R(n)\rceil\ll s^{9/10}$. This includes systems in which the number of spins can be exponential in $n$, provided the complete explicit input length is accounted for. A bound stated in $n$ alone could not read such input.
+
+\subsection{Dense rank-one backgrounds and cyclic cores}
+A complete graph can carry arbitrary rank-one interactions on all but a sparse collection of edges. Removing the rank-one edges converts their effects into unaries, leaving exactly the exceptional interaction graph. If that graph has bounded degree, bounded interaction ranks and $\beta=O(\log^c n)$ with fixed $c>0$, the time is
+\[
+ L^{O(1)}2^{O(\log^c n/\sqrt{\log\log(3+n)})}.
+\]
+For $c\le1$ this is polynomial in the full input size (indeed the exponent is $o(\log n)$ for $c=1$). Arbitrarily long path subdivisions and attached trees do not increase $\beta$ and are absorbed by polynomial-time summation. The full interaction graph may be dense, with many nonzero entries, yet the surviving state sum can have a much smaller exponential parameter. No approximation of a numerically low-rank matrix is used; the ranks must be exact.
+
+\subsection{Exact marginal probabilities and sampling}
+\begin{proposition}[Exact sampling and marginals]\label{prop:pin}
+For a nonnegative rational instance with positive partition function, an exact sample from the associated distribution and all core single-site marginal probabilities can be obtained with exponential factor $2^{O(\cost(s)+B)}$ and polynomial dependence on $L$. Sampling has the stated expected bit-time guarantee, with independent fair random bits; core marginals are deterministic. All original single-site marginals can be computed deterministically within the structural bound \eqref{eq:cycle}, or within \eqref{eq:sparse} under that corollary's hypotheses.
+\end{proposition}
+\begin{proof}
+For the core, pinning a spin is just a restriction of its unary vector. Keep the original edge matrices, rank labels, and heavy vertex set, rather than recomputing the core. Compute the sum for each possible value of a core spin, with preceding pins if sampling. The total number of calls is at most $\sum_v q_v\le O(L)$. Divide by the appropriate positive partition function to obtain probabilities. All reductions of Lemma~\ref{lem:core} preserve nonnegativity: for a nonnegative rank-one matrix use a nonnegative primitive column and nonnegative multipliers.
+
+For sampling, after sampling all surviving core spins, reconstruct removed vertices in reverse elimination order. A rank-one edge was absorbed exactly and eliminated no spin. For a leaf, degree-two vertex or isolated vertex, the conditional weight of its value, given its neighbors at the time of elimination, is proportional to its then unary weight times its one or two incident interaction values (or just its unary for an isolated vertex). Store these tables and the removal order. All those neighbors are already reconstructed when the vertex is reinstated. Each local conditional denominator is positive on a sampled state. The finite-sum identities of Lemma~\ref{lem:core} prove by induction that this reverse process reconstructs the full joint distribution. Given integer masses summing to $M>0$, draw a uniform integer in $\{0,\ldots,M-1\}$ using fair bits and rejection from the next power of two. Expected trials are less than two; select by cumulative sums. Rational weights may be converted to integer masses using common denominators of polynomial bit length. All calls and local reconstructions have polynomial overhead.
+
+For an arbitrary original vertex, restrict its original unary in turn to each value and run the algorithm on that modified instance. This computes all original marginal probabilities using polynomially many calls. The original edge ranks and graph are unchanged, so all pinned instances have the same structural upper bound from Corollary~\ref{cor:cycle} or \ref{cor:sparse}. We deliberately do not assert that the finer, cancellation-dependent actual core parameter $s$ is unchanged by pinning an eliminated vertex: a path matrix of small rank can acquire greater rank after restricting a spin on the path. Exact sampling avoids this difficulty by reverse reconstruction.
+\end{proof}
+
+\section{Algorithm summary and limits}
+The complete exact algorithm is as follows.
+\begin{enumerate}[leftmargin=*]
+\item Clear input denominators and eliminate rank-one edges, leaves, isolated sites, and paths of degree-two sites; record the accumulated scalar and denominator.
+\item Compute the ranks of the remaining matrices. For each heavy site branch over its actual spin domain, multiplying any fixed interaction into the proper unary or scalar.
+\item Replace each residual matrix by its integral rank factorization, encode each rank label in its minimum number of Boolean bits, and evaluate site tensors on demand. Alternatively use rank factorization modulo each reconstruction prime.
+\item Find the balanced grouping by conditional expectations; form the padded clique tables modulo a small prime. Use the assumed integer clique algorithm on their nonnegative representatives. Repeat for polynomially many primes and reconstruct the signed branch value. Sum the branch values and undo the initial scaling.
+\item For dyadic residue computation, use integral factorizations and bipartite subdivision, then the OpenAI contraction algorithm instead of clique grouping and CRT.
+\end{enumerate}
+The exponential improvement is asymptotic. Constants in the imported tensor algorithms may be extremely large; the included reference program deliberately substitutes exhaustive summation for the imported fast backend. It tests the new finite transformations, not the speed of the upstream procedures. The claimed bound is conditional on the repository results, and is not a newly machine-checked Lean proof. We make no assertion about unrestricted dense high-rank systems, nor that the bound is optimal for any class.
+
+The underlying rank expansion, degree-two elimination, tensor factorizations, CRT, and conditional expectation method are classical. Prior work studies tensor contraction on sparse or minor-free graphs, including decompositions of high-dimensional tensors \cite{wang}. The new combination here is a quantitative deterministic exact complexity bound in the logarithmic interaction ranks of a polynomially computed graph core, including arbitrary bit-length rational weights, unbounded domains, heavy-site branching, and the modular polynomial-space counterpart. A targeted source and literature search found related methods, not a proof of this exact combined statement. That is not an exhaustive worldwide novelty search; no priority or established breakthrough status is claimed.
+
+\section{Further research questions}
+\begin{enumerate}[leftmargin=*]
+\item Can the heavy-site term $B$ be replaced by a smaller parameter even for exceptionally large explicit domains and arbitrary weighted degree, perhaps by a lopsided clique algorithm or an adaptive low-rank decomposition of individual site tensors?
+\item Can the arbitrary-precision exact algorithm be made polynomial-space without increasing its exponent? The dyadic theorem has a genuine output-precision restriction; one would need a different reconstruction or a contraction theorem over suitable odd moduli.
+\item Can higher-arity interactions with supplied low-rank factorizations be reduced to a similarly small core, with a parameter based on logarithmic ranks across cuts instead of the pairwise ranks?
+\item Can one obtain quantitative bounds from approximate ranks for nonnegative systems without introducing uncontrolled relative error near zeros? Signed systems require different error measures because of cancellation.
+\item Can the finite reductions be formalized in Lean against the source tensor interfaces, including the conditional-expectation grouping and integral rank-factorization/CRT bit audit?
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{anthropic} Claude (Anthropic), \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, theorems A, B and D, source project: \url{https://github.com/anthropics/formal-math/tree/main/eth}.
+\bibitem{index} Anthropic, \emph{PaperIndex.lean}, theorem-to-formalization index, \url{https://github.com/anthropics/formal-math/blob/main/eth/proof/PaperIndex.lean}, Git blob \texttt{feb17e702ea525781ea3bb4755c3a9d5223e79b5}.
+\bibitem{openai} OpenAI, \emph{The Exponential Time Hypothesis is False}, October 25, 2026, Appendix D, Boolean tensor contraction theorem; see source \url{https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}, Git blob \texttt{80389ac39d987133b71b2ddc2593e6fcdd99871a}.
+\bibitem{prior} ProveIt, \emph{Subexponential exact permanents and hafnians of sparse-plus-low-rank matrices}, December 1, 2026, Section 3, \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/incoming/sparse_lowrank_exact_research/main.tex}, Git blob \texttt{1225688ae2446ce42e2d87b751a61fde3f9ecf4f}.
+\bibitem{kannan} R. Kannan and A. Bachem, Polynomial algorithms for computing the Smith and Hermite normal forms of an integer matrix, \emph{SIAM J. Comput.} 8 (1979), 499--507, \url{https://doi.org/10.1137/0208040}.
+\bibitem{wang} J. Wang, Exponential time complexity for contracting tensor networks, \emph{The Computer Journal} 69 (2026), 613--626, \url{https://doi.org/10.1093/comjnl/bxaf082}.
+\end{thebibliography}
+\end{document}
