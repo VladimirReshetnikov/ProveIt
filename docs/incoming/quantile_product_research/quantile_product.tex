@@ -1,0 +1,324 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.03in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\OO}{\widetilde O}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\Ind}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\title{\bf A Truly Subcubic Index for Exact Weighted\\ Quantiles of Pairwise Matrix Sums}
+\author{Research note and reproducible reduction}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For real $n\times n$ matrices $A,B$, each output pair $(i,j)$ determines $n$ candidate sums $A_{ik}+B_{kj}$. We construct a static index for their entire ordered distribution, not only the minimum. Assuming the selected-entry integer matrix-product data structure of Alman and Vassilevska Williams (2026, Corollary~26), preprocessing takes $\OO(n^{3-7/3000})$ time and space, after which arbitrary exact interval-mass and weighted-quantile queries take $\OO(n^{1-7/3000})$ expected time. The weights may be any fixed factored nonnegative polynomial-size integers $U_{ik}V_{kj}$. All answers are exact on every random tape; with probability at least $1-n^{-12}$ over preprocessing, the query-time bound holds simultaneously for every pair, threshold, and admissible rank, including adaptively chosen queries. In particular one exact weighted median or range count for each of the $n^2$ pairs costs $\OO(n^{2.997666\ldots})$ total expected time. The key extension is to combine weighted Fredman comparison counts with a reusable balanced-isolation family, allowing implicit random access to sorted blocks, followed by a weighted prune-and-search across blocks. A bit-cost refinement for long integer entries and an exact conditional sampling corollary are also proved. The thin-product result is taken as a premise, in accordance with the research task. Priority and independent formal verification of the new reduction remain open.
+\end{abstract}
+
+\section{Problem and result}
+The min-plus product is the smallest of the $n$ sums associated with each output pair. We ask for a more expressive operation: index each multiset of sums without explicitly materializing its $n$ entries for every pair. In particular, the desired query is not known when the index is constructed.
+
+Fix a constant $c\ge0$. The input consists of finite real matrices $A,B\in\R^{n\times n}$, together with integer matrices $U,V\in[0,n^c]^{n\times n}$. Define the distinct keys and their masses by
+\[
+ x_{ij}(k)=(A_{ik}+B_{kj},k),\qquad
+ w_{ij}(k)=U_{ik}V_{kj},\qquad 1\le k\le n.
+\]
+Keys are ordered lexicographically. The second coordinate breaks all ties, and the first coordinate remains the actual real value. With $U=V=\boldsymbol 1$ we have the usual multiset of $n$ sums; with zero-one factors we may omit arbitrary unavailable left or right edges. The total mass is $W_{ij}=\sum_k w_{ij}(k)$.
+
+For a fixed pair, the queries are:
+\begin{description}[leftmargin=1.4em,labelindent=0em,style=nextline]
+ \item[Interval mass.] Given $a,b\in\R$, return $\sum_{k:a\le A_{ik}+B_{kj}\le b} w_{ij}(k)$, with zero if $a>b$. Strict endpoints and one-sided intervals are allowed.
+ \item[Weighted selection.] Given an integer $1\le r\le W_{ij}$, return the unique index $p$ satisfying
+ \[
+ \sum_{k:x_{ij}(k)<x_{ij}(p)}w_{ij}(k)<r\le
+ \sum_{k:x_{ij}(k)\le x_{ij}(p)}w_{ij}(k).
+ \]
+ Return its sum if requested. A rank outside the positive total mass is rejected. Ties are ordered by index; zero-mass keys are never returned.
+\end{description}
+All matrices are static. We use a real RAM with exact real addition, subtraction and comparison at unit cost, and word-RAM operations on $O(\log n)$-bit integers. Any fixed polynomial bound on integer values is allowed by choosing the word-size constant accordingly. Throughout, $\OO$ suppresses powers of $\log(2n)$; constants can depend on $c$. Random bits are charged. No arbitrary real multiplication or real-to-integer conversion is needed.
+
+\begin{theorem}[Index for weighted sum distributions]\label{thm:main}
+Under the selected-entry data-structure premise in Section~\ref{sec:premise}, set
+\[
+ \delta=\frac7{3000},\qquad \beta=\frac{479}{18000}.
+\]
+There is a randomized preprocessing algorithm taking $\OO(n^{3-\delta})$ worst-case time and space. After preprocessing, a deterministic query algorithm answers interval masses and weighted selections exactly for every input and every preprocessing tape. With probability at least $1-n^{-12}$, simultaneously all queries take $\OO(n^{1-\delta})$ time; on the complementary event every query still takes $\OO(n)$ time. Consequently any sequence of $Q$ queries, even adaptive to the index, takes total expected time
+\[
+ \OO\bigl(n^{3-\delta}+Qn^{1-\delta}\bigr).
+\]
+The same total bound holds with the stated high probability. The guarantee is for each fixed input, not for a single random family working for all possible real inputs.
+\end{theorem}
+
+\begin{corollary}[Batched quantile product]\label{cor:batch}
+Given a rank matrix $R_{ij}$ (one admissible rank for each pair) and/or a pair of threshold matrices, all $n^2$ requested quantiles and interval masses can be computed in $\OO(n^{3-7/3000})$ expected time, with the same simultaneous high-probability bound. The same is true for any polylogarithmic number of queries per pair. The unweighted median-plus product is a special case, as is exact weighted all-pairs negative-triangle counting in a complete tripartite graph with real weights and factored integer masses.
+\end{corollary}
+The exponent $3-7/3000=2.997666\ldots$ is a genuine fixed power saving, not merely a logarithmic improvement over enumerating $n^3$ sums. This is a distribution-query result, not a claim of a new record for min-plus multiplication itself. Faster specialized min-plus algorithms have been reported \cite{Liu,ChanDerand}.
+
+\section{External premise and research provenance}\label{sec:premise}
+We use exactly the following imported algorithmic result, attributed to Alman and Vassilevska Williams \cite{AVW}, with its word-RAM formulation in the Anthropic repository \cite{Anthropic}. It is accepted as correct for this note; no proof of that deep ingredient is claimed here.
+
+\begin{quote}
+\textbf{Selected-entry premise (Corollary 26).} Let $1\le D$ and $D^{18}\le N$. For integer matrices $X\in\Z^{N\times D}$ and $Y\in\Z^{D\times N}$ with polynomially bounded entries, a deterministic data structure has preprocessing time and space $O(N^2/D^{0.063})$ and answers an arbitrary single product entry $(XY)_{ij}$ in $O(D^{0.437})$ time.
+\end{quote}
+The parameters $0.063=63/1000$ and $0.437=437/1000$ are exact decimals. The repository's proposition \texttt{Items.Corollary\_26} specifies this statement for programs; \texttt{IsDataStructure} includes serving sequences of queries from the state left by preceding queries. We only require a single-query guarantee from a reusable preprocessing state. If a query mutates that state, log its writes and undo them in reverse order after reading the answer, with at most a polylogarithmic overhead. Independent structures can be addressed by a structure identifier and simulated address, using a dictionary with logarithmic overhead if necessary. This also keeps query scratch space bounded. It is not necessary to assume a new uniform fast matrix multiplication theorem over real numbers.
+
+The key reduction below uses the comparison-count idea from Section~5.2 of \cite{AVW} and its Lean statement \texttt{Lemma\_37}: Fredman's rearrangement and a bucketed comparison matrix product. The underlying random interval-search technique is related to Chan, Vassilevska Williams, and Xu \cite{CVX}. Our extension stores counts for all pivots and a simultaneous balanced-isolation family, handles factored masses, and makes arbitrary online rank and threshold queries possible after one preprocessing stage. We supply a direct proof rather than relying on a claimed reduction for quantiles.
+
+\section{A weighted, reusable comparison-count oracle}\label{sec:rank}
+Let $H\subseteq[n]$ be a block of at most $d$ inner indices, let $p\in H$ be a pivot, and let $S\subseteq H$ be fixed. Define the strict rank mass
+\[
+ R_{H,p,S}^{U,V}(i,j)=\sum_{k\in S} U_{ik}V_{kj}\,\Ind[x_{ij}(k)<x_{ij}(p)].
+\]
+We write $R_{p,S}$ for the unweighted version ($U=V=\boldsymbol 1$), retaining the block implicitly. In both versions the pivot may lie outside $S$.
+
+\begin{lemma}[Rank oracle]\label{lem:rank}
+Suppose $D^{18}\le n$, $d\le D/2$, and $D\le n$. With $d,D$ positive integers, the above function of $(i,j)$ admits a deterministic data structure with preprocessing time and space
+\[
+ \OO\left(\frac{n^2}{D^{0.063}}+nD+\frac{n^2d^2}{D}+nd\right)
+\]
+and query time $\OO(D^{0.437})$. The only operations on real entries during preprocessing are $\OO(nd)$ additions/subtractions and comparisons; none are needed for a rank query.
+\end{lemma}
+\begin{proof}
+For each color $k\in S$, make $n$ row items and $n$ column items, respectively,
+\[
+ L_i^k=A_{ik}-A_{ip},\qquad T_j^k=B_{pj}-B_{kj}.
+\]
+Sort all $2n$ items of that color by their real value. At equal values, order row items before column items if $k<p$, and column items before row items if $k\ge p$; use the item index to break remaining ties within the same type. The row item $i$ precedes the column item $j$ in this order precisely when
+\[
+ (L_i^k<T_j^k)\ \text{or}\ (L_i^k=T_j^k\ \text{and}\ k<p),
+\]
+which is equivalent to $x_{ij}(k)<x_{ij}(p)$ by subtracting the pivot sum. This also handles $k=p$ correctly: all column items precede all row items in that color.
+
+Partition each sorted list into consecutive buckets of size at most
+\[
+ s=\left\lceil\frac{4nd}{D}\right\rceil.
+\]
+The number $D'$ of color--bucket pairs is bounded by
+\[
+ D'\le |S|(2n/s+1)\le D/2+d\le D.
+\]
+If $S=\varnothing$ the answer is identically zero. Otherwise index the $D'$ pairs and pad to exactly $D$ by adding zeros. Define $X\in\Z^{n\times D}$ and $Y\in\Z^{D\times n}$ by
+\begin{align*}
+ X_{i,(k,t)}&=U_{ik}\,\Ind[\text{row }i\text{ is in bucket }t\text{ of color }k],\\
+ Y_{(k,t),j}&=V_{kj}\,\Ind[\text{column }j\text{ is in a later bucket of color }k].
+\end{align*}
+Their product counts exactly the weighted comparisons for which the row and column items occupy different buckets and the row is earlier. For a fixed color, the row belongs to one bucket only, so no count is duplicated. Store separately the same-bucket correction
+\[
+ C(i,j)=\sum_{k\in S} U_{ik}V_{kj}\,\Ind[\text{row }i\text{ precedes column }j
+ \text{ in the same bucket of }k].
+\]
+Then the exact identity is
+\begin{equation}\label{eq:rank-identity}
+ R_{H,p,S}^{U,V}(i,j)=(XY)_{ij}+C(i,j).
+\end{equation}
+We can build $X,Y$ in $O(nD+nd)$ integer operations from bucket positions. In a bucket of $b\le s$ items, the number of row--column pairs is at most $b^2/4\le bs/4$. Thus over all colors at most $|S|(2n)s/4=O(nds)$ pairs are examined (even when $s>2n$). Record a triple $(i,j,U_{ik}V_{kj})$ for each earlier row and later column in that bucket, sort triples by $(i,j)$ and add duplicates. A sorted sparse table of the resulting nonzero sums answers $C(i,j)$ in $O(\log n)$ time, with no dense $n^2$ table required. All comparisons in this enumeration use integer positions, not real arithmetic. Since $nds=O(n^2d^2/D+nd)$, the claimed construction bound follows from the premise. Entries and corrections are polynomial-size integers, and the product data structure receives only integers. Sorting the original color lists takes $O(nd\log(2n))$ real operations. This proves all assertions.
+\end{proof}
+
+\paragraph{Why the sparse correction matters.} Materializing $C(i,j)$ densely for every pivot would already cost $\Omega(n^3)$ globally. The sparse table is produced by enumerating only same-bucket pairs, and absent entries are interpreted as zero. This is essential for a subcubic preprocessing theorem rather than merely an efficient batch algorithm.
+
+\section{Balanced isolation of implicit intervals}\label{sec:select}
+Partition $[n]$ into $b=\lceil n/d\rceil$ consecutive nonempty blocks of size at most $d$. For a pair $(i,j)$ and a block $H$, the (not materialized) sorted keys $x_{ij}(k)$, $k\in H$, form a strictly ordered list of length $m=|H|$. We will support random access by rank to this list. The goal is to find a pivot well inside any current interval without scanning its indices.
+
+For any nonempty contiguous interval $I$ of this implicit list, of length $h$, call a member $k$ balanced if the number of members of $I$ on either side of $k$ is at most $3h/4$. At least $h/2$ members are balanced (and for $h=1$ the sole member is balanced).
+
+For each block independently generate a family $\mathcal F_H$ of subsets. Include $H$ itself. For each integer $1\le t\le\lceil\log_2 d\rceil$, draw
+\[
+ R=256\lceil\log_2(2n)\rceil
+\]
+independent subsets, retaining each member of $H$ independently with probability $2^{-t}$. This uses only $t$ random bits per inclusion decision. For every $S\in\mathcal F_H$, include its bit-filtered subsets
+\[
+ S_e=\{k\in S:\text{bit }e\text{ of }k\text{ is }1\},
+ \quad 0\le e<\lceil\log_2(n+1)\rceil.
+\]
+Build the unweighted oracle of Lemma~\ref{lem:rank} for every pivot $p\in H$ and every such subset (including $S$ and $H$), and build the weighted oracle for every pivot with $S=H$. There are $O(\log^3(2n))$ subsets per block. The family is reused for all pairs and all future queries.
+
+\begin{lemma}[Simultaneous balanced isolation]\label{lem:prob}
+With probability at least $1-n^{-12}$, for every pair, every block, and every nonempty contiguous interval $I$ in that block's implicit sorted list, some $S\in\mathcal F_H$ satisfies $S\cap I=\{k\}$ with $k$ balanced in $I$.
+\end{lemma}
+\begin{proof}
+Fix the input, a pair, a block, and an interval of length $h$. For $h=1$, $H$ itself isolates it. If $h\ge2$, choose $t=\lceil\log_2 h\rceil$; the inclusion probability $q=2^{-t}$ satisfies $1/(2h)\le q\le1/h$. A draw isolates a balanced member with probability at least
+\[
+ \frac h2 q(1-q)^{h-1}\ge \frac14(1-1/h)^{h-1}\ge\frac1{4e}>\frac1{16}.
+\]
+Thus failure for this interval has probability at most $\exp(-R/16)\le(2n)^{-16}$. Each pair has at most $\sum_H |H|(|H|+1)/2\le nd$ nonempty intervals, and there are $n^2$ pairs. The union bound over at most $n^3d\le n^4$ fixed intervals gives a failure probability at most $n^4(2n)^{-16}\le n^{-12}$. Dependence between events for different intervals is immaterial. This is a simultaneous statement for the fixed input, independent of any future query sequence.
+\end{proof}
+
+\begin{lemma}[Local order statistic]\label{lem:local}
+After the preceding preprocessing, the index at any prescribed rank $r\in[|H|]$ for any $(i,j,H)$ can be returned deterministically and exactly in $\OO(D^{0.437})$ time on the event of Lemma~\ref{lem:prob}. On every tape the answer is correct, and the time is $\OO(d+D^{0.437})$. On the good event the local selection itself uses no real arithmetic.
+\end{lemma}
+\begin{proof}
+Maintain a lower boundary key $L$ and an upper boundary key $G$, represented by indices in $H$ or the sentinels $-\infty,+\infty$. Let their known one-based ranks be $\ell,g$, with sentinel ranks $0,m+1$. The desired absolute rank $r$ lies strictly between them. Initially take both sentinels. The active interval is $I=\{k\in H:L<x_{ij}(k)<G\}$ and has length $h=g-\ell-1$.
+
+For a subset $S$ preprocessed above, define its strict ranks at sentinels to be $0$ and $|S|$. The number in the open interval is
+\begin{equation}\label{eq:interval}
+ |S\cap I|=R_{G,S}(i,j)-R_{L,S}(i,j)-\Ind[L\text{ is an index in }S].
+\end{equation}
+Here an actual boundary is interpreted as its pivot index. Formula~\eqref{eq:interval} follows by subtracting the number of members of $S$ at or before the lower boundary from those before the upper boundary.
+
+Scan $S\in\mathcal F_H$. If $|S\cap I|=1$, compute the same count for every $S_e$. Each bit count is zero or one and equals the corresponding bit of the unique member $k$. Thus its index is recovered without a scan over $H$. Its absolute one-based rank is $p=1+R_{k,H}(i,j)$. Test the integer condition
+\[
+ 4\max\{p-\ell-1,g-p-1\}\le 3h.
+\]
+It is important to test this condition, not merely to accept the first isolated member: isolation alone would not imply a fast search. On the good event a suitable sample exists by Lemma~\ref{lem:prob}. If no such sample is found, sort this one block's explicit sums and return rank $r$ directly. This fallback guarantees correctness even for an adversarial family.
+
+If $p=r$, return $k$. If $p>r$ replace the upper boundary by $k$ and $g$ by $p$; if $p<r$ replace the lower boundary by $k$ and $\ell$ by $p$. The invariant is preserved, and a successful nonterminal iteration leaves at most $3h/4$ active members. There are $O(\log(2d))$ iterations. Each tries only a polylogarithmic number of preprocessed subsets and bit filters and uses rank queries of Lemma~\ref{lem:rank}; on the good event it uses only integer operations. The fallback costs $O(d\log(2d))$ real operations and terminates the local search. This proves the bounds.
+\end{proof}
+
+\section{From sorted-block access to arbitrary global queries}\label{sec:global}
+For a fixed pair, write the conceptual sorted list of block $H$ as $z_H(1),\ldots,z_H(m_H)$. Lemma~\ref{lem:local} supplies the index behind any requested $z_H(r)$, so its key can be formed with one real addition. We do not store the lists explicitly.
+
+\begin{lemma}[Local cutoff and prefix mass]\label{lem:prefix}
+Given any real--index threshold key $t$ (including a key with an index sentinel), let
+\[
+ c_H(t)=\#\{k\in H:x_{ij}(k)<t\},\qquad
+ P_H(r)=\sum_{a=1}^r\wt(z_H(a)),\quad P_H(0)=0,
+\]
+where $\wt(x_{ij}(k))=w_{ij}(k)$. Each of these functions can be evaluated in $\OO(D^{0.437})$ time on the good event, and $\OO(d+D^{0.437})$ time on every tape. On the good event only a polylogarithmic number of real operations is used.
+\end{lemma}
+\begin{proof}
+The predicate $z_H(r)<t$ is monotone in the sorted list. Binary search for the largest valid $r$ in $[0,m_H]$ (with zero if none) using local selection and key comparisons, giving $c_H(t)$. For $r>0$, let $p$ be the index at local rank $r$. The prefix mass is exactly
+\[
+ P_H(r)=R^{U,V}_{H,p,H}(i,j)+U_{ip}V_{pj},
+\]
+by strict rank and the unique tie-broken pivot. Both methods use at most polylogarithmically many local selections and rank queries. Lemma~\ref{lem:local} gives the time, including the fallback. Since the local selection uses no real arithmetic on the good event, the only real operations are forming and comparing the few requested keys.
+\end{proof}
+
+\subsection{Range counting}
+To count mass at values $<a$, use threshold key $(a,-\infty)$, where the index sentinel is smaller than every real index. For mass at values $\le b$, use $(b,+\infty)$ with the index sentinel larger than all actual indices. The answer is
+\begin{equation}\label{eq:range}
+ \sum_H \bigl(P_H(c_H((b,+\infty)))-P_H(c_H((a,-\infty)))\bigr).
+\end{equation}
+Other endpoint conventions follow by changing the index sentinels. Empty ranges are handled directly. We can also compute the total mass by summing $P_H(m_H)$. By Lemma~\ref{lem:prefix}, the time is $\OO(bD^{0.437})$ on the good event and $\OO(b(d+D^{0.437}))$ on every tape.
+
+\subsection{Weighted selection across blocks}
+For an admissible absolute weighted rank $r$, maintain an interval of local ranks $[a_H,b_H]$ in each block, initially $[1,m_H]$. Empty intervals are permitted. The invariant is that the unique key carrying weighted rank $r$ belongs to their union. The rank $r$ is kept absolute; we never alter it when removing candidates. Check admissibility using the total mass calculation above.
+
+Let $h_H=b_H-a_H+1$ for a nonempty interval and zero otherwise. Let $M=\sum_H h_H$ be the number of active distinct keys, not their mass. In every nonempty block take the lower midpoint of its active interval, and retrieve the key there. Choose a weighted median $t=x_{ij}(p)$ of the midpoints, using weights $h_H$ (not $U_{ik}V_{kj}$). This means the total midpoint weight on each of the two closed sides of $t$ is at least $M/2$; sorting the at most $b$ midpoint keys and scanning their integer weights suffices.
+
+Using the full lists, not just the active intervals, compute
+\begin{align*}
+ C_H&=c_H(t),\\
+ W_<&=\sum_H P_H(C_H),\qquad W_\le=W_<+w_{ij}(p).
+\end{align*}
+All keys are distinct in the lexicographic order, so exactly one key equals $t$. The following three cases are exhaustive:
+\begin{enumerate}
+ \item $W_<<r\le W_\le$: return $p$.
+ \item $r\le W_<$: the answer is strictly below $t$; set $b_H\gets\min(b_H,C_H)$ for every block.
+ \item $r>W_\le$: the answer is strictly above $t$; set $a_H\gets\max(a_H,C_H+1+\Ind[p\in H])$ for every block.
+\end{enumerate}
+These updates preserve the invariant even when some masses vanish, since all masses are nonnegative and the target is an absolute weighted rank. The midpoint weights are cardinalities precisely to obtain progress independent of how skewed the actual masses may be.
+
+\begin{lemma}[Global pruning]\label{lem:prune}
+Each nonterminal iteration discards at least $M/4$ active keys. Weighted selection therefore takes $\OO(bD^{0.437})$ time on the good event and $\OO(b(d+D^{0.437}))$ time on every tape.
+\end{lemma}
+\begin{proof}
+When retaining keys strictly below $t$, consider the blocks whose midpoint key is at least $t$. Their total interval length is at least $M/2$, by the defining median property. At least half of every such active interval lies at or above its midpoint, hence at or above $t$, so at least $M/4$ keys are discarded. The same reasoning with midpoints at or below $t$ applies when retaining keys strictly above it. Empty intervals can be ignored. A nonterminal step leaves at most $3M/4$ keys and the target remains active, so $O(\log(2n))$ iterations suffice. Each uses at most a constant number of local cutoffs, prefix masses, and midpoint retrievals per block plus sorting $O(b)$ keys. Lemma~\ref{lem:prefix} bounds these costs.
+\end{proof}
+
+\section{Preprocessing and exponent optimization}\label{sec:complexity}
+There are exactly $n$ pivot indices over all blocks, and only polylogarithmically many oracles per pivot. Applying Lemma~\ref{lem:rank}, the total worst-case preprocessing time and space is
+\begin{equation}\label{eq:prep}
+ P(n,D,d)=\OO\left(\frac{n^3}{D^{0.063}}+n^2D+\frac{n^3d^2}{D}+n^2d\right).
+\end{equation}
+This includes sorting and storing all sparse corrections, dense thin matrices, the original inputs, and the random families. Query time on the good event is
+\begin{equation}\label{eq:query}
+ T(n,D,d)=\OO\left(\left\lceil\frac nd\right\rceil D^{0.437}\right).
+\end{equation}
+Take $D=\lfloor n^{1/18}\rfloor$, $d=\lfloor D^{479/1000}\rfloor$. For all sufficiently large $n$ they obey the hypotheses of Lemma~\ref{lem:rank}; finitely many smaller sizes can use explicit scanning. Integer roots and powers for the two floor operations can be computed by integer binary search with fixed exponents, in polylogarithmic time. Since floors change only constant factors asymptotically,
+\begin{align*}
+ d^2/D&=\Theta(D^{-42/1000}),& D^{0.437}/d&=\Theta(D^{-42/1000}),\\
+ D^{-0.063}&=O(D^{-42/1000}),& D^{-42/1000}&=\Theta(n^{-7/3000}).
+\end{align*}
+The terms $n^2D$ and $n^2d$ in \eqref{eq:prep} are smaller powers. Thus $P=\OO(n^{3-7/3000})$ and $T=\OO(n^{1-7/3000})$. The fallback bound is $\OO(n)$ since $D^{0.437}=O(d)$ and $bd\le n+d$. Combining Lemmas~\ref{lem:prob}, \ref{lem:local}, \ref{lem:prefix}, and \ref{lem:prune} proves Theorem~\ref{thm:main}. In detail, for a fixed $Q$ (or an adaptive sequence of at most $Q$ queries) the expected query time is bounded by
+\[
+ \OO(Qn^{1-\delta})+n^{-12}\OO(Qn)=\OO(Qn^{1-\delta}).
+\]
+The first term bounds every sequence on the good event, not just an independent random query. Preprocessing always takes the bound in \eqref{eq:prep}. The correctness proof did not use the good event at all. Corollary~\ref{cor:batch} follows by setting $Q=n^2$ or $n^2\operatorname{polylog}n$. For negative-triangle counts, fix the third-edge weight $C_{ji}$ and query strict mass below $-C_{ji}$; the third-edge multiplicity, if any, can be multiplied after the query. No sign, magnitude or integrality restriction is imposed on $A,B,C$ themselves in the real-RAM model.
+
+\begin{proposition}[Tradeoff]\label{prop:trade}
+More generally, for any fixed $437/1000<\theta<1/2$, taking $D=\lfloor n^{1/18}\rfloor$ and $d=\lfloor D^\theta\rfloor$ gives
+\[
+ P=\OO\left(n^{3-\min(0.063,1-2\theta)/18}\right),\qquad
+ T=\OO\left(n^{1-(\theta-0.437)/18}\right).
+\]
+In this construction $\theta=0.479$ maximizes the common saving for $n^2$ queries.
+\end{proposition}
+\begin{proof}
+Insert $d=\Theta(D^\theta)$ into \eqref{eq:prep}--\eqref{eq:query}. The common saving is the minimum of $0.063,1-2\theta,\theta-0.437$, divided by $18$. The last two affine terms intersect at $3\theta=1.437$, i.e. $\theta=0.479$, giving $0.042$, below $0.063$. Moving in either direction decreases at least one of the two active terms. This optimizes the stated construction, not all possible algorithms.
+\end{proof}
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$\theta$ & Preprocessing power & Query power \\
+\midrule
+$0.4685$ & $2.996500$ & $0.998250$\\
+$0.4790$ & $2.997667$ & $0.997667$\\
+$0.4900$ & $2.998889$ & $0.997056$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Powers are rounded, with polylogarithmic factors suppressed. These are asymptotic bounds; for accessible problem sizes the selected-entry engine and the many oracles may be impractical.
+
+\section{Consequences and extensions}
+\begin{corollary}[Long-integer bit-cost bound]\label{cor:bit}
+Suppose the input values and queried real thresholds are signed integers of at most $L$ bits. In a random-access bit-cost model (with address overhead charged), the index has worst-case preprocessing bit cost
+\[
+ \OO(n^{3-\delta}+Ln^{2+\beta})
+\]
+and exact queries have expected bit cost $\OO(n^{1-\delta}+Ln^{1-\beta})$. Here polylogarithmic factors may depend on $n+L$. Thus for one query per pair the total expected bit cost is
+\[
+ \OO(n^{3-\delta}+Ln^{3-\beta}).
+\]
+These claims are not a multitape Turing-machine bound.
+\end{corollary}
+\begin{proof}
+Per pivot and subset the only operations on long data in Lemma~\ref{lem:rank} are forming and sorting $O(nd)$ differences. There are $n$ pivots and polylogarithmically many subsets, giving $\OO(n^2d)$ long operations including input reading. Everything in the selected-entry structure and the corrections uses polynomial-size integer arithmetic. Real comparisons and additions now cost $O(L)$ bit work (up to addressing overhead); differences and sums have $L+O(1)$ bits. On the good event, a query uses only polylogarithmically many long operations per block in cutoff and midpoint comparisons and forming returned keys, by Lemmas~\ref{lem:local} and \ref{lem:prefix}. Hence $\OO(n/d)$ long operations per query. In the bad event the fallback incurs at most $\OO(n)$ long operations per query and has probability at most $n^{-12}$. Multiplying by the bit cost and using $d=\Theta(n^\beta)$ proves the first two bounds. Since $2+\beta\le3-\beta$, summing $n^2$ queries proves the last bound. Space for input long values is included as $O(n^2L)$ bits; the index itself has only word-size auxiliary entries apart from temporary differences. Random-access bit cost charges indexing and copying, but does not imply constant-cost arbitrary access on a sequential tape.
+\end{proof}
+\begin{corollary}[Exact interval-conditioned sampling]
+Given $(i,j)$ and a real interval of positive mass, sample a middle index with probability exactly proportional to $w_{ij}(k)$ among the keys whose values belong to that interval. This takes $\OO(n^{1-\delta})$ expected time per sample after the same preprocessing.
+\end{corollary}
+\begin{proof}
+Let $l$ be the mass strictly below the left endpoint and $u$ the mass at or below the right endpoint. Compute both by the index. Choose an integer rank uniformly from $\{l+1,\ldots,u\}$ using unbiased random bits and rejection, in expected $O(\log n)$ bit draws since $u\le n^{2c+1}$. Apply weighted selection. Every eligible index owns exactly $w_{ij}(k)$ consecutive ranks in this interval, proving the exact law. Zero-mass intervals are rejected; no approximate sampling or probabilistic answer verification is involved.
+\end{proof}
+
+For a layered directed graph with arbitrary real edge lengths and nonnegative integer edge multiplicities, the data structure indexes the distribution of lengths of all two-edge walks between every pair of endpoints. It gives exact counts in intervals, medians, other percentiles, and conditional sampling, without enumerating the walk triples. Boolean factors express missing edges. The theorem also supports multiple different query ranks at one pair; it does not claim that the whole sorted list can be output subcubic when there are $n^3$ entries to output.
+
+\section{Verification, limits, and further research}
+\paragraph{Verification artifacts.} The accompanying \texttt{reference.py} implements the actual weighted bucket identity, tie-breaking, bit-filter interval counts, balanced pivot tests, local and global selection, and the fallback. It uses ordinary dot products and lazy memoization in place of the imported fast data structure. Its tests compare exact rational, signed and tie-heavy inputs, non-unit and zero multiplicities, many thresholds and ranks against explicit sorting and enumeration; they also force a bad sample family to exercise the fallback. \texttt{check\_exponents.py} checks the exponent arithmetic with rational numbers. These tests check functionality of the reduction, not its asymptotic speed or the correctness of the imported result. The mathematical proof above is the basis for the bounds. The new reduction has not been formalized in Lean or independently refereed.
+
+\paragraph{Source scope and novelty.} The GitHub connector was used to inspect the Anthropic formal-math README, the relevant parts of \texttt{3sum-apsp/PaperStatements.lean}, the OpenAI math README/catalogue (including family 107), the AxiomMath ERH README, and the names of the ProveIt \texttt{docs/incoming} archives \cite{OpenAI,Axiom,ProveIt}. The latter archives were not unpacked; the full collection of hundreds of manuscripts was not audited. The other three repositories provide context but are not additional mathematical assumptions in this result. Public searches examined the current real min-plus results and related counting reductions \cite{CVX,ChanDerand,Liu}. No identical static weighted quantile index was identified in this limited search. This is a candidate new theorem with a proof conditional on the stated premise, not a certified priority claim, and no improvement of the best specialized min-plus exponent is asserted. The use of Fredman's trick, comparison buckets and randomized isolation is expressly not claimed as new. The proposed contribution is their reusable distribution-query combination, the factored-mass extension, the simultaneous guarantee, and its optimized complexity analysis.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+ \item Can the balanced-isolation family be constructed deterministically for the $n^2$ structured orders in time $\OO(n^{3-\delta})$? A universal family for every subset of a $d$-element set would be much stronger than necessary. Derandomizing the actual induced orders is the relevant target.
+ \item Can recent selected-entry improvements or a new sparse same-bucket correction scheme improve the exponent tradeoff in Proposition~\ref{prop:trade}? The balanced case bottleneck is the equality of $d^2/D$ and $D^{0.437}/d$.
+ \item Can the preprocessing space be reduced below the time bound while retaining arbitrary adaptive sublinear query access? A batched algorithm that discards oracles can use less peak memory, but that does not immediately give the static index.
+ \item Can general, nonfactored weights be supported in a meaningful compressed input model, or real masses without polynomial-size integer assumptions? The present integer factorization is what makes the thin-product premise applicable.
+ \item Can the weighted rank oracle be formalized on top of \texttt{Items.Corollary\_26}, first as a finite combinatorial identity, then as a program-level complexity statement with an explicit random-tape semantics and the same-bucket sparse dictionary?
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{AVW} J. Alman and V. Vassilevska Williams, \emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}, arXiv:2610.06783v1, October 5, 2026. Corollary 26; Section 5.2 and Lemmas 36--37. \url{https://arxiv.org/abs/2610.06783}.
+\bibitem{Anthropic} Anthropic, \emph{formal-math}, 3sum-apsp project. Repository snapshot \texttt{487d55985d80f85f6b749248c513ec43eae38336}; \texttt{PaperStatements.lean}, blob \texttt{158248acf61ca4cef6341cf131028114b1a8ca3e}, lines 3510--3520 (data structure), 3964--3973 (Corollary 26), 2980--3065 (comparison-count scope). \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/3sum-apsp/PaperStatements.lean}{Pinned source}; \href{https://github.com/anthropics/formal-math/tree/main/3sum-apsp}{project README and sources}. Accessed December 1, 2026.
+\bibitem{CVX} T. M. Chan, V. Vassilevska Williams, and Y. Xu, \emph{Hardness for Triangle Problems under Even More Believable Hypotheses: Reductions from Real APSP, Real 3SUM, and OV}, STOC 2022. \url{https://par.nsf.gov/servlets/purl/10347531}.
+\bibitem{ChanDerand} T. M. Chan, R. Itakura, Z. Ma and Y. Yu, \emph{3SUM Made Simpler (Without Matrix Multiplication), $k$-SUM Hypothesis Refuted for Odd $k$, and Real 3SUM/APSP Derandomized}, arXiv:2610.42012, October 30, 2026. \url{https://arxiv.org/abs/2610.42012}.
+\bibitem{Liu} Y. Liu, \emph{Faster deterministic min-plus matrix multiplication}, Hexagon, November 30, 2026 (abstract reports $O(n^{2.991627})$). \url{https://hexagonmath.org/pdf/2611.01425v1}.
+\bibitem{OpenAI} OpenAI, \emph{math} repository, README and manuscript catalogue. \url{https://github.com/openai/math}; \href{https://github.com/openai/math/blob/main/lean/docs/107.md}{family 107 documentation}. Accessed December 1, 2026.
+\bibitem{Axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, repository README. \url{https://github.com/AxiomMath/erh-totally-real}. Accessed December 1, 2026.
+\bibitem{ProveIt} V. Reshetnikov, \emph{ProveIt}, incoming archive directory. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/incoming}. Directory listing accessed December 1, 2026.
+\end{thebibliography}
+\end{document}

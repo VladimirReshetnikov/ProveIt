@@ -1,0 +1,144 @@
+{
+  "title": "Product-space normalization verification",
+  "exact_finite_state": {
+    "status": "passed",
+    "arithmetic": "exact fractions.Fraction",
+    "cases": 120,
+    "exhaustively_enumerated_joint_states": 5100,
+    "identities": [
+      "total joint probability is exactly one",
+      "E[Y] = Z_m",
+      "E[Y^2]/E[Y]^2 = Z_0*Z_(m+1)/(Z_1*Z_m)",
+      "1 <= relative second moment <= Z_0/Z_1"
+    ]
+  },
+  "oracle_and_hessian": {
+    "status": "passed",
+    "rational_value_gradient_and_hessian_cases": 35,
+    "base_hessian_eigenvalues": [
+      "5/4",
+      "7/4"
+    ],
+    "lifted_hessian_eigenvalues": [
+      "1+t/4",
+      "1+3*t/4"
+    ],
+    "cost_only_callback_has_no_sampling_guarantee": true,
+    "accounting_cases": [
+      {
+        "stages": 512,
+        "runs": 1,
+        "lifted_calls_per_run": 0,
+        "charged_original_calls": 512,
+        "expected_original_calls": 512
+      },
+      {
+        "stages": 512,
+        "runs": 1,
+        "lifted_calls_per_run": 3,
+        "charged_original_calls": 2045,
+        "expected_original_calls": 2045
+      },
+      {
+        "stages": 512,
+        "runs": 9,
+        "lifted_calls_per_run": 2,
+        "charged_original_calls": 13806,
+        "expected_original_calls": 13806
+      }
+    ]
+  },
+  "gaussian_moments": {
+    "status": "passed",
+    "cases": 72,
+    "maximum_float_identity_error": 5.329070518200751e-15,
+    "low_curvature_cases": 36,
+    "checks": [
+      "stagewise Gaussian second moments equal stable telescoped formula",
+      "log relative second moment <= d/(2*m)",
+      "the theorem stage count implies relative variance <= epsilon^2/32",
+      "curvature schedule satisfies log relative moment <= beta^2*d/m",
+      "direct importance relative variance <= 2*beta^2*d in its promised regime"
+    ]
+  },
+  "scope": {
+    "proved_by_exhaustive_checks": "the stated finite rational identities only",
+    "not_implemented": "the general imported subpolynomial sampler",
+    "not_claimed": "a full formalization or a finite-precision complexity guarantee"
+  },
+  "gaussian_demo": {
+    "status": "illustrative numerical experiment completed",
+    "dimension": 4,
+    "epsilon": 0.25,
+    "stages": 2048,
+    "ideal_independent_trials": 2000,
+    "true_log_normalizer": 3.014876212827531,
+    "empirical_relative_mean": 1.00026671322235,
+    "empirical_relative_variance": 0.00017402753829709453,
+    "exact_formula_relative_variance": 0.0001749284419264096,
+    "empirical_failure_fraction": 0.0,
+    "scope": "known diagonal Gaussian family; does not implement the general source sampler"
+  },
+  "logcosh_demo": {
+    "status": "illustrative numerical experiment completed",
+    "potential": "sum_j [x_j^2/2 + 0.7*log(cosh(x_j))]",
+    "hessian_formula": "diag(1+0.7*sech(x_j)^2)",
+    "analytic_hessian_interval": [
+      1.0,
+      1.7
+    ],
+    "known_minimizer": [
+      0.0,
+      0.0
+    ],
+    "dimension": 2,
+    "epsilon": 0.25,
+    "stages": 1024,
+    "ideal_independent_trials": 500,
+    "quadrature_true_log_normalizer": 1.392119341867229,
+    "max_reported_one_dimensional_quadrature_error": 9.321925585510242e-13,
+    "empirical_relative_mean": 1.000181413766346,
+    "empirical_relative_variance": 0.000144031948546475,
+    "quadrature_formula_relative_variance": 0.00014152689731615066,
+    "empirical_failure_fraction": 0.0,
+    "rejection_proposals": 1154256,
+    "accepted_coordinates": 1024000,
+    "total_original_oracle_calls": 512000,
+    "sampler_oracle_calls": 0,
+    "scope": "special known separable family; floating-point rejection and quadrature. No finite-precision theorem or general sampler implementation is claimed."
+  },
+  "low_beta_direct_demo": {
+    "status": "illustrative numerical experiment completed",
+    "dimension": 2,
+    "beta": "1/5",
+    "epsilon": "1/5",
+    "beta_squared_times_dimension": "2/25",
+    "independent_trials_per_family": 1000,
+    "imported_sampler_used": false,
+    "examples": [
+      {
+        "family": "diagonal Gaussian",
+        "true_log_normalizer": 1.6555555096153907,
+        "samples_and_original_queries_per_run": 128,
+        "total_original_queries": 128000,
+        "empirical_relative_mean": 0.9994542543325586,
+        "empirical_relative_variance": 0.00021104929201465577,
+        "moment_formula_relative_variance_of_average": 0.00022321428571428576,
+        "empirical_failure_fraction": 0.0,
+        "quadrature_error": 0.0
+      },
+      {
+        "family": "logcosh",
+        "true_log_normalizer": 1.6952693562531826,
+        "samples_and_original_queries_per_run": 128,
+        "total_original_queries": 128000,
+        "empirical_relative_mean": 0.9999390521940158,
+        "empirical_relative_variance": 0.00010210945582944437,
+        "moment_formula_relative_variance_of_average": 0.00010282898031146979,
+        "empirical_failure_fraction": 0.0,
+        "quadrature_error": 1.1425999381520776e-12
+      }
+    ],
+    "scope": "floating-point direct importance sampling; identities and oracle counts checked separately"
+  }
+}

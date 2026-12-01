@@ -1,0 +1,141 @@
+\section{The result and the computational model}\label{sec:results}
+
+The normalizing constant is the integral that turns the unnormalized
+weight $e^{-V(x)}$ into a probability density. This note answers how many
+evaluations of $V$ and its complete gradient are necessary to estimate
+that integral. The answer tracks dimension, relative accuracy, and how
+closely the Hessian is constrained around the identity.
+
+\begin{definition}[Promised class and query complexity]\label{def:model}
+For $d\ge2$ and $0\le\beta\le1$, let $\cV_{d,\beta}$ consist of the
+$C^2$ functions $V:\R^d\to\R$ with
+\begin{equation}\label{eq:class}
+ V(0)=0,\qquad \nabla V(0)=0,\qquad
+ I_d\preceq\nabla^2V(x)\preceq(1+\beta)I_d
+ \quad(x\in\R^d).
+\end{equation}
+One query at $x$ returns $(V(x),\nabla V(x))$ exactly. A query includes
+the entire $d$-vector. Randomness and measurable real computation between
+queries are unrestricted. The parameters $d,\beta,\eps$ are known.
+
+Write $\Qnorm(d,\beta,\eps)$ for the smallest integer query cap of a
+randomized algorithm satisfying, for every $V\in\cV_{d,\beta}$,
+\begin{equation}\label{eq:success}
+ \Prob\left(\left|\widehat Z/Z_V-1\right|\le\eps\right)\ge2/3,
+ \qquad Z_V=\int_{\R^d}e^{-V(x)}\,dx.
+\end{equation}
+The cap must hold on every execution, rather than only in expectation.
+\end{definition}
+
+All input functions are strongly convex, so the supplied origin is the
+unique minimizer. The bounds imply
+$\norm{x}^2/2\le V(x)\le(1+\beta)\norm{x}^2/2$ and therefore
+$0<Z_V<\infty$. No separability, analyticity, or derivatives beyond $C^2$
+are assumed. For $\beta=0$ the integral is explicitly $(2\pi)^{d/2}$.
+
+\paragraph{The one accepted research input.}
+The OpenAI manuscript \cite[Theorems~1.1 and~8.5]{OpenAISampler}, at
+the pinned revision recorded in Appendix~\ref{sec:provenance}, states:
+for every fixed $\rho>0$ there is a measurable randomized algorithm that,
+for every $W\in\cV_{D,1}$, returns a sample with total-variation error at
+most $1/10$ using at most $C_\rho D^\rho$ exact first-order queries on
+every execution. The constants are uniform in $D\ge2$ and $W$.
+We take this theorem as correct, as stipulated in the research brief.
+The lower bounds below and the direct Gaussian algorithms do not depend
+on it.
+
+\begin{theorem}[Upper bound]\label{thm:main-upper}
+Under the accepted sampling theorem, for every fixed $\eta>0$ there is
+$K_\eta<\infty$ such that, for all $d\ge2$, $0<\beta\le1$, and
+$0<\eps\le1/4$,
+\begin{equation}\label{eq:main-upper}
+ \boxed{\Qnorm(d,\beta,\eps)
+ \le K_\eta d^\eta
+        \left(1+\frac{\beta^2d}{\eps^2}\right)^{1+\eta}.}
+\end{equation}
+More precisely, let
+\begin{equation}\label{eq:main-m}
+ m=\max\left\{1,\left\lceil64\beta^2d/\eps^2\right\rceil\right\}.
+\end{equation}
+If $S(D)$ caps a $1/10$-TV sampler for $\cV_{D,1}$, one run of the
+algorithm uses at most $m[S(dm)+1]$ original queries and succeeds with
+probability at least $139/160$. Success $1-\delta$, for
+$0<\delta<1/2$, costs an additional factor $O(\log(1/\delta))$.
+\end{theorem}
+
+The proof uses a single call to the accepted sampler in dimension $dm$.
+Every query made inside that call is simulated and charged. The final
+evaluation of the estimator is also charged.
+
+\begin{theorem}[Lower bound, with all parameters visible]
+\label{thm:main-lower}
+For every fixed integer $k\ge5$, there are positive constants $c_k,A_k$
+such that, whenever $d\ge2k$, $0<\beta\le1$, $0<\eps\le1/4$, and
+$d\beta\ge A_k\eps$,
+\begin{equation}\label{eq:main-lower}
+ \boxed{\Qnorm(d,\beta,\eps)
+ \ge c_k\beta^{2k/(k+4)}
+       d^{(k-4)/(k+4)}\eps^{-2k/(k+4)}.}
+\end{equation}
+This lower bound permits arbitrary randomized adaptive queries and
+unrestricted computation between them.
+\end{theorem}
+
+The proof in Section~\ref{sec:curvature-lower} adapts the established
+disjoint-cell construction of Ge, Lee, and Lu \cite{GLL2020}. It tracks
+vanishing curvature variation uniformly and preserves the exact minimum
+and normalization promised in \eqref{eq:class}.
+
+\begin{corollary}[Exact power-law phase diagram]\label{cor:phase}
+Fix $a,b\ge0$ and $0<\eps_0\le1/4$. Set
+$\beta_d=d^{-b}$ and $\eps_d=\eps_0d^{-a}$. Under the accepted sampler,
+\begin{equation}\label{eq:main-phase}
+ \boxed{\displaystyle
+ \lim_{d\to\infty}
+ \frac{\log\!\left(1+\Qnorm(d,\beta_d,\eps_d)\right)}{\log d}
+ =\max\{0,1+2a-2b\}.}
+\end{equation}
+If $b\ge a+1/2$, a bounded number of queries suffices. In the open range
+$a+1/2<b<a+1$, exactly one query is optimal for all sufficiently large
+$d$. If $b>a+1$, zero queries are optimal for all sufficiently large $d$.
+These bounded-, one-, and zero-query upper bounds are unconditional.
+\end{corollary}
+
+At fixed curvature variation $\beta=1$, Theorems~\ref{thm:main-upper}
+and~\ref{thm:main-lower} imply, for every fixed $0<\zeta<1$,
+\begin{equation}\label{eq:matched-fixed-curvature}
+ c_\zeta d^{1-\zeta}\eps^{-2+\zeta}
+ \le \Qnorm(d,1,\eps)
+ \le C_\zeta d^{1+\zeta}\eps^{-2-\zeta}
+\end{equation}
+for all sufficiently large $d$, uniformly in $0<\eps\le1/4$.
+In particular the optimal dimension exponent at fixed accuracy is one.
+For $\eps=\eps_0d^{-a}$ it is $1+2a$.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Curvature variation & Relative error & Optimal query scale \\
+\midrule
+$\beta=1$ & $\eps=\eps_0$ & $d^{1+o(1)}$ \\
+$\beta=d^{-1/4}$ & $\eps=\eps_0$ & $d^{1/2+o(1)}$ \\
+$\beta=d^{-1/2}$ & $\eps=\eps_0$ & $O_{\eps_0}(1)$ \\
+$\beta=d^{-3/4}$ & $\eps=\eps_0$ & Exactly one, eventually \\
+$\beta=d^{-5/4}$ & $\eps=\eps_0$ & Zero, eventually \\
+$\beta=1$ & $\eps=\eps_0d^{-1/2}$ & $d^{2+o(1)}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here expressions such as $d^{1+o(1)}$ describe the minimax query count.
+The construction gives a family of algorithms, one for each fixed
+positive exponent loss. It does not specify one efficient schedule for
+letting the source algorithm's internal order grow with $d$.
+
+\paragraph{What the cost measures.}
+The theorem does not bound bit operations, arithmetic operations,
+memory, or elapsed time. In the main construction the explicitly
+returned array has $dm$ real coordinates, which is of order
+$d^2/\eps^2$ when $\beta=1$. Writing and manipulating that array already
+has a cost in an ordinary machine model. The improvement established
+here concerns the number of calls to an expensive potential oracle.

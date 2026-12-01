@@ -1,0 +1,50 @@
+\section{The functional inequality used in the refinement}
+\label{sec:poincare}
+
+We record the standard fact underlying Lemma~\ref{lem:variance}.
+A version with proof also appears in the preliminary section of the
+accepted sampling manuscript \cite[Section~2]{OpenAISampler}.
+
+\begin{lemma}[Strong convexity and variance]\label{lem:poincare}
+Let $U\in C^2(\R^d)$ have $I\preceq\nabla^2U\preceq MI$ for some
+finite $M$, and let $\mu(dx)\propto e^{-U(x)}\,dx$. Then every $C^1$
+function $f$ whose value and gradient have polynomial growth satisfies
+\[
+ \Var_\mu f\le\int\norm{\nabla f}^2\,d\mu.
+\]
+\end{lemma}
+
+\begin{proof}
+First take $U$ smooth with bounded derivatives of orders at least two
+and $f$ smooth with compact support. The diffusion
+$dX_t=-\nabla U(X_t)dt+\sqrt2\,dB_t$ has invariant law $\mu$.
+For its semigroup $P_t$, integration by parts gives
+\[
+ \frac{d}{dt}\int(P_tf)^2\,d\mu
+ =-2\int\norm{\nabla P_tf}^2\,d\mu.
+\]
+The derivative $J_t$ of the stochastic flow with respect to its starting
+point obeys $J_t'=-\nabla^2U(X_t)J_t$. Hence
+$\norm{J_t}\le e^{-t}$, and Jensen's inequality and invariance yield
+\[
+ \int\norm{\nabla P_tf}^2\,d\mu
+ \le e^{-2t}\int\norm{\nabla f}^2\,d\mu.
+\]
+Synchronous contraction implies $P_tf\to\int f\,d\mu$ in
+$L^2(\mu)$. Integrating the preceding derivative identity over
+$t\in[0,\infty)$ proves the asserted inequality.
+
+For a $C^2$ potential, convolve with smooth compactly supported
+mollifiers. The Hessian bounds persist. After subtracting the value
+at a fixed point, the laws converge with uniformly Gaussian tail
+control. The inequality passes first for compactly supported smooth
+$f$ by dominated convergence. Cutoff and approximation then extend it
+to $C^1$ functions of polynomial growth. All required integrals are
+finite because of the same tail control.
+\end{proof}
+
+For the bridge $V_t$ used in the paper, the upper Hessian bound is
+$1+t\beta$, which is finite for every fixed $t$. Thus the lemma applies
+also on the short extension $1<t\le1+1/m$ appearing only in the moment
+analysis. This extension does not call the source sampler outside its
+promised curvature class.

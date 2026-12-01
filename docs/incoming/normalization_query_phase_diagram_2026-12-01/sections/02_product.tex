@@ -1,0 +1,147 @@
+\section{The product estimator and its exact second moment}
+\label{sec:product}
+
+\subsection{An identity on a general measure space}
+
+The analytical core is elementary. It is useful to state it independently
+of smoothness and convexity.
+
+\begin{lemma}[Exact cancellation]\label{lem:product}
+Let $q,H$ be measurable real-valued functions on a measure space, with
+$H\ge0$, $0<Z(0)=\int e^{-q}<\infty$, and
+$A=\E_{\pi_0}H<\infty$. Define, for $t\ge0$,
+\[
+ Z(t)=\int e^{-q-tH},\qquad
+ \pi_t(dx)=\frac{e^{-q(x)-tH(x)}}{Z(t)}\,dx.
+\]
+Let $m\ge1$ be an integer, $h=1/m$, and let
+$X_i\sim\pi_{ih}$ independently for $i=0,\ldots,m-1$. Then
+\begin{equation}\label{eq:ideal-estimator}
+ Y=Z(0)\exp\left(-h\sum_{i=0}^{m-1}H(X_i)\right)
+\end{equation}
+satisfies
+\begin{align}
+ \E Y&=Z(1),\label{eq:first-moment}\\
+ \frac{\E Y^2}{Z(1)^2}
+ &=\frac{Z(0)Z(1+h)}{Z(h)Z(1)}
+ \le \exp(A/m).\label{eq:second-moment}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+All $Z(t)$ are positive and finite because $H$ is finite and nonnegative.
+Direct integration gives
+\[
+ \E e^{-hH(X_i)}=\frac{Z((i+1)h)}{Z(ih)},\qquad
+ \E e^{-2hH(X_i)}=\frac{Z((i+2)h)}{Z(ih)}.
+\]
+The product of the first ratios cancels to $Z(1)/Z(0)$, proving
+\eqref{eq:first-moment}. Dividing the second moment by its squared mean
+gives
+\[
+ \prod_{i=0}^{m-1}
+ \frac{Z((i+2)h)Z(ih)}{Z((i+1)h)^2}
+ =\frac{Z(0)Z(1+h)}{Z(h)Z(1)}.
+\]
+Since $H\ge0$, $Z(1+h)\le Z(1)$. Jensen's inequality gives
+\[
+ \frac{Z(h)}{Z(0)}
+ =\E_{\pi_0}e^{-hH}\ge e^{-h\E_{\pi_0}H}=e^{-A/m},
+\]
+which proves the inequality.
+\end{proof}
+
+The endpoint $1+h$ appears only in the proof of the second moment.
+No sample at that endpoint is needed. The single expectation
+$\E_{\pi_0}H$ already yields a general transfer principle: a product-law
+sample of constant global TV accuracy and $m=O(1+A/\eps^2)$ temperatures
+suffices for a relative-error estimator with constant success probability.
+
+\subsection{The Gaussian reference and the elementary bound}
+
+For $V\in\cV_{d,\beta}$, put
+\begin{equation}\label{eq:bridge}
+ q(x)=\tfrac12\norm{x}^2,\qquad H(x)=V(x)-q(x),\qquad
+ V_t(x)=q(x)+tH(x).
+\end{equation}
+Integrating the Hessian bounds along the segment from $0$ to $x$ gives
+\begin{equation}\label{eq:H-bounds}
+ 0\le H(x)\le\frac\beta2\norm{x}^2,\qquad
+ \norm{\nabla H(x)}\le\beta\norm{x},\qquad
+ 0\preceq\nabla^2H(x)\preceq\beta I_d.
+\end{equation}
+Thus $V_t\in\cV_{d,1}$ for $0\le t\le1$, the reference law is
+$\pi_0=N(0,I_d)$, and $Z(0)=(2\pi)^{d/2}$. Lemma~\ref{lem:product}
+immediately gives
+\begin{equation}\label{eq:jensen-bound}
+ \frac{\Var Y}{Z(1)^2}\le e^{\beta d/(2m)}-1.
+\end{equation}
+For the fixed-width class $\beta=1$, taking
+$m=\lceil32d/\eps^2\rceil$ proves the principal exponent improvement
+using only Jensen and Chebyshev inequalities. No functional inequality
+is needed for that special case.
+
+To obtain the sharp dependence on a small $\beta$, the next lemma
+replaces the linear factor $\beta$ in \eqref{eq:jensen-bound} by
+$\beta^2$. This is the additional estimate behind the phase diagram.
+
+\subsection{A uniform quadratic dependence on curvature variation}
+
+\begin{lemma}[Curvature-sensitive variance]\label{lem:variance}
+For the bridge \eqref{eq:bridge}, write $F(t)=\log Z(t)$.
+For every $t\ge0$,
+\begin{equation}\label{eq:F-second}
+ F''(t)=\Var_{\pi_t}H\le\beta^2d.
+\end{equation}
+Consequently the estimator in \eqref{eq:ideal-estimator} satisfies
+\begin{equation}\label{eq:curvature-second}
+ \frac{\Var Y}{Z(1)^2}
+ \le \exp(\beta^2d/m)-1.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The potential $V_t$ has minimum zero at the origin and
+$\nabla^2V_t\succeq I_d$ for every $t\ge0$. It has a bounded Hessian
+for each fixed $t$ and Gaussian tails. Integration by parts, justified
+by a cutoff followed by dominated convergence, gives
+\[
+ \E_{\pi_t}[X\cdot\nabla V_t(X)]=d.
+\]
+Strong convexity and $\nabla V_t(0)=0$ imply
+$x\cdot\nabla V_t(x)\ge\norm{x}^2$, hence
+\begin{equation}\label{eq:mode-moment}
+ \E_{\pi_t}\norm{X}^2\le d.
+\end{equation}
+The Poincar\'e inequality for a potential of curvature at least one
+gives
+\[
+ \Var_{\pi_t}H
+ \le\E_{\pi_t}\norm{\nabla H(X)}^2
+ \le\beta^2\E_{\pi_t}\norm{X}^2\le\beta^2d.
+\]
+For completeness, Appendix~\ref{sec:poincare} recalls a proof valid
+under the stated $C^2$ assumptions. Since $H$ grows at most quadratically,
+differentiation under the integral is valid on compact $t$ intervals,
+including at zero by a small extension to negative $t$. It gives
+$F'(t)=-\E_{\pi_t}H$ and $F''(t)=\Var_{\pi_t}H$.
+
+Taking the logarithm of the exact ratio in \eqref{eq:second-moment},
+\begin{align*}
+ \log\frac{\E Y^2}{Z(1)^2}
+ &=F(0)+F(1+h)-F(h)-F(1)\\
+ &=\int_0^h\bigl(F'(1+s)-F'(s)\bigr)\,ds\\
+ &=\int_0^h\int_s^{1+s}F''(u)\,du\,ds
+ \le h\beta^2d.
+\end{align*}
+Subtracting one gives \eqref{eq:curvature-second}.
+\end{proof}
+
+\begin{remark}[What the small parameter controls]
+The squared quantity $\beta^2d$ controls the relative variance, while
+$\beta d$ can control the logarithmic change in the integral itself.
+A density can therefore have a normalizer far from its Gaussian
+reference and still admit a low-variance importance estimate. This
+distinction produces the nonempty one-query region in
+Section~\ref{sec:zero-one}.
+\end{remark}

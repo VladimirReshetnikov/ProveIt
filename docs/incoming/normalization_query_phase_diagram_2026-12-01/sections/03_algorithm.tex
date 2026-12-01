@@ -1,0 +1,149 @@
+\section{The algorithm and its query budget}\label{sec:algorithm}
+
+\subsection{One call on the whole product}
+
+Use $m$ from \eqref{eq:main-m}, and define a single potential on
+$\R^{D}$ with $D=dm$:
+\begin{equation}\label{eq:product-potential}
+ W(x_0,\ldots,x_{m-1})
+   =\sum_{i=0}^{m-1}\left[q(x_i)+\frac{i}{m}H(x_i)\right].
+\end{equation}
+Its Hessian is block diagonal. Every block lies between $I_d$ and
+$(1+\beta)I_d$, and its value and gradient vanish at zero. Hence
+$W\in\cV_{D,1}$, exactly the class to which the accepted sampler applies.
+Its Gibbs law is the product of the $m$ ideal bridge laws from
+Lemma~\ref{lem:product}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-upper}]
+Let $(\widehat X_0,\ldots,\widehat X_{m-1})$ be the output of one
+$1/10$-TV sample from $W$, and output
+\begin{equation}\label{eq:actual-estimator}
+ \widehat Z=(2\pi)^{d/2}
+ \exp\left[-\frac1m\sum_{i=0}^{m-1}H(\widehat X_i)\right].
+\end{equation}
+For the ideal product law, Lemma~\ref{lem:variance} and the choice of $m$
+give, with $u=\beta^2d/m\le\eps^2/64<1$,
+\[
+ \frac{\Var Y}{Z_V^2}\le e^u-1\le2u\le\eps^2/32.
+\]
+Chebyshev's inequality therefore makes the ideal failure probability
+at most $1/32$. The entire approximate array has TV distance at most
+$1/10$ from that ideal product. Applying the estimator is a measurable
+map, so the probability of its success event changes by at most $1/10$.
+Thus the implemented success probability is at least
+\begin{equation}\label{eq:success-constant}
+ 1-\frac1{32}-\frac1{10}=\frac{139}{160}>\frac23.
+\end{equation}
+
+To implement one query at $(x_0,\ldots,x_{m-1})$, query $V$ at each
+$x_i$ and form the block values and gradients by
+\begin{equation}\label{eq:query-simulation}
+ V_t(x)=(1-t)\tfrac12\norm{x}^2+tV(x),\qquad
+ \nabla V_t(x)=(1-t)x+t\nabla V(x).
+\end{equation}
+At most $m$ original queries simulate one lifted query. Evaluating
+\eqref{eq:actual-estimator} costs at most $m$ further queries. If the
+sampler's cap is $S(D)$, the total cap is consequently
+\begin{equation}\label{eq:exact-budget}
+ m[S(dm)+1].
+\end{equation}
+Queries at the $t=0$ block can be omitted, and previously evaluated
+points can be cached, but the stated bound does not rely on this.
+
+Now use $S(D)\le C_\eta D^\eta$. Since
+$m\le65(1+\beta^2d/\eps^2)$ and $d\ge2$,
+\[
+ m[C_\eta(dm)^\eta+1]
+ \le K_\eta d^\eta(1+\beta^2d/\eps^2)^{1+\eta},
+\]
+proving the main bound uniformly over all parameters.
+
+For confidence $1-\delta$, repeat independently an odd number $r$ of
+times and take the median of the estimates. The failure probability of
+each run is less than $1/5$. Hoeffding's inequality bounds the probability
+of a failed majority by $e^{-9r/50}$. The least odd integer at least
+$(50/9)\log(1/\delta)$ suffices. Multiplication by $r$ preserves a cap
+on every execution.
+\end{proof}
+
+\paragraph{Why one product sample matters.}
+The approximate blocks need not be independent. The probability guarantee
+applies to their full joint distribution, so no sum of $m$ separate
+TV errors is needed. Nor do we claim that the actual approximate
+estimator is unbiased or has the ideal variance. Total variation is
+used only to transfer a measurable success event. This avoids a relative
+expectation bound that constant TV accuracy would not supply.
+
+\noindent\begin{minipage}{\textwidth}
+\subsection{Pseudocode}
+
+The following specifies a constant-confidence run. All scalar and
+linear-algebra operations are free only in the stated query model.
+
+\begin{verbatim}
+ProductNormalize(V_oracle, d, beta, epsilon, eta):
+    m = max(1, ceil(64*beta^2*d/epsilon^2))
+    D = d*m
+
+    W_oracle(x[0], ..., x[m-1]):
+        value = 0
+        gradient = empty array
+        for i = 0, ..., m-1:
+            (v, g) = V_oracle(x[i])
+            t = i/m
+            q = dot(x[i], x[i])/2
+            value += (1-t)*q + t*v
+            append (1-t)*x[i] + t*g to gradient
+        return (value, gradient)
+
+    X = SourceSample(W_oracle, dimension=D, exponent=eta,
+                     known_minimizer=0, TV_error=1/10)
+    total = 0
+    for i = 0, ..., m-1:
+        (v, g) = V_oracle(X[i])
+        total += v - dot(X[i], X[i])/2
+    return (d/2)*log(2*pi) - total/m   # log estimate
+\end{verbatim}
+\end{minipage}
+
+The returned logarithm represents the estimate in
+\eqref{eq:actual-estimator} and avoids numerical overflow in a floating
+point illustration. In the theorem the exponential may be applied
+exactly. The supplied source algorithm is a named subroutine justified
+by the accepted theorem; this archive implements the reduction and
+test cases, not the full source sampler.
+
+\subsection{A direct algorithm when $\beta^2d\le1$}
+
+The low-curvature region has a simpler algorithm that does not require
+the accepted result.
+
+\begin{proposition}[Gaussian importance sampling]\label{prop:direct}
+If $0<\beta\le1$ and $\beta^2d\le1$, then for all
+$0<\eps\le1/4$,
+\begin{equation}\label{eq:direct-bound}
+ \Qnorm(d,\beta,\eps)
+ \le \max\{1,\lceil64\beta^2d/\eps^2\rceil\}.
+\end{equation}
+More specifically, one Gaussian sample gives a relative-$\eps$ estimate
+with failure probability at most
+$(e^{\beta^2d}-1)/\eps^2$.
+\end{proposition}
+
+\begin{proof}
+For $G\sim N(0,I_d)$ set $Y_G=(2\pi)^{d/2}e^{-H(G)}$. Then
+$\E Y_G=Z_V$. This is the $m=1$ case of the product estimator, so
+Lemma~\ref{lem:variance} gives
+\[
+ \frac{\Var Y_G}{Z_V^2}\le e^{\beta^2d}-1\le2\beta^2d.
+\]
+The average of $n$ independent copies has relative variance at most
+$2\beta^2d/n$. With $n$ equal to the right side of
+\eqref{eq:direct-bound}, Chebyshev gives failure at most $1/32$.
+Each copy needs exactly one potential query at its Gaussian point.
+The one-sample assertion follows without the last inequality.
+\end{proof}
+
+For $\beta=0$ return $(2\pi)^{d/2}$ immediately. An implementation can
+also test the exact zero-query criterion in Proposition~\ref{prop:zero}
+before running either randomized algorithm.

@@ -1,0 +1,195 @@
+% Self-contained section fragment; requires amsmath, amssymb, amsthm.
+% GLL2020 = Ge--Lee--Lu, STOC 2020, arXiv:1911.03043v2,
+% Theorem 5.1 and Appendix D.
+\section{A lower bound with vanishing curvature variation}
+\label{sec:curvature-lower}
+
+We use the class and exact oracle model of Definition~\ref{def:model}. The following result adapts
+the disjoint-cell lower-bound method of Ge, Lee and Lu
+\cite[Theorem~5.1 and Appendix~D]{GLL2020}. The curvature parameter and
+the known minimizer are tracked explicitly; the lower-bound method is
+not claimed as new.
+
+\begin{theorem}[Uniform curvature-sensitive lower bound]
+\label{thm:curvature-lower}
+For each integer $k\ge5$, there are constants $c_k,C_k>0$ such that the
+following holds. Suppose
+\[
+ d\ge2k,\qquad 0<\beta\le1,\qquad 0<\varepsilon\le1/4,
+ \qquad d\beta\ge C_k\varepsilon.
+\]
+Any randomized algorithm that, for every $V\in\mathcal V_{d,\beta}$,
+estimates $Z_V=\int e^{-V(x)}\,dx$ to relative error $\varepsilon$
+with probability at least $2/3$, must have worst-case query budget at
+least
+\begin{equation}\label{eq:curvature-lower}
+ c_k\,\beta^{2k/(k+4)}
+       d^{(k-4)/(k+4)}\varepsilon^{-2k/(k+4)}.
+\end{equation}
+The constants are independent of $\beta$, $d$, and $\varepsilon$.
+\end{theorem}
+
+\begin{proof}
+Fix $k$. All implicit constants below depend only on $k$.
+For a positive even integer $r$, divide
+$[-1/\sqrt{k},1/\sqrt{k}]^k$ into $n=r^k$ cells of side length $2\ell$,
+where $\ell=(\sqrt{k}r)^{-1}$. Write $v_\tau$ for the center of cell
+$\tau$. Define
+\[
+ \psi(y)=\prod_{j=1}^k(1-y_j^2)^3\quad(y\in[-1,1]^k),
+\]
+extended by zero outside the cube. The value, gradient and Hessian
+vanish on its boundary. Moreover,
+\[
+ 0\le\psi\le1,\qquad \|\nabla^2\psi\|\le36k,
+ \qquad \psi\ge3^{-k}\ \text{on }[-1/2,1/2]^k.
+\]
+The derivative bounds follow by differentiating the polynomial; bounding
+each Hessian entry by $36$ gives the displayed operator-norm bound.
+
+Use the base potential
+\[
+ v_0(x)=\frac{1+\beta/2}{2}\|x\|^2,
+ \qquad
+ z_{k,\beta}=\int_{\mathbb R^k}e^{-v_0(x)}\,dx
+             =\left(\frac{2\pi}{1+\beta/2}\right)^{k/2}.
+\]
+For a bit string $\sigma\in\{0,1\}^n$, set
+\[
+ v_\sigma(x)=v_0(x)+
+       \sum_\tau \sigma_\tau c_\tau \psi((x-v_\tau)/\ell),
+ \qquad 0<c_\tau\le\frac{\beta\ell^2}{72k}.
+\]
+Only one bump is nonzero in the interior of a cell. Its Hessian norm is
+at most $\beta/2$, so
+$I_k\preceq\nabla^2v_\sigma\preceq(1+\beta)I_k$.
+The bumps match to second order at the boundaries, making $v_\sigma$
+globally $C^2$. Evenness of $r$ places the origin on cell boundaries;
+therefore $v_\sigma(0)=0$ and $\nabla v_\sigma(0)=0$.
+Strong convexity makes zero the unique minimizer.
+
+We choose the amplitudes to remove exactly the same mass $b>0$ in
+every occupied cell. The decrease for amplitude $c$ in cell $\tau$ is
+\[
+ b_\tau(c)=\int_\tau e^{-v_0(x)}
+       [1-e^{-c \psi((x-v_\tau)/\ell)}]\,dx.
+\]
+This is continuous and strictly increasing on the permitted interval,
+and is zero at $c=0$. On the cube, $v_0\le3/4$ uniformly for
+$0<\beta\le1$. Integrating over the central half of a cell and using
+$\psi\ge3^{-k}$ and $1-e^{-u}\ge u/2$ for $0\le u\le1$ gives
+\[
+ b_\tau(\beta\ell^2/(72k))\ge a_k\beta\ell^{k+2},
+\]
+where $a_k>0$ is independent of $\beta$. The inequality
+$1-e^{-u}\le u$ gives a matching upper bound with another
+$k$-dependent constant. Choose $b$ as the smallest maximal decrement
+and each $c_\tau$ by continuity. If $S=\sum_\tau\sigma_\tau$, then
+\begin{equation}\label{eq:curvature-block-Z}
+ Z_{v_\sigma}=z_{k,\beta}-bS
+       =z_{k,\beta}(1-\rho S/n),
+ \qquad
+ \rho=nb/z_{k,\beta}\asymp_k\beta n^{-2/k}.
+\end{equation}
+This comparison is uniform in $\beta$: the Gaussian constant
+$z_{k,\beta}$ lies between $(4\pi/3)^{k/2}$ and $(2\pi)^{k/2}$.
+Also $0<\rho<1/2$, because the total bump value is pointwise at most
+$\beta\ell^2/(72k)\le1/(72k^2)$; thus the fraction of Gaussian mass
+removed when all bits are one is at most $1-e^{-1/(72k^2)}<1/2$.
+
+Let $s=\lfloor d/k\rfloor$. Repeat the \emph{same unknown} potential
+$v_\sigma$ in each of $s$ disjoint coordinate blocks. On the remaining
+coordinates use the corresponding base quadratic. The resulting
+$V_\sigma$ belongs to $\mathcal V_{d,\beta}$, and
+\begin{equation}\label{eq:curvature-full-Z}
+ \log Z_{V_\sigma}
+   =\frac d2\log\!\left(\frac{2\pi}{1+\beta/2}\right)
+       +s\log(1-\rho S/n).
+\end{equation}
+
+Consider two distributions of inputs. Under hypothesis $+$, the $n$
+bits are independent Bernoulli$(1/2+\delta)$; under hypothesis $-$,
+they are independent Bernoulli$(1/2-\delta)$, with $0<\delta\le1/4$.
+Fix $A=1024$ and take $r$ to be the least even integer such that
+$r^k\ge A\delta^{-2}$. Then
+\[
+ A\delta^{-2}\le n\le3^kA\delta^{-2},
+ \qquad \rho\ge a'_k\beta\delta^{4/k}
+\]
+for a constant $a'_k>0$ independent of all varying parameters.
+Hoeffding's inequality gives
+\[
+ \mathbb P_\pm\{|S/n-(1/2\pm\delta)|>\delta/4\}
+ \le2e^{-n\delta^2/8}\le2e^{-128}<1/100.
+\]
+
+Set
+\[
+ B_k=(8/a'_k)^{k/(k+4)},\qquad
+ \delta=B_k\left(\frac{\varepsilon}{s\beta}\right)^{k/(k+4)}.
+\]
+It suffices to require
+$s\beta\ge (4B_k)^{(k+4)/k}\varepsilon$ to ensure
+$0<\delta\le1/4$. Since $s\ge d/(2k)$ for $d\ge2k$, the side
+condition in the theorem implies this after choosing $C_k$ sufficiently
+large. The preceding lower bound on $\rho$ then implies
+\[
+ s\rho\delta\ge8\varepsilon.
+\]
+
+Write $C_{d,\beta}=(d/2)\log(2\pi/(1+\beta/2))$ and
+$h(u)=\log(1-\rho u)$. On their respective concentration events,
+\[
+ \begin{aligned}
+ \log Z_{V_\sigma}&\le C_{d,\beta}+s h(1/2+3\delta/4)=:L_+,
+     &&\text{under }+,\\
+ \log Z_{V_\sigma}&\ge C_{d,\beta}+s h(1/2-3\delta/4)=:L_-,
+     &&\text{under }-.
+ \end{aligned}
+\]
+Because $h'(u)=-\rho/(1-\rho u)\le-\rho$,
+\[
+ L_--L_+\ge3s\rho\delta/2\ge12\varepsilon.
+\]
+A relative-$\varepsilon$ estimate of $Z$ gives an additive
+$2\varepsilon$ estimate of $\log Z$ on its success event, since
+$\varepsilon\le1/4$. Comparing its logarithm with
+$(L_++L_-)/2$ therefore identifies the hypothesis whenever both
+estimation and concentration succeed. Define the test arbitrarily if
+the estimate is nonpositive; this cannot happen on the successful
+relative-estimation event. An estimator with success
+probability at least $2/3$ for every potential would distinguish the
+equally likely hypotheses with success at least $2/3-1/100>0.65$.
+
+A full oracle query, however, depends on at most one cell bit in each
+of the $s$ blocks. To upper bound its information, give the algorithm
+every bit used in the reply; the reply itself is a deterministic
+function of these bits and the fixed known amplitudes. Boundary and
+outside points use no bit, and revisiting a cell reveals nothing new.
+Thus each query reveals at most $s$ previously unseen independent bits
+of the common string. Conditional on any adaptive transcript, every
+unrevealed bit still has its original Bernoulli parameter. Including
+the algorithm's private randomness in the transcript, the chain rule
+for relative entropy yields
+\[
+ D_{\rm KL}(\mathcal T_+\|\mathcal T_-)
+ \le Qs\,D_{\rm KL}\bigl(\operatorname{Bern}(1/2+\delta)
+                   \|\operatorname{Bern}(1/2-\delta)\bigr)
+ \le16Qs\delta^2.
+\]
+The last inequality follows from
+$D_{\rm KL}=2\delta\log((1+2\delta)/(1-2\delta))$ and
+$\delta\le1/4$. By Pinsker's inequality, if
+$Q\le1/(800s\delta^2)$, the transcript total-variation distance is
+at most $1/10$, and every hypothesis test succeeds with probability
+at most $0.55$. This contradicts the estimator-derived test. Hence
+\[
+ Q>\frac{1}{800s\delta^2}
+ =\frac{1}{800B_k^2}
+    \beta^{2k/(k+4)}s^{(k-4)/(k+4)}
+                       \varepsilon^{-2k/(k+4)}.
+\]
+Since $s\ge d/(2k)$ and $k>4$, this proves
+\eqref{eq:curvature-lower}.
+\end{proof}
+

@@ -1,0 +1,98 @@
+\section{Relation to prior work and the supplied repositories}
+\label{sec:context}
+
+\subsection{What is inherited and what is proved here}
+
+The source result is the subpolynomial dimension exponent for sampling
+in the exact first-order model \cite{OpenAISampler}. Its hypotheses
+include a supplied minimizer, a normalized value there, and only $C^2$
+regularity. We preserve each of these hypotheses when forming the
+product target. We do not replace its $1/10$-TV conclusion by an
+unproved high-accuracy guarantee.
+
+Annealing through ratios of normalizing constants, Gaussian reference
+laws, and importance-sampling moment calculations are established
+methods. Ge, Lee, and Lu \cite{GLL2020} give algorithms for strongly
+log-concave normalization and the near-linear lower-bound mechanism
+used here. Their displayed Hessian interval for the lower bound is
+$[I/2,3I/2]$. Simply citing that statement would not prove a lower bound
+for our narrower, origin-normalized promise. Section~\ref{sec:curvature-lower}
+therefore gives the full adjustment, including a curvature factor that
+may tend to zero.
+
+The contribution developed in this note consists of the following
+connected conclusions. First, the original constant-accuracy sampler
+can be invoked once on the whole product, which gives an explicit
+reduction with cost $m[S(dm)+1]$. Second, the curvature estimate
+$\Var_{\pi_t}(V-q)\le\beta^2d$ and the scaled lower construction
+determine the joint dimension--accuracy--curvature exponent. Third,
+the Gaussian bracket and direct importance sampling complete the
+zero- and one-query portions of the classification. The small
+exponent losses in the polynomial region come entirely from the
+accepted sampler and the fixed-block lower-bound limit.
+
+\subsection{Close contemporary results}
+
+Guo, Yuan, He, Liang, Tao, and Chen \cite{Guo2026Sampling} extend the
+same OpenAI sampling primitive to arbitrary total-variation accuracy
+under log-Sobolev and Poincar\'e assumptions. Their November 2026
+manuscript is a close antecedent, and its stronger sampling conclusion
+could also be combined with conventional annealing to obtain the
+fixed-curvature normalization exponent. The present argument uses
+only the original fixed-accuracy theorem. The inspected version does
+not state the normalization phase law proved here.
+
+Guo, Tao, and Chen \cite{Guo2026Normalization} analyze normalizing
+constant estimation by Jarzynski equality, annealed importance sampling,
+and diffusion methods. Their guarantees track a path-action parameter
+and apply in settings extending beyond strong log-concavity. We do not
+claim that our curvature-promised theorem dominates those broader
+results, or that every intermediate algorithmic bound from the
+literature has been superseded.
+
+\subsection{Scope of the search and of the novelty claim}
+
+The investigation surveyed all four supplied repositories. The
+Anthropic repository contains direct algorithmic results for counting,
+shortest paths, and lattices; several immediate reductions from its
+counting theorem already appear in its own consequences. The AxiomMath
+repository supplies arithmetic zero-free statements, for which many
+standard algorithmic consequences already have published conditional
+forms. The OpenAI collection supplied the sampling theorem used here.
+The 88 ZIP files in the pinned ProveIt incoming directory were matched
+by their Git blob hashes to local copies; their textual research
+contents were searched for overlap. No matching log-concave
+normalization result was found in that bounded search.
+
+These checks support the selection of the present theorem and document
+the relevant earlier work. They do not establish worldwide priority.
+The exact phase law and its proof are the research result delivered;
+``first in the literature'' and ``breakthrough'' are not conclusions
+that can be certified by a targeted search alone. The source claims
+are accepted as requested rather than independently re-proved here.
+
+\subsection{Equivalent coordinates and practical limits}
+
+The normalization convention is compatible with known affine
+preconditioning. Suppose a known positive definite matrix $M$ and a
+known minimizer $x_*$ satisfy
+\[
+ M\preceq\nabla^2V(x)\preceq(1+\beta)M.
+\]
+Then $\widetilde V(y)=V(x_*+M^{-1/2}y)-V(x_*)$ belongs to
+$\cV_{d,\beta}$, and
+\[
+ Z_V=e^{-V(x_*)}(\det M)^{-1/2}Z_{\widetilde V}.
+\]
+One original query simulates one transformed query; learning $V(x_*)$
+costs one additional query if that value was not supplied. Exact matrix
+operations are free only under the oracle convention.
+
+The lower bound applies even to arbitrary adaptive algorithms that
+receive exact gradients. The upper bound, however, inherits unrestricted
+computation between queries and constants depending on the chosen
+exponent loss. It gives no practical implementation of the source
+sampler and no polynomial bound on its internal arithmetic. The
+reference programs execute the reduction with specified callbacks and
+explicit test distributions. They do not turn the query theorem into
+a claim about a fast numerical software package.

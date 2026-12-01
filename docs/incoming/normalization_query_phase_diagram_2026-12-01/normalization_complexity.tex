@@ -1,0 +1,86 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,graphicx,xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{xurl}
+\definecolor{ink}{HTML}{18364B}
+\definecolor{accent}{HTML}{156B82}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=accent,urlcolor=accent,
+ pdftitle={Optimal query exponents for log-concave normalization},
+ pdfauthor={Research prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Log-concave normalization}
+\fancyhead[R]{\small Query exponents}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Qnorm}{Q_{\mathrm{norm}}}
+\newcommand{\pin}{\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}}
+\title{\vspace{-10mm}\color{ink}\bfseries Optimal query exponents for\\log-concave normalization\\[6pt]
+\large A product sampling reduction and a curvature--accuracy phase diagram}
+\author{Research prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accept the subpolynomial-query sampling theorem in the supplied OpenAI
+mathematics repository. We determine the optimal power-law query complexity
+of estimating $Z_V=\int_{\R^d}e^{-V(x)}\,dx$ for $C^2$ potentials with known
+minimum $V(0)=0$, $\nabla V(0)=0$, and
+$I\preceq\nabla^2V\preceq(1+\beta)I$, where $0<\beta\le1$.
+For every fixed $\eta>0$, we give an algorithm with a deterministic cap of
+$C_\eta d^\eta(1+\beta^2d/\eps^2)^{1+\eta}$ exact value-and-gradient
+queries and constant success probability. A uniform adaptation of the
+Ge--Lee--Lu lower bound matches its exponents. In particular, if
+$\beta=d^{-b}$ and $\eps=\eps_0d^{-a}$ for fixed $a,b\ge0$ and
+$0<\eps_0\le1/4$, the optimal query exponent is
+$\max\{0,1+2a-2b\}$. At fixed curvature and accuracy the exponent is exactly
+one. The algorithm places all annealing temperatures into one product
+potential and invokes the repository sampler only once, at its stated
+constant total-variation accuracy. An exact second-moment cancellation
+provides the error estimate. We also identify the exact zero-query
+threshold and prove that precisely one query is optimal throughout
+$a+1/2<b<a+1$ for sufficiently large $d$. These last low-curvature
+assertions use ordinary Gaussian importance sampling and are independent
+of the repository theorem. Complete proofs, reference code, exact finite
+identity checks, and source provenance accompany the note. The result is
+about oracle queries with unrestricted computation between them; neither
+a near-linear running time nor historical priority is asserted.
+\end{abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\newpage
+\input{sections/01_results}
+\input{sections/02_product}
+\input{sections/03_algorithm}
+\input{sections/04_lower}
+\input{sections/05_phase}
+\input{sections/06_context}
+\input{sections/07_artifacts}
+\appendix
+\input{sections/08_poincare}
+\input{sections/09_provenance}
+\bibliographystyle{plain}
+\bibliography{references/references}
+\end{document}

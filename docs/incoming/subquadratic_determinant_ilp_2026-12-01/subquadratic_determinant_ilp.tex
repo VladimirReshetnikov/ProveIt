@@ -1,0 +1,965 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[a4paper,margin=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,xcolor,graphicx}
+\usepackage{hyperref,fancyhdr}
+\definecolor{ink}{HTML}{17364A}
+\definecolor{accent}{HTML}{007D8A}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=accent,urlcolor=accent,
+pdftitle={Subquadratic determinant dependence in integer programming},
+pdfauthor={Research manuscript prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Subquadratic determinant dependence}
+\fancyhead[R]{\small December 1, 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=6pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\N}{\mathbb N}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\covol}{\operatorname{covol}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\dn}{\Delta_{\!\Lambda}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\qn}[1]{\norm{#1}_{Q}}
+\newcommand{\ip}{\mathsf{IP}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\size}{\operatorname{size}}
+\title{\color{ink}\textbf{Subquadratic determinant dependence\\in integer programming}\\[7pt]
+\large An exact convolution transfer through short lattice quotients}
+\author{Research manuscript prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $A$ be an integer matrix of rank $r$, and let $\dn(A)$ be its largest
+full-rank column-sublattice index inside its own column lattice. We give
+a uniform transfer from dense min-plus convolution to exact standard-form
+integer programming. If length-$m$ convolution of $B$-bit integers is
+available in $m^\rho\poly(B+\log m)$ bit operations, then
+\[
+ \min\{c^Tx:Ax=b,\ x\in\Z_{\ge0}^n\}
+\]
+is solvable in $2^{O(r)}\dn(A)^\rho\poly(L)$ bit operations, where $L$ is
+the complete binary input length. The polynomial degree is independent
+of $r$. Determinism and zero-error expected-time guarantees transfer
+from the convolution primitive. In particular, accepting the
+Alman--Vassilevska Williams real min-plus product theorem associated with
+Anthropic's repository gives an exact Las Vegas algorithm with expected
+bit complexity
+\[
+ \boxed{2^{O(r)}\dn(A)^{1.999}\poly(L).}
+\]
+The algorithm returns an optimum, reports infeasibility, or returns a
+feasible point and an improving integer ray.
+
+The key step is a deterministic additive map from $\Z^r$ to a cyclic
+group of order at most $256^r\dn(A)$ that preserves every addition in
+the ellipsoidal dynamic program. We construct the map by enumerating
+short lattice differences and avoiding their finite-field hyperplanes.
+Exact tie-breaking recovers all required witnesses without a quadratic
+search. We supply rational preprocessing, an enumeration analysis,
+bit bounds, and executable finite checks. The quadratic determinant
+algorithm and the Euclidean halving argument are established prior work;
+the proposed advance is the uniform transfer of a smaller convolution
+exponent while preserving singly exponential rank dependence.
+\end{abstract}
+\vspace{3pt}
+\noindent\textbf{Proof status.} The theorem below is proved relative to an explicitly
+stated algorithmic input when a numerical exponent is asserted. The
+transfer theorem itself is independent of that input. No complete Lean
+formalization of this manuscript is claimed. Novelty is assessed against
+the sources and repository snapshot listed in Section~\ref{sec:novelty};
+priority is not certified by a finite literature search.
+\newpage
+\setcounter{tocdepth}{2}\tableofcontents
+\newpage
+
+\section{The theorem and its scope}\label{sec:main}
+
+The input is $A\in\Z^{m\times n}$, $b\in\Z^m$, and $c\in\Z^n$, all
+given in binary. We minimize a linear objective over nonnegative integer
+variables. There are no individual upper bounds. The parameter $r$ is
+the rank of $A$, not the number of variables. All polynomial factors in
+this manuscript have absolute degree unless a dependence is explicitly
+stated. Arithmetic on large integers is charged by bit cost.
+
+\begin{definition}[Intrinsic determinant parameter]
+Let $V$ be the real column span of $A$, and let
+$\Lambda=A\Z^n\subset V$. For $r\ge1$, define
+\begin{equation}\label{eq:intrinsic}
+ \dn(A)=\max_{\substack{I\subseteq[n],\ |I|=r\\A_I\text{ independent}}}
+ [\Lambda:A_I\Z^r].
+\end{equation}
+For full row rank $r$, this is
+\begin{equation}\label{eq:minor-ratio}
+ \dn(A)=
+ \frac{\max_{|I|=r}|\det A_I|}{\gcd_{|I|=r}|\det A_I|}.
+\end{equation}
+For dependent rows, first choose any $r$ independent rows and then use
+\eqref{eq:minor-ratio}. Zero minors do not affect the gcd.
+\end{definition}
+
+This parameter is invariant under invertible changes of coordinates on
+$V$. For example, multiplying an equation and its right-hand side by an
+arbitrarily large nonzero integer does not change it. The unnormalized
+largest minor can be much larger. We never require the algorithm to
+compute the maximum in \eqref{eq:intrinsic}.
+
+\begin{theorem}[Uniform convolution transfer]\label{thm:transfer}
+Fix $1\le\rho\le2$. Suppose that ordinary min-plus convolution of two
+length-$s$ arrays of signed $B$-bit integers is computable exactly in
+\[
+ s^\rho\poly(B+\log(s+2))
+\]
+bit operations. Then standard-form integer programming admits an exact
+algorithm with complexity
+\begin{equation}\label{eq:transfer-time}
+ 2^{O(r)}\dn(A)^\rho\poly(L).
+\end{equation}
+The algorithm either reports infeasibility, returns an optimal integer
+solution and its value, or returns an integer feasible point and a
+nonnegative integer vector $d$ with $Ad=0$ and $c^Td<0$.
+
+If the convolution algorithm is deterministic with a worst-case bound,
+so is the resulting algorithm. If it is Las Vegas with an expected-time
+bound, the resulting algorithm is Las Vegas with the corresponding
+expected-time bound. Preprocessing, the additive encoding, and witness
+decoding are deterministic.
+\end{theorem}
+
+The convention $r=0$ is handled directly and does not require a
+determinant parameter. Finite sentinels replace infinite array entries
+without increasing bit length by more than a polynomial in $L$.
+
+\begin{corollary}[An explicit exponent from the supplied repository]
+\label{cor:1999}
+Accept the real-input min-plus product assertion of
+\cite[Theorem 35]{AVW26}, as requested in the research brief. Then there
+is an exact Las Vegas algorithm for standard-form integer programming
+with expected bit complexity
+\begin{equation}\label{eq:1999}
+ \boxed{2^{O(r)}\dn(A)^{1999/1000}\poly(L).}
+\end{equation}
+\end{corollary}
+
+The exponent $1.999$ is an explicit safe specialization, not a claim
+that this is the strongest exponent obtainable from every recent
+convolution paper. Theorem~\ref{thm:transfer} can use any stronger
+primitive satisfying its exactness and bit-complexity interface.
+
+\subsection{What the improvement means}
+
+The latest version of Gribanov et al.\ \cite{GKK26} already gives
+$2^{O(r)}\Delta^2\poly(L)$ optimization in its arithmetic-operation
+model and $2^{O(r)}\Delta\poly(L)$ feasibility in bit operations.
+We use the normalized determinant
+by a standard column-lattice change of basis. Thus the advance in
+\eqref{eq:1999} is a strict power saving in the optimization parameter
+$\dn$, while retaining uniform singly exponential dependence on $r$.
+It is not an improvement to the known linear-in-$\Delta$ feasibility
+bound.
+
+If $r$ is fixed and $\dn$ grows, the determinant part changes from a
+quadratic power to a strictly smaller power. The ratio of those two
+powers is $\dn^{0.001}$, before polynomial encoding factors and
+constants. This is an asymptotic improvement; the very large constants
+in the construction give no practical performance claim. Also,
+\eqref{eq:1999} does not make general integer programming polynomial in
+its binary input length: both $2^r$ and the numerical value of $\dn$
+can be exponentially large in that length.
+
+\subsection{Dependencies and provenance}
+
+The mathematical roles of the requested repositories are precise.
+The concrete speedup uses the min-plus product theorem in the paper
+associated with \texttt{anthropics/formal-math/3sum-apsp}. The incoming
+\texttt{ai\_math\_research.zip} manuscript
+\texttt{determinant\_bounds.tex} supplied the normalization and
+short-lattice volume viewpoint that motivated the construction here
+\cite{Incoming26}. Its earlier Graver and proximity conclusions are
+not repeated as new results. That manuscript in turn used OpenAI's
+Euclidean Steinitz theorem, result family 097 \cite{OpenAI97}.
+
+The present proof only needs elementary terminal Euclidean discrepancy
+and the classical Steinitz lemma. It does not need the stronger new
+Euclidean prefix theorem. No ERH theorem from AxiomMath is used: adding
+it to the dependency list would serve no mathematical purpose.
+
+\section{Normalization and a rational ellipsoid}\label{sec:ellipsoid}
+
+\subsection{Polynomial preprocessing}
+
+Select independent rows and check the omitted equations against $b$.
+An inconsistency proves infeasibility. In the remaining $r$ coordinates,
+compute a basis matrix $H$ for the column lattice by Hermite normal
+form. If $H^{-1}b$ is not integral, the integer program is infeasible.
+Otherwise replace $A,b$ by $H^{-1}A,H^{-1}b$. These operations have
+polynomial bit complexity. The transformed columns generate $\Z^r$.
+The maximum absolute $r$-minor of the transformed matrix is exactly
+$\Delta:=\dn(A)$, because determinants divide by $\det H$, the gcd of
+the old maximal minors. This also proves \eqref{eq:minor-ratio}.
+
+From now on, until output is discussed, $A$ denotes this normalized
+full-row-rank matrix. Its coefficient lengths are polynomial in the
+original input length. We construct a rational positive-definite
+matrix $Q$ and write $\qn{x}=\sqrt{x^TQx}$.
+
+\begin{lemma}[Elementary rational preconditioner]\label{lem:Q}
+In polynomial bit time one can construct $Q\in\Q^{r\times r}$ such
+that
+\begin{equation}\label{eq:Q}
+ a_j^TQa_j\le1\quad(1\le j\le n),\qquad
+ \frac1{\sqrt{\det Q}}
+ \le 2^r\sqrt{\frac{r^r}{r!}}\,\Delta
+ \le(2\sqrt e)^r\Delta.
+\end{equation}
+The entries of $Q$ and $Q^{-1}$ have polynomial bit length. No
+approximate real-number optimization oracle is required.
+\end{lemma}
+\begin{proof}
+Choose any independent column submatrix $V$, and initialize
+$M=VV^T/r$. At every stage $M$ is a positive-definite convex combination
+of matrices $a_ja_j^T$. If some
+$h=a_j^TM^{-1}a_j$ exceeds $4r$, replace
+\begin{equation}\label{eq:update}
+ M\longleftarrow(1-\alpha)M+\alpha a_ja_j^T,
+ \qquad \alpha=\frac1{2r}.
+\end{equation}
+The determinant lemma gives the multiplicative gain
+\[
+ (1-\alpha)^{r-1}(1-\alpha+\alpha h)
+ >\left(\frac12+\frac1{2r}\right)
+   \left(3-\frac1{2r}\right)>\frac32.
+\]
+The first inequality also follows for $r=1$; for larger $r$ the displayed
+lower bound for $(1-\alpha)^{r-1}$ is Bernoulli's inequality.
+
+For any probability vector $p$, Cauchy--Binet gives
+\[
+ \det\Bigl(\sum_jp_ja_ja_j^T\Bigr)
+ =\sum_{|I|=r}\Bigl(\prod_{i\in I}p_i\Bigr)(\det A_I)^2
+ \le\frac{\Delta^2}{r!},
+\]
+since $\sum_{|I|=r}\prod_{i\in I}p_i\le1/r!$.
+Initially $\det M=(\det V)^2/r^r\ge r^{-r}$. Consequently there are at
+most $O(r+\log\Delta)$ updates. The algorithm simply tests the stated
+inequality to stop; it need not know $\Delta$.
+
+At termination set $Q=(4rM)^{-1}$. Containment follows from $h\le4r$,
+and the determinant bound follows from
+\[
+ \sqrt{\det Q}=(4r)^{-r/2}(\det M)^{-1/2}
+ \ge\frac{2^{-r}}{\Delta}\sqrt{\frac{r!}{r^r}}.
+\]
+The update denominators divide a power of $2r$ times the initial
+denominator. There are polynomially many updates, and every entry of
+$M$ stays within the coordinate bounds of the finite family
+$\{a_ja_j^T\}$. Thus exact rational matrix operations, including
+inversion and leverage-score tests, use polynomially many bits.
+\end{proof}
+
+This is a deliberately coarse rational substitute for a minimum-volume
+enclosing ellipsoid. The constants in \eqref{eq:Q} suffice for every
+exponent claim.
+
+\section{Counting and enumerating every translated state set}
+\label{sec:enumeration}
+
+Let $T=Q^{1/2}$ for the purpose of geometric arguments only. The
+algorithm never computes this generally irrational matrix. The lattice
+$\mathcal L=T\Z^r$ has covolume $\sqrt{\det Q}$ and contains $r$
+independent vectors of Euclidean norm at most one.
+
+\begin{lemma}[Covering and counting]\label{lem:count}
+If a rank-$k$ Euclidean lattice contains $k$ independent vectors of
+norm at most one, its covering radius is at most $\sqrt k/2$.
+Consequently, for every $c\in\R^r$ and $a\ge0$,
+\begin{equation}\label{eq:count}
+ \#\{z\in\Z^r:\qn{z-c}\le a\sqrt r\}
+ \le\frac{\kappa_r((a+1/2)\sqrt r)^r}{\sqrt{\det Q}}
+ \le\bigl(2e\sqrt{2\pi}(a+1/2)\bigr)^r\Delta,
+\end{equation}
+where $\kappa_r$ is the volume of the Euclidean unit ball.
+\end{lemma}
+\begin{proof}
+Choose the independent short vectors as a basis of a sublattice.
+Nearest-plane rounding in its Gram--Schmidt directions leaves an error
+$\sum_i t_ib_i^*$ with $|t_i|\le1/2$ and $\norm{b_i^*}\le1$. Its
+squared norm is at most $k/4$. Enlarging the lattice cannot increase
+covering radius.
+
+The Voronoi cells centered at points of any translate of a lattice have
+disjoint interiors and volume equal to the lattice covolume. The cells
+centered in a ball of radius $a\sqrt r$ lie in the ball of radius
+$(a+1/2)\sqrt r$. Volume comparison gives the first inequality in
+\eqref{eq:count}. The second uses \eqref{eq:Q} and
+$\kappa_r\le(2\pi e/r)^{r/2}$.
+\end{proof}
+
+In particular, radius-$2\sqrt r$ state sets contain at most
+$35^r\Delta$ points, and the centered radius-$8\sqrt r$ ball contains
+at most $116^r\Delta$ points. These are unoptimized numerical bounds.
+The uniformity in the center is essential because the centers in the
+algorithm need not be integral.
+
+\begin{lemma}[Enumeration with the same rank dependence]
+\label{lem:enum}
+For any fixed $a>0$ and any rational center $c$, all points in the set
+in \eqref{eq:count} can be enumerated deterministically in
+$2^{O(r)}\Delta\poly(L+\size(c))$ bit operations. The polynomial degree
+is absolute. The same holds for the centered ball with zero omitted.
+\end{lemma}
+\begin{proof}
+Let $V$ be any independent column submatrix and put
+$q=|\det V|\le\Delta$. Enumerate the $q$ cosets of
+$V\Z^r$ in $\Z^r$ using Hermite or Smith normal form. For each coset
+representative $e$, enumerate the integer coefficient vectors $u$ with
+\[
+ \qn{e+Vu-c}^2\le a^2r
+\]
+by the standard Gram--Schmidt suffix recursion. All inner products use
+the rational form $Q$. Squared Gram--Schmidt lengths and projection
+coefficients are rational; exact integer square-root bounds determine
+each finite interval of coefficient choices.
+
+Here is the node-count argument, which is needed to avoid a hidden
+$r^{O(r)}$ factor. In Euclidean coordinates the selected basis is $TV$,
+whose vectors have norm at most one. Write its Gram--Schmidt lengths as
+$\ell_1,\ldots,\ell_r$, with $0<\ell_i\le1$. At recursion depth $k$,
+the surviving suffixes are points of a translated projected
+$k$-dimensional lattice in a ball of radius $a\sqrt r$. That projected
+lattice has $k$ short independent generators and determinant
+\[
+ \ell_{r-k+1}\cdots\ell_r
+ \ge\ell_1\cdots\ell_r=|\det(TV)|.
+\]
+By the preceding covering argument, the number of nodes at this depth
+is at most
+\[
+ \frac{\kappa_k(a\sqrt r+\sqrt k/2)^k}{|\det(TV)|}
+ \le\frac{C_a^r}{|\det(TV)|}.
+\]
+Indeed, the only dimensional term after the usual unit-ball volume
+bound is $(r/k)^{k/2}\le e^{r/(2e)}$. The depth-zero node satisfies
+the same type of bound because $|\det(TV)|\le1$.
+
+Sum over the $r+1$ depths and over the $q$ cosets. The quotient
+\[
+ \frac{q}{|\det(TV)|}=\frac1{\sqrt{\det Q}}
+\]
+cancels the chosen sublattice index. Equation~\eqref{eq:Q} gives the
+claimed $2^{O(r)}\Delta$ bound. Every node requires polynomial bit
+work: all rational bases, centers, coordinate bounds and coefficients
+have polynomial bit length. This proves the algorithmic claim as well
+as the cardinality estimate.
+\end{proof}
+
+\section{A deterministic cyclic encoding of all local additions}
+\label{sec:hash}
+
+This section supplies the step that replaces generalized tropical
+convolution on an irregular lattice set by ordinary dense convolution.
+Its size bound is uniform in the dimension.
+
+\begin{lemma}[A lower bound for every nonzero lattice vector]
+\label{lem:lambda}
+For every $w\in\Z^r\setminus\{0\}$,
+\begin{equation}\label{eq:lambda}
+ \qn{w}\ge\sqrt{\det Q}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Complete $w$ to an independent family using $r-1$ columns of $A$.
+The determinant of the resulting integer matrix is a nonzero integer.
+After multiplication by $T=Q^{1/2}$, its absolute determinant is at
+least $\sqrt{\det Q}$. Hadamard's inequality bounds that determinant
+by $\qn{w}$ times $r-1$ factors at most one. This includes $r=1$,
+where the latter product is empty.
+\end{proof}
+
+Put $R=2\sqrt r$ and enumerate
+\begin{equation}\label{eq:D}
+ D=\{d\in\Z^r:0<d^TQd\le64r\}.
+\end{equation}
+Thus $D$ contains every nonzero integer difference of $Q$-norm at most
+$4R$. Lemma~\ref{lem:enum} constructs it in
+$2^{O(r)}\Delta\poly(L)$ bit operations.
+
+\begin{theorem}[Uniform local additive encoding]\label{thm:hash}
+One can deterministically construct a prime $p\le256^r\Delta$ and
+$v\in\F_p^r$ in $2^{O(r)}\Delta\poly(L)$ bit operations such that
+\[
+ h(z)=v\cdot z\pmod p
+\]
+is nonzero on $D$. For every real center $c$, let
+$S_c=\{z\in\Z^r:\qn{z-c}\le R\}$. Then:
+\begin{enumerate}
+\item $h$ is injective on $S_c$ and on $S_c+S_c$;
+\item if $x,y\in S_c$, $z\in S_{2c}$, and
+$h(x)+h(y)=h(z)$, then $x+y=z$.
+\end{enumerate}
+The same map works for all centers simultaneously.
+\end{theorem}
+\begin{proof}
+Choose an integer
+\[
+ B_0=\max\left\{|D|+1,
+ \left\lfloor\sqrt{64r/\det Q}\right\rfloor+1,2\right\}.
+\]
+All comparisons here are exact rational squared comparisons. A sieve
+through $2B_0$ finds a prime $B_0<p\le2B_0$ by Bertrand's theorem.
+The count \eqref{eq:count} gives $|D|<116^r\Delta$. Also
+\[
+ \sqrt{64r/\det Q}
+ \le8\sqrt r(2\sqrt e)^r\Delta<27^r\Delta.
+\]
+It follows that $B_0\le117^r\Delta$ and hence
+$p\le234^r\Delta<256^r\Delta$. The sieve has the claimed bit cost.
+
+No $d\in D$ is zero modulo $p$. Otherwise $d=pw$ for a nonzero
+integer $w$, and \eqref{eq:lambda} would give
+$\qn{d}\ge p\sqrt{\det Q}>8\sqrt r$, a contradiction.
+
+For each $d\in D$, let $k(d)$ be the last index at which $d$ is
+nonzero modulo $p$. Choose $v_1,\ldots,v_r$ in order. At stage $k$,
+each $d$ with $k(d)=k$ forbids exactly the residue
+\begin{equation}\label{eq:forbidden}
+ v_k=-d_k^{-1}\sum_{i<k}v_id_i\pmod p.
+\end{equation}
+There are fewer than $p$ forbidden residues, so choose the smallest
+residue not forbidden. Earlier constraints have zero coordinates
+after their last index and stay satisfied. Later assignments likewise
+cannot alter constraints assigned at this stage. This constructs $v$.
+Computing all forbidden residues takes $O(r|D|)$ finite-field
+operations. If a stage has $t$ constraints, marking residues only in
+$\{0,\ldots,t\}$ finds a missing residue in $O(t+1)$ additional work.
+There is no quadratic search over choices of $v$.
+
+Two points of $S_c$ differ by at most $2R$ in $Q$-norm. Two points
+of $S_c+S_c$ differ by at most $4R$. A nonzero difference with equal
+hash would therefore belong to $D$, which is impossible. Finally,
+\[
+ \qn{x+y-z}\le\qn{x-c}+\qn{y-c}+\qn{z-2c}\le3R.
+\]
+The same argument proves the second assertion. None of these estimates
+depends on $c$.
+\end{proof}
+
+\begin{corollary}[Exact cyclic transition]\label{cor:cyclic}
+For $f:S_c\to\Z\cup\{+\infty\}$, form a length-$p$ array
+$F[h(x)]=f(x)$ and set all unused entries to $+\infty$. Then, for
+every $z\in S_{2c}$,
+\begin{equation}\label{eq:cyclic}
+ (F\star_pF)[h(z)]
+ =\min_{\substack{x,y\in S_c\\x+y=z}}(f(x)+f(y)),
+\end{equation}
+where $\star_p$ denotes cyclic min-plus convolution.
+\end{corollary}
+\begin{proof}
+Hashing is additive. Conversely every hashed pair counted on the left
+whose values are finite has an actual sum equal to $z$, by the second
+assertion of Theorem~\ref{thm:hash}. This also rules out false matches
+from pair sums lying outside the parent state set.
+\end{proof}
+
+The last point matters: injectivity only on the parent state set would
+not suffice. We protect all relevant short differences, including
+differences between a pair sum and a proposed parent.
+
+\section{Dense convolution, bit complexity, and witnesses}
+\label{sec:convolution}
+
+\subsection{A direct matrix-product reduction}
+
+\begin{lemma}[Matrix product to convolution]\label{lem:product-conv}
+If $q\times q$ min-plus products of $B$-bit integers have exact expected
+bit complexity $O(q^{3-\varepsilon}\poly(B+\log q))$, where
+$0<\varepsilon\le1$, then length-$s$ ordinary or cyclic min-plus
+convolution has exact expected bit complexity
+\[
+ O(s^{2-\varepsilon/2}\poly(B+\log s)).
+\]
+Determinism or a Las Vegas guarantee is preserved.
+\end{lemma}
+\begin{proof}
+Let $q=\lceil\sqrt s\rceil$ and pad two arrays $a,b$ to length $q^2$.
+Use the $q\times q$ matrix $X_{t,u}=a_{tq+u}$. For
+$d=0,\ldots,q$, form
+\[
+ (Y_d)_{u,v}=b_{dq+v-u},\qquad 0\le u,v<q,
+\]
+with out-of-range entries equal to $+\infty$. A product entry
+$(X\star Y_d)_{t,v}$ is a candidate for convolution index
+$k=(t+d)q+v$. Take the minimum of all candidates for each valid $k$.
+Every original pair $i=tq+u,j$ appears: set
+$v=(j+u)\bmod q$ and $d=\lfloor(j+u)/q\rfloor$. Then
+$j=dq+v-u$ and $i+j=(t+d)q+v$.
+
+There are $q+1$ products and $O(q^3)$ preparation and aggregation
+operations. Their total is $O(q^{4-\varepsilon})$, because
+$\varepsilon\le1$. Ordinary convolution produces indices
+$0,\ldots,2s-2$; cyclic convolution follows by taking
+$\min\{C_k,C_{k+s}\}$ for each residue $k$, with absent entries
+treated as infinite. Finite sentinels and witness encoding below
+increase bit lengths by only $O(\log s)$ plus the original cost bound.
+\end{proof}
+
+\subsection{The accepted numerical primitive}
+
+Theorem 35 of \cite{AVW26} states a Las Vegas real-RAM min-plus product
+algorithm with expected time $O(q^{2.998})$. Its real operations are
+comparisons, additions and subtractions. The accompanying repository
+explicitly distinguishes this printed running-time theorem from its
+machine-checked bounded-integer end statements: the real running-time
+claim is not formalized as a machine theorem there \cite{AnthropicReadme}.
+The present corollary accepts the printed claim under the user's stated
+premise.
+
+For completeness, the bit-model transfer uses the construction, not
+merely its list of allowed operations. Repeated additions alone could
+otherwise create enormous intermediate integers. In the proof of
+\cite[Lemma 36(a), Section 5.2]{AVW26}, real-valued candidates are
+indexed sums $U_{ik}+V_{kj}$ and thresholds
+\[
+ C_{ij}=\min_k U_{ik}+\min_k V_{kj}-1.
+\]
+The comparison-count lists use Fredman differences
+$U_{ik'}-U_{ik}$ and $V_{kj}-V_{k'j}$. The random predecessor/successor
+search retains indexed candidates; it does not iteratively interpolate
+new weights. These quantities use a constant number of original
+entries and have $B+O(1)$ bits. The subsequent sorting and matrix
+steps of Lemma 37 and Corollary 38 operate on ranks, colors, block
+indices and integer counts of polynomial size in $q$.
+Thus this particular primitive on signed integer inputs has expected
+bit complexity
+\begin{equation}\label{eq:bit-primitive}
+ O(q^{2.998}\poly(B+\log q)).
+\end{equation}
+Taking $\varepsilon=0.002$ in Lemma~\ref{lem:product-conv} gives
+$\rho=1.999$. This is the algorithmic input for
+Corollary~\ref{cor:1999}.
+
+\subsection{Recovering minimizing pairs without quadratic work}
+
+The transfer theorem assumes only convolution values. It does not
+silently assume an equally fast witness algorithm. Let $F$ have finite
+integer entries of absolute value at most $W$, and set $K_p=p+1$.
+For a finite entry at index $a$, encode the left and right operands as
+\begin{equation}\label{eq:tie}
+ A_a=K_pF_a+a,\qquad B_a=K_pF_a.
+\end{equation}
+At residue $u$, the cyclic convolution returns
+\[
+ K_p\min_{a+b=u\ (\bmod p)}(F_a+F_b)+a_{\min}.
+\]
+Since $0\le a_{\min}<p<K_p$, Euclidean division by $K_p$ gives the
+minimum and a minimizing left index. The right index is $u-a_{\min}$
+modulo $p$. This remains valid for negative minima; floor division,
+rather than truncation toward zero, is required.
+
+For every infinite entry, first put $H=4W+1$ in place of infinity before
+\eqref{eq:tie}. Any pair using $H$ has unencoded cost greater than
+$2W$, whereas every pair of originally finite entries has cost at most
+$2W$. After decoding, values above $2W$ are therefore declared
+unreachable. Out-of-range padding in the matrix reduction uses a
+further sentinel larger than three times the maximum absolute encoded
+entry. All these integers have $O(\log(W+2)+\log p)$ bits.
+
+\section{A finite exact integer-programming dynamic program}
+\label{sec:DP}
+
+We give the full program to settle cardinality, unboundedness and
+witness issues. The ellipsoidal halving architecture is prior work
+\cite{JR23,GKK26}; its inclusion here makes the transfer independently
+checkable.
+
+\subsection{A polynomial-bit multiplicity cutoff}
+
+\begin{lemma}[A small feasible point or optimum]\label{lem:small}
+For the normalized instance set
+\[
+ M_0=\max(1,\max_{ij}|A_{ij}|,\max_i|b_i|),
+ \qquad U=(2rM_0+1)^r.
+\]
+If the integer program is feasible, it has a feasible point with
+$\norm{x}_1<U$. If it is feasible and its objective is bounded below,
+it has an optimal
+point with $\norm{x}_1<U$. The binary length of $U$ is polynomial
+in $L$.
+\end{lemma}
+\begin{proof}
+For feasibility choose a feasible point of minimum $\ell_1$ norm.
+For bounded optimization the attainable integer objective values have
+a minimum; choose a shortest point attaining it. In either case the
+chosen point contains no nonzero $y\in\Z_{\ge0}^n$ with $y\le x$
+and $Ay=0$. This is immediate for feasibility. For optimization,
+boundedness implies $c^Ty\ge0$, since otherwise $x+ty$ is an improving
+ray. Optimality implies $c^Ty\le0$, since otherwise $x-y$ improves
+the objective. Equality contradicts the minimum length of $x$.
+
+Form the indexed multiset consisting of $x_j$ copies of $a_j$ and
+one copy of $-b$. It sums to zero and has no nonempty proper zero-sum
+submultiset. A zero-sum submultiset omitting $-b$ would give such a
+$y$; one containing $-b$ would have a nonempty zero-sum complement.
+The classical Steinitz lemma in $\ell_\infty$ orders this multiset
+with every partial sum in $[-rM_0,rM_0]^r$ \cite{EW20}. Its first
+$\norm{x}_1+1$ partial sums, omitting the final repeated zero, are
+distinct. The cube has $U$ integer points. Hence
+$\norm{x}_1+1\le U$. This also handles the singleton multiset when
+$x=0,b=0$.
+\end{proof}
+
+\subsection{Exact-cardinality Euclidean halving}
+
+\begin{lemma}[Terminal signing]\label{lem:sign}
+For any finite family $w_i\in\R^r$ with $\norm{w_i}_2\le1$, there
+are signs $\epsilon_i\in\{-1,1\}$ such that
+$\norm{\sum_i\epsilon_iw_i}_2\le\sqrt r$.
+\end{lemma}
+\begin{proof}
+Take an extreme point $t$ of
+$\{t\in[-1,1]^s:\sum_i t_iw_i=0\}$. At most $r$ coordinates are
+strictly between $-1$ and $1$, since a linear dependence among more
+free coordinates permits a two-sided perturbation. Independently round
+the remaining free coordinates to signs with means $t_i$. The expected
+squared norm of the resulting sum is
+$\sum_i(1-t_i^2)\norm{w_i}_2^2\le r$. Some choice attains at most
+this bound.
+\end{proof}
+
+\begin{lemma}[Equal-cardinality split]\label{lem:split}
+Every even indexed multiset of vectors of $Q$-norm at most one splits
+into two submultisets of exactly equal cardinality. If its sum is $z$,
+each half-sum is within $\sqrt r$ of $z/2$ in $Q$-norm.
+\end{lemma}
+\begin{proof}
+Pair the vectors arbitrarily. Apply Lemma~\ref{lem:sign} to
+$T(v_{2i-1}-v_{2i})/2$, whose norms are at most one. According to the
+chosen sign select the first or second member of each pair. The
+deviation of the selected sum from $z/2$ is precisely the signed sum
+of these half-differences. The complementary deviation is its negative.
+\end{proof}
+
+This is an existential completeness argument. The algorithm neither
+expands a huge multiset nor computes this signing.
+
+\subsection{The recurrence and its correctness}
+
+Choose $k=\lceil\log_2 U\rceil$ and $N=2^k$. Adjoin a dummy column
+$a_0=0$ of cost $c_0=0$. Every solution of length at most $N$ can be
+padded to exactly $N$ columns. For $j=0,\ldots,k$, define
+\begin{equation}\label{eq:states}
+ S_j=\{z\in\Z^r:(z-2^{j-k}b)^TQ(z-2^{j-k}b)\le4r\}.
+\end{equation}
+Level $j$ represents exactly $2^j$ columns including dummy copies.
+Its center is $2^{j-k}b$; the root $b$ is in $S_k$.
+
+At the leaf level set
+\[
+ f_0(z)=\min\{c_i:a_i=z,\ 0\le i\le n\},\qquad z\in S_0,
+\]
+with the minimum of the empty set equal to $+\infty$. For $1\le j\le k$,
+set
+\begin{equation}\label{eq:DP}
+ f_j(z)=\min_{\substack{x,y\in S_{j-1}\\x+y=z}}
+       \bigl(f_{j-1}(x)+f_{j-1}(y)\bigr),\qquad z\in S_j.
+\end{equation}
+All state sets are enumerated by Lemma~\ref{lem:enum}.
+
+\begin{lemma}[Exactness of the finite recurrence]\label{lem:DP}
+For every $j$ and $z\in S_j$, $f_j(z)$ is the minimum cost of a
+multiset of exactly $2^j$ allowed columns, including dummy columns,
+with sum $z$. In particular, if the original objective is bounded,
+$f_k(b)$ is its exact optimum or is infinite precisely when the
+integer program is infeasible.
+\end{lemma}
+\begin{proof}
+Every finite recurrence entry is the cost of a genuine column multiset.
+For the converse, split an arbitrary multiset contributing at level
+$j$ by Lemma~\ref{lem:split}. If its total is $z\in S_j$ and its
+half-sum is $x$, then
+\[
+ \qn{x-2^{j-1-k}b}
+ \le\qn{x-z/2}+\tfrac12\qn{z-2^{j-k}b}
+ \le\sqrt r+\sqrt r=2\sqrt r.
+\]
+Both halves lie in $S_{j-1}$, so induction proves exactness. By
+Lemma~\ref{lem:small}, a feasible optimum is represented after dummy
+padding. If any integer feasible point exists, a short one is similarly
+represented. No representation can create a false feasible solution.
+\end{proof}
+
+Theorem~\ref{thm:hash} uses the same $Q$ and the same radius as
+\eqref{eq:states}. Thus each update \eqref{eq:DP} is one cyclic
+min-plus convolution of length $p\le256^r\Delta$, followed by
+restriction to $S_j$. The no-alias assertion covers this restriction.
+
+\subsection{Statuses, exact outputs and traceback}
+
+Polynomial-time rational linear programming checks feasibility and
+boundedness of the relaxation. If it is infeasible, the integer
+problem is infeasible. If it is feasible and bounded, run
+\eqref{eq:DP} with the original costs. If the relaxation is unbounded,
+run it with zero costs to test integer feasibility. On success, a
+rational improving recession ray has $d\ge0$, $Ad=0$, $c^Td<0$;
+clear its denominators to return an integer ray. Such a ray makes the
+integer problem unbounded from every integer feasible point. On
+failure, report integer infeasibility.
+
+At every finite state use \eqref{eq:tie} to store a minimizing child
+pair. Hash injectivity identifies both actual child states. Starting
+with multiplicity one at the root, process levels downwards, adding
+each state's multiplicity to its two stored children. At the leaf
+level accumulate multiplicities at the chosen original column indices,
+discarding the dummy column. Shared subproblems are processed once
+after all their incoming multiplicities are added. This returns the
+integer vector without expanding $N$ leaves. Every multiplicity has
+at most $k+1$ bits.
+
+For rank zero, first check consistency of $b$. If consistent, zero is
+feasible; a negative cost coefficient yields its coordinate ray, and
+otherwise zero is optimal.
+
+\section{Complexity proof and the numerical corollary}
+\label{sec:complexity}
+
+\begin{proof}[Proof of Theorem~\ref{thm:transfer}]
+Normalization and construction of $Q$ cost $\poly(L)$. Enumeration of
+$D$ and construction of the additive encoding cost
+$2^{O(r)}\Delta\poly(L)$. The number $k$ of recurrence levels is
+polynomial in $L$, and every state set has at most $35^r\Delta$
+members. Enumerating all state sets has the same linear determinant
+dependence, times a polynomial in $L$.
+
+All state coordinates have polynomial bit length. One way to see this
+is to use the polynomial-bit matrices $Q,Q^{-1}$: the ellipsoid's
+coordinate radii and the rational centers in \eqref{eq:states} have
+polynomially bounded binary lengths. Every finite cost has absolute
+value at most $N\max_i|c_i|$, also of polynomial bit length. The
+sentinel and tie-breaking operations add $O(\log p)$ bits; this is
+polynomial in $L$ because $\log\Delta$ is.
+
+Each convolution therefore costs
+\[
+ (256^r\Delta)^\rho\poly(L)=2^{O(r)}\Delta^\rho\poly(L).
+\]
+Restricting results to a state set, decoding witnesses, and compressed
+traceback cost only $2^{O(r)}\Delta\poly(L)$. Rational LP and ray
+extraction have polynomial bit cost. Since $\rho\ge1$, these terms
+are dominated by \eqref{eq:transfer-time}. The randomization, if any,
+is solely that of the exact convolution primitive, so determinism or
+the Las Vegas guarantee transfers as stated. For expected-time
+primitives the bounds sum over polynomially many adaptive calls, each
+of which satisfies its bound for every possible input.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:1999}]
+Equation~\eqref{eq:bit-primitive} and
+Lemma~\ref{lem:product-conv} give an exact Las Vegas dense convolution
+primitive with exponent
+$2-(3-2.998)/2=1.999$. Apply Theorem~\ref{thm:transfer}.
+\end{proof}
+
+\subsection{The more general geometric transfer}
+
+The cyclic encoding does not depend on the objective or right-hand
+side. Once $A$ is fixed, the same $Q,p,v$ serves every right-hand
+side in its column lattice and every integer objective. Reuse does not
+require enumerating infinitely many state sets: only the translated
+sets for each particular input are enumerated.
+
+More generally, the argument applies to any dynamic program whose
+child states occupy a translate of a $Q$-ball of radius $2\sqrt r$,
+whose parent center is twice the child center, and whose transition is
+min-plus addition of two child states. The hypotheses needed to build
+the map are the short integer spanning columns and the determinant
+bound in \eqref{eq:Q}. Thus the contribution can be used as an exact
+finite-state convolution compiler independently of this particular
+integer-programming application.
+
+\section{Related work, novelty audit, and avoided overclaims}
+\label{sec:novelty}
+
+The literature comparison is part of the result, not an optional
+afterthought. Several nearby claims would have repeated existing work.
+
+\begin{enumerate}
+\item \textbf{Steinitz and discrepancy algorithms.}
+Eisenbrand--Weismantel \cite{EW20} developed short-relation and
+proximity applications of Steinitz to integer programming.
+Jansen--Rohwedder \cite{JR23} connected few-constraint integer
+programming with discrepancy and min-plus convolution. We credit
+these sources for the architecture; neither the terminal signing
+lemma nor the general idea of using convolution is claimed as new.
+
+\item \textbf{The latest determinant baseline.}
+Gribanov et al.\ \cite{GKK26}, arXiv version 4 of September 13, 2026,
+already replaces the earlier dependence on Koml\'os discrepancy by
+$2^{O(r)}$ through Euclidean discrepancy and ellipsoid enumeration.
+It gives determinant exponent $2$ for optimization in arithmetic
+operations. The ESA 2026
+HTML version has weaker bounds and is not the correct latest baseline.
+Section 5.1 of version 4 explicitly leaves accelerated generalized
+tropical convolution unavailable. Our cyclic encoding supplies that
+step for its local lattice geometry.
+
+\item \textbf{Earlier finite-group convolution.}
+Cherniavskii et al.\ \cite{CGMP25} obtain determinant-sensitive
+algorithms through convolution on finite Abelian groups, including
+a subpolynomial saving below a quadratic determinant expression.
+The contribution here is not the first use of a finite group.
+It is the short, exactly additive cyclic encoding of the ellipsoid
+states, with both $2^{O(r)}$ rank dependence and a fixed power saving
+in $\dn$.
+
+\item \textbf{Recent bounded-variable results.}
+Chen--Mao--Zhang \cite{CMZ26} give a convolution-exponent transfer
+for bounded-variable integer programming with fixed dimension and a
+maximum-entry parameter. Their headline exponents include stronger
+numerical savings than $1.999$ for that parameterization. Their
+hidden constants and polynomial encoding factors depend on the
+fixed dimension. Accordingly, we do not claim the first polynomial
+saving for integer programming, or the best numerical exponent in
+every parameterization. Our theorem is for standard nonnegative
+variables, intrinsic maximal minors, and uniform singly exponential
+rank dependence with an absolute polynomial degree.
+
+\item \textbf{The user's incoming results.}
+The incoming determinant manuscript \cite{Incoming26} proves
+single-exponential structural bounds for Graver vectors and LP--IP
+proximity. It carefully does not claim a matching solver. Its
+ellipsoid/covolume viewpoint is reused with attribution. The
+present transfer and short cyclic encoding were not found in the
+88 incoming ZIP archives inspected for this task.
+\end{enumerate}
+
+Targeted searches also covered combinations of ``integer programming'',
+``subquadratic'', ``determinant'', ``sparse min-plus convolution'', and
+``ellipsoid'', with attention to the October and November 2026
+algorithm papers. No source establishing the same uniform transfer
+$2^{O(r)}\dn^\rho\poly(L)$ was found. This supports presenting the
+theorem as a proposed new result, but does not prove an absolute
+priority claim. A research publication should still undergo independent
+expert review.
+
+\paragraph{Scope boundaries.}
+Arbitrary individual upper bounds are not covered by the stated rank
+and determinant parameters: simply adding one constraint per variable
+can destroy both. The result is exact optimization, not approximate
+counting or enumeration of every feasible solution. The complete
+algorithm is not implemented with its asymptotically fast upstream
+min-plus primitive in the accompanying prototype. Neither a practical
+speedup nor a complete Lean verification is claimed.
+
+\section{Reproducibility and finite verification}\label{sec:validation}
+
+The archive contains this manuscript and its LaTeX source, the exact
+rational geometry and additive-encoding routines, a reference dynamic
+program, finite validation scripts and their machine-readable output,
+a proof-audit record, a formalization plan, and a source manifest.
+The reference convolution routine is deliberately elementary. It tests
+the mathematical reductions and witness recovery and does not claim
+to realize the imported asymptotic exponent on finite benchmarks.
+
+The useful checks are semantic: normalized determinants are invariant
+under row scaling and invertible coordinate changes; rational
+preconditioning contains every column; enumerated difference sets have
+no hash kernel; hashed transitions agree with literal vector sums;
+negative-cost witness encodings decode correctly; and the reference
+DP's outputs agree with exhaustive small examples. A separate large
+multiplicity example checks that traceback uses binary counts rather
+than an expanded list of columns. The validation record describes
+exactly which of these checks were run.
+
+These experiments cannot prove the asymptotic theorem, the existence
+of every required signing, or the imported min-plus result. Those
+claims rest on the proofs and stated source assumptions above. They
+do exercise the finite identities most vulnerable to indexing,
+wraparound, sentinel and traceback errors.
+
+\begin{thebibliography}{99}
+\interlinepenalty=10000
+\raggedright
+\bibitem{AVW26}
+J. Alman and V. Vassilevska Williams,
+\emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in
+Sparse Lopsided Graphs}, arXiv:2610.06783v1, October 5, 2026.
+Theorem 35; Lemmas 36--37; Corollary 38.
+\url{https://arxiv.org/abs/2610.06783}.
+
+\bibitem{AnthropicReadme}
+Anthropic, \emph{formal-math: 3sum-apsp}, repository README, snapshot
+\texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+Especially the verification table and ``What is not proved.''
+\url{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336/3sum-apsp}.
+
+\bibitem{GKK26}
+D. Gribanov, T. Khayaleyev, M. Cherniavskii, M. Klimenko,
+D. Malyshev and S. Moiseev,
+\emph{Algorithms for Standard-form ILP Problems via Koml\'os'
+Discrepancy Setting (Refined $2^{O(k)}$-analysis)},
+arXiv:2604.09806v4, September 13, 2026.
+\url{https://arxiv.org/abs/2604.09806v4}.
+
+\bibitem{CGMP25}
+M. Cherniavskii, D. Gribanov, D. Malyshev and P. M. Pardalos,
+\emph{Delta-modular ILP Problems of Bounded Codimension, Discrepancy,
+and Convolution (new version)}, arXiv:2405.17001.
+\url{https://arxiv.org/abs/2405.17001}.
+
+\bibitem{JR23}
+K. Jansen and L. Rohwedder,
+\emph{On Integer Programming, Discrepancy, and Convolution},
+Mathematics of Operations Research 48 (2023), 1481--1495;
+arXiv:1803.04744v4.
+\url{https://arxiv.org/abs/1803.04744}.
+
+\bibitem{EW20}
+F. Eisenbrand and R. Weismantel,
+\emph{Proximity results and faster algorithms for integer programming
+using the Steinitz lemma}, ACM Transactions on Algorithms 16 (2020),
+article 5; arXiv:1707.00481v3.
+\url{https://arxiv.org/abs/1707.00481}.
+
+\bibitem{CMZ26}
+L. Chen, Y. Mao and G. Zhang,
+\emph{Even Faster Algorithms for Bounded Integer Programming},
+arXiv:2611.24386v1, November 18, 2026. Theorem 1.1 and
+Section 10.6; fixed-dimension scope is material to the comparison.
+\url{https://arxiv.org/abs/2611.24386}.
+
+\bibitem{Incoming26}
+V. Reshetnikov, \emph{ProveIt}, incoming archive
+\texttt{ai\_math\_research.zip}, containing
+\emph{A singly exponential determinant bound for primitive integer
+relations: Graver norms, bounded integer programs, and lattice
+normalization}, research note dated November 30, 2026.
+Repository snapshot
+\texttt{74201e70459433b8f3b5f0805a66bcc6c14d041d}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/incoming}.
+
+\bibitem{OpenAI97}
+OpenAI, \emph{The Euclidean Steinitz--Bergstr\"om theorem},
+September 24, 2026, result family 097 in \emph{openai/math}.
+Repository snapshot
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\url{https://github.com/openai/math}.
+\end{thebibliography}
+\end{document}

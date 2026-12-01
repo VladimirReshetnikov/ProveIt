@@ -1,0 +1,153 @@
+# Literature, arithmetic, and proof audit
+
+Prepared 1 December 2026 for the determinant-sensitive integer-programming project.
+This is a research review, not a claim of exhaustive literature coverage or a machine-checked proof.
+
+## Proposed theorem and precise novelty scope
+
+For standard-form integer programming with rank r and normalized largest full-rank minor Delta, the proposed composition gives an exact Las Vegas algorithm with expected bit complexity
+
+    2^{O(r)} Delta^{1.999} poly(L).
+
+Here L is the total binary input length, the polynomial degree is absolute (independent of r), and normalization divides the largest full-rank minor by the gcd of all such minors. The algorithm handles infeasibility, bounded optimization, and unboundedness; it returns an optimal vector or an integer feasible vector together with an integer improving ray in the unbounded case.
+
+The candidate new ingredient is an exact additive compression of the ellipsoidal DP states to a cyclic group of order 2^{O(r)} Delta. Combined with a truly subcubic dense min-plus product, it improves the Delta exponent while retaining singly exponential dependence on rank. Do not describe the Euclidean discrepancy lemma, determinant ellipsoid construction, finite-field hyperplane avoidance, dense convolution reduction, or the quadratic determinant-sensitive DP individually as new.
+
+Do not claim the first subquadratic determinant algorithm at every fixed rank: the current fixed-rank literature has faster numerical exponents, and older determinant algorithms already admit black-box substitution of newer convolution primitives with a larger rank factor. The proposed uniform rank bound, exactness model, and determinant dependence must appear together in any novelty statement.
+
+## Main prior-art correction
+
+**Gribanov, Khayaleyev, Cherniavskii, Klimenko, Malyshev, Moiseev.** Algorithms for Standard-form ILP Problems via Komlos' Discrepancy Setting (Refined 2^{O(k)}-analysis), arXiv:2604.09806v4, revised 13 September 2026.
+
+- https://arxiv.org/abs/2604.09806
+- https://arxiv.org/pdf/2604.09806
+- Earlier ESA version: https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2026.25
+
+The older ESA abstract gives Komlos-conditional singly exponential rank bounds and is obsolete for the present comparison. Version 4 already proves unconditional 2^{O(r)} Delta^2 optimization in arithmetic operations and 2^{O(r)} Delta feasibility in bit operations by replacing the infinity-norm discrepancy analysis with a Euclidean one and enumerating ellipsoidal states. Its acknowledgement attributes the Euclidean refinement to an anonymous reviewer. Therefore merely deriving a 2^{O(r)} Delta^2 ILP algorithm from a Euclidean theorem is not novel.
+
+Version 4, Section 5, PDF page 16 (zero-based index 15), explicitly explains that its ellipsoidal optimization transitions lack a known accelerated tropical generalized-convolution routine. This is the precise obstacle addressed by the local additive hash.
+
+**Cherniavskii, Gribanov, Malyshev, Pardalos.** Delta-modular ILP Problems of Bounded Codimension, Discrepancy, and Convolution, arXiv:2405.17001v5, revised 14 June 2025. (The earliest version had a shorter author list.)
+
+- https://arxiv.org/abs/2405.17001
+- https://arxiv.org/pdf/2405.17001
+
+The current abstract gives O(log r)^{2r} Delta^2 / 2^{Omega(sqrt(log Delta))} plus 2^{O(r)} poly(L) arithmetic operations. It includes tropical convolution over a finite abelian group, with an n^2 / 2^{Omega(sqrt(log n))} algorithm. Substituting new genuinely subquadratic convolution into that older framework plausibly gives a corresponding Delta exponent improvement while retaining a larger rank factor. This is another reason not to claim that the numerical exponent improvement alone is new.
+
+**Jansen and Rohwedder.** On Integer Programming and Convolution, ITCS 2019; journal version On Integer Programming, Discrepancy, and Convolution, Mathematics of Operations Research 48(3):1481--1495, published online 16 September 2022.
+
+- https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITCS.2019.43
+- https://pubsonline.informs.org/doi/10.1287/moor.2022.1308
+
+The classical connection between few-constraint ILP and min-plus convolution is established prior art. The new reduction concerns preserving a determinant-sensitive Euclidean state bound during additive compression.
+
+## Recent fixed-rank bounded ILP
+
+**Lin Chen, Yuchen Mao, Guochuan Zhang.** Even Faster Algorithms for Bounded Integer Programming, arXiv:2611.24386v1, submitted 18 November 2026.
+
+- https://arxiv.org/abs/2611.24386
+- Full PDF inspected: https://arxiv.cnoctave.top/pdf/2611.24386
+
+Theorem 1.1 considers a fixed number d of equations, finite variable bounds, maximum coefficient magnitude N, and a witnessed min-plus convolution exponent rho. Its time is
+
+    T_LP + O-tilde_{d,rho,epsilon,p}(n + N^{(max(rho,3/2)+epsilon)d})
+           poly_{d,rho,epsilon}(B).
+
+Both constants and the polynomial degree may depend on fixed d. Corollary 1.2 gives deterministic exponent 1.99986 d and bounded-error randomized exponent 1.9602 d. It uses normalized hull volume internally, so it may imply a fixed-rank determinant improvement after geometric reparameterization; the proposed manuscript should avoid asserting otherwise without a separate detailed reduction. The inspected statement does not give the proposed uniform 2^{O(r)} Delta^{1.999} poly(L) bound.
+
+Its Section 5 records two useful but unnecessary stronger numerical primitives:
+
+1. Lemma 5.1: deterministic witnessed integer min-plus convolution exponent 1.99985 from Chan, Itakura, Ma, Yu, arXiv:2610.42012v2, revised 14 November 2026, Theorem 4.8 and Corollary 4.9.
+2. Lemma 5.2: arbitrary-bit witnessed convolution exponent 784055881637/400000000000 = 1.9601397040925, error probability at most 1/3, from Zhou, Bounded Knapsack in Truly Subquadratic Time, arXiv:2611.15792v1, Lemma 3.6 and Appendix B. This uses Wang's deterministic polynomially bounded integer 3SUM exponent 1.920279408185 (https://github.com/Wang-jiong-han/3sum-weighted-cache, cited commit e1ae71db2231).
+
+Witness verification does not certify optimality of a Monte Carlo min-plus result. Thus the faster bounded-error primitive cannot simply be relabelled Las Vegas. Keeping the source-real min-plus product as the main imported theorem avoids this issue.
+
+## The imported repository-linked real min-plus primitive
+
+**Josh Alman and Virginia Vassilevska Williams.** Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs, arXiv:2610.06783, submitted 5 October 2026.
+
+- https://arxiv.org/abs/2610.06783
+- https://arxiv.org/pdf/2610.06783
+- Repository: https://github.com/anthropics/formal-math/tree/main/3sum-apsp
+
+Theorem 35, PDF page 54 (zero-based index 53), gives an exact Las Vegas real min-plus product algorithm in expected O(n^{2.998}) time. Its real operations are comparisons, additions and subtractions. Lemma 36(a), Lemma 37, Corollary 38, and the proof of Theorem 35 are the relevant implementation details, on PDF pages 54--58.
+
+The repository README expressly distinguishes real-input runtime results from the machine-formalized headline integer theorems. The manuscript should disclose that this imported numerical runtime is a claimed theorem of the accompanying paper, accepted under the user's premise, and is not being presented as a fully machine-checked runtime theorem.
+
+### Explicit polynomial-bit justification
+
+The bare fact that only addition/subtraction/comparison occur is insufficient: arbitrary repeated doubling could create exponentially long integers. The actual reduction avoids that issue for a single min-plus product.
+
+Let U,V be n by n integer matrices with finite entries of absolute value below 2^beta. Lemma 36(a) divides the inner dimension into blocks of width d. To request each block minimum it uses thresholds
+
+    C[i,j] = min_k U[i,k] + min_k V[k,j] - 1.
+
+The randomized predecessor/successor search maintains indexed candidate sums
+
+    s[i,j,k] = U[i,k] + V[k,j].
+
+The source explains that the search samples actual candidates between current candidate bounds, using counts; it does not repeatedly interpolate or combine previously computed real values. Its counting oracle compares s[i,j,k'] and s[i,j,k] by Fredman's identity using only
+
+    U[i,k'] - U[i,k]    and    V[k,j] - V[k',j].
+
+Thus every weight-valued operand is an input, a sum of two inputs, a difference of two inputs, or such a threshold with a single subtracted unit. These values have beta+O(1) bits, independently of the random running time.
+
+Lemma 37 uses only comparisons when sorting these values. Its other data are colors, ranks, block indices, and count matrices X,Y whose entries belong to {0,...,d}. Its wanted product entries and auxiliary counts are polynomial in n, hence have O(log n) bits. Corollary 38 solves these count products deterministically by the source's bounded-integer word-RAM routine. Standard integer operations therefore cost poly(beta+log n) bit operations each. The whole product consequently has expected bit complexity
+
+    O(n^{2.998} poly(beta+log n)).
+
+The source's exponent calculation is actually O-tilde(n^{2.9979}), with the displayed 2.998 absorbing logarithmic factors. The expected-time statement is enough for the proposed theorem.
+
+Theorem 35 explicitly says the CVX22 search reductions never return a wrong answer and the comparison-count solver is deterministic. Randomness therefore affects time only. Optional high-probability control stops a run after twice a known expected-time bound and restarts; each trial succeeds with probability at least one half by Markov's inequality. This does not alter correctness. No check of a merely plausible optimum is being used to infer Las Vegas correctness.
+
+### Witnesses and infinity
+
+Dense cyclic convolution can recover an argmin using the integer tag W F[a]+a on the left and W G[b] on the right, with W>p for a group of order p. Euclidean division of the exact output by W recovers its primary minimum and a minimizing left index; the right index follows from the target group element. Negative costs cause no issue when floor division and nonnegative residues are used.
+
+All infinity symbols, including matrix-padding entries, should be replaced by an explicitly bounded sentinel greater than every possible finite candidate after tags are added. The proof must account for the most negative finite partner as well. Because every actual DP cost has polynomial bit length, a safe sentinel does too.
+
+## Independent review of the supplied geometry, hash, and DP notes
+
+Reviewed:
+
+- The constructive ellipsoid and exact enumeration proof.
+- The deterministic short-difference additive encoding.
+- The small-solution, exact-halving, and witness-DAG proofs.
+
+These earlier working arguments are now integrated into the final manuscript.
+
+No fatal gap was found in these components. Specific checks:
+
+1. The rational covariance iteration increases determinant by a factor greater than 3/2, keeps polynomial bit length, and gives the stated Cauchy--Binet determinant bound. It computes Q directly; a rational square root T is neither promised nor required.
+2. The sphere enumeration projects away the initial basis vectors. The suffix projected lattice determinant is at least the full transformed determinant because every discarded Gram--Schmidt length is at most one. Its projected basis has lengths at most one, so Babai rounding gives covering radius at most sqrt(k)/2. Summing recursion nodes and then cosets cancels det(B), producing 2^{O(r)} Delta rather than a spurious extra Delta factor.
+3. For any nonzero integer w, completion with r-1 original columns and Hadamard's inequality gives ||w||_Q >= sqrt(det Q). Hence choosing p sqrt(det Q)>8 sqrt(r) prevents a nonzero vector in the forbidden difference ellipsoid from vanishing modulo p.
+4. Deterministic hyperplane avoidance by assigning coordinates in increasing order and charging each forbidden vector to its last nonzero coordinate is valid. Previously satisfied constraints have zero coefficients in all later coordinates. Since fewer than p residues are forbidden at each step, a new coordinate always exists. Total field work is O(r |D|), not quadratic in |D|.
+5. With child radius rho and parent radius rho, a candidate parent minus a pair sum has norm at most 3 rho. The forbidden radius 4 rho therefore also rules out aliases from pair sums outside the parent state set. Injectivity only on the parent set would not suffice, but the actual construction has the required stronger property.
+6. Pairing an even multiset and signing half-differences gives exact-cardinality halving with error at most sqrt(r). The DP radius 2 sqrt(r) closes under this halving. The existence argument does not require the algorithm to construct the exponentially long multiset.
+7. The classical infinity-norm Steinitz small-optimum bound is valid: a minimum-l1 feasible optimum has no nonempty proper zero-sum submultiset in its columns plus -b. The number of distinct partial sums bounds its length. This covers negative objective coefficients and b=0. If the relaxation is unbounded but an integer feasible point exists, an improving rational recession ray can be scaled to an integer ray.
+8. Multiplicity propagation through the layered witness DAG returns the solution without expanding 2^K leaves; all counts need only O(K) bits.
+9. The displayed block reduction from convolution to O(sqrt(p)) min-plus products is correct: for i=tq+s and j, put v=(s+j) mod q and d=floor((s+j)/q). Then j=dq+v-s and i+j=(t+d)q+v, with 0<=d<=q. This covers every pair, including carries.
+
+One wording correction is required: the DP notes say 'rational invertible T'; the constructive note actually supplies rational Q, while T=Q^{1/2} may be irrational. Use T only in geometric analysis and perform all tests and arithmetic through Q. No algorithmic rational square root is needed.
+
+The caution about an unspecified constant in a newly accepted Euclidean Steinitz theorem is irrelevant to the final exact-cardinality-halving proof, whose constants sqrt(r), 2sqrt(r), and 8sqrt(r) are explicit. Remove that obsolete caution from the finished paper unless discussing an abandoned route.
+
+## Remaining limits on the claim
+
+The complete theorem is a new manuscript-level composition, not a formal proof checked by Lean. The numerical primitive is accepted from the repository-associated source paper under the user's stated assumption. The literature audit supports a precise candidate improvement, not a guarantee of global priority. Any final abstract should distinguish the proved reduction and bound from the sociological label 'breakthrough.'
+
+
+## Final complete-manuscript review
+
+The final LaTeX manuscript was reviewed independently after all arguments were
+assembled. No fatal mathematical gap, incorrect constant, or index mismatch was
+found. Three wording corrections were incorporated: explicitly require feasibility
+in the bounded-optimum existence lemma; distinguish arithmetic from bit operations
+in the latest prior-art comparison; and replace every infinite array entry, not
+only unoccupied hash buckets, by the finite sentinel.
+
+The final check covered constants 35^r, 116^r, 27^r and 256^r; prime choice;
+suffix-enumeration cost; alias exclusion; negative-cost Euclidean division; the
+last d=q convolution block; the multiplicity cutoff; adaptive expected-time
+accounting; and the uniform polynomial degree. This is an internal mathematical
+review, not external peer review or proof-assistant certification.

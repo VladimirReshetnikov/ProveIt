@@ -1,0 +1,75 @@
+\section{Supporting artifacts and verification}\label{sec:artifacts}
+
+The archive contains the complete source of this note, its compiled PDF,
+the phase diagram, a reference implementation, calculation records, and
+source provenance. The implementation makes the source-sampler contract
+explicit and counts the original queries incurred by each lifted call.
+It also implements the direct Gaussian algorithm, which is executable
+without that callback.
+
+\subsection{Exact algebra and cost checks}
+
+The finite-state version of Lemma~\ref{lem:product} was checked using
+exact rational arithmetic in 120 cases, comprising 5,100 exhaustively
+enumerated joint states. The check independently sums the joint law and
+its first and second estimator moments. It confirms both cancellations
+and the monotonicity bound, with no floating point arithmetic.
+
+Thirty-five rational quadratic cases check the product potential's value,
+gradient, and Hessian. The example Hessian has eigenvalues $5/4,7/4$;
+at bridge parameter $t$ the eigenvalues become $1+t/4,1+3t/4$.
+Query accounting is checked separately, including callbacks used solely
+to exercise the accounting. Such callbacks have no asserted sampling
+guarantee. Since the Gaussian block needs no original query, the
+implementation's exact count for $q$ lifted queries in one run is
+$(m-1)q+m$, below the paper's simpler upper bound $m(q+1)$.
+
+Seventy-two Gaussian moment cases compare a direct product of stagewise
+formulas with the independently simplified expression. Thirty-six
+additional cases check the small-curvature schedule and direct
+importance bound. These checks support the algebra and code; the
+quantified mathematical conclusions follow from the proofs above.
+
+\subsection{Numerical illustrations}
+
+The programs illustrate known diagonal Gaussian potentials and the
+nonquadratic separable family
+\[
+ V(x)=\sum_{j=1}^d\left(\frac{x_j^2}{2}
+                  +\beta\log\cosh(x_j)\right),
+ \qquad
+ \nabla^2V(x)=\operatorname{diag}
+       (1+\beta\operatorname{sech}^2x_j).
+\]
+The curvature and minimizer promises follow analytically from the
+displayed formula. A specialized rejection procedure samples this
+particular bridge; one-dimensional quadrature computes its reference
+normalizer. These procedures are test-family implementations rather
+than executions of the imported general sampler.
+
+For direct importance sampling with $d=2$ and
+$\beta=\eps=1/5$, each run uses exactly 128 original queries and no
+source-sampler call. In 1,000 trials for each family, the recorded
+empirical relative means were $0.999454$ (Gaussian) and $0.999939$
+(log-cosh). Their empirical relative variances, respectively
+$0.000211049$ and $0.000102109$, agree with the independently computed
+values $0.000223214$ and $0.000102829$ at the level expected of these
+illustrative runs. No failure at the specified tolerance was observed;
+this finite observation is not used to establish the theorem.
+
+\subsection{Reproduction and proof status}
+
+The core wrapper and exact checks use Python's standard library. The
+optional numerical examples use NumPy and SciPy, and the figure uses
+Matplotlib. All scripts, seeds, parameters, and recorded results are
+included. The general sampler remains an explicit mathematical
+dependency. The Python experiments use finite precision and do not
+claim the exact-real theorem's error guarantee under arbitrary numerical
+rounding. No new Lean formalization is included or claimed.
+
+The proof review checked the global TV guarantee, the independence
+requirement only in the ideal comparison law, the extended moment
+endpoint, all lifted-oracle charges, the lower-bound curvature and
+minimum promises, and the order of asymptotic quantifiers. The separate
+review record is an assistant-generated audit of this argument; it is
+not external peer review or a formal proof certificate.

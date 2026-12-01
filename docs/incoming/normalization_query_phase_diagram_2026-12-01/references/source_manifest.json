@@ -1,0 +1,82 @@
+{
+  "title": "Source and proof dependency manifest",
+  "date": "2026-12-01",
+  "mathematical_premise": "The user requested that all claimed repository results be assumed correct. The only recent theorem used as a proof input is the OpenAI constant-total-variation sampling theorem.",
+  "imported_theorem": {
+    "repository": "openai/math",
+    "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+    "title": "Subpolynomial query complexity for well-conditioned log-concave sampling",
+    "date": "2026-09-26",
+    "statements": [
+      "Theorem 1.1, label thm:main",
+      "Theorem 8.5, label thm:upper"
+    ],
+    "model": "C2 potentials with V(0)=0, gradient V(0)=0 and I <= Hessian V <= 2I; exact value-gradient queries, unrestricted measurable real computation, worst-execution cap C_rho D^rho; total variation <=1/10.",
+    "files": [
+      {
+        "path": "preprints/Subpolynomial-query-complexity-for-well-conditioned-log-concave-sampling-September-26-2026/build/sections/introduction.tex",
+        "git_blob_sha": "76bc5525bbd3aa6164b1e8072059ced09acbc595",
+        "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Subpolynomial-query-complexity-for-well-conditioned-log-concave-sampling-September-26-2026/build/sections/introduction.tex"
+      },
+      {
+        "path": "preprints/Subpolynomial-query-complexity-for-well-conditioned-log-concave-sampling-September-26-2026/build/sections/sampling.tex",
+        "git_blob_sha": "e3c34077c1171ff2392aae3aaabe58ce0d6bd858",
+        "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Subpolynomial-query-complexity-for-well-conditioned-log-concave-sampling-September-26-2026/build/sections/sampling.tex"
+      },
+      {
+        "path": "preprints/Subpolynomial-query-complexity-for-well-conditioned-log-concave-sampling-September-26-2026/build/sections/preliminaries.tex",
+        "git_blob_sha": "4ec72c0b7e90f6f7383b9dbc33512c3cdb8d034b",
+        "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Subpolynomial-query-complexity-for-well-conditioned-log-concave-sampling-September-26-2026/build/sections/preliminaries.tex"
+      }
+    ]
+  },
+  "survey_repositories": [
+    {
+      "name": "anthropics/formal-math",
+      "commit": "487d55985d80f85f6b749248c513ec43eae38336",
+      "role": "algorithmic candidate survey; no theorem imported into final proof"
+    },
+    {
+      "name": "AxiomMath/erh-totally-real",
+      "commit": "c578e9b1b80b7d649bde82eb8f0ff02d176ae301",
+      "role": "arithmetic candidate survey; no theorem imported into final proof"
+    },
+    {
+      "name": "VladimirReshetnikov/ProveIt",
+      "commit": "74201e70459433b8f3b5f0805a66bcc6c14d041d",
+      "path": "docs/incoming",
+      "archives": 88,
+      "role": "overlap search in Git-blob-verified archives; not an audit of every proof"
+    }
+  ],
+  "prior_work": [
+    {
+      "authors": "Rong Ge, Holden Lee, Jianfeng Lu",
+      "title": "Estimating Normalizing Constants for Log-Concave Distributions: Algorithms and Lower Bounds",
+      "version": "arXiv:1911.03043v2",
+      "url": "https://arxiv.org/html/1911.03043v2",
+      "used": "Theorem 5.1 and Appendix D: lower-bound method, re-proved with exact curvature and minimizer promises"
+    },
+    {
+      "authors": "Wei Guo, Bo Yuan, Ye He, Jiaming Liang, Molei Tao, Yongxin Chen",
+      "title": "Subpolynomial-Query Proximal Sampling Beyond Log-Concavity",
+      "version": "arXiv:2611.03442v1",
+      "url": "https://arxiv.org/html/2611.03442v1",
+      "used": "nearby prior work; not a theorem input"
+    },
+    {
+      "authors": "Wei Guo, Molei Tao, Yongxin Chen",
+      "title": "Complexity Analysis of Normalizing Constant Estimation: from Jarzynski Equality to Annealed Importance Sampling and beyond",
+      "version": "arXiv:2502.04575v3",
+      "url": "https://arxiv.org/html/2502.04575v3",
+      "used": "prior-work comparison; not a theorem input"
+    }
+  ],
+  "limitations": [
+    "No worldwide priority certification",
+    "No formal verification of the new proof",
+    "No arithmetic or bit-complexity bound",
+    "No implementation of the imported general sampler",
+    "Finite-precision examples are illustrative; exact Fraction checks have explicitly finite scope"
+  ]
+}

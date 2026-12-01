@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathcal F}
+\title{Rank-compressed signed tensor networks for\\ exact degree-constrained forest counting}
+\author{Research note and reproducibility supplement}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the Boolean tensor-contraction theorem in the October 25, 2026 OpenAI manuscript \emph{The Exponential Time Hypothesis is False}. We prove a deterministic, polynomial-space algorithm for exactly counting directed spanning forests with arbitrary local in-degree lists and optional roots. On a simple digraph with $n$ vertices and $m$ arcs, the bit complexity is
+\[
+(n+m)^{O(1)}2^{O(n\log(2+m/n)/\sqrt{\log(n+2)})}.
+\]
+The algorithm simultaneously returns the full distribution of any sum of vertex-local Boolean statistics. The proof uses signed cancellation of directed cycles, a factorization of permutation signs into block-local signs and a small parity array, and combinatorial ranking of sparse selected arc sets. High selected in-degrees are handled by a disjoint enumeration of exceptional vertices and their incoming block counts, so no degree bound is required. In particular the result gives exact deterministic $2^{O(n/\sqrt{\log n})}$-time counting of arbitrary degree-constrained spanning trees on sparse graphs, extends to growing average degree $2^{o(\sqrt{\log n})}$, and gives unranking and exact uniform sampling. This is a conditional transfer theorem, not an independent proof of the cited tensor-contraction theorem. The accompanying Python checks test the reduction, not its asymptotic contraction subroutine.
+\end{abstract}
+
+\section{Main statement and context}
+All logarithms are base two. A directed graph is finite, loopless, and simple (both opposite arcs are allowed). A spanning arc set $F$ has $o_F(v)$ outgoing arcs and $d_F(v)$ incoming arcs at $v$. We permit no more than one outgoing arc. An acyclic such set is a forest directed toward its roots: each weak component has exactly one vertex of out-degree zero. Indeed, following the unique successor must reach a root if there is no directed cycle; the endpoints of every selected arc reach the same root, so the terminal root is constant on each weak component. A component with $k$ vertices then has $k-1$ arcs, hence its underlying undirected multigraph is a tree. In particular opposite arcs cannot both be present.
+
+For each $v$ let $L_v\subseteq \{0,1\}\times\{0,\ldots,n-1\}$ be an explicitly supplied list of admissible degree pairs. Let $g_v(o,d)\in\{0,1\}$ be a supplied table, and define
+\[
+ P_G(X)=\sum_{\substack{F\subseteq E:\ F\text{ acyclic},\\ (o_F(v),d_F(v))\in L_v\ (v\in V)}}
+ X^{\sum_v g_v(o_F(v),d_F(v))}.
+\]
+This polynomial has degree at most $n$. The input lists, tables, and adjacency data have polynomial length in $n+m$; they can be normalized to Boolean lookup tables. The case $n=0$ is interpreted as the empty forest with polynomial $1$.
+
+\begin{theorem}[Degree-constrained forest counting]\label{thm:main}
+Assume the Boolean tensor-contraction theorem stated in Section~\ref{sec:input}. There is one deterministic algorithm that outputs every coefficient of $P_G$ exactly, in
+\begin{equation}\label{eq:time}
+ (n+m+2)^{O(1)}2^{O\left(\frac{n\log(2+m/n)}{\sqrt{\log(n+2)}}\right)}
+\end{equation}
+bit operations for $n\ge1$, using $(n+m+2)^{O(1)}$ bits of working space. The constants are independent of the graph, degree lists, and statistic tables.
+\end{theorem}
+
+This has several implications. It counts directed arborescences or undirected spanning trees with arbitrary allowed degrees, not merely with bounded degree or a fixed number of leaves. It handles arbitrary sets of permitted roots, or a prescribed number of roots, without enumerating the root subsets. On sparse graphs the rate is $2^{O(n/\sqrt{\log n})}$; on graphs of average out-degree $2^{o(\sqrt{\log n})}$ it is $2^{o(n)}$. No promise about maximum input degree, selected in-degree, treewidth, or planarity is needed.
+
+The result is conditional on a source the user requested us to assume. The source is an internal algorithmic theorem, rather than merely the assertion that ETH fails. The distinction matters: the construction below uses succinctly described tensor entries, a polynomial-valued ring, and a bit-complexity bound with uniform constants. The top-level \#SAT conclusion alone does not establish those features.
+
+\section{Imported algorithmic theorem}\label{sec:input}
+We use the following theorem of the OpenAI preprint \cite{openai}, in its LaTeX source file
+\begin{center}\texttt{build/quantitative-reduction.tex}\end{center}
+with label \texttt{thm:tensor-contraction}. The statement was inspected through the GitHub connector on December 1, 2026; the file blob SHA is \texttt{80389ac39d987133b71b2ddc2593e6fcdd99871a}. The version of the result stated here is a paraphrase of its hypotheses and conclusion.
+
+\begin{theorem}[Imported Boolean contraction theorem]\label{thm:import}
+Fix positive constants $C,A,b$. Let $s\ge2$ and let $\mathcal L$ denote the total encoding length of a bipartite multigraph and its tensor descriptions. Suppose it has at most $Cs$ Boolean edges, at most $\poly(s)$ vertices, and maximum degree at most $\lceil s^{9/10}\rceil$. A vertex tensor takes one bit per incident edge and returns an element of
+\[
+ R_{p,\ell}=(\Z/2^p\Z)[X]/(X^\ell),\qquad 1\le p,\ell\le Cs.
+\]
+Assume a uniform entry evaluator uses at most $(s+\mathcal L)^b2^{A s^{9/10}}$ time and $(s+\mathcal L)^b$ space. Then the contraction (sum over all edge-bit assignments of the product of vertex entries) can be evaluated deterministically in $(s+\mathcal L)^{O(1)}2^{O(s/\sqrt{\log s})}$ bit operations and polynomial working space. Parallel edges have distinct ports; isolated vertices give scalar factors.
+\end{theorem}
+
+We take this statement as a hypothesis, as requested; the present work does not audit the upstream proof or assert that the internal theorem has itself been independently machine-checked. Anthropic's \texttt{eth} project \cite{anthropic} contains a related uniform counting theorem and describes tensor contraction. The Axiom Math totally-real ERH repository and the ProveIt incoming directory were inspected at index level \cite{axiom,proveit}; their arithmetic and other results are not needed for this transfer. In particular, no ERH or additional conjecture is used.
+
+\section{Cycle cancellation without connectivity certificates}
+Consider all arc sets $F$ satisfying the local degree lists but not necessarily acyclic. Such a set is a partial functional digraph. Let $B\subseteq V$ be a set of marked vertices. Impose the two mark conditions:
+\begin{enumerate}
+\item Every marked vertex has one outgoing arc, and this arc is designated marked. No outgoing arc of an unmarked vertex is designated marked.
+\item The number of incoming marked arcs at vertex $v$ equals $\ind[v\in B]$.
+\end{enumerate}
+The marked arcs form a disjoint union of directed cycles on $B$. In particular they can coexist with unmarked arcs entering the same cycle; those arcs are not restricted by the mark test. Define a permutation $\pi_{F,B}$ of $V$ by taking the successor in $F$ on $B$, and fixing every vertex outside $B$. For $B=\varnothing$ this is the identity.
+
+\begin{lemma}[Exact cycle filter]\label{lem:cancel}
+For every partial functional arc set $F$, summing over all valid markings gives
+\[
+ \sum_{B\text{ valid}} (-1)^{|B|}\sgn(\pi_{F,B})
+ =\ind[F\text{ acyclic}].
+\]
+\end{lemma}
+\begin{proof}
+The mark conditions say exactly that $B$ is the union of the vertex sets of some directed cycles of $F$. Distinct directed cycles of a partial functional graph are vertex-disjoint. If $c_B$ such cycles are marked, their permutation has sign $(-1)^{|B|-c_B}$. Thus the summand is $(-1)^{c_B}$. With $c$ directed cycles in $F$, the sum is $(1-1)^c$, interpreted as $1$ when $c=0$.
+\end{proof}
+The identity is over $\Z$ and survives reduction in any ring. Multiplying by a statistic factor depending only on $F$ preserves the cancellation coefficient by coefficient. Consequently it suffices to compute the signed sum
+\begin{equation}\label{eq:signed}
+ \sum_{F,B\text{ valid}} (-1)^{|B|}\sgn(\pi_{F,B})X^{\sum_v g_v(o_F(v),d_F(v))},
+\end{equation}
+where degree constraints are imposed on all selected arcs, not just marked arcs. This avoids global root labels, reachability certificates, or a topological ordering.
+
+\section{Factoring the permutation sign}\label{sec:sign}
+Fix a total vertex order and two possibly different partitions of it into consecutive intervals: row blocks $R_1,\ldots,R_r$ and column blocks $C_1,\ldots,C_c$. For a permutation $\pi$, let $E_\pi=\{(u,\pi(u)):u\in V\}$. Write $p_{ij}$ for the parity of the number of its edges in $R_i\times C_j$. Set
+\begin{align*}
+ I_i&=\#\{(u,v),(u',v')\in E_\pi:u<u',\ u,u'\in R_i,\ v>v'\},\\
+ J_j&=\#\{(u,v),(u',v')\in E_\pi:u<u',\ u,u'\text{ in distinct row blocks},\\[-2pt]
+ &\hspace{43mm}v,v'\in C_j,\ v>v'\},\\
+ K(p)&=\sum_{i<i',\ j>j'}p_{ij}p_{i'j'}\pmod 2.
+\end{align*}
+The first expression is understood to count each inversion pair once. The second counts only inversions not already counted in the first.
+\begin{lemma}[Block sign factorization]\label{lem:sign}
+\[
+ \sgn(\pi)=(-1)^{K(p)}\prod_i(-1)^{I_i}\prod_j(-1)^{J_j}.
+\]
+\end{lemma}
+\begin{proof}
+Every inversion has either equal source blocks, distinct source blocks and equal target blocks, or distinct source and target blocks. These cases are disjoint. In the third case the inversion condition is precisely $i<i'$ and $j>j'$, independently of the positions inside the blocks. Its count is the product of the respective block-pair counts, whose parity is the product of their parities. This exhausts the inversions.
+\end{proof}
+Notice that $I_i$ is computable from the permutation edges with sources in $R_i$, $J_j$ from those with targets in $C_j$, and $K$ from the small binary array alone. A singleton column has $J_j=0$. The identity edges for unmarked vertices must be included; ignoring them would produce a wrong sign for some permutations.
+
+\section{Compressed networks with unbounded selected in-degree}\label{sec:network}
+Hereafter take $n$ sufficiently large for the estimates below; a fixed finite range can be enumerated directly. Set
+\[
+ t=\lceil n^{2/5}\rceil,\quad B_R=\lceil n^{3/4}\rceil,\quad B_C=\lceil n^{2/5}\rceil.
+\]
+The main obstacle is that one vertex could receive $\Theta(n)$ selected arcs even in a sparse input. A single column tensor would then exceed the degree bound in Theorem~\ref{thm:import}. We separate those vertices and aggregate their constraints through a short guessed array.
+
+\subsection{Metadata and a disjoint partition}
+For any $F$ let its exceptional set be $H(F)=\{v:d_F(v)>t\}$. Since $|F|\le n$, $|H(F)|\le n/(t+1)$. Enumerate all sets $H$ satisfying this bound. For each $H$, reorder the vertices by placing $V\setminus H$ first, then $H$, retaining the original order within each part. Both the source and target orders in Section~\ref{sec:sign} use this same new order. A simultaneous reorder does not change a permutation sign (it conjugates the permutation).
+
+Partition the new order into consecutive row blocks of size at most $B_R$ (all but the last have size $B_R$). Partition the light vertices $V\setminus H$ into consecutive column blocks of size at most $B_C$, then use singleton column blocks for all heavy vertices. There are
+\[
+ r=O(n^{1/4}),\quad c_L=O(n^{3/5}),\quad c=c_L+|H|=O(n^{3/5}).
+\]
+A metadata record consists of $H$ and the following arrays:
+\begin{itemize}
+\item $a_{ij}$, the number of selected arcs from row block $R_i$ to light column block $C_j$;
+\item $a_{ih}$ and $b_{ih}$ for $h\in H$, the total and marked incoming arcs to $h$ from row block $R_i$;
+\item $o_h,z_h\in\{0,1\}$ for $h\in H$, its out-degree and mark bit;
+\item $p_{ij}\in\{0,1\}$ for \emph{all} column blocks, including heavy singleton blocks, the parities of the edges of $\pi_{F,B}$.
+\end{itemize}
+All numerical counts lie in $\{0,\ldots,n\}$. Reject a record unless the following tests hold: each $a_{ij}$ is at most the number $M_{ij}$ of input arcs in its block pair; the total selected arc count proposed in each row is at most $|R_i|$; $\sum_i a_{ij}\le t|C_j|$ for light columns; for each heavy $h$, $d_h=\sum_i a_{ih}>t$, $(o_h,d_h)\in L_h$, $\sum_i b_{ih}=z_h$, and $0\le b_{ih}\le a_{ih}$. One may also reject $z_h>o_h$ immediately. These are necessary, not sufficient, conditions. The tensors enforce the rest.
+
+The number of metadata records (including discarded ones) is at most
+\begin{equation}\label{eq:metadata}
+ n^{O(n^{3/5})}(n+1)^{O(r(c_L+|H|))}2^{O(rc+|H|)}
+ =2^{O(n^{17/20}\log(n+2))}.
+\end{equation}
+They are enumerated sequentially by finite nested counters, using polynomial space. Every valid pair $(F,B)$ has a unique record: the exceptional set is determined by the selected in-degrees, the orders and blocks are then canonical, and all counts and parities are determined. This uniqueness will prevent overcounting.
+
+\subsection{Wire allocation: selected arcs, not input arcs}
+For a retained record form a bipartite multigraph with one left tensor for each row block and one right tensor for each \emph{light} column block. Between row $i$ and light column $j$, send a rank of the selected $a_{ij}$-subset of the $M_{ij}$ input arcs (ordered canonically), followed by one mark bit per selected arc, in the order of that subset. This requires
+\[
+ w_{ij}=\left\lceil\log\binom{M_{ij}}{a_{ij}}\right\rceil+a_{ij}
+\]
+Boolean wires. If the binomial is $1$, the rank consumes zero bits; if a rank is out of range, the incident tensors return zero. Both endpoints can decode the same subset in polynomial bit time by lexicographic unranking with binomial coefficients (all integers have polynomial bit length). In particular no table exponential in the input graph is stored.
+
+For every light vertex $v$ add two Boolean wires linking its row and column tensors: its out-degree bit $o_v$ and mark bit $z_v$. Heavy vertex bits are known from the metadata and do not need wires. Arcs into heavy vertices have no wires either; their choices will be summed inside row tensors.
+
+Let $a=\sum_{i,j\text{ light}}a_{ij}\le n$. The block-pair arc pools are disjoint. Therefore $\prod_{ij}\binom{M_{ij}}{a_{ij}}\le\binom{m}{a}$ (the product counts only subsets with these prescribed block counts). For all $0\le a\le\min(n,m)$,
+\begin{equation}\label{eq:entropy}
+ \log\binom{m}{a}\le O\big(n\log(2+m/n)\big).
+\end{equation}
+For $m\le n$, use $\binom{m}{a}\le2^m$. For $m>n$, use $\binom{m}{a}\le(em/a)^a$ for $a\ge1$ and the monotonicity of $x\log(em/x)$ on $0<x\le m$. The case $a=0$ is immediate. Including ceilings, mark bits and vertex bits, the total number of wires is
+\begin{equation}\label{eq:wires}
+ W\le rc_L +\log\binom{m}{a}+a+2n
+ =O(n\log(2+m/n)).
+\end{equation}
+This is the main density-sensitive compression. Sending one bit per input arc instead would give $O(m)$ wires.
+
+\subsection{Row tensor entries}
+All tensor entries below are calculated in $R_{p,\ell}$, with $p,\ell$ fixed in Section~\ref{sec:time}. A row tensor receives the selected light-target subsets and their arc mark bits, and the two vertex bits for every light vertex in its row. It also knows the heavy vertex bits for its row from the metadata. Reject invalid ranks. For every row vertex $u$, reject if $z_u>o_u$ or if more than $o_u$ light-target arcs have been selected from $u$. Each selected arc must have mark bit $z_u$.
+
+For every row vertex with $o_u=1$ and no selected light-target arc, enumerate exactly one input outgoing arc to $H$; if no such arc exists the sum is empty. No other vertex can select a heavy-target arc. Assign each chosen heavy-target arc the mark bit $z_u$. This enumeration enforces the outgoing degree at each row vertex. Test that the counts of all selected heavy-target arcs and their marked subsets agree with $a_{ih},b_{ih}$ for every $h$.
+
+For a surviving row choice, form its list of permutation edges: if $z_u=1$, use its selected outgoing arc $(u,v)$; otherwise use the identity $(u,u)$. Compute $I_i$ and the parity of the number of these permutation edges into every column block (heavy singleton blocks included). If any parity disagrees with $p_{ij}$, discard the choice. Otherwise its row contribution is
+\[
+ (-1)^{\sum_{u\in R_i}z_u+I_i}.
+\]
+The row tensor entry is the sum of these contributions over its surviving choices. This summation is local: even when multiple heavy-target choices yield the same wire assignment, the tensor must \emph{sum}, not merely decide existence. This is why the resulting count has the correct multiplicity.
+
+\subsection{Light column tensor entries and the external scalar}
+A light column tensor decodes its incident subset ranks and arc marks, and reads $o_v,z_v$ for each of its vertices. For every $v\in C_j$ compute the selected in-degree $d_v$ and marked in-degree $d_v^B$. Return zero unless $d_v\le t$, $(o_v,d_v)\in L_v$ and $d_v^B=z_v$. For the permutation-edge list use all incoming marked arcs and the identities $(v,v)$ for vertices with $z_v=0$. This supplies exactly one edge into each vertex. Compute $J_j$ from that list, ignoring inversions between edges in the same row block, which were counted on the row side. The entry is
+\[
+ (-1)^{J_j} X^{\sum_{v\in C_j}g_v(o_v,d_v)}.
+\]
+The external scalar for the record is
+\[
+ (-1)^{K(p)}X^{\sum_{h\in H}g_h(o_h,d_h)}.
+\]
+A heavy singleton column has no tensor. Its degree and marked-in-degree tests were performed on metadata; its actual incoming totals are certified by the row tensors. It has no within-column inversion. This handles even an input star, where the center can receive a linear number of selected arcs, without a high-degree tensor.
+
+\begin{proposition}[Contraction identity]\label{prop:network}
+The sum of the record contractions multiplied by their external scalars equals $P_G(X)$ in $R_{p,\ell}$.
+\end{proposition}
+\begin{proof}
+Expand the row sums and the tensor contraction. A surviving term determines a unique arc set $F$: the light-target arcs are decoded from their shared wires, and the heavy-target choices are made separately in each source row. It also determines out-degree and mark bits at every vertex. The row tests impose outgoing degree and outgoing marking. The light column tests and the heavy metadata/row tests impose incoming degree and incoming marking. Thus the marked arcs form exactly a union of cycles, and all vertex degree constraints hold. The light and heavy tests make the exceptional set equal to $H(F)$.
+
+Conversely, given any degree-valid $F$ and valid marking, all metadata, wire bits (including ranks), and row choices are uniquely determined. They pass every test. In particular the parity array is not a freely chosen sign: the row tensors verify every entry against the actual permutation edges. Each $(F,B)$ contributes exactly once in the expansion. Its product of signs is $(-1)^{|B|}\sgn(\pi_{F,B})$ by Lemma~\ref{lem:sign}; its product of statistic factors is $X^{\sum_v g_v(o_F(v),d_F(v))}$. This is precisely the signed sum \eqref{eq:signed}, equal to $P_G$ by Lemma~\ref{lem:cancel}. Ring reduction commutes with these operations.
+\end{proof}
+
+\section{Proof of the time and space bounds}\label{sec:time}
+Set
+\[
+ q=\left\lceil\log\left(2+\left\lceil m/n\right\rceil\right)\right\rceil,\qquad s=n(q+1)+2,\quad p=nq+1,\quad \ell=n+1.
+\]
+Both precision parameters are $O(s)$. The number of partial functional arc sets is at most
+\[
+ \prod_{v\in V}(1+d_G^+(v))\le (1+m/n)^n<2^p
+\]
+by the arithmetic-geometric mean inequality. Each coefficient of $P_G$ is a nonnegative integer bounded by that number; every statistic degree is at most $n$. Consequently the residues of its coefficients modulo $2^p$ uniquely recover the exact answer. Intermediate signed sums may be larger or negative, but modular arithmetic is valid by Proposition~\ref{prop:network}. The degree truncation is harmless: the expanded term has total nonnegative statistic degree at most $n$, and all operations respect the ring quotient.
+
+The wire bound \eqref{eq:wires} is $O(s)$, and the number of tensors is polynomial in $s$. For the degree bound, $M_{ij}\le n^2$ gives $\lceil\log\binom{M_{ij}}{a_{ij}}\rceil\le 1+2a_{ij}\log n$ (including zero-count cases). The retained row sums are at most $B_R$, and the column sums at most $t B_C$. The two vertex wires per light vertex add at most $2B_R$ or $2B_C$. Hence
+\begin{align*}
+ \max_i\deg(R_i)&=O(n^{3/4}\log(n+2)+n^{3/5}),\\
+ \max_j\deg(C_j)&=O(n^{4/5}\log(n+2)+n^{1/4}).
+\end{align*}
+These are $o(n^{9/10})$, hence at most $\lceil s^{9/10}\rceil$ for all sufficiently large $n$, uniformly over $m$ and the metadata. The finite exceptional values can be handled by direct enumeration with an increased uniform constant.
+
+All descriptions are polynomial length in $n+m$: the input, canonical arc pools, metadata, wire indices, and algorithms to evaluate entries. A light column entry uses polynomial time and space. A row enumerates at most $(n+1)^{B_R}$ possible choices into $H$ (there are at most $n$ possible heads per vertex), and performs polynomial work for each, storing only its current choices and a modular sum. Thus its evaluator needs
+\[
+ (n+m+2)^{O(1)}2^{O(n^{3/4}\log(n+2))}
+\]
+time and polynomial space. This is within the allowance of Theorem~\ref{thm:import}, since $n^{3/4}\log(n+2)=o(s^{9/10})$. The same evaluator works uniformly for all graphs, all row and column blocks, and all admissible entries. Ring elements occupy at most $p\ell$ bits and are polynomial size. One can include the input in the descriptions, so the polynomial cost bounds are also bounded by fixed powers of $s+\mathcal L$.
+
+Each record now costs $\poly(n+m)2^{O(s/\sqrt{\log s})}$. Summing over \eqref{eq:metadata} records adds only
+\[O(n^{17/20}\log(n+2))=o(n/\sqrt{\log(n+2)})\]
+to the exponent. The simplicity assumption implies $m\le n(n-1)$, so $s=\Theta(n\log(2+m/n))$ and $\log s=\Theta(\log(n+2))$. These bounds give \eqref{eq:time}. Records, contractions, and their accumulator are processed sequentially. Polynomial storage of the output and of all metadata and evaluators, together with the imported polynomial-space contraction bound, proves the space claim. This completes the proof of Theorem~\ref{thm:main}.
+
+\section{Consequences and scope}
+\begin{corollary}[Arbitrary degree lists for spanning trees]\label{cor:tree}
+For a simple undirected graph $G$ with $n$ vertices and $m$ edges, and arbitrary allowed degree sets $D_v\subseteq\{0,\ldots,n-1\}$, the number of spanning trees satisfying $\deg_T(v)\in D_v$ for every vertex is computable with the time and space bounds of Theorem~\ref{thm:main}. The entire distribution of the number of leaves can be output in the same bounds.
+\end{corollary}
+\begin{proof}
+Replace each undirected edge by two opposite arcs. Fix any root $r$. For the root allow only pairs $(0,d)$ with $d\in D_r$. For every other vertex allow only pairs $(1,d)$ with $d+1\in D_v$. A valid acyclic spanning arc set has exactly one root and is an arborescence. Orienting any feasible spanning tree toward $r$ gives its unique such arc set. The degree at $v$ is $o_v+d_v$. Set $g_v(o,d)=\ind[o+d=1]$ to count leaves under the usual degree-one convention. To count without the leaf profile, sum the coefficients or use $g_v=0$. The digraph has $2m$ arcs, changing the displayed complexity by only absolute constants.
+\end{proof}
+
+\begin{corollary}[Roots, leaves, and root-constrained forests]
+For the directed problem, all counts by the number of roots are obtained by $g_v(o,d)=1-o$; all counts by the number of vertices with no incoming arcs are obtained by $g_v(o,d)=\ind[d=0]$. Required or forbidden roots and exact in-degree lists are imposed directly through $L_v$. Every component has one root, so the first profile also counts by the number of components. These are separate univariate profiles; a joint bivariate profile is not claimed.
+\end{corollary}
+
+\begin{corollary}[Search, ranking, unranking and sampling]
+The same asymptotic bound, up to polynomial factors, holds for finding a feasible forest, deterministic ranking and unranking in a fixed lexicographic order, and exact uniform sampling using expected polynomially many random bits and expected time of the displayed order. This includes a specified value of the statistic.
+\end{corollary}
+\begin{proof}
+Order vertices and, at each vertex, its possible successors together with the choice of no successor. A prefix of these decisions is imposed by deleting all other outgoing arcs of a forced vertex and setting its permitted out-degree to $1$ or $0$ as appropriate. Degree lists and the statistic are otherwise unchanged. Thus every prefix count is available from Theorem~\ref{thm:main} (or its desired coefficient). Enumerating choices at successive vertices gives only $O(n+m)$ counting calls. These partition the solution set into consecutive blocks, allowing exact rank or unrank and producing a solution of rank zero if one exists. For sampling, choose a uniform integer in $[0,N-1]$ by rejection from $\lceil\log N\rceil$ random bits, where $N>0$ is the count, and unrank; acceptance probability is greater than one half for $N\ge2$. The case $N=1$ is deterministic. The sampling time is an expected bound; the deterministic counting time is worst-case. The undirected rooted bijection gives the analogous tree statements.
+\end{proof}
+
+\subsection{Asymptotic regimes}
+Let $\bar d=m/n$ for directed input. Ignoring a fixed polynomial factor, the proved exponent has the following upper bounds:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Average out-degree & Exponent in base two \\
+\midrule
+$O(1)$ & $O(n/\sqrt{\log n})$\\
+$(\log n)^{O(1)}$ & $O(n\log\log n/\sqrt{\log n})$\\
+$2^{(\log n)^\alpha}$, $0<\alpha<1/2$ & $O(n/(\log n)^{1/2-\alpha})$\\
+$2^{O(\sqrt{\log n})}$ & $O(n)$\\
+$n^{\Theta(1)}$ & $O(n\sqrt{\log n})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last row is not a single-exponential improvement for dense graphs. It is still a square-root-log improvement over the raw $n^{O(n)}$ enumeration of successor maps, but standard algorithms for some tree-counting problems already have better dense bounds. No claim is made that this rate beats every known algorithm in every density regime. One may choose the best applicable known algorithm.
+
+The new scope includes NP-hard feasibility problems, e.g. the degree-constrained spanning tree problem with degrees at most two (Hamiltonian path), and degree list variants beyond paths. Ordinary unconstrained spanning-tree counting is already polynomial by the matrix-tree theorem and is not an improvement target. The relevant challenge is arbitrary constraints on selected degrees, which invalidate direct evaluation of a single determinant. The proof addresses those constraints without introducing an explicit global connectivity certificate.
+
+\section{Related work and novelty assessment}
+The source theorem comes from the OpenAI result family 378 \cite{openai}. Anthropic's parallel ETH work also proves a strong \#SAT rate \cite{anthropic}. Known reductions from ETH-false results already yield many subexponential sparse counting algorithms, including weighted local constraint systems \cite{weighted}. These do not automatically handle the acyclicity condition on selected arcs with a linear number of local bits.
+
+Importantly, Tulsyan's October 31, 2026 paper \cite{tulsyan} already claims exact subexponential Hamiltonian-cycle counting, a rank-encoded density-sensitive variant, and several Hamiltonian path and TSP consequences, via a signed Grassmann matrix-tree approach. We therefore do \emph{not} claim novelty for Hamiltonian-cycle counting, nor for the general idea of rank encoding or handling global signs in blocks. Our new candidate extension is arbitrary in-degree lists and optional roots in partial functional digraphs, with no upper bound on selected in-degree, plus full local-statistic profiles. The marked-cycle cancellation proof and the exceptional-target aggregation are the specific transfer developed here. Related work on feedback vertex sets \cite{fvs} also uses conditional tensor contraction for induced-forest counts; its selection is a vertex-induced graph, unlike the arbitrary selected arc sets with local degree constraints here.
+
+Bojikian et al. \cite{bojikian} study degree-constrained spanning tree feasibility and optimization in structural parameters such as pathwidth, treewidth and clique-width, with conditional lower bounds. Their setting and bounds differ from the uniform vertex/density bounds here. A limited search for subsequent work on subexponential degree-constrained forest counting did not reveal the exact theorem proved in this note. That is not a comprehensive priority search; closely related or stronger results could exist, and independent review is warranted. The theorem is a conditional mathematical contribution given the source theorem, not a claim of a newly settled unconditional complexity conjecture.
+
+\section{Checks, limitations, and further questions}
+The accompanying \texttt{verify.py} is a small reference implementation. It compares a direct acyclicity oracle with the signed cycle filter and a factorized block-metadata contraction, including forced heavy vertices, empty root sets, high selected in-degrees, and statistic distributions. It separately tests rank/unrank and permutation signs. Its brute-force enumeration is for validation only, and does not implement the fast imported contraction. The test run checks 4,095 subset rank/unrank cases, 5,913 permutation signs, and 67 forest instances, comprising 869 marked configurations and 729 realized metadata records (375 with heavy vertices). It constructs sparse row tables and joins their supports independently for those records; it does not exhaust all impossible metadata records. The mathematical complexity proof does not depend on these tests. No Lean or Rocq verification of the new reduction is claimed.
+
+Three directions merit further investigation. First, could local degree constraints be handled with a different compression that removes the logarithmic dependence on average degree entirely, giving $2^{o(n)}$ even on dense graphs? Second, can the truncated-polynomial interface be extended economically to several independent statistics, or to binary-weighted cost distributions without a pseudopolynomial output? Third, can the contraction theorem be invoked through an existing machine-checked internal interface, and the sign and metadata identities formally verified in Lean? A natural further target is to generalize the cycle filter beyond partial functional digraphs while retaining the $O(n\log(2+m/n))$ information budget.
+
+\begin{thebibliography}{9}
+\bibitem{openai} OpenAI, \emph{The Exponential Time Hypothesis is False}, October 25, 2026, result 378 in \href{https://github.com/openai/math}{openai/math}. Internal Boolean tensor contraction theorem: \href{https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{quantitative-reduction.tex}, label \texttt{thm:tensor-contraction}.
+\bibitem{anthropic} Claude (Anthropic), \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, 2026. \href{https://github.com/anthropics/formal-math/tree/main/eth}{anthropics/formal-math/eth}.
+\bibitem{axiom} Axiom Math, \emph{The extended Riemann hypothesis for totally real fields}, 2026. \url{https://github.com/AxiomMath/erh-totally-real}.
+\bibitem{proveit} ProveIt, incoming research archive index, accessed December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/incoming}.
+\bibitem{weighted} D. Bhattacharjee, \emph{Subexponential Weighted Counting and Exact Optimisation}, source and check code, 2026. \url{https://zenodo.org/records/23718560}.
+\bibitem{tulsyan} V. Tulsyan, \emph{Counting Hamiltonian cycles in sparse graphs in subexponential time, assuming the new \#SAT algorithms}, October 31, 2026. \url{https://hexagonmath.org/2610.00672v1}.
+\bibitem{fvs} M. Wu and M. Wang, \emph{Counting Feedback Vertex Sets of All Sizes in Subexponential Time, Conditionally}, arXiv:2611.02548, November 2026. \url{https://arxiv.org/abs/2611.02548}.
+\bibitem{bojikian} N. Bojikian, A. Firbas, R. Ganian, H. P. Hoang, and K. Szil\'agyi, \emph{Fine-Grained Complexity of Computing Degree-Constrained Spanning Trees}, ICALP 2026, LIPIcs 374, Article 38. \href{https://doi.org/10.4230/LIPIcs.ICALP.2026.38}{doi:10.4230/LIPIcs.ICALP.2026.38}.
+\end{thebibliography}
+\end{document}

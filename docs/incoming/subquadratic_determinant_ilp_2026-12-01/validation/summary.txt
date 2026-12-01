@@ -1,0 +1,47 @@
+FINITE VALIDATION RECORD -- December 1, 2026
+
+All three validation programs completed successfully. All comparisons use
+exact integers or rational arithmetic. The random test seed is 20261201.
+
+Geometry and additive encoding
+  7 normalization cases, including dependent-row consistency and a
+    nonintegral right-hand side in the column-lattice coordinates.
+  9 covariance and exact-enumeration cases checked against direct search.
+  A proper sublattice with 6 cosets and 3 exact-boundary cases.
+  Unimodular shear 1,000,003: the same enumeration-node counts after the
+    coordinate change, despite coordinates exceeding 3 million.
+  A difference set of 1,608 nonzero vectors; deterministic encoding
+    modulo p=1,613 with vector (1,23).
+  30,603 ordered child-state pairs across 3 translated centers, checking
+    injectivity, exact vector sums, false-parent alias exclusion, and
+    minimizing witnesses, including negative costs.
+
+Reference dynamic program
+  24 signed integer convolution and witness cases.
+  18 complete DP instances compared with exhaustive optimization.
+  Signed-column cancellation with negative objective coefficients.
+  Semigroup, column-lattice, and dependent-equation infeasibility.
+  Independent row scaling and exact-cardinality halving checks.
+  Right-hand side 10^60+1: 201 levels, 1,770 witness-DAG entries, and
+    the correct solution recovered without expanding padded leaves.
+
+Matrix-product-to-convolution reduction
+  200 full signed-array cases across 50 lengths from 1 to 101.
+  400 sparse encoded cases covering both linear and cyclic convolution.
+  8 additional edge cases, including 80-digit signed costs.
+  15,388 negative-minimum witness decodings.
+  2,230 unreachable-output checks.
+  Exhaustive pair-index coverage at each tested length.
+  A regression where omitting the final d=q block changes the correct
+    value -200 to the incorrect value 200.
+
+Interpretation
+  The reference DP maximizes its input objective; negate c and the returned
+  objective to test the minimization convention of the manuscript.
+  These finite checks validate implementations and reduction identities.
+  They do not prove the asymptotic theorem or the imported fast primitive.
+  The code uses elementary convolution, and does not contain general LP
+  status preprocessing. Those limitations are explicit in README.txt.
+
+Detailed instances and machine-readable results are in the three JSON
+files in this directory. Timing fields are incidental, not speed claims.

@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-01",
+  "mathematical_review": "Independent assistant reviews and integration audit found no remaining mathematical blocker; not external peer review or formal verification.",
+  "pdf": {
+    "pages": 17,
+    "sha256": "dc8e7c624f565f4848d3fb4debe1fe510fe129dac49cdca6486bbb99a8c9345a",
+    "compile_warnings": [],
+    "all_pages_rasterized": true,
+    "all_pages_visually_inspected_in_contact_sheets": true,
+    "selected_pages_inspected_at_larger_size": true,
+    "diagram_inspected_separately": true,
+    "pseudocode_kept_on_one_page": true
+  },
+  "deterministic_checks": {
+    "exact_finite_state": {
+      "status": "passed",
+      "arithmetic": "exact fractions.Fraction",
+      "cases": 120,
+      "exhaustively_enumerated_joint_states": 5100,
+      "identities": [
+        "total joint probability is exactly one",
+        "E[Y] = Z_m",
+        "E[Y^2]/E[Y]^2 = Z_0*Z_(m+1)/(Z_1*Z_m)",
+        "1 <= relative second moment <= Z_0/Z_1"
+      ]
+    },
+    "oracle_and_hessian": {
+      "status": "passed",
+      "rational_value_gradient_and_hessian_cases": 35,
+      "base_hessian_eigenvalues": [
+        "5/4",
+        "7/4"
+      ],
+      "lifted_hessian_eigenvalues": [
+        "1+t/4",
+        "1+3*t/4"
+      ],
+      "cost_only_callback_has_no_sampling_guarantee": true,
+      "accounting_cases": [
+        {
+          "stages": 512,
+          "runs": 1,
+          "lifted_calls_per_run": 0,
+          "charged_original_calls": 512,
+          "expected_original_calls": 512
+        },
+        {
+          "stages": 512,
+          "runs": 1,
+          "lifted_calls_per_run": 3,
+          "charged_original_calls": 2045,
+          "expected_original_calls": 2045
+        },
+        {
+          "stages": 512,
+          "runs": 9,
+          "lifted_calls_per_run": 2,
+          "charged_original_calls": 13806,
+          "expected_original_calls": 13806
+        }
+      ]
+    },
+    "gaussian_moments": {
+      "status": "passed",
+      "cases": 72,
+      "maximum_float_identity_error": 5.329070518200751e-15,
+      "low_curvature_cases": 36,
+      "checks": [
+        "stagewise Gaussian second moments equal stable telescoped formula",
+        "log relative second moment <= d/(2*m)",
+        "the theorem stage count implies relative variance <= epsilon^2/32",
+        "curvature schedule satisfies log relative moment <= beta^2*d/m",
+        "direct importance relative variance <= 2*beta^2*d in its promised regime"
+      ]
+    }
+  },
+  "numerical_examples": {
+    "gaussian_demo": "illustrative numerical experiment completed",
+    "logcosh_demo": "illustrative numerical experiment completed",
+    "low_beta_direct_demo": "illustrative numerical experiment completed"
+  },
+  "reproduction": "README.txt and code/README.md document the source-sampler contract, dependencies, commands, seeds in code, and the limits of numerical verification."
+}

@@ -1,0 +1,101 @@
+FORMALIZATION PLAN -- NOT A FORMAL PROOF
+December 1, 2026
+
+This file records the obligations needed to turn the manuscript into a
+proof-assistant development. No Lean files with admitted theorems are
+included or represented as verification. The proposed module names below
+are design suggestions, not claims that corresponding library APIs exist.
+
+1. Integer lattices and normalization
+
+   Define a rank-r column lattice, its full-rank sublattice indices, and
+   Delta_Lambda. Prove invariance under rational coordinate isomorphisms,
+   equivalence to max-minor/gcd-minor for full row rank, and the correctness
+   of independent-row reduction and column-HNF normalization. Separate
+   the mathematical identities from the polynomial-bit algorithmic claims.
+
+2. Rational positive forms
+
+   Define norm_Q(x)^2 = x^T Q x for rational SPD Q. Prove the covariance
+   iteration's invariant, determinant growth >3/2, the Cauchy--Binet upper
+   bound Delta^2/r!, termination, and polynomial encoding lengths. Use a
+   real square root of Q only in geometric proofs; the algorithm operates
+   directly on rational quadratic forms.
+
+3. Counting and enumeration
+
+   Prove nearest-plane covering <=sqrt(r)/2 from r independent unit
+   vectors; use Voronoi volume to count translated balls. Formalize the
+   suffix recursion and its relation to projected lattices. The crucial
+   algorithmic identity is q/|det(TV)| = 1/sqrt(det Q), where q=|det V|.
+   Bound all recursion levels, not only the output leaves. Prove exact
+   endpoint rounding for rational centers and integer square roots.
+
+4. Short cyclic quotient
+
+   Prove norm_Q(w)>=sqrt(det Q) for all nonzero integer w by determinant
+   completion and Hadamard. Enumerate D={d:0<d^TQd<=64r}. Prove a prime
+   p<=256^r Delta exists at the selected sieve cutoff and that no member
+   of D becomes zero modulo p. Formalize last-nonzero-coordinate
+   hyperplane avoidance with O(r |D|) field work. Prove simultaneously:
+
+       h injective on every S_c and S_c+S_c;
+       x,y in S_c, z in S_(2c), h(x)+h(y)=h(z) implies x+y=z.
+
+   This second statement is essential; parent-set injectivity alone is
+   insufficient. This module can be developed independently of ILP.
+
+5. Convolution semantics and witnesses
+
+   Define ordinary and cyclic min-plus convolution over integer values
+   extended with infinity. Prove the dense matrix-block indexing identity,
+   explicitly retaining d=q. Prove cyclic folding, finite-sentinel
+   replacement, and the tagged-witness identity using floor division on
+   signed integers. Verify the separate matrix-padding sentinel.
+
+6. Small solutions and halving
+
+   Import or prove the classical infinity-norm Steinitz lemma. Derive the
+   primitive-multiset cutoff U=(2rM+1)^r for feasible points and feasible
+   bounded optima. Prove the terminal signing lemma using an extreme point
+   plus independent mean-preserving rounding (or an equivalent finite
+   averaging argument). Deduce exact-cardinality Euclidean halving.
+
+7. Dynamic program and output
+
+   Define the layered state sets with centers 2^(j-k)b and fixed radius
+   2sqrt(r). Prove by induction that each table entry is the exact minimum
+   over all padded column multisets of its size. Prove the hash transition
+   computes this recurrence. Use the cutoff to establish feasibility and
+   bounded-optimum completeness. Prove multiplicity propagation through
+   the layered witness DAG returns Ax=b with the certified objective,
+   without expanding 2^k leaves. Include the r=0 case and dummy columns.
+
+8. Status classification and complexity
+
+   Specify a rational LP oracle with a separate polynomial-bit contract.
+   From an unbounded rational relaxation and an integer feasible point,
+   prove that clearing an improving rational ray's denominators certifies
+   integer unboundedness. Formalize the bit-cost model, state sizes,
+   number of levels, coordinate/cost lengths, and output lengths.
+
+   Prove the transfer theorem against an abstract exact convolution
+   interface. For the Las Vegas variant, make the per-input expected-time
+   guarantee explicit and sum conditional expectations over adaptive calls.
+
+9. Imported numerical exponent
+
+   Keep the abstract transfer theorem independent of this step. To obtain
+   rho=1.999, import an exact real min-plus product implementation and
+   verify that its integer realization has polynomial-bit intermediates.
+   The source theorem's full real-input running time is not already a
+   machine-checked theorem in the supplied repository. This is a genuine
+   remaining formalization obligation; a citation is not a kernel proof.
+
+RECOMMENDED FIRST FORMAL TARGET
+
+Module 4, followed by the exact convolution transition and witness
+encoding in Module 5. These isolate the new compression step from the
+classical geometry, LP algorithms, and imported fast min-plus machinery.
+Finite validation scripts exercise those identities but do not replace
+the universally quantified proofs.

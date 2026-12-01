@@ -1,0 +1,67 @@
+PROOF AUDIT -- DECEMBER 1, 2026
+
+Scope: independent assistant reviews and root integration review of the
+new deductions, taking the source sampling theorem as a premise. This is
+not human external peer review or proof-assistant verification.
+
+UPPER BOUND
+
+1. Integrating the Hessian bounds from the supplied mode gives
+   0 <= H=V-|x|^2/2 <= beta*|x|^2/2 and |grad H| <= beta |x|.
+2. The ideal annealing estimator has exactly telescoping first and second
+   moments. The relative second moment equals
+       Z(0) Z(1+1/m) / [Z(1/m) Z(1)].
+3. Its elementary Jensen bound uses only E_G H <= beta*d/2.
+4. The curvature-sensitive bound uses E_t|X|^2 <= d and the Poincare
+   inequality to obtain F''(t)=Var_t H <= beta^2*d for all t>=0.
+5. Gaussian tail bounds justify differentiation and integration by parts
+   for C^2 potentials, including the unused analysis endpoint t=1+1/m.
+6. Every block of the submitted product potential has Hessian in [I,2I]
+   and the same known zero minimum. The source theorem is applied exactly
+   at its stated constant TV tolerance, without an accuracy upgrade.
+7. The entire approximate array is compared in TV to the ideal product.
+   Actual approximate blocks need not be independent. Only a success
+   event is transferred; actual unbiasedness or variance is not asserted.
+8. Each lifted query costs at most m original queries. Final factor
+   evaluations cost m more. The cap holds on every execution.
+9. Confidence amplification uses independent runs and a median.
+
+LOWER BOUND
+
+10. Cell bump value, gradient and Hessian vanish at every boundary. The
+    Hessian norm is <=36k before scaling, and <=beta/2 after scaling.
+11. The even grid preserves V(0)=0 and grad V(0)=0. The quadratic base
+    has curvature 1+beta/2, so the full interval is [I,(1+beta)I].
+12. Amplitudes equalize positive cell mass losses. Their common magnitude
+    is Theta_k(beta*ell^(k+2)), with constants uniform in 0<beta<=1.
+13. The same unknown cell table is repeated across coordinate blocks.
+    A query to the full gradient can depend on at most one cell bit per
+    block. Granting those bits only helps the algorithm.
+14. The transcript argument includes arbitrary adaptive queries and
+    private randomness. Its KL divergence is <=16*Q*s*delta^2.
+15. The mass separation, Hoeffding concentration and Pinsker testing
+    obstruction yield the stated finite-k lower exponent, with success
+    convention 2/3 and condition d*beta >= C_k*epsilon.
+16. A nonpositive numerical estimate is assigned arbitrary test behavior;
+    this does not occur on the relative-success event.
+
+PHASE AND LOW-CURVATURE REGIMES
+
+17. Fixing k before d grows gives lower exponent (kR-4)/(k+4), R=1+2a-2b.
+    Letting k grow after that limit gives R when positive. The upper
+    family indexed by a fixed eta gives the matching exponent.
+18. When beta^2*d<=1, direct Gaussian importance has relative variance
+    <=2*beta^2*d and needs O(1+beta^2*d/epsilon^2) value queries.
+19. The exact zero-query center is the harmonic mean of the extremal
+    Gaussian normalizers, not their geometric mean. Random zero-query
+    algorithms cannot evade the disjoint-success-interval obstruction.
+20. In a+1/2<b<a+1 one Gaussian query succeeds with probability tending
+    to one, whereas zero queries fail eventually. At b>=a+1/2 the upper
+    query budget is bounded, and at b>a+1 it is zero eventually.
+
+LIMITS
+
+The proof establishes oracle-query exponents under the accepted source
+premise. It does not establish arithmetic runtime, bit complexity, a
+practical general sampler, or worldwide priority. Finite checks certify
+only the explicitly finite identities and implementation accounting.

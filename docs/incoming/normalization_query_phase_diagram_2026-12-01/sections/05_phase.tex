@@ -1,0 +1,159 @@
+\section{Matching exponents and the exact one-query regime}
+\label{sec:phase}
+
+\subsection{Deriving the phase law}
+
+\begin{proof}[Proof of the exponent assertion in Corollary~\ref{cor:phase}]
+Write $R=1+2a-2b$. For every fixed $\eta>0$,
+Theorem~\ref{thm:main-upper} gives
+\[
+ \limsup_{d\to\infty}
+ \frac{\log(1+\Qnorm(d,d^{-b},\eps_0d^{-a}))}{\log d}
+ \le\eta+(1+\eta)\max\{0,R\}.
+\]
+Letting $\eta$ decrease to zero proves the upper exponent.
+If $R\le0$, nonnegativity of the logarithm proves the matching lower
+exponent zero.
+
+Suppose $R>0$. Then
+\[
+ \frac{d\beta_d}{\eps_d}
+ =\eps_0^{-1}d^{1+a-b}
+ =\eps_0^{-1}d^{(R+1)/2}\longrightarrow\infty.
+\]
+For every fixed $k\ge5$, the hypotheses of
+Theorem~\ref{thm:curvature-lower} therefore hold eventually. Substitution
+into its lower bound gives the exponent
+\[
+ E_k=\frac{k-4+2ka-2kb}{k+4}
+     =\frac{kR-4}{k+4}
+     =R-\frac{4(R+1)}{k+4}.
+\]
+The liminf is at least $E_k$ for every sufficiently large fixed $k$.
+Letting $k$ increase gives liminf at least $R$ and proves
+\eqref{eq:main-phase}. The order of quantifiers matters: fix $k$ first,
+then let $d$ grow. No uniform control of the lower-bound constants as
+$k$ grows is required.
+\end{proof}
+
+The fixed-curvature estimate \eqref{eq:matched-fixed-curvature} follows
+by using $\eta=\zeta/2$ in the upper bound and choosing fixed $k$ with
+$8/(k+4)\le\zeta$ in the lower bound. For $\beta=1$, the lower side
+condition holds uniformly in $0<\eps\le1/4$ once $d$ is sufficiently
+large. The $\eps^{-2+o(1)}$ notation concerns growing dimension; no such
+claim is made in a fixed small dimension, where numerical quadrature
+can behave differently.
+
+
+
+\subsection{An exact zero-query criterion}\label{sec:zero-one}
+
+\begin{proposition}[Zero queries, including randomized algorithms]
+\label{prop:zero}
+For every $d\ge2$, $0\le\beta\le1$, and $0<\eps<1$,
+\begin{equation}\label{eq:zero-query}
+ \boxed{\Qnorm(d,\beta,\eps)=0
+ \quad\Longleftrightarrow\quad
+ \eps\ge\tanh\left(\frac d4\log(1+\beta)\right).}
+\end{equation}
+The same characterization holds for any required success probability
+strictly greater than $1/2$.
+\end{proposition}
+
+\begin{proof}
+The curvature bracket gives
+\[
+ L=(2\pi)^{d/2}(1+\beta)^{-d/2}
+ \le Z_V\le U=(2\pi)^{d/2}.
+\]
+Both endpoints occur, for $V=(1+\beta)q$ and $V=q$ respectively.
+The harmonic mean $z_* = 2LU/(L+U)$ has worst relative error on this
+interval equal to
+\[
+ \max_{L\le Z\le U}|z_*/Z-1|
+ =\frac{U-L}{U+L}
+ =\tanh\left(\frac d4\log(1+\beta)\right).
+\]
+This proves sufficiency with no queries or randomness.
+
+If the displayed error exceeds $\eps$, the intervals of acceptable
+outputs for the two extreme inputs are disjoint:
+\[
+ [(1-\eps)L,(1+\eps)L]\ \cap\
+ [(1-\eps)U,(1+\eps)U]=\varnothing.
+\]
+A randomized algorithm making no queries has the same output law for
+both inputs. It cannot assign probability greater than $1/2$ to each
+of two disjoint intervals. This proves necessity.
+\end{proof}
+
+\subsection{Exactly one query in a nonempty range}
+
+\begin{proposition}[One-query strip]\label{prop:one}
+Fix $a,b\ge0$ and $0<\eps_0\le1/4$. If
+\begin{equation}\label{eq:one-strip}
+ a+\tfrac12<b<a+1,
+\end{equation}
+then $\Qnorm(d,d^{-b},\eps_0d^{-a})=1$ for all sufficiently large $d$.
+If $b\ge a+1/2$, the query budget is bounded independently of $d$.
+If $b>a+1$, it is zero eventually.
+\end{proposition}
+
+\begin{proof}
+For the one-query claim, use $G\sim N(0,I_d)$ and query $V(G)$ once.
+Output $Y_G=(2\pi)^{d/2}\exp[-V(G)+\norm{G}^2/2]$.
+By Proposition~\ref{prop:direct}, its failure probability is at most
+\[
+ \frac{e^{d^{1-2b}}-1}{\eps_0^2d^{-2a}}
+ =O\left(d^{1+2a-2b}\right)\longrightarrow0.
+\]
+Here $b>a+1/2\ge1/2$, so the expansion at zero is valid.
+
+Zero queries cannot suffice in this strip. Put
+$s_d=(d/4)\log(1+d^{-b})\sim d^{1-b}/4$.
+If $b>1$, then $\tanh(s_d)/\eps_d\sim
+d^{1+a-b}/(4\eps_0)\to\infty$.
+If $b=1$, then $a>0$ in \eqref{eq:one-strip}, while $\tanh(s_d)$
+tends to the positive constant $\tanh(1/4)$. If $b<1$, it tends to
+one; this exceeds $\eps_d$ whether $a>0$ or $a=0$ and
+$\eps_d=\eps_0\le1/4$.
+Thus Proposition~\ref{prop:zero} rules out zero queries eventually.
+
+For the bounded-query claim, $b\ge a+1/2$ implies
+$\beta_d^2d\le1$ and
+$\beta_d^2d/\eps_d^2=\eps_0^{-2}d^{1+2a-2b}\le\eps_0^{-2}$.
+The direct bound \eqref{eq:direct-bound} applies. Finally, if $b>a+1$,
+then $\tanh(s_d)/\eps_d\to0$, proving the zero-query assertion.
+\end{proof}
+
+At the boundary $b=a+1$, Proposition~\ref{prop:zero} is exact and can
+be used directly. For example, if $a>0$, zero queries suffice eventually
+exactly when $\eps_0\ge1/4$; otherwise precisely one query suffices.
+For $a=0,b=1$, the threshold is $\eps_0=\tanh(1/4)$.
+Equality belongs to the zero-query side because
+$\log(1+x)<x$ for $x>0$.
+
+\paragraph{Interpreting the result.}
+Sampling and estimating total mass are different tasks in this model.
+The accepted theorem makes sampling in the full curvature class have
+power exponent zero, while normalization has power exponent one at
+fixed accuracy. As the curvature interval narrows, mass estimation
+passes through every intermediate exponent before reaching a regime
+where one random function evaluation suffices. The distinction between
+$\beta d$ and $\beta^2d$ explains why a zero-query estimate can still
+fail in that one-query regime.
+
+\begin{figure}[p]
+ \centering
+ \includegraphics[width=0.91\textwidth]{figures/phase_diagram.pdf}
+ \caption{The asymptotic query classification for
+ $\beta=d^{-b}$ and $\eps=\eps_0d^{-a}$, with fixed
+ $0<\eps_0\le1/4$. In the open lower region the optimal query exponent is
+ $1+2a-2b$. The line $b=a+1/2$ has a bounded query budget. The middle
+ open strip needs exactly one query eventually; the upper open region
+ needs none. The zero/one boundary itself is decided by
+ Proposition~\ref{prop:zero}. This is a plot of the proved parameter
+ classification, not a measured runtime graph.}
+ \label{fig:phase}
+\end{figure}
+\clearpage
