@@ -98,6 +98,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/ScanState`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ScanState.lean) | The residual scan over the labels of `factorSum` as two primitive recursions (`inAt`, `outAt`). The state is the residual and the charged degree `c`; a label is charged, and divided out, exactly when it is irreducible and divides the current residual. So the accounting is local: `r + c` stays the input degree (`acc_step`). `irred` and `divides` are bits (`irred_le_one`, `divides_le_one`). |
 | [`GRH/ScanSurvival`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ScanSurvival.lean) | Every accepted label of the input divides the residual at its own position (`surv_outer`). Two nested quantifier-free inductions, over the lower word and over the degree, each on a single equation for the fixed label; the step is `surv_step` with `divides_transfer`. |
 | [`GRH/FactorBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/FactorBudget.lean) | The factor budget `factorSum(p, j, d, w) ≤ d` at a prime (`factor_budget`): the packet's partial sums stay below the charged degree (`budget_inner`, `budget_outer`, reading the sums with `readFs`, `readFsInner`). Hence `factor_word_bound : [] ⊢ factorWordBound` and the endpoint `grh_of_ratio_bounds_wide` (with `grh_of_classical_ratio_bounds_wide`). |
+| [`GRH/PrimeTest`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/PrimeTest.lean) | Every prime passes the packet's test (`test_of_prime`): the comparison bit is `1` since `2 ≤ p`, and each trial-division row `2 ≤ i + 2 < p` is `1` by `PrimeGaps.prime_no_divisor`, so the universal aggregate is `1` (`BoundedTests.all_intro`). With `prime_of_test`, the test is exactly primality (`test_iff_prime`). |
 
 ## Obligations
 
@@ -172,9 +173,9 @@ to this formalization (part numbers refer to the artifact bundles):
        label only when it divides the current residual, so the accounting `r + c = d` is local and
        no invariant quantifies over the unvisited labels; survival of every accepted label is a
        separate induction for one fixed label. Result: `factor_word_bound : [] ⊢ factorWordBound`.
-2. The `primeCode` test read as `Primes.prime`. The direction from a positive test to `prime` is
-   checked (`GRH/PrimeReading.prime_of_test`); step (c) needs it. The converse, that a prime
-   passes the test, is still open (`all_intro` at each scan row). The analytic route needs both
+2. The `primeCode` test read as `Primes.prime` (**done**): a positive test gives `prime`
+   (`GRH/PrimeReading.prime_of_test`), and every prime passes the test (`GRH/PrimeTest.test_of_prime`),
+   so the test is exactly primality (`test_iff_prime`). The analytic route needs both directions
    to see the product `A_m` as a product over primes.
 3. The exact exponent `rootDegree(m, 0, 0, 1, p, k) = gcd(m, p^k − 1)` and the character identity
    (the reading of `A_m` used by the analytic route). For `k = 1` the report's artifacts (part 4) give the
