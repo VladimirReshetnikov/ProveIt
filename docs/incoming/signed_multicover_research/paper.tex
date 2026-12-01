@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!50!black,citecolor=blue!45!black]{hyperref}
+\usepackage{enumitem}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\sat}{\operatorname{\#SAT}}
+\newcommand{\lgN}{\log_2}
+\newcommand{\calC}{\mathcal C}
+\title{\textbf{Subexponential Exact Counting of Minimal Dominating Sets and Minimal Multicovers}\\[4pt]\large A signed, variable-linear transfer from bounded-width model counting}
+\author{Research note}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the recently announced and formalized bounded-width model-counting results in Anthropic's \texttt{formal-math} and OpenAI's \texttt{math} repositories, we give a deterministic algorithm to count all inclusion-minimal dominating sets of an arbitrary $n$-vertex graph in time $2^{O(n\log\log n/\sqrt{\log n})}$. We also compute their entire size distribution, optimize their cardinality, count completions of prescribed partial assignments, and sample exactly uniformly in expected subexponential time. More generally, a binary incidence system on $n$ elements and $m$ covering constraints with demands at most $R$ admits exact counting in time $2^{O((R+2)^2h(N))}$, where $N=n+m$ and $h(N)=N\log\log N/\sqrt{\log N}$. The key construction is a signed projection identity: each gate or assertion expressed using a bounded-width CNF introduces only a constant number of variables, independent of its number of clauses. This avoids the quadratic or cubic variable overhead of straightforward circuit expansion on dense instances. The transfer proof is self-contained; the speedup is conditional on the stipulated source results, and priority is not established.
+\end{abstract}
+
+\section{Main results and imported hypothesis}
+All logarithms below are base two. Write
+\[
+ h(N)=\frac{N\log\log N}{\sqrt{\log N}}\qquad(N\ge4),
+\]
+and take $h(N)=O(1)$ at smaller arguments. We use the following source theorem, explicitly as an accepted premise rather than proving it here.
+
+\begin{theorem}[Imported counting theorem, Anthropic \cite{anthropic}]
+There is one deterministic finite-alphabet counting machine and an absolute constant $C$ such that, for every $k\ge1$ and every $k$-CNF with $v\ge4$ occurring variables and $c\ge2$ distinct clauses, its exact number of satisfying assignments is computable within
+\[
+2^{C\min\{kc/\sqrt{\log c},\ k^2h(v)\}}
+\]
+steps, in the encoding of the source statement. In particular we can use the second term alone.
+\end{theorem}
+The cited source's \texttt{MainResults.MainTheorem} is uniform in $k$. For fixed $k$, OpenAI's family 378 independently supplies a model-counting theorem; its documented Lean scope is polynomial space and time $(L+1)^{O_k(1)}2^{O_k(v(\log\log v)^2/\sqrt{\log v})}$ for encoding length $L$ \cite{openai378}. The associated manuscript claims the sharper single-$\log\log$ exponent with polynomial space. We use Anthropic's uniform statement for the explicit growing-width analysis, and distinguish the space guarantee from its time-only statement.
+
+\begin{theorem}[Main transfer to domination]\label{thm:dom}
+For an arbitrary explicitly given simple undirected graph $G$ on $n$ labeled vertices, its number of inclusion-minimal dominating sets can be computed exactly in deterministic time $2^{O(h(n))}$. The same holds for the entire vector of counts by cardinality, for counting sets consistent with any partial specification of vertex membership, and for computing a largest inclusion-minimal dominating set. An exact uniform sampler has expected running time $2^{O(h(n))}$. No bound on the number of edges is imposed beyond simplicity.
+\end{theorem}
+
+\begin{theorem}[Binary multicover]\label{thm:multi}
+Let $U=[n]$, let $A_1,\dots,A_m\subseteq U$ be explicitly given rows (repeated rows allowed), and let $r_j$ be positive integer demands. Set $N=n+m$ and $R=\max(1,r_1,\dots,r_m)$. A set $S\subseteq U$ is feasible if $|S\cap A_j|\ge r_j$ for all $j$. There is a uniform deterministic algorithm to count its inclusion-minimal feasible sets, including with fixed membership bits, in
+\[
+ 2^{O((R+2)^2 h(N))}.
+\]
+For the count without size restrictions, two ordinary CNFs suffice, each of width at most $R+2$ and at most $3n+5m$ variables, apart from constant-size padding in the imported encoding. For any fixed $R$ this is $2^{o(N)}$, even with $\Theta(nm)$ incidences. It remains $2^{o(N)}$ when
+\[
+ R=o\!\left(\frac{(\log N)^{1/4}}{\sqrt{\log\log N}}\right).
+\]
+The same time bound holds for the size distribution, rank/unrank and optimization by size; exact uniform sampling has the same expected bound. With a fixed $R$, the documented fixed-width OpenAI formalization gives a polynomial-space alternative of time $2^{O_R(N(\log\log N)^2/\sqrt{\log N})}$.
+\end{theorem}
+
+The input model includes an explicit list of the elements and constraints, so a polynomial in $N$ bounds the ordinary encoding size once demands larger than row lengths have been rejected. This is a counting result, not an output-subexponential enumeration theorem. We give the proofs below, including the variable ledger that is decisive for the improvement.
+
+\section{Signed projection without wire-sized auxiliary variables}
+For a CNF $F(x,z)$, where $x$ are visible bits and $z=(z_1,\ldots,z_s)$ are marked bits, define its signed projection at $x$ by
+\[
+ \Sigma_F(x)=\sum_{z\in\bits^s}(-1)^{\sum_i z_i}\ind{F(x,z)}.
+\]
+Additional ordinary auxiliary bits may be summed too with weight $+1$. The weights are used only in the proof; two ordinary unweighted counts will implement them.
+
+\begin{lemma}[Negative assertion]\label{lem:false}
+Suppose $P(x)=\bigwedge_{C\in\calC} C(x)$ is a CNF of width at most $w$. Introduce one fresh marked bit $z$ and the clauses $\neg z\lor C$ for every $C\in\calC$. Then for every $x$ the signed sum over $z$ is $\ind{P(x)=0}$. The new clauses have width at most $w+1$, regardless of the number of clauses in $P$.
+\end{lemma}
+\begin{proof}
+The assignment $z=0$ always contributes $+1$. The assignment $z=1$ contributes $-1$ exactly when all clauses of $P$ are true. Thus the sum is $1-P(x)$. This includes the empty conjunction and empty clauses.
+\end{proof}
+In particular a long clause $\ell_1\lor\cdots\lor\ell_d$ can be asserted using one marked bit and $d$ binary clauses, by applying Lemma~\ref{lem:false} to $P=\bigwedge_i\neg\ell_i$. A unit or empty clause is also covered.
+
+\begin{lemma}[Signed gate equality]\label{lem:gate}
+For a CNF predicate $P(x)$ of width $w$ and a literal $y$ on visible variables, the relation $y=P(x)$ has a signed representation with one marked bit $z$ and clauses
+\[
+ \neg y\lor C,\quad \neg z\lor C\quad(C\in\calC),\qquad
+ \neg z\lor\neg y.
+\]
+The width is at most $\max(2,w+1)$. The signed sum over $z$ is $\ind{y=P(x)}$ pointwise.
+\end{lemma}
+\begin{proof}
+For fixed visible values, $y=1,P=0$ violates a hard implication. If $y=1,P=1$, only $z=0$ is allowed. If $y=0,P=0$, only $z=0$ is allowed. If $y=0,P=1$, both values of $z$ are allowed and their contributions cancel. These four cases exhaust all possibilities, even if the literal $y$ also occurs in $P$.
+\end{proof}
+
+\begin{proposition}[General compiler]\label{prop:compiler}
+Consider a finite system on $q$ Boolean variables with:
+\begin{itemize}[nosep]
+\item $g$ equations of the form $y=P(x)$, where $y$ is a literal and $P$ a width-$w$ CNF;
+\item $a$ negative assertions $P(x)=0$ of width-$w$ CNFs;
+\item arbitrary hard clauses of width at most $w+1$.
+\end{itemize}
+The number of satisfying visible assignments is the difference of the ordinary model counts of two CNFs of width at most $\max(3,w+1)$, with at most $q+2(g+a)$ variables each and construction size linear in the total description length plus $g+a$ (counting literals, before encoding their indices). This holds even for cyclic systems of equations, where the target is the number of fixed-point assignments, and for acyclic circuits where it counts accepting inputs provided all gate outputs are uniquely determined.
+\end{proposition}
+\begin{proof}
+Use independent fresh marked bits for each relation, then conjoin the resulting clauses and all hard constraints. For fixed visible variables, the signed sum factors into a product because no marker occurs in any other gadget. Lemmas~\ref{lem:false} and \ref{lem:gate} show that this product is exactly the indicator of the desired system. Sum over visible variables. To implement the sign using ordinary model counts, let $s=g+a$ and form a chain of XOR gates computing $p=z_1\oplus\cdots\oplus z_s$. For $s\ge2$, this introduces $s-1$ ordinary variables with unique extensions and four clauses of width three per XOR. The two counts are obtained by pinning $p=0$ or $p=1$. For $s=1$ pin the sole marker; for $s=0$ the odd count is zero. Thus there are at most $q+2s$ variables and polynomial overhead in index encoding. Subtracting the two counts gives the required integer exactly; no approximate arithmetic or randomized cancellation occurs.
+\end{proof}
+
+\paragraph{Interpretation.} A large conjunction of short clauses, or its negation, is a single gate in this compiler, no matter how many clauses it contains. For example an unbounded fan-in AND is a CNF of units, an OR is the complement of such a CNF, and a threshold ``at most $r$'' is a CNF of width $r+1$. Thus the compiler gives subexponential counting in the number of inputs plus gates for densely wired AND/OR networks with linearly many gates, including arbitrary feedback, without treating the total number of wires as the exponential parameter. It is a difference-of-counts reduction, not a parsimonious reduction and not a decision-oracle reduction. The distinction matters: each count separately can include exponentially many spurious assignments.
+
+\section{Minimal multicovers: a variable-linear construction}
+Let $x_i=\ind{i\in S}$. Define $c_j(x)=\sum_{i\in A_j} x_i$. Feasibility is monotone under inclusion. Therefore a feasible $S$ is minimal if and only if no single deletion remains feasible. More concretely:
+\begin{lemma}[Tight-row witness]\label{lem:tight}
+A set $S$ is inclusion-minimal feasible if and only if it is feasible and for each $i\in S$ there is a row $j$ with $i\in A_j$ and $c_j(x)=r_j$.
+\end{lemma}
+\begin{proof}
+Deleting $i$ decreases precisely the sums for rows containing $i$, and decreases each by exactly one. From a feasible set a deletion fails if and only if one such row was tight. If some proper subset of a feasible set is feasible, any intermediate set containing it is feasible by monotonicity, including some single-deletion subset. Hence the single-deletion condition is equivalent to inclusion-minimality.
+\end{proof}
+
+For every row $A_j$ and every nonnegative integer $t$, the predicate $c_j(x)\le t$ is represented by
+\[
+ P_{j,t}(x)=\bigwedge_{\substack{B\subseteq A_j\\|B|=t+1}}
+                  \left(\bigvee_{i\in B}\neg x_i\right).
+\]
+If $t\ge |A_j|$ this is the empty conjunction (true). If $r_j>|A_j|$, reject the whole instance with count zero before constructing the formulas; a binary demand can be compared to the row size directly. Demands zero, if permitted, may simply be removed; our stated domain has positive demands.
+
+Use $m$ visible auxiliary bits $t_j$ and the following relations:
+\begin{align}
+ P_{j,r_j-1}(x)&=0 &&(1\le j\le m),\label{eq:feas}\\
+ t_j&=P_{j,r_j}(x) &&(1\le j\le m),\label{eq:eq}\\
+ \neg x_i\lor\bigvee_{j:i\in A_j}t_j&=1 &&(1\le i\le n).\label{eq:private}
+\end{align}
+On feasible assignments, $t_j=1$ exactly when the row is tight. Therefore (\ref{eq:private}) is precisely Lemma~\ref{lem:tight}. Each $x$ uniquely determines the $t$ bits by (\ref{eq:eq}); the full visible assignment count is exactly the desired count, not a count of choices of witnesses. Rows need not be distinct, and if $i$ belongs to no row then (\ref{eq:private}) forces $x_i=0$.
+
+Apply Lemma~\ref{lem:false} to (\ref{eq:feas}), Lemma~\ref{lem:gate} to (\ref{eq:eq}), and Lemma~\ref{lem:false} to the negation of the long clause in (\ref{eq:private}). The explicit clauses for the latter, with marker $b_i$, are $\neg b_i\lor x_i$ and $\neg b_i\lor\neg t_j$ for every $j$ containing $i$. In particular no marker is needed for each incidence. The width is at most $R+2$ (and at least three is allowed for XOR).
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Variable class & Number \\
+\midrule
+Element selection bits & $n$\\
+Tight-row bits & $m$\\
+Feasibility markers & $m$\\
+Tight-row equality markers & $m$\\
+Minimality markers & $n$\\
+Parity auxiliary bits & $\max(0,n+2m-1)$\\
+\midrule
+Total & $\le 3n+5m$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first two rows of the ledger are summed as visible variables; the last row consists of unmarked unique-extension variables. The middle three rows carry sign $(-1)$ for each marker set to one. This establishes the two-count identity of Theorem~\ref{thm:multi} without any runtime assumption.
+
+\section{Time, width and machine-model accounting}
+For each row the number of clauses used by (\ref{eq:feas}) and (\ref{eq:eq}) is bounded by $\binom{|A_j|}{r_j}+2\binom{|A_j|}{r_j+1}+1$. The remaining clauses number $O(n+m+nm)$, including the parity chain. For fixed $R$ this is polynomial in $N$. For variable $R\le n$ after rejection of infeasible rows, the total number of literal occurrences, and the time to generate, sort, deduplicate and canonically encode the clauses, are bounded by $N^{O(R+2)}$ using straightforward subset generation and polynomial-time string sorting on tapes. Reading the instance costs polynomial time in its explicit length; for demands encoded with no leading zeros, rejection of oversized demands may be performed during input scanning. If exceptionally long binary demands are admitted, add a polynomial in the input length to every stated bound. With valid demands all lengths are $O(\log N)$ per demand.
+
+The imported machine requires all variables to occur, at least four variables, and at least two distinct clauses. These are not hidden promises on our inputs. Remove tautologies and duplicate clauses; treat any empty clause as unsatisfiable and a clause-free formula directly. Remove unused variables and multiply the answer by $2$ to the power of their number. Pad the remaining formula with four fresh variables forced by unit clauses; every remaining variable occurs and the imported premises now hold. Relabel densely, and encode as prescribed in the source's \texttt{encInput}; the width parameter can be $R+2$ including padding. These operations preserve the intended count after the explicit free-variable factor and use only constant additional variables. The model of the source is a deterministic finite-stack machine; it can be simulated with constant-factor step overhead on a fixed multitape Turing machine by maintaining a stack top at each tape head. Polynomial preprocessing and output arithmetic are harmless here.
+
+For $v=O(N+1)$ (also after size circuits below), $h(v)=O(h(N))$ as $N\to\infty$. The two oracle calls thus cost $2^{O((R+2)^2h(N))}$ uniformly. Preprocessing cost $2^{O((R+2)\log N)}$ is absorbed because $\log N=O(h(N))$. Each count has at most $v+1=O(N)$ bits, including the correction for free variables. Subtraction and subsequent arithmetic are exact polynomial-time integer operations. This proves the running-time claim. In particular $R^2h(N)/N\to0$ for the stated growing-demand range. The finite small cases can be handled directly. For fixed $R$ the OpenAI polynomial-space variant has polynomial-size input to its counter; sequential calls use only polynomial space. No polynomial-space claim for growing $R$ follows from the imported statements.
+
+\section{Cardinality distribution, optimization and sampling}
+The same reduction allows any additional hard bounded-width clauses on $x$. In particular we can enforce membership bits by unit clauses. To enforce $\sum_i x_i=k$ without paying $n\log n$ auxiliary variables, compute the binary sum using a balanced tree of binary additions. Pad to the next power of two with one shared forced-zero bit. At height $j\ge1$ each addition operates on $O(j)$-bit operands, and there are at most $O(n/2^j)$ additions. The total number of bounded-fan-in Boolean gates, using ripple-carry addition inside each node, is bounded by
+\[
+ O\!\left(n\sum_{j\ge1}\frac{j}{2^j}\right)=O(n).
+\]
+For each two-input gate, four clauses of width three assert its truth table, giving exactly one extension to its output for fixed inputs. Pin the root bits to the binary representation of $k$. Empty sets and $k$ outside $[0,n]$ are handled directly. These unmarked ordinary auxiliaries preserve the pointwise signed identity and the bound $v=O(N)$. The extra gates do not enlarge the formula width beyond $R+2$.
+
+Running this procedure for $k=0,\ldots,n$ computes the complete polynomial
+\[
+ D(z)=\sum_{S\text{ minimal feasible}}z^{|S|}.
+\]
+Each coefficient is at most $2^n$, so the output has $O(n^2)$ bits. The polynomial number of calls does not change the claimed exponential factor. Minimum and maximum feasible minimal sizes are the first and last nonzero coefficients; there is no solution when all vanish.
+
+For ranking and unranking, order selection bitstrings lexicographically. With prefix $p$, compute the count $C(p0)$ by adding the corresponding membership units (and any fixed size filter). To unrank index $u\in[0,C(\emptyset)-1]$, append 0 if $u<C(p0)$; otherwise append 1 and subtract $C(p0)$. Iterating at most $n$ times gives the unique target bitstring. To rank a known solution, sum $C(p0)$ whenever the solution takes the 1-branch; verify feasibility and minimality separately. This proves optimization with a witness and exact random access to solutions. For uniform sampling, generate a uniform integer in $[0,C(\emptyset)-1]$ by drawing $\lceil\log C(\emptyset)\rceil$ unbiased bits and rejecting out-of-range values (if the count is one, take zero). Expected trials are less than two, except the trivial case which needs none. Unrank the result. If the count is zero report that the family is empty. The sampler is exactly uniform and terminates almost surely; a worst-case bound on random trials is not claimed. This completes Theorem~\ref{thm:multi}.
+
+\section{Applications to graphs and hypergraphs}
+For an undirected simple graph set $U=V(G)$, $A_j=N_G[j]$, the closed neighborhood of vertex $j$, and $r_j=1$. Feasibility is precisely domination; inclusion-minimality agrees with the usual private-neighbor characterization. Now $m=n$, $R=1$, so the compiled formulas are 3-CNFs with at most $8n$ variables before padding and size filtering, and at most $O(n^3)$ clauses even for complete graphs. Apply Theorem~\ref{thm:multi} with $N=2n$ to prove Theorem~\ref{thm:dom}. Open and directed neighborhoods can be handled as any explicit rows; the closed-neighborhood theorem is the standard graph version.
+
+\begin{corollary}[Additional problems]
+The following tasks admit exact deterministic $2^{O(h(n))}$ time for arbitrary $n$-vertex graphs:
+\begin{enumerate}[nosep]
+\item count maximal independent sets, including by cardinality;
+\item count maximal cliques, including by cardinality;
+\item count inclusion-minimal vertex covers, including by cardinality.
+\end{enumerate}
+For a hypergraph with $n$ vertices and $m$ hyperedges, minimal transversals (or, dually, inclusion-minimal set covers) admit exact counting in $2^{O(h(n+m))}$. The multicover theorem also covers inclusion-minimal $r$-tuple dominating sets, requiring each closed neighborhood to contain at least $r$ selected vertices. This is not a claim about the different convention of $r$-domination that only constrains unselected vertices.
+\end{corollary}
+\begin{proof}
+An independent set is maximal precisely when it dominates. Every maximal independent set is a minimal dominating set: a selected vertex has itself as a private closed-neighborhood witness, since no other selected vertex is adjacent to it. Conversely an independent minimal dominating set is maximal independent. Add the hard binary clauses $\neg x_i\lor\neg x_j$ for each edge to the signed domination instance. These add no variables. Maximal cliques are maximal independent sets of the complement, and minimal vertex covers are complements of maximal independent sets. For hypergraphs use the hyperedges as rows and demand one; the dual set-cover formulation exchanges elements and constraints. For the last claim set $r_j=r$ in all closed-neighborhood rows.
+\end{proof}
+
+A further dual variant counts maximal feasible sets of a packing system $c_j(x)\le b_j$ with bounded nonnegative capacities $b_j\le R$. Feasibility is imposed directly via the hard clauses of $P_{j,b_j}$. A visible bit $t_j$ equals $\neg P_{j,b_j-1}$, and for every $i$ assert $x_i\lor\bigvee_{j:i\in A_j}t_j$. For capacity zero, $P_{j,-1}$ is false (one empty clause), so its negation is true. Under feasibility the $t_j$ are exactly the tight rows; maximality is the dual of Lemma~\ref{lem:tight} (every single addition must fail). The same compiler and asymptotic bound apply. This is an additional corollary, not needed for the main graph theorem.
+
+\section{Significance, prior art and limitations}
+The 2008 measure-and-conquer algorithm of Fomin, Grandoni, Pyatkin and Stepanov \cite{fomin} lists all minimal dominating sets in $O(1.7159^n)$ time and consequently counts them in that time up to a polynomial factor. Polynomial-time counting for special hypergraph and graph classes is also known \cite{bergougnoux}. The result here improves on any fixed positive exponential rate for the \emph{counting} task under the new counting premise. It does not contradict exponential output size: the disjoint union of $n/3$ triangles (when $3\mid n$) has exactly $3^{n/3}$ minimal dominating sets, because each triangle contributes one selected vertex. Our count returns a short integer without enumerating those sets. Fredman--Khachiyan-style dualization and more recent work on transversal enumeration concern different output-sensitive problems; see, e.g., Mary \cite{mary}. We neither resolve polynomial-delay enumeration nor claim an improvement in the worst-case total listing time.
+
+The inclusion--exclusion principle itself is classical; the proposed contribution is the explicit variable-linear signed gate compiler and the tight-row instantiation with its complexity consequences. A targeted review of literature and repository catalogues did not establish an existing identical theorem, but it was not exhaustive, particularly for very recent December 2026 work. We therefore label the result a candidate new transfer theorem rather than asserting priority or a previously certified open problem resolution. The two imported algorithms already refute ETH under the user's premise; the new proof does not independently refute ETH, and the quantitative conclusion is a consequence of accepting those algorithms.
+
+The other supplied repositories were inspected at the catalogue/README level: AxiomMath's \texttt{erh-totally-real} states zero-free results for certain number-field $L$-functions under three cited external results \cite{axiom}; ProveIt's \texttt{docs/incoming} lists a broad collection of research reports \cite{proveit}. Neither is needed for this proof. A targeted ProveIt code search returned work on a special trapezohedral family, but no matching general multicover theorem in the retrieved results; this is not an exhaustive duplicate check. No repository has been modified. We use only the two directly relevant counting results rather than invent an unnecessary dependency on the others.
+
+This note gives a human-readable proof of the transfer. It does not supply a Lean formalization of the new theorem or a practical fast counting engine. The companion Python code builds the actual pair of CNFs; a small-instance DPLL counter checks their difference against independently tested minimality. Its runtime is not claimed to meet the asymptotic bound. For an implementation attaining the bound, substitute the accepted uniform counting machine after the normalization described above. The two large positive counts are subtracted exactly; an approximation scheme for the individual counts cannot generally implement this cancellation.
+
+\section{Further research questions}
+\begin{enumerate}[leftmargin=*,nosep]
+\item Can the coefficient of $n+m$ in the variable ledger be reduced, or the three types of markers consolidated, while preserving bounded width?
+\item Can arbitrary binary coverage demands be handled with a subexponential exponent in $n+m$, not merely the growing polylogarithmic range proved here?
+\item Which other dense constraint systems admit linear-variable signed projections? In particular, can connectivity and acyclicity be expressed at comparable cost, allowing exact counting of minimal \emph{connected} dominating sets?
+\item Can the compiler and parity-elimination identity be formalized over a common Lean counting-machine interface, including time and space accounting?
+\item Are there useful subclasses with nonnegative, parsimonious encodings of comparable variable count, so that approximate as well as exact model counters can be used?
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{anthropic} Claude (Anthropic), \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, research artifact, 2026. See the exact uniform theorem in \href{https://github.com/anthropics/formal-math/blob/main/eth/MainResults.lean}{\texttt{eth/MainResults.lean}} and \href{https://github.com/anthropics/formal-math/tree/main/eth}{project README}. Observed statement blob SHA: \texttt{1c62a550fa1e4cbec65bb7112f92ad67589afddc}.
+\bibitem{openai378} OpenAI, \emph{The Exponential Time Hypothesis is False}, October 25, 2026, family 378. \href{https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}{Manuscript directory}; \href{https://github.com/openai/math/blob/main/lean/docs/378.md}{Lean scope and comparator links}. Observed scope blob SHA: \texttt{223bbe187394bffca8a2c7ba1656538bfba26e3b}.
+\bibitem{fomin} F. V. Fomin, F. Grandoni, A. V. Pyatkin, A. A. Stepanov, \emph{Combinatorial bounds via measure and conquer: Bounding minimal dominating sets and applications}, ACM Transactions on Algorithms 5(1), 2008. \href{https://doi.org/10.1145/1435375.1435384}{doi:10.1145/1435375.1435384}.
+\bibitem{bergougnoux} B. Bergougnoux, F. Capelli, M. M. Kant\'e, \emph{Counting minimal transversals of $\beta$-acyclic hypergraphs}, Journal of Computer and System Sciences 101 (2019), 21--30. \href{https://doi.org/10.1016/j.jcss.2018.10.002}{doi:10.1016/j.jcss.2018.10.002}.
+\bibitem{mary} A. Mary, \emph{Enumeration of minimal transversals of hypergraphs of bounded VC-dimension}, arXiv:2407.00694, version 4, 2026. \url{https://arxiv.org/abs/2407.00694}.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, 2026. \url{https://github.com/AxiomMath/erh-totally-real}.
+\bibitem{proveit} V. Reshetnikov, ProveIt, incoming research collection. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/incoming}.
+\end{thebibliography}
+\end{document}

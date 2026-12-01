@@ -1,0 +1,456 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\lt}{\log_2}
+\DeclareMathOperator{\lcm}{lcm}
+
+\title[Erd\H{o}s's equal-gcd problem and the sunflower base]{Erd\H{o}s's equal-gcd problem\\ and the sunflower base}
+\date{1 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+For $r\ge 3$ let $f_r(N)$ be the largest size of a set of positive integers up to $N$ no $r$ of
+which have all their pairwise greatest common divisors equal.  Erd\H{o}s proved in 1964 that
+$f_r(N)\ge N^{c_r/\log\log N}$ and conjectured a matching upper bound
+(Problem~535 in Bloom's collection).  We prove that
+\[
+   \log f_r(N)=\bigl(\log b_r+o(1)\bigr)\frac{\log N}{\log\log N}\qquad(N\to\infty),
+\]
+where $b_r=\lim_k M_r(k)^{1/k}\in[r-1,\infty]$ is the base of the Erd\H{o}s--Rado sunflower
+problem for $r$ petals.  This identity is unconditional.  It shows that Erd\H{o}s's
+conjecture for $r$ is \emph{equivalent} to the fixed-petal sunflower conjecture for $r$, and
+that the two problems have the same constant.  Combined with the exponential sunflower bound
+in the OpenAI collection, which gives $b_r<\infty$ with
+$\log b_r=O((\log r)^4(\log\log 2r)^{5/2})$, it proves Erd\H{o}s's conjecture for every $r$.
+We also determine exactly the extremal function for integers with at most $k$ prime factors
+counted with multiplicity (it equals $M_r(k)$), give a bound valid for every $N$, treat
+polynomials over finite fields, and tabulate exact values of $f_r(N)$ for small $N$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The problem}
+Call a set of $r$ distinct positive integers a \emph{gcd-sunflower} (with $r$ petals) if
+$\gcd(a,b)$ is the same for all pairs $a\ne b$ in it.  For $r\ge3$ let
+\[
+  f_r(N)=\max\bigl\{|A| : A\subseteq\{1,\dots,N\},\ A\text{ contains no gcd-sunflower with $r$ petals}\bigr\}.
+\]
+Erd\H{o}s \cite{Er64} proved $f_r(N)\le N^{3/4+o(1)}$ and $f_r(N)>N^{c_r/\log\log N}$, and
+conjectured that the lower bound gives the true order: $f_r(N)<N^{C_r/\log\log N}$.  Abbott and
+Hanson \cite{AH70} improved the upper bound to $N^{1/2+o(1)}$.  The problem is number~535 in
+Bloom's collection \cite{EP535}, where it is listed as open; the entry records Erd\H{o}s's
+remark that the problem is ``intimately connected'' with the sunflower problem, and that the
+sunflower bound of Alweiss, Lovett, Wu and Zhang \cite{ALWZ} yields
+$f_r(N)\le N^{C_r\log\log\log N/\log\log N}$.
+
+\subsection{Sunflowers}
+Distinct sets $A_1,\dots,A_r$ form an \emph{$r$-sunflower} if $A_i\cap A_j$ is the same set
+for all $i\ne j$.  A family is \emph{$r$-sunflower-free} if it contains none.  Let $M_r(k)$ be
+the largest size of an $r$-sunflower-free family of $k$-element sets (the ground set is
+arbitrary), and put $M_r(0)=1$.  Erd\H{o}s and Rado \cite{ER} proved
+$M_r(k)\le k!\,(r-1)^k$, so $M_r(k)$ is finite, and the block construction recalled in
+Section~\ref{sec:lower} gives $M_r(k)\ge (r-1)^k$.  The \emph{sunflower base} is
+\[
+   b_r=\sup_{k\ge1}M_r(k)^{1/k}\in[r-1,\infty].
+\]
+By Lemma~\ref{lem:product} and Fekete's lemma the supremum is a limit.  The
+\emph{fixed-petal sunflower conjecture} for $r$ is the statement $b_r<\infty$.
+
+The following theorem is taken from the OpenAI collection \cite{OAIsun}.  We use it as a
+black box and have not verified it.
+
+\begin{theorem}[{\cite[Theorem~1.1]{OAIsun}}]\label{thm:S}
+For each $r\ge 3$ there is a constant $B_r$ such that every $r$-sunflower-free family of
+distinct sets of size at most $k$ has at most $B_r^k$ members, for every $k\ge1$.  One may take
+$B_r=2^{CH^4L^{5/2}}$ with $H=\lt(2r)$, $L=\lt(2H)$ and an absolute constant $C$.  In
+particular $b_r\le B_r<\infty$.
+\end{theorem}
+
+\subsection{Results}
+All our statements except Corollaries~\ref{cor:erdos} and~\ref{cor:growing} are independent of
+Theorem~\ref{thm:S}; they are identities and inequalities between $f_r$ and $M_r$.
+
+\begin{theorem}[The exponent]\label{thm:main}
+For every $r\ge3$,
+\[
+   \lim_{N\to\infty}\frac{\log f_r(N)\,\log\log N}{\log N}=\log b_r ,
+\]
+where the right-hand side is $+\infty$ if $b_r=\infty$.  Moreover, for all $N\ge\exp(\exp(19))$,
+\begin{equation}\label{eq:upper-explicit}
+  \log f_r(N)\le\frac{\log N}{\log\log N}
+   \Bigl(\log b_r\Bigl(1+\frac{6\log\log\log N}{\log\log N}\Bigr)+\frac{2}{\log\log N}\Bigr).
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Equivalence]\label{cor:equiv}
+For each $r\ge3$ the following are equivalent:
+\begin{enumerate}
+\item[(i)] the fixed-petal sunflower conjecture for $r$: $M_r(k)\le C^k$ for some $C$ and all $k$;
+\item[(ii)] Erd\H{o}s's conjecture for $r$: $f_r(N)\le N^{C'/\log\log N}$ for some $C'$ and all $N\ge 3$.
+\end{enumerate}
+\end{corollary}
+
+\begin{corollary}[Erd\H{o}s's conjecture]\label{cor:erdos}
+Assume Theorem~\ref{thm:S}.  For every $r\ge3$ and every $\varepsilon>0$ there is
+$N_0(r,\varepsilon)$ such that for $N\ge N_0$
+\[
+  N^{(\log(r-1)-\varepsilon)/\log\log N}\ \le\ N^{(\log b_r-\varepsilon)/\log\log N}\ \le\ f_r(N)\ \le\
+  N^{(\log b_r+\varepsilon)/\log\log N},
+\]
+and $\log b_r\le\log B_r=O\bigl((\log r)^4(\log\log 2r)^{5/2}\bigr)$.
+Thus $f_r(N)=N^{\Theta_r(1/\log\log N)}$, as Erd\H{o}s conjectured.
+\end{corollary}
+
+For $r=3$ the lower bound can be improved: a construction of Abbott, Hanson and Sauer
+\cite{AHS} gives $b_3\ge\sqrt{10}$ (as quoted in \cite{OAIsun}), so
+$f_3(N)\ge N^{(\frac12\log 10-o(1))/\log\log N}$.
+
+The second result concerns integers with a bounded number of prime factors.  Write
+$\Omega(a)$ for the number of prime factors of $a$ counted with multiplicity.  Let $G_r(k)$ be
+the supremum of $|A|$ over all sets $A$ of positive integers that contain no gcd-sunflower
+with $r$ petals and satisfy $\Omega(a)\le k$ for all $a\in A$.
+
+\begin{theorem}[Bounded $\Omega$]\label{thm:omega}
+For all $r\ge3$ and $k\ge0$ we have $G_r(k)=M_r(k)$.  The same value is obtained if
+$\Omega(a)\le k$ is replaced by $\Omega(a)=k$, or by ``$a$ is squarefree with exactly $k$
+prime factors''.  Hence, assuming Theorem~\ref{thm:S}, $G_r(k)\le B_r^k$.
+\end{theorem}
+
+This is the auxiliary statement about $\Omega$ that the formal statement of Problem~535 in
+\cite{FC535} attributes to Erd\H{o}s; according to the same source, Erd\H{o}s reported a
+remark of Abbott that the sunflower conjecture for sets ``does not seem to suffice'' for the
+problem, because integers need not be squarefree.  (We have not consulted the original
+source.)  Lemma~\ref{lem:encode} shows that it does suffice: one applies the sunflower bound
+to sets of prime \emph{powers}.
+
+\begin{theorem}[A bound for every $N$]\label{thm:allN}
+Let $r\ge3$, $N\ge2$ and let $y$ be real with $2\le y\le N$.  Then
+\begin{equation}\label{eq:allN}
+   f_r(N)\le\bigl(1+\lfloor\lt N\rfloor\bigr)^{\pi(y)}\,M_r\Bigl(\Bigl\lfloor\frac{\log N}{\log y}\Bigr\rfloor\Bigr),
+\end{equation}
+where $\pi(y)$ is the number of primes up to $y$.
+\end{theorem}
+
+\begin{corollary}\label{cor:growing}
+Assume Theorem~\ref{thm:S}.  For all $r\ge3$ and all $N\ge55$,
+\[
+  f_r(N)\le N^{(2\log B_r+\varepsilon_N)/\log\log N},\qquad
+  \varepsilon_N=\frac{\log\log N\cdot\log(1+\lt N)}{\sqrt{\log N}}\to0 .
+\]
+In particular $f_r(N)=N^{o(1)}$ uniformly for $3\le r\le\exp\bigl((\log\log N)^{1/5}\bigr)$.
+\end{corollary}
+
+Finally, the argument is not special to the integers.  For a prime power $q$ let
+$f_{r,q}(n)$ be the largest size of a set of monic polynomials of degree at most $n$ over
+$\F_q$ no $r$ of which have all pairwise monic greatest common divisors equal.
+
+\begin{theorem}[Polynomials]\label{thm:poly}
+For every $r\ge3$ and every prime power $q$,
+\[
+  \lim_{n\to\infty}\frac{\log f_{r,q}(n)\,\log n}{n\log q}=\log b_r .
+\]
+\end{theorem}
+
+Section~\ref{sec:data} lists exact values of $f_r(N)$ for small $N$, found by integer
+programming.
+
+\subsection{What is new}
+That a sunflower bound implies an upper bound for $f_r$ goes back to Erd\H{o}s, and the
+lower bound $f_r(N)\ge N^{c_r/\log\log N}$ is his.  The points of this note are: the reduction
+needs only the sunflower statement for sets, with no loss in the base (Lemma~\ref{lem:encode}
+and Theorem~\ref{thm:allN}); the lower bound can be driven by any fixed uniform family, so the
+constants on both sides agree (Theorem~\ref{thm:main}); consequently the two conjectures are
+equivalent (Corollary~\ref{cor:equiv}); and Theorem~\ref{thm:S} then settles Erd\H{o}s's
+conjecture (Corollary~\ref{cor:erdos}).  Corollary~\ref{cor:erdos} is conditional on the
+correctness of \cite{OAIsun}.
+
+\section{Sets of prime powers}
+
+\begin{definition}
+For a positive integer $n$ let
+$S(n)=\{(p,j): p\text{ prime},\ j\ge1,\ p^j\mid n\}$.
+\end{definition}
+
+\begin{lemma}[Encoding]\label{lem:encode}
+\begin{enumerate}
+\item[(a)] $S$ is injective and $|S(n)|=\Omega(n)$.
+\item[(b)] $S(\gcd(a,b))=S(a)\cap S(b)$ for all $a,b\ge1$.
+\item[(c)] Distinct integers $a_1,\dots,a_r$ form a gcd-sunflower if and only if
+$S(a_1),\dots,S(a_r)$ form an $r$-sunflower.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $v_p(n)$ be the exponent of $p$ in $n$.  Then $S(n)=\{(p,j):1\le j\le v_p(n)\}$, which
+determines every $v_p(n)$ and has $\sum_pv_p(n)=\Omega(n)$ elements; this is (a).  For (b),
+$(p,j)\in S(a)\cap S(b)$ if and only if $j\le\min(v_p(a),v_p(b))=v_p(\gcd(a,b))$.  For (c), the
+sets $S(a_i)$ are distinct by (a), and by (b) and (a) the equality
+$S(a_i)\cap S(a_j)=S(a_{i'})\cap S(a_{j'})$ holds if and only if
+$\gcd(a_i,a_j)=\gcd(a_{i'},a_{j'})$.
+\end{proof}
+
+\begin{lemma}[Padding]\label{lem:pad}
+An $r$-sunflower-free family of distinct sets of size at most $k$ has at most $M_r(k)$
+members.
+\end{lemma}
+
+\begin{proof}
+This is the padding argument of \cite{OAIsun}; we include it.  It suffices to treat a finite
+family $\cF$.  For each $A\in\cF$ choose a set $P_A$ of $k-|A|$ new elements, the sets $P_A$
+being pairwise disjoint and disjoint from every member of $\cF$.  For $A\ne B$ we have
+$(A\cup P_A)\cap(B\cup P_B)=A\cap B$.  If $A\cup P_A=B\cup P_B$ with $A\ne B$, this common set
+equals $A\cap B\subseteq A$, which forces $P_A=\emptyset$ and $A\subseteq B$, and by symmetry
+$B\subseteq A$; so the padded sets are distinct.  They have $k$ elements, and since pairwise
+intersections are unchanged they contain no $r$-sunflower.
+\end{proof}
+
+\begin{lemma}[Products]\label{lem:product}
+Let $\cF_1$ be a $k_1$-uniform and $\cF_2$ a $k_2$-uniform family, on disjoint ground sets,
+both $r$-sunflower-free.  Then $\{A\cup B:A\in\cF_1,B\in\cF_2\}$ is a $(k_1+k_2)$-uniform
+$r$-sunflower-free family with $|\cF_1||\cF_2|$ members.  Hence
+$M_r(k_1+k_2)\ge M_r(k_1)M_r(k_2)$, and $b_r=\lim_{k\to\infty}M_r(k)^{1/k}$.
+\end{lemma}
+
+\begin{proof}
+Let $X_i=A_i\cup B_i$, $1\le i\le r$, be distinct members with all pairwise intersections
+equal to $C$, and let $C_1$ be the part of $C$ in the ground set of $\cF_1$.  Then
+$A_i\cap A_j=C_1$ for all $i\ne j$.  If $A_i=A_j$ for some $i\ne j$, then $|C_1|=k_1$, hence
+$|A_i\cap A_l|=k_1$ and so $A_l=A_i$ for every $l$, by uniformity.  Otherwise the $A_i$ are
+distinct and form an $r$-sunflower in $\cF_1$, which is impossible.  So all $A_i$ coincide,
+and likewise all $B_i$; then the $X_i$ coincide, a contradiction.  The sequence $\log M_r(k)$
+is therefore superadditive, and Fekete's lemma gives
+$\lim_k\frac1k\log M_r(k)=\sup_k\frac1k\log M_r(k)\in(0,\infty]$.
+\end{proof}
+
+\begin{remark}
+Uniformity is needed in Lemma~\ref{lem:product}: $\{\{1\},\{1,2\}\}$ and $\{\{7\},\{7,8\}\}$
+contain no $3$-sunflower, but $\{1,7\},\{1,7,8\},\{1,2,7\}$ is one.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:omega}]
+Let $A$ be a set of positive integers without a gcd-sunflower with $r$ petals and with
+$\Omega(a)\le k$ on $A$.  By Lemma~\ref{lem:encode}, $\{S(a):a\in A\}$ is an
+$r$-sunflower-free family of $|A|$ distinct sets of size at most $k$, so $|A|\le M_r(k)$ by
+Lemma~\ref{lem:pad}.  Conversely, take an $r$-sunflower-free family $\cF$ of $M_r(k)$ sets of
+size $k$ on a finite ground set $X$, an injection $x\mapsto p_x$ of $X$ into the primes, and
+the integers $n_F=\prod_{x\in F}p_x$, $F\in\cF$.  They are squarefree with exactly $k$ prime
+factors, $S(n_F)=\{(p_x,1):x\in F\}$, and by Lemma~\ref{lem:encode}(c) no $r$ of them form a
+gcd-sunflower.  For $k=0$ both sides equal $1$.
+\end{proof}
+
+\section{The upper bound}\label{sec:upper}
+
+\begin{proof}[Proof of Theorem~\ref{thm:allN}]
+Let $A\subseteq\{1,\dots,N\}$ contain no gcd-sunflower with $r$ petals.  Write each $n\in A$
+as $n=d(n)\,m(n)$, where $d(n)=\prod_{p\le y}p^{v_p(n)}$ and $m(n)=\prod_{p>y}p^{v_p(n)}$.
+For a fixed value $d$ put $A_d=\{m(n):n\in A,\ d(n)=d\}$; the map $n\mapsto m(n)$ is injective
+on the fibre.
+
+We claim that $A_d$ contains no gcd-sunflower with $r$ petals.  Indeed, if
+$m_1,\dots,m_r\in A_d$ are distinct with $\gcd(m_i,m_j)=g$ for all $i\ne j$, then
+$dm_1,\dots,dm_r$ are distinct elements of $A$ with $\gcd(dm_i,dm_j)=dg$ for all $i\ne j$.
+
+Every prime factor of $m\in A_d$ exceeds $y$, so $y^{\Omega(m)}<m\le N$ if $m>1$, hence
+$\Omega(m)\le k:=\lfloor\log N/\log y\rfloor$ in all cases.  By Theorem~\ref{thm:omega},
+$|A_d|\le M_r(k)$.  The number of possible $d$ is the number of integers up to $N$ composed
+of primes $p\le y$; each exponent is at most $\lt N$, so there are at most
+$(1+\lfloor\lt N\rfloor)^{\pi(y)}$ of them.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:growing}]
+Take $y=\sqrt{\log N}$; then $y\ge2$ because $N\ge55>e^4$.  We have $\pi(y)\le y$ and
+$\lfloor\log N/\log y\rfloor\le 2\log N/\log\log N$, and $M_r(k)\le B_r^k$ by
+Theorem~\ref{thm:S}.  So \eqref{eq:allN} gives
+$\log f_r(N)\le\sqrt{\log N}\,\log(1+\lt N)+2\log B_r\log N/\log\log N$, which is the claim.
+If $\log r\le(\log\log N)^{1/5}$ then $\log B_r=O((\log r)^4(\log\log 2r)^{5/2})
+=O\bigl((\log\log N)^{4/5}(\log\log\log N)^{5/2}\bigr)=o(\log\log N)$.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound \eqref{eq:upper-explicit}]
+We may assume $b_r<\infty$.  Write $\ell_2=\log\log N\ge19$ and $\ell_3=\log\ell_2$, and take
+$y=\log N/\ell_2^3$; then $y\ge e^{19}/19^3>2$, since $e^{t}/t^3$ is increasing for $t\ge3$.
+First, $\pi(y)\le y$ and $1+\lt N\le(\log N)^2$, so
+\[
+ \pi(y)\log(1+\lfloor\lt N\rfloor)\le 2y\,\ell_2=\frac{2\log N}{\ell_2^2}.
+\]
+Second, $\log y=\ell_2-3\ell_3$, and $u:=3\ell_3/\ell_2\le\frac12$ because $6\log t\le t$ for
+$t\ge19$.  As $1/(1-u)\le1+2u$ for $0\le u\le\frac12$,
+\[
+  \Bigl\lfloor\frac{\log N}{\log y}\Bigr\rfloor\le\frac{\log N}{\ell_2}\Bigl(1+\frac{6\ell_3}{\ell_2}\Bigr).
+\]
+Since $M_r(k)\le b_r^k$ for every $k\ge0$ and $b_r>1$, inequality \eqref{eq:allN} gives
+\eqref{eq:upper-explicit}.
+\end{proof}
+
+\section{The lower bound}\label{sec:lower}
+
+The block construction: take $k$ disjoint blocks of $r-1$ elements and all $(r-1)^k$ sets
+meeting every block in one element.  In $r$ distinct such sets forming a sunflower, the $r$
+choices in a block would be all equal or pairwise distinct; the latter is impossible, so the
+sets would coincide.  Thus $M_r(k)\ge(r-1)^k$ and $b_r\ge r-1\ge2$.
+
+\begin{proposition}\label{prop:lower}
+Let $r\ge3$ and $k_0\ge1$.  Then
+\[
+  \liminf_{N\to\infty}\frac{\log f_r(N)\,\log\log N}{\log N}\ \ge\ \frac{\log M_r(k_0)}{k_0}.
+\]
+\end{proposition}
+
+\begin{proof}
+Fix an $r$-sunflower-free family $\cF_0$ of $M_r(k_0)$ sets of size $k_0$, on a ground set
+of $g_0\ge2$ elements.  For $t\ge2$ let $\cF$ be the product of $t$ copies of $\cF_0$ on
+disjoint ground sets.  By Lemma~\ref{lem:product}, $\cF$ is $r$-sunflower-free, $tk_0$-uniform,
+has $M_r(k_0)^t$ members, and its ground set has $G=tg_0\ge4$ elements.  Label the ground set
+by the first $G$ primes $p_1<\dots<p_G$ and form the integers $n_F=\prod_{x\in F}p_x$ as in
+the proof of Theorem~\ref{thm:omega}.  No $r$ of them form a gcd-sunflower, and
+\[
+   n_F\le p_G^{\,tk_0}\le\bigl(2tg_0\log(tg_0)\bigr)^{tk_0}=:Q(t),
+\]
+because $p_n\le 2n\log n$ for $n\ge3$ (for $n\ge 6$ this follows from
+$p_n<n(\log n+\log\log n)$ \cite[(3.13)]{RS}; for $n=3,4,5$ check directly).  Hence
+$f_r(N)\ge M_r(k_0)^t$ whenever $N\ge Q(t)$.
+
+Given large $N$, let $t=t(N)$ be the largest integer with $Q(t)\le N$.  Then $t\to\infty$ and
+\[
+   tk_0\log\bigl(2tg_0\log(tg_0)\bigr)\le\log N<(t+1)k_0\log\bigl(2(t+1)g_0\log((t+1)g_0)\bigr).
+\]
+With $k_0,g_0$ fixed both outer expressions are $(1+o(1))\,tk_0\log t$, so
+$\log N=(1+o(1))tk_0\log t$ and therefore $\log\log N=(1+o(1))\log t$.  Consequently
+$tk_0=(1+o(1))\log N/\log\log N$ and
+\[
+   \log f_r(N)\ge t\log M_r(k_0)=\bigl(1+o(1)\bigr)\frac{\log M_r(k_0)}{k_0}\cdot\frac{\log N}{\log\log N}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Proposition~\ref{prop:lower}, the lower limit is at least $\frac1{k_0}\log M_r(k_0)$
+for every $k_0$, hence at least $\log b_r$.  If $b_r=\infty$ this proves the theorem.
+Otherwise \eqref{eq:upper-explicit}, proved in Section~\ref{sec:upper}, shows that the upper
+limit is at most $\log b_r$.
+\end{proof}
+
+\begin{proof}[Proof of Corollaries~\ref{cor:equiv} and~\ref{cor:erdos}]
+If $b_r<\infty$, Theorem~\ref{thm:main} gives $f_r(N)\le N^{(\log b_r+1)/\log\log N}$ for
+$N\ge N_1$, and for $3\le N<N_1$ the trivial bound $f_r(N)\le N$ can be absorbed into the
+constant.  If $b_r=\infty$, Theorem~\ref{thm:main} shows that $\log f_r(N)\log\log N/\log N$
+is unbounded, so (ii) fails.  This proves Corollary~\ref{cor:equiv}.
+Corollary~\ref{cor:erdos} is Theorem~\ref{thm:main} together with $r-1\le b_r\le B_r$.
+\end{proof}
+
+\begin{remark}[Without Theorem~\ref{thm:S}]
+With the bound $M_r(k)\le(Cr\log(k+1))^k$ of Bell, Chueluecha and Warnke \cite{BCW},
+Theorem~\ref{thm:allN} gives, by the computation of Section~\ref{sec:upper},
+$f_r(N)\le N^{(1+o(1))\log\log\log N/\log\log N}$ for fixed $r$, which makes the constant in
+the bound recorded in \cite{EP535} explicit.  This is unconditional.
+\end{remark}
+
+\section{Polynomials over finite fields}
+
+\begin{proof}[Proof of Theorem~\ref{thm:poly}]
+For a monic $F\in\F_q[t]$ let $S(F)=\{(P,j):P\text{ monic irreducible},\ P^j\mid F\}$.
+Lemma~\ref{lem:encode} and Theorem~\ref{thm:omega} hold with the same proofs, monic
+irreducibles replacing primes.
+
+\emph{Upper bound.}  Assume $b_r<\infty$ and let $y\ge1$ be an integer.  Split
+$F=d(F)m(F)$, where $d(F)$ collects the irreducible factors of degree at most $y$.  As in the
+proof of Theorem~\ref{thm:allN}, each fibre has at most $M_r(\lfloor n/(y+1)\rfloor)$
+elements, because every irreducible factor of $m(F)$ has degree at least $y+1$.  The number
+of monic irreducibles of degree at most $y$ is at most $\sum_{d\le y}q^d/d\le 2q^y$, and each
+occurs in $d(F)$ with exponent at most $n$, so there are at most $(n+1)^{2q^y}$ fibres.  With
+$y=\lfloor\log_qn-3\log_q\log n\rfloor$ we get $q^y\le n/(\log n)^3$ and
+$y+1\ge\log_qn-3\log_q\log n$, hence
+\[
+  \log f_{r,q}(n)\le\frac{2n\log(n+1)}{(\log n)^3}+\frac{n\log b_r}{\log_qn-3\log_q\log n}
+   =\bigl(\log b_r+o(1)\bigr)\frac{n\log q}{\log n}.
+\]
+
+\emph{Lower bound.}  Fix $k_0$ and $\cF_0$ as in Proposition~\ref{prop:lower}, and form the
+product $\cF$ of $t$ copies, with ground set of size $G=tg_0$.  The number of monic
+irreducibles of degree $D$ is at least $(q^D-2q^{D/2})/D\ge q^D/(2D)$ once $q^{D/2}\ge4$.  Let
+$D=D(t)$ be the least integer with $q^{D/2}\ge4$ and $q^D/(2D)\ge G$; then
+$D=(1+o(1))\log_qt$ as $t\to\infty$.  Labelling the ground set by distinct monic irreducibles
+of degree $D$ gives $M_r(k_0)^t$ monic polynomials of degree $tk_0D$ without a gcd-sunflower
+with $r$ petals.  Taking $t$ maximal with $tk_0D(t)\le n$ gives
+$n=(1+o(1))tk_0\log_qt$, so $tk_0=(1+o(1))\,n/\log_qn$ and
+$\log f_{r,q}(n)\ge t\log M_r(k_0)=(1+o(1))\frac{\log M_r(k_0)}{k_0}\cdot\frac{n\log q}{\log n}$.
+Now take the supremum over $k_0$.
+\end{proof}
+
+\section{Small values}\label{sec:data}
+
+A set of $r$ integers is a gcd-sunflower exactly when it is $d\cdot\{m_1,\dots,m_r\}$ with
+the $m_i$ pairwise coprime.  Exact values of $f_r(N)$ were computed as optima of the
+$0/1$ programs with one constraint per gcd-sunflower (HiGHS, through SciPy), and checked for
+$N\le26$ against an independent exhaustive search.  Table~\ref{tab:f} lists, for each value
+$v$, the least $N$ with $f_r(N)=v$; since $f_r$ is nondecreasing with steps of at most $1$,
+this determines $f_r$ on the computed range.  The code and the extremal sets are in the
+accompanying archive.
+
+\input{table.tex}
+
+As a check of Theorem~\ref{thm:omega}, the same program restricted to the $45$ integers
+$n$ with $\Omega(n)\le2$ whose prime factors are among the first eight primes has optimum
+$6=M_3(2)$ for $r=3$, and optimum $10$ for $r=4$.  (For $k=2$ the families are graphs with
+maximum degree and matching number at most $r-1$; two disjoint triangles give $M_3(2)=6$.)
+
+\section{Remarks}
+
+\begin{remark}[Least common multiples]
+For a fixed $L$, the map $a\mapsto L/a$ on the divisors of $L$ satisfies
+$\lcm(a,b)=L/\gcd(L/a,L/b)$.  So among divisors of $L$, sets with equal pairwise least common
+multiples correspond to gcd-sunflowers, and a set of divisors $a$ of $L$ with
+$\Omega(L/a)\le k$ and no $r$ elements with equal pairwise lcm has at most $M_r(k)$ elements.
+For subsets of $\{1,\dots,N\}$ the lcm problem is different (Problems~536 and~856 in
+\cite{EP535}).
+\end{remark}
+
+\begin{remark}[Open questions]
+The value of $b_r$ is unknown for every $r$; even $b_r=O(r)$ is open \cite{OAIsun}.  By
+Theorem~\ref{thm:main}, any improvement in the bounds for $b_r$ transfers to $f_r$ with the
+same constant, and conversely.  We do not know the second-order term of $\log f_r(N)$.
+\end{remark}
+
+\begin{thebibliography}{99}
+\bibitem{AH70} H. L. Abbott and D. Hanson, An extremal problem in number theory,
+\emph{Bull. London Math. Soc.} 2 (1970), 324--326.
+\bibitem{AHS} H. L. Abbott, D. Hanson and N. Sauer, Intersection theorems for systems of sets,
+\emph{J. Combin. Theory Ser. A} 12 (1972), 381--389.
+\bibitem{ALWZ} R. Alweiss, S. Lovett, K. Wu and J. Zhang, Improved bounds for the sunflower
+lemma, \emph{Ann. of Math.} 194 (2021), 795--815.
+\bibitem{BCW} T. Bell, S. Chueluecha and L. Warnke, Note on sunflowers,
+\emph{Discrete Math.} 344 (2021), 112367.
+\bibitem{EP535} T. F. Bloom, Erd\H{o}s Problem \#535,
+\url{https://www.erdosproblems.com/535} (consulted 1 December 2026).
+\bibitem{Er64} P. Erd\H{o}s, On a problem in elementary number theory and a combinatorial
+problem, \emph{Math. Comp.} 18 (1964), 644--646.
+\bibitem{ER} P. Erd\H{o}s and R. Rado, Intersection theorems for systems of sets,
+\emph{J. London Math. Soc.} 35 (1960), 85--90.
+\bibitem{FC535} Google DeepMind, Formal Conjectures, entry \texttt{ErdosProblems/535},
+\url{https://google-deepmind.github.io/formal-conjectures/} (consulted 1 December 2026).
+\bibitem{OAIsun} OpenAI, An exponential bound for sunflowers, OpenAI Math Release preprint,
+24 November 2026, \url{https://github.com/openai/math} (family 379).
+\bibitem{RS} J. B. Rosser and L. Schoenfeld, Approximate formulas for some functions of
+prime numbers, \emph{Illinois J. Math.} 6 (1962), 64--94.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,268 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ENP}{\mathsf{E}^{\mathsf{NP}}}
+\newcommand{\NTIME}{\mathsf{NTIME}}
+\newcommand{\SIZE}{\mathsf{SIZE}}
+\newcommand{\lt}{\log_2}
+\newcommand{\cW}{\mathcal{W}}
+
+\title[A superlinear circuit lower bound for $\mathsf{E}^{\mathsf{NP}}$]{A superlinear circuit lower bound for $\mathsf{E}^{\mathsf{NP}}$\\ from sub-exponential satisfiability}
+\date{1 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+The refutation of the Exponential Time Hypothesis in Anthropic's \texttt{formal-math}
+collection counts the satisfying assignments of a $3$-CNF with $m$ clauses in
+$2^{O(m/\sqrt{\log m})}$ steps, and its authors note that, by work of Williams and of
+Jahanjou, Miles and Viola, $\ENP$ therefore has no Boolean circuits of linear size.  We
+record the quantitative form of this consequence: there are a language $\cW\in\ENP$ and a
+constant $\gamma>0$ such that, for infinitely many $n$, every circuit over the full binary
+basis that decides $\cW$ on inputs of length $n$ has more than $\gamma\,n\sqrt{\log n}$ gates.
+We state the transfer from satisfiability time to circuit size in general form, and combine
+it with the conditional lower bound for integer multiplication in the OpenAI collection:
+either every multitape Turing machine needs $\Omega(n\sqrt{\log n})$ steps to multiply
+$n$-bit integers, or $\ENP$ requires circuits of size $n^{1+\delta}$ for some $\delta>0$.
+\end{abstract}
+
+\maketitle
+
+\section{Statements}
+
+\subsection{Conventions}
+A \emph{circuit} is a Boolean circuit over the basis $B_2$ of all functions
+$\{0,1\}^2\to\{0,1\}$; its \emph{size} is its number of gates.  For $L\subseteq\{0,1\}^*$ let
+$C_L(n)$ be the least size of a circuit deciding $L$ on inputs of length $n$.  For
+$s:\mathbb{N}\to\mathbb{R}$, $\SIZE(s)$ is the class of $L$ with $C_L(n)\le s(n)$ for all
+sufficiently large $n$; thus $L\notin\SIZE(s)$ means $C_L(n)>s(n)$ for infinitely many $n$.
+$\ENP$ is the class of languages decided by deterministic Turing machines running in time
+$2^{O(n)}$ with an oracle for an $\mathsf{NP}$ language (queries may have length $2^{O(n)}$).
+Turing machines are deterministic or nondeterministic multitape machines, and logarithms
+without a base are natural.  A $3$-CNF is a set of clauses of at most three literals each.
+
+\subsection{Inputs}
+We use three results as black boxes.  The first is from \cite{ClaudeETH} and has a Lean
+formalization there; we have not verified it.  The other two are published theorems.
+
+\begin{theorem}[{\cite[Main Theorem and Corollary~11]{ClaudeETH}}]\label{thm:sat}
+There are an absolute constant $C_0\ge1$ and a deterministic Turing machine that, given a
+$3$-CNF with $m\ge2$ clauses in which $n\ge4$ variables occur, outputs its number of
+satisfying assignments within $2^{3C_0m/\sqrt{\lt m}}$ steps.
+\end{theorem}
+
+\begin{theorem}[Local reductions {\cite[Theorem~1]{JMV}}]\label{thm:jmv}
+Let $M$ be an algorithm running in time $T=T(n)\ge n$ on inputs $(x,y)$ with $|x|=n$.  Given
+$x\in\{0,1\}^n$ one can output, in time polynomial in $n$ and $\log T$, a circuit
+$D_x:\{0,1\}^{\ell}\to\{0,1\}^{3v+3}$ mapping an index $j$ to the $j$-th clause (three $v$-bit
+variable names and three signs) of a $3$-CNF $\varphi_x$, with $v=\Theta(\ell)$, such that
+$\varphi_x$ is satisfiable if and only if $M(x,y)=1$ for some $y\in\{0,1\}^{T}$.  For every
+$r\le n$ one can take $\ell=\max(\log_2T,\,n/r)+O(\log n)+O(\log\log T)$ with every output bit
+of $D_x$ computed by a decision tree of depth $O(\log r)$.
+\end{theorem}
+
+\begin{theorem}[Nondeterministic time hierarchy {\cite{SFM,Zak}}]\label{thm:hier}
+If $t_1,t_2$ are time-constructible and $t_1(n+1)=o(t_2(n))$, then
+$\NTIME(t_1)\subsetneq\NTIME(t_2)$.
+\end{theorem}
+
+\subsection{Results}
+
+\begin{theorem}[Transfer]\label{thm:transfer}
+There are a language $\cW\in\ENP$ and an integer $a_0\ge1$ with the following property.  Let
+$\tau:\mathbb{N}\to\mathbb{R}$ be nondecreasing with $\tau(m)\ge m$ and such that some deterministic Turing
+machine decides satisfiability of every $3$-CNF with $m$ clauses within $\tau(m)$ steps.  Let
+$s:\mathbb{N}\to\mathbb{N}$ be nondecreasing with $s(n)\ge n$, and suppose
+\begin{equation}\label{eq:hyp}
+   \tau\bigl(a_0\,s(a_0n)\bigr)\le 2^{n/2}\qquad\text{for all sufficiently large }n .
+\end{equation}
+Then $\cW\notin\SIZE(s)$.
+\end{theorem}
+
+\begin{theorem}[Superlinear bound]\label{thm:main}
+Assume Theorem~\ref{thm:sat}.  There is a constant $\gamma>0$ such that
+$\cW\notin\SIZE(\gamma\,n\sqrt{\log n})$.  In particular
+$\ENP\not\subseteq\SIZE(\gamma\,n\sqrt{\log n})$.
+\end{theorem}
+
+For comparison, the largest known lower bounds for explicit functions over $B_2$ are of the
+form $(3+c)n-o(n)$ with a small constant $c$ \cite{FGHK,LY}, and \cite[\S7]{ClaudeETH} states
+the qualitative consequence that $\ENP$ has no circuits of size $O(n)$.
+
+\begin{corollary}[A dichotomy]\label{cor:dich}
+At least one of the following holds.
+\begin{enumerate}
+\item[(a)] Variable-count Weak ETH in the sense of \cite{OAImul}: for no $\delta\in(0,1)$ is
+$3$-SAT on $v$ variables decidable deterministically in time $2^{O(v^{1-\delta})}$ times a
+polynomial in the input length.  Then, assuming the multiplication lower bound of \cite{OAImul}, every deterministic
+multitape Turing machine that multiplies integers takes at least $c\,n\sqrt{\log n}$ steps
+on some pair of $n$-bit operands, for all large $n$.
+\item[(b)] There is $\delta>0$ with $\cW\notin\SIZE(n^{1+\delta})$; in particular
+$\ENP\not\subseteq\SIZE(n^{1+\delta})$.
+\end{enumerate}
+\end{corollary}
+
+Theorem~\ref{thm:transfer} and the implication ``not (a) $\Rightarrow$ (b)'' use only
+Theorems~\ref{thm:jmv} and~\ref{thm:hier}.  Theorem~\ref{thm:main} is conditional on
+Theorem~\ref{thm:sat}, and the conclusion of (a) on \cite{OAImul}.
+
+\section{Proofs}
+
+\subsection{The language $\cW$}
+By Theorem~\ref{thm:hier} with $t_1(n)=2^n/n^2$ and $t_2(n)=2^n$, fix
+$L_0\in\NTIME(2^n)\setminus\NTIME(2^n/n^2)$, and a deterministic verifier $M$ with running
+time $T(n)=2^{n}n^{O(1)}$ such that $x\in L_0$ if and only if $M(x,y)=1$ for some
+$y\in\{0,1\}^{T(|x|)}$.  Apply Theorem~\ref{thm:jmv} to $M$ with $r=2$.  This gives circuits
+$D_x$ with $\ell=\ell(n)=n+O(\log n)$ inputs, with $v=v(n)=\Theta(n)$, and with every output
+bit depending on $O(1)$ input bits; so $D_x$ has at most $c_1n$ gates, for a constant $c_1$.
+Fix an integer $\kappa$ with $2n+1+v(n)\le\kappa n$ for all $n\ge1$.
+
+For $x\in\{0,1\}^n$ let $w_x$ be the following assignment to the $v$-bit variable names.  If
+$\varphi_x$ is satisfiable, $w_x$ is its lexicographically first satisfying assignment on the
+variables that occur in $\varphi_x$, and $0$ elsewhere; otherwise $w_x\equiv0$.  Let
+\[
+   \cW=\bigl\{0^{n}1xu:\ n\ge1,\ x\in\{0,1\}^n,\ u\in\{0,1\}^{v(n)},\ w_x(u)=1\bigr\}.
+\]
+A word of $\cW$ has length $N(n)=2n+1+v(n)\le\kappa n$.
+
+\begin{lemma}\label{lem:enp}
+$\cW\in\ENP$.
+\end{lemma}
+
+\begin{proof}
+On input $0^n1xu$, compute $D_x$ and write down the $2^{\ell}$ clauses of $\varphi_x$, in time
+$2^{O(n)}$.  At most $3\cdot2^{\ell}$ variables occur.  Ask an $\mathsf{NP}$ oracle whether $\varphi_x$ is
+satisfiable; if not, reject.  Otherwise determine $w_x$ on them one variable
+at a time, in increasing order of names, asking each time an $\mathsf{NP}$ oracle whether
+$\varphi_x$ has a satisfying assignment that extends the values fixed so far and gives the
+next variable the value $0$.  This takes $2^{O(n)}$ steps and queries of length $2^{O(n)}$,
+and $n\le N(n)$.
+\end{proof}
+
+\begin{lemma}[Tseitin]\label{lem:tseitin}
+From a circuit $E$ with $g\ge1$ gates one can compute in polynomial time a $3$-CNF with at
+most $4g+1$ clauses that is satisfiable if and only if $E$ outputs $1$ on some input.
+\end{lemma}
+
+\begin{proof}
+Take a variable for each input and each gate.  For a gate $z=h(a,b)$ and each
+$(\alpha,\beta)\in\{0,1\}^2$ add the clause of three literals that is violated exactly when
+$a=\alpha$, $b=\beta$ and $z\ne h(\alpha,\beta)$.  Add the unit clause that makes the output
+gate true.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:transfer}}
+Put $a_0=\max(\kappa,\,4c_1+33)$.  Let $\tau,s$ be as in the theorem and suppose, for
+contradiction, that $C_{\cW}(N)\le s(N)$ for all $N\ge N_1$.  Consider the following
+nondeterministic algorithm for $L_0$ on an input $x$ of length $n$, where $n$ is so large
+that $N(n)\ge N_1$ and \eqref{eq:hyp} holds; the finitely many shorter inputs are decided by
+table lookup.
+
+\begin{enumerate}
+\item Compute $D_x$.  Put $S=s(N(n))$.
+\item Guess a circuit $W$ with $v$ inputs and at most $S$ gates.
+\item Build the circuit $E$ with $\ell$ inputs which, on $j$, computes
+$D_x(j)=(u_1,u_2,u_3,\sigma_1,\sigma_2,\sigma_3)$ and outputs $1$ exactly if
+$W(u_i)\ne\sigma_i$ for $i=1,2,3$, where $\sigma_i$ is the value of the variable $u_i$
+that makes the $i$-th literal true; that is, if the assignment $W$ violates the $j$-th clause.
+\item Convert $E$ to a $3$-CNF $\Psi$ by Lemma~\ref{lem:tseitin} and decide its
+satisfiability with the machine of the hypothesis.  Accept if $\Psi$ is unsatisfiable.
+\end{enumerate}
+
+\emph{Correctness.}  If $x\notin L_0$ then $\varphi_x$ is unsatisfiable, so every assignment
+$W$ violates some clause and the algorithm rejects on every guess.  If $x\in L_0$, the
+circuit for $\cW$ on inputs of length $N(n)$, with the first $2n+1$ inputs fixed to $0^n1x$,
+is a circuit with $v$ inputs and at most $s(N(n))=S$ gates that computes $w_x$.  For this
+guess no clause is violated, and the algorithm accepts.
+
+\emph{Running time.}  $E$ has at most $3S+c_1n+5\le(c_1+3)S+5$ gates, using $S\ge N(n)\ge n$.
+So $\Psi$ has $m\le 4(c_1+3)S+21\le a_0S$ clauses.  As $s$ is nondecreasing and
+$N(n)\le\kappa n\le a_0n$, we get $m\le a_0s(a_0n)$, and step~4 takes at most
+$\tau(m)\le\tau(a_0s(a_0n))\le2^{n/2}$ steps by \eqref{eq:hyp}.  Since
+$\tau(m)\ge m$ and $S\le a_0s(a_0n)$, \eqref{eq:hyp} also gives $S\le2^{n/2}$,
+so steps 1--3 and the conversion take $2^{n/2}n^{O(1)}$ steps.  Hence
+$L_0\in\NTIME(2^{n/2}n^{O(1)})\subseteq\NTIME(2^n/n^2)$, contradicting the choice of $L_0$.
+\qed
+
+\subsection{Proof of Theorem~\ref{thm:main}}
+Let $\tau(m)=\max_{2\le m'\le m}2^{3C_0m'/\sqrt{\lt m'}}$ for $m\ge 2$ and
+$\tau(m)=\tau(2)$ for $m<2$.  It is nondecreasing, and the machine of Theorem~\ref{thm:sat}
+decides satisfiability of a $3$-CNF with $m\ge2$ clauses within $\tau(m)$ steps (if fewer
+than four variables occur, or $m<2$, the instance is decided directly in constant time,
+which we absorb into the finitely many small cases).  The function $m\mapsto m/\sqrt{\lt m}$
+is increasing for $m\ge2$, so $\tau(m)=2^{3C_0m/\sqrt{\lt m}}$ for $m\ge2$.
+
+Let $\gamma=1/(12C_0a_0^2)$ and $s(n)=\max\bigl(n,\lceil\gamma n\sqrt{\log n}\,\rceil\bigr)$.
+For large $n$ (so large that $\gamma\sqrt{\log n}\ge1$) we have
+$n\le m^*:=a_0s(a_0n)\le 2\gamma a_0^2\,n\sqrt{\log n}$, because
+$\sqrt{\log(a_0n)}\le\frac32\sqrt{\log n}$ and the rounding costs a factor at most
+$\frac43$.  Since $\lt m^*\ge\lt n\ge\log n$,
+\[
+   \log_2\tau(m^*)=\frac{3C_0m^*}{\sqrt{\lt m^*}}\le 3C_0\cdot2\gamma a_0^2\,n=\frac n2 .
+\]
+So \eqref{eq:hyp} holds, and Theorem~\ref{thm:transfer} gives $\cW\notin\SIZE(s)$.  As
+$s(n)\ge\gamma n\sqrt{\log n}$, this proves the theorem. \qed
+
+\subsection{Proof of Corollary~\ref{cor:dich}}
+If (a) holds, its conclusion is the lower-bound theorem of \cite{OAImul}.  Otherwise there are
+$\delta\in(0,1)$, a constant $C$ and a deterministic algorithm deciding $3$-SAT on $v$
+variables in time $2^{Cv^{1-\delta}}$ times a polynomial in the input length.  A $3$-CNF with
+$m$ clauses has $v\le3m$ variables and length $O(m\log m)$, so it is decided on a Turing
+machine in time $\tau(m)=2^{C'm^{1-\delta}}\ge m$ for a constant $C'$ and all $m\ge1$.  Take
+$s(n)=\lceil n^{1+\delta}\rceil$.  Then $a_0s(a_0n)\le 2a_0^{3}n^{1+\delta}$ and
+$\tau(a_0s(a_0n))\le2^{C''n^{(1+\delta)(1-\delta)}}=2^{C''n^{1-\delta^2}}\le2^{n/2}$ for large
+$n$.  Theorem~\ref{thm:transfer} gives $\cW\notin\SIZE(n^{1+\delta})$. \qed
+
+\section{Remarks}
+
+\begin{remark}[Other bases]
+The proof works for circuits over all Boolean functions of a fixed arity $d$, with clauses
+of $d+1$ literals in Lemma~\ref{lem:tseitin} and the bound of \cite{ClaudeETH} for
+$(d+1)$-CNFs; the constant $\gamma$ then depends on $d$.
+\end{remark}
+
+\begin{remark}[What limits the bound]
+The rate $n\sqrt{\log n}$ is the rate $m/\sqrt{\log m}$ of Theorem~\ref{thm:sat}: by
+Theorem~\ref{thm:transfer}, an algorithm running in time $2^{m/g(m)}$, with $g$ and
+$m/g(m)$ nondecreasing, gives a bound of order $n\,g(n)$.  The same function
+$n\sqrt{\log n}$ appears in \cite{OAImul} as the conditional lower bound for multiplication
+on tapes, and Corollary~\ref{cor:dich} says that a failure of the hypothesis used there
+would give a polynomially stronger circuit bound.
+\end{remark}
+
+\begin{remark}[Smaller classes]
+As noted in \cite{JMV}, replacing $\ENP$ by $\mathsf{NE}$ would need an easy-witness lemma
+for linear-size circuits, which is open.  The counting ability of Theorem~\ref{thm:sat} is
+not used here.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{ClaudeETH} Claude (Anthropic), A $2^{o(n)}$ time algorithm for 3-SAT, 26 October
+2026, with Lean formalization, \url{https://github.com/anthropics/formal-math} (folder
+\texttt{eth}).
+\bibitem{FGHK} M. G. Find, A. Golovnev, E. A. Hirsch and A. S. Kulikov, A better-than-$3n$
+lower bound for the circuit complexity of an explicit function, \emph{FOCS 2016}.
+\bibitem{JMV} H. Jahanjou, E. Miles and E. Viola, Local reductions, \emph{ICALP 2015},
+arXiv:1311.3171.
+\bibitem{LY} J. Li and T. Yang, $3.1n-o(n)$ circuit lower bounds for explicit functions,
+\emph{STOC 2022}.
+\bibitem{OAImul} OpenAI, The logarithmic exponent of integer multiplication on tapes, OpenAI
+Math Release preprint, 24 November 2026, \url{https://github.com/openai/math} (family 379).
+\bibitem{SFM} J. I. Seiferas, M. J. Fischer and A. R. Meyer, Separating nondeterministic time
+complexity classes, \emph{J. ACM} 25 (1978), 146--167.
+\bibitem{Zak} S. \v{Z}\'ak, A Turing machine time hierarchy, \emph{Theoret. Comput. Sci.} 26
+(1983), 327--333.
+\end{thebibliography}
+
+\end{document}
