@@ -1,0 +1,715 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage{enumitem,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Exact rank spectra and reconstruction}
+\fancyhead[R]{\small Research note, 1 December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathcal C}
+\newcommand{\W}{\mathcal W}
+\newcommand{\B}{\mathcal B}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Gauss}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+\title{Exact rank spectra and optimal rank-query reconstruction\\[4pt]
+\large Elliptic curves over real multiquadratic fields,\\decomposable cubic patterns, and all intermediate fields}
+\author{Research derivation prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We resolve the explicit weight-spectrum question left open in the supplied
+ProveIt packet on minimal elliptic-curve rank patterns. Its classification
+identifies the character-rank patterns with Boolean functions $Q+ABC$, where
+$Q$ is quadratic and $A,B,C$ are linear. For an extension of degree $D=2^r$,
+$r\ge3$, we prove that exactly $4\lceil r/2\rceil+1$ total ranks are possible,
+give their complete formula, and transfer the source's simultaneous
+realization and full-BSD conclusions. The extreme nonconstant rank $D/8$
+forces the rank-one characters to form a single affine subspace of
+codimension three, determining the ranks over every intermediate field.
+We also reconstruct the entire character-rank pattern using
+$r(r+1)/2+O(r+\log(1/\delta))$ quadratic-subfield rank queries, with error at
+most $\delta$. The leading query term is optimal in the stated oracle model.
+After reconstruction, each intermediate-field rank is obtained by two
+quadratic Gauss sums and $O(r^3)$ operations over $\F$. Further consequences
+describe the only possible accumulation point of normalized ranks and
+quantify rank excess when minimality fails. The finite algebra is proved
+here in full. Arithmetic realization is conditional on the accepted
+repository theorem; no new proof of Goldfeld or BSD is claimed.
+\end{abstract}
+\tableofcontents
+
+\section{The setting and the results}
+Let
+\[
+ K=\Q(\sqrt{d_1},\ldots,\sqrt{d_r}),\qquad [K:\Q]=2^r=D,
+\]
+where the $d_i$ are positive rational squareclasses and are linearly
+independent modulo squares. Put $V=\F^r$ and let $d_x$ be the squareclass
+of $\prod_i d_i^{x_i}$. The trivial character is $x=0$, with $d_0=1$.
+For an elliptic curve $E/\Q$, write $E^{(d_x)}$ for its quadratic twist.
+The \emph{minimal-constituent hypothesis} in this paper is
+\begin{equation}\label{eq:minimal}
+ \rk E^{(d_x)}(\Q)=\ord_{s=1}L(E^{(d_x)},s)=q(x)\in\{0,1\}
+ \quad\text{for every }x\in V.
+\end{equation}
+For $U\le V$, set $F_U=\Q(\sqrt{d_x}:x\in U)$. Character decomposition
+and the factorization of the $L$-function then give
+\begin{equation}\label{eq:subfield}
+ R(U):=\rk E(F_U)=\ord_{s=1}L(E/F_U,s)=\sum_{x\in U}q(x).
+\end{equation}
+The sum on the right is an ordinary integer sum. The Boolean operations
+below are in $\F$.
+
+The accepted source classifies the possible $q$ as
+\begin{equation}\label{eq:class}
+ \C_r=\{Q+ABC:\deg Q\le2,\quad A,B,C\in V^*\}.
+\end{equation}
+Degree means degree in the unique multilinear polynomial representation,
+so $x_i^2=x_i$. The three linear forms are allowed to vanish or be
+dependent. Section~\ref{sec:inputs} records the exact dependency and its
+realization guarantee.
+
+\begin{theorem}[Complete arithmetic spectrum]\label{thm:spectrum}
+Accept P1 and P2 in Section~\ref{sec:inputs}. Let $r\ge3$,
+$h=\lceil r/2\rceil$, and define
+\begin{align}
+ \B_r={}&\{0\}\cup\{\pm2^{-k}:0\le k\le h\}
+            \cup\{\pm3\cdot2^{-k}:2\le k\le h\},\label{eq:bias-set}\\
+ \W_r={}&\{2^{r-1}(1-b):b\in\B_r\}.\label{eq:weight-set}
+\end{align}
+Under \eqref{eq:minimal}, the possible values of $\rk E(K)$ are precisely
+the integers in $\W_r$. In particular,
+\[
+ |\W_r|=4\lceil r/2\rceil+1.
+\]
+Here necessity uses the source's root-number rigidity and the
+minimal-constituent hypothesis. Sufficiency uses its accepted realization
+theorem. More specifically, for each $c\in\{0,1\}$ the same curve
+$E_{r,c}/\Q$ supplied by that theorem realizes every value in
+\[
+ \W_{r,c}=
+ \begin{cases}\W_r\setminus\{D\},&c=0,\\
+               \W_r\setminus\{0\},&c=1,
+ \end{cases}
+\]
+in infinitely many collectively linearly disjoint degree-$D$ extensions.
+Its rank over $\Q$ is $c$. Full BSD holds over every intermediate field in
+each realization. Thus $|\W_{r,c}|=4\lceil r/2\rceil$.
+\end{theorem}
+
+For example, at degree $64$ the complete list, allowing either base rank,
+is
+\begin{equation}\label{eq:64}
+ 0,8,16,20,24,28,32,36,40,44,48,56,64.
+\end{equation}
+The original eighth-degree gap excludes ranks $1$ through $7$ and $57$
+through $63$. The complete spectrum also excludes every integer strictly
+between $8$ and $16$, and all the remaining omissions in \eqref{eq:64}.
+These are restrictions under \eqref{eq:minimal}, not restrictions on all
+elliptic curves over all degree-$64$ fields.
+
+\begin{theorem}[Optimal leading query count]\label{thm:queries}
+Suppose \eqref{eq:minimal} holds, $c=q(0)$ is known, and a query at a
+nonzero $x\in V$ returns the rank over the quadratic subfield
+$\Q(\sqrt{d_x})$. For any $0<\delta<1$, put
+\[
+ t=\left\lceil\frac{\log(1/\delta)}{\log(64/43)}\right\rceil,
+ \qquad N_r=r+\binom r2=\frac{r(r+1)}2.
+\]
+There is a randomized algorithm that reconstructs all of $q$, and hence
+all the ranks $R(U)$, using at most
+\begin{equation}\label{eq:query-bound}
+ N_r+21r+7t
+\end{equation}
+queries and with failure probability at most $\delta$. Given the recovered
+pattern and a basis of $U$, the value $R(U)$ is evaluated using two
+quadratic Gauss sums, $O(r^3)$ operations over $\F$, and a bounded number
+of operations on integers of $O(r)$ bits.
+
+Conversely, in the black-box model of evaluations of a promised pattern
+$q\in\C_r$ with fixed $q(0)=c$, any algorithm with worst-case bounded query
+count and success probability at least $2/3$ on every input needs at least
+$N_r$ queries to recover the whole pattern. The same lower bound holds
+for recovery of all intermediate-field ranks. For fixed $\delta<1/3$ the
+optimal leading term is therefore $r^2/2$.
+\end{theorem}
+
+The oracle qualification matters. This theorem concerns how many rank
+observations determine a pattern. It does not assign unit arithmetic
+cost to computing an elliptic-curve rank and does not give a lower bound
+for algorithms supplied with full equations and arithmetic data for
+$E,K$. Root numbers may be computed directly from those data. Nor is the
+lower bound a lower bound for computing just the one number $R(V)$.
+
+\begin{theorem}[Rigidity at the first nonzero rank]\label{thm:rigidity}
+Under \eqref{eq:minimal}, if $0<R(V)<D/4$, then $R(V)=D/8$. In that case
+there are a surjection $L:V\to\F^3$ and $b\in\F^3$ such that
+\begin{equation}\label{eq:affine-support}
+ q(x)=\mathbf1_{\{Lx=b\}}.
+\end{equation}
+Consequently, for every $U\le V$,
+\begin{equation}\label{eq:rigid-subfields}
+ R(U)=
+ \begin{cases}
+ 0,&b\notin L(U),\\
+ 2^{\dim U-\rk(L|_U)},&b\in L(U).
+ \end{cases}
+\end{equation}
+If $3D/4<R(V)<D$, the analogous statement holds for $1-q$ and
+$D-R(V)=D/8$; the subfield rank is $2^{\dim U}$ minus the quantity in
+\eqref{eq:rigid-subfields}. Every pattern described here is realized under
+the accepted source theorem, with its stated full-BSD properties.
+\end{theorem}
+
+\section{Source assumptions, provenance, and novelty}\label{sec:inputs}
+The direct arithmetic input is the packet
+\emph{A sharp classification of minimal elliptic-curve rank patterns in
+real multiquadratic extensions} in ProveIt~\cite{patterns}, at commit
+\begin{center}\small\texttt{860172dd99a093378ccbfb356b77fad79834c8db}.\end{center}
+Its Theorem~1.1 and Proposition~3.2, identified unambiguously in the
+source by labels \texttt{thm:main} and \texttt{prop:rigid}, supply the
+following inputs. The labels, rather than the printed proposition number,
+are authoritative.
+\begin{description}[style=nextline]
+\item[P1: root-number rigidity.]
+For every $E/\Q$ and real multiquadratic $K/\Q$, the exponent $q_w$ in
+$w(E^{(d_x)})=(-1)^{q_w(x)}$ lies in $\C_r$. The source proves this from
+classical local root-number formulas: odd local squareclass spaces have
+dimension two, while the dyadic one has dimension three. With minimal
+analytic ranks, functional-equation parity gives $q=q_w$.
+\item[P2: simultaneous realization.]
+For each $r\ge1$ and $c\in\{0,1\}$, one curve $E_{r,c}$ realizes every $q\in\C_r$ with
+$q(0)=c$ as the common analytic and algebraic twist-rank pattern, in
+infinitely many collectively linearly disjoint real multiquadratic
+extensions of degree $2^r$. Full BSD holds over all intermediate fields.
+\end{description}
+P2 assumes the OpenAI Goldfeld density result, family 006, and the
+full-BSD theorem for low Selmer corank, family 002, alongside the classical
+inputs detailed in that packet~\cite{goldfeld,bsd}. They are accepted as
+the user requested. This paper does not re-prove those results or verify
+their formalizations. Formula~\eqref{eq:subfield} is included explicitly
+in P2 and also follows from the standard character decomposition.
+
+The source's concluding list asks for the exact possible integer weights
+of $Q+ABC$ in general dimension. Theorem~\ref{thm:spectrum} settles that
+stated follow-up question. The exact spectrum, the full extremal
+subfield-rank formula, and the query theorem are additions to the inspected
+catalog. The Boolean tools belong to the classical theory of quadratic
+forms and Reed--Muller codes; cubic cosets such as
+$x_1x_2x_3+\mathrm{RM}(2,r)$ have been studied extensively
+\cite{carlet,braeken,elkies,kgp}. We make no priority claim for those tools.
+The proposed research contribution is their exact arithmetic synthesis
+and the reconstruction result in the specified model. A focused source
+and literature comparison is not a guarantee of global novelty or a
+substitute for external review.
+
+All four repositories in the request were examined. The other source
+results are not required for the rank proofs; in particular no ERH
+hypothesis enters. The separate companion paper uses the complete
+Crouzeix result from OpenAI family 325. Precise source URLs, pins, and a
+dependency ledger accompany the archive.
+
+\section{Quadratic sums over binary spaces}
+We give the finite algebra needed for all subsequent proofs.
+For a Boolean function $p:\F^n\to\F$, define
+\[
+ \Gauss(p)=\sum_{x\in\F^n}(-1)^{p(x)},\qquad
+ \beta(p)=2^{-n}\Gauss(p)=1-2^{1-n}\wt(p).
+\]
+If $p$ is quadratic, its polarization
+\[
+ B_p(x,y)=p(x+y)+p(x)+p(y)+p(0)
+\]
+is alternating bilinear. Its rank is even.
+
+\begin{lemma}[Quadratic Gauss sum]\label{lem:quadratic}
+If $\deg p\le2$ and $\rk B_p=2s$, then
+\[
+ \Gauss(p)\in\{0,\,2^{n-s},\,-2^{n-s}\}.
+\]
+It can be computed in $O(n^3)$ binary field operations.
+\end{lemma}
+\begin{proof}
+If $B_p$ is nonzero, choose $e,f$ with $B_p(e,f)=1$. Their span is
+nondegenerate, so split it off and repeat on its orthogonal complement.
+This constructs a symplectic basis and a basis of the radical by Gaussian
+elimination. In the resulting coordinates,
+\[
+ p=c+\sum_{i=1}^s(a_i b_i+\alpha_i a_i+\gamma_i b_i)
+       +\sum_{j=1}^{n-2s}\lambda_j z_j.
+\]
+The equality follows because the difference of the two sides has zero
+polarization, and hence is affine linear; its coefficients are recovered
+by evaluation on the basis. For one pair,
+\begin{equation}\label{eq:pair-sum}
+ \sum_{a,b\in\F}(-1)^{ab+\alpha a+\gamma b}
+       =2(-1)^{\alpha\gamma}.
+\end{equation}
+A radical variable contributes zero if its coefficient is one and two
+otherwise. Thus the sum is zero if any $\lambda_j=1$, and otherwise is
+\[
+ (-1)^{c+\sum_i\alpha_i\gamma_i}2^{n-s}.
+\]
+The construction and evaluations have cubic binary-field cost. Only
+the final sign and exponent are needed to store the integer result.
+\end{proof}
+
+\begin{lemma}[Affine restrictions]\label{lem:affine}
+Let $p$ be quadratic on $\F^n$ and let $H=\{x:Mx=b\}$ be an affine
+constraint set. Then $\sum_{x\in H}(-1)^{p(x)}$ is computable in
+$O((n+1)^3)$ binary field operations when $M$ has at most $\max(n,3)$ rows.
+\end{lemma}
+\begin{proof}
+Gaussian elimination either detects inconsistency, in which case the sum
+is zero, or gives $H=a+\im T$ with the columns of $T$ independent.
+The restricted polynomial $p(a+Ty)$ is quadratic. Compute its constant,
+linear coefficients, and polarization by substitution, then apply
+Lemma~\ref{lem:quadratic}. Matrix multiplication and elimination of
+matrices with at most $n+3$ rows and columns suffice.
+\end{proof}
+
+\section{The exact spectrum of a quadratic plus one cubic product}
+We now prove the purely finite statement underlying
+Theorem~\ref{thm:spectrum}.
+
+\begin{theorem}[Finite spectrum]\label{thm:finite}
+For $r\ge3$,
+\[
+ \{\beta(q):q\in\C_r\}=\B_r.
+\]
+\end{theorem}
+\begin{proof}[Proof of inclusion]
+Write $q=Q+ABC$. If the span of $A,B,C$ has dimension at most two,
+their product is a Boolean polynomial in at most two independent linear
+coordinates and is therefore quadratic. Lemma~\ref{lem:quadratic} gives
+$\beta(q)=0$ or $\pm2^{-s}$, $s\le\lfloor r/2\rfloor$.
+
+Otherwise choose coordinates $u=(u_1,u_2,u_3)$ and
+$y\in\F^{r-3}$ so that $ABC=u_1u_2u_3$. Restrict the polar form of $Q$
+to the $y$-space and write its rank as $2s$ and its radical dimension as
+$t$, so that
+\begin{equation}\label{eq:dimension}
+ r=3+2s+t.
+\end{equation}
+A symplectic change of the $y$ coordinates puts the quadratic polynomial
+in the form
+\begin{align*}
+ q={}&u_1u_2u_3+Q_0(u)\\
+ &+\sum_{i=1}^s\bigl(a_i b_i+\alpha_i(u)a_i+\gamma_i(u)b_i\bigr)
+   +\sum_{j=1}^t\lambda_j(u)z_j,
+\end{align*}
+where the functions $\alpha_i,\gamma_i,\lambda_j$ are affine linear
+in $u$. For each fixed $u$, summing the symplectic pairs using
+\eqref{eq:pair-sum} contributes $2^s$ and changes $Q_0$ by
+$\sum_i\alpha_i\gamma_i$, which still has degree at most two. The
+radical variables contribute $2^t$ exactly when all $\lambda_j(u)$
+vanish, and zero otherwise. Thus, for a quadratic $Q_1$,
+\begin{equation}\label{eq:reduction}
+ \beta(q)=2^{-s-3}
+       \sum_{u\in H}(-1)^{u_1u_2u_3+Q_1(u)},
+ \quad H=\{u:\lambda_1(u)=\cdots=\lambda_t(u)=0\}.
+\end{equation}
+If $H$ is empty, the bias is zero. Otherwise $H$ is affine of codimension
+$j\le\min(3,t)$ in $\F^3$.
+
+If $j=0$, then $H=\F^3$. The coefficient of $u_1u_2u_3$ is one, so
+the truth-table weight is odd: summing a multilinear polynomial over
+$\F^3$ in $\F$ retains only this coefficient. The weight is consequently
+$1,3,5$, or $7$, and the signed sum is $\pm6$ or $\pm2$. Therefore
+\[
+ \beta(q)=\pm3\cdot2^{-s-2}\quad\text{or}\quad\pm2^{-s-2}.
+\]
+The bound $r\ge3+2s$ implies $s+2\le\lceil r/2\rceil$.
+
+If $j\ge1$, the restriction is a Boolean function on at most two
+variables, hence is quadratic. Its possibilities, including the
+dimensional restriction from \eqref{eq:dimension}, are as follows.
+\begin{center}
+\begin{tabular}{@{}cccll@{}}
+\toprule
+$j$&$\dim H$&Nonzero signed sum&Denominator exponent&Required dimension\\
+\midrule
+1&2&$\pm2,\pm4$&$s+2$ or $s+1$&$r\ge4+2s$\\
+2&1&$\pm2$&$s+2$&$r\ge5+2s$\\
+3&0&$\pm1$&$s+3$&$r\ge6+2s$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In every case the nonzero bias is a signed power of two with exponent
+at most $\lceil r/2\rceil$. This proves the inclusion.
+\end{proof}
+
+\begin{proof}[Proof of attainment]
+The patterns $0,1,x_1$ give biases $1,-1,0$. For every $k$ with
+$2k\le r$, the polynomial
+\[
+ q=\sum_{i=1}^k x_{2i-1}x_{2i}
+\]
+has bias $2^{-k}$, by factoring the sum over disjoint pairs.
+The three-variable cores
+\[
+ g_3=x_1x_2x_3,\qquad g_1=x_1x_2x_3+x_1
+\]
+have biases $3/4$ and $1/4$, respectively: their weights on eight
+inputs are one and three. Consequently
+\begin{equation}\label{eq:construction}
+ g_a+\sum_{i=1}^{k-2}x_{2i+2}x_{2i+3}
+ \quad\text{has bias }a\,2^{-k}\qquad(a=1,3).
+\end{equation}
+It uses $2k-1$ variables, so it is available for every
+$2\le k\le\lceil r/2\rceil$. The $a=3$ construction supplies the entire
+second family in \eqref{eq:bias-set}. When $r$ is odd, the $a=1$
+construction supplies the one pure dyadic value with
+$k=\lceil r/2\rceil$ not covered by the quadratic construction.
+Unused variables leave the normalized sum unchanged. Replacing $q$ by
+$1+q$ reverses its bias and supplies all negative values.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:spectrum}]
+By P1 and \eqref{eq:minimal}, $q\in\C_r$ and $R(V)=\wt(q)$.
+The identity $\wt(q)=2^{r-1}(1-\beta(q))$ and
+Theorem~\ref{thm:finite} prove necessity and give candidate patterns for
+every listed rank. All the numbers in \eqref{eq:weight-set} are integers:
+$r-1-h\ge0$ for $r\ge3$. The two nonzero bias families are disjoint,
+because three is not a power of two. Counting yields
+$1+2(h+1)+2(h-1)=4h+1$.
+
+For fixed $c$, every nonconstant $q$ takes both values. Choose $a$ with
+$q(a)=c$ and set $\widetilde q(x)=q(x+a)$. Translation preserves its
+weight and preserves $\C_r$: translating $ABC$ changes it by a polynomial
+of degree at most two. Thus every non-extreme weight has a representative
+with $\widetilde q(0)=c$. The constants allow only weight zero for $c=0$
+and weight $D$ for $c=1$. Apply P2 to each representative. Its common
+curve, collective disjointness, and full-BSD conclusions transfer exactly
+as stated.
+\end{proof}
+
+\paragraph{Small dimensions.}
+When $r=1$, the possible weights are $0,1,2$. When $r=2$, they are
+$0,1,2,3,4$, since every Boolean function in two variables is quadratic.
+The main formula was stated for $r\ge3$ to keep the cubic construction
+and all extremal statements uniform.
+
+\section{Extreme support and gaps in rank growth}
+\begin{proof}[Proof of Theorem~\ref{thm:rigidity}]
+The largest bias below one in \eqref{eq:bias-set} is $3/4$; the next is
+$1/2$. This proves that a rank strictly between zero and $D/4$ is $D/8$.
+Its bias is $3/4$. In the proof of Theorem~\ref{thm:finite}, a dependent
+triple produces a quadratic bias, so cannot produce $3/4$. In
+\eqref{eq:reduction}, the cases $j\ge1$ likewise produce only signed
+powers of two. In the remaining case $j=0$, bias $3/4$ forces $s=0$
+and signed sum six.
+
+Since $s=0$, all the $y$ variables are radical variables. Since $j=0$
+and $H=\F^3$, all their affine coefficients $\lambda_j(u)$ vanish
+identically. The original pattern therefore depends only on the three
+coordinates $u=(A(x),B(x),C(x))$. Its three-variable truth table has
+weight one, so $q=1$ at precisely one $u=b$. This is
+\eqref{eq:affine-support} with $L=(A,B,C)$ surjective.
+Restriction to $U$ either has no solution or has a fiber of size
+$2^{\dim U-\rk(L|_U)}$. Equation~\eqref{eq:subfield} proves the subfield
+formula. Apply the argument to $1-q$ for the upper extremum. Conversely,
+an indicator of $Lx=b$ is a product of three affine linear factors; its
+degree-three part is the product of the corresponding homogeneous
+forms, so it lies in $\C_r$ and P2 applies.
+\end{proof}
+
+For a lower extremizer, every intermediate-field rank is either zero or
+a power of two. Every nonzero normalized intermediate-field rank is in
+$\{1,1/2,1/4,1/8\}$. If $c=1$, then $b=0$, and no intermediate-field
+rank vanishes. If $c=0$, then $b\ne0$ and the vanishing fields are exactly
+those whose character spaces have images under $L$ missing $b$.
+These observations describe the entire rank pattern across intermediate
+fields from three linear equations.
+
+\begin{corollary}[Only one accumulation point]\label{cor:accumulation}
+Allow $r\ge3$ and all the realizations in Theorem~\ref{thm:spectrum}.
+The set of normalized total ranks is exactly
+\begin{align*}
+ \mathcal S={}&\{1/2\}
+ \cup\{1/2\pm2^{-k-1}:k\ge0\}\\
+ &\cup\{1/2\pm3\cdot2^{-k-1}:k\ge2\}.
+\end{align*}
+Its only accumulation point is $1/2$. In particular, any convergent
+sequence of such normalized ranks with limit different from $1/2$ is
+eventually exactly constant.
+\end{corollary}
+\begin{proof}
+Each value in the displayed set is available in some finite dimension
+by the constructions above, and remains available after adjoining unused
+Boolean coordinates. Conversely the finite spectrum gives no other
+values. Outside any neighborhood of $1/2$, only finitely many of the
+listed terms occur. Thus a limit different from $1/2$ is an isolated
+member of the set, forcing eventual equality to that member.
+\end{proof}
+
+The conclusion allows the curve and the field to vary with the sequence.
+It is a rigidity assertion about the discrete set of possible normalized
+ranks; it is not a statement that arbitrary sequences converge.
+
+\section{Rank queries and polarization}\label{sec:queries}
+A query over $\Q(\sqrt{d_x})$ returns $c+q(x)$ by
+\eqref{eq:subfield}, so it reveals exactly one unknown bit when $c$ is
+known. We may regard the oracle as returning $q(x)$, with $q(0)=c$
+available without a query. Repeated queries can always be cached.
+
+For a degree-at-most-three Boolean polynomial define its third
+polarization by
+\begin{equation}\label{eq:polarization}
+ T_q(a,b,d)=\sum_{\eps\in\F^3}
+      q(\eps_1a+\eps_2b+\eps_3d),
+\end{equation}
+where the sum is in $\F$. Direct expansion cancels all terms of degree
+at most two. For $q=Q+ABC$ it gives
+\begin{equation}\label{eq:det}
+ T_q(a,b,d)=\det
+ \begin{pmatrix}
+ A(a)&A(b)&A(d)\\
+ B(a)&B(b)&B(d)\\
+ C(a)&C(b)&C(d)
+ \end{pmatrix}.
+\end{equation}
+There are no minus signs to track over $\F$. This is an alternating
+trilinear form. It is nonzero exactly when the cubic part of $q$ is
+nonzero.
+
+\begin{lemma}[A frame reveals the cubic part]\label{lem:frame}
+If $T_q(a,b,d)=1$, define
+\[
+ L_1(x)=T_q(x,b,d),\quad
+ L_2(x)=T_q(a,x,d),\quad
+ L_3(x)=T_q(a,b,x).
+\]
+Then the $L_i$ are independent linear forms and
+$Q_*=q+L_1L_2L_3$ has degree at most two.
+\end{lemma}
+\begin{proof}
+Let $L=(A,B,C):V\to\F^3$. The columns $L(a),L(b),L(d)$ form a basis
+with determinant one. Cramer's rule over $\F$ shows that the three
+displayed forms are the coordinates of $L(x)$ in this basis. Their
+alternating three-form equals that of $A,B,C$. Hence $L_1L_2L_3$ and
+$ABC$ have the same third polarization. The coefficient of
+$x_ix_jx_k$ in a multilinear cubic is its third polarization on the
+corresponding three coordinate vectors. All cubic coefficients therefore
+cancel in $Q_*$.
+\end{proof}
+
+If $T_q$ is nonzero and $a,b,d$ are chosen independently and uniformly
+from $V$, their images under $L$ are independent uniform vectors of
+$\F^3$. Therefore
+\begin{equation}\label{eq:frame-prob}
+ \Pr[T_q(a,b,d)=1]=\frac{(8-1)(8-2)(8-4)}{8^3}=\frac{21}{64}.
+\end{equation}
+This probability is exact and independent of $r$.
+
+\subsection{The algorithm}
+The following steps reconstruct $q$.
+\begin{enumerate}
+\item Try at most $t$ independent uniform triples $(a,b,d)$, evaluating
+\eqref{eq:polarization}. Stop when a triple has value one.
+\item If a frame was found, evaluate each $L_i$ on the $r$ coordinate
+vectors, using Lemma~\ref{lem:frame}, and let $H=L_1L_2L_3$.
+If no frame was found, set $H=0$.
+\item Interpolate the quadratic polynomial $Q_*$ from the oracle values
+of $q+H$ at zero, at all $e_i$, and at all $e_i+e_j$ with $i<j$.
+Output $\widehat q=Q_*+H$.
+\end{enumerate}
+Explicitly, for a quadratic $p$ with known $p(0)=c$, the linear
+coefficient of $x_i$ is $p(e_i)+c$, and the coefficient of $x_ix_j$ is
+$p(e_i+e_j)+p(e_i)+p(e_j)+c$.
+
+Each frame trial uses at most seven queries because $q(0)$ is known.
+Recovering the forms uses at most $3\cdot r\cdot7=21r$ further queries,
+and quadratic interpolation
+uses $N_r$ queries. This proves \eqref{eq:query-bound}. If the input is
+quadratic, every polarization is zero and the fallback is exact. If its
+cubic part is nonzero, any found frame leads to exact recovery, and all
+$t$ trials fail with probability $(43/64)^t\le\delta$. The algorithm's
+finite algebra has polynomial cost in $r,t$ in addition to the oracle
+calls.
+
+\subsection{Evaluating every intermediate-field rank}
+Suppose $q=Q+ABC$ has been recovered. The elementary identity
+\begin{equation}\label{eq:two-sums}
+ \sum_{x\in U}(-1)^{q(x)}
+ =\sum_{x\in U}(-1)^{Q(x)}
+   -2\sum_{\substack{x\in U\\A(x)=B(x)=C(x)=1}}(-1)^{Q(x)}
+\end{equation}
+uses only that $ABC=1$ exactly on the displayed affine constraint set.
+If $s=\dim U$, equation \eqref{eq:subfield} becomes
+\begin{equation}\label{eq:rank-two-sums}
+ R(U)=\frac{2^s-\Gauss(Q|_U)
+       +2\Gauss(Q|_{\{x\in U:A(x)=B(x)=C(x)=1\}})}2.
+\end{equation}
+The notation for the last Gauss sum includes value zero for the empty
+set. Restrict $Q$ and the three forms to a supplied basis of $U$ and
+apply Lemmas~\ref{lem:quadratic} and \ref{lem:affine}. This proves the
+evaluation claim of Theorem~\ref{thm:queries}. Dependent restricted
+forms, empty affine fibers, $U=0$, and $H=0$ are all covered. In the last
+case one may simply omit the second sum.
+
+The complexity is stated in binary field operations plus elementary
+integer work, rather than pretending that a $2^r$-sized output integer
+has exponential bit length. The rank itself has only $O(r)$ bits.
+The theorem gives one compact representation for all fields; explicitly
+listing every subfield would still require output proportional to their
+number.
+
+\subsection{The lower bound}
+Fix $c$. There are $2^{N_r}$ distinct quadratic polynomials with constant
+term $c$, one for every choice of the $r$ linear and $\binom r2$
+quadratic coefficients. All belong to the promise class $\C_r$, and P2
+realizes them even for the same fixed curve $E_{r,c}$, as abstract
+patterns on the labeled character space.
+
+A deterministic binary-answer decision tree of depth at most $k$ has
+at most $2^k$ leaves. At one leaf its output can be correct for at most
+one of the $2^{N_r}$ different patterns. Under the uniform distribution
+on those patterns, its success probability is at most $2^{k-N_r}$.
+The same bound holds after averaging over the internal randomness of a
+randomized algorithm. If the success probability is at least $2/3$ on
+every input, the uniform average is at least $2/3$, forcing $k\ge N_r$
+because $k\le N_r-1$ would give probability at most $1/2$.
+Finally, the collection of all subfield ranks includes the rank of
+every quadratic subfield and thus determines $q$ itself. This proves
+the lower-bound part of Theorem~\ref{thm:queries}.
+
+\section{What a forbidden rank implies without minimality}
+The exact sign spectrum remains useful when some twists have larger
+analytic rank. This section uses P1, the functional equation, and
+$L$-function factorization; it does not use the density or realization
+input P2.
+
+\begin{proposition}[Forced excess above parity]\label{prop:excess}
+For any $E/\Q$ and real multiquadratic $K/\Q$ of degree $D=2^r$,
+$r\ge3$, let $a_x$ be the analytic rank of $E^{(d_x)}$ and write
+\[
+ w(E^{(d_x)})=(-1)^{q_w(x)},\quad
+ a_x=q_w(x)+2m_x,\quad M=\sum_{x\in V}m_x.
+\]
+Here $m_x$ is a nonnegative integer. Put $R_{\rm an}=\sum_x a_x$ and
+\[
+ p_r(R)=\max\{w\in\W_r:w\le R\}.
+\]
+Then
+\begin{equation}\label{eq:excess}
+ 2M\ge R_{\rm an}-p_r(R_{\rm an}).
+\end{equation}
+If, in addition, $a_x\le B$ for all $x$, with an integer $B\ge2$, then
+\begin{equation}\label{eq:exceptional}
+ \#\{x:a_x\ge2\}\ \ge\
+ \frac{R_{\rm an}-p_r(R_{\rm an})}{2\lfloor B/2\rfloor}.
+\end{equation}
+The right side may be rounded up to the next integer. The same statements
+apply to algebraic ranks when the analytic and algebraic ranks of all
+constituents agree.
+\end{proposition}
+\begin{proof}
+Functional-equation parity gives $a_x\equiv q_w(x)\pmod2$, so the
+displayed nonnegative $m_x$ exist. By P1 and
+Theorem~\ref{thm:finite}, $w:=\wt(q_w)$ belongs to $\W_r$.
+Since $R_{\rm an}=w+2M$ and $w\le R_{\rm an}$, we have
+$w\le p_r(R_{\rm an})$, proving \eqref{eq:excess}. Each nonzero $m_x$
+contributes $a_x-q_w(x)\le2\lfloor B/2\rfloor$. Summing gives
+\eqref{eq:exceptional}. Without a bound on individual ranks,
+\eqref{eq:excess} measures total excess and does not count exceptional
+twists.
+\end{proof}
+
+For example, if $r\ge5$ and $D/8<R_{\rm an}<D/4$, then
+$p_r(R_{\rm an})=D/8$. A total analytic rank $3D/16$ forces at least
+$D/16$ units of rank beyond parity. If every constituent has analytic
+rank at most two, at least $D/32$ constituents must have rank two
+(rounded up if needed). This example asserts an implication, not the
+existence of fields of that total rank under the extra rank bound.
+
+\section{Verification and reproducibility}
+The accompanying standard-library Python implementation performs exact
+finite checks. It exhaustively enumerates all quadratic polynomials in
+dimensions three through six, both alone and added to $x_1x_2x_3$, using
+truth-table bit masks. Dependent cubic factors are quadratic; independent
+factors can be carried to these three coordinates by an invertible
+linear map. Consequently these two cosets cover every possible weight
+in the promise class in those dimensions. In dimension six the cubic
+coset alone has $2^{22}=4{,}194{,}304$ members. The recorded spectra agree
+with \eqref{eq:bias-set}.
+
+The script also implements polarization reconstruction, affine binary
+elimination, and exact quadratic Gauss sums, comparing reconstructed
+patterns and subfield sums against direct enumeration on finite test
+instances. Detailed test counts, seeds, and results are recorded in the
+machine-readable output. These computations test implementation and
+finite identities. They do not prove the theorem for arbitrary $r$,
+compute actual elliptic-curve ranks, prove the accepted source results,
+or constitute a Lean formalization. The general proofs are the arguments
+in Sections 3--7.
+
+\paragraph{A formalization route.}
+The finite layer can be formalized independently of number theory: define
+Boolean polynomial degree, alternating polarization, signed sums,
+quadratic elimination, the three-dimensional case split, the explicit
+constructions, and the decision-tree count. An arithmetic adapter then
+assumes P1/P2 and the character-rank identity. This separates the finite
+proof from the imported arithmetic assumptions. No compiled Lean result
+is supplied or claimed in this archive.
+
+\begin{thebibliography}{9}
+\bibitem{patterns}
+ProveIt research packet, \emph{A sharp classification of minimal
+elliptic-curve rank patterns in real multiquadratic extensions},
+30 November 2026. Source labels \texttt{thm:main},
+\texttt{prop:rigid}, and the concluding follow-up question (ii).
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/860172dd99a093378ccbfb356b77fad79834c8db/docs/theorems/packages/multiquadratic_rank_patterns/rank_patterns.tex}{Pinned LaTeX source}.
+\bibitem{goldfeld}
+OpenAI mathematics collection, family 006,
+\emph{Goldfeld's analytic density conjecture and the 2-converse for
+elliptic curves}, 7 October 2026.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026}{Manuscript sources}.
+Accepted through the dependency ledger in \cite{patterns}.
+\bibitem{bsd}
+OpenAI mathematics collection, family 002,
+\emph{Exact Birch--Swinnerton-Dyer Formula from Low Selmer Corank},
+7 October 2026.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Exact-Birch-Swinnerton-Dyer-Formula-from-Low-Selmer-Corank-October-7-2026}{Manuscript sources}.
+Accepted through the dependency ledger in \cite{patterns}.
+\bibitem{carlet}
+C. Carlet, \emph{Boolean Functions for Cryptography and Coding Theory},
+Cambridge University Press, 2021; author's manuscript.
+\url{https://www.math.univ-paris13.fr/~carlet/book-fcts-Bool-vect-crypt-codes.pdf}.
+\bibitem{braeken}
+A. Braeken, \emph{Cryptographic Properties of Boolean Functions and
+S-Boxes}, doctoral thesis, KU Leuven, March 2006, Chapter 5.
+\url{https://cosicdatabase.esat.kuleuven.be/backend/publications/files/these/129}.
+\bibitem{elkies}
+N. D. Elkies, \emph{Math 256x: The Theory of Error-Correcting Codes},
+Harvard University, Fall 2013, Reed--Muller lecture notes.
+\url{https://people.math.harvard.edu/~elkies/M256.13/index.html}.
+\bibitem{kgp}
+K. Khoruzhii, P. Gel{\ss}, and S. Pokutta,
+\emph{The Weight Distribution of the Third-Order Reed--Muller Code of
+Length 2048}, 2 July 2026, arXiv:2607.02365.
+\url{https://arxiv.org/abs/2607.02365}.
+\end{thebibliography}
+\end{document}

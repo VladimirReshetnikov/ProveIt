@@ -1,0 +1,651 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,fancyhdr,needspace}
+\usepackage{xcolor}
+\definecolor{linkblue}{RGB}{28,65,104}
+\usepackage[colorlinks=true,allcolors=linkblue]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm F}
+\newcommand{\trn}{\mathrm{tr}}
+\newcommand{\Dop}{\mathfrak D}
+\newcommand{\Mop}{\mathcal M}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\spec}{spec}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\vecop}{vec}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small A single constant for divided differences}
+\fancyhead[R]{\small December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\hypersetup{pdftitle={A single numerical-range constant for operator divided differences},pdfauthor={AI-assisted research note}}
+\title{A single numerical-range constant\texorpdfstring{\\}{ }for operator divided differences}
+\author{AI-assisted research note prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Taking the complete Crouzeix inequality with constant two as an accepted
+input, we prove an order-independent estimate for divided differences
+evaluated at arbitrary commuting complex matrices. If $T_0,\ldots,T_k$
+commute, $K$ is the convex hull of their numerical ranges, and $F$ is
+matrix-valued and holomorphic near $K$, then
+\[
+ \|F^{[k]}(T_0,\ldots,T_k)\|\le
+ \frac{2}{k!}\max_K\|F^{(k)}\|.
+\]
+The constant two is optimal for every order. A resolvent version of the
+Feynman-parameter identity proves the operator Hermite--Genocchi formula
+without a diagonalizability assumption. Consequences include a
+constant-two Frobenius-norm bound for Fr\'echet derivatives and
+quasicommutators, together with all-order bounds for nuclear-norm
+directions and rank-one Taylor remainders. Sharpness is proved for the
+commuting-tuple theorem; no sharpness claim is made for those consequences.
+\end{abstract}
+
+\section{Statement, dependence, and interpretation}
+
+For a complex matrix $A$ on a nonzero finite-dimensional Hilbert space,
+its numerical range is
+\[
+ W(A)=\{x^*Ax:\|x\|=1\}.
+\]
+It is compact and convex and contains $\spec(A)$. All unqualified matrix
+norms are Hilbert-space operator norms. We write $\|X\|_{\HS}$ for the
+Frobenius norm and $\|X\|_{\trn}$ for the nuclear norm, the sum of singular
+values. These norms are not interchanged in the results below.
+
+The sole new source theorem used in this note is the complete Crouzeix
+inequality from OpenAI family 325~\cite{OpenAI325}:
+\begin{equation}\tag{CC}\label{eq:cc}
+ \|G[A]\|\le 2\max_{z\in W(A)}\|G(z)\|.
+\end{equation}
+Here $G$ is any finite matrix-valued function holomorphic near $W(A)$,
+and $G[A]$ is its holomorphic functional-calculus evaluation. For
+$G(z)=\sum_m C_mz^m$, our convention is
+$G[A]=\sum_m A^m\otimes C_m$. As requested, \eqref{eq:cc} is accepted as
+a source result rather than reproved. All subsequent implications are
+proved in this note.
+
+\Needspace{16\baselineskip}
+\begin{theorem}[A single constant at every order]\label{thm:main}
+Let $k\ge0$, let $T_0,\ldots,T_k\in M_n(\C)$ be pairwise commuting,
+and set
+\[
+ K=\conv\left(\bigcup_{j=0}^kW(T_j)\right).
+\]
+Let $F$ take values in $M_r(\C)$ and be holomorphic on an open
+neighborhood of $K$. Under \eqref{eq:cc}, its jointly evaluated divided
+difference satisfies
+\begin{equation}\label{eq:main}
+ \bigl\|F^{[k]}(T_0,\ldots,T_k)\bigr\|
+ \le \frac{2}{k!}\max_{z\in K}\|F^{(k)}(z)\|.
+\end{equation}
+The constant $2$ is optimal for each fixed $k$, already for scalar-valued
+polynomials and $2\times2$ base matrices.
+\end{theorem}
+
+The precise joint evaluation, including coincident eigenvalues and
+defective matrices, is defined in Section~\ref{sec:calculus}. The main
+point is that the loss from nonnormality is independent of the order.
+For arbitrary functions of $k+1$ independent tensor variables, a
+universal constant can be at least $2^{k+1}$. Divided differences retain
+enough structure to avoid this growth when measured by the derivative
+on the right of \eqref{eq:main}.
+
+Theorem~\ref{thm:main} is a precise consequence of a strong accepted
+source theorem and classical integral identities. The closest located
+literature, and the limits of the novelty assessment, are discussed
+in Section~\ref{sec:prior}. The exact optimal constant for the
+Fr\'echet-derivative corollary will remain between $\sqrt2$ and $2$ in
+this note; the sharpness assertion in Theorem~\ref{thm:main} does not
+settle that separate problem.
+
+\section{The contour calculus and its simplex representation}
+\label{sec:calculus}
+
+Fix the compact convex set $K$ of Theorem~\ref{thm:main}. Since $F$ is
+holomorphic near $K$, one can choose a positively oriented, piecewise
+smooth simple contour $\Gamma$ enclosing $K$ whose interior and boundary
+lie in the holomorphy domain. For example, take a small convex
+neighborhood of $K$ and a sufficiently close polygonal boundary.
+
+\begin{definition}\label{def:calculus}
+For pairwise commuting $T_0,\ldots,T_k$, define
+\begin{equation}\label{eq:contour}
+ \Dop_k(F;T_0,\ldots,T_k)
+ :=\frac{1}{2\pi i}\int_\Gamma
+ \left[\prod_{j=0}^k(zI-T_j)^{-1}\right]\otimes F(z)\dd z.
+\end{equation}
+We also write $F^{[k]}(T_0,\ldots,T_k)$ for this operator.
+\end{definition}
+
+The factors in \eqref{eq:contour} commute. Cauchy's theorem shows that
+the value is unchanged by replacing $\Gamma$ by another permitted
+contour. In the scalar case, partial fractions for distinct nodes
+recover the usual divided difference; the contour formula supplies
+its continuous confluent extension.
+
+For a polynomial $F(z)=\sum_m C_mz^m$, expanding the resolvents on a
+large circle and taking the coefficient of $z^{-1}$ gives
+\begin{equation}\label{eq:poly}
+ \Dop_k(F;T_0,\ldots,T_k)
+ =\sum_{m\ge k}\ \sum_{\substack{\alpha_0,\ldots,\alpha_k\ge0\\
+                                \alpha_0+\cdots+\alpha_k=m-k}}
+ T_0^{\alpha_0}\cdots T_k^{\alpha_k}\otimes C_m.
+\end{equation}
+Polynomial integrands allow the contour to be enlarged, so this
+calculation also applies to the original contour. Thus
+Definition~\ref{def:calculus} is the ordinary divided-difference
+polynomial evaluated in a commuting tuple, rather than a new quantity
+defined for the purpose of satisfying an estimate.
+
+For general holomorphic $F$, the same identification follows by applying
+joint holomorphic calculus to the scalar contour formula for
+$F^{[k]}(\lambda_0,\ldots,\lambda_k)$. The calculus passes through the
+contour integral by continuity, and multiplicativity sends each separated
+scalar resolvent product to the corresponding matrix resolvent product.
+This gives \eqref{eq:contour} entry by entry for the coefficient matrix.
+
+Let
+\[
+ \Delta_k=\{(t_1,\ldots,t_k):t_j\ge0,\ t_1+\cdots+t_k\le1\},
+ \qquad t_0=1-t_1-\cdots-t_k.
+\]
+Integration over $\Delta_k$ uses $\dd t_1\cdots\dd t_k$, of total mass
+$1/k!$. For $k=0$, the simplex is a point of mass one. Write
+$S_t=\sum_{j=0}^k t_jT_j$.
+
+\begin{lemma}[Numerical range under convex averaging]\label{lem:convex}
+For every $t\in\Delta_k$, $W(S_t)\subseteq K$.
+\end{lemma}
+\begin{proof}
+For each unit vector $x$,
+$x^*S_tx=\sum_jt_jx^*T_jx$ is a convex combination of points in $K$.
+\end{proof}
+
+\begin{lemma}[Feynman parameters for commuting resolvents]
+\label{lem:feynman}
+For every $z\notin K$,
+\begin{equation}\label{eq:feynman}
+ \prod_{j=0}^k(zI-T_j)^{-1}
+ =k!\int_{\Delta_k}(zI-S_t)^{-k-1}\dd t.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The case $k=0$ is immediate. Initially assume
+$\Re z>\max_j\|T_j\|$. The Laplace integral for a resolvent gives
+\[
+ (zI-T_j)^{-1}=\int_0^\infty e^{-s_jz}e^{s_jT_j}\dd s_j.
+\]
+All integrals are absolutely convergent in matrix norm. Commutativity
+therefore yields
+\[
+ \prod_j(zI-T_j)^{-1}
+ =\int_{[0,\infty)^{k+1}}
+ e^{-z\sum_js_j}e^{\sum_js_jT_j}\dd s_0\cdots\dd s_k.
+\]
+Use $r=\sum_js_j$ and $s_j=rt_j$. The transformation has Jacobian
+$r^k$; its measure-zero boundary is harmless. Fubini's theorem gives
+\[
+ \int_{\Delta_k}\int_0^\infty
+ r^ke^{-r(zI-S_t)}\dd r\dd t
+ =k!\int_{\Delta_k}(zI-S_t)^{-k-1}\dd t.
+\]
+For the last equality one may integrate by parts $k$ times; exponential
+decay removes the endpoint at infinity and gives $k!$.
+
+Both sides of \eqref{eq:feynman} are holomorphic in $z$ on $\C\setminus
+K$. Indeed, the spectra of the $T_j$ and, by Lemma~\ref{lem:convex},
+of all $S_t$ lie in $K$. On a compact subset of $\C\setminus K$, the
+resolvents of $S_t$ are uniformly bounded by continuity and compactness
+in $(z,t)$. This justifies differentiation under the simplex integral.
+The complement of a compact convex set in the plane is connected.
+The identity theorem, entry by entry, now extends the formula from the
+right half-plane to all $z\notin K$.
+\end{proof}
+
+\begin{proposition}[Operator Hermite--Genocchi formula]
+\label{prop:genocchi}
+Under the hypotheses of Theorem~\ref{thm:main},
+\begin{equation}\label{eq:genocchi}
+ \Dop_k(F;T_0,\ldots,T_k)
+ =\int_{\Delta_k}F^{(k)}[S_t]\dd t.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Substitute \eqref{eq:feynman} into \eqref{eq:contour} and interchange
+the finite contour and simplex integrals. Their integrands are
+continuous on compact sets. The holomorphic functional calculus and
+Cauchy's derivative formula give
+\[
+ \frac{k!}{2\pi i}\int_\Gamma
+ (zI-S_t)^{-k-1}\otimes F(z)\dd z=F^{(k)}[S_t].
+\]
+This proves \eqref{eq:genocchi}. In particular, the identity was
+derived from the independently specified contour calculus; it was
+not taken as a definition.
+\end{proof}
+
+No limiting argument through diagonalizable matrices has been used.
+Coincident eigenvalues, nilpotent blocks, and numerical ranges with
+empty interior are all covered by the enclosing contour.
+
+\section{The estimate, sharpness, and tensor factors}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For each $t$, apply \eqref{eq:cc} to $S_t$ and the matrix-valued
+function $F^{(k)}$. Lemma~\ref{lem:convex} gives
+\[
+ \|F^{(k)}[S_t]\|
+ \le2\max_{z\in W(S_t)}\|F^{(k)}(z)\|
+ \le2\max_{z\in K}\|F^{(k)}(z)\|.
+\]
+Take norms in \eqref{eq:genocchi} and integrate. The volume of
+$\Delta_k$ is $1/k!$, proving \eqref{eq:main}.
+
+For sharpness put
+\begin{equation}\label{eq:extremizer}
+ J=\begin{pmatrix}0&2\\0&0\end{pmatrix},\qquad
+ T_0=\cdots=T_k=J,\qquad
+ F(z)=\frac{z^{k+1}}{(k+1)!}.
+\end{equation}
+The matrix $J$ has norm $2$ and numerical range the closed unit disk.
+For completeness, $x^*Jx=2\overline{x_1}x_2$, whose modulus is at most
+$|x_1|^2+|x_2|^2=1$; varying the relative phase and the two moduli
+fills the disk. Since all nodes coincide, either Cauchy's formula or
+\eqref{eq:genocchi} gives
+\[
+ \Dop_k(F;J,\ldots,J)=\frac{F^{(k)}[J]}{k!}=\frac{J}{k!}.
+\]
+Its norm is $2/k!$, while $\max_K|F^{(k)}|=1$. Thus equality holds
+at every order.
+\end{proof}
+
+\begin{corollary}[Independent tensor factors]\label{cor:tensor}
+Let $A_j$ act on $H_j=\C^{n_j}$, without any commutation assumption
+between the different matrices. Define the tensorized divided
+difference by
+\begin{equation}\label{eq:tensorcontour}
+ Q_k(F;A_0,\ldots,A_k)
+ =\frac{1}{2\pi i}\int_\Gamma
+ \bigotimes_{j=0}^k(zI-A_j)^{-1}\otimes F(z)\dd z.
+\end{equation}
+For $K=\conv(\bigcup_jW(A_j))$ and $F$ holomorphic near $K$,
+\begin{equation}\label{eq:tensorbound}
+ \|Q_k(F;A_0,\ldots,A_k)\|
+ \le\frac{2}{k!}\max_K\|F^{(k)}\|.
+\end{equation}
+\end{corollary}
+\begin{proof}
+On $H_0\otimes\cdots\otimes H_k$, let $T_j$ equal $A_j$ in slot
+$j$ and the identity in the other slots. These operators commute, and
+their resolvent product is the tensor product in
+\eqref{eq:tensorcontour}. Also $W(T_j)=W(A_j)$. One inclusion follows
+by testing product vectors. For the other, expand a unit vector in
+an orthonormal basis of all other factors: its numerical value is
+a convex combination of numerical values of $A_j$. Apply
+Theorem~\ref{thm:main}.
+\end{proof}
+
+There is a useful distinction between the two sharpness questions.
+The matrices in \eqref{eq:extremizer} act on one common two-dimensional
+space; they are not independent tensor slots. Thus that example
+proves sharpness of Theorem~\ref{thm:main}, but does not prove
+sharpness of Corollary~\ref{cor:tensor}.
+
+For comparison, take $k+1$ independent copies of $J$ and the generic
+multivariate polynomial $g(z_0,\ldots,z_k)=z_0\cdots z_k$.
+Its supremum on the product of unit disks is one, whereas
+\[
+ \|g(T_0,\ldots,T_k)\|=\|J^{\otimes(k+1)}\|=2^{k+1}.
+\]
+Hence a single constant cannot control all tensorized multivariate
+functions by their supremum on that product. Applying a complete
+one-variable inequality successively gives the corresponding
+$2^{k+1}$ upper route. Applying it to a divided difference and then
+bounding the scalar divided difference by $\max_K|f^{(k)}|/k!$
+would retain that exponential factor. Formula~\eqref{eq:genocchi}
+removes it before norm estimation.
+
+\section{Frobenius-norm derivatives and quasicommutators}
+
+For $A\in M_n(\C)$ and $B\in M_m(\C)$, consider the Hilbert space
+$M_{n,m}(\C)$ with inner product $\langle X,Y\rangle=\tr(X^*Y)$.
+Define commuting operators
+\[
+ L_A(X)=AX,\qquad R_B(X)=XB.
+\]
+Their numerical ranges are exactly $W(A)$ and $W(B)$. For $L_A$,
+expand $X$ by columns. For $R_B$, observe that
+\[
+ \langle X,R_BX\rangle=\tr(X^*XB)
+\]
+is a convex combination of numerical values of $B$ when
+$\|X\|_{\HS}=1$, by diagonalizing the positive matrix $X^*X$.
+Rank-one $X$ gives the reverse inclusion. Equivalently, in column
+vectorization,
+\begin{equation}\label{eq:transpose}
+ L_A=I_m\otimes A,\qquad R_B=B^{\mathsf T}\otimes I_n.
+\end{equation}
+The superscript is ordinary transpose, not adjoint; indeed
+$W(B^{\mathsf T})=W(B)$.
+
+\begin{theorem}[Quasicommutators and differences]\label{thm:quasi}
+Put $K=\conv(W(A)\cup W(B))$. If scalar-valued $f$ is holomorphic
+near $K$, then for every $X\in M_{n,m}(\C)$,
+\begin{equation}\label{eq:quasi}
+ \|f(A)X-Xf(B)\|_{\HS}
+ \le2\max_K|f'|\,\|AX-XB\|_{\HS}.
+\end{equation}
+In particular, for square matrices of the same size,
+\begin{equation}\label{eq:lipschitz}
+ \|f(A)-f(B)\|_{\HS}
+ \le2\max_K|f'|\,\|A-B\|_{\HS}.
+\end{equation}
+For $A=B$, \eqref{eq:quasi} bounds the commutator with $f(A)$
+by the commutator with $A$.
+\end{theorem}
+\begin{proof}
+For commuting $T_0,T_1$, the resolvent identity and
+\eqref{eq:contour} imply
+\[
+ f(T_0)-f(T_1)=\Dop_1(f;T_0,T_1)(T_0-T_1).
+\]
+Take $T_0=L_A$ and $T_1=R_B$. Holomorphic calculus gives
+$f(L_A)X=f(A)X$ and $f(R_B)X=Xf(B)$. Theorem~\ref{thm:main}
+on this Hilbert space now proves \eqref{eq:quasi}. Set $X=I$
+to obtain \eqref{eq:lipschitz}.
+\end{proof}
+
+\begin{theorem}[Fr\'echet derivatives]\label{thm:frechet}
+For scalar-valued $f$ holomorphic near $W(A)$,
+\begin{equation}\label{eq:frechet}
+ \|Df(A)\|_{\HS\to\HS}\le2\max_{W(A)}|f'|.
+\end{equation}
+Moreover,
+\begin{equation}\label{eq:frechetintegral}
+ Df(A)=\int_0^1 f'[(1-t)L_A+tR_A]\dd t
+\end{equation}
+as operators on the Frobenius Hilbert space.
+\end{theorem}
+\begin{proof}
+Differentiating the resolvent under the Cauchy integral gives
+\[
+ Df(A)[E]=\frac{1}{2\pi i}\int_\Gamma
+ f(z)(zI-A)^{-1}E(zI-A)^{-1}\dd z
+ =\Dop_1(f;L_A,R_A)E.
+\]
+Apply Theorem~\ref{thm:main}; here the convex set is $W(A)$ itself.
+Proposition~\ref{prop:genocchi} gives \eqref{eq:frechetintegral}.
+\end{proof}
+
+\begin{proposition}[A strict obstruction to constant one]
+\label{prop:sqrt2}
+The best dimension-independent constant in \eqref{eq:frechet}, and
+also in \eqref{eq:lipschitz}, is at least $\sqrt2$.
+\end{proposition}
+\begin{proof}
+Take $A=J$ from \eqref{eq:extremizer}, $f(z)=z^2/2$, and
+$E=I/\sqrt2$. Then $\|E\|_{\HS}=1$, $\max_{W(A)}|f'|=1$, and
+\[
+ Df(A)[E]=\frac{AE+EA}{2}=\frac{A}{\sqrt2},\qquad
+ \|Df(A)[E]\|_{\HS}=\sqrt2.
+\]
+Indeed, for $E=\bigl(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\bigr)$,
+\[
+ Df(A)[E]=\begin{pmatrix}c&a+d\\0&c\end{pmatrix},
+\]
+so $\|Df(A)[E]\|_{\HS}^2\le2\|E\|_{\HS}^2$ and the derivative
+norm in this example is exactly $\sqrt2$. To transfer the lower
+bound to \eqref{eq:lipschitz}, take $B=A+tI/\sqrt2$ and let
+$t\downarrow0$. The convex hull of the two numerical ranges
+converges to $W(A)$, while the difference quotient converges to
+the displayed derivative.
+\end{proof}
+
+The derivative bounds concern the norm induced by the Frobenius
+norm. They do not assert the corresponding estimate with the matrix
+operator norm on both input and output. That would be a different
+operator-Lipschitz problem.
+
+\section{Higher derivatives and low-rank perturbations}
+
+The norm of a tensorized kernel cannot simply be declared to be the
+norm of an arbitrary higher derivative. The contraction argument
+below specifies a valid transfer and its norm assumptions.
+
+Let $A_j$ act on $H_j=\C^{n_j}$ and let $E_j:H_j\to H_{j-1}$.
+For scalar-valued $f$ holomorphic near
+$K=\conv(\bigcup_jW(A_j))$, define
+\begin{equation}\label{eq:ordered}
+ \Mop_k(f;A_0,\ldots,A_k)[E_1,\ldots,E_k]
+ =\frac{1}{2\pi i}\int_\Gamma f(z)
+ R_0(z)E_1R_1(z)\cdots E_kR_k(z)\dd z,
+\end{equation}
+where $R_j(z)=(zI-A_j)^{-1}$.
+
+\begin{lemma}[Nuclear-norm contraction]\label{lem:contraction}
+For $k\ge1$,
+\begin{equation}\label{eq:contraction}
+ \|\Mop_k(f;A_0,\ldots,A_k)[E_1,\ldots,E_k]\|
+ \le\frac{2}{k!}\max_K|f^{(k)}|
+       \prod_{j=1}^k\|E_j\|_{\trn}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+First let $E_j=u_jv_j^*$, with $u_j\in H_{j-1}$ and $v_j\in H_j$.
+For unit vectors $x\in H_0$ and $y\in H_k$, the tensorized contour
+formula \eqref{eq:tensorcontour} gives the exact identity
+\begin{align*}
+ &\langle x,\Mop_k(f;A_0,\ldots,A_k)[E_1,\ldots,E_k]y\rangle\\
+ &\quad=\bigl\langle x\otimes v_1\otimes\cdots\otimes v_k,
+ Q_k(f;A_0,\ldots,A_k)
+ (u_1\otimes\cdots\otimes u_k\otimes y)\bigr\rangle.
+\end{align*}
+The positions of the vectors follow their spaces:
+$u_1\in H_0$, $u_2\in H_1$, and so on. The identity follows by
+multiplying the scalar matrix elements of the $k+1$ resolvents
+under the integral. Cauchy--Schwarz and
+Corollary~\ref{cor:tensor} bound its modulus by
+\[
+ \frac{2}{k!}\max_K|f^{(k)}|
+ \prod_{j=1}^k\|u_j\|\|v_j\|.
+\]
+Taking the supremum over $x,y$ proves the rank-one case. Expand
+each general $E_j$ in a singular-value decomposition. Multilinearity
+and the triangle inequality replace each product
+$\|u_j\|\|v_j\|$ by the sum of singular values, exactly
+$\|E_j\|_{\trn}$. This proves \eqref{eq:contraction}.
+\end{proof}
+
+\begin{theorem}[All-order derivatives in nuclear-norm directions]
+\label{thm:higher}
+Let $f$ be scalar-valued and holomorphic near $W(A)$. For $k\ge1$
+and arbitrary square directions $E_1,\ldots,E_k$,
+\begin{equation}\label{eq:higher}
+ \|D^kf(A)[E_1,\ldots,E_k]\|
+ \le2\max_{W(A)}|f^{(k)}|
+          \prod_{j=1}^k\|E_j\|_{\trn}.
+\end{equation}
+If every direction has rank at most one, its nuclear norm in this
+formula equals its operator norm.
+\end{theorem}
+\begin{proof}
+Repeated resolvent differentiation in the Cauchy formula gives
+\[
+ D^kf(A)[E_1,\ldots,E_k]
+ =\sum_{\sigma\in S_k}
+ \Mop_k(f;A,\ldots,A)[E_{\sigma(1)},\ldots,E_{\sigma(k)}].
+\]
+One may justify the differentiation on a fixed contour, since the
+resolvents remain invertible for all sufficiently small
+perturbations. The formula can also be checked by differentiating
+$R_A(z)$ repeatedly using $DR_A(z)[E]=R_A(z)ER_A(z)$.
+Apply Lemma~\ref{lem:contraction} to each of the $k!$ terms.
+The factorial cancels. The final assertion follows from the
+singular-value description of a rank-one matrix.
+\end{proof}
+
+\begin{corollary}[Taylor remainder, including rank one]
+\label{cor:taylor}
+Let $q\ge0$ and let $f$ be holomorphic near
+$K=\conv(W(A)\cup W(A+E))$. Then
+\begin{equation}\label{eq:remainder}
+ \left\|f(A+E)-\sum_{j=0}^q\frac{D^jf(A)[E,\ldots,E]}{j!}\right\|
+ \le\frac{2}{(q+1)!}\max_K|f^{(q+1)}|
+                  \|E\|_{\trn}^{q+1}.
+\end{equation}
+The term $j=0$ means $f(A)$. If $\rank(E)\le1$, replace
+$\|E\|_{\trn}$ by $\|E\|$ without any loss. For rank $r$, the
+inequality $\|E\|_{\trn}\le r\|E\|$ gives an explicit
+rank-dependent estimate.
+\end{corollary}
+\begin{proof}
+For $0\le t\le1$,
+$A+tE=(1-t)A+t(A+E)$ has numerical range contained in $K$.
+Apply the integral Taylor formula to the matrix-valued curve
+$g(t)=f(A+tE)$:
+\[
+ g(1)-\sum_{j=0}^q\frac{g^{(j)}(0)}{j!}
+ =\frac{1}{q!}\int_0^1(1-t)^qg^{(q+1)}(t)\dd t.
+\]
+Theorem~\ref{thm:higher} bounds the integrand by
+$2\max_K|f^{(q+1)}|\|E\|_{\trn}^{q+1}$. Since
+$\int_0^1(1-t)^q\dd t=1/(q+1)$, this gives
+\eqref{eq:remainder}.
+\end{proof}
+
+As a concrete example, if the numerical ranges of $A$ and $A+E$
+lie in $\{z:\Re z\le a\}$ and $E$ has rank one, then for $f(z)=e^z$
+the order-$q$ Taylor remainder is at most
+\[
+ \frac{2e^a}{(q+1)!}\|E\|^{q+1}.
+\]
+The factorial is the ordinary scalar Taylor factorial. There is no
+additional exponential factor in $q$ from applying a multivariable
+spectral-set estimate separately at every slot. This bound is not
+asserted to be optimal for the exponential or for low-rank updates.
+
+\section{Comparison, provenance, and open points}\label{sec:prior}
+
+Crouzeix and Kressner~\cite{CK} establish a generic bivariate
+numerical-range estimate with constant $(1+\sqrt2)^2$, and obtain
+that same constant for $\|Df(A)\|_{\HS\to\HS}$ measured against
+$\max_{W(A)}|f'|$. Their multivariable result incurs one
+spectral-set constant per independent tensor slot. Their introduction
+also records that functions of a Kronecker sum can be treated with a
+single constant. The present argument integrates such one-variable
+evaluations before taking a norm. With only the older
+Crouzeix--Palencia theorem~\cite{CP}, that argument gives
+$1+\sqrt2$ in place of $2$ throughout the upper estimates; the
+accepted source \eqref{eq:cc} gives the stated sharper number.
+
+There is relevant prior use of the same classical ingredients.
+Palitta, Schweitzer, and Simoncini~\cite{PSS}, Proposition 4.1 and
+Corollary 4.1, combine scalar Hermite--Genocchi bounds with
+Crouzeix--Palencia for a divided difference having one matrix node
+and otherwise scalar nodes. Their rank-one-update analysis is
+adapted to Hessenberg matrices and a selected vector. That work is
+an antecedent of the method here. The present formulation allows
+all nodes to be commuting matrices and yields the Frobenius
+quasicommutator estimate and the explicitly proved nuclear-norm
+contractions.
+
+The research contribution proposed here is this uniform formulation
+and its consequences, not the invention of the Hermite--Genocchi
+formula, resolvent parameterization, or the Crouzeix theorem. A
+targeted literature search found the cited neighboring results but
+did not locate the precise general statement or its derivative
+constant. Such a search cannot establish research priority, and
+this note should not be read as an independently validated claim of
+a major breakthrough. The proofs establish the mathematical
+implications under the stipulated source input.
+
+The following distinctions remain essential:
+\begin{itemize}
+ \item The factor $2$ is optimal for the general commuting-tuple
+ theorem at every order. Its optimum for the tensor-slot subclass
+ has not been determined here.
+ \item The best universal first-derivative constant is confined by
+ this work to $[\sqrt2,2]$; closing that interval is a separate
+ problem.
+ \item Higher derivatives are bounded using nuclear norms of the
+ directions, with operator-norm consequences for rank-one
+ directions. An unrestricted operator-norm or all-order
+ Frobenius-norm replacement has not been proved here.
+ \item All statements in this note concern finite complex
+ matrices. No infinite-dimensional extension is needed for the
+ conclusions presented.
+\end{itemize}
+
+\subsection*{Source pin and verification boundary}
+The source repository was inspected at commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+The accepted statement is found in
+\emph{The complete Crouzeix theorem: optimal similarity and a common
+positive boundary representation}, particularly its complete
+polynomial and holomorphic conclusions~\cite{OpenAI325}.
+This note supplies human-readable proofs. It does not claim that
+these new deductions have been checked by Lean or another proof
+assistant. Exact finite examples and numerical checks, when
+included with the research archive, are supplementary diagnostics
+and do not replace the proofs.
+
+\begin{thebibliography}{9}
+
+\bibitem{OpenAI325}
+OpenAI,
+\emph{The complete Crouzeix theorem: optimal similarity and a common
+positive boundary representation}, September 23, 2026.
+OpenAI mathematics collection, family 325, inspected at commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-complete-Crouzeix-theorem-September-23-2026/build/main.tex}{Pinned manuscript source}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/325.md}{Formalization catalogue entry}.
+
+\bibitem{CK}
+M.~Crouzeix and D.~Kressner,
+\emph{A bivariate extension of the Crouzeix--Palencia result with an
+application to Fr\'echet derivatives of matrix functions},
+Linear and Multilinear Algebra \textbf{73} (2025), 2493--2500.
+\href{https://doi.org/10.1080/03081087.2025.2450490}{doi:10.1080/03081087.2025.2450490}.
+Earlier preprint: \href{https://arxiv.org/abs/2007.09784}{arXiv:2007.09784} (2020).
+
+\bibitem{CP}
+M.~Crouzeix and C.~Palencia,
+\emph{The numerical range is a $(1+\sqrt2)$-spectral set},
+SIAM Journal on Matrix Analysis and Applications \textbf{38} (2017),
+649--655.
+\href{https://doi.org/10.1137/17M1116672}{doi:10.1137/17M1116672}.
+
+\bibitem{PSS}
+D.~Palitta, M.~Schweitzer, and V.~Simoncini,
+\emph{Sketched and truncated polynomial Krylov methods: evaluation
+of matrix functions}, Numerical Linear Algebra with Applications
+\textbf{32} (2025), e2596; first published November 11, 2024.
+\href{https://doi.org/10.1002/nla.2596}{doi:10.1002/nla.2596}.
+
+\end{thebibliography}
+\end{document}

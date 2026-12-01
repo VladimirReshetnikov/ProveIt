@@ -1,0 +1,981 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\PD}{PD}
+\title{A Common Renewal Clock for Overlapping Random Series\\[4pt]
+\large Logarithmic errors, Gaussian fluctuations, and exact moment exponents\\
+with applications to divisors of prime predecessors}
+\author{Research manuscript prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $B_j=(1-U_j)\prod_{i<j}U_i$ be residual-allocation fragments
+formed from iid contractions $U_j$, and let the independent finite-valued vector digits $A_j$ have
+an atom of mass $a\in(0,1)$ at zero. We study, conditional on the entire
+sequence $U$, the mass $F_U(t)$ of the ball of radius $M e^{-t}$ about zero
+under $\sum_jB_jA_j$, where $M$ bounds the digits. If the law of $U$ has
+interval concentration exponent $\beta$ and
+$h=-\log a<\beta\EE[-\log U]$, we prove the pathwise estimate
+$\log F_U(t)=-hN(t)+O_U(\log(2+t))$, uniformly in real $t\ge0$;
+$N$ is the renewal counter of $-\log U_j$. Consequently every finite
+family of admissible digit laws on one environment has a common
+Brownian fluctuation process, a rank-one limiting Gaussian covariance,
+and explicit iterated-logarithm fluctuations. No separation of digit
+images is required. For uniform $U$, we also prove the exact exponent
+$\lim t^{-1}\log\EE F_U(t)^q=a^q-1$ for every real $q>0$, together
+with sharp deviation laws for unusually large conditional masses and,
+below exponent one, unusually small masses. We also identify all mixed
+positive-moment exponents for finitely many digit laws on one environment.
+The probabilistic proofs are self-contained apart from classical renewal
+limit theorems. The arithmetic applications use the accepted
+Poisson--Dirichlet theorem for prime predecessors in OpenAI family 011.
+\end{abstract}
+
+\tableofcontents
+
+\section{What is proved and what is imported}
+
+The motivating repository packet \emph{Divisor relation laws}
+\cite{ProveIt} identifies a random measure built from $\PD(1)$ fragments
+and proves the first-order law
+$\log F_U(t)/t\to\log a$ when $a\ge e^{-1}$, together with an
+averaged small-ball exponent $1-a$. The main result here determines the
+random fluctuations that this first-order statement leaves unresolved.
+The useful strengthening is a comparison with the \emph{actual} renewal
+counter, with a logarithmic error, rather than a comparison with its mean.
+
+The probabilistic results below do not assume any theorem from the
+three vendor repositories. They use the residual-allocation idea and
+first-nonzero-digit decomposition from the existing packet, and prove
+the needed estimates directly. The number-theoretic applications import
+only the prime-predecessor factor-partition theorem \cite{OpenAIPD}.
+The user's instruction to accept the source theorems is in force.
+
+Random iterated functions with overlaps, transversality arguments, and
+Poisson--Dirichlet applications have substantial prior literature.
+In particular, Peres, Simon and Solomyak \cite{PSS} prove dimension and
+absolute-continuity results, discuss the residual-allocation model, and
+use the law of the iterated logarithm at a critical entropy. We do not
+claim those ideas as new. The candidate contribution of this manuscript
+is the quantitative common-clock approximation, its simultaneous
+fluctuation theorem, the full real positive-moment spectrum, and the
+arithmetic combination of these statements. A targeted search did not
+locate these precise conclusions, but worldwide priority is not
+certified. This manuscript does not claim resolution of an additional
+named longstanding conjecture or a completed Lean formalization.
+
+\section{Setup and main statements}
+
+Let $U_1,U_2,\ldots$ be independent copies of a random variable with
+values in $(0,1)$. Assume that, for some $C_0<\infty$ and
+$0<\beta\le1$,
+\begin{equation}\label{eq:concentration}
+ \sup_{x\in\RR}\PP\{U_1\in[x,x+r]\}\le C_0r^\beta
+ \qquad(0<r\le1).
+\end{equation}
+Define
+\begin{align*}
+ Y_j&=-\log U_j,& S_0&=0,& S_n&=\sum_{j=1}^nY_j,\\
+ R_n&=e^{-S_n},& B_j&=R_{j-1}(1-U_j),&
+ N(t)&=\max\{n\ge0:S_n\le t\}.
+\end{align*}
+We write $\mu=\EE Y_1$ and $\sigma^2=\Var Y_1$.
+Condition \eqref{eq:concentration} gives
+$\PP(Y_1>y)\le C_0e^{-\beta y}$. Therefore
+$0<\mu<\infty$, $0<\sigma^2<\infty$, and
+$\sum_jB_j=1$ almost surely. Strict positivity of the variance follows
+because \eqref{eq:concentration} excludes a point mass for $U_1$.
+
+Independently of $U$, let $A_j$ be independent copies of a vector $A$
+in a finite subset of $\RR^d$, with
+\begin{equation}\label{eq:parameters}
+ a=\PP(A=0)\in(0,1),\quad h=-\log a,\quad
+ M=\max\{\norm v_\infty:\PP(A=v)>0\}>0.
+\end{equation}
+Set
+\begin{equation}\label{eq:F}
+ X_U=\sum_{j\ge1}B_jA_j,\qquad
+ F_U(t)=\PP_A\{\norm{X_U}_\infty<M e^{-t}\mid U\},\quad t\ge0.
+\end{equation}
+The probability $\PP_A$ averages the digits only. A probability or
+expectation without the subscript in a statement about $F_U$ averages
+the environment. The strict ball makes $t\mapsto F_U(t)$ right
+continuous with left limits, so its logarithm is a legitimate
+Skorokhod-space process. The first zero digit exists almost surely in
+the digit sequence; its positive fragment gives strict slack in the
+triangle inequality. Hence $F_U(0)=1$ for almost every environment.
+
+\begin{theorem}[Uniform renewal approximation]\label{thm:renewal}
+Suppose \eqref{eq:concentration} holds and
+\begin{equation}\label{eq:subcritical}
+ h<\beta\mu.
+\end{equation}
+There is a deterministic constant $C<\infty$ and, almost surely, a
+finite random constant $C_U$ such that, for all real $t\ge0$,
+\begin{equation}\label{eq:strong}
+ -h\ \le\ \log F_U(t)+hN(t)
+       \ \le\ C_U+C\log(2+t).
+\end{equation}
+In particular,
+\begin{equation}\label{eq:uniform}
+ \sup_{0\le t\le T}|\log F_U(t)+hN(t)|
+       =O_U(\log(2+T)).
+\end{equation}
+The theorem holds simultaneously for every member of any prescribed
+countable collection of finite digit laws satisfying
+\eqref{eq:subcritical}, on the same environment. Constants may depend
+on the digit law; uniformity over all digit laws is not asserted.
+\end{theorem}
+
+\begin{corollary}[A single fluctuation process]\label{cor:fluctuations}
+Let $F_{1,U},\ldots,F_{m,U}$ come from a fixed finite collection of
+digit laws satisfying the theorem, and put $h_i=-\log a_i$.
+In $D([0,1],\RR^m)$, with its usual Skorokhod topology,
+\begin{equation}\label{eq:fclt}
+ \left(\frac{\log F_{i,U}(Tu)+h_iTu/\mu}{\sqrt T}
+                          \right)_{i=1}^m
+ \ \Longrightarrow\
+ \left(-\frac{h_i\sigma}{\mu^{3/2}}W(u)\right)_{i=1}^m,
+ \qquad T\longrightarrow\infty,
+\end{equation}
+where $W$ is one standard Brownian motion. Thus the limiting covariance
+at time $u$ is $u\sigma^2\mu^{-3}(h_ih_j)_{i,j}$.
+Almost surely,
+\begin{align}
+ \frac{\log F_{i,U}(t)}t&\longrightarrow-\frac{h_i}{\mu},\label{eq:dimension}\\
+ \limsup_{t\to\infty}
+ \frac{\log F_{i,U}(t)+h_it/\mu}{\sqrt{2t\log\log t}}
+     &=\frac{h_i\sigma}{\mu^{3/2}},\label{eq:lilplus}\\
+ \liminf_{t\to\infty}
+ \frac{\log F_{i,U}(t)+h_it/\mu}{\sqrt{2t\log\log t}}
+     &=-\frac{h_i\sigma}{\mu^{3/2}}.\label{eq:lilminus}
+\end{align}
+Moreover,
+\begin{equation}\label{eq:synchrony}
+ \frac{\log F_{i,U}(t)}{h_i}
+       -\frac{\log F_{j,U}(t)}{h_j}=O_U(\log(2+t)).
+\end{equation}
+\end{corollary}
+
+For uniform $U$, one has $\beta=\mu=\sigma=1$, and $N$ is a Poisson
+process of rate one. The range is then $a>e^{-1}$.
+
+\begin{theorem}[All positive moments and large masses]\label{thm:moments}
+Assume $U$ is uniform on $(0,1)$ and $e^{-1}<a<1$.
+For every real $q>0$, there are constants $C_q<\infty$ and $t_q<\infty$
+such that, for $t\ge t_q$,
+\begin{equation}\label{eq:momentbounds}
+ a^q e^{-(1-a^q)t}
+ \ \le\ \EE F_U(t)^q
+ \ \le\ C_q(1+t)^{\max(q-1,0)}e^{-(1-a^q)t}.
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:spectrum}
+ \boxed{\displaystyle
+ \lim_{t\to\infty}\frac1t\log\EE F_U(t)^q=a^q-1
+ \quad(q>0).}
+\end{equation}
+For $Z_t=-t^{-1}\log F_U(t)$ and every $0<x<h=-\log a$,
+\begin{equation}\label{eq:ldp}
+ \boxed{\displaystyle
+ \lim_{t\to\infty}\frac1t\log\PP\{Z_t\le x\}
+ =-\left[1-\frac{x}{h}+\frac{x}{h}\log\frac{x}{h}\right].}
+\end{equation}
+This is a large-deviation law for masses larger than their typical
+exponential scale. Proposition~\ref{prop:small-mass-deviations} gives
+the matching small-mass tail for $h<x<1$. No claim is made about a
+large-deviation principle on the entire half-line.
+\end{theorem}
+
+The curve $1-a^q$ is nonlinear in $q$. Thus typical masses behave as
+$e^{-ht+O_{\PP}(\sqrt t)}$, whereas their expectation decays at the
+strictly slower rate $e^{-(1-a)t}$. The explicit rate in
+\eqref{eq:ldp} quantifies this difference.
+
+\section{Proof of the renewal approximation}
+
+Divide all digits by $M$. We may and do suppose $M=1$ until the
+arithmetic application. Put
+$\delta=\min\{\norm v_\infty:v\ne0,\ \PP(A=v)>0\}>0$.
+
+\begin{lemma}[One-step anti-concentration]\label{lem:transverse}
+For any nonzero digit $v$ and any vector $z$ with
+$\norm z_\infty\le1$, there is a constant $C_1$ independent of
+$v,z,r$ such that
+\begin{equation}\label{eq:transverse}
+ \PP_U\{\norm{(1-U)v+Uz}_\infty<r\}
+       \le C_1\min(1,r^\beta).
+\end{equation}
+For each $0<s<\beta$ there is a finite uniform constant $C_s$ such that
+\begin{equation}\label{eq:negative}
+ \EE_U\norm{(1-U)v+Uz}_\infty^{-s}\le C_s.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose a coordinate with $|v_k|\ge\delta$, and reverse its sign if
+needed so that $v_k\ge\delta$. If $r<\delta/2$ and $z_k>v_k/2$,
+the affine coordinate is always larger than $r$. Otherwise its slope
+has absolute value at least $v_k/2\ge\delta/2$. The set of parameters
+$u$ making this coordinate lie in $(-r,r)$ is an interval of length
+at most $4r/\delta$. Apply \eqref{eq:concentration}. For larger $r$,
+enlarge the constant and use the bound one. Integrating the distribution
+function at zero proves \eqref{eq:negative}, since
+$\int_0^1r^{\beta-s-1}\,dr<\infty$.
+\end{proof}
+
+Let $A_j^*$ have the digit law conditioned on being nonzero. For each
+$j\ge1$, let $X_U^{(j+1)}$ be the unit-normalized series formed from
+the environment and digits after position $j$. Define
+\begin{align*}
+ H_{j,U}(r)&=\PP_A\{\norm{(1-U_j)A_j^*+U_jX_U^{(j+1)}}_\infty<r
+                                      \mid U\},\\
+ G_{j,s}(U)&=\EE_A\left[
+ \norm{(1-U_j)A_j^*+U_jX_U^{(j+1)}}_\infty^{-s}\mid U\right].
+\end{align*}
+The conditioned digit is independent of the tail. The environment
+$U_j$ is independent of the future environment and all digits.
+Lemma~\ref{lem:transverse} and Tonelli therefore imply
+\begin{equation}\label{eq:Gmean}
+ \EE G_{j,s}\le C_s\qquad(j\ge1).
+\end{equation}
+No independence among the variables $G_{j,s}$ is claimed or needed.
+Markov's inequality and the first Borel--Cantelli lemma give, almost
+surely, a finite random $C_2(U)$ with
+\begin{equation}\label{eq:Ggrowth}
+ G_{j,s}(U)\le C_2(U)j^2\qquad(j\ge1).
+\end{equation}
+All finitely many early terms can be absorbed because each has finite
+expectation. Also,
+\begin{equation}\label{eq:Hbound}
+ H_{j,U}(r)\le\min(1,r^sG_{j,s}(U)).
+\end{equation}
+
+\begin{lemma}[First nonzero digit]\label{lem:decomposition}
+For all $t\ge0$,
+\begin{equation}\label{eq:decomposition}
+ F_U(t)=(1-a)\sum_{j=0}^\infty
+               a^j H_{j+1,U}(e^{S_j-t}).
+\end{equation}
+For $n=N(t)$,
+\begin{equation}\label{eq:lower}
+ F_U(t)\ge a^{n+1}>0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The probability of exactly $j$ initial zero digits is $(1-a)a^j$.
+The remaining normalized series is multiplied by $R_j=e^{-S_j}$.
+This proves the identity, as the all-zero infinite digit string has
+probability zero. If the first $n+1$ digits vanish, the norm of the
+remaining series is at most $R_{n+1}<e^{-t}$ by the definition of $N$.
+The probability of that event is $a^{n+1}$.
+\end{proof}
+
+\begin{lemma}[Backward increments of a renewal walk]\label{lem:maximum}
+Let $s>h/\mu$. There are $\lambda>0$ and $0<b<1$ such that
+\[
+ b=\EE e^{\lambda(h-sY_1)}<1.
+\]
+For
+\[
+ M_n^*=\max_{0\le k\le n}\{hk-s(S_n-S_{n-k})\}
+\]
+and $x>0$,
+\begin{equation}\label{eq:maxtail}
+ \PP(M_n^*>x)\le\frac{b}{1-b}e^{-\lambda x}.
+\end{equation}
+Almost surely a finite $C_3(U)$ satisfies
+\begin{equation}\label{eq:maxlog}
+ M_n^*\le C_3(U)+\frac{2}{\lambda}\log(2+n)
+ \qquad(n\ge0).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The right derivative of the displayed moment-generating function at
+zero is $h-s\mu<0$. The positive part of $h-sY_1$ is bounded, so a
+sufficiently small positive $\lambda$ works. For each fixed $k$, the
+backward increment has the law of a sum of $k$ independent copies of
+$h-sY_1$. Exponential Markov followed by a union bound over $k$ gives
+$e^{-\lambda x}\sum_{k=1}^nb^k$, proving \eqref{eq:maxtail}.
+Set $x=(2/\lambda)\log(2+n)$ and apply Borel--Cantelli. Dependence
+between different $n$ causes no difficulty.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:renewal}]
+Choose $s$ with $h/\mu<s<\beta$. Fix an environment on which
+\eqref{eq:Ggrowth}, \eqref{eq:maxlog}, and the strong law for $S_n$
+all hold. For arbitrary real $t\ge0$, put $n=N(t)$.
+In \eqref{eq:decomposition}, the sum over $j\ge n$ is at most $a^n$.
+For $0\le j<n$, divide its term by $a^n$ and use
+\eqref{eq:Hbound}--\eqref{eq:Ggrowth}:
+\begin{align*}
+ a^{j-n}H_{j+1,U}(e^{S_j-t})
+ &\le C_2(U)(j+1)^2
+       \exp\{h(n-j)-s(t-S_j)\}\\
+ &\le C_2(U)(n+1)^2e^{M_n^*}.
+\end{align*}
+The last inequality uses $t\ge S_n$ and $k=n-j$ in the definition
+of $M_n^*$. Summing at most $n$ terms gives
+\begin{equation}\label{eq:keypolynomial}
+ a^{n+1}\le F_U(t)
+ \le a^n\left[1+C_2(U)(n+1)^3e^{M_n^*}\right].
+\end{equation}
+The first inequality is \eqref{eq:lower}. By \eqref{eq:maxlog}, the
+bracket is at most a random constant times
+$(n+2)^{3+2/\lambda}$. The renewal strong law gives
+$N(t)=t/\mu+o(t)$, so $N(t)+2\le C_4(U)(t+2)$ for all $t\ge0$.
+Taking logarithms proves \eqref{eq:strong}. The same environment
+works for every real $t$; no discretization or uncountable intersection
+is used. The uniform estimate follows immediately. Countable
+simultaneity follows by intersecting the corresponding probability-one
+events.
+\end{proof}
+
+\section{Fluctuations and critical negative moments}
+
+Classical renewal limit theorems for independent positive increments
+with mean $\mu$ and variance $\sigma^2$ state
+\begin{equation}\label{eq:renewalfclt}
+ \left(\frac{N(Tu)-Tu/\mu}{\sqrt T}\right)_{0\le u\le1}
+ \Longrightarrow
+ \left(\frac{\sigma}{\mu^{3/2}}W(u)\right)_{0\le u\le1},
+\end{equation}
+and give iterated-logarithm limsup and liminf constants
+$\sigma/\mu^{3/2}$. The sign of $W$ in this convention is irrelevant.
+These statements also follow directly by inverting the strong law,
+Donsker theorem, and iterated-logarithm theorem for $S_n$.
+For the functional inversion principle, see \cite{IglehartWhitt};
+the first-order inverse is linearized at the strictly increasing
+function $\mu u$. For the
+iterated-logarithm statement, use $S_{N(t)}\le t<S_{N(t)+1}$ and
+$N(t)\sim t/\mu$. Here the exponentially decaying tail of $Y_1$
+also gives $\max_{j\le n}Y_j=O(\log n)$ almost surely, making the
+overshoot negligible on the iterated-logarithm scale.
+
+\begin{proof}[Proof of Corollary~\ref{cor:fluctuations}]
+The uniform remainder in \eqref{eq:uniform}, divided by $\sqrt T$,
+tends to zero almost surely. Apply \eqref{eq:renewalfclt} and Slutsky's
+theorem jointly, using the same counter $N$ in every coordinate.
+The limit has continuous paths, so the uniform perturbation is harmless
+in the Skorokhod topology. The strong law and the renewal
+iterated-logarithm theorem prove the three scalar conclusions, since
+$\log t=o(\sqrt{t\log\log t})$. Finally divide the main estimate
+by $h_i,h_j$ and subtract to obtain \eqref{eq:synchrony}.
+\end{proof}
+
+\begin{corollary}[Exact quenched negative-moment threshold]
+Under Theorem~\ref{thm:renewal}, almost surely, for every $s>0$,
+\[
+ \EE_A[\norm{X_U}_\infty^{-s}\mid U]<\infty
+ \quad\Longleftrightarrow\quad 0<s<h/\mu.
+\]
+In particular the negative moment diverges at $s=h/\mu$.
+\end{corollary}
+\begin{proof}
+For $s<h/\mu$, \eqref{eq:dimension} bounds the small-ball
+distribution by a power strictly larger than $s$ at sufficiently
+small radii. Integrating the distribution function proves finiteness.
+For every $k$ the first $k$ zero digits give the lower bound
+\[
+ \EE_A[\norm{X_U}_\infty^{-s}\mid U]
+       \ge a^k(MR_k)^{-s}=M^{-s}e^{sS_k-hk}.
+\]
+For $s>h/\mu$, the exponent tends to infinity by the strong law.
+At $s=h/\mu$, it is $(h/\mu)(S_k-\mu k)$, which is unbounded
+above almost surely by the iterated-logarithm theorem and
+$\sigma^2>0$. A fixed extended expectation dominating all these
+quantities must be infinite.
+\end{proof}
+
+\section{Exact positive-moment exponents in the uniform model}
+
+Throughout this section $U$ is uniform, $h<1$, and digits have been
+divided by $M$. Lemma~\ref{lem:transverse} strengthens to
+\begin{equation}\label{eq:Haverage}
+ \EE H_{j,U}(r)\le C\min(1,r).
+\end{equation}
+The suffix $H_{j+1,U}$ is independent of the prefix $S_j$.
+
+For $0<r<1$ and $c>0$, define the renewal resolvent
+\[
+ Q_{r,c}(t)=\sum_{j=0}^\infty r^j
+             \EE\min\{1,e^{-c(t-S_j)}\}.
+\]
+For $j\ge1$, $S_j$ has gamma density
+$e^{-s}s^{j-1}/(j-1)!$. Summing these densities gives
+$\sum_{j\ge1}r^je^{-s}s^{j-1}/(j-1)!=r e^{-(1-r)s}$.
+Thus, with $\alpha=1-r$,
+\begin{equation}\label{eq:resolvent}
+ Q_{r,c}(t)=e^{-ct}
+  +r\int_0^te^{-\alpha s-c(t-s)}\,ds
+  +\frac r\alpha e^{-\alpha t}.
+\end{equation}
+In particular, if $c>\alpha$, then
+$Q_{r,c}(t)\le C_{r,c}e^{-\alpha t}$, and the especially useful
+identity is
+\begin{equation}\label{eq:resolventone}
+ Q_{r,1}(t)=\frac{e^{-(1-r)t}}{1-r}.
+\end{equation}
+
+\begin{proof}[Proof of \eqref{eq:momentbounds} and \eqref{eq:spectrum}]
+The lower bound follows from \eqref{eq:lower} and the Poisson
+generating function:
+\[
+ \EE F_U(t)^q\ge a^q\EE a^{qN(t)}
+              =a^q e^{-(1-a^q)t}.
+\]
+For $0<q\le1$, apply subadditivity of $x^q$ to
+\eqref{eq:decomposition}, and then concavity to the suffix average.
+Conditioning on $S_j$, \eqref{eq:Haverage} gives
+\begin{align*}
+ \EE F_U(t)^q
+ &\le(1-a)^q\sum_{j\ge0}a^{qj}
+                 \EE H_{j+1,U}(e^{S_j-t})^q\\
+ &\le C^q(1-a)^qQ_{a^q,q}(t).
+\end{align*}
+Since $1-a^q=1-e^{-qh}<qh<q$, the bound following
+\eqref{eq:resolvent} applies.
+
+For $q>1$, let $b\in(0,1)$ and use the probability weights
+$w_j=(1-b)b^j$. Weighted Jensen gives
+\[
+ F_U(t)^q\le (1-a)^q(1-b)^{1-q}
+ \sum_{j\ge0}(a^qb^{1-q})^j
+              H_{j+1,U}(e^{S_j-t})^q.
+\]
+Because $0\le H\le1$, we have $H^q\le H$. If
+$r=a^qb^{1-q}<1$, then \eqref{eq:Haverage} and
+\eqref{eq:resolventone} imply
+\[
+ \EE F_U(t)^q\le
+ \frac{C(1-a)^q(1-b)^{1-q}}{1-r}e^{-(1-r)t}.
+\]
+Choose $b=t/(t+1)$ for sufficiently large $t$. Then
+$r=a^q+O_q(t^{-1})<1$, the denominator stays bounded away from zero,
+and $(1-b)^{1-q}=(1+t)^{q-1}$. The exponential correction
+$e^{(r-a^q)t}$ is bounded. This proves the upper bound for all $q>1$.
+Taking logarithms and dividing by $t$ proves \eqref{eq:spectrum}.
+The proof uses neither integer replicas nor an interpolation between
+integer moment exponents.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:ldp}]
+For $q>0$, Markov's inequality and \eqref{eq:momentbounds} give
+\[
+ \limsup_{t\to\infty}\frac1t\log\PP\{F_U(t)\ge e^{-xt}\}
+       \le qx-(1-a^q).
+\]
+For $0<x<h$, choose
+$q=h^{-1}\log(h/x)>0$. Then $a^q=x/h$, giving the stated upper
+bound. Conversely $F_U(t)\ge a^{N(t)+1}$, so
+\[
+ \PP\{F_U(t)\ge e^{-xt}\}
+       \ge\PP\{N(t)+1\le xt/h\}.
+\]
+The Poisson lower-tail exponent at $r=x/h\in(0,1)$ is
+$1-r+r\log r$. For completeness, the upper bound for that exponent
+comes from exponential Markov, and the matching lower bound comes
+from the single Poisson mass at $\lfloor rt\rfloor-1$, evaluated
+using Stirling's formula. The shift by one does not affect the
+exponent. This proves the matching lower bound.
+\end{proof}
+
+\begin{corollary}[Mixed positive moments on a common environment]
+\label{cor:mixed-moments}
+In the uniform model, let $F_{1,U},\ldots,F_{m,U}$ be admissible
+conditional masses on one environment, with $h_j=-\log a_j<1$.
+For any positive real $p_1,\ldots,p_m$,
+\[
+ \lim_{t\to\infty}\frac1t\log
+ \EE\prod_{j=1}^mF_{j,U}(t)^{p_j}
+       =\prod_{j=1}^ma_j^{p_j}-1.
+\]
+\end{corollary}
+\begin{proof}
+Put $H=\sum_jp_jh_j$, $A=e^{-H}=\prod_ja_j^{p_j}$,
+$q_j=H/h_j$, and $w_j=p_jh_j/H$. Then $\sum_jw_j=1$,
+$q_jw_j=p_j$, and $a_j^{q_j}=A$. Holder's inequality gives
+\[
+ \EE\prod_jF_{j,U}^{p_j}
+       \le\prod_j(\EE F_{j,U}^{q_j})^{w_j}.
+\]
+Theorem~\ref{thm:moments} bounds the right side by a polynomial in
+$1+t$ times $e^{-(1-A)t}$. Conversely, the simultaneous zero-prefix
+bounds give $\prod_jF_{j,U}^{p_j}\ge A^{N(t)+1}$, whose expectation
+is $A e^{-(1-A)t}$. Take logarithms and divide by $t$.
+\end{proof}
+
+\subsection{Small-mass deviations by a finite-prefix change of law}
+
+\begin{proposition}[Small-mass deviations below the cancellation threshold]
+\label{prop:small-mass-deviations}
+Let $(U_i)_{i\ge1}$ be independent uniform random variables on $(0,1)$,
+let
+\[
+ R_n=\prod_{i=1}^nU_i,\qquad B_i=R_{i-1}(1-U_i),\qquad R_0=1,
+\]
+and let $(C_i)_{i\ge1}$ be independent identically distributed finite-valued
+marks in a finite-dimensional normed real vector space, independent of the
+uniforms. Assume that $\|C_i\|\le1$,
+\[
+ a=\mathbb P(C_i=0)\in(e^{-1},1),\qquad h=-\log a.
+\]
+For $t>0$, define
+\[
+ F_t(U)=\mathbb P_C\!\left(
+   \left\|\sum_{i\ge1}B_iC_i\right\|<e^{-t}\,\middle|\,U
+ \right),\qquad
+ Z_t=-\frac{\log F_t(U)}{t}.
+\]
+Writing $I(r)=r\log r-r+1$, one has, for every $h<x<1$,
+\begin{equation}
+\label{eq:small-mass-rate}
+ \lim_{t\to\infty}\frac1t\log\mathbb P_U(Z_t\ge x)
+ =-I(x/h).
+\end{equation}
+Thus the same Poisson rate function governs the small-mass tail in this
+range. This proposition makes no assertion at or above $x=1$, and does
+not assert a large-deviation principle on the whole half-line.
+\end{proposition}
+
+\begin{proof}
+Set $X_i=-\log U_i$, $S_n=\sum_{i=1}^nX_i$, and
+$N_t=\max\{n\ge0:S_n\le t\}$, with $S_0=0$.
+Under the original environment law $\mathbb P$, the $X_i$ are independent
+exponential variables of rate one, so $N_t$ has the Poisson law of mean $t$.
+The event that the first $N_t+1$ marks vanish has conditional probability
+$a^{N_t+1}$ and implies that the series norm is at most
+$R_{N_t+1}<e^{-t}$. Hence
+\begin{equation}
+\label{eq:small-mass-zero-prefix}
+ F_t\ge a^{N_t+1},\qquad Z_t\le h(N_t+1)/t.
+\end{equation}
+For $r_0=x/h>1$, the exponential Markov inequality with parameter
+$\log r_0$ gives
+\[
+ \mathbb P(Z_t\ge x)
+ \le\mathbb P(N_t\ge r_0t-1)
+ \le r_0\exp\{-tI(r_0)\}.
+\]
+This proves the required upper exponential bound.
+
+For the lower bound, fix
+\begin{equation}
+\label{eq:small-mass-tilt-range}
+ \frac{x}{h}<r<\frac1h,
+ \qquad K_t=\lfloor rt+t^{3/4}\rfloor.
+\end{equation}
+For all sufficiently large $t$, define a probability law $\mathbb Q_t$
+on the entire independent environment by giving $X_1,\ldots,X_{K_t}$
+the exponential law of rate $r$ and retaining rate one for all later
+increments. The mark law is unchanged. Only finitely many coordinates
+are modified, so the Radon--Nikodym derivative is well-defined and equals
+\begin{equation}
+\label{eq:small-mass-likelihood}
+ \frac{d\mathbb P}{d\mathbb Q_t}
+ =r^{-K_t}\exp\{(r-1)S_{K_t}\}.
+\end{equation}
+Under $\mathbb Q_t$,
+\[
+ \frac{S_{K_t}}t\longrightarrow1,
+ \qquad \frac{N_t}t\longrightarrow r,
+ \qquad \mathbb Q_t(N_t<K_t)\longrightarrow1,
+\]
+where the first two limits are in probability. Indeed,
+$\mathbb E_{\mathbb Q_t}S_{K_t}=K_t/r
+=t+t^{3/4}/r+O(1)$ and
+$\operatorname{Var}_{\mathbb Q_t}S_{K_t}=K_t/r^2=O(t)$.
+The first $K_t$ arrival times can be coupled to those of a rate-$r$
+Poisson process; its count at time $t$ is less than $K_t$ with probability
+tending to one. This also proves the assertion concerning $N_t$.
+
+We next establish the required small-ball comparison under this
+finite-prefix tilt; an almost-sure comparison under $\mathbb P$ alone
+would not suffice. Choose a fixed $s$ such that
+\begin{equation}
+\label{eq:small-mass-exponent-choice}
+ hr<s<1,
+\end{equation}
+which is possible by \eqref{eq:small-mass-tilt-range}.
+For $j\ge1$, let $V_j$ be the normalized suffix series beginning at
+position $j$, with the mark at that position conditioned to be nonzero
+and the later marks unconditional. Define
+\[
+ G_{j,s}(U)=\mathbb E_C[\|V_j\|^{-s}\mid U],\qquad
+ H_j(v;U)=\mathbb P_C(\|V_j\|<v\mid U).
+\]
+We claim that a deterministic constant $M_s<\infty$ satisfies
+\begin{equation}
+\label{eq:small-mass-uniform-suffix}
+ \sup_{t,j}\mathbb E_{\mathbb Q_t}G_{j,s}\le M_s.
+\end{equation}
+To see this, put
+$\delta=\min\{\|c\|:c\ne0,\ \mathbb P(C_i=c)>0\}>0$.
+Condition on the first nonzero mark $c$ and the remaining normalized
+suffix $d$, whose norm is at most one. A norming linear functional for
+$c$ shows that the set of $u\in(0,1)$ for which
+$\|(1-u)c+ud\|\le v$ has length at most $4v/\delta$ when
+$v<\delta/2$. The variable $U_j$ is independent of $c,d$.
+Under $\mathbb Q_t$, its density is either $ru^{r-1}$ or $1$, and both
+are bounded by $r$, since $r>1$. Thus this one-step small-ball probability
+is at most a fixed constant times $v$, uniformly in $t,j,c,d$.
+Integrating this bound against $s v^{-s-1}\,dv$ near zero proves
+\eqref{eq:small-mass-uniform-suffix}. This proof permits any combination
+of the two laws in the future suffix.
+
+By Markov's inequality and a union bound,
+\begin{equation}
+\label{eq:small-mass-suffix-event}
+ \mathbb Q_t\!\left(\max_{1\le j\le K_t}G_{j,s}>t^3\right)
+ \le M_sK_t/t^3=o(1).
+\end{equation}
+For the first $K_t$ increments, the variables $Y_i=h-sX_i$ are independent
+with common negative mean $h-s/r$. Consequently there is $\theta>0$
+such that
+\[
+ q=\mathbb E_{\mathbb Q_t}e^{\theta Y_i}
+   =e^{\theta h}\frac{r}{r+s\theta}<1
+ \qquad (i\le K_t).
+\]
+For any $y>0$ and $n\le K_t$,
+\[
+ \mathbb Q_t\!\left(
+   \max_{1\le k\le n}\sum_{i=n-k+1}^nY_i>y
+ \right)
+ \le\frac{q}{1-q}e^{-\theta y}.
+\]
+Choose a fixed $c>2/\theta$ and take a union bound over $n\le K_t$.
+With $\mathbb Q_t$-probability tending to one,
+\begin{equation}
+\label{eq:small-mass-walk-event}
+ \sum_{i=n-k+1}^nY_i\le c\log t
+ \quad\hbox{for all }1\le k\le n\le K_t.
+\end{equation}
+
+Conditioning on the first nonzero mark gives the exact identity
+\[
+ F_t=(1-a)\sum_{j\ge1}a^{j-1}
+ H_j(e^{S_{j-1}-t};U).
+\]
+For $n=N_t$, split this sum at $j=n$, use
+$H_j(v;U)\le v^sG_{j,s}(U)$ and $t\ge S_n$, and obtain
+\[
+ \frac{F_t}{a^n}
+ \le1+(1-a)\sum_{k=1}^{n}G_{n-k+1,s}
+ \exp\!\left\{\sum_{i=n-k+1}^{n}(h-sX_i)\right\}.
+\]
+On the high-probability event where $\max_{j\le K_t}G_{j,s}\le t^3$
+and \eqref{eq:small-mass-walk-event} holds, together with $N_t<K_t$, this is at most
+$1+(1-a)K_tt^{3+c}$. Combining with
+\eqref{eq:small-mass-zero-prefix} proves
+\[
+ -h\le\log F_t+hN_t\le O(\log t)
+\]
+on an event whose $\mathbb Q_t$-probability tends to one; the implicit
+constant is deterministic once $r,s,c$ are fixed. We conclude that
+\begin{equation}
+\label{eq:small-mass-tilted-limit}
+ Z_t\longrightarrow hr>x
+ \quad\hbox{in }\mathbb Q_t\hbox{-probability}.
+\end{equation}
+
+On the other hand, \eqref{eq:small-mass-likelihood} implies
+\[
+ \frac1t\log\frac{d\mathbb P}{d\mathbb Q_t}
+ =-\frac{K_t}t\log r+(r-1)\frac{S_{K_t}}t
+ \longrightarrow-I(r)
+\]
+in $\mathbb Q_t$-probability. For every $\eta>0$, the event
+\[
+ A_t=\left\{Z_t\ge x,\quad
+   \frac{d\mathbb P}{d\mathbb Q_t}
+    \ge e^{-t(I(r)+\eta)}\right\}
+\]
+therefore has $\mathbb Q_t(A_t)\to1$. Integrating the likelihood ratio,
+\[
+ \mathbb P(Z_t\ge x)
+ \ge e^{-t(I(r)+\eta)}\mathbb Q_t(A_t),
+\]
+and hence
+\[
+ \liminf_{t\to\infty}\frac1t\log\mathbb P(Z_t\ge x)
+ \ge-I(r)-\eta.
+\]
+Let $\eta\downarrow0$ and then $r\downarrow x/h$. Continuity of $I$
+and the upper bound already proved establish
+\eqref{eq:small-mass-rate}.
+\end{proof}
+
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/moment_spectrum.pdf}
+\caption{The proved positive-moment exponents $1-a^q$ for the
+two-divisor and four-divisor relations. The tangent $q(-\log a)$
+records the typical exponential rate. The nonlinearity quantifies
+the difference between typical environments and environmental averages.}
+\label{fig:moment-spectrum}
+\end{figure}
+
+\section{Application to divisors of prime predecessors}
+
+\subsection{The precise arithmetic input}
+We accept the following theorem from OpenAI family 011
+\cite{OpenAIPD}. If $p$ is uniform among primes $3\le p\le X$,
+the decreasing normalized logarithms of the prime factors of $p-1$,
+\emph{counted with multiplicity}, converge in every finite joint
+distribution to a $\PD(1)$ partition. The statement is for ordinary
+equal weighting of primes and all real cutoffs $X\to\infty$.
+
+Write
+\[
+ \nu_p=\frac1{\tau(p-1)}\sum_{d\mid p-1}
+             \delta_{\log d/\log(p-1)},\qquad
+ \nu_U=\mathcal L\left(\sum_{j\ge1}B_j\xi_j\,\middle|\,U\right),
+\]
+where the $\xi_j$ are independent fair bits. The accepted input
+implies the random-measure convergence $\nu_p\Longrightarrow\nu_U$.
+Here are the details, included to make the arithmetic transfer explicit.
+
+All normalized factor vectors have total mass one. Finite-coordinate
+convergence and convergence of the expected finite-coordinate sums
+therefore control the expected tail mass. Truncation of a bounded
+Lipschitz test first, followed by the finite-coordinate limit and then
+removal of the truncation, gives convergence in $\ell^1$.
+The map from a weight vector to its fair-bit subsum law is
+$1$-Lipschitz in Wasserstein distance: couple the same bits, and
+bound the difference of their sums by the $\ell^1$ distance.
+
+It remains to handle repeated primes. Their total normalized
+logarithmic mass tends to zero in probability. Indeed, outside
+$p\le X^{1/2}$, a repeated factor of normalized mass at least
+$\delta$ requires a square $q^2\mid p-1$ with $q\ge X^{\delta/2}$.
+The number of possible integers $p-1\le X$ with such a square is
+at most $\sum_{q\ge X^{\delta/2}}X/q^2=O(X^{1-\delta/2})$.
+Relative to the primes, this tends to zero. The contribution of
+repeated factors among the largest $k$ coordinates is otherwise
+at most $k\delta$, and the remaining tail mass is controlled by
+the preceding $\ell^1$ argument. Take $X\to\infty$, then
+$\delta\downarrow0$, and then $k\to\infty$.
+On primes of multiplicity one a uniform divisor uses independent
+fair bits; any discrepancy between true uniform divisor exponents
+and independent factor bits has size at most the repeated mass.
+This proves the asserted convergence. It is also the
+random-measure limit established in the existing packet \cite{ProveIt}.
+
+\subsection{Every fixed relation in the admissible range}
+
+Fix a nonzero real $m\times r$ matrix $A$, and set
+\[
+ a_A=2^{-r}\#\{b\in\{0,1\}^r:Ab=0\},\qquad
+ h_A=-\log a_A,\qquad M_A=\max_{b\in\{0,1\}^r}\norm{Ab}_\infty.
+\]
+For independent uniform divisors $d_1,\ldots,d_r$ of $p-1$, let
+\begin{equation}\label{eq:primeF}
+ F_{A,p}(t)=\PP\left\{
+ \norm{A(\log d_1,\ldots,\log d_r)^\mathsf T}_\infty
+      <M_A e^{-t}\log(p-1)\,\middle|\,p\right\}.
+\end{equation}
+The all-one divisor tuple gives a positive value, so logarithms are
+well-defined. Let $F_{A,U}(t)$ be the limiting conditional mass,
+whose independent vector digit at each fragment is $Ab$ for a
+uniform $b\in\{0,1\}^r$.
+
+\begin{remark}[Scope of the matrix notation]
+The admissibility condition $a_A>e^{-1}$ restricts these bit-derived
+relations sharply: $A$ has rank one and at most four nonzero columns,
+and $a_A\in\{1/2,3/8\}$. Indeed, fixing the nonpivot bits leaves at
+most one choice of the pivot bits in $Ab=0$, so
+$a_A\le2^{-\operatorname{rank}A}$. Since $A\ne0$ and
+$e^{-1}>1/4$, its rank must be one. Write $A=uv^{\mathsf T}$ and
+discard the zero coefficients of $v$, leaving $k$ nonzero coefficients.
+Flipping the bits corresponding to negative coefficients changes the
+zero equation into a fixed-level equation with positive coefficients.
+Its solution sets form an antichain. Averaging over maximal chains of
+the Boolean lattice gives the bound
+$a_A\le2^{-k}\binom{k}{\lfloor k/2\rfloor}$, which is at most
+$5/16<e^{-1}$ for $k\ge5$. For $1\le k\le4$, the integrality of
+the number of solutions and the same bound give exactly the two
+possible admissible probabilities $1/2$ and $3/8$.
+Thus the arithmetic corollary does not cover genuinely higher-rank
+systems of bit-derived constraints. The general theorem for arbitrary
+finite vector digit laws retains its full stated dimension range.
+\end{remark}
+
+For every fixed $t>0$, $F_{A,p}(t)\Longrightarrow F_{A,U}(t)$;
+this holds jointly for finitely many matrices and times. To justify
+the strict boundary, independently label the stick fragments with
+the finitely many bit patterns. Their total label masses have a
+Dirichlet distribution with positive parameters $2^{-r}$; labels
+that coincide may be aggregated. This standard residual-allocation
+identity is proved, for example, in \cite{ProveIt}, by its affine
+fixed-point recursion. A nonconstant coordinate linear functional
+of a Dirichlet vector has no atoms. Every nonzero boundary of the
+infinity-norm ball is contained in finitely many such coordinate
+hyperplanes. A coordinate identically zero does not meet that
+boundary. Thus the averaged boundary mass is zero, and the
+conditional boundary mass is zero almost surely. Random-measure
+convergence and the mapping theorem now apply.
+
+\begin{corollary}[Synchronized arithmetic fluctuations]\label{cor:arithmetic}
+Assume the accepted prime-predecessor theorem. Fix nonzero matrices
+$A_1,\ldots,A_m$ with $a_{A_i}>e^{-1}$. For every bounded continuous
+$\varphi:\RR^m\to\RR$,
+\begin{multline}\label{eq:primeclt}
+ \lim_{t\to\infty}\lim_{X\to\infty}
+ \EE_{3\le p\le X}\,
+ \varphi\left(
+ \left(\frac{\log F_{A_i,p}(t)+h_{A_i}t}
+                   {h_{A_i}\sqrt t}\right)_{i=1}^m\right)\\
+ =\EE\varphi(Z,\ldots,Z),\qquad Z\sim N(0,1).
+\end{multline}
+For every $q>0$ and every such $A$,
+\begin{equation}\label{eq:primemoments}
+ \lim_{t\to\infty}\frac1t\log
+       \left(\lim_{X\to\infty}\EE_{3\le p\le X}F_{A,p}(t)^q\right)
+       =a_A^q-1.
+\end{equation}
+In the common limiting environment, the iterated-logarithm constants
+are $\pm h_A$, and
+$\log F_{A_i,U}/h_{A_i}-\log F_{A_j,U}/h_{A_j}=O_U(\log(2+t))$.
+\end{corollary}
+\begin{proof}
+The fixed-$t$ joint convergence was just proved. The limiting masses
+are positive, so logarithms preserve convergence in distribution;
+bounded continuous tests are permitted. Apply
+Corollary~\ref{cor:fluctuations} with $\mu=\sigma=1$ and absorb the
+common negative sign into the standard normal. Since $0\le F\le1$,
+the map $F\mapsto F^q$ is bounded continuous for every $q>0$.
+Theorem~\ref{thm:moments} therefore proves
+\eqref{eq:primemoments}. The remaining statements concern the
+limiting environment and follow directly from the pathwise theorem.
+\end{proof}
+
+The order of limits is essential. No shrinking scale $t=t(X)$ is
+asserted, because the accepted source theorem supplies no rate adequate
+for that exchange. The limiting-environment LIL is not an almost-sure
+statement along the ordered sequence of primes.
+
+The negative-moment conclusion in Section~4 also concerns only the
+infinite limiting digit law. At each finite prime, the exact zero
+relation has positive mass (for example, the all-one divisor tuple),
+so the corresponding unconditioned inverse power of the relation norm
+has infinite expectation. No convergence of these raw finite-prime
+inverse moments is asserted.
+
+\subsection{Two explicit, different arithmetic relations}
+
+For the pair relation $A_2=(1,-1)$, the zero digit has probability
+$a_2=1/2$, $M_2=1$, and $h_2=\log2$.
+For the product relation $A_4=(1,1,-1,-1)$, it has probability
+$a_4=6/16=3/8$, $M_4=2$, and $h_4=\log(8/3)$.
+Both are in the admissible range. Define
+\begin{align*}
+ P_p(t)&=\PP\{|\log(d_1/d_2)|<e^{-t}\log(p-1)\mid p\},\\
+ Q_p(t)&=\PP\{|\log(d_1d_2/(d_3d_4))|
+                             <2e^{-t}\log(p-1)\mid p\}.
+\end{align*}
+Then their centered logarithms, divided by their respective
+$h_i\sqrt t$, converge jointly in the iterated sense to $(Z,Z)$.
+Their moment exponents are, respectively,
+\[
+ 1-2^{-q}\qquad\hbox{and}\qquad1-(3/8)^q.
+\]
+In the limiting environment the stronger pathwise comparison is
+\begin{equation}\label{eq:powercomparison}
+ Q_U(t)=P_U(t)^{\log(8/3)/\log2}\exp(O_U(\log(2+t))).
+\end{equation}
+Thus the multiplicative correction is bounded above and below by
+random constants times fixed powers of $2+t$. The exponent
+$\log(8/3)/\log2$ is approximately $1.4150375$.
+This links two different divisor relations beyond their individual
+dimension exponents.
+
+\section{Verification, scope, and further questions}
+
+The accompanying Python program checks exact finite-prefix identities
+using rational arithmetic, verifies the renewal-resolvent formulas,
+and checks the combinatorial zero-digit probabilities in the examples.
+Its numerical illustrations are separate from the analytic proofs.
+The prime arithmetic theorem is an asymptotic consequence of the
+accepted source, not a claim based on finite prime experiments.
+
+There are three useful limitations. First, the strict inequality
+$h<\beta\mu$ is required to choose $s$ between $h/\mu$ and
+$\beta$. The proof does not settle the critical case. This condition
+is sufficient, and is not claimed to be necessary for every digit
+law. Second, the real-moment and large-mass conclusions in
+Theorem~\ref{thm:moments}, and the small-mass deviation proposition,
+use uniform $U$. They are not asserted for arbitrary environments satisfying
+\eqref{eq:concentration}. Third, limiting Gaussian covariance is
+a statement about the weak limit; no separate convergence of actual
+covariances is needed or claimed.
+
+The first-order exponent and integer replica moments have antecedents
+in the source packet. The new step here is the uniform polynomial
+comparison \eqref{eq:keypolynomial}, obtained by controlling both
+suffix negative moments and the maximum backward renewal excursion.
+This avoids replacing a random count by its mean at a stage where its
+fluctuations are the object of study. It also explains why the same
+noise appears for many different relations. At the critical boundary
+the backward excursion loses its negative drift, so a different
+fluctuation regime is a natural question. Determining that regime,
+extending the deviation laws to exponents at or above one, or making the
+prime limit quantitative would require additional work.
+
+\begin{thebibliography}{9}
+\bibitem{OpenAIPD}
+OpenAI, \emph{The Poisson--Dirichlet law for prime predecessors},
+September 24, 2026, Theorem 1.1 and Section 8.
+Repository snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/paper.pdf}{Pinned manuscript};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/build/sections/01-introduction.tex}{theorem source}.
+
+\bibitem{ProveIt}
+Vladimir Reshetnikov, ProveIt research packet,
+\emph{A relation spectrum and a random fractal limit for divisors of
+prime predecessors}. Snapshot
+\texttt{860172dd99a093378ccbfb356b77fad79834c8db}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/860172dd99a093378ccbfb356b77fad79834c8db/docs/theorems/packages/divisor_relation_laws/paper.tex}{Pinned paper source}.
+
+\bibitem{PSS}
+Y. Peres, K. Simon and B. Solomyak,
+\emph{Absolute continuity for random iterated function systems with
+overlaps}, Journal of the London Mathematical Society (2) 74 (2006),
+739--756. \href{https://arxiv.org/abs/math/0502200}{arXiv:math/0502200}.
+
+\bibitem{IglehartWhitt}
+D. L. Iglehart and W. Whitt,
+\emph{The equivalence of functional central limit theorems for counting
+processes and associated partial sums}, Annals of Mathematical
+Statistics 42 (1971), no. 4, 1372--1378, Theorem 1 and Corollary 1.
+\href{https://www.columbia.edu/~ww2040/equivalence_1971.pdf}{Author-hosted published paper}.
+
+\bibitem{Baker}
+S. Baker, H. Koivusalo, S. Troscheit and X. Zhang,
+\emph{On the Fourier transform of random Bernoulli convolutions},
+Journal of the London Mathematical Society 113 (2026), e70515.
+\href{https://doi.org/10.1112/jlms.70515}{DOI}.
+This is related regularity work, not an input to the proof above.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,600 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{microtype,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathcal R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\ap}{\operatorname{AP}_k}
+\newcommand{\rk}{r_k}
+\newcommand{\ind}{\alpha_k}
+\newcommand{\dd}{\delta}
+\title{Quantitative Sparse Szemer\'edi Theorems\\\large A two-scale transfer, supersaturation, and weighted random Erd\H{o}s recurrence}
+\author{Research note}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the quasipolynomial density estimate of OpenAI's result family 159, namely
+$r_k(N)\le C_kN\exp(-c_k(\log N)^{\varepsilon_k})$ for fixed $k\ge3$.
+Write $[N]_p$ for a Bernoulli random subset of $[N]$ and $L=pN^{1/(k-1)}$.
+We prove that for every fixed $0<\gamma\le1$, with probability at least
+$1-\exp[-c\delta(L)pN]$, every subset of $[N]_p$ of size at least
+$\delta(L)pN$ contains more than $L^{-\gamma}p^kN^2$ nonconstant
+$k$-term progressions, where $\delta(L)=\exp[-a(\log(2+L))^\beta]$
+and $\beta=\min(\varepsilon_k,1/2)$. This holds uniformly for all large $L$,
+without a minimum growth rate in $N$. A weighted count of overlapping container
+fingerprints is crucial. Conversely, a modular construction followed by alteration
+produces a progression-free subset of relative size at least
+$\exp[-B_k\sqrt{\log(2+L)}]$ with high probability. We also give a sparse
+enumeration bound and two almost-sure implications for inverse-probability-weighted
+reciprocal sums in dyadically thinned integers. Arbitrary polylogarithmic
+oversampling of the classical sparse threshold is insufficient for the latter
+weighted Erd\H{o}s property; a sufficiently large stretched-logarithmic
+oversampling factor suffices. The upper results use the assumed quantitative
+input, not merely its formalized reciprocal-sum consequence.
+\end{abstract}
+
+\section{Statements and scope}
+For $N\ge1$, put $[N]=\{1,\ldots,N\}$. An arithmetic progression (AP) always
+means a set $\{a,a+d,\ldots,a+(k-1)d\}$ with integers $d>0$, counted once.
+Let $\ap(A)$ be the number of such sets contained in $A$, let
+$\ind(A)$ be the largest cardinality of an AP-free subset of $A$, and let
+$\rk(N)=\ind([N])$. All logarithms are natural. Fix $k\ge3$ throughout,
+except where explicitly quantified. Let $\R=[N]_p$ with independent retention
+probability $0<p\le1$, and set
+\[
+ L=pN^{1/(k-1)},\qquad W=pN.
+\]
+The conventional sparse Szemer\'edi theorem \cite{CG,Schacht} asserts that for
+any fixed positive relative density, a sufficiently large constant $L$ suffices.
+Our aim is an explicit \emph{vanishing} density depending only on $L$,
+not separately on $N$, together with a lower bound at that same effective scale.
+
+\paragraph{Imported hypothesis.}
+We accept the quantitative statement of Theorem \texttt{ap:main} in
+\cite{OpenAI159}, as requested. In particular, after weakening the exponent if
+necessary, there exist $c_0,C_0>0$ and $0<\beta\le1/2$ such that for all $M\ge2$,
+\begin{equation}\label{eq:dense}
+ \rk(M)/M\le C_0\exp[-c_0(\log M)^\beta].
+\end{equation}
+One can take $\beta=\min(\varepsilon_k,1/2)$ after adjusting constants.
+The associated Lean documentation \cite{Lean159} states explicitly that the
+quantitative estimate is outside the selected formalized theorem. We do not
+assume that our extension or this quantitative input has been machine checked.
+
+\begin{theorem}[Uniform sparse supersaturation]\label{thm:upper}
+Assume \eqref{eq:dense}. For every fixed $0<\gamma\le1$ there are constants
+$a,c,L_0>0$ depending only on $k,\gamma$ and the constants in \eqref{eq:dense}
+such that, whenever $L\ge L_0$, with
+\[
+ \delta(L)=\exp[-a(\log(2+L))^\beta],
+\]
+we have
+\begin{equation}\label{eq:prob}
+ \Prob\left(\exists A\subseteq\R:\ |A|\ge\delta(L)W,\quad
+ \ap(A)\le L^{-\gamma}p^kN^2\right)
+ \le\exp[-c\delta(L)W].
+\end{equation}
+In particular, on the complementary event $\ind(\R)<\delta(L)W$.
+\end{theorem}
+
+\begin{theorem}[Two-scale lower bound]\label{thm:lower}
+There are $B_k,K_k>0$, depending only on $k$, such that, for $N\ge16$ and
+$0<p\le1$, on an event of probability at least
+$1-K_k/(b(L)W)$,
+\[
+ \ind(\R)\ge b(L)W,
+ \qquad b(L)=\exp[-B_k\sqrt{\log(2+L)}].
+\]
+This lower bound uses no new AI theorem. A more precise lower bound in terms of
+$\rk$ at a scale of order $\max(1,L^{k-1})$ is given in the proof.
+\end{theorem}
+
+\begin{corollary}[A two-sided sparse extremal profile]\label{cor:sandwich}
+Under \eqref{eq:dense}, if $L\to\infty$, then with probability tending to one,
+\[
+ e^{-B_k\sqrt{\log(2+L)}}\le \frac{\ind(\R)}{pN}
+ < e^{-a(\log(2+L))^\beta}.
+\]
+For bounded $L$ and $pN\to\infty$, the relative independence number stays
+bounded below by a positive constant with high probability. Thus the necessity
+of diverging $L$ for a vanishing independence ratio is quantitative.
+\end{corollary}
+\begin{proof}
+Combine Theorems \ref{thm:upper} and \ref{thm:lower}. Since
+$W=L N^{(k-2)/(k-1)}\ge L$ and both $\delta(L),b(L)=L^{-o(1)}$ as
+$L\to\infty$, their failure probabilities tend to zero. The bounded case follows
+from the positive minimum of $b$ on bounded intervals. Moreover, by the usual
+binomial concentration of $|\R|$, the same assertions with absolute constant
+factors hold with denominator $|\R|$ whenever $W\to\infty$.
+\end{proof}
+
+\begin{corollary}[Sparse enumeration]\label{cor:enum}
+Assume \eqref{eq:dense} and fix $0<\gamma\le1$. For integers $1\le m\le N$
+put $L=m/N^{1-1/(k-1)}$. For sufficiently large $L$,
+\[
+ \#\{A\subseteq[N]:\ |A|=m,\ \ap(A)\le L^{-\gamma}(m/N)^kN^2\}
+ \le \binom Nm\exp[-c_1 m(\log(2+L))^\beta]
+\]
+for some $c_1>0$ depending only on the fixed data. This counts not only
+independent sets but also sets with few progressions.
+\end{corollary}
+
+The remaining results concern infinite inhomogeneous random subsets. Set
+$N_j=2^j$, $I_j=[N_j,2N_j)\cap\mathbb Z$ for $j\ge1$. Retain each integer in
+$I_j$ independently with probability $p_j\in(0,1]$, and denote the resulting
+infinite random set by $R$. For $A\subseteq R$ define its weighted mass
+\begin{equation}\label{eq:mass}
+ \mathcal M(A)=\sum_{j\ge1}\sum_{n\in A\cap I_j}\frac{1}{p_j n}.
+\end{equation}
+The inverse probability makes $\E\mathcal M(R\cap I_j)$ comparable to one,
+regardless of $p_j$. Put $L_j=p_jN_j^{1/(k-1)}$.
+
+\newpage
+\begin{theorem}[Weighted random Erd\H{o}s recurrence]\label{thm:weighted}
+Suppose $p_jN_j\ge 2^{\eta j}$ eventually for some $\eta>0$.
+\begin{enumerate}
+\item Under \eqref{eq:dense}, if
+$\sum_j \exp[-a(\log(2+L_j))^\beta]<\infty$ for the constant $a$ in
+Theorem~\ref{thm:upper}, then almost surely every $A\subseteq R$ with
+$\mathcal M(A)=\infty$ contains infinitely many $k$-APs.
+\item Without \eqref{eq:dense}, if
+$\sum_j \exp[-B_k\sqrt{\log(2+L_j)}]=\infty$, then almost surely
+there exists a $k$-AP-free $A\subseteq R$ with $\mathcal M(A)=\infty$.
+\end{enumerate}
+In both cases $\mathcal M(R)=\infty$ almost surely. All statements are
+simultaneous over the (uncountably many) subsets $A$ of the sampled set.
+\end{theorem}
+
+\begin{corollary}[Polylogarithmic oversampling is insufficient]\label{cor:polylog}
+Fix $k\ge3$. At $p_j=\min(1,2^{-j/(k-1)}(j+1)^D)$, for any fixed $D\ge0$,
+almost surely there is a $k$-AP-free set with divergent mass \eqref{eq:mass}.
+At $p_j=\min(1,2^{-j/(k-1)}\exp[(\log(j+2))^t])$ with $t>1/\beta$,
+under \eqref{eq:dense} every divergent-mass subset almost surely has infinitely
+many $k$-APs. The negative result also holds with $0<t<2$ in the latter
+model. The intermediate range is not settled by these estimates.
+\end{corollary}
+
+\begin{corollary}[All progression lengths after subpolynomial thinning]\label{cor:all}
+Assume \eqref{eq:dense} for every fixed $k\ge3$. If $\log(1/p_j)=o(j)$, then
+almost surely every $A\subseteq R$ with $\mathcal M(A)=\infty$ contains
+infinitely many APs of every finite length $k\ge2$.
+\end{corollary}
+
+\section{Two deterministic ingredients}
+\begin{lemma}[Local density implies supersaturation]\label{lem:varnavides}
+Suppose $2\le M\le N$, $0<d\le1$, and $\rk(M)/M\le d/8$.
+If $S\subseteq[N]$ has $|S|\ge dN$, then
+\[
+ \ap(S)\ge \frac{d N^2}{16M^2}.
+\]
+\end{lemma}
+\begin{proof}
+Choose a prime $P$ with $2N<P<4N$ by Bertrand's postulate, and regard
+$S$ as a subset of $\mathbb F_P$. For each $(a,b)\in\mathbb F_P\times
+\mathbb F_P^\times$, consider the injection $i\mapsto a+bi$ on $[M]$.
+The average number of points of $S$ in the image, divided by $M$, is
+$|S|/P\ge d/4$. The fraction $q$ of maps with more than $\rk(M)$ points
+of $S$ satisfies $d/4\le q+\rk(M)/M$, so $q\ge d/8$.
+Each such map contains the image of some nonconstant $k$-AP in its
+preimage. Its ordered image has constant nonzero difference modulo $P$.
+All its terms belong to $[N]$; ordinary successive differences lie in
+$[-(N-1),N-1]$, and congruence modulo $P>2N$ forces all these differences
+to agree as integers. The image therefore gives one ordinary AP, possibly
+in reverse order.
+
+For a fixed ordinary AP in $S$, there are at most $2M^2$ maps that can
+send an ordinary AP of $[M]$ to it: choose its starting index and positive
+step (at most $M^2$ choices), choose one of the two orientations, and solve
+uniquely for $a,b$ in the field. Consequently
+$\ap(S)\ge (d/8)P(P-1)/(2M^2)\ge dN^2/(16M^2)$.
+\end{proof}
+
+Let $H=H_k(N)$ be the $k$-uniform simple hypergraph with vertex set $[N]$
+and APs as edges. Write $e(H)$ for its number of edges and $\overline d$ for
+its average vertex degree. For $N\ge 4(k-1)$,
+\begin{equation}\label{eq:edges}
+ e(H)=\sum_{d=1}^{\lfloor(N-1)/(k-1)\rfloor}(N-(k-1)d)
+ \asymp_k N^2,\qquad \overline d=ke(H)/N\asymp_k N.
+\end{equation}
+Every pair of distinct vertices is in at most $\binom{k}{2}$ edges, by
+specifying their positions in the increasing AP. Thus for every $2\le i\le k$
+the maximum $i$-codegree is at most $\binom{k}{2}$.
+
+\paragraph{Container input.}
+We use Saxton--Thomason \cite[Corollary 3.6, including its final
+``Moreover'' clause]{ST}. Here is the precise specialization needed. Define
+$d_i(v)$ to be the largest number of edges containing an $i$-set that
+contains $v$ (zero if none), and put
+\[
+ \Delta(H,\tau)=2^{\binom{k}{2}-1}
+ \sum_{i=2}^k2^{-\binom{i-1}{2}}
+ \frac{\sum_v d_i(v)}{N\overline d\,\tau^{i-1}}.
+\]
+If $0<\epsilon,\tau<1/2$ and $\Delta(H,\tau)\le\epsilon/(12k!)$, there is
+an integer $s\le K\log(1/\epsilon)$ and a map $T\mapsto C(T)$ from
+$s$-tuples of vertex subsets of individual size at most $K\tau N$
+into vertex subsets, where $K=K(k)$. Every image satisfies
+$e(H[C(T)])\le\epsilon e(H)$. Every $A\subseteq[N]$ with
+\begin{equation}\label{eq:lowedge}
+ e(H[A])\le 24\epsilon k!k\,\tau^k e(H)
+\end{equation}
+has a tuple $T=(T_1,\ldots,T_s)$ with $T_i\subseteq A\subseteq C(T)$.
+Independence is a special case of \eqref{eq:lowedge}. In our hypergraph,
+\begin{equation}\label{eq:codegree}
+ \Delta(H,\tau)\le K'_k/(N\tau^{k-1})\qquad(0<\tau<1/2),
+\end{equation}
+by the codegree bound above and the lower bound for $\overline d$.
+
+\section{Weighted fingerprint counting and the upper theorem}
+\begin{lemma}[Weighted tuples]\label{lem:finger}
+For an $s$-tuple $T$ of subsets of $[N]$, let $F(T)=\bigcup_i T_i$.
+Suppose the permitted tuples satisfy $|F(T)|\le U$, where
+$1\le U\le W=pN$ is real. Then
+\[
+ \sum_{T\ \mathrm{permitted}}p^{|F(T)|}
+ \le \exp\left[U\left(2+s\log2+\log(W/U)\right)\right].
+\]
+\end{lemma}
+\begin{proof}
+For a given union of size $t$, each element has a nonempty subset of
+$[s]$ as its tuple-membership pattern. There are at most $(2^s)^t$ patterns.
+Hence the left side is at most
+$\sum_{t=0}^{\lfloor U\rfloor}\binom Nt p^t 2^{st}$.
+For $t\ge1$, use $\binom Nt\le(eN/t)^t$. The function
+$x\mapsto x\log(eW2^s/x)$ is nondecreasing for $0<x\le U\le W$.
+Each summand, including $t=0$, is at most $(eW2^s/U)^U$.
+Finally $\log(\lfloor U\rfloor+1)\le U$ gives the bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+Fix $\gamma$ and take $L$ large enough in terms of the fixed data. All the
+subsequent estimates are uniform for $N,p$ satisfying this condition. Set
+\begin{equation}\label{eq:params}
+ \epsilon=L^{-\gamma/4},\quad
+ \tau=pL^{-\gamma/(2k)},\quad
+ M=\lfloor L^{\gamma/16}\rfloor,\quad
+ \delta=\exp[-a(\log(2+L))^\beta].
+\end{equation}
+Here $M\le N$, since $L\le N^{1/(k-1)}$, and $M\ge2$ for large $L$.
+We choose $a>0$ sufficiently small, for example
+$a=c_0(\gamma/32)^\beta/4$. Indeed $\log M\ge(\gamma/32)\log L$
+for large $L$, and $\log(2+L)\le2\log L$. Therefore \eqref{eq:dense}
+implies
+\begin{equation}\label{eq:smallr}
+ \rk(M)/M\le\delta/64.
+\end{equation}
+Use Lemma~\ref{lem:varnavides} with $d=\delta/8$: every vertex subset $C$
+with $|C|\ge\delta N/8$ satisfies
+\[
+ \ap(C)\ge\frac{\delta N^2}{128M^2}>
+ \epsilon e(H).
+\]
+The strict inequality holds for large $L$ because $M^2\le L^{\gamma/8}$,
+$e(H)\le N^2$, and $\delta L^{\gamma/8}\to\infty$ (we used $\beta<1$).
+Thus any container with at most $\epsilon e(H)$ edges has
+\begin{equation}\label{eq:smallC}
+ |C|<\delta N/8.
+\end{equation}
+
+We can apply the container input: $\epsilon,\tau\in(0,1/2)$ and
+\[
+ N\tau^{k-1}=L^{(k-1)(1-\gamma/(2k))},
+ \qquad (k-1)(1-\gamma/(2k))>\gamma/4.
+\]
+Consequently \eqref{eq:codegree} is at most $\epsilon/(12k!)$ once $L$ is
+large. Further, using \eqref{eq:edges},
+\[
+ 24\epsilon k!k\,\tau^k e(H)\gg_k
+ L^{-3\gamma/4}p^kN^2\ge L^{-\gamma}p^kN^2
+\]
+for large $L$. In particular every subset with at most the edge count in
+\eqref{eq:prob} is covered by a tuple of subsets of itself.
+
+Let $s\le K\log(1/\epsilon)$ be the tuple length. Choose a constant $K_1$
+(depending on $k,\gamma$) large enough that every permitted tuple has
+union size at most
+\[
+ U=K_1 W L^{-\gamma/(2k)}\log L.
+\]
+For large $L$ we have $1\le U\le\delta W/4$: the lower bound follows
+from $W\ge L$, the upper from $L^{-\gamma/(2k)}\log L=o(\delta)$.
+By Lemma~\ref{lem:finger},
+\begin{align}
+ \log\sum_Tp^{|F(T)|}
+ &\le U(2+s\log 2+\log(W/U))\notag\\
+ &=O_{k,\gamma}(W L^{-\gamma/(2k)}(\log L)^2)
+ =o(\delta W).\label{eq:weighted}
+\end{align}
+It is essential here to weight the union, not multiply $p^{|T_i|}$;
+the $T_i$ can overlap. An unweighted count of containers would instead
+introduce a factor depending on $\log N$.
+
+For a fixed permitted tuple $T$, condition on $F(T)\subseteq\R$, an event
+of probability $p^{|F(T)|}$. The random variable
+$X_T=|(C(T)\setminus F(T))\cap\R|$ is still binomial, with mean at most
+$\delta W/8$ by \eqref{eq:smallC}. If $A\subseteq\R$ has the edge bound
+and size in \eqref{eq:prob} and is certified by this tuple, then
+$X_T\ge\delta W-|F(T)|\ge3\delta W/4$.
+The binomial tail estimate $\Prob(X\ge x)\le(e\E X/x)^x$ for $x\ge\E X$
+gives, with $c_*=(3/4)\log(6/e)>0$,
+\[
+ \Prob\left(X_T\ge3\delta W/4\mid F(T)\subseteq\R\right)
+ \le \exp[-c_*\delta W].
+\]
+Taking a union bound over all tuples and using \eqref{eq:weighted}, we
+obtain \eqref{eq:prob} with $c=c_*/2$ after increasing $L_0$.
+\end{proof}
+
+\begin{remark}[A direct dense-to-sparse formulation]\label{rem:direct}
+The same proof permits any choice of $\delta\in(0,1)$ satisfying
+$\rk(M)/M\le\delta/64$, $\delta L^{\gamma/8}\to\infty$, and
+$L^{-\gamma/(2k)}(\log L)^2=o(\delta)$, with $M$ as in \eqref{eq:params}.
+In particular $\delta=64\rk(M)/M$ works eventually even using only
+classical Szemer\'edi for $\delta\to0$ and the elementary lower bound
+of Lemma~\ref{lem:behrend} for $\delta=L^{-o(1)}$. Estimate \eqref{eq:dense}
+makes this direct comparison explicitly stretched-logarithmic in $L$.
+\end{remark}
+
+\begin{proof}[Proof of Corollary~\ref{cor:enum}]
+Use the same deterministic family of tuples with $p=m/N$, $W=m$ and
+parameters \eqref{eq:params}. Choose a uniformly random $m$-set $S$.
+If $S$ satisfies the edge bound, some tuple has $F(T)\subseteq S\subseteq C(T)$.
+For $t=|F(T)|\le U$, the probability of the first inclusion is
+$(m)_t/(N)_t\le p^t$, where $(n)_t$ is the falling factorial. Conditioned
+on that inclusion, the other $m-t$ vertices are a uniform subset of
+$[N]\setminus F(T)$. The probability they all lie in $C(T)$ is at most
+\[
+ \left(\frac{|C(T)|}{N-t}\right)^{m-t}
+ \le(\delta/4)^{3m/4},
+\]
+where we used $U\le m/4\le N/4$. This remains a valid upper bound if
+$F(T)$ is not contained in $C(T)$ (the desired event is then impossible).
+Summing with \eqref{eq:weighted} bounds the fraction of such $m$-sets by
+$\exp[-\tfrac12 m\log(1/\delta)]$ for large $L$. Substitute the expression
+for $\delta$ to obtain the claim.
+\end{proof}
+
+\section{Modular lower bound at the effective scale}
+We include the elementary dense lower bound for completeness; no new
+input is needed for this direction.
+\begin{lemma}[Behrend construction]\label{lem:behrend}
+There exists an absolute $B>0$ such that for every $n\ge1$ there is a
+3-AP-free subset of $[n]$ of size at least $n\exp[-B\sqrt{\log(2+n)}]$.
+\end{lemma}
+\begin{proof}
+For large $n$ set $h=\lfloor\sqrt{\log n}\rfloor$ and
+$b=\lfloor n^{1/h}/2\rfloor$. Encode vectors in $\{0,\ldots,b-1\}^h$
+in base $2b$. All encoded integers belong to $[0,n-1]$. Among the at
+most $h(b-1)^2+1$ possible squared norms there is a sphere layer of
+size at least $b^h/(h(b-1)^2+1)$. An integer identity $x+z=2y$
+within that layer is coordinatewise, because there are no carries on
+either side in base $2b$. Three equal-norm vectors with $x+z=2y$ must
+coincide by strict convexity of squared norm. Translation by one yields
+a 3-AP-free subset of $[n]$. Since $b\ge n^{1/h}/4$ for large $n$,
+the size is at least $n\exp[-O(\sqrt{\log n})]$. Increase $B$ to handle
+the finitely many small $n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+Define an integer modulus
+\[
+ q=\max\{4,\lceil64 L^{k-1}\rceil\}.
+\]
+First suppose $q\le N/2$. Let $D\subseteq[\lfloor q/2\rfloor]$ be a
+largest $k$-AP-free set (existence suffices); thus
+$|D|=\rk(\lfloor q/2\rfloor)$. Let
+$V=\{x\in[N]:x\bmod q\in D\}$ and $v=|V|$. The choice of residues implies
+\begin{equation}\label{eq:v}
+ v\ge \lfloor N/q\rfloor |D|\ge \frac{N|D|}{2q}.
+\end{equation}
+An ordinary $k$-AP contained in $V$ has successive residue differences
+congruent modulo $q$. These differences all lie in the integer interval
+$[-(\lfloor q/2\rfloor-1),\lfloor q/2\rfloor-1]$ of length strictly less
+than $q$. They must therefore all agree as integers. If the common
+residue difference is nonzero, the residues give a nonconstant ordinary
+$k$-AP in $D$, a contradiction. Hence every AP in $V$ lies entirely within
+one residue class. This argument requires no primality of $q$.
+
+Write $D_0=\lceil N/q\rceil$. The hypergraph induced on $V$ has
+at most $vD_0$ edges, maximum vertex degree at most $kD_0$, and
+maximum pair-codegree at most $\binom{k}{2}$. From $q\ge64p^{k-1}N$
+and $q\le N/2$,
+\begin{equation}\label{eq:d0}
+ p^{k-1}D_0\le 1/64+p^{k-1}\le 3/128.
+\end{equation}
+Let $Y=|\R\cap V|$ and $Z=\ap(\R\cap V)$. Then $\E Y=pv$,
+$\Var Y\le pv$, and $\E Z\le p^k vD_0\le3pv/128$.
+We claim $\Var Z\le C_k pv$. To see this, expand $Z$ as a sum of edge
+indicators. Disjoint pairs have zero covariance. There are at most
+$O_k(vD_0^2)$ ordered pairs meeting in exactly one vertex; each contributes
+at most $p^{2k-1}$. There are at most $O_k(vD_0)$ pairs of distinct edges
+meeting in at least two vertices, by the pair-codegree bound; each contributes
+at most $p^{k+1}$ since distinct $k$-edges have union size at least $k+1$.
+The diagonal contribution is at most $vD_0p^k$. Thus
+\[
+ \Var Z\le O_k(vD_0p^k+vD_0^2p^{2k-1})=O_k(pv)
+\]
+by \eqref{eq:d0}. Chebyshev and a union bound show that, outside an event
+of probability $O_k((pv)^{-1})$, $Y\ge pv/2$ and $Z\le pv/4$.
+Remove one vertex from each of the $Z$ original APs; the resulting
+set is AP-free with size at least $pv/4$. In particular the more precise
+lower bound is
+\begin{equation}\label{eq:lowerexact}
+ \ind(\R)\ge W\,\frac{\rk(\lfloor q/2\rfloor)}{8q}
+\end{equation}
+except with probability $O_k((p v)^{-1})$.
+Since every 3-AP-free set is $k$-AP-free, Lemma~\ref{lem:behrend} and
+$q\asymp_k \max(1,L^{k-1})$ imply $pv/4\ge b(L)W$ after choosing $B_k$
+large enough. Equation \eqref{eq:v} and the same choice imply the stated
+failure bound.
+
+If $q>N/2$, then $N\ge16$ ensures $q=\lceil64 L^{k-1}\rceil$ and
+$N<256 L^{k-1}$ (a weaker convenient constant). Take a fixed dense
+3-AP-free set $V\subseteq[N]$ as in Lemma~\ref{lem:behrend}. Since
+$\log(2+N)\ll_k\log(2+L)$, we have $p|V|/2\ge b(L)W$ on increasing
+$B_k$. Now $|\R\cap V|$ is binomial and Chebyshev gives the desired
+estimate with failure probability at most $4/(p|V|)$. A common larger
+constant $K_k$ covers both cases. When the numerical probability bound
+is negative the assertion is vacuous, as expected for samples of
+bounded expected size.
+\end{proof}
+
+\section{Weighted recurrence on infinite random sets}
+\begin{proof}[Proof of Theorem~\ref{thm:weighted}]
+All constants may depend on the fixed $k$. Translation identifies $I_j$
+with an interval of length $N_j$. If the upper summability assumption holds,
+then $L_j\to\infty$. Apply Theorem~\ref{thm:upper}, say with $\gamma=1$
+and its corresponding $a$. Because $L_j\le N_j^{1/(k-1)}$, we have
+$\delta(L_j)\ge\exp[-O_k(j^\beta)]$. The failure probabilities are therefore
+summable: $\delta(L_j)p_jN_j\ge\exp(\eta j\log2-O_k(j^\beta))$.
+By Borel--Cantelli, almost surely all sufficiently large $j$ satisfy
+\[
+ |A\cap I_j|\le \delta(L_j)p_jN_j\quad\text{for every AP-free }A\subseteq R.
+\]
+Each such block contributes at most $\delta(L_j)$ to $\mathcal M(A)$.
+The finite initial blocks contribute finite mass, and the tail is summable.
+Thus every AP-free subset has finite mass on a single event of probability one.
+If a set of divergent mass had only finitely many $k$-APs, removing their
+finitely many vertices would leave an AP-free set still of divergent mass.
+This proves the first assertion, including infinitely many progressions.
+
+For the lower summability assumption (divergence), put
+\[
+ m_j=\lfloor N_j/(4k)\rfloor,\qquad
+ J_j=[N_j,N_j+m_j)\cap\mathbb Z
+\]
+for sufficiently large $j$. The lower theorem for a translated $J_j$ has
+parameters $p_j,m_j$ and $L'_j=p_jm_j^{1/(k-1)}\le L_j$.
+Because $b$ is decreasing and $m_j\ge N_j/(8k)$ eventually, with failure
+probability at most $O_k((p_jN_j b(L_j))^{-1})$ we can find a $k$-AP-free
+$A_j\subseteq R\cap J_j$ of size at least $b(L_j)p_jN_j/(8k)$.
+These failure probabilities are summable, since $b(L_j)\ge\exp[-O_k(\sqrt j)]$
+and $p_jN_j\ge2^{\eta j}$. Thus almost surely all sufficiently large $j$
+admit such sets simultaneously. They have
+\begin{equation}\label{eq:localmass}
+ \mathcal M(A_j)\ge b(L_j)/(16k).
+\end{equation}
+Choose one residue class $r$ modulo $3$ on which $\sum_{j\equiv r}b(L_j)$
+diverges, and take the union $A$ of the $A_j$ in that class above the finite
+exceptional prefix. Its mass diverges by \eqref{eq:localmass}.
+
+We check the important absence of cross-block APs. Consider any candidate
+$k$-AP in $A$ whose largest occupied interval is $J_j$. All smaller
+selected intervals have elements less than $N_j/4$ (their starts are at
+most $N_j/8$ and their lengths at most $N_j/(32k)$). If its largest two
+terms lie in $J_j$, its positive step is less than $N_j/(4k)$ and hence
+its smallest term is greater than $3N_j/4$. No term then lies in an earlier
+selected interval; the AP is wholly contained in $A_j$, impossible. If only
+one term lies in $J_j$, the last gap exceeds $3N_j/4$ and the preceding
+gap is less than $N_j/4$, impossible for $k\ge3$. Thus $A$ is AP-free.
+
+Finally, the binomial count of $R\cap I_j$ has mean $p_jN_j$ and variance at
+most that mean. Chebyshev and Borel--Cantelli give $|R\cap I_j|\ge p_jN_j/2$
+eventually almost surely. Each such block contributes at least $1/4$ to
+$\mathcal M(R)$, proving divergence. No probability union over individual
+infinite subsets has been used: all events were finite-block events.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:polylog}]
+The growth hypothesis of Theorem~\ref{thm:weighted} holds in all the listed
+models for some $\eta>0$ since $k\ge3$. For polylogarithmic oversampling,
+$\log(2+L_j)=O(\log j)$, so $b(L_j)=j^{-o(1)}$ and its series diverges.
+For the stretched-logarithmic oversampling in $j$, the upper summand
+is $\exp[-\Theta((\log j)^{t\beta})]$, summable when $t\beta>1$.
+The lower summand is $\exp[-\Theta((\log j)^{t/2})]$, nonsummable when
+$t/2<1$. The truncation at probability $1$ affects at most finitely many
+indices in these models. The same positive conclusion holds for
+$L_j=\exp(j^u)$ for any fixed $0<u<1$.
+\end{proof}
+\begin{proof}[Proof of Corollary~\ref{cor:all}]
+For each fixed $k\ge3$, $\log L_j=j\log2/(k-1)-o(j)$ and
+$p_jN_j\ge2^{j/2}$ eventually. Thus the upper summability condition holds
+for each $k$. Intersect the countably many probability-one events in
+Theorem~\ref{thm:weighted}. Divergent mass implies infinitely many integers,
+which also supplies infinitely many 2-APs.
+\end{proof}
+
+\section{Significance, dependencies, and further research}
+The main mathematical contribution is a quantitative transfer from the
+extremal function on a local deterministic scale $M=L^{\Theta_k(1)}$ to
+arithmetic configurations in a sparse random set on $N$ vertices. In contrast
+to a fixed-density sparse theorem, it controls densities tending to zero at
+the stretched-logarithmic rate supplied by the new deterministic estimate.
+The lower construction has the larger local scale $q\asymp L^{k-1}$, where
+selected residue classes are themselves only at the constant-oversampling
+threshold. Together they give a two-sided profile and genuinely different
+implications for the weighted infinite problem. The result is a candidate
+research extension, not a claim of priority or of resolution of every open
+sparse extremal problem.
+
+\paragraph{Prior work and limits.}
+Classical sparse Szemer\'edi, container proofs and enumeration at fixed
+relative density are already established in \cite{CG,Schacht,BMS,ST}.
+Recent counting work \cite{MOR} concerns bounds for the total number of
+AP-free subsets in the dense ambient interval. Our explicit $L$-dependent
+vanishing density, sparse supersaturation and inverse-probability-weighted
+infinite formulation are the intended extensions. A targeted literature
+search did not establish an identical combined statement; it cannot establish
+absolute novelty. The fingerprint principle itself is not new, and our
+proof is a new application/parameter analysis of an existing container result.
+The only nonclassical hypothesis used in the upper results is \eqref{eq:dense}.
+We inspected the catalogues of the four requested repositories; neither
+Anthropic's formalizations nor AxiomMath's extended RH is required by the
+argument. The quantitative bound from OpenAI is treated as an assumed input,
+not re-proved. No new formal Lean proof is supplied. The accompanying small
+finite checks test combinatorial steps; they do not prove the asymptotic claims.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Compare the sparse independence ratio with the dense extremal density
+$r_k(\lfloor L^{k-1}\rfloor)/L^{k-1}$. Can the gap between the upper and
+lower scales in Remark~\ref{rem:direct} and \eqref{eq:lowerexact} be closed?
+\item Improve supersaturation to a bound at the scale predicted by the
+relative density $\delta$ and the dense Varnavides function, rather than
+$L^{-\gamma}p^kN^2$ for fixed $\gamma$.
+\item Identify the sharp weighted recurrence boundary for
+$L_j=\exp((\log j)^t)$. The exponents $t<2$ and $t>1/\beta$ do not in
+general meet. Sharper dense lower bounds for longer APs could improve the
+negative direction.
+\item Generalize the modular lower bound and weighted fingerprint transfer
+to other systems of linear equations invariant under translation and dilation, using
+appropriate strictly balanced hypergraph codegree estimates.
+\item Formalize the elementary finite-field supersaturation and overlap-aware
+weighted counting lemmas, then formalize the full implication from the
+dense estimate and the container theorem.
+\end{enumerate}
+
+\begin{thebibliography}{10}
+\bibitem{OpenAI159} OpenAI, \emph{Quasipolynomial Bounds for Arithmetic
+Progressions}, September 23, 2026. OpenAI Math Release, family 159.
+\href{https://github.com/openai/math/blob/main/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026/build/sections/00-introduction.tex}{Theorem in source (introduction)};
+\href{https://github.com/openai/math/blob/main/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026/paper.pdf}{paper}.
+\bibitem{Lean159} OpenAI, \emph{Erd\H{o}s's reciprocal-sum conjecture and
+quasipolynomial Szemer\'edi bounds: scope of formalization},
+\href{https://github.com/openai/math/blob/main/lean/docs/159.md}{lean/docs/159.md}, accessed December 1, 2026.
+\bibitem{ST} D. Saxton and A. Thomason, Hypergraph containers,
+\emph{Invent. Math.} \textbf{201} (2015), 925--992.
+\href{https://www.repository.cam.ac.uk/handle/1810/246494}{Repository copy},
+Corollary 3.6.
+\bibitem{CG} D. Conlon and W. T. Gowers, Combinatorial theorems in sparse
+random sets, \emph{Ann. of Math.} \textbf{184} (2016), 367--454.
+\bibitem{Schacht} M. Schacht, Extremal results for random discrete structures,
+\emph{Ann. of Math.} \textbf{184} (2016), 333--365.
+\bibitem{BMS} J. Balogh, R. Morris and W. Samotij, Independent sets in
+hypergraphs, \emph{J. Amer. Math. Soc.} \textbf{28} (2015), 669--709,
+Theorem 1.1.
+\bibitem{MOR} P. Morris, M. Ortega and J. Ru\'e, Counting subsets of integers
+free of arithmetic configurations, July 20, 2026,
+\href{https://arxiv.org/abs/2607.17746}{arXiv:2607.17746}.
+\end{thebibliography}
+\end{document}

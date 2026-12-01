@@ -1,0 +1,599 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Equitable spectral designs}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}\newcommand{\eps}{\varepsilon}\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\one}{\mathbf 1}\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\spec}{\operatorname{spec}}
+\setlength{\emergencystretch}{2em}
+\title{\textbf{Equitable spectral designs at every large scale}\\[.35em]\large Sharp binary circulants with prescribed nullspaces,\\and globally optimal designs from disconnected blocks}
+\author{Research note prepared with ChatGPT}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the all-length real-ultraflat Littlewood theorem of OpenAI
+(family 076), we construct half-dense bipartite circulant graphs with
+arbitrarily many equally sized vertex classes, exact half-density in
+every class-to-class block, and asymptotically equal nonzero singular
+values of their centered adjacency matrices. Uniformly for every
+factorization $n=rm$ with even $m\to\infty$, the singular spectrum on
+the $(n-r)$-dimensional space of within-class contrasts reaches the
+sharp Frobenius lower bound for the largest singular value, while the
+class-constant space is exactly the kernel. A second construction works
+for fixed Hadamard orders $m$ (and growing $r/(m-1)$), so a positive
+fraction of the singular values may be required to vanish. Remarkably,
+every individual $m\times m$ adjacency block in this construction is a
+disjoint union of two complete bipartite graphs. For class sizes two and four, a spectral-band multiplexing method even
+retains scalar circulancy. We prove a quantitative
+Fourier balancing lemma, optimal restricted determinant and simultaneous
+maximal-minor bounds, and a sharp spectral mixing estimate. These are
+new deductions in this note, conditional on the stated imported theorem;
+priority and independent verification are not established.
+\end{abstract}
+\tableofcontents
+\newpage
+\section{Input and statement of the results}
+\subsection{The accepted source theorem}
+We use the following claimed result, as authorized by the research
+request. No other recent theorem is needed as an axiom.
+\begin{theorem}[Imported: all-length real ultraflatness, family 076]\label{thm:input}
+For each $0<\eps<1$ and all sufficiently large integers $N$, there are
+signs $a_0,\dots,a_{N-1}\in\{-1,1\}$ such that
+\[
+ (1-\eps)\sqrt N\le\left|\sum_{j=0}^{N-1}a_jz^j\right|
+ \le(1+\eps)\sqrt N\qquad (|z|=1).
+\]
+\end{theorem}
+This is the main claim of \emph{Ultraflat real Littlewood polynomials}
+(October 5, 2026) in \texttt{openai/math} \cite{ultra}. Its source
+and abstract were inspected through GitHub. The Lean scope note
+\cite{leanscope} records formalizations of the asymptotically minimal
+maximum and finite-exponent flatness, not the two-sided uniform theorem
+used here. In particular, the proof below should not be described as
+an unconditional Lean-verified proof. We take the full two-sided input
+as true. Write $u(N)$ for the minimum, over the $2^N$ sign words, of
+$\sup_{|z|=1}\bigl||p(z)|/\sqrt N-1\bigr|$. The input is precisely
+$u(N)\to0$; no effective asymptotic rate or efficient algorithm for
+finding a minimizing word is assumed.
+
+A related ProveIt packet \cite{prior} derives nearly isometric binary
+convolution and nearly maximal ordinary circulant determinants. Those
+matrices are invertible, with no prescribed zero modes. Our problem
+instead forces an entire subspace into the kernel. The other two
+repositories in the request were surveyed via their README files
+\cite{anthropic,axiom}; none of their results is used in the proof.
+
+\subsection{Exact balance and the sharp normalization}
+Let $n=rm$, where $r\ge1$ and $m\ge2$ is even. Partition each of two
+copies of $[n]$ into $r$ classes of size $m$. Use the same ordering on
+each copy. Let $W\subset\R^n$ be the subspace of vectors constant
+on each class, and let $Q$ be the orthogonal projection onto
+$W^\perp$. With class ordering,
+\[
+ Q=I_r\otimes\left(I_m-\frac{1}{m}J_m\right),\qquad
+ d=\rank Q=n-r,\qquad L=\frac{n}{\sqrt d}.
+\]
+Here $J_m$ is the all-ones matrix. A sign matrix $A\in\{-1,1\}^{n\times n}$
+is called \emph{block balanced} if each $m\times m$ block has every row
+sum and column sum zero. Equivalently $A=QAQ$. The biadjacency
+matrix $B=(J_n+A)/2$ is binary and every vertex has exactly $m/2$
+neighbors in each opposite class. It is regular of degree $n/2$.
+
+For every block-balanced sign matrix,
+\begin{equation}\label{eq:sharp}
+ \norm{A}_F^2=n^2,\qquad \norm{A}_{2\to2}\ge L.
+\end{equation}
+Indeed at most $d$ singular values are nonzero, and their squared sum
+is $n^2$. Thus $L$ is the universal lower bound, independently of the
+number of classes and of any circulant restriction. We aim for much more
+than a matching upper bound: all $d$ contrast singular values should
+approach $L$ uniformly, with the other $r$ exactly zero.
+
+\begin{theorem}[Cyclic equitable designs]\label{thm:cyclic}
+Assume Theorem~\ref{thm:input}. There is a function $\eta(M)\to0$ as
+$M\to\infty$ such that for every $n=rm$ with even $m\ge M$ and $r\ge1$,
+there exists a circulant sign matrix $A$ on $\Z/n\Z$, block balanced for
+the residue classes modulo $r$, satisfying
+\begin{equation}\label{eq:loewner}
+ (1-\eta(M))^2 L^2Q\preceq AA^T\preceq(1+\eta(M))^2 L^2Q
+\end{equation}
+for all sufficiently large $M$ (so $\eta(M)<1$). Consequently $\ker A=\ker A^T=W$ and every contrast singular value is $(1+o(1))L$,
+uniformly over $r$. The graph is a simple bipartite Cayley-type graph:
+$B_{xy}$ depends only on $y-x\pmod n$.
+\end{theorem}
+
+\begin{theorem}[Rank-one blocks and macroscopic nullity]\label{thm:had}
+Suppose there exists a real Hadamard matrix of order $m\ge2$ (for
+example $m=2^a$, $a\ge1$). For every $r\ge m-1$ there is a block-circulant
+block-balanced sign matrix $A$ of order $n=rm$ with every $m\times m$
+block of rank one. Under Theorem~\ref{thm:input}, it can be chosen so
+that \eqref{eq:loewner} holds with an error tending to zero as
+$\lfloor r/(m-1)\rfloor\to\infty$, uniformly over the admissible $m$.
+Each corresponding binary block of $B$ is the disjoint union of two
+$K_{m/2,m/2}$ graphs. In particular, for every fixed Hadamard order $m$,
+all sufficiently large $r$ are allowed, and exactly $1/m$ of the
+singular values of $A$ vanish, while the remainder are uniformly
+asymptotic to the optimum $L$.
+\end{theorem}
+
+\begin{remark}
+Theorem~\ref{thm:cyclic} covers every large even class size, without a
+Hadamard assumption, and even $r=n^{1-o(1)}$ if $m\to\infty$ slowly.
+Theorem~\ref{thm:had} is different: for fixed $m=4$ or $8$, for example,
+the nullity is a positive fraction of $n$, and every block is as
+structured as a balanced sign block can be. It does not assert ordinary
+scalar circulancy on $\Z/n\Z$ (it is circulant in the block indices).
+Neither theorem claims the optimum for all fixed non-Hadamard even $m$.
+Section~3.3 gives scalar-circulant refinements for two small class sizes.
+\end{remark}
+
+\section{A quantitative balancing lemma}
+All logarithms below are natural. For a sign word $s=(s_0,\ldots,s_{n-1})$
+write $P(k)=\sum_{j=0}^{n-1}s_j\zeta^{kj}$, $\zeta=e^{2\pi i/n}$.
+The required vanishing frequencies are
+$\mathcal H=\{0,m,2m,\ldots,(r-1)m\}$.
+\begin{lemma}[Exact residue-class balancing]\label{lem:balance}
+Suppose $n=rm$, $m$ even, and $|P(k)|\le b\sqrt n$ for all $k$,
+where $b\ge1$. Then there is a sign word $t$ with each residue class
+modulo $r$ summing to zero, obtained by at most
+$\frac b2\sqrt{rn}$ sign flips. For $T(k)=\sum_jt_j\zeta^{kj}$,
+\begin{equation}\label{eq:error}
+ T(k)=0\ (k\in\mathcal H),\qquad
+ |T(k)-P(k)|\le b^2r+8\sqrt{\frac b2\sqrt{rn}\,\log(8n)}
+ \quad(k\notin\mathcal H).
+\end{equation}
+The correction is by independent uniform sampling without replacement
+within the majority signs of each class, and succeeds with probability
+at least $1/2$ (using the stated bound). The existence claim needs only
+the discrete Fourier upper bound.
+\end{lemma}
+\begin{proof}
+For $a=0,\dots,r-1$ set
+\[
+ S_a=\sum_{j\equiv a\ (r)}s_j,\qquad
+ P_a(k)=\sum_{j\equiv a\ (r)}s_j\zeta^{kj}.
+\]
+Fourier inversion on the quotient, followed by Parseval on $r$ points,
+gives, for every $k$,
+\begin{equation}\label{eq:alias}
+ \sum_a|P_a(k)|^2=\frac1r\sum_{\ell=0}^{r-1}|P(k+\ell m)|^2
+ \le b^2 n.
+\end{equation}
+In particular $\sum_a S_a^2\le b^2n$. Every $S_a$ is even; if nonzero
+let $\sigma_a=\operatorname{sgn} S_a$, and flip exactly
+$h_a=|S_a|/2$ of the $M_a=(m+|S_a|)/2$ entries having that sign.
+Use a uniformly random $h_a$-subset, independently for each class.
+The resulting class sums vanish identically; the number of flips is
+$K=\sum h_a\le b\sqrt{rn}/2$ by Cauchy--Schwarz. Zero classes need no
+flips. For $k\notin\mathcal H$ the sum of $\zeta^{kj}$ over a residue
+class is zero. The sum of these phases over majority positions is
+therefore $\sigma_a P_a(k)/2$. Each majority position is flipped
+with probability $h_a/M_a$. For $\Delta(k)=T(k)-P(k)$, this gives
+\[
+ \E\Delta(k)=-\sum_a\frac{|S_a|}{m+|S_a|}P_a(k).
+\]
+Using \eqref{eq:alias} twice, the modulus of the right side is at most
+\[
+ \left(\frac{\sum S_a^2}{m^2}\right)^{1/2}
+ \left(\sum|P_a(k)|^2\right)^{1/2}\le b^2 n/m=b^2r.
+\]
+It is essential to control the mean: a crude bound by the number of
+flips is not sufficient for uniform spectral flatness.
+
+To control the centered random sum, reveal the $h_a$ distinct positions
+in each class sequentially, as the first $h_a$ positions of a uniform
+permutation of its majority positions. In the Doob martingale of the
+real part of $\Delta(k)$, each increment has absolute value at most 4.
+Indeed, the exposed summands are $-2\sigma_a\Re\zeta^{kj}\in[-2,2]$.
+If $M$ items remain and $h$ are yet to be drawn, the conditional
+expected total is $h$ times their average. After exposing one item
+$x$, the change in the expected total is
+$(M-h)(x-\overline x)/(M-1)$ when $M>1$, of absolute value at most 4;
+when $M=1$ it is zero. Future classes are independent. The same
+argument applies to the imaginary part. Azuma--Hoeffding then yields
+for $v>0$ and $K>0$
+\[
+ \Pr(|\Delta(k)-\E\Delta(k)|>v)\le
+ 4\exp(-v^2/(64K)).
+\]
+This follows by applying the real tail bound $2e^{-w^2/(32K)}$ to both
+coordinates with $w=v/\sqrt2$. Take $v=8\sqrt{K\log(8n)}$ and union
+bound over at most $n$ frequencies. The failure probability is at
+most $1/2$. If $K=0$, no random estimate is needed. The vanished modes
+are exactly the Fourier transform of the zero class sums, and the
+triangle inequality proves \eqref{eq:error}.
+\end{proof}
+
+\begin{corollary}[Balanced discrete ultraflat words]\label{cor:balance}
+For every even $m\to\infty$ there exists a sign polynomial $b_m(z)$ of
+length $m$ with $b_m(1)=0$ and
+\[
+ \max_{1\le j<m}\left|\frac{|b_m(e^{2\pi ij/m})|}{\sqrt m}-1\right|
+ \le v(m),\qquad v(m)\to0.
+\]
+For sufficiently large $m$ one can take
+\[
+ v(m)=u(m)+\frac{(1+u(m))^2}{\sqrt m}
+ +8\sqrt{\frac{1+u(m)}2}\,m^{-1/4}\sqrt{\log(8m)}.
+\]
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:balance} with $r=1$, $n=m$ and
+$b=1+u(m)$. The reverse triangle inequality gives the claimed
+relative modulus error. The full circle cannot be flat after imposing
+$b_m(1)=0$; the conclusion is only about the nonzero discrete modes.
+\end{proof}
+
+\section{Proof of the two construction theorems}
+\subsection{Cyclic construction, including growing class counts}
+For a word $t$ on $\Z/n\Z$ let $A_{xy}=t_{y-x}$. The Fourier basis
+diagonalizes $A$ with eigenvalues $T(k)$ (up to the harmless choice of
+Fourier sign). Its singular values are $|T(k)|$. The characters indexed
+by $\mathcal H$ span the complexification of $W$, so exact residue
+balance is equivalent to $A=QAQ$.
+
+Choose the following two regimes.
+
+\paragraph{Regime I: $r\le n^{1/4}$.}
+Start with an ultraflat word of length $n$, and apply
+Lemma~\ref{lem:balance}. On $k\notin\mathcal H$ the relative deviation
+from $\sqrt n$ is bounded by
+\[
+ u(n)+(1+u(n))^2\frac r{\sqrt n}
+ +8\sqrt{\frac{1+u(n)}2}\left(\frac r n\right)^{1/4}
+ \sqrt{\log(8n)}.
+\]
+The second term is $O(n^{-1/4})$, the third
+$O(n^{-3/16}\sqrt{\log n})$, uniformly in this regime. Hence this tends
+to zero with $n$, and thus uniformly as $m\to\infty$.
+
+\paragraph{Regime II: $r>n^{1/4}$.}
+Let $p_r$ be a full-circle ultraflat sign polynomial of length $r$, and
+let $b_m$ be the balanced discrete-flat word from
+Corollary~\ref{cor:balance}. Set
+\begin{equation}\label{eq:tensor}
+ T(z)=p_r(z)b_m(z^r).
+\end{equation}
+The $rm$ coefficients are signs: each exponent has a unique expression
+$a+rj$, $0\le a<r$, $0\le j<m$. Each residue sum is the corresponding
+coefficient of $p_r$ times $b_m(1)=0$. For $z=\zeta^k$,
+$z^r=e^{2\pi ik/m}$, so for $k\notin\mathcal H$,
+\[
+ (1-u(r))(1-v(m))\sqrt n\le |T(z)|
+ \le(1+u(r))(1+v(m))\sqrt n
+\]
+when both errors are less than 1. Because $r>n^{1/4}\ge m^{1/4}$,
+both errors tend uniformly to zero as $m\to\infty$.
+
+In both regimes, the nonvanishing modes are $(1+o(1))\sqrt n$,
+uniformly. Since $L/\sqrt n=\sqrt{m/(m-1)}\to1$, the assertion
+\eqref{eq:loewner} follows with a uniform envelope $\eta(M)$. More
+explicitly one may take the supremum over $m\ge M$ of the respective
+relative-error bounds plus $1/m$; the conversion follows from
+$1-\sqrt{1-1/m}\le1/m$. This establishes
+Theorem~\ref{thm:cyclic}. The tensor step is what removes the
+restriction $r=o(\sqrt n)$ inherent in the balancing estimate alone.
+
+\subsection{Rank-one balanced blocks at fixed or varying Hadamard orders}
+Normalize the first column of a real Hadamard matrix to $\one$ by
+multiplying rows by signs. Write its remaining columns as
+$h_1,\dots,h_{m-1}$. They are balanced sign vectors with
+$h_i^Th_j=m\delta_{ij}$ and form an orthogonal basis of the class
+contrast space. Let $q=m-1$. Partition the cyclic group $\Z/r\Z$,
+represented by $0,\ldots,r-1$, into $q$ consecutive intervals $I_j$ of
+lengths $\ell_j\in\{\lfloor r/q\rfloor,\lceil r/q\rceil\}$. In each
+interval, put the coefficients of a length-$\ell_j$ ultraflat word,
+translated to that interval. Let $c_j$ be the resulting sign-or-zero
+word on $\Z/r\Z$ supported on $I_j$, and $C_j$ its circulant. Define
+\begin{equation}\label{eq:rankone}
+ A=\sum_{j=1}^{q} C_j\otimes h_jh_j^T.
+\end{equation}
+Every pair of class indices has exactly one active $j$, since the
+supports partition $\Z/r\Z$. Thus each block is $\pm h_jh_j^T$, a
+balanced rank-one sign matrix. The binary block is exactly the
+adjacency of two disjoint complete bipartite graphs with equal sides,
+possibly interchanging the right halves. On
+$\R^r\otimes\operatorname{span}(h_j)$ the operator acts as $mC_j$;
+it is zero on $\R^r\otimes\operatorname{span}(\one)$. The orthogonal
+sum is invariant for both $A$ and $A^T$. Translation of a coefficient
+interval only multiplies its Fourier polynomial by a monomial, so
+all singular values on the $j$th contrast summand lie between
+\[
+ m(1-u(\ell_j))\sqrt{\ell_j}\quad\text{and}\quad
+ m(1+u(\ell_j))\sqrt{\ell_j}
+\]
+for lengths with $u(\ell_j)<1$. The exact sharp scale is
+\[
+ L=\frac{rm}{\sqrt{r(m-1)}}=m\sqrt{r/q}.
+\]
+Writing $s=\lfloor r/q\rfloor$, the ratio
+$\sqrt{\ell_j/(r/q)}$ lies between $1-1/s$ and $1+1/s$.
+Consequently one can take the relative error
+$\eta\le U(s)+(1+U(s))/s$, where $U(s)=\sup_{N\ge s}u(N)$.
+For $s\to\infty$ this tends to zero uniformly in $m$. This proves
+Theorem~\ref{thm:had}. For small $s$, use any signs to obtain the
+structural construction, without asserting flatness or full rank.
+
+
+\subsection{A scalar-circulant refinement for fixed classes}
+\begin{theorem}[Spectral-band multiplexing]\label{thm:band}
+Fix even $m$. Suppose there are balanced length-$m$ sign words
+$b_1,\ldots,b_h$ whose discrete Fourier supports $F_j$ are nonempty,
+partition $\{1,\ldots,m-1\}$, and have constant Fourier modulus on each
+individual support. Then, under Theorem~\ref{thm:input}, scalar-circulant
+block-balanced sign matrices satisfying \eqref{eq:loewner} with
+$\eta=o(1)$ exist for every sufficiently large $r$ as $r\to\infty$.
+In particular, this holds for $m=2$ and $m=4$, without replacing
+ordinary circulancy by block circulancy.
+\end{theorem}
+\begin{proof}
+Let $f_j=|F_j|$. Parseval gives $|b_j(e^{2\pi i k/m})|=m/\sqrt{f_j}$
+for $k\in F_j$. Partition the $r$ residues into consecutive intervals
+of integer lengths $\ell_j=r f_j/(m-1)+O(1)$ (round down and distribute
+the remaining positions). All $\ell_j\to\infty$ since $m$ is fixed.
+If the interval starts at $a_j$, place an ultraflat length-$\ell_j$
+word $p_j$ there and form the polynomial
+\[
+ T(z)=\sum_{j=1}^{h} z^{a_j}p_j(z)b_j(z^r).
+\]
+Every exponent $a+rt$ appears in exactly one summand, with a sign
+coefficient, and every residue sum vanishes. At an $n$th root
+$z=e^{2\pi i k/n}$, if $k\equiv0\pmod m$ all the $b_j(z^r)$ vanish;
+otherwise exactly one summand survives, namely the one with
+$k\bmod m\in F_j$. Its modulus is
+\[
+ (1+o(1))\sqrt{\ell_j}\,\frac{m}{\sqrt{f_j}}
+ =(1+o(1))m\sqrt{\frac r{m-1}}=(1+o(1))L,
+\]
+uniformly over all $k$ since there are finitely many $j$ and the input
+is full-circle ultraflatness.
+For $m=2$ use the sole word $(1,-1)$, supported at frequency $1$.
+For $m=4$ use $(1,-1,1,-1)$, supported at frequency $2$ with modulus 4,
+and $(1,1,-1,-1)$, supported at frequencies $1,3$ with modulus
+$2\sqrt2$. These satisfy the hypothesis. This proves the assertion.
+\end{proof}
+
+\begin{corollary}[Exact designs at one ratio, without ultraflatness]
+For every Hadamard order $m$, the choice $r=m-1$ in the rank-one block
+construction achieves $AA^T=m^2Q$ exactly. Every pair of distinct
+vertices in the same left class has $m(m-2)/4$ common neighbors,
+and every pair in different left classes has $m(m-1)/4$ common
+neighbors, with the same formulas on the right. All the determinant
+and spectral upper bounds below are exact in this case.
+\end{corollary}
+\begin{proof}
+The intervals in \eqref{eq:rankone} are singletons, so each $C_j$ is
+a signed permutation matrix and all contrast singular values are $m$.
+The common-neighbor formula follows from $BB^T=(nJ_n+m^2Q)/4$,
+with $n=m(m-1)$. The transpose gives the same assertion on the right.
+\end{proof}
+Exact group-divisible designs and Hadamard-based matrix constructions
+have a substantial classical literature \cite{arasu,kabanov}. We do not
+claim priority for the exact parameter subfamily in this corollary.
+The all-factorizations asymptotic result and the fixed-size extension
+are the focus here, rather than a claim of novelty for exact designs.
+
+\section{Extremal consequences of the spectral sandwich}
+In this section let $A$ be any of the matrices satisfying
+\eqref{eq:loewner}, with $0\le\eta<1$. Its restriction $A_Q$ to
+$W^\perp$ is invertible. Statements below use that restriction, not the
+ordinary determinant of the singular full matrix.
+\begin{theorem}[Optimal contrast mixing and singular spectrum]\label{thm:mix}
+The singular values of $B=(J_n+A)/2$ consist of $n/2$, $r-1$ zeros,
+and the $d$ singular values of $A_Q/2$. In particular its centered
+spectral norm is asymptotic to the smallest possible value $L/2$ over
+all block-balanced designs in the regimes of
+Theorems~\ref{thm:cyclic}, \ref{thm:had}, and~\ref{thm:band}. For subsets $X,Y$ of the
+opposite vertex sets put
+\[
+ V(X)=\sum_{a=1}^r |X\cap C_a|\left(1-\frac{|X\cap C_a|}{m}\right)
+\]
+(and use the right classes for $Y$). Then
+\begin{equation}\label{eq:mix}
+ \left|e_B(X,Y)-\frac{|X||Y|}{2}\right|
+ \le \frac{(1+\eta)L}{2}\sqrt{V(X)V(Y)}.
+\end{equation}
+The prefactor $L/2$ is an unavoidable lower bound in the stronger
+inequality for arbitrary real vectors in place of subset indicators,
+and the constructions attain it asymptotically.
+\end{theorem}
+\begin{proof}
+$J_n$ acts only on the all-ones direction, $A$ only on $W^\perp$;
+the decomposition is orthogonal for the operator and its transpose.
+The universal lower bound is \eqref{eq:sharp}. Also
+$\norm{Q\one_X}^2=V(X)$, and the centered bilinear form equals
+$(Q\one_X)^T A (Q\one_Y)/2$. Apply the operator-norm bound. The
+best constant for arbitrary real vectors is exactly $\norm{A}/2$,
+by the singular-vector characterization of the operator norm.
+\end{proof}
+
+\begin{theorem}[Sharp determinant and all maximal minors]\label{thm:det}
+Every block-balanced sign matrix of order $n$ satisfies
+$|\det A_Q|\le L^d$. For the constructed matrices, if
+$a=(1-\eta)^2>0$,
+\begin{equation}\label{eq:det}
+ 0\le \log\frac{L^d}{|\det A_Q|}
+ \le \frac{d(2\eta+\eta^2)^2}{4a^2}.
+\end{equation}
+For any $d$ rows $I$ and $d$ columns $J$, the determinant of $A[I,J]$
+is zero unless $I$ and $J$ each omit precisely one member of every
+class. In the latter case
+\begin{equation}\label{eq:minors}
+ |\det A[I,J]|=m^{-r}|\det A_Q|.
+\end{equation}
+Thus all $m^{2r}$ structurally admissible maximal minors simultaneously
+attain the sharp upper bound $m^{-r}L^d$ up to a factor $\exp(-o(d))$.
+In particular each is nonzero for sufficiently small error. These
+upper bounds also hold for arbitrary (not necessarily circulant)
+block-balanced sign matrices.
+\end{theorem}
+\begin{proof}
+The normalized squared singular values $x_i=\sigma_i^2/L^2$ sum to $d$.
+AM--GM bounds their product by 1, proving the determinant upper bound
+including the singular case. For the constructed matrices $x_i\ge a$
+and $|x_i-1|\le2\eta+\eta^2$. Taylor's theorem for $-\log x$ about 1,
+using the upper bound $1/a^2$ for the second derivative on the segment
+between $x_i$ and 1, gives
+\[
+ -\tfrac12\sum_i\log x_i
+ \le -\tfrac12\sum_i(x_i-1)+\frac1{4a^2}\sum_i(x_i-1)^2.
+\]
+The linear term vanishes exactly. This proves \eqref{eq:det}.
+
+For the minors, choose an $n\times d$ real matrix $U$ with orthonormal
+columns consisting of blockwise orthonormal contrast bases. Then
+$UU^T=Q$, $A=U A_Q U^T$ in this basis. Hence
+$\det A[I,J]=\det U[I,:]\,\det A_Q\,\det U[J,:]$.
+If a row selection includes all $m$ rows of one class, their sum in
+$U[I,:]$ is zero; a selection of $d$ rows that does not omit exactly
+one from each class necessarily includes such a class. Otherwise each
+block of $U[I,:]$ is square of order $m-1$, with Gram matrix
+$I_{m-1}-J_{m-1}/m$. Its determinant is $1/m$ (one eigenvalue $1/m$,
+the others 1), so $|\det U[I,:]|=m^{-r/2}$. The same holds for $J$.
+This proves the formula, including for a rank-deficient $A_Q$, and all
+claims follow from \eqref{eq:det}.
+\end{proof}
+
+\begin{corollary}[Sharp second-moment incidence design]\label{cor:codegrees}
+Let $G=BB^T$, the matrix of common-neighbor counts (including the degree
+on the diagonal). Then
+\[
+ G_*=\frac n4 J_n+\frac{L^2}{4}Q,\qquad
+ \norm{G-G_*}_F^2\le\frac{d L^4}{16}(2\eta+\eta^2)^2.
+\]
+The diagonal of $G_*$ is exactly $n/2$. For different vertices in the
+same class its entries are $n/4-n/[4(m-1)]$, and for vertices in
+different classes they are $n/4$. In each asymptotic regime the mean
+squared discrepancy over ordered pairs of vertices is $o(n)$, and the
+maximum absolute discrepancy is $o(n)$. The Frobenius error bound
+follows even when the ideal common-neighbor counts are nonintegers.
+\end{corollary}
+\begin{proof}
+The mixed terms vanish since $A\one=A^T\one=0$, and
+$J_nJ_n^T=nJ_n$. Thus $G-G_*=(AA^T-L^2Q)/4$. Its only possible
+nonzero eigenvalues are $L^2(x_i-1)/4$. Summing their squares proves
+the estimate and the operator norm bounds individual entries.
+Here $d\ge n/2$, so $d L^4= n^4/d=O(n^3)$ and $L^2=O(n)$.
+The entry formulas follow directly from the displayed formula for $Q$.
+\end{proof}
+
+\section{Construction, checks, and limitations}
+\subsection{Effective finite construction given words}
+The cyclic construction has an explicit randomized postprocessing
+step given a sign word witnessing the input at length $n$ (regime I),
+or at lengths $r,m$ (regime II). Flip the specified majority positions,
+then multiply polynomials in mixed radix as needed. The successful
+choice has probability at least $1/2$ in the balancing lemma.
+An exhaustive search over balanced corrections also terminates if
+a witness exists. The rank-one block construction is deterministic
+given the Hadamard columns and the short ultraflat words. No
+polynomial-time construction of the original ultraflat words is
+claimed. Existence can be made effective for any specified rational
+positive tolerance with slack: search sign words and certify modulus
+bounds using interval arithmetic on a sufficiently fine grid and
+$|\frac{d}{dt}p(e^{it})|\le N(N-1)/2$ for the angular derivative. The input gives
+termination for sufficiently large lengths, but no effective uniform
+threshold is provided here. All matrix identities are algebraic and do
+not depend on numerical experiments.
+
+\subsection{Exact small witness}
+Take $m=4,r=3$, with three balanced orthogonal vectors
+\[
+ (1,1,-1,-1)^T,\quad(1,-1,1,-1)^T,\quad(1,-1,-1,1)^T.
+\]
+Choose each $c_j$ supported at a single distinct position, with value
+$+1$. Then each $C_j$ is a permutation matrix, so
+$AA^T=16Q$ exactly. Here $n=12$, $d=9$, $L=4$; the singular values
+are nine copies of 4 and three zeros. The $12\times12$ binary
+biadjacency matrix has singular values $6,2$ (multiplicity nine),
+and zero (multiplicity two). Every one of its $3\times3$ array of
+$4\times4$ blocks is disconnected as a bipartite graph. For the sign
+matrix, every structurally admissible $9\times9$ minor has modulus
+$4^9/4^3=4096$, and there are $4^6=4096$ such minors. The accompanying
+Python script checks these facts with integer arithmetic (including
+all admissible maximal minors), checks the expected Fourier correction
+on a toy case by exhaustive enumeration, and illustrates the spectrum
+in further finite examples. These are checks of the new algebra, not
+of the imported ultraflat theorem or its asymptotic rate.
+
+\subsection{Why this is a substantive extension}
+Ordinary ultraflat circulants have no zero modes. Simply projecting
+out class means destroys the sign constraint, while naive balancing
+can make a Fourier perturbation as large as the desired signal. Our
+correction simultaneously preserves all the other modes by controlling
+both the deterministic mean and the random fluctuation. Mixed-radix
+multiplication then gives a uniform all-factorizations theorem. The
+Hadamard construction exhibits a separate phenomenon: many exact
+local rank losses coexist with globally optimal nonzero spectral scale.
+The determinant theorem proves that all structurally allowed maximal
+minors attain the best possible exponential rate, rather than just a
+single favorable choice of rows and columns.
+
+The work was selected after surveying the four requested repositories;
+we did not try to combine unrelated imported claims artificially.
+The ProveIt binary convolution packet is a direct precursor but does
+not state the exact block balance, prescribed nullity, rank-one block
+construction, spectral-band multiplexing, or simultaneous minor result above. A targeted public
+search for balanced Littlewood spectra and equitable circulant designs
+located related Fourier and sequence literature, but this is not an
+exhaustive priority review. The new deductions have complete written
+proofs relative to Theorem~\ref{thm:input}; their independent
+mathematical significance, publication novelty, and breakthrough status
+remain to be established. No Lean formalization of these deductions
+is included.
+
+\subsection{Further research questions}
+\begin{enumerate}
+\item Can all fixed even $m$ (including non-Hadamard orders) admit the
+same asymptotically flat contrast spectrum as $r\to\infty$? Can one
+retain scalar circulancy, not just block circulancy, in that regime?
+\item Can the exact class balance theorem be extended to arbitrary
+prescribed densities bounded away from zero and one, or to unequal
+class sizes, with the appropriate Frobenius normalization?
+\item Can one obtain simultaneous spectral flatness at multiple nested
+partition scales with a prescribed sequence of exact quotient kernels?
+\item Can the balancing step be derandomized with certified polynomial
+bit complexity given ultraflat witnesses? Can the input itself be made
+algorithmic with a usable quantitative error bound?
+\item For fixed $m$, what are the exact arithmetic obstructions to
+$AA^T=L^2Q$? For example same-class off-diagonal entries would equal
+$-n/(m-1)$, which must be integral and have the parity of $n$.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{ultra} OpenAI, \emph{Ultraflat real Littlewood polynomials},
+October 5, 2026, family 076.
+\href{https://github.com/openai/math/tree/main/preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026}{Repository and source}.
+Source main.tex blob \texttt{7ea356ba43f13e66f69be8d46b070db9d20a8b7b};
+repository PDF blob \texttt{e5c9521042cead2a85644c334b5ce9ee31626410}.
+\bibitem{leanscope} OpenAI, \emph{Real ultraflat Littlewood polynomials
+and unbounded binary merit factors},
+\href{https://github.com/openai/math/blob/main/lean/docs/076.md}{Lean scope note, family 076}.
+\bibitem{prior} ProveIt, \emph{Binary convolution under arbitrary nuisance},
+November 30, 2026,
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/binary_convolution_research}{research package}.
+Source blob \texttt{58e24fdb0bf916a5a294cc254b951c1c494d70f2}.
+\bibitem{anthropic} Anthropic, \href{https://github.com/anthropics/formal-math}{formal-math repository}, README surveyed, December 1, 2026.
+\bibitem{axiom} AxiomMath, \href{https://github.com/AxiomMath/erh-totally-real}{The extended Riemann hypothesis for totally real fields}, README surveyed, December 1, 2026.
+\bibitem{arasu} K. T. Arasu, W. H. Haemers, D. Jungnickel and A. Pott,
+Matrix constructions of divisible designs, \emph{Linear Algebra and its Applications}
+153 (1991), 123--133. \href{https://doi.org/10.1016/0024-3795(91)90214-H}{DOI}.
+\bibitem{kabanov} V. V. Kabanov, Divisible Design Graphs Derived From
+Collections of Affine Designs, \emph{Journal of Combinatorial Designs}
+(2026), \href{https://doi.org/10.1002/jcd.70040}{DOI}.
+\end{thebibliography}
+\end{document}

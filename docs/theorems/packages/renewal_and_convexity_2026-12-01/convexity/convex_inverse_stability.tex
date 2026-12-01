@@ -1,0 +1,483 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{xcolor,booktabs,graphicx}
+\usepackage[colorlinks=true,allcolors=blue!45!black,breaklinks=true]{hyperref}
+\usepackage{xurl}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^{n-1}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\artanh}{\operatorname{artanh}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Wulff}{\mathcal W}
+\setlength{\emergencystretch}{3em}
+\title{Sharp information stability for the even $L_p$ Minkowski problem\\[3pt]
+\large Exact nonlinear moduli, entropy contraction, and near-disk extremizers}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the even logarithmic Brunn--Minkowski theorem supplied in OpenAI's mathematical collection, we prove a sharp quantitative stability theorem for every $p\ge0$. If the $L_p$ surface area measures of two origin-symmetric convex bodies have a positive density ratio whose logarithmic oscillation is at most $\delta$, then their normalized cone-volume measures have total variation at most $\tanh(\delta/4)$ and Jeffreys divergence at most $\delta\tanh(\delta/4)$. Each directed relative entropy is at most
+\[
+ H(\delta)=\log\frac{e^\delta-1}{\delta}-1+\frac{\delta}{e^\delta-1},
+ \qquad H(0)=0.
+\]
+All three bounds are exact suprema, already among smooth strictly convex centrally symmetric planar bodies arbitrarily close to the unit disk, with one body equal to that disk. The mechanism is an entropy Pythagorean inequality for the nonlinear geometric inverse map. We also obtain averaged support-function stability for $p>0$, prove that its $1/p$ dependence is unavoidable, and identify the scale degeneracy at $p=n$. The claimed contribution is this quantitative information-stability package and its geometric sharpness construction; the logarithmic Brunn--Minkowski theorem and the classical information inequalities are imported or proved separately, and no new resolution of their underlying conjectures is claimed.
+\end{abstract}
+
+\section{The question and the accepted geometric input}
+
+The $L_p$ Minkowski problem reconstructs a convex body from a weighted distribution of its boundary normals. Exact uniqueness does not by itself say how measurement errors affect the reconstruction. This note gives an exact answer for one natural part of that question: how much can the body's normalized cone-volume distribution change when the measured $L_p$ surface-area distribution changes by a bounded multiplicative factor?
+
+The conclusions are uniform in dimension, the parameter $p$, curvature, and the number of facets. In particular they apply in the range $0<p<1$, where the accepted logarithmic Brunn--Minkowski input supplies genuinely stronger convexity information than the classical Brunn--Minkowski inequality. The bounds are sharp even arbitrarily close to a disk; near-roundness in Hausdorff distance does not improve these universal information bounds.
+
+\subsection{Notation and normalization}
+
+A convex body is a compact convex subset of $\R^n$ with nonempty interior. Throughout, $n\ge2$ and $K=-K$, $L=-L$. Thus the origin is interior to both bodies and their support functions
+\[
+ h_K(u)=\max_{x\in K}\langle x,u\rangle,\qquad u\in\Sph,
+\]
+are continuous and strictly positive. Write $V_K=|K|$ for volume and $S_K$ for the usual surface area measure on $\Sph$. The formulas below apply to nonsmooth bodies as measure identities.
+
+For $p\in\R$ define the $L_p$ surface area measure and the normalized cone-volume probability measure by
+\begin{equation}\label{eq:definitions}
+ \dd S_pK=h_K^{1-p}\dd S_K,
+ \qquad
+ \dd\nu_K=\frac{h_K}{nV_K}\dd S_K
+             =\frac{h_K^p}{nV_K}\dd S_pK.
+\end{equation}
+The identity $\int h_K\dd S_K=nV_K$ explains the probability normalization. We use total variation in the convention
+\[
+ \TV(P,Q)=\sup_A|P(A)-Q(A)|=\frac12\int|\dd P-\dd Q|.
+\]
+For mutually absolutely continuous probability measures, set
+\[
+ \KL(P\Vert Q)=\int\log\frac{\dd P}{\dd Q}\dd P,
+ \qquad J(P,Q)=\KL(P\Vert Q)+\KL(Q\Vert P).
+\]
+All logarithms are natural. In this note the likelihood ratios in question are bounded above and below, so all displayed entropies are finite.
+
+\subsection{Exactly what is assumed from the repository}
+
+The sole nonclassical imported geometric theorem is the following result from OpenAI family 091, at commit
+\begin{center}\small\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\end{center}
+Its source is \cite{OAI}, specifically \texttt{build/introduction.tex}, Theorem~\texttt{thm:main}:
+\begin{equation}\label{eq:LBM}
+ \left|\Wulff[h_K^{1-t}h_L^t]\right|
+ \ge V_K^{1-t}V_L^t\qquad(0\le t\le1),
+\end{equation}
+where
+\[
+ \Wulff[f]=\bigcap_{u\in\Sph}\{x:\langle x,u\rangle\le f(u)\}.
+\]
+The geometric mean of support functions need not be a support function, hence the Wulff construction is essential. We accept \eqref{eq:LBM} as correct as instructed. We do not re-prove or claim to have machine-verified it.
+
+The classical first-variation equivalence between \eqref{eq:LBM} and the logarithmic Minkowski inequality is due to B\"or\"oczky--Lutwak--Yang--Zhang \cite[Lemma~3.2]{BLYZ12}. For clarity, the precise consequence used here is
+\begin{equation}\label{eq:LM}
+ \int\log\frac{h_L}{h_K}\dd\nu_K
+ \ge \frac1n\log\frac{V_L}{V_K}.
+\end{equation}
+Indeed, the right derivative at zero of the logarithm of the volume on the left of \eqref{eq:LBM} is
+$n\int\log(h_L/h_K)\dd\nu_K$; differentiating the lower bound gives \eqref{eq:LM}. This is the usual Wulff-body first-variation formula, valid for continuous positive support perturbations. Interchanging $K,L$ also gives
+\begin{equation}\label{eq:LMpair}
+ \int\ell\dd\nu_K\ge\frac1n\log R,
+ \qquad
+ \int\ell\dd\nu_L\le\frac1n\log R,
+ \quad
+ \ell=\log(h_L/h_K),\quad R=V_L/V_K.
+\end{equation}
+Every subsequent geometric argument depends only on these two inequalities. Thus the entire result also applies to any class of bodies for which this pairwise logarithmic Minkowski input is available.
+
+\section{Exact moduli for noisy $L_p$ data}
+
+\begin{theorem}[Sharp information stability]\label{thm:main}
+Let $p\ge0$. Suppose $S_pL=fS_pK$, with
+\[
+ 0<\mathop{\rm ess\,inf}f\le\mathop{\rm ess\,sup}f<\infty,
+ \qquad
+ \delta=\mathop{\rm ess\,sup}\log f-
+          \mathop{\rm ess\,inf}\log f.
+\]
+Essential bounds may be taken with respect to either measure. Put $P=\nu_K$, $Q=\nu_L$, and let
+\begin{equation}\label{eq:tilt}
+ \dd P_f=\frac{f}{\int f\dd P}\dd P.
+\end{equation}
+Then
+\begin{equation}\label{eq:pyth}
+ \KL(P\Vert Q)+\KL(Q\Vert P_f)\le\KL(P\Vert P_f).
+\end{equation}
+In particular,
+\begin{align}
+ \TV(P,Q)&\le T(\delta):=\tanh(\delta/4),\label{eq:TV}\\
+ J(P,Q)&\le\delta\tanh(\delta/4),\label{eq:J}\\
+ \KL(P\Vert Q),\ \KL(Q\Vert P)&\le H(\delta),\label{eq:KL}
+\end{align}
+where
+\begin{equation}\label{eq:H}
+ H(\delta)=\log\frac{e^\delta-1}{\delta}-1+
+                 \frac{\delta}{e^\delta-1}\quad(\delta>0),
+ \qquad H(0)=0.
+\end{equation}
+For each fixed $p\ge0$ and each $D>0$, the supremum of each left-hand side in \eqref{eq:TV}--\eqref{eq:KL} over all admissible pairs with $\delta\le D$ equals the corresponding right-hand side at $D$. This remains true if $n=2$, $K$ is the unit disk, and $L$ is required to be smooth, strictly convex, centrally symmetric, and within any prescribed positive Hausdorff distance of the unit disk.
+\end{theorem}
+
+\begin{remark}[What the theorem controls]
+The data are $L_p$ surface area measures; the output being compared in \eqref{eq:TV}--\eqref{eq:KL} is the normalized cone-volume measure, not the body in Hausdorff distance. The averaged geometric estimate in Section~\ref{sec:shape} is a separate conclusion. Bounded logarithmic oscillation is a multiplicative-error hypothesis and requires common measure support. It does not cover arbitrary weakly close measures whose supports differ.
+\end{remark}
+
+\subsection{The geometric monotonicity identity}
+
+Write $g=\log f$, $r=\dd Q/\dd P$. Equation~\eqref{eq:definitions} gives the exact identity
+\begin{equation}\label{eq:ratio}
+ r=R^{-1}e^{p\ell+g}.
+\end{equation}
+Subtracting the two inequalities in \eqref{eq:LMpair} yields
+\begin{equation}\label{eq:monotonicity}
+ \int\ell(\dd Q-\dd P)\le0.
+\end{equation}
+Consequently, since $p\ge0$,
+\begin{equation}\label{eq:core}
+ J(P,Q)=\int\log r(\dd Q-\dd P)
+ \le\int g(\dd Q-\dd P).
+\end{equation}
+The additive volume term vanishes because both measures have mass one. This is the essential new transfer step: the geometric monotonicity is exactly the sign needed to turn a change in the measured density into an entropy bound on the response.
+
+Using \eqref{eq:tilt}, expand
+\begin{align*}
+ \KL(P\Vert Q)+\KL(Q\Vert P_f)
+ &=J(P,Q)-\int g\dd Q+\log\int e^g\dd P\\
+ &\le-\int g\dd P+\log\int e^g\dd P\\
+ &=\KL(P\Vert P_f).
+\end{align*}
+This proves \eqref{eq:pyth}. Applying the same argument with $K,L$ interchanged gives its reverse counterpart, using the tilt of $Q$ by $f^{-1}$.
+
+\subsection{A self-contained sharp probability calculation}
+
+The following information inequalities are classical. The symmetric divergence bound appears in Sason \cite[Proposition~4, equation~(19)]{Sason}; his Jeffreys divergence is one half of the convention used here. We include proofs so that the constants are completely auditable.
+
+\begin{lemma}[Jeffreys divergence at fixed total variation]\label{lem:JTV}
+For mutually absolutely continuous probabilities and $t=\TV(P,Q)<1$,
+\begin{equation}\label{eq:JTV}
+ J(P,Q)\ge 4t\artanh t
+       =2t\log\frac{1+t}{1-t}.
+\end{equation}
+For $t>0$, equality holds precisely when, up to null sets, the likelihood ratio is constant on each of $\{r>1\}$ and $\{r<1\}$, those two sets exhaust the space, and their probabilities are the reversed binary pair
+$((1-t)/2,(1+t)/2)$ and $((1+t)/2,(1-t)/2)$.
+\end{lemma}
+\begin{proof}
+Let $A=\{r>1\}$, so $Q(A)-P(A)=t$. Write $P(A)=a$, $Q(A)=a+t$. The log-sum inequality, applied on $A$ and its complement, gives
+\[
+ J(P,Q)\ge t\log\frac{(a+t)(1-a)}{a(1-a-t)}.
+\]
+For $0<a<1-t$, the expression on the right is minimized at $a=(1-t)/2$. One may verify this by differentiating its logarithm: its derivative has the sign of $2a+t-1$. Substitution gives \eqref{eq:JTV}. The equality statement follows from the equality conditions in the log-sum inequality and the strict minimum in $a$.
+\end{proof}
+
+For a bounded real $g$, the Jordan decomposition of $Q-P$ gives
+\begin{equation}\label{eq:oscTV}
+ \int g(\dd Q-\dd P)\le(\osc g)\TV(P,Q).
+\end{equation}
+Combine \eqref{eq:core}, \eqref{eq:JTV}, and \eqref{eq:oscTV}. If $t>0$,
+$4\artanh t\le\delta$, giving \eqref{eq:TV}. The case $t=0$ is immediate. Equations~\eqref{eq:core} and \eqref{eq:oscTV} then give \eqref{eq:J}.
+
+\begin{lemma}[Exact bounded-range entropy envelope]\label{lem:H}
+If $g$ has essential oscillation at most $\delta$, then for every probability $P$,
+\begin{equation}\label{eq:range}
+ \log\int e^g\dd P-\int g\dd P\le H(\delta).
+\end{equation}
+For $\delta>0$, the maximum is attained when $g$ takes only its two endpoint values and its probability at the upper endpoint is
+\begin{equation}\label{eq:sstar}
+ s_\delta=\frac1\delta-\frac1{e^\delta-1}\in(0,1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Adding a constant to $g$ does not change the left side, so assume $0\le g\le\delta$. Convexity gives
+$e^g\le1+(g/\delta)(e^\delta-1)$. If $s=(\int g\dd P)/\delta$, the left side is therefore at most
+\[
+ F_\delta(s)=\log(1+s(e^\delta-1))-s\delta,\qquad0\le s\le1.
+\]
+This strictly concave function has its unique maximum at \eqref{eq:sstar}. Substitution gives \eqref{eq:H}. Equality is obtained by the endpoint law. At $\delta=0$ the expression vanishes.
+\end{proof}
+
+The inequality \eqref{eq:KL} now follows from \eqref{eq:pyth}, nonnegativity of relative entropy, and Lemma~\ref{lem:H}; reverse $K,L$ for the second direction. In particular the leading small-error constants are
+\begin{equation}\label{eq:small}
+ T(\delta)=\frac\delta4+O(\delta^3),\quad
+ \delta T(\delta)=\frac{\delta^2}4+O(\delta^4),\quad
+ H(\delta)=\frac{\delta^2}8+O(\delta^4).
+\end{equation}
+The simpler upper bounds $T(\delta)\le\delta/4$, $\delta T(\delta)\le\delta^2/4$, and $H(\delta)\le\delta^2/8$ also follow; the last is Hoeffding's bounded-range estimate, or follows by differentiating the explicit envelope.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/convex_sharp_moduli.pdf}
+\caption{The exact universal stability envelopes. These curves are the
+proved formulas, rather than fitted numerical bounds. Total variation
+uses the half-$L^1$ convention, and divergences use natural logarithms.}
+\label{fig:moduli}
+\end{figure}
+
+\section{Geometric sharpness arbitrarily close to a disk}\label{sec:sharp}
+
+It is not enough to exhibit abstract binary probability pairs: cone-volume and $L_p$ measures are geometrically linked. The next construction shows that this link imposes no smaller universal modulus, even near a disk.
+
+\begin{lemma}[High-frequency realization of a likelihood]\label{lem:realize}
+Let $\rho$ be a positive smooth $2\pi$-periodic function with mean one. Let $B$ be the unit disk in $\R^2$. For all sufficiently large even integers $k$, there is a smooth strictly convex centrally symmetric body $L_k$ with support function $h_k$ such that
+\[
+ h_k''+h_k=\rho(k\theta),\qquad
+ \|h_k-1\|_\infty=O_\rho(k^{-2}),\qquad
+ \|h_k'\|_\infty=O_\rho(k^{-1}).
+\]
+If $P=\nu_B=\dd\theta/(2\pi)$, $Q_k=\nu_{L_k}$, and
+$f_k=\dd S_pL_k/\dd S_pB$, then, for every fixed real $p$,
+\begin{align}
+ \osc\log f_k&\longrightarrow\osc\log\rho,\label{eq:limitosc}\\
+ \TV(P,Q_k)&\longrightarrow\frac12\int_0^{2\pi}|\rho-1|\frac{\dd\theta}{2\pi},\label{eq:limitTV}\\
+ \KL(P\Vert Q_k)&\longrightarrow-\int_0^{2\pi}\log\rho\frac{\dd\theta}{2\pi},\label{eq:limitKL1}\\
+ \KL(Q_k\Vert P)&\longrightarrow\int_0^{2\pi}\rho\log\rho\frac{\dd\theta}{2\pi}.\label{eq:limitKL2}
+\end{align}
+The limits on the right use the fixed, unoscillated function $\rho$. No assertion of total-variation convergence to a fixed measure on the original circle is intended.
+\end{lemma}
+\begin{proof}
+Write the Fourier expansion
+$\rho(\phi)=1+\sum_{m\ne0}\widehat\rho_m e^{im\phi}$. Define
+\[
+ h_k(\theta)=1+\sum_{m\ne0}
+       \frac{\widehat\rho_m}{1-m^2k^2}e^{imk\theta}.
+\]
+There is no resonance because $k\ge2$. Smoothness of $\rho$ gives convergence with all required derivatives. The estimates follow from
+$|1-m^2k^2|\ge\tfrac34m^2k^2$ and summability of the Fourier coefficients. Thus $h_k>0$ for large $k$, and $h_k''+h_k=\rho(k\theta)>0$.
+
+For completeness, a positive smooth periodic function $h$ with $h''+h>0$ is the support function of a smooth strictly convex body: its boundary is
+\[
+ x(\theta)=h(\theta)u(\theta)+h'(\theta)u^\perp(\theta),
+ \qquad x'(\theta)=(h+h'')u^\perp(\theta).
+\]
+This has positive curvature radius and makes one full turn, and the supporting line with outer normal $u(\theta)$ has support $h(\theta)$. Since $k$ is even, $h_k$ is $\pi$-periodic, so the body is centrally symmetric. The support-function bound gives Hausdorff convergence to $B$.
+
+Surface area measure in normal coordinates is
+$\dd S_{L_k}=\rho(k\theta)\dd\theta$, and
+\[
+ 2V_{L_k}=\int_0^{2\pi}h_k(\theta)\rho(k\theta)\dd\theta
+             =2\pi+O_\rho(k^{-2}).
+\]
+Therefore
+\[
+ \frac{\dd Q_k}{\dd P}=\frac{\pi}{V_{L_k}}h_k(\theta)\rho(k\theta),
+ \qquad f_k=h_k^{1-p}\rho(k\theta).
+\]
+These ratios differ multiplicatively from $\rho(k\theta)$ by a factor tending uniformly to one. Since $\rho$ is bounded away from zero, the same is true in logarithms. Every integer $k$ preserves the uniform distribution of $k\theta\bmod2\pi$, so the integrals of any function of $\rho(k\theta)$ equal the corresponding unoscillated integrals. This proves all four limits.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/convex_near_disk.pdf}
+\caption{A numerical illustration of the analytic construction, with
+$p=0.3$ and frequency $k=16$. The Hausdorff distance from the disk is
+approximately $0.00516$, while the cone-volume total variation is
+approximately $0.4564$. The positive curvature density oscillates rapidly;
+the convergence is not in $C^2$. The proof of sharpness is analytic.}
+\label{fig:near-disk}
+\end{figure}
+
+\subsection{Extremizers for total variation and Jeffreys divergence}
+
+Fix $D>0$ and set $a=e^{D/2}$. Consider a two-valued likelihood $\rho$ taking values $a$ and $a^{-1}$, with its uniform-circle fraction at $a$ equal to
+\[
+ s=\frac1{1+a}.
+\]
+Its mean is one. The probabilities of the high-likelihood set are $s$ under $P$ and $1-s$ under $Q=\rho P$. Thus
+\[
+ \osc\log\rho=D,\qquad
+ \TV(P,Q)=\frac{a-1}{a+1}=\tanh(D/4),
+\]
+and
+\[
+ J(P,Q)=D\tanh(D/4).
+\]
+Approximate this two-valued periodic function by positive smooth periodic functions of mean one, for instance by convolution with positive smooth periodic approximate identities. Their values remain within $[a^{-1},a]$, and they converge almost everywhere and in every finite $L^q$. The likelihoods stay uniformly positive, so the total variation and both entropies converge to the displayed values. Apply Lemma~\ref{lem:realize} to each smooth approximation and then choose $k$ sufficiently large. This realizes the extrema as geometric limits.
+
+To respect a strict prescribed bound $\delta\le D$ at every finite stage, start with $0<D'<D$ and do the construction at $D'$. Choose the smoothing and then $k$ so that the actual oscillation is below $D$. Finally let $D'\uparrow D$. At the same time $k$ can be made large enough for any prescribed Hausdorff neighborhood. Hence these are exact suprema under the stated constraint, with no need to claim that a smooth extremizer attains them.
+
+\subsection{Extremizers for each directed relative entropy}
+
+For $D>0$, let $g$ take values $0,D$ with fraction $s_D$ from \eqref{eq:sstar} at $D$. Put
+\[
+ Z=1+s_D(e^D-1),\qquad \rho=e^g/Z.
+\]
+Then $\rho$ has mean one, its logarithmic oscillation is $D$, and
+\[
+ \KL(P\Vert\rho P)=\log Z-s_DD=H(D).
+\]
+The smoothing and high-frequency realization argument proves sharpness of the first directed bound with $K=B$.
+
+For the opposite direction, interchange the two abstract binary probability measures. This still gives a positive two-valued likelihood relative to a uniform reference measure: assign circle arc lengths according to the new reference probabilities, and use the corresponding likelihood values. Its oscillation remains $D$, and its reverse entropy is $H(D)$. Apply the same construction. This proves the final sharpness assertion of Theorem~\ref{thm:main}.
+
+\begin{remark}[Equality versus sharp supremum]
+The argument establishes sharp suprema in a smooth near-disk class. It does not claim a classification of exact geometric equality cases. Abstract equality in the probability bounds is binary, while the smooth geometric sequence approximates binary data by rapidly oscillating positive curvature. Keeping this distinction avoids an unsupported geometric rigidity claim.
+\end{remark}
+
+\section{Geometric support stability and the singular parameters}\label{sec:shape}
+
+Cone-volume information is not equivalent to shape information at $p=0$. For $p>0$, the likelihood identity recovers a quantitative averaged estimate on the support-function ratio.
+
+\begin{theorem}[Averaged support stability]\label{thm:shape}
+In Theorem~\ref{thm:main}, let $p>0$, $t=\TV(P,Q)$, and let $\mu=P\wedge Q$ be the measure with density $\min(1,r)$ relative to $P$. Thus $\mu(\Sph)=1-t$. Write
+\[
+ g_- =\mathop{\rm ess\,inf}g,\quad
+ g_+ =\mathop{\rm ess\,sup}g,\quad
+ m=(g_-+g_+)/2,\quad
+ b=(\log R-m)/p.
+\]
+Then
+\begin{equation}\label{eq:shape}
+ \left(\int|\log(h_L/h_K)-b|^2\dd\mu\right)^{1/2}
+ \le\frac1p\left(\sqrt{\delta t}+\frac\delta2\sqrt{1-t}\right)
+ \le\frac1p\left(\sqrt{\delta T(\delta)}+\frac\delta2\right).
+\end{equation}
+The $1/p$ order cannot be improved, uniformly over convex bodies, even when $P=Q$ and the volumes are equal.
+\end{theorem}
+\begin{proof}
+For every $r>0$,
+\[
+ \min(1,r)(\log r)^2\le(r-1)\log r.
+\]
+For $r\ge1$ this is $\log r\le r-1$; for $r\le1$ it follows by applying the same inequality to $1/r$ and multiplying by $r$. Hence
+$\|\log r\|_{L^2(\mu)}\le\sqrt{J(P,Q)}$.
+Equation~\eqref{eq:ratio} gives
+\[
+ p(\ell-b)=\log r-(g-m).
+\]
+The triangle inequality in $L^2(\mu)$, the bound $|g-m|\le\delta/2$, and $J\le\delta t$ prove \eqref{eq:shape}.
+
+For the lower example take the planar rectangles
+\[
+ K=[-1,1]^2,
+ \qquad L_a=[-e^a,e^a]\times[-e^{-a},e^{-a}],\quad a>0.
+\]
+Their areas are both $4$, and each has normalized cone mass $1/4$ at each of the four coordinate normals. Thus $P=Q$ and $t=0$. At the two horizontal normals $\ell=a$, and at the vertical normals $\ell=-a$. By \eqref{eq:ratio}, $g=-p\ell$, so $\delta=2pa$, $m=b=0$, and the left side of \eqref{eq:shape} equals $a=\delta/(2p)$. The first bound is exact on this family. In particular, taking $a$ fixed and $p\downarrow0$ shows why no $p$-independent shape modulus is possible.
+\end{proof}
+
+\begin{proposition}[Volume control and the scale exception]\label{prop:volume}
+With the preceding notation, put $c=(1-p/n)\log R$. Then
+\begin{equation}\label{eq:cbracket}
+ \int g\dd P+\KL(P\Vert Q)
+ \le c\le
+ \int g\dd Q-\KL(Q\Vert P),
+\end{equation}
+and in particular $g_-\le c\le g_+$. If $p\ne n$, this bounds $\log(V_L/V_K)$ by dividing that interval by $1-p/n$, reversing the order when this coefficient is negative. For example, if $|\log f|\le\varepsilon$, then
+\[
+ \left|\log\frac{V_L}{V_K}\right|
+       \le\frac{n\varepsilon}{|n-p|}\qquad(p\ne n).
+\]
+At $p=n$, volume cannot be recovered from $S_pK$: for every $a>0$, $S_n(aK)=S_nK$.
+\end{proposition}
+\begin{proof}
+Expand $\KL(P\Vert Q)=\log R-p\int\ell\dd P-\int g\dd P$ and apply the first inequality of \eqref{eq:LMpair}. Expand the reverse entropy and apply the second. Nonnegativity gives the essential-range inclusion. Finally, $S_p(aK)=a^{n-p}S_pK$ follows directly from the scaling of support and surface area.
+\end{proof}
+
+The rectangle example also explains the distinction between $p=0$ and $p=n$. At $p=0$, cone-volume data can fail to determine shape because anisotropic deformations of rectangles preserve the data. At $p=n$, even a scalar dilation preserves the $L_n$ data. These are different degeneracies.
+
+\subsection{A local information bound}
+
+The finite-error result has a useful infinitesimal form. The hypotheses in the next statement are explicit so that differentiation is not being assumed for a rough geometric path.
+
+\begin{corollary}[Fisher-type response contraction]\label{cor:local}
+Let $K_s$ be a family through $K_0=K$. Suppose all relevant measures have positive densities with respect to one finite measure and, for bounded functions $a,v$, the logarithmic density ratios have the expansions
+\[
+ \log\frac{\dd\nu_{K_s}}{\dd\nu_K}=sa+o(s),\qquad
+ \log\frac{\dd S_pK_s}{\dd S_pK}=sv+o(s)
+ \quad\text{in }L^\infty(\nu_K).
+\]
+Equivalently, write the scores as
+\[
+ a=\left.\partial_s\log\frac{\dd\nu_{K_s}}{\dd\nu_K}\right|_{s=0},
+ \qquad
+ v=\left.\partial_s\log\frac{\dd S_pK_s}{\dd S_pK}\right|_{s=0}.
+\]
+Then, with expectation under $P=\nu_K$,
+\begin{equation}\label{eq:local}
+ \E a^2\le\E(av),\qquad
+ \E a^2+\E\bigl(a-(v-\E v)\bigr)^2\le\operatorname{Var}_P(v).
+\end{equation}
+In particular $\|a\|_{L^2(P)}\le\|v-\E v\|_{L^2(P)}$.
+\end{corollary}
+\begin{proof}
+The normalization of $\nu_{K_s}$ gives $\E a=0$. Expand \eqref{eq:core}: its left side is $s^2\E a^2+o(s^2)$ and its right side is $s^2\E(av)+o(s^2)$. Divide by $s^2$ and pass to the limit. Expanding the second square gives the equivalent second assertion, and Cauchy--Schwarz gives the final bound.
+\end{proof}
+
+\section{Scope, provenance, and relation to earlier work}
+
+The proof first applies classical first variation to the accepted even
+logarithmic Brunn--Minkowski theorem. The resulting pairwise
+logarithmic Minkowski inequalities give the entropy monotonicity
+\eqref{eq:core}, which yields the exact probability moduli.
+The geometric realization in Section~\ref{sec:sharp} is indispensable for optimality: generic probability inequalities alone would not show that actual convex bodies attain the same limiting tradeoffs.
+
+B\"or\"oczky--Lutwak--Yang--Zhang established the equivalence between the logarithmic volume and mixed-volume inequalities and proved their planar versions \cite{BLYZ12}. Their subsequent work treats existence for the even logarithmic Minkowski problem \cite{BLYZ13}. Thus the planar sharpness examples use a setting where the required geometric inequality is classical; the all-dimensional extension uses the accepted OpenAI theorem. The exact Jeffreys-versus-total-variation inequality is an information-theoretic ingredient, not a novelty claim \cite{Sason}.
+
+Recent quantitative Minkowski work of B\"or\"oczky--Machado--Ramos \cite{BMR} studies Hausdorff and Fraenkel stability for Minkowski and $L_p$-Minkowski bodies, with the stated $L_p$ range $1\le p\ne n$ and quantitative dispersion assumptions. Its input metric and output geometry differ from those here. Our theorem measures multiplicative oscillation in $L_p$ data, controls normalized cone-volume probabilities with exact dimension-free functions, includes $0<p<1$, and proves sharpness within arbitrarily small Hausdorff neighborhoods of a disk. It neither subsumes their Hausdorff estimates nor supplies an unrestricted Hausdorff inverse bound.
+
+Relative entropy already has an established role in convex geometry: Paouris--Werner \cite{PW} relate cone measures of a body and its polar to affine invariants and $L_p$ centroid bodies. No novelty is claimed for that general connection. The present comparison instead involves two arbitrary symmetric bodies, multiplicative perturbations of their $L_p$ surface-area data, and the exact inverse-response envelopes above.
+
+Ding--Gao--Li \cite{DGL}, posted November 30, 2026, obtain quantitative $L_p$-Minkowski and Brunn--Minkowski stability in $L^2$ and relative asymmetry under a $C^2$ neighborhood assumption near the unit ball. Our high-frequency examples converge in support $C^1$ and Hausdorff distance, while their curvature-radius oscillations persist; they do not converge in $C^2$. Thus the near-disk sharpness asserted here does not contradict stronger control under a small $C^2$ hypothesis.
+
+A targeted literature search on December 1, 2026, for $L_p$ Minkowski stability, cone-volume relative entropy, and logarithmic Brunn--Minkowski consequences did not identify the exact package \eqref{eq:pyth}--\eqref{eq:KL} together with the near-disk sharpness construction. This is a limited novelty check, not proof of historical priority. The mathematical claims in this note are the explicitly proved statements; the description ``candidate new result'' concerns priority only.
+
+\subsection*{Formalization and verification status}
+
+The supplied OpenAI Lean documentation identifies the all-dimensional symmetric Wulff-volume statement. The file under \texttt{ComparatorChallenges} is a comparator specification containing a placeholder; it should not be represented as the proof implementation. This note is a human-readable proof conditional only on the accepted geometric input and standard convex-body first variation. No Lean verification of this note is claimed. A useful formalization split would isolate \eqref{eq:core} as the geometric interface, prove the probability inequalities for arbitrary probability measures, and formalize the Fourier support-function construction separately. The accompanying numerical script illustrates the sharpness sequence but is not used to prove any theorem.
+
+\begin{thebibliography}{9}
+
+\bibitem{OAI}
+OpenAI, \emph{The logarithmic Brunn--Minkowski conjecture}, September 23, 2026, mathematical collection family 091. Accepted input in this note. Commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. Source:
+\url{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-Brunn-Minkowski-conjecture-September-23-2026/build/introduction.tex}.
+Formalization scope:
+\url{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/091.md}.
+
+\bibitem{BLYZ12}
+K.~J.~B\"or\"oczky, E.~Lutwak, D.~Yang, and G.~Zhang,
+\emph{The log-Brunn--Minkowski inequality}, Advances in Mathematics 231 (2012), 1974--1997.
+\url{https://doi.org/10.1016/j.aim.2012.07.015}.
+Author copy: \url{https://www.renyi.hu/~carlos/log-brunn-minkowski-planar-pub.pdf}.
+
+\bibitem{BLYZ13}
+K.~J.~B\"or\"oczky, E.~Lutwak, D.~Yang, and G.~Zhang,
+\emph{The logarithmic Minkowski problem}, Journal of the American Mathematical Society 26 (2013), 831--852.
+\url{https://doi.org/10.1090/S0894-0347-2012-00741-3}.
+
+\bibitem{Sason}
+I.~Sason, \emph{Tight bounds for symmetric divergence measures and a refined bound for lossless source coding}, IEEE Transactions on Information Theory 61 (2015), 701--707.
+\url{https://doi.org/10.1109/TIT.2014.2387065}.
+\url{https://arxiv.org/abs/1403.7164}.
+
+\bibitem{BMR}
+K.~B\"or\"oczky, J.~M.~Machado, and J.~P.~G.~Ramos,
+\emph{Quantitative Stability for Minkowski's problem}, arXiv:2603.17726, version 3, May 13, 2026.
+\url{https://arxiv.org/abs/2603.17726v3}.
+
+\bibitem{PW}
+G.~Paouris and E.~M.~Werner,
+\emph{Relative entropy of cone measures and $L_p$ centroid bodies}, Proceedings of the London Mathematical Society 104 (2012), 253--286.
+\url{https://doi.org/10.1112/plms/pdr030}.
+\url{https://arxiv.org/abs/0909.4361}.
+
+\bibitem{DGL}
+S.~Ding, J.~Gao, and G.~Li,
+\emph{Stability of $L^p$-Brunn--Minkowski inequalities for volume and intrinsic volumes}, arXiv:2611.41430v1, November 30, 2026.
+\url{https://arxiv.org/abs/2611.41430v1}.
+
+\end{thebibliography}
+\end{document}

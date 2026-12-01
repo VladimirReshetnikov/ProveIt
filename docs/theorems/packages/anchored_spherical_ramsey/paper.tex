@@ -1,0 +1,342 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Three free vertices on algebraic spheres},pdfauthor={Research note}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Der}{\operatorname{Der}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\title{Three free vertices on algebraic spheres\\[4pt]\large A sharp anchored Euclidean Ramsey theorem,\newline rigidity, and minimal obstructions}
+\author{Research note}
+\date{December 1, 2026}
+\begin{document}
+\setlength{\emergencystretch}{2em}
+\maketitle
+\begin{abstract}
+Adopting the finite Euclidean Ramsey tensor criterion in OpenAI's recent manuscript collection, we prove that in every dimension $d\ge2$, an arbitrary finite algebraic subset of the unit sphere in $\R^d$ remains Euclidean Ramsey after adjoining up to three completely unrestricted points of the same sphere. The number three is sharp: four jointly generic points added to any algebraic set spanning the spherical quadratics give a non-Ramsey configuration. We further prove a transcendence-degree rigidity bound for all Ramsey extensions of such an anchor set, without any genericity hypothesis, and construct inclusion-minimal non-Ramsey configurations of $\binom{d+2}{2}$ points ($d\ge3$) with all but four points fixed and rational. The positive result is an exact certificate in a tensor product, not a limiting or infinitesimal argument. The negative results use a second-order derivation obstruction. The three-point guarantee also follows from a prior two-group theorem; the contributions here are a direct certificate, a sharp anchored generic obstruction, a sharp rigidity bound, and minimal obstructions with only four moving vertices. Exact rational verification scripts accompany the paper. Novelty is assessed against the sources consulted, not certified exhaustively.
+\end{abstract}
+
+\section{Results and scope}
+A finite set $A\subset\R^d$ is \emph{Euclidean Ramsey} if for every positive integer $r$ there exists $N$ such that every $r$-coloring of $\R^N$ contains a monochromatic isometric copy of $A$. The scale of the copy is fixed. Subsets of Ramsey sets are Ramsey; the property is invariant under similarities. We work on the unit sphere $\Sph^{d-1}$, $d\ge2$. A point is algebraic if all its coordinates are real algebraic numbers. A finite set of algebraic points will be called an \emph{anchor set}. The word ``generic'' below means algebraic independence of the specified stereographic parameters over the field of anchor coordinates, not simply a Euclidean open condition.
+
+Write $p(x)=(1,x)^T$ and $J=\diag(-1,1,\ldots,1)$. Put
+\[
+ D_d=\binom{d+2}{2}-1=\frac{d(d+3)}2,
+ \qquad G_d=\binom{d+1}{2}.
+\]
+An anchor set is \emph{quadratically spanning} when the matrices $p(a)p(a)^T$ span the $D_d$-dimensional hyperplane $\{M\in\Sym_{d+1}(\R):\operatorname{tr}(JM)=0\}$. Equivalently, the only real quadratic polynomials (of degree at most two) vanishing on the anchor set are multiples of $\|x\|^2-1$. Such anchors affinely span $\R^d$: otherwise a nonzero affine-linear equation would vanish on them.
+
+\begin{theorem}[Universal three-point extension]\label{thm:positive}
+Let $A_0\subset\Sph^{d-1}$ be any finite algebraic set, and let $x_1,\dots,x_m\in\Sph^{d-1}$ be arbitrary, where $0\le m\le3$. Then $A_0\cup\{x_1,\dots,x_m\}$ is Euclidean Ramsey.
+\end{theorem}
+\begin{theorem}[Sharp generic completion threshold]\label{thm:negative}
+Let $A_0\subset\Sph^{d-1}$ be a quadratically spanning algebraic anchor set, and let $K=\Q(a_j:a\in A_0,1\le j\le d)$. If four additional sphere points have jointly algebraically independent stereographic parameters over $K$, their union with $A_0$ is not Euclidean Ramsey. In particular, almost every ordered four-tuple on the sphere destroys the Ramsey property of $A_0$. The same conclusion holds if further points are added.
+\end{theorem}
+\begin{theorem}[Anchored transcendence-degree rigidity]\label{thm:rigidity}
+Let $A=A_0\cup\{x_1,\dots,x_m\}$ be Ramsey, with $A_0$ a quadratically spanning algebraic set and $F$ the field generated over $\Q$ by all coordinates of $A$. Then
+\[
+ \trdeg_{\Q}F\le G_d.
+\]
+If $m\ge1$ and the affine dimension of the additional vertices is $r$, then the stronger bound is
+\[
+ \trdeg_{\Q}F\le d+\binom r2+r(d-r).
+\]
+No independence of the additional coordinates is assumed. The first bound is sharp for every quadratically spanning algebraic anchor set: equality is attained by Ramsey extensions with arbitrarily many additional vertices.
+\end{theorem}
+\begin{theorem}[Minimal obstruction with four moving vertices]\label{thm:minimal}
+For every $d\ge3$, there is a fixed set $A_0$ of exactly $D_d-3$ rational points of $\Sph^{d-1}$ such that, for every ordered four-tuple with jointly algebraically independent stereographic parameters over $\Q$, the union $A$ is non-Ramsey, whereas every proper subset of $A$ is Ramsey. Thus $|A|=D_d+1=\binom{d+2}{2}$. The same conclusion holds for almost every ordered four-tuple with respect to surface measure.
+\end{theorem}
+
+\paragraph{Interpretation.} Theorem~\ref{thm:positive} permits arbitrarily many anchors and places no arithmetic, geometric-position, or independence conditions on the three additional points. Theorem~\ref{thm:negative} proves optimality of that universal guarantee. Theorem~\ref{thm:rigidity} limits the total number of independent real parameters even when arbitrarily many extra points are permitted and their coordinates are highly dependent. Theorem~\ref{thm:minimal} shows that the obstruction can occur with the smallest number of points in its quadratic-rank mechanism, even while only four vertices move. For example, on $\Sph^2$, six fixed rational vertices and four generic vertices suffice to produce a minimal non-Ramsey set of ten points. This is different from moving all ten vertices independently.
+
+\paragraph{Logical status.} The only nonstandard imported theorem needed is the Euclidean Ramsey tensor criterion of \cite{openai}. We accept it as requested, without asserting independent verification of its proof. The deductions below are classical mathematics with detailed proofs. P\'alv\"olgyi's appendix \cite{palvolgyi} already proves a derivation obstruction and a fully generic non-Ramsey threshold; Strinz \cite{strinz} already proves the planar three-point extension, and his higher-dimensional two-group theorem \cite{frontier} also implies Theorem~\ref{thm:positive} by three-transitivity of the full M\"obius group. We do not claim that guarantee as a new theorem. The direct tensor construction, the anchored generic obstruction, the sharp rigidity bound, and the four-moving-vertex minimal obstruction are the candidate contributions of this note. See Section~\ref{sec:prior} for comparison.
+
+\section{Imported criterion and elementary tools}
+\begin{theorem}[Imported tensor criterion, \cite{openai}]\label{thm:criterion}
+Suppose $A=\{x_1,\ldots,x_n\}\subset\R^d$ is finite, consists of distinct points, and affinely spans $\R^d$. Let $F=\Q((x_i)_j:i,j)$, $B=F\otimes_{\Q}F$, and let $\mu:B\to F$ be multiplication. Write $a^L=a\otimes1$, $a^R=1\otimes a$. Then $A$ is Ramsey if and only if there exists $P\in M_{d+1}(B)$ such that
+\begin{equation}\label{eq:criterion}
+ (p(x_i)^L)^T Pp(x_i)^R=0\quad(1\le i\le n),
+ \qquad \mu(P_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+\end{equation}
+Here indices are $0,\dots,d$, and the entries involving index zero have no prescribed multiplication image.
+\end{theorem}
+
+We will apply this criterion only to configurations that affinely span. If necessary we add algebraic sphere points such as $\pm e_j$, obtain a certificate for the augmented set, and pass to a subset.
+
+\begin{lemma}[Balancing algebraic coordinates]\label{lem:balance}
+Let $\Q\subset K\subset F\subset\R$, where $K/\Q$ is finite. A certificate of the form \eqref{eq:criterion} in $C=F\otimes_K F$, with multiplication $\mu_C$, gives one in $B=F\otimes_\Q F$.
+\end{lemma}
+\begin{proof}
+There is a separability idempotent $e\in K\otimes_\Q K$ with $\mu(e)=1$ and $(k\otimes1)e=(1\otimes k)e$ for $k\in K$. For completeness, write $K=\Q(\theta)$, let $f$ be its minimal polynomial, and factor $f(X)=(X-\theta)g(X)$ in $K[X]$. In the left coefficient copy, take $e=g(1\otimes\theta)/g(\theta)$, where division uses the left copy and $g(\theta)=f'(\theta)\ne0$. Then $(\theta^R-\theta^L)e=0$ and $\mu(e)=1$. The relation for every $k$ follows since $K=\Q[\theta]$. This balance also gives $e^2=e$ by expanding one factor in pure tensors. For $K=\Q$ take $e=1$.
+
+The element has an image in $B$. The map $C\to B$ given by $a\otimes_K b\mapsto e(a\otimes_\Q b)$ is well defined, multiplicative (with unit $e$), preserves the multiplication image, and intertwines multiplication by any $a^L$ and $b^R$. Applying it entrywise to a certificate in $C$ gives \eqref{eq:criterion} in $B$.
+\end{proof}
+
+\begin{lemma}[Spherical quadratics]\label{lem:quadratic}
+The space of restrictions of degree-at-most-two polynomials to $\Sph^{d-1}$ has dimension $D_d$. A rational quadratically spanning set of size exactly $D_d$ is
+\begin{equation}\label{eq:anchors}
+ \{\pm e_i:1\le i\le d\}\ \cup\
+ \left\{\frac{3e_i+4e_j}{5}:1\le i<j\le d\right\}.
+\end{equation}
+If a finite set on the sphere has linearly independent quadratic evaluation rows, then it is Ramsey.
+\end{lemma}
+\begin{proof}
+The displayed rational points number $2d+\binom d2=D_d$. A polynomial $c+b^Tx+x^THx$ with $H$ symmetric, vanishing at $\pm e_i$, has $b=0$ and $H_{ii}=-c$. The remaining evaluations imply $H_{ij}=0$ for $i\ne j$. Hence the kernel of restriction to these points, and therefore to the sphere, is exactly the span of the sphere equation. This proves the dimension and spanning claim.
+
+For the final assertion, augment the independent evaluation rows, if necessary, to a basis of the spherical quadratics using points of the sphere. The augmented set affinely spans, as above. By heredity it is enough to prove the claim for an affinely spanning set whose rows are independent. Set $B=F\otimes_\Q F$. The linear system for a symmetric matrix $C$ with entries in $B$,
+\[
+ (p_i^L)^TCp_i^R=-(p_i^L)^TJp_i^R,
+\]
+has full row rank after applying $\mu$, and the right side has multiplication image zero. Select a square minor $M$ with $\alpha=\mu(\det M)\ne0$. By the adjugate identity, there is a symmetric $C_0$ (zero in unselected coordinates) satisfying the equations with the right side multiplied by $a=\det M$, and $\mu(C_0)=0$. Then $(\alpha^{-1}\otimes1)(aJ+C_0)$ is a certificate. This uses the adjugate rather than division by a potentially nonunit in $B$.
+\end{proof}
+
+\section{A tangent-wedge lemma}
+We use the ordinary exterior product of real vectors; the calculations also hold over any subfield of $\R$. For a point $x$ of the sphere, its tangent space is $x^\perp$. Define the linear map
+\begin{equation}\label{eq:wedge}
+ L_{x_1,\ldots,x_m}:(z_i)_{i=1}^m\longmapsto
+ \sum_{i=1}^m p(x_i)\wedge(0,z_i),\qquad z_i\in x_i^\perp.
+\end{equation}
+\begin{lemma}[Three versus four]\label{lem:wedge}
+For $1\le m\le3$ distinct sphere points, \eqref{eq:wedge} is injective. For four distinct sphere points it has nonzero kernel. If the four are affinely independent, its kernel has dimension exactly two. Multiplying each summand by a nonzero scalar does not change any of these kernel dimensions.
+\end{lemma}
+\begin{proof}
+The kernel conditions are $\sum_i z_i=0$ and $M=\sum_i z_i x_i^T$ symmetric, together with tangency. The one-point case is immediate. For two or three points, affine independence follows from the fact that a line meets the sphere in at most two points. Put $U=\operatorname{span}\{x_i-x_m:i<m\}$, of dimension $m-1$. Then
+\[
+ M=\sum_{i<m}z_i(x_i-x_m)^T.
+\]
+It annihilates $U^\perp$; symmetry implies its image is in $U$. Independence of the differences implies $z_i\in U$ for $i<m$ (apply $M$ to the vectors dual to those differences), and $z_m\in U$ by summation. Write $x_i=c+y_i$ with $c\in U^\perp$ common to all and $y_i\in U$, $\|y_i\|^2=1-\|c\|^2=R^2>0$. For $m=2$, the $y_i$ are nonzero in the one-dimensional $U$, so $z_i\perp y_i$ gives $z_i=0$.
+
+For $m=3$, choose a quarter-turn $T$ in the oriented plane $U$. Write $z_i=a_iTy_i$. The sum condition implies $\sum_i a_i y_i=0$. The skew part of $M=\sum_i z_i y_i^T$ is proportional to $R^2\sum_i a_i$, by $y_i\wedge Ty_i=R^2$ in oriented area coordinates. Thus $\sum_i a_i=0$. Affine independence gives $a_i=0$ for every $i$.
+
+For four distinct points let $r=\dim U\in\{2,3\}$, where now $U$ is spanned by their differences. Restrict the unknowns to $z_i\in U\cap y_i^\perp$, with the same notation $x_i=c+y_i$. They have $4(r-1)$ degrees of freedom. The kernel equations on this subspace impose at most $r+\binom r2$ linear constraints: the sum condition and the skew part within $U$ after subtracting the common offset. The difference is $1$ for $r=2$ and $2$ for $r=3$. Thus a nonzero kernel exists in both cases. In the affinely independent case $r=3$, the argument with $M$ and independent differences forces all kernel vectors into $U$. On that subspace the map has rank exactly six: its rank is at most six by the sum/skew description, and the submap on any three vertices has rank six by the injection just proved. Consequently the kernel dimension is two. The weighted version follows by the invertible substitution $z_i\mapsto w_i z_i$.
+\end{proof}
+
+\section{Proof of the universal extension theorem}
+The stereographic map from the chart omitting the north pole $e_d$ is
+\begin{equation}\label{eq:chart}
+ \sigma(t)=\frac{(2t_1,\ldots,2t_{d-1},\|t\|^2-1)}{1+\|t\|^2},
+ \qquad t_j=\frac{x_j}{1-x_d}.
+\end{equation}
+It is a rational diffeomorphism $\R^{d-1}\to\Sph^{d-1}\setminus\{e_d\}$. Its differential has rank $d-1$ and image $x^\perp$. The full rank also follows by differentiating the inverse identity. The north pole is algebraic, so it can always be treated as an anchor.
+
+\begin{proof}[Proof of Theorem~\ref{thm:positive}]
+Remove repeated points; move any algebraic additional points into the anchor set. We may adjoin algebraic points to the anchor set to ensure full affine span. Let $F$ be the coordinate field of this augmented set and $K$ the finite field generated over $\Q$ by its anchors. We construct a certificate in $C=F\otimes_K F$ and use Lemma~\ref{lem:balance}. In this proof $\mu$ denotes multiplication on $C$. If there are no free vertices, $P=J$ is already a certificate in $C$.
+
+Write $x_i=\sigma(t_i)$ for the remaining $1\le m\le3$ points. In $C^d$ there are exact divided differences $b_{ij}$ such that
+\begin{equation}\label{eq:divided}
+ \delta_i=x_i^R-x_i^L=\sum_{j=1}^{d-1}\Delta_{ij}b_{ij},\quad
+ \Delta_{ij}=t_{ij}^R-t_{ij}^L,\quad
+ \mu(b_{ij})=\partial_j\sigma(t_i).
+\end{equation}
+To see this, write each coordinate as $N(t)/Q(t)$ with $Q=1+\sum_j t_j^2$. The difference numerator $N(V)Q(U)-N(U)Q(V)$ is a polynomial vanishing at $V=U$ and can be expanded by telescoping substitutions as $\sum_j(V_j-U_j)H_j(U,V)$. Divide by $Q(U)Q(V)$ and substitute the left and right copies of $t_i$. The denominators are units because each is from one copy of the field. On setting $V=U$, the coefficient is the partial derivative by the quotient rule. This proof does not assume the $t_{ij}$ independent; the identities are constructed before specialization.
+
+Set $\widetilde b_{ij}=(0,b_{ij})^T$. Consider a skew-symmetric matrix $S\in M_{d+1}(C)$ and the linear system on its independent entries
+\begin{equation}\label{eq:skewsys}
+ (p(x_i)^L)^T S\widetilde b_{ij}
+ =\tfrac12\ip{\delta_i}{b_{ij}},\qquad
+ 1\le i\le m,\quad 1\le j\le d-1.
+\end{equation}
+After applying $\mu$, the coefficient rows correspond to the wedges $p(x_i)\wedge(0,\partial_j\sigma(t_i))$. These are linearly independent by Lemma~\ref{lem:wedge}, since the derivatives form a tangent basis for each point. The rank over $F$ equals the rank over $\R$, and the right side vanishes after multiplication.
+
+Choose a full-row-rank square minor of the coefficient matrix and write $a$ for its determinant and $\alpha=\mu(a)\ne0$. Set unselected unknowns to zero, and solve the scaled system by the adjugate. This produces a skew matrix $S_0$ with $\mu(S_0)=0$ satisfying \eqref{eq:skewsys} with the right side multiplied by $a$. In particular, by \eqref{eq:divided},
+\begin{equation}\label{eq:cancel}
+ (p(x_i)^L)^T S_0(0,\delta_i)^T
+ =\tfrac a2\sum_j\Delta_{ij}\ip{\delta_i}{b_{ij}}
+ =\tfrac a2\ip{\delta_i}{\delta_i}.
+\end{equation}
+
+Now set $P_0=aJ+S_0$. At any anchor $x$, the two copies of $p(x)$ coincide in $C$. The evaluation of $J$ there vanishes because $x$ is a unit vector, and that of $S_0$ vanishes by skew-symmetry. At a free vertex, $p(x_i)^R=p(x_i)^L+(0,\delta_i)^T$. Since both $x_i^L,x_i^R$ have squared norm one in $C$,
+\[
+ (p(x_i)^L)^TJp(x_i)^R=-\tfrac12\ip{\delta_i}{\delta_i}.
+\]
+The skew evaluation of $S_0$ cancels it exactly by \eqref{eq:cancel}. Hence $P=(\alpha^{-1}\otimes_K1)P_0$ satisfies every equation and $\mu(P)=J$. Lift by Lemma~\ref{lem:balance} and apply the imported criterion. Passing to the original subset finishes the proof.
+\end{proof}
+
+\begin{remark}
+A similarity transfers Theorem~\ref{thm:positive} to a sphere whose center and positive radius are algebraic. More generally, the sufficient condition is that some similarity sends the anchors to algebraic points of a unit sphere. No restriction on the arithmetic of the other three vertices is imposed. The adjugate construction is valid even though the tensor ring need not be a field or a domain.
+\end{remark}
+
+\section{A second-order obstruction and generic completions}
+The following obstruction is a reformulation of the derivation-energy method in \cite[Appendix A, Lemma A.1]{palvolgyi}. We give the derivation from the imported criterion so that the later proofs require no additional nonstandard input.
+\begin{lemma}[Derivation-energy obstruction]\label{lem:energy}
+Suppose $A=\{x_1,\ldots,x_n\}\subset\Sph^{d-1}$ affinely spans $\R^d$, with coordinate field $F$. Suppose there are weights $w_i\in F$ and a $\Q$-derivation $\mathcal D:F\to F$ such that, with $p_i=p(x_i)$ and $z_i=\mathcal D x_i$ (coordinatewise),
+\begin{align}
+ \sum_i w_i p_i p_i^T&=0,\label{eq:moment}\\
+ \sum_i w_i p_i\wedge(0,z_i)&=0,\label{eq:weighted}\\
+ E=\sum_i w_i\|z_i\|^2&\ne0.\label{eq:energy}
+\end{align}
+Then $A$ is not Ramsey.
+\end{lemma}
+\begin{proof}
+Suppose a certificate $P$ exists. Swapping the two tensor factors and transposing preserves its equations, so average $P$ with that transform. Then $H=\mu(P)$ is symmetric with spatial block $I_d$. On the sphere the equations $p_i^THp_i=0$ say that an affine-linear function of $x_i$ vanishes (the fixed quadratic part is one). By affine spanning $H=J$.
+
+Extend $\mathcal D$ to the right and left tensor factors as $\partial_R(a\otimes b)=a\otimes\mathcal Db$ and $\partial_L(a\otimes b)=\mathcal Da\otimes b$. These are well-defined derivations. Let $H_1=\mu(\partial_R P)$ and $H_2=\mu(\partial_R^2 P)$. By swap-transpose symmetry and $\mathcal D H=0$,
+\[
+ H_1+H_1^T=\mu((\partial_R+\partial_L)P)=0.
+\]
+Apply $\partial_R^2$ to each certificate equation, take multiplication images, and form the weighted sum (the weights are applied after differentiating). With $\tilde z_i=(0,z_i)^T$ this gives
+\[
+ 0=\sum_i w_i\bigl(p_i^TH_2p_i+2p_i^TH_1\tilde z_i+x_i^T\mathcal D^2 x_i\bigr).
+\]
+The first terms cancel by \eqref{eq:moment}; the second cancel by skew-symmetry and \eqref{eq:weighted}. Differentiating $x_i^Tx_i=1$ twice gives $x_i^T\mathcal D^2 x_i=-\|z_i\|^2$. Thus $0=-E$, contradiction.
+\end{proof}
+
+\begin{lemma}[Prescribed tangent velocities]\label{lem:deriv}
+Let $K$ be a real number field and $F$ a finitely generated field extension of $K$ in $\R$. The $F$-vector space $\Der_K(F,F)$ has dimension $\trdeg_K F$. For a jointly algebraically independent family of stereographic parameters $t_i$ in $F$, every prescribed family of tangent velocities $z_i\in F^d$, $x_i^Tz_i=0$, can be realized by some $K$-derivation $\mathcal D$ with $\mathcal D x_i=z_i$.
+\end{lemma}
+\begin{proof}
+Extend the given independent elements to a transcendence basis of $F/K$. Derivations on the corresponding rational function field are freely determined by their values on the basis, in $F$. Such derivations extend uniquely to the finite algebraic extension $F$ because characteristic zero implies separability; the value on an algebraic generator is forced by differentiating its minimal polynomial, whose derivative at the generator is nonzero. This gives the dimension formula. Since the rational stereographic map and its inverse have differential of full tangent rank, the prescribed $z_i$ can be realized by suitable choices of the values of $\mathcal D(t_{ij})$ in $F$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:negative}]
+It suffices to treat exactly four extra points. Let $F$ be the coordinate field of their union with the anchors, so $F=K(t_{ij})$ by \eqref{eq:chart}. Put weight $1$ on every extra vertex. Because the anchor matrices span the trace-$J$ hyperplane, and each extra vertex matrix belongs to it, choose weights on the anchors solving \eqref{eq:moment}. The equations are linear over $F$ and the spanning rank is the same over $F$ as over $\R$.
+
+By Lemma~\ref{lem:wedge}, choose nonzero tangent data $(z_i)$ on the four extra points in the kernel of the wedge map; a nonzero kernel vector can be chosen over $F$ because its matrix is defined there. Lemma~\ref{lem:deriv} realizes these data by a derivation that kills $K$, hence kills every anchor coordinate. Now \eqref{eq:weighted} holds and $E=\sum_{i\text{ extra}}\|z_i\|^2>0$. Lemma~\ref{lem:energy} gives the desired non-Ramsey verdict. The exceptional tuples for algebraic independence form a null set: there are countably many nonzero polynomials with coefficients in $K$, their real zero loci have Lebesgue measure zero, and stereographic coordinates transfer null sets to surface-measure null sets. Extra vertices cannot restore the Ramsey property, by heredity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rigidity}]
+Choose weights with weight $1$ at each additional vertex and satisfying \eqref{eq:moment} exactly as in the previous proof. We may assume the listed additional vertices are distinct and outside the anchor set by deleting duplicates or points already in the anchor set; if deleted, their affine dimension can only decrease. Let $K$ be the anchor field. Consider the $F$-linear map
+\[
+ \Der_K(F,F)\longrightarrow \bigwedge^2 F^{d+1},\qquad
+ \mathcal D\longmapsto\sum_{i\text{ extra}}p_i\wedge(0,\mathcal D x_i).
+\]
+It must be injective: otherwise a nonzero derivation in its kernel has a nonzero coordinate derivative somewhere (the coordinates generate $F$ over $\Q$), necessarily at an additional vertex; then $E>0$, contradicting Lemma~\ref{lem:energy}. The dimension of the target is $G_d$ and that of the source is $\trdeg_KF=\trdeg_\Q F$ by Lemma~\ref{lem:deriv}.
+
+For the refinement, use $U=\operatorname{span}\{x_i-x_1\}$ over $\R$, with dimension $r$. The coordinates of the wedge sum may be represented as $\sum_i z_i$ and the skew part of $\sum_i z_i x_i^T$. Subtract the skew part of $(\sum_i z_i)x_1^T$ from the latter. What remains is the skew part of $\sum_i z_i(x_i-x_1)^T$, which is zero on $U^\perp\times U^\perp$. The space of such skew forms has dimension $\binom r2+r(d-r)$, and the sum component has dimension at most $d$. Thus the rank of the wedge map on all possible velocities is bounded by their sum. Ranks of matrices over $F$ agree with their ranks over $\R$; applying this bound to the injective map gives the result. For an empty list the field is algebraic and the first bound is immediate. The refined expression is nondecreasing for $0\le r\le d$; hence the deletion of duplicates does not invalidate the stated bound. If no extra vertices remain, the transcendence degree is zero.
+\end{proof}
+
+\section{Sharpness of the rigidity bound}
+The parameter bound is attained, even for an arbitrary fixed quadratically spanning algebraic anchor set. The proof below uses the tensor criterion directly. It gives a special case of the prior two-group construction, sufficient for the sharpness assertion.
+
+\begin{lemma}[Finite coefficient-field descent]\label{lem:descent}
+Let $F\subset E\subset\R$ be a finite extension, where $F$ is the coordinate field of a configuration. If the tensor equations \eqref{eq:criterion} admit a certificate in $E\otimes_\Q E$ with multiplication image $J$, they admit one in $F\otimes_\Q F$ with that image.
+\end{lemma}
+\begin{proof}
+Put $B=F\otimes_\Q F$, $C=E\otimes_\Q E$, and $\mathfrak m=\ker(\mu_B)$. The ring $C$ is a free $B$-module, using products of left and right copies of an $F$-basis of $E$ as a basis. Its quotient by $\mathfrak m C$ is $E\otimes_F E$. Since $E/F$ is separable, there is a separability idempotent $e$ in that quotient with multiplication image $1$, as in Lemma~\ref{lem:balance} (the same proof applies over $F$ instead of $\Q$). Multiplication by $e$ sends an element of $E\otimes_F E$ to its multiplication image times $e$ in the left copy. In particular, if $P$ is the given certificate, $e(P\bmod\mathfrak m C)=eJ$.
+
+Choose any lift $\widetilde e\in C$ of $e$. The matrix $\widetilde eP$ still satisfies all the homogeneous evaluation equations. At least one of the $B$-basis coefficients of $\widetilde e$ has nonzero multiplication image $\beta\in F$, since $e\ne0$. Extract that coefficient entrywise from $\widetilde eP$ using the corresponding $B$-linear projection $C\to B$. The equations are preserved because their coefficients belong to $B$. The resulting matrix has multiplication image $\beta J$ by the quotient identity. Multiplication by $\beta^{-1}\otimes 1$ normalizes it as required.
+\end{proof}
+
+\begin{proof}[Proof of the sharpness assertion in Theorem~\ref{thm:rigidity}]
+Fix the given anchor set, with coordinate field $K$. Let $H$ be a skew-symmetric $(d+1)\times(d+1)$ matrix whose $G_d$ entries strictly above the diagonal are real numbers algebraically independent over $K$. Set
+\[
+ A=J^{-1}H,\qquad L=(I+A)(I-A)^{-1},\qquad E=K(H_{ij}:i<j).
+\]
+Since $A^TJ+JA=0$, the Cayley transform $L$ satisfies $L^TJL=J$. All displayed inverses exist: their relevant determinants are nonzero rational functions (evaluate at $H=0$ to see this), and algebraic independence prevents vanishing. The inverse Cayley formula is $A=(L-I)(L+I)^{-1}$. Thus $E$ is generated by $K$ and the entries of $L$, and has transcendence degree $G_d$ over $\Q$.
+
+Choose any number $m\ge d+2$ of distinct rational sphere seeds $b_1,\ldots,b_m$, outside the anchor set, among which the first $d+2$ form a projective frame in the following sense: $p(b_1),\ldots,p(b_{d+1})$ are a basis, and $p(b_{d+2})=\sum_{j=1}^{d+1}c_jp(b_j)$ with all $c_j\in\Q^\times$. Such seeds exist by rational density on the sphere: one chooses affinely independent points, then avoids the finitely many proper linear spans of $d$ basis vectors. None of the corresponding hyperplanes contains the entire lifted sphere. Define the moved points by
+\[
+ p(x_i)=\frac{Lp(b_i)}{(Lp(b_i))_0}.
+\]
+The denominators are nonzero: a nonzero real null vector for $J$ cannot have time coordinate zero. The transformed points are distinct and unit spherical. They do not coincide with the anchors, because such equality is an algebraic condition not identically true in the parameters (at $H=0$ the chosen seeds avoid the anchors).
+
+First construct the certificate in $C=E\otimes_K E$. This ring is a domain, being a localization of a polynomial ring over $K$ in two copies of the independent parameters. Put
+\[
+ T=L^R(L^L)^{-1},\quad M=I+T,\quad a=\det M,\quad P_0=J\operatorname{adj}(M).
+\]
+The matrix $T$ preserves $J$, and $\mu_C(T)=I$. In the fraction field of $C$ write $Q=J(I+T)^{-1}$. Then
+\[
+ Q+Q^T=J,\qquad QT=J-Q.
+\]
+Indeed, $Q^T=J(I+T^{-1})^{-1}$ by the Lorentz identity, and $(I+T)^{-1}+(I+T^{-1})^{-1}=I$. Since $P_0=aQ$, both the symmetric part of $P_0$ and that of $P_0T$ are $aJ/2$; these are identities already in $C$. At anchors the left and right copies coincide, so their evaluations vanish. At a moved seed $p(x_i)^R$ is a unit scalar multiple of $Tp(x_i)^L$, so its evaluation also vanishes, because $p(x_i)^L$ is null for $J$. Finally $\mu_C(P_0)=2^d J$ since $M$ specializes to $2I_{d+1}$. Normalize by $2^{-d}$ and lift from $E\otimes_K E$ to $E\otimes_\Q E$ by Lemma~\ref{lem:balance}.
+
+Let $F=K((x_i)_j:i,j)$, the actual coordinate field. To justify descent, write $Lp(b_j)=\lambda_j p(x_j)$ with $\lambda_j\in E^\times$. Express $p(x_{d+2})=\sum_{j=1}^{d+1}c'_jp(x_j)$ in the moved basis; all $c'_j$ belong to $F$ and are nonzero, since $c_j\lambda_j=\lambda_{d+2}c'_j$. It follows that $L=\lambda_{d+2}L_0$ where $L_0$ is a matrix over $F$, explicitly determined by $L_0p(b_j)=(c'_j/c_j)p(x_j)$. From $L^TJL=J$ we obtain $\lambda_{d+2}^2 L_0^TJL_0=J$, and hence $\lambda_{d+2}^2\in F^\times$. The inverse Cayley formula shows $E=F(\lambda_{d+2})$, a finite extension. Apply Lemma~\ref{lem:descent} to obtain the certificate over the true coordinate field and then Theorem~\ref{thm:criterion} to conclude that the union is Ramsey. Since $E/F$ is finite, $\trdeg_\Q F=G_d$, proving sharpness for every fixed anchor set and every $m\ge d+2$.
+\end{proof}
+
+\section{Four moving vertices in a minimal obstruction}
+We next reduce the anchor count from $D_d$ to $D_d-3$ at the cost of choosing a suitable fixed anchor configuration. This achieves the minimal cardinality for the quadratic-dependence mechanism, while keeping the universal number of free vertices at its minimum for a counterexample.
+
+\begin{lemma}[A rational base with positive moving weights]\label{lem:base}
+For every $d\ge3$, there are $n=D_d+1$ distinct rational sphere points, none the north pole, such that every $D_d$ of their quadratic evaluation rows are independent and every four points are affinely independent. Their unique (up to scalar) relation $\sum_{i=1}^n w_i p_i p_i^T=0$ has every $w_i\ne0$, and after relabeling and scaling four designated coefficients are positive.
+\end{lemma}
+\begin{proof}
+Choose $n$ independent formal $(d-1)$-tuples in the rational stereographic chart. The determinant of the quadratic evaluation matrix for any $D_d$ rows is a nonzero rational function: the chart omits only one point, so by continuity its evaluation rows span the same space as all sphere evaluations, of dimension $D_d$. For every four chosen vertices some affine-independence minor is not identically zero; a sphere in $\R^d$, $d\ge3$, contains four affinely independent points avoiding the pole. Select one such minor for each four-tuple. The product of the finitely many nonzero rational functions is nonzero. After clearing denominators it is a nonzero polynomial, which cannot vanish on all rational parameter tuples (induct on the number of variables). Choose rational parameters where it is nonzero; chart denominators are always positive on real inputs. The independence conditions follow, and also guarantee distinctness.
+
+There is exactly one rational relation up to scale, since the row rank is $D_d$; no coefficient is zero, by independence of every $D_d$ rows. Its index-$00$ equation is $\sum_i w_i=0$. In particular the coefficients have both signs; one sign occurs at least $\lceil n/2\rceil\ge5$ times, since $n\ge10$. Reverse the sign if needed and designate any four of the positive coefficients as moving vertices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:minimal}]
+Choose the rational base of Lemma~\ref{lem:base}. Keep the $n-4=D_d-3$ undesignated points fixed and replace the designated four by $x_i=\sigma(t_i)$, where all $4(d-1)$ scalar parameters are indeterminates. Work first over $L=\Q(t_{ij})$. Let $t^*$ be the original rational specialization.
+
+Choose a fixed rational basis of the spherical quadratic restrictions; for instance, use $1,x_j,x_j^2$ ($j<d$ for the squares only), and $x_jx_k$ ($j<k$). The $n\times D_d$ evaluation matrix has all maximal minors nonzero at $t^*$. Its signed row-deletion minors give a relation $w(t)$, with every entry a nonzero rational function. Choose a common sign so that the four designated weights are positive at $t^*$. The relation among evaluation rows is precisely \eqref{eq:moment}, since every entry of $p_i p_i^T$ is a restriction of a quadratic.
+
+Consider the weighted tangent-wedge map on just the four designated points, using chart velocities $v_{ij}$, with $z_i=\sum_j v_{ij}\partial_j\sigma(t_i)$. Its entries are rational functions in $L$. At $t^*$ the four points are affinely independent and the four weights are nonzero. Lemma~\ref{lem:wedge} shows that the rank there, and at every real parameter choice with affine independence and nonzero weights, is $4(d-1)-2$. Those conditions hold on a nonempty real open neighborhood of $t^*$; therefore all larger minors vanish identically as rational functions. Some minor of that rank is nonzero at $t^*$, so the same rank holds over $L$.
+
+Use that minor as a pivot. Of the two free chart-velocity coordinates, set one to $1$ and one to $0$, and solve the pivot equations over $L$. All rows hold by the rank identity; the solution is rational in the parameters and has no pole at $t^*$. It is nonzero at $t^*$ and therefore the induced tangent tuple is also nonzero there. Assign zero velocities to the anchors. The energy function
+\[
+ E(t)=\sum_{i\text{ moving}} w_i(t)\|z_i(t)\|^2
+\]
+is rational and strictly positive at $t^*$, so it is not identically zero. All the identities \eqref{eq:moment}--\eqref{eq:weighted} hold over $L$.
+
+Specialize now to \emph{any} jointly algebraically independent real chart parameters. Every nonzero rational function used in the construction has nonzero numerator and denominator at these parameters, so the identities, all quadratic maximal-minor conditions, and $E\ne0$ persist. The resulting coordinate field is precisely $\Q(t_{ij})$ under the specialization, because the anchors are rational and the chart is invertible. Lemma~\ref{lem:deriv} gives a derivation realizing the tangent tuple and fixing the anchors. All hypotheses of Lemma~\ref{lem:energy} are satisfied, including full affine span by quadratic rank. Thus the configuration is non-Ramsey.
+
+On deleting any one vertex, the remaining $D_d$ quadratic rows are independent and Lemma~\ref{lem:quadratic} proves the remainder Ramsey. Every smaller proper subset inherits this property. The almost-everywhere assertion follows by the same countability argument as in Theorem~\ref{thm:negative}.
+\end{proof}
+
+\paragraph{Explicit six anchors on $\Sph^2$.} The rational verification in the companion files gives the following stereographic parameters for $A_0$ in Theorem~\ref{thm:minimal} when $d=3$:
+\[
+ (0,-4),\ (-4,3),\ (0,-3),\ (3,5),\ (0,-5),\ (-4,4).
+\]
+The four rational base parameters used to check nonvanishing are $(2,-5),(-2,-3),(3,-2),(0,5)$. The exact checks establish the needed quadratic minors, sign and tangent-rank conditions at that base. For the non-Ramsey conclusion the latter four pairs must instead be replaced by jointly algebraically independent parameters.
+
+\paragraph{Why the rational base is not itself a counterexample.} At the base all coordinates are rational and every field derivation kills them. The computed tangent vector at that point need not arise from a derivation. Its role is to witness nonvanishing of a rational energy function on the parameter space; only at algebraically independent parameters is the specified velocity realized by an actual derivation. This distinction is essential.
+
+\section{Comparison with the repository corpus and prior work}\label{sec:prior}
+The following provenance separates imported assumptions from the deductions in this note. The repositories were inspected through their public indexes and selected source files. The abbreviated Git blob IDs (full hashes in the README) identify the index snapshots inspected; they are not assertions that every proof in the repositories has been checked.
+\begin{itemize}
+ \item \textbf{OpenAI math.} Family 172 of \texttt{CONTENTS.md} (blob \texttt{7d4a87706434}) states the classification of finite Euclidean Ramsey configurations. Its tensor criterion is our imported theorem. The manuscript also gives a quadratic independence sufficient condition; Lemma~\ref{lem:quadratic} derives it directly by adjugates. See \cite{openai}.
+ \item \textbf{ProveIt.} The theorem index \texttt{RESULTS.md} (blob \texttt{b4ee6c08edd8}) includes \texttt{ramsey-circle} and \texttt{ramsey\_frequency\_threshold}; these treat specific circle families, cross-ratios, and sampled trigonometric curves \cite{proveit}. They motivate the anchored question but their separate theorems are not required in our proof.
+ \item \textbf{Anthropic formal-math and AxiomMath.} The indexes contain independent advances in complexity theory, number theory and formal mathematics \cite{anthropic,axiom}. We chose the spherical Ramsey direction because it yielded a concrete generalization with an exact proof. Neither the Anthropic complexity results nor the AxiomMath extended Riemann hypothesis enters the logical chain; no artificial combination of unrelated theorems is claimed.
+\end{itemize}
+
+Relevant independent work is P\'alv\"olgyi's non-Ramsey heptagon and appendix \cite{palvolgyi}, including the generic higher-dimensional obstruction and its derivation method. Strinz's algebraic-plus-three theorem on the circle \cite{strinz} establishes the $d=2$ case of Theorem~\ref{thm:positive}; the circle case of the anchored negative statement also has antecedents in P\'alv\"olgyi's work. Strinz's broader spherical Ramsey repository \cite{frontier} records a higher-dimensional two-group theorem (unions of two M\"obius images of finite algebraic sets), as well as second-order rigidity and proposed generic rank laws. Its listed algebraic-plus-three result is explicitly stated for a circle. In fact the two-group theorem already implies the three-point guarantee in every dimension: a triple of distinct sphere points is a M\"obius image of a rational triple. This follows by sending the first point to infinity in stereographic coordinates and then using a Euclidean similarity to send the other two points to a prescribed pair. We therefore claim only an independent, explicit tensor proof of that guarantee. Our sharp rigidity statement uses fixed, quadratically spanning anchors rather than a genericity assumption. The minimal obstruction here uses only four freely varying vertices, not a fully generic set.
+
+A targeted search did not locate the sharp anchored rigidity theorem or the four-moving-vertex minimal obstruction in these sources. We regard those and the general anchored negative theorem as candidate new results, not as a certification of novelty or a claim to have settled a previously named open problem. The derivation-energy method itself is not new. Our proof ingredients are the three-versus-four tangent-wedge calculation, a divided-difference certificate over the balanced tensor ring, positive weights on moving vertices, and a Lorentz-group construction for equality in the rigidity bound.
+
+\section{Exact checks and further questions}
+The accompanying \texttt{verify.py} uses SymPy rational arithmetic. It constructs rational bases of the required size for $d=3,4,5$, verifies rank and moment identities, checks that all four chosen weights are positive, and computes the two-dimensional kernel and a positive energy witness. It also verifies the explicit full quadratic anchors \eqref{eq:anchors} in those dimensions and the three-point tangent ranks on the circle. It additionally checks the Lorentz certificate identities at exact rational pairs of Cayley transforms in dimensions two through five. Table~\ref{tab:checks} gives the recorded checks; full rational certificates and a run log are included. These are finite checks of the algebraic ingredients, not formal proofs of the universal theorems. The main arguments are the proofs above. No Lean verification of these new deductions is claimed.
+\begin{table}[ht]
+\centering
+\caption{Exact rational checks at the selected base configurations.}\label{tab:checks}
+\begin{tabular}{rrrrrl}
+\toprule
+$d$ & $D_d$ & anchors & base size & kernel dim. & tangent ranks ($m=1,2,3$)\\
+\midrule
+3 & 9 & 6 & 10 & 2 & $2,4,6$\\
+4 & 14 & 11 & 15 & 2 & $3,6,9$\\
+5 & 20 & 17 & 21 & 2 & $4,8,12$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The following questions arise naturally.
+\begin{enumerate}
+ \item Which Ramsey extensions attain the sharp anchored transcendence-degree bound $G_d$? Does equality force the moving vertices to lie in one M\"obius image of an algebraic set, at least under extra general-position hypotheses?
+ \item What is the complete criterion for a finite algebraic anchor set and four dependent moving vertices? The positive result is exact, while the negative argument detects an energy obstruction of order two. The relation to higher jets in \cite{frontier} is worth investigating.
+ \item Can one characterize which sets of exactly $D_d-3$ algebraic anchors give the almost-everywhere minimal counterexample in Theorem~\ref{thm:minimal}? The proof gives existence and a rational search procedure rather than a classification.
+ \item Can the divided-difference and separability-idempotent construction be formalized against the public Lean criterion? In particular, a finite-dimensional wedge lemma and the adjugate identity may be reusable for other Ramsey certificate constructions.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{openai} OpenAI mathematics manuscript collection, \emph{A classification of finite Euclidean Ramsey configurations}, September 23, 2026, family 172, tensor criterion. \href{https://github.com/openai/math/tree/main/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Manuscript directory}; \href{https://github.com/openai/math/blob/main/lean/docs/172.md}{Lean documentation}.
+\bibitem{palvolgyi} D. P\'alv\"olgyi, \emph{A cyclic non-Ramsey heptagon}, arXiv:2609.23327, especially Appendix A. \url{https://arxiv.org/html/2609.23327v1}.
+\bibitem{strinz} W. Strinz, \emph{Algebraic points on a circle plus at most three arbitrary points are Euclidean Ramsey}, October 2026. \url{https://github.com/wstrinz/algebraic-plus-three-ramsey}.
+\bibitem{frontier} W. Strinz, \emph{Spherical Ramsey}, repository and frontier ledger. \href{https://github.com/wstrinz/spherical-ramsey/blob/main/FRONTIER.md}{FRONTIER.md}; \href{https://github.com/wstrinz/spherical-ramsey}{README and proof inventory}.
+\bibitem{proveit} V. Reshetnikov, \emph{ProveIt}, theorem archive, particularly \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/ramsey-circle}{ramsey-circle} and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/ramsey_frequency_threshold}{ramsey\_frequency\_threshold}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem index}.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, repository. \url{https://github.com/anthropics/formal-math}.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, repository. \url{https://github.com/AxiomMath/erh-totally-real}.
+\end{thebibliography}
+\end{document}
