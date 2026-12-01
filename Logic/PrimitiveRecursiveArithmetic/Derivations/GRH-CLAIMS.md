@@ -149,18 +149,27 @@ to this formalization (part numbers refer to the artifact bundles):
        (`DivQuotient`), its uniqueness (`DivUnique`), the degree of a word (`WordDegree`), the
        prime test as `Primes.prime` (`PrimeReading`), and `divides`/`irred` as word statements
        (`PacketDivides`). All are checked; see the module table.
-   (c)–(d) The plan now follows the report's shorter peeling route (formal chapter, "A shorter
+   (c)–(d) The plan follows the report's shorter peeling route (formal chapter, "A shorter
        route to the missing degree budget", `frm:budget-peel`). It needs no polynomial Euclid
        lemma for products and no unique factorization:
-       (c) for two distinct accepted irreducible monic labels `g ≠ h`, derive a Bézout identity
-           `U·g + V·h = 1` by the bounded two-row reduction with single leading-term cancellations.
-           The rows stay monic after scaling by the library's inverse
-           `AnalyticNumberTheory/PowerResidue.inv`, and the termination measure is the sum of the
-           row lengths. At the end one row is `0` and the other a monic common divisor `b`. If
-           `deg b > 0`, `divides_of_word` turns `b | g` and `b | h` into packet divisibility, and
-           `irred_no_div` together with equal-degree identification (the report's checked
-           `EqualDegree.irreducibleDivisor`, to be ported) forces `g = h`, a contradiction.
-           So `b = 1`.
+       (c) for two distinct accepted irreducible monic labels `H = (e, Dh)`, `G = (g, Dg)` at a
+           prime `p`, derive the Bézout identity `U·G + V·H = 1` by the report's bounded inverse
+           search (formal chapter, `frm:bezout-supplier`), not by the two-row reduction: it needs
+           no transformation matrices and no equal-degree identification. The residues
+           `A(n) = (n·G) rem H` of the multipliers `n < p^e` are closed under the residue laws,
+           and a least-degree argument shows that one of them is `1`. It is run as a descent:
+           a nonzero residue of degree `s` is scaled to a monic `D` by the inverse of its leading
+           coefficient (`AnalyticNumberTheory/PowerResidue.inv`), and `H rem D` is again a residue,
+           of degree below `s`. It is nonzero when `s ≥ 1`, because otherwise `D` would be a proper
+           factor of the irreducible `H` (`divides_of_word`, `irred_no_div`). After `e` steps the
+           degree is `0`, and the scaled multiplier is `U`. Drafted, not yet compiled:
+           `GRH/MonicDegree` (truncation; the degree of a product with a monic; uniqueness of the
+           remainder; the size of the quotient), `GRH/ResidueMod` (product degrees; division at
+           one working width `N`; the residue map is additive and linear, and may reduce a factor
+           first), `GRH/InverseStep` (the unit law; normalizing a residue; one descent step;
+           `no_proper_factor`) and `GRH/InverseSearch` (the iteration and its invariant by
+           quantifier-free induction; `G rem H ≠ 0` from irreducibility and distinctness;
+           `bezout_rows` at width `N ≥ e + (e+1) + (g+1)`, with `U < p^e`).
        (d) derive `factorWordBound` by one quantifier-free induction along the scan of
            `factorSum`. Carry a monic residual `R` of degree `r` and the charged degree `c`, with
            `r + c = m`, and the assertion that every still-unvisited accepted label divides `R`.
@@ -169,8 +178,8 @@ to this formalization (part numbers refer to the artifact bundles):
            `R = h·(U·W + V·R)` keeps `h | R` (`div_unique` gives the zero remainder). At the end
            `c = factorSum ≤ m`. The ingredients in hand are `long_division`, `div_unique`,
            `pmul_assoc`, `pmul_add_right`, `pneg`, `pmul_psmul_left`, `wdeg`, `divides_of_word`,
-           `word_of_divides` and `irred_no_div`. Still to write: the two-row reduction, leading
-           coefficients of products of monic words, and the scan induction.
+           `word_of_divides` and `irred_no_div`, with `bezout_rows` and the degree lemmas of step (c)
+           once they compile. Still to write: the scan induction.
 2. The `primeCode` test read as `Primes.prime`. The direction from a positive test to `prime` is
    checked (`GRH/PrimeReading.prime_of_test`); step (c) needs it. The converse, that a prime
    passes the test, is still open (`all_intro` at each scan row). The analytic route needs both
