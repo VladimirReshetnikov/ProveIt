@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,geometry,booktabs,microtype,xcolor,xurl,hyperref}
+\geometry{margin=1in}
+\hypersetup{pdftitle={Undecidable Hasse principles and fractal rational-point closures on nearly round algebraic spheres of degree eight},pdfauthor={Research note for the ProveIt theorem collection},colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}\newcommand{\C}{\mathbb C}\newcommand{\N}{\mathbb N}\newcommand{\F}{\mathbb F}\newcommand{\Sn}{\mathbb S}
+\newcommand{\norm}[1]{\lVert #1\rVert}\newcommand{\abs}[1]{\lvert #1\rvert}
+\DeclareMathOperator{\Hess}{Hess}\DeclareMathOperator{\proj}{pr}
+\title{Undecidable Hasse principles and fractal rational-point closures\\on nearly round algebraic spheres of degree eight}
+\author{Research note for the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We combine and strengthen two constructions in ProveIt: a degree-twelve smooth spherical local--global undecidability theorem and a degree-eight nearly round universality theorem with a prescribed rational point. An effective single-output transformation from quadratic systems produces a degree-eight smooth geometrically integral affine hypersurface over $\Q$, bounding a strictly convex real-analytic body arbitrarily close to the unit ball in $C^2$, with all principal curvatures arbitrarily close to one. Its rational points are empty or infinite according as the input system is insoluble or soluble, and all lie on the exact round sphere. Integral local points are supplied uniformly at every finite prime, independently of the input coefficients and of the scale used for complex smoothness. Accepting the catalogued rational Hilbert-tenth theorem, rational solvability and hence the Hasse-principle question on this promised class have Turing degree $0'$. A marked version preserves bounded coordinate projections exactly. Under the additional Diophantine definition of $\Z$ in $\Q$ cited by the earlier spherical package, this realizes closures of arbitrary c.e. rational sets in a ball as coordinate projections of rational-point closures. In particular one smooth nearly round octic has a rational-point closure with continuum many connected components and a coordinate supremum of Turing degree $0'$. We also give a projective-resolution transfer and exact implementation checks. The imported arithmetic theorems are accepted as premises; historical priority and new formal verification are not claimed.
+\end{abstract}
+\tableofcontents
+
+\section{Results and scope}
+The inputs and nearby work are unusually important here. ProveIt records $122$ packages and a separate web catalogue at the inspected snapshot \cite{catalog,webcatalog}. Its package \cite{degree12} uses a bounded encoding and a cubic elliptic gate to produce smooth everywhere locally soluble spherical hypersurfaces of degree twelve. Its package \cite{round8} uses a different elliptic gate to produce nearly round degree-eight spheres, but supplies a rational north pole even on insoluble inputs and does not assert complex smoothness. We remove the unavoidable rational point, ensure uniform local solvability, prove complex smoothness and irreducibility, and retain near-roundness in degree eight. We also introduce bounded marked coordinates, giving a stronger result about topology and computability of rational-point closures.
+
+For $X\in\R^d$ write $R(X)=\norm{X}^2$. In polynomial formulas the same notation over other fields denotes a sum of squares, without complex conjugation. The $C^2_*$ norm of a scalar function on the unit sphere is the sum of the suprema of its absolute value, the round-metric gradient norm and the Hessian operator norm. Principal curvatures are positive on the round unit sphere.
+
+\begin{theorem}[Octic local--global universality]\label{thm:main}
+There is a total computable transformation of a nonempty list of integer polynomials $q_1,\ldots,q_s$ of degree at most two in $n\ge1$ variables, and a rational $0<\epsilon\le1/2$, into a degree-eight integer polynomial $H$ in $d=n+14$ variables. The hypersurface $V=(H=0)$ has the following properties.
+\begin{enumerate}
+\item $V$ is smooth and geometrically integral over $\Q$ (in particular, its entire complex affine hypersurface is nonsingular and irreducible).
+\item $V(\R)$ is the entire boundary of a compact strictly convex body. It is a real-analytic radial graph $r(\omega)\omega$, $\omega\in\Sn^{d-1}$, with $\norm{r-1}_{C^2_*}\le\epsilon$ and all principal curvatures in $[1-\epsilon,1+\epsilon]$.
+\item For every prime $p$, $V(\Z_p)$ contains a point computable uniformly to arbitrary $p$-adic precision. The real and finite-place witnesses can be chosen independently of the $q_i$ and the scale of the defining equation (for fixed $n$).
+\item Every rational point of $V$ lies on the exact round unit sphere. There is an explicit rational decoding map from $V(\Q)$ onto the rational common zero set of the $q_i$. Every nonempty decoded fiber is infinite. In particular $V(\Q)$ is empty if and only if the input system is insoluble over $\Q$.
+\end{enumerate}
+For any specified finite integer $k\ge2$, the construction can additionally enforce arbitrary prescribed $C^k$ radial closeness to the round sphere.
+\end{theorem}
+
+\begin{corollary}[Undecidability and heights]\label{cor:undecidable}
+Assume the OpenAI family 004 theorem and its Turing-degree refinement \cite{h10}. For any fixed $\epsilon$ as above, the rational-point problem and the distinction between Hasse-principle failures and soluble members of the family in Theorem~\ref{thm:main} are undecidable, of Turing degree $0'$ in the promise-oracle sense. There is no total computable upper bound, in terms of the bit length of a displayed integer equation in this family, for the minimum common denominator of its rational points when they exist.
+\end{corollary}
+
+The second theorem is a projection-preserving refinement. For a nonempty rational set $S\subset\Q^\ell$, its closure below is the ordinary Euclidean closure. A set is Diophantine over $\Q$ if it is the coordinate projection of the rational zero set of a polynomial with integer coefficients.
+\begin{theorem}[Marked universality]\label{thm:marker}
+Suppose $S\subset \{y\in\Q^\ell:\norm{y}\le1/4\}$ is Diophantine over $\Q$, with a supplied presentation. For every $\epsilon$ as in Theorem~\ref{thm:main} there is an effective construction of an octic with all the geometric and local properties of that theorem and with $\ell$ specified ordinary ambient coordinates $y$ such that
+\[
+  \proj_y V(\Q)=S,\qquad
+  \proj_y \overline{V(\Q)}=\overline{S}.
+\]
+The second equality holds also for $S=\varnothing$. All rational points still lie on the exact unit sphere, and every nonempty fiber of the rational projection is infinite.
+\end{theorem}
+
+\begin{corollary}[Fractal and noncomputable rational-point closures]\label{cor:fractal}
+Assume the additional Diophantine definition of $\Z$ in $\Q$ cited in \cite{degree12}, namely the theorem of Bhargava--Burungale \cite{BB}. For every prescribed rational near-roundness tolerance there exists a single smooth geometrically integral affine octic with all the properties in Theorem~\ref{thm:main}, having rational points, such that the closure of its rational points has exactly continuum many connected components and the supremum of one of its ordinary coordinates on its rational points has Turing degree $0'$. More precisely a two-coordinate projection of the closure is
+\[
+ (C_{\mathrm{Cantor}}/8)\times [0,\alpha],\qquad
+ \alpha=\sum_{j\in K}4^{-(j+2)},
+\]
+where $C_{\mathrm{Cantor}}$ is the usual middle-thirds Cantor set and $K\subset\N$ is a fixed halting set. Thus the closure is not a computable compact set in the Hausdorff representation by finite rational nets.
+\end{corollary}
+
+Neither corollary assumes that family 004 supplies an existential definition of integers; that stronger input is used only where explicitly indicated. The geometric constructions and marked transfer are independent of both recent arithmetic claims. No assertion is made of a smooth degree-eight \emph{projective} hypersurface, optimality of degree eight, or a numerical universal dimension.
+
+\section{Compact rational encoding}
+Let $Q_i(t,x)=t^2q_i(x/t)$ denote the homogeneous quadratic obtained by expanding the indicated expression. It is polynomial even at $t=0$. Introduce $u,b,c\in\R^4$ and scalar $t,z$, with the original $n$ coordinates $x$. Define
+\begin{align}
+ A&=t-\norm{x}^2-\norm{u}^2,& B&=2t+2z^2-1,\\
+ P&=\sum_{i=1}^s Q_i(t,x)^2+A^2+B^2+\norm b^2,\label{eq:P}\\
+ R&=t^2+\norm{x}^2+\norm{u}^2+z^2+\norm b^2+\norm c^2.\label{eq:R}
+\end{align}
+The degree of $P$ is at most four. In particular $P$ is independent of $c$. The two new independent groups $b,c$ are the mechanism for coefficient-independent local points. In the marked variant, assume the original first $\ell$ coordinates $a_1,\ldots,a_\ell$ of the input solution are the desired projection. Introduce $y\in\R^\ell$ and replace $P,R$ by
+\begin{equation}\label{eq:mark}
+ P+\sum_{j=1}^{\ell}(x_j-ty_j)^2,\qquad R+\norm y^2.
+\end{equation}
+We use $P,R$ for these replaced polynomials when working with marks. The marked degree and independence of $c$ are unchanged, and $d=n+14+\ell$. The proof below for the unmarked case is the case $\ell=0$.
+
+\begin{lemma}[Decoding and lifting]\label{lem:decode}
+In the unmarked case, the rational common zeros of $R-1$ and $P$ decode onto the rational common zeros of all $q_i$ via $a=x/t$. In the marked case the same holds provided all rational solutions have $\norm{(a_1,\ldots,a_\ell)}\le1/4$, and $y=(a_1,\ldots,a_\ell)$ at every rational common zero. Each input solution has infinitely many distinct lifts.
+\end{lemma}
+\begin{proof}
+Over $\Q$ all squared summands of $P$ must vanish. Thus $b=0$, $t=\norm x^2+\norm u^2\ge0$ and $t+z^2=1/2$. If $t=0$, then $z^2=1/2$, impossible in $\Q$. Hence $t>0$, $Q_i=0$ is equivalent to $q_i(x/t)=0$, and the mark equations give the stated values.
+
+Conversely let $a$ solve the input equations. Choose rational $z$ arbitrarily close to $1/\sqrt2$ from below with $0<t=1/2-z^2$ so small that $t\norm a^2\le1$. Set $x=ta$ and $b=0$. The nonnegative rational $t-t^2\norm a^2$ is a sum of four rational squares, so choose $u$ accordingly. (For $v/w\ge0$ with integers $v\ge0,w>0$, write $vw$ as a sum of four integer squares and divide by $w^2$.) In the marked case set $y=(a_1,\ldots,a_\ell)$. All residuals vanish. The sum of squares already used is
+\[
+  t^2+t+z^2+\norm y^2=t^2+1/2+\norm y^2\le13/16<1.
+\]
+Use four further rational squares $c$ to fill the positive deficit. For each fixed choice of the other variables the possible $c$ form a positive-radius sphere with a rational point, hence have infinitely many rational points by rational line parametrization. Explicitly, through one rational $c_0$ the second intersection along a rational direction $v\ne0$ is $c_0-2(c_0\cdot v)v/\norm v^2$. This parametrizes all rational points other than $c_0$ by rational directions that are not tangent. Every step is effective given a rational input solution (enumeration suffices for square decompositions).
+\end{proof}
+
+\begin{lemma}[Universal local points]\label{lem:local}
+For every prime $p$ there are $p$-integral common zeros of $R-1,P$ with coordinates computable uniformly in $p$ and the requested precision. These points do not depend on the input equations or their coefficients. The same common zero problem has a real solution independent of those equations.
+\end{lemma}
+\begin{proof}
+At finite places put $t=x=u=z=y=0$ (omit $y$ if unmarked), and $c=(1,1,0,0)$. Then $P=1+\norm b^2$ and $R=2+\norm b^2$. It remains to make $\norm b^2=-1$. For odd $p$, the sets of squares and of $-1$ minus squares in $\F_p$ each have $(p+1)/2$ elements; they intersect. Thus $a^2+d^2=-1$ in $\F_p$, with at least one coordinate nonzero. Fix the other coordinate and lift by the simple-root Hensel lemma in the nonzero coordinate. Take the two remaining entries of $b$ zero. For $p=2$ take $b=(a,2,1,1)$ with $a^2=-7$. Since $-7\equiv1\pmod8$, the square root exists in $\Z_2$: starting with $a=1$ modulo $8$, at precision $j\ge3$ the shift $a\mapsto a+2^{j-1}$ toggles the bit of $a^2$ at position $j$ without changing earlier bits. Induction supplies a Cauchy sequence of roots at increasing precision; computing one extra step gives compatible residues modulo $2^k$. This also gives an explicit algorithm, without searching over primes or invoking character-sum estimates.
+
+Over $\R$, instead put $t=x=u=b=y=0$, $z=1/\sqrt2$, $c=(1/\sqrt2,0,0,0)$. Both residuals $A,B$ and all $Q_i$ vanish, and $R=1$. These real and finite witnesses are fixed once the coordinate layout is fixed.
+\end{proof}
+
+\section{The arithmetic gate and the octic}
+We use the gate in \cite{round8}; for completeness its rational property has a short classical proof.
+\begin{lemma}[Rank-zero gate]\label{lem:gate}
+If $u_0,v_0\in\Q$ satisfy $v_0^2=u_0^3+u_0$, then $u_0=v_0=0$.
+\end{lemma}
+\begin{proof}
+Recall Fermat's infinite descent for $a^4+b^4=c^2$ in positive integers. A solution with smallest $c$ has coprime $a,b$ (divide out the common factor), one even and the other odd by reduction modulo $16$. Let $b$ be even. A primitive Pythagorean triple gives $a^2=U^2-V^2$, $b^2=2UV$, $c=U^2+V^2$, with $U>V>0$ coprime, $U$ odd and $V$ even (use $a^2$ modulo $4$). Coprimality gives $U=S^2,V=2T^2$. The primitive triple $(a,2T^2,S^2)$ gives $a=L^2-J^2,T^2=LJ,S^2=L^2+J^2$ with $L,J$ coprime. Thus $L=I^2,J=J_0^2$ and $I^4+J_0^4=S^2$, with $S<c$, a contradiction.
+
+In the gate, $u_0\ge0$. If positive, write $u_0=a/b$ in lowest positive terms. Then $v_0^2=a(a^2+b^2)/b^3$ is reduced, so $b=c^2$; the numerator must be a square. Its two factors $a$ and $a^2+c^4$ are coprime, hence $a=s^2$ and $s^4+c^4$ is a square, contradicting descent. The case $u_0=0$ gives $v_0=0$.
+\end{proof}
+
+For a positive integer $M$, output
+\begin{equation}\label{eq:H}
+ \boxed{H_M(X)=2M^2\bigl(R(X)^4-1\bigr)-P(X)^2.}
+\end{equation}
+The coefficient of $c_1^8$ is $2M^2$, so its total degree is exactly eight. For real or rational coordinates $R+1>0$. The identity
+\begin{equation}\label{eq:gate}
+ \left(\frac{R-1}{R+1}\right)^3+\frac{R-1}{R+1}
+ -\left(\frac{P}{M(R+1)^2}\right)^2
+ =\frac{H_M}{M^2(R+1)^4}
+\end{equation}
+follows by expansion. Thus Lemma~\ref{lem:gate} proves the exact equality
+\begin{equation}\label{eq:exact}
+ V_M(\Q)=\{X\in\Q^d:R(X)=1,\ P(X)=0\}.
+\end{equation}
+Conversely, over \emph{any} field of characteristic zero, $R=1$ and $P=0$ imply $H_M=0$, without dividing by $R+1$ or appealing to the rank-zero gate. Lemmas~\ref{lem:decode} and \ref{lem:local} prove the rational decoding and uniform local conclusions for every $M$. In particular a change of scale can improve the geometry or eliminate complex singularities without disturbing any of these statements.
+
+\section{Complex smoothness and geometric integrality}
+\begin{proposition}[Complex smoothness after effective scaling]\label{prop:smooth}
+For all but finitely many positive integers $M$, the affine complex hypersurface $H_M=0$ is smooth. There is a terminating exact procedure to choose a smooth $M$ exceeding any prescribed bound.
+\end{proposition}
+\begin{proof}
+At any zero with $P=0$, one has $R^4=1$ and $\nabla H_M=16M^2 R^3 X\ne0$. On the open set $P\ne0$ consider the regular function $g=2(R^4-1)/P^2$ on complex affine space localized at $P$. A zero is a singular point precisely when $g=1/M^2$ and $dg=0$, since $H_M=P^2(M^2g-1)$. The critical locus of $g$ is algebraic in the open set and has finitely many irreducible components. On each component $g$ is constant: in its function field the restriction of $dg$ is zero, and in characteristic zero the kernel of the universal differential of a finitely generated extension of the algebraically closed field $\C$ is $\C$. This last fact follows by taking a separating transcendence basis containing a given nonconstant element if one exists. Thus the critical-value set is finite. Since $1/M^2$ takes distinct values, only finitely many positive integer scales fail.
+
+For a candidate $M$, compute over $\Q$ a Gr\"obner basis of the ideal generated by $H_M$ and all its first partial derivatives. It is the unit ideal exactly when there is no common complex zero, by the Nullstellensatz and scalar extension. Enumerating scales from the desired bound and testing therefore terminates. This is a computable procedure, not a claimed efficient algorithm.
+\end{proof}
+
+\begin{proposition}[Geometric integrality at every scale]\label{prop:irr}
+For every positive integer $M$, the polynomial $H_M$ is absolutely irreducible.
+\end{proposition}
+\begin{proof}
+Let $Z$ denote all coordinates other than $c$, let $L_0=\C(Z)$, and write $R=R_0+\sum_{j=1}^4 c_j^2$. We show that $T^4-a$ is irreducible in $L_0[T]$ for $a=1+P^2/(2M^2)$. Regard $P=b_1^2+P_0$ as a polynomial in $b_1$ over the rational function field in the remaining $Z$. The polynomial $P_0$ is nonconstant because it contains the independent term $b_2^2$. Thus
+\[
+ a=\frac{(b_1^2+P_0-i\sqrt2 M)(b_1^2+P_0+i\sqrt2 M)}{2M^2}
+\]
+has two coprime separable quadratic factors in $b_1$, each with nonzero constant term. Their product has an odd valuation at any irreducible factor, and is not a square in $L_0$. Since $i\in L_0$, $T^4-a$ is irreducible: a proper factorization has either a linear factor or a quadratic factor. In the first case $a$ is a fourth power; in the second case the product of the two roots of a monic quadratic factor is a fourth root of unity times $\sqrt a$, so $a$ is a square. Both are impossible.
+
+Put $L_1=L_0[T]/(T^4-a)$, a field, and let $\theta$ be the class of $T$. Then
+\[
+ L_0[c]/(R^4-a)\cong L_1[c]/(R-\theta).
+\]
+The polynomial $R-\theta=\sum_j c_j^2+R_0-\theta$ is irreducible over $L_1$: a product of two affine linear factors has a homogeneous quadratic part of rank at most two, whereas this quadratic part has rank four. Its quotient is a domain. Hence $H_M$ is irreducible over $L_0[c]$. As a polynomial in $c$ with coefficients in $\C[Z]$ it is primitive, since its coefficient of $c_1^8$ is the nonzero constant $2M^2$. Gauss's lemma proves the assertion over $\C[Z,c]$.
+\end{proof}
+
+\section{Global near-roundness and strict convexity}
+Let $C=\max(1,\sum_\nu\abs{[X^\nu]P})$, $a=C^2/M^2$, and $\delta=da$. Choose $M$ with
+\begin{equation}\label{eq:scale}
+ \delta\le\epsilon/100000,\qquad 0<\epsilon\le1/2.
+\end{equation}
+For example $M\ge1000Cd/\epsilon$ suffices. This condition is preserved by increasing $M$. Define the globally real-analytic functions
+\[
+ W=\frac{P^2}{2M^2},\qquad G=(1+W)^{1/4},\qquad F=R-G.
+\]
+Since $R\ge0$, the signs of $H_M$ and $F$ agree. For $\rho=\norm X\ge2$ we have $\abs P\le C\rho^4$, so
+\[
+ \frac{H_M}{2M^2}\ge(1-a/2)\rho^8-1>0.
+\]
+For $\rho<1$, $H_M<0$. Hence the entire zero set is in $1\le\rho<2$ and the sublevel set lies in the open ball of radius $2$.
+
+\begin{lemma}[Uniform derivatives]\label{lem:bounds}
+On $\norm X\le2$, the following estimates hold under \eqref{eq:scale}:
+\[
+ 0\le G-1\le32a,\qquad
+ \norm{\nabla G}\le128a\sqrt d,\qquad
+ \norm{\Hess G}_{\mathrm{op}}\le832\delta.
+\]
+\end{lemma}
+\begin{proof}
+Since $\deg P\le4$, on this ball $\abs P\le16C$, $\abs{\partial_iP}\le32C$, $\abs{\partial_{ij}P}\le48C$. Thus $W\le128a$, $\norm{\nabla W}\le512a\sqrt d$, $\norm{\Hess W}\le1792ad$. The function $(1+w)^{1/4}$ for $w\ge0$ has first derivative at most $1/4$ and second derivative of absolute value at most $3/16$. Applying the chain rule yields $\norm{\Hess G}\le448ad+49152a^2d\le832ad$, since $a\le1/128$. The other two estimates follow immediately.
+\end{proof}
+
+The Hessian of $F$ on the closed radius-two ball satisfies $\Hess F\succeq(2-832\delta)I\succeq I$. The compact set $K=\{F\le0\}$ contains the open unit ball and lies in the radius-two ball. Any segment between distinct points of $K$ has interior in $\{F<0\}$ by the strict Hessian bound along the segment. Hence $K$ is strictly convex. For $r\in[1,2]$ and $\omega\in\Sn^{d-1}$,
+\[
+ \partial_r F(r\omega)\ge 2r-128a\sqrt d\ge1.
+\]
+Together with the signs at radii $1$ and $2$ this shows that each ray has exactly one zero, and it is transverse. The analytic implicit-function theorem gives the global positive real-analytic radial function $r(\omega)$. The entire real zero set is the boundary of $K$, with no extra components. At a zero, $r^2=G$, so $0\le r-1\le16a$.
+
+For completeness, let derivatives of $F(r\omega)$ in $\omega$ at fixed $r$ use the round metric on $\Sn^{d-1}$. On the relevant annulus the bounds in Lemma~\ref{lem:bounds} give
+\begin{align*}
+ \norm{F_\omega}&\le256\delta,& \norm{F_{\omega\omega}}&\le3584\delta,\\
+ \norm{F_{r\omega}}&\le1792\delta,& \abs{F_{rr}}&\le3.
+\end{align*}
+Indeed the spherical Hessian of a restriction of $G(r\omega)$ differs from $r^2\Hess G$ on tangent vectors by $-r(\nabla G\cdot\omega)$ times the round metric; use $r\le2$. The mixed derivative is bounded by $\norm{\nabla G}+r\norm{\Hess G}$. The $R=r^2$ term is constant in the angular variables. Implicit differentiation then gives
+\begin{align*}
+ \norm{\nabla_{\Sn}r}&\le256\delta,\\
+ \norm{\Hess_{\Sn}r}&\le3584\delta+2(1792\delta)(256\delta)+3(256\delta)^2\\
+ &\le4000\delta.
+\end{align*}
+Consequently $\norm{r-1}_{C^2_*}\le4272\delta\le\epsilon$.
+
+At each boundary point the outward second fundamental form is $\Hess F$ restricted to the tangent space, divided by $\norm{\nabla F}$. Its eigenvalues are the principal curvatures. There $\norm{\nabla F}-2$ has absolute value at most $2(r-1)+128a\sqrt d\le160\delta$, and $\norm{\nabla F}\ge1$. Every principal curvature therefore differs from $1$ by at most $(832+160)\delta\le\epsilon$. This proves all quantitative statements.
+
+\paragraph{Higher orders.} For every fixed $k$, the normalized polynomial $2(R^4-1)-\tau^2P^2$ has at $\tau=0$ the radial root $r=1$ with nonzero radial derivative. Compactness of the unit sphere and the analytic implicit-function theorem give $C^k$ convergence of the radial function to $1$ as $\tau=1/M\to0$. This convergence can be used effectively: cover the sphere by the finitely many charts on which one signed coordinate has magnitude at least $1/\sqrt d$, represented as $\pm\sqrt{1-\sum_{j\ne i}\omega_j^2}$. Differentiation of the implicit polynomial in these charts expresses all fixed-order derivatives as rational algebraic expressions of coordinates, the radial root and nonzero denominators. On the closed chart domains these expressions and the round metric give semialgebraic inequalities for any required norm bound (one can bound coordinate derivatives more conservatively). Real closed-field quantifier elimination decides the universal inequalities, including the root restriction $1\le r\le2$. A search in $M$ enforcing the $C^2$ condition, the complex unit-ideal test and these extra inequalities terminates. The supplied code implements the explicit $C^2$ bound and complex test only.
+
+\section{Computability and projective consequences}
+Theorem~\ref{thm:main} follows from Sections 2--5. A polynomial of arbitrary degree is effectively converted to quadratic equations by introducing a fresh variable per addition, subtraction, multiplication or constant gate and requiring the output to be zero. Gate variables evaluate uniquely for fixed input variables. This is also the elementary normal form used in family 004 \cite{h10}. With that family's theorem accepted, a hypothetical rational-point decision procedure on the promised class would decide general rational polynomial solvability. Conversely enumeration of rational tuples reduces existence for any integer polynomial to the halting problem. The source asserts $\mathrm{H10}(\Q)\equiv_T0'$; thus the same mutual Turing reductions apply to the promise problem, with the lower reduction querying only valid outputs. This does not assume many-one completeness of the family 004 problem. Since all outputs are locally soluble, failure of the Hasse principle is exactly rational-point nonexistence on these outputs.
+
+For the height claim, every rational point lies on $R=1$. If its coordinates have common denominator at most $B$, write them as $a_i/b$ with $1\le b\le B$ and $\abs{a_i}\le b$. Finite exact enumeration and substitution would decide the promised problem if a total computable bound $B$ depending on equation bit length were valid on all soluble inputs. This proves Corollary~\ref{cor:undecidable}. The same contradiction applies to a computable bound depending on the full input presentation rather than merely its length.
+
+\begin{corollary}[Smooth projective models with the same real locus]\label{cor:projective}
+Each output admits a smooth geometrically integral projective model over $\Q$ with exactly the same real and rational point sets under the identification with the original affine open. All finite-place points remain available. Using effective resolution in characteristic zero, the model can be constructed computably. Consequently the undecidability and rational-closure conclusions also hold for these smooth projective models, without a bound on their projective equation degrees.
+\end{corollary}
+\begin{proof}
+The degree-eight leading form is $2M^2 R^4-P_4^2$, where $P_4$ is the homogeneous degree-four part. For nonzero real $X$, $\abs{P_4(X)}\le C\norm X^4$, so the leading form is strictly positive by \eqref{eq:scale}. The ordinary projective closure consequently has no real point at infinity. It is geometrically integral by Proposition~\ref{prop:irr} and smooth on its affine open by Proposition~\ref{prop:smooth}. Use strong resolution of singularities in characteristic zero, which is an isomorphism over the smooth locus, to obtain a smooth projective model. A real point on the resolution maps to a real point of the projective closure, which necessarily lies in the affine open; the resolution is an isomorphism there. The same applies to rational points, and the known $p$-adic points lie in the unchanged affine open. Effective characteristic-zero resolution gives the asserted computability. The marked coordinate functions are interpreted on the affine open containing the entire real locus. No smoothness claim for the naive projective closure is involved.
+\end{proof}
+
+\begin{corollary}[Fixed dimension and many-one completeness under the additional input]\label{cor:fixed}
+Assume the Diophantine definition of $\Z$ in $\Q$ in \cite{BB}. There is a fixed $d_0$ and a computable sequence of octics in $d_0$ variables satisfying Theorem~\ref{thm:main} for a fixed prescribed $\epsilon$, whose rational-solvability index set is many-one equivalent to the halting set.
+\end{corollary}
+\begin{proof}
+Take a fixed classical DPRM polynomial for a halting set over $\N$. If desired use family 242 \cite{singlefold} to make its full natural-number witness tuple unique. Impose integer membership of four square-root variables per natural-number variable using the fixed definition from \cite{BB}; their sum of squares represents precisely a natural number. This gives a fixed polynomial system over $\Q$, with a single external program index. Use a fixed arithmetic circuit and one equation fixing that index. The number of quadratic variables and residuals is independent of the index. Apply Theorem~\ref{thm:main}, increasing scales effectively as necessary. Existence is equivalent to halting, and existence for any displayed polynomial is c.e., giving the reverse many-one reduction to a complete halting set. This argument does not require family 004; nor does it identify numerical coefficients of the integer-definition polynomial or a numerical $d_0$.
+\end{proof}
+
+\section{Marked rational-point closures}
+For a Diophantine presentation of $S$ as in Theorem~\ref{thm:marker}, convert to quadratics by the circuit construction, keeping the $\ell$ projected input variables first. Apply the marked construction \eqref{eq:mark}. Lemma~\ref{lem:decode} and \eqref{eq:exact} prove exact rational projection; Lemma~\ref{lem:local} and the other arguments did not depend on the absence of marks. For any bounded closed set $A$ in finite-dimensional Euclidean space and any continuous projection $\pi$, $\pi(A)$ is compact. In particular, for the closure $A=\overline{V(\Q)}\subset V(\R)$ we have
+\[
+ \overline{\pi(V(\Q))}=\pi(\overline{V(\Q)}).
+\]
+One inclusion follows from continuity, the other from compactness (including the empty case). This proves the marked theorem.
+
+\begin{lemma}[Representing c.e. rational sets]\label{lem:ce}
+Under \cite{BB}, every computably enumerable subset of $\Q^\ell$ is Diophantine over $\Q$.
+\end{lemma}
+\begin{proof}
+For each coordinate use a signed numerator represented by two nonnegative integers and a positive denominator represented as one plus a nonnegative integer. The relation that these integer codes describe a rational tuple in the given c.e. set is c.e.: compute the rational tuple and run its semidecision procedure. By classical DPRM it is represented by an integer polynomial with nonnegative integer witnesses. Use the assumed existential definition of $\Z$ to impose integrality on auxiliary variables; represent each nonnegative integer by four squares of integer variables. Add the polynomial equations asserting that the rational projected coordinates are the indicated numerator divided by the indicated nonzero denominator. All conditions are existential polynomial equations over $\Q$; combining them by a sum of squares preserves their common zeros. This proves the statement, with a computable transformation once the fixed integer-definition polynomial and a DPRM compiler are fixed. The optional single-fold input is not needed.
+\end{proof}
+
+\paragraph{A single octic with continuum many components.}
+Let $K$ be the standard c.e. halting set and define
+\[
+ \alpha=\sum_{j\in K}4^{-(j+2)}\in(0,1/12].
+\]
+The interval of rational numbers $0\le y_2<\alpha$ is c.e.: enumerate partial sums from a computable enumeration of $K$, and output each rational below an attained partial sum. Each rational strictly below the limit is eventually below a partial sum. This is a left-c.e. number and its degree is exactly $0'$: a $K$-oracle computes the sum with geometric tail bounds; conversely, if earlier membership bits are known and subtracted, the residual is at most $w_j/3$ when $j\notin K$, and at least $w_j$ when $j\in K$, where $w_j=4^{-(j+2)}$. Approximation to error $w_j/6$ distinguishes the two with threshold $2w_j/3$. Induction recovers every bit. In particular $\alpha$ is not computable.
+
+Let $S_1$ be the rational set of all finite ternary sums $\tfrac18\sum_{i=1}^m 2e_i3^{-i}$ with $e_i\in\{0,1\}$, including zero. Its closure is exactly the scaled middle-thirds Cantor set: the finite digit sequences lie in it and truncations of every infinite digit sequence converge to its value. The product
+\[
+ S=S_1\times(\Q\cap[0,\alpha))
+\]
+is c.e. and contained in the radius-$1/4$ rational ball since $\sqrt{(1/8)^2+(1/12)^2}<1/4$. By Lemma~\ref{lem:ce} it has a Diophantine presentation. Theorem~\ref{thm:marker} yields one octic for which $\proj_y\overline{V(\Q)}=(C_{\mathrm{Cantor}}/8)\times[0,\alpha]$. It has rational points (for example the projection $(0,0)$ is in $S$).
+
+Every connected subset of $\overline{V(\Q)}$ projects under the first marked coordinate to a connected subset of the Cantor set, hence to a singleton. Since the projection covers an uncountable Cantor set of cardinality continuum, there are at least continuum many components. There are at most continuum many points in a finite-dimensional real space, so there are exactly continuum many connected components. Furthermore the supremum of the second marked coordinate over the rational points, or their closure, equals $\alpha$. A compact set supplied by finite rational Hausdorff approximations with errors $2^{-m}$ would have a computable coordinate supremum, since taking a maximum of a coordinate is 1-Lipschitz in Hausdorff distance. Thus the closure of the rational locus is not computably compact in that representation. This proves Corollary~\ref{cor:fractal}. We do not assert that the full closure has exactly the Turing degree of the projection; only the coordinate supremum is classified.
+
+\section{Implementation, comparison, and further questions}
+The accompanying compiler accepts quadratic lists, including optional marked variables. It implements \eqref{eq:H} in factored form, chooses a conservative scale, and uses exact rational Gr\"obner bases for the smoothness search. To reduce cost, exploit the square-sum groups $U=\norm u^2$, $V=z^2$, $W=\norm b^2$, $D=\norm c^2$. A singular point has $P\ne0$; introduce $k=4M^2R^3/P$. The group derivative condition is either the group vector zero (so its sum is zero) or $k=\partial P/\partial$ its sum. For the four groups this is respectively $k=-2A$, $k=4B$, $k=1$, $k=0$. The first two equations solve for the active sums. The last two cannot hold together. If $D$ is active, $k=0$ forces $R=0$, and $D$ can realize the needed sum. Otherwise $D=0$. The two scalar equations are $H_M=0$ and $kP=4M^2R^3$; they exclude $P=0$ automatically. Derivatives in all remaining base variables impose $k\,\partial R=\partial P$. Every complex point of a reduced branch lifts, since an arbitrary complex sum is a square and can be realized in one coordinate; in a zero branch set the entire group to zero. Conversely each singular point gives a branch. Thus testing the finitely many reduced ideals is equivalent to the full Jacobian test. Any original variable not appearing in the homogenized residuals may be absorbed into the $U$ group. The code tests examples with exact arithmetic and records the scope; finite tests do not prove the theorems.
+
+\begin{center}
+\small\begin{tabular}{@{}p{.25\linewidth}p{.29\linewidth}p{.36\linewidth}@{}}
+\toprule
+Property & Earlier ProveIt results & This construction\\\midrule
+Hasse question & Degree twelve \cite{degree12} & Degree eight; universal $p$-integral witnesses\\
+Nearly round & Degree eight with known rational point \cite{round8} & Degree eight even on pointless inputs\\
+Complex geometry & Degree twelve smooth; earlier octic real smoothness & Smooth and geometrically integral in degree eight\\
+Rational closure & No marked projection in these two packages & Bounded marked universality; continuum components and halting-complete supremum under \cite{BB}\\\bottomrule
+\end{tabular}
+\end{center}
+
+Poonen's general smooth-projective transfer \cite{Poonen} and its recent application by Kriebel \cite{Kriebel} are earlier approaches to rational-point undecidability. They do not themselves give the displayed bounded-degree strictly convex affine normal form. Bhargava--Burungale already deduce topological consequences of integer definability; the new refinement concerns exact compact marked projections and their realization on near-round octics. A targeted literature search and the two neighboring repository manuscripts were examined; these comparisons establish a specific extension of the inspected constructions, not worldwide priority or independently reviewed breakthrough status.
+
+Further research questions include whether degree six or four is possible with the full set of promises; whether one can avoid resolution while obtaining smooth projective equations of bounded degree; whether the scale search admits good complexity bounds; what additional constraints are imposed by integral models with everywhere good reduction; and whether the full rational-point closure, rather than its computable-image projection, can be prescribed up to homeomorphism or exact computability degree. A Lean or other proof-assistant formalization of the new construction is not provided. The original family 004 and family 242 proof projects were not rebuilt. The external integer-definability theorem is explicitly an additional assumption wherever used. Numerical universal coefficients and an explicit numerical universal ambient dimension are not supplied.
+
+\begin{thebibliography}{99}\small
+\bibitem{catalog} V. Reshetnikov, ProveIt, \emph{Theorems catalogue}, snapshot inspected December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
+\bibitem{webcatalog} ProveIt, \emph{Web theorem catalog}, December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+\bibitem{degree12} ProveIt, \emph{Undecidability of the Hasse principle on smooth algebraic spheres of degree twelve}, November 30, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/algebraic_spheres_degree12}.
+\bibitem{round8} ProveIt, \emph{Rational-point universality on nearly round algebraic spheres}, December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/ai_math_research_extensions_2026-12-01/geometry}.
+\bibitem{h10} OpenAI, \emph{Hilbert's tenth problem over the rational numbers}, family 004, October 6, 2026, revision \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}, theorem \texttt{thm:main} and corollary \texttt{thm:degree-normal-form}. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q}.
+\bibitem{singlefold} OpenAI, \emph{Single-fold Diophantine representations}, family 242, September 24, 2026, same revision. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/mathematical-logic/242-single-fold-diophantine-representations}.
+\bibitem{BB} M. Bhargava and A. Burungale, \emph{A Diophantine definition of $\Z$ in $\Q$}, arXiv:2611.16130v2, November 19, 2026. \url{https://arxiv.org/abs/2611.16130v2}.
+\bibitem{Poonen} B. Poonen, Existence of rational points on smooth projective varieties, \emph{J. Eur. Math. Soc.} 11 (2009), 529--543. \url{https://doi.org/10.4171/JEMS/159}.
+\bibitem{Kriebel} A. Kriebel, Rational-point undecidability for smooth projective varieties over the rational numbers, preprint, October 6, 2026. \url{https://aleckriebel.com/research/rational-point-undecidability/}.
+\end{thebibliography}
+\end{document}

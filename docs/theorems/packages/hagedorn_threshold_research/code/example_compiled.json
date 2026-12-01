@@ -1,0 +1,102 @@
+{
+  "parameter": "e",
+  "occupation_variables": [
+    "j",
+    "s",
+    "b",
+    "w",
+    "g1",
+    "g2",
+    "g3",
+    "g4",
+    "g5",
+    "g6",
+    "g7",
+    "g8",
+    "g9",
+    "g10",
+    "g11",
+    "g12",
+    "g13",
+    "g14"
+  ],
+  "gate_definitions": [
+    {
+      "output": "g1",
+      "rhs": "e*s"
+    },
+    {
+      "output": "g2",
+      "rhs": "e*g1"
+    },
+    {
+      "output": "g3",
+      "rhs": "g2"
+    },
+    {
+      "output": "g4",
+      "rhs": "e*s"
+    },
+    {
+      "output": "g5",
+      "rhs": "b*g4"
+    },
+    {
+      "output": "g6",
+      "rhs": "g3 + 2*g5"
+    },
+    {
+      "output": "g7",
+      "rhs": "j*s"
+    },
+    {
+      "output": "g8",
+      "rhs": "g7"
+    },
+    {
+      "output": "g9",
+      "rhs": "b*s"
+    },
+    {
+      "output": "g10",
+      "rhs": "b*g9"
+    },
+    {
+      "output": "g11",
+      "rhs": "g10 + g6"
+    },
+    {
+      "output": "g12",
+      "rhs": "s*w"
+    },
+    {
+      "output": "g13",
+      "rhs": "g11 + g12"
+    },
+    {
+      "output": "g14",
+      "rhs": "g13 + 2*s"
+    }
+  ],
+  "residuals": [
+    "s*(s - 1)",
+    "b*(1 - s)",
+    "w*(1 - s)",
+    "-e*s + g1",
+    "-e*g1 + g2",
+    "-g2 + g3",
+    "-e*s + g4",
+    "-b*g4 + g5",
+    "-g3 - 2*g5 + g6",
+    "g7 - j*s",
+    "-g7 + g8",
+    "-b*s + g9",
+    "-b*g9 + g10",
+    "-g10 + g11 - g6",
+    "g12 - s*w",
+    "-g11 - g12 + g13",
+    "-g13 + g14 - 2*s",
+    "-g14 + g8"
+  ],
+  "energy": "j + (1 + sum(all occupation variables except j)) * sum(residual**2)"
+}

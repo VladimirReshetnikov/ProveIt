@@ -1,0 +1,377 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\hypersetup{pdftitle={A second-jump Hagedorn temperature in a fixed polynomial oscillator system},pdfauthor={Research note}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Polynomial oscillator systems}\rhead{\small Research note $\mid$ 1 December 2026}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\SF}{\mathsf{SF}}
+\newcommand{\Hp}{H_{e}}
+\newcommand{\cut}{\operatorname{Crit}}
+\newcommand{\lce}{\text{left-c.e.}}
+\newcommand{\rce}{\text{right-c.e.}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\title{\vspace{-1.0em}\textbf{A second-jump Hagedorn temperature\\in a fixed polynomial oscillator system}\\[5pt]\large Exact realization, effective compactness, and the arithmetical hierarchy of thermal convergence}
+\author{Research note prepared for the ProveIt project}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the single-fold Diophantine representation theorem cataloged as OpenAI family 242. We construct one integer polynomial template of total degree at most five in a fixed finite number of bosonic occupation variables and one integer parameter. Every instance has known unique vacuum, known unique first excited state, exact unit gap, distinct spectrum $\N$, compact resolvent, and uniformly computable spectral multiplicities and finite-energy eigenspaces. The Hamiltonian is a sum of nonnegative commuting terms on at most four modes each. Nevertheless, its Gibbs trace can have any critical inverse temperature (in units of $\log 2$) whose strict upper rational cut is $\Sigma^0_2$, including a fixed positive finite critical temperature of exact Turing degree $\mathbf 0''$. At a positive finite threshold, convergence is possible precisely for left-c.e. thresholds, for which both convergence and divergence are realizable. We prove matching $\Sigma^0_2$- and $\Pi^0_3$-completeness results for the thermal convergence questions, even in this uniformly effectively compact family. All thresholds and endpoint behaviors are invariant under bounded self-adjoint perturbations. The proofs give a uniform spectral-multiplicity compiler from a decidable relation; the universal Diophantine coefficients are existential in the imported theorem. No external formal verification or historical-priority claim is made.
+\end{abstract}
+\tableofcontents
+
+\section{The result in context}
+
+A finite number of harmonic oscillators is not a finite-dimensional system: its occupation space is $\N^D$. Usually a growing energy penalty implies that the heat operator is trace class for every positive inverse temperature. The package \emph{Quintic Gibbs ensembles with prescribed computability} in ProveIt \cite{quintic} uses single-fold Diophantine equations to separate the magnitude of an energy from the magnitude of its occupation label. It encodes noncomputability into a finite Gibbs trace while controlling the spectral count by a polynomial. Related packages \cite{gapped,thermal,turing} also establish all-positive-temperature finiteness. Here we change the information-carrying object: instead of choosing a sparse subset of energy levels with one additional state, we prescribe an entire, \emph{computable} multiplicity function with exponential or superexponential growth. This leads to a different invariant, the very boundary of existence of Gibbs equilibrium.
+
+Throughout, $\N=\{0,1,2,\dots\}$. Energies are dimensionless integers. Write
+\[
+ Z_H(t)=\Tr(2^{-tH}),\qquad t>0.
+\]
+The usual inverse temperature is $\beta=t\log 2$ in the same energy units. We use ``Hagedorn threshold'' solely to mean the abscissa of convergence, not a thermodynamic-limit singularity of a spatially extended material. Define $\cut(H)=\inf\{t>0: Z_H(t)<\infty\}$, with $\inf\varnothing=+\infty$.
+
+\begin{definition}[Effective cuts]
+A finite real $a$ is left-c.e. if it is the limit of a computable nondecreasing sequence of rationals, equivalently $\{q\in\Q:q<a\}$ is computably enumerable (c.e.). A nonnegative extended real $a\in[0,\infty]$ has a $\Sigma^0_2$ upper cut if $\{q\in\Q:a<q\}$ is $\Sigma^0_2$. For finite $a$ this says that $a$ is right-c.e. relative to the halting oracle $\mathbf 0'$; the empty upper cut of $+\infty$ is allowed. We use standard effective rational encodings and Turing degrees of real numbers via arbitrary-precision approximations.
+\end{definition}
+
+\begin{theorem}[Complete realization and classification]\label{thm:main}
+Assume $\SF$ (Theorem~\ref{thm:sf}). There exist an integer $D$ and one polynomial $h\in\Z[E,X_1,\ldots,X_D]$ of total degree at most five with the following properties. For every $e\in\N$, the diagonal oscillator Hamiltonian $H_e=h(e,\widehat N_1,\ldots,\widehat N_D)$ has:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item a known unique ground state $|0,\ldots,0\rangle$ with energy $0$, a known unique energy-one state, and distinct spectrum exactly $\N$;
+\item compact resolvent; a uniform algorithm for listing all occupation states of energy at most any given integer, including their exact energies; in particular uniformly computable finite multiplicities;
+\item a decomposition into nonnegative commuting polynomial terms, each supported on at most four modes.
+\end{enumerate}
+The possible thermal convergence domains of this \emph{single} family are exactly:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Critical value $a$ & Possible sets of positive $t$ for which $Z_{H_e}(t)<\infty$\\
+\midrule
+$a=0$ & $(0,\infty)$\\
+$0<a<\infty$, $a$ left-c.e. & $(a,\infty)$ or $[a,\infty)$\\
+$0<a<\infty$, $a$ has $\Sigma^0_2$ upper cut but is not left-c.e. & $(a,\infty)$ only\\
+$a=+\infty$ & $\varnothing$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+No other critical value is possible even for an arbitrary computable nonnegative integer-valued lattice energy with compact resolvent and distinct spectrum $\N$ (without a degree, locality, or effective compactness restriction).
+\end{theorem}
+
+\begin{theorem}[Second jump and decision complexity]\label{thm:summary-complexity}
+The family in Theorem~\ref{thm:main} contains a fixed instance with finite $a>0$ of exact Turing degree $\mathbf 0''$. For that one instance, the set of positive rational $t$ at which the Gibbs trace is finite has degree $\mathbf 0''$. Moreover, with $e$ as input,
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item for each fixed positive rational $t$, finiteness of $Z_{H_e}(t)$ is $\Sigma^0_2$-complete, even under the promise $\cut(H_e)\in\{0,t\}$;
+\item existence of a positive $t$ with finite $Z_{H_e}(t)$ is $\Sigma^0_2$-complete;
+\item finiteness at every positive $t$ is $\Pi^0_3$-complete.
+\end{enumerate}
+The completeness notions are computable many-one completeness, and the reductions use only the integer parameter of the common template.
+\end{theorem}
+
+The second-jump example is more than an undecidable family: even knowing all finite-energy eigenspaces and an algorithm for obtaining each of them does not suffice to compute the critical temperature of a \emph{single fixed} model. Individual cold-side equilibrium states, by contrast, are computable (Section~\ref{sec:robust}).
+
+\section{Imported arithmetic input and spectral compiler}
+
+\begin{theorem}[Imported single-fold theorem $\SF$]\label{thm:sf}
+For every c.e. relation $S\subseteq\N^r$, $r\ge1$, there are $m\ge1$ and an integer polynomial $P$ in $r+m$ variables such that, for every $u\in\N^r$,
+\[
+ \#\{w\in\N^m:P(u,w)=0\}=\begin{cases}1,&u\in S,\\0,&u\notin S.\end{cases}
+\]
+The count concerns the \emph{complete} witness tuple.
+\end{theorem}
+
+This is the exact input of \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/mathematical-logic/242-single-fold-diophantine-representations/242.1-single-fold-diophantine-representations.md}{the ProveIt web catalog, family 242.1} \cite{catalog242}, quoting OpenAI family 242, Theorem 1.1 \cite{openai242}. Its companion Lean scope file identifies \texttt{OAI.SingleFold.main}. We accept the theorem as requested, without independently rebuilding Lean or proving it. The source explicitly leaves some arithmetic constants unspecified; thus the fixed coefficients and numerical mode count of our universal polynomial are not supplied. The argument below is entirely explicit once a polynomial representing a specified relation is given.
+
+\begin{lemma}[Controlled multiplicity compiler]\label{lem:compiler}
+Let $d(e,j)$ be any total computable nonnegative integer function on $\N^2$ with $d(e,0)=d(e,1)=0$. Assuming $\SF$, there exist $D,h$ as in the structural conclusions of Theorem~\ref{thm:main} such that the exact multiplicity of energy $j$ is
+\begin{equation}\label{eq:count}
+ m_e(j)=1+d(e,j)+c_e(j),\qquad 0\le c_e(j)\le {j+D\choose D},
+\end{equation}
+where $c_e$ is uniformly computable, and $c_e(0)=c_e(1)=0$.
+\end{lemma}
+\begin{proof}
+Consider the decidable (hence c.e.) relation
+\[
+ S=\{(e,j,b)\in\N^3:0\le b<d(e,j)\}.
+\]
+By $\SF$, choose $P(e,j,b,w)$ with one complete witness for each triple in $S$ and none otherwise. Introduce a selector $s\in\N$ and require
+\begin{equation}\label{eq:constraints}
+ s(s-1)=0,\qquad (1-s)b=0,\qquad (1-s)w_i=0\ (1\le i\le m),\qquad sP(e,j,b,w)=0.
+\end{equation}
+The parameter $e$ is not an occupation. The energy label $j$, selector, $b$, and all witness and auxiliary variables are occupations.
+
+\paragraph{Local, parsimonious quadratization.}
+Expand $P$ into signed integer monomials. For a monomial $c v_1\cdots v_\ell$ in variables $e,j,b,w_i$, compute its activated product by a chain
+\[
+ z_0=s,\qquad z_i=z_{i-1}v_i\quad(1\le i\le\ell).
+\]
+For $\ell=0$ use $z_0=s$ directly. Use fresh variables for each gate output, not for $z_0$. All gate residuals are quadratic of degree at most two even jointly with $e$, and involve at most three occupation variables. Every gate value is nonnegative and uniquely determined. Accumulate the positive monomials into one nonnegative sum, and the magnitudes of the negative monomials into another, using linear residuals $u_i-u_{i-1}-|c_i|z_i$ with initial accumulator zero. End with the residual equating the two sums (a missing sum is zero). The accumulators are also unique and vanish if $s=0$. Each residual involves at most three occupation variables. The selector and inactive-variable constraints in \eqref{eq:constraints} are already local quadratics.
+
+Let $y$ be the tuple of all occupations except $j$, including $s,b,w$ and all gate and accumulator variables. Let $r_\nu(e,j,y)$ be the residuals, and define
+\begin{equation}\label{eq:ham}
+ Q(e,j,y)=\sum_\nu r_\nu(e,j,y)^2,\quad L(y)=\sum_i y_i,\quad
+ \boxed{h(e,j,y)=j+(1+L(y))Q(e,j,y).}
+\end{equation}
+Set $D=1+\dim y$. This is an integer polynomial of joint degree at most five. It is nonnegative on all nonnegative integer occupations. The term $j$, each $r_\nu^2$, and each $y_i r_\nu^2$ are nonnegative on those occupations, commute as diagonal operators, and have support on at most four modes. Each vanishes on the vacuum. This is mode locality, not a claim of nearest-neighbor geometric locality.
+
+\paragraph{Counting all states, including invalid ones.}
+If $Q=0$ then every residual vanishes. When $s=0$, inactivity forces $b=w=0$ and all gates and sums are zero. There is precisely the state $(j,0)$ for each $j$. When $s=1$, the gate equations enforce $P(e,j,b,w)=0$, with a unique extension of each such original solution to gate and sum coordinates. The active zero states are therefore in bijection with $0\le b<d(e,j)$; each has energy $j$. There are none at $j=0,1$.
+
+If $Q>0$, it is a positive integer, so
+\begin{equation}\label{eq:invalid}
+ h(e,j,y)\ge j+1+L(y).
+\end{equation}
+Such states of energy $n$ lie in the finite box defined by $j+L(y)\le n$, containing $\binom{n+D}{D}$ nonnegative tuples. Enumerate that box, retain exactly the states with $Q>0$ and $h=n$, and call their count $c_e(n)$. This algorithm is uniform. If $y=0$, all residuals are zero for any $e,j$; hence an invalid state has $L\ge1$ and $h\ge2$. This proves \eqref{eq:count}, uniqueness of energy zero and one, and the exact unit gap. The energy-one state is $(1,0)$.
+
+\paragraph{Operator and effective compactness.}
+On $\ell^2(\N^D)$ take the maximal multiplication operator with domain $\{\psi:\sum_x h(e,x)^2|\psi(x)|^2<\infty\}$. A real diagonal multiplication operator on this domain is self-adjoint; finite-support sequences form a core by truncation. The nonnegative polynomial is exactly the number-operator action there. Each integer energy has finite multiplicity by \eqref{eq:count}. Finite-energy projections are finite rank, and $\|(H_e+I)^{-1}(I-\mathbf1_{[0,B]}(H_e))\|\le1/(B+2)$ for integer $B\ge0$, proving compact resolvent. Since the sum of the first $B+1$ multiplicities is computable, enumerate occupation tuples in increasing total occupation, accepting precisely those of energy at most $B$. Stop when that computed number has been found. This enumerates the entire finite-energy basis with termination; no bound on the size of the Diophantine witnesses has been assumed. It also gives uniformly norm-effective finite-rank approximants to the resolvent. Each of these algorithms is for the fixed coefficient list of $P$, existential in $\SF$.
+\end{proof}
+
+\begin{corollary}[Trace reduction]\label{cor:trace}
+For each $t>0$, $Z_{H_e}(t)<\infty$ if and only if
+\[
+ \sum_{n\ge2}d(e,n)2^{-tn}<\infty.
+\]
+Moreover, $\cut(H_e)=\max\{0,\limsup_{n\to\infty}n^{-1}\log_2(1+d(e,n))\}$.
+\end{corollary}
+\begin{proof}
+Rearrangement of nonnegative terms by energy is valid even with infinite total trace. The baseline and invalid contribution in \eqref{eq:count} are bounded by a polynomial in $n$, and hence their Gibbs sum converges for every positive $t$. The stated exponent follows by the root test; alternatively, apply the proof of Lemma~\ref{lem:upper} below.
+\end{proof}
+
+\section{Necessary computability conditions for every threshold}
+
+The following elementary argument is essential: the arithmetical bound and the endpoint obstruction do not depend on $\SF$.
+
+\begin{lemma}[Upper-cut bound and endpoint obstruction]\label{lem:upper}
+Let $h:\N^D\to\N$ be any computable function with finite sublevel sets and image $\N$. Let $m(n)=\#h^{-1}(n)$ and set \[a=\limsup_{n\to\infty}\frac{\log_2 m(n)}{n}.\] Then $a=\cut(H)$, its strict upper rational cut is $\Sigma^0_2$, and if $a<\infty$ and $\sum_{n\ge0}m(n)2^{-an}<\infty$, then $a$ is left-c.e.
+\end{lemma}
+\begin{proof}
+For $t>a$, choose $q$ strictly between them; eventually $m(n)\le2^{qn}$ and the series converges by a geometric bound. For $t<a$, choose $q$ strictly between them (finite $q$ if $a=\infty$); infinitely often $m(n)>2^{qn}$, so the summands do not tend to zero. The definition of $\cut$ follows, including $0$ and $+\infty$.
+
+Let $m_B(n)$ count only occupation tuples with every coordinate at most $B$; this is computable, increases with $B$, and tends to $m(n)$. For rational $r>0$,
+\begin{equation}\label{eq:cut}
+ a<r\ \Longleftrightarrow\ \exists q\in\Q\ \exists N\ge1\ \bigl(0\le q<r\ \land\ \forall n\ge N\ \forall B\in\N:\ m_B(n)\le 2^{qn}\bigr).
+\end{equation}
+The comparison is decidable: for $q=u/v$ with $u\ge0,v>0$, raise both sides to the power $v$. The quantifier pattern is existential followed by universal over a recursive predicate. Negative or zero $r$ never belongs to the cut, since every $m(n)\ge1$. Thus the upper cut is $\Sigma^0_2$. In particular each finite $a$ is computable relative to $\mathbf 0''$ by rational bisection (including an initial search for an upper bound).
+
+For the endpoint suppose the sum at $a$ is finite. Choose a positive integer $C$ at least that sum. Each summand is bounded by $C$, so
+\[
+ \frac{\log_2 m(n)-\log_2 C}{n}\le a\quad(n\ge1).
+\]
+The limsup of the left-hand side equals $a$, since $\log_2 C/n\to0$. Consequently
+\begin{equation}\label{eq:endpoint-sup}
+ a=\sup_{n\ge1}\frac{\log_2 m(n)-\log_2 C}{n}.
+\end{equation}
+Each expression is lower semicomputable, uniformly in $n$, by the finite-box counts and rational approximations to logarithms (omit $m_B(n)=0$). Their supremum is left-c.e.: for any rational strictly below it, some finite-box lower approximation eventually certifies that fact. The constant $C$ need not be found uniformly; its existence gives a finite program with $C$ hardcoded. At $a=0$ the series at zero diverges because the spectrum contains every integer. The endpoint $a=+\infty$ is not a positive finite temperature.
+\end{proof}
+
+A noteworthy feature of \eqref{eq:endpoint-sup} is that it rules out closed convergence domains for every threshold of degree strictly above $\mathbf0'$. This is not an artifact of the construction.
+
+\section{One uniform computable multiplicity family}\label{sec:streams}
+
+To realize all the allowed cases while retaining effective compactness, fix a universal, ordinary (non-oracle) Turing-machine enumeration of programs producing streams of nonnegative rational records. Fix a convention in which at most one complete rational record is output at a machine step. Invalid records are ignored. A finite simulation always determines the record, if any, output at a given step and the maximum of the records output so far. Encode a program together with a mode $\sigma\in\{0,1\}$ by the integer $e$. All simulations below are finite, even for programs that never halt or output malformed data. Set $d(e,0)=d(e,1)=0$.
+
+For integer $n\ge2$, simulate the program for $n$ steps. In the \emph{sparse mode} ($\sigma=0$) define
+\begin{equation}\label{eq:sparse}
+ d(e,n)=\begin{cases}2^{\min\{n^2,\ceil{q n}\}},&\text{if a valid record }q\ge0\text{ is output at step }n,\\0,&\text{otherwise.}\end{cases}
+\end{equation}
+Ignore records before step two in this mode; deleting finitely many terms has no effect on any convergence claim. In the \emph{dense mode} ($\sigma=1$), let $q_n$ be the largest valid rational record output by step $n$, or zero if none, and define
+\begin{equation}\label{eq:dense}
+ d(e,n)=\min\left\{2^{n^2},\floor{\frac{2^{q_n n}}{n^2}}\right\}.
+\end{equation}
+In both modes $d(e,n)$ is an exactly computable integer bounded by $2^{n^2}$. For \eqref{eq:dense}, write $q_n=u/v$; compare candidate integer $b$ with the unrounded expression by $(bn^2)^v\le2^{un}$ and use finite binary search under the cap. There is no complexity or floating-point assumption. The universal relation $b<d(e,n)$ is decidable uniformly, so apply Lemma~\ref{lem:compiler} once to this relation. This fixes the same polynomial $h$ and the same dimension $D$ for the rest of the paper. In particular
+\[
+ m_e(n)\le1+2^{n^2}+\binom{n+D}{D}\quad(n\ge2).
+\]
+
+The key advantage of this construction over an arbitrary c.e. relation is that the multiplicity function is not just bounded or lower semicomputable: it is total computable for every program parameter, including malformed ones. A program with a very late record creates a state of high energy, not an undecidable multiplicity at an early energy.
+
+\subsection{Every \texorpdfstring{$\Sigma^0_2$}{Sigma-2} upper cut is attainable}
+
+\begin{theorem}[Realizing the critical value]\label{thm:critical}
+For every $a\in[0,\infty]$ with $\Sigma^0_2$ upper cut, some sparse-mode parameter has $\cut(H_e)=a$.
+\end{theorem}
+\begin{proof}
+Fix an effective enumeration $(q_i)_{i\in\N}$ of all nonnegative rationals. By the definition of $\Sigma^0_2$, there is a total computable predicate $R(i,u,v)$ such that
+\begin{equation}\label{eq:R}
+ a<q_i\quad\Longleftrightarrow\quad \exists u\ \forall v\ R(i,u,v).
+\end{equation}
+Thus $q_i\le a$ exactly when $\forall u\exists v\ \neg R(i,u,v)$. This uses no oracle at runtime; the predicate is a fixed recursive relation supplied by a $\Sigma^0_2$ description of the cut.
+
+For integers $j\le k$ declare a success event $E(j,k)$ when
+\begin{equation}\label{eq:event}
+ \forall i\le k\ \bigl(q_i\le q_j\ \Longrightarrow\ \forall u\le k\ \exists v\ \neg R(i,u,v)\bigr).
+\end{equation}
+This is a finite conjunction of existential tests over a recursive relation, hence c.e. Dovetail all tests, and on discovery of a true event output the rational $q_j$ exactly once for that pair. A fair queue makes every discovered event eventually output. The program is ordinary computable; it never attempts to decide an unsuccessful event.
+
+\emph{Lower bound.} For each fixed $j$ with $q_j\le a$, every $k\ge j$ succeeds, since every smaller tested rational is also at most $a$. Hence $q_j$ is output infinitely often at distinct steps $n\to\infty$. Eventually $n\ge q_j+1$, so the cap in \eqref{eq:sparse} is inactive and $n^{-1}\log_2 d(e,n)\ge q_j$. Taking the supremum over $q_j\le a$ gives a lower bound of $a$, also when $a=+\infty$. For $a=0$ the bound follows from the baseline spectrum.
+
+\emph{Upper bound.} Suppose $a<\infty$ and fix $\varepsilon>0$. Choose a rational $q_i$ with $a<q_i<a+\varepsilon$ and choose a witness $u$ to \eqref{eq:R} for this $i$. If $q_j\ge a+\varepsilon$ and $k\ge\max(i,u)$ then $E(j,k)$ fails: the test for $i,u$ has no witness $v$. Since $j\le k$, only finitely many pairs with $k<\max(i,u)$ can ever cause such large records. Therefore all but finitely many output records are below $a+\varepsilon$. Their contribution to $n^{-1}\log_2(1+d(e,n))$ is at most $a+\varepsilon+2/n$, with zero contribution when there is no output. The limsup is at most $a+\varepsilon$, and $\varepsilon$ is arbitrary. Corollary~\ref{cor:trace} proves the claim.
+\end{proof}
+
+The simultaneous test of all earlier, lower rational thresholds in \eqref{eq:event} is important. Merely testing each rational independently would permit infinitely many spurious large records, one from each of infinitely many incorrect rational thresholds, and would not establish the upper bound.
+
+\subsection{Both endpoints for every left-c.e. positive value}
+
+\begin{theorem}[Endpoint synthesis]\label{thm:endpoint}
+For every positive finite left-c.e. real $a$, two parameters in the common family have critical value $a$, one with a finite Gibbs trace at $t=a$ and one with infinite trace there.
+\end{theorem}
+\begin{proof}
+Let $(a_s)$ be a computable nondecreasing sequence of nonnegative rationals with limit $a$.
+
+\paragraph{Convergent endpoint.}
+In dense mode, have a program print the sequence $a_s$. The running maximum $q_n$ at physical simulation step $n$ tends to $a$ from below, even when computing the records takes arbitrarily long. Hence
+\[
+ d(e,n)2^{-an}\le n^{-2}\quad(n\ge2).
+\]
+This proves convergence at $a$. For all large $n$, the cap is inactive (since $q_n\le a<n$), and $2^{q_n n}/n^2$ tends to infinity because $a>0$. For large $n$, flooring decreases it by at most a factor of two. Thus
+\[
+ \frac{\log_2 d(e,n)}{n}\ge q_n-\frac{2\log_2 n+1}{n}\longrightarrow a.
+\]
+Together with the upper bound this gives critical value $a$.
+
+\paragraph{Divergent endpoint with computable multiplicities.}
+A naive increasing approximation $a_s$ need not make its terms large enough at the exact endpoint: its error might decay arbitrarily slowly. Instead, for each grid precision $k\ge1$ consider the computable nondecreasing dyadic guesses
+\[
+ b_{k,s}=2^{-k}\ceil{2^k a_s}.
+\]
+At stages $s\ge k$, emit $b_{k,s}$ when it is first considered for this $k$ or changes from the preceding considered value; dovetail and output all such records with a fair queue. For every fixed $k$, the guesses take only finitely many values, since $a_s\le a<\infty$. The final recorded value is exactly $b_k=2^{-k}\ceil{2^k a}$: if $a$ is a grid point, an increasing sequence tending to it eventually lies in the grid cell immediately below it or equals it; otherwise it eventually lies strictly between the neighboring grid points. Consequently $b_k\ge a$ and every record for that $k$ is at most $a+2^{-k}$. For any $\varepsilon>0$, only finitely many $k$ can emit a record above $a+\varepsilon$, and each such $k$ emits finitely many records. The output limsup is at most $a$; at least one final record for each $k$ is at least $a$, so it is exactly $a$.
+
+Run this program in sparse mode. There are infinitely many distinct record-output steps $n$ with $q\ge a$; eventually their cap is inactive because all records are bounded by $a+1$. At each of those steps, $d(e,n)2^{-an}\ge1$ by the upward rounding in \eqref{eq:sparse}. The series diverges at $a$. The same upper/lower limsup argument as in Theorem~\ref{thm:critical} proves its critical value is $a$.
+\end{proof}
+
+For a finite non-left-c.e. $a$ supplied by Theorem~\ref{thm:critical}, Lemma~\ref{lem:upper} forces divergence at $a$. At $0$ and $+\infty$ there is no positive finite endpoint to prescribe. This completes the proof of Theorem~\ref{thm:main}.
+
+\section{A fixed critical temperature of degree \texorpdfstring{$\mathbf 0''$}{0-double-jump}}
+
+\begin{corollary}[A single doubly uncomputable threshold]\label{cor:jump}
+There is an instance of the common family with critical value
+\begin{equation}\label{eq:jump}
+ a_* = 1+\sum_{k\notin K^{\mathbf0'}}2\,4^{-(k+1)},
+\end{equation}
+where $K^{\mathbf0'}$ is the halting set for machines with a halting oracle. The real $a_*\in[1,5/3]$ has Turing degree $\mathbf 0''$, and $Z_{H_e}(a_*)=\infty$. For this instance the oracle problem $t\in\Q_{>0}\mapsto\mathbf1\{Z_{H_e}(t)<\infty\}$ has exact degree $\mathbf0''$.
+\end{corollary}
+\begin{proof}
+The complement of $K^{\mathbf0'}$ is co-c.e. relative to $\mathbf0'$. Starting from $5/3$ and subtracting the term for each newly enumerated member of $K^{\mathbf0'}$ yields a decreasing rational approximation to $a_*$ in that oracle, hence its upper cut is $\Sigma^0_2$. A $\mathbf0''$ oracle can compute the series by computing finitely many bits with the geometric tail bound.
+
+Conversely, approximate $a_*$ to arbitrary precision, decode the base-four digits successively after subtracting $1$ and the already determined earlier contributions. For the $k$th digit, put $w_k=4^{-(k+1)}$. If that digit is zero the residual is in $[0,(2/3)w_k]$; if it is two the residual is in $[2w_k,(8/3)w_k]$. The gap permits a certified comparison with $w_k$, so membership in $K^{\mathbf0'}$ is decidable from an approximation oracle for $a_*$. This proves exact degree $\mathbf0''$. In particular $a_*$ is irrational and not left-c.e., since all left-c.e. reals are computable in $\mathbf0'$ (enumerate lower bounds and use the halting oracle to bound the remaining increase). Theorem~\ref{thm:critical} and Lemma~\ref{lem:upper} now give the instance and divergence at the endpoint. Its finite-trace rational domain is precisely the strict upper cut. That cut computes $a_*$ by bisection, while $a_*$ computes the cut by certified comparison because $a_*$ is irrational. This proves the last assertion.
+\end{proof}
+
+Note that neither eigenvalue approximation nor finite-energy basis extraction requires an oracle in this example. The difficulty is the asymptotic growth rate of an effectively known sequence. The particular real in \eqref{eq:jump} is an example, not a numerical computation of its digits.
+
+\section{Sharp decision complexity in the common family}\label{sec:complexity}
+
+We prove the remainder of Theorem~\ref{thm:summary-complexity}. We use the standard arithmetical hierarchy with quantifiers over natural numbers and recursive matrix predicates. All reductions are from arbitrary sets at the indicated level; we include the normal-form argument rather than assuming a completeness result about a special index set.
+
+\begin{lemma}[Uniform finiteness normal form]\label{lem:fin}
+For each $\Sigma^0_2$ predicate $A(x)$ there is a uniformly c.e. family $W_x\subseteq\N$ such that $A(x)$ holds iff $W_x$ is finite. More generally each $\Pi^0_3$ predicate $B(x)$ has a uniformly c.e. double family $W_{x,j}$ such that $B(x)$ holds iff every $W_{x,j}$ is finite.
+\end{lemma}
+\begin{proof}
+Write $A(x)\Longleftrightarrow\exists u\forall v\ R(x,u,v)$ with $R$ recursive. At stage $s$, compute the least $u\le s$ passing all tests $R(x,u,v)$ for $v\le s$, or use $s+1$ if there is none. Enumerate all integers at most this candidate into $W_x$. If a least true witness $u_*$ exists, eventually every smaller candidate has been refuted and $u_*$ is the least candidate forever. Only finitely many integers are enumerated. If there is no witness, every finite initial interval of candidates is eventually refuted, so the enumerated set is infinite. For $B$, use its normal form $\forall j\exists u\forall v\ R(x,j,u,v)$ and apply the same algorithm separately to each $j$, dovetailing the enumerations. This is uniform in $x,j$.
+\end{proof}
+
+\begin{theorem}[Fixed-temperature finiteness]\label{thm:fixed}
+For each fixed rational $t>0$, $\{e: Z_{H_e}(t)<\infty\}$ is $\Sigma^0_2$-complete; so is $\{e:\cut(H_e)<t\}$. The lower bounds hold on instances promised to have critical value either zero or $t$.
+\end{theorem}
+\begin{proof}
+For the trace predicate, computably approximate the partial sums using the exact multiplicities, from below by rational numbers $L(e,N,s)$ tending to the partial sum through energy $N$ as $s\to\infty$. The full positive series is finite iff $\exists M\in\N\ \forall N,s:\ L(e,N,s)\le M$. This is $\Sigma^0_2$. For the strict critical-value predicate use \eqref{eq:cut}.
+
+For a general $\Sigma^0_2$ predicate use $W_x$ from Lemma~\ref{lem:fin}. In sparse mode output the rational $t$ exactly once for each newly enumerated distinct element of $W_x$. A finite $W_x$ produces finitely many exceptional multiplicities, hence critical value zero. An infinite $W_x$ produces infinitely many terms with $q=t$ and no others; the cap is eventually inactive, the critical value equals $t$, and the terms at inverse temperature $t$ are at least one infinitely often. Thus both predicates hold exactly when $W_x$ is finite. Producing the code of the stream program from $x$ is effective (insert $x$ as a constant in a fixed program). This is a many-one reduction to the integer parameter of the same polynomial.
+\end{proof}
+
+\begin{theorem}[Some temperature and every temperature]\label{thm:someevery}
+The set $\{e:\exists t>0,\ Z_{H_e}(t)<\infty\}$ is $\Sigma^0_2$-complete, and the set $\{e:\forall t>0,\ Z_{H_e}(t)<\infty\}$ is $\Pi^0_3$-complete.
+\end{theorem}
+\begin{proof}
+Existence of a convergent positive $t$ is equivalent by monotonicity to convergence at some positive integer $t$. The existential integer quantifier merges with the $\Sigma^0_2$ bound in Theorem~\ref{thm:fixed}. Convergence for every positive real $t$ is equivalent to convergence at every $1/k$, $k\ge1$, giving a $\Pi^0_3$ condition.
+
+For the first lower bound use $W_x$ and emit $q=1,2,3,\dots$ as new distinct elements are discovered (the record is their running count). Finite $W_x$ gives critical value zero. Infinite $W_x$ gives output values unbounded and tending to infinity along output steps. The sparse mode cap does not prevent divergence of the exponent: $n^{-1}\min(n^2,\ceil{qn})\ge\min(n,q)$, which tends to infinity along those steps. The critical value is therefore $+\infty$ and no positive $t$ works.
+
+For the second lower bound use $W_{x,j}$ from Lemma~\ref{lem:fin}. Dovetail all enumerations and output $q=1/(j+1)$ once for each newly discovered distinct element of column $j$, with a fair queue. If any column is infinite there are infinitely many records with a fixed positive $q$, giving positive critical value. If all columns are finite, for any $\varepsilon>0$ only finitely many $j$ have $1/(j+1)\ge\varepsilon$, and each such column emits finitely many records. Thus the critical value is zero and every positive $t$ converges. Again the stream code is obtained effectively from $x$, and all instances belong to the same family.
+\end{proof}
+
+\section{Stability, cold-side computation, and regularization}\label{sec:robust}
+
+\begin{theorem}[Bounded perturbation invariance]\label{thm:perturb}
+If $B$ is any bounded self-adjoint operator on $\ell^2(\N^D)$, then $H_e+B$ has compact resolvent and exactly the same positive-temperature convergence domain as $H_e$. In particular both the critical value and convergence or divergence at the critical value are invariant, without requiring $B$ to be diagonal or computable.
+\end{theorem}
+\begin{proof}
+The bounded perturbation of a self-adjoint operator is self-adjoint on the same domain. For sufficiently negative real $z$, the resolvent identity with a Neumann series writes the perturbed resolvent as the product of the compact original resolvent and a bounded inverse; compactness follows. Both operators are lower bounded. Order the eigenvalues with multiplicity, $\lambda_k$ and $\mu_k$. The min--max principle gives $|\mu_k-\lambda_k|\le\|B\|$ from $-\|B\|I\le B\le\|B\|I$. Termwise summation yields, in the extended nonnegative reals,
+\[
+ 2^{-t\|B\|} Z_{H_e}(t)\le Z_{H_e+B}(t)\le 2^{t\|B\|} Z_{H_e}(t).
+\]
+The factors are positive and finite for positive $t$. This proves the claim. The perturbed spectrum need not consist of integers, and its gap need not remain one.
+\end{proof}
+
+\begin{proposition}[Computability strictly above the threshold]\label{prop:cold}
+Fix an instance with finite critical value $a$. For every fixed computable $t>a$, the Gibbs trace, the heat operator in trace norm, and the normalized Gibbs state in trace norm are computable. More precisely, on any specified rational half-line $t\ge t_0>a$, these computations admit a single algorithm with finite constants depending on the instance and $t_0$. No such constants or cold-side certificates are asserted to be computable uniformly from arbitrary instance parameters.
+\end{proposition}
+\begin{proof}
+Pick a rational $q$ with $a<q<t_0$ and an integer $N$ such that $m_e(n)\le 2^{qn}$ for all $n\ge N$. Existence follows from Lemma~\ref{lem:upper}; hardcode $q,N$. The tail past any $M\ge N$ is bounded uniformly by
+\[
+ \sum_{n>M}m_e(n)2^{-tn}\le\frac{2^{-(t_0-q)(M+1)}}{1-2^{-(t_0-q)}}.
+\]
+Effective finite-energy basis extraction from Lemma~\ref{lem:compiler} computes a finite-rank approximation to $2^{-tH_e}$ with certified trace-norm error bounded by this tail (plus any requested finite numerical precision). Traces are computable, and normalization is computable because the vacuum contributes $1$. For one fixed $t>a$ choose a rational $t_0$ between them. The nonuniformity is substantive, since Corollary~\ref{cor:jump} gives an instance with a doubly uncomputable boundary.
+\end{proof}
+
+\begin{proposition}[Positive occupation confinement]\label{prop:confine}
+Let $\widehat N_{\mathrm{tot}}=\sum_{i=1}^D\widehat N_i$. For every $\eta>0$ the Hamiltonian $H_{e,\eta}=H_e+\eta\widehat N_{\mathrm{tot}}$ has finite Gibbs trace at every positive $t$. If $t,\eta$ are positive computable reals, the trace and Gibbs state are computable uniformly from their approximation oracles and $e$. At a temperature where $Z_{H_e}(t)=\infty$, the normalized Gibbs operators for $H_{e,\eta}$ tend to zero in operator norm as $\eta\downarrow0$, and have no trace-norm limit.
+\end{proposition}
+\begin{proof}
+All terms are diagonal and $h(e,x)\ge0$. With $r=2^{-t\eta}\in(0,1)$,
+\[
+ Z_{H_{e,\eta}}(t)\le \sum_{x\in\N^D} r^{\sum_i x_i}=(1-r)^{-D}.
+\]
+The same geometric product bounds the tail outside the occupation box $[0,M]^D$ by $D r^{M+1}(1-r)^{-D}$ (union bound). The certified finite-box approximation computes the trace and heat operator in trace norm, and the vacuum contribution ensures safe normalization. As $\eta\downarrow0$ monotone convergence gives $Z_{H_{e,\eta}}(t)\uparrow Z_{H_e}(t)$. If the latter is infinite, the norm of the Gibbs operator is exactly $1/Z_{H_{e,\eta}}(t)$ because the vacuum has energy zero and all energies are nonnegative. It tends to zero. A trace-norm limit would also be an operator-norm limit and would have trace one by trace continuity, a contradiction.
+\end{proof}
+
+The perturbations in Theorem~\ref{thm:perturb} and Proposition~\ref{prop:confine} have different mathematical types. The former are norm-bounded operators; the latter have arbitrarily small positive coefficients multiplying an unbounded number operator. They do not contradict one another.
+
+\section{Verification, novelty boundary, and further questions}
+
+\paragraph{What was proved.}
+The new conclusions are deductive consequences of the accepted single-fold theorem, elementary computability, and standard diagonal operator theory. The spectral construction is similar to the quintic activated-residual construction in \cite{quintic}; the new ingredients are the universal \emph{decidable multiplicity} compiler, the synchronized $\Sigma^0_2$ threshold stream, the two endpoint constructions, the necessity of a left-c.e. closed endpoint, and the resulting hierarchy and effective-compactness separation. The attached Python implementation compiles and tests local residuals and exact arithmetic for small decidable examples. It does not instantiate the unspecified universal polynomial, decide membership in the jump set, or provide an independent proof-assistant certificate. A finite test cannot establish the asymptotic undecidability theorems.
+
+\paragraph{Comparison to prior work.}
+Algorithmic thermodynamics already studies program-state partition sums and their convergence boundaries \cite{baez,schmidhuber}; neither the general idea of noncomputable thermodynamics nor use of a series convergence abscissa is new. Undecidability of spectral gaps and macroscopic quantum phases is known in infinite lattice models \cite{cubitt,phase}. Our system has a finite number of oscillator modes, a fixed known spectral gap, and a uniformly effective compact resolvent. The claimed advance is the exact realization and classification in this very restrictive polynomial setting, not a solution of the spatial spectral-gap problem or a claim to have discovered Hagedorn phenomena. The ProveIt theorem index and thermal packages were screened for this particular extension; a targeted public search located the related literature above but cannot establish global priority. The result is a candidate new research contribution, not an externally certified breakthrough.
+
+\paragraph{Interpretation limits.}
+The polynomial is nonnegative and proper on integer occupations, not asserted to be coercive on the continuous real orthant. The number of modes is fixed but existential, and the Hilbert space is infinite-dimensional. The degree bound refers to number operators (word degree at most ten after replacing each by a creation--annihilation product). Mode-locality means finite support of each summand; it does not imply a spatial interaction geometry. No claim of physical hypercomputation, a realizable experimental Hamiltonian, or computable universal resource bounds is made. Every real-time evolution is diagonal with phases $\exp(-i\tau h(e,x))$, and is computable on computable states at computable real time by finite-support approximation; it is exactly $2\pi$-periodic as a family of operators. The thermal obstruction concerns a positive trace over infinitely many states, not time evolution on a single finite-energy vector.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[leftmargin=*]
+\item Can the degree be reduced to four while retaining effective compactness, exact spectrum, and the full threshold classification? The present factor $(1+L)Q$ is the degree-five step; dropping it would destroy the finite-box bound for invalid states.
+\item Can one quantify the minimum number of oscillator modes or replace mode locality by a fixed bounded-degree geometric interaction graph without changing multiplicity growth? The imported arithmetic coefficients and dimension are not numerical in the current source.
+\item For a fixed positive left-c.e. threshold with a convergent endpoint, classify all Turing degrees and singularity rates of the endpoint Gibbs trace under the same effective-compactness promise. The present paper classifies existence of that trace, not all its possible values.
+\item Determine which noncommuting \emph{polynomial}, unbounded perturbations preserve the critical cut. The bounded-operator theorem does not decide this.
+\item Formalize the stream lemmas and integer polynomial compiler in Lean, import the family-242 declaration, and formalize the trace/compactness implications in a separate analytic layer.
+\end{enumerate}
+
+\clearpage\begin{thebibliography}{10}\small
+\bibitem{catalog242} ProveIt, \emph{Theorem catalog, family 242}, snapshot read 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/mathematical-logic/242-single-fold-diophantine-representations}{Catalog directory}. Source statement blob \texttt{5b26cc13346ad4d32fdadf3839cceb9b9b644975}. Lean scope blob \texttt{87c08d7c4f9b3b473ee6b791321157c0a4c3ce2d}.
+\bibitem{openai242} OpenAI, \emph{Single-fold Diophantine representations}, family 242, 24 September 2026, Theorem 1.1. Pinned revision \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Single-fold-Diophantine-representations-September-24-2026/build/main.tex}{Manuscript source}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/SingleFold/Main.lean}{Lean entry point} (as indexed by ProveIt).
+\bibitem{quintic} ProveIt, \emph{Quintic Gibbs ensembles with prescribed computability}, 30 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/polynomial_gibbs_trace_2026-11-30}{Research package}; README blob \texttt{a2a24e7c20c7ca638d0e9b3d524796621ef03f94}.
+\bibitem{gapped} ProveIt, \emph{A gapped polynomial Hamiltonian with noncomputable thermal equilibrium}, 30 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/gapped_polynomial_thermodynamics_2026-11-30}{Research package}.
+\bibitem{thermal} ProveIt, \emph{Noncomputable thermal equilibrium in a fixed gapped polynomial system}, 30 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/noncomputable_thermal_equilibrium}{Research package}.
+\bibitem{turing} ProveIt, \emph{Turing-complete thermodynamics in fixed-degree bosonic systems}, 30 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/turing_complete_bosonic_thermodynamics_2026-11-30}{Research package}.
+\bibitem{baez} J. C. Baez and M. Stay, \emph{Algorithmic thermodynamics}, Math. Structures Comput. Sci. 22 (2012), 771--787. \href{https://arxiv.org/abs/1010.2067}{arXiv:1010.2067}.
+\bibitem{schmidhuber} C. Schmidhuber, \emph{Chaitin's Omega and an algorithmic phase transition}, Physica A (2022). \href{https://www.sciencedirect.com/science/article/pii/S0378437121007317}{Publisher record}.
+\bibitem{cubitt} T. S. Cubitt, D. Perez-Garcia, and M. M. Wolf, \emph{Undecidability of the spectral gap}, Nature 528 (2015), 207--211. \href{https://doi.org/10.1038/nature16059}{doi:10.1038/nature16059}.
+\bibitem{phase} \emph{Uncomputability of phase diagrams}, Nature Communications (2021). \href{https://www.nature.com/articles/s41467-020-20504-6}{doi:10.1038/s41467-020-20504-6}.
+\end{thebibliography}
+\end{document}

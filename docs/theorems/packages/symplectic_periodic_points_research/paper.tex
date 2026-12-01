@@ -1,0 +1,227 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,xurl,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,pdftitle={The quadratic threshold for rational periodic points},pdfauthor={Research note prepared for ProveIt}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}\newcommand{\A}{\mathbb A}\newcommand{\C}{\mathbb C}
+\newcommand{\Fix}{\operatorname{Fix}}\newcommand{\Per}{\operatorname{Per}}\newcommand{\NW}{\operatorname{NW}}\newcommand{\Hten}{\mathrm{H10}(\Q)}
+\title{The quadratic threshold for rational periodic points\\[4pt]\large Undecidability in reversible symplectic dynamics with a spherical nonwandering set}
+\author{Research note prepared for ProveIt}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the rational Hilbert tenth theorem and the geometric normal forms catalogued in ProveIt, we prove that deciding the existence of a rational periodic point of a polynomial symplectic automorphism is undecidable already in degree two, with quadratic inverse. Degree one is decidable, so the threshold is sharp. Our main transfer realizes a compact real algebraic set as the entire nonwandering set of a reversible, exact symplectic quadratic automorphism. Every real periodic point is fixed; every other orbit escapes to infinity in at least one time direction at a doubly exponential lower rate. Applying the degree-twelve spherical normal form yields a smooth spherical nonwandering set and integral fixed points at every finite prime, yet rational periodic-point existence has Turing degree $0'$. A separate near-round sphere input makes it undecidable whether there is any periodic rational point besides a supplied fixed point, or whether there is a rational point of a specified exact period $m\ge2$ even with integral exact-period-$m$ points at every finite prime. A structural obstruction explains why linear monotonicity cannot coexist with an everywhere scheme-smooth compact fixed manifold. A second transfer from sparse smooth complete intersections gives quadratic Hamiltonian time-one maps with smooth geometrically integral fixed schemes and uniformly bounded degree of all iterates. All dynamical transfers are elementary and proved here; the arithmetic and geometric input results are explicitly identified. Historical priority and independent formal verification are not asserted.
+\end{abstract}
+\section{Overview and accepted inputs}
+A periodic point of a map $F$ is a point $z$ with $F^m(z)=z$ for some integer $m\ge1$. The question here concerns existence over $\Q$, not periodic-point detection for a specified input point. We allow the dimension of the phase space to vary except in a separately qualified corollary. The map and its inverse are polynomial, specified by rational coefficients. We use the standard symplectic form on pairs of configuration and momentum coordinates. By a compact invariant set we mean a compact set $K$ with $F(K)=K$; forward invariant sets need not satisfy this definition.
+
+We read the package index and web catalogue in \cite{index,webindex}, including the vendor and dynamics indices, then selected the following precise inputs. They are assumed correct as requested, not independently verified.
+\begin{itemize}
+\item \textbf{H (arithmetic).} OpenAI family 004.1, theorem \texttt{thm:main} and corollary \path{thm:degree-normal-form} \cite{h10}, state that rational polynomial solvability has Turing degree $0'$, including for a nonempty list of integral quadratic equations. This is a Turing-degree assertion, not a many-one completeness assertion for $0'$.
+\item \textbf{S (spherical normal form).} ProveIt package \texttt{algebraic\_spheres\_degree12}, theorem \texttt{thm:main} \cite{spheres}: every list of quadratic equations can effectively be mapped to a degree-twelve integral hypersurface $X$ with smooth geometrically integral affine scheme, nonempty compact real locus diffeomorphic to a sphere, $X(\Z_p)\ne\varnothing$ for every prime $p$, and rational points if and only if the input has a rational solution.
+\item \textbf{N (known-point normal form).} ProveIt package \path{ai_math_research_extensions_2026-12-01}, geometry theorem \texttt{thm:main} \cite{round}: every integer polynomial $f$ maps to an octic hypersurface $X$ whose entire real zero set is a smooth compact nearly round sphere, with a known rational point $N$ and a bijection $X(\Q)\setminus\{N\}\simeq Z_f(\Q)\times\Q$. Real smoothness suffices.
+\item \textbf{P (parsimonious smoothification).} ProveIt package \texttt{sparse\_rational\_points}, theorem \texttt{thm:main} \cite{sparse}: every integral polynomial $f$ maps effectively to a smooth geometrically integral affine complete intersection $Y$, defined by a list of quadratic equations with full row rank Jacobian at geometric points, such that $Y(\Q)\simeq Z_f(\Q)$ and $Y(k)\ne\varnothing$ for every completion $k$ of $\Q$. The asserted sparse circuit presentation is obtained from a regular complete intersection by graph equations. If using a presentation with redundant equations, use its regular circuit presentation instead.
+\end{itemize}
+The two new transfers apply to arbitrary suitable equation lists, independently of H, S, N and P. In particular, only the final undecidability and geometric-specialization statements depend on the recent research.
+
+\begin{center}
+\begin{tabular}{@{}p{0.31\linewidth}p{0.30\linewidth}p{0.30\linewidth}@{}}
+\toprule
+Property & Compact transfer & Hamiltonian shear transfer\\
+\midrule
+Map and inverse degree & $2$ & $\le2$\\
+Real nonwandering set & Compact sphere (using S or N) & Smooth, generally noncompact\\
+Nonfixed real orbits & Escape in at least one direction & Affine lines, escape both ways\\
+Complex fixed scheme & May be nonreduced & Smooth geometrically integral (using P)\\
+Degree of iterates & No uniform bound claimed & $\le2$ for all integers\\
+Local fixed points & Integral at every finite prime (S) & At every completion (P)\\
+Rational periodic existence & $0'$ Turing degree & $0'$ Turing degree\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Quadratic graph presentations}
+\begin{lemma}[Quadratic compilation]\label{lem:quad}
+Given an integral polynomial $G$ in $d$ variables, one can effectively construct a list $q=(q_1,\ldots,q_s)$ of integral polynomials of degree at most two in $n$ variables $x$, such that the affine scheme $B=\{q=0\}$ is isomorphic to $\{G=0\}$ by projection to the original coordinates. The inverse is polynomial. If $\{G=0\}(\R)$ is compact, then $B(\R)$ is compact and diffeomorphic to it whenever the latter is smooth. The bijection holds over any commutative ring, including $\Z_p$. If the hypersurface is smooth over a field, the graph presentation has Jacobian of full row rank at every geometric point. For a fixed degree and fixed number of input variables, $n,s$ can be made fixed, regardless of coefficients.
+\end{lemma}
+\begin{proof}
+Take a division-free circuit for $G$, introduce one variable per internal gate and impose the gate equations $z-u-v=0$, $z-uv=0$, $z-c=0$, and analogous linear equations for subtraction. Impose one final zero-output equation. Every gate variable is uniquely determined over every ring by the inputs. Eliminating the gates in topological order identifies the coordinate ring with the quotient by $G$, not just the geometric points. The inverse is the graph of finitely many polynomials; compactness and smooth real topology follow from that graph. The gate equations alone have an identity triangular Jacobian block in gate coordinates. Modulo their differentials the final output differential is exactly $dG$. Thus the full rank claim follows. For fixed degree and input dimension use a fixed circuit for all monomials and their weighted sum, even when coefficients vanish, retaining zero-coefficient gates.\end{proof}
+
+\section{The compact quadratic transfer}
+Let $q=(q_1,\ldots,q_s):\R^n\to\R^s$ be a list of polynomials of degree at most two with rational coefficients, and write $B=\{x:q(x)=0\}$. Introduce configuration variables $a=(x,y,t)$, where $y\in\R^s$, $t\in\R$, and momenta $p=(u,v,r)$ of the same respective dimensions. The phase dimension is $2(n+s+1)$. Let $h>0$ be rational, and set
+\begin{equation}\label{eq:potential}
+ V(x,y,t)=\sum_{i=1}^s y_i q_i(x)+t\sum_{i=1}^s y_i^2+\tfrac13t^3.
+\end{equation}
+Define two shears and their composition:
+\begin{equation}\label{eq:map}
+ K_h(a,p)=(a,p+h\nabla V(a)),\qquad D_h(a,p)=(a+hp,p),\qquad F_h=D_h\circ K_h.
+\end{equation}
+The mixed multipliers $y_i q_i(x)$ are essential: directly squaring the quadratic residuals in a monotone kick would generally increase the map degree to four. Here a monotone auxiliary momentum forces the multipliers to vanish, and the remaining momentum equations force the original residuals to vanish.
+
+\begin{theorem}[Compact transfer]\label{thm:transfer}
+Suppose $B(\R)$ is nonempty and compact. The map $F_h$ has the following properties.
+\begin{enumerate}
+\item Both $F_h$ and $F_h^{-1}$ have degree exactly two, are exact symplectic, and are defined over $\Q$. If the $q_i$ have integer coefficients and $h=1$, both have integer coefficients. They are reversible by a linear anti-symplectic involution.
+\item The embedding $\iota(x)=(x,0,0;0,0,0)$ identifies $B(\R)$ with $\Fix(F_h)(\R)=\Per(F_h)(\R)=\NW(F_h)(\R)$. The rational fixed and periodic points are exactly $\iota(B(\Q))$. Over every commutative $\Q$-algebra the embedding sends every zero of $q$ to a fixed point; in the integral case the same is true over every commutative ring.
+\item A real orbit is bounded in both time directions if and only if it is fixed. More strongly, every nonfixed point escapes in at least one time direction: along that direction there is an index $j_0$ such that its $t$-coordinate obeys
+\begin{equation}\label{eq:escape}
+ t_{j_0\pm k}\ \ge\ h^{-2}2^{2^k}\qquad(k\ge0),
+\end{equation}
+with one choice of sign for that orbit.
+\item Every invariant Borel probability measure on the real phase space is supported on $\iota(B(\R))$, and every Borel probability measure supported there is invariant. This set is also the maximal compact invariant set.
+\item For any prescribed rational $R>0$, rational $\epsilon>0$ and nonnegative integer $k$, $h>0$ can effectively be chosen rational so that both $F_h$ and its inverse differ from the identity by less than $\epsilon$ in $C^k$ norm on the radius-$R$ real ball. The fixed-point sets are unchanged.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Algebra and symplectic structure.} The inverse of $F_h$ is $K_{-h}\circ D_{-h}$. The gradient is quadratic at most, and the $t^2$ term in its last coordinate is nonzero, so both degrees equal two (the linear change of arguments in the inverse cannot annihilate its nonzero homogeneous quadratic part). The derivative of the cubic $t^3/3$ has integral coefficients, so integer $q_i$ and $h=1$ give integral maps. The Liouville form $\lambda=\sum_j p_j\,da_j$ satisfies
+\[
+ K_h^*\lambda-\lambda=h\,dV,\qquad
+ D_h^*\lambda-\lambda=h\,d\bigl(\|p\|^2/2\bigr).
+\]
+Hence the maps preserve $d\lambda$ and are exact symplectic, as is their composition. For $J(a,p)=(a,-p)$, we have $JK_hJ=K_h^{-1}$ and $JD_hJ=D_h^{-1}$. Thus $S=D_hJ$ is a linear anti-symplectic involution and
+\[
+ S F_h S=K_h^{-1}D_h^{-1}=F_h^{-1}.
+\]
+
+\emph{Equations and fixed points.} Let $Dq$ denote the $s\times n$ Jacobian. Along the full real orbit indexed by integers, the kick equations are
+\begin{align}
+ u_{j+1}&=u_j+hDq(x_j)^\mathsf T y_j,\label{eq:u}\\
+ v_{j+1}&=v_j+h\bigl(q(x_j)+2t_jy_j\bigr),\label{eq:v}\\
+ r_{j+1}&=r_j+h\bigl(t_j^2+\|y_j\|^2\bigr),\label{eq:r}
+\end{align}
+and the drift equations are
+\begin{equation}\label{eq:drift}
+ x_{j+1}=x_j+hu_{j+1},\quad y_{j+1}=y_j+hv_{j+1},\quad t_{j+1}=t_j+hr_{j+1}.
+\end{equation}
+At a fixed point, the drift requires $p=0$, and the kick requires $\nabla V=0$. Over any ordered field, the last gradient coordinate forces $t=y=0$, and the middle then forces $q(x)=0$. Conversely $\iota(x)$ is fixed by direct substitution, with no ordering needed for this direction. This also proves the integral-ring assertion because all displayed gradient coefficients are integral when the $q_i$ are.
+
+\emph{Monotonicity and aperiodicity.} By \eqref{eq:r}, $r_j$ is nondecreasing. For a periodic orbit it is constant; hence $t_j=y_j=0$ at all times. The drift gives $r_j=v_j=0$ for all $j$, the middle kick gives $q(x_j)=0$, and the first kick gives $u_j=u$ independent of $j$. A periodic affine sequence $x_j=x_0+jhu$ over $\R$ has $u=0$. Thus the orbit is fixed. Since rational points lie in the real space and $F_h$ is rational, the rational assertion follows.
+
+\emph{Full orbits and escape.} If $r_j=0$ for every integer $j$, the same equations give $t_j=y_j=v_j=0$, $q(x_j)=0$ and $x_j=x_0+jhu$. Compactness of $B(\R)$ forces $u=0$, so the orbit is fixed. Otherwise there is an index with $r_j>0$ or $r_j<0$. In the former case, monotonicity implies $r_i\ge r_j>0$ for $i\ge j$, and the drift forces $t_i\to+\infty$ forward. Once $t_i>0$, \eqref{eq:r}--\eqref{eq:drift} give $t_{i+1}\ge h^2 t_i^2$. In the latter case, $r_i\le r_j<0$ for $i\le j$, and $t_{i-1}=t_i-hr_i$ forces $t_i\to+\infty$ backward. For $i\le j-1$, $r_i=r_{i+1}-h(t_i^2+\|y_i\|^2)\le-h t_i^2$, so $t_{i-1}\ge h^2t_i^2$ once $t_i>0$. In either direction choose a starting index $j_0$ with $h^2t_{j_0}\ge2$, and iterate the squaring inequality. This proves \eqref{eq:escape} and the bounded-full-orbit characterization. No claim is made that every nonfixed forward orbit escapes forward.
+
+\emph{Nonwandering points.} A point is nonwandering if every neighborhood returns to itself under some positive iterate. Every fixed point has this property. If the sequence $r_j$ were constant for all $j\ge0$, we would have $t_j=y_j=0$ for all $j\ge0$, $v_j=r_j=0$ for $j\ge1$, and $q(x_j)=0$ for $j\ge1$. The sequence $x_j$ would be affine with constant momentum and bounded for $j\ge1$ by compactness of $B(\R)$, hence constant. The point at time one would be fixed, and invertibility would imply the same at time zero. Thus for every nonfixed $z$ there is a finite $m\ge1$ with $r(F_h^m z)>r(z)$. By continuity, take a neighborhood $U$ of $z$ such that $\inf_{w\in U}r(F_h^m w)>\sup_{w\in U}r(w)$. Monotonicity precludes any return $F_h^j(U)\cap U\ne\varnothing$ for $j\ge m$. There are no periodic nonfixed points, so shrink $U$ to exclude the finitely many times $1\le j<m$ as well. Therefore $z$ is wandering.
+
+\emph{Invariant measures.} For an invariant probability $\mu$, the bounded function $g=\arctan r$ satisfies $g\circ F_h-g\ge0$ and integral zero. Hence the difference vanishes $\mu$-almost everywhere. Invariance and a countable intersection yield $r_j=r_0$ for all $j\ge0$ on a set of full measure. The preceding constant-momentum argument forces fixed points there. The fixed set is closed, so $\mu$ is supported on it, and the converse is immediate. Compact full invariance implies bounded full orbits and hence containment in the fixed set; that set itself is compact.
+
+\emph{Smallness.} All coordinate polynomials of $F_h-\mathrm{id}$ and $F_h^{-1}-\mathrm{id}$ have coefficients polynomial in $h$ and vanish at $h=0$. For every derivative through order $k$, the sum of absolute coefficients weighted by $\max(1,R)^{\deg}$ is a computable uniform bound on the ball. Sum over the finitely many coordinates and derivatives, and enumerate positive rational $h=2^{-j}$ until the bounds are less than $\epsilon$. Continuity at zero guarantees termination. All previous conclusions hold for every such $h$.\end{proof}
+
+\begin{remark}[Smooth real set versus fixed scheme]\label{rem:scheme}
+The real fixed set is the smooth embedded graph if $B(\R)$ is smooth. The fixed \emph{scheme} is not asserted smooth. Indeed, at a point where $Dq$ has full row rank, the equations $Dq(x)^\mathsf T y=0$ imply $y=0$ in a Zariski neighborhood by inverting a nonzero maximal minor. The remaining equations are $q(x)=0$ and $t^2=0$ (with $p=0$), so there is an actual nilpotent thickening in the $t$-direction. This distinction is why Section~\ref{sec:shear} gives a complementary construction. Nor are nonreal periodic points excluded by the monotonicity argument.
+\end{remark}
+
+\begin{proposition}[An obstruction to a reduced compact fixed scheme]\label{prop:obstruction}
+Let $F$ be a $C^1$ symplectic diffeomorphism of a real symplectic vector space, and suppose a nonconstant real linear functional $\ell$ satisfies $\ell(F(z))\ge\ell(z)$ for every $z$. If the nonempty fixed set is a compact smooth submanifold, then at some fixed point its tangent space is strictly smaller than $\ker(DF-I)$. In particular a polynomial $F$ with this monotonicity cannot have a nonempty compact real fixed manifold that is everywhere scheme-smooth.
+\end{proposition}
+\begin{proof}
+At every fixed point $z$, the differentiable nonnegative function $\ell\circ F-\ell$ attains its minimum zero, so $\ell\circ DF_z=\ell$. Let $w\ne0$ be the constant vector characterized by $\omega(w,\cdot)=\ell(\cdot)$, where $\omega$ is the symplectic form. Symplecticity gives $DF_z w=w$: for every $v$, $\omega(DF_z w,DF_zv)=\omega(w,v)=\ell(v)=\ell(DF_zv)$, and $DF_z$ is onto. Thus $w$ lies in $\ker(DF_z-I)$ at every fixed point. If all these kernels were the actual tangent spaces, $w$ would be tangent everywhere. But the linear functional $z\mapsto\langle w,z\rangle$ attains a maximum on the compact manifold, where its differential must vanish on the tangent space, contradicting its value $\|w\|^2$ on $w$. For a smooth fixed scheme its real tangent space is precisely $\ker(DF-I)$, yielding the last claim. This explains a genuine structural limitation of our linear monotonicity method, rather than proving an impossibility for all quadratic symplectic maps.
+\end{proof}
+
+\section{Arithmetic consequences of the compact transfer}
+\begin{theorem}[Everywhere locally soluble spherical dynamics]\label{thm:main}
+Assume H and S. On input an integral polynomial $f$, one can effectively construct an integral polynomial symplectic automorphism $F$ with quadratic inverse and degree two, together with its inverse and a description of its spherical real nonwandering set, such that
+\begin{enumerate}
+\item $\NW(F)(\R)$ is a nonempty smooth compact manifold diffeomorphic to a sphere, and all the conclusions of Theorem~\ref{thm:transfer} hold with $h=1$;
+\item $F$ has a fixed point in $\Z_p^{2(n+s+1)}$ for every prime $p$;
+\item $F$ has a rational periodic point if and only if $f$ has a rational zero.
+\end{enumerate}
+Consequently rational periodic-point existence, rational fixed-point existence, and whether there is a rational point in the nonwandering set are all undecidable on this promised class, with Turing degree $0'$ in the promise-oracle sense. The same is true if rational coefficients are allowed and the map and inverse are required to lie within any prescribed positive $C^k$ tolerance of the identity on a prescribed compact ball.
+\end{theorem}
+\begin{proof}
+Convert $f$ to a quadratic list by Lemma~\ref{lem:quad}. Apply S to get an integral hypersurface $X=\{G=0\}$, then apply Lemma~\ref{lem:quad} again to get its quadratic graph $B$. Use Theorem~\ref{thm:transfer}. The real fixed-point graph is diffeomorphic to $X(\R)$, and its $\Z_p$ points lift under both graph embeddings. The rational equivalence holds by those embeddings and S. This is a computable many-one reduction from $\Hten$; H makes the problem $0'$-hard under Turing reductions. On promised inputs $\Per(F)(\Q)=\Fix(F)(\Q)$, so search rational tuples and test the polynomial equations $F(z)=z$. A halting oracle decides whether that search terminates. Thus the upper bound and equivalence hold. For smallness use Theorem~\ref{thm:transfer}(5) in place of $h=1$; fixed coordinates remain integral at every finite prime even if the map is now only over $\Q$.\end{proof}
+
+\begin{corollary}[Exact degree threshold]\label{cor:threshold}
+Under H, rational periodic-point existence for polynomial symplectic automorphisms of arbitrary finite dimension is decidable in degree at most one and undecidable in degree at most two. This remains a sharp threshold if one imposes quadratic inverse and reversibility in the hard degree-two class.
+\end{corollary}
+\begin{proof}
+For an affine map $A z+b$, a rational periodic orbit of length $m$ has a rational barycenter fixed by the map: its average is unchanged by permuting its orbit points, and affine maps preserve averages. Conversely any rational fixed point is periodic. Gaussian elimination over $\Q$ decides the linear fixed-point equations. For the degree-two direction use Theorem~\ref{thm:main}; even without S, Theorem~\ref{thm:shear}.\end{proof}
+
+\begin{corollary}[A supplied fixed point does not help]\label{cor:known}
+Assume H and N. In the same compact, reversible degree-two class, with a supplied rational fixed point $z_*$, it is undecidable whether any other rational periodic point exists; indeed the alternatives can be restricted to exactly one rational periodic point or infinitely many. This problem also has promise Turing degree $0'$.
+\end{corollary}
+\begin{proof}
+Apply N to $f$, quadratically compile the octic, and use the compact transfer. The bijective graph maps send the supplied $N$ to $z_*$. The rational fixed set consists of that point plus a set in bijection with $Z_f(\Q)\times\Q$. If the latter is nonempty it is infinite. For the upper bound enumerate rational tuples other than $z_*$ and test fixedness. This construction has local rational/integral qualifications only as given by N (a supplied rational point gives points over every completion); integral points at all primes are not needed for this corollary.\end{proof}
+
+\begin{theorem}[Undecidable exact periods with a known fixed point]\label{thm:exactperiod}
+Assume H and N. Fix an integer $m\ge2$. There is a computable family of reversible integral quadratic exact symplectic automorphisms $G$ with quadratic inverse and a supplied rational fixed point, for which the following hold.
+\begin{enumerate}
+\item The real nonwandering set is a compact connected smooth product of $m$ spheres. The map acts there by cyclic permutation of the factors, and all real periodic points belong to that set. The set of real exact periods is exactly the positive divisors of $m$.
+\item Every finite prime has an integral $p$-adic point of exact period $m$. The rational exact-period spectrum is either $\{1\}$ or the full set of positive divisors of $m$.
+\item Deciding which alternative holds, equivalently whether there is a rational point of exact period $m$, has promise Turing degree $0'$. This holds for every prescribed $m\ge2$ and uniformly with $m$ given as input.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Use the compact map $F=F_1$ from Corollary~\ref{cor:known} and let $L=\Fix(F)(\R)$. The supplied point $z_*$ in that construction is integral: the north pole in N is integral, and both graph embeddings are defined over $\Z$. On the product of $m$ copies of the phase space define
+\[
+ G=C\circ F^{\times m},\qquad C(z_1,\ldots,z_m)=(z_m,z_1,\ldots,z_{m-1}).
+\]
+Use the direct sum symplectic form. Both factors are exact symplectic, commute, and have integral inverses; $C$ is linear, so the degree and inverse degree remain two. Let $P$ reverse the order of the blocks. Then $PCP=C^{-1}$. The product of the linear reversers from Theorem~\ref{thm:transfer} commutes with $P,C$, and its product with $P$ is an anti-symplectic involution conjugating $G$ to $G^{-1}$.
+
+The identity $G^m=(F^m)^{\times m}$ shows that a real $G$-periodic tuple must have each coordinate $F$-periodic, hence fixed. Conversely all points of $L^m$ are periodic under $C$. For nonwandering points, the sum of the $m$ distinguished momenta $r$ is nondecreasing under $G$, since permutation does not change the sum. If at least one block is not fixed, the strict-increase argument from Theorem~\ref{thm:transfer} gives a strict increase in this sum at some finite positive iterate: its value at iterate $j$ is the sum of the momenta after $j$ applications of $F$ to the individual initial blocks. As in that theorem, continuity excludes all sufficiently late returns to a small neighborhood, and the absence of periodicity excludes the finitely many earlier returns. Thus $\NW(G)=L^m$. Its connectedness and smoothness follow from N. On a product of any set with at least two elements, cyclic shift has precisely the periods dividing $m$: to realize $d\mid m$, take the repetition of a word of length $d$ containing one exceptional symbol and $d-1$ copies of the other. For $d=1$ use a constant word. A real sphere here has more than one point.
+
+For every prime $p$, the known north pole of the octic in N has nonzero gradient over $\Q_p$ (the gradient there is $16M^2N$ in the notation of that source). The $p$-adic implicit function theorem supplies infinitely many $\Q_p$-points arbitrarily close to that pole, because its hypersurface dimension is positive. Choose two distinct such points in $\Z_p^d$. The integral graph embeddings send them to distinct integral $F$-fixed points, so a word with one exceptional block has exact period $m$ over $\Z_p$. This uses no exclusion of other $p$-adic periodic orbits.
+
+The rational periodic tuples are precisely the words over $\Fix(F)(\Q)$, since $\Q\subset\R$. If the input has no rational solution, there is exactly one symbol $z_*$ and only period one. If it has a solution, there are infinitely many symbols and all divisors occur. The reduction gives hardness as before. The upper bound enumerates rational tuples and tests $G^m(z)=z$ and $G^d(z)\ne z$ for all proper positive divisors $d$ of $m$, using exact arithmetic. The point $(z_*,\ldots,z_*)$ is always rational and fixed.\end{proof}
+
+\begin{corollary}[No computable rational denominator bound]\label{cor:height}
+There is no total computable bound in the bit length of a promised input map in Theorem~\ref{thm:main} on the largest reduced denominator of the coordinates of \emph{some} rational periodic point when one exists. The same holds for the least such bound among periodic points other than the supplied $z_*$ in Corollary~\ref{cor:known}, with bit length including $z_*$. In particular, no computable height bound exists in either case.
+\end{corollary}
+\begin{proof}
+From the explicit fixed equations of a rational polynomial map with compact fixed set, a bound on absolute values of all real fixed coordinates is effectively found: enumerate integer radii $M$ and decide the first-order real-closed-field sentence that all fixed coordinates have absolute value at most $M$. Compactness guarantees termination. If a computable denominator bound $D$ as described existed, the numerator of each coordinate could be bounded by $MD$. Enumerate the finite set of reduced rational tuples with these bounds (excluding $z_*$ in the second case). Testing $F(z)=z$ would decide the corresponding undecidable problem. Height bounds imply denominator bounds. The argument uses no effectiveness assertion about the rational set beyond enumeration.\end{proof}
+
+\begin{corollary}[Optional fixed-dimension refinement]\label{cor:fixed}
+Assume also the fixed-dimensional many-one completeness assertion \texttt{thm:fixed} of the spherical package \cite{spheres}, which there uses the additional Bhargava--Burungale Diophantine definition of $\Z$ in $\Q$ \cite{bb}. Then there is a fixed even dimension in which the family of integral quadratic symplectic automorphisms of Theorem~\ref{thm:main} is already many-one hard for the halting problem, with all the stated real and local promises. On the computably indexed family of valid outputs, rational periodic-point existence is many-one complete among computably enumerable sets.
+\end{corollary}
+\begin{proof}
+The additional source theorem supplies degree-twelve polynomials with a fixed number of variables and a computable many-one reduction from the halting set. Use the fixed-layout circuit in Lemma~\ref{lem:quad}, so $n,s$ and hence phase dimension are fixed. The forward reductions compose. For any valid output, enumerate rational points and test fixedness, giving a computably enumerable decision set on the syntactic indices and a many-one reduction to the halting set. No numerical dimension is asserted. Neither this claim nor many-one hardness for halting follows from H alone.\end{proof}
+
+\section{A complementary Hamiltonian transfer}\label{sec:shear}
+The compact construction has a nonreduced complex fixed scheme, and Proposition~\ref{prop:obstruction} explains why its linear monotonicity cannot give an everywhere scheme-smooth compact fixed manifold. One can instead require algebraic smoothness and bounded degree growth simultaneously, by allowing noncompactness.
+\begin{theorem}[Quadratic algebraic Hamiltonian flow]\label{thm:shear}
+Let $q=(q_1,\ldots,q_s)$ be integral quadratic equations in $x\in\A^n$, with zero scheme $Y$ smooth geometrically integral and $Dq$ of row rank $s$ at all geometric zeros. On the phase space with positions $(x,b)$ and momenta $(a,c)$, where $a$ has dimension $n$ and $b,c$ have dimension $s$, define
+\begin{equation}\label{eq:shear}
+ T_\tau(x,b,a,c)=(x,b+\tau q(x),a-\tau Dq(x)^\mathsf T c,c).
+\end{equation}
+Then $T_\tau$ is a polynomial one-parameter Hamiltonian action, and $T=T_1$ is an integral exact symplectic automorphism with inverse $T_{-1}$. Every iterate $T^j$ has degree at most two. Over every characteristic-zero field, all periodic points are fixed; in fact the fixed scheme of $T^m$ equals that of $T$ for every $m\ne0$. This scheme is isomorphic to $Y\times\A^{s+n}$, and is smooth geometrically integral. Every nonfixed real orbit is an unbounded affine arithmetic progression in both directions, and the real nonwandering set equals the real fixed set.
+\end{theorem}
+\begin{proof}
+Use Hamiltonian $\mathcal H(x,b,a,c)=c^\mathsf T q(x)$ with canonical equations $\dot x=\partial_a\mathcal H$, $\dot b=\partial_c\mathcal H$, $\dot a=-\partial_x\mathcal H$, $\dot c=-\partial_b\mathcal H$. The $x,c$ components are constant, so direct integration gives \eqref{eq:shear}, defined for all real time. Algebraically $T_{\tau+\sigma}=T_\tau T_\sigma$ over any ring; the inverse and degree bounds follow. The Liouville form is preserved exactly: $a'\,dx+c'\,db'=a\,dx+c\,db$ after the two terms involving $\tau Dq$ cancel. Thus the flow is exact symplectic, and indeed is the cotangent lift of the shear $(x,b)\mapsto(x,b+\tau q(x))$. It is reversible by the anti-symplectic involution $(x,b,a,c)\mapsto(x,-b,-a,c)$, which changes the sign of the increment under conjugation (or directly by substituting in \eqref{eq:shear}).
+
+Over a characteristic-zero field, $T^m(z)=z$ with nonzero integer $m$ if and only if $q(x)=0$ and $Dq(x)^\mathsf T c=0$. These are the scheme equations as well because the scalar $m$ is invertible. Row rank implies $c=0$ scheme-theoretically over $Y$: the open sets where a maximal minor of $Dq$ is invertible cover $Y$, and on each $Dq^\mathsf T$ has a left inverse. The free variables $a,b$ give the stated product. Smoothness and geometric integrality follow by base change to an algebraic closure and taking the product with affine space.
+
+Every orbit is $z+jw(z)$, where the displacement $w$ is constant along the orbit. If $w(z)\ne0$, a coordinate has nonzero displacement and the orbit is unbounded both ways. For nonwandering, choose a neighborhood in which that displacement has fixed sign and magnitude at least $\eta>0$, and whose width in that coordinate is less than $\eta$. The iterate displacement is $j w$ for every starting point, so the neighborhood has no positive returns.\end{proof}
+
+\begin{corollary}[Undecidability at zero algebraic entropy]\label{cor:shear}
+Assume H and P. There is a computable family of integral quadratic (degree at most two) symplectic automorphisms whose fixed schemes are smooth geometrically integral, locally soluble at every completion of $\Q$, and whose degrees of all forward and backward iterates are at most two. Rational periodic-point existence in this family has Turing degree $0'$. The maps are time-one maps of complete cubic polynomial Hamiltonians and have zero algebraic entropy (defined by $\limsup_{m\to\infty}m^{-1}\log\deg(T^m)$).\end{corollary}
+\begin{proof}
+Apply P to $f$ and then Theorem~\ref{thm:shear}. The product $Y\times\A^{s+n}$ is rationally soluble exactly when $Y$ is; the same observation gives local solubility. The lower and upper Turing reductions are as in Theorem~\ref{thm:main}. The Hamiltonian has degree at most three; bounded degree of iterates gives entropy zero.\end{proof}
+
+\section{Significance, verification and further questions}
+The degree threshold is sharp in the ordinary input model for rational polynomial automorphisms. The compact theorem separates even an essentially trivial real recurrent dynamics from the algorithmic difficulty of locating a rational point. It is stronger than just embedding a Diophantine system in the fixed equations: monotonicity eliminates all other real periodic points and all other nonwandering points, and the full compact invariant dynamics is known. The Hamiltonian theorem instead shows that a globally explicit iteration formula and a smooth fixed scheme do not make the arithmetic existence question decidable. These are statements about existence as the input map varies, not undecidability of following an explicitly specified orbit or a claim about chaotic behavior.
+
+Related literature includes general smooth-projective rational-point transfers by Poonen and Kriebel \cite{poonen,kriebel}, and Poonen's different undecidable problem of existence of an automorphism moving a given point into a given subvariety \cite{automorphism}. Rational preperiodic-point constructions in one-dimensional dynamics (e.g., Doyle--Hyde \cite{doyle}) address a different question. A targeted search for related rational periodic-point undecidability and symplectic polynomial maps did not locate a prior identical result with the joint promises or the degree-sharp threshold. This is a candidate research advance, not a certified priority or a claim that an established named conjecture has newly been settled independently of the assumed results.
+
+The accompanying exact-arithmetic code implements the two new transfers, the graph compilation and finite checks of inverse, symplectic identity, time reversal, periodicity identities, and sample embeddings. An optional adapter consumes the upstream sphere compiler. These checks are not a formal proof of the general statements, and the new results have not been kernel-checked in Lean or independently reviewed. No source repository is changed.
+
+\paragraph{Further questions.} (i) Can compact smooth real nonwandering sets and smooth geometrically integral fixed schemes be obtained simultaneously in degree two, without the nilpotent direction of Remark~\ref{rem:scheme}? (ii) Can degree-two undecidability be obtained in a concrete small fixed phase dimension, with an explicit universal Diophantine circuit? (iii) Can a single fixed symplectic map, with a parameter supplied as a rational invariant leaf, encode the halting problem on compact invariant fibers? (iv) Can one impose compactness in a fixed compact symplectic manifold, rather than a Euclidean phase space with escape to infinity? (v) Can the arithmetic obstruction be transferred to rational invariant Lagrangian submanifolds or to a prescribed exact period greater than one while requiring the compact real nonwandering set to be a single sphere rather than a product of spheres? These are not proved here.
+
+\begin{thebibliography}{99}
+\bibitem{index} ProveIt, \emph{Theorems package index}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/README.md}{docs/theorems/README.md}, read December 1, 2026.
+\bibitem{webindex} ProveIt, \emph{Web theorem catalog}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{docs/theorems/web}, read December 1, 2026. Vendor indices and OpenAI dynamics family index consulted.
+\bibitem{h10} OpenAI, \emph{Hilbert's tenth problem over the rational numbers}, October 6, 2026, theorem \texttt{thm:main} and corollary \path{thm:degree-normal-form}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q/004.1-hilberts-tenth-problem-over.md}{Web catalog statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026/build/sections/07-consequences.tex}{pinned source of degree corollary}.
+\bibitem{spheres} ProveIt, \emph{Undecidability of the Hasse principle on smooth algebraic spheres of degree twelve}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/algebraic_spheres_degree12/paper.tex}{Source}, blob \texttt{42579c6fef8f905c1ccef6b7fa02b8027b5a602d}, theorems \texttt{thm:main}, \texttt{thm:fixed}.
+\bibitem{round} ProveIt, \emph{Rational-point universality on nearly round algebraic spheres}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/ai_math_research_extensions_2026-12-01/geometry/near_round_undecidability.tex}{Source}, blob \texttt{0259ec523984104dc11475c8d0f3130f1165f971}, theorem \texttt{thm:main}.
+\bibitem{sparse} ProveIt, \emph{Parsimonious smoothification of rational Diophantine problems}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/sparse_rational_points/paper.tex}{Source}, blob \texttt{92f6d74c9e3d04dfc8bc0b424481950309a21ed7}, theorem \texttt{thm:main}.
+\bibitem{bb} M. Bhargava and A. Burungale, \emph{A Diophantine definition of $\Z$ in $\Q$}, \href{https://arxiv.org/abs/2611.16130v2}{arXiv:2611.16130v2}, cited by the source for the optional fixed-dimensional refinement only.
+\bibitem{poonen} B. Poonen, Existence of rational points on smooth projective varieties, J. Eur. Math. Soc. \textbf{11} (2009), 529--543. \href{https://doi.org/10.4171/JEMS/159}{DOI}.
+\bibitem{kriebel} A. Kriebel, \emph{Rational-point undecidability for smooth projective varieties over the rational numbers}, 2026. \href{https://aleckriebel.com/research/rational-point-undecidability/}{Project page}.
+\bibitem{automorphism} B. Poonen, with appendix by M. Aschenbrenner, \emph{Automorphisms mapping a point into a subvariety}. \href{https://math.mit.edu/~poonen/papers/automorphism.pdf}{Author manuscript}.
+\bibitem{doyle} J. R. Doyle and T. Hyde, Polynomials with many rational preperiodic points, Trans. Amer. Math. Soc. \textbf{378} (2025), 5981--6011. \href{https://doi.org/10.1090/tran/9406}{DOI}.
+\end{thebibliography}
+\end{document}
