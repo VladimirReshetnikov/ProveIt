@@ -27,20 +27,24 @@ derivations) with the axiom report `propext`, `Classical.choice`, `Quot.sound`.
 
 ## The current reduction
 
-The strongest endpoint so far is `GRH/ResidueWord.grh_of_word_and_ratio_bounds_wide`:
+The strongest endpoint so far is `GRH/FactorBudget.grh_of_ratio_bounds_wide`:
 
-    factorWordBound,  largeRange ⟶ ratioForward,  largeRange ⟶ ratioBackward   ⊢   Prf PRAAx [] RiemannIPRA.GRH
+    largeRange ⟶ ratioForward,  largeRange ⟶ ratioBackward   ⊢   Prf PRAAx [] RiemannIPRA.GRH
 
-The three premises are quantifier-free, so derivations in classical PRA also suffice
-(`grh_of_classical_word_and_ratio_bounds_wide`). They are:
+The two premises are quantifier-free, so derivations in classical PRA also suffice
+(`grh_of_classical_ratio_bounds_wide`). The algebraic premise of the earlier endpoint
+`GRH/ResidueWord.grh_of_word_and_ratio_bounds_wide` is now derived in the empty context
+(`GRH/FactorBudget.factor_word_bound`):
 
-* `factorWordBound` (variables `m, p, j`): for `p` passing the packet's prime test
+* `factorWordBound` (variables `m, p, j`, **checked**): for `p` passing the packet's prime test
   (`primeCode(p) ≥ 1`), `p ≥ 2`, `j ≥ 1` and `m ≥ 1`, `factorSum(p, j, m, p ∸ 1) ≤ m`. The prime test
   cannot be dropped: over `Z/8` the four monic divisors `X − 1, X − 3, X − 5, X − 7` of `X² − 1`
   count `4 > 2`. The compiled product reads the exponent only at primes, so the restriction costs
   nothing (`outer_factor_le` branches on the test). Here `p ∸ 1` is the base-`p` word of the lower coefficients
   of `X^m − 1` (`residue_eq`). This is the finite-field count of F2: the distinct monic irreducible
-  factors of `X^m − 1` over `F_p` whose degree divides `j` have total degree at most `m`.
+  factors of `X^m − 1` over `F_p` whose degree divides `j` have total degree at most `m`. It is
+  the case `F = X^m − 1` of `factor_budget`, `factorSum(p, j, d, w) ≤ d` for every monic input
+  `(d, w)` at a prime.
 * `largeRange ⟶ ratioForward` and `largeRange ⟶ ratioBackward` (variables `d₀, t`, with
   `m = d₀ + 1`, `n = t + 100`): when `n > (500(m+1)³)²`,
   `2·A_m(2n) ≤ A_m(n)²·2^{hA}` and `A_m(n)² ≤ A_m(2n)·2^{hA}` for the compiled prime products
@@ -86,6 +90,14 @@ The three premises are quantifier-free, so derivations in classical PRA also suf
 | [`GRH/DivUnique`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/DivUnique.lean) | Uniqueness of division: a multiple `B·F` of the monic `F` leaves remainder `0` (`div_unique`). With `U = B − Q`, the ring laws give `U·F = R` (`sub_mul_eq`). The top coefficient `U_s` of a nonzero `U` would reappear at `s + e` in `R` (`top_conv`, by the delta sum), but long division clears those coefficients. |
 | [`GRH/PrimeReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/PrimeReading.lean) | The packet's prime test is primality (`prime_of_test`). A positive `primeCode(p)` gives `2 ≤ p`. Its trial-division scan, an `allTo` aggregate that is at most `1` (`every_le_one`), is then exactly `1`, so `all_elim` at the index `d − 2` excludes every divisor `2 ≤ d < p`. This settles next step 2 below. |
 | [`GRH/PacketDivides`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/PacketDivides.lean) | The packet's `divides` and `irred` as word statements. A factorization of full words gives `divides = 1` (`divides_of_word`), and conversely the packet's quotient word factors the target (`word_of_divides`). `irred ≥ 1` gives `divides = 0` for every monic candidate of degree `1 ≤ t + 1 < e` (`irred_no_div`). The bridge `agg_eq_sum` identifies the packet's convolution with the library's. |
+| [`GRH/MonicDegree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/MonicDegree.lean) | Degrees of products with a monic polynomial. A word whose coefficients from `w` on vanish is below `p^w` (`lt_of_high`). For a monic `F` of degree `e`, `Y < p^w` and `Y·F < p^{e+v}` give `Y < p^v` (`lt_of_mul_monic`). The remainder of long division is unique (`rem_eq_of_split`), and a dividend below `p^{e+v}` has a quotient below `p^v` (`quot_small`). |
+| [`GRH/ResidueMod`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ResidueMod.lean) | Residues modulo a monic `F` at one working width `N`. Product degrees (`pmul_low`); division at width `N` (`rmod`, `qmod`, `msplit`, `rmod_eq_of_split`); the residue map is additive and linear, kills multiples of `F`, and may reduce a factor first (`red_add`, `red_smul`, `red_mul_zero`, `red_mul`). |
+| [`GRH/InverseStep`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/InverseStep.lean) | One step of the report's bounded inverse search. A nonzero residue `A(n)` of `n·G` modulo `H` is scaled to a monic `D` by the library's inverse of its leading coefficient (`inv_unit`, `nrm_full`), and `H rem D` is again a residue (`res_next`) of lower degree, nonzero when `deg D ≥ 1` (`next_ne_zero`, from `no_proper_factor`). A monic cofactor of a monic product is read as a full word (`cofactor_full`). |
+| [`GRH/InverseSearch`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/InverseSearch.lean) | The iteration of the search (`idxAt`) and its invariant by one quantifier-free induction (`invariant`); `G rem H ≠ 0` for distinct accepted irreducibles (`res_one_ne`). `bezout_rows`: `U·G + V·H = 1` for distinct accepted irreducible labels `H = (e, Dh)`, `G = (g, Dg)` at a prime, at width `N ≥ e + (e+1) + (g+1)`, with `U < p^e`. |
+| [`GRH/ScanTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ScanTransfer.lean) | The local transfer (`divides_transfer`): if distinct accepted irreducible labels `G` and `L` both divide the residual `R`, then `L` divides the packet's quotient `R / G`, through `Q = L·(U·W + V·Q)`. Products of monic words have no coefficient above the degree sum (`pmul_full_low`), a product is the same word at two widths (`pmul_shrink`), and `deg_le_of_mul`, `bezV_lt`. |
+| [`GRH/ScanState`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ScanState.lean) | The residual scan over the labels of `factorSum` as two primitive recursions (`inAt`, `outAt`). The state is the residual and the charged degree `c`; a label is charged, and divided out, exactly when it is irreducible and divides the current residual. So the accounting is local: `r + c` stays the input degree (`acc_step`). `irred` and `divides` are bits (`irred_le_one`, `divides_le_one`). |
+| [`GRH/ScanSurvival`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ScanSurvival.lean) | Every accepted label of the input divides the residual at its own position (`surv_outer`). Two nested quantifier-free inductions, over the lower word and over the degree, each on a single equation for the fixed label; the step is `surv_step` with `divides_transfer`. |
+| [`GRH/FactorBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/FactorBudget.lean) | The factor budget `factorSum(p, j, d, w) ≤ d` at a prime (`factor_budget`): the packet's partial sums stay below the charged degree (`budget_inner`, `budget_outer`, reading the sums with `readFs`, `readFsInner`). Hence `factor_word_bound : [] ⊢ factorWordBound` and the endpoint `grh_of_ratio_bounds_wide` (with `grh_of_classical_ratio_bounds_wide`). |
 
 ## Obligations
 
@@ -94,14 +106,14 @@ The three premises are quantifier-free, so derivations in classical PRA also suf
 | F0 | The arithmetic formula and closed sequent | **Checked.** The sentence is the library's `RiemannIPRA.GRH`. `readExcess` reads its matrix inside iPRA. |
 | F1 | Classical PRA to iPRA adapter | **Checked.** `grh_of_classical`, and the classical forms of every endpoint for its quantifier-free premises. |
 | E1 | The two signed integer inequalities at `n` and `2n` give the sentence | **Checked.** `grh_of_signed_bounds`, its floor-free form `grh_of_ratio_bounds`, and the elementary range `n ≤ 250000·(m+1)⁶` (under `degreeBound`). The ratio bounds for larger `n` are open. |
-| F2 | Factor count equals the exponent gcd; character identity | **Partly checked.** The compiled product, the prime and power tests and `rootDegree` are read inside iPRA. The exponent bound `degreeBound` is reduced to `factorBound` and then, through the coefficient word `residue_eq`, to `factorWordBound`, the finite-field count for `X^m − 1` over `F_p`, which is open. The exact identity `rootDegree = gcd(m, p^k − 1)` and the character identity are open. |
+| F2 | Factor count equals the exponent gcd; character identity | **Partly checked.** The compiled product, the prime and power tests and `rootDegree` are read inside iPRA. The exponent bound `degreeBound` is reduced to `factorBound` and then, through the coefficient word `residue_eq`, to `factorWordBound`, the finite-field count for `X^m − 1` over `F_p`. That count is now derived in the empty context (`factor_word_bound`), so the degree budget needed by the endpoint is checked at every layer. The exact identity `rootDegree = gcd(m, p^k − 1)` and the character identity are open; the direct route does not need them. |
 | F3 | Ordinary split primes imply the literal sentence | Not needed on the direct route. |
 | E0 | One-sided contour bound for the character sums | **Open** (paper proof in the report). |
 | Z0–Z4 | Evaluator, margin at `s = 1`, auxiliary prime, zero-free rectangles, disk equation | **Open** (paper proofs; Z4 is optional). |
 | S0–S2 | Admissible scales, central comparison, eventual one-sided prime bound | **Open** (paper proofs; the S2 bound is open in the report itself). |
 | A, B, C0–C2 | Theta-lift inputs: columns, translates, projection, twists, heights | **Open** (partly proved on paper; the common determinant estimate is open in the report itself). |
 | F4 | Closed proof in a PRA-conservative system | **Open.** |
-| F5 | `Prf PRAAx [] RiemannIPRA.GRH` | **Open.** It follows through `grh_of_classical_word_and_ratio_bounds_wide` once `factorWordBound` and the two ratio bounds for `n > 250000·(m+1)⁶` are derived. |
+| F5 | `Prf PRAAx [] RiemannIPRA.GRH` | **Open.** It follows through `grh_of_ratio_bounds_wide` (or `grh_of_classical_ratio_bounds_wide`) once the two ratio bounds for `n > 250000·(m+1)⁶` are derived; no algebraic premise remains. |
 
 ## The translation report's own derivations
 
@@ -134,8 +146,8 @@ to this formalization (part numbers refer to the artifact bundles):
 
 ## Next steps
 
-1. `factorWordBound`: at a prime `p`, the distinct monic irreducible divisors of `X^m − 1` over `F_p`
-   have total degree at most `m`. The library had no polynomial algebra modulo `p`: no Lagrange root
+1. `factorWordBound` (**done**): at a prime `p`, the distinct monic irreducible divisors of `X^m − 1`
+   over `F_p` have total degree at most `m`. The library had no polynomial algebra modulo `p`: no Lagrange root
    bound (`qr:roots` is open in the number theory audit), no polynomial gcd or Bezout, and no unique
    factorization. The plan, which matches the report's root-count section (artifacts part 4):
    (a) read `monicAt`, `productEquals` and `divides` as coefficient statements about base-`p`
@@ -149,37 +161,17 @@ to this formalization (part numbers refer to the artifact bundles):
        (`DivQuotient`), its uniqueness (`DivUnique`), the degree of a word (`WordDegree`), the
        prime test as `Primes.prime` (`PrimeReading`), and `divides`/`irred` as word statements
        (`PacketDivides`). All are checked; see the module table.
-   (c)–(d) The plan follows the report's shorter peeling route (formal chapter, "A shorter
-       route to the missing degree budget", `frm:budget-peel`). It needs no polynomial Euclid
-       lemma for products and no unique factorization:
-       (c) for two distinct accepted irreducible monic labels `H = (e, Dh)`, `G = (g, Dg)` at a
-           prime `p`, derive the Bézout identity `U·G + V·H = 1` by the report's bounded inverse
-           search (formal chapter, `frm:bezout-supplier`), not by the two-row reduction: it needs
-           no transformation matrices and no equal-degree identification. The residues
-           `A(n) = (n·G) rem H` of the multipliers `n < p^e` are closed under the residue laws,
-           and a least-degree argument shows that one of them is `1`. It is run as a descent:
-           a nonzero residue of degree `s` is scaled to a monic `D` by the inverse of its leading
-           coefficient (`AnalyticNumberTheory/PowerResidue.inv`), and `H rem D` is again a residue,
-           of degree below `s`. It is nonzero when `s ≥ 1`, because otherwise `D` would be a proper
-           factor of the irreducible `H` (`divides_of_word`, `irred_no_div`). After `e` steps the
-           degree is `0`, and the scaled multiplier is `U`. Drafted, not yet compiled:
-           `GRH/MonicDegree` (truncation; the degree of a product with a monic; uniqueness of the
-           remainder; the size of the quotient), `GRH/ResidueMod` (product degrees; division at
-           one working width `N`; the residue map is additive and linear, and may reduce a factor
-           first), `GRH/InverseStep` (the unit law; normalizing a residue; one descent step;
-           `no_proper_factor`) and `GRH/InverseSearch` (the iteration and its invariant by
-           quantifier-free induction; `G rem H ≠ 0` from irreducibility and distinctness;
-           `bezout_rows` at width `N ≥ e + (e+1) + (g+1)`, with `U < p^e`).
-       (d) derive `factorWordBound` by one quantifier-free induction along the scan of
-           `factorSum`. Carry a monic residual `R` of degree `r` and the charged degree `c`, with
-           `r + c = m`, and the assertion that every still-unvisited accepted label divides `R`.
-           At an accepted label `g`, the packet's quotient word (`word_of_divides`) gives
-           `R_old = g·R`. For each later label `h | R_old = h·W`, the local transfer
-           `R = h·(U·W + V·R)` keeps `h | R` (`div_unique` gives the zero remainder). At the end
-           `c = factorSum ≤ m`. The ingredients in hand are `long_division`, `div_unique`,
-           `pmul_assoc`, `pmul_add_right`, `pneg`, `pmul_psmul_left`, `wdeg`, `divides_of_word`,
-           `word_of_divides` and `irred_no_div`, with `bezout_rows` and the degree lemmas of step (c)
-           once they compile. Still to write: the scan induction.
+   (c) the Bézout identity `U·G + V·H = 1` for two distinct accepted irreducible monic labels at a
+       prime, by the report's bounded inverse search (formal chapter, `frm:bezout-supplier`): the
+       residues `(n·G) rem H` of the multipliers `n < p^e` are scaled to monics by the library's
+       inverse, and `H rem D` is again a residue of lower degree, nonzero by irreducibility, until
+       the degree is `0`. Done: `MonicDegree`, `ResidueMod`, `InverseStep`, `InverseSearch`
+       (`bezout_rows`).
+   (d) the scan of `factorSum`. Done: `ScanTransfer` (`divides_transfer`, the local transfer
+       `Q = L·(U·W + V·Q)`), `ScanState`, `ScanSurvival` and `FactorBudget`. The scan charges a
+       label only when it divides the current residual, so the accounting `r + c = d` is local and
+       no invariant quantifies over the unvisited labels; survival of every accepted label is a
+       separate induction for one fixed label. Result: `factor_word_bound : [] ⊢ factorWordBound`.
 2. The `primeCode` test read as `Primes.prime`. The direction from a positive test to `prime` is
    checked (`GRH/PrimeReading.prime_of_test`); step (c) needs it. The converse, that a prime
    passes the test, is still open (`all_intro` at each scan row). The analytic route needs both
