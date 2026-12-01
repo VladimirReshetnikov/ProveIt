@@ -44,7 +44,7 @@ $\mathbf S(\mathbb A^\infty_{E^+})\mathbf t_u\mathcal U$, with
  \int_{\mathbf S_\infty\backslash\mathbf G_\infty}
       \|\mathrm{seed}^\infty_u(g_\infty)\|\,\mathrm dg_\infty<\infty .
 \]
-\revp{We take the seed and the norm in the integral with the equivariance of \citep[\S14.2.1]{adriazola-grh}.} Put
+\revp{We take the seed and the norm in the integral with the equivariance of \citep[\S14.2.1]{adriazola-grh}.} The prescribed column values at $\mathbf t_u$ must transform by the level character on $\mathbf S(\mathbb A^\infty_{E^+})\cap\mathbf t_u\mathcal U\mathbf t_u^{-1}$. Section~\ref{x9:sec:seed} proves this condition and computes the finite orbital volume. Put
 \[
  \mathcal P_u\mathsf C(g)=\sum_{g'\in\mathbf S(E^+)\backslash\mathbf G(E^+)}
                          \mathrm{seed}_{u,\mathsf C}(g'g),\qquad
@@ -560,3 +560,25 @@ In the final example of Section~\ref{x4:transfer-2}, when $A=I_2$, $B=\operatorn
                      -\sum_{\sigma\ \mathrm{odd}} b_j(\sigma).
 \]
 The proof of the coefficient valuation uses this signed difference.
+
+\subsection{When the finite Bessel seed exists}
+\label{x9:sec:seed}
+\supplements{Section~\ref{subsec:J14-1}}
+The displayed unfolding in Section~\ref{subsec:J14-1} is valid for the equivariant measurable seed assumed there. To construct it from a value prescribed at the finite representative requires a compatibility equation. Its content affects which columns can yield nonzero Bessel periods. Write $G_f,S_f$ for the finite adelic groups, $K$ for the compact open level, $t$ for the word's representative, and take the right character convention $F(gk)=\chi_K(k)F(g)$. Let
+$K_t^S=S_f\cap tKt^{-1}$. Fix an infinite argument and suppose the desired restriction along the finite $S_f$-orbit is $A(s)$ at $st$. Then the formula
+\[
+              F(stk)=\chi_K(k)A(s),\qquad F=0\quad\text{off }S_ftK
+\]
+is well-defined if and only if
+\[
+ A(sh)=\chi_K(t^{-1}ht)A(s)\qquad(s\in S_f,\ h\in K_t^S).
+\]
+Necessity follows by writing $sht=st(t^{-1}ht)$. Conversely, equality $stk=s'tk'$ implies $s'=sh$ with $t^{-1}ht=kk'^{-1}$, so the prescribed values agree. For a Bessel column $A$ includes its unipotent character and the value on the definite factor; the equation applies to their product. If a stabilizer element acts by a different scalar on that product, it forces the corresponding value to vanish. In the finite group example $G_f=S_f=K=\{1,-1\}$, $t=1$, $A(s)=1$, and $\chi_K(-1)=-1$, the two presentations of $-1$ prescribe opposite values. Thus support and a separately chosen right character do not suffice to construct a nonzero seed.
+
+The same stabilizer accounts for the finite factor in the unfolding. With quotient measures induced from the stated Haar measures,
+\[
+     c_t=\operatorname{vol}_{S_f\backslash G_f}(S_f\backslash S_f tK)
+        =\frac{\operatorname{vol}_{G_f}(K)}
+                {\operatorname{vol}_{S_f}(K_t^S)}.
+\]
+Indeed apply the quotient integral formula to $\mathbf1_{tK}$. At any $tk$ in its image the inner integral over $S_f$ is $\operatorname{vol}_{S_f}(K_t^S)$, and off that orbit it vanishes. Thus the formula uses the Haar measure of the intersection inside the Bessel group. The archimedean change of representatives and left rational invariance remain the equivariances assumed in J14. In the product of the conjugated row with the seed the right characters cancel, so the integrand descends before the finite-orbit integration. This gives the asserted unfolding, conditional on the actual seed data. The Dirichlet construction in Section~\ref{x9:sec:bessellocal} fixes its own archimedean type and position. Applying it to a J14 word would additionally require identifying that word's type, finite stabilizer character, and theta row map, with the required simultaneous estimates on the stated windows.

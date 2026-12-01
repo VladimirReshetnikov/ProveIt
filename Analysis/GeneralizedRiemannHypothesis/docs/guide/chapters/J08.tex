@@ -180,10 +180,7 @@ Clearing the common bound gives \eqref{eq:inert-kernel}.
 \end{proof}
 
 At level prime to $p$, the translates in \S\ref{sec:theta-chain}
-have prime-to-$p$ order modulo the period lattice. On a common
-sublattice of prime-to-$p$ index their semicharacters agree, so the
-proposition applies to their sum once its Taylor coefficients are
-algebraic. In the additive coordinates $\log_{\mathcal F}(\mathsf x_i)$, $\log_{\mathcal F}(\mathsf y_i)$ of
+have prime-to-$p$ order modulo the period lattice $\Lambda$. If $m$ is a common prime-to-$p$ torsion exponent, their multipliers agree on $m\Lambda$ after Heisenberg normalization. With distinct sign semicharacters one may use $2m\Lambda$ at odd $p$. The proposition applies to their sum once its Taylor coefficients are algebraic. Section~\ref{x9:sec:jet} computes the integral content of the whole sum in a common frame, including cancellation between translates. In the additive coordinates $\log_{\mathcal F}(\mathsf x_i)$, $\log_{\mathcal F}(\mathsf y_i)$ of
 \eqref{eq:inert-coordinate}, a derivative of total order $l$ acquires
 the factor $\tilde c_p^{\,l}$, a unit for every $l$.
 
@@ -485,3 +482,38 @@ For a small nonfree example let $K=\mathbb Q(\sqrt{-23})$, $\omega=(1+\sqrt{-23}
 
 \paragraph{Why the scalar still requires finite-place data.}
 Even the full set of archimedean operator norms cannot fix J8's local normalization. At an active $p$ choose a prime $\mathfrak P$ of $E$ distinct from $\bar{\mathfrak P}$ as in Section~\ref{subsec:J12-2}. A positive power $\mathfrak P^h$ is principal, say $(\pi)$. Set $\alpha=\pi/\bar\pi$. Every complex embedding of the CM field carries $\bar\pi$ to the complex conjugate of the image of $\pi$, so $|\sigma(\alpha)|=1$ at every archimedean place. Its finite valuations are $h$ at $\mathfrak P$, $-h$ at $\bar{\mathfrak P}$ and zero elsewhere, in the integral ideal normalization. Multiplying a rational theta section by $\alpha^j$ preserves its transformation law, all its archimedean norms and every local scalar norm away from this pair. On any nonzero tested coefficient it lowers the valuation at $\bar{\mathfrak P}$ without bound as $j$ grows. The example is an ambiguity in a proposed deduction from those data. A definition of the prescribed theta section can distinguish the scalars. That definition and its local comparison must be used to obtain the desired estimate.
+
+\subsection{A common period lattice and an integral test for a sum of theta translates}
+\label{x9:sec:jet}
+\supplements{Sections~\ref{subsec:J08-2} and~\ref{x8:sec:productcover}}
+At an inert prime J8 passes to a common sublattice on which the translated theta functions have the same transformation law. Section~\ref{x8:sec:productcover} constructs a prime-to-$p$ product cover and a finite Taylor test on it. Two details are helpful for the actual sum in J7. The level characters give a specific common period lattice. The finite Taylor coefficients then measure the content of the \emph{sum}, including cancellations between translates. See Sections~\ref{subsec:J07-2} and~\ref{subsec:J08-2}.
+
+\subsubsection{A period lattice with an explicit exponent}
+Let $V/\Lambda$ be the original complex torus with integral alternating Riemann form $E_0$. Suppose that the translated sections in one kernel have representatives $t_a\in V$ with $mt_a\in\Lambda$, where $m$ is prime to the active odd prime $p$. Here $m$ denotes a torsion exponent. Any common multiple of the orders prime to $p$ works. After the usual Heisenberg normalization, the quotient of the automorphy multiplier of a translate by that of the original section at $\lambda\in\Lambda$ is the character
+\[
+                \lambda\longmapsto\exp(2\pi i E_0(t_a,\lambda))
+\]
+or its inverse with the opposite translation convention. Indeed conjugating translation by $t_a$ past translation by $\lambda$ gives the central commutator of the two Weyl translations, equal to this exponential. Equivalently, in the Appell--Humbert multiplier the linear terms in the variable cancel in the quotient and the alternating part of the Hermitian form gives the displayed character. Its $m$th power is one by integrality. Thus all translates have the same multiplier on $m\Lambda$. If distinct sign semicharacters for the same Riemann form are allowed before translating, their ratios are characters of exponent two; $(2m)\Lambda$ then works. For a finite family of additional known finite-order multiplier characters include their exponents in the common multiple. Prime-to-$p$ order is essential here.
+
+In the notation of Section~\ref{x8:sec:productcover} put $B=\mathfrak b^{-1}\operatorname{Hom}(L_-,L_+)$, $g=\operatorname{rk}_{\mathcal O_K} B$, $\Lambda=B\mathfrak L$, and $m_0=m$ or $2m$ as above. At inert $p$ choose $b_1,\ldots,b_g\in B$ giving a residue basis over $\mathbb F_{p^2}$. In fact one can choose them from J8's short integral basis. The product map is explicitly
+\[
+  (\mathbb C/\mathfrak L)^g\longrightarrow V/(m_0\Lambda),\qquad
+       (z_i)\longmapsto m_0\sum_i b_i z_i .
+\]
+The cokernel of $\sum\mathcal O_K b_i\subset B$ is finite of order prime to $p$ by reduction at $p$. Tensoring by the invertible CM period ideal keeps this property. This proves that the displayed cover and its composite with $V/(m_0\Lambda)\to V/\Lambda$ are prime-to-$p$ isogenies. On the $i$th factor the degree of the pulled-back theta line is $d_i=m_0^2 h(b_i,b_i)$ by evaluation of its Riemann form on the two periods of the fixed elliptic curve. If $\|b_i\|\le Q$ the total degree needed for the finite test of Section~\ref{x8:sec:productcover} is at most $g m_0^2 Q^2$. This estimate records the level explicitly. Merely having a prime-to-$p$ index places no upper bound on the numerical value of $m_0$ as the word varies. See Sections~\ref{x4:frame-1} and~\ref{x4:frame-2}.
+
+\subsubsection{The full content can be computed before a primitive basis is chosen}
+Work over a discrete valuation ring $R$ with uniformizer $\pi$, after the field extension needed for good reduction, line and frames. Let $X$ be the product of the elliptic schemes, $\mathcal L$ the common integral line, and $P=H^0(X,\mathcal L)$. This is a finite free $R$-module since $X$ is proper, $\mathcal L$ is invertible and $X$ is flat. A generic section has a scalar multiple in $P$ by localization. Form the box jet map
+\[
+ J:P\longrightarrow R^{\prod_i(d_i+1)},\qquad
+       s\longmapsto ([t^\alpha]s)_{0\le\alpha_i\le d_i}
+\]
+in the integral product parameters and line frame. Reduction $P/\pi P\to H^0(X_k,\mathcal L_k)$ is injective by the long exact sequence for multiplication by $\pi$. The box jet is injective on the special fiber by the coordinate-restriction proof in Section~\ref{x8:sec:productcover}. Consequently $J$ has a unit minor of size $\operatorname{rk}P$ whenever that rank is positive. Left-inverting this minor gives an integral left inverse to $J$. This last fact is stronger than injectivity over the fraction field and is what justifies reading divisibility in the integral lattice from the jet.
+
+Now fix the actual translate sections $s_1,\ldots,s_u$ in the common model. Use a common scalar to clear them into $P$, recording its valuation. Let $C$ be the matrix with columns $J(s_a)$ for these cleared sections. For any vector $v$ of coefficients over the fraction field the cleared sum has content
+\[
+   \min_\alpha v_\pi((Cv)_\alpha).
+\]
+Indeed the two integral maps $J$ and its left inverse prove both divisibility inequalities after multiplying by any power of $\pi$. Use $+\infty$ for the zero sum and subtract the common clearing valuation to undo that scaling. Equivalently, if $UCV$ is in Smith form with nonzero diagonal entries $\pi^{a_i}$, the formula is $\min_i(a_i+v_\pi((V^{-1}v)_i))$. Invertible row operations preserve the minimum of the valuations. This handles dependencies among translates without dividing by a Fourier coefficient. For instance the integral columns $(1,0)^t,(1,\pi^2)^t$ taken with coefficients $1/\pi,-1/\pi$ have sum of content one, even though the separate scalar bounds predict a denominator. The example illustrates the linear test in an integral frame.
+
+The true kernel must be compared to these sections in its prescribed formal coordinates and with its polar factor removed. A formal unit and an integral parameter change preserve total-order vanishing modulo $\pi$, so total degree $\sum_i d_i$ suffices in such coordinates. A nonunit frame multiplier must be included with its actual valuation. For a fixed class pair the result is a finite certificate of the precise scalar loss. Proving a bound for those certificates, uniformly with the word, primes and window, is part of the remaining J18 hypothesis.

@@ -28,7 +28,7 @@ The Hilbert--Schmidt norm squared is the sum of the squared absolute values of m
 
 One can see exactly which matrix entries are being counted. Label a source coordinate by the class of a definite lattice \(D\) and an index \(i\) of the Bessel function at infinity. In the block \((D,g,D')\), unfolding gives a sum of matrices indexed by rational \(g_{\mathbb Q}\) for which \(g_D^{-1}g_{\mathbb Q}g_{D'}\) is integral and reduces to \(g\), where \(g_D\) is an adelic representative of the class of \(D\) and \(g_{D'}\) one of \(D'\). An entry is an integral pairing two Bessel components at \(g_\infty\) and \(g_{\mathbb Q}^{-1}g_\infty\) against the class cutoffs. The block is obtained with the reciprocal of the unipotent covolume as a factor (and conjugation according to the matrix-entry convention). Its squared Frobenius norm therefore sums over pairs \(g_{\mathbb Q},g'_{\mathbb Q}\) in the same block.
 
-Write \(\mathrm{Gram}_g=\widetilde{\mathcal P}^*g\widetilde{\mathcal P}\), and \(\mathrm{Gram}^\circ_g\) for the part of \(\mathrm{Gram}_g\) that comes from the rational elements in the Bessel subgroup. It vanishes unless \(g\) lies in the image \(\mathfrak G_0\) of that subgroup in \(\mathfrak G\), and for \(g\in\mathfrak G_0\) it is unitary; at the identity it is the identity operator. Put \(\mathrm{mom}_{\rm id}=|\mathfrak G_0|r_S\), the second moment of \(g\mapsto\mathrm{Gram}^\circ_g\). For \(i=0,1\) let \(\Omega_i\subset\mathfrak G\) be the set of elements whose component above \(p_i\) agrees with that of some element of \(\mathfrak G_0\). The unfolding estimates give
+Write \(\mathrm{Gram}_g=\widetilde{\mathcal P}^*g\widetilde{\mathcal P}\), and \(\mathrm{Gram}^\circ_g\) for the part of \(\mathrm{Gram}_g\) that comes from the rational elements in the Bessel subgroup. It vanishes unless \(g\) lies in the image \(\mathfrak G_0\) of that subgroup in \(\mathfrak G\), and for \(g\in\mathfrak G_0\) it is unitary; at the identity it is the identity operator. The nonzero local Bessel period and orthonormality of its normalized components supply the identity matrix in this calculation (Section~\ref{x9:sec:bessellocal}). Put \(\mathrm{mom}_{\rm id}=|\mathfrak G_0|r_S\), the second moment of \(g\mapsto\mathrm{Gram}^\circ_g\). For \(i=0,1\) let \(\Omega_i\subset\mathfrak G\) be the set of elements whose component above \(p_i\) agrees with that of some element of \(\mathfrak G_0\). The unfolding estimates give
 \[
         \sum_{g\in\Omega_i}\|\mathrm{Gram}_g-\mathrm{Gram}^\circ_g\|_{\rm HS}^2\le b^{-12}\,\mathrm{mom}_{\rm id}\qquad(i=0,1).
 \]
@@ -418,12 +418,12 @@ In particular $H_i$ includes prefixes with different last entries, whereas $D_i$
 \[
  D_{i+1}\le c_i(H_i+\epsilon W_i^2).
 \]
-For $i>0$, split $H_i$ into equal and different last entries. For $t\ne s$ the frequency comes from $y=(t^{-1}-s^{-1})/M\ne0$, a $T$-integer. The decay estimate also holds at these scales: the scale on $y$ at infinity is $M/r_{v,i-1}$, and the finite component is $y$. Apply the singleton case of the decay bound to the off-diagonal pointwise estimate for $J_i$. Each of these terms has real part at most $\epsilon\Lambda_i(P)\Lambda_i(Q)$. Summing gives
+For $1\le i<n$, split $H_i$ into equal and different last entries. For $t\ne s$ the frequency comes from $y=(t^{-1}-s^{-1})/M\ne0$, a $T$-integer. The decay estimate also holds at these scales: the scale on $y$ at infinity is $M/r_{v,i-1}$, and the finite component is $y$. Apply the singleton case of the decay bound to the off-diagonal pointwise estimate for $J_i$. Each of these terms has real part at most $\epsilon\Lambda_i(P)\Lambda_i(Q)$. Summing gives
 \[
  H_i\le D_i+\epsilon W_i^2,\qquad
  D_{i+1}\le c_i(D_i+2\epsilon W_i^2).
 \]
-At $i=0$ there are no unequal last entries. If $H_0\le B$ and $W_i^2\le \Gamma\prod_{a<i}c_a$, division by the positive product of the $c_a$ and induction give
+At $i=0$ there are no unequal last entries. The common-entry bound reaches $D_n$. No off-diagonal estimate for $H_n-D_n$ enters the conclusion. Section~\ref{x9:sec:poisson-range} explains the terminal range and the subset bound needed for the frame sum. If $H_0\le B$ and $W_i^2\le \Gamma\prod_{a<i}c_a$, division by the positive product of the $c_a$ and induction give
 \begin{equation}\label{x4:eq:further-sieve-rec}
  D_n\le\left(\prod_{a<n}c_a\right)(B+2n\Gamma\epsilon).
 \end{equation}
@@ -824,3 +824,199 @@ Cancel the common signed term. Since $n\le r$ and $H+E_0\ge0$, this yields $n m\
 \]
 The strict inequality uses $E_0>0$. No division by the signed remainder occurs. The ordinary half-plane conclusion uses only a fixed constant here. The source exports the coefficient $11$; the estimate just derived is a paper corollary of the earlier component bounds.
 \sources{\hyperref[sec:bridge-closure]{guide's three error terms}; \srcrange{New/Reduction/MainInequality}{93}{146}{integral columns, index and cancellation}.}
+
+\subsection{The local Bessel function that supplies the identity term in Theorem B}
+\label{x9:sec:bessellocal}
+\supplements{Sections~\ref{subsec:rank-2} and~\ref{x6:sec:six-besseltail}}
+The identity term uses orthonormality of all coefficient functions. A prescribed total squared norm only fixes the trace of their Gram matrix. Moreover, a decay estimate alone allows the function to vanish. Both points matter because the leading constant in the second moment is carried into the dimension estimate. The later estimate for the sum of the cutoff tails begins after these local facts. See Sections~\ref{subsec:rank-2} and~\ref{x6:sec:six-besseltail}.
+
+\subsubsection{Constructing a position with the required phase}
+Work at one infinite place. Write $G$ for the real unitary group of $Y_0$, $H=\mathrm U(k)$ for its definite Bessel factor, $U$ for the Bessel unipotent subgroup and $R=U\rtimes H$. Use probability Haar measure on $H$ with the compatible quotient and group measures used for the Bessel integral. Write $r$ for the ambient rank, $n=\varrho+1$ for the number of frame vectors, and $b$ for the size parameter. Let $c_\lambda$ be the normalized discrete-series matrix coefficient on $G$, $d_\lambda>0$ its formal degree, and $\rho$ the compact representation prescribed by the column weight. The Schur representation in an orthonormal basis is unitary and has scalar commutant. Its highest vector $v$ is of norm one and gives the required compact coefficient. Extend $\rho$ to $\pi$ on $R$ using the Bessel character on $U$. The datum to normalize is
+\[
+ W_x(y)=\int_R c_\lambda(x^{-1}sy)\pi(s)^{-1}v\,ds.
+\]
+The estimate at a suitable $x$ must allow for cancellation in this integral. The gap of the parameters controls its absolute convergence and decay. The position of the compact and unipotent factors relative to the weight matrices controls its phase. See \srcrange{New/Spanning/Bessel/FillingData}{82}{151}{\nolinkurl{FillingData}, ll.\,82--151} and \srcrange{New/Spanning/Bessel/LargeFunction}{542}{639}{\nolinkurl{LargeFunction}, ll.\,542--639}.
+
+There is a short explicit construction in the one-exceptional-weight case used here. Remove the common zero-weight positive block $X$. The remaining large-group lowest weights $u_0>\cdots>u_{2\varrho+1}$ are negative integers in $[-3B,-B]$, and their hermitian signs alternate starting with $+$. The compact-group block has one remaining weight $a\ge0$ of positive sign. Set $p(t)=\prod_i(t-u_i)$, $q(t)=t-a$ and define
+\[
+ [F]_i=F(u_i)/\sqrt{|p'(u_i)q(u_i)|}.
+\]
+For real-coefficient polynomials their indefinite scalar product is
+\[
+ ([F],[G])=-\sum_i\frac{F(u_i)G(u_i)}{p'(u_i)q(u_i)} .
+\]
+Indeed $p'(u_i)$ has sign $(-1)^i$ and $q(u_i)<0$. Use $v_j=[t^jq]$ for $0\le j\le\varrho$ and $w=\sqrt{p(a)}[1]$ for the extra compact coordinate. Interpolation gives
+$\sum_i H(u_i)/p'(u_i)=[t^{2\varrho+1}]H(t)$ for $\deg H\le 2\varrho+1$. Thus $(v_j,v_l)=0$ for $j+l<2\varrho$ and $(v_\varrho,v_\varrho)=-1$. Also $(w,v_j)=0$. The partial fractions of $1/p$ at $a$ give
+\[
+  (w,w)=p(a)\sum_i\frac1{p'(u_i)(a-u_i)}=1 .
+\]
+The vectors $v_j$ are independent by evaluation at the distinct $u_i$. For $M=\operatorname{diag}(u_i)$ we have $Mv_j=v_{j+1}$ for $j<\varrho$, and $(M-a)w=\sqrt{p(a)}v_0$. Hence the compact compression of $M$ has eigenvalue $a$ on $w$. Reattach $X$ by the identity. This supplies precisely the frame-shift and compression identities required by the stationary-position theorem. The integer separation of the nodes bounds the denominators in the coordinates, while $|u_i|\le3B$ and $|u_i-a|\le3B+a$ bound their numerators. The source's extension of this frame to a unitary change of coordinates produces $x$ with Bessel length at most $b^{4\varrho+3}\le b^{5n}$ under $3B+a\le b^2$ and $8nr\le b$. See \srcrange{New/Appendix/DiscreteSeries/StationaryPosition}{45}{89}{\nolinkurl{StationaryPosition}, ll.\,45--89}, \srcrange{New/Appendix/DiscreteSeries/StationaryPosition}{667}{733}{\nolinkurl{StationaryPosition}, ll.\,667--733}, \srcrange{New/Spanning/Bessel/LargeFunction}{334}{387}{\nolinkurl{LargeFunction}, ll.\,334--387}.
+
+Let $s$ have compact component $h$. In the resulting sign frame put $g=x^{-1}sx$ and $J(s)=g\oplus h$; the fixed unitary change to diagonal signs is understood here. Let $M'$ be the compact weight matrix, and $\phi$ the imaginary additive phase of the Bessel character. The frame identities imply
+\[
+ \operatorname{tr}(M(g-1))-\operatorname{tr}(M'(h-1))=\phi(s).
+\]
+One also has $\operatorname{tr}(g-I_r)=\operatorname{tr}(h-I_k)$, and the image contains the diagonal $\mathrm U(X)$ on the common zero block. These are the hypotheses used when localizing modulo compact symmetries. For the compact coefficient $c_{\lambda'}(h)=\langle v,\rho(h)v\rangle$, the relevant integrand is
+\[
+   z(s)=c_\lambda(g)\overline{c_{\lambda'}(h)}e^{-\phi(s)}.
+\]
+Its integral is $\langle v,W_x(x)\rangle$. The sign of the Bessel phase is fixed by $\pi(s)^{-1}$ in the definition of $W_x$. See \srcrange{New/Appendix/DiscreteSeries/SteepParameters}{68}{125}{\nolinkurl{SteepParameters}, ll.\,68--125} and \srcrange{New/Spanning/Bessel/LargeFunction}{452}{476}{\nolinkurl{LargeFunction}, ll.\,452--476}.
+
+\subsubsection{An inequality preventing cancellation of the period}
+Put $N=(r+k)^2$ and $\beta=b^3$. At the admissible scales $\beta\ge10^{12}$ bounds the rank sum plus the parameter size, and the excess in the opposite-sign gaps is at least $10^{30}(N\log\beta)^3$. The quantitative coefficient estimates at this position are
+\[
+ \begin{split}
+ A(s)&=(2/\|J(s)\|)^{9N},\qquad |z(s)|\le A(s),\\
+ |z(s)|&\le 2\Re z(s)+6\beta^{-50N}A(s).
+ \end{split}
+\]
+For clarity about the second estimate, near the identity the phase identity also holds for the two matrix logarithms. On dividing each coefficient by its linear exponential phase the two ratios approximate numbers in $[0,1]$. Their product satisfies a cone estimate with an additive error of order $\beta^{-100N}$. Localization by the common compact block and the large-gap bound provide the corresponding estimate off this neighborhood. Independently $|z|\le A^2$. If $|z|-2\Re z>0$, it is bounded by both $12\beta^{-100N}$ and $3A^2$, so their geometric mean gives $6\beta^{-50N}A$. This step makes the error integrable on the noncompact group. See \srcrange{New/Appendix/DiscreteSeries/Periods}{264}{346}{\nolinkurl{Periods}, ll.\,264--346} and \srcrange{New/Appendix/DiscreteSeries/Periods}{353}{439}{\nolinkurl{Periods}, ll.\,353--439}.
+
+Let $V$ be the measure of $\|J\|\le\beta+1$ and $V_s$ that of $\|J-I\|\le(200\beta^5)^{-1}$. Properness and the matrix-ball covering bound give
+$V\le\beta^{16N}V_s$ and $\int_R A\le16^{9N}V$. Indeed the decay integral is first bounded by this constant times the volume of the unit ball about $I$, which lies in the large ball. In the small ball both coefficients have product of absolute values at least $1/4$. Integrating the cone estimate now gives
+\[
+ \frac{\beta^{-16N}V}{4}
+   \le \frac{V_s}{4}
+   \le 2\left|\int_R z\right|+
+                 6\beta^{-50N}16^{9N}V .
+\]
+Since $\beta\ge16$ and $N\ge1$, the last term is at most $\beta^{-16N}V/8$. Consequently $V\le 16\beta^{16N}|\int_R z|\le\beta^{20N}|\int_R z|$. The Bessel ball $D_x=\{s:\|x^{-1}sx-1\|\le1\}$ lies in this large ball and has finite positive Haar measure. This proves a lower bound for the complex period in the specific volume normalization used later. The coefficient and covering estimates, including the small-ball lower bound, are \srcrange{New/Appendix/DiscreteSeries/Periods}{230}{258}{\nolinkurl{Periods}, ll.\,230--258} and \srcrange{New/Appendix/DiscreteSeries/Periods}{467}{544}{\nolinkurl{Periods}, ll.\,467--544}. Their specialization is \srcrange{New/Spanning/Bessel/FillingData}{339}{389}{\nolinkurl{FillingData}, ll.\,339--389}.
+
+\subsubsection{From the period to the full and cut Gram matrices}
+Let $e_\lambda=d_\lambda c_\lambda$, with $e_\lambda(a^{-1})=\overline{e_\lambda(a)}$. The discrete-series projection identity is
+\[
+              \int_G e_\lambda(a^{-1})c_\lambda(ga)\,da=c_\lambda(g).
+\]
+Insert it under the $R$-integral defining $W_x$. The subgroup integral of the norm is uniformly bounded for fixed $x$ by the covering bound, and $e_\lambda\in L^1(G)$. Fubini gives $(W_x* e_\lambda)(y)=W_x(y)$, with convolution interpreted by the displayed convention. For the mass identity use the integrable function
+\[
+    \Psi(g)=\overline{e_\lambda(x^{-1}g)}\langle v,W_x(g)\rangle .
+\]
+Unitarity and $W_x(sy)=\pi(s)W_x(y)$ give
+$\int_R\Psi(sy)\,ds=d_\lambda\|W_x(y)\|^2$. Integration over $U\backslash G$ unfolds the result to $\int_G\Psi$ because the $H$-average has total mass one. Substitution $g=xa$ and the convolution identity identify the latter integral with $\langle v,W_x(x)\rangle$. Thus
+\[
+ 0<\operatorname{vol}(D_x)\le b^{60N}d_\lambda\|W_x\|_2^2,
+ \qquad
+ d_\lambda\|W_x\|_2^2=\langle v,W_x(x)\rangle .
+\]
+In particular $0<\|W_x\|_2<\infty$. Finiteness also follows from the boundedness and integrability of the average on the unipotent quotient. These are \srcrange{New/Spanning/Bessel/LargeFunction}{637}{678}{\nolinkurl{LargeFunction}, ll.\,637--678} and \srcrange{New/Spanning/Bessel/LargeFunction}{689}{795}{\nolinkurl{LargeFunction}, ll.\,689--795}.
+
+Let $D$ be the dimension of the compact value representation and set $F=\sqrt{D}W_x/\|W_x\|_2$. The matrix
+\[
+                    C=\int_{U\backslash G}F(y)F(y)^*\,d\dot y
+\]
+is well-defined because the unitary unipotent characters cancel. Compact translations preserve the quotient measure and give $\rho(h)C\rho(h)^*=C$. Schur's lemma and $\operatorname{tr} C=D$ yield $C=I_D$. For the cut function $F^\flat(y)=\eta(\ell(y))F(y)$, the same calculation gives $C^\flat=cI_D$, where $c=\|F^\flat\|_2^2/D\in[0,1]$. Here $\ell$ is left $R$-invariant, $0\le\eta\le1$, and $\eta$ is one up to half of the cutoff radius and zero beyond the radius. There is in general no identity $c=1$. The tail bound $\|F-F^\flat\|_2^2\le b^{-2r^3f}D$ implies
+$(1-b^{-r^3 f})^2\le c\le1$ by the reverse triangle inequality. The full coefficient functions are orthonormal at every infinite place. Tensoring their Gram matrices retains the identity; the cutoff is handled as an error in the unfolded estimate. This supplies the local normalization required before the arithmetic counts of Section~\ref{subsec:rank-2} begin. See \srcrange{New/Spanning/Bessel/Orthonormality}{39}{135}{\nolinkurl{Orthonormality}, ll.\,39--135}, \srcrange{New/Spanning/Bessel/Orthonormality}{158}{176}{\nolinkurl{Orthonormality}, ll.\,158--176}, \srcrange{New/Spanning/Bessel/CutTailBound}{398}{462}{\nolinkurl{CutTailBound}, ll.\,398--462}.
+
+\subsection{Which second moment the Poisson sieve bounds}
+\label{x9:sec:poisson-range}
+\supplements{Section~\ref{x4:sec:further-sieve}}
+The rank chapter passes from a local Fourier estimate to a sum over rational frames. Two qualifications determine the conclusion. The estimate for unequal final entries stops one level earlier than the estimate for common final entries. Also, the sum of the local Fourier majorants must be uniform as the number field and the finite set of places vary. See Section~\ref{x4:sec:further-sieve}.
+
+\subsubsection{The terminal index and the sum over a subset}
+Let $n=\varrho+1$ be the number of entries in a frame. Write $J_i$ for the kernel on prefixes of length $i$, $H_i$ for the real part of the sum over \emph{all} pairs of such prefixes, and $D_i$ for the real part of the sum with their last entry equal. Both prefixes are drawn from the same finite alphabet $A$ of elements of $E^\times$. Set $D_0=H_0$. In this notation the two estimates have the following ranges.
+\begin{align*}
+ D_{i+1}&\le c_i(H_i+\epsilon W_i^2) &&(0\le i<n),\\
+ H_i&\le D_i+\epsilon W_i^2 &&(1\le i<n).
+\end{align*}
+Here $c_i>0$ is the Poisson constant, and $W_i$ is the sum of the nonnegative weights of the prefixes of length $i$. The text's condition $i>0$ in the unequal-entry step needs the upper restriction $i<n$. The distinction is explicit in the two index hypotheses of \srcrange{New/Spanning/MainTerm/SieveSystem}{59}{85}{\nolinkurl{SieveSystem}, ll.\,59--85}.
+
+Indeed, Poisson summation at step $i$ samples
+$F_i(x)=\sum_{p,q\in A^i}J_{i+1}(px,qx)$ with a \emph{common} next entry. The integral of this function is $H_i$. To estimate $H_i-D_i$ one needs a separate pointwise estimate on $J_i(pt,qs)$ for $t\ne s$. Its arithmetic frequency is proportional to $t^{-1}-s^{-1}$. The source assumes this estimate only when the differing position is strictly less than $\varrho$, that is, $i-1<\varrho$. At $i=0$ there is nothing to estimate. Consequently, if $H_0\le B_0$ and
+$W_i^2\le \Gamma\prod_{a<i}c_a$ for $0\le i<n$, then, writing $C_i=\prod_{a<i}c_a$,
+\[
+ \frac{D_{i+1}}{C_{i+1}}\le
+ \frac{D_i}{C_i}+2\epsilon\Gamma,\qquad
+ D_n\le C_n(B_0+2n\epsilon\Gamma).
+\]
+At the top, $F_{n-1}(t)$ is nonnegative for each $t$. This follows by evaluating the positive semidefinite matrix of $J_n$ on prefixes ending in $t$ on the all-ones vector. Hence replacing $A$ by a subset $U$ in the final common-entry sum can only decrease it. This is exactly the restriction needed in the open-cell estimate. The argument never requires $H_n$. See \srcrange{New/Spanning/MainTerm/GlobalSieve}{635}{648}{\nolinkurl{GlobalSieve}, ll.\,635--648}, \srcrange{New/Spanning/MainTerm/GlobalSieve}{715}{751}{\nolinkurl{GlobalSieve}, ll.\,715--751} and \srcrange{New/Spanning/MainTerm/GlobalSieve}{1181}{1188}{\nolinkurl{GlobalSieve}, ll.\,1181--1188}.
+
+\paragraph{A test of the endpoint.}
+For $n=1$, put $J_0=0$ and $J_1(t,s)=|t-s|^2$ on nonzero real entries. For the local sieve structure take the coordinate ring to be $\mathbb R$ with Lebesgue measure, send nonzero coordinates to themselves and zero to the unit $1$, use the reciprocal on units, and take $\psi=1$. Set the mass bound, weights and decay bounds to zero. The kernel is continuous, its restriction to any common final entry is the zero matrix, and all its common-entry integrals and their Fourier transforms vanish. The unequal-entry axiom has empty index range in this example. Yet $A=\{1,2\}$ gives $D_1=0$ and $H_1=2$. It is thus possible to satisfy the abstract local sieve axioms with an uncontrolled top sum. The example also works with any number of earlier entries by letting the top kernel depend only on the last entry of each prefix and making all lower kernels zero.
+
+\subsubsection{Recovering a pointwise bound from Fourier data}
+
+The version of Poisson summation invoked at Section~\ref{x4:rank-1} concerns $L^1$ functions with specified point values. A proof follows from Fourier uniqueness and the covolume normalization. Let $G=\mathbb A_E$ as an additive group, $X=G/E$, and let $dx$ be the Haar measure for which $X$ has mass one. The characters of $X$ are indexed by $E$ under the standard adelic character $\psi$. For an integrable, nonnegative $g$ put
+\[
+ a_\xi=\int_G g(x)\psi(-\xi x)\,dx,\qquad
+ S=\sup_{Y\subset E\text{ finite}}\sum_{\xi\in Y}|a_\xi|.
+\]
+Assume $S<\infty$. The periodization $P(q)=\sum_{t\in E}g(u+t)$ at $q=u+E$ is defined as an extended nonnegative function. The quotient integration formula gives $\int_X P=\int_G g<\infty$. In particular $P$ is finite almost everywhere. Unfolding shows that its Fourier coefficients are $a_\xi$. Absolute summability gives a continuous function $p(q)=\sum_{\xi\in E}a_\xi\psi(\xi u)$ with $|p(q)|\le S$ everywhere. Fourier uniqueness on $X$ gives $P=p$ almost everywhere. Indeed, the characters separate points on the compact abelian group $X$ and their finite linear combinations are uniformly dense in $C(X)$ by Stone--Weierstrass. A finite measure with all Fourier coefficients zero thus vanishes. Apply this to $(P-p)\,dq$.
+
+Let $V\subset E$ be finite and let $g$ be lower semicontinuous at its elements. If $m<\sum_{t\in V}g(t)$, there is an open neighbourhood $W$ of zero in $G$ such that $\sum_{t\in V}g(t+u)>m$ for all $u\in W$. The image of $W$ in $X$ is nonempty and open, hence has positive Haar measure. On every class in this image choose a representative in $W$. Nonnegativity gives $P>m$ there. Since $P=p$ almost everywhere and $|p|\le S$, we obtain $m\le S$. Now let $m$ increase to the desired sum. This proof only needs the local regularity at the points actually sampled. Assigning $g(0)=1$ and $g=0$ elsewhere shows why point values cannot be recovered from the $L^1$ class alone. The source instead integrates against a positive continuous bump on the quotient and obtains the same inequality. See \srcrange{Lib/Adelic/Adeles/StrongApproximation}{542}{608}{\nolinkurl{StrongApproximation}, ll.\,542--608} and \srcrange{Lib/Adelic/Adeles/StrongApproximation}{654}{692}{\nolinkurl{StrongApproximation}, ll.\,654--692}.
+
+For the sieve density $F_i$ its lower semicontinuity has a direct proof. The top kernel is continuous on units. The kernel is evaluated on the finite product $\prod_{v\mid\infty}\mathbb C\times\prod_{w\in T}E_w$. At a chosen nonzero rational sample each of these finitely many components is a unit, so conversion into units is continuous nearby. In extending the density to the full adeles the extra factor is the locally constant indicator of integrality away from $T$. On any common-entry slice the matrix at the top is positive semidefinite. Products preserve this property by the Schur product theorem. At the next level the all-ones quadratic form is the integral of the corresponding nonnegative form at the preceding stage of descent. For sequences approaching the sampled point, Fatou's lemma preserves lower semicontinuity in this integral. Repeating to level $i$ proves the assertion. Integrability at each step follows from the common-entry integral axiom and finiteness of the prefix sums. See \srcrange{New/Spanning/MainTerm/SieveSystem}{211}{258}{\nolinkurl{SieveSystem}, ll.\,211--258}, \srcrange{New/Spanning/MainTerm/SieveSystem}{262}{296}{\nolinkurl{SieveSystem}, ll.\,262--296} and \srcrange{New/Spanning/MainTerm/GlobalSieve}{568}{597}{\nolinkurl{GlobalSieve}, ll.\,568--597}.
+
+\subsubsection{A height count uniform in the moving field}
+
+Here is the missing proof of the frequency summation used at Sections~\ref{x4:rank-1} and~\ref{x4:rank-2}. Fix a totally complex field $E$ of degree $d=2f$. Use finite absolute values $|\pi_w|_w=(Nw)^{-1}$ and the usual complex modulus at one embedding $\Phi_v$ from each conjugate pair. Write the field-relative multiplicative height as
+\[
+ H(y)=\prod_{v\mid\infty}\max(1,|\Phi_v y|)^2
+             \prod_{w\nmid\infty}\max(1,|y|_w).
+\]
+We shall prove that every finite $Y\subset E$ obeys
+\[
+                   \sum_{y\in Y}H(y)^{-3}\le 6\cdot16^f\le 96^f .
+\]
+This is the estimate of \srcrange{New/Spanning/MainTerm/Frequencies}{36}{49}{\nolinkurl{Frequencies}, ll.\,36--49} and \srcrange{New/Spanning/MainTerm/Frequencies}{78}{139}{\nolinkurl{Frequencies}, ll.\,78--139}.
+
+Choose one place $w\mid2$ and put $q=|2|_w^{-1}$. The local degree gives $1<q=2^{[E_w:\mathbb Q_2]}\le2^d$. For $B\ge1$, choose the unique $k\ge0$ with $q^k\le2^d B^2<q^{k+1}$. To encode an element with $H(y)\le B$, record which of $|y|_w\le1$ and $|y|_w>1$ holds. In the first chart take $z=y$ and in the second take $z=y^{-1}$. Record also the image of $z$ in $\mathcal O_w/2^{k+1}\mathcal O_w$, a ring of cardinality $q^{k+1}$. The product formula gives $H(z^{-1})=H(z)$ for $z\ne0$, and the triangle inequality place by place gives $H(z-z')\le2^dH(z)H(z')$. If two coordinates $z,z'$ with equal records were distinct, their difference would have
+\[
+ q^{k+1}\le|(z-z')^{-1}|_w\le H((z-z')^{-1})
+ =H(z-z')\le2^dB^2<q^{k+1}.
+\]
+Thus the coordinates agree and their common chart recovers $y$. For each $B\ge1$ this gives
+\[
+      \#\{y\in Y:H(y)\le B\}
+         \le 2q^{k+1}\le 2(2^d)^2 B^2 .
+\]
+Finally $H(y)\ge1$ and $H(y)^{-3}=\int_{H(y)}^\infty 3t^{-4}\,dt$. Sum and use the counting bound under the integral to obtain $6(2^d)^2$ as claimed. The square of the complex modulus and the absence of a $d$-th root matter. For example, in $E=\mathbb Q(\zeta_5)$ the $(N+1)^4$ integers $\sum_{j=0}^3a_j\zeta_5^j$, $0\le a_j\le N$, are distinct and have $H(y)^{1/4}\le 4N$ for $N\ge1$. Their sum of inverse cubes of this absolute height is at least $(N+1)^4/(4N)^3$, unbounded with $N$.
+
+\subsubsection{From local indices to the sieve error}
+
+Let $T$ contain the exceptional finite places. For $y\ne0$ integral off $T$, put
+\[
+ D_T(y)=\prod_{w\in T}\max(1,|y|_w),\qquad
+ I_T(y)=\prod_{w\in T}|y|_w^{-1}.
+\]
+These are the denominator index and generalized index in the local bounds. Only the former must be at least one. By the product formula,
+$\sqrt{I_T(y)}\le\prod_v|\Phi_v y|$, since all omitted factors $|y|_w$ are at most one. Also $D_T(y)$ is the entire finite part of $H(y)$. See \srcrange{Lib/Adelic/Adeles/SemilocalProducts}{348}{381}{\nolinkurl{SemilocalProducts}, ll.\,348--381} and \srcrange{New/Spanning/MainTerm/GlobalSieve}{99}{131}{\nolinkurl{GlobalSieve}, ll.\,99--131}.
+
+Set $d_h(u)=u^h\min(1,u)^6$ for $u>0$ and an integer $h\ge0$. Suppose $|c_v|^{-1}\le x_v\le B$ with $B\ge1$ and $c_v\ne0$. If $z=|\Phi_v y|>0$, then
+\[
+ d_h((|c_v|z)^{-1})\,z^h
+   \le x_v^h B^6\max(1,z)^{-6}.
+\]
+For $z\ge1$ use $\min(1,|c_v|^{-1}/z)\le B/z$. For $z\le1$ use $\min(1,|c_v|^{-1}/z)\le1\le B$. Multiplication over all $v$ and use of the two finite indices therefore give
+\[
+ \left(\prod_v d_h(|c_v\Phi_vy|^{-1})\right)
+     \frac{I_T(y)^{h/2}}{D_T(y)^3}
+ \le \left(\prod_v x_v^h B^6\right)H(y)^{-3}.
+\]
+The preceding height count proves a bound by $(96 B^6)^f\prod_v x_v^h$ for the sum of the left side over any finite set of nonzero $T$-integers. Neither $T$ nor the discriminant contributes an additional uncontrolled constant. See \srcrange{New/Spanning/MainTerm/GlobalSieve}{133}{186}{\nolinkurl{GlobalSieve}, ll.\,133--186}.
+
+For the explicit allowance, use $h=k-n^7$, let $a_v$ be the real frame parameter $M\Phi_v(\delta_E)/(2\pi i)$ of Section~\ref{x4:rank-1}, and let $r_{vi}=|a_v|^{2(\varrho-i)}/N$ for $0\le i\le\varrho$. Here $1\le |a_v|\le b^{23}$. The effective $c_v$ above is $c'_v/r_{vi}$, where $|c'_v|^{-1}\le |a_v|/M$. Both $c'_v=2\pi i/\Phi_v(\delta_E)$ and $c'_v=M$ meet this requirement. Take
+\[
+ x_v=\frac{|a_v|^{2\varrho+1}}{MN},\quad
+ B=b^{23(2\varrho+1)},\quad
+ C_{\rm dec}=\prod_v \left(V_{\rm sc}\,x_v^h\right),
+\]
+where $V_{\rm sc}>0$ is the scaled volume ratio in the local Bessel estimate. Then $|c_v|^{-1}\le x_v\le B$. Each archimedean estimate supplies the additional factor $V_{\rm sc} b^{2000n^9}$, and the finite estimate contributes $b^{n^9 f}$. Since $b\ge1000$ and $\varrho\ge10^5$,
+$96 B^6\le (bB^2)^3=b^{3+138(2\varrho+1)}\le b^{n^9}$. Combining the three costs gives
+\[
+                      \epsilon=C_{\rm dec}\, b^{2002 n^9 f}.
+\]
+This establishes the same summation bound both for the Fourier frequencies and for the individual unequal-entry frequencies used before the terminal index. The remaining inputs to the rank chapter's recurrence are the separate prefix-weight estimate and local density bounds. See \srcrange{New/Spanning/MainTerm/GlobalSieve}{785}{846}{\nolinkurl{GlobalSieve}, ll.\,785--846} and \srcrange{New/Spanning/MainTerm/GlobalSieve}{1085}{1108}{\nolinkurl{GlobalSieve}, ll.\,1085--1108}.
+
+\subsubsection{Counting the prefixes without dependence on the alphabet}
+
+For completeness, the prefix-weight allowance in the preceding recurrence can also be made explicit. For a prefix $(t_1,\ldots,t_i)$, $i<n$, put $\delta_j=t_1\cdots t_j$ and $s_{vj}=\prod_{a<j}r_{va}$ for $1\le j\le i$. A nonzero weight requires integrality of $\delta_j$ at $T$. Its factors are already integral off $T$, so $\delta_j\in\mathcal O_E$. The infinite support condition is $|s_{vj}\Phi_v\delta_j|\le b^{60n^2}$. As $|a_v|\ge1$ and $N\le b^{60n}$, one has $|s_{vj}|^{-1}\le N^j\le b^{60n^2}$. In particular all $|\Phi_v\delta_j|$ are bounded by $R=b^{120n^2}$.
+
+The tuple $(\delta_j)_{j\le i}$ determines the prefix by taking successive quotients, since its coordinates are nonzero. For any distinct such tuples, one coordinate difference is a nonzero algebraic integer, whose absolute norm is at least one. Some complex embedding of that coordinate therefore has modulus at least one. Thus the tuples in $\mathbb C^{fi}$ have pairwise distance at least one in the supremum norm. Open balls of radius $1/2$ about them are disjoint inside the ball of radius $R+1/2$. Comparing Euclidean volumes bounds their number by $(1+2R)^{2fi}$. This accounts for the cardinality independently of $|A|$.
+
+At each $j$ the weight before its $n^6$-th power is at most
+\[
+ \sqrt{I_T(\delta_j)}
+     \prod_v\max(1,|s_{vj}\Phi_v\delta_j|^{-1})
+ \le\prod_v\max(|\Phi_v\delta_j|,|s_{vj}|^{-1})\le R^f.
+\]
+Consequently $W_i\le(1+2R)^{2fi}R^{fn^6 i}\le b^{130n^9 f}$. For the last inequality, use $1+2R\le bR$, $i\le n$ and $240n^3+2n\le10n^9$ at the admissible ranks. The volume normalization is $c_a=(2/\mathrm{rd}_E)^f/\prod_v r_{va}^2$ with $\mathrm{rd}_E\le b$. Since $r_{va}\le b^{46\varrho}$, $C_i=\prod_{a<i}c_a\ge b^{-100n^2 f}$. Combining the two bounds gives $W_i^2\le b^{400n^9 f} C_i$, as required. With $2n\le b$ the full error after $n$ steps is at most $b^{2403n^9 f}C_{\rm dec}$ times $C_n$. It is incurred before the fixed-vector saving in the main term. The arithmetic support, count and scale comparison are in \srcrange{New/Spanning/MainTerm/GlobalSieve}{927}{966}{\nolinkurl{GlobalSieve}, ll.\,927--966}, \srcrange{New/Spanning/MainTerm/GlobalSieve}{986}{1061}{\nolinkurl{GlobalSieve}, ll.\,986--1061} and \srcrange{New/Spanning/MainTerm/GlobalSieve}{1063}{1108}{\nolinkurl{GlobalSieve}, ll.\,1063--1108}.

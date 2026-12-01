@@ -201,6 +201,7 @@ the estimate $\mathcal B/\mathcal Q\ll x^{1/2+3\varepsilon}$ of
 x^{1/2+8\varepsilon}$ on the mesh by \eqref{eq:field-window-bound}
 and \eqref{eq:field-projection}. The interpolation in
 Theorem~\ref{thm:arithmetic-rh} extends this bound to $[Y,Y^{3/2}]$.
+Section~\ref{x9:sec:global} retains the exponent $1/2+61\varepsilon/8$ under this budget and gives the half-plane exclusion when only one fixed $\varepsilon$ is available.
 If $\operatorname{Re}\rho>1/2$ for a nontrivial zero of $\zeta$,
 choose $\varepsilon$ with $8\varepsilon<\operatorname{Re}\rho-1/2$.
 Theorem~\ref{thm:window-criterion} contradicts the bound on arbitrarily
@@ -433,3 +434,46 @@ Fix arbitrarily small $0<\varepsilon<1/52$. There must be a mesh constant and a 
 When using the weakened base hypothesis in Section~\ref{x7:sec:base}, restore the direct mean term as proved there. For any substitution, include all new source, height, or comparison costs at their actual coefficients. Good shifts for four individual conditions need not have a common member. Indeed on a two-point set the success sets of two conditions can be disjoint singletons.
 \end{enumerate}
 These requirements suffice. All remaining $O_\varepsilon(\mathcal B\log b)$ terms fit within the reserve for large $Y$ since $\log b=x^\varepsilon$. J18's height comparison yields $G(x)\ll_\varepsilon x^{1/2+8\varepsilon}$ at the mesh points. Between $u,v$ the interpolation error is at most $(v-u)^2/(8u)\ll u^{1/2}$. To exclude a zeta zero with real part $\sigma>1/2$, first choose $8\varepsilon<\sigma-1/2$ and then let the windows tend to infinity. The analytic window criterion yields the contradiction. The forward window proof in Section~\ref{x7:sec:endpoint-audit} gives an independent way to obtain the numerical estimate from the original Dirichlet archive; it produces no identification of that archive's families with the above period maps. The converse direction, inferring the simultaneous witness from the numerical conclusion, is unsupported: neither this edition nor any of the merged audits establishes it or exhibits the required family. See \hyperref[subsec:J18-2]{the full joint hypothesis} and the accounting of Section~\ref{x6:closure-2}.
+
+\subsection{A zero-free half-plane from one exponent}
+\label{x9:sec:global}
+\supplements{Sections~\ref{subsec:J18-2} and~\ref{x7:sec:record}}
+Fix $0<\varepsilon<1/52$. At one point $x$ of a J18 mesh, let $\mathcal W$ be the nonempty set of words, and write $\langle z\rangle=\sum_{u\in\mathcal W}r_uz_u/\sum_{u\in\mathcal W}r_u$, with the actual source ranks $r_u>0$. In the original lattices the three contributions still visible after the height comparison are
+\[
+ S(x)=e_1+9\langle e_{2,u}\rangle+8\left[
+ \max_u\{\mu_{\max}(\mathfrak M_u)+A\log q_u\}
+ -\langle\mu(\mathfrak M_u)+A\log q_u\rangle\right].
+\]
+The coefficient nine matters. The source-index loss enters the basic accounting once and the bound on the source spread once more. The latter is multiplied by eight in the mean target-slope inequality. In detail, if $D_M,D_N$ are the base and source spreads, then
+\[
+ D_N\le D_M+\bar e_2+2e_5,\qquad e_3\le8D_N+12b.
+\]
+Insert these in $\mathcal X_{t_\circ}\le e_1+\bar e_2+e_3+e_4+e_5+Ae_6+e_7$. The remaining terms are bounded by $C_\varepsilon\mathcal B\log b$ under J18's height and finite-place hypotheses. A substituted lattice or period comparison must re-establish the inequalities where it is used. For instance, an extra $d$ in the bound on $D_N$ costs $8d$, whereas an extra $d$ in the bound on $e_3$ costs $d$. Write $S_*(x)$ for the resulting total expenditure after every additional cost has been charged, so that the proved local comparison reads
+\[
+ \mathcal X_{t_\circ}\le S_*(x)+C_\varepsilon x^\varepsilon\mathcal B,
+ \qquad \log b=x^\varepsilon.
+\]
+See Sections~\ref{subsec:J18-1} and~\ref{x7:sec:record}.
+
+\paragraph{A quantitative partial conclusion.}
+Let $a\ge0$, and set $\theta=1/2+21\varepsilon/8+\max(a,\varepsilon)$. Assume $\theta<1$. Suppose there are fixed constants $J\ge3/2$, $c_{\rm mesh}>0$, $K_\varepsilon>0$ and uniform constants in all the local comparisons. For every $Y_0$ suppose there is a $Y\ge Y_0$ with the field primes $q,d$ valid on one window $[U,U^J]\supseteq[Y,Y^{3/2}]$. It must admit an endpoint-inclusive mesh with consecutive gaps at most $c_{\rm mesh}x^{3/4}$. At \emph{each} mesh point, assume that one can choose all J18 data together, with
+\[
+ S_*(x)\le K_\varepsilon x^a\mathcal B.
+\]
+The sets $T_2,T$, shift $t_\circ$, nodes, corrections, maps, lattices and words may depend on $x$. A single choice there must give every inequality used in the comparison. Then $\zeta$ has no zero with real part strictly greater than $\theta$. This assertion uses a single fixed $\varepsilon$. It already gives a half-plane exclusion if only one exponent has been realized.
+
+\emph{Proof.} Use $\delta=|T_2|/n\ge x^{-\varepsilon}$ and $\mathcal Q=|T|mb\delta/2$. J6 retains slightly more precision than its rounded exponent $3\varepsilon$. Namely
+\[
+ \frac{\mathcal B}{\mathcal Q}
+ =\frac{2x}{\delta}\left(\frac1m+\frac mk\right)
+       +\frac{4nm x^\varepsilon}{|T|\delta}
+ \le 2x^{1/2+2\varepsilon}+2x^\varepsilon+
+                8x^{1/2+21\varepsilon/8}.
+\]
+The single-shift formula and the field projection give
+$G(x)\le\mathcal X_{t_\circ}/\mathcal Q+3x^{1/2+\varepsilon}+o(1)$ uniformly. The two displayed estimates imply $G(x)\le C'_{\varepsilon}x^\theta$ at every mesh point, with the same constant over the windows. For neighbors $u<v$, convexity of $G(y)+y\log y$ and concavity of $y^\theta$ extend this bound across the interval with an additional $(v-u)^2/(8u)\le c_{\rm mesh}^2\sqrt y/8$. This follows by bounding the second derivative of $y\log y$ by $1/u$. The J2 criterion with window exponent $3/2$ now excludes the claimed zeros. See Sections~\ref{sec:arithmetic-bound} and~\ref{subsec:window-criterion}.
+
+\paragraph{Two closure criteria.}
+For J18's \emph{unit-coefficient numerical hypothesis}, take $a=5\varepsilon$ and $K_\varepsilon=1-c$ with $0<c<1$ fixed across the windows. Then $Y^{4\varepsilon}\ge C_\varepsilon/c$ gives $\mathcal X_{t_\circ}\le x^{5\varepsilon}\mathcal B$. For the \emph{zeta conclusion}, any finite $K_\varepsilon$ is enough if the preceding partial result applies along a sequence $\varepsilon\downarrow0$ with $a=a(\varepsilon)\to0$. For a proposed zero of real part $\sigma>1/2$, choose the exponent pair first so that $\theta<\sigma$. The arbitrarily large windows for that pair give the contradiction, and the functional equation gives RH. In particular $a=5\varepsilon$ gives $\theta=1/2+61\varepsilon/8$. Constants can grow with the chosen pair. Pointwise finiteness of costs on each finite mesh gives no common $K_\varepsilon$ along its arbitrarily large windows. See Section~\ref{subsec:J18-2}.
+
+The antecedent includes rational normalized theta sections with matching endpoint metrics, divisibility of their actual inert coefficients, positive-rank saturated sources with the measured Hecke layers, target integrality, and the height, cutoff and mixed-moment estimates for the period rows on those sources. An isometric integral identification with the self-dual coefficient model gives the base-slope estimate of Section~\ref{x8:sec:base}. It leaves the identification of the actual sources and their maps to be supplied. The J17 option likewise requires comparing the projected integral Hecke lattice to the target and estimating the resulting lengths uniformly. No construction in this guide realizes all these requirements on the same unbounded family. See Sections~\ref{subsec:J18-2} and~\ref{x7:sec:record}.
