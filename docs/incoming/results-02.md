@@ -10,7 +10,7 @@ Packet notes: [`README.md`](cubic_class_number_clusters/README.md).
 
 **Theorem** (Class-number clusters) · `thm:main`
 
-> For every fixed integer $`r\geq1`$ there are explicit distinct nonnegative integer shifts $`b_1=0<b_2<\cdots<b_r`$ and a positive-density set $`\mathcal T\subseteq\mathbb Z_{>0}`$ with the following properties, assuming Inputs S and Z below.
+> For every fixed integer $`r\geq1`$ there are explicit distinct nonnegative integer shifts $`b_1=0\lt b_2\lt \cdots\lt b_r`$ and a positive-density set $`\mathcal T\subseteq\mathbb Z_{\gt 0}`$ with the following properties, assuming Inputs S and Z below.
 >
 > **1\.** For every $`t\in\mathcal T`$, the fields $`K_{t+b_i}`$ are totally real cubic fields, with
 >
@@ -40,7 +40,7 @@ Packet notes: [`README.md`](cubic_class_number_clusters/README.md).
 >
 > converges in distribution to a law having a $`C^\infty`$, strictly positive density at every point of $`(0,\infty)^r`$. The law is described explicitly as a convergent random Euler product in Theorem [thm:law].
 >
-> In particular for any $`\lambda_1,\ldots,\lambda_r>0`$ and $`\epsilon>0`$, the set of $`t\in\mathcal T`$ such that every coordinate in [eq:normalized] differs from $`\lambda_i`$ by less than $`\epsilon`$ has positive natural density. One can prescribe any relative class-number ordering, or approximate any vector of positive ratios $`h_{t+b_i}/h_{t+b_1}`$ ($`i\geq2`$), with positive lower density, while the discriminant ratios tend to one and regulator differences tend to zero.
+> In particular for any $`\lambda_1,\ldots,\lambda_r\gt 0`$ and $`\epsilon\gt 0`$, the set of $`t\in\mathcal T`$ such that every coordinate in [eq:normalized] differs from $`\lambda_i`$ by less than $`\epsilon`$ has positive natural density. One can prescribe any relative class-number ordering, or approximate any vector of positive ratios $`h_{t+b_i}/h_{t+b_1}`$ ($`i\geq2`$), with positive lower density, while the discriminant ratios tend to one and regulator differences tend to zero.
 
 *Proof uses an imported input. Proved in paper from imported squarefree-quartic theorem (Input S) and ERH for totally real fields (Input Z).*
 
@@ -49,7 +49,7 @@ Packet notes: [`README.md`](cubic_class_number_clusters/README.md).
 > Relative to $`t\equiv t_0\pmod Q`$, the set $`\mathcal T`$ has density
 >
 > ```math
-> d=\prod_{p\nmid Q}\left(1-\frac{m_p}{p^2}\right)>0.
+> d=\prod_{p\nmid Q}\left(1-\frac{m_p}{p^2}\right)\gt 0.
 > ```
 >
 > Consequently its natural density in the positive integers is $`d/Q`$. For any fixed finite set of primes outside $`Q`$, the residue classes of $`t\in\mathcal T`$ modulo their squares are asymptotically independent, uniform on the corresponding $`S_p`$. At primes dividing $`Q`$ the residue class modulo $`p`$ is fixed.
@@ -97,7 +97,7 @@ Packet notes: [`README.md`](cubic_matching_research/README.md).
 
 > Use the graphs in Theorem [th:structure]. Assume the inputs listed below. As even $`n\to\infty`$:
 >
-> **(a)** For each fixed $`0\le\rho<1`$, every common SDP relaxation satisfying $`x(\delta_{G_n}(U))\ge1-\rho`$ for all odd $`U`$ has order $`2^{\Omega_\rho(\sqrt N)}`$. It suffices to require these inequalities only for odd unions of the paths $`V_i`$. At $`\rho=1`$, the fractional perfect-matching polytope gives a common relaxation of order $`3N/2`$.
+> **(a)** For each fixed $`0\le\rho\lt 1`$, every common SDP relaxation satisfying $`x(\delta_{G_n}(U))\ge1-\rho`$ for all odd $`U`$ has order $`2^{\Omega_\rho(\sqrt N)}`$. It suffices to require these inequalities only for odd unions of the paths $`V_i`$. At $`\rho=1`$, the fractional perfect-matching polytope gives a common relaxation of order $`3N/2`$.
 >
 > **(b)** Over every field of characteristic other than two, the Laurent-series border arithmetic circuit size of $`Z_{G_n}`$ is at least
 >
@@ -468,7 +468,7 @@ Packet notes: [`README.md`](distinguishing_primes_and_binary_automata/README.md)
 > satisfy the Riemann hypothesis. If $`K,L`$ are arithmetically inequivalent, some rational prime $`p\nmid D_KD_L`$ satisfies
 >
 > ```math
-> a_K(p)\ne a_L(p),\qquad p < (128B)^2.
+> a_K(p)\ne a_L(p),\qquad p \lt  (128B)^2.
 > ```
 >
 > The repository theorem supplies the stated zero hypothesis whenever each of $`K`$ and $`L`$ is totally real or CM. Their Galois closures may be different. In particular, the degree-one prime counts of the good primes below [eff:prime-cutoff] determine whether the two Dedekind zeta functions coincide.
@@ -511,20 +511,20 @@ Packet notes: [`README.md`](divisor_phase_transition/README.md).
 > \end{aligned}
 > ```
 >
-> Almost surely $`\dim_H A=\dim_H B=\log 2`$, $`\mu_P`$ and $`\mu_Q`$ are singular, and $`M`$ is absolutely continuous with a square-integrable density. Moreover $`\mathop{\mathrm{supp}} M=K`$, $`\mathop{\mathrm{Leb}}(K)>0`$, and $`\dim_H K=1`$ almost surely.
+> Almost surely $`\dim_H A=\dim_H B=\log 2`$, $`\mu_P`$ and $`\mu_Q`$ are singular, and $`M`$ is absolutely continuous with a square-integrable density. Moreover $`\mathop{\mathrm{supp}} M=K`$, $`\mathop{\mathrm{Leb}}(K)\gt 0`$, and $`\dim_H K=1`$ almost surely.
 
 *Proof uses an imported input. Assumes imported mixed-decorrelation proposition (eq:input) from the joint Dickman source; rest proved.*
 
 **Theorem** (Power-window divisor dichotomy) · `thm:window`
 
-> For $`0<t<1`$ define
+> For $`0\lt t\lt 1`$ define
 >
 > ```math
-> H_X^{(1)}(t,\epsilon)=\mathbb P\bigl(\mathop{\mathrm{dist}}(t,D(N_X))<\epsilon\bigr),\quad
->  H_X^{(2)}(t,\epsilon)=\mathbb P\bigl(\mathop{\mathrm{dist}}(t,D(N_X(N_X+1)))<\epsilon\bigr).
+> H_X^{(1)}(t,\epsilon)=\mathbb P\bigl(\mathop{\mathrm{dist}}(t,D(N_X))\lt \epsilon\bigr),\quad
+>  H_X^{(2)}(t,\epsilon)=\mathbb P\bigl(\mathop{\mathrm{dist}}(t,D(N_X(N_X+1)))\lt \epsilon\bigr).
 > ```
 >
-> For $`i=1,2`$ the limit as $`X\to\infty`$ exists for all sufficiently small fixed $`\epsilon>0`$ (depending on $`t`$). Under the input of Theorem [thm:main],
+> For $`i=1,2`$ the limit as $`X\to\infty`$ exists for all sufficiently small fixed $`\epsilon\gt 0`$ (depending on $`t`$). Under the input of Theorem [thm:main],
 >
 > ```math
 > \lim_{\epsilon\downarrow0}\lim_{X\to\infty} H_X^{(1)}(t,\epsilon)=0,
@@ -532,11 +532,11 @@ Packet notes: [`README.md`](divisor_phase_transition/README.md).
 >  \lim_{\epsilon\downarrow0}\lim_{X\to\infty} H_X^{(2)}(t,\epsilon)=p(t),
 > ```
 >
-> where $`p(t)=\mathbb P(t\in K)`$. There is an absolute constant $`c>0`$ such that
+> where $`p(t)=\mathbb P(t\in K)`$. There is an absolute constant $`c\gt 0`$ such that
 >
 > ```math
 > p(t)\ge c\min(t,1-t)^2,\quad p(1/2)=1,\quad
->  0<p(t)<1\quad(t\ne1/2).
+>  0\lt p(t)\lt 1\quad(t\ne1/2).
 > ```
 >
 > The function $`p`$ is symmetric under $`t\mapsto1-t`$.
@@ -554,15 +554,15 @@ Packet notes: [`README.md`](divisor_phase_transition/README.md).
 > \lim_{\epsilon\downarrow0}\lim_{X\to\infty}
 >       \mathbb E\mathcal V_\epsilon(D(N_X))&=0,\\
 >  \lim_{\epsilon\downarrow0}\lim_{X\to\infty}
->       \mathbb E\mathcal V_\epsilon(D(N_X(N_X+1)))&=\mathbb E\mathop{\mathrm{Leb}}(K)>0.
+>       \mathbb E\mathcal V_\epsilon(D(N_X(N_X+1)))&=\mathbb E\mathop{\mathrm{Leb}}(K)\gt 0.
 > \end{aligned}
 > ```
 >
-> Moreover, given $`\eta>0`$, there exists $`b=b(\eta)>0`$ such that for every fixed $`\epsilon>0`$,
+> Moreover, given $`\eta\gt 0`$, there exists $`b=b(\eta)\gt 0`$ such that for every fixed $`\epsilon\gt 0`$,
 >
 > ```math
 > \liminf_{X\to\infty}\mathbb P\bigl(
->  \mathcal V_\epsilon(D(N_X(N_X+1)))>b\bigr)>1-\eta.
+>  \mathcal V_\epsilon(D(N_X(N_X+1)))\gt b\bigr)\gt 1-\eta.
 > ```
 >
 > The same $`b`$ works for all fixed radii, in this order of limits.
@@ -591,7 +591,7 @@ Packet notes: [`README.md`](divisor_ratio_phase_transition/README.md).
 > **2\.** $`\rho`$ has a density $`f`$, with
 >
 > ```math
-> f\in L^q(\mathbb R)\quad\Longleftrightarrow\quad 1\le q<q_*,
+> f\in L^q(\mathbb R)\quad\Longleftrightarrow\quad 1\le q\lt q_*,
 >   \qquad (1\le q\le\infty),
 > ```
 >
@@ -603,7 +603,7 @@ Packet notes: [`README.md`](divisor_ratio_phase_transition/README.md).
 >
 > In particular $`f\notin L^{q_*}`$ and $`f\notin L^2`$.
 >
-> **3\.** For $`1<q\le2`$, the generalized dimension, in the ball-moment convention,
+> **3\.** For $`1\lt q\le2`$, the generalized dimension, in the ball-moment convention,
 >
 > ```math
 > D_q(\rho):=\lim_{r\downarrow0}
@@ -617,16 +617,16 @@ Packet notes: [`README.md`](divisor_ratio_phase_transition/README.md).
 
 **Theorem** (Sharp random-measure regularity) · `thm:random`
 
-> For each fixed $`(A,w)`$, with probability one in $`U`$, simultaneously for every $`1<q\le2`$,
+> For each fixed $`(A,w)`$, with probability one in $`U`$, simultaneously for every $`1\lt q\le2`$,
 >
 > ```math
 > \begin{aligned}
-> \mu_U\text{ has an }L^q\text{ density}&\quad\Longleftrightarrow\quad H_q>1,\\
+> \mu_U\text{ has an }L^q\text{ density}&\quad\Longleftrightarrow\quad H_q\gt 1,\\
 >  D_q(\mu_U)&=\min(1,H_q).
 > \end{aligned}
 > ```
 >
-> For every finite $`q>1`$ (including $`q>2`$), $`H_q\le1`$ implies nonexistence of an $`L^q`$ density, almost surely. No sufficiency statement for $`q>2`$ is made.
+> For every finite $`q\gt 1`$ (including $`q\gt 2`$), $`H_q\le1`$ implies nonexistence of an $`L^q`$ density, almost surely. No sufficiency statement for $`q\gt 2`$ is made.
 
 **Corollary** (All fixed divisor monomials) · `cor:linear`
 
@@ -642,21 +642,21 @@ Packet notes: [`README.md`](divisor_ratio_phase_transition/README.md).
 > w_a=2^{-k}\#\lbrace b\in\lbrace 0,1\rbrace ^k:\ \sum_i c_i b_i=a\rbrace .
 > ```
 >
-> For this finite distribution the full conclusions of Theorem [thm:random] apply. In particular it has an $`L^2`$ density almost surely if and only if $`\sum_a w_a^2<e^{-1}`$.
+> For this finite distribution the full conclusions of Theorem [thm:random] apply. In particular it has an $`L^2`$ density almost surely if and only if $`\sum_a w_a^2\lt e^{-1}`$.
 
 **Corollary** (Iterated prime-window transition) · `cor:smooth`
 
-> For fixed $`r>0`$ and finite $`q>1`$, $`N_q(p,r)\Longrightarrow N_q(U,r)`$ as $`X\to\infty`$. For $`1<q<q_*`$,
+> For fixed $`r\gt 0`$ and finite $`q\gt 1`$, $`N_q(p,r)\Longrightarrow N_q(U,r)`$ as $`X\to\infty`$. For $`1\lt q\lt q_*`$,
 >
 > ```math
 > \lim_{M\to\infty}\limsup_{r\downarrow0}\limsup_{X\to\infty}
->  \mathbb P_p(N_q(p,r)>M)=0.
+>  \mathbb P_p(N_q(p,r)\gt M)=0.
 > ```
 >
-> For $`q\ge q_*`$ finite and every fixed $`M>0`$,
+> For $`q\ge q_*`$ finite and every fixed $`M\gt 0`$,
 >
 > ```math
-> \lim_{r\downarrow0}\liminf_{X\to\infty}\mathbb P_p(N_q(p,r)>M)=1.
+> \lim_{r\downarrow0}\liminf_{X\to\infty}\mathbb P_p(N_q(p,r)\gt M)=1.
 > ```
 
 <sub>Also in `paper.tex`, not listed: 3 lemmas, 1 remark.</sub>
@@ -685,7 +685,7 @@ Packet notes: [`README.md`](divisor_relation_laws/README.md).
 > a=a_A=2^{-r}\#\lbrace b\in\lbrace 0,1\rbrace ^r:Ab=0\rbrace ,\qquad q=1-a.
 > ```
 >
-> In particular $`0<a<1`$. Then for each $`\epsilon>0`$ the limit
+> In particular $`0\lt a\lt 1`$. Then for each $`\epsilon\gt 0`$ the limit
 >
 > ```math
 > F_A(\epsilon)=\lim_{X\to\infty}\frac1{\pi(X)-1}
@@ -709,7 +709,7 @@ Packet notes: [`README.md`](divisor_relation_laws/README.md).
 >  \le\limsup_{\epsilon\downarrow0}\frac{\log F_{A,B}(\epsilon)}{\log\epsilon}\le h.
 > ```
 >
-> In particular, for $`a\ge e^{-1}`$ the typical exponent exists and equals $`h`$. For $`0<s<\min(1,h)`$ the conditional negative moment of order $`s`$ of the relation norm is finite a.s.; for $`s\ge h`$ it is infinite a.s. The averaged negative moment is finite precisely for $`0<s<q`$.
+> In particular, for $`a\ge e^{-1}`$ the typical exponent exists and equals $`h`$. For $`0\lt s\lt \min(1,h)`$ the conditional negative moment of order $`s`$ of the relation norm is finite a.s.; for $`s\ge h`$ it is infinite a.s. The averaged negative moment is finite precisely for $`0\lt s\lt q`$.
 
 **Theorem** (Fractal limit and hitting bound) · `thm:fractal`
 
@@ -719,13 +719,13 @@ Packet notes: [`README.md`](divisor_relation_laws/README.md).
 > \dim_H K_B=\underline{\dim}_{\mathrm B}K_B=\overline{\dim}_{\mathrm B}K_B=\log2.
 > ```
 >
-> Define $`\kappa=1+c\log c-c`$ for $`c=1/\log2`$, so $`\kappa=0.086071332\ldots>0`$. For each $`0<\eta<1/2`$ there is $`C_\eta<\infty`$ such that for $`0<\epsilon<\eta/2`$,
+> Define $`\kappa=1+c\log c-c`$ for $`c=1/\log2`$, so $`\kappa=0.086071332\ldots\gt 0`$. For each $`0\lt \eta\lt 1/2`$ there is $`C_\eta\lt \infty`$ such that for $`0\lt \epsilon\lt \eta/2`$,
 >
 > ```math
 > \sup_{\eta\le t\le1-\eta}\mathbb P(\mathop{\mathrm{dist}}(t,K_B)\le\epsilon)\le C_\eta\epsilon^\kappa.
 > ```
 >
-> In particular, under (P), for every fixed $`0<t<1`$ and every positive function $`\epsilon_X\to0`$, the proportion of primes $`3\le p\le X`$ with a divisor in
+> In particular, under (P), for every fixed $`0\lt t\lt 1`$ and every positive function $`\epsilon_X\to0`$, the proportion of primes $`3\le p\le X`$ with a divisor in
 >
 > ```math
 > [(p-1)^{t-\epsilon_X},(p-1)^{t+\epsilon_X}]
@@ -765,7 +765,7 @@ Packet notes: [`README.md`](divisor_relation_laws/README.md).
 
 **Corollary** (Simultaneous proximity of $`r`$ divisors)
 
-> For $`r\ge2`$, the averaged probability that the largest and smallest of $`r`$ independent logarithmically normalized divisors differ by at most $`\epsilon`$ is $`C_r\epsilon^{1-2^{1-r}}+O_r(\epsilon)`$, for some $`0<C_r<\infty`$.
+> For $`r\ge2`$, the averaged probability that the largest and smallest of $`r`$ independent logarithmically normalized divisors differ by at most $`\epsilon`$ is $`C_r\epsilon^{1-2^{1-r}}+O_r(\epsilon)`$, for some $`0\lt C_r\lt \infty`$.
 
 <sub>Also in `paper.tex`, not listed: 6 lemmas.</sub>
 
@@ -847,7 +847,7 @@ Packet notes: [`README.md`](elliptic_lifting/README.md).
 
 **Proposition** (Exact smoothness criterion and search) · `prop:criterion`
 
-> For $`c\in\mathbb Z_{>0}`$, define the ideal in $`\mathbb Q[\mathbf b]`$, with $`\mathbf b=(w,t,z)`$,
+> For $`c\in\mathbb Z_{\gt 0}`$, define the ideal in $`\mathbb Q[\mathbf b]`$, with $`\mathbf b=(w,t,z)`$,
 >
 > ```math
 > I_c=\left\langle \partial_{b_j}F\ (1\le j\le D),\quad 27c^4F^4+4\right\rangle.
@@ -892,7 +892,7 @@ Packet notes: [`README.txt`](elliptic_ramsey_and_related_results/README.txt).
 > H_N(y)=\mathop{\mathrm{haf}}(C_N(y)+u_Nu_N^{\mathsf T})\quad (N\text{ even}).
 > ```
 >
-> Assume the generic-permanent border lower bound in [vp]. For all sufficiently large admissible $`N`$, each of these polynomials has border circuit size at least $`\exp(a(\log N)^{4/3})`$ for an absolute $`a>0`$. This also bounds the size of every exact circuit.
+> Assume the generic-permanent border lower bound in [vp]. For all sufficiently large admissible $`N`$, each of these polynomials has border circuit size at least $`\exp(a(\log N)^{4/3})`$ for an absolute $`a\gt 0`$. This also bounds the size of every exact circuit.
 
 **Theorem** · `t:identity`
 
@@ -913,7 +913,7 @@ Packet notes: [`README.txt`](elliptic_ramsey_and_related_results/README.txt).
 
 **Theorem** · `t:p`
 
-> Over a field of characteristic $`p>2`$, for every square $`A`$ and update $`E`$ of rank $`r`$,
+> Over a field of characteristic $`p\gt 2`$, for every square $`A`$ and update $`E`$ of rank $`r`$,
 >
 > ```math
 > \deg_t\mathop{\mathrm{per}}(A+tE)\le r(p-1).
@@ -953,7 +953,7 @@ Packet notes: [`README.txt`](elliptic_ramsey_and_related_results/README.txt).
 >
 > **1\.** If $`g:\mathbb P^1_\mathbb C\to\mathbb P^1_\mathbb C`$ has degree $`d`$, at most $`4d`$ distinct labels $`t_i(P)`$ belong to $`g(\mathbb P^1(\overline{\mathbb Q}))`$.
 >
-> **2\.** Suppose $`n>4d`$ and $`E'/\overline{\mathbb Q}`$ is an elliptic curve. There exist a degree-$`d`$ map $`g:E'_\mathbb C\to\mathbb P^1_\mathbb C`$ and points $`R_i\in E'(\overline{\mathbb Q})`$ satisfying $`g(R_i)=t_i(P)`$ for every $`i`$ if and only if $`d`$ is even and there exists an isogeny $`E'\to E`$ of degree $`d/2`$ over $`\overline{\mathbb Q}`$.
+> **2\.** Suppose $`n\gt 4d`$ and $`E'/\overline{\mathbb Q}`$ is an elliptic curve. There exist a degree-$`d`$ map $`g:E'_\mathbb C\to\mathbb P^1_\mathbb C`$ and points $`R_i\in E'(\overline{\mathbb Q})`$ satisfying $`g(R_i)=t_i(P)`$ for every $`i`$ if and only if $`d`$ is even and there exists an isogeny $`E'\to E`$ of degree $`d/2`$ over $`\overline{\mathbb Q}`$.
 
 <sub>Also in `elliptic/elliptic_ramsey.tex`, not listed: 3 lemmas.</sub>
 
@@ -967,7 +967,7 @@ Packet notes: [`README.txt`](elliptic_ramsey_and_related_results/README.txt).
 > p\ll \binom r{\lfloor r/2\rfloor}^{\!2}\log^2(2Q).
 > ```
 >
-> For fixed $`0<\rho<1/2`$, allowing $`\lfloor\rho r\rfloor`$ errors gives
+> For fixed $`0\lt \rho\lt 1/2`$, allowing $`\lfloor\rho r\rfloor`$ errors gives
 >
 > ```math
 > p\ \ll\ \log^2(2Q)\,
@@ -1029,7 +1029,7 @@ Packet notes: [`README.txt`](elliptic_ramsey_and_related_results/README.txt).
 > p\ll\log^2(2Q)\ q^{\lbrace 2H_q(a_q(\rho))+o(1)\rbrace r}.
 > ```
 >
-> A more general version applies when every nonzero relation among the characters has weight greater than $`2k+1`$. Here one may take $`k=\lceil (a_q(\rho)+\eta)r\rceil`$ for any fixed sufficiently small $`\eta>0`$, and use the exponent $`2H_q(a_q(\rho)+\eta)+o(1)`$.
+> A more general version applies when every nonzero relation among the characters has weight greater than $`2k+1`$. Here one may take $`k=\lceil (a_q(\rho)+\eta)r\rceil`$ for any fixed sufficiently small $`\eta\gt 0`$, and use the exponent $`2H_q(a_q(\rho)+\eta)+o(1)`$.
 
 ## expander_cut_research
 
@@ -1047,21 +1047,21 @@ Packet notes: [`README.md`](expander_cut_research/README.md).
 >
 > there is an explicit coefficient-extraction reduction from $`Z_{G,D}`$ to $`\mathop{\mathrm{HC}}_m`$, with overhead polynomial in $`m,D`$ per circuit gate for exact and Laurent-border circuits. For the truncated Zariski border model the overhead is polynomial in $`N,M,D,m`$ per gate.
 >
-> Consequently, accepting the manuscript theorem of OpenAI [oaihc], for any fixed $`a>0,b>0`$ and sufficiently large $`N`$, every connected $`G`$ with $`h(G)\ge N^a`$ and every $`D\le N^b`$ satisfying the characteristic condition obey
+> Consequently, accepting the manuscript theorem of OpenAI [oaihc], for any fixed $`a\gt 0,b\gt 0`$ and sufficiently large $`N`$, every connected $`G`$ with $`h(G)\ge N^a`$ and every $`D\le N^b`$ satisfying the characteristic condition obey
 >
 > ```math
 > \underline{L}_{\le DM}(Z_{G,D})\ge
 >  \exp\!\left(c_a\frac{(\log N)^2}{(\log\log N)^2}\right),
 > ```
 >
-> for some $`c_a>0`$ (the threshold may depend on $`a,b`$ and the characteristic). In particular the same is a lower bound for exact and ordinary border circuits. Using only the Anthropic lower bound [anthvp] instead, exact and Laurent-border sizes are at least $`\exp(c'_a(\log N)^{4/3})`$.
+> for some $`c_a\gt 0`$ (the threshold may depend on $`a,b`$ and the characteristic). In particular the same is a lower bound for exact and ordinary border circuits. Using only the Anthropic lower bound [anthvp] instead, exact and Laurent-border sizes are at least $`\exp(c'_a(\log N)^{4/3})`$.
 
 **Theorem** (Many-field evaluation separation) · `thm:many`
 
 > Fix a prime power $`q=p^f`$ and a positive vertex-expansion constant $`\alpha`$. Write $`\partial_V S`$ for the vertices outside $`S`$ adjacent to a vertex in $`S`$. For every sufficiently large connected $`N`$\-vertex graph $`G`$ satisfying
 >
 > ```math
-> |\partial_V S|\ge\alpha |S|\qquad(0<|S|\le N/2),
+> |\partial_V S|\ge\alpha |S|\qquad(0\lt |S|\le N/2),
 > ```
 >
 > put $`\ell=\lfloor\sqrt{\log_q N}\rfloor`$ and $`D_N=\prod_{j=1}^{\ell}(q^j-1)`$. Then $`D_N\le N`$ and $`Z_{G,D_N}`$ has the lower bounds of Theorem [thm:main] in characteristic $`p`$, even over $`\overline{\mathbb F}_p`$. Yet, for each $`1\le j\le\ell`$, the function on $`\mathbb F_{q^j}^{E}`$ given by evaluating this same formal polynomial is computable uniformly in deterministic logarithmic space, with the graph and weights supplied as input. For bounded-degree graphs its degree is $`O(N^2)`$ and it has $`O(N)`$ variables. In characteristic two, evaluation is exactly the connectivity indicator for the spanning graph formed by zero-weight edges.
@@ -1096,14 +1096,14 @@ Packet notes: [`README.txt`](fabius-derivatives/README.txt).
 
 **Theorem** (Proportional orders) · `th:pairs`
 
-> Fix $`c>1`$ and $`m=\lfloor cn\rfloor`$. The largest possible finite cluster set of $`(U^{(n)}(x),U^{(m)}(x))`$, where largest means inclusion, and the Hausdorff dimension of the points realizing it are as follows.
+> Fix $`c\gt 1`$ and $`m=\lfloor cn\rfloor`$. The largest possible finite cluster set of $`(U^{(n)}(x),U^{(m)}(x))`$, where largest means inclusion, and the Hausdorff dimension of the points realizing it are as follows.
 >
 > ```math
 > \begin{array}{ccl}
 > \text{Order ratio}&\text{Cluster set}&\text{Dimension}\\
-> 1<c<2 & \lbrace 0\rbrace \times\mathbb R & 1/(2c)\\
+> 1\lt c\lt 2 & \lbrace 0\rbrace \times\mathbb R & 1/(2c)\\
 > c=2   & \mathbb R^2 & 1/4\\
-> c>2   & \mathbb R^2 & (c-1)/(2c)\\
+> c\gt 2   & \mathbb R^2 & (c-1)/(2c)\\
 > \end{array}
 > ```
 >
@@ -1111,7 +1111,7 @@ Packet notes: [`README.txt`](fabius-derivatives/README.txt).
 
 **Theorem** · `th:patterns`
 
-> There are a point $`x\in(-1,1)`$ and a sequence $`n\to\infty`$ such that $`|U^{(2^jn)}(x)|\to a_j`$ for every $`0\le j<r`$ if and only if
+> There are a point $`x\in(-1,1)`$ and a sequence $`n\to\infty`$ such that $`|U^{(2^jn)}(x)|\to a_j`$ for every $`0\le j\lt r`$ if and only if
 >
 > ```math
 > \frac{a_{j+2}a_j^2}{a_{j+1}^3}\in
@@ -1121,11 +1121,11 @@ Packet notes: [`README.txt`](fabius-derivatives/README.txt).
 >
 > For $`2\le r\le4`$ every choice of signs of these limits can be prescribed as well.
 >
-> More precisely, take open neighborhoods of the prescribed magnitudes or, in the signed assertion, of the prescribed signed values. There exist $`c>0`$ and arbitrarily large $`n`$ such that each pair $`[2s/2^n,(2s+2)/2^n]\subset[0,1]`$ contains a closed interval in the $`y=(x+1)/2`$ coordinate of length at least $`c\,4^{-m_{r-1}}`$ on which all the requested neighborhood conditions hold.
+> More precisely, take open neighborhoods of the prescribed magnitudes or, in the signed assertion, of the prescribed signed values. There exist $`c\gt 0`$ and arbitrarily large $`n`$ such that each pair $`[2s/2^n,(2s+2)/2^n]\subset[0,1]`$ contains a closed interval in the $`y=(x+1)/2`$ coordinate of length at least $`c\,4^{-m_{r-1}}`$ on which all the requested neighborhood conditions hold.
 
 **Theorem** (The fourth derivative magnitude is predicted by the first three) · `th:prediction`
 
-> Suppose that along a subsequence of $`n`$ the derivative magnitudes at the orders $`n,2n,4n`$ converge to $`a,b,c>0`$. Set
+> Suppose that along a subsequence of $`n`$ the derivative magnitudes at the orders $`n,2n,4n`$ converge to $`a,b,c\gt 0`$. Set
 >
 > ```math
 > R=\frac{1}{4e}\log\left(\frac{c a^2}{\sqrt2\,b^3}\right),
@@ -1262,7 +1262,7 @@ Packet notes: [`README.md`](fluid_averages_research/README.md).
 
 **Theorem** (Fixed-flow binary averages) · `main`
 
-> Fix a positive computable $`\nu`$, an integer $`k\ge0`$, and a rational $`\eta>0`$. One can construct a single computably smooth force $`f`$, velocity $`u`$, pressure $`p`$, observable $`h\ge0`$ and computable sequence $`a_e\in\mathbb Q^3/\mathbb Z^3`$ with the following properties.
+> Fix a positive computable $`\nu`$, an integer $`k\ge0`$, and a rational $`\eta\gt 0`$. One can construct a single computably smooth force $`f`$, velocity $`u`$, pressure $`p`$, observable $`h\ge0`$ and computable sequence $`a_e\in\mathbb Q^3/\mathbb Z^3`$ with the following properties.
 >
 > **1\.** The force and velocity are divergence free and mean zero, and are stationary for $`t\ge1`$. Equation [NS] has $`(u,p)`$ as its unique global classical solution from rest. All mixed derivatives are bounded effectively. The maximum over mixed derivatives of order at most $`k`$ of $`\|u\|_\infty+\|f\|_\infty`$ (with the derivatives applied to each field) is less than $`\eta`$.
 >
@@ -1275,7 +1275,7 @@ Packet notes: [`README.md`](fluid_averages_research/README.md).
 >
 > exists. The observable and field are independent of $`e`$.
 >
-> **3\.** There is a fixed rational strip $`H=\lbrace 1/32<Y<1/8\rbrace`$ such that $`\Phi_t(a_e)`$ enters $`H`$ if and only if $`e\in K`$. For negative instances it never has $`Y<3/16`$ in the chosen coordinate chart; for positive instances there is a visit with distance at least $`1/32`$ from the strip boundary.
+> **3\.** There is a fixed rational strip $`H=\lbrace 1/32\lt Y\lt 1/8\rbrace`$ such that $`\Phi_t(a_e)`$ enters $`H`$ if and only if $`e\in K`$. For negative instances it never has $`Y\lt 3/16`$ in the chosen coordinate chart; for positive instances there is a visit with distance at least $`1/32`$ from the strip boundary.
 >
 > In particular no algorithm, even on the promise that the limit is $`0`$ or $`1`$, approximates it with error at most $`1/3`$ on every encoded input.
 
@@ -1304,7 +1304,7 @@ Packet notes: [`README.md`](four_cycle_research/README.md).
 
 **Theorem** (Main algorithm) · `thm:main`
 
-> Assume the rectangular upper bound [eq:mm] below. For every fixed $`\varepsilon>0`$ there is a uniform deterministic algorithm which, given $`G`$, integer vectors $`w,h\in\mathbb Z^E`$ with $`|w_e|,|h_e|<2^B`$, computes
+> Assume the rectangular upper bound [eq:mm] below. For every fixed $`\varepsilon\gt 0`$ there is a uniform deterministic algorithm which, given $`G`$, integer vectors $`w,h\in\mathbb Z^E`$ with $`|w_e|,|h_e|\lt 2^B`$, computes
 >
 > ```math
 > F_G(w),\qquad \nabla F_G(w),\qquad \nabla^2 F_G(w)h

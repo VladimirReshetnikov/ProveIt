@@ -54,7 +54,7 @@ Packet notes: [`README.md`](sharp_common_core_research_2026-11-28/README.md).
 > Under strict balance, $`S=0`$ if and only if the original family already has the common-core-plus-private form. More generally,
 >
 > ```math
-> S<\frac{\mu-\mu_*}{\mu_*}\quad\Longrightarrow\quad D=0.
+> S\lt \frac{\mu-\mu_*}{\mu_*}\quad\Longrightarrow\quad D=0.
 > ```
 
 **Theorem** (Sharp weighted repair) · `thm:fractional`
@@ -65,7 +65,7 @@ Packet notes: [`README.md`](sharp_common_core_research_2026-11-28/README.md).
 > \boxed{D\le A_*\bigl(G-b(E)c\bigr).}
 > ```
 >
-> The coefficient is optimal. If $`A>A_*`$, then $`S_\gamma=AG-R\ge0`$ and
+> The coefficient is optimal. If $`A\gt A_*`$, then $`S_\gamma=AG-R\ge0`$ and
 >
 > ```math
 > \boxed{D\le\frac{A_*}{A-A_*}S_\gamma.}
@@ -115,7 +115,7 @@ Packet notes: [`README.txt`](sharp_reverse_entropy_research_2026-12-01/README.tx
 >  \exp\!\left[-\frac9{2(n+2)m^2}+o_n(m^{-2})\right].
 > ```
 >
-> For every finite $`m`$, the supremum in [eq:constant] is attained and $`1\le C_{n,m}<2\pi/e`$. Moreover, there exists $`b_n>0`$ such that every admissible family satisfies
+> For every finite $`m`$, the supremum in [eq:constant] is attained and $`1\le C_{n,m}\lt 2\pi/e`$. Moreover, there exists $`b_n\gt 0`$ such that every admissible family satisfies
 >
 > ```math
 > \log\frac{C_*}{R(\lambda,X)}
@@ -145,7 +145,7 @@ Packet notes: [`README.txt`](sharp_reverse_entropy_research_2026-12-01/README.tx
 
 **Proposition** (A uniform fourth-moment obstruction) · `prop:coarse`
 
-> There is $`b_n>0`$ for which [eq:coarse-main] holds.
+> There is $`b_n\gt 0`$ for which [eq:coarse-main] holds.
 
 **Proposition** (Existence of an optimizer) · `prop:attainment`
 
@@ -200,7 +200,7 @@ Packet notes: [`README.txt`](sharp_reverse_entropy_research_2026-12-01/README.tx
 
 **Proposition** (Uniform high-signal asymptotics) · `prop:capacity-asymptotic`
 
-> If $`K\succ0`$, then, for every $`t>0`$,
+> If $`K\succ0`$, then, for every $`t\gt 0`$,
 >
 > ```math
 > \begin{aligned}
@@ -479,7 +479,7 @@ Imported inputs, stated below but not proved in the packet: Input theorem (OpenA
 > For every integer $`M\ge2`$, there is a computable finite set of primes $`\mathcal P_M`$ such that, for every prime $`p\notin\mathcal P_M`$, every group $`G`$, every field $`K`$ of characteristic $`p`$, and every pair $`a,b\in K[G]`$ with $`ab=1\ne ba`$, one has
 >
 > ```math
-> |\mathop{\mathrm{supp}}(a)|+|\mathop{\mathrm{supp}}(b)|>M.
+> |\mathop{\mathrm{supp}}(a)|+|\mathop{\mathrm{supp}}(b)|\gt M.
 > ```
 
 **Proposition** (Fixed supports) · `prop:fixed-support-primes`
@@ -547,7 +547,7 @@ Packet notes: [`README.txt`](simultaneous_crossing_law_2026-11-30/README.txt).
 
 **Theorem** (Sharp weighted crossing law) · `thm:main-result`
 
-> Fix a field $`F`$ and $`a,b>0`$, and suppose $`\log_2 N_n=an+o(n)`$ and $`\log_2 M_n=bn+o(n)`$.
+> Fix a field $`F`$ and $`a,b\gt 0`$, and suppose $`\log_2 N_n=an+o(n)`$ and $`\log_2 M_n=bn+o(n)`$.
 >
 > **(i)** There is one explicit family of decompositions of $`C_{N_n,M_n}`$ into $`K_n=O(n^2)`$ pieces such that, for every $`\theta\in[0,1]`$,
 >
@@ -627,7 +627,7 @@ Packet notes: [`README.txt`](simultaneous_crossing_law_2026-11-30/README.txt).
 
 **Corollary** (A simultaneous rank disk) · `cor:simultaneous-rank-disk`
 
-> Fix $`a,b>0`$. For crossings of dimensions $`d_n=2^{an+o(n)}`$ and $`e_n=2^{bn+o(n)}`$, there are $`O(n^2)`$ pieces $`A_s`$ such that, uniformly over the nonzero pieces,
+> Fix $`a,b\gt 0`$. For crossings of dimensions $`d_n=2^{an+o(n)}`$ and $`e_n=2^{bn+o(n)}`$, there are $`O(n^2)`$ pieces $`A_s`$ such that, uniformly over the nonzero pieces,
 >
 > ```math
 > (\log_2r(A_s))^2+(\log_2c(A_s))^2
@@ -662,10 +662,10 @@ Packet notes: [`README.md`](simultaneous_geometric_holes/README.md).
 
 **Theorem** (Simultaneous finite configurations) · `thm:finite-alpha`
 
-> For every $`0<\eta<1`$ there exists an open $`H\subset\mathbb T`$ with $`m(H)<\eta`$ such that for every $`x\in\mathbb R`$, $`0<q<1`$, finite nonempty $`F\subset\mathbb R\setminus\lbrace 0\rbrace`$, and $`h\in\mathbb N`$, there are arbitrarily large $`n`$ for which
+> For every $`0\lt \eta\lt 1`$ there exists an open $`H\subset\mathbb T`$ with $`m(H)\lt \eta`$ such that for every $`x\in\mathbb R`$, $`0\lt q\lt 1`$, finite nonempty $`F\subset\mathbb R\setminus\lbrace 0\rbrace`$, and $`h\in\mathbb N`$, there are arbitrarily large $`n`$ for which
 >
 > ```math
-> x+q^{n+i}F\subset H\qquad (0\le i<h).
+> x+q^{n+i}F\subset H\qquad (0\le i\lt h).
 > ```
 >
 > Thus $`E=[0,1]\setminus H`$ is compact of measure greater than $`1-\eta`$.
@@ -676,9 +676,9 @@ Packet notes: [`README.md`](simultaneous_geometric_holes/README.md).
 >
 > **1\.** The family $`\Gamma`$ is not cofinal.
 >
-> **2\.** For each $`0<\eta<1`$ there is a one-periodic open $`H\subset\mathbb R`$ of measure less than $`\eta`$ per period with the following property.
+> **2\.** For each $`0\lt \eta\lt 1`$ there is a one-periodic open $`H\subset\mathbb R`$ of measure less than $`\eta`$ per period with the following property.
 >
-> Choose $`x\in\mathbb R`$, $`\gamma\in\Gamma`$, $`C>0`$, a sequence $`t_n>0`$, and nonempty finite sets $`F_n\subset\mathbb R`$. Suppose that, eventually, for some $`0<a\le b<1`$, $`0<d\le D<\infty`$, and $`k\in\mathbb N`$, we have
+> Choose $`x\in\mathbb R`$, $`\gamma\in\Gamma`$, $`C\gt 0`$, a sequence $`t_n\gt 0`$, and nonempty finite sets $`F_n\subset\mathbb R`$. Suppose that, eventually, for some $`0\lt a\le b\lt 1`$, $`0\lt d\le D\lt \infty`$, and $`k\in\mathbb N`$, we have
 >
 > ```math
 > \begin{aligned}
@@ -692,7 +692,7 @@ Packet notes: [`README.md`](simultaneous_geometric_holes/README.md).
 >
 > ```math
 > x+t_{n+i}\bigl(F_{n+i}+[-C\gamma(n+i),C\gamma(n+i)]\bigr)
->                 \subset H \qquad(0\le i<h).
+>                 \subset H \qquad(0\le i\lt h).
 > ```
 >
 > If $`\Gamma`$ is cofinal, every measurable set of positive measure contains an entire tail of a perturbed dyadic sequence $`x+2^{-n}(1+e_n)`$ with $`|e_n|\le\gamma(n)`$ for some $`\gamma\in\Gamma`$.
@@ -703,7 +703,7 @@ Packet notes: [`README.md`](simultaneous_geometric_holes/README.md).
 
 **Theorem** (Frequency of complete returns) · `thm:frequency`
 
-> Let $`E\subset\mathbb R`$ be measurable and $`a_n>0`$ satisfy $`a_{n+1}\le\rho a_n`$ for some $`0<\rho<1`$. Fix a sequence of nonempty sets $`D_n\subset[-B,-b]\cup[b,B]`$ of size at most $`k`$, where $`0<b\le B<\infty`$ and $`k<\infty`$. For almost every $`(x,t)\in E\times[1,2]`$,
+> Let $`E\subset\mathbb R`$ be measurable and $`a_n\gt 0`$ satisfy $`a_{n+1}\le\rho a_n`$ for some $`0\lt \rho\lt 1`$. Fix a sequence of nonempty sets $`D_n\subset[-B,-b]\cup[b,B]`$ of size at most $`k`$, where $`0\lt b\le B\lt \infty`$ and $`k\lt \infty`$. For almost every $`(x,t)\in E\times[1,2]`$,
 >
 > ```math
 > \lim_{N\to\infty}\frac1N
@@ -746,7 +746,7 @@ Packet notes: [`README.md`](simultaneous_primitive_rotations/README.md).
 > ```math
 > \boxed{\displaystyle \delta_r(Q)=2^{-r}
 >  \prod_{\substack{\ell\text{ prime}\\\ell\nmid 2Q}}
->  \left(1-\frac{1-(1-1/\ell)^r}{\ell-1}\right)>0.}
+>  \left(1-\frac{1-(1-1/\ell)^r}{\ell-1}\right)\gt 0.}
 > ```
 >
 > For either residue class $`\epsilon=\pm1`$ modulo $`4`$, the number of these primes $`p\le x`$, $`p\equiv\epsilon\pmod4`$, is
@@ -955,14 +955,14 @@ Imported inputs, stated below but not proved in the packet: Theorem (Clique inpu
 
 **Theorem** (Hafnian with a sparse correction) · `thm:haf`
 
-> Let $`N`$ be even, $`S\in\mathbb Q^{N\times N}`$ symmetric, $`U\in\mathbb Q^{N\times r}`$, and $`C\in\mathbb Q^{r\times r}`$ symmetric. Put $`A=S+UCU^{\mathsf T}`$, and let $`\beta=b(G_S)`$ for the simple graph $`G_S`$ with edge $`ij`$, $`i<j`$, precisely when $`S_{ij}\ne0`$. Under the clique-contraction input theorem in Section [sec:input], one uniform deterministic algorithm computes $`\mathop{\mathrm{haf}}(A)`$ exactly in
+> Let $`N`$ be even, $`S\in\mathbb Q^{N\times N}`$ symmetric, $`U\in\mathbb Q^{N\times r}`$, and $`C\in\mathbb Q^{r\times r}`$ symmetric. Put $`A=S+UCU^{\mathsf T}`$, and let $`\beta=b(G_S)`$ for the simple graph $`G_S`$ with edge $`ij`$, $`i\lt j`$, precisely when $`S_{ij}\ne0`$. Under the clique-contraction input theorem in Section [sec:input], one uniform deterministic algorithm computes $`\mathop{\mathrm{haf}}(A)`$ exactly in
 >
 > ```math
 > L^{O(1)}2^{O(\mathcal F(\beta)+\log D(N,r))},\qquad
 >  \mathcal F(t)=\frac{t}{\sqrt{\log(2+t)}},\qquad D(N,r)=\binom{N+r}{r}.
 > ```
 >
-> In particular $`\log D(N,r)=O(r\log(2+N/r))`$ for $`r>0`$, and $`D(N,0)=1`$. Constants are absolute once the upstream algorithm is fixed.
+> In particular $`\log D(N,r)=O(r\log(2+N/r))`$ for $`r\gt 0`$, and $`D(N,0)=1`$. Constants are absolute once the upstream algorithm is fixed.
 
 **Theorem** (Permanent with a sparse correction) · `thm:per`
 
@@ -989,7 +989,7 @@ Stated in the paper but not proved there:
 
 **Theorem** (Clique input theorem, assumed) · `thm:input`
 
-> There is an increasing computable sequence $`K_0,K_1,\ldots`$ of integers, with $`K_0\ge2`$, $`\log K_\ell=\Theta(2^\ell)`$, and one uniform procedure for the following problem. For $`K=K_\ell`$, put one $`\lambda`$\-bit label $`z_{ij}=z_{ji}`$ on every unordered pair $`i,j`$ of $`[K]`$. Given query access to integer functions $`W_i`$ of the $`(K-1)\lambda`$ incident bits, with $`|W_i|<2^B`$, compute the integer
+> There is an increasing computable sequence $`K_0,K_1,\ldots`$ of integers, with $`K_0\ge2`$, $`\log K_\ell=\Theta(2^\ell)`$, and one uniform procedure for the following problem. For $`K=K_\ell`$, put one $`\lambda`$\-bit label $`z_{ij}=z_{ji}`$ on every unordered pair $`i,j`$ of $`[K]`$. Given query access to integer functions $`W_i`$ of the $`(K-1)\lambda`$ incident bits, with $`|W_i|\lt 2^B`$, compute the integer
 >
 > ```math
 > \sum_{(z_{ij})}\prod_{i=1}^{K} W_i((z_{ij})_{j\ne i}).
@@ -1055,7 +1055,7 @@ Packet notes: [`README.md`](sparse_reconstruction_2026-11-30/README.md).
 > \sum_{e\in[\rho,b]}a_e=D^2\qquad(b\in B).
 > ```
 >
-> Write $`C=C_B`$ and $`C_k=\max_{|S|\le k}C_S`$. For $`D>0`$ and every integer $`k\ge1`$,
+> Write $`C=C_B`$ and $`C_k=\max_{|S|\le k}C_S`$. For $`D\gt 0`$ and every integer $`k\ge1`$,
 >
 > ```math
 > \left(C^{-1}+D/k\right)^{-1}
@@ -1079,7 +1079,7 @@ Packet notes: [`README.md`](sparse_reconstruction_2026-11-30/README.md).
 
 **Corollary** (Sharp depth-dependent sampling cost) · `cor:sensor-cost`
 
-> On an arbitrary locally finite infinite tree with a common parameter $`0<\lambda<1`$, suppose observing each complete level reconstructs the root. There are deterministic subsets $`S_n\subseteq L_n`$ of size at most $`\lceil\lambda^{-2n}\rceil`$ whose root information has a positive uniform lower bound. Conversely, $`|S_n|\lambda^{2n}\to0`$ forces $`\mathcal I(S_n)\to0`$.
+> On an arbitrary locally finite infinite tree with a common parameter $`0\lt \lambda\lt 1`$, suppose observing each complete level reconstructs the root. There are deterministic subsets $`S_n\subseteq L_n`$ of size at most $`\lceil\lambda^{-2n}\rceil`$ whose root information has a positive uniform lower bound. Conversely, $`|S_n|\lambda^{2n}\to0`$ forces $`\mathcal I(S_n)\to0`$.
 
 **Theorem** (Every greedy prefix is capacity-optimal) · `thm:greedy-exact`
 
@@ -1095,7 +1095,7 @@ Packet notes: [`README.md`](sparse_reconstruction_2026-11-30/README.md).
 > C_\rho(S_k)=\max_{|S|\leq k}C_\rho(S).
 > ```
 >
-> For $`k>|B|`$, set $`S_k=B`$. Consequently, under the accepted four-state posterior input, the same sets satisfy
+> For $`k\gt |B|`$, set $`S_k=B`$. Consequently, under the accepted four-state posterior input, the same sets satisfy
 >
 > ```math
 > \mathcal I(S_k)\geq10^{-6}\max_{|S|\leq k}\mathcal I(S),
@@ -1109,9 +1109,9 @@ Packet notes: [`README.md`](sparse_reconstruction_2026-11-30/README.md).
 > Under Assumption [ass:repository], fix any $`c,b\in\mathbb R`$. For the model [eq:environment-channel], reconstruction holds for almost every environment if and only if
 >
 > ```math
-> c>\frac32
+> c\gt \frac32
 >  \quad\hbox{or}\quad
->  \left(c=\frac32\ \hbox{and}\ b>1\right).
+>  \left(c=\frac32\ \hbox{and}\ b\gt 1\right).
 > ```
 >
 > For every other pair $`(c,b)`$ it fails for almost every environment. In particular, both equality cases are resolved: $`c=3/2,b=1`$ belongs to the nonreconstruction phase.
@@ -1126,7 +1126,7 @@ Packet notes: [`README.md`](sparse_reconstruction_2026-11-30/README.md).
 >  d^n e^{-h(n)-\sigma S_n}\right).
 > ```
 >
-> More precisely, the finite-budget theorem of this paper gives $`\mathcal I_n^*(k)\asymp\min\lbrace \mathcal I_n^{\rm full},kA_n\rbrace`$, with the universal constants of Theorem [thm:sensor-law]. Hence a sequence of budgets has a positive limiting lower bound on achievable information exactly when $`\liminf_n k_nA_n>0`$. Any budget $`o(A_n^{-1})`$ gives information tending to zero.
+> More precisely, the finite-budget theorem of this paper gives $`\mathcal I_n^*(k)\asymp\min\lbrace \mathcal I_n^{\rm full},kA_n\rbrace`$, with the universal constants of Theorem [thm:sensor-law]. Hence a sequence of budgets has a positive limiting lower bound on achievable information exactly when $`\liminf_n k_nA_n\gt 0`$. Any budget $`o(A_n^{-1})`$ gives information tending to zero.
 
 <sub>Also in `paper.tex`, not listed: 1 assumption.</sub>
 
@@ -1146,9 +1146,9 @@ Packet notes: [`README.md`](split_prime_cubes/README.md).
 >
 > there are pairwise vertex-disjoint cubes contained in $`S_K(X)`$, with the following properties:
 >
-> **1\.** each has side lengths $`d_i=h_i(r_i)>0`$ for distinct rational primes $`r_i`$;
+> **1\.** each has side lengths $`d_i=h_i(r_i)\gt 0`$ for distinct rational primes $`r_i`$;
 >
-> **2\.** each has $`d_i>\sum_{j<i}d_j`$ and diameter at most $`A(n\log(3X))^E`$;
+> **2\.** each has $`d_i\gt \sum_{j\lt i}d_j`$ and diameter at most $`A(n\log(3X))^E`$;
 >
 > **3\.** the cubes cover more than half of $`S_K(X)`$. Their number is at least $`X/(2^{m+2}n\log(3X))`$.
 >
@@ -1156,7 +1156,7 @@ Packet notes: [`README.md`](split_prime_cubes/README.md).
 
 **Theorem** (Quantitative cube packing) · `thm:comb`
 
-> Let $`D_1,\ldots,D_m\subseteq\mathbb Z_{>0}`$ satisfy the hypothesis of Lemma [lem:popular], with common $`C\ge1`$ and $`0<c\le1`$ (take the maximum and minimum, respectively). Let $`R_0\ge0`$ be an integer. There are constants $`K_m,E_m\ge1`$ depending only on $`C,c,m,R_0`$ such that, if $`N\ge K_m\delta^{-E_m}`$, then any $`A\subseteq[1,N]`$ of size $`\ge\delta N`$ contains a cube with $`d_i\in D_i`$, $`d_i>R_0+\sum_{j<i}d_j`$, and $`\sum_i d_i\le K_m\delta^{-E_m}`$. Its existence persists in every subset of size at least $`\delta N`$.
+> Let $`D_1,\ldots,D_m\subseteq\mathbb Z_{\gt 0}`$ satisfy the hypothesis of Lemma [lem:popular], with common $`C\ge1`$ and $`0\lt c\le1`$ (take the maximum and minimum, respectively). Let $`R_0\ge0`$ be an integer. There are constants $`K_m,E_m\ge1`$ depending only on $`C,c,m,R_0`$ such that, if $`N\ge K_m\delta^{-E_m}`$, then any $`A\subseteq[1,N]`$ of size $`\ge\delta N`$ contains a cube with $`d_i\in D_i`$, $`d_i\gt R_0+\sum_{j\lt i}d_j`$, and $`\sum_i d_i\le K_m\delta^{-E_m}`$. Its existence persists in every subset of size at least $`\delta N`$.
 
 **Corollary** (Simultaneous quadratic residues) · `cor:quad`
 
@@ -1174,7 +1174,7 @@ Packet notes: [`README.md`](split_prime_cubes/README.md).
 >
 > **1\.** Every $`h_i`$ is prime-intersective.
 >
-> **2\.** For every totally real or CM Galois field $`K/\mathbb Q`$ and every real bound $`M`$, there exists a cube of completely split rational primes, all its vertices greater than $`M`$, with positive side lengths $`h_i(r_i)`$ for distinct primes $`r_i>M`$ and with all vertices distinct.
+> **2\.** For every totally real or CM Galois field $`K/\mathbb Q`$ and every real bound $`M`$, there exists a cube of completely split rational primes, all its vertices greater than $`M`$, with positive side lengths $`h_i(r_i)`$ for distinct primes $`r_i\gt M`$ and with all vertices distinct.
 >
 > **3\.** The property in (2) holds for all cyclotomic fields.
 
@@ -1183,10 +1183,10 @@ Packet notes: [`README.md`](split_prime_cubes/README.md).
 > Fix $`k\ge3`$, $`m\ge1`$, the list $`h_i`$ and a degree bound $`n_0`$. For any Galois totally real or CM field $`K`$ with $`n\le n_0`$ and sufficiently large discriminant, at $`X=\lceil10^6L^2\rceil`$ there are $`k2^m`$ distinct split primes in $`(X,3X]`$ of the form
 >
 > ```math
-> a+j d_0+\sum_{i=1}^m\epsilon_i h_i(r_i),\qquad 0\le j<k,\quad\epsilon_i\in\lbrace 0,1\rbrace ,
+> a+j d_0+\sum_{i=1}^m\epsilon_i h_i(r_i),\qquad 0\le j\lt k,\quad\epsilon_i\in\lbrace 0,1\rbrace ,
 > ```
 >
-> where $`d_0>0`$ is an integer and $`r_i`$ are distinct primes. Their diameter is at most
+> where $`d_0\gt 0`$ is an integer and $`r_i`$ are distinct primes. Their diameter is at most
 >
 > ```math
 > \exp\lbrace O((1+\log\log\log\Delta)^\gamma)\rbrace ,
@@ -1204,7 +1204,7 @@ Packet notes: [`README.md`](stark-cm-class-numbers/README.md).
 
 **Theorem** (any zero-free half-plane) · `thm:any`
 
-> Let $`\tfrac{255}{256}\le\theta_0<1`$ and let $`K`$ be a CM field of degree $`2n`$ for which $`Z_K(\theta_0)`$ holds. Then
+> Let $`\tfrac{255}{256}\le\theta_0\lt 1`$ and let $`K`$ be a CM field of degree $`2n`$ for which $`Z_K(\theta_0)`$ holds. Then
 >
 > ```math
 > \log h^-_K\ \ge\ \log(Q_Kw_K)+0.008\,\log d_K+0.1067\,n-51.52-\frac{0.0359}{1-\theta_0}.
@@ -1212,7 +1212,7 @@ Packet notes: [`README.md`](stark-cm-class-numbers/README.md).
 
 **Corollary** (Stark's conjecture) · `cor:stark`
 
-> Suppose that for some $`\theta_0<1`$ the hypothesis $`Z_K(\theta_0)`$ holds for every CM field $`K`$; by (QRH) this is the case with $`\theta_0=31/32`$. Then for every $`H`$ there are only finitely many CM fields with relative class number at most $`H`$, hence only finitely many with class number at most $`H`$, and they are effectively bounded: $`n`$ and $`\log d_K`$ are at most explicit linear functions of $`\log H`$.
+> Suppose that for some $`\theta_0\lt 1`$ the hypothesis $`Z_K(\theta_0)`$ holds for every CM field $`K`$; by (QRH) this is the case with $`\theta_0=31/32`$. Then for every $`H`$ there are only finitely many CM fields with relative class number at most $`H`$, hence only finitely many with class number at most $`H`$, and they are effectively bounded: $`n`$ and $`\log d_K`$ are at most explicit linear functions of $`\log H`$.
 
 *Proof uses an imported input. Follows from thm:any only given zero-free half-plane; unconditional Stark case relies on imported (QRH) Lean theorem.*
 
@@ -1220,7 +1220,7 @@ Packet notes: [`README.md`](stark-cm-class-numbers/README.md).
 
 > Let $`K`$ be a CM field of degree $`2n`$ for which $`Z_K(31/32)`$ holds. Then:
 >
-> **(a)** $`\log h^-_K\ge\log(Q_Kw_K)+0.14704\,n-14.1867`$. In particular $`h^-_K>1`$ if $`n\ge92`$, and in general $`n\le 91.77+6.81\log h^-_K`$.
+> **(a)** $`\log h^-_K\ge\log(Q_Kw_K)+0.14704\,n-14.1867`$. In particular $`h^-_K\gt 1`$ if $`n\ge92`$, and in general $`n\le 91.77+6.81\log h^-_K`$.
 >
 > **(b)** $`\log h^-_K\ge\log(Q_Kw_K)+0.0124\,\log d_K+0.1052\,n-36.59`$.
 >
@@ -1238,7 +1238,7 @@ Packet notes: [`README.md`](stark-cm-class-numbers/README.md).
 
 > Let $`K`$ be a CM field of degree $`2n`$ for which $`Z_K(\tfrac12)`$ holds. Then:
 >
-> **(a)** $`\log h^-_K\ge\log(Q_Kw_K)+0.26422\,n-11.9278`$. In particular $`h^-_K>1`$ if $`n\ge43`$, and in general $`n\le 42.53+3.79\log h^-_K`$.
+> **(a)** $`\log h^-_K\ge\log(Q_Kw_K)+0.26422\,n-11.9278`$. In particular $`h^-_K\gt 1`$ if $`n\ge43`$, and in general $`n\le 42.53+3.79\log h^-_K`$.
 >
 > **(b)** $`\log h^-_K\ge\log(Q_Kw_K)+0.0249\,\log d_K+0.3042\,n-90.07`$.
 >
@@ -1254,7 +1254,7 @@ Packet notes: [`README.md`](stark-cm-class-numbers/README.md).
 
 **Theorem** (asymptotics under RH) · `thm:asymp`
 
-> For every $`\varepsilon>0`$ there is a constant $`C_\varepsilon`$ such that for every CM field $`K`$ with $`Z_K(\tfrac12)`$,
+> For every $`\varepsilon\gt 0`$ there is a constant $`C_\varepsilon`$ such that for every CM field $`K`$ with $`Z_K(\tfrac12)`$,
 >
 > ```math
 > \log h^-_K\ \ge\ \bigl(\tfrac12-\varepsilon\bigr)\log\frac{d_K}{d_k^2}+\Bigl(\frac{1-\vartheta}{2}-\varepsilon\Bigr)\log d_k
@@ -1271,7 +1271,7 @@ Packet notes: [`README.md`](stark-cm-class-numbers/README.md).
 
 **Proposition** (field side) · `prop:field`
 
-> Let $`k`$ be totally real of degree $`n`$, let $`\tfrac12\le\theta_0<1`$, and suppose $`\zeta_k(s)\ne0`$ for $`\mathop{\mathrm{Re}} s>\theta_0`$. Let $`F`$ be as in [eq:F] with $`\theta_0-\frac12\le b_F\le\frac12`$. Then
+> Let $`k`$ be totally real of degree $`n`$, let $`\tfrac12\le\theta_0\lt 1`$, and suppose $`\zeta_k(s)\ne0`$ for $`\mathop{\mathrm{Re}} s\gt \theta_0`$. Let $`F`$ be as in [eq:F] with $`\theta_0-\frac12\le b_F\le\frac12`$. Then
 >
 > ```math
 > \log d_k\ \ge\ n\,\kappa(F)-E(F)+2\sum_{\mathfrak{p}}W_F(\mathrm{N}\mathfrak{p}).
@@ -1279,7 +1279,7 @@ Packet notes: [`README.md`](stark-cm-class-numbers/README.md).
 
 **Proposition** (zero side) · `prop:zero`
 
-> Let $`K`$ be a CM field such that $`\zeta_K(s)\ne0`$ for $`\mathop{\mathrm{Re}} s>\theta_0`$, and let $`(s_i,u_i),(s_j,c_j)`$ be a kernel datum for $`\theta_0`$. Then
+> Let $`K`$ be a CM field such that $`\zeta_K(s)\ne0`$ for $`\mathop{\mathrm{Re}} s\gt \theta_0`$, and let $`(s_i,u_i),(s_j,c_j)`$ be a kernel datum for $`\theta_0`$. Then
 >
 > ```math
 > \log\Lambda(1,\chi)\ \ge\ \sum_iu_i\log\Lambda(s_i,\chi)-\sum_jc_j\frac{\Lambda'}{\Lambda}(s_j,\chi).
@@ -1296,7 +1296,7 @@ Packet notes: [`README.md`](stark-cm-class-numbers/README.md).
 
 **Corollary** · `cor:bounds`
 
-> In the situation of Theorem [thm:master] let $`H\ge h^-_K`$. If $`C>0`$, then $`n\le\bigl(B+\log(H/2)\bigr)/C`$. If $`\tau>0`$, then $`\log d_K\le\frac4\tau\bigl(B-Cn+\log(H/2)\bigr)`$.
+> In the situation of Theorem [thm:master] let $`H\ge h^-_K`$. If $`C\gt 0`$, then $`n\le\bigl(B+\log(H/2)\bigr)/C`$. If $`\tau\gt 0`$, then $`\log d_K\le\frac4\tau\bigl(B-Cn+\log(H/2)\bigr)`$.
 
 <sub>Also in `main.tex`, not listed: 2 definitions, 4 lemmas, 2 remarks.</sub>
 
@@ -1312,11 +1312,11 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported in
 
 > Under Input Theorem [thm:input], there are uniform algorithms with the following properties for [eq:flows]:
 >
-> **(i)** For every $`0<\epsilon,\delta<1`$, approximate $`|\mathcal F|`$ within relative error $`\epsilon`$ with failure probability at most $`\delta`$, returning zero on every execution if $`\mathcal F=\varnothing`$.
+> **(i)** For every $`0\lt \epsilon,\delta\lt 1`$, approximate $`|\mathcal F|`$ within relative error $`\epsilon`$ with failure probability at most $`\delta`$, returning zero on every execution if $`\mathcal F=\varnothing`$.
 >
 > **(ii)** For a separable discrete-convex cost $`C`$, compute the exact minimum when feasible, and approximate $`|\mathop{\mathrm{arg\,min}}\limits_{f\in\mathcal F} C(f)|`$ with the same guarantees, taking the count to be zero when infeasible.
 >
-> **(iii)** When the respective family is nonempty, sample a member of it with total variation distance at most $`\eta`$ from the uniform law, for any rational $`0<\eta<1`$.
+> **(iii)** When the respective family is nonempty, sample a member of it with total variation distance at most $`\eta`$ from the uniform law, for any rational $`0\lt \eta\lt 1`$.
 >
 > The counting algorithms have polynomial worst-case bit cost and oracle-call count in the binary input length, $`\epsilon^{-1}`$ and $`\log(\delta^{-1})`$. Sampling has polynomial worst-case cost in the input length and $`\eta^{-1}`$. Every returned sample is feasible (and optimal in the optimal case). Oracle evaluation time is excluded, but reading and writing the oracle arguments is included.
 
@@ -1378,7 +1378,7 @@ Imported inputs, stated below but not proved in the packet: Corollary (An explic
 > 2^{O(r)}\Delta_{\!\Lambda}(A)^\rho\mathop{\mathrm{poly}}(L).
 > ```
 >
-> The algorithm either reports infeasibility, returns an optimal integer solution and its value, or returns an integer feasible point and a nonnegative integer vector $`d`$ with $`Ad=0`$ and $`c^Td<0`$.
+> The algorithm either reports infeasibility, returns an optimal integer solution and its value, or returns an integer feasible point and a nonnegative integer vector $`d`$ with $`Ad=0`$ and $`c^Td\lt 0`$.
 >
 > If the convolution algorithm is deterministic with a worst-case bound, so is the resulting algorithm. If it is Las Vegas with an expected-time bound, the resulting algorithm is Las Vegas with the corresponding expected-time bound. Preprocessing, the additive encoding, and witness decoding are deterministic.
 
@@ -1507,12 +1507,12 @@ Packet notes: [`README.md`](three_layers_and_unit_circle/README.md).
 >       \left(1-\kappa_{\ell,b,d}(v)(1-h_\ell)\right),
 > ```
 >
-> where $`\kappa_{\ell,b,d}(v)=\boldsymbol1_{b\equiv\varepsilon\bmod\ell}`$ when $`\ell\mid d`$, and $`\kappa_{\ell,b,d}(v)=\kappa_\ell(v)`$ otherwise. This is positive precisely when the displayed binary system has a solution consistent with the fixed bits and $`h_\ell>0`$ for every odd $`\ell\mid d`$ with $`b\equiv\varepsilon\bmod\ell`$. These are finite tests. If one fails, there are at most finitely many primitive primes in the progression.
+> where $`\kappa_{\ell,b,d}(v)=\boldsymbol1_{b\equiv\varepsilon\bmod\ell}`$ when $`\ell\mid d`$, and $`\kappa_{\ell,b,d}(v)=\kappa_\ell(v)`$ otherwise. This is positive precisely when the displayed binary system has a solution consistent with the fixed bits and $`h_\ell\gt 0`$ for every odd $`\ell\mid d`$ with $`b\equiv\varepsilon\bmod\ell`$. These are finite tests. If one fails, there are at most finitely many primitive primes in the progression.
 
 *Proof uses an imported input. Progression density proved under assumed TR input.*
 
 **Theorem** · `thm:joint`
 
-> Suppose each $`P_i`$ has infinite order. For every subset $`S\subseteq\mathbb Z_{>0}^m`$, every modulus $`d`$, and every unit $`b\bmod d`$, the primes with $`\boldsymbol I(p)\in S`$ and $`p\equiv b\bmod d`$ have a natural density equal to the density for $`-b\bmod d`$. In particular the entire joint index distribution conditional on splitting in $`\mathbb Q(i)`$ agrees with that conditional on inertia.
+> Suppose each $`P_i`$ has infinite order. For every subset $`S\subseteq\mathbb Z_{\gt 0}^m`$, every modulus $`d`$, and every unit $`b\bmod d`$, the primes with $`\boldsymbol I(p)\in S`$ and $`p\equiv b\bmod d`$ have a natural density equal to the density for $`-b\bmod d`$. In particular the entire joint index distribution conditional on splitting in $`\mathbb Q(i)`$ agrees with that conditional on inertia.
 
 <sub>Also in `unit_circle/unit_circle.tex`, not listed: 4 lemmas.</sub>

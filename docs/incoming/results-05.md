@@ -28,10 +28,10 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported on
 > D_*=\min(1,\mathop{\mathrm{dim}}_{\mathrm H}\mu).
 > ```
 >
-> **(iv)** For every real $`0<t\le D_*`$, the strict sublevel set
+> **(iv)** For every real $`0\lt t\le D_*`$, the strict sublevel set
 >
 > ```math
-> \lbrace v\in S^{d-1}:\mathop{\mathrm{dim}}_{\mathrm H}\nu_v<t\rbrace
+> \lbrace v\in S^{d-1}:\mathop{\mathrm{dim}}_{\mathrm H}\nu_v\lt t\rbrace
 > ```
 >
 > is *exactly* a countable union of intersections of the sphere with proper real linear subspaces. Each subspace has a finite certificate consisting of equal-contraction affine-map collisions and an entropy inequality at a single word length. In particular the strict dimension-drop locus ($`t=D_*`$) has this form. In the plane it is at most countable; in arbitrary dimension $`d\ge2`$ it has Hausdorff dimension at most $`d-2`$ (if nonempty).
@@ -51,7 +51,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported on
 > **(iii)** For every integer $`k\ge0`$,
 >
 > ```math
-> \mathop{\mathrm{dim}}_{\mathrm H}\eta_{r^k}=\frac{3\log2}{2\log(1/r)}<1.
+> \mathop{\mathrm{dim}}_{\mathrm H}\eta_{r^k}=\frac{3\log2}{2\log(1/r)}\lt 1.
 > ```
 >
 > In particular the exceptional slope set contains infinitely many transcendental numbers ($`k\ge1`$). The dimension at zero is $`\log2/\log(1/r)`$.
@@ -62,7 +62,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported on
 >
 > **(a)** $`v`$ is rational-projective;
 >
-> **(b)** $`\mathop{\mathrm{dim}}_{\mathrm H}\nu_v<1`$;
+> **(b)** $`\mathop{\mathrm{dim}}_{\mathrm H}\nu_v\lt 1`$;
 >
 > **(c)** $`\nu_v`$ is not Rajchman.
 >
@@ -81,7 +81,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported on
 > For any nonzero integer vector $`a`$, and any positive integer $`N`$ with $`2\pi b^{-N}\le\delta_a/2`$,
 >
 > ```math
-> \mathop{\mathrm{dim}}_{\mathrm H}\nu_a\le 1-\frac{\delta_a^2}{8N\log b}<1.
+> \mathop{\mathrm{dim}}_{\mathrm H}\nu_a\le 1-\frac{\delta_a^2}{8N\log b}\lt 1.
 > ```
 
 **Proposition** (Computable rational projection dimensions) · `prop:compute`
@@ -116,7 +116,7 @@ Stated in the paper but not proved there:
 
 **Theorem** (Imported one-dimensional theorem, family 148) · `thm:import`
 
-> Let $`f_i(x)=r_i x+t_i`$, where $`0<|r_i|<1`$, with probabilities $`p_i>0`$ summing to one. Let $`G_n=f_{I_1}\circ\cdots\circ f_{I_n}`$, where the $`I_j`$ are independent with distribution $`(p_i)`$. Entropy is computed on the actual composed affine maps (coincident maps are merged). If $`\nu`$ is the self-similar law, then
+> Let $`f_i(x)=r_i x+t_i`$, where $`0\lt |r_i|\lt 1`$, with probabilities $`p_i\gt 0`$ summing to one. Let $`G_n=f_{I_1}\circ\cdots\circ f_{I_n}`$, where the $`I_j`$ are independent with distribution $`(p_i)`$. Entropy is computed on the actual composed affine maps (coincident maps are merged). If $`\nu`$ is the self-similar law, then
 >
 > ```math
 > \mathop{\mathrm{dim}}_{\mathrm H}\nu=\min\left(1,\frac{h}{\chi}\right),\quad
@@ -174,7 +174,7 @@ Packet notes: [`READ_ME.txt`](proveit_flat_square_and_companion_theorems/READ_ME
 
 **Theorem** · `th:hilb`
 
-> The compact set $`D((1/(2j))_j)`$ contains an isometric copy of every curve of length at most one in a real Hilbert space. More generally, some finite dilation of $`D(a)`$ has this property if and only if $`\inf_{j\ge1} j a_j>0`$.
+> The compact set $`D((1/(2j))_j)`$ contains an isometric copy of every curve of length at most one in a real Hilbert space. More generally, some finite dilation of $`D(a)`$ has this property if and only if $`\inf_{j\ge1} j a_j\gt 0`$.
 
 <sub>Also in `ellipsoid/harmonic_ellipsoid.tex`, not listed: 1 lemma.</sub>
 
@@ -182,9 +182,9 @@ Packet notes: [`READ_ME.txt`](proveit_flat_square_and_companion_theorems/READ_ME
 
 **Theorem** · `main`
 
-> For every $`\varepsilon>0`$ there is a $`C^1`$ embedding $`G:Q\to\mathbb R^2\oplus\ell^2`$ such that
+> For every $`\varepsilon\gt 0`$ there is a $`C^1`$ embedding $`G:Q\to\mathbb R^2\oplus\ell^2`$ such that
 >
-> **(i)** $`\|G-\iota\|_{C^1}<\varepsilon`$, where $`\iota(x)=(x,0)`$,
+> **(i)** $`\|G-\iota\|_{C^1}\lt \varepsilon`$, where $`\iota(x)=(x,0)`$,
 >
 > **(ii)** $`\langle DG(x)v,DG(x)w\rangle=\langle v,w\rangle`$ everywhere,
 >
@@ -208,7 +208,7 @@ Packet notes: [`READ_ME.txt`](proveit_flat_square_and_companion_theorems/READ_ME
 
 **Proposition** · `dini`
 
-> Let $`f:Q\to H`$ be $`C^1`$ and suppose the modulus of continuity $`\omega`$ of $`Df`$ satisfies $`\int_0^1\omega(t)\,\mathrm d t/t<\infty`$. Then $`\mathcal E_2(f(Q))<\infty`$. In particular every $`C^{1,\alpha}`$ square, $`\alpha>0`$, lies in some Hilbert–Schmidt ellipsoid.
+> Let $`f:Q\to H`$ be $`C^1`$ and suppose the modulus of continuity $`\omega`$ of $`Df`$ satisfies $`\int_0^1\omega(t)\,\mathrm d t/t\lt \infty`$. Then $`\mathcal E_2(f(Q))\lt \infty`$. In particular every $`C^{1,\alpha}`$ square, $`\alpha\gt 0`$, lies in some Hilbert–Schmidt ellipsoid.
 
 ### `squares/universal_square_packings.tex`
 
@@ -218,18 +218,18 @@ Packet notes: [`READ_ME.txt`](proveit_flat_square_and_companion_theorems/READ_ME
 
 **Theorem**
 
-> A packing using the stock [stock] has a Cantor uncovered set $`K`$ carrying a probability measure $`\mu`$ and constants $`c,C>0`$ with
+> A packing using the stock [stock] has a Cantor uncovered set $`K`$ carrying a probability measure $`\mu`$ and constants $`c,C\gt 0`$ with
 >
 > ```math
 > c h(r)\le\mu(B(x,r))\le C h(r)
->  \qquad(x\in K,\ 0<r\le1/2).
+>  \qquad(x\in K,\ 0\lt r\le1/2).
 > ```
 >
-> In particular $`0<\mathcal H^{h}(K)<\infty`$, and the minimum number of radius-$`r`$ balls covering $`K`$ is of order $`\log(1/r)`$ as $`r\downarrow0`$.
+> In particular $`0\lt \mathcal H^{h}(K)\lt \infty`$, and the minimum number of radius-$`r`$ balls covering $`K`$ is of order $`\log(1/r)`$ as $`r\downarrow0`$.
 
 **Theorem**
 
-> For $`0<r\le1/2`$,
+> For $`0\lt r\le1/2`$,
 >
 > ```math
 > N_E(r)=O_R\big((1+\log(1/r))^{d-1}\big).
@@ -252,10 +252,10 @@ Packet notes: [`README.txt`](quadratic_preimage_trees/README.txt).
 > ```math
 > \#\lbrace p\le X:p\in\mathcal P_a\rbrace \ll_a \frac{X}{(\log X)^{3/2}},
 >  \qquad
->  \sum_{\substack{p>Y\\p\in\mathcal P_a}}\frac1p\ll_a\frac1{\sqrt{\log Y}} .
+>  \sum_{\substack{p\gt Y\\p\in\mathcal P_a}}\frac1p\ll_a\frac1{\sqrt{\log Y}} .
 > ```
 >
-> The positive integers coprime to every nonzero orbit term have natural density $`\prod_{p\in\mathcal P_a}(1-1/p)>0`$.
+> The positive integers coprime to every nonzero orbit term have natural density $`\prod_{p\in\mathcal P_a}(1-1/p)\gt 0`$.
 
 **Theorem** (Sharp law for complete trees) · `thm:main`
 
@@ -290,23 +290,23 @@ Packet notes: [`README.txt`](quadratic_preimage_trees/README.txt).
 > If $`n=n(X)\to\infty`$ and $`n=o(\sqrt{\log X})`$, then, under the assumptions of Theorem [thm:main],
 >
 > ```math
-> \mathbb P_{p\le X}(Z_n>0)\sim \frac{2\rho}{n},\qquad
->  \mathcal L_{p\le X}\!\left(\frac{2 Z_n}{n}\,\mid\, Z_n>0\right)
+> \mathbb P_{p\le X}(Z_n\gt 0)\sim \frac{2\rho}{n},\qquad
+>  \mathcal L_{p\le X}\!\left(\frac{2 Z_n}{n}\,\mid\, Z_n\gt 0\right)
 >   \ \Longrightarrow\ \mathrm{Exp}(1).
 > ```
 >
-> The exponential law here has mean one. Uniformly for every integer $`n\ge1`$, $`\mathbb P_{p\le X}(Z_n>0)\ll_c 1/n+1/\sqrt{\log X}`$.
+> The exponential law here has mean one. Uniformly for every integer $`n\ge1`$, $`\mathbb P_{p\le X}(Z_n\gt 0)\ll_c 1/n+1/\sqrt{\log X}`$.
 
 **Theorem** (Simultaneous orbit avoidance) · `thm:simul`
 
-> Suppose $`c\ge3`$ has finite-index image and assume the totally real zeta input. For every fixed $`C>0`$,
+> Suppose $`c\ge3`$ has finite-index image and assume the totally real zeta input. For every fixed $`C\gt 0`$,
 >
 > ```math
 > P_c\left(X,Xe^{-C\sqrt{\log X}}\right)
 >  \ll_{c,C} \frac{X}{(\log X)^{3/2}} .
 > ```
 >
-> More generally, fix $`\delta>0`$. The set of primes $`p\ge 3`$ that divide any nonzero orbit term from a seed in
+> More generally, fix $`\delta\gt 0`$. The set of primes $`p\ge 3`$ that divide any nonzero orbit term from a seed in
 >
 > ```math
 > |a|\le p\exp\!\left[-(\log\log p)^{1+\delta}\right]
@@ -316,7 +316,7 @@ Packet notes: [`README.txt`](quadratic_preimage_trees/README.txt).
 
 **Theorem** (Least realizing primes) · `thm:least`
 
-> Every such tree occurs. For each $`\varepsilon>0`$, all sufficiently large $`m`$ satisfy
+> Every such tree occurs. For each $`\varepsilon\gt 0`$, all sufficiently large $`m`$ satisfy
 >
 > ```math
 > L_c(m)\le(16+\varepsilon)^m,\qquad
@@ -360,7 +360,7 @@ Packet notes: [`README.md`](quantile_product_research/README.md).
 
 **Proposition** (Tradeoff) · `prop:trade`
 
-> More generally, for any fixed $`437/1000<\theta<1/2`$, taking $`D=\lfloor n^{1/18}\rfloor`$ and $`d=\lfloor D^\theta\rfloor`$ gives
+> More generally, for any fixed $`437/1000\lt \theta\lt 1/2`$, taking $`D=\lfloor n^{1/18}\rfloor`$ and $`d=\lfloor D^\theta\rfloor`$ gives
 >
 > ```math
 > P=\widetilde O\left(n^{3-\min(0.063,1-2\theta)/18}\right),\qquad
@@ -404,12 +404,12 @@ Packet notes: [`README.txt`](quantum_decorrelation_2026-11-28/README.txt).
 > ```math
 > \boxed{\displaystyle
 >  \inf_{\Phi\in\mathfrak C_m}\;
->  \sup_{\rho:\mathop{\mathrm{TC}}(\rho)>0}
+>  \sup_{\rho:\mathop{\mathrm{TC}}(\rho)\gt 0}
 >  \frac{\mathop{\mathrm{TC}}\bigl(\Phi(\rho^{\otimes m})\bigr)}{\mathop{\mathrm{TC}}(\rho)}
 >  =\frac{(n-m)_+}{n-1}.}
 > ```
 >
-> Here $`(x)_+=\max\lbrace x,0\rbrace`$. The infimum is achieved by an explicit routing channel. For $`m<n`$, its sharpness is already witnessed in the limit by classically correlated states supported on two basis vectors of $`n`$ qubits.
+> Here $`(x)_+=\max\lbrace x,0\rbrace`$. The infimum is achieved by an explicit routing channel. For $`m\lt n`$, its sharpness is already witnessed in the limit by classically correlated states supported on two basis vectors of $`n`$ qubits.
 
 **Proposition** (Optimal construction) · `prop:construction`
 
@@ -444,7 +444,7 @@ Packet notes: [`README.txt`](quantum_decorrelation_2026-11-28/README.txt).
 >
 > ```math
 > \inf_{\Phi\in\mathfrak C_m}
->  \sup_{\substack{\rho\ \mathrm{pure}\\\mathop{\mathrm{TC}}(\rho)>0}}
+>  \sup_{\substack{\rho\ \mathrm{pure}\\\mathop{\mathrm{TC}}(\rho)\gt 0}}
 >  \frac{\mathop{\mathrm{TC}}\bigl(\Phi(\rho^{\otimes m})\bigr)}{\mathop{\mathrm{TC}}(\rho)}
 >  =
 >  \begin{cases}
@@ -473,7 +473,7 @@ Packet notes: [`README.txt`](quantum_decorrelation_2026-11-28/README.txt).
 > For fixed local dimensions at least two, the constant is optimal:
 >
 > ```math
-> \sup_{\rho:\mathop{\mathrm{TC}}(\rho)>0}
+> \sup_{\rho:\mathop{\mathrm{TC}}(\rho)\gt 0}
 >  \frac{\mathop{\mathrm{TC}}(\mathcal R_\nu(\rho))}{\mathop{\mathrm{TC}}(\rho)}=\eta(\nu).
 > ```
 >
@@ -492,7 +492,7 @@ Packet notes: [`README.txt`](quantum_decorrelation_2026-11-28/README.txt).
 > For $`n\ge2`$ and every integer $`t\ge0`$, the exact coefficient is
 >
 > ```math
-> \sup_{\rho:\mathop{\mathrm{TC}}(\rho)>0}
+> \sup_{\rho:\mathop{\mathrm{TC}}(\rho)\gt 0}
 >  \frac{\mathop{\mathrm{TC}}(\mathcal R^t(\rho))}{\mathop{\mathrm{TC}}(\rho)}
 >  =\eta_n(t)=
 >  \frac{n-M\bigl[1-(1-1/M)^n\bigr]}{n-1},\qquad M=2^t.
@@ -561,7 +561,7 @@ Packet notes: [`README.txt`](quantum_decorrelation_2026-11-28/README.txt).
 > retains genuine $`n`$\-partite entanglement after $`\mathcal R_w`$ whenever
 >
 > ```math
-> 0<\varepsilon<
+> 0\lt \varepsilon\lt
 >  \frac{4q_n(w)^2}{b_n(w)^2+4q_n(w)^2}.
 > ```
 >
@@ -577,7 +577,7 @@ Packet notes: [`README.txt`](quantum_energy_density_2026-12-01/README.txt).
 
 **Theorem** (Ground-energy density and a variational state) · `thm:ground`
 
-> Accept the source counting theorem stated in Section [sec:four-counts]. For every fixed $`k,D,p\ge1`$ there is a deterministic classical algorithm which, on an input as above and rational $`0<\varepsilon\le1`$, returns rational numbers $`L,U`$ and a finite positive tensor-state description $`\sigma`$ such that
+> Accept the source counting theorem stated in Section [sec:four-counts]. For every fixed $`k,D,p\ge1`$ there is a deterministic classical algorithm which, on an input as above and rational $`0\lt \varepsilon\le1`$, returns rational numbers $`L,U`$ and a finite positive tensor-state description $`\sigma`$ such that
 >
 > ```math
 > L\le E_0(H)\le U,\qquad U-L\le\varepsilon n,\qquad
@@ -601,13 +601,13 @@ Packet notes: [`README.txt`](quantum_energy_density_2026-12-01/README.txt).
 
 **Corollary** (Vanishing ground-energy density error) · `cor:vanishing`
 
-> For every fixed $`0<a<1/2`$, the interval width in [eq:ground-output] can be at most
+> For every fixed $`0\lt a\lt 1/2`$, the interval width in [eq:ground-output] can be at most
 >
 > ```math
 > \frac{n}{(\log(2+n))^a}
 > ```
 >
-> with running time $`\mathop{\mathrm{poly}}(B)2^{o(n)}`$. In particular, for every fixed $`0<\delta<1/2`$, accuracy $`n/(\log(2+n))^{1/2-\delta}`$ is attainable in time
+> with running time $`\mathop{\mathrm{poly}}(B)2^{o(n)}`$. In particular, for every fixed $`0\lt \delta\lt 1/2`$, accuracy $`n/(\log(2+n))^{1/2-\delta}`$ is attainable in time
 >
 > ```math
 > \mathop{\mathrm{poly}}(B)\;2^{O_{k,D,\delta}
@@ -618,7 +618,7 @@ Packet notes: [`README.txt`](quantum_energy_density_2026-12-01/README.txt).
 
 **Theorem** (Free energy at arbitrary specified temperature) · `thm:free`
 
-> Under the same source assumption, for every fixed $`k,D,p`$ and rational $`\beta>0`$, $`0<\varepsilon\le1`$, a deterministic algorithm returns a certified rational interval for $`F_H(\beta)`$ of width at most $`\varepsilon n`$. Its time has the form [eq:ground-runtime], with the exponential parameter replaced by
+> Under the same source assumption, for every fixed $`k,D,p`$ and rational $`\beta\gt 0`$, $`0\lt \varepsilon\le1`$, a deterministic algorithm returns a certified rational interval for $`F_H(\beta)`$ of width at most $`\varepsilon n`$. Its time has the form [eq:ground-runtime], with the exponential parameter replaced by
 >
 > ```math
 > S_\beta=
@@ -626,7 +626,7 @@ Packet notes: [`README.txt`](quantum_energy_density_2026-12-01/README.txt).
 >  \bigl(1+\log(1/\varepsilon)+\log^+(1/\beta)\bigr),
 > ```
 >
-> and with $`\mathop{\mathrm{bits}}(\beta)`$ included in the polynomial factor. Here $`\log^+(x)=\max\lbrace 0,\log x\rbrace`$. Consequently, for each fixed rational $`\beta>0`$ and each fixed $`a>0`$, free-energy density error $`(\log(2+n))^{-a}`$ is attainable in $`\mathop{\mathrm{poly}}(B)2^{o(n)}`$ time. One can take any fixed order parameter $`p>a`$.
+> and with $`\mathop{\mathrm{bits}}(\beta)`$ included in the polynomial factor. Here $`\log^+(x)=\max\lbrace 0,\log x\rbrace`$. Consequently, for each fixed rational $`\beta\gt 0`$ and each fixed $`a\gt 0`$, free-energy density error $`(\log(2+n))^{-a}`$ is attainable in $`\mathop{\mathrm{poly}}(B)2^{o(n)}`$ time. One can take any fixed order parameter $`p\gt a`$.
 
 *Proof uses an imported input. Proof relative to accepted clause-sensitive #3SAT bound (Anthropic formal-math); proved in section "Free energy and lower temperatures".*
 
@@ -636,7 +636,7 @@ Packet notes: [`README.txt`](quantum_energy_density_2026-12-01/README.txt).
 >
 > ```math
 > D_g^{-1}(a+ic),\qquad a,c\in\mathbb Z,
->  \qquad |a|,|c|<2^B,
+>  \qquad |a|,|c|\lt 2^B,
 > ```
 >
 > where each $`D_g`$ is a positive integer and $`B\geq0`$ is given. Write $`\mathcal D=\prod_gD_g`$. Let $`w`$ be the number of Boolean wire segments, including free boundary segments, and let $`S=(w+G+1)(B+1)`$. There are four parsimoniously constructed $`3`$\-CNF formulas of size $`O_k(S)`$ whose model counts $`C_0,C_1,C_2,C_3`$ satisfy
@@ -796,7 +796,7 @@ Packet notes: [`README.txt`](ramsey-multiplicity/README.txt).
 
 **Theorem** (Prescribed proportions) · `thm:weighted`
 
-> Let $`\sigma=\sigma(F)>1`$. For every sequence of finite palettes with $`\max_i\lambda_i\to0`$,
+> Let $`\sigma=\sigma(F)\gt 1`$. For every sequence of finite palettes with $`\max_i\lambda_i\to0`$,
 >
 > ```math
 > \frac{\log c(F;\boldsymbol\lambda)}{\log A_\sigma(\boldsymbol\lambda)}\longrightarrow 1 .
@@ -817,7 +817,7 @@ Packet notes: [`README.txt`](ramsey-multiplicity/README.txt).
 
 **Corollary** · `cor:graph`
 
-> There is a real $`0<\Delta\le10`$ such that
+> There is a real $`0\lt \Delta\le10`$ such that
 >
 > ```math
 > c_q(B)=q^{-65-\Delta+o(1)},\qquad \Delta=\sigma(B)-66.
@@ -960,7 +960,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Anthropic c
 > (L+P)^{O(1)}2^{O(\Phi(\max\lbrace s,P,2\rbrace )+B)}.
 > ```
 >
-> Here $`P\ge1`$ is the number of output bits, and $`s,B`$ have the meaning above. In particular, if $`P=O(1+s)`$, the exponential part is as in [eq:time]. For integer instances with a certified magnitude bound $`|Z|<2^{P-1}`$ and $`P=O(1+s)`$, this is also an exact, polynomial-space algorithm. For rational instances the same applies to the integer numerator after clearing the input denominators. We do not assert polynomial space for the general exact bound in Theorem [thm:main].
+> Here $`P\ge1`$ is the number of output bits, and $`s,B`$ have the meaning above. In particular, if $`P=O(1+s)`$, the exponential part is as in [eq:time]. For integer instances with a certified magnitude bound $`|Z|\lt 2^{P-1}`$ and $`P=O(1+s)`$, this is also an exact, polynomial-space algorithm. For rational instances the same applies to the integer numerator after clearing the input denominators. We do not assert polynomial space for the general exact bound in Theorem [thm:main].
 
 **Proposition** (Exact sampling and marginals) · `prop:pin`
 
@@ -970,7 +970,7 @@ Stated in the paper but not proved there:
 
 **Theorem** (Anthropic clique contraction, assumed) · `thm:clique`
 
-> There is an increasing, effectively selectable sequence of integers $`K_j\ge2`$ with $`\log K_j=\Theta(2^j)`$, and one uniform algorithm for the following problem at every level $`K=K_j`$. Each unordered pair of distinct sites has a $`\lambda`$\-bit label $`z_{ij}=z_{ji}`$. Given query access to integer-valued functions $`W_i`$ of their incident labels with $`|W_i|<2^h`$, the algorithm computes
+> There is an increasing, effectively selectable sequence of integers $`K_j\ge2`$ with $`\log K_j=\Theta(2^j)`$, and one uniform algorithm for the following problem at every level $`K=K_j`$. Each unordered pair of distinct sites has a $`\lambda`$\-bit label $`z_{ij}=z_{ji}`$. Given query access to integer-valued functions $`W_i`$ of their incident labels with $`|W_i|\lt 2^h`$, the algorithm computes
 >
 > ```math
 > \mathcal C_K(W)=\sum_{(z_{ij})}\prod_{i=1}^K W_i((z_{ij})_{j\ne i})
@@ -988,7 +988,7 @@ Stated in the paper but not proved there:
 
 **Theorem** (OpenAI Boolean contraction, assumed) · `thm:bool`
 
-> Fix constants $`C,A,b>0`$. A bipartite Boolean-edge tensor network with at most $`Cu`$ edges, maximum degree at most $`\lceil u^{9/10}\rceil`$, polynomially many vertices in $`u\ge2`$, and entries in $`\mathbb Z/2^P\mathbb Z`$, $`1\le P\le Cu`$, admits uniform deterministic contraction in
+> Fix constants $`C,A,b\gt 0`$. A bipartite Boolean-edge tensor network with at most $`Cu`$ edges, maximum degree at most $`\lceil u^{9/10}\rceil`$, polynomially many vertices in $`u\ge2`$, and entries in $`\mathbb Z/2^P\mathbb Z`$, $`1\le P\le Cu`$, admits uniform deterministic contraction in
 >
 > ```math
 > (u+\mathcal L)^{O(1)}2^{O(u/\sqrt{\log u})}
@@ -1020,7 +1020,7 @@ Packet notes: [`README.md`](rational_lines_undecidability/README.md).
 >
 > **2\.** whether $`X_F`$ contains an affine line over $`\mathbb Q`$ through its origin;
 >
-> **3\.** whether the set of degrees of nonconstant polynomial maps $`\mathbb A^1_{\mathbb Q}\to X_F`$ is all of $`\mathbb Z_{>0}`$ rather than $`4\mathbb Z_{>0}`$.
+> **3\.** whether the set of degrees of nonconstant polynomial maps $`\mathbb A^1_{\mathbb Q}\to X_F`$ is all of $`\mathbb Z_{\gt 0}`$ rather than $`4\mathbb Z_{\gt 0}`$.
 >
 > The degree of a polynomial map here is the maximum degree of its ambient coordinate polynomials. There are no intermediate possibilities in (3).
 
@@ -1185,9 +1185,9 @@ Packet notes: [`README.md`](reconstruction_and_bath_research_2026-12-01/README.m
 
 > Accept the repository inputs stated in Section [sec:inputs]. For the model [eq:xi]–[eq:information]:
 >
-> **(i)** For every sufficiently small fixed $`\varepsilon>0`$, reconstruction holds almost surely if and only if $`\alpha>0`$.
+> **(i)** For every sufficiently small fixed $`\varepsilon\gt 0`$, reconstruction holds almost surely if and only if $`\alpha\gt 0`$.
 >
-> **(ii)** If $`\alpha>0`$, there are deterministic constants $`C,\varepsilon_0>0`$ such that for $`0<\varepsilon<\varepsilon_0`$, almost surely,
+> **(ii)** If $`\alpha\gt 0`$, there are deterministic constants $`C,\varepsilon_0\gt 0`$ such that for $`0\lt \varepsilon\lt \varepsilon_0`$, almost surely,
 >
 > ```math
 > (2\kappa_d-C\varepsilon^{1/4})T_\varepsilon
@@ -1197,14 +1197,14 @@ Packet notes: [`README.md`](reconstruction_and_bath_research_2026-12-01/README.m
 >
 > The lower coefficient is positive after decreasing $`\varepsilon_0`$.
 >
-> **(iii)** If $`\alpha>0`$ and $`\theta=\alpha/\sigma^2`$, then
+> **(iii)** If $`\alpha\gt 0`$ and $`\theta=\alpha/\sigma^2`$, then
 >
 > ```math
 > \frac{m_\varepsilon}{\varepsilon}\Longrightarrow
 >  Y:=\frac{\sigma}{\sqrt{\kappa_d}}\sqrt{G_\theta}.
 > ```
 >
-> For every real $`q>0`$,
+> For every real $`q\gt 0`$,
 >
 > ```math
 > \lim_{\varepsilon\downarrow0}\mathbb E\left(\frac{m_\varepsilon}{\varepsilon}\right)^q
@@ -1248,23 +1248,23 @@ Packet notes: [`README.md`](reconstruction_and_bath_research_2026-12-01/README.m
 
 **Theorem** (Exact integrability transition for experimental effort) · `thm:cost`
 
-> Fix $`\alpha>0`$, $`s\in(1/4,1)`$, and sufficiently small $`\varepsilon>0`$. Given an environment, let $`K_s(\omega)`$ be the least number of conditionally independent copies of the limiting far-boundary experiment, all with the same hidden root and the same known environment, that permit guessing the root correctly with probability at least $`s`$. For every $`r>0`$,
+> Fix $`\alpha\gt 0`$, $`s\in(1/4,1)`$, and sufficiently small $`\varepsilon\gt 0`$. Given an environment, let $`K_s(\omega)`$ be the least number of conditionally independent copies of the limiting far-boundary experiment, all with the same hidden root and the same known environment, that permit guessing the root correctly with probability at least $`s`$. For every $`r\gt 0`$,
 >
 > ```math
-> \mathbb E K_s^r<\infty
+> \mathbb E K_s^r\lt \infty
 >  \quad\Longleftrightarrow\quad
->  \mathbb E m_\varepsilon^{-r}<\infty
+>  \mathbb E m_\varepsilon^{-r}\lt \infty
 >  \quad\Longleftrightarrow\quad
->  \alpha\varepsilon^2>\frac1r\log\mathbb E e^{-r\sigma\varepsilon\xi_1}.
+>  \alpha\varepsilon^2\gt \frac1r\log\mathbb E e^{-r\sigma\varepsilon\xi_1}.
 > ```
 >
 > Equality in the final comparison gives an infinite moment. For symmetric signs $`\xi_j=\pm1`$, the last condition is exactly
 >
 > ```math
-> \alpha>\frac{\log\cosh(r\sigma\varepsilon)}{r\varepsilon^2}.
+> \alpha\gt \frac{\log\cosh(r\sigma\varepsilon)}{r\varepsilon^2}.
 > ```
 >
-> Consequently, for every fixed $`0<\alpha<\sigma^2/2`$, all sufficiently small $`\varepsilon`$ have almost-sure reconstruction and $`\mathbb E K_s=\infty`$. In this parameter range, the expectation at each finite depth is finite, and these expectations increase without bound as depth tends to infinity.
+> Consequently, for every fixed $`0\lt \alpha\lt \sigma^2/2`$, all sufficiently small $`\varepsilon`$ have almost-sure reconstruction and $`\mathbb E K_s=\infty`$. In this parameter range, the expectation at each finite depth is finite, and these expectations increase without bound as depth tends to infinity.
 
 *Proof uses an imported input. Proved in Exact moment thresholds section, using thm:main machinery and accepted posterior-saving premise.*
 
@@ -1274,27 +1274,27 @@ Packet notes: [`README.md`](reconstruction_and_bath_research_2026-12-01/README.m
 
 **Theorem** (Exact correlation-budget dichotomy) · `thm:dichotomy`
 
-> Let $`0<\nu<1`$, $`0\le\gamma\le1`$, and $`\Delta_n\ge0`$. The deterministic average-error and maximal-error capacities for [eq:admissible] coincide and equal
+> Let $`0\lt \nu\lt 1`$, $`0\le\gamma\le1`$, and $`\Delta_n\ge0`$. The deterministic average-error and maximal-error capacities for [eq:admissible] coincide and equal
 >
 > ```math
 > C(\gamma,\nu;\Delta)=
 >  \begin{cases}
 >   C_{\gamma,\nu},&\Delta_n=o(n),\\[2mm]
->   C_*(\gamma),&\displaystyle\limsup_{n\to\infty}\Delta_n/n>0.
+>   C_*(\gamma),&\displaystyle\limsup_{n\to\infty}\Delta_n/n\gt 0.
 >  \end{cases}
 > ```
 >
-> The second line includes an infinite limsup. These cases exhaust all nonnegative sequences. If $`0<\gamma<1`$ and $`\nu\ne1/2`$, then $`C_{\gamma,\nu}>C_*(\gamma)`$.
+> The second line includes an infinite limsup. These cases exhaust all nonnegative sequences. If $`0\lt \gamma\lt 1`$ and $`\nu\ne1/2`$, then $`C_{\gamma,\nu}\gt C_*(\gamma)`$.
 
 **Theorem** (Sharp reliability cost of sublinear correlations) · `thm:reliability`
 
-> Suppose $`0<\gamma<1`$, $`0<\nu<1`$, $`\nu\ne1/2`$, and
+> Suppose $`0\lt \gamma\lt 1`$, $`0\lt \nu\lt 1`$, $`\nu\ne1/2`$, and
 >
 > ```math
-> C_*(\gamma)<R<C_{\gamma,\nu}.
+> C_*(\gamma)\lt R\lt C_{\gamma,\nu}.
 > ```
 >
-> If $`\Delta_n=o(n)`$ and $`\inf_{n\ge n_0}\Delta_n>0`$ for some $`n_0`$, then
+> If $`\Delta_n=o(n)`$ and $`\inf_{n\ge n_0}\Delta_n\gt 0`$ for some $`n_0`$, then
 >
 > ```math
 > e^{\mathrm{opt}}_n(R,\Delta_n)=\Theta(\Delta_n/n),
@@ -1306,11 +1306,11 @@ Packet notes: [`README.md`](reconstruction_and_bath_research_2026-12-01/README.m
 
 **Corollary** (Exact capacity with only local thermal data) · `cor:unrestricted`
 
-> If $`0<\nu<1`$ and the only bath restriction is $`\omega_j=\tau_\nu`$ for every $`j`$, the capacity is $`C_*(\gamma)`$ for both error criteria. If $`\nu=0`$ or $`1`$, the capacity is respectively $`C_{\gamma,0}=C_{\gamma,1}`$. Thus for $`0<\gamma<1`$ the capacity has a strict discontinuity at either pure-state endpoint of the allowed local marginal.
+> If $`0\lt \nu\lt 1`$ and the only bath restriction is $`\omega_j=\tau_\nu`$ for every $`j`$, the capacity is $`C_*(\gamma)`$ for both error criteria. If $`\nu=0`$ or $`1`$, the capacity is respectively $`C_{\gamma,0}=C_{\gamma,1}`$. Thus for $`0\lt \gamma\lt 1`$ the capacity has a strict discontinuity at either pure-state endpoint of the allowed local marginal.
 
 **Proposition** (Explicit minimax lower bound) · `prop:finite`
 
-> For $`0<\nu<1`$, $`M>1`$, and $`\Delta_n\ge0`$, every $`(n,M)`$ code obeys
+> For $`0\lt \nu\lt 1`$, $`M\gt 1`$, and $`\Delta_n\ge0`$, every $`(n,M)`$ code obeys
 >
 > ```math
 > \sup_{\omega\in\mathcal\Omega_n(\nu,\Delta_n)} e(\omega)
@@ -1345,7 +1345,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported si
 
 **Theorem** (Sharp integer separation) · `thm:gap`
 
-> Suppose $`\Sigma=ADA^{\mathsf T}`$, where $`A\in\mathrm{GL}_n(\mathbb Z)`$, $`D=\mathop{\mathrm{diag}}(d_i)>0`$, and $`\kappa=\max_i d_i/\min_i d_i`$. Then
+> Suppose $`\Sigma=ADA^{\mathsf T}`$, where $`A\in\mathrm{GL}_n(\mathbb Z)`$, $`D=\mathop{\mathrm{diag}}(d_i)\gt 0`$, and $`\kappa=\max_i d_i/\min_i d_i`$. Then
 >
 > ```math
 > H_\Sigma(W)=1 \quad\text{if }WA\text{ is a signed permutation},
@@ -1365,13 +1365,13 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported si
 >
 > ```math
 > (1-\alpha)\Sigma\preceq\widehat\Sigma\preceq(1+\alpha)\Sigma,
->  \qquad 0<\alpha<1,
+>  \qquad 0\lt \alpha\lt 1,
 > ```
 >
 > and
 >
 > ```math
-> \left(\frac{1+\alpha}{1-\alpha}\right)^n<1+\frac1\kappa.
+> \left(\frac{1+\alpha}{1-\alpha}\right)^n\lt 1+\frac1\kappa.
 > ```
 >
 > Then the minimizers of $`\prod_i(W\widehat\Sigma W^{\mathsf T})_{ii}`$ over $`W\in\mathrm{GL}_n(\mathbb Z)`$ are exactly $`W=PA^{-1}`$ for signed permutation matrices $`P`$. The sufficient choice $`\alpha\le1/(8n\kappa)`$ satisfies [eq:condition].
@@ -1418,7 +1418,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported si
 >
 > In particular $`H_e`$ has compact resolvent.
 >
-> **(iv)** $`Z_e(\beta)=\mathop{\mathrm{Tr}}(e^{-\beta H_e})`$ is finite for every real $`\beta>0`$ and extends holomorphically to $`\Re\beta>0`$. All moments of $`H_e`$ in its positive-temperature Gibbs state are finite.
+> **(iv)** $`Z_e(\beta)=\mathop{\mathrm{Tr}}(e^{-\beta H_e})`$ is finite for every real $`\beta\gt 0`$ and extends holomorphically to $`\Re\beta\gt 0`$. All moments of $`H_e`$ in its positive-temperature Gibbs state are finite.
 >
 > **(v)** For every positive computable $`\beta`$,
 >
@@ -1426,7 +1426,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported si
 > \mathop{\mathrm{deg}}_{\mathrm T} Z_e(\beta)=\mathop{\mathrm{deg}}_{\mathrm T} W_e.
 > ```
 >
-> The reductions are uniform in $`e`$ and in a computable name of $`\beta>0`$, with the fixed polynomial hard-coded.
+> The reductions are uniform in $`e`$ and in a computable name of $`\beta\gt 0`$, with the fixed polynomial hard-coded.
 >
 > **(vi)** The free energy, the joint vacuum probability, and the Gibbs expectation of the one-mode projection $`J=\mathbf 1_{\lbrace N_s=0\rbrace }`$ have the same degree as $`W_e`$.
 
@@ -1446,7 +1446,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported si
 
 **Proposition** (The degree classification is exhaustive) · `prop:classify`
 
-> If $`(w_x)`$ is a uniformly computable sequence of nonnegative real weights on a computable countable set and $`\sum_x w_x<\infty`$, then the total sum has the Turing degree of a computably enumerable set. Consequently the family in Theorem [thm:main] realizes exactly all degrees possible for finite-valued partition functions of this kind.
+> If $`(w_x)`$ is a uniformly computable sequence of nonnegative real weights on a computable countable set and $`\sum_x w_x\lt \infty`$, then the total sum has the Turing degree of a computably enumerable set. Consequently the family in Theorem [thm:main] realizes exactly all degrees possible for finite-valued partition functions of this kind.
 
 **Theorem** (Robust degree realization) · `thm:robust`
 
@@ -1456,11 +1456,11 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported si
 > \mathop{\mathrm{deg}}_{\mathrm T}\mathop{\mathrm{Tr}}(e^{-\beta(H_e+V)})=\mathop{\mathrm{deg}}_{\mathrm T} W_e.
 > ```
 >
-> The heat trace is finite at every positive real inverse temperature, and $`H_e+V`$ has compact resolvent. If $`M<1/2`$, its unique ground state is the same vacuum and its gap is at least $`1-2M`$. The expectation of $`J=\mathbf 1_{\lbrace N_s=0\rbrace }`$ still has degree $`\mathop{\mathrm{deg}}_{\mathrm T} W_e`$.
+> The heat trace is finite at every positive real inverse temperature, and $`H_e+V`$ has compact resolvent. If $`M\lt 1/2`$, its unique ground state is the same vacuum and its gap is at least $`1-2M`$. The expectation of $`J=\mathbf 1_{\lbrace N_s=0\rbrace }`$ still has degree $`\mathop{\mathrm{deg}}_{\mathrm T} W_e`$.
 
 **Theorem** (No computable coercive occupation moment) · `thm:occupation`
 
-> Suppose $`W_e`$ is not computable. For every real $`\beta>0`$ and every computable nondecreasing unbounded function $`\phi:\mathbb N_0\to\mathbb N_0`$,
+> Suppose $`W_e`$ is not computable. For every real $`\beta\gt 0`$ and every computable nondecreasing unbounded function $`\phi:\mathbb N_0\to\mathbb N_0`$,
 >
 > ```math
 > \mathop{\mathrm{Tr}}\bigl(\phi(N)e^{-\beta H_e}\bigr)=\infty.
@@ -1473,22 +1473,22 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported si
 > Let $`w(x)\geq0`$ be uniformly computable on $`\mathbb N_0^D`$. If, for some computable nondecreasing unbounded $`\phi:\mathbb N_0\to\mathbb N_0`$,
 >
 > ```math
-> \sum_x \phi(N(x))w(x)<\infty,
+> \sum_x \phi(N(x))w(x)\lt \infty,
 > ```
 >
 > and the total mass is finite, then $`\sum_xw(x)`$ is a computable real. This is an existence statement; a moment bound need not be uniformly recoverable from the description of $`w`$.
 
 **Theorem** (Regularization without gap closure) · `thm:regularize`
 
-> For $`\mu>0`$, define $`H_{e,\mu}=H_e+\mu N`$.
+> For $`\mu\gt 0`$, define $`H_{e,\mu}=H_e+\mu N`$.
 >
 > **(i)** Its unique ground state remains the vacuum, and its exact gap is $`1+\mu`$.
 >
 > **(ii)** For positive computable $`\beta`$ and $`\mu`$, its partition function $`Z_{e,\mu}(\beta)`$ is computable uniformly in $`e,\beta,\mu`$. Every positive integer occupation moment is finite.
 >
-> **(iii)** For every real $`\beta>0`$, $`Z_{e,\mu}(\beta)\uparrow Z_e(\beta)`$ as $`\mu\downarrow0`$. If $`W_e`$ is noncomputable and $`\beta`$ is positive computable, this convergence has no computable error modulus, even along $`\mu=2^{-j}`$.
+> **(iii)** For every real $`\beta\gt 0`$, $`Z_{e,\mu}(\beta)\uparrow Z_e(\beta)`$ as $`\mu\downarrow0`$. If $`W_e`$ is noncomputable and $`\beta`$ is positive computable, this convergence has no computable error modulus, even along $`\mu=2^{-j}`$.
 >
-> **(iv)** If $`W_e`$ is noncomputable, then for every real $`\beta>0`$,
+> **(iv)** If $`W_e`$ is noncomputable, then for every real $`\beta\gt 0`$,
 >
 > ```math
 > \left.\frac{d}{d\mu^+}Z_{e,\mu}(\beta)\right|_{\mu=0}=-\infty.
@@ -1519,7 +1519,7 @@ Packet notes: [`README.md`](schur_photon_complexity/README.md).
 
 **Theorem** (Sharp finite-dimensional floor) · `thm:dim`
 
-> Let $`1\le k\le n`$, $`d\ge1`$, and write $`n=qd+r`$ with $`0\le r<d`$. With the convention $`\binom ak=0`$ for $`0\le a<k`$, set
+> Let $`1\le k\le n`$, $`d\ge1`$, and write $`n=qd+r`$ with $`0\le r\lt d`$. With the convention $`\binom ak=0`$ for $`0\le a\lt k`$, set
 >
 > ```math
 > L_{n,d,k}=
@@ -1527,7 +1527,7 @@ Packet notes: [`README.md`](schur_photon_complexity/README.md).
 >  \left((d-r)\binom qk+r\binom{q+1}k\right).
 > ```
 >
-> Then $`\min_\rho A_k(\rho)=\min_\rho M_k(\rho)=L_{n,d,k}`$. A single mixed state attains both minima for every $`k`$. In particular, $`L_{n,d,k}>0`$ exactly for $`k\le\lceil n/d\rceil`$.
+> Then $`\min_\rho A_k(\rho)=\min_\rho M_k(\rho)=L_{n,d,k}`$. A single mixed state attains both minima for every $`k`$. In particular, $`L_{n,d,k}\gt 0`$ exactly for $`k\le\lceil n/d\rceil`$.
 
 **Proposition** (Rigidity of the averaged minimum) · `prop:dimrigidity`
 
@@ -1535,7 +1535,7 @@ Packet notes: [`README.md`](schur_photon_complexity/README.md).
 
 **Corollary** (A common label mode suffices) · `cor:commonmode`
 
-> Let the common label Hilbert space have arbitrary dimension. Let $`\rho_i`$ be the one-slot marginals and $`R=\sum_{i=1}^n\rho_i`$. Then some subset $`S`$ of size $`\lceil\|R\|\rceil`$ has $`p_S>0`$.
+> Let the common label Hilbert space have arbitrary dimension. Let $`\rho_i`$ be the one-slot marginals and $`R=\sum_{i=1}^n\rho_i`$. Then some subset $`S`$ of size $`\lceil\|R\|\rceil`$ has $`p_S\gt 0`$.
 
 **Theorem** (Sharp bounds for a prescribed partition) · `thm:depth`
 
@@ -1546,7 +1546,7 @@ Packet notes: [`README.md`](schur_photon_complexity/README.md).
 >  \frac{e_k(\mathbf m)}{k!\binom nk}.
 > ```
 >
-> For $`d\ge n`$ the right side is the exact minimum of both quantities. A single mixed state attains these minima for every $`1\le k\le n`$. For depth at most $`b`$, write $`n=ub+v`$, $`0\le v<b`$. The corresponding sharp expression for $`d\ge n`$ is
+> For $`d\ge n`$ the right side is the exact minimum of both quantities. A single mixed state attains these minima for every $`1\le k\le n`$. For depth at most $`b`$, write $`n=ub+v`$, $`0\le v\lt b`$. The corresponding sharp expression for $`d\ge n`$ is
 >
 > ```math
 > G_{n,b,k}=\frac{[z^k](1+bz)^u(1+vz)}{k!\binom nk}.
@@ -1567,7 +1567,7 @@ Packet notes: [`README.md`](schur_photon_complexity/README.md).
 
 **Proposition** · `prop:pair`
 
-> Let $`n\ge2`$, $`1\le b\le\min(d,n)`$, and $`n=ub+v`$, $`0\le v<b`$. Then every $`b`$\-producible state satisfies
+> Let $`n\ge2`$, $`1\le b\le\min(d,n)`$, and $`n=ub+v`$, $`0\le v\lt b`$. Then every $`b`$\-producible state satisfies
 >
 > ```math
 > A_2(\rho)\ge\frac12+
@@ -1600,7 +1600,7 @@ Packet notes: [`README.md`](schur_photon_complexity/README.md).
 
 **Theorem** (Exact permanent restriction) · `thm:restriction`
 
-> Fix $`\rho`$ and any $`S`$ of size $`k`$ with $`p_S>0`$. In both of the following input models, a division-free arithmetic circuit of size $`s`$ for this single probability on any nonempty open set of physical settings yields a circuit of size $`O(s+k^2+1)`$ for the generic $`k\times k`$ permanent over $`\mathbb C`$.
+> Fix $`\rho`$ and any $`S`$ of size $`k`$ with $`p_S\gt 0`$. In both of the following input models, a division-free arithmetic circuit of size $`s`$ for this single probability on any nonempty open set of physical settings yields a circuit of size $`O(s+k^2+1)`$ for the generic $`k\times k`$ permanent over $`\mathbb C`$.
 >
 > **1\.** The inputs are the real and imaginary parts of all entries of $`U\in U(2n)`$.
 >
@@ -1626,7 +1626,7 @@ Packet notes: [`README.md`](schur_photon_complexity/README.md).
 
 **Theorem** (Physical phase interpolation) · `thm:physical`
 
-> Let $`w=k!p_S>0`$ be the coefficient for a fixed $`k`$\-subset $`S`$. For any $`k\times k`$ zero–one matrix $`B`$, one may recover $`\mathop{\mathrm{per}}(B)`$ from $`2k+1`$ values of the fixed collision probability if $`w`$ is known. A further $`2k+1`$ calibration values suffice if it is unknown. With $`\alpha=1/(4k)`$, additive error at most
+> Let $`w=k!p_S\gt 0`$ be the coefficient for a fixed $`k`$\-subset $`S`$. For any $`k\times k`$ zero–one matrix $`B`$, one may recover $`\mathop{\mathrm{per}}(B)`$ from $`2k+1`$ values of the fixed collision probability if $`w`$ is known. A further $`2k+1`$ calibration values suffice if it is unknown. With $`\alpha=1/(4k)`$, additive error at most
 >
 > ```math
 > \varepsilon=\frac{\alpha^{2k}}{8(1+k!)\binom nk}
@@ -1654,7 +1654,7 @@ Packet notes: [`README.md`](sextic-prime-densities/README.md).
 > \delta_1\ge\tfrac19,\qquad \delta_{\rm type}\ge\tfrac18.
 > ```
 >
-> If $`\delta_1<1/8`$, then $`\delta_1=1/9`$ and $`\delta_{\rm type}\in\lbrace 2/9,4/9\rbrace`$. Under coordinatewise comparison the set of all such pairs of densities has exactly two minimal elements,
+> If $`\delta_1\lt 1/8`$, then $`\delta_1=1/9`$ and $`\delta_{\rm type}\in\lbrace 2/9,4/9\rbrace`$. Under coordinatewise comparison the set of all such pairs of densities has exactly two minimal elements,
 >
 > ```math
 > (1/9,2/9)\qquad\text{and}\qquad(1/8,1/8).

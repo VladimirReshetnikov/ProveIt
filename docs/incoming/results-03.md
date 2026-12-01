@@ -97,7 +97,7 @@ Imported inputs, stated below but not proved in the packet: Proposition (Accepte
 >  \qquad m_n=\frac14\mathbb E_{Q_n}|S_n|^2.
 > ```
 >
-> Precisely, the symmetry hypothesis means that the law of the posterior vector $`p_n`$ under $`Q_n`$ is invariant under every permutation of its four coordinates. Assume $`m_n>0`$, $`m_n\to0`$, and, for fixed constants $`c>0`$ and $`C<\infty`$,
+> Precisely, the symmetry hypothesis means that the law of the posterior vector $`p_n`$ under $`Q_n`$ is invariant under every permutation of its four coordinates. Assume $`m_n\gt 0`$, $`m_n\to0`$, and, for fixed constants $`c\gt 0`$ and $`C\lt \infty`$,
 >
 > ```math
 > 4p_{n,i}\ge c\quad Q_n\text{-almost surely for all }i,
@@ -122,7 +122,7 @@ Imported inputs, stated below but not proved in the packet: Proposition (Accepte
 > \frac{-\log\bigl(1-B_n(k_n)\bigr)}{k_nm_n}\longrightarrow\frac13.
 > ```
 >
-> For $`t>0`$, the limiting posterior experiment, conditional on input $`a`$, has scores equivalent up to a common additive constant to
+> For $`t\gt 0`$, the limiting posterior experiment, conditional on input $`a`$, has scores equivalent up to a common additive constant to
 >
 > ```math
 > \sqrt{4t/3}\,(Z_1,Z_2,Z_3,Z_4)+\frac{4t}{3}e_a,
@@ -172,7 +172,7 @@ Packet notes: [`README.md`](frobenius_prime_certificates/README.md).
 > x\ge\max\left\lbrace 2,\bigl(44000\,\varphi(q)H_{2r}\mathcal L(P)^2\bigr)^2\right\rbrace
 > ```
 >
-> there is a prime $`x<p<2x`$, $`p\equiv a\pmod q`$, $`p\nmid Bq`$, at which $`P`$ is nonzero. In fact at least
+> there is a prime $`x\lt p\lt 2x`$, $`p\equiv a\pmod q`$, $`p\nmid Bq`$, at which $`P`$ is nonzero. In fact at least
 >
 > ```math
 > \frac{x}{6\varphi(q)\mathcal L(P)^2\log(2x)}
@@ -254,10 +254,10 @@ Packet notes: [`README.md`](gapped_polynomial_thermodynamics_2026-11-30/README.m
 >
 > **(iii)** Its unique ground state is the known vacuum $`\lvert 0\rangle`$, with energy $`0`$. Its unique first excited state is a known occupation basis vector, with energy $`1`$. Every other state has energy at least $`4`$, and $`4`$ is an eigenvalue. In particular, its spectral gap is exactly $`1`$.
 >
-> **(iv)** For every real $`\beta>0`$,
+> **(iv)** For every real $`\beta\gt 0`$,
 >
 > ```math
-> 1<Z_H(\beta):=\mathop{\mathrm{Tr}}(e^{-\beta H})<\infty.
+> 1\lt Z_H(\beta):=\mathop{\mathrm{Tr}}(e^{-\beta H})\lt \infty.
 > ```
 >
 > For every positive computable $`\beta`$,
@@ -321,13 +321,13 @@ Packet notes: [`README.md`](gapped_polynomial_thermodynamics_2026-11-30/README.m
 
 **Theorem** (Thermal incomputability survives bounded perturbations) · `thm:robust`
 
-> Let $`V`$ be bounded, self-adjoint, and strongly computable, with $`\lVert V\rVert\le B`$ for a known computable $`B`$. Then $`A=H+V`$, on $`\mathop{\mathrm{Dom}}(H)`$, is self-adjoint with compact resolvent, has finite heat trace at every $`\beta>0`$, and satisfies
+> Let $`V`$ be bounded, self-adjoint, and strongly computable, with $`\lVert V\rVert\le B`$ for a known computable $`B`$. Then $`A=H+V`$, on $`\mathop{\mathrm{Dom}}(H)`$, is self-adjoint with compact resolvent, has finite heat trace at every $`\beta\gt 0`$, and satisfies
 >
 > ```math
 > \mathop{\mathrm{Tr}}(e^{-\beta A})\equiv_T\mathbf 0'
 > ```
 >
-> at every positive computable $`\beta`$. If $`\lVert V\rVert<1/2`$, the ground state remains simple and its gap is at least $`1-2\lVert V\rVert`$.
+> at every positive computable $`\beta`$. If $`\lVert V\rVert\lt 1/2`$, the ground state remains simple and its gap is at least $`1-2\lVert V\rVert`$.
 
 **Corollary** (A noncommuting perturbation with the same known gap) · `cor:noncommuting`
 
@@ -378,7 +378,7 @@ Packet notes: [`README.md`](generic_information_law/README.md).
 >  \quad(V_j)\sim\mathop{\mathrm{PD}}(1),
 > ```
 >
-> as random elements of $`L^1([0,1/2])`$. For any fixed $`0<t_1<\cdots<t_m<1/2`$, the corresponding vectors of values converge in distribution, and all their joint moments converge. In particular,
+> as random elements of $`L^1([0,1/2])`$. For any fixed $`0\lt t_1\lt \cdots\lt t_m\lt 1/2`$, the corresponding vectors of values converge in distribution, and all their joint moments converge. In particular,
 >
 > ```math
 > \begin{aligned}
@@ -391,7 +391,7 @@ Packet notes: [`README.md`](generic_information_law/README.md).
 
 **Theorem** (A macroscopic information gap) · `thm:gap`
 
-> For each $`0<t<1/2`$,
+> For each $`0\lt t\lt 1/2`$,
 >
 > ```math
 > F(t)\in(0,1-2t)\cup\lbrace 1\rbrace \quad\text{almost surely},
@@ -399,11 +399,11 @@ Packet notes: [`README.md`](generic_information_law/README.md).
 >  \mathbb P(F(t)=1)=\rho\!\left(\frac1{2t}\right),
 > ```
 >
-> where $`\rho`$ is the Dickman function. For $`1/4\le t<1/2`$, the full probability law is
+> where $`\rho`$ is the Dickman function. For $`1/4\le t\lt 1/2`$, the full probability law is
 >
 > ```math
 > \mathcal L(F(t))(dr)=
->  \frac{\mathbf 1_{\lbrace 0<r<1-2t\rbrace }}{1-r}\,dr
+>  \frac{\mathbf 1_{\lbrace 0\lt r\lt 1-2t\rbrace }}{1-r}\,dr
 >  +\bigl(1+\log(2t)\bigr)\delta_1(dr).
 > ```
 
@@ -411,7 +411,7 @@ Packet notes: [`README.md`](generic_information_law/README.md).
 
 **Corollary** (Exact full-recovery density) · `cor:recoverydensity`
 
-> Fix $`0<t<1/2`$. The asymptotic proportion of primes $`p`$ for which a deterministic generic algorithm recovers every exponent in the full group of order $`p-1`$, for every encoding, using at most $`\left\lfloor (p-1)^t\right\rfloor`$ queries, is
+> Fix $`0\lt t\lt 1/2`$. The asymptotic proportion of primes $`p`$ for which a deterministic generic algorithm recovers every exponent in the full group of order $`p-1`$, for every encoding, using at most $`\left\lfloor (p-1)^t\right\rfloor`$ queries, is
 >
 > ```math
 > \rho\!\left(\frac1{2t}\right).
@@ -434,7 +434,7 @@ Packet notes: [`README.md`](generic_information_law/README.md).
 
 **Theorem** (Simulation from the smooth component) · `thm:sim`
 
-> Let $`Y\ge1`$, $`a=D_N(Y)`$, $`b=N/a>1`$, and $`r=P^-(b)`$, the least prime divisor of $`b`$. Suppose
+> Let $`Y\ge1`$, $`a=D_N(Y)`$, $`b=N/a\gt 1`$, and $`r=P^-(b)`$, the least prime divisor of $`b`$. Suppose
 >
 > ```math
 > \epsilon=\frac{\binom{T+3}{2}}r\le\frac12.
@@ -478,10 +478,10 @@ Packet notes: [`README.md`](generic_information_law/README.md).
 >
 > ```math
 > f_a(m)=\rho(m/a)\sum_{k\ge1}\frac{g_a^{*k}(1-m)}{k!},
->  \qquad0<m<1-a.
+>  \qquad0\lt m\lt 1-a.
 > ```
 >
-> Only $`k`$ with $`ka<1-m`$ contribute, so the sum is finite.
+> Only $`k`$ with $`ka\lt 1-m`$ contribute, so the sum is finite.
 
 **Proposition** (Small-budget fluctuations) · `prop:small`
 
@@ -506,21 +506,21 @@ Imported inputs, stated below but not proved in the packet: Theorem (Source theo
 
 **Theorem** (Line matching, even exponentially large factors) · `thm:line`
 
-> There are absolute constants $`\gamma,c>0`$ and $`N_0`$ with the following property. For every even $`N\ge N_0`$ and every integer $`1\le A\le 2^{\gamma N}`$, there is a fixed set $`S_{N,A}`$ of $`N`$ distinct integers of magnitude $`O(AN^2)`$ such that any common real SDP relaxation of perfect matchings on $`[N]`$ guaranteeing factor $`A`$ for every bijection $`p:[N]\to S_{N,A}`$, with costs $`c_{ij}=|p(i)-p(j)|`$, has order at least $`2^{cN}`$.
+> There are absolute constants $`\gamma,c\gt 0`$ and $`N_0`$ with the following property. For every even $`N\ge N_0`$ and every integer $`1\le A\le 2^{\gamma N}`$, there is a fixed set $`S_{N,A}`$ of $`N`$ distinct integers of magnitude $`O(AN^2)`$ such that any common real SDP relaxation of perfect matchings on $`[N]`$ guaranteeing factor $`A`$ for every bijection $`p:[N]\to S_{N,A}`$, with costs $`c_{ij}=|p(i)-p(j)|`$, has order at least $`2^{cN}`$.
 >
-> Consequently, even an approximation factor $`2^{\gamma' N}`$, for some absolute $`\gamma'>0`$, on one-dimensional Euclidean instances with $`O(N)`$\-bit coordinates requires order $`2^{\Omega(N)}`$. For every fixed factor the same conclusion holds on an integer grid of diameter $`O(N^2)`$, and it requires only the headline fixed-shift theorem of [openai].
+> Consequently, even an approximation factor $`2^{\gamma' N}`$, for some absolute $`\gamma'\gt 0`$, on one-dimensional Euclidean instances with $`O(N)`$\-bit coordinates requires order $`2^{\Omega(N)}`$. For every fixed factor the same conclusion holds on an integer grid of diameter $`O(N^2)`$, and it requires only the headline fixed-shift theorem of [openai].
 
 *Proof uses an imported input. Proved via slack lemma and uniform near-endpoint bound, but depends on imported OpenAI PSD-rank theorem (thm:input).*
 
 **Theorem** (A one-unit TSP transition) · `thm:tsp`
 
-> There are absolute constants $`\eta,b>0`$ such that for every sufficiently large $`N`$ divisible by four, an explicit family of $`N`$\-city Euclidean metrics with all nonzero distances in $`\lbrace 3,4,5\rbrace`$ has the following properties. The metrics admit realizations in affine dimension $`N/2+1`$, with half-integral coordinates in an ambient dimension $`N+4`$. Each has TSP optimum $`7N/2+1`$.
+> There are absolute constants $`\eta,b\gt 0`$ such that for every sufficiently large $`N`$ divisible by four, an explicit family of $`N`$\-city Euclidean metrics with all nonzero distances in $`\lbrace 3,4,5\rbrace`$ has the following properties. The metrics admit realizations in affine dimension $`N/2+1`$, with half-integral coordinates in an ambient dimension $`N+4`$. Each has TSP optimum $`7N/2+1`$.
 >
 > **(i)** Any common SDP relaxation of Hamiltonian cycles guaranteeing additive error $`\rho\le 1-2^{-\eta N}`$ has order at least $`2^{bN}`$.
 >
 > **(ii)** A common LP with $`O(N^2)`$ inequalities guarantees additive error $`1`$ for this family. In particular it admits an SDP of order $`O(N^2)`$.
 >
-> The fixed-error part of (i), for each fixed $`0\le\rho<1`$, also follows from the headline theorem in [openai] alone.
+> The fixed-error part of (i), for each fixed $`0\le\rho\lt 1`$, also follows from the headline theorem in [openai] alone.
 
 *Proof uses an imported input. Proved via explicit TSP construction and lemma slack; lower bound (i) uses imported OpenAI PSD-rank theorem.*
 
@@ -540,7 +540,7 @@ Stated in the paper but not proved there:
 
 **Theorem** (Source theorem, fixed shift; OpenAI [openai]) · `thm:input`
 
-> There is an absolute $`c_0>0`$ such that for every fixed $`0<\varepsilon<1`$, $`\mathop{\mathrm{rank_{psd}}} B_n(\varepsilon)\ge 2^{c_0n}`$ for all sufficiently large even $`n`$ (the threshold can depend on $`\varepsilon`$).
+> There is an absolute $`c_0\gt 0`$ such that for every fixed $`0\lt \varepsilon\lt 1`$, $`\mathop{\mathrm{rank_{psd}}} B_n(\varepsilon)\ge 2^{c_0n}`$ for all sufficiently large even $`n`$ (the threshold can depend on $`\varepsilon`$).
 
 *Imported input: the packet assumes it and does not prove it.*
 
@@ -577,7 +577,7 @@ Packet notes: [`README.md`](gram_and_transport_research_2026-11-30/README.md).
 
 **Corollary** (Quasipolynomial regime) · `cor:regime`
 
-> Fix $`A,K>0`$. If $`\Delta\leq(n+2)^A`$ and $`c\leq\log^K(n+2)`$, complete recovery has running time
+> Fix $`A,K\gt 0`$. If $`\Delta\leq(n+2)^A`$ and $`c\leq\log^K(n+2)`$, complete recovery has running time
 >
 > ```math
 > (\beta+n+c+\log(1/\varepsilon)+2)^{O(1)}
@@ -611,7 +611,7 @@ Packet notes: [`README.md`](gram_and_transport_research_2026-11-30/README.md).
 
 **Theorem** (Sharp truncated order) · `thm:main`
 
-> Let $`d\ge2`$, $`p>1`$, and $`\eta\ge1`$. Then
+> Let $`d\ge2`$, $`p\gt 1`$, and $`\eta\ge1`$. Then
 >
 > ```math
 > \frac13\eta^{1-1/p}
@@ -640,25 +640,25 @@ Packet notes: [`README.md`](gram_and_transport_research_2026-11-30/README.md).
 >  \frac{R_{d,p}(\eta)}{\eta^{1-1/p}}\ge\frac2\pi.
 > ```
 >
-> A single simultaneous coupling achieves the upper bound in [eq:main] for all $`p>1`$ and all $`\eta\ge1`$. The same conclusions hold for $`\mathcal P_p(\mathbb R^d)`$.
+> A single simultaneous coupling achieves the upper bound in [eq:main] for all $`p\gt 1`$ and all $`\eta\ge1`$. The same conclusions hold for $`\mathcal P_p(\mathbb R^d)`$.
 
 **Proposition** (A common weak-$`L^1`$ bound) · `prop:tail`
 
-> The coupling of Lemma [lem:input] satisfies, for every $`r>0`$,
+> The coupling of Lemma [lem:input] satisfies, for every $`r\gt 0`$,
 >
 > ```math
-> \mathbb P\lbrace \left\lVert X_\mu-X_\nu\right\rVert_2>r\rbrace
+> \mathbb P\lbrace \left\lVert X_\mu-X_\nu\right\rVert_2\gt r\rbrace
 >  \le \min\left\lbrace 1,\frac{A_dW_1(\mu,\nu)}{r}\right\rbrace .
 > ```
 
 **Proposition** (Exact edge minimax value) · `prop:cycle`
 
-> For $`p>0`$, $`\eta\ge1`$, and $`m\ge2`$,
+> For $`p\gt 0`$, $`\eta\ge1`$, and $`m\ge2`$,
 >
 > ```math
 > \begin{aligned}
 > &\inf_{(X_0,\ldots,X_{m-1})}
->  \max_{0\le j<m}
+>  \max_{0\le j\lt m}
 >  \mathbb E\min\left\lbrace
 >   \frac{\left\lVert X_j-X_{j+1}\right\rVert_2^p}{a_m^p},\eta\right\rbrace
 >  \\
@@ -670,7 +670,7 @@ Packet notes: [`README.md`](gram_and_transport_research_2026-11-30/README.md).
 
 **Corollary** (Common randomness on a bounded target) · `cor:bounded`
 
-> Let $`K\subset\mathbb R^d`$ be a bounded Borel set of diameter $`D_K`$, and $`p>1`$. There is a simultaneous coupling of all laws supported on $`K`$ such that
+> Let $`K\subset\mathbb R^d`$ be a bounded Borel set of diameter $`D_K`$, and $`p\gt 1`$. There is a simultaneous coupling of all laws supported on $`K`$ such that
 >
 > ```math
 > \left\lVert X_\mu-X_\nu\right\rVert_{L^p}
@@ -709,15 +709,15 @@ Packet notes: [`README.md`](hidden_common_noise_research/README.md).
 
 > In Theorem [thm:main] the following are all equality cases.
 >
-> **1\.** If $`\mu((0,1))>0`$, equality holds exactly for soft coordinates $`u(x)=a x_i`$, including $`a=0`$.
+> **1\.** If $`\mu((0,1))\gt 0`$, equality holds exactly for soft coordinates $`u(x)=a x_i`$, including $`a=0`$.
 >
-> **2\.** If $`\mu=(1-q)\delta_0+q\delta_1`$ with $`0<q<1`$, equality holds exactly when $`\left\lvert u(x)\right\rvert`$ is constant. Equivalently, $`u=a f`$ for a balanced Boolean $`f`$ and $`0<a\le1`$, or $`u=0`$.
+> **2\.** If $`\mu=(1-q)\delta_0+q\delta_1`$ with $`0\lt q\lt 1`$, equality holds exactly when $`\left\lvert u(x)\right\rvert`$ is constant. Equivalently, $`u=a f`$ for a balanced Boolean $`f`$ and $`0\lt a\le1`$, or $`u=0`$.
 >
 > **3\.** If $`\mu=\delta_0`$ or $`\mu=\delta_1`$, every balanced $`u`$ is an equality case.
 
 **Proposition** (Quantitative radial stability) · `prop:radial-stability`
 
-> Let $`u`$ be a nonzero real field on any finite probability space, with $`\left\lvert u\right\rvert\le1`$, and put $`M=\mathcal R(u)`$. For every $`0<c<1`$,
+> Let $`u`$ be a nonzero real field on any finite probability space, with $`\left\lvert u\right\rvert\le1`$, and put $`M=\mathcal R(u)`$. For every $`0\lt c\lt 1`$,
 >
 > ```math
 > c\mathcal R(u)-\mathcal R(cu)\ge
@@ -728,7 +728,7 @@ Packet notes: [`README.md`](hidden_common_noise_research/README.md).
 
 **Corollary** (An explicit information deficit) · `cor:reset-stability`
 
-> For balanced $`u`$ and $`\mu=(1-q)\delta_0+q\delta_1`$, $`0<q<1`$,
+> For balanced $`u`$ and $`\mu=(1-q)\delta_0+q\delta_1`$, $`0\lt q\lt 1`$,
 >
 > ```math
 > \psi\!\left(q\psi^{-1}(\mathcal I(u))\right)-\mathcal I(T_\mu u)
@@ -759,7 +759,7 @@ Packet notes: [`README.md`](hidden_common_noise_research/README.md).
 
 **Corollary** (The same optimal profile for every fractional power) · `cor:fractional`
 
-> For $`0<\alpha<1`$, define $`N^\alpha`$ by $`N^\alpha\chi_S=|S|^\alpha\chi_S`$, with $`0^\alpha=0`$. For every balanced interior $`u`$,
+> For $`0\lt \alpha\lt 1`$, define $`N^\alpha`$ by $`N^\alpha\chi_S=|S|^\alpha\chi_S`$, with $`0^\alpha=0`$. For every balanced interior $`u`$,
 >
 > ```math
 > \mathbb E[(\mathop{\mathrm{atanh}} u)N^\alpha u]\ge a\mathop{\mathrm{atanh}} a,\qquad
@@ -817,7 +817,7 @@ Packet notes: [`README.md`](injective_polynomial_research/README.md).
 
 **Corollary** (Arbitrarily sparse universal polynomial images) · `cor:power`
 
-> For each fixed integer $`r\ge2`$, replace [eq:P] by $`P_r=u^r+v`$. All conclusions of Theorem [thm:main] hold with squares replaced by $`r`$th powers, degree at most $`r(m+9)`$, and $`U=\lfloor X^{1/r}\rfloor`$ in the counting bound. In particular, for any fixed $`\epsilon>0`$ there is a polynomial injection with c.e.-complete image having $`O(X^\epsilon)`$ values at most $`X`$.
+> For each fixed integer $`r\ge2`$, replace [eq:P] by $`P_r=u^r+v`$. All conclusions of Theorem [thm:main] hold with squares replaced by $`r`$th powers, degree at most $`r(m+9)`$, and $`U=\lfloor X^{1/r}\rfloor`$ in the counting bound. In particular, for any fixed $`\epsilon\gt 0`$ there is a polynomial injection with c.e.-complete image having $`O(X^\epsilon)`$ values at most $`X`$.
 
 **Theorem** (Cubic universal line-trace embedding) · `thm:cubic`
 
@@ -843,7 +843,7 @@ Packet notes: [`README.md`](injective_polynomial_research/README.md).
 >
 > ```math
 > \forall g:\mathbb N\to\mathbb N\text{ total computable},\quad
->  \exists X_0\ \forall X\ge X_0,\qquad H_P(X)>g(X).
+>  \exists X_0\ \forall X\ge X_0,\qquad H_P(X)\gt g(X).
 > ```
 >
 > The same property can be arranged for every fixed $`P_r`$ in Corollary [cor:power], using the same underlying $`F`$.
@@ -916,13 +916,13 @@ Packet notes: [`README.txt`](integral_sums_of_squares_research/README.txt).
 
 **Corollary** (Quasipolynomial regimes) · `cor:regimes`
 
-> Fix the error tolerance, or more generally allow $`p\leq\beta^{O(1)}`$. For every fixed $`A>0`$, Theorem [thm:main] runs in quantum quasipolynomial time in $`\beta`$ on inputs satisfying
+> Fix the error tolerance, or more generally allow $`p\leq\beta^{O(1)}`$. For every fixed $`A\gt 0`$, Theorem [thm:main] runs in quantum quasipolynomial time in $`\beta`$ on inputs satisfying
 >
 > ```math
 > D\leq \bigl(\log_2(\beta+2)\bigr)^A.
 > ```
 >
-> For every fixed excess dimension $`k`$ and fixed $`A>0`$, Theorem [thm:fixedk] is quantum quasipolynomial on $`D\leq\beta^A`$.
+> For every fixed excess dimension $`k`$ and fixed $`A\gt 0`$, Theorem [thm:fixedk] is quantum quasipolynomial on $`D\leq\beta^A`$.
 
 <sub>Also in `paper.tex`, not listed: 6 lemmas.</sub>
 
@@ -952,7 +952,7 @@ Packet notes: [`README.md`](ising_locality_and_smooth_volume_2026-11-30/README.m
 > **(ii)** Every determining radius for an exact coding satisfies
 >
 > ```math
-> \mathbb P(\mathcal R>R)\ge K_d(R),\qquad R=0,1,2,\ldots.
+> \mathbb P(\mathcal R\gt R)\ge K_d(R),\qquad R=0,1,2,\ldots.
 > ```
 >
 > In particular $`\mathbb E\mathcal R=\infty`$.
@@ -967,7 +967,7 @@ Packet notes: [`README.md`](ising_locality_and_smooth_volume_2026-11-30/README.m
 
 **Theorem** (Below-threshold formula) · `thm:general`
 
-> Let $`0\le\theta\le b^{-1/2}`$ and set $`q=b\theta^2\in[0,1]`$. For an integer $`n>2R`$, define
+> Let $`0\le\theta\le b^{-1/2}`$ and set $`q=b\theta^2\in[0,1]`$. For an integer $`n\gt 2R`$, define
 >
 > ```math
 > \begin{split}
@@ -998,11 +998,11 @@ Packet notes: [`README.md`](ising_locality_and_smooth_volume_2026-11-30/README.m
 > \end{aligned}
 > ```
 >
-> Every exact determining radius satisfies the same lower bounds for $`\mathbb P(\mathcal R>R)`$.
+> Every exact determining radius satisfies the same lower bounds for $`\mathbb P(\mathcal R\gt R)`$.
 
 **Corollary** (Diverging expected radius) · `cor:mean`
 
-> For $`0<q<1`$, every exact determining radius obeys
+> For $`0\lt q\lt 1`$, every exact determining radius obeys
 >
 > ```math
 > \mathbb E\mathcal R\ge
@@ -1010,7 +1010,7 @@ Packet notes: [`README.md`](ising_locality_and_smooth_volume_2026-11-30/README.m
 >  \log\frac1{1-q^2}.
 > ```
 >
-> More precisely, there is a constant $`C_d<\infty`$, independent of the coding and of $`q`$ sufficiently close to one, such that
+> More precisely, there is a constant $`C_d\lt \infty`$, independent of the coding and of $`q`$ sufficiently close to one, such that
 >
 > ```math
 > \mathbb E\mathcal R\ge
@@ -1024,10 +1024,10 @@ Packet notes: [`README.md`](ising_locality_and_smooth_volume_2026-11-30/README.m
 > Let $`X`$ be any invariant centered field with $`\mathbb E X_uX_v=\theta^{\mathop{\mathrm{dist}}(u,v)}`$ and $`0\le\theta\le b^{-1/2}`$. Let $`Y`$ be an invariant real field with finite second moment such that
 >
 > ```math
-> \mathop{\mathrm{Cov}}(Y_o,Y_v)=0\qquad\text{whenever }\mathop{\mathrm{dist}}(o,v)>2R.
+> \mathop{\mathrm{Cov}}(Y_o,Y_v)=0\qquad\text{whenever }\mathop{\mathrm{dist}}(o,v)\gt 2R.
 > ```
 >
-> Then every invariant joining of $`X`$ and $`Y`$ satisfies [eq:exactroot] for every $`n>2R`$, and therefore [eq:strongsimple] and [eq:uniformsimple]. At criticality the squared error is at least $`K_d(R)`$. This includes every field whose random variables on sets separated by distance greater than $`2R`$ are independent, whether or not that field is an IID factor.
+> Then every invariant joining of $`X`$ and $`Y`$ satisfies [eq:exactroot] for every $`n\gt 2R`$, and therefore [eq:strongsimple] and [eq:uniformsimple]. At criticality the squared error is at least $`K_d(R)`$. This includes every field whose random variables on sets separated by distance greater than $`2R`$ are independent, whether or not that field is an IID factor.
 
 **Theorem** (Sharpness for the covariance class) · `thm:gaussian`
 
@@ -1052,7 +1052,7 @@ Packet notes: [`README.md`](ising_locality_and_smooth_volume_2026-11-30/README.m
 
 **Theorem** (Near-sphere volume encoding) · `thm:main`
 
-> Let $`n\ge1`$ and $`0<\delta\le(112n^2M_n)^{-1}`$. Define
+> Let $`n\ge1`$ and $`0\lt \delta\le(112n^2M_n)^{-1}`$. Define
 >
 > ```math
 > K_{X,\delta}=\left\lbrace (x,y)\in\mathbb R^n\times\mathbb R:
@@ -1080,7 +1080,7 @@ Packet notes: [`README.md`](ising_locality_and_smooth_volume_2026-11-30/README.m
 >
 > **(iv)** The two defining polynomials have degree at most $`4n+2`$ in the spatial coordinates and admit an arithmetic-circuit description of size $`O(n^2)`$, with the entries of $`X`$ and the constant $`\delta`$ as coefficients. If these coefficients are rational, their required encoding length is polynomial in the parameter encoding length and $`n`$.
 >
-> For an integer $`k\ge2`$ and rational $`0<\varepsilon\le1/2`$, the explicit choice
+> For an integer $`k\ge2`$ and rational $`0\lt \varepsilon\le1/2`$, the explicit choice
 >
 > ```math
 > \delta=\delta_{n,k,\varepsilon}:=
@@ -1149,7 +1149,7 @@ Packet notes: [`README.md`](local_inference_hardness_2026-11-30/README.md).
 
 **Theorem** (Local scalar inference lower bound) · `thm:main`
 
-> Assume [eq:premise]. There are constants $`c_*>0`$ and $`N_*>0`$ such that, for every $`N\geq N_*`$ and every nonempty relatively open set $`\mathcal O\subset\mathcal S_N^+`$, any rational arithmetic circuit defined on $`\mathcal O`$ and equal there to $`\mu_{12}`$ has size at least
+> Assume [eq:premise]. There are constants $`c_*\gt 0`$ and $`N_*\gt 0`$ such that, for every $`N\geq N_*`$ and every nonempty relatively open set $`\mathcal O\subset\mathcal S_N^+`$, any rational arithmetic circuit defined on $`\mathcal O`$ and equal there to $`\mu_{12}`$ has size at least
 >
 > ```math
 > \exp\!\left(c_*\,\frac{(\log N)^2}{(\log\log N)^2}\right).
@@ -1159,7 +1159,7 @@ Packet notes: [`README.md`](local_inference_hardness_2026-11-30/README.md).
 
 **Corollary** (An arbitrarily small neighborhood is enough) · `cor:arbitrary`
 
-> Let $`(\delta_N)`$ be any sequence with $`0<\delta_N<1`$. The lower bound [eq:main-bound] holds for exact computation of $`\mu_{12}`$ on $`\mathcal S_N(\delta_N)`$, with the same $`c_*`$ and $`N_*`$. No lower bound on the rate at which $`\delta_N`$ tends to zero is needed.
+> Let $`(\delta_N)`$ be any sequence with $`0\lt \delta_N\lt 1`$. The lower bound [eq:main-bound] holds for exact computation of $`\mu_{12}`$ on $`\mathcal S_N(\delta_N)`$, with the same $`c_*`$ and $`N_*`$. No lower bound on the rate at which $`\delta_N`$ tends to zero is needed.
 
 *Proof uses an imported input. Follows from thm:main and imported permanent circuit lower bound (premise P); "no lower bound on rate of delta\_N needed".*
 
@@ -1187,7 +1187,7 @@ Packet notes: [`README.md`](local_inference_hardness_2026-11-30/README.md).
 
 **Proposition** (Uniform approximation and total variation) · `prop:flat`
 
-> Let $`A`$ be any positive $`N\times N`$ matrix with $`|Na_{ij}-1|\leq\delta<1`$, and put
+> Let $`A`$ be any positive $`N\times N`$ matrix with $`|Na_{ij}-1|\leq\delta\lt 1`$, and put
 >
 > ```math
 > R_\delta=\left(\frac{1+\delta}{1-\delta}\right)^N.
@@ -1233,7 +1233,7 @@ Packet notes: [`README.txt`](local_probabilities_and_rational_rank/README.txt).
 
 **Theorem** (Smooth probability-estimation lower bound) · `thm:main`
 
-> Assume that for some $`c>0`$ and all sufficiently large $`n`$, every real arithmetic circuit for $`\mathop{\mathrm{per}}_n`$ has more than $`n^{c(\log_2 n)^{1/3}}`$ gates, with constants and inputs counted. For every fixed $`r`$, any regular smooth estimator satisfying [eq:success] obeys
+> Assume that for some $`c\gt 0`$ and all sufficiently large $`n`$, every real arithmetic circuit for $`\mathop{\mathrm{per}}_n`$ has more than $`n^{c(\log_2 n)^{1/3}}`$ gates, with constants and inputs counted. For every fixed $`r`$, any regular smooth estimator satisfying [eq:success] obeys
 >
 > ```math
 > s+1\ \ge\ C_r^{-1}
@@ -1391,11 +1391,11 @@ Packet notes: [`README.md`](logarithmic_girth_hardcore_circuits/README.md).
 
 > There is a deterministic polynomial-time construction, on input $`n\ge2`$ (time polynomial in $`n`$, not its binary length), of a connected simple 3-regular bipartite graph $`G_n`$ and a projection $`\pi_n`$ with the following properties. Write $`N=N_n=|V(G_n)|`$.
 >
-> **(i)** $`n^2\le N\le n^{O(1)}`$ and $`\mathop{\mathrm{girth}}(G_n)\ge c_0\log N`$ for an absolute $`c_0>0`$ for all sufficiently large $`n`$.
+> **(i)** $`n^2\le N\le n^{O(1)}`$ and $`\mathop{\mathrm{girth}}(G_n)\ge c_0\log N`$ for an absolute $`c_0\gt 0`$ for all sufficiently large $`n`$.
 >
 > **(ii)** $`\pi_n(Z_{G_n})=\mathrm{HC}_n`$ as a polynomial identity over $`\mathbb Z`$, where $`\mathrm{HC}_n`$ is the directed Hamiltonian-cycle polynomial. The only scalar substitutions needed are $`0,1,-1,-2`$. The family and projection do not depend on the characteristic.
 >
-> **(iii)** Under the November 24 OpenAI lower bound [oa-lb], there is an absolute $`c_1>0`$ such that for every characteristic $`p`$ and every sufficiently large $`n`$ (threshold depending only on $`p`$), exact and ordinary border circuit size over every field of characteristic $`p`$ are at least
+> **(iii)** Under the November 24 OpenAI lower bound [oa-lb], there is an absolute $`c_1\gt 0`$ such that for every characteristic $`p`$ and every sufficiently large $`n`$ (threshold depending only on $`p`$), exact and ordinary border circuit size over every field of characteristic $`p`$ are at least
 >
 > ```math
 > \exp\left(c_1\frac{(\log N)^2}{(\log\log N)^2}\right).
@@ -1411,7 +1411,7 @@ Packet notes: [`README.md`](logarithmic_girth_hardcore_circuits/README.md).
 >
 > and polynomial space under the same source assumption. In particular, $`B=o(\sqrt{\log N})`$ gives $`2^{o(N)}`$ time. These evaluation algorithms apply to all graphs of bounded maximum degree, not just the constructed family.
 >
-> **(v)** Without these imported results, there is a deterministic relative approximation scheme running in fully polynomial time for rational activities $`x_v\in[0,1]`$. Moreover, for $`0<\eta<1`$ there is a uniformly constructible division-free rational-coefficient circuit of size $`(N/\eta)^{O(1)}`$ whose polynomial $`P_{G_n,\eta}`$ satisfies, simultaneously for all real $`x\in[0,1]^N`$,
+> **(v)** Without these imported results, there is a deterministic relative approximation scheme running in fully polynomial time for rational activities $`x_v\in[0,1]`$. Moreover, for $`0\lt \eta\lt 1`$ there is a uniformly constructible division-free rational-coefficient circuit of size $`(N/\eta)^{O(1)}`$ whose polynomial $`P_{G_n,\eta}`$ satisfies, simultaneously for all real $`x\in[0,1]^N`$,
 >
 > ```math
 > |P_{G_n,\eta}(x)-Z_{G_n}(x)|\le \eta Z_{G_n}(x).
@@ -1453,7 +1453,7 @@ Packet notes: [`README.md`](marked_joint_pd_proof/README.md).
 
 **Corollary** (Congruence-refined Dickman law) · `cor:dickman`
 
-> Let $`0<a,b<1`$, $`i\in\mathbb Z/r\mathbb Z`$, and $`j\in\mathbb Z/s\mathbb Z`$. The ordinary natural density of the integers $`n\ge2`$ satisfying
+> Let $`0\lt a,b\lt 1`$, $`i\in\mathbb Z/r\mathbb Z`$, and $`j\in\mathbb Z/s\mathbb Z`$. The ordinary natural density of the integers $`n\ge2`$ satisfying
 >
 > ```math
 > P^+(n)\le n^a,\quad P^+(n+1)\le n^b,\quad
@@ -1470,7 +1470,7 @@ Packet notes: [`README.md`](marked_joint_pd_proof/README.md).
 
 **Theorem** (Uniform finite-bin decoupling) · `thm:tv`
 
-> Fix $`h\ge1`$, $`r,s\ge2`$, $`\delta>0`$, and $`k,l\ge0`$. With $`n`$ uniform on $`1,\ldots,N`$, let $`R_N=(\Omega(n)\bmod r,\Omega(n+h)\bmod s)`$. Then
+> Fix $`h\ge1`$, $`r,s\ge2`$, $`\delta\gt 0`$, and $`k,l\ge0`$. With $`n`$ uniform on $`1,\ldots,N`$, let $`R_N=(\Omega(n)\bmod r,\Omega(n+h)\bmod s)`$. Then
 >
 > ```math
 > \sup_{E,F}\big\|\mathcal L(C_N,R_N)-
@@ -1482,7 +1482,7 @@ Packet notes: [`README.md`](marked_joint_pd_proof/README.md).
 
 **Theorem** (Uniform marked correlation) · `thm:array`
 
-> Fix $`h\ge1`$, $`\delta>0`$, and roots of unity $`z_1,z_2`$ with at least one different from 1. Uniformly over all the prime weights in [eq:array],
+> Fix $`h\ge1`$, $`\delta\gt 0`$, and roots of unity $`z_1,z_2`$ with at least one different from 1. Uniformly over all the prime weights in [eq:array],
 >
 > ```math
 > \frac1N\sum_{n\le N} f_{1,N}(n)f_{2,N}(n+h)=o(1).
@@ -1494,7 +1494,7 @@ Packet notes: [`README.md`](marked_joint_pd_proof/README.md).
 
 **Corollary** (Comparison and symmetry inside residue classes)
 
-> For every pair $`i,j`$ as in Corollary [cor:dickman], the density of $`n`$ with $`P^+(n)<P^+(n+1)`$ and the indicated residues is $`1/(2rs)`$; the reverse comparison has the same density. More generally any continuity set in the two ranked partitions has conditional limiting probability equal to its independent $`\mathop{\mathrm{PD}}(1)`$ product probability, in every residue pair.
+> For every pair $`i,j`$ as in Corollary [cor:dickman], the density of $`n`$ with $`P^+(n)\lt P^+(n+1)`$ and the indicated residues is $`1/(2rs)`$; the reverse comparison has the same density. More generally any continuity set in the two ranked partitions has conditional limiting probability equal to its independent $`\mathop{\mathrm{PD}}(1)`$ product probability, in every residue pair.
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
 
@@ -1546,9 +1546,9 @@ Packet notes: [`README.md`](mathematical_research_notes/README.md).
 
 **Theorem** · `thm`
 
-> For every $`m\ge3`$ there is a polynomial-time construction of $`N=N_m`$ sites with $`m\le N=O(m^2)`$, $`0=t_1<\cdots<t_N=D<4N^2`$, and a stationary Gaussian covariance $`r_x(d)`$ depending affinely on $`m(m-1)`$ parameters $`0\le x_{ij}\le1`$. For an explicitly computable integer $`L\le ND`$ set $`a_m=16^{-N}4^{-L}`$. The following statements hold.
+> For every $`m\ge3`$ there is a polynomial-time construction of $`N=N_m`$ sites with $`m\le N=O(m^2)`$, $`0=t_1\lt \cdots\lt t_N=D\lt 4N^2`$, and a stationary Gaussian covariance $`r_x(d)`$ depending affinely on $`m(m-1)`$ parameters $`0\le x_{ij}\le1`$. For an explicitly computable integer $`L\le ND`$ set $`a_m=16^{-N}4^{-L}`$. The following statements hold.
 >
-> **1\.** $`r_x(0)=1`$, $`r_x(d)=0`$ for $`|d|>D`$, and $`0\le r_x(d)\le 4^{-|d|}/16`$ for $`d\ne0`$. The spectral density, normalized to average one, satisfies $`|f_x(z)-1|\le1/8`$ throughout $`|\mathop{\mathrm{Im}}z|\le\log 2`$.
+> **1\.** $`r_x(0)=1`$, $`r_x(d)=0`$ for $`|d|\gt D`$, and $`0\le r_x(d)\le 4^{-|d|}/16`$ for $`d\ne0`$. The spectral density, normalized to average one, satisfies $`|f_x(z)-1|\le1/8`$ throughout $`|\mathop{\mathrm{Im}}z|\le\log 2`$.
 >
 > **2\.** The marked covariance graph is bipartite of maximum degree three. On $`1/2\le x_{ij}\le1`$, each nonzero marked covariance at distance $`d`$ lies in $`[4^{-d}/128,4^{-d}/16]`$. For every $`x`$ in the full cube,
 >
@@ -1570,7 +1570,7 @@ Packet notes: [`README.md`](mathematical_research_notes/README.md).
 
 **Corollary**
 
-> On the subcube $`1/2\le x_{ij}\le1`$, evaluating the joint cumulant to additive error $`a_m 16^{-m}/4`$ is #P-hard under polynomial-time oracle reductions. For each fixed rational $`B>1`$, producing a number $`y`$ satisfying $`K_N/B\le y\le B K_N`$ is NP-hard, even with positive cumulants and with the same marked covariance graph at each fixed $`m`$.
+> On the subcube $`1/2\le x_{ij}\le1`$, evaluating the joint cumulant to additive error $`a_m 16^{-m}/4`$ is #P-hard under polynomial-time oracle reductions. For each fixed rational $`B\gt 1`$, producing a number $`y`$ satisfying $`K_N/B\le y\le B K_N`$ is NP-hard, even with positive cumulants and with the same marked covariance graph at each fixed $`m`$.
 
 **Theorem** · `sampling`
 
@@ -1649,11 +1649,11 @@ Packet notes: [`README.md`](mathematical_research_notes/README.md).
 >  =\lim_{q\to\infty}\frac{-\log c_q^{\mathrm{sym}}(F)}{\log q}=s(F)-1.
 > ```
 >
-> If $`s(F)<\infty`$, then $`q^{1-s(F)}\le c_q(F)\le c_q^{\mathrm{sym}}(F)=q^{1-s(F)+o(1)}`$.
+> If $`s(F)\lt \infty`$, then $`q^{1-s(F)}\le c_q(F)\le c_q^{\mathrm{sym}}(F)=q^{1-s(F)+o(1)}`$.
 
 **Theorem** · `thm:profile`
 
-> Fix $`W,J`$ and suppose $`t(J_i,W)>0`$ for each nonempty class in the pattern under consideration. Writing $`m=|E(J)|`$, construction (5) satisfies
+> Fix $`W,J`$ and suppose $`t(J_i,W)\gt 0`$ for each nonempty class in the pattern under consideration. Writing $`m=|E(J)|`$, construction (5) satisfies
 >
 > ```math
 > t_\chi(J,V)=(1+o(1))M^{-m}\prod_{i\in\chi(E(J))} t(J_i,W)^k.   \qquad(6)

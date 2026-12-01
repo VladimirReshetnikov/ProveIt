@@ -196,7 +196,7 @@ Packet notes: [`README.txt`](ai_math_research_extensions_2026-12-01/README.txt).
 >
 > ```math
 > f\in\mathbb Z[x_1,\ldots,x_m]\ (m\ge1),\qquad
->  \epsilon\in\mathbb Q,\qquad 0<\epsilon\le\tfrac12,
+>  \epsilon\in\mathbb Q,\qquad 0\lt \epsilon\le\tfrac12,
 > ```
 >
 > constructs an integer $`d\ge3`$ and a polynomial $`H\in\mathbb Z[X_1,\ldots,X_d]`$ of total degree exactly eight such that the following hold.
@@ -232,7 +232,7 @@ Packet notes: [`README.txt`](ai_math_research_extensions_2026-12-01/README.txt).
 
 **Corollary** (Undecidability under explicit geometric promises) · `cor:undecidable`
 
-> Accept the arithmetic premise above and fix any rational $`0<\epsilon\le1/2`$. No algorithm, on every valid input from the family in Theorem [thm:main], can decide whether $`N`$ is the only rational point, whether a second rational point exists, or whether the rational-point set is finite. An oracle for any of these promised questions suffices to compute $`0'`$, and an oracle for $`0'`$ suffices to answer them. The construction gives a computable many-one reduction *from rational polynomial solvability* to the additional-point problem; it does not establish many-one completeness for the halting problem.
+> Accept the arithmetic premise above and fix any rational $`0\lt \epsilon\le1/2`$. No algorithm, on every valid input from the family in Theorem [thm:main], can decide whether $`N`$ is the only rational point, whether a second rational point exists, or whether the rational-point set is finite. An oracle for any of these promised questions suffices to compute $`0'`$, and an oracle for $`0'`$ suffices to answer them. The construction gives a computable many-one reduction *from rational polynomial solvability* to the additional-point problem; it does not establish many-one completeness for the halting problem.
 
 **Proposition** · `prop:rational`
 
@@ -255,11 +255,11 @@ Packet notes: [`README.txt`](ai_math_research_extensions_2026-12-01/README.txt).
 
 **Theorem** (Main theorem) · `thm:main`
 
-> Assume the repository counting theorem stated in Section [sec:input]. There is one language $`F\in\mathsf{E}^{\mathsf{NP}}`$ such that, for every fixed finite algebraic gate set $`G`$ as above, there is a constant $`c_G>0`$ with
+> Assume the repository counting theorem stated in Section [sec:input]. There is one language $`F\in\mathsf{E}^{\mathsf{NP}}`$ such that, for every fixed finite algebraic gate set $`G`$ as above, there is a constant $`c_G\gt 0`$ with
 >
 > ```math
 > \mathop{\mathrm{QSize}}_G^{\,2^{-N}}(F|_{\lbrace 0,1\rbrace ^N})
->    > c_G N\sqrt{\log_2 N}
+>    \gt  c_G N\sqrt{\log_2 N}
 > ```
 >
 > for infinitely many $`N`$. The same language $`F`$ works for all such $`G`$. Consequently the same bound holds for exact computation.
@@ -278,7 +278,7 @@ Packet notes: [`README.txt`](ai_math_research_extensions_2026-12-01/README.txt).
 > \tau=2^{-\ell-b-1}
 > ```
 >
-> in deterministic time $`2^{O((s+n)/\sqrt{\log_2(s+n+2)})}`$. Every unsatisfiable system rejects every guessed $`Q`$ under the rule $`V(Q)<\tau`$. A circuit describing a satisfying assignment with error $`\epsilon<\tau/b`$ is accepted.
+> in deterministic time $`2^{O((s+n)/\sqrt{\log_2(s+n+2)})}`$. Every unsatisfiable system rejects every guessed $`Q`$ under the rule $`V(Q)\lt \tau`$. A circuit describing a satisfying assignment with error $`\epsilon\lt \tau/b`$ is accepted.
 
 <sub>Also in `quantum/quantum_lower_bounds.tex`, not listed: 2 definitions, 5 lemmas.</sub>
 
@@ -306,7 +306,7 @@ Imported inputs, stated below but not proved in the packet: Theorem ([ClaudeETH,
 
 **Theorem** (Superlinear bound) · `thm:main`
 
-> Assume Theorem [thm:sat]. There is a constant $`\gamma>0`$ such that $`\mathcal{W}\notin\mathsf{SIZE}(\gamma\,n\sqrt{\log n})`$. In particular $`\mathsf{E}^{\mathsf{NP}}\not\subseteq\mathsf{SIZE}(\gamma\,n\sqrt{\log n})`$.
+> Assume Theorem [thm:sat]. There is a constant $`\gamma\gt 0`$ such that $`\mathcal{W}\notin\mathsf{SIZE}(\gamma\,n\sqrt{\log n})`$. In particular $`\mathsf{E}^{\mathsf{NP}}\not\subseteq\mathsf{SIZE}(\gamma\,n\sqrt{\log n})`$.
 
 **Corollary** (A dichotomy) · `cor:dich`
 
@@ -314,7 +314,7 @@ Imported inputs, stated below but not proved in the packet: Theorem ([ClaudeETH,
 >
 > **(a)** Variable-count Weak ETH in the sense of [OAImul]: for no $`\delta\in(0,1)`$ is $`3`$\-SAT on $`v`$ variables decidable deterministically in time $`2^{O(v^{1-\delta})}`$ times a polynomial in the input length. Then, assuming the multiplication lower bound of [OAImul], every deterministic multitape Turing machine that multiplies integers takes at least $`c\,n\sqrt{\log n}`$ steps on some pair of $`n`$\-bit operands, for all large $`n`$.
 >
-> **(b)** There is $`\delta>0`$ with $`\mathcal{W}\notin\mathsf{SIZE}(n^{1+\delta})`$; in particular $`\mathsf{E}^{\mathsf{NP}}\not\subseteq\mathsf{SIZE}(n^{1+\delta})`$.
+> **(b)** There is $`\delta\gt 0`$ with $`\mathcal{W}\notin\mathsf{SIZE}(n^{1+\delta})`$; in particular $`\mathsf{E}^{\mathsf{NP}}\not\subseteq\mathsf{SIZE}(n^{1+\delta})`$.
 
 Stated in the paper but not proved there:
 
@@ -365,7 +365,7 @@ Stated in the paper but not proved there:
 
 **Corollary** (Erdős's conjecture) · `cor:erdos`
 
-> Assume Theorem [thm:S]. For every $`r\ge3`$ and every $`\varepsilon>0`$ there is $`N_0(r,\varepsilon)`$ such that for $`N\ge N_0`$
+> Assume Theorem [thm:S]. For every $`r\ge3`$ and every $`\varepsilon\gt 0`$ there is $`N_0(r,\varepsilon)`$ such that for $`N\ge N_0`$
 >
 > ```math
 > N^{(\log(r-1)-\varepsilon)/\log\log N}\ \le\ N^{(\log b_r-\varepsilon)/\log\log N}\ \le\ f_r(N)\ \le\
@@ -419,7 +419,7 @@ Stated in the paper but not proved there:
 
 **Theorem** ([OAIsun, Theorem 1.1]) · `thm:S`
 
-> For each $`r\ge 3`$ there is a constant $`B_r`$ such that every $`r`$\-sunflower-free family of distinct sets of size at most $`k`$ has at most $`B_r^k`$ members, for every $`k\ge1`$. One may take $`B_r=2^{CH^4L^{5/2}}`$ with $`H=\log_2(2r)`$, $`L=\log_2(2H)`$ and an absolute constant $`C`$. In particular $`b_r\le B_r<\infty`$.
+> For each $`r\ge 3`$ there is a constant $`B_r`$ such that every $`r`$\-sunflower-free family of distinct sets of size at most $`k`$ has at most $`B_r^k`$ members, for every $`k\ge1`$. One may take $`B_r=2^{CH^4L^{5/2}}`$ with $`H=\log_2(2r)`$, $`L=\log_2(2H)`$ and an absolute constant $`C`$. In particular $`b_r\le B_r\lt \infty`$.
 
 *Imported input: the packet assumes it and does not prove it.*
 
@@ -489,7 +489,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Adopted ERH
 > In fact for every real $`X\ge (1000B)^2`$,
 >
 > ```math
-> \#\lbrace X<p<2X:p\nmid R,\ a_K(p)\ne a_L(p)\rbrace
+> \#\lbrace X\lt p\lt 2X:p\nmid R,\ a_K(p)\ne a_L(p)\rbrace
 >  \ge \frac{X}{2n^2\log(2X)}.
 > ```
 >
@@ -570,7 +570,7 @@ Imported inputs, stated below but not proved in the packet: Theorem AX ([AX], `t
 >
 > as Euler products, and likewise for the completed $`L`$\-functions.
 >
-> **(ii)** [AX] $`L(s,\rho)`$ is holomorphic and non-vanishing on $`\lbrace \mathop{\mathrm{Re}} s>\tfrac12\rbrace \setminus\lbrace 1\rbrace`$, with $`\mathop{\mathrm{ord}}_{s=1}L(s,\rho)=-\dim V^{\mathop{\mathrm{Gal}}(L/F)}`$. Every zero of $`\Lambda(s,\rho)`$, and every pole of $`\Lambda(s,\rho)`$ other than $`s=0,1`$, lies on the line $`\mathop{\mathrm{Re}} s=\tfrac12`$.
+> **(ii)** [AX] $`L(s,\rho)`$ is holomorphic and non-vanishing on $`\lbrace \mathop{\mathrm{Re}} s\gt \tfrac12\rbrace \setminus\lbrace 1\rbrace`$, with $`\mathop{\mathrm{ord}}_{s=1}L(s,\rho)=-\dim V^{\mathop{\mathrm{Gal}}(L/F)}`$. Every zero of $`\Lambda(s,\rho)`$, and every pole of $`\Lambda(s,\rho)`$ other than $`s=0,1`$, lies on the line $`\mathop{\mathrm{Re}} s=\tfrac12`$.
 >
 > **(iii)** [U] Conversely, let $`\rho`$ be an Artin representation of $`G_\mathbb{Q}`$ with character $`\chi_\rho`$. If $`m\chi_\rho=\sum_j n_j\mathop{\mathrm{Ind}}_{G_{E_j}}^{G_\mathbb{Q}}\xi_j`$ for some integers $`m\ge1`$, $`n_j`$, totally real fields $`E_j`$ and finite-order characters $`\xi_j`$ of $`G_{E_j}`$ that are totally even or totally odd, then $`\rho`$ is of real-or-CM type.
 
@@ -597,7 +597,7 @@ Imported inputs, stated below but not proved in the packet: Theorem AX ([AX], `t
 >
 > with an absolute effective constant $`c_1`$; and if $`L\ne\mathbb{Q}`$, some prime $`\mathfrak{p}`$ of $`F`$ of absolute degree one, unramified in $`L`$, with $`\mathop{\mathrm{Frob}}_\mathfrak{p}=C`$, has $`\mathrm{N}\mathfrak{p}\le(4\log d_L+2.5\,n_L+5)^2`$.
 >
-> **(b)** (Discriminants.) For every $`\varepsilon>0`$, all totally real fields $`K`$ of sufficiently large degree $`n`$ satisfy $`d_K^{1/n}\ge 8\pi e^{\gamma+\pi/2}-\varepsilon=215.33\ldots-\varepsilon`$, and all CM fields of sufficiently large degree satisfy $`d_K^{1/n}\ge8\pi e^{\gamma}-\varepsilon=44.76\ldots-\varepsilon`$. A totally real field of root discriminant $`<8\pi e^{\gamma+\pi/2}`$ has a finite Hilbert class field tower.
+> **(b)** (Discriminants.) For every $`\varepsilon\gt 0`$, all totally real fields $`K`$ of sufficiently large degree $`n`$ satisfy $`d_K^{1/n}\ge 8\pi e^{\gamma+\pi/2}-\varepsilon=215.33\ldots-\varepsilon`$, and all CM fields of sufficiently large degree satisfy $`d_K^{1/n}\ge8\pi e^{\gamma}-\varepsilon=44.76\ldots-\varepsilon`$. A totally real field of root discriminant $`\lt 8\pi e^{\gamma+\pi/2}`$ has a finite Hilbert class field tower.
 >
 > **(c)** (Class groups.) The ideal class group of a totally real field $`K`$ is generated by the classes of prime ideals of norm at most $`12\log^2d_K`$.
 >
@@ -605,7 +605,7 @@ Imported inputs, stated below but not proved in the packet: Theorem AX ([AX], `t
 
 **Theorem** ([OA]) · `thm:E`
 
-> Let $`E=\mathbb{Q}(\sqrt{-3})`$ and let $`\rho`$ be an Artin representation of $`G_\mathbb{Q}`$ such that $`\rho(G_E)`$ is abelian. Then $`L(s,\rho)`$ is a product of Dirichlet $`L`$\-functions and of finite-order Hecke $`L`$\-functions over $`E`$; it is holomorphic for $`s\ne1`$ and has no zero in $`\mathop{\mathrm{Re}} s>7/8`$. Consequently $`\zeta_K(s)\ne0`$ for $`\mathop{\mathrm{Re}} s>7/8`$ for every number field $`K\subset E^{\mathrm{ab}}`$, in particular for every pure cubic field $`\mathbb{Q}(\sqrt[3]{m})`$, and $`L(s,f)\ne0`$ for $`\mathop{\mathrm{Re}} s>7/8`$ for every holomorphic newform $`f`$ of weight one with complex multiplication by $`E`$.
+> Let $`E=\mathbb{Q}(\sqrt{-3})`$ and let $`\rho`$ be an Artin representation of $`G_\mathbb{Q}`$ such that $`\rho(G_E)`$ is abelian. Then $`L(s,\rho)`$ is a product of Dirichlet $`L`$\-functions and of finite-order Hecke $`L`$\-functions over $`E`$; it is holomorphic for $`s\ne1`$ and has no zero in $`\mathop{\mathrm{Re}} s\gt 7/8`$. Consequently $`\zeta_K(s)\ne0`$ for $`\mathop{\mathrm{Re}} s\gt 7/8`$ for every number field $`K\subset E^{\mathrm{ab}}`$, in particular for every pure cubic field $`\mathbb{Q}(\sqrt[3]{m})`$, and $`L(s,f)\ne0`$ for $`\mathop{\mathrm{Re}} s\gt 7/8`$ for every holomorphic newform $`f`$ of weight one with complex multiplication by $`E`$.
 
 **Proposition** (Induction through a central involution) · `prop:ind`
 
@@ -627,7 +627,7 @@ Imported inputs, stated below but not proved in the packet: Theorem AX ([AX], `t
 
 **Corollary** ([AX]) · `cor:forms`
 
-> Let $`D>0`$ be a non-square discriminant, $`\mathcal{O}`$ the quadratic order of discriminant $`D`$, $`h^+=|\mathrm{Pic}^+(\mathcal{O})|`$, and $`\mathcal C\in\mathrm{Pic}^+(\mathcal{O})`$. Let $`\pi_{\mathcal C}(x)`$ be the number of primes $`p\le x`$, $`p\nmid D`$, that are norms of an invertible $`\mathcal{O}`$\-ideal in the class $`\mathcal C`$ (equivalently, primes represented by the primitive indefinite binary quadratic forms of discriminant $`D`$ in the class corresponding to $`\mathcal C`$). Then, with $`\delta=1/(2h^+)`$ if $`\mathcal C^2=1`$ and $`\delta=1/h^+`$ otherwise,
+> Let $`D\gt 0`$ be a non-square discriminant, $`\mathcal{O}`$ the quadratic order of discriminant $`D`$, $`h^+=|\mathrm{Pic}^+(\mathcal{O})|`$, and $`\mathcal C\in\mathrm{Pic}^+(\mathcal{O})`$. Let $`\pi_{\mathcal C}(x)`$ be the number of primes $`p\le x`$, $`p\nmid D`$, that are norms of an invertible $`\mathcal{O}`$\-ideal in the class $`\mathcal C`$ (equivalently, primes represented by the primitive indefinite binary quadratic forms of discriminant $`D`$ in the class corresponding to $`\mathcal C`$). Then, with $`\delta=1/(2h^+)`$ if $`\mathcal C^2=1`$ and $`\delta=1/h^+`$ otherwise,
 >
 > ```math
 > \pi_{\mathcal C}(x)=\delta\mathop{\mathrm{Li}}(x)+O\bigl(\sqrt x\log(Dx)+h^+\log D\bigr),
@@ -646,16 +646,16 @@ Stated in the paper but not proved there:
 > Let $`k`$ be a totally real number field, $`\mathfrak{m}`$ a nonzero ideal of $`\mathcal{O}_k`$, and $`\chi`$ a character of the narrow ray class group of $`k`$ modulo $`\mathfrak{m}`$ that is totally even or totally odd. Put $`\delta=1`$ if $`\chi`$ is principal and $`\delta=0`$ otherwise. Then
 >
 > ```math
-> (s-1)^{\delta}L(s,\chi),\qquad L(s,\chi)=\sum_{(\mathfrak{a},\mathfrak{m})=1}\chi(\mathfrak{a})\,\mathrm{N}\mathfrak{a}^{-s}\quad(\mathop{\mathrm{Re}} s>1),
+> (s-1)^{\delta}L(s,\chi),\qquad L(s,\chi)=\sum_{(\mathfrak{a},\mathfrak{m})=1}\chi(\mathfrak{a})\,\mathrm{N}\mathfrak{a}^{-s}\quad(\mathop{\mathrm{Re}} s\gt 1),
 > ```
 >
-> extends to an entire function with no zero in the half-plane $`\mathop{\mathrm{Re}} s>1/2`$.
+> extends to an entire function with no zero in the half-plane $`\mathop{\mathrm{Re}} s\gt 1/2`$.
 
 *Imported input: the packet assumes it and does not prove it.*
 
 **Theorem OA** ([OA, Theorem 1.1])
 
-> Every finite-order Hecke $`L`$\-function over $`\mathbb{Q}(\sqrt{-3})`$, and every Dirichlet $`L`$\-function, has no zero in $`\mathop{\mathrm{Re}} s>7/8`$.
+> Every finite-order Hecke $`L`$\-function over $`\mathbb{Q}(\sqrt{-3})`$, and every Dirichlet $`L`$\-function, has no zero in $`\mathop{\mathrm{Re}} s\gt 7/8`$.
 
 *Imported input: the packet assumes it and does not prove it.*
 
@@ -710,7 +710,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported re
 
 **Theorem** (Sharp waveform-specific nuisance constant) · `thm:nu`
 
-> Assume $`a\le g\le b`$ with $`a>0`$. In bilateral convolution define $`\nu=\int g^{-1}\,\frac{dt}{2\pi}`$. Then
+> Assume $`a\le g\le b`$ with $`a\gt 0`$. In bilateral convolution define $`\nu=\int g^{-1}\,\frac{dt}{2\pi}`$. Then
 >
 > ```math
 > \sup_{\substack{J\subset\mathbb Z\text{ finite}\\0\in J}}
@@ -834,11 +834,11 @@ Imported inputs, stated below but not proved in the packet: Theorem (Source inpu
 
 **Corollary** · `cor:smallp`
 
-> There are a rational $`p\in(0,1/2)`$ and a finite step graphon $`W_0`$ of mean $`p`$ for which $`\Delta_H(W_0)>0`$.
+> There are a rational $`p\in(0,1/2)`$ and a finite step graphon $`W_0`$ of mean $`p`$ for which $`\Delta_H(W_0)\gt 0`$.
 
 **Theorem** (Weighted cubic bound) · `thm:cubic`
 
-> Let $`H`$ be a finite simple graph, $`m=e(H)`$, and let $`W`$ be a graphon with mean $`0<p\le1/2`$. Then
+> Let $`H`$ be a finite simple graph, $`m=e(H)`$, and let $`W`$ be a graphon with mean $`0\lt p\le1/2`$. Then
 >
 > ```math
 > t(H,W)\ge p^m-\frac{\|W-p\|_2^3}{(1-p)^3}.
@@ -877,7 +877,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Source inpu
 >
 > The following statements hold.
 >
-> **(i)** For $`0\le\beta<\beta_c`$, the constant graphon is the unique maximizer and $`\Psi(\beta)=0`$.
+> **(i)** For $`0\le\beta\lt \beta_c`$, the constant graphon is the unique maximizer and $`\Psi(\beta)=0`$.
 >
 > **(ii)** At $`\beta_c`$, the maximum is zero and is attained both by the constant graphon and by at least one nonconstant graphon $`W_*`$. Every nonconstant maximizing graphon at this point has
 >
@@ -886,10 +886,10 @@ Imported inputs, stated below but not proved in the packet: Theorem (Source inpu
 >  \delta_\square(W_*,p)\ge\frac{(1-p)^6}{4m\beta_c^3}.
 > ```
 >
-> **(iii)** For $`\beta>\beta_c`$, $`\Psi(\beta)>0`$ and every maximizer has
+> **(iii)** For $`\beta\gt \beta_c`$, $`\Psi(\beta)\gt 0`$ and every maximizer has
 >
 > ```math
-> \Delta(W)>\frac{(1-p)^6}{\beta^3}.
+> \Delta(W)\gt \frac{(1-p)^6}{\beta^3}.
 > ```
 >
 > **(iv)** If $`\mathcal M_c`$ is the set of maximizers at $`\beta_c`$, then
@@ -897,12 +897,12 @@ Imported inputs, stated below but not proved in the packet: Theorem (Source inpu
 > ```math
 > \Psi'_-(\beta_c)=0,\qquad
 >  \Psi'_+(\beta_c)=\max_{W\in\mathcal M_c}\Delta(W)
->  \ge\frac{(1-p)^6}{\beta_c^3}>0.
+>  \ge\frac{(1-p)^6}{\beta_c^3}\gt 0.
 > ```
 
 **Theorem** (Repulsive pattern bridges cannot remove the barrier) · `thm:replicas`
 
-> Fix $`p\in(0,1/2]`$ and $`B>0`$, with $`\Theta_B`$ indexing all finitely supported nonnegative pattern penalties as above. Suppose some fixed $`\theta^\star\in\Theta_B`$ has $`\Psi(\theta^\star)>0`$.
+> Fix $`p\in(0,1/2]`$ and $`B\gt 0`$, with $`\Theta_B`$ indexing all finitely supported nonnegative pattern penalties as above. Suppose some fixed $`\theta^\star\in\Theta_B`$ has $`\Psi(\theta^\star)\gt 0`$.
 >
 > For each $`n`$, choose $`L_n\ge1`$ with
 >
@@ -931,7 +931,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Source inpu
 >  \ge b_B=\frac{4(1-p)^6}{27B^2}\ge\frac1{432B^2}.}
 > ```
 >
-> More precisely, with $`\mathcal A_n=A_n^{L_n}`$ and $`\nu_n=\pi_n(\,\cdot\mid\mathcal A_n)`$, for every $`0<\gamma<b_B`$,
+> More precisely, with $`\mathcal A_n=A_n^{L_n}`$ and $`\nu_n=\pi_n(\,\cdot\mid\mathcal A_n)`$, for every $`0\lt \gamma\lt b_B`$,
 >
 > ```math
 > \begin{aligned}
@@ -945,13 +945,13 @@ Imported inputs, stated below but not proved in the packet: Theorem (Source inpu
 
 **Corollary** (Bipartite instance) · `cor:maininstance`
 
-> Accept Theorem [thm:source]. There is a fixed rational $`p\in(0,1/2)`$ such that Theorem [thm:replicas] applies to the single bipartite pattern $`H`$ in that theorem, for every $`B\ge\beta_\star>\beta_c`$. It continues to apply to arbitrary auxiliary simple-pattern penalties of total strength at most $`B`$, even if their finite families depend on $`n`$ and the replica with unbounded number and size, provided the fixed single-pattern target remains in the ladder.
+> Accept Theorem [thm:source]. There is a fixed rational $`p\in(0,1/2)`$ such that Theorem [thm:replicas] applies to the single bipartite pattern $`H`$ in that theorem, for every $`B\ge\beta_\star\gt \beta_c`$. It continues to apply to arbitrary auxiliary simple-pattern penalties of total strength at most $`B`$, even if their finite families depend on $`n`$ and the replica with unbounded number and size, provided the fixed single-pattern target remains in the ladder.
 
 *Proof uses an imported input. Follows from Theorem replicas and cor:smallp; begins "Accept Theorem source" (imported OpenAI family 161 bipartite counterexample).*
 
 **Corollary** · `cor:uniformstart`
 
-> Let $`\theta^\star\in\Theta_B`$ have $`\Psi(\theta^\star)>0`$, and let $`K_n`$ preserve $`\mu_{n,\theta^\star}`$, with a uniform worst-case bound $`k_n=o(n^2)`$ on the number of edge edits per step. Start from $`G_0\sim\mu_{n,0}=G(n,N_n)`$. For every $`0<\gamma<b_B`$, the probability of leaving $`A_n`$ by time $`\lfloor e^{\gamma n^2}\rfloor`$ tends to zero, and the total-variation distance from $`\mu_{n,\theta^\star}`$ at that time tends to one.
+> Let $`\theta^\star\in\Theta_B`$ have $`\Psi(\theta^\star)\gt 0`$, and let $`K_n`$ preserve $`\mu_{n,\theta^\star}`$, with a uniform worst-case bound $`k_n=o(n^2)`$ on the number of edge edits per step. Start from $`G_0\sim\mu_{n,0}=G(n,N_n)`$. For every $`0\lt \gamma\lt b_B`$, the probability of leaving $`A_n`$ by time $`\lfloor e^{\gamma n^2}\rfloor`$ tends to zero, and the total-variation distance from $`\mu_{n,\theta^\star}`$ at that time tends to one.
 
 Stated in the paper but not proved there:
 
@@ -961,7 +961,7 @@ Stated in the paper but not proved there:
 >
 > ```math
 > \frac{\hom(H,G_0)}{|V(G_0)|^{35}}
->  <\left(\frac{2|E(G_0)|}{|V(G_0)|^2}\right)^{66}.
+>  \lt \left(\frac{2|E(G_0)|}{|V(G_0)|^2}\right)^{66}.
 > ```
 
 *Imported input: the packet assumes it and does not prove it.*
@@ -979,7 +979,7 @@ Packet notes: [`README.txt`](boolean_cube_variance/README.txt).
 > For $`1\le k\le3`$, $`a_k(N)=k`$. For each fixed $`k\ge4`$,
 >
 > ```math
-> a_k=3,\qquad a_k(N)>3,\qquad a_k(N)=3+\Theta_k(N^{-1}).
+> a_k=3,\qquad a_k(N)\gt 3,\qquad a_k(N)=3+\Theta_k(N^{-1}).
 > ```
 >
 > More precisely, $`a_4(N)=3+3/N+O(N^{-2})`$ and $`a_5(N)=3+6/N+O(N^{-2})`$ as $`N\to\infty`$.
@@ -992,7 +992,7 @@ Packet notes: [`README.txt`](boolean_cube_variance/README.txt).
 >
 > **2\.** There are $`N\ge k`$, $`C\subseteq Q_N`$ of degree at most $`N-k`$, and integers $`A\ge1`$, $`b\ge0`$ such that $`P_C(z)=Az^bP(z)`$.
 >
-> Equivalently, an integer law is a translate of a uniform cell's weight law with this degree constraint precisely when it has finite support, rational masses, and $`\mathbb E[(-1)^Y Y^j]=0`$ for $`0\le j<k`$.
+> Equivalently, an integer law is a translate of a uniform cell's weight law with this degree constraint precisely when it has finite support, rational masses, and $`\mathbb E[(-1)^Y Y^j]=0`$ for $`0\le j\lt k`$.
 
 **Theorem** (Optimal span and equality) · `thm:span`
 
@@ -1008,7 +1008,7 @@ Packet notes: [`README.txt`](checkerboard-permanent/README.txt).
 
 **Theorem** · `thm:main`
 
-> Under the quantitative permanent theorem in [openai], for some absolute $`c>0`$ and every sufficiently large $`L`$, each of the following is at least $`\exp(c\Phi(N))`$.
+> Under the quantitative permanent theorem in [openai], for some absolute $`c\gt 0`$ and every sufficiently large $`L`$, each of the following is at least $`\exp(c\Phi(N))`$.
 >
 > **1\.** The circuit size of $`F_L`$, of $`Z_L`$, and of $`Z_L/Z_L(\mathbf1)`$. The bound also holds for coefficientwise border circuits for these polynomials.
 >
@@ -1037,7 +1037,7 @@ Packet notes: [`README.txt`](checkerboard-permanent/README.txt).
 > S_L=\lbrace b:\exists y\in\mathbb R^k,\ A_0+\textstyle\sum b_vA_v+\sum y_jD_j\succeq0\rbrace
 > ```
 >
-> of matrix order $`r`$, one has $`(k+1)\log(r+2)\ge c'\Phi(N)`$. In particular, for each fixed $`C>0`$, lifts of order $`r\le N^C`$ need $`k=\Omega_C(\log N/(\log\log N)^2)`$. The border premise in [anthropic] likewise gives $`\Omega((\log N)^{4/3})`$ on the right of the tradeoff.
+> of matrix order $`r`$, one has $`(k+1)\log(r+2)\ge c'\Phi(N)`$. In particular, for each fixed $`C\gt 0`$, lifts of order $`r\le N^C`$ need $`k=\Omega_C(\log N/(\log\log N)^2)`$. The border premise in [anthropic] likewise gives $`\Omega((\log N)^{4/3})`$ on the right of the tradeoff.
 
 <sub>Also in `checkerboard.tex`, not listed: 1 lemma.</sub>
 
@@ -1049,17 +1049,17 @@ Packet notes: [`README.md`](coin_degree_research/README.md).
 
 **Theorem** (Degree exponent and noise invariance) · `thm:main`
 
-> Under [eq:source], one has $`1/2<\beta\le1`$. For every fixed $`0<\rho\le1`$ and $`(1-\rho)/2<e<1/2`$,
+> Under [eq:source], one has $`1/2\lt \beta\le1`$. For every fixed $`0\lt \rho\le1`$ and $`(1-\rho)/2\lt e\lt 1/2`$,
 >
 > ```math
-> \boxed{\lim_{\delta\downarrow0}\frac{\log D_{\rho,e}(\delta)}{\log(1/\delta)}=\frac1\beta<2.}
+> \boxed{\lim_{\delta\downarrow0}\frac{\log D_{\rho,e}(\delta)}{\log(1/\delta)}=\frac1\beta\lt 2.}
 > ```
 >
-> For every $`\zeta>0`$ the upper bound $`D_{\rho,e}(\delta)=O(\delta^{-1/\beta-\zeta})`$ can be realized by repeating a single finite odd gate on disjoint blocks for $`O(\log(1/\delta))`$ levels, with a fixed final odd majority gate. More strongly, for each fixed $`\rho`$ there is a gate with degree $`D`$ and effective slope $`\lambda>\sqrt D`$ giving an upper bound $`O(\delta^{-\log D/\log\lambda})`$ with exponent strictly less than two.
+> For every $`\zeta\gt 0`$ the upper bound $`D_{\rho,e}(\delta)=O(\delta^{-1/\beta-\zeta})`$ can be realized by repeating a single finite odd gate on disjoint blocks for $`O(\log(1/\delta))`$ levels, with a fixed final odd majority gate. More strongly, for each fixed $`\rho`$ there is a gate with degree $`D`$ and effective slope $`\lambda\gt \sqrt D`$ giving an upper bound $`O(\delta^{-\log D/\log\lambda})`$ with exponent strictly less than two.
 
 **Proposition** (Lower bound for arbitrary randomized Boolean maps) · `prop:lb`
 
-> If $`F`$ is a random Boolean map, with randomness independent of the inputs and supported on functions of degree at most $`d`$, distinguishing $`\pm\delta`$ with error at most $`e<1/2`$, then
+> If $`F`$ is a random Boolean map, with randomness independent of the inputs and supported on functions of degree at most $`d`$, distinguishing $`\pm\delta`$ with error at most $`e\lt 1/2`$, then
 >
 > ```math
 > d+1\ge\left(\frac{1-2e}{-\log(1-\delta)}\right)^{1/\beta}.
@@ -1069,7 +1069,7 @@ Packet notes: [`README.md`](coin_degree_research/README.md).
 
 **Theorem** (Entire scaling profile) · `thm:entire`
 
-> Let $`G`$ be an odd Boolean gate of degree $`D`$ with $`\lambda=\rho L(G)>\sqrt D`$ and $`h=\rho h_G`$. Let $`q=\mathop{\mathrm{deg}} h`$. There is a unique entire function $`\Phi:\mathbb C\to\mathbb C`$ satisfying
+> Let $`G`$ be an odd Boolean gate of degree $`D`$ with $`\lambda=\rho L(G)\gt \sqrt D`$ and $`h=\rho h_G`$. Let $`q=\mathop{\mathrm{deg}} h`$. There is a unique entire function $`\Phi:\mathbb C\to\mathbb C`$ satisfying
 >
 > ```math
 > \Phi(0)=0,\quad\Phi'(0)=1,\qquad \Phi(\lambda z)=h(\Phi(z)).
@@ -1081,7 +1081,7 @@ Packet notes: [`README.md`](coin_degree_research/README.md).
 > h^{\circ k}(z/\lambda^k)\longrightarrow\Phi(z)
 > ```
 >
-> locally uniformly on $`\mathbb C`$. Its entire-function order is exactly $`\log q/\log\lambda<2`$.
+> locally uniformly on $`\mathbb C`$. Its entire-function order is exactly $`\log q/\log\lambda\lt 2`$.
 
 **Corollary** (Superlinear Fisher information) · `cor:fi`
 
@@ -1089,7 +1089,7 @@ Packet notes: [`README.md`](coin_degree_research/README.md).
 >
 > ```math
 > \mathcal I_k(0)=\lambda^{2k}= (D^k)^{\log(\lambda^2)/\log D},
->  \qquad \frac{\log(\lambda^2)}{\log D}>1.
+>  \qquad \frac{\log(\lambda^2)}{\log D}\gt 1.
 > ```
 >
 > The transition scale of $`\mathbb E_tY_k`$ is $`t\asymp\lambda^{-k}`$ and its scaled local profile is $`\Phi`$ from Theorem [thm:entire].
@@ -1106,7 +1106,7 @@ Packet notes: [`README.md`](common_discriminant_research/README.md).
 
 > Assume Input 1. For a positive proportion of the integers $`n\ge1`$, with $`u=2+Mn`$, the following hold.
 >
-> **(i)** $`D(u)<0`$ is squarefree, $`D(u)\equiv1\pmod8`$, and is a fundamental discriminant. The curve $`E_u`$ is globally minimal and semistable, has conductor $`|D|`$, every finite local Tamagawa number equal to one, and $`E_u(\mathbb Q)_{\rm tors}=0`$. The three points
+> **(i)** $`D(u)\lt 0`$ is squarefree, $`D(u)\equiv1\pmod8`$, and is a fundamental discriminant. The curve $`E_u`$ is globally minimal and semistable, has conductor $`|D|`$, every finite local Tamagawa number equal to one, and $`E_u(\mathbb Q)_{\rm tors}=0`$. The three points
 >
 > ```math
 > P_1=(1,q-1/2),\quad P_2=(-1,q+1/2),\quad P_3=(t,q+t/2-1)
@@ -1130,7 +1130,7 @@ Packet notes: [`README.md`](common_discriminant_research/README.md).
 >
 > ```math
 > c_M\,(A M^8)^{-1/8}X^{1/8}+o(X^{1/8}),\qquad
->  c_M=\prod_p\left(1-\frac{\rho_{D(2+M\cdot)}(p^2)}{p^2}\right)>0.
+>  c_M=\prod_p\left(1-\frac{\rho_{D(2+M\cdot)}(p^2)}{p^2}\right)\gt 0.
 > ```
 
 *Proof uses an imported input. Lemmas and proposition prove it; sole nonclassical input is imported OpenAI family 020 squarefree-values theorem.*
@@ -1147,7 +1147,7 @@ Packet notes: [`README.md`](common_discriminant_research/README.md).
 
 **Corollary** (Simultaneous blocks) · `cor:blocks`
 
-> For every fixed $`r\ge1`$ there is a positive integer $`M_r`$ divisible by $`M D(2)^2`$ such that a positive proportion of $`n\ge1`$ give $`r`$ successive parameters $`2+M_r(n+j)`$, $`0\le j<r`$, all satisfying the conclusions of Theorem [thm:main] and having infinite $`2`$\-class towers. Their discriminants are distinct.
+> For every fixed $`r\ge1`$ there is a positive integer $`M_r`$ divisible by $`M D(2)^2`$ such that a positive proportion of $`n\ge1`$ give $`r`$ successive parameters $`2+M_r(n+j)`$, $`0\le j\lt r`$, all satisfying the conclusions of Theorem [thm:main] and having infinite $`2`$\-class towers. Their discriminants are distinct.
 
 **Proposition** (General simultaneous extension lemma) · `prop:group`
 
@@ -1268,7 +1268,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Kuperberg�
 > \end{aligned}
 > ```
 >
-> The gap coefficient is $`18-c_6=5.24456278484960098\ldots>0`$. For every even $`N\ge6`$, one instead has $`a_6^{\mathrm{sym}}(N)>4`$.
+> The gap coefficient is $`18-c_6=5.24456278484960098\ldots\gt 0`$. For every even $`N\ge6`$, one instead has $`a_6^{\mathrm{sym}}(N)\gt 4`$.
 
 Stated in the paper but not proved there:
 

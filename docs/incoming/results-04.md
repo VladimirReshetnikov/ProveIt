@@ -66,7 +66,7 @@ Packet notes: [`README.txt`](minimax_bosonic_networks_2026-12-01/README.txt).
 
 **Proposition** (When a positive guarantee is possible) · `prop:positive`
 
-> Join input indices $`j,\ell`$ whenever some output row has $`B_{ij}B_{i\ell}>0`$. Then $`C_U(\mathbf n)=0`$ exactly when $`\mathbf n`$ is constant on every connected component of this graph. In particular, a connected graph forces positive output total correlation for every nonconstant entropy profile.
+> Join input indices $`j,\ell`$ whenever some output row has $`B_{ij}B_{i\ell}\gt 0`$. Then $`C_U(\mathbf n)=0`$ exactly when $`\mathbf n`$ is constant on every connected component of this graph. In particular, a connected graph forces positive output total correlation for every nonconstant entropy profile.
 
 **Theorem** (All increasing entropy objectives) · `thm:monotone`
 
@@ -96,7 +96,7 @@ Packet notes: [`README.txt`](minimax_bosonic_networks_2026-12-01/README.txt).
 
 **Theorem** (Correlation forced by mixing) · `thm:forcing`
 
-> For $`0\le n_j\le M`$, $`M>0`$, every admissible input obeys
+> For $`0\le n_j\le M`$, $`M\gt 0`$, every admissible input obeys
 >
 > ```math
 > \begin{aligned}
@@ -124,21 +124,21 @@ Packet notes: [`README.txt`](minimax_bosonic_networks_2026-12-01/README.txt).
 >  =k\left[m g(\bar n)-\sum_i g((B\mathbf n)_i)\right].
 > ```
 >
-> If $`0\le n_j\le M`$, $`M>0`$, then
+> If $`0\le n_j\le M`$, $`M\gt 0`$, then
 >
 > ```math
 > D_U(\mathbf n)\ge
 >  \frac{k}{2M(M+1)}\left\lVert B\mathbf n-\bar n\mathbf 1\right\rVert_2^2.
 > ```
 >
-> If $`n_j\ge a>0`$, then also
+> If $`n_j\ge a\gt 0`$, then also
 >
 > ```math
 > D_U(\mathbf n)\le
 >  \frac{k}{2a(a+1)}\left\lVert B\mathbf n-\bar n\mathbf 1\right\rVert_2^2.
 > ```
 >
-> For a fixed $`n_0>0`$ and $`v\perp\mathbf 1`$, as $`\epsilon\to0`$,
+> For a fixed $`n_0\gt 0`$ and $`v\perp\mathbf 1`$, as $`\epsilon\to0`$,
 >
 > ```math
 > \begin{aligned}
@@ -152,7 +152,7 @@ Packet notes: [`README.txt`](minimax_bosonic_networks_2026-12-01/README.txt).
 
 **Theorem** (Calibration with $`m`$ thermal probes) · `thm:calibration`
 
-> Fix $`a>0,t>0`$. In experiment $`j`$, use product thermal inputs with profile $`\mathbf n^{(j)}=a\mathbf 1+t e_j`$. Let $`D_j=V(\mathbf n^{(j)})-\mathcal T(U,\sigma_{\mathbf n^{(j)}})`$. Then
+> Fix $`a\gt 0,t\gt 0`$. In experiment $`j`$, use product thermal inputs with profile $`\mathbf n^{(j)}=a\mathbf 1+t e_j`$. Let $`D_j=V(\mathbf n^{(j)})-\mathcal T(U,\sigma_{\mathbf n^{(j)}})`$. Then
 >
 > ```math
 > \frac{k t^2}{2(a+t)(a+t+1)}
@@ -265,7 +265,7 @@ Packet notes: [`README.md`](near_identity_permanent/README.md).
 > 0\le \mathop{\mathrm{per}}(B)-(1-r)^N\le18r^2(1-r)^N.
 > ```
 >
-> **2\.** Assuming [oa, Theorem 1.1], there are absolute $`c>0,N_0`$ such that for all $`N\ge N_0`$ and all $`r\in(0,1/8]`$, every exact real arithmetic circuit for the permanent on $`\mathcal S_{N,r}`$ has size at least
+> **2\.** Assuming [oa, Theorem 1.1], there are absolute $`c\gt 0,N_0`$ such that for all $`N\ge N_0`$ and all $`r\in(0,1/8]`$, every exact real arithmetic circuit for the permanent on $`\mathcal S_{N,r}`$ has size at least
 >
 > ```math
 > \exp\!\left(c\frac{(\log N)^2}{(\log\log N)^2}\right).
@@ -314,7 +314,7 @@ Packet notes: [`README.md`](noncomputable_thermal_equilibrium/README.md).
 >  1+M+\mathbf1_{M\ge1}\binom{M-1+R}{R}\qquad(E\ge0).
 > ```
 >
-> **(iv)** For every $`\beta>0`$, the Gibbs operator is trace class. With $`q=e^{-\beta}`$,
+> **(iv)** For every $`\beta\gt 0`$, the Gibbs operator is trace class. With $`q=e^{-\beta}`$,
 >
 > ```math
 > 1\le Z_H(\beta):=\mathop{\mathrm{Tr}} e^{-\beta H}
@@ -340,7 +340,7 @@ Packet notes: [`README.md`](noncomputable_thermal_equilibrium/README.md).
 >
 > ```math
 > \mathop{\mathrm{Tr}}(T^\alpha\rho_\beta)=\infty
->  \qquad\text{for every }\alpha>0,\ \beta>0.
+>  \qquad\text{for every }\alpha\gt 0,\ \beta\gt 0.
 > ```
 
 *Proof uses an imported input. Assumes imported single-fold Diophantine representation theorem (OpenAI family 242); transfer proved in sections.*
@@ -365,10 +365,10 @@ Packet notes: [`README.md`](noncomputable_thermal_equilibrium/README.md).
 
 **Proposition** (Analyticity and finite energy moments) · `prop:analytic`
 
-> The function $`Z_H(\beta)`$ is holomorphic on $`\Re\beta>0`$. For every real $`\beta>0`$ and every real $`p\ge0`$,
+> The function $`Z_H(\beta)`$ is holomorphic on $`\Re\beta\gt 0`$. For every real $`\beta\gt 0`$ and every real $`p\ge0`$,
 >
 > ```math
-> \mathop{\mathrm{Tr}}(H^p e^{-\beta H})<\infty.
+> \mathop{\mathrm{Tr}}(H^p e^{-\beta H})\lt \infty.
 > ```
 >
 > The Gibbs entropy is finite.
@@ -388,7 +388,7 @@ Packet notes: [`README.md`](noncomputable_thermal_equilibrium/README.md).
 > For the complete instance and any fixed positive computable $`\beta`$, there is no computable function $`L(k)`$ that guarantees
 >
 > ```math
-> \sum_{T(\mathbf n)>L(k)}e^{-\beta h(\mathbf n)}\le2^{-k}
+> \sum_{T(\mathbf n)\gt L(k)}e^{-\beta h(\mathbf n)}\le2^{-k}
 >  \quad\text{for all }k.
 > ```
 >
@@ -396,7 +396,7 @@ Packet notes: [`README.md`](noncomputable_thermal_equilibrium/README.md).
 
 **Proposition** (Strong computability of evolution) · `prop:evolution`
 
-> For a computable vector $`\psi\in\mathcal H_R`$, the vectors $`e^{-itH}\psi`$ and $`e^{-\beta H}\psi`$ are computable uniformly in a computable name for $`\psi`$, computable $`t\in\mathbb R`$, and computable $`\beta>0`$. Also $`e^{-2\pi iH}=I`$.
+> For a computable vector $`\psi\in\mathcal H_R`$, the vectors $`e^{-itH}\psi`$ and $`e^{-\beta H}\psi`$ are computable uniformly in a computable name for $`\psi`$, computable $`t\in\mathbb R`$, and computable $`\beta\gt 0`$. Also $`e^{-2\pi iH}=I`$.
 
 **Proposition** (Effective zero-temperature limit) · `prop:cooling`
 
@@ -408,7 +408,7 @@ Packet notes: [`README.md`](noncomputable_thermal_equilibrium/README.md).
 >  \le 2\left(\frac q{1-q}+\frac q{(1-q)^R}\right).
 > ```
 >
-> For $`0<\varepsilon\le1`$, it suffices to take
+> For $`0\lt \varepsilon\le1`$, it suffices to take
 >
 > ```math
 > \beta\ge\log\max\lbrace 2R,8/\varepsilon\rbrace
@@ -418,15 +418,15 @@ Packet notes: [`README.md`](noncomputable_thermal_equilibrium/README.md).
 
 **Theorem** (All positive occupation moments diverge) · `thm:moments`
 
-> If $`S`$ is noncomputable, equation [eq:occupation-main] holds for all real $`\alpha>0`$ and $`\beta>0`$.
+> If $`S`$ is noncomputable, equation [eq:occupation-main] holds for all real $`\alpha\gt 0`$ and $`\beta\gt 0`$.
 
 **Proposition** (Effective confinement is a sufficient condition) · `prop:momentcriterion`
 
-> Let a diagonal nonnegative Hamiltonian have computable basis energies and finite Gibbs trace at a computable $`\beta>0`$. If, for some positive computable $`\alpha`$,
+> Let a diagonal nonnegative Hamiltonian have computable basis energies and finite Gibbs trace at a computable $`\beta\gt 0`$. If, for some positive computable $`\alpha`$,
 >
 > ```math
 > \sum_{\mathbf n}(1+T(\mathbf n))^\alpha
->                   e^{-\beta h(\mathbf n)}<\infty,
+>                   e^{-\beta h(\mathbf n)}\lt \infty,
 > ```
 >
 > then its partition function is a computable real. This is a statement about the fixed system, without a uniform promise algorithm for finding the moment bound.
@@ -439,7 +439,7 @@ Packet notes: [`README.md`](noncomputable_thermal_equilibrium/README.md).
 >
 > **(ii)** As $`\epsilon\downarrow0`$, $`Z_{\epsilon}(\beta)\uparrow Z_H(\beta)`$, and the normalized Gibbs states converge in trace norm to $`\rho_\beta`$. For fixed positive computable $`\beta`$, there is no computable convergence modulus along $`\epsilon_n=2^{-n}`$ for the partition function, the selector probability, or the Gibbs state in trace norm.
 >
-> **(iii)** For every real $`\beta>0`$ and $`\alpha>0`$,
+> **(iii)** For every real $`\beta\gt 0`$ and $`\alpha\gt 0`$,
 >
 > ```math
 > \limsup_{\epsilon\downarrow0}
@@ -481,7 +481,7 @@ Packet notes: [`README.txt`](normalization_query_phase_diagram_2026-12-01/README
 
 **Theorem** (Upper bound) · `thm:main-upper`
 
-> Under the accepted sampling theorem, for every fixed $`\eta>0`$ there is $`K_\eta<\infty`$ such that, for all $`d\ge2`$, $`0<\beta\le1`$, and $`0<\varepsilon\le1/4`$,
+> Under the accepted sampling theorem, for every fixed $`\eta\gt 0`$ there is $`K_\eta\lt \infty`$ such that, for all $`d\ge2`$, $`0\lt \beta\le1`$, and $`0\lt \varepsilon\le1/4`$,
 >
 > ```math
 > \boxed{Q_{\mathrm{norm}}(d,\beta,\varepsilon)
@@ -495,11 +495,11 @@ Packet notes: [`README.txt`](normalization_query_phase_diagram_2026-12-01/README
 > m=\max\left\lbrace 1,\left\lceil64\beta^2d/\varepsilon^2\right\rceil\right\rbrace .
 > ```
 >
-> If $`S(D)`$ caps a $`1/10`$\-TV sampler for $`\mathcal V_{D,1}`$, one run of the algorithm uses at most $`m[S(dm)+1]`$ original queries and succeeds with probability at least $`139/160`$. Success $`1-\delta`$, for $`0<\delta<1/2`$, costs an additional factor $`O(\log(1/\delta))`$.
+> If $`S(D)`$ caps a $`1/10`$\-TV sampler for $`\mathcal V_{D,1}`$, one run of the algorithm uses at most $`m[S(dm)+1]`$ original queries and succeeds with probability at least $`139/160`$. Success $`1-\delta`$, for $`0\lt \delta\lt 1/2`$, costs an additional factor $`O(\log(1/\delta))`$.
 
 **Theorem** (Lower bound, with all parameters visible) · `thm:main-lower`
 
-> For every fixed integer $`k\ge5`$, there are positive constants $`c_k,A_k`$ such that, whenever $`d\ge2k`$, $`0<\beta\le1`$, $`0<\varepsilon\le1/4`$, and $`d\beta\ge A_k\varepsilon`$,
+> For every fixed integer $`k\ge5`$, there are positive constants $`c_k,A_k`$ such that, whenever $`d\ge2k`$, $`0\lt \beta\le1`$, $`0\lt \varepsilon\le1/4`$, and $`d\beta\ge A_k\varepsilon`$,
 >
 > ```math
 > \boxed{Q_{\mathrm{norm}}(d,\beta,\varepsilon)
@@ -511,7 +511,7 @@ Packet notes: [`README.txt`](normalization_query_phase_diagram_2026-12-01/README
 
 **Corollary** (Exact power-law phase diagram) · `cor:phase`
 
-> Fix $`a,b\ge0`$ and $`0<\varepsilon_0\le1/4`$. Set $`\beta_d=d^{-b}`$ and $`\varepsilon_d=\varepsilon_0d^{-a}`$. Under the accepted sampler,
+> Fix $`a,b\ge0`$ and $`0\lt \varepsilon_0\le1/4`$. Set $`\beta_d=d^{-b}`$ and $`\varepsilon_d=\varepsilon_0d^{-a}`$. Under the accepted sampler,
 >
 > ```math
 > \boxed{\displaystyle
@@ -520,11 +520,11 @@ Packet notes: [`README.txt`](normalization_query_phase_diagram_2026-12-01/README
 >  =\max\lbrace 0,1+2a-2b\rbrace .}
 > ```
 >
-> If $`b\ge a+1/2`$, a bounded number of queries suffices. In the open range $`a+1/2<b<a+1`$, exactly one query is optimal for all sufficiently large $`d`$. If $`b>a+1`$, zero queries are optimal for all sufficiently large $`d`$. These bounded-, one-, and zero-query upper bounds are unconditional.
+> If $`b\ge a+1/2`$, a bounded number of queries suffices. In the open range $`a+1/2\lt b\lt a+1`$, exactly one query is optimal for all sufficiently large $`d`$. If $`b\gt a+1`$, zero queries are optimal for all sufficiently large $`d`$. These bounded-, one-, and zero-query upper bounds are unconditional.
 
 **Proposition** (Gaussian importance sampling) · `prop:direct`
 
-> If $`0<\beta\le1`$ and $`\beta^2d\le1`$, then for all $`0<\varepsilon\le1/4`$,
+> If $`0\lt \beta\le1`$ and $`\beta^2d\le1`$, then for all $`0\lt \varepsilon\le1/4`$,
 >
 > ```math
 > Q_{\mathrm{norm}}(d,\beta,\varepsilon)
@@ -535,10 +535,10 @@ Packet notes: [`README.txt`](normalization_query_phase_diagram_2026-12-01/README
 
 **Theorem** (Uniform curvature-sensitive lower bound) · `thm:curvature-lower`
 
-> For each integer $`k\ge5`$, there are constants $`c_k,C_k>0`$ such that the following holds. Suppose
+> For each integer $`k\ge5`$, there are constants $`c_k,C_k\gt 0`$ such that the following holds. Suppose
 >
 > ```math
-> d\ge2k,\qquad 0<\beta\le1,\qquad 0<\varepsilon\le1/4,
+> d\ge2k,\qquad 0\lt \beta\le1,\qquad 0\lt \varepsilon\le1/4,
 >  \qquad d\beta\ge C_k\varepsilon.
 > ```
 >
@@ -553,7 +553,7 @@ Packet notes: [`README.txt`](normalization_query_phase_diagram_2026-12-01/README
 
 **Proposition** (Zero queries, including randomized algorithms) · `prop:zero`
 
-> For every $`d\ge2`$, $`0\le\beta\le1`$, and $`0<\varepsilon<1`$,
+> For every $`d\ge2`$, $`0\le\beta\le1`$, and $`0\lt \varepsilon\lt 1`$,
 >
 > ```math
 > \boxed{Q_{\mathrm{norm}}(d,\beta,\varepsilon)=0
@@ -565,13 +565,13 @@ Packet notes: [`README.txt`](normalization_query_phase_diagram_2026-12-01/README
 
 **Proposition** (One-query strip) · `prop:one`
 
-> Fix $`a,b\ge0`$ and $`0<\varepsilon_0\le1/4`$. If
+> Fix $`a,b\ge0`$ and $`0\lt \varepsilon_0\le1/4`$. If
 >
 > ```math
-> a+\tfrac12<b<a+1,
+> a+\tfrac12\lt b\lt a+1,
 > ```
 >
-> then $`Q_{\mathrm{norm}}(d,d^{-b},\varepsilon_0d^{-a})=1`$ for all sufficiently large $`d`$. If $`b\ge a+1/2`$, the query budget is bounded independently of $`d`$. If $`b>a+1`$, it is zero eventually.
+> then $`Q_{\mathrm{norm}}(d,d^{-b},\varepsilon_0d^{-a})=1`$ for all sufficiently large $`d`$. If $`b\ge a+1/2`$, the query budget is bounded independently of $`d`$. If $`b\gt a+1`$, it is zero eventually.
 
 <sub>Also in `normalization_complexity.tex`, not listed: 1 definition, 3 lemmas, 1 remark.</sub>
 
@@ -605,7 +605,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported sp
 >
 > ```math
 > A_*:=\mathcal S_R^\dagger J\in L^2_{\mathrm{loc}}(\mathbb R;\mathop{\mathrm{Herm}}_m),
->  \qquad E_J:=\int_{\mathbb R}\mathcal Q_R(J)\,dx<\infty.
+>  \qquad E_J:=\int_{\mathbb R}\mathcal Q_R(J)\,dx\lt \infty.
 > ```
 >
 > Let $`U`$ be the locally absolutely continuous solution of $`U'=iA_*U`$, $`U(0)=I`$, and put $`\widetilde R=U^*RU`$. Then
@@ -624,10 +624,10 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported sp
 > \psi_j(x)=U(x)V e_j g_{a_j,b_j}(x),\qquad 1\leq j\leq k\leq m,
 > ```
 >
-> where $`V`$ is a constant unitary matrix, $`U`$ is a locally $`H^1`$ unitary matrix function, $`a_j>0`$, and the additional derivative energy is finite:
+> where $`V`$ is a constant unitary matrix, $`U`$ is a locally $`H^1`$ unitary matrix function, $`a_j\gt 0`$, and the additional derivative energy is finite:
 >
 > ```math
-> \sum_{j=1}^k\int g_{a_j,b_j}^2\left\lVert U'Ve_j\right\rVert^2<\infty.
+> \sum_{j=1}^k\int g_{a_j,b_j}^2\left\lVert U'Ve_j\right\rVert^2\lt \infty.
 > ```
 >
 > The zero projection is included by allowing $`k=0`$. There is no claim here of an equality classification when $`A_*`$ fails the stated local regularity condition; the inequality itself has no such condition.
@@ -640,7 +640,7 @@ Stated in the paper but not proved there:
 
 **Theorem** (Imported spectral input) · `thm:input`
 
-> For a measurable positive semidefinite Hermitian $`m\times m`$ potential $`W`$ satisfying $`\int_{\mathbb R}\mathop{\mathrm{tr}} W^{3/2}<\infty`$, let $`H_W=-d^2/dx^2-W`$ be its quadratic-form realization. Then
+> For a measurable positive semidefinite Hermitian $`m\times m`$ potential $`W`$ satisfying $`\int_{\mathbb R}\mathop{\mathrm{tr}} W^{3/2}\lt \infty`$, let $`H_W=-d^2/dx^2-W`$ be its quadratic-form realization. Then
 >
 > ```math
 > \mathop{\mathrm{Tr}}(H_W)_-\leq L\int_{\mathbb R}\mathop{\mathrm{tr}} W^{3/2}\,dx,
@@ -654,7 +654,7 @@ Stated in the paper but not proved there:
 >               3a_k^2\mathop{\mathrm{sech}}^2(2a_k(x-b_k)),0,\ldots,0\bigr)V^*,
 > ```
 >
-> where $`0\leq k\leq m`$, $`a_j>0`$, and $`b_j\in\mathbb R`$. Each nonzero channel has one negative eigenvalue, $`-a_j^2`$.
+> where $`0\leq k\leq m`$, $`a_j\gt 0`$, and $`b_j\in\mathbb R`$. Each nonzero channel has one negative eigenvalue, $`-a_j^2`$.
 
 *Imported input: the packet assumes it and does not prove it.*
 
@@ -664,21 +664,21 @@ Stated in the paper but not proved there:
 
 **Theorem** (Positive-input numerical hardness) · `thm:headline`
 
-> Assume the border circuit lower bound stated in `anthropics/formal-math/vp-vnp/Statement.lean`, at the commit specified in Section [sec:source]. There exist $`\gamma>0`$ and $`n_0`$ such that, for every $`n\geq n_0`$, put
+> Assume the border circuit lower bound stated in `anthropics/formal-math/vp-vnp/Statement.lean`, at the commit specified in Section [sec:source]. There exist $`\gamma\gt 0`$ and $`n_0`$ such that, for every $`n\geq n_0`$, put
 >
 > ```math
 > S_n=\left\lfloor n^{\gamma(\log_2 n)^{1/3}}\right\rfloor,
 >  \qquad \alpha_n=\frac{1}{2^{S_n}+n}.
 > ```
 >
-> There is a finite $`C_n>0`$, depending on $`n`$ but on no algorithm, such that every randomized real arithmetic decision program $`\mathcal A`$ of depth at most $`S_n`$ obeys
+> There is a finite $`C_n\gt 0`$, depending on $`n`$ but on no algorithm, such that every randomized real arithmetic decision program $`\mathcal A`$ of depth at most $`S_n`$ obeys
 >
 > ```math
 > \mathbb P\left\lbrace
 >   \left|\mathcal A(A)-\mathop{\mathrm{perm}}(A)\right|\leq\varepsilon\mathop{\mathrm{perm}}(A)
 >  \right\rbrace
 >  \leq \min\lbrace 1,C_n\varepsilon^{\alpha_n}\rbrace
->  \qquad(\varepsilon>0),
+>  \qquad(\varepsilon\gt 0),
 > ```
 >
 > where the entries of $`A`$ are independently uniform on $`[1,2]`$, and the program's random seed is independent of $`A`$. All real constants may depend arbitrarily on $`n`$ and $`\varepsilon`$. A different program may be chosen for every precision.
@@ -694,11 +694,11 @@ Stated in the paper but not proved there:
 
 **Proposition** (Gap from border hardness) · `prop:gap`
 
-> If $`\underline{\mathop{\mathrm{size}}}_{\mathbb C}(F)>G(s,N,d)`$, then
+> If $`\underline{\mathop{\mathrm{size}}}_{\mathbb C}(F)\gt G(s,N,d)`$, then
 >
 > ```math
-> 0<\eta_{F,s,K}<\infty,
->  \qquad 1\leq B_{s,K}<\infty.
+> 0\lt \eta_{F,s,K}\lt \infty,
+>  \qquad 1\leq B_{s,K}\lt \infty.
 > ```
 >
 > For $`K=[-1,1]^N`$ one may take the explicit upper bound
@@ -718,7 +718,7 @@ Stated in the paper but not proved there:
 > Let $`N\geq1`$, $`s\geq0`$, and $`F\in\mathbb R[x_1,\ldots,x_N]`$ have degree at most $`d`$. Suppose
 >
 > ```math
-> \underline{\mathop{\mathrm{size}}}_{\mathbb C}(F)>100(s+N+1)(d+1)^2.
+> \underline{\mathop{\mathrm{size}}}_{\mathbb C}(F)\gt 100(s+N+1)(d+1)^2.
 > ```
 >
 > For $`K`$ as above, define $`D,L,\eta_{F,s,K},B_{s,K}`$ by [eq:parameters]–[eq:den], and set
@@ -737,7 +737,7 @@ Stated in the paper but not proved there:
 >  \leq\min\lbrace 1,C_{F,s,K}\varepsilon^{1/L}\rbrace
 > ```
 >
-> for all $`\varepsilon>0`$, where $`X`$ is uniform on $`K`$ and $`R`$ is independent of $`X`$.
+> for all $`\varepsilon\gt 0`$, where $`X`$ is uniform on $`K`$ and $`R`$ is independent of $`X`$.
 
 **Corollary** (Other continuous input laws) · `cor:density`
 
@@ -757,7 +757,7 @@ Stated in the paper but not proved there:
 
 **Corollary** (Precision-uniform lower bound) · `cor:precision`
 
-> Suppose for every $`\varepsilon>0`$ an algorithm $`\mathcal A_\varepsilon`$ has absolute-error success probability at least $`p>0`$ on the fixed input distribution. Then, whenever [eq:hardness] holds,
+> Suppose for every $`\varepsilon\gt 0`$ an algorithm $`\mathcal A_\varepsilon`$ has absolute-error success probability at least $`p\gt 0`$ on the fixed input distribution. Then, whenever [eq:hardness] holds,
 >
 > ```math
 > \liminf_{\varepsilon\downarrow0}\mathbb E T_\varepsilon\geq p(s+1).
@@ -767,7 +767,7 @@ Stated in the paper but not proved there:
 
 **Corollary** (Expected cost on positive matrices) · `cor:permexpected`
 
-> For every sufficiently large $`n`$, any family of algorithms that achieves relative-error success probability at least $`p>0`$ for every tolerance $`\varepsilon>0`$ on uniformly random $`[1,2]`$ matrices obeys
+> For every sufficiently large $`n`$, any family of algorithms that achieves relative-error success probability at least $`p\gt 0`$ for every tolerance $`\varepsilon\gt 0`$ on uniformly random $`[1,2]`$ matrices obeys
 >
 > ```math
 > \liminf_{\varepsilon\downarrow0}\mathbb E T_{n,\varepsilon}
@@ -779,7 +779,7 @@ Stated in the paper but not proved there:
 
 **Proposition** (Relative perturbation bound) · `prop:conditioning`
 
-> Let $`F`$ be either $`\mathop{\mathrm{perm}}_n`$ or $`\mathop{\mathrm{HC}}_n`$, let every entry of $`A`$ be positive, and suppose $`0\leq\tau<1`$ and $`\left|E_{ij}\right|\leq\tau A_{ij}`$ for every $`i,j`$. Then
+> Let $`F`$ be either $`\mathop{\mathrm{perm}}_n`$ or $`\mathop{\mathrm{HC}}_n`$, let every entry of $`A`$ be positive, and suppose $`0\leq\tau\lt 1`$ and $`\left|E_{ij}\right|\leq\tau A_{ij}`$ for every $`i,j`$. Then
 >
 > ```math
 > (1-\tau)^n F(A)\leq F(A+E)\leq(1+\tau)^n F(A).
@@ -789,7 +789,7 @@ Stated in the paper but not proved there:
 
 **Proposition** (Effective threshold) · `prop:effective`
 
-> Suppose $`F`$ has rational coefficients, $`K`$ is an axis-aligned cube with rational endpoints, $`s,N,d`$ are given integers, and $`\underline{\mathop{\mathrm{size}}}_{\mathbb C}(F)>G(s,N,d)`$. For every rational $`p\in(0,1)`$, a terminating algorithm produces a rational $`\varepsilon_0>0`$ such that every randomized depth-$`s`$ program has absolute-error success probability at most $`p`$ for every $`0<\varepsilon\leq\varepsilon_0`$ on a uniformly distributed input in $`K`$.
+> Suppose $`F`$ has rational coefficients, $`K`$ is an axis-aligned cube with rational endpoints, $`s,N,d`$ are given integers, and $`\underline{\mathop{\mathrm{size}}}_{\mathbb C}(F)\gt G(s,N,d)`$. For every rational $`p\in(0,1)`$, a terminating algorithm produces a rational $`\varepsilon_0\gt 0`$ such that every randomized depth-$`s`$ program has absolute-error success probability at most $`p`$ for every $`0\lt \varepsilon\leq\varepsilon_0`$ on a uniformly distributed input in $`K`$.
 
 <sub>Also in `robust_arithmetic_lower_bounds.tex`, not listed: 1 definition, 5 lemmas.</sub>
 
@@ -827,7 +827,7 @@ Packet notes: [`README.md`](partial_transpose_rank/README.md).
 
 **Corollary** (Asymptotic vector obstruction) · `cor:vector`
 
-> Suppose $`d_i=N^{t_i+o(1)}`$ with fixed $`t_i>0`$. If a fixed collection of cuts has an exact decomposition with rank budgets $`N^{a_\epsilon+o(1)}`$, then, for every choice of unit vectors $`x_i`$, at least one allowed cut type satisfies
+> Suppose $`d_i=N^{t_i+o(1)}`$ with fixed $`t_i\gt 0`$. If a fixed collection of cuts has an exact decomposition with rank budgets $`N^{a_\epsilon+o(1)}`$, then, for every choice of unit vectors $`x_i`$, at least one allowed cut type satisfies
 >
 > ```math
 > a_\epsilon\ge
@@ -850,7 +850,7 @@ Packet notes: [`README.md`](partial_transpose_rank/README.md).
 
 **Theorem** (Two equal wire rates) · `thm:weightedthree`
 
-> Let the three local dimensions be $`\lceil N^u\rceil,\lceil N^u\rceil,\lceil N^v\rceil`$, where $`u,v>0`$ are fixed. Forbid the ordinary type, leaving the three singleton partial-transpose types. The minimum total preferred rank and the minimum largest preferred rank have exponent
+> Let the three local dimensions be $`\lceil N^u\rceil,\lceil N^u\rceil,\lceil N^v\rceil`$, where $`u,v\gt 0`$ are fixed. Forbid the ordinary type, leaving the three singleton partial-transpose types. The minimum total preferred rank and the minimum largest preferred rank have exponent
 >
 > ```math
 > R(u,v)=\frac{v+\sqrt{v^2+8u^2}}{2}.
@@ -877,7 +877,7 @@ Packet notes: [`README.md`](partial_transpose_rank/README.md).
 
 **Theorem** (Two-type region) · `thm:two`
 
-> Fix $`s,t>0`$, with $`m=\lceil N^s\rceil`$ and $`n=\lceil N^t\rceil`$. The identity
+> Fix $`s,t\gt 0`$, with $`m=\lceil N^s\rceil`$ and $`n=\lceil N^t\rceil`$. The identity
 >
 > ```math
 > \mathrm I_{mn}=A+B^\Gamma,\qquad
@@ -912,7 +912,7 @@ Packet notes: [`README.md`](partial_transpose_rank/README.md).
 > \sqrt{a^2+b^2}\ge2\ell-2^{7/4}\sqrt{\ell}.
 > ```
 >
-> More precisely, for $`-1<c<1`$, let
+> More precisely, for $`-1\lt c\lt 1`$, let
 >
 > ```math
 > p_\pm=\ell\sqrt{2\pm2c},\quad
@@ -994,7 +994,7 @@ Packet notes: [`README.md`](pit-from-permanent-hardness/README.md).
 
 **Theorem** (main theorem; uses Input [in:B]) · `t:main`
 
-> There are constants $`C>0`$ and $`N_0`$ and a deterministic algorithm that, given $`N\ge N_0`$ in unary, outputs in time $`\exp\exp\bigl(C\sqrt{\ln N}\,\ln\ln N\bigr)`$ a set $`\mathcal{H}_N\subseteq\mathbb{Z}^N`$ with the following property: for every field $`F`$ of characteristic zero, $`\mathcal{H}_N`$ is a hitting set for $`\mathcal{C}_F(N,N,N)`$. In particular $`|\mathcal{H}_N|\le \exp\exp\bigl(C\sqrt{\ln N}\,\ln\ln N\bigr)=2^{N^{o(1)}}`$.
+> There are constants $`C\gt 0`$ and $`N_0`$ and a deterministic algorithm that, given $`N\ge N_0`$ in unary, outputs in time $`\exp\exp\bigl(C\sqrt{\ln N}\,\ln\ln N\bigr)`$ a set $`\mathcal{H}_N\subseteq\mathbb{Z}^N`$ with the following property: for every field $`F`$ of characteristic zero, $`\mathcal{H}_N`$ is a hitting set for $`\mathcal{C}_F(N,N,N)`$. In particular $`|\mathcal{H}_N|\le \exp\exp\bigl(C\sqrt{\ln N}\,\ln\ln N\bigr)=2^{N^{o(1)}}`$.
 
 **Theorem** (uses only the Lean-checked Input [in:A]) · `t:mainA`
 
@@ -1005,10 +1005,10 @@ Packet notes: [`README.md`](pit-from-permanent-hardness/README.md).
 > Let $`F`$ be a field of characteristic zero, and let $`m\ge 2`$ and $`N\ge 2`$ be integers with
 >
 > ```math
-> \underline{L}_F(\mathrm{PERM}_m) > (m+1)^4 N^9 .
+> \underline{L}_F(\mathrm{PERM}_m) \gt  (m+1)^4 N^9 .
 > ```
 >
-> Then for all $`n,s,d\le N`$ the set $`G_{m,n}\bigl(\lbrace 0,1,\dots,d\rbrace ^{U}\bigr)\subseteq\mathbb{Z}^n`$, where $`|U|<2m^4`$, is a hitting set for $`\mathcal{C}_F(n,s,d)`$. It has at most $`(d+1)^{2m^4}`$ points, and their coordinates are nonnegative integers below $`m!\,d^m+1`$.
+> Then for all $`n,s,d\le N`$ the set $`G_{m,n}\bigl(\lbrace 0,1,\dots,d\rbrace ^{U}\bigr)\subseteq\mathbb{Z}^n`$, where $`|U|\lt 2m^4`$, is a hitting set for $`\mathcal{C}_F(n,s,d)`$. It has at most $`(d+1)^{2m^4}`$ points, and their coordinates are nonnegative integers below $`m!\,d^m+1`$.
 
 **Theorem** (conditional; uses Input [in:C]) · `t:ports`
 
@@ -1038,7 +1038,7 @@ Packet notes: [`README.md`](pit-from-permanent-hardness/README.md).
 
 **Corollary** (hitting sets from hardness) · `c:hit`
 
-> Let $`F`$ be a field of characteristic zero, $`m\ge2`$ and $`n,s,d\ge1`$, and suppose that $`\underline{L}_F(\mathrm{PERM}_m)>B(m,n,s,d)`$. Then
+> Let $`F`$ be a field of characteristic zero, $`m\ge2`$ and $`n,s,d\ge1`$, and suppose that $`\underline{L}_F(\mathrm{PERM}_m)\gt B(m,n,s,d)`$. Then
 >
 > ```math
 > \mathcal{H}=G_{m,n}\bigl(\lbrace 0,1,\dots,d\rbrace ^U\bigr)\subseteq\mathbb{Z}^n
@@ -1076,10 +1076,10 @@ Packet notes: [`README.md`](polynomial_gibbs_trace_2026-11-30/README.md).
 >
 > **(ii)** $`H_a`$ is self-adjoint on its natural maximal domain, has compact resolvent, and $`\mathop{\mathrm{spec}}(H_a)=\mathbb N_0`$ as a set. The vacuum and the first excited state are unique and explicitly known. In particular, $`\mathop{\mathrm{gap}}(H_a)=1`$.
 >
-> **(iii)** For every real $`\beta>0`$,
+> **(iii)** For every real $`\beta\gt 0`$,
 >
 > ```math
-> Z_a(\beta)=\mathop{\mathrm{Tr}}(e^{-\beta H_a})<\infty.
+> Z_a(\beta)=\mathop{\mathrm{Tr}}(e^{-\beta H_a})\lt \infty.
 > ```
 >
 > For every positive computable $`\beta`$,
@@ -1108,12 +1108,12 @@ Packet notes: [`README.md`](polynomial_gibbs_trace_2026-11-30/README.md).
 > H_{a,\varepsilon}=H_a+\varepsilon\widehat N,\qquad \varepsilon\ge0.
 > ```
 >
-> Then $`\mathop{\mathrm{gap}}(H_{a,\varepsilon})=1+\varepsilon`$. For positive computable $`\varepsilon`$ and $`\beta`$, its partition function and Gibbs state are computable. As $`\varepsilon\downarrow0`$, the heat operators converge in trace norm, the normalized Gibbs states converge in trace norm, and the Hamiltonians converge in norm resolvent. If $`W_a`$ is nonrecursive, norm-resolvent convergence has no computable modulus; the thermal convergences have no computable modulus at any positive computable $`\beta`$. In that case, for every $`\beta,p>0`$,
+> Then $`\mathop{\mathrm{gap}}(H_{a,\varepsilon})=1+\varepsilon`$. For positive computable $`\varepsilon`$ and $`\beta`$, its partition function and Gibbs state are computable. As $`\varepsilon\downarrow0`$, the heat operators converge in trace norm, the normalized Gibbs states converge in trace norm, and the Hamiltonians converge in norm resolvent. If $`W_a`$ is nonrecursive, norm-resolvent convergence has no computable modulus; the thermal convergences have no computable modulus at any positive computable $`\beta`$. In that case, for every $`\beta,p\gt 0`$,
 >
 > ```math
 > \mathop{\mathrm{Tr}}(\widehat N^p e^{-\beta H_a})=\infty,
 >  \qquad
->  \mathop{\mathrm{Tr}}(H_a^k e^{-\beta H_a})<\infty\quad(k\in\mathbb N_0).
+>  \mathop{\mathrm{Tr}}(H_a^k e^{-\beta H_a})\lt \infty\quad(k\in\mathbb N_0).
 > ```
 
 *Proof uses an imported input. Under the imported theorem SF; proved via sections on regularization and occupation.*
@@ -1128,7 +1128,7 @@ Packet notes: [`README.md`](polynomial_gibbs_trace_2026-11-30/README.md).
 
 **Proposition** (Strong computability) · `prop:dynamics`
 
-> For computable real time $`\tau`$, the unitary $`e^{-i\tau H_a}`$ is strongly computable. For computable $`\beta>0`$, the contraction $`e^{-\beta H_a}`$ is strongly computable. Neither statement requires a computable trace.
+> For computable real time $`\tau`$, the unitary $`e^{-i\tau H_a}`$ is strongly computable. For computable $`\beta\gt 0`$, the contraction $`e^{-\beta H_a}`$ is strongly computable. Neither statement requires a computable trace.
 
 **Proposition** (Convergence without a computable modulus) · `prop:no-modulus`
 
@@ -1154,7 +1154,7 @@ Packet notes: [`README.md`](polynomial_gibbs_trace_2026-11-30/README.md).
 
 **Theorem** (All computable unbounded occupation penalties diverge) · `thm:occupation`
 
-> Let $`W_a`$ be nonrecursive. If $`g:\mathbb N_0\to[0,\infty)`$ is computable, nondecreasing, and unbounded, then for every real $`\beta>0`$,
+> Let $`W_a`$ be nonrecursive. If $`g:\mathbb N_0\to[0,\infty)`$ is computable, nondecreasing, and unbounded, then for every real $`\beta\gt 0`$,
 >
 > ```math
 > \mathop{\mathrm{Tr}}\bigl(g(\widehat N)e^{-\beta H_a}\bigr)=\infty.
@@ -1164,7 +1164,7 @@ Packet notes: [`README.md`](polynomial_gibbs_trace_2026-11-30/README.md).
 
 **Corollary** (Singular response at zero penalty)
 
-> For nonrecursive $`W_a`$ and every $`\beta>0`$,
+> For nonrecursive $`W_a`$ and every $`\beta\gt 0`$,
 >
 > ```math
 > \lim_{\varepsilon\downarrow0}
@@ -1183,11 +1183,11 @@ Packet notes: [`README.md`](prime_constellation_packing/README.md).
 
 **Theorem** (Local packing) · `thm:packing`
 
-> Let $`h\in\mathbb Z[x]`$ have degree at least two, positive leading coefficient, and a root in $`(\mathbb Z/m\mathbb Z)^\times`$ for every $`m\ge1`$. Fix $`k\ge3`$ and $`0<\theta<1`$. There are constants $`\lambda,\gamma>0`$ and $`X_0`$ such that, for every integer $`X\ge X_0`$ and every subset $`A`$ of any interval of $`X`$ consecutive integers, there is a collection of pairwise disjoint separated grids contained in $`A`$ with
+> Let $`h\in\mathbb Z[x]`$ have degree at least two, positive leading coefficient, and a root in $`(\mathbb Z/m\mathbb Z)^\times`$ for every $`m\ge1`$. Fix $`k\ge3`$ and $`0\lt \theta\lt 1`$. There are constants $`\lambda,\gamma\gt 0`$ and $`X_0`$ such that, for every integer $`X\ge X_0`$ and every subset $`A`$ of any interval of $`X`$ consecutive integers, there is a collection of pairwise disjoint separated grids contained in $`A`$ with
 >
 > ```math
 > r=\lfloor\lambda\log\log X\rfloor,\qquad
->  d_i=h(q_i)>0,\quad q_i\in\mathbb P,
+>  d_i=h(q_i)\gt 0,\quad q_i\in\mathbb P,
 > ```
 >
 > where all $`q_i`$ within a grid are distinct. Every grid lies within a subinterval of length $`L=\lceil\exp((\log X)^\theta)\rceil`$. The uncovered set $`R`$ satisfies
@@ -1200,14 +1200,14 @@ Packet notes: [`README.md`](prime_constellation_packing/README.md).
 
 **Theorem** (Uniform Frobenius packing) · `thm:frob`
 
-> For $`h(x)=(x-1)^2`$, fix $`k,\theta`$ as above and take the resulting $`\lambda,\gamma`$. Fix $`0<\tau<\gamma`$. Let $`E/\mathbb Q`$ be a finite Galois extension, either totally real or CM, with degree $`n`$ and absolute discriminant $`\Delta`$. For each integer $`X`$ sufficiently large, uniformly in such $`E`$, assume
+> For $`h(x)=(x-1)^2`$, fix $`k,\theta`$ as above and take the resulting $`\lambda,\gamma`$. Fix $`0\lt \tau\lt \gamma`$. Let $`E/\mathbb Q`$ be a finite Galois extension, either totally real or CM, with degree $`n`$ and absolute discriminant $`\Delta`$. For each integer $`X`$ sufficiently large, uniformly in such $`E`$, assume
 >
 > ```math
 > n\le\exp((\log X)^\tau),\qquad
 >  \log\Delta+n\log(2X)\le\frac{\sqrt X}{(\log X)^2}.
 > ```
 >
-> Then, simultaneously for every conjugacy class $`\mathcal C\subset\mathop{\mathrm{Gal}}(E/\mathbb Q)`$, all but an $`o(1)`$ fraction of the primes $`X<p\le2X`$ unramified in $`E`$ with $`\mathop{\mathrm{Frob}}_p=\mathcal C`$ can be partitioned into grids [eq:grid] with steps $`(q_i-1)^2`$ and $`r,L`$ as in Theorem [thm:packing]. The fraction left out is
+> Then, simultaneously for every conjugacy class $`\mathcal C\subset\mathop{\mathrm{Gal}}(E/\mathbb Q)`$, all but an $`o(1)`$ fraction of the primes $`X\lt p\le2X`$ unramified in $`E`$ with $`\mathop{\mathrm{Frob}}_p=\mathcal C`$ can be partitioned into grids [eq:grid] with steps $`(q_i-1)^2`$ and $`r,L`$ as in Theorem [thm:packing]. The fraction left out is
 >
 > ```math
 > O\bigl(n\log X\exp(- (\log X)^\gamma)\bigr)=o(1),
@@ -1217,7 +1217,7 @@ Packet notes: [`README.md`](prime_constellation_packing/README.md).
 
 **Proposition** (Grid threshold) · `prop:threshold`
 
-> Assume [eq:indep]–[eq:sparse] and [eq:sz]. For each fixed $`k\ge3`$, there exist $`\eta>0`$ and $`N_0`$ such that whenever $`N\ge N_0`$, $`|B|\ge\delta N`$ and
+> Assume [eq:indep]–[eq:sparse] and [eq:sz]. For each fixed $`k\ge3`$, there exist $`\eta\gt 0`$ and $`N_0`$ such that whenever $`N\ge N_0`$, $`|B|\ge\delta N`$ and
 >
 > ```math
 > b^r(\log(1/\delta)+U)\le\eta(\log N)^{\varepsilon_k},
@@ -1227,25 +1227,25 @@ Packet notes: [`README.md`](prime_constellation_packing/README.md).
 
 **Corollary** (Almost all primes)
 
-> For each fixed $`k\ge3`$, $`0<\theta<1`$, almost all primes in $`(X,2X]`$ can be partitioned into grids of size $`k2^{\lfloor\lambda\log\log X\rfloor}`$, of diameter at most $`L`$, with binary steps $`(q_i-1)^2`$. More generally the same holds for every subset of those primes of relative density bounded below by a positive constant. The leftover estimate is uniform over subsets.
+> For each fixed $`k\ge3`$, $`0\lt \theta\lt 1`$, almost all primes in $`(X,2X]`$ can be partitioned into grids of size $`k2^{\lfloor\lambda\log\log X\rfloor}`$, of diameter at most $`L`$, with binary steps $`(q_i-1)^2`$. More generally the same holds for every subset of those primes of relative density bounded below by a positive constant. The leftover estimate is uniform over subsets.
 
 **Corollary** (An amplified reciprocal-sum theorem) · `cor:harmonic`
 
 > Fix $`h,k,\theta`$ as above. For every $`A\subset\mathbb N`$ there is a disjoint collection of separated grids in $`A`$ with $`r=\lfloor\lambda\log\log X\rfloor`$ in the dyadic interval $`(X,2X]`$, $`X=2^m`$, such that the exceptional set $`R`$ satisfies, for every fixed $`B\ge0`$,
 >
 > ```math
-> \sum_{n\in R}\frac{(\log(2+n))^B}{n}<\infty.
+> \sum_{n\in R}\frac{(\log(2+n))^B}{n}\lt \infty.
 > ```
 >
 > In particular, if the corresponding weighted reciprocal sum for $`A`$ diverges, then infinitely many of the grids occur, with unbounded dimension, and the union of the grids still has divergent weighted reciprocal sum.
 
 **Corollary** (Growing modulus)
 
-> With the same parameters and $`0<\tau<\gamma`$, for every integer modulus $`1\le m\le\exp((\log X)^\tau)`$, simultaneously in every reduced residue class modulo $`m`$, almost all primes in $`(X,2X]`$ in that class can be partitioned into separated grids with shifted-prime-square steps, with the uniform bound of Theorem [thm:frob] (using $`n=\varphi(m)`$).
+> With the same parameters and $`0\lt \tau\lt \gamma`$, for every integer modulus $`1\le m\le\exp((\log X)^\tau)`$, simultaneously in every reduced residue class modulo $`m`$, almost all primes in $`(X,2X]`$ in that class can be partitioned into separated grids with shifted-prime-square steps, with the uniform bound of Theorem [thm:frob] (using $`n=\varphi(m)`$).
 
 **Corollary** (Many independent quadratic restrictions) · `cor:quad`
 
-> Fix $`M>0`$ and $`0<\tau<\gamma`$. Let $`s=s(X)`$ be an integer with $`s\log2\le(\log X)^\tau`$. Let $`d_1,\ldots,d_s`$ be positive squarefree integers at most $`X^M`$, independent modulo $`(\mathbb Q^\times)^2`$. For each sign vector $`\boldsymbol\sigma\in\lbrace -1,1\rbrace ^s`$, simultaneously, almost all primes $`p\in(X,2X]`$ satisfying
+> Fix $`M\gt 0`$ and $`0\lt \tau\lt \gamma`$. Let $`s=s(X)`$ be an integer with $`s\log2\le(\log X)^\tau`$. Let $`d_1,\ldots,d_s`$ be positive squarefree integers at most $`X^M`$, independent modulo $`(\mathbb Q^\times)^2`$. For each sign vector $`\boldsymbol\sigma\in\lbrace -1,1\rbrace ^s`$, simultaneously, almost all primes $`p\in(X,2X]`$ satisfying
 >
 > ```math
 > p\nmid 2\prod_i d_i,\qquad \left(\frac{d_i}{p}\right)=\sigma_i\quad(1\le i\le s)
@@ -1274,7 +1274,7 @@ Packet notes: [`README.md`](prime_fingerprints/README.md).
 >
 > **(i)** $`a_K(p)=a_L(p)`$ for every prime $`p\nmid Bq`$ with $`p\equiv a\pmod q`$;
 >
-> **(ii)** for every real $`x\ge X`$, there is such a prime $`x/2<p<x`$ with $`a_K(p)\ne a_L(p)`$.
+> **(ii)** for every real $`x\ge X`$, there is such a prime $`x/2\lt p\lt x`$ with $`a_K(p)\ne a_L(p)`$.
 >
 > In case (ii) the number of these distinguishing primes in $`(x/2,x)`$ is at least
 >
@@ -1309,10 +1309,10 @@ Packet notes: [`README.md`](prime_fingerprints/README.md).
 > U=2NL+N^2\log(3q)+N\log B,\qquad X=(2\cdot10^6\varphi(q)U)^2.
 > ```
 >
-> Assume (E). For each reduced class $`a`$, the integer $`m_a`$ of ([eq:m]), with $`v(g)=\sum_i c_i|\mathop{\mathrm{Fix}}_{X_i}(g)|`$, is zero exactly when $`v(p)=0`$ for every $`p\nmid Bq`$ in that class. If $`m_a>0`$, then for every $`x\ge X`$,
+> Assume (E). For each reduced class $`a`$, the integer $`m_a`$ of ([eq:m]), with $`v(g)=\sum_i c_i|\mathop{\mathrm{Fix}}_{X_i}(g)|`$, is zero exactly when $`v(p)=0`$ for every $`p\nmid Bq`$ in that class. If $`m_a\gt 0`$, then for every $`x\ge X`$,
 >
 > ```math
-> \#\lbrace x/2<p<x:p\nmid Bq,\ p\equiv a\pmod q,\ v(p)\ne0\rbrace
+> \#\lbrace x/2\lt p\lt x:p\nmid Bq,\ p\equiv a\pmod q,\ v(p)\ne0\rbrace
 >  \ \ge\ \frac{m_a x}{8\varphi(q)M_0^2\log x},
 > ```
 >
@@ -1340,7 +1340,7 @@ Packet notes: [`README.md`](prime_polynomial_cubes/README.md).
 
 **Theorem** (Splitting-prime cubes in every short interval) · `thm:split`
 
-> Let $`K/\mathbb Q`$ be a fixed finite Galois extension that is totally real or CM. Let $`h`$ be as above. Assume Inputs P and Z below. There is a constant $`\lambda_h\geq2`$ such that for any fixed $`0<\theta<1`$, all sufficiently large integers $`X`$ admit distinct primes $`p_1,\ldots,p_r`$ with $`d_i=h(p_i)>0`$, where
+> Let $`K/\mathbb Q`$ be a fixed finite Galois extension that is totally real or CM. Let $`h`$ be as above. Assume Inputs P and Z below. There is a constant $`\lambda_h\geq2`$ such that for any fixed $`0\lt \theta\lt 1`$, all sufficiently large integers $`X`$ admit distinct primes $`p_1,\ldots,p_r`$ with $`d_i=h(p_i)\gt 0`$, where
 >
 > ```math
 > r=\left\lfloor\frac{\theta\log\log X}{\log\lambda_h}\right\rfloor,
@@ -1376,7 +1376,7 @@ Packet notes: [`README.md`](prime_polynomial_cubes/README.md).
 > \end{aligned}
 > ```
 >
-> Let $`A\subseteq[1,N]`$ have density $`\delta>0`$, and set $`V=\log(1/\delta)+K_1`$. For every integer $`r\geq1`$ such that
+> Let $`A\subseteq[1,N]`$ have density $`\delta\gt 0`$, and set $`V=\log(1/\delta)+K_1`$. For every integer $`r\geq1`$ such that
 >
 > ```math
 > \lambda^{r-1}V\leq c\log N,
@@ -1396,17 +1396,17 @@ Packet notes: [`README.md`](prime_polynomial_cubes/README.md).
 
 **Corollary** (Polynomially sparse sets still contain cubes) · `cor:sparse`
 
-> Under [eq:assumptions], fix $`r\geq1`$ and $`0<\eta<c/\lambda^{r-1}`$. For all sufficiently large $`N`$, every $`A\subseteq[1,N]`$ with $`\lvert A\rvert\geq N^{1-\eta}`$ contains a proper $`r`$\-cube with all directions in $`D`$. In particular every coloring of $`[1,N]`$ with at most $`\lfloor N^\eta\rfloor`$ colors has a monochromatic such cube. For any $`s>1-c/\lambda^{r-1}`$, every set $`A\subseteq\mathbb N`$ for which $`\sum_{n\in A}n^{-s}=\infty`$ contains such a cube.
+> Under [eq:assumptions], fix $`r\geq1`$ and $`0\lt \eta\lt c/\lambda^{r-1}`$. For all sufficiently large $`N`$, every $`A\subseteq[1,N]`$ with $`\lvert A\rvert\geq N^{1-\eta}`$ contains a proper $`r`$\-cube with all directions in $`D`$. In particular every coloring of $`[1,N]`$ with at most $`\lfloor N^\eta\rfloor`$ colors has a monochromatic such cube. For any $`s\gt 1-c/\lambda^{r-1}`$, every set $`A\subseteq\mathbb N`$ for which $`\sum_{n\in A}n^{-s}=\infty`$ contains such a cube.
 
 **Proposition** · `prop:polynomial`
 
 > Assume Input P. For a prime-intersective polynomial $`h`$ as above, the set
 >
 > ```math
-> D_h=\lbrace h(p):p\in\mathbb P,\ h(p)>0\rbrace
+> D_h=\lbrace h(p):p\in\mathbb P,\ h(p)\gt 0\rbrace
 > ```
 >
-> satisfies [eq:assumptions] with $`a=1/k`$ and some $`0<c\leq1/k`$. In particular, Theorem [thm:transfer] and Corollary [cor:sparse] apply with $`\lambda_h=1+1/(kc)\geq2`$.
+> satisfies [eq:assumptions] with $`a=1/k`$ and some $`0\lt c\leq1/k`$. In particular, Theorem [thm:transfer] and Corollary [cor:sparse] apply with $`\lambda_h=1+1/(kc)\geq2`$.
 
 <sub>Also in `prime_cubes.tex`, not listed: 2 lemmas.</sub>
 
@@ -1428,7 +1428,7 @@ Packet notes: [`README.md`](prime_progressions_research/README.md).
 >
 > **1\.** Every term is a prime in $`(x,2x)`$ congruent to $`3`$ modulo $`8`$.
 >
-> **2\.** $`d>0`$ and $`\mathop{\mathrm{ord}}_{p_i}(d)=p_i-1`$ for every term $`p_i`$.
+> **2\.** $`d\gt 0`$ and $`\mathop{\mathrm{ord}}_{p_i}(d)=p_i-1`$ for every term $`p_i`$.
 >
 > **3\.** Their diameters obey
 >
@@ -1449,7 +1449,7 @@ Packet notes: [`README.md`](prime_progressions_research/README.md).
 
 **Theorem** (A growing family with only the quadratic obstruction) · `thm:uniform`
 
-> There are absolute constants $`c>0`$ and $`x_0`$ such that for every real $`x\ge x_0`$ there is a set $`\mathcal G_x`$ of at least $`c x/L^2`$ primes in $`(x,2x)`$ with the following properties. Each $`p\in\mathcal G_x`$ is $`3`$ modulo $`8`$; put $`m_p=(p-1)/2`$. Then:
+> There are absolute constants $`c\gt 0`$ and $`x_0`$ such that for every real $`x\ge x_0`$ there is a set $`\mathcal G_x`$ of at least $`c x/L^2`$ primes in $`(x,2x)`$ with the following properties. Each $`p\in\mathcal G_x`$ is $`3`$ modulo $`8`$; put $`m_p=(p-1)/2`$. Then:
 >
 > **1\.** For every two distinct integers $`1\le a,b\le H`$,
 >
@@ -1485,7 +1485,7 @@ Packet notes: [`README.md`](prime_progressions_research/README.md).
 > | $`j\equiv m\pmod{2m}`$ | $`F_j(a)=\left(\frac{a}{p}\right)`$ |
 > | $`j\equiv0\pmod{2m}`$ | $`F_j(a)=1`$ |
 >
-> In particular, $`1^j,2^j,\ldots,H^j`$ are pairwise distinct modulo $`p`$ simultaneously for every $`1\le j<(p-1)/2`$. For $`H\ge4`$, the first positive exponent with a collision is exactly $`(p-1)/2`$.
+> In particular, $`1^j,2^j,\ldots,H^j`$ are pairwise distinct modulo $`p`$ simultaneously for every $`1\le j\lt (p-1)/2`$. For $`H\ge4`$, the first positive exponent with a collision is exactly $`(p-1)/2`$.
 
 **Corollary** (Every pair gives a generator of the square subgroup) · `cor:squares`
 
@@ -1515,7 +1515,7 @@ Packet notes: [`README.md`](prime_splitting_gumbel_research/README.md).
 
 > Under (SF) and (TR), the following hold.
 >
-> **1\.** $`|S_T|\sim cT`$ for an explicit $`c>0`$. Every $`K_n`$ for $`n\in S_T`$ is a totally real quartic $`S_4`$\-field with ring of integers $`\mathbb Z[X]/(f_n)`$ and discriminant $`F(n)`$. Distinct parameters give nonisomorphic fields. Moreover $`|\mathcal U_{r,T}|=|S_T|^r+O_r(|S_T|^{r-1})`$, and for each independent tuple the compositum $`N=N_{n_1}\cdots N_{n_r}`$ is totally real with $`\mathop{\mathrm{Gal}}(N/\mathbb Q)\cong S_4^r`$.
+> **1\.** $`|S_T|\sim cT`$ for an explicit $`c\gt 0`$. Every $`K_n`$ for $`n\in S_T`$ is a totally real quartic $`S_4`$\-field with ring of integers $`\mathbb Z[X]/(f_n)`$ and discriminant $`F(n)`$. Distinct parameters give nonisomorphic fields. Moreover $`|\mathcal U_{r,T}|=|S_T|^r+O_r(|S_T|^{r-1})`$, and for each independent tuple the compositum $`N=N_{n_1}\cdots N_{n_r}`$ is totally real with $`\mathop{\mathrm{Gal}}(N/\mathbb Q)\cong S_4^r`$.
 >
 > **2\.** Define
 >
@@ -1534,10 +1534,10 @@ Packet notes: [`README.md`](prime_splitting_gumbel_research/README.md).
 > q_{p,C}=w_C+O(p^{-1/2})\quad(C\in\mathcal C).
 > ```
 >
-> **3\.** In the independent limiting model, put $`q_{p,\mathbf c}=\prod_i q_{p,c_i}`$. Denote the resulting completion prime and index by $`M_r`$ and $`J_r=\pi(M_r)`$. The joint law of all least primes $`L_{\mathbf c}`$ converges to that model, with convergence of every fixed mixed polynomial moment. In fact, for fixed $`r`$, every $`a>0`$, and $`0<\theta<1/2`$,
+> **3\.** In the independent limiting model, put $`q_{p,\mathbf c}=\prod_i q_{p,c_i}`$. Denote the resulting completion prime and index by $`M_r`$ and $`J_r=\pi(M_r)`$. The joint law of all least primes $`L_{\mathbf c}`$ converges to that model, with convergence of every fixed mixed polynomial moment. In fact, for fixed $`r`$, every $`a\gt 0`$, and $`0\lt \theta\lt 1/2`$,
 >
 > ```math
-> \mathbb E e^{a M_{r,T}^{\theta}}\longrightarrow\mathbb E e^{a M_r^{\theta}}<\infty.
+> \mathbb E e^{a M_{r,T}^{\theta}}\longrightarrow\mathbb E e^{a M_r^{\theta}}\lt \infty.
 > ```
 >
 > Explicitly, for $`k\ge 0`$,

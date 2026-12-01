@@ -12,7 +12,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Accepted re
 
 **Theorem** (Exact defect below half volume) · `thm:defect`
 
-> For $`0<a<b\le1/2`$, and for each permitted choice of minimizing types at $`a,b`$, the defect is given by the following formulas. Same-type pairs have defect zero. For the mixed pairs,
+> For $`0\lt a\lt b\le1/2`$, and for each permitted choice of minimizing types at $`a,b`$, the defect is given by the following formulas. Same-type pairs have defect zero. For the mixed pairs,
 >
 > ```math
 > \begin{aligned}
@@ -21,13 +21,13 @@ Imported inputs, stated below but not proved in the packet: Theorem (Accepted re
 > D_{BS}(a,b)&=
 > \begin{cases}
 > 0,&b\ge2r(a),\\
-> a-\pi r(a)^2b+\pi b^3/12,&b<2r(a),
+> a-\pi r(a)^2b+\pi b^3/12,&b\lt 2r(a),
 > \end{cases}\\
 > D_{TS}(a,b)&=
 > \begin{cases}
 > 0,&b\ge2R(a),\\
 > 2R(a)^2\arccos\!\dfrac{b}{2R(a)}
-> -b\sqrt{R(a)^2-b^2/4},&b<2R(a).
+> -b\sqrt{R(a)^2-b^2/4},&b\lt 2R(a).
 > \end{cases}
 > \end{aligned}
 > ```
@@ -36,7 +36,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Accepted re
 
 **Proposition** (Fixed-volume quadratic stability) · `prop:stability`
 
-> For each fixed $`0<v<1`$ there is a constant $`c_v>0`$ such that
+> For each fixed $`0\lt v\lt 1`$ there is a constant $`c_v\gt 0`$ such that
 >
 > ```math
 > P(E)-I(v)\ge c_v d_v(E)^2
@@ -46,7 +46,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Accepted re
 
 **Theorem** (Quadratic cost of incompatible nesting) · `thm:penalty`
 
-> For $`E\subset F`$, $`|E|=a`$, $`|F|=b`$, and $`\lambda,\mu>0`$,
+> For $`E\subset F`$, $`|E|=a`$, $`|F|=b`$, and $`\lambda,\mu\gt 0`$,
 >
 > ```math
 > \begin{aligned}
@@ -60,7 +60,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Accepted re
 
 **Theorem** (Exact collective phase selection) · `thm:phase-selection`
 
-> Fix $`v_*\in\lbrace \alpha,\beta\rbrace`$. Let $`(f_-,f_+)=(f_B,f_T)`$ when $`v_*=\alpha`$, and $`(f_-,f_+)=(f_T,f_S)`$ when $`v_*=\beta`$. There exists $`\eta>0`$ such that, for every $`m\geq1`$, every positive weight vector $`\mathbf w`$, and every nondecreasing volume list satisfying $`|v_i-v_*|<\eta`$,
+> Fix $`v_*\in\lbrace \alpha,\beta\rbrace`$. Let $`(f_-,f_+)=(f_B,f_T)`$ when $`v_*=\alpha`$, and $`(f_-,f_+)=(f_T,f_S)`$ when $`v_*=\beta`$. There exists $`\eta\gt 0`$ such that, for every $`m\geq1`$, every positive weight vector $`\mathbf w`$, and every nondecreasing volume list satisfying $`|v_i-v_*|\lt \eta`$,
 >
 > ```math
 > \boxed{\quad
@@ -73,14 +73,14 @@ Imported inputs, stated below but not proved in the packet: Theorem (Accepted re
 
 **Corollary** (First-order coupling penalty) · `cor:sharp-phase-slope`
 
-> Fix a finite nondecreasing real list $`(a_i)`$ and positive weights $`(w_i)`$, and put $`v_i=v_*+t a_i`$ for $`t>0`$. As $`t\downarrow0`$,
+> Fix a finite nondecreasing real list $`(a_i)`$ and positive weights $`(w_i)`$, and put $`v_i=v_*+t a_i`$ for $`t\gt 0`$. As $`t\downarrow0`$,
 >
 > ```math
 > \begin{aligned}
 > \mathcal N_{\mathbf w}(\mathbf v)-\sum_iw_iI(v_i)
 >  ={}&t\,\kappa_*\min\left\lbrace
->        \sum_{a_i>0}w_i a_i,
->        \sum_{a_i<0}w_i(-a_i)\right\rbrace +O(t^2),\\
+>        \sum_{a_i\gt 0}w_i a_i,
+>        \sum_{a_i\lt 0}w_i(-a_i)\right\rbrace +O(t^2),\\
 >  &\kappa_*=\begin{cases}
 >   3/2,&v_*=4\pi/81,\\
 >   \pi,&v_*=1/\pi.
@@ -106,7 +106,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Accepted re
 
 **Corollary** (Symmetric pairs select tubes at both transitions)
 
-> For all sufficiently small $`\varepsilon>0`$, two levels with weights $`w_1=w_2=1`$ at $`v_*\pm\varepsilon`$ both select the tube branch, for either $`v_*\in\lbrace \alpha,\beta\rbrace`$. Their exact total minimum is
+> For all sufficiently small $`\varepsilon\gt 0`$, two levels with weights $`w_1=w_2=1`$ at $`v_*\pm\varepsilon`$ both select the tube branch, for either $`v_*\in\lbrace \alpha,\beta\rbrace`$. Their exact total minimum is
 >
 > ```math
 > 2\sqrt\pi\bigl(\sqrt{v_*-\varepsilon}
@@ -117,11 +117,11 @@ Imported inputs, stated below but not proved in the packet: Theorem (Accepted re
 
 **Theorem** (Sharp volume cutoff) · `thm:spectral`
 
-> For every $`1<p<\infty`$ and $`0<V<1`$, both minima are attained and
+> For every $`1\lt p\lt \infty`$ and $`0\lt V\lt 1`$, both minima are attained and
 >
 > ```math
 > \Lambda_p(V)=\lambda_{I,p}(V)
-> \quad\Longleftrightarrow\quad 0<V\le\alpha=\frac{4\pi}{81}.
+> \quad\Longleftrightarrow\quad 0\lt V\le\alpha=\frac{4\pi}{81}.
 > ```
 >
 > In the equality range their common value is
@@ -134,10 +134,10 @@ Imported inputs, stated below but not proved in the packet: Theorem (Accepted re
 >
 > ```math
 > \Lambda_2(V)=\pi^2\left(\frac{4\pi}{3V}\right)^{2/3}
-> \qquad(0<V\le\alpha).
+> \qquad(0\lt V\le\alpha).
 > ```
 >
-> For each fixed $`\alpha<V<1`$, the gap $`\Lambda_p(V)-\lambda_{I,p}(V)`$ is strictly positive.
+> For each fixed $`\alpha\lt V\lt 1`$, the gap $`\Lambda_p(V)-\lambda_{I,p}(V)`$ is strictly positive.
 
 *Proof uses an imported input. Proved using accepted OpenAI isoperimetric classification of the cubic torus (thm:input); ends "completes the proof".*
 
@@ -148,30 +148,30 @@ Imported inputs, stated below but not proved in the packet: Theorem (Accepted re
 > ```math
 > \inf_{\substack{u\in BV(\mathbb T^3)\setminus\lbrace 0\rbrace \\|\lbrace u\ne0\rbrace |\le V}}
 > \frac{|Du|(\mathbb T^3)}{\int_\mathbb T^3|u|}
-> =\frac{I(V)}V\qquad(0<V<1).
+> =\frac{I(V)}V\qquad(0\lt V\lt 1).
 > ```
 
 Stated in the paper but not proved there:
 
 **Theorem** (Accepted repository input) · `thm:input`
 
-> For $`0<v<1`$, set $`z=\min(v,1-v)`$. The isoperimetric profile of $`\mathbb T^3`$ is
+> For $`0\lt v\lt 1`$, set $`z=\min(v,1-v)`$. The isoperimetric profile of $`\mathbb T^3`$ is
 >
 > ```math
 > I(v)=\min\lbrace f_B(z),f_T(z),2\rbrace .
 > ```
 >
-> For $`0<v\le1/2`$, all minimizers, up to isometry and null sets, are the following regions:
+> For $`0\lt v\le1/2`$, all minimizers, up to isometry and null sets, are the following regions:
 >
 > | Volume | Shape | Parameter |
 > | --- | --- | --- |
-> | $`0<v<\alpha`$ | Ball | radius $`r(v)`$ |
+> | $`0\lt v\lt \alpha`$ | Ball | radius $`r(v)`$ |
 > | $`v=\alpha`$ | Ball or tube | both classes, no others |
-> | $`\alpha<v<\beta`$ | Coordinate tube | radius $`R(v)`$ |
+> | $`\alpha\lt v\lt \beta`$ | Coordinate tube | radius $`R(v)`$ |
 > | $`v=\beta`$ | Tube or slab | both classes, no others |
-> | $`\beta<v\le1/2`$ | Coordinate slab | width $`v`$ |
+> | $`\beta\lt v\le1/2`$ | Coordinate slab | width $`v`$ |
 >
-> For $`v>1/2`$, the minimizers are complements of the minimizers of volume $`1-v`$. Minimizers exist at every volume.
+> For $`v\gt 1/2`$, the minimizers are complements of the minimizers of volume $`1-v`$. Minimizers exist at every volume.
 
 *Imported input: the packet assumes it and does not prove it.*
 
@@ -217,7 +217,7 @@ Packet notes: [`README.md`](totally_real_cubic_splitting/README.md).
 
 **Corollary** (Failure of local approximation)
 
-> Every $`X_F`$ with rational points fails weak approximation: its rational points are confined to the proper Zariski-closed locus $`P=0`$, while at the real place there exist points with $`P>0`$.
+> Every $`X_F`$ with rational points fails weak approximation: its rational points are confined to the proper Zariski-closed locus $`P=0`$, while at the real place there exist points with $`P\gt 0`$.
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
 
@@ -238,30 +238,30 @@ Imported inputs, stated below but not proved in the packet: Theorem (Accepted un
 > ```math
 > \sup_t\left\lVert \dot X_t\right\rVert_\mathcal H\le\frac34,
 >  \qquad
->  \int_0^1\left\lVert \dot X_t\right\rVert_\mathcal H^2\,\mathrm d t<\frac16.
+>  \int_0^1\left\lVert \dot X_t\right\rVert_\mathcal H^2\,\mathrm d t\lt \frac16.
 > ```
 >
 > Consequently $`t\mapsto\mu_t`$ is $`3/4`$\-Lipschitz in $`W_2`$ and has finite quadratic metric action.
 >
-> **(ii)** $`T`$ is $`1/3`$\-Hölder continuous, $`V_3(T)<\infty`$, and
+> **(ii)** $`T`$ is $`1/3`$\-Hölder continuous, $`V_3(T)\lt \infty`$, and
 >
 > ```math
-> V_p(T)=\infty\qquad\text{for every }0<p<3.
+> V_p(T)=\infty\qquad\text{for every }0\lt p\lt 3.
 > ```
 >
 > No increasing homeomorphism of $`[0,1]`$ makes $`T`$ Hölder continuous with exponent greater than $`1/3`$.
 >
-> **(iii)** For every $`1\le r<\infty`$,
+> **(iii)** For every $`1\le r\lt \infty`$,
 >
 > ```math
-> T\in W^{s,r}([0,1];\mathcal H)\quad(0<s<1/3),
+> T\in W^{s,r}([0,1];\mathcal H)\quad(0\lt s\lt 1/3),
 >  \qquad
->  T\notin W^{s,r}([0,1];\mathcal H)\quad(1/3<s<1).
+>  T\notin W^{s,r}([0,1];\mathcal H)\quad(1/3\lt s\lt 1).
 > ```
 >
 > No assertion is made here at $`s=1/3`$.
 >
-> **(iv)** Fix $`0\le\kappa<1/24`$. If $`Z_t\in\mathcal H`$ is any family with
+> **(iv)** Fix $`0\le\kappa\lt 1/24`$. If $`Z_t\in\mathcal H`$ is any family with
 >
 > ```math
 > (Z_t)_\#\rho=\mu_t,
@@ -269,7 +269,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Accepted un
 >  \mathcal E_{\mu_t}(Z_t)\le\kappa\eta(t)\quad\text{for all }t,
 > ```
 >
-> then $`V_p(Z)=\infty`$ for every $`0<p<3`$. If $`Z`$ is strongly measurable, it also lies in none of the spaces $`W^{s,r}`$ with $`1/3<s<1`$ and $`1\le r<\infty`$. At the critical value $`\kappa=1/24`$, the constructed $`C^1`$ family $`X`$ itself satisfies the accuracy bound for every $`t`$.
+> then $`V_p(Z)=\infty`$ for every $`0\lt p\lt 3`$. If $`Z`$ is strongly measurable, it also lies in none of the spaces $`W^{s,r}`$ with $`1/3\lt s\lt 1`$ and $`1\le r\lt \infty`$. At the critical value $`\kappa=1/24`$, the constructed $`C^1`$ family $`X`$ itself satisfies the accuracy bound for every $`t`$.
 >
 > The same construction can be started at an arbitrarily late level, making $`\sup_t\eta(t)`$ arbitrarily small while retaining all the roughness conclusions.
 
@@ -339,14 +339,14 @@ Imported inputs, stated below but not proved in the packet: Theorem (Accepted un
 > Fix $`q\ge1`$ and $`d\ge2`$. There is a continuous path of centered probability measures with at most two atoms in $`[-1,1]^d`$ such that
 >
 > ```math
-> V_q(\mu)<\infty,\qquad V_r(\mu)=\infty\quad(0<r<q),
+> V_q(\mu)\lt \infty,\qquad V_r(\mu)=\infty\quad(0\lt r\lt q),
 > ```
 >
 > and
 >
 > ```math
-> V_{3q}(T_{\mu_\bullet})<\infty,\qquad
->  V_p(T_{\mu_\bullet})=\infty\quad(0<p<3q).
+> V_{3q}(T_{\mu_\bullet})\lt \infty,\qquad
+>  V_p(T_{\mu_\bullet})=\infty\quad(0\lt p\lt 3q).
 > ```
 >
 > For $`q=1`$ the stronger $`C^1`$\-realization theorem above applies.
@@ -355,7 +355,7 @@ Stated in the paper but not proved there:
 
 **Theorem** (Accepted uniform stability input) · `thm:input`
 
-> If $`\rho`$ is uniform on a compact convex body with nonempty interior in $`\mathbb R^d`$, $`d\ge2`$, and all targets are supported in a fixed compact set $`Y`$, then there is a constant $`C=C(\rho,Y)<\infty`$ such that
+> If $`\rho`$ is uniform on a compact convex body with nonempty interior in $`\mathbb R^d`$, $`d\ge2`$, and all targets are supported in a fixed compact set $`Y`$, then there is a constant $`C=C(\rho,Y)\lt \infty`$ such that
 >
 > ```math
 > \left\lVert T_\mu-T_\nu\right\rVert_{L^2(\rho)}\le C W_2(\mu,\nu)^{1/3}
@@ -396,7 +396,7 @@ Packet notes: [`README.md`](turing_complete_bosonic_thermodynamics_2026-11-30/RE
 >
 > The bound is independent of $`a`$.
 >
-> **(iii)** The partition function $`Z_a(\beta)=\mathop{\mathrm{Tr}}(e^{-\beta H_a})`$ is finite for every real $`\beta>0`$ and extends holomorphically to $`\Re\beta>0`$. For every *computable* real $`\beta>0`$,
+> **(iii)** The partition function $`Z_a(\beta)=\mathop{\mathrm{Tr}}(e^{-\beta H_a})`$ is finite for every real $`\beta\gt 0`$ and extends holomorphically to $`\Re\beta\gt 0`$. For every *computable* real $`\beta\gt 0`$,
 >
 > ```math
 > Z_a(\beta)\equiv_{\mathrm T} W_a.
@@ -404,7 +404,7 @@ Packet notes: [`README.md`](turing_complete_bosonic_thermodynamics_2026-11-30/RE
 >
 > The same degree is realized by the free energy $`-\beta^{-1}\log Z_a(\beta)`$, the thermal probability of the vacuum, and the thermal probability that one designated oscillator mode is empty.
 >
-> **(iv)** For every computable real time $`t`$, the map $`\psi\mapsto e^{-itH_a}\psi`$ is computable on computable $`\ell^2`$ vectors, uniformly in $`a`$. The same holds for the unnormalized heat action $`\psi\mapsto e^{-\beta H_a}\psi`$ for computable $`\beta>0`$.
+> **(iv)** For every computable real time $`t`$, the map $`\psi\mapsto e^{-itH_a}\psi`$ is computable on computable $`\ell^2`$ vectors, uniformly in $`a`$. The same holds for the unnormalized heat action $`\psi\mapsto e^{-\beta H_a}\psi`$ for computable $`\beta\gt 0`$.
 >
 > The polynomials have degree at most ten when expressed as operator words in the usual creation and annihilation operators.
 
@@ -412,20 +412,20 @@ Packet notes: [`README.md`](turing_complete_bosonic_thermodynamics_2026-11-30/RE
 
 **Theorem** · `thm:regularize`
 
-> For every computable $`\varepsilon>0`$, the partition function of
+> For every computable $`\varepsilon\gt 0`$, the partition function of
 >
 > ```math
 > H_{a,\varepsilon}=H_a+\varepsilon\mathcal N
 > ```
 >
-> is computable, uniformly in $`a,\varepsilon`$ and computable $`\beta>0`$. For every real $`\varepsilon\ge0`$, the vacuum remains the unique ground state and the gap is at least one. At fixed $`\beta>0`$,
+> is computable, uniformly in $`a,\varepsilon`$ and computable $`\beta\gt 0`$. For every real $`\varepsilon\ge0`$, the vacuum remains the unique ground state and the gap is at least one. At fixed $`\beta\gt 0`$,
 >
 > ```math
 > Z_{a,\varepsilon}(\beta)\uparrow Z_a(\beta)
 >                               \quad(\varepsilon\downarrow0).
 > ```
 >
-> If $`W_a`$ is undecidable, this convergence has no computable modulus along $`\varepsilon=2^{-j}`$ at any computable $`\beta>0`$.
+> If $`W_a`$ is undecidable, this convergence has no computable modulus along $`\varepsilon=2^{-j}`$ at any computable $`\beta\gt 0`$.
 
 **Corollary** · `cor:arithmetic`
 
@@ -447,8 +447,8 @@ Packet notes: [`README.md`](turing_complete_bosonic_thermodynamics_2026-11-30/RE
 > ```math
 > \begin{array}{c|c|c}
 >  & \lambda_0(G_m) & \mathop{\mathrm{Tr}}(e^{-2G_m})\\ \hline
-> m\in K & [-1/8,1/8] & >3/4\\
-> m\notin K & [7/8,9/8] & <1/4 .
+> m\in K & [-1/8,1/8] & \gt 3/4\\
+> m\notin K & [7/8,9/8] & \lt 1/4 .
 > \end{array}
 > ```
 >
@@ -481,16 +481,16 @@ Packet notes: [`README.md`](twist-ranks-and-split-forests/README.md).
 
 **Corollary** (Joint size and height law) · `cor:joint`
 
-> Suppose $`r\to\infty`$ with $`r=o(\sqrt{\log X})`$. Under the hypotheses of Theorem [thm:main], for $`y>0`$ and $`s>0`$,
+> Suppose $`r\to\infty`$ with $`r=o(\sqrt{\log X})`$. Under the hypotheses of Theorem [thm:main], for $`y\gt 0`$ and $`s\gt 0`$,
 >
 > ```math
 > \mathbb E_{\nu_{X,h}}\!\left[
->  e^{-sS/r^2}\mathbf1_{\lbrace H/r<y\rbrace }\right]
+>  e^{-sS/r^2}\mathbf1_{\lbrace H/r\lt y\rbrace }\right]
 >        \longrightarrow
 >   \exp\!\left[-\sqrt{2s}\,\coth\!\left(y\sqrt{s/2}\right)\right].
 > ```
 >
-> In particular, $`S/r^2`$ converges to the one-sided Lévy law with Laplace transform $`\exp(-\sqrt{2s})`$, and $`H/r`$ has limiting distribution function $`\exp(-2/y)`$ for $`y>0`$. The probability of an infinite forest tends to zero.
+> In particular, $`S/r^2`$ converges to the one-sided Lévy law with Laplace transform $`\exp(-\sqrt{2s})`$, and $`H/r`$ has limiting distribution function $`\exp(-2/y)`$ for $`y\gt 0`$. The probability of an infinite forest tends to zero.
 
 *Proof uses an imported input. Derived in "joint transform" section under hypotheses of Theorem main (ERH input).*
 
@@ -521,7 +521,7 @@ Packet notes: [`README.md`](twist-ranks-and-split-forests/README.md).
 
 **Corollary** (Approximation on all positive twists) · `cor:tv`
 
-> For every nonempty affine code $`A\subseteq\mathbb F_2^m`$ and every $`\eta>0`$, there are $`m`$ pairwise geometrically nonisogenous rational elliptic curves such that, when *all* positive squarefree $`d`$ are counted, the limiting law of their joint ranks has total variation distance less than $`\eta`$ from the uniform law on $`A`$.
+> For every nonempty affine code $`A\subseteq\mathbb F_2^m`$ and every $`\eta\gt 0`$, there are $`m`$ pairwise geometrically nonisogenous rational elliptic curves such that, when *all* positive squarefree $`d`$ are counted, the limiting law of their joint ranks has total variation distance less than $`\eta`$ from the uniform law on $`A`$.
 
 **Corollary** (Ranks and BSD for products)
 
@@ -555,7 +555,7 @@ Packet notes: [`README.md`](twist-ranks-and-split-forests/README.md).
 > On admissible twists the relative density of the single event $`\mathop{\mathrm{rank}} A_{n,G}^{(d)}(\mathbb Q)=n`$ equals $`2^{-h}\,\#\mathrm{PM}(G)`$, where $`\#\mathrm{PM}(G)`$ denotes the number of perfect matchings. The tuple may also be chosen so that the density $`\delta_G`$ of this same event among *all* positive squarefree twists satisfies, simultaneously for every $`G`$,
 >
 > ```math
-> |2^h\delta_G-\#\mathrm{PM}(G)|<\tfrac14 .
+> |2^h\delta_G-\#\mathrm{PM}(G)|\lt \tfrac14 .
 > ```
 >
 > In particular, rounding recovers the integer matching count from one scalar rank density.
@@ -633,7 +633,7 @@ Packet notes: [`README.md`](universal_arithmetic_tower/README.md).
 
 **Theorem** (Universal tower) · `thm:main`
 
-> Let $`S`$ be a finite set of rational primes and $`\mathcal F`$ any finite list of elliptic curves over $`\mathbb Q`$. Under Inputs G and B in Section [sec:inputs], there is a computable sequence of pairwise coprime negative squarefree integers $`d_i<-1`$, all congruent to $`1\pmod 8`$, such that, for
+> Let $`S`$ be a finite set of rational primes and $`\mathcal F`$ any finite list of elliptic curves over $`\mathbb Q`$. Under Inputs G and B in Section [sec:inputs], there is a computable sequence of pairwise coprime negative squarefree integers $`d_i\lt -1`$, all congruent to $`1\pmod 8`$, such that, for
 >
 > ```math
 > K_0=\mathbb Q,\quad K_i=\mathbb Q(\sqrt{d_1},\ldots,\sqrt{d_i}),\quad K_\infty=\bigcup_{i\ge0}K_i,
@@ -641,7 +641,7 @@ Packet notes: [`README.md`](universal_arithmetic_tower/README.md).
 >
 > the following hold.
 >
-> **1\.** $`[K_i:\mathbb Q]=2^i`$. Every $`p\in S`$ splits completely in every $`K_i`$. For each rational prime $`p`$, every place above $`p`$ splits completely in $`K_i/K_{i-1}`$ whenever $`i\ge p`$. For each $`\alpha\in K_i\setminus K_{i-1}`$, $`h_2(\alpha)>i`$. Membership in $`K_\infty`$ for algebraic numbers is decidable, and bounded-height subsets have effective finite lists.
+> **1\.** $`[K_i:\mathbb Q]=2^i`$. Every $`p\in S`$ splits completely in every $`K_i`$. For each rational prime $`p`$, every place above $`p`$ splits completely in $`K_i/K_{i-1}`$ whenever $`i\ge p`$. For each $`\alpha\in K_i\setminus K_{i-1}`$, $`h_2(\alpha)\gt i`$. Membership in $`K_\infty`$ for algebraic numbers is decidable, and bounded-height subsets have effective finite lists.
 >
 > **2\.** For every $`E/\mathbb Q`$ there is an effectively selectable $`j=j(E)\ge1`$ (with $`j=1`$ for $`E\in\mathcal F`$) such that every quadratic character component indexed by a squareclass $`b`$ of $`K_\infty`$ not already in $`K_{j-1}`$ is a rational twist $`E^{(b)}`$ of analytic and algebraic rank $`0`$ or $`1`$ satisfying full BSD. This includes finiteness of the entire Tate–Shafarevich group of that component.
 >
@@ -678,7 +678,7 @@ Packet notes: [`README.md`](universal_arithmetic_tower/README.md).
 
 **Corollary** (Simultaneous ERH and BSD) · `cor:erh`
 
-> Assume also the AxiomMath result for totally real and CM fields. Every finite $`L\subset K_\infty`$ has no zeros of its Dedekind zeta function in $`\Re s>1/2`$ (with the pole at $`1`$ understood). The same zero-free conclusion holds for the norm-composed Dirichlet twists specified in that repository. Thus the fields in Corollary [cor:initial] simultaneously satisfy the stated extended Riemann hypothesis and exact BSD for the prescribed curves, with arbitrarily large ranks on imaginary subfields.
+> Assume also the AxiomMath result for totally real and CM fields. Every finite $`L\subset K_\infty`$ has no zeros of its Dedekind zeta function in $`\Re s\gt 1/2`$ (with the pole at $`1`$ understood). The same zero-free conclusion holds for the norm-composed Dirichlet twists specified in that repository. Thus the fields in Corollary [cor:initial] simultaneously satisfy the stated extended Riemann hypothesis and exact BSD for the prescribed curves, with arbitrarily large ranks on imaginary subfields.
 
 *Proof uses an imported input. Needs Inputs G, B plus Input Z (AxiomMath ERH); short proof in final section.*
 
@@ -692,7 +692,7 @@ Packet notes: [`README.md`](universal_multiquadratic_tower/README.md).
 
 **Theorem** (Universal tower) · `thm:main`
 
-> There are independent classes $`d_1,d_2,\ldots\in V`$, represented by signed squarefree integers, with $`d_1<0`$ and $`d_i>0`$ for $`i>1`$. Set $`V_n=\langle d_1,\ldots,d_n\rangle`$, $`K_n=F(V_n)`$, $`V_\infty=\bigcup_n V_n`$, and $`K=\bigcup_nK_n`$. Then:
+> There are independent classes $`d_1,d_2,\ldots\in V`$, represented by signed squarefree integers, with $`d_1\lt 0`$ and $`d_i\gt 0`$ for $`i\gt 1`$. Set $`V_n=\langle d_1,\ldots,d_n\rangle`$, $`K_n=F(V_n)`$, $`V_\infty=\bigcup_n V_n`$, and $`K=\bigcup_nK_n`$. Then:
 >
 > **(a)** $`K`$ has the Northcott property. For every prime $`p`$, its completion at any place over $`p`$ is the compositum of all quadratic extensions of $`\mathbb Q_p`$ (degree $`4`$ for odd $`p`$, $`8`$ for $`p=2`$). More strongly, for each finite set $`S`$ of primes, the map
 >
@@ -737,17 +737,17 @@ Imported inputs, stated below but not proved in the packet: Imported theorem (Co
 
 **Theorem** (Weak repulsion contracts the tube phase) · `thm:global`
 
-> Assume Theorem [thm:import]. Fix $`a`$ with $`0<a<v_1`$. There is $`\varepsilon_a>0`$ such that the following hold for $`0\le\varepsilon<\varepsilon_a`$ and $`a\le v\le1/2`$.
+> Assume Theorem [thm:import]. Fix $`a`$ with $`0\lt a\lt v_1`$. There is $`\varepsilon_a\gt 0`$ such that the following hold for $`0\le\varepsilon\lt \varepsilon_a`$ and $`a\le v\le1/2`$.
 >
 > There are smooth coexistence functions $`v_{BC}(\varepsilon)`$, $`v_{CS}(\varepsilon)`$, and smooth branches of centered regions $`\mathcal B_{\varepsilon,v}`$, $`\mathcal C_{\varepsilon,v}`$, $`\mathcal S_{\varepsilon,v}`$ on neighborhoods of their indicated volume ranges. Their boundaries are normal graphs over the respective zero-coupling models and agree with those models at $`\varepsilon=0`$. The complete set of global minimizers of [eq:functional] is as follows, up to congruence:
 >
 > | Volume | All minimizing morphology branches |
 > | --- | --- |
-> | $`a\le v<v_{BC}(\varepsilon)`$ | $`\mathcal B_{\varepsilon,v}`$ |
+> | $`a\le v\lt v_{BC}(\varepsilon)`$ | $`\mathcal B_{\varepsilon,v}`$ |
 > | $`v=v_{BC}(\varepsilon)`$ | $`\mathcal B_{\varepsilon,v}`$ and $`\mathcal C_{\varepsilon,v}`$ |
-> | $`v_{BC}(\varepsilon)<v<v_{CS}(\varepsilon)`$ | $`\mathcal C_{\varepsilon,v}`$ |
+> | $`v_{BC}(\varepsilon)\lt v\lt v_{CS}(\varepsilon)`$ | $`\mathcal C_{\varepsilon,v}`$ |
 > | $`v=v_{CS}(\varepsilon)`$ | $`\mathcal C_{\varepsilon,v}`$ and $`\mathcal S_{\varepsilon,v}`$ |
-> | $`v_{CS}(\varepsilon)<v\le1/2`$ | $`\mathcal S_{\varepsilon,v}`$ |
+> | $`v_{CS}(\varepsilon)\lt v\le1/2`$ | $`\mathcal S_{\varepsilon,v}`$ |
 >
 > The droplet inherits the symmetries of the cube. The tube is exactly an extrusion along a coordinate circle, with square-symmetric transverse cross-section. The slab remains exactly $`S_v`$.
 >
@@ -766,8 +766,8 @@ Imported inputs, stated below but not proved in the packet: Imported theorem (Co
 >
 > ```math
 > \begin{aligned}
-> 3.500156492\,10^{-7}&<\alpha_1<3.500156494\,10^{-7},\\
->  -1.786951668\,10^{-7}&<\alpha_2<-1.786951666\,10^{-7}.
+> 3.500156492\,10^{-7}&\lt \alpha_1\lt 3.500156494\,10^{-7},\\
+>  -1.786951668\,10^{-7}&\lt \alpha_2\lt -1.786951666\,10^{-7}.
 > \end{aligned}
 > ```
 >
@@ -784,7 +784,7 @@ Imported inputs, stated below but not proved in the packet: Imported theorem (Co
 
 **Theorem** (Actual deformation and energy relaxation) · `thm:relax`
 
-> An embedded exact ball of radius $`R<1/2`$, or an exact circular coordinate tube of radius $`r<1/2`$, is not volume-constrained critical for $`F_\varepsilon`$ for any $`\varepsilon>0`$. On the droplet and tube branches in Theorem [thm:global], the deformation is nonzero already at first order.
+> An embedded exact ball of radius $`R\lt 1/2`$, or an exact circular coordinate tube of radius $`r\lt 1/2`$, is not volume-constrained critical for $`F_\varepsilon`$ for any $`\varepsilon\gt 0`$. On the droplet and tube branches in Theorem [thm:global], the deformation is nonzero already at first order.
 >
 > More precisely, let $`\Sigma=\partial E_0`$ be a zero-coupling model and let $`\mathcal X`$ be the $`L^2(\Sigma)`$\-orthogonal complement of the volume and independent normal translation modes. Put
 >
@@ -804,7 +804,7 @@ Imported inputs, stated below but not proved in the packet: Imported theorem (Co
 > \end{aligned}
 > ```
 >
-> For droplets and the stable tubes, $`\mathcal R(E_0)<0`$. For slabs, $`p=0`$, the branch is exact, and
+> For droplets and the stable tubes, $`\mathcal R(E_0)\lt 0`$. For slabs, $`p=0`$, the branch is exact, and
 >
 > ```math
 > F_\varepsilon(S_v)=2+\varepsilon\frac{v^2(1-v)^2}{12}.
@@ -818,7 +818,7 @@ Imported inputs, stated below but not proved in the packet: Imported theorem (Co
 
 **Theorem** (Selection at a perimeter tie) · `thm:selection`
 
-> Let a compact flat torus of volume one have, at volume $`0<v_0<1`$, precisely finitely many compact isometry orbits $`\mathcal O_j`$ of smooth perimeter minimizers. Let their constant sum curvatures be $`H_j`$. Suppose $`Q`$ is finite, bounded below, continuous in $`L^1`$, and invariant under those isometries; write $`q_j=Q(E_j)`$ on each orbit. Then, uniformly for $`\tau`$ in a fixed compact set,
+> Let a compact flat torus of volume one have, at volume $`0\lt v_0\lt 1`$, precisely finitely many compact isometry orbits $`\mathcal O_j`$ of smooth perimeter minimizers. Let their constant sum curvatures be $`H_j`$. Suppose $`Q`$ is finite, bounded below, continuous in $`L^1`$, and invariant under those isometries; write $`q_j=Q(E_j)`$ on each orbit. Then, uniformly for $`\tau`$ in a fixed compact set,
 >
 > ```math
 > e_\varepsilon(v_0+\varepsilon\tau)
@@ -847,7 +847,7 @@ Stated in the paper but not proved there:
 
 **Imported theorem** (Complete cubic-torus isoperimetry, source family 354) · `thm:import`
 
-> For $`0<v\le1/2`$,
+> For $`0\lt v\le1/2`$,
 >
 > ```math
 > I(v):=\min_{|E|=v}P(E)
@@ -873,13 +873,13 @@ Stated in the paper but not proved there:
 
 **Imported theorem** (Uniform quantitative local minimality) · `thm:uniform`
 
-> Let $`E_0`$ be a strictly stable smooth critical region at coupling zero. There are positive $`c,\delta,\eta,\varepsilon_0`$ such that any critical region $`E'`$ for $`F_\varepsilon`$, with $`0\le\varepsilon<\varepsilon_0`$ and boundary $`C^1`$\-distance less than $`\eta`$ from $`\partial E_0`$, satisfies
+> Let $`E_0`$ be a strictly stable smooth critical region at coupling zero. There are positive $`c,\delta,\eta,\varepsilon_0`$ such that any critical region $`E'`$ for $`F_\varepsilon`$, with $`0\le\varepsilon\lt \varepsilon_0`$ and boundary $`C^1`$\-distance less than $`\eta`$ from $`\partial E_0`$, satisfies
 >
 > ```math
 > F_\varepsilon(F)\ge F_\varepsilon(E')+c\,\alpha(E',F)^2
 > ```
 >
-> for every finite-perimeter $`F`$ with $`|F|=|E'|`$ and $`\alpha(E',F)<\delta`$.
+> for every finite-perimeter $`F`$ with $`|F|=|E'|`$ and $`\alpha(E',F)\lt \delta`$.
 
 *Imported input: the packet assumes it and does not prove it.*
 
@@ -893,7 +893,7 @@ Packet notes: [`README.md`](weighted_range_quantile_research/README.md).
 
 **Theorem** (Independent range-intersection oracle) · `thm:range`
 
-> Assume the rectangular exponent theorem stated in Section [sec:source]. For every fixed rational $`r\in(0,1]`$ and every $`\varepsilon>0`$, there is a uniform deterministic algorithm that preprocesses the input of [eq:query] in
+> Assume the rectangular exponent theorem stated in Section [sec:source]. For every fixed rational $`r\in(0,1]`$ and every $`\varepsilon\gt 0`$, there is a uniform deterministic algorithm that preprocesses the input of [eq:query] in
 >
 > ```math
 > O_\varepsilon(n^{4-2r+r^2/4+\varepsilon})
@@ -917,7 +917,7 @@ Packet notes: [`README.md`](weighted_range_quantile_research/README.md).
 
 **Theorem** (Shared scalar threshold oracle) · `thm:threshold`
 
-> Under the same assumption, for fixed rational $`0<r\le1`$ one can preprocess either shared-threshold query family in $`O_\varepsilon(n^{13/4-r+\varepsilon})`$ time, retaining $`O(n^{3-r})`$ words, with peak space $`O_\varepsilon(n^{3-r+\varepsilon})`$. Each query is exact and takes $`O(n^r+\log(n+2))`$ worst-case time. The signed-weight setting is allowed.
+> Under the same assumption, for fixed rational $`0\lt r\le1`$ one can preprocess either shared-threshold query family in $`O_\varepsilon(n^{13/4-r+\varepsilon})`$ time, retaining $`O(n^{3-r})`$ words, with peak space $`O_\varepsilon(n^{3-r+\varepsilon})`$. Each query is exact and takes $`O(n^r+\log(n+2))`$ worst-case time. The signed-weight setting is allowed.
 
 *Proof uses an imported input. Same imported rectangular exponent theorem; "This proves Theorem threshold" in bucket section.*
 
