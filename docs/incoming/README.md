@@ -1,6 +1,6 @@
 # Incoming research packets
 
-This directory holds 102 research packets as delivered, one directory per
+This directory holds 104 research packets as delivered, one directory per
 packet. Each was a `.zip` archive; the archive's single top-level wrapper
 directory, where it had one, was dropped, and nothing else was changed. A
 packet usually holds a LaTeX paper, its PDF, a delivery README, verification
@@ -13,22 +13,22 @@ been reviewed.
 ## What is listed
 
 Every `theorem`, `proposition` and `corollary` environment in the packets'
-LaTeX sources (693 statements) is listed below in document order, with
+LaTeX sources (713 statements) is listed below in document order, with
 its full statement. Lemmas, definitions, remarks, examples and assumptions are
 not listed; the line under each paper counts them.
 
-- 665 results have a proof in their paper.
+- 680 results have a proof in their paper.
 - 2 are cited in their paper without a proof there.
-- 26 are imported inputs: published or upstream results that a packet
+- 31 are imported inputs: published or upstream results that a packet
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   packet's other results depend on them. Each packet heading names its imported
   inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (533 results). The other 134 results
+statement or names its label (546 results). The other 136 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the packet's imported inputs, and it did for 101 of them. A note
+uses one of the packet's imported inputs, and it did for 103 of them. A note
 under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -61,6 +61,7 @@ authoritative rendering.
 | --- | --- | ---: |
 | [ai_math_research](#ai_math_research) | A singly exponential determinant bound for primitive integer relations — Graver norms, bounded integer programs, and lattice normalization / Recovering lattice isometries | 15 |
 | [ai_math_research_extensions_2026-12-01](#ai_math_research_extensions_2026-12-01) | Rational-point universality on nearly round algebraic spheres — An explicit degree-eight construction and its undecidability consequences / Superlinear gate lower bounds for exact and exponentially accurate quantum circuits | 7 |
+| [ai_theorem_consequences_2026-12-01](#ai_theorem_consequences_2026-12-01) | A superlinear circuit lower bound for $`\mathsf{E}^{\mathsf{NP}}`$ from sub-exponential satisfiability / Erdős's equal-gcd problem and the sunflower base | 15 |
 | [algebraic_spheres_degree12](#algebraic_spheres_degree12) | Undecidability of the Hasse principle on smooth algebraic spheres of degree twelve | 5 |
 | [arithmetic_equivalence](#arithmetic_equivalence) | Arithmetic equivalence from small primes — A Galois-closure-free effective second-moment theorem | 5 |
 | [artin-real-cm](#artin-real-cm) | The Riemann hypothesis for Artin $`L`$-functions cut out by totally real and CM fields | 12 |
@@ -136,6 +137,7 @@ authoritative rendering.
 | [sextic-prime-densities](#sextic-prime-densities) | How often can two sextic fields look alike? — Sharp prime-density thresholds for fixed points and splitting types | 3 |
 | [sharp_common_core_research_2026-11-28](#sharp_common_core_research_2026-11-28) | Sharp common-core stability — Optimal repair of near-extremal subspace arrangements | 5 |
 | [sharp_reverse_entropy_research_2026-12-01](#sharp_reverse_entropy_research_2026-12-01) | Sharp Finite-Sum Reverse Entropy Power — Exact asymptotics and the structure of extremizing arrays | 9 |
+| [signed_multicover_research](#signed_multicover_research) | Subexponential Exact Counting of Minimal Dominating Sets and Minimal Multicovers — A signed, variable-linear transfer from bounded-width model counting | 5 |
 | [simple_group_dichotomy_research](#simple_group_dichotomy_research) | A single simple group with a sharp characteristic dichotomy — Universal embeddings, local shift absorption, and a quantitative support bound | 18 |
 | [simultaneous_crossing_law_2026-11-30](#simultaneous_crossing_law_2026-11-30) | Simultaneous Crossing Decompositions over Every Field — A restricted Fock construction and a sharp weighted rank law | 5 |
 | [simultaneous_geometric_holes](#simultaneous_geometric_holes) | Simultaneous holes in geometric progressions | 4 |
@@ -441,6 +443,149 @@ Packet notes: [`README.txt`](ai_math_research_extensions_2026-12-01/README.txt).
 > in deterministic time $`2^{O((s+n)/\sqrt{\log_2(s+n+2)})}`$. Every unsatisfiable system rejects every guessed $`Q`$ under the rule $`V(Q)<\tau`$. A circuit describing a satisfying assignment with error $`\epsilon<\tau/b`$ is accepted.
 
 <sub>Also in `quantum/quantum_lower_bounds.tex`, not listed: 2 definitions, 5 lemmas.</sub>
+
+## ai_theorem_consequences_2026-12-01
+
+**A superlinear circuit lower bound for $`\mathsf{E}^{\mathsf{NP}}`$ from sub-exponential satisfiability** — [`enp_circuits/paper.tex`](ai_theorem_consequences_2026-12-01/enp_circuits/paper.tex)
+
+**Erdős's equal-gcd problem and the sunflower base** — [`equal_gcd/paper.tex`](ai_theorem_consequences_2026-12-01/equal_gcd/paper.tex)
+
+Packet notes: [`README.md`](ai_theorem_consequences_2026-12-01/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem ([ClaudeETH, Main Theorem and Corollary 11]) `thm:sat`; Theorem (Local reductions [JMV, Theorem 1]) `thm:jmv`; Theorem (Nondeterministic time hierarchy [SFM,Zak]) `thm:hier`; Theorem ([OAIsun, Theorem 1.1]) `thm:S`.
+
+### `enp_circuits/paper.tex`
+
+**Theorem** (Transfer) · `thm:transfer`
+
+> There are a language $`\mathcal{W}\in\mathsf{E}^{\mathsf{NP}}`$ and an integer $`a_0\ge1`$ with the following property. Let $`\tau:\mathbb{N}\to\mathbb{R}`$ be nondecreasing with $`\tau(m)\ge m`$ and such that some deterministic Turing machine decides satisfiability of every $`3`$\-CNF with $`m`$ clauses within $`\tau(m)`$ steps. Let $`s:\mathbb{N}\to\mathbb{N}`$ be nondecreasing with $`s(n)\ge n`$, and suppose
+>
+> ```math
+> \tau\bigl(a_0\,s(a_0n)\bigr)\le 2^{n/2}\qquad\text{for all sufficiently large }n .
+> ```
+>
+> Then $`\mathcal{W}\notin\mathsf{SIZE}(s)`$.
+
+**Theorem** (Superlinear bound) · `thm:main`
+
+> Assume Theorem [thm:sat]. There is a constant $`\gamma>0`$ such that $`\mathcal{W}\notin\mathsf{SIZE}(\gamma\,n\sqrt{\log n})`$. In particular $`\mathsf{E}^{\mathsf{NP}}\not\subseteq\mathsf{SIZE}(\gamma\,n\sqrt{\log n})`$.
+
+**Corollary** (A dichotomy) · `cor:dich`
+
+> At least one of the following holds.
+>
+> **(a)** Variable-count Weak ETH in the sense of [OAImul]: for no $`\delta\in(0,1)`$ is $`3`$\-SAT on $`v`$ variables decidable deterministically in time $`2^{O(v^{1-\delta})}`$ times a polynomial in the input length. Then, assuming the multiplication lower bound of [OAImul], every deterministic multitape Turing machine that multiplies integers takes at least $`c\,n\sqrt{\log n}`$ steps on some pair of $`n`$\-bit operands, for all large $`n`$.
+>
+> **(b)** There is $`\delta>0`$ with $`\mathcal{W}\notin\mathsf{SIZE}(n^{1+\delta})`$; in particular $`\mathsf{E}^{\mathsf{NP}}\not\subseteq\mathsf{SIZE}(n^{1+\delta})`$.
+
+Stated in the paper but not proved there:
+
+**Theorem** ([ClaudeETH, Main Theorem and Corollary 11]) · `thm:sat`
+
+> There are an absolute constant $`C_0\ge1`$ and a deterministic Turing machine that, given a $`3`$\-CNF with $`m\ge2`$ clauses in which $`n\ge4`$ variables occur, outputs its number of satisfying assignments within $`2^{3C_0m/\sqrt{\log_2 m}}`$ steps.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (Local reductions [JMV, Theorem 1]) · `thm:jmv`
+
+> Let $`M`$ be an algorithm running in time $`T=T(n)\ge n`$ on inputs $`(x,y)`$ with $`|x|=n`$. Given $`x\in\{0,1\}^n`$ one can output, in time polynomial in $`n`$ and $`\log T`$, a circuit $`D_x:\{0,1\}^{\ell}\to\{0,1\}^{3v+3}`$ mapping an index $`j`$ to the $`j`$\-th clause (three $`v`$\-bit variable names and three signs) of a $`3`$\-CNF $`\varphi_x`$, with $`v=\Theta(\ell)`$, such that $`\varphi_x`$ is satisfiable if and only if $`M(x,y)=1`$ for some $`y\in\{0,1\}^{T}`$. For every $`r\le n`$ one can take $`\ell=\max(\log_2T,\,n/r)+O(\log n)+O(\log\log T)`$ with every output bit of $`D_x`$ computed by a decision tree of depth $`O(\log r)`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (Nondeterministic time hierarchy [SFM,Zak]) · `thm:hier`
+
+> If $`t_1,t_2`$ are time-constructible and $`t_1(n+1)=o(t_2(n))`$, then $`\mathsf{NTIME}(t_1)\subsetneq\mathsf{NTIME}(t_2)`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `enp_circuits/paper.tex`, not listed: 2 lemmas, 3 remarks.</sub>
+
+### `equal_gcd/paper.tex`
+
+**Theorem** (The exponent) · `thm:main`
+
+> For every $`r\ge3`$,
+>
+> ```math
+> \lim_{N\to\infty}\frac{\log f_r(N)\,\log\log N}{\log N}=\log b_r ,
+> ```
+>
+> where the right-hand side is $`+\infty`$ if $`b_r=\infty`$. Moreover, for all $`N\ge\exp(\exp(19))`$,
+>
+> ```math
+> \log f_r(N)\le\frac{\log N}{\log\log N}
+>    \Bigl(\log b_r\Bigl(1+\frac{6\log\log\log N}{\log\log N}\Bigr)+\frac{2}{\log\log N}\Bigr).
+> ```
+
+**Corollary** (Equivalence) · `cor:equiv`
+
+> For each $`r\ge3`$ the following are equivalent:
+>
+> **(i)** the fixed-petal sunflower conjecture for $`r`$: $`M_r(k)\le C^k`$ for some $`C`$ and all $`k`$;
+>
+> **(ii)** Erdős's conjecture for $`r`$: $`f_r(N)\le N^{C'/\log\log N}`$ for some $`C'`$ and all $`N\ge 3`$.
+
+**Corollary** (Erdős's conjecture) · `cor:erdos`
+
+> Assume Theorem [thm:S]. For every $`r\ge3`$ and every $`\varepsilon>0`$ there is $`N_0(r,\varepsilon)`$ such that for $`N\ge N_0`$
+>
+> ```math
+> N^{(\log(r-1)-\varepsilon)/\log\log N}\ \le\ N^{(\log b_r-\varepsilon)/\log\log N}\ \le\ f_r(N)\ \le\
+>   N^{(\log b_r+\varepsilon)/\log\log N},
+> ```
+>
+> and $`\log b_r\le\log B_r=O\bigl((\log r)^4(\log\log 2r)^{5/2}\bigr)`$. Thus $`f_r(N)=N^{\Theta_r(1/\log\log N)}`$, as Erdős conjectured.
+
+**Theorem** (Bounded $`\Omega`$) · `thm:omega`
+
+> For all $`r\ge3`$ and $`k\ge0`$ we have $`G_r(k)=M_r(k)`$. The same value is obtained if $`\Omega(a)\le k`$ is replaced by $`\Omega(a)=k`$, or by “$`a`$ is squarefree with exactly $`k`$ prime factors”. Hence, assuming Theorem [thm:S], $`G_r(k)\le B_r^k`$.
+
+**Theorem** (A bound for every $`N`$) · `thm:allN`
+
+> Let $`r\ge3`$, $`N\ge2`$ and let $`y`$ be real with $`2\le y\le N`$. Then
+>
+> ```math
+> f_r(N)\le\bigl(1+\lfloor\log_2 N\rfloor\bigr)^{\pi(y)}\,M_r\Bigl(\Bigl\lfloor\frac{\log N}{\log y}\Bigr\rfloor\Bigr),
+> ```
+>
+> where $`\pi(y)`$ is the number of primes up to $`y`$.
+
+**Corollary** · `cor:growing`
+
+> Assume Theorem [thm:S]. For all $`r\ge3`$ and all $`N\ge55`$,
+>
+> ```math
+> f_r(N)\le N^{(2\log B_r+\varepsilon_N)/\log\log N},\qquad
+>   \varepsilon_N=\frac{\log\log N\cdot\log(1+\log_2 N)}{\sqrt{\log N}}\to0 .
+> ```
+>
+> In particular $`f_r(N)=N^{o(1)}`$ uniformly for $`3\le r\le\exp\bigl((\log\log N)^{1/5}\bigr)`$.
+
+**Theorem** (Polynomials) · `thm:poly`
+
+> For every $`r\ge3`$ and every prime power $`q`$,
+>
+> ```math
+> \lim_{n\to\infty}\frac{\log f_{r,q}(n)\,\log n}{n\log q}=\log b_r .
+> ```
+
+**Proposition** · `prop:lower`
+
+> Let $`r\ge3`$ and $`k_0\ge1`$. Then
+>
+> ```math
+> \liminf_{N\to\infty}\frac{\log f_r(N)\,\log\log N}{\log N}\ \ge\ \frac{\log M_r(k_0)}{k_0}.
+> ```
+
+Stated in the paper but not proved there:
+
+**Theorem** ([OAIsun, Theorem 1.1]) · `thm:S`
+
+> For each $`r\ge 3`$ there is a constant $`B_r`$ such that every $`r`$\-sunflower-free family of distinct sets of size at most $`k`$ has at most $`B_r^k`$ members, for every $`k\ge1`$. One may take $`B_r=2^{CH^4L^{5/2}}`$ with $`H=\log_2(2r)`$, $`L=\log_2(2H)`$ and an absolute constant $`C`$. In particular $`b_r\le B_r<\infty`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `equal_gcd/paper.tex`, not listed: 1 definition, 3 lemmas, 4 remarks.</sub>
 
 ## algebraic_spheres_degree12
 
@@ -7533,6 +7678,78 @@ Packet notes: [`README.txt`](sharp_reverse_entropy_research_2026-12-01/README.tx
 > Consequently the constant $`nc`$ in [eq:capacity-chain] is asymptotically sharp along every fixed positive-definite budget direction $`tK`$.
 
 <sub>Also in `sharp_reverse_entropy.tex`, not listed: 1 accepted input, 1 definition, 7 lemmas.</sub>
+
+## signed_multicover_research
+
+**Subexponential Exact Counting of Minimal Dominating Sets and Minimal Multicovers — A signed, variable-linear transfer from bounded-width model counting** — [`paper.tex`](signed_multicover_research/paper.tex)
+
+Packet notes: [`README.md`](signed_multicover_research/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported counting theorem, Anthropic [anthropic]).
+
+**Theorem** (Main transfer to domination) · `thm:dom`
+
+> For an arbitrary explicitly given simple undirected graph $`G`$ on $`n`$ labeled vertices, its number of inclusion-minimal dominating sets can be computed exactly in deterministic time $`2^{O(h(n))}`$. The same holds for the entire vector of counts by cardinality, for counting sets consistent with any partial specification of vertex membership, and for computing a largest inclusion-minimal dominating set. An exact uniform sampler has expected running time $`2^{O(h(n))}`$. No bound on the number of edges is imposed beyond simplicity.
+
+*Proof uses an imported input. Section "Applications to graphs and hypergraphs": closed neighborhoods with r\_j=1 reduce it to Theorem thm:multi, which uses the imported Anthropic counting theorem.*
+
+**Theorem** (Binary multicover) · `thm:multi`
+
+> Let $`U=[n]`$, let $`A_1,\dots,A_m\subseteq U`$ be explicitly given rows (repeated rows allowed), and let $`r_j`$ be positive integer demands. Set $`N=n+m`$ and $`R=\max(1,r_1,\dots,r_m)`$. A set $`S\subseteq U`$ is feasible if $`|S\cap A_j|\ge r_j`$ for all $`j`$. There is a uniform deterministic algorithm to count its inclusion-minimal feasible sets, including with fixed membership bits, in
+>
+> ```math
+> 2^{O((R+2)^2 h(N))}.
+> ```
+>
+> For the count without size restrictions, two ordinary CNFs suffice, each of width at most $`R+2`$ and at most $`3n+5m`$ variables, apart from constant-size padding in the imported encoding. For any fixed $`R`$ this is $`2^{o(N)}`$, even with $`\Theta(nm)`$ incidences. It remains $`2^{o(N)}`$ when
+>
+> ```math
+> R=o\!\left(\frac{(\log N)^{1/4}}{\sqrt{\log\log N}}\right).
+> ```
+>
+> The same time bound holds for the size distribution, rank/unrank and optimization by size; exact uniform sampling has the same expected bound. With a fixed $`R`$, the documented fixed-width OpenAI formalization gives a polynomial-space alternative of time $`2^{O_R(N(\log\log N)^2/\sqrt{\log N})}`$.
+
+*Proof uses an imported input. Sections 2-5, ending "This completes Theorem thm:multi"; the running time uses the imported Anthropic counting theorem.*
+
+**Proposition** (General compiler) · `prop:compiler`
+
+> Consider a finite system on $`q`$ Boolean variables with:
+>
+> **•** $`g`$ equations of the form $`y=P(x)`$, where $`y`$ is a literal and $`P`$ a width-$`w`$ CNF;
+>
+> **•** $`a`$ negative assertions $`P(x)=0`$ of width-$`w`$ CNFs;
+>
+> **•** arbitrary hard clauses of width at most $`w+1`$.
+>
+> The number of satisfying visible assignments is the difference of the ordinary model counts of two CNFs of width at most $`\max(3,w+1)`$, with at most $`q+2(g+a)`$ variables each and construction size linear in the total description length plus $`g+a`$ (counting literals, before encoding their indices). This holds even for cyclic systems of equations, where the target is the number of fixed-point assignments, and for acyclic circuits where it counts accepting inputs provided all gate outputs are uniquely determined.
+
+**Corollary** (Additional problems)
+
+> The following tasks admit exact deterministic $`2^{O(h(n))}`$ time for arbitrary $`n`$\-vertex graphs:
+>
+> **1\.** count maximal independent sets, including by cardinality;
+>
+> **2\.** count maximal cliques, including by cardinality;
+>
+> **3\.** count inclusion-minimal vertex covers, including by cardinality.
+>
+> For a hypergraph with $`n`$ vertices and $`m`$ hyperedges, minimal transversals (or, dually, inclusion-minimal set covers) admit exact counting in $`2^{O(h(n+m))}`$. The multicover theorem also covers inclusion-minimal $`r`$\-tuple dominating sets, requiring each closed neighborhood to contain at least $`r`$ selected vertices. This is not a claim about the different convention of $`r`$\-domination that only constrains unselected vertices.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported counting theorem, Anthropic [anthropic])
+
+> There is one deterministic finite-alphabet counting machine and an absolute constant $`C`$ such that, for every $`k\ge1`$ and every $`k`$\-CNF with $`v\ge4`$ occurring variables and $`c\ge2`$ distinct clauses, its exact number of satisfying assignments is computable within
+>
+> ```math
+> 2^{C\min\{kc/\sqrt{\log c},\ k^2h(v)\}}
+> ```
+>
+> steps, in the encoding of the source statement. In particular we can use the second term alone.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
 
 ## simple_group_dichotomy_research
 
