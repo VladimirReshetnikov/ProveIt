@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 122 research packages as delivered, one
+- [`packages/`](packages/) holds 129 research packages as delivered, one
   directory per package. Each was a `.zip` archive. The archive's single
   top-level wrapper directory, where it had one, was dropped, and nothing else
   was changed except that checksum lists were removed. A package usually holds
@@ -23,23 +23,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (833 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (899 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 790 results have a proof in their paper.
+- 855 results have a proof in their paper.
 - 3 are cited in their paper without a proof there.
-- 40 are imported inputs: published or upstream results that a package
+- 41 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (641 results). The other 152 results
+statement or names its label (696 results). The other 162 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 115 of them. A
+uses one of the package's imported inputs, and it did for 124 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -89,6 +89,7 @@ authoritative rendering.
 | [common_discriminant_research](RESULTS.md#common_discriminant_research) | Common fundamental discriminants from three independent elliptic points and nonabelian unramified towers | 4 |
 | [common_divisor_exponents](RESULTS.md#common_divisor_exponents) | The three-to-four transition for common divisor exponents — Exact dimensions of intersections of Poisson–Dirichlet subsum sets, and arithmetic limit theorems | 4 |
 | [connected_counting_research](RESULTS.md#connected_counting_research) | Subexponential Relative Counting of Connected Vertex Sets — Modular cancellation, multiaffine fingerprints, and sparse hash buckets | 6 |
+| [consequences_package](RESULTS.md#consequences_package) | The congruent number problem after the low-corank Birch–Swinnerton-Dyer theorems / Queneau numbers, perfect shuffles, cyclic numbers and all-one polynomials: four infinitude statements from Artin's conjecture | 9 |
 | [cube_variance_asymptotics_2026-12-01](RESULTS.md#cube_variance_asymptotics_2026-12-01) | All-order variance asymptotics on the Boolean cube — An exact polynomial duality, an algebraic six-level constant, and a sharp symmetry penalty | 8 |
 | [cubic_class_number_clusters](RESULTS.md#cubic_class_number_clusters) | Arbitrary class-number contrasts in clusters of almost identical totally real cubic fields — Explicit fundamental units, disjoint ramification, and a smooth full-support joint law | 4 |
 | [cubic_matching_research](RESULTS.md#cubic_matching_research) | Hard perfect matching on logarithmic-girth cubic graphs — Quadratic-size odd-cut-preserving projections, a sharp SDP relaxation threshold, and fast numerical evaluation | 3 |
@@ -113,6 +114,7 @@ authoritative rendering.
 | [four_state_critical_scaling_2026-11-30](RESULTS.md#four_state_critical_scaling_2026-11-30) | Finite-size Gaussian laws and sharp repetition costs for four-state tree broadcasting | 4 |
 | [frobenius_prime_certificates](RESULTS.md#frobenius_prime_certificates) | Polynomial-scale prime certificates for Frobenius identities — Exact conditional moments, arithmetic equivalence, and Galois-group tests after the totally real/CM extended Riemann hypothesis | 7 |
 | [gapped_polynomial_thermodynamics_2026-11-30](RESULTS.md#gapped_polynomial_thermodynamics_2026-11-30) | A gapped polynomial Hamiltonian with noncomputable thermal equilibrium — A degree-six sum-of-squares consequence of single-fold Diophantine representations | 9 |
+| [gaussian_inference_research](RESULTS.md#gaussian_inference_research) | Exact Inference Is Hard Arbitrarily Close to a Gaussian — A permanent encoding with bounded analytic features and invisible lower moments | 4 |
 | [generic_information_law](RESULTS.md#generic_information_law) | Optimal Generic Information from Discrete Logarithms — A Poisson–Dirichlet law at random primes | 11 |
 | [geometric_sdp_lower_bounds](RESULTS.md#geometric_sdp_lower_bounds) | Exponential SDP lower bounds for matching on a line and a one-unit transition for Euclidean TSP | 5 |
 | [gram_and_transport_research_2026-11-30](RESULTS.md#gram_and_transport_research_2026-11-30) | Recovering every integral Gram realization — Quantum algorithms at small determinant and codimension / Sharp truncation growth for simultaneous Euclidean couplings | 8 |
@@ -126,6 +128,7 @@ authoritative rendering.
 | [local_probabilities_and_rational_rank](RESULTS.md#local_probabilities_and_rational_rank) | Local optical probabilities require superpolynomial smooth and algebraic computation / Undecidable Rational Orthogonal Rank with Complete Local Realizability | 11 |
 | [logarithmic_girth_hardcore_circuits](RESULTS.md#logarithmic_girth_hardcore_circuits) | Arithmetic hardness with fast numerical evaluation on logarithmic-girth cubic bipartite graphs — A transfer theorem for the multivariate independence polynomial | 3 |
 | [marked_joint_pd_proof](RESULTS.md#marked_joint_pd_proof) | A marked joint Poisson–Dirichlet law for consecutive integers | 5 |
+| [matching_channel_research](RESULTS.md#matching_channel_research) | Vanishing-information channels with exponentially large exact quantum message dimension — A matching-cut construction, a fractional-matching capacity law, and a sharp noise scale on high-girth cubic graphs | 5 |
 | [mathematical_research_notes](RESULTS.md#mathematical_research_notes) | Infinitely many integral points on smooth quartics and orbit intersections with Veronese varieties / A degree-three threshold for connected correlations of stationary Gaussian squares / Which splitting laws are independent of Lucas ranks? / The exponent of many-color Ramsey multiplicity | 12 |
 | [minimax_bosonic_networks_2026-12-01](RESULTS.md#minimax_bosonic_networks_2026-12-01) | Exact Minimax Entropy and Correlation in Passive Bosonic Networks — Thermal saddle points, majorization design, and a quantitative advantage of phase control | 13 |
 | [multiquadratic_rank_patterns](RESULTS.md#multiquadratic_rank_patterns) | A sharp classification of minimal elliptic-curve rank patterns in real multiquadratic extensions — Boolean cubic rigidity, simultaneous realization, and full BSD in every subfield | 5 |
@@ -142,7 +145,10 @@ authoritative rendering.
 | [prime_progressions_research](RESULTS.md#prime_progressions_research) | Prime progressions whose common difference generates every residue group — Uniform multiplicative orders for growing families of rational numbers | 5 |
 | [prime_splitting_gumbel_research](RESULTS.md#prime_splitting_gumbel_research) | A Gumbel law for collecting all simultaneous prime-splitting patterns — An explicit squarefree-discriminant family of totally real quartic fields | 3 |
 | [projection_dimension_research](RESULTS.md#projection_dimension_research) | Countable projection-dimension spectra and arithmetic singularity of Cantor convolutions | 8 |
+| [proved_extensions_rank_and_recombination](RESULTS.md#proved_extensions_rank_and_recombination) | Three entropy scales in biased quantum recombination — Exact contraction, three Gaussian transition windows, and the crossover from balanced to biased donors / A two-scale law for elliptic ranks across multiquadratic subfields — Exact subfield censuses, a complete total-rank spectrum, and simultaneous arithmetic realization | 14 |
 | [proveit_flat_square_and_companion_theorems](RESULTS.md#proveit_flat_square_and_companion_theorems) | Convex geometry / A flat square that escapes every Hilbert–Schmidt ellipsoid / One list of rational squares with every infinite compact zero-dimensional accumulation space | 11 |
+| [proveit_rank_and_enclosure_2026-12-01](RESULTS.md#proveit_rank_and_enclosure_2026-12-01) | Exact rank spectra and growth slopes in real multiquadratic extensions — Sparse total ranks, five subfield ranks, and a dyadic local test / The sharp regularity threshold for Hilbert–Schmidt ellipsoid enclosure — A weighted Dini criterion, its exact logarithmic boundary, and flat counterexamples in every critical even dimension | 16 |
+| [quadratic_dynamics_research](RESULTS.md#quadratic_dynamics_research) | Diophantine universality in reversible quadratic dynamics — One-translation families, smooth fixed schemes, and symplectic undecidability | 8 |
 | [quadratic_preimage_trees](RESULTS.md#quadratic_preimage_trees) | How often does a prime see a prescribed quadratic preimage tree? | 6 |
 | [quantile_product_research](RESULTS.md#quantile_product_research) | A Truly Subcubic Index for Exact Weighted Quantiles of Pairwise Matrix Sums | 5 |
 | [quantum_decorrelation_2026-11-28](RESULTS.md#quantum_decorrelation_2026-11-28) | The exact copy cost of erasing quantum correlations — A sharp minimax theorem and the finite-time profile of random recombination | 11 |
@@ -179,6 +185,7 @@ authoritative rendering.
 | [sparse_rational_points](RESULTS.md#sparse_rational_points) | Parsimonious smoothification of rational Diophantine problems — Undecidability for sparse quadratic complete intersections with surjective local projections | 4 |
 | [sparse_reconstruction_2026-11-30](RESULTS.md#sparse_reconstruction_2026-11-30) | Sparse observations on noisy trees — Sharp budgets, exact capacity selection, and an iterated-logarithm phase boundary | 6 |
 | [sparse_szemeredi_research](RESULTS.md#sparse_szemeredi_research) | Quantitative Sparse Szemerédi Theorems — A two-scale transfer, supersaturation, and weighted random Erdős recurrence | 7 |
+| [spectral_permanent_no_exceptions_2026-12-01](RESULTS.md#spectral_permanent_no_exceptions_2026-12-01) | Permanent Hardness at Every Balanced Two-Point Spectrum — An exact rotation identity, local rational reductions, and constant-diagonal orthogonal projections | 10 |
 | [spectral_permanent_research](RESULTS.md#spectral_permanent_research) | Permanent Hardness on Fixed Spectral Orbits — A constant-overhead orthogonal filter, local border lower bounds, and almost perfectly conditioned correlation matrices | 3 |
 | [split_prime_cubes](RESULTS.md#split_prime_cubes) | Prime-polynomial Hilbert cubes of completely split primes at quadratic logarithmic discriminant height | 5 |
 | [stark-cm-class-numbers](RESULTS.md#stark-cm-class-numbers) | Stark's class number conjecture for CM fields from a zero-free half-plane, with explicit bounds | 11 |

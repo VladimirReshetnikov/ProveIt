@@ -1489,6 +1489,87 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 5 lemmas.</sub>
 
+## consequences_package
+
+**The congruent number problem after the low-corank Birch–Swinnerton-Dyer theorems** — [`congruent_numbers.tex`](packages/consequences_package/congruent_numbers.tex)
+
+**Queneau numbers, perfect shuffles, cyclic numbers and all-one polynomials: four infinitude statements from Artin's conjecture** — [`primitive_root_notes.tex`](packages/consequences_package/primitive_root_notes.tex)
+
+Packet notes: [`README.md`](packages/consequences_package/README.md).
+
+### `congruent_numbers.tex`
+
+**Theorem** (Density) · `thm:density`
+
+> Assume Input G.
+>
+> **(i)** Among the squarefree $`n\le X`$ with $`n\equiv1,2,3\pmod 8`$, the proportion with $`r(E_n)=0`$ tends to $`1`$. Hence $`100\%`$ of them are not congruent.
+>
+> **(ii)** Among the squarefree $`n\le X`$ with $`n\equiv5,6,7\pmod 8`$, the proportion with $`a(E_n)=r(E_n)=1`$ tends to $`1`$. Hence $`100\%`$ of them are congruent.
+>
+> **(iii)** The set of congruent numbers has natural density $`1/2`$ in the positive integers:
+>
+> ```math
+> \lim_{X\to\infty}\frac{\#\lbrace m\le X: m\text{ congruent}\rbrace }{X}=\frac12 .
+> ```
+
+**Theorem** (Descent criterion) · `thm:descent`
+
+> Assume Inputs F and B. Let $`n`$ be squarefree.
+>
+> **(i)** If $`M_n`$ is nonsingular, then $`n`$ is not congruent, $`L(E_n,1)\ne0`$, and $`\mathrm{Sha}(E_n/\mathbb{Q})`$ is finite of odd order.
+>
+> **(ii)** If $`M_n`$ has corank $`1`$, then $`n`$ is congruent, $`r(E_n)=a(E_n)=1`$, $`n\equiv5,6,7\pmod8`$, and $`\mathrm{Sha}(E_n/\mathbb{Q})`$ is finite of odd order. If $`P`$ generates $`E_n(\mathbb{Q})`$ modulo torsion, then
+>
+> ```math
+> L'(E_n,1)=\frac{\varpi}{\kappa\sqrt n}\,4^{t}\,H(P)\,\#\mathrm{Sha}(E_n/\mathbb{Q}),\qquad
+> \kappa=4\ (n\text{ odd}),\quad \kappa=2\ (n\text{ even}).
+> ```
+
+**Theorem** (Exact order of $`\mathrm{Sha}`$ in analytic rank zero) · `thm:sha`
+
+> Assume Input B. Let $`n`$ be squarefree with $`\tau_n\neq0`$. Then
+>
+> ```math
+> \#\mathrm{Sha}(E_n/\mathbb{Q})=\Bigl(\frac{\tau_n}{2^{t}}\Bigr)^2 .
+> ```
+
+**Theorem** (Tunnell's criterion with one primary part) · `thm:converse`
+
+> Assume Input C. Let $`n`$ be squarefree with $`\tau_n=0`$. If $`\mathrm{Sha}(E_n/\mathbb{Q})[p^\infty]`$ is finite for at least one prime $`p`$, then $`n`$ is congruent. Equivalently, if $`\tau_n=0`$ and $`n`$ is not congruent, then $`\mathrm{Sha}(E_n/\mathbb{Q})`$ contains a copy of $`(\mathbb{Q}_p/\mathbb{Z}_p)^2`$ for every prime $`p`$.
+
+**Corollary** (A congruence for ternary representation numbers) · `cor:ternary`
+
+> Assume Inputs F and B. For every squarefree $`n`$:
+>
+> **(i)** $`2^{t}`$ divides $`\tau_n`$;
+>
+> **(ii)** $`\tau_n/2^{t}`$ is odd if and only if $`M_n`$ is nonsingular;
+>
+> **(iii)** if $`\tau_n\ne0`$, then $`2^{\,t+s(n)/2}`$ divides $`\tau_n`$.
+
+<sub>Also in `congruent_numbers.tex`, not listed: 1 input b, 1 input c, 1 input f, 1 input g, 3 lemmas, 2 remarks.</sub>
+
+### `primitive_root_notes.tex`
+
+**Theorem** · `thm:queneau`
+
+> Assume Input A. For all large $`x`$ there are at least $`c\,x/(\log x)^2`$ Queneau numbers in $`(x,2x]`$, with an absolute constant $`c\gt 0`$. In particular there are infinitely many.
+
+**Theorem** · `thm:shuffle`
+
+> Assume Input A. There are infinitely many deck sizes $`2m`$ for which the in-shuffle permutes all $`2m`$ cards in a single cycle, and infinitely many for which the out-shuffle has order $`2m-2`$, the largest value its order $`\mathop{\mathrm{ord}}_{2m-1}(2)`$ can take, and permutes the $`2m-2`$ interior cards in a single cycle. In each case the number of such sizes in $`(x,2x)`$ is at least $`c\,x/(\log x)^2`$ for large $`x`$.
+
+**Theorem** · `thm:cyclic`
+
+> Assume Input A. If $`b\ge2`$ is not a perfect square, then $`1/p`$ has period exactly $`p-1`$ in base $`b`$ for infinitely many primes $`p`$, and $`C_{b,p}`$ is cyclic for these $`p`$. In particular there are infinitely many cyclic numbers in base $`10`$; the equivalent question about full-period primes goes back to Gauss. If $`b`$ is a perfect square there are none with $`p\ge3`$.
+
+**Theorem** · `thm:aop`
+
+> Assume Input A. Let $`q`$ be a prime power that is not a perfect square. Then $`1+x+\dots+x^{p-1}`$ is irreducible over $`\mathbb{F}_q`$ for infinitely many primes $`p`$. Consequently $`\mathbb{F}_{q^{\,p-1}}`$ has a type I optimal normal basis over $`\mathbb{F}_q`$ for infinitely many $`p`$; for $`q=2`$ these give infinitely many extension degrees $`p-1`$ of $`\mathbb{F}_2`$.
+
+<sub>Also in `primitive_root_notes.tex`, not listed: 1 input a, 1 lemma, 1 remark.</sub>
+
 ## cube_variance_asymptotics_2026-12-01
 
 **All-order variance asymptotics on the Boolean cube — An exact polynomial duality, an algebraic six-level constant, and a sharp symmetry penalty** — [`cube_variance_asymptotics.tex`](packages/cube_variance_asymptotics_2026-12-01/cube_variance_asymptotics.tex)
@@ -3439,6 +3520,106 @@ Packet notes: [`README.md`](packages/gapped_polynomial_thermodynamics_2026-11-30
 
 <sub>Also in `paper/noncomputable_equilibrium.tex`, not listed: 6 lemmas, 1 remark.</sub>
 
+## gaussian_inference_research
+
+**Exact Inference Is Hard Arbitrarily Close to a Gaussian — A permanent encoding with bounded analytic features and invisible lower moments** — [`paper.tex`](packages/gaussian_inference_research/paper.tex)
+
+Packet notes: [`README.md`](packages/gaussian_inference_research/README.md).
+
+**Theorem** (Near-Gaussian encoding) · `thm:main`
+
+> Let $`n,k\ge1`$, $`0\lt \beta\le1`$, $`b=1+\beta/2`$, $`m=2n`$, and $`\delta=\beta/(256m^2)`$. There is a positive analytic function $`R_A:\mathbb R^{n+1}\to\mathbb R`$ for each $`A\in[-1,1]^{n\times n}`$, explicitly described using $`O(n^2+k)`$ elementary operations and rational constants when $`\beta`$ is rational, with the following properties.
+>
+> **1\.** $`V_A(u)=b\left\lVert u\right\rVert^2/2-\log R_A(\sqrt b\,u)+\log R_A(0)`$ is even, $`V_A(0)=0`$, $`\nabla V_A(0)=0`$, and for all $`u`$,
+>
+> ```math
+> I_{n+1}\preceq\nabla^2 V_A(u)\preceq (1+\beta) I_{n+1}.
+> ```
+>
+> **2\.** If $`\pi_A`$ has Lebesgue density proportional to $`e^{-V_A}`$, then at every point
+>
+> ```math
+> \left|\frac{d\pi_A}{d\gamma_{n+1,b}}-1\right|\le4\delta,
+> \qquad \left\lVert \pi_A-\gamma_{n+1,b}\right\rVert_{\mathrm{TV}}\le2\delta.
+> ```
+>
+> **3\.** Put $`\lambda=\delta/(8n)^n`$ and $`Z_A=\mathbb E_{\gamma_{n+1}} R_A`$. Then
+>
+> ```math
+> Z_A=1+\lambda\mathop{\mathrm{per}}(A),\qquad
+> \mathcal Z_A:=\left(\frac b{2\pi}\right)^{(n+1)/2}\int_{\mathbb R^{n+1}} e^{-V_A(u)}\,du=\frac{Z_A}{R_A(0)}.
+> ```
+>
+> The positive number $`R_A(0)`$ is independent of $`A`$ and is explicitly rational for rational $`\beta`$.
+>
+> **4\.** Let $`Y`$ denote the last coordinate under $`\pi_A`$. Its moments of all integer orders $`0\le j\lt 2k`$ agree exactly with those of $`N(0,b^{-1})`$. For a positive, explicitly rational constant $`C_k`$ depending only on $`k`$,
+>
+> ```math
+> M_A:=\frac{b^k\mathbb E_{\pi_A} Y^{2k}}{(2k-1)!!}=1+\frac{\delta}{C_k Z_A}.
+> ```
+>
+> In particular for $`k=1`$ the mean is zero and the encoded statistic is a single variance. Either $`\mathcal Z_A`$ or $`M_A`$ determines $`\mathop{\mathrm{per}}(A)`$ by a fixed rational expression of constant arithmetic size.
+
+**Corollary** (Precision separation) · `cor:main`
+
+> For rational $`\beta\gt 0`$, evaluating either of the two rational-valued targets in Theorem [thm:main] exactly is #P-hard under polynomial-time reductions on $`0`$–$`1`$ matrix inputs. More precisely, with $`a=\delta/C_k`$, additive accuracy
+>
+> ```math
+> \varepsilon_{\mathcal Z}=\frac{\lambda}{4R_A(0)},\qquad
+>  \varepsilon_M=\frac{a\lambda}{16}
+> ```
+>
+> suffices to recover the exact integer permanent by a single call and rounding. When $`k`$ and the bit length of $`\beta`$ are polynomial in $`n`$, both error tolerances have polynomial bit length. For fixed $`k`$ and $`\beta\ge n^{-O(1)}`$, $`O(n\log n)`$ bits of absolute precision suffice.
+>
+> Assuming AF-V01/02/05, any exact rational arithmetic circuit for either target on the input cube has size $`n^{\Omega((\log n)^{1/3})}`$, and the polynomial $`\mathcal Z_A`$ (with $`k,\beta`$ fixed per dimension) has the same lower bound for division-free border size. With the numerical transfer theorem in [numerical], the exact arithmetic lower bound also has a precision-uniform randomized decision-program counterpart (Section [sec:numerical]).
+
+*Proof uses an imported input. Hardness part proved via Valiant's permanent theorem; circuit lower bounds assume the imported Anthropic bounds AF-V01/02/05.*
+
+**Theorem** (Joint Gaussian moment matching with hard next moment) · `thm:joint`
+
+> Use the parameters and features of Theorem [thm:main], and set
+>
+> ```math
+> \widehat R_A(x,y)=1+\delta H_A(x)h_k(y),\qquad
+> \widehat V_A(u)=b\left\lVert u\right\rVert^2/2-\log\widehat R_A(\sqrt b\,u).
+> ```
+>
+> The potential is analytic, even, normalized at its known minimizer $`0`$, and satisfies $`I\preceq\nabla^2\widehat V_A\preceq(1+\beta)I`$. The associated probability law $`\widehat\pi_A`$ has Gaussian-relative partition function exactly $`1`$, and
+>
+> ```math
+> \left|\frac{d\widehat\pi_A}{d\gamma_{n+1,b}}-1\right|\le\delta,
+> \qquad\left\lVert \widehat\pi_A-\gamma_{n+1,b}\right\rVert_{\mathrm{TV}}\le\delta/2.
+> ```
+>
+> For every real polynomial $`p`$ of total degree less than $`2k`$,
+>
+> ```math
+> \mathbb E_{\widehat\pi_A}p=\mathbb E_{\gamma_{n+1,b}}p.
+> ```
+>
+> In particular for $`k\ge2`$, the entire unscaled law is centered and isotropic, with covariance $`I_{n+1}`$ (the displayed scaled law has covariance $`b^{-1}I_{n+1}`$). Its first $`n`$ coordinates are jointly exactly Gaussian, irrespective of $`k`$. Nevertheless, for its final coordinate $`Y`$,
+>
+> ```math
+> \widehat M_A:=\frac{b^k\mathbb E_{\widehat\pi_A}Y^{2k}}{(2k-1)!!}
+>  =1+\frac{\lambda}{C_k}\mathop{\mathrm{per}}(A).
+> ```
+>
+> Hence the exact value of just this local moment is #P-hard on rational descriptions; additive accuracy $`\lambda/(4C_k)`$ suffices to recover the $`0`$–$`1`$ permanent. The assumed AF-V01/02 bounds imply $`n^{\Omega((\log n)^{1/3})}`$ exact rational circuit and division-free border circuit lower bounds for $`\widehat M_A`$. The numerical transfer theorem also applies to this polynomial as in Section [sec:numerical].
+
+**Theorem** (Transfer to near-Gaussian inference) · `thm:numeric`
+
+> Assume AF-V02 and the numerical theorem just stated. There is $`c_0\gt 0`$ so that for all sufficiently large $`n`$, with $`s_n=\lfloor n^{c_0(\log_2 n)^{1/3}}\rfloor`$, and any fixed $`k,\beta`$ in the permitted ranges, every randomized arithmetic decision program of depth at most $`s_n`$ for any $`T\in\lbrace \mathcal Z_A,M_A,\widehat M_A\rbrace`$ obeys
+>
+> ```math
+> \Pr\lbrace |\mathrm{output}-T(A)|\le\epsilon\rbrace
+>  \le\min(1,C_{n,k,\beta}\epsilon^{\alpha_n}),
+>  \qquad \alpha_n=\frac1{2^{s_n+c_1}+n},
+> ```
+>
+> where $`A`$ is uniform on $`[0,1]^{n^2}`$, $`c_1`$ is an absolute integer, and $`C_{n,k,\beta}`$ is finite and independent of the program and its precision-dependent constants. In particular, no polynomial operation bound independent of precision attains uniform success probability $`2/3`$ at arbitrarily small error.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas, 1 remark.</sub>
+
 ## generic_information_law
 
 **Optimal Generic Information from Discrete Logarithms — A Poisson–Dirichlet law at random primes** — [`generic_information_law.tex`](packages/generic_information_law/generic_information_law.tex)
@@ -4666,6 +4847,87 @@ Packet notes: [`README.md`](packages/marked_joint_pd_proof/README.md).
 > For every pair $`i,j`$ as in Corollary [cor:dickman], the density of $`n`$ with $`P^+(n)\lt P^+(n+1)`$ and the indicated residues is $`1/(2rs)`$; the reverse comparison has the same density. More generally any continuity set in the two ranked partitions has conditional limiting probability equal to its independent $`\mathop{\mathrm{PD}}(1)`$ product probability, in every residue pair.
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
+## matching_channel_research
+
+**Vanishing-information channels with exponentially large exact quantum message dimension — A matching-cut construction, a fractional-matching capacity law, and a sharp noise scale on high-girth cubic graphs** — [`paper.tex`](packages/matching_channel_research/paper.tex)
+
+Packet notes: [`README.md`](packages/matching_channel_research/README.md).
+
+**Theorem** (Capacity and simulation separation) · `thm:main`
+
+> For all such $`G`$, uniformly in $`0\lt \rho\le1`$,
+>
+> ```math
+> \begin{aligned}
+> \mathsf C(W_\rho)&=\max_\pi I_\pi(M;U)
+>  =\frac{m-s_G}{8\mu^2}+O(N^{-2})\\
+>  &=\frac{1-2s_G/N}{N}+O(N^{-2}),\\
+>  d_{\rm TV}(W_\rho,\mathsf U)&\sim\frac{1}{\sqrt{\pi N}}.
+> \end{aligned}
+> ```
+>
+> The constant in the error in [eq:capacity] is absolute. Every channel $`W_\rho`$ admits exact public-coin simulation with $`m/\mu=2+O(N^{-1})`$ expected bits, without a worst-case length bound. Its ordinary matrix rank is at most $`|E|`$, and its maximum likelihood ratio against $`u`$ is at most $`m/\mu`$.
+>
+> Assume the two inputs in Section [sec:inputs]. For $`K_N`$ and for the cubic graphs $`G_n`$ of that section, respectively,
+>
+> ```math
+> \begin{array}{c|cc}
+>  &K_N&G_n,\ N=n(2n-3)\\\hline
+>  \mathsf C(W_\rho)&N^{-1}+O(N^{-2})&2/(3N)+O(N^{-2})\\
+>  \mathsf Q(W_\rho)\ (\rho\lt 1\text{ fixed})&\Omega(N)&\Omega(\sqrt N).
+> \end{array}
+> ```
+>
+> For these two families, the best input-independent output law has worst-case TV error $`\Theta(N^{-1/2})`$.
+
+**Theorem** (Uniform-noise threshold) · `thm:noise`
+
+> Fix $`0\lt \rho\lt 1`$, and set
+>
+> ```math
+> W^{(t)}=(1-t)W_\rho+t\mathsf U,\qquad t_* =\frac{4(1-\rho)}N=\frac a b.
+> ```
+>
+> On every graph, if $`t\ge t_*`$, then $`W^{(t)}`$ can be simulated exactly with at most $`\lceil\log_2(|E|+1)\rceil`$ classical bits, without shared resources. At $`t=t_*`$, $`W^{(t)}=W_1`$, and
+>
+> ```math
+> d_{\rm TV}(W_\rho,W_1)\sim\frac{4(1-\rho)}{\sqrt\pi\,N^{3/2}}.
+> ```
+>
+> For the two hard graph families, assuming the inputs in Section [sec:inputs], for every fixed $`0\lt \eta\lt 1`$ the lower bounds in [eq:dense-sparse] persist uniformly for $`0\le t\le(1-\eta)t_*`$. This is a threshold at the stated asymptotic scale, not a claim about all sequences $`t\lt t_*`$ approaching the endpoint.
+
+**Corollary** (Regular graphs with a uniform fractional matching) · `cor:regular`
+
+> If $`G`$ is $`d`$\-regular and all odd cuts have at least $`d`$ edges, then
+>
+> ```math
+> s_G=\frac{N}{2d},\qquad \mathsf C(W_\rho)=\frac{1-1/d}{N}+O(N^{-2}).
+> ```
+>
+> In particular this applies to complete graphs and bridgeless cubic graphs.
+
+**Proposition** (Optimal order without a message) · `prop:no-msg`
+
+> Suppose $`m-s_G\ge\kappa N`$ for a fixed $`\kappa\gt 0`$. Then
+>
+> ```math
+> \inf_q\max_{M\in\mathcal M(G)}\mathop{\mathrm{TV}}(W_\rho(\cdot\mid M),q)=\Theta_\kappa(N^{-1/2}),
+> ```
+>
+> uniformly in $`0\lt \rho\le1`$, where $`q`$ ranges over all output laws. Thus the error order of uniform output is optimal on the two hard families.
+
+**Corollary** (A shared-resource tradeoff) · `cor:tradeoff`
+
+> Suppose a simulation is permitted a shared classical seed with at most $`K`$ values, and, for each seed, a preshared pure entangled state of Schmidt rank at most $`R`$. If the communicated quantum register has dimension $`d`$, then in the fixed-shift hard cases
+>
+> ```math
+> \log_2 K+\log_2 R+\log_2 d\ge\begin{cases}cN-1&K_N,\\cn-1&G_n,\end{cases}
+> ```
+>
+> for all sufficiently large parameters. The same order bound holds in the below-threshold uniform-noise regime of Theorem [thm:noise].
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
 
 ## mathematical_research_notes
 
@@ -6541,6 +6803,289 @@ Stated in the paper but not proved there:
 
 <sub>Also in `projection_spectrum.tex`, not listed: 2 lemmas, 2 remarks.</sub>
 
+## proved_extensions_rank_and_recombination
+
+**Three entropy scales in biased quantum recombination — Exact contraction, three Gaussian transition windows, and the crossover from balanced to biased donors** — [`biased_recombination/paper.tex`](packages/proved_extensions_rank_and_recombination/biased_recombination/paper.tex)
+
+**A two-scale law for elliptic ranks across multiquadratic subfields — Exact subfield censuses, a complete total-rank spectrum, and simultaneous arithmetic realization** — [`rank_spectrum/rank_spectrum.tex`](packages/proved_extensions_rank_and_recombination/rank_spectrum/rank_spectrum.tex)
+
+Packet notes: [`README.txt`](packages/proved_extensions_rank_and_recombination/README.txt).
+
+### `biased_recombination/paper.tex`
+
+**Theorem** (Inherited sharp coefficient, with proof) · `thm:exact`
+
+> For $`n\ge2`$, put
+>
+> ```math
+> K_n(w)=\sum_j\bigl[1-(1-w_j)^n\bigr],\qquad
+>  \eta_n(w)=\frac{n-K_n(w)}{n-1}.
+> ```
+>
+> Then
+>
+> ```math
+> \sup_{\mathop{\mathrm{TC}}(\rho)\gt 0}\frac{\mathop{\mathrm{TC}}(\mathcal R_w(\rho))}{\mathop{\mathrm{TC}}(\rho)}=\eta_n(w).
+> ```
+>
+> The supremum is unchanged when restricted to classical binary states. Moreover $`\mathcal R_p\circ\mathcal R_q=\mathcal R_{p\otimes q}`$.
+
+**Theorem** (Gaussian entropy profile) · `thm:central`
+
+> Let $`p`$ be fixed and nonuniform. For every real $`z`$, set
+>
+> ```math
+> t_n(z)=\left\lfloor\frac{\log n}{H}
+>              +z\sqrt{\frac{V\log n}{H^3}}\right\rfloor.
+> ```
+>
+> Then
+>
+> ```math
+> \eta_{n,t_n(z)}\longrightarrow\Phi(-z),
+> ```
+>
+> where $`\Phi`$ is the standard normal distribution function. More quantitatively, there is a finite $`C_p`$ such that, for all $`n\ge2`$, $`t\ge1`$,
+>
+> ```math
+> \left|\eta_{n,t}
+>    -\Phi\!\left(\frac{\log n-tH}{\sqrt{tV}}\right)\right|
+>        \le\frac{C_p}{\sqrt t}.
+> ```
+>
+> For each fixed $`0\lt \varepsilon\lt 1`$, the first integer time with $`\eta_{n,t}\le\varepsilon`$ satisfies
+>
+> ```math
+> t_\varepsilon(n)=\frac{\log n}{H}
+>        +\Phi^{-1}(1-\varepsilon)\sqrt{\frac{V\log n}{H^3}}+O_{p,\varepsilon}(1).
+> ```
+
+**Theorem** (Logarithmic rates and exact exterior equivalents) · `thm:five`
+
+> Fix nonuniform $`p`$. Suppose $`n,t\to\infty`$ and $`\log n/t\to a\gt 0`$. For $`a\lt H`$,
+>
+> ```math
+> -\frac1t\log\eta_{n,t}\longrightarrow
+>  \begin{cases}
+>  H_2-a,&0\lt a\le B,\\
+>  I(a),&B\le a\lt H.
+>  \end{cases}
+> ```
+>
+> For $`a\gt H`$,
+>
+> ```math
+> -\frac1t\log(1-\eta_{n,t})\longrightarrow
+>  \begin{cases}
+>  I(a),&H\lt a\le A,\\
+>  a-\log m,&a\ge A.
+>  \end{cases}
+> ```
+>
+> At the strict exterior ranges there are sharper equivalents:
+>
+> ```math
+> \begin{aligned}
+> 1-\eta_{n,t}&\sim\frac{m^t}{n}&&\text{if }a\gt A,\\
+>  \eta_{n,t}&\sim\frac n2 r_2^t&&\text{if }0\lt a\lt B.
+> \end{aligned}
+> ```
+>
+> Both rate expressions agree at their joining endpoints.
+
+**Theorem** (Support and collision windows) · `thm:outer`
+
+> For $`\theta\in\lbrace 1,-1\rbrace`$ and fixed $`z\in\mathbb R`$, set
+>
+> ```math
+> t_\theta(n,z)=\left\lfloor\frac{\log n}{a_\theta}
+>                    +z\sqrt{\frac{V_\theta\log n}{a_\theta^3}}\right\rfloor.
+> ```
+>
+> Then
+>
+> ```math
+> \begin{aligned}
+> \frac{1-\eta_{n,t_1(n,z)}}{m^{t_1(n,z)}/n}
+>       &\longrightarrow\Phi(-z),\\
+>  \frac{\eta_{n,t_{-1}(n,z)}}{(n/2)r_2^{t_{-1}(n,z)}}
+>       &\longrightarrow\Phi(z).
+> \end{aligned}
+> ```
+>
+> In particular, at the rounded centers $`t=\lfloor L/A\rfloor`$ and $`t=\lfloor L/B\rfloor`$, respectively,
+>
+> ```math
+> 1-\eta_{n,t}\sim\frac{m^t}{2n},\qquad
+>  \eta_{n,t}\sim\frac n4r_2^t.
+> ```
+>
+> These results hold for arithmetic and nonarithmetic donor logarithms alike.
+
+**Proposition** (Transfer of the surprisal distribution) · `prop:transfer`
+
+> Let $`n\to\infty`$.
+>
+> **1\.** If $`(S_n-c_n)/b_n\Rightarrow Z`$, $`b_n\to\infty`$, and $`(\log n-c_n)/b_n\to x`$ at a continuity point of the distribution of $`Z`$, then $`\eta_n(w^{(n)})\to\mathbb P(Z\le x)`$.
+>
+> **2\.** If $`\log n-S_n\Rightarrow Z`$ on a bounded scale, then $`\eta_n(w^{(n)})\to\mathbb E f(e^Z)`$.
+
+**Theorem** (Lognormal crossover) · `thm:crossover`
+
+> Fix $`m\ge2`$, and let integer system sizes $`n`$ tend to infinity along a sequence. Let $`p^{(n)}\to(1/m,\ldots,1/m)`$ and let $`t_n\to\infty`$ be integers. Suppose
+>
+> ```math
+> \log n-t_n\log m\to a\in\mathbb R,\qquad
+>  t_n\mathop{\mathrm{Var}}_{p^{(n)}}(-\log p^{(n)}_J)\to v\in[0,\infty).
+> ```
+>
+> Then
+>
+> ```math
+> \eta_{n,t_n}(p^{(n)})\longrightarrow
+>  F(a,v):=\mathbb E f\!\left(\exp(a+v/2+\sqrt v\,Z)\right),
+>  \qquad Z\sim N(0,1).
+> ```
+>
+> The interpretation at $`v=0`$ is $`F(a,0)=f(e^a)`$. For binary donors $`p^{(n)}=(1/2+b/\sqrt{\log n},1/2-b/\sqrt{\log n})`$, with fixed $`b`$, the accumulated variance is $`v=4b^2/\log2`$ whenever the first limit in [eq:crossoverhyp] holds.
+
+**Theorem** (Exact penalty for accumulated bias) · `thm:penalty`
+
+> For $`a\in\mathbb R`$, $`v\ge0`$, the crossover profile obeys
+>
+> ```math
+> \partial_v F=\frac12(\partial_{aa}F+\partial_aF)
+>    =\frac12\mathbb E[Xe^{-X}]\gt 0,
+>  \qquad X=e^{a+v/2+\sqrt vZ}.
+> ```
+>
+> At $`v=0`$ the derivative is the right derivative. Thus accumulated donor bias strictly increases the retained entropy fraction at every fixed balanced-time phase $`a`$. More explicitly,
+>
+> ```math
+> F(a,v)=f(e^a)+\frac v2e^{a-e^a}+O_a(v^2)\quad(v\downarrow0).
+> ```
+>
+> For fixed $`a`$, $`F(a,v)\to1`$ as $`v\to\infty`$. On the recentered scale,
+>
+> ```math
+> F(-v/2+z\sqrt v,v)\longrightarrow\Phi(z)
+>  \qquad(v\to\infty).
+> ```
+
+**Proposition** (Uniform witnesses) · `prop:witness`
+
+> Let $`R\ge\log n`$ and $`\varepsilon=e^{-R}`$, and use the common-bit state $`\rho_\varepsilon`$ from Theorem [thm:exact]. For every donor vector $`w`$,
+>
+> ```math
+> 0\le\eta_n(w)-\frac{\mathop{\mathrm{TC}}(\mathcal R_w(\rho_\varepsilon))}{\mathop{\mathrm{TC}}(\rho_\varepsilon)}
+>  \le\frac{n+n^2\log2}{(n-1)R}.
+> ```
+>
+> In particular, taking $`R=e^n`$ gives one input family, independent of $`p`$ and $`t`$, whose additive error is $`O(ne^{-n})`$. It witnesses every fixed logarithmic-time rate in Theorem [thm:five] and all three transition profiles, with relative error tending to zero for their polynomially small tails.
+
+<sub>Also in `biased_recombination/paper.tex`, not listed: 2 lemmas.</sub>
+
+### `rank_spectrum/rank_spectrum.tex`
+
+**Theorem** (Exact two-scale subfield census) · `thm:main`
+
+> Assume [eq:minimal], and use the accepted pattern classification. Let $`M(a)`$ be the number of $`\lambda\in V^*`$ with $`|\mathcal W_q(\lambda)|=a`$.
+>
+> If $`q`$ has degree at most two, let $`2s`$ be the rank of its polarization. Then
+>
+> ```math
+> M(2^{r-s})=4^s,\qquad M(0)=2^r-4^s,
+> ```
+>
+> and $`M`$ is zero at all other arguments.
+>
+> If $`q`$ has degree three, write $`q=Q+ABC`$ with $`A,B,C`$ independent and set
+>
+> ```math
+> W=\ker A\cap\ker B\cap\ker C,
+>  \qquad B_Q(u,v)=Q(u+v)+Q(u)+Q(v)+Q(0).
+> ```
+>
+> Define $`s,k,t`$ intrinsically by
+>
+> ```math
+> \begin{aligned}
+> 2s&=\mathop{\mathrm{rank}}(B_Q|_{W\times W}),\\
+>  Z&=\lbrace z\in W:B_Q(z,w)=0\text{ for all }w\in W\rbrace ,\\
+>  T:Z&\longrightarrow(V/W)^*,\qquad
+>        T(z)(v+W)=B_Q(z,v),\\
+>  k&=\mathop{\mathrm{rank}} T,\qquad t=\dim\ker T=r-3-2s-k.
+> \end{aligned}
+> ```
+>
+> Then $`0\le k\le3`$, $`s,t\ge0`$. With $`m=2^{s+t}`$, the entire nonzero census is the following table; $`M(0)`$ is $`2^r`$ minus the sum of the listed multiplicities.
+>
+> | $`k`$ | nonzero magnitude | multiplicity |
+> | --- | --- | --- |
+> | $`0`$ | $`2m`$ | $`7\cdot4^s`$ |
+> |  | $`6m`$ | $`4^s`$ |
+> | $`1`$ | $`4m`$ | $`8\cdot4^s`$ |
+> |  | $`8m`$ | $`2\cdot4^s`$ |
+> | $`2`$ | $`8m`$ | $`16\cdot4^s`$ |
+> | $`3`$ | $`8m`$ | $`64\cdot4^s`$ |
+>
+> For every integer $`a\ge0`$, the number of index-two subfields $`F\subset K`$ with $`|2\mathop{\mathrm{rank}} E(F)-R|=a`$ is exactly
+>
+> ```math
+> \boxed{\ M(2a)-\mathbf 1_{\lbrace |D-2R|=2a\rbrace }\ }.
+> ```
+>
+> Consequently the nonzero deviations have at most two sizes. If there are two, their ratio is three in the case $`k=0`$ and two in the case $`k=1`$. The table is an absolute-deviation census; it does not by itself specify how many subfields have ranks above or below $`R/2`$.
+
+*Proof uses an imported input. Computation section proves the census, but under the assumed rank hypothesis and the accepted imported pattern classification (Boolean form Q+ABC).*
+
+**Corollary** (Complete total-rank spectrum) · `cor:total`
+
+> For $`r\ge3`$, define
+>
+> ```math
+> \mathcal B_r=\lbrace 0\rbrace
+>  \cup\lbrace \pm2^e:\lfloor r/2\rfloor\le e\le r\rbrace
+>  \cup\lbrace \pm3\cdot2^e:\lfloor r/2\rfloor\le e\le r-2\rbrace .
+> ```
+>
+> Under [eq:minimal],
+>
+> ```math
+> D-2\mathop{\mathrm{rank}} E(K)\in\mathcal B_r.
+> ```
+>
+> Every value $`(D-b)/2`$, $`b\in\mathcal B_r`$, occurs under the accepted arithmetic inputs. Thus the full spectrum contains exactly $`4\lceil r/2\rceil+1`$ ranks. All ranks are divisible by $`2^{\lfloor r/2\rfloor-1}`$.
+>
+> More precisely, for each $`c\in\lbrace 0,1\rbrace`$ there is one curve $`E_{r,c}/\mathbb Q`$ of analytic and algebraic rank $`c`$ that realizes every interior rank in the spectrum in infinitely many collectively linearly disjoint totally real degree-$`D`$ fields. It also realizes rank $`0`$ when $`c=0`$, or rank $`D`$ when $`c=1`$, and cannot realize the other endpoint under [eq:minimal]. Full BSD holds over every subfield of every such realization. The number of possible ranks for a fixed $`c`$ is therefore $`4\lceil r/2\rceil`$.
+
+*Proof uses an imported input. Spectrum proved from census and bias proposition; realization uses accepted universal-curve theorem (Goldfeld density, full BSD imported).*
+
+**Proposition** (Four-core reduction; cf. [bbnp]) · `prop:normal`
+
+> Up to an invertible affine change of arguments and addition of an affine function, $`f`$ is
+>
+> ```math
+> f_k=x_1x_2x_3+\sum_{i=1}^k x_i z_i
+>                 +\sum_{j=1}^s u_jv_j,
+> ```
+>
+> with $`t`$ further unused coordinates. The number of variables is $`r=3+k+2s+t`$, and $`s,k,t`$ are the invariants above.
+
+**Proposition** (Exact Boolean bias spectrum) · `prop:bias`
+
+> For $`r\ge3`$, the set of integer biases $`\sum_x(-1)^{q(x)}`$ of all functions $`q=Q+ABC`$ on $`\mathbb F_2^r`$ is precisely $`\mathcal B_r`$ in [eq:bias-set].
+
+**Corollary** (Every invariant row occurs arithmetically) · `cor:sharp`
+
+> Fix integers $`s,t\ge0`$ and $`k\in\lbrace 0,1,2,3\rbrace`$, and put $`r=3+k+2s+t`$. For either prescribed base rank $`c=0`$ or $`1`$, the cubic census in Theorem [thm:main] with these invariants occurs for the fixed universal curve $`E_{r,c}`$ in infinitely many totally real degree-$`2^r`$ extensions satisfying [eq:minimal]. Full BSD holds over every intermediate field. The quadratic census is equally realizable for every permitted quadratic rank $`2s\le r`$.
+
+**Proposition** (Polynomial algebra after the local data are given) · `prop:algorithm`
+
+> Suppose the coefficients of $`Q`$ and the three forms $`A,B,C`$ are supplied over $`\mathbb F_2`$, in $`r`$ variables. The bias $`\mathcal W_q(0)`$, the complete absolute Walsh census, and hence the exact absolute-deviation census [eq:arithmetic-census], can be computed using $`O(r^3)`$ binary-field operations, together with a constant number of integer operations on $`O(r)`$\-bit integers. In the arithmetic setting this computes the rank and census under the promise [eq:minimal].
+
+<sub>Also in `rank_spectrum/rank_spectrum.tex`, not listed: 3 lemmas.</sub>
+
 ## proveit_flat_square_and_companion_theorems
 
 **Convex geometry** — [`ellipsoid/harmonic_ellipsoid.tex`](packages/proveit_flat_square_and_companion_theorems/ellipsoid/harmonic_ellipsoid.tex)
@@ -6651,6 +7196,352 @@ Packet notes: [`READ_ME.txt`](packages/proveit_flat_square_and_companion_theorem
 > In particular $`E`$ has upper box dimension zero whenever it is nonempty.
 
 <sub>Also in `squares/universal_square_packings.tex`, not listed: 1 lemma.</sub>
+
+## proveit_rank_and_enclosure_2026-12-01
+
+**Exact rank spectra and growth slopes in real multiquadratic extensions — Sparse total ranks, five subfield ranks, and a dyadic local test** — [`papers/rank_spectrum.tex`](packages/proveit_rank_and_enclosure_2026-12-01/papers/rank_spectrum.tex)
+
+**The sharp regularity threshold for Hilbert–Schmidt ellipsoid enclosure — A weighted Dini criterion, its exact logarithmic boundary, and flat counterexamples in every critical even dimension** — [`papers/sharp_modulus.tex`](packages/proveit_rank_and_enclosure_2026-12-01/papers/sharp_modulus.tex)
+
+Packet notes: [`README.md`](packages/proveit_rank_and_enclosure_2026-12-01/README.md).
+
+### `papers/rank_spectrum.tex`
+
+**Theorem** (Complete total-rank classification) · `thm:rank`
+
+> Accept the repository rank-pattern theorem stated as Input [inp:R]. Then the following hold for every $`r\ge3`$.
+>
+> **1\.** Every minimal pair $`(E,K)`$ with $`[K:\mathbb Q]=D_r`$ satisfies
+>
+> ```math
+> \mathop{\mathrm{rank}} E(K)=\mathop{\mathrm{ord}}_{s=1}L(E/K,s)\in\mathcal S_r.
+> ```
+>
+> **2\.** Every element of $`\mathcal S_r`$ occurs. Each can occur in infinitely many collectively linearly disjoint degree-$`D_r`$ extensions for a fixed curve, with full BSD over every intermediate field of each extension.
+>
+> **3\.** For either $`c\in\lbrace 0,1\rbrace`$, the source's single universal curve $`E_{r,c}/\mathbb Q`$, of base rank $`c`$, realizes exactly
+>
+> ```math
+> \mathcal S_{r,c}:=(\mathcal S_r\setminus\lbrace 0,D_r\rbrace )\cup\lbrace cD_r\rbrace
+> ```
+>
+> as its possible total ranks in this regime. Thus $`|\mathcal S_r|=4h_r+1`$ and $`|\mathcal S_{r,c}|=4h_r`$.
+
+**Theorem** (Bias spectrum of a quadratic plus one decomposable cubic) · `thm:boolean`
+
+> For $`r\ge3`$,
+>
+> ```math
+> \lbrace \mathop{\mathrm{bias}}(q):q\in\mathcal C_r\rbrace =\mathcal B_r.
+> ```
+
+**Corollary** (Optimal divisibility and central gap) · `cor:divisor`
+
+> For $`r\ge3`$ put $`g_r=2^{\lfloor r/2\rfloor-1}`$. Every total rank in Theorem [thm:rank] is divisible by $`g_r`$. This is the greatest common divisor of all possible total ranks, even with either prescribed base rank $`c`$. Moreover either $`R=D_r/2`$ or
+>
+> ```math
+> |R-D_r/2|\ge g_r,
+> ```
+>
+> and equality occurs on both sides for either base rank.
+
+**Corollary** (An isolated first nonzero rank) · `cor:first`
+
+> If $`0\lt R\lt D_r/4`$ in the same setting, then $`R=D_r/8`$. If $`3D_r/4\lt R\lt D_r`$, then $`R=7D_r/8`$.
+
+**Proposition** (Ranks forcing a cubic term) · `prop:cubic`
+
+> Define the quadratic-only bias spectrum
+>
+> ```math
+> \mathcal B_r^{(2)}
+>    =\lbrace 0\rbrace \cup\lbrace \pm2^{-k}:0\le k\le\lfloor r/2\rfloor\rbrace .
+> ```
+>
+> These are exactly the biases of quadratic Boolean functions. Consequently an attainable total rank forces its root-sign pattern to have degree three exactly when its bias lies in
+>
+> ```math
+> \lbrace \pm3\cdot2^{-k}:2\le k\le h_r\rbrace
+>  \quad\cup\quad
+>  \begin{cases}
+>    \lbrace \pm2^{-h_r}\rbrace ,&r\text{ odd},\\
+>    \varnothing,&r\text{ even}.
+>  \end{cases}
+> ```
+>
+> Here *forces* means that no quadratic pattern has that rank.
+
+**Theorem** (A global-rank test for the dyadic completion) · `thm:dyadic`
+
+> Let $`(E,K)`$ satisfy the minimal-constituent hypothesis. If the bias $`1-2\mathop{\mathrm{rank}} E(K)/[K:\mathbb Q]`$ belongs to [eq:cubicdetect], then for every place $`w`$ of $`K`$ above $`2`$,
+>
+> ```math
+> [K_w:\mathbb Q_2]=8.
+> ```
+>
+> Equivalently, $`K_w`$ is the compositum of all quadratic extensions of $`\mathbb Q_2`$. Every detecting rank in [eq:cubicdetect] is attained.
+
+**Theorem** (Five ranks in all largest proper subfields) · `walsh:five-subfields`
+
+> Let $`K/\mathbb Q`$ be a totally real multiquadratic extension of degree $`D=2^r`$, with $`r\ge1`$, and let $`E/\mathbb Q`$ be in the minimal-constituent regime of the imported classification theorem. Write
+>
+> ```math
+> R=\mathop{\mathrm{rank}} E(K).
+> ```
+>
+> Then
+>
+> ```math
+> \#\lbrace \mathop{\mathrm{rank}} E(F):\mathbb Q\subseteq F\subset K,\ [K:F]=2\rbrace \le5.
+> ```
+>
+> In fact the ranks are contained in a translate of one of the sets $`\lbrace 0,\pm h,\pm3h\rbrace`$, $`\lbrace 0,\pm h,\pm2h\rbrace`$ or $`\lbrace 0,\pm h\rbrace`$, centered at $`R/2`$. Here $`h=2^j`$ for an integer $`j\ge-1`$; only the integer-valued levels that actually occur are included.
+>
+> For every $`r\ge4`$ and every prescribed base rank $`c\in\lbrace 0,1\rbrace`$, the bound five is attained. More explicitly, put $`m=2^{r-4}`$. For the fixed curve $`E_{r,c}`$ supplied by the imported realization theorem, infinitely many collectively linearly disjoint extensions $`K/\mathbb Q`$ of degree $`D`$ have
+>
+> ```math
+> \mathop{\mathrm{rank}} E_{r,c}(K)=D/2
+> ```
+>
+> and the following exact distribution among their $`D-1`$ index-two subfields:
+>
+> ```math
+> \begin{array}{c|ccccc}
+>  \text{rank}&2m&3m&4m&5m&6m\\ \hline
+>  c=0&1&6&D-11&2&1\\
+>  c=1&1&2&D-11&6&1.
+> \end{array}
+> ```
+>
+> Every constituent twist has analytic and algebraic rank zero or one, and full BSD holds over every intermediate field in these realizations.
+
+**Theorem** (Complete eventual slope law) · `thm:towernecessity`
+
+> Fix $`E/\mathbb Q`$. Suppose all but finitely many squareclasses $`d\in V_\infty`$ have
+>
+> ```math
+> \mathop{\mathrm{rank}} E^{(d)}(\mathbb Q)=\mathop{\mathrm{ord}}_{s=1}L(E^{(d)},s)\in\lbrace 0,1\rbrace .
+> ```
+>
+> There are a finite subfield $`K_0\subset K_\infty`$, a slope $`\beta\in\mathcal S_\infty`$, and integers $`C_{\rm alg},C_{\rm an}`$ such that for *every* finite $`K_0\subseteq L\subset K_\infty`$,
+>
+> ```math
+> \begin{aligned}
+> \mathop{\mathrm{rank}} E(L)&=\beta[L:\mathbb Q]+C_{\rm alg},\\
+>  \mathop{\mathrm{ord}}_{s=1}L(E/L,s)&=\beta[L:\mathbb Q]+C_{\rm an}.
+> \end{aligned}
+> ```
+>
+> If every constituent is minimal, then both constants are zero. The slope is uniquely determined. In particular, along any increasing exhaustion of $`K_\infty`$ by finite subfields, normalized rank is eventually $`\beta+C_{\rm alg}/[L:\mathbb Q]`$.
+
+**Theorem** (Every slope occurs in a full-BSD tower) · `thm:towersufficient`
+
+> Assume Inputs [inp:R] and [inp:GB]. For every $`\beta\in\mathcal S_\infty`$ there are an elliptic curve $`E/\mathbb Q`$ and a nested infinite totally real multiquadratic extension $`K_\infty/\mathbb Q`$ with:
+>
+> **1\.** every rational quadratic constituent minimal and satisfying full BSD;
+>
+> **2\.** full BSD for $`E`$ over every finite subfield of $`K_\infty`$;
+>
+> **3\.** a finite $`K_0\subset K_\infty`$ such that for every finite $`K_0\subseteq L\subset K_\infty`$,
+>
+> ```math
+> \mathop{\mathrm{rank}} E(L)=\mathop{\mathrm{ord}}_{s=1}L(E/L,s)=\beta[L:\mathbb Q].
+> ```
+>
+> If $`0\lt \beta\lt 1`$, either base rank $`c=0`$ or $`c=1`$ can be prescribed. For $`\beta=0`$ and $`\beta=1`$ the construction has respectively base rank zero and one.
+
+**Theorem** (Succinct exact histogram) · `histogram:algorithm`
+
+> Let $`r\ge1`$. Given the coefficients over $`\mathbb F_2`$ of a quadratic polynomial $`Q`$ and three homogeneous linear forms $`A,B,C`$ on $`\mathbb F_2^r`$, there is a deterministic algorithm, polynomial in $`r`$, that computes
+>
+> ```math
+> \bigl\lbrace (h,N_h):
+>    N_h=\#\lbrace U\le\mathbb F_2^r:\dim U=r-1,\ \sum_{x\in U}q(x)=h\rbrace \gt 0\bigr\rbrace ,
+>  \qquad q=Q+ABC.
+> ```
+>
+> The output has at most five entries. Its counts sum to $`2^r-1`$. The algorithm also computes $`\mathop{\mathrm{wt}}(q)`$ and the complete Walsh-value histogram. It evaluates at most $`584`$ quadratic Gauss sums, in at most $`3r`$ variables each, together with polynomial-time linear algebra over $`\mathbb F_2`$ and rational linear algebra of order at most five. Its working space is polynomial in $`r`$.
+>
+> Under the imported arithmetic classification, this gives the complete rank distribution among all index-two subfields from the succinct constituent-pattern coefficients. The input is this Boolean description; the algorithm does not decide whether an arbitrary elliptic curve and number field satisfy the minimal-constituent hypothesis.
+
+**Proposition** (Exact weight evaluation) · `prop:algorithm`
+
+> Given the coefficients of $`Q`$ and the linear forms $`A,B,C`$ for $`q=Q+ABC`$ on $`\mathbb F_2^r`$, its integer weight can be computed using $`O(r^3)`$ field operations over $`\mathbb F_2`$, followed by a constant number of operations on integers of $`O(r)`$ bits.
+
+<sub>Also in `papers/rank_spectrum.tex`, not listed: 3 accepted inputs, 1 definition, 4 lemmas, 5 remarks.</sub>
+
+### `papers/sharp_modulus.tex`
+
+**Theorem** (Sharp criterion and uniform cost) · `thm:main`
+
+> For each $`m\ge1`$ and $`1\lt D\lt 2`$ there are constants $`0\lt c_{m,D}\le C_{m,D}\lt \infty`$ such that every modulus in Definition [def:modulus] satisfies, in the extended nonnegative reals,
+>
+> ```math
+> c_{m,D}\bigl(1+\mathcal J(\omega)\bigr)
+>  \le \mathfrak E_m(\omega)
+>  \le C_{m,D}\bigl(1+\mathcal J(\omega)\bigr).
+> ```
+>
+> If $`\mathcal J(\omega)\lt \infty`$, every $`f`$ with $`M=M_m(f)\lt \infty`$ and $`K=[D^m f]_{\omega}\lt \infty`$ obeys
+>
+> ```math
+> \mathcal E_2(f(Q_d))\le C_{m,D}\bigl(M+K\mathcal J(\omega)\bigr).
+> ```
+>
+> Consequently the following are equivalent:
+>
+> **(i)** $`\mathcal J(\omega)\lt \infty`$;
+>
+> **(ii)** $`\mathfrak E_m(\omega)\lt \infty`$;
+>
+> **(iii)** every $`C^m`$ map with $`[D^m f]_{\omega}\lt \infty`$ has image in some Hilbert–Schmidt ellipsoid.
+
+**Theorem** (Flat null-intersection obstruction) · `thm:flat`
+
+> Suppose $`\mathcal J(\omega)=\infty`$. For every $`\varepsilon\gt 0`$ there is a $`C^m`$ embedding
+>
+> ```math
+> G:Q_d\longrightarrow\mathbb R^d\oplus\ell^2
+> ```
+>
+> such that, with $`\iota(x)=(x,0)`$,
+>
+> ```math
+> \begin{aligned}
+> \left\lVert G-\iota\right\rVert_{C^m}&\lt \varepsilon,\\
+>  \left\langle DG(x)v,DG(x)w\right\rangle&=\left\langle v,w\right\rangle
+>        \quad(x\in Q_d,\ v,w\in\mathbb R^d),\\
+>  [D^mG]_{\omega}&\lt \varepsilon,\\
+>  |G^{-1}(E)|&=0
+>        \quad\text{for every translated Hilbert--Schmidt ellipsoid }E.
+> \end{aligned}
+> ```
+>
+> Here $`|\cdot|`$ is $`d`$\-dimensional Lebesgue measure. By [eq:flat], it is also the intrinsic volume measure on the embedded cube. In particular, no countable union of Hilbert–Schmidt ellipsoids covers the image up to positive intrinsic volume.
+
+**Proposition** (Exact cost and null intersections) · `prop:exact`
+
+> For every $`d\ge1`$,
+>
+> ```math
+> \mathcal E_2(F_c(Q_d))=\sqrt2\sum_{k\in I}c_k.
+> ```
+>
+> If the sum diverges, then $`|F_c^{-1}(E)|=0`$ for every translated Hilbert–Schmidt ellipsoid $`E`$.
+
+**Corollary** (Complete logarithmic phase line) · `cor:logs`
+
+> In every critical dimension $`d=2m`$, all $`C^m`$ maps with $`m`$th derivative modulus $`O(\omega_{\alpha,\beta})`$ admit Hilbert–Schmidt ellipsoid enclosure exactly in the parameter region
+>
+> ```math
+> \boxed{\quad\alpha\gt \tfrac12
+>       \quad\text{or}\quad
+>        \alpha=\tfrac12\ \text{and}\ \beta\gt 1.\quad}
+> ```
+>
+> For every parameter pair outside this region, Theorem [thm:flat] supplies arbitrarily small flat $`C^m`$ perturbations of the inclusion with that derivative-modulus bound and null intersection with every Hilbert–Schmidt ellipsoid.
+
+**Corollary** (Blowup at the critical exponent) · `cor:blowup`
+
+> For each fixed $`m\ge1`$, uniformly for $`1/2\lt \alpha\le1`$,
+>
+> ```math
+> \mathfrak E_m(\omega_\alpha)
+>        \asymp_m\frac{1}{\alpha-1/2}.
+> ```
+
+<sub>Also in `papers/sharp_modulus.tex`, not listed: 1 definition, 6 lemmas, 2 remarks.</sub>
+
+## quadratic_dynamics_research
+
+**Diophantine universality in reversible quadratic dynamics — One-translation families, smooth fixed schemes, and symplectic undecidability** — [`paper.tex`](packages/quadratic_dynamics_research/paper.tex)
+
+Packet notes: [`README.md`](packages/quadratic_dynamics_research/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Single-fold representation, assumed) `thm:sf`.
+
+**Theorem** (Universal quadratic automorphisms) · `thm:main`
+
+> Assume the single-fold theorem stated in Theorem [thm:sf]. Let $`S\subseteq\mathbb N\times\mathbb N^k`$, $`k\ge1`$, be computably enumerable. There are a fixed even dimension $`2D`$, an integer polynomial automorphism $`T_0`$ of $`\mathbb A^{2D}`$, an integer coordinate unit translation $`\tau`$, and a coordinate projection $`\pi`$ to $`k`$ coordinates such that, for $`n\in\mathbb N`$, the map
+>
+> ```math
+> T_n=\tau^n\circ T_0
+> ```
+>
+> has the following properties.
+>
+> **(i)** Both $`T_n`$ and $`T_n^{-1}`$ have total degree two and integer coefficients. They preserve volume, and the same linear involution reverses every $`T_n`$. The dimension and all coefficients except one constant coefficient are independent of $`n`$.
+>
+> **(ii)** Every bounded two-sided real orbit of $`T_n`$ is fixed. In particular $`\mathop{\mathrm{Per}}(T_n)(\mathbb R)=\mathop{\mathrm{Fix}}(T_n)(\mathbb R)`$ as sets, and every compact invariant real set consists of fixed points.
+>
+> **(iii)** The fixed scheme over $`\mathbb Q`$ is smooth, geometrically integral, and satisfies rational weak approximation. It has two polynomial rational sections over $`\mathbb Z[1/2]`$ and $`\mathbb Z[1/3]`$, respectively. For every prime $`p`$ one of them is a $`\mathbb Z_p`$\-point with smooth reduction on the fixed scheme over $`\mathbb Z_p`$. There is consequently a fixed point modulo every positive integer.
+>
+> **(iv)** In the signed-integer version, $`\pi(\mathop{\mathrm{Per}}(T_n)(\mathbb Z))=S_n=\lbrace b:(n,b)\in S\rbrace`$, and every fiber of this projection over $`S_n`$ is finite and nonempty. In the nonnegative-integer version, $`\pi(\mathop{\mathrm{Per}}(T_n)\cap\mathbb N^{2D})=S_n`$ and every fiber is a singleton. These are two possibly different families. In the latter version no uniqueness on the full signed lattice is claimed.
+>
+> The same conclusions concerning the periodic points hold for bounded forward integer orbits (with the initial point in the specified lattice). The map description has bit length $`O(\log(n+2))`$ in a fixed coordinate encoding. In particular the input $`n`$ can be viewed as the value of a conserved coordinate of a *single* reversible, volume-preserving quadratic polynomial automorphism of $`\mathbb A^{2D+1}`$ whose inverse is also quadratic.
+
+*Proof uses an imported input. Proved in the paper's construction sections, assuming the single-fold Diophantine representation theorem, stated as assumed.*
+
+**Theorem** (Symplectic version) · `thm:symplmain`
+
+> There are families as in Theorem [thm:main](i), (ii), (iv) with $`T_n`$ symplectic for the standard form $`\sum_{i=1}^D dX_i\wedge dY_i`$. They again have the one-translation form and the two explicit local fixed sections, including fixed points modulo every positive integer. Their real fixed loci, as sets, are embedded smooth manifolds isomorphic to the real loci of the smooth varieties used in Theorem [thm:main]. In fact their sets of rational points correspond to those varieties and satisfy rational weak approximation on the indicated reduced real-algebraic locus. The full fixed scheme of this version is generally nonreduced; smoothness of that scheme, or equality of its complex or $`p`$\-adic points with the underlying arithmetic variety, is not asserted.
+
+*Proof uses an imported input. Symplectic embedding proposition and completion section prove it, assuming the assumed single-fold representation theorem.*
+
+**Theorem** (Arithmetic complexity of bounded lattice dynamics) · `thm:complex`
+
+> For a suitable single fixed one-translation family from each theorem, parameterized by $`n\in\mathbb N`$, the following hold on the signed lattice (and, separately, on the nonnegative lattice using its own family).
+>
+> **(a)** Existence of a bounded forward orbit is $`\Sigma^0_1`$\-complete, even on inputs promised to have finitely many periodic points. In the nonnegative version it is hard even when at most one such point exists.
+>
+> **(b)** Finiteness of the set of bounded-orbit initial points is $`\Sigma^0_2`$\-complete. Infinitude is $`\Pi^0_2`$\-complete. Hardness persists when one fixed point is supplied with the input.
+>
+> **(c)** There is no total computable upper bound on the number of bounded-orbit initial points on inputs where that number is finite, even when an explicit fixed point is supplied. The same is true of their maximum coordinate height. In the finite-fiber existence reduction there is no computable upper bound on the minimum height of a fixed point when one exists.
+>
+> All instances have real, rational and everywhere-local integral fixed points. In the smooth-scheme version this remains true under all the geometric promises of Theorem [thm:main](iii).
+
+*Proof uses an imported input. Section "Computability consequences" proves it from the main construction, which assumes the single-fold representation theorem.*
+
+**Proposition** (Reversible quadratic embedding) · `prop:transfer`
+
+> For every such $`P`$, $`T_G`$ is a volume-preserving quadratic polynomial automorphism over $`\mathbb Z`$ with quadratic inverse and common reversing involution $`I(X,Y)=(Y,X)`$. Its fixed scheme over $`\mathbb Z`$ is isomorphic to $`V(P)`$ by $`u\mapsto((u,0,0),(u,0,0))`$. Every bounded two-sided real orbit is fixed.
+
+**Corollary** (Periodic and bounded lattice orbits) · `cor:bounded`
+
+> The set of periodic real points is the fixed set. For a polynomial automorphism over $`\mathbb Z`$ with integer inverse, any bounded forward lattice orbit repeats a point and hence is periodic. In the above construction it is therefore fixed. Each nonfixed lattice orbit escapes every bounded set in both time directions: all its iterates are distinct, and a bounded set contains finitely many lattice points.
+
+*Proof uses an imported input. Short argument given (bounded lattice orbit repeats hence periodic, so fixed), relying on the construction assuming single-fold theorem.*
+
+**Proposition** (Symplectic embedding) · `prop:sympl`
+
+> For the same quadratic system $`P`$, set
+>
+> ```math
+> \Phi(u,v,t)=\sum_{i=1}^r v_iP_i(u)+t\sum_{i=1}^r v_i^2+t^3,
+>  \qquad G^\mathrm{sp}=\nabla\Phi.
+> ```
+>
+> The map $`T_{G^\mathrm{sp}}`$ given by [eq:T] is an integer symplectic polynomial automorphism with integer quadratic inverse, reversed by $`I`$. It has exactly the same real fixed and periodic point sets as $`T_G`$, and every bounded two-sided real orbit is fixed. The fixed points furnished by $`V(P)`$ are fixed over every ring, even though extra nonreal fixed points and scheme multiplicities are possible.
+
+**Corollary** (No nonstationary recurrent real dynamics) · `cor:recurrence`
+
+> For either family, every forward recurrent real point is fixed. Every invariant Borel probability measure is supported on the fixed-point set, and every compact invariant subsystem has zero topological entropy.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Single-fold representation, assumed) · `thm:sf`
+
+> For every computably enumerable relation $`E\subseteq\mathbb N^r`$ with $`r\ge1`$ there exist $`m\ge1`$ and an integer polynomial $`F(A_1,\ldots,A_r,W_1,\ldots,W_m)`$ such that for every $`a\in\mathbb N^r`$,
+>
+> ```math
+> \#\lbrace w\in\mathbb N^m:F(a,w)=0\rbrace =\mathbf 1_E(a).
+> ```
+>
+> The uniqueness concerns the entire auxiliary tuple.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 2 lemmas, 2 remarks.</sub>
 
 ## quadratic_preimage_trees
 
@@ -10224,6 +11115,114 @@ Packet notes: [`README.md`](packages/sparse_szemeredi_research/README.md).
 > Assume [eq:dense] for every fixed $`k\ge3`$. If $`\log(1/p_j)=o(j)`$, then almost surely every $`A\subseteq R`$ with $`\mathcal M(A)=\infty`$ contains infinitely many APs of every finite length $`k\ge2`$.
 
 <sub>Also in `main.tex`, not listed: 3 lemmas, 1 remark.</sub>
+
+## spectral_permanent_no_exceptions_2026-12-01
+
+**Permanent Hardness at Every Balanced Two-Point Spectrum — An exact rotation identity, local rational reductions, and constant-diagonal orthogonal projections** — [`paper.tex`](packages/spectral_permanent_no_exceptions_2026-12-01/paper.tex)
+
+Packet notes: [`README.txt`](packages/spectral_permanent_no_exceptions_2026-12-01/README.txt).
+
+**Theorem** (Uniform local arithmetic hardness) · `thm:main`
+
+> Under Input A, there are absolute constants $`b\gt 0,N_0`$ such that for every even $`N=2d\ge N_0`$, every real $`\alpha\ne0`$, every $`C\in\mathrm O(d)`$, and every $`r\gt 0`$, the permanent on $`\mathcal M_\alpha(C,r)`$ has exact and Laurent-border arithmetic complexity greater than
+>
+> ```math
+> \boxed{\exp\!\bigl(b(\log N)^{4/3}\bigr).}
+> ```
+>
+> No sequence of real circuits with a common size bound at or below this quantity converges pointwise to the permanent on this promise. The constants $`b,N_0`$ are independent of $`\alpha,C,r`$. In particular, $`\alpha`$ and $`r`$ may vary with $`N`$ and tend to zero arbitrarily quickly.
+
+**Corollary** (Constant-diagonal projections) · `cor:projection`
+
+> Under Input A, the same arithmetic lower bound holds on every set
+>
+> ```math
+> \lbrace \Pi(B):B\in U(C,r)\rbrace .
+> ```
+>
+> Every matrix in this set is a symmetric orthogonal projection of rank $`N/2`$, with every diagonal entry equal to $`1/2`$. The conclusions hold in all three arithmetic models.
+
+**Theorem** (Exact rational hardness, including shrinking parameters) · `thm:bit`
+
+> For each even order $`N=2d`$, let $`\alpha_N\in\mathbb Q\setminus\lbrace 0\rbrace`$, $`r_N\in\mathbb Q_{\gt 0}`$, and $`C_d\in\mathrm O(d,\mathbb Q)`$ be computable in polynomial time with polynomial bit length. Exact permanent evaluation on rational members of
+>
+> ```math
+> \mathcal M_{\alpha_N}(C_d,r_N)
+> ```
+>
+> is $`\#\mathsf P`$\-hard under polynomial-time nonadaptive Turing reductions. It suffices to use the orders $`N=16n`$. This conclusion uses Input B, not Input A.
+>
+> If $`0\lt |\alpha_N|\lt 1`$, every instance is positive definite. In particular the theorem applies to $`C_d=I_d`$, $`\alpha_N=1/2`$, and to $`\alpha_N=2^{-N^2}`$, with, for example, $`r_N=2^{-N^2}`$. Exact permanent evaluation on the rational projections $`\Pi(B)`$ in the corresponding neighborhoods is likewise $`\#\mathsf P`$\-hard.
+
+**Theorem** (Exact spectral extraction) · `thm:extract`
+
+> For every real $`m\times m`$ matrix $`Q`$ and every real $`\alpha`$, there is a polynomial $`G_{Q,\alpha}`$ of degree at most $`m`$ such that
+>
+> ```math
+> F_\alpha(B(c,s;Q))=G_{Q,\alpha}((c^2-s^2)^2)
+>  \quad(c^2+s^2=1).
+> ```
+>
+> Its leading coefficient is exactly
+>
+> ```math
+> \boxed{[y^m]G_{Q,\alpha}(y)=\alpha^{4m}(\mathop{\mathrm{per}} Q)^2.}
+> ```
+>
+> For $`\alpha\ne0`$, take $`m+1`$ unit-circle pairs $`(c_j,s_j)`$ with distinct $`y_j=(c_j^2-s_j^2)^2`$. Then
+>
+> ```math
+> \boxed{(\mathop{\mathrm{per}} Q)^2=\alpha^{-4m}\sum_{j=0}^m
+>  \frac{\mathop{\mathrm{per}} M_\alpha(B(c_j,s_j;Q))}
+>  {\displaystyle\prod_{\ell\ne j}(y_j-y_\ell)}.}
+> ```
+>
+> The pairs can all be rational and arbitrarily close to $`(1,0)`$.
+
+**Theorem** (One-query extraction) · `thm:one-query`
+
+> Given $`Q\in\mathrm O(m,\mathbb Q)`$ and $`\alpha\in\mathbb Q\setminus\lbrace 0\rbrace`$, one exact evaluation of $`F_\alpha`$ at an explicitly constructed rational lift $`B(c,s;Q)\in\mathrm O(2m,\mathbb Q)`$ determines $`(\mathop{\mathrm{per}} Q)^2`$ in polynomial bit time. The pair $`(c,s)`$ can be required to be arbitrarily close to $`(1,0)`$ with polynomial bit cost in the binary description of the prescribed positive rational tolerance.
+
+**Theorem** (Effective rational localization) · `thm:localize`
+
+> Given $`d\ge1`$, $`\alpha\in\mathbb Q\setminus\lbrace 0\rbrace`$, $`C,B\in\mathrm O(d,\mathbb Q)`$, and $`r\in\mathbb Q_{\gt 0}`$, one can compute $`F_\alpha(B)`$ from at most $`2d^2+1`$ evaluations of $`F_\alpha`$ at rational members of $`U(C,r)`$. The queries are nonadaptive, and their construction and the exact rational postprocessing take polynomial bit time in the supplied data. All query entries and all intermediate rational quantities have polynomial bit length.
+
+**Proposition** (One query at source-derived centers) · `prop:fewer`
+
+> For a fixed rational $`\alpha\ne0`$ and fixed positive rational radius, a single query of order $`16n`$ suffices if the centers are the explicit lifted source centers $`\mathop{\mathrm{diag}}(I_{4n},Q_{4n}^0)`$. The same statement holds for projections after scaling. The remaining computation is polynomial-time integer and rational arithmetic.
+
+**Corollary** (A completely explicit rational spectrum) · `cor:half`
+
+> Under Input A, the local arithmetic lower bound [eq:lower] holds for real symmetric positive definite matrices with diagonal $`1`$ and spectrum
+>
+> ```math
+> \underbrace{\tfrac12,\ldots,\tfrac12}_{N/2},
+>  \underbrace{\tfrac32,\ldots,\tfrac32}_{N/2}.
+> ```
+>
+> Their condition number is exactly $`3`$, trace is $`N`$, and determinant is $`(3/4)^{N/2}`$. Independently of Input A, exact evaluation on the rational such matrices in the prescribed block-family neighborhoods is $`\#\mathsf P`$\-hard.
+
+*Proof uses an imported input. Proof follows from main results; arithmetic bound assumes Input A, hardness part assumes Input B imported from the earlier packet.*
+
+**Corollary** (Every prescribed positive condition number above one)
+
+> Under Input A, for each real $`\kappa\gt 1`$, choosing $`\alpha=(\kappa-1)/(\kappa+1)`$ gives the arithmetic lower bound on positive definite correlation matrices of condition number exactly $`\kappa`$, with both eigenvalues fixed. For rational $`\kappa\gt 1`$, the rational bit-hardness conclusion also applies, independently of Input A. A polynomial-time rational sequence $`\kappa_N\gt 1`$ of polynomial bit length is allowed as well.
+
+**Corollary** (Exact hardness arbitrarily near the identity)
+
+> Theorems [thm:main] and [thm:bit] apply to $`\alpha_N=2^{-N^2}`$. Every instance then has
+>
+> ```math
+> \|M_{\alpha_N}(B)-I_N\|_2=2^{-N^2},\qquad
+>  \mathop{\mathrm{cond}}_2M_{\alpha_N}(B)=
+>  \frac{1+2^{-N^2}}{1-2^{-N^2}}.
+> ```
+>
+> All instances at order $`N`$ still have exactly the same two eigenvalues. The arithmetic conclusion uses Input A; the rational exact-evaluation conclusion uses Input B only.
+
+*Proof uses an imported input. Follows from the main and bit-hardness theorems with stated alpha; arithmetic part uses Input A, exact part uses Input B.*
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas, 3 remarks.</sub>
 
 ## spectral_permanent_research
 
