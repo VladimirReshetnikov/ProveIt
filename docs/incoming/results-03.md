@@ -1,6 +1,150 @@
 # Incoming results, part 3 of 7
 
-Theorem, proposition and corollary statements from the packets `frobenius_prime_certificates` to `minimax_bosonic_networks_2026-12-01`. [`README.md`](README.md) explains how they were extracted and what the proof notes mean.
+Theorem, proposition and corollary statements from the packets `four_state_critical_scaling_2026-11-30` to `mathematical_research_notes`. [`README.md`](README.md) explains how they were extracted and what the proof notes mean.
+
+## four_state_critical_scaling_2026-11-30
+
+**Finite-size Gaussian laws and sharp repetition costs for four-state tree broadcasting** — [`main.tex`](four_state_critical_scaling_2026-11-30/main.tex)
+
+Packet notes: [`README.md`](four_state_critical_scaling_2026-11-30/README.md).
+
+Imported inputs, stated below but not proved in the packet: Proposition (Accepted repository input) `prop:input`.
+
+**Theorem** (Two-parameter finite-depth Gaussian law) · `thm:main`
+
+> Accept the input in [prop:input]. Fix $`d\ge2`$, $`\alpha\in\mathbb R`$, and, for sufficiently large $`N`$, use
+>
+> ```math
+> d\lambda_N^2=1+\frac{\alpha}{N},\qquad
+>  3\sqrt N\,\eta_N^2\longrightarrow b\in(0,\infty].
+> ```
+>
+> Then
+>
+> ```math
+> \sqrt N\,m_N\longrightarrow\rho_d(\alpha,b).
+> ```
+>
+> For independent standard normal $`Z_1,\ldots,Z_4`$, with $`\bar Z=(Z_1+\cdots+Z_4)/4`$,
+>
+> ```math
+> N^{1/4}(p_N-\mathsf u)
+>  \ \Longrightarrow\
+>  \sqrt{\frac{\rho_d(\alpha,b)}{12}}\,
+>  (Z_1-\bar Z,\ldots,Z_4-\bar Z).
+> ```
+>
+> This distributional limit also holds conditional on any fixed root spin. Moreover,
+>
+> ```math
+> \begin{aligned}
+> N^{1/4}V_N&\longrightarrow
+>        \sqrt{\frac{\rho_d(\alpha,b)}{2\pi}},\\
+>  N^{1/4}\bigl(B_N(1)-1/4\bigr)&\longrightarrow
+>        \frac{\mu_4}{\sqrt{12}}\sqrt{\rho_d(\alpha,b)},\\
+>  \sqrt N\,I_N&\longrightarrow \frac12\rho_d(\alpha,b),
+> \end{aligned}
+> ```
+>
+> where
+>
+> ```math
+> \mu_4=\mathbb E\max_i Z_i
+>  =\frac{3}{2\sqrt\pi}+\frac{3}{\pi^{3/2}}\arcsin(1/3)
+>  \simeq1.029375373 .
+> ```
+
+*Proof uses an imported input. Accept the input in prop:input (OpenAI Potts moment-saving proposition); remaining proof in sections 02-04.*
+
+**Theorem** (Sharp repetition complexity) · `thm:repetition-main`
+
+> Under [thm:main], write $`\rho=\rho_d(\alpha,b)`$. If $`k_N/\sqrt N\to a\in[0,\infty)`$, then
+>
+> ```math
+> B_N(k_N)\longrightarrow\mathcal A(a\rho).
+> ```
+>
+> If $`k_N/\sqrt N\to\infty`$, then
+>
+> ```math
+> \frac{-\log(1-B_N(k_N))}{k_N/\sqrt N}
+>  \longrightarrow\frac{\rho}{3}.
+> ```
+>
+> For fixed target success $`s\in(1/4,1)`$, the minimum number $`K_N(s)`$ satisfies
+>
+> ```math
+> \frac{K_N(s)}{\sqrt N}\longrightarrow
+>        \frac{\mathcal A^{-1}(s)}{\rho}.
+> ```
+>
+> For any target errors $`\varepsilon_N\downarrow0`$, the minimum number giving error at most $`\varepsilon_N`$ satisfies
+>
+> ```math
+> K_N^{\rm err}(\varepsilon_N)
+>  =\left(\frac3{\rho}+o(1)\right)
+>      \sqrt N\log\frac1{\varepsilon_N}.
+> ```
+
+**Theorem** (Repeated weak symmetric experiments) · `thm:repeated-weak`
+
+> For each $`n`$, let $`Q_{n,1},\ldots,Q_{n,4}`$ be the conditional observation laws of an experiment with a uniform four-valued input. Suppose the experiment is invariant under relabeling the four input states. Write
+>
+> ```math
+> Q_n=\frac14\sum_{a=1}^4Q_{n,a},\qquad
+>  p_{n,i}=\frac14\frac{dQ_{n,i}}{dQ_n},\qquad
+>  S_{n,i}=4p_{n,i}-1,
+>  \qquad m_n=\frac14\mathbb E_{Q_n}|S_n|^2.
+> ```
+>
+> Precisely, the symmetry hypothesis means that the law of the posterior vector $`p_n`$ under $`Q_n`$ is invariant under every permutation of its four coordinates. Assume $`m_n>0`$, $`m_n\to0`$, and, for fixed constants $`c>0`$ and $`C<\infty`$,
+>
+> ```math
+> 4p_{n,i}\ge c\quad Q_n\text{-almost surely for all }i,
+>  \qquad \mathbb E_{Q_n}|S_n|^4\le C m_n^2.
+> ```
+>
+> Let $`B_n(k)`$ be the optimal probability of recovering the input from $`k`$ observations which are independent conditional on that same input. Define
+>
+> ```math
+> \mathcal A(t)=\int_{-\infty}^{\infty}
+>        \phi(z)\Phi\!\left(z+\sqrt{4t/3}\right)^3\,dz,
+>  \qquad t\ge0,
+> ```
+>
+> where $`\phi`$ and $`\Phi`$ are the standard normal density and distribution function. For any sequence of positive integers $`k_n`$:
+>
+> **1\.** If $`k_nm_n\to t\in[0,\infty)`$, then $`B_n(k_n)\to\mathcal A(t)`$.
+>
+> **2\.** If $`k_nm_n\to\infty`$, then $`B_n(k_n)\to1`$ and, more precisely,
+>
+> ```math
+> \frac{-\log\bigl(1-B_n(k_n)\bigr)}{k_nm_n}\longrightarrow\frac13.
+> ```
+>
+> For $`t>0`$, the limiting posterior experiment, conditional on input $`a`$, has scores equivalent up to a common additive constant to
+>
+> ```math
+> \sqrt{4t/3}\,(Z_1,Z_2,Z_3,Z_4)+\frac{4t}{3}e_a,
+>  \qquad Z_1,\ldots,Z_4\ \text{independent }N(0,1).
+> ```
+>
+> The limiting posterior is the softmax of these scores.
+
+Stated in the paper but not proved there:
+
+**Proposition** (Accepted repository input) · `prop:input`
+
+> There is a class $`\mathcal C`$ of symmetric posterior laws containing the fully revealing and uninformative experiments, closed under channel steps with parameters in $`[0,1]`$ and under products of observations independent conditional on the input. For $`\mu,\nu\in\mathcal C`$,
+>
+> ```math
+> m(\mu\star\nu)\le m(\mu)+m(\nu)
+>  -\frac{F_4(\mu)m(\nu)+m(\mu)F_4(\nu)}{1000}.
+> ```
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `main.tex`, not listed: 7 lemmas, 1 remark.</sub>
 
 ## frobenius_prime_certificates
 
@@ -25,7 +169,7 @@ Packet notes: [`README.md`](frobenius_prime_certificates/README.md).
 > Let $`P\in\mathbb Z[z_{ij}]`$ have weighted degree at most $`r`$. If $`P((b_{ij}(g)))`$ is nonzero for at least one $`g\in\pi^{-1}(a)`$, then for every
 >
 > ```math
-> x\ge\max\left\{2,\bigl(44000\,\varphi(q)H_{2r}\mathcal L(P)^2\bigr)^2\right\}
+> x\ge\max\left\lbrace 2,\bigl(44000\,\varphi(q)H_{2r}\mathcal L(P)^2\bigr)^2\right\rbrace
 > ```
 >
 > there is a prime $`x<p<2x`$, $`p\equiv a\pmod q`$, $`p\nmid Bq`$, at which $`P`$ is nonzero. In fact at least
@@ -50,7 +194,7 @@ Packet notes: [`README.md`](frobenius_prime_certificates/README.md).
 > Under the input ERH, the whole matrix [eq:gram], and hence the space of all real polynomial identities of weighted degree at most $`r`$ on $`\pi^{-1}(a)`$, can be recovered from factor-degree data at primes in a single interval $`(x,2x)`$ and the residue class $`a`$, where one may take
 >
 > ```math
-> x=\max\{2,(88000\,\varphi(q) H^*_{2r}(2d)^{2r})^2\},\qquad
+> x=\max\lbrace 2,(88000\,\varphi(q) H^*_{2r}(2d)^{2r})^2\rbrace ,\qquad
 >  H_k^*=1+\lceil\log_2 q\rceil+(k+1)\lceil\log_2 B\rceil.
 > ```
 >
@@ -61,7 +205,7 @@ Packet notes: [`README.md`](frobenius_prime_certificates/README.md).
 > Let $`K=\mathbb Q[T]/(f)`$ and $`L=\mathbb Q[T]/(h)`$ for monic irreducible polynomials as above, of degrees $`n,m`$, and put $`B=2|\mathop{\mathrm{disc}} f\,\mathop{\mathrm{disc}} h|`$. If $`\zeta_K\ne\zeta_L`$, then in every dyadic interval $`(x,2x)`$ with
 >
 > ```math
-> x\ge\max\{2,(88000(n+m)(n+m+\log B))^2\}
+> x\ge\max\lbrace 2,(88000(n+m)(n+m+\log B))^2\rbrace
 > ```
 >
 > there is a prime $`p\nmid B`$ for which $`f`$ and $`h`$ have different numbers of roots modulo $`p`$. In particular a least such prime is $`O((n+m)^2(n+m+\log B)^2)`$ with an absolute, explicit implied constant. If the prime tests agree throughout one such interval, the two zeta functions are equal. The statement applies also to arithmetic equivalence of finite products of such fields, interpreting their zeta functions as products.
@@ -71,13 +215,13 @@ Packet notes: [`README.md`](frobenius_prime_certificates/README.md).
 > For a family of fields $`K_i=\mathbb Q[T]/(f_i)`$ satisfying the hypotheses (with irreducible $`f_i`$), the entire lattice
 >
 > ```math
-> \mathcal R=\left\{u\in\mathbb Z^m:\prod_{i=1}^m\zeta_{K_i}(s)^{u_i}=1\text{ identically}\right\}
+> \mathcal R=\left\lbrace u\in\mathbb Z^m:\prod_{i=1}^m\zeta_{K_i}(s)^{u_i}=1\text{ identically}\right\rbrace
 > ```
 >
 > is determined exactly by rational-prime root counts in one dyadic interval with $`q=1`$ and
 >
 > ```math
-> x=\max\{2,(176000 d(d+\lceil\log_2 B\rceil))^2\}.
+> x=\max\lbrace 2,(176000 d(d+\lceil\log_2 B\rceil))^2\rbrace .
 > ```
 >
 > It has a deterministically computable integer basis in polynomial bit time in the dense inputs. The prime sampling bound is independent of the sizes of the coefficients of a relation. No common normal closure need be constructed.
@@ -87,7 +231,7 @@ Packet notes: [`README.md`](frobenius_prime_certificates/README.md).
 > For every fixed $`t\le d`$, the number of orbits on ordered distinct $`t`$\-tuples, and hence whether $`G_f`$ is $`t`$\-transitive, is determined exactly by prime root counts in $`(x,2x)`$, where
 >
 > ```math
-> x=\max\{2,(88000 d^{t-1}(d+(t+1)\lceil\log_2 B\rceil))^2\},\qquad q=1.
+> x=\max\lbrace 2,(88000 d^{t-1}(d+(t+1)\lceil\log_2 B\rceil))^2\rbrace ,\qquad q=1.
 > ```
 >
 > Here $`B=2|\mathop{\mathrm{disc}} f|`$. For $`d\ge8`$, the choice $`t=6`$ decides whether $`G_f`$ is $`A_d`$ or $`S_d`$ (as opposed to any other subgroup). In the affirmative case the square test on $`\mathop{\mathrm{disc}} f`$ distinguishes $`A_d`$ from $`S_d`$.
@@ -230,7 +374,7 @@ Packet notes: [`README.md`](generic_information_law/README.md).
 >
 > ```math
 > F_{p_x-1}\Longrightarrow F,\qquad
->  F(t)=\sum_{j\ge1}V_j\mathbf 1_{\{V_j\le2t\}},
+>  F(t)=\sum_{j\ge1}V_j\mathbf 1_{\lbrace V_j\le2t\rbrace },
 >  \quad(V_j)\sim\mathop{\mathrm{PD}}(1),
 > ```
 >
@@ -250,7 +394,7 @@ Packet notes: [`README.md`](generic_information_law/README.md).
 > For each $`0<t<1/2`$,
 >
 > ```math
-> F(t)\in(0,1-2t)\cup\{1\}\quad\text{almost surely},
+> F(t)\in(0,1-2t)\cup\lbrace 1\rbrace \quad\text{almost surely},
 >  \qquad
 >  \mathbb P(F(t)=1)=\rho\!\left(\frac1{2t}\right),
 > ```
@@ -259,7 +403,7 @@ Packet notes: [`README.md`](generic_information_law/README.md).
 >
 > ```math
 > \mathcal L(F(t))(dr)=
->  \frac{\mathbf 1_{\{0<r<1-2t\}}}{1-r}\,dr
+>  \frac{\mathbf 1_{\lbrace 0<r<1-2t\rbrace }}{1-r}\,dr
 >  +\bigl(1+\log(2t)\bigr)\delta_1(dr).
 > ```
 
@@ -370,7 +514,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Source theo
 
 **Theorem** (A one-unit TSP transition) · `thm:tsp`
 
-> There are absolute constants $`\eta,b>0`$ such that for every sufficiently large $`N`$ divisible by four, an explicit family of $`N`$\-city Euclidean metrics with all nonzero distances in $`\{3,4,5\}`$ has the following properties. The metrics admit realizations in affine dimension $`N/2+1`$, with half-integral coordinates in an ambient dimension $`N+4`$. Each has TSP optimum $`7N/2+1`$.
+> There are absolute constants $`\eta,b>0`$ such that for every sufficiently large $`N`$ divisible by four, an explicit family of $`N`$\-city Euclidean metrics with all nonzero distances in $`\lbrace 3,4,5\rbrace`$ has the following properties. The metrics admit realizations in affine dimension $`N/2+1`$, with half-integral coordinates in an ambient dimension $`N+4`$. Each has TSP optimum $`7N/2+1`$.
 >
 > **(i)** Any common SDP relaxation of Hamiltonian cycles guaranteeing additive error $`\rho\le 1-2^{-\eta N}`$ has order at least $`2^{bN}`$.
 >
@@ -472,7 +616,7 @@ Packet notes: [`README.md`](gram_and_transport_research_2026-11-30/README.md).
 > ```math
 > \frac13\eta^{1-1/p}
 >  \le R_{d,p}(\eta)
->  \le\min\left\{\eta,\frac{pA_d}{p-1}\eta^{1-1/p}\right\}.
+>  \le\min\left\lbrace \eta,\frac{pA_d}{p-1}\eta^{1-1/p}\right\rbrace .
 > ```
 >
 > More precisely, with
@@ -503,8 +647,8 @@ Packet notes: [`README.md`](gram_and_transport_research_2026-11-30/README.md).
 > The coupling of Lemma [lem:input] satisfies, for every $`r>0`$,
 >
 > ```math
-> \mathbb P\{\left\lVert X_\mu-X_\nu\right\rVert_2>r\}
->  \le \min\left\{1,\frac{A_dW_1(\mu,\nu)}{r}\right\}.
+> \mathbb P\lbrace \left\lVert X_\mu-X_\nu\right\rVert_2>r\rbrace
+>  \le \min\left\lbrace 1,\frac{A_dW_1(\mu,\nu)}{r}\right\rbrace .
 > ```
 
 **Proposition** (Exact edge minimax value) · `prop:cycle`
@@ -515,10 +659,10 @@ Packet notes: [`README.md`](gram_and_transport_research_2026-11-30/README.md).
 > \begin{aligned}
 > &\inf_{(X_0,\ldots,X_{m-1})}
 >  \max_{0\le j<m}
->  \mathbb E\min\left\{
->   \frac{\left\lVert X_j-X_{j+1}\right\rVert_2^p}{a_m^p},\eta\right\}
+>  \mathbb E\min\left\lbrace
+>   \frac{\left\lVert X_j-X_{j+1}\right\rVert_2^p}{a_m^p},\eta\right\rbrace
 >  \\
->  &\hspace{25mm}=1+\frac{\min\{K_{m,p},\eta\}-1}{m},
+>  &\hspace{25mm}=1+\frac{\min\lbrace K_{m,p},\eta\rbrace -1}{m},
 > \end{aligned}
 > ```
 >
@@ -683,7 +827,7 @@ Packet notes: [`README.md`](injective_polynomial_research/README.md).
 > G:\mathbb N^{m+1}\longrightarrow\mathbb Z^{1+\ell+\ell m}
 > ```
 >
-> of total degree at most three such that $`G`$ has the exact trace $`\{(a,0,\ldots,0):a\in S\}`$ on the nonnegative first-coordinate axis. Membership and inversion away from that axis are polynomial-time in the full binary query length. Its image has the same Turing degree as $`S`$.
+> of total degree at most three such that $`G`$ has the exact trace $`\lbrace (a,0,\ldots,0):a\in S\rbrace`$ on the nonnegative first-coordinate axis. Membership and inversion away from that axis are polynomial-time in the full binary query length. Its image has the same Turing degree as $`S`$.
 
 **Corollary** (Nonnegative vector outputs) · `cor:nat`
 
@@ -720,7 +864,7 @@ Packet notes: [`README.md`](injective_polynomial_research/README.md).
 
 **Corollary** (Completeness of range counting)
 
-> For each fixed $`P`$ from Theorem [thm:main], the counting function $`N_P(X)=\#\{z:P(z)\le X\}`$ has the same Turing degree as $`S`$. In particular it can be noncomputable despite its finite values and explicit sublinear upper bound.
+> For each fixed $`P`$ from Theorem [thm:main], the counting function $`N_P(X)=\#\lbrace z:P(z)\le X\rbrace`$ has the same Turing degree as $`S`$. In particular it can be noncomputable despite its finite values and explicit sublinear upper bound.
 
 **Corollary** (Fixed-polynomial promise problem)
 
@@ -911,9 +1055,9 @@ Packet notes: [`README.md`](ising_locality_and_smooth_volume_2026-11-30/README.m
 > Let $`n\ge1`$ and $`0<\delta\le(112n^2M_n)^{-1}`$. Define
 >
 > ```math
-> K_{X,\delta}=\left\{(x,y)\in\mathbb R^n\times\mathbb R:
+> K_{X,\delta}=\left\lbrace (x,y)\in\mathbb R^n\times\mathbb R:
 >  \left\lVert x\right\rVert^2\le1,\quad
->  y^2\le(1-\left\lVert x\right\rVert^2)(1+\delta P_X(x))^2\right\}.
+>  y^2\le(1-\left\lVert x\right\rVert^2)(1+\delta P_X(x))^2\right\rbrace .
 > ```
 >
 > For every $`X\in[-1,1]^{n\times n}`$:
@@ -969,7 +1113,7 @@ Packet notes: [`README.md`](local_global_undecidability/README.md).
 >
 > has the following properties:
 >
-> **(i)** The list is a regular sequence, and every $`P_i`$ has total degree at most two and coefficients in $`\{-1,0,1\}`$. Every equation involves at most three distinct variables. Optionally, every variable occurs in at most three equations as well.
+> **(i)** The list is a regular sequence, and every $`P_i`$ has total degree at most two and coefficients in $`\lbrace -1,0,1\rbrace`$. Every equation involves at most three distinct variables. Optionally, every variable occurs in at most three equations as well.
 >
 > **(ii)** $`V_f\to\mathop{\mathrm{Spec}}\mathbb Z`$ is smooth of relative dimension $`n+3`$ and every geometric fiber is integral. In particular every reduction modulo a prime is smooth and geometrically integral.
 >
@@ -981,7 +1125,7 @@ Packet notes: [`README.md`](local_global_undecidability/README.md).
 
 **Corollary** · `cor:undec`
 
-> Assuming (H), rational-point existence is undecidable on the simultaneous promise (i)–(iii) of Theorem [thm:main]. A $`0'`$ oracle solves the promised problem, and conversely any oracle solving the promised problem computes $`0'`$ with all queries inside the promise. The computably indexed set $`\{f:V_f(\mathbb Q)\ne\varnothing\}`$ has Turing degree $`0'`$.
+> Assuming (H), rational-point existence is undecidable on the simultaneous promise (i)–(iii) of Theorem [thm:main]. A $`0'`$ oracle solves the promised problem, and conversely any oracle solving the promised problem computes $`0'`$ with all queries inside the promise. The computably indexed set $`\lbrace f:V_f(\mathbb Q)\ne\varnothing\rbrace`$ has Turing degree $`0'`$.
 
 **Corollary** (No effective height bound) · `cor:height`
 
@@ -1030,7 +1174,7 @@ Packet notes: [`README.md`](local_inference_hardness_2026-11-30/README.md).
 > There is an absolute constant $`K`$ with the following property. Let $`N\geq6`$, let
 >
 > ```math
-> n=\lfloor N/2\rfloor-2,\qquad m=n+2,\qquad M=2m\in\{N,N-1\},
+> n=\lfloor N/2\rfloor-2,\qquad m=n+2,\qquad M=2m\in\lbrace N,N-1\rbrace ,
 > ```
 >
 > and suppose an $`s`$\-gate rational arithmetic circuit computes $`\mu_{12}`$ on a nonempty relatively open positive patch of $`\mathcal S_N`$. Then the generic permanent $`\mathop{\mathrm{per}}_n`$ has a division-free arithmetic circuit of size at most
@@ -1185,7 +1329,7 @@ Stated in the paper but not proved there:
 > For every graph produced in Theorem [thm:main],
 >
 > ```math
-> \mathop{\mathrm{mr}}_{\mathbb Q}(H_f)=\mathop{\mathrm{mr}}_{\mathbb Q}^+(H_f)=\mathop{\mathrm{forank}}_{\mathbb Q}(G_f)\in\{3,4\}.
+> \mathop{\mathrm{mr}}_{\mathbb Q}(H_f)=\mathop{\mathrm{mr}}_{\mathbb Q}^+(H_f)=\mathop{\mathrm{forank}}_{\mathbb Q}(G_f)\in\lbrace 3,4\rbrace .
 >                                                         \qquad(7.1)
 > ```
 >
@@ -1385,8 +1529,8 @@ Packet notes: [`README.md`](mathematical_research_notes/README.md).
 > There exist fixed integers $`m,D`$, a fixed smooth projective geometrically integral variety $`B/\mathbb Q`$, a divisor $`E\cong\mathbb P^D_\mathbb Q`$ in $`B`$, and a point $`p\in E(\mathbb Q)`$ with the following property. Let $`V\subset E`$ be the full fourth Veronese image of $`\mathbb P^m`$. There is a one-parameter polynomial family of integral unimodular shears $`L_t`$ of $`E`$ such that $`p\in L_tV`$ for every $`t\in\mathbb N`$ and
 >
 > ```math
-> \big\{t:\big|(\mathop{\mathrm{Aut}}(B_{\mathbb C})p)\cap L_tV\big|
->   =\infty\big\}
+> \big\lbrace t:\big|(\mathop{\mathrm{Aut}}(B_{\mathbb C})p)\cap L_tV\big|
+>   =\infty\big\rbrace
 >   \quad\text{is }\Pi^0_2\text{-complete}.
 > ```
 >
@@ -1394,7 +1538,7 @@ Packet notes: [`README.md`](mathematical_research_notes/README.md).
 
 **Corollary** · `cor:open`
 
-> For a fixed $`m`$ there is a one-parameter family $`U_t`$ of principal open subschemes of $`\mathbb A^m_\mathbb Z`$ such that the omitted hypersurface has degree four and has no real points. Every $`U_t`$ is smooth over $`\mathbb Z`$, and under the given open immersion $`U_t(\mathbb Q)=\mathbb Q^m`$ and $`U_t(\mathbb R)=\mathbb R^m`$. Nevertheless $`\{t:|U_t(\mathbb Z)|=\infty\}`$ is $`\Pi^0_2`$\-complete.
+> For a fixed $`m`$ there is a one-parameter family $`U_t`$ of principal open subschemes of $`\mathbb A^m_\mathbb Z`$ such that the omitted hypersurface has degree four and has no real points. Every $`U_t`$ is smooth over $`\mathbb Z`$, and under the given open immersion $`U_t(\mathbb Q)=\mathbb Q^m`$ and $`U_t(\mathbb R)=\mathbb R^m`$. Nevertheless $`\lbrace t:|U_t(\mathbb Z)|=\infty\rbrace`$ is $`\Pi^0_2`$\-complete.
 
 <sub>Also in `sources/diophantine/integral_orbits.tex`, not listed: 3 lemmas.</sub>
 
@@ -1526,196 +1670,3 @@ Packet notes: [`README.md`](mathematical_research_notes/README.md).
 > ```
 >
 > For $`r=3`$ one also has $`c_q(F_3)\le q^{-3}\exp(O(\sqrt{\log q}))`$.
-
-## minimax_bosonic_networks_2026-12-01
-
-**Exact Minimax Entropy and Correlation in Passive Bosonic Networks — Thermal saddle points, majorization design, and a quantitative advantage of phase control** — [`minimax_bosonic_networks.tex`](minimax_bosonic_networks_2026-12-01/minimax_bosonic_networks.tex)
-
-Packet notes: [`README.txt`](minimax_bosonic_networks_2026-12-01/README.txt).
-
-**Theorem** (Exact correlation game) · `thm:main`
-
-> Assume the finite-energy two-input entropy photon-number inequality stated in Section [sec:input]. Then, for every $`U`$,
->
-> ```math
-> \min_{\rho\in\mathcal A_{\mathbf n}}\mathcal T(U,\rho)
->  =C_U(\mathbf n)
->  :=k\left[\sum_i g((B\mathbf n)_i)-\sum_jg(n_j)\right].
-> ```
->
-> The product thermal state $`\sigma_{\mathbf n}=\bigotimes_j\tau_{n_j}^{\otimes k}`$ attains this minimum simultaneously for all $`U`$. Moreover,
->
-> ```math
-> \begin{aligned}
-> \max_{U\in U(m)}\min_{\rho\in\mathcal A_{\mathbf n}}\mathcal T(U,\rho)
->  &=\min_{\rho\in\mathcal A_{\mathbf n}}\max_{U\in U(m)}\mathcal T(U,\rho)\\
->  &=V(\mathbf n):=k\left[m g(\bar n)-\sum_jg(n_j)\right].
-> \end{aligned}
-> ```
->
-> Every normalized complex Hadamard matrix $`H`$ forms a saddle point with $`\sigma_{\mathbf n}`$. One example, valid in every dimension, is the Fourier matrix
->
-> ```math
-> H_{ij}=m^{-1/2}e^{2\pi \mathrm i(i-1)(j-1)/m}.
-> ```
->
-> The saddle inequalities are
->
-> ```math
-> \mathcal T(U,\sigma_{\mathbf n})\le
->  \mathcal T(H,\sigma_{\mathbf n})=V(\mathbf n)\le
->  \mathcal T(H,\rho)
-> ```
->
-> for all $`U`$ and all admissible $`\rho`$.
-
-**Theorem** (Jointly attained marginal minima) · `thm:envelope`
-
-> For every fixed $`U`$ and every $`\rho\in\mathcal A_{\mathbf n}`$,
->
-> ```math
-> S(\omega_i(U,\rho))\ge k g((B\mathbf n)_i),\qquad 1\le i\le m.
-> ```
->
-> The input $`\sigma_{\mathbf n}`$ attains all these inequalities simultaneously. Consequently it minimizes every coordinatewise nondecreasing function of the entire output entropy vector.
-
-**Proposition** (Exact network characterization) · `prop:rigidity`
-
-> For a fixed $`\mathbf n`$, $`U`$ is optimal in [eq:value] if and only if
->
-> ```math
-> B\mathbf n=\bar n\mathbf 1.
-> ```
->
-> A single $`U`$ is optimal for every nonnegative entropy-photon profile if and only if $`B=J/m`$.
-
-**Proposition** (When a positive guarantee is possible) · `prop:positive`
-
-> Join input indices $`j,\ell`$ whenever some output row has $`B_{ij}B_{i\ell}>0`$. Then $`C_U(\mathbf n)=0`$ exactly when $`\mathbf n`$ is constant on every connected component of this graph. In particular, a connected graph forces positive output total correlation for every nonconstant entropy profile.
-
-**Theorem** (All increasing entropy objectives) · `thm:monotone`
-
-> Let $`\Phi:[0,\infty)^m\to\mathbb R`$ be continuous and coordinatewise nondecreasing, and define $`F_\Phi(U,\rho)=\Phi(S(\omega_1),\ldots,S(\omega_m))`$. Then
->
-> ```math
-> \begin{aligned}
-> \max_U\min_{\rho\in\mathcal A_{\mathbf n}}F_\Phi(U,\rho)
->  &=\min_{\rho\in\mathcal A_{\mathbf n}}\max_U F_\Phi(U,\rho)\\
->  &=\max_{\mathbf y\prec\mathbf n}\Phi(k g(y_1),\ldots,k g(y_m)).
-> \end{aligned}
-> ```
->
-> The thermal product $`\sigma_{\mathbf n}`$ is an optimal adversarial input. A maximizing vector on the right can be implemented by a real orthogonal network, which forms a saddle point with that input.
-
-**Corollary** (Weighted receivers) · `cor:weighted`
-
-> For weights $`w_i\ge0`$, exact minimax weighted output entropy is
->
-> ```math
-> k\max_{\mathbf y\prec\mathbf n}\sum_i w_i g(y_i).
-> ```
->
-> If all weights are positive, the maximizing vector is unique by strict concavity; an implementing network and an attaining input need not be unique. Maximizing this concave function over the majorization polytope is a finite convex optimization problem.
-
-*Proof uses an imported input. Follows from thm:main, which assumes finite-energy entropy photon-number inequality (imported).*
-
-**Theorem** (Correlation forced by mixing) · `thm:forcing`
-
-> For $`0\le n_j\le M`$, $`M>0`$, every admissible input obeys
->
-> ```math
-> \begin{aligned}
-> \mathcal T(U,\rho)\ge C_U(\mathbf n)
->  &\ge \frac{k}{2M(M+1)}
->        \bigl(\left\lVert \mathbf n\right\rVert_2^2-\left\lVert B\mathbf n\right\rVert_2^2\bigr)\\
->  &\ge \frac{k(1-\sigma^2)}{2M(M+1)}
->              \left\lVert \mathbf n-\bar n\mathbf 1\right\rVert_2^2,
-> \end{aligned}
-> ```
->
-> where $`\sigma=\|B-J/m\|_{2\to2}\le1`$. Equivalently, with $`W=B^{\mathsf T}B`$,
->
-> ```math
-> C_U(\mathbf n)\ge\frac{k}{4M(M+1)}
->               \sum_{j,\ell}W_{j\ell}(n_j-n_\ell)^2.
-> ```
-
-**Theorem** (Loss of guaranteed optimality) · `thm:deficit`
-
-> Define the deficit of the *guarantee*
->
-> ```math
-> D_U(\mathbf n)=V(\mathbf n)-C_U(\mathbf n)
->  =k\left[m g(\bar n)-\sum_i g((B\mathbf n)_i)\right].
-> ```
->
-> If $`0\le n_j\le M`$, $`M>0`$, then
->
-> ```math
-> D_U(\mathbf n)\ge
->  \frac{k}{2M(M+1)}\left\lVert B\mathbf n-\bar n\mathbf 1\right\rVert_2^2.
-> ```
->
-> If $`n_j\ge a>0`$, then also
->
-> ```math
-> D_U(\mathbf n)\le
->  \frac{k}{2a(a+1)}\left\lVert B\mathbf n-\bar n\mathbf 1\right\rVert_2^2.
-> ```
->
-> For a fixed $`n_0>0`$ and $`v\perp\mathbf 1`$, as $`\epsilon\to0`$,
->
-> ```math
-> \begin{aligned}
-> D_U(n_0\mathbf 1+\epsilon v)
->  &=\frac{k\epsilon^2}{2n_0(n_0+1)}\left\lVert Bv\right\rVert_2^2+O(\epsilon^3),\\
->  C_U(n_0\mathbf 1+\epsilon v)
->  &=\frac{k\epsilon^2}{2n_0(n_0+1)}
->         \bigl(\left\lVert v\right\rVert_2^2-\left\lVert Bv\right\rVert_2^2\bigr)+O(\epsilon^3).
-> \end{aligned}
-> ```
-
-**Theorem** (Calibration with $`m`$ thermal probes) · `thm:calibration`
-
-> Fix $`a>0,t>0`$. In experiment $`j`$, use product thermal inputs with profile $`\mathbf n^{(j)}=a\mathbf 1+t e_j`$. Let $`D_j=V(\mathbf n^{(j)})-\mathcal T(U,\sigma_{\mathbf n^{(j)}})`$. Then
->
-> ```math
-> \frac{k t^2}{2(a+t)(a+t+1)}
->  \left\lVert B-J/m\right\rVert_{\mathrm F}^2
->  \le\sum_{j=1}^m D_j
->  \le\frac{k t^2}{2a(a+1)}
->  \left\lVert B-J/m\right\rVert_{\mathrm F}^2.
-> ```
->
-> The sum is zero exactly when the device is universally optimal.
-
-**Theorem** (Universal real design and Hadamard matrices) · `thm:hadamard`
-
-> A real orthogonal $`O\in O(m)`$ is optimal for every entropy profile if and only if $`\sqrt m\,O`$ is a real Hadamard matrix: a sign matrix $`A\in\{-1,1\}^{m\times m}`$ satisfying $`AA^{\mathsf T}=mI`$. Such a matrix can exist only when $`m=1,2`$, or $`4\mid m`$. Complex Fourier mixers are universally optimal for every $`m`$.
-
-**Corollary** (Explicit phase-control advantage) · `cor:phase`
-
-> For odd $`m\ge3`$, every real mixer has, on the thermal probes of Theorem [thm:calibration],
->
-> ```math
-> \sum_{j=1}^m D_j\ge
->  \frac{k t^2}{8m^2(a+t)(a+t+1)}.
-> ```
->
-> At least one probe has deficit at least the right side divided by $`m`$. A complex Fourier mixer has zero deficit on every probe.
-
-**Theorem** (Prescribed energy does not alter the game) · `thm:energy`
-
-> Additionally prescribe finite total mean photon numbers $`E_j`$ for the input ports. The admissible set is nonempty exactly when
->
-> ```math
-> E_j\ge k n_j\quad\text{for all }j.
-> ```
->
-> Under this condition, the marginal envelope, the correlation saddle value, and the increasing-objective formula [eq:general-design] are unchanged, provided coherent displacements are allowed.
-
-**Corollary** (No entanglement guarantee from these data alone)
-
-> The correlation minima above can always be attained by outputs separable across all output ports, including with the exact energies of Theorem [thm:energy]. Thus a positive value $`V(\mathbf n)`$ does not imply a positive universally guaranteed entanglement measure.
-
-<sub>Also in `minimax_bosonic_networks.tex`, not listed: 1 definition, 5 lemmas.</sub>

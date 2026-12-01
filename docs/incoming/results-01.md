@@ -29,8 +29,8 @@ Imported inputs, stated below but not proved in the packet: Theorem (Supplied Eu
 > Let $`A`$ have rank $`r\ge1`$, and let
 >
 > ```math
-> P=\{x\in\mathbb R^n:Ax=b,\ \ell\le x\le u\},
->  \qquad \ell,u\in(\mathbb Z\cup\{\pm\infty\})^n.
+> P=\lbrace x\in\mathbb R^n:Ax=b,\ \ell\le x\le u\rbrace ,
+>  \qquad \ell,u\in(\mathbb Z\cup\lbrace \pm\infty\rbrace )^n.
 > ```
 >
 > Suppose $`x^*`$ is an optimal vertex for minimizing $`c^Tx`$ over $`P`$, and that an optimal integer solution exists. Then there is an optimal integer solution $`z^*`$ such that
@@ -204,7 +204,7 @@ Packet notes: [`README.txt`](ai_math_research_extensions_2026-12-01/README.txt).
 > **(i)** The entire real zero set $`\Sigma=H^{-1}(0)`$ is the boundary of the compact strictly convex body
 >
 > ```math
-> K=\{X\in\mathbb R^d:H(X)\le0\}.
+> K=\lbrace X\in\mathbb R^d:H(X)\le0\rbrace .
 > ```
 >
 > It is connected and real analytic, and $`\nabla H`$ is nonzero at every point of $`\Sigma`$.
@@ -212,7 +212,7 @@ Packet notes: [`README.txt`](ai_math_research_extensions_2026-12-01/README.txt).
 > **(ii)** There is a positive real-analytic function $`r:\mathbb S^{d-1}\to\mathbb R`$ with
 >
 > ```math
-> \Sigma=\{r(\omega)\omega:\omega\in\mathbb S^{d-1}\},
+> \Sigma=\lbrace r(\omega)\omega:\omega\in\mathbb S^{d-1}\rbrace ,
 >  \qquad \left\lVert r-1\right\rVert_{C^2_*}\le\epsilon.
 > ```
 >
@@ -221,9 +221,9 @@ Packet notes: [`README.txt`](ai_math_research_extensions_2026-12-01/README.txt).
 > **(iii)** For $`N=(0,\ldots,0,1)`$, there is an explicit bijection
 >
 > ```math
-> \Sigma(\mathbb Q)\setminus\{N\}
+> \Sigma(\mathbb Q)\setminus\lbrace N\rbrace
 >  \longleftrightarrow
->  \{x\in\mathbb Q^m:f(x)=0\}\times\mathbb Q.
+>  \lbrace x\in\mathbb Q^m:f(x)=0\rbrace \times\mathbb Q.
 > ```
 >
 > All rational points of $`\Sigma`$ lie on the exact unit sphere.
@@ -239,8 +239,8 @@ Packet notes: [`README.txt`](ai_math_research_extensions_2026-12-01/README.txt).
 > For every positive integer $`M`$,
 >
 > ```math
-> \{X\in\mathbb Q^d:H(X)=0\}
->  =\{X\in\mathbb S^{d-1}(\mathbb Q):P(X)=0\}.
+> \lbrace X\in\mathbb Q^d:H(X)=0\rbrace
+>  =\lbrace X\in\mathbb S^{d-1}(\mathbb Q):P(X)=0\rbrace .
 > ```
 >
 > In particular, it has the rational-point description [eq:mainbijection].
@@ -258,7 +258,7 @@ Packet notes: [`README.txt`](ai_math_research_extensions_2026-12-01/README.txt).
 > Assume the repository counting theorem stated in Section [sec:input]. There is one language $`F\in\mathsf{E}^{\mathsf{NP}}`$ such that, for every fixed finite algebraic gate set $`G`$ as above, there is a constant $`c_G>0`$ with
 >
 > ```math
-> \mathop{\mathrm{QSize}}_G^{\,2^{-N}}(F|_{\{0,1\}^N})
+> \mathop{\mathrm{QSize}}_G^{\,2^{-N}}(F|_{\lbrace 0,1\rbrace ^N})
 >    > c_G N\sqrt{\log_2 N}
 > ```
 >
@@ -326,7 +326,7 @@ Stated in the paper but not proved there:
 
 **Theorem** (Local reductions [JMV, Theorem 1]) · `thm:jmv`
 
-> Let $`M`$ be an algorithm running in time $`T=T(n)\ge n`$ on inputs $`(x,y)`$ with $`|x|=n`$. Given $`x\in\{0,1\}^n`$ one can output, in time polynomial in $`n`$ and $`\log T`$, a circuit $`D_x:\{0,1\}^{\ell}\to\{0,1\}^{3v+3}`$ mapping an index $`j`$ to the $`j`$\-th clause (three $`v`$\-bit variable names and three signs) of a $`3`$\-CNF $`\varphi_x`$, with $`v=\Theta(\ell)`$, such that $`\varphi_x`$ is satisfiable if and only if $`M(x,y)=1`$ for some $`y\in\{0,1\}^{T}`$. For every $`r\le n`$ one can take $`\ell=\max(\log_2T,\,n/r)+O(\log n)+O(\log\log T)`$ with every output bit of $`D_x`$ computed by a decision tree of depth $`O(\log r)`$.
+> Let $`M`$ be an algorithm running in time $`T=T(n)\ge n`$ on inputs $`(x,y)`$ with $`|x|=n`$. Given $`x\in\lbrace 0,1\rbrace ^n`$ one can output, in time polynomial in $`n`$ and $`\log T`$, a circuit $`D_x:\lbrace 0,1\rbrace ^{\ell}\to\lbrace 0,1\rbrace ^{3v+3}`$ mapping an index $`j`$ to the $`j`$\-th clause (three $`v`$\-bit variable names and three signs) of a $`3`$\-CNF $`\varphi_x`$, with $`v=\Theta(\ell)`$, such that $`\varphi_x`$ is satisfiable if and only if $`M(x,y)=1`$ for some $`y\in\lbrace 0,1\rbrace ^{T}`$. For every $`r\le n`$ one can take $`\ell=\max(\log_2T,\,n/r)+O(\log n)+O(\log\log T)`$ with every output bit of $`D_x`$ computed by a decision tree of depth $`O(\log r)`$.
 
 *Imported input: the packet assumes it and does not prove it.*
 
@@ -433,7 +433,7 @@ Packet notes: [`README.md`](algebraic_spheres_degree12/README.md).
 
 **Theorem** (Effective spherical normal form) · `thm:main`
 
-> There is a computable transformation sending every finite nonempty list $`q_1,\dots,q_s\in\mathbb Z[X_1,\dots,X_n]`$ of degree at most two to an integer polynomial $`F`$ in $`n+11`$ variables of degree exactly twelve with the following properties. Put $`V=\{F=0\}\subset\mathbb A^{n+11}_{\mathbb Q}`$.
+> There is a computable transformation sending every finite nonempty list $`q_1,\dots,q_s\in\mathbb Z[X_1,\dots,X_n]`$ of degree at most two to an integer polynomial $`F`$ in $`n+11`$ variables of degree exactly twelve with the following properties. Put $`V=\lbrace F=0\rbrace \subset\mathbb A^{n+11}_{\mathbb Q}`$.
 >
 > **1\.** $`V`$ is smooth over $`\mathbb Q`$ and geometrically integral.
 >
@@ -489,7 +489,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Adopted ERH
 > In fact for every real $`X\ge (1000B)^2`$,
 >
 > ```math
-> \#\{X<p<2X:p\nmid R,\ a_K(p)\ne a_L(p)\}
+> \#\lbrace X<p<2X:p\nmid R,\ a_K(p)\ne a_L(p)\rbrace
 >  \ge \frac{X}{2n^2\log(2X)}.
 > ```
 >
@@ -570,7 +570,7 @@ Imported inputs, stated below but not proved in the packet: Theorem AX ([AX], `t
 >
 > as Euler products, and likewise for the completed $`L`$\-functions.
 >
-> **(ii)** [AX] $`L(s,\rho)`$ is holomorphic and non-vanishing on $`\{\mathop{\mathrm{Re}} s>\tfrac12\}\setminus\{1\}`$, with $`\mathop{\mathrm{ord}}_{s=1}L(s,\rho)=-\dim V^{\mathop{\mathrm{Gal}}(L/F)}`$. Every zero of $`\Lambda(s,\rho)`$, and every pole of $`\Lambda(s,\rho)`$ other than $`s=0,1`$, lies on the line $`\mathop{\mathrm{Re}} s=\tfrac12`$.
+> **(ii)** [AX] $`L(s,\rho)`$ is holomorphic and non-vanishing on $`\lbrace \mathop{\mathrm{Re}} s>\tfrac12\rbrace \setminus\lbrace 1\rbrace`$, with $`\mathop{\mathrm{ord}}_{s=1}L(s,\rho)=-\dim V^{\mathop{\mathrm{Gal}}(L/F)}`$. Every zero of $`\Lambda(s,\rho)`$, and every pole of $`\Lambda(s,\rho)`$ other than $`s=0,1`$, lies on the line $`\mathop{\mathrm{Re}} s=\tfrac12`$.
 >
 > **(iii)** [U] Conversely, let $`\rho`$ be an Artin representation of $`G_\mathbb{Q}`$ with character $`\chi_\rho`$. If $`m\chi_\rho=\sum_j n_j\mathop{\mathrm{Ind}}_{G_{E_j}}^{G_\mathbb{Q}}\xi_j`$ for some integers $`m\ge1`$, $`n_j`$, totally real fields $`E_j`$ and finite-order characters $`\xi_j`$ of $`G_{E_j}`$ that are totally even or totally odd, then $`\rho`$ is of real-or-CM type.
 
@@ -615,7 +615,7 @@ Imported inputs, stated below but not proved in the packet: Theorem AX ([AX], `t
 > \chi=\sum_j n_j\mathop{\mathrm{Ind}}_{M_j}^{G}\lambda_j,\qquad n_j\in\mathbb{Z},
 > ```
 >
-> with subgroups $`M_j\ni c`$ and linear characters $`\lambda_j`$ of $`M_j`$. If $`\chi(c)=\varepsilon\chi(1)`$ with $`\varepsilon\in\{\pm1\}`$, one may moreover take $`\lambda_j(c)=\varepsilon`$ for all $`j`$.
+> with subgroups $`M_j\ni c`$ and linear characters $`\lambda_j`$ of $`M_j`$. If $`\chi(c)=\varepsilon\chi(1)`$ with $`\varepsilon\in\lbrace \pm1\rbrace`$, one may moreover take $`\lambda_j(c)=\varepsilon`$ for all $`j`$.
 
 **Proposition** (Converse) · `prop:conv`
 
@@ -747,9 +747,9 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported re
 > Let $`J`$ be finite or countable and let $`E_J=G_J-\mathrm I`$. For $`j\in J`$,
 >
 > ```math
-> \frac1b\sum_{k\in J\setminus\{j\}}|G_{jk}|^2
+> \frac1b\sum_{k\in J\setminus\lbrace j\rbrace }|G_{jk}|^2
 >  \le (G_J^{-1})_{jj}-1
->  \le\frac1a\sum_{k\in J\setminus\{j\}}|G_{jk}|^2.
+>  \le\frac1a\sum_{k\in J\setminus\lbrace j\rbrace }|G_{jk}|^2.
 > ```
 >
 > For finite $`J`$,
@@ -801,7 +801,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported re
 > |\nu_{M,\theta}-\nu|\le Bq^{\lceil M/d\rceil}.
 > ```
 >
-> For $`J=\{0,\ldots,m-1\}`$, $`j\in J`$, and $`D=\min(j+1,m-j)`$, the distance to the omitted coordinates,
+> For $`J=\lbrace 0,\ldots,m-1\rbrace`$, $`j\in J`$, and $`D=\min(j+1,m-j)`$, the distance to the omitted coordinates,
 >
 > ```math
 > 0\le\nu-(G_J^{-1})_{jj}
@@ -815,7 +815,7 @@ Stated in the paper but not proved there:
 > For every $`\varepsilon\in(0,1)`$ there is $`n_0`$ such that every integer $`n\ge n_0`$ admits a polynomial
 >
 > ```math
-> p(z)=\sum_{j=0}^{n-1}s_jz^j,\qquad s_j\in\{-1,1\},
+> p(z)=\sum_{j=0}^{n-1}s_jz^j,\qquad s_j\in\lbrace -1,1\rbrace ,
 >  \qquad
 >  (1-\varepsilon)\sqrt n\le |p(z)|\le(1+\varepsilon)\sqrt n\quad(|z|=1).
 > ```
@@ -1034,7 +1034,7 @@ Packet notes: [`README.txt`](checkerboard-permanent/README.txt).
 > Under the border permanent bound of [openai], exact membership in $`S_L`$ has worst-case real algebraic computation-tree depth at least $`\exp(c\Phi(N))`$ for all sufficiently large $`N`$. For every representation
 >
 > ```math
-> S_L=\{b:\exists y\in\mathbb R^k,\ A_0+\textstyle\sum b_vA_v+\sum y_jD_j\succeq0\}
+> S_L=\lbrace b:\exists y\in\mathbb R^k,\ A_0+\textstyle\sum b_vA_v+\sum y_jD_j\succeq0\rbrace
 > ```
 >
 > of matrix order $`r`$, one has $`(k+1)\log(r+2)\ge c'\Phi(N)`$. In particular, for each fixed $`C>0`$, lifts of order $`r\le N^C`$ need $`k=\Omega_C(\log N/(\log\log N)^2)`$. The border premise in [anthropic] likewise gives $`\Omega((\log N)^{4/3})`$ on the right of the tradeoff.

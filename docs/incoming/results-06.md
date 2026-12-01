@@ -1,6 +1,293 @@
 # Incoming results, part 6 of 7
 
-Theorem, proposition and corollary statements from the packets `simple_group_dichotomy_research` to `transport_regularity_research`. [`README.md`](README.md) explains how they were extracted and what the proof notes mean.
+Theorem, proposition and corollary statements from the packets `sharp_common_core_research_2026-11-28` to `three_layers_and_unit_circle`. [`README.md`](README.md) explains how they were extracted and what the proof notes mean.
+
+## sharp_common_core_research_2026-11-28
+
+**Sharp common-core stability — Optimal repair of near-extremal subspace arrangements** — [`sharp_common_core.tex`](sharp_common_core_research_2026-11-28/sharp_common_core.tex)
+
+Packet notes: [`README.md`](sharp_common_core_research_2026-11-28/README.md).
+
+**Theorem** (Exact repair and sharp incidence bound) · `thm:main`
+
+> For every family above,
+>
+> ```math
+> \boxed{D=R-(m-1)c.}
+> ```
+>
+> An optimal repair can preserve both $`C`$ and $`U`$: one can choose
+>
+> ```math
+> C\subseteq H'_e\subseteq H_e,\qquad
+>  H'_e=C\oplus P_e,\qquad U=C\oplus\bigoplus_eP_e.
+> ```
+>
+> Without any balance assumption,
+>
+> ```math
+> \boxed{D\le\mu_*\bigl(\Delta-(v-a)c\bigr),}
+> ```
+>
+> or equivalently,
+>
+> ```math
+> \boxed{R\le\mu_*\Delta+\bigl(m-1-\mu_*(v-a)\bigr)c.}
+> ```
+>
+> The coefficient $`\mu_*`$ in [eq:unbalanced] is the smallest possible uniform coefficient, over every field.
+>
+> If the hypergraph is strictly $`a`$\-balanced, define the extremal slack $`S=\mu\Delta-R`$. Then $`S\ge0`$ and
+>
+> ```math
+> \boxed{D\le \frac{\mu_*}{\mu-\mu_*}\,S.}
+> ```
+>
+> The coefficient in [eq:stability] is optimal. It remains optimal when all $`H_e`$ are required to have the same positive dimension, with a common intersection of any prescribed finite dimension.
+
+**Corollary** (A complete flag with only genuine full-support steps) · `cor:flag`
+
+> For $`H_1,\ldots,H_m`$ spanning $`U`$, there is a sequence of one-dimensional quotients reducing $`U`$ to zero such that every quotient line lies in at least one current $`H_i`$, and exactly $`c=\dim\bigcap_i H_i`$ of the lines lie in every current $`H_i`$. These are the first $`c`$ steps.
+
+**Corollary** (Equality and an integer threshold)
+
+> Under strict balance, $`S=0`$ if and only if the original family already has the common-core-plus-private form. More generally,
+>
+> ```math
+> S<\frac{\mu-\mu_*}{\mu_*}\quad\Longrightarrow\quad D=0.
+> ```
+
+**Theorem** (Sharp weighted repair) · `thm:fractional`
+
+> The exact deletion distance remains $`D=R-(m-1)c`$, and
+>
+> ```math
+> \boxed{D\le A_*\bigl(G-b(E)c\bigr).}
+> ```
+>
+> The coefficient is optimal. If $`A>A_*`$, then $`S_\gamma=AG-R\ge0`$ and
+>
+> ```math
+> \boxed{D\le\frac{A_*}{A-A_*}S_\gamma.}
+> ```
+>
+> This coefficient is also optimal, including for equal-dimensional nonzero spaces with an arbitrarily prescribed common core.
+
+**Corollary** (Optimal compression to shared and private information) · `cor:information`
+
+> There are linear summaries $`X'_e`$ of the records $`X_e`$ with the following properties:
+>
+> **1\.** Each summary retains all the common information $`Y`$.
+>
+> **2\.** The summaries are mutually independent conditioned on $`Y`$.
+>
+> **3\.** Taken together, the summaries determine all the original records.
+>
+> **4\.** The total local conditional entropy removed is exactly
+>
+> ```math
+> \sum_e\mathop{\mathrm{H}}(X_e\mid X'_e)=D\log q.
+> ```
+>
+> For a strictly balanced hypergraph this is at most $`\dfrac{\mu_*}{\mu-\mu_*}S\log q`$, with the best possible coefficient. The exact loss $`D\log q`$ is minimal among linear summaries retaining $`Y`$ and conditionally independent given $`Y`$, even if collective information preservation is not demanded of competitors.
+
+<sub>Also in `sharp_common_core.tex`, not listed: 1 definition, 1 example, 2 lemmas.</sub>
+
+## sharp_reverse_entropy_research_2026-12-01
+
+**Sharp Finite-Sum Reverse Entropy Power — Exact asymptotics and the structure of extremizing arrays** — [`sharp_reverse_entropy.tex`](sharp_reverse_entropy_research_2026-12-01/sharp_reverse_entropy.tex)
+
+Packet notes: [`README.txt`](sharp_reverse_entropy_research_2026-12-01/README.txt).
+
+**Theorem** (Exact finite-sum correction) · `thm:main`
+
+> Under Accepted input [input:entropy], for every fixed $`n\ge1`$,
+>
+> ```math
+> \boxed{\displaystyle
+>  \lim_{m\to\infty}m^2\Delta_{n,m}=\frac9{2(n+2)}.}
+> ```
+>
+> Equivalently,
+>
+> ```math
+> C_{n,m}=\frac{2\pi}{e}
+>  \exp\!\left[-\frac9{2(n+2)m^2}+o_n(m^{-2})\right].
+> ```
+>
+> For every finite $`m`$, the supremum in [eq:constant] is attained and $`1\le C_{n,m}<2\pi/e`$. Moreover, there exists $`b_n>0`$ such that every admissible family satisfies
+>
+> ```math
+> \log\frac{C_*}{R(\lambda,X)}
+>  \ge b_n\left(\sum_i\lambda_i^2\right)^2
+>  \ge\frac{b_n}{m^2}.
+> ```
+
+*Proof uses an imported input. Stated "Under Accepted input" (repository sharp log-concave entropy bound, family 101); proof given from it.*
+
+**Corollary** (Explicit affine placements) · `cor:affine`
+
+> Let $`Z_i`$ be independent full-dimensional log-concave vectors with covariance $`\Sigma_i`$, and let $`u_i`$ be real coefficients, not all zero. Define
+>
+> ```math
+> s_i=(\det\Sigma_i)^{1/n},\quad
+>  A_i=\sqrt{s_i}\,\Sigma_i^{-1/2},\quad
+>  V=\sum_i u_i^2s_i.
+> ```
+>
+> Then $`\det A_i=1`$. If there are at most $`m`$ nonzero coefficients, then
+>
+> ```math
+> \mathsf N\!\left(\sum_i u_iA_iZ_i\right)
+>  \le C_{n,m}\sum_i u_i^2\mathsf N(Z_i)
+>  \le\frac{2\pi}{e}\sum_i u_i^2\mathsf N(Z_i).
+> ```
+
+**Proposition** (A uniform fourth-moment obstruction) · `prop:coarse`
+
+> There is $`b_n>0`$ for which [eq:coarse-main] holds.
+
+**Proposition** (Existence of an optimizer) · `prop:attainment`
+
+> For fixed $`n,m`$, $`C_{n,m}`$ is attained.
+
+**Proposition** (Lower coefficient) · `prop:liminf`
+
+> For fixed $`n`$,
+>
+> ```math
+> \liminf_{m\to\infty}m^2\Delta_{n,m}\ge\frac9{2(n+2)}.
+> ```
+
+**Corollary** (Necessary structure at the sharp rate) · `cor:sharp-shape`
+
+> If $`m^2L_m\to9/[2(n+2)]`$, then
+>
+> ```math
+> m\rho_m\to1,\qquad m^2a_m\to0.
+> ```
+>
+> In particular, the number $`r_m`$ of active summands satisfies $`r_m/m\to1`$. After padding with zero weights to length $`m`$, $`m\sum_{i=1}^m(\lambda_{m,i}-1/m)^2\to0`$.
+
+**Theorem** (Complete saturation criterion) · `thm:arrays`
+
+> Fix $`n`$. Let row $`k`$ consist of finitely many independent $`X_{k,i}\in\mathcal L_n`$ and positive weights summing to one. Let $`R_k`$ be its entropy-power ratio. Then
+>
+> ```math
+> R_k\longrightarrow\frac{2\pi}{e}
+>  \quad\Longleftrightarrow\quad
+>  \max_i\lambda_{k,i}\longrightarrow0
+>  \quad\hbox{and}\quad
+>  \sum_i\lambda_{k,i}g(X_{k,i})\longrightarrow0.
+> ```
+
+**Proposition** (Exact capacity deficit) · `prop:capacity-deficit`
+
+> For $`S=\Sigma+K`$,
+>
+> ```math
+> C_Z(K)=C_G(K)+d_Z-
+>  \inf_{\substack{X\perp Z\\\mathop{\mathrm{Cov}}X=K}}
+>  D(X+Z\Vert G_S).
+> ```
+>
+> In particular,
+>
+> ```math
+> C_G(K)\le I(G_K;G_K+Z)\le C_Z(K)
+>  \le C_G(K)+d_Z\le C_G(K)+nc.
+> ```
+
+**Proposition** (Uniform high-signal asymptotics) · `prop:capacity-asymptotic`
+
+> If $`K\succ0`$, then, for every $`t>0`$,
+>
+> ```math
+> \begin{aligned}
+> 0\le C_Z(tK)-I(G_{tK};G_{tK}+Z)
+>  &\le \frac12\log\det\!\left(I+
+>        \frac{K^{-1/2}\Sigma K^{-1/2}}{t}\right)
+>  \\
+>  &\le \frac{\mathop{\mathrm{tr}}(K^{-1}\Sigma)}{2t},\\
+>  \lim_{t\to\infty}\bigl(C_Z(tK)-C_G(tK)\bigr)&=d_Z.
+> \end{aligned}
+> ```
+>
+> Consequently the constant $`nc`$ in [eq:capacity-chain] is asymptotically sharp along every fixed positive-definite budget direction $`tK`$.
+
+<sub>Also in `sharp_reverse_entropy.tex`, not listed: 1 accepted input, 1 definition, 7 lemmas.</sub>
+
+## signed_multicover_research
+
+**Subexponential Exact Counting of Minimal Dominating Sets and Minimal Multicovers — A signed, variable-linear transfer from bounded-width model counting** — [`paper.tex`](signed_multicover_research/paper.tex)
+
+Packet notes: [`README.md`](signed_multicover_research/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported counting theorem, Anthropic [anthropic]).
+
+**Theorem** (Main transfer to domination) · `thm:dom`
+
+> For an arbitrary explicitly given simple undirected graph $`G`$ on $`n`$ labeled vertices, its number of inclusion-minimal dominating sets can be computed exactly in deterministic time $`2^{O(h(n))}`$. The same holds for the entire vector of counts by cardinality, for counting sets consistent with any partial specification of vertex membership, and for computing a largest inclusion-minimal dominating set. An exact uniform sampler has expected running time $`2^{O(h(n))}`$. No bound on the number of edges is imposed beyond simplicity.
+
+*Proof uses an imported input. Section "Applications to graphs and hypergraphs": closed neighborhoods with r\_j=1 reduce it to Theorem thm:multi, which uses the imported Anthropic counting theorem.*
+
+**Theorem** (Binary multicover) · `thm:multi`
+
+> Let $`U=[n]`$, let $`A_1,\dots,A_m\subseteq U`$ be explicitly given rows (repeated rows allowed), and let $`r_j`$ be positive integer demands. Set $`N=n+m`$ and $`R=\max(1,r_1,\dots,r_m)`$. A set $`S\subseteq U`$ is feasible if $`|S\cap A_j|\ge r_j`$ for all $`j`$. There is a uniform deterministic algorithm to count its inclusion-minimal feasible sets, including with fixed membership bits, in
+>
+> ```math
+> 2^{O((R+2)^2 h(N))}.
+> ```
+>
+> For the count without size restrictions, two ordinary CNFs suffice, each of width at most $`R+2`$ and at most $`3n+5m`$ variables, apart from constant-size padding in the imported encoding. For any fixed $`R`$ this is $`2^{o(N)}`$, even with $`\Theta(nm)`$ incidences. It remains $`2^{o(N)}`$ when
+>
+> ```math
+> R=o\!\left(\frac{(\log N)^{1/4}}{\sqrt{\log\log N}}\right).
+> ```
+>
+> The same time bound holds for the size distribution, rank/unrank and optimization by size; exact uniform sampling has the same expected bound. With a fixed $`R`$, the documented fixed-width OpenAI formalization gives a polynomial-space alternative of time $`2^{O_R(N(\log\log N)^2/\sqrt{\log N})}`$.
+
+*Proof uses an imported input. Sections 2-5, ending "This completes Theorem thm:multi"; the running time uses the imported Anthropic counting theorem.*
+
+**Proposition** (General compiler) · `prop:compiler`
+
+> Consider a finite system on $`q`$ Boolean variables with:
+>
+> **•** $`g`$ equations of the form $`y=P(x)`$, where $`y`$ is a literal and $`P`$ a width-$`w`$ CNF;
+>
+> **•** $`a`$ negative assertions $`P(x)=0`$ of width-$`w`$ CNFs;
+>
+> **•** arbitrary hard clauses of width at most $`w+1`$.
+>
+> The number of satisfying visible assignments is the difference of the ordinary model counts of two CNFs of width at most $`\max(3,w+1)`$, with at most $`q+2(g+a)`$ variables each and construction size linear in the total description length plus $`g+a`$ (counting literals, before encoding their indices). This holds even for cyclic systems of equations, where the target is the number of fixed-point assignments, and for acyclic circuits where it counts accepting inputs provided all gate outputs are uniquely determined.
+
+**Corollary** (Additional problems)
+
+> The following tasks admit exact deterministic $`2^{O(h(n))}`$ time for arbitrary $`n`$\-vertex graphs:
+>
+> **1\.** count maximal independent sets, including by cardinality;
+>
+> **2\.** count maximal cliques, including by cardinality;
+>
+> **3\.** count inclusion-minimal vertex covers, including by cardinality.
+>
+> For a hypergraph with $`n`$ vertices and $`m`$ hyperedges, minimal transversals (or, dually, inclusion-minimal set covers) admit exact counting in $`2^{O(h(n+m))}`$. The multicover theorem also covers inclusion-minimal $`r`$\-tuple dominating sets, requiring each closed neighborhood to contain at least $`r`$ selected vertices. This is not a claim about the different convention of $`r`$\-domination that only constrains unselected vertices.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported counting theorem, Anthropic [anthropic])
+
+> There is one deterministic finite-alphabet counting machine and an absolute constant $`C`$ such that, for every $`k\ge1`$ and every $`k`$\-CNF with $`v\ge4`$ occurring variables and $`c\ge2`$ distinct clauses, its exact number of satisfying assignments is computable within
+>
+> ```math
+> 2^{C\min\lbrace kc/\sqrt{\log c},\ k^2h(v)\rbrace }
+> ```
+>
+> steps, in the encoding of the source statement. In particular we can use the second term alone.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
 
 ## simple_group_dichotomy_research
 
@@ -101,7 +388,7 @@ Imported inputs, stated below but not proved in the packet: Input theorem (OpenA
 >
 > ```math
 > X_n=\mathop{\mathrm{im}}T_{b^n}
->      =\{x\in X:T_{b^na^n}x=x\},\qquad n\geq0,
+>      =\lbrace x\in X:T_{b^na^n}x=x\rbrace ,\qquad n\geq0,
 > ```
 >
 > is a strictly descending sequence of shifts of finite type, each equivariantly conjugate to the full shift by finite local maps.
@@ -202,12 +489,12 @@ Imported inputs, stated below but not proved in the packet: Input theorem (OpenA
 > ```math
 > \begin{aligned}
 > \mathcal E_{\mathrm{prime}}(A,B)
->    &=\{p:\ \exists a\in\mathbb F_p[A],\ b\in\mathbb F_p[B],
->        \ ab=1\ne ba\},\\
+>    &=\lbrace p:\ \exists a\in\mathbb F_p[A],\ b\in\mathbb F_p[B],
+>        \ ab=1\ne ba\rbrace ,\\
 >  \mathcal E_{\mathrm{extension}}(A,B)
->    &=\{p:\ \exists K\text{ of characteristic }p,\
+>    &=\lbrace p:\ \exists K\text{ of characteristic }p,\
 >        \exists a\in K[A],\ b\in K[B],
->        \ ab=1\ne ba\}.
+>        \ ab=1\ne ba\rbrace .
 > \end{aligned}
 > ```
 >
@@ -218,9 +505,9 @@ Imported inputs, stated below but not proved in the packet: Input theorem (OpenA
 > Let $`S`$ be the simple group of type $`F_\infty`$ constructed above, whose group algebra over $`\mathbb F_p`$ fails direct finiteness for every prime $`p`$. Fix a finite generating set $`X`$ of $`S`$, and let $`B_X(R)`$ be its word-metric ball of radius $`R`$. Define
 >
 > ```math
-> r_X(p)=\min\{R\ge0:\ \exists a,b\in\mathbb F_p[S],\quad
+> r_X(p)=\min\lbrace R\ge0:\ \exists a,b\in\mathbb F_p[S],\quad
 >  ab=1\ne ba,\quad
->  \mathop{\mathrm{supp}}(a)\cup\mathop{\mathrm{supp}}(b)\subseteq B_X(R)\}.
+>  \mathop{\mathrm{supp}}(a)\cup\mathop{\mathrm{supp}}(b)\subseteq B_X(R)\rbrace .
 > ```
 >
 > Then $`r_X`$ is a total computable function on the primes, and
@@ -375,7 +662,7 @@ Packet notes: [`README.md`](simultaneous_geometric_holes/README.md).
 
 **Theorem** (Simultaneous finite configurations) · `thm:finite-alpha`
 
-> For every $`0<\eta<1`$ there exists an open $`H\subset\mathbb T`$ with $`m(H)<\eta`$ such that for every $`x\in\mathbb R`$, $`0<q<1`$, finite nonempty $`F\subset\mathbb R\setminus\{0\}`$, and $`h\in\mathbb N`$, there are arbitrarily large $`n`$ for which
+> For every $`0<\eta<1`$ there exists an open $`H\subset\mathbb T`$ with $`m(H)<\eta`$ such that for every $`x\in\mathbb R`$, $`0<q<1`$, finite nonempty $`F\subset\mathbb R\setminus\lbrace 0\rbrace`$, and $`h\in\mathbb N`$, there are arbitrarily large $`n`$ for which
 >
 > ```math
 > x+q^{n+i}F\subset H\qquad (0\le i<h).
@@ -420,7 +707,7 @@ Packet notes: [`README.md`](simultaneous_geometric_holes/README.md).
 >
 > ```math
 > \lim_{N\to\infty}\frac1N
->        \#\{1\le n\le N:x+t a_nD_n\subset E\}=1.
+>        \#\lbrace 1\le n\le N:x+t a_nD_n\subset E\rbrace =1.
 > ```
 
 <sub>Also in `simultaneous_holes.tex`, not listed: 2 lemmas.</sub>
@@ -496,7 +783,7 @@ Packet notes: [`README.md`](smooth_diophantine_undecidability/README.md).
 >
 > **(ii)** Its real locus is diffeomorphic to $`\mathbb R^D`$, and a projection $`X_e\to\mathbb A^{D-1}_\mathbb Z`$ is surjective on $`\mathbb Z_p`$\-points for every prime $`p`$ and on $`(\mathbb Z/N\mathbb Z)`$\-points for each $`N\ge2`$. The $`p`$\-adic local admissible volume in the principal-open coordinates is at least $`1/3`$, and at least $`1-2/p`$ for $`p\ge3`$.
 >
-> **(iii)** $`o_e\in X_e(\mathbb Z)`$ is explicitly supplied, and $`X_e(\mathbb Z)`$ is finite. Deciding whether $`X_e(\mathbb Z)=\{o_e\}`$ is impossible; in fact, the complementary decision problem is many-one complete for recursively enumerable sets.
+> **(iii)** $`o_e\in X_e(\mathbb Z)`$ is explicitly supplied, and $`X_e(\mathbb Z)`$ is finite. Deciding whether $`X_e(\mathbb Z)=\lbrace o_e\rbrace`$ is impossible; in fact, the complementary decision problem is many-one complete for recursively enumerable sets.
 >
 > **(iv)** No total computable function of $`e`$, or of the bit length of a defining presentation, bounds $`\#X_e(\mathbb Z)`$ from above. The same impossibility holds for an upper bound on the minimum height of a point different from $`o_e`$ when one exists. Exact counting has Turing degree $`0'`$.
 >
@@ -516,7 +803,7 @@ Packet notes: [`README.md`](smooth_diophantine_undecidability/README.md).
 >
 > ```math
 > \begin{aligned}
-> \mathop{\mathrm{im}}(V_f(\mathbb Q)\to\mathbb Q^n)&=\{x:f(x)=0\},\\
+> \mathop{\mathrm{im}}(V_f(\mathbb Q)\to\mathbb Q^n)&=\lbrace x:f(x)=0\rbrace ,\\
 >  \mathop{\mathrm{im}}(V_f(\mathbb Q_v)\to\mathbb Q_v^n)&=\mathbb Q_v^n\quad\text{for every place }v.
 > \end{aligned}
 > ```
@@ -536,7 +823,7 @@ Packet notes: [`README.md`](smooth_integral_undecidability/README.md).
 > Assume the single-fold Diophantine representation theorem. There exist a fixed integer $`D`$, a distinguished coordinate $`s`$ among $`D`$ variables $`x`$, and a single polynomial $`G\in\mathbb Z[E,B,x_1,\ldots,x_D,y]`$ of total degree at most $`5`$, with the following properties. Write
 >
 > ```math
-> X_{e,b}=\{(x,y):G(e,b,x,y)=0\},\qquad e\in\mathbb N,\quad b\in\{0,1\}.
+> X_{e,b}=\lbrace (x,y):G(e,b,x,y)=0\rbrace ,\qquad e\in\mathbb N,\quad b\in\lbrace 0,1\rbrace .
 > ```
 >
 > **1\.** The whole family is smooth over $`\mathbb A^2_{\mathbb Z}`$. Each fiber is a nonempty geometrically integral rational variety of dimension $`D`$ over its residue field, in fact isomorphic to a principal open subset of affine $`D`$\-space. Over $`\mathbb R`$, projection onto $`x`$ is a real-analytic diffeomorphism onto $`\mathbb R^D`$. Over $`\mathbb Q`$, the fiber satisfies weak approximation.
@@ -546,7 +833,7 @@ Packet notes: [`README.md`](smooth_integral_undecidability/README.md).
 > **3\.** Each $`X_{e,b}(\mathbb Z)`$ is finite. For $`b=0`$, it is nonempty exactly when $`e\in K`$. For $`b=1`$, it contains a computably supplied point $`a_e`$ with $`s=0`$; all other integral points have $`s=1`$. In fact
 >
 > ```math
-> X_{e,1}(\mathbb Z)=\{a_e\}\ \sqcup\ X_{e,0}(\mathbb Z)
+> X_{e,1}(\mathbb Z)=\lbrace a_e\rbrace \ \sqcup\ X_{e,0}(\mathbb Z)
 > ```
 >
 > as subsets of the common ambient integer lattice.
@@ -561,7 +848,7 @@ Packet notes: [`README.md`](smooth_integral_undecidability/README.md).
 
 **Theorem** (Finite-section transfer and exact fiber size) · `thm:transfer`
 
-> For every recursively enumerable relation $`S\subseteq\mathbb N^2`$ with finite sections, the family [eq:G] has properties 1, 2, 3 (with $`K`$ replaced by $`\{e:S_e\ne\varnothing\}`$), and 6 of Theorem [thm:main]. In addition, if $`r_4(n)=\#\{z\in\mathbb Z^4:L(z)=n\}`$, then
+> For every recursively enumerable relation $`S\subseteq\mathbb N^2`$ with finite sections, the family [eq:G] has properties 1, 2, 3 (with $`K`$ replaced by $`\lbrace e:S_e\ne\varnothing\rbrace`$), and 6 of Theorem [thm:main]. In addition, if $`r_4(n)=\#\lbrace z\in\mathbb Z^4:L(z)=n\rbrace`$, then
 >
 > ```math
 > N_b(e):=\left|X_{e,b}(\mathbb Z)\right|
@@ -576,7 +863,7 @@ Packet notes: [`README.md`](smooth_integral_undecidability/README.md).
 
 **Corollary** (Arbitrary finite lower semicomputable growth)
 
-> Let $`f:\mathbb N\to\mathbb N`$ be any total finite-valued lower semicomputable function. There is a family of the same form (with dimension and polynomial allowed to depend on $`f`$) with $`b=1`$, a known integral point, and at least $`1+f(e)`$ integral points. The projection of its $`s=1`$ integral points onto $`L(z^{(0)})`$ is exactly $`\{1,\ldots,f(e)\}`$.
+> Let $`f:\mathbb N\to\mathbb N`$ be any total finite-valued lower semicomputable function. There is a family of the same form (with dimension and polynomial allowed to depend on $`f`$) with $`b=1`$, a known integral point, and at least $`1+f(e)`$ integral points. The projection of its $`s=1`$ integral points onto $`L(z^{(0)})`$ is exactly $`\lbrace 1,\ldots,f(e)\rbrace`$.
 
 <sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
 
@@ -619,7 +906,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Single-fold
 > ```math
 > \# V(H(n,-))(\mathbb Z)=\prod_{j=1}^{m} r_4(2y_j(n)+1),
 > \qquad
-> r_4(k)=\#\{u\in\mathbb Z^4: \textstyle\sum_{\ell=1}^4 u_\ell^2=k\}.
+> r_4(k)=\#\lbrace u\in\mathbb Z^4: \textstyle\sum_{\ell=1}^4 u_\ell^2=k\rbrace .
 > ```
 >
 > **3\.** If $`S`$ is not recursive, neither existence nor exact cardinality is computable, and there is no total computable $`B:\mathbb N\to\mathbb N`$ with
@@ -640,7 +927,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Single-fold
 
 **Corollary** (Every partial computable function as a projected integral fiber) · `cor:partial`
 
-> For every partial computable $`f:\mathbb N\rightharpoonup\mathbb N`$, there is a fixed family with the properties of Theorem [thm:finite] such that the projection of its ordinary integral fiber to one specified coordinate is $`\{f(n)\}`$ when $`f(n)`$ is defined and empty otherwise. Its finite cardinality when nonempty is at least $`8(2f(n)+1)`$.
+> For every partial computable $`f:\mathbb N\rightharpoonup\mathbb N`$, there is a fixed family with the properties of Theorem [thm:finite] such that the projection of its ordinary integral fiber to one specified coordinate is $`\lbrace f(n)\rbrace`$ when $`f(n)`$ is defined and empty otherwise. Its finite cardinality when nonempty is at least $`8(2f(n)+1)`$.
 
 Stated in the paper but not proved there:
 
@@ -649,7 +936,7 @@ Stated in the paper but not proved there:
 > For each recursively enumerable $`T\subseteq\mathbb N^r`$ with $`r\geq1`$, there exist $`m\geq1`$ and $`F\in\mathbb Z[A_1,\ldots,A_r,Y_1,\ldots,Y_m]`$ such that, for every $`a\in\mathbb N^r`$,
 >
 > ```math
-> \#\{y\in\mathbb N^m:F(a,y)=0\}=\boldsymbol{1}_{T}(a).
+> \#\lbrace y\in\mathbb N^m:F(a,y)=0\rbrace =\boldsymbol{1}_{T}(a).
 > ```
 >
 > The whole auxiliary tuple, rather than just a distinguished output coordinate, is unique when it exists.
@@ -734,7 +1021,7 @@ Packet notes: [`README.md`](sparse_rational_points/README.md).
 >
 > **2\.** For every completion $`k`$ of $`\mathbb Q`$, the map $`Y_f(k)\to k^n`$ is surjective. In fact, there are infinitely many points above every tuple in $`k^n`$.
 >
-> **3\.** The equations of $`Y_f`$ can be chosen with total degree at most two, every monomial squarefree, coefficients in $`\{-1,0,1\}`$, at most three monomials per equation, at most three distinct variables per equation, and each variable occurring in at most three equations.
+> **3\.** The equations of $`Y_f`$ can be chosen with total degree at most two, every monomial squarefree, coefficients in $`\lbrace -1,0,1\rbrace`$, at most three monomials per equation, at most three distinct variables per equation, and each variable occurring in at most three equations.
 >
 > **4\.** Given a division-free straight-line circuit for $`f`$ with integer constants, the size of the sparse presentation is linear in the circuit size plus the bit lengths of its constants and the number of inputs.
 >
@@ -772,10 +1059,10 @@ Packet notes: [`README.md`](sparse_reconstruction_2026-11-30/README.md).
 >
 > ```math
 > \left(C^{-1}+D/k\right)^{-1}
->  \le C_k\le\min\{C,k/D\}.
+>  \le C_k\le\min\lbrace C,k/D\rbrace .
 > ```
 >
-> The lower bound has a deterministic construction. In particular, $`C_k`$ lies within a factor of two of $`\min\{C,k/D\}`$. If $`D=0`$, every nonempty support has infinite capacity.
+> The lower bound has a deterministic construction. In particular, $`C_k`$ lies within a factor of two of $`\min\lbrace C,k/D\rbrace`$. If $`D=0`$, every nonempty support has infinite capacity.
 
 **Theorem** (All budgets, uniformly in the tree) · `thm:sensor-law`
 
@@ -783,8 +1070,8 @@ Packet notes: [`README.md`](sparse_reconstruction_2026-11-30/README.md).
 >
 > ```math
 > \boxed{\quad
->  10^{-6}\min\{\mathcal I_{\rm full},kA\}
->  \le\mathcal I_k^*\le\min\{\mathcal I_{\rm full},kA\}.
+>  10^{-6}\min\lbrace \mathcal I_{\rm full},kA\rbrace
+>  \le\mathcal I_k^*\le\min\lbrace \mathcal I_{\rm full},kA\rbrace .
 >  \quad}
 > ```
 >
@@ -799,10 +1086,10 @@ Packet notes: [`README.md`](sparse_reconstruction_2026-11-30/README.md).
 > Suppose all edge weights are strictly positive. Starting with $`S_0=\varnothing`$, choose at step $`j`$ any previously unselected terminal $`b`$ maximizing
 >
 > ```math
-> C_\rho(S_j\cup\{b\})-C_\rho(S_j),
+> C_\rho(S_j\cup\lbrace b\rbrace )-C_\rho(S_j),
 > ```
 >
-> and set $`S_{j+1}=S_j\cup\{b\}`$. Then, for every $`0\le k\le |B|`$,
+> and set $`S_{j+1}=S_j\cup\lbrace b\rbrace`$. Then, for every $`0\le k\le |B|`$,
 >
 > ```math
 > C_\rho(S_k)=\max_{|S|\leq k}C_\rho(S).
@@ -839,7 +1126,7 @@ Packet notes: [`README.md`](sparse_reconstruction_2026-11-30/README.md).
 >  d^n e^{-h(n)-\sigma S_n}\right).
 > ```
 >
-> More precisely, the finite-budget theorem of this paper gives $`\mathcal I_n^*(k)\asymp\min\{\mathcal I_n^{\rm full},kA_n\}`$, with the universal constants of Theorem [thm:sensor-law]. Hence a sequence of budgets has a positive limiting lower bound on achievable information exactly when $`\liminf_n k_nA_n>0`$. Any budget $`o(A_n^{-1})`$ gives information tending to zero.
+> More precisely, the finite-budget theorem of this paper gives $`\mathcal I_n^*(k)\asymp\min\lbrace \mathcal I_n^{\rm full},kA_n\rbrace`$, with the universal constants of Theorem [thm:sensor-law]. Hence a sequence of budgets has a positive limiting lower bound on achievable information exactly when $`\liminf_n k_nA_n>0`$. Any budget $`o(A_n^{-1})`$ gives information tending to zero.
 
 <sub>Also in `paper.tex`, not listed: 1 assumption.</sub>
 
@@ -896,13 +1183,13 @@ Packet notes: [`README.md`](split_prime_cubes/README.md).
 > Fix $`k\ge3`$, $`m\ge1`$, the list $`h_i`$ and a degree bound $`n_0`$. For any Galois totally real or CM field $`K`$ with $`n\le n_0`$ and sufficiently large discriminant, at $`X=\lceil10^6L^2\rceil`$ there are $`k2^m`$ distinct split primes in $`(X,3X]`$ of the form
 >
 > ```math
-> a+j d_0+\sum_{i=1}^m\epsilon_i h_i(r_i),\qquad 0\le j<k,\quad\epsilon_i\in\{0,1\},
+> a+j d_0+\sum_{i=1}^m\epsilon_i h_i(r_i),\qquad 0\le j<k,\quad\epsilon_i\in\lbrace 0,1\rbrace ,
 > ```
 >
 > where $`d_0>0`$ is an integer and $`r_i`$ are distinct primes. Their diameter is at most
 >
 > ```math
-> \exp\{O((1+\log\log\log\Delta)^\gamma)\},
+> \exp\lbrace O((1+\log\log\log\Delta)^\gamma)\rbrace ,
 > ```
 >
 > where $`\gamma=\max(1,1/\eta_k)`$ and constants depend on the fixed data. In particular this diameter is $`(\log\Delta)^{o(1)}`$.
@@ -1037,7 +1324,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported in
 
 **Theorem** (Distinct realizable imbalances) · `thm:patterns`
 
-> With the same assumptions, let $`\mathcal Y=\{Df:f\in\mathcal F\}`$. The number $`|\mathcal Y|`$ admits an FPRAS and almost-uniform sampling with the guarantees of Theorem [thm:main]. This counts distinct vectors, regardless of how many different integral flows realize them. The same holds for minimum-cost imbalance vectors under a separable discrete-convex cost on the vertex coordinates, and for the set of integer imbalance vectors realizable in each of two networks on the same vertex set (with separate binary bounds, and without any additional submodular constraint). Each sampled vector can be lifted to an actual integral flow in polynomial time in each relevant network.
+> With the same assumptions, let $`\mathcal Y=\lbrace Df:f\in\mathcal F\rbrace`$. The number $`|\mathcal Y|`$ admits an FPRAS and almost-uniform sampling with the guarantees of Theorem [thm:main]. This counts distinct vectors, regardless of how many different integral flows realize them. The same holds for minimum-cost imbalance vectors under a separable discrete-convex cost on the vertex coordinates, and for the set of integer imbalance vectors realizable in each of two networks on the same vertex set (with separate binary bounds, and without any additional submodular constraint). Each sampled vector can be lifted to an actual integral flow in polynomial time in each relevant network.
 
 *Proof uses an imported input. We now prove Theorem patterns using Theorem input (imported FPRAS).*
 
@@ -1051,7 +1338,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported in
 
 **Theorem** (Counting minimizers of separable convex polymatroid intersection) · `thm:convex`
 
-> Let $`r_1,r_2`$ be equal-total-rank integer polymatroid functions on $`E`$ with polynomial-bit rank oracles. Let $`U_i\in\mathbb Z_{\geq 0}`$ be binary bounds on all coordinates of their common bases (e.g. $`U_i=\min(r_1(\{i\}),r_2(\{i\}))`$). For each $`i`$, let $`\psi_i:[0,U_i]\cap\mathbb Z\to\mathbb Q`$ be discrete convex with exact polynomial-bit value oracles. Under Input Theorem [thm:input], there is an FPRAS for the number of minimizers of $`\sum_i\psi_i(x_i)`$ over integral common bases. An exact optimal value and a minimizing integral point, if nonempty, can be computed deterministically in polynomial oracle-bit time. The counting reduction produces an integer translate of another common-base instance.
+> Let $`r_1,r_2`$ be equal-total-rank integer polymatroid functions on $`E`$ with polynomial-bit rank oracles. Let $`U_i\in\mathbb Z_{\geq 0}`$ be binary bounds on all coordinates of their common bases (e.g. $`U_i=\min(r_1(\lbrace i\rbrace ),r_2(\lbrace i\rbrace ))`$). For each $`i`$, let $`\psi_i:[0,U_i]\cap\mathbb Z\to\mathbb Q`$ be discrete convex with exact polynomial-bit value oracles. Under Input Theorem [thm:input], there is an FPRAS for the number of minimizers of $`\sum_i\psi_i(x_i)`$ over integral common bases. An exact optimal value and a minimizing integral point, if nonempty, can be computed deterministically in polynomial oracle-bit time. The counting reduction produces an integer translate of another common-base instance.
 
 Stated in the paper but not proved there:
 
@@ -1103,7 +1390,7 @@ Imported inputs, stated below but not proved in the packet: Corollary (An explic
 > h(z)=v\cdot z\pmod p
 > ```
 >
-> is nonzero on $`D`$. For every real center $`c`$, let $`S_c=\{z\in\mathbb Z^r:\left\lVert z-c\right\rVert_{Q}\le R\}`$. Then:
+> is nonzero on $`D`$. For every real center $`c`$, let $`S_c=\lbrace z\in\mathbb Z^r:\left\lVert z-c\right\rVert_{Q}\le R\rbrace`$. Then:
 >
 > **1\.** $`h`$ is injective on $`S_c`$ and on $`S_c+S_c`$;
 >
@@ -1113,7 +1400,7 @@ Imported inputs, stated below but not proved in the packet: Corollary (An explic
 
 **Corollary** (Exact cyclic transition) · `cor:cyclic`
 
-> For $`f:S_c\to\mathbb Z\cup\{+\infty\}`$, form a length-$`p`$ array $`F[h(x)]=f(x)`$ and set all unused entries to $`+\infty`$. Then, for every $`z\in S_{2c}`$,
+> For $`f:S_c\to\mathbb Z\cup\lbrace +\infty\rbrace`$, form a length-$`p`$ array $`F[h(x)]=f(x)`$ and set all unused entries to $`+\infty`$. Then, for every $`z\in S_{2c}`$,
 >
 > ```math
 > (F\star_pF)[h(z)]
@@ -1176,7 +1463,7 @@ Packet notes: [`README.md`](three_layers_and_unit_circle/README.md).
 >
 > **(i)** Infinitely many good primes are primitive for $`\mathcal P`$.
 >
-> **(ii)** Every $`P_i`$ has infinite order, and $`\prod_{i\in I}P_i\notin T(\mathbb Q)^2`$ for every odd-cardinality subset $`I\subseteq\{1,\ldots,m\}`$.
+> **(ii)** Every $`P_i`$ has infinite order, and $`\prod_{i\in I}P_i\notin T(\mathbb Q)^2`$ for every odd-cardinality subset $`I\subseteq\lbrace 1,\ldots,m\rbrace`$.
 >
 > **(iii)** The primitive primes of each of the two signs $`\varepsilon_p=\pm1`$ have a positive natural density.
 >
@@ -1199,7 +1486,7 @@ Packet notes: [`README.md`](three_layers_and_unit_circle/README.md).
 > ```math
 > \kappa_\ell(v)=
 >  \begin{cases}
->   1/(\ell-1), & \ell\notin\{q_1,\ldots,q_r\},\\
+>   1/(\ell-1), & \ell\notin\lbrace q_1,\ldots,q_r\rbrace ,\\
 >   2/(\ell-1), & \ell=q_j,\ v_j=0,\\
 >   0,          & \ell=q_j,\ v_j=1.
 >  \end{cases}
@@ -1229,369 +1516,3 @@ Packet notes: [`README.md`](three_layers_and_unit_circle/README.md).
 > Suppose each $`P_i`$ has infinite order. For every subset $`S\subseteq\mathbb Z_{>0}^m`$, every modulus $`d`$, and every unit $`b\bmod d`$, the primes with $`\boldsymbol I(p)\in S`$ and $`p\equiv b\bmod d`$ have a natural density equal to the density for $`-b\bmod d`$. In particular the entire joint index distribution conditional on splitting in $`\mathbb Q(i)`$ agrees with that conditional on inertia.
 
 <sub>Also in `unit_circle/unit_circle.tex`, not listed: 4 lemmas.</sub>
-
-## torus_nesting_research
-
-**Nested optimal shapes on the cubic three-torus** — [`torus_nesting.tex`](torus_nesting_research/torus_nesting.tex)
-
-Packet notes: [`README.txt`](torus_nesting_research/README.txt).
-
-Imported inputs, stated below but not proved in the packet: Theorem (Accepted repository input) `thm:input`.
-
-**Theorem** (Exact defect below half volume) · `thm:defect`
-
-> For $`0<a<b\le1/2`$, and for each permitted choice of minimizing types at $`a,b`$, the defect is given by the following formulas. Same-type pairs have defect zero. For the mixed pairs,
->
-> ```math
-> \begin{aligned}
-> D_{BT}(a,b)&=\frac{4\pi}{3}
-> \left(r(a)^2-R(b)^2\right)_+^{3/2},\\
-> D_{BS}(a,b)&=
-> \begin{cases}
-> 0,&b\ge2r(a),\\
-> a-\pi r(a)^2b+\pi b^3/12,&b<2r(a),
-> \end{cases}\\
-> D_{TS}(a,b)&=
-> \begin{cases}
-> 0,&b\ge2R(a),\\
-> 2R(a)^2\arccos\!\dfrac{b}{2R(a)}
-> -b\sqrt{R(a)^2-b^2/4},&b<2R(a).
-> \end{cases}
-> \end{aligned}
-> ```
->
-> The all-minimizer defect $`D(a,b)`$ is the minimum over every allowed type choice, including both choices at a transition.
-
-**Proposition** (Fixed-volume quadratic stability) · `prop:stability`
-
-> For each fixed $`0<v<1`$ there is a constant $`c_v>0`$ such that
->
-> ```math
-> P(E)-I(v)\ge c_v d_v(E)^2
-> ```
->
-> for every finite-perimeter set of volume $`v`$. Both minimizing classes are included at a transition.
-
-**Theorem** (Quadratic cost of incompatible nesting) · `thm:penalty`
-
-> For $`E\subset F`$, $`|E|=a`$, $`|F|=b`$, and $`\lambda,\mu>0`$,
->
-> ```math
-> \begin{aligned}
-> &\lambda P(E)+\mu P(F)-\lambda I(a)-\mu I(b)\\
-> &\hspace{8mm}\ge
-> \frac{4\lambda\mu c_ac_b}{\lambda c_a+\mu c_b}\,D(a,b)^2.
-> \end{aligned}
-> ```
->
-> The constrained minimum is attained and equals the separate-profile bound if and only if $`D(a,b)=0`$.
-
-**Theorem** (Exact collective phase selection) · `thm:phase-selection`
-
-> Fix $`v_*\in\{\alpha,\beta\}`$. Let $`(f_-,f_+)=(f_B,f_T)`$ when $`v_*=\alpha`$, and $`(f_-,f_+)=(f_T,f_S)`$ when $`v_*=\beta`$. There exists $`\eta>0`$ such that, for every $`m\geq1`$, every positive weight vector $`\mathbf w`$, and every nondecreasing volume list satisfying $`|v_i-v_*|<\eta`$,
->
-> ```math
-> \boxed{\quad
->  \mathcal N_{\mathbf w}(\mathbf v)
->  =\min\left\{\sum_iw_if_-(v_i),\ \sum_iw_if_+(v_i)\right\}.
->  \quad}
-> ```
->
-> The neighborhood radius can be chosen independently of $`m`$ and $`\mathbf w`$. Every minimizing stack consists of translates of shapes from one common branch. Common centers always give an attaining stack, although other nested placements may also attain the minimum.
-
-**Corollary** (First-order coupling penalty) · `cor:sharp-phase-slope`
-
-> Fix a finite nondecreasing real list $`(a_i)`$ and positive weights $`(w_i)`$, and put $`v_i=v_*+t a_i`$ for $`t>0`$. As $`t\downarrow0`$,
->
-> ```math
-> \begin{aligned}
-> \mathcal N_{\mathbf w}(\mathbf v)-\sum_iw_iI(v_i)
->  ={}&t\,\kappa_*\min\left\{
->        \sum_{a_i>0}w_i a_i,
->        \sum_{a_i<0}w_i(-a_i)\right\}+O(t^2),\\
->  &\kappa_*=\begin{cases}
->   3/2,&v_*=4\pi/81,\\
->   \pi,&v_*=1/\pi.
->  \end{cases}
-> \end{aligned}
-> ```
->
-> The constants in the remainder may depend on the fixed list and weights.
-
-**Corollary** (Explicit transition coefficients) · `cor:slopes`
-
-> As $`\varepsilon\downarrow0`$,
->
-> ```math
-> \mathcal N_{\mathbf w}(\mathbf v)-\sum_iw_iI(v_i)
-> =\begin{cases}
-> \dfrac32\min(A,B)\,\varepsilon+O(\varepsilon^2),&v_*=\alpha,\\[2mm]
-> \pi\min(A,B)\,\varepsilon+O(\varepsilon^2),&v_*=\beta.
-> \end{cases}
-> ```
->
-> The implicit constants may depend on the fixed weights and offsets.
-
-**Corollary** (Symmetric pairs select tubes at both transitions)
-
-> For all sufficiently small $`\varepsilon>0`$, two levels with weights $`w_1=w_2=1`$ at $`v_*\pm\varepsilon`$ both select the tube branch, for either $`v_*\in\{\alpha,\beta\}`$. Their exact total minimum is
->
-> ```math
-> 2\sqrt\pi\bigl(\sqrt{v_*-\varepsilon}
->                   +\sqrt{v_*+\varepsilon}\bigr).
-> ```
->
-> At the tube–slab transition the exact excess over separate optimization is $`2(\sqrt{1+\pi\varepsilon}-1)`$.
-
-**Theorem** (Sharp volume cutoff) · `thm:spectral`
-
-> For every $`1<p<\infty`$ and $`0<V<1`$, both minima are attained and
->
-> ```math
-> \Lambda_p(V)=\lambda_{I,p}(V)
-> \quad\Longleftrightarrow\quad 0<V\le\alpha=\frac{4\pi}{81}.
-> ```
->
-> In the equality range their common value is
->
-> ```math
-> \lambda_{1,p}(B_1)\left(\frac{4\pi}{3V}\right)^{p/3},
-> ```
->
-> where $`\lambda_{1,p}(B_1)`$ is the first Dirichlet $`p`$\-eigenvalue of the unit Euclidean three-ball. In particular,
->
-> ```math
-> \Lambda_2(V)=\pi^2\left(\frac{4\pi}{3V}\right)^{2/3}
-> \qquad(0<V\le\alpha).
-> ```
->
-> For each fixed $`\alpha<V<1`$, the gap $`\Lambda_p(V)-\lambda_{I,p}(V)`$ is strictly positive.
-
-*Proof uses an imported input. Proved using accepted OpenAI isoperimetric classification of the cubic torus (thm:input); ends "completes the proof".*
-
-**Proposition** (Exact BV endpoint at every volume) · `prop:BV`
-
-> With total variation in place of the Sobolev energy,
->
-> ```math
-> \inf_{\substack{u\in BV(\mathbb T^3)\setminus\{0\}\\|\{u\ne0\}|\le V}}
-> \frac{|Du|(\mathbb T^3)}{\int_\mathbb T^3|u|}
-> =\frac{I(V)}V\qquad(0<V<1).
-> ```
-
-Stated in the paper but not proved there:
-
-**Theorem** (Accepted repository input) · `thm:input`
-
-> For $`0<v<1`$, set $`z=\min(v,1-v)`$. The isoperimetric profile of $`\mathbb T^3`$ is
->
-> ```math
-> I(v)=\min\{f_B(z),f_T(z),2\}.
-> ```
->
-> For $`0<v\le1/2`$, all minimizers, up to isometry and null sets, are the following regions:
->
-> | Volume | Shape | Parameter |
-> | --- | --- | --- |
-> | $`0<v<\alpha`$ | Ball | radius $`r(v)`$ |
-> | $`v=\alpha`$ | Ball or tube | both classes, no others |
-> | $`\alpha<v<\beta`$ | Coordinate tube | radius $`R(v)`$ |
-> | $`v=\beta`$ | Tube or slab | both classes, no others |
-> | $`\beta<v\le1/2`$ | Coordinate slab | width $`v`$ |
->
-> For $`v>1/2`$, the minimizers are complements of the minimizers of volume $`1-v`$. Minimizers exist at every volume.
-
-*Imported input: the packet assumes it and does not prove it.*
-
-<sub>Also in `torus_nesting.tex`, not listed: 1 definition, 3 lemmas, 1 remark.</sub>
-
-## totally_real_cubic_splitting
-
-**Undecidable Totally Real Cubic Splitting — Smooth sparse quadratic complete intersections with everywhere integral local splitting** — [`paper.tex`](totally_real_cubic_splitting/paper.tex)
-
-Packet notes: [`README.md`](totally_real_cubic_splitting/README.md).
-
-**Theorem** (Totally real cubic splitting) · `thm:main`
-
-> Assume Input H. No algorithm can decide whether $`\pi_F`$ has a split fiber over a rational base point, even on the promised class of covers with all of the following properties:
->
-> **(i)** The base is smooth and geometrically integral, and the total space is a smooth geometrically integral affine variety of dimension $`n+3`$. The generic cubic has Galois group $`S_3`$ even over the algebraic closure of the constant field.
->
-> **(ii)** For every real base point the cubic splits with three distinct real roots. In fact, its discriminant is at least $`37/16`$.
->
-> **(iii)** Every rational fiber is either completely split or irreducible over $`\mathbb Q`$. Its splitting field is totally real and is either $`\mathbb Q`$ or an extension with Galois group $`C_3`$ or $`S_3`$.
->
-> **(iv)** For each prime $`p`$ there is a base point with integral $`p`$\-adic coordinates, including both inverse coordinates $`t^{-1},d^{-1}`$, at which the cubic has three distinct roots in $`\mathbb Z_p`$.
->
-> **(v)** There are explicitly constructible points over each of the two fixed totally real fields
->
-> ```math
-> K_2=\mathbb Q(\sqrt{15}),\qquad K_3=\mathbb Q(\alpha),\quad 4\alpha^3-4\alpha-1=0.
-> ```
->
-> These points have degrees exactly two and three over $`\mathbb Q`$. Thus $`X_F`$ has index one and an explicitly constructible zero-cycle of degree one.
->
-> **(vi)** $`X_F`$ admits an effective presentation as a smooth affine complete intersection of polynomials of degree at most two, each with coefficients in $`\{0,\pm1\}`$, at most three monomials and at most three distinct variables. Any one coordinate occurs in at most three equations. Property (iv) holds in this presentation as well.
->
-> In each fixed input dimension the varieties $`X_F`$ have the same birational type, namely $`C\times\mathbb A^{n+2}`$ for a fixed geometrically integral curve $`C`$ of genus four, which has a rational point on its smooth projective completion. If Input E is also assumed, every specialized splitting field in (iii) satisfies its Dedekind-zeta and norm-twist zero-free assertions.
-
-**Corollary** (Undecidable affine Hasse principle under strong promises)
-
-> Assuming Input H, no algorithm decides whether a smooth geometrically integral affine complete intersection satisfies the Hasse principle, even given the promises in Theorem [thm:main], including integral points at every finite prime and explicit closed points of degrees two and three.
-
-**Corollary** (No computable height bound)
-
-> Assuming Input H, no total computable function of the length of a compiled presentation bounds the height of a smallest rational point in every soluble instance. The same holds for the height of the smallest split rational base point in the cover presentation.
-
-**Corollary** (Failure of local approximation)
-
-> Every $`X_F`$ with rational points fails weak approximation: its rational points are confined to the proper Zariski-closed locus $`P=0`$, while at the real place there exist points with $`P>0`$.
-
-<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
-
-## transport_regularity_research
-
-**A sharp temporal regularity threshold** — [`transport_regularity.tex`](transport_regularity_research/transport_regularity.tex)
-
-Packet notes: [`README.txt`](transport_regularity_research/README.txt).
-
-Imported inputs, stated below but not proved in the packet: Theorem (Accepted uniform stability input) `thm:input`.
-
-**Theorem** (Smooth input, cubic roughness, and a sharp accuracy threshold) · `thm:main`
-
-> For every $`d\ge2`$ there are $`X\in C^1([0,1];\mathcal H)`$ and a nonnegative $`\eta\in C^1([0,1])`$ with the following properties. Write $`\mu_t=(X_t)_\#\rho`$ and $`T_t=T_{\mu_t}`$.
->
-> **(i)** $`X_0=X_1=0`$, every $`\mu_t`$ has barycenter zero and at most two atoms in $`K`$, and
->
-> ```math
-> \sup_t\left\lVert \dot X_t\right\rVert_\mathcal H\le\frac34,
->  \qquad
->  \int_0^1\left\lVert \dot X_t\right\rVert_\mathcal H^2\,\mathrm d t<\frac16.
-> ```
->
-> Consequently $`t\mapsto\mu_t`$ is $`3/4`$\-Lipschitz in $`W_2`$ and has finite quadratic metric action.
->
-> **(ii)** $`T`$ is $`1/3`$\-Hölder continuous, $`V_3(T)<\infty`$, and
->
-> ```math
-> V_p(T)=\infty\qquad\text{for every }0<p<3.
-> ```
->
-> No increasing homeomorphism of $`[0,1]`$ makes $`T`$ Hölder continuous with exponent greater than $`1/3`$.
->
-> **(iii)** For every $`1\le r<\infty`$,
->
-> ```math
-> T\in W^{s,r}([0,1];\mathcal H)\quad(0<s<1/3),
->  \qquad
->  T\notin W^{s,r}([0,1];\mathcal H)\quad(1/3<s<1).
-> ```
->
-> No assertion is made here at $`s=1/3`$.
->
-> **(iv)** Fix $`0\le\kappa<1/24`$. If $`Z_t\in\mathcal H`$ is any family with
->
-> ```math
-> (Z_t)_\#\rho=\mu_t,
->  \qquad
->  \mathcal E_{\mu_t}(Z_t)\le\kappa\eta(t)\quad\text{for all }t,
-> ```
->
-> then $`V_p(Z)=\infty`$ for every $`0<p<3`$. If $`Z`$ is strongly measurable, it also lies in none of the spaces $`W^{s,r}`$ with $`1/3<s<1`$ and $`1\le r<\infty`$. At the critical value $`\kappa=1/24`$, the constructed $`C^1`$ family $`X`$ itself satisfies the accuracy bound for every $`t`$.
->
-> The same construction can be started at an arbitrarily late level, making $`\sup_t\eta(t)`$ arbitrarily small while retaining all the roughness conclusions.
-
-*Proof uses an imported input. Holder and Sobolev parts rest on accepted OpenAI 1/3-stability (thm:input); only V\_3 finiteness has a direct check.*
-
-**Proposition** (Exact distances) · `prop:distances`
-
-> For $`0\le b,c\le a`$,
->
-> ```math
-> \begin{aligned}
-> \rho(H_b\mathbin{\triangle} H_c)&=\frac{|b-c|}{4},\\
->  W_2(\mu_a^b,\mu_a^c)^2&=a(1-a)(b-c)^2,\\
->  \left\lVert T_a^b-T_a^c\right\rVert_\mathcal H^2
->  &=(1+bc)\frac{|b-c|}{4}+a(1-a)(b-c)^2.
-> \end{aligned}
-> ```
->
-> In particular,
->
-> ```math
-> D_a^2:=\left\lVert T_a^a-T_a^0\right\rVert_\mathcal H^2
->  =\frac a4+a^3(1-a),\qquad
->  W_2(\mu_a^a,\mu_a^0)=a^{3/2}\sqrt{1-a}.
-> ```
-
-**Theorem** (Exact frontier) · `thm:frontier`
-
-> For $`0\le m\le a/4`$, define
->
-> ```math
-> F_a(m)=\frac{a^2}{24}-\frac{am}{2}
->                 +\frac23\sqrt a\,m^{3/2}.
-> ```
->
-> Then
->
-> ```math
-> \min_{\substack{\rho(A)=\rho(B)=a\\\rho(A\mathbin{\triangle} B)\le m}}
->        \max\{E_0(A),E_a(B)\}=F_a(m).
-> ```
->
-> The minimum is attained. For $`m\ge a/4`$, the corresponding minimum is zero.
-
-**Corollary** (Exact budget and distance) · `cor:budget`
-
-> For $`0\le\kappa\le1/24`$, let $`\tau_\kappa\in[0,1]`$ be the unique solution of
->
-> ```math
-> \tau_\kappa^2(3-2\tau_\kappa)=24\kappa.
-> ```
->
-> If $`E_0(A),E_a(B)\le\kappa a^2`$, then
->
-> ```math
-> \begin{aligned}
-> \rho(A\mathbin{\triangle} B)&\ge\frac a4(1-\tau_\kappa)^2,\\
->  \left\lVert S_A^0-S_B^a\right\rVert_\mathcal H^2
->  &\ge\frac a4(1-\tau_\kappa)^2+a^3(1-a).
-> \end{aligned}
-> ```
->
-> Both bounds are sharp. In particular, the budget $`a^2/48`$ forces disagreement at least $`a/16`$ and map distance at least $`\sqrt a/4`$.
-
-**Theorem** (Exact factor three) · `thm:allq`
-
-> Fix $`q\ge1`$ and $`d\ge2`$. There is a continuous path of centered probability measures with at most two atoms in $`[-1,1]^d`$ such that
->
-> ```math
-> V_q(\mu)<\infty,\qquad V_r(\mu)=\infty\quad(0<r<q),
-> ```
->
-> and
->
-> ```math
-> V_{3q}(T_{\mu_\bullet})<\infty,\qquad
->  V_p(T_{\mu_\bullet})=\infty\quad(0<p<3q).
-> ```
->
-> For $`q=1`$ the stronger $`C^1`$\-realization theorem above applies.
-
-Stated in the paper but not proved there:
-
-**Theorem** (Accepted uniform stability input) · `thm:input`
-
-> If $`\rho`$ is uniform on a compact convex body with nonempty interior in $`\mathbb R^d`$, $`d\ge2`$, and all targets are supported in a fixed compact set $`Y`$, then there is a constant $`C=C(\rho,Y)<\infty`$ such that
->
-> ```math
-> \left\lVert T_\mu-T_\nu\right\rVert_{L^2(\rho)}\le C W_2(\mu,\nu)^{1/3}
->  \qquad(\mu,\nu\in\mathcal P(Y)).
-> ```
->
-> The estimate includes atomic targets and has a constant independent of their masses.
-
-*Imported input: the packet assumes it and does not prove it.*
-
-<sub>Also in `transport_regularity.tex`, not listed: 1 lemma, 1 remark.</sub>

@@ -1,6 +1,6 @@
 # Incoming results, part 2 of 7
 
-Theorem, proposition and corollary statements from the packets `cubic_class_number_clusters` to `four_state_critical_scaling_2026-11-30`. [`README.md`](README.md) explains how they were extracted and what the proof notes mean.
+Theorem, proposition and corollary statements from the packets `cubic_class_number_clusters` to `four_cycle_research`. [`README.md`](README.md) explains how they were extracted and what the proof notes mean.
 
 ## cubic_class_number_clusters
 
@@ -16,7 +16,7 @@ Packet notes: [`README.md`](cubic_class_number_clusters/README.md).
 >
 > ```math
 > \mathcal O_{K_{t+b_i}}=\mathbb Z[\alpha_{t+b_i}],\qquad
->  \mathcal O_{K_{t+b_i}}^\times=\{\pm\alpha_{t+b_i}^{m}(\alpha_{t+b_i}+1)^n:m,n\in\mathbb Z\}.
+>  \mathcal O_{K_{t+b_i}}^\times=\lbrace \pm\alpha_{t+b_i}^{m}(\alpha_{t+b_i}+1)^n:m,n\in\mathbb Z\rbrace .
 > ```
 >
 > Their discriminants are the distinct positive squarefree integers $`\Delta_{t+b_i}=D(t+b_i)`$, which are pairwise coprime. The compositum of their Galois closures has group $`S_3^r`$ over $`\mathbb Q`$.
@@ -80,7 +80,7 @@ Packet notes: [`README.md`](cubic_matching_research/README.md).
 >
 > There is a spanning subgraph $`H_n\subset G_n`$, a partition of the vertices into $`n`$ odd paths $`V_i`$ of size $`2n-3`$, and one distinguished edge $`e_{ij}`$ between each pair $`V_i,V_j`$, with the following properties.
 >
-> **(i)** Each $`M\in\mathcal M(K_n)`$ has exactly one lift $`\widehat M\in\mathcal M(H_n)`$, and these are all the perfect matchings of $`H_n`$. The restriction of the edge-incidence vector to the coordinates $`e_{ij}`$ gives a linear isomorphism of the face $`\{x\in P(G_n):x_e=0\ (e\notin H_n)\}`$ onto $`P(K_n)`$.
+> **(i)** Each $`M\in\mathcal M(K_n)`$ has exactly one lift $`\widehat M\in\mathcal M(H_n)`$, and these are all the perfect matchings of $`H_n`$. The restriction of the edge-incidence vector to the coordinates $`e_{ij}`$ gives a linear isomorphism of the face $`\lbrace x\in P(G_n):x_e=0\ (e\notin H_n)\rbrace`$ onto $`P(K_n)`$.
 >
 > **(ii)** With $`\widehat U=\bigcup_{i\in U}V_i`$, for every $`U\subseteq[n]`$ and every $`M\in\mathcal M(K_n)`$,
 >
@@ -151,7 +151,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported Bo
 
 **Corollary** (Arbitrary degree lists for spanning trees) · `cor:tree`
 
-> For a simple undirected graph $`G`$ with $`n`$ vertices and $`m`$ edges, and arbitrary allowed degree sets $`D_v\subseteq\{0,\ldots,n-1\}`$, the number of spanning trees satisfying $`\deg_T(v)\in D_v`$ for every vertex is computable with the time and space bounds of Theorem [thm:main]. The entire distribution of the number of leaves can be output in the same bounds.
+> For a simple undirected graph $`G`$ with $`n`$ vertices and $`m`$ edges, and arbitrary allowed degree sets $`D_v\subseteq\lbrace 0,\ldots,n-1\rbrace`$, the number of spanning trees satisfying $`\deg_T(v)\in D_v`$ for every vertex is computable with the time and space bounds of Theorem [thm:main]. The entire distribution of the number of leaves can be output in the same bounds.
 
 **Corollary** (Roots, leaves, and root-constrained forests)
 
@@ -179,6 +179,103 @@ Stated in the paper but not proved there:
 
 <sub>Also in `forest.tex`, not listed: 2 lemmas.</sub>
 
+## deterministic_global_rigidity
+
+**Deterministic recognition of generic global rigidity — in time $`\exp\exp(O(\sqrt{\log n}\,\log\log n))=2^{n^{o(1)}}`$** — [`deterministic_global_rigidity.tex`](deterministic_global_rigidity/deterministic_global_rigidity.tex)
+
+Packet notes: [`README.txt`](deterministic_global_rigidity/README.txt).
+
+**Theorem** (Main result) · `thm:main`
+
+> Assume the characteristic-zero hitting-set result stated in [sec:input], in its stronger form. There is one deterministic algorithm which, given a simple graph $`G=([n],E)`$ and a dimension $`1\le d\le n-2`$, decides generic global rigidity in $`\mathbb R^d`$ in
+>
+> ```math
+> \exp\!\exp\!\bigl(O(\sqrt{\log n}\,\log\log n)\bigr)=2^{n^{o(1)}}
+> ```
+>
+> bit operations and $`n^{O(1)}`$ working space. The hidden constants are independent of $`d`$.
+>
+> On a YES instance put
+>
+> ```math
+> r=nd-\binom{d+1}{2},\quad k=n-d-1,\quad
+>  D=r+k(r+1)+d=r(n-d)+n-1.
+> ```
+>
+> The algorithm also outputs
+>
+> ```math
+> p\in\lbrace 0,\ldots,D\rbrace ^{n\times d},\qquad w\in\mathbb Z^{E},
+> ```
+>
+> such that
+>
+> ```math
+> \mathop{\mathrm{affdim}} p=d,\quad \mathop{\mathrm{rank}} R(p)=r,\quad
+>  R(p)^Tw=0,\quad \mathop{\mathrm{rank}}\Omega(w)=k.
+> ```
+>
+> Here $`R`$ is the rigidity matrix and $`\Omega`$ the stress matrix, defined in [sec:geometry]. We have $`D\le n^3`$ for $`n\ge3`$, and
+>
+> ```math
+> |w_e|\le \max(1,|E|)\,r!\,D^{r+1}\qquad(e\in E).
+> ```
+>
+> The complete certificate has $`O(n^4\log n)`$ bits, and all four conditions in [eq:checks] are checkable in deterministic polynomial bit time. Every certificate passing those conditions certifies the generic graph property, whether or not it was produced by our construction.
+
+*Proof uses an imported input. Sections 4-9, ending "completing the proofs of thm:main, cor:weak"; uses the imported hitting-set results listed in Section "Exactly what is imported".*
+
+**Corollary** (Weaker source input) · `cor:weak`
+
+> If only the weaker hitting-set theorem in [sec:input] is used, every conclusion of [thm:main] holds with running time
+>
+> ```math
+> \exp\!\exp\!\bigl(O((\log n)^{3/4})\bigr)=2^{n^{o(1)}}.
+> ```
+
+*Proof uses an imported input. Proved with thm:main in Section "Full bit-complexity accounting" from the weaker imported source theorem.*
+
+**Theorem** (Affine kernel and matrix-image rank) · `thm:transfer`
+
+> Let $`A(x)\in\mathbb Z[x_1,\ldots,x_\ell]^{a\times b}`$ have affine-linear entries, and let $`\mathcal L:\mathbb Q^b\to\mathbb Q^{u\times v}`$ be an explicitly given linear map with integer coefficients. Write $`K=\mathbb Q(x)`$ and
+>
+> ```math
+> r=\mathop{\mathrm{rank}}_K A,\qquad
+>  s=\max_{z\in\ker_K A}\mathop{\mathrm{rank}}_K\mathcal L(z).
+> ```
+>
+> Let $`L\ge3`$ bound the complete binary input length, including matrix dimensions and coefficient lists. The hitting-set input gives a deterministic algorithm computing $`r,s`$ in
+>
+> ```math
+> \exp\exp\bigl(O(\sqrt{\log L}\log\log L)\bigr).
+> ```
+>
+> It also constructs an integer point $`p`$ and an integer vector $`z\in\ker A(p)`$ such that $`\mathop{\mathrm{rank}} A(p)=r`$ and $`\mathop{\mathrm{rank}}\mathcal L(z)=s`$. If a specified nonzero polynomial $`H(x)`$ has circuit size and degree polynomial in $`L`$, and exact integer evaluation polynomial in $`L`$ and evaluation-point bit length, the construction can also ensure $`H(p)\ne0`$. Its description and evaluation procedure are included in the parameter budget. A coordinate box for $`p`$ and auxiliary parameters has upper endpoint
+>
+> ```math
+> r+s(r+1)+\deg H,
+> ```
+>
+> where $`H=1`$ when no extra condition is imposed.
+
+**Proposition** (Exact generic stress-rank test) · `prop:stress`
+
+> For $`\rho=r_*`$, the maximum stress rank at every algebraically generic real placement is $`\sigma`$. Therefore $`G`$ is generically globally rigid in dimension $`d`$ if and only if
+>
+> ```math
+> \rho=r_*,\qquad \sigma=k_*.
+> ```
+
+**Proposition** (Verifier soundness) · `prop:verifier`
+
+> Let $`1\le d\le n-2`$. If any rational $`p,w`$ satisfy all four conditions in [eq:checks], then $`G`$ is generically globally rigid in dimension $`d`$.
+
+**Corollary** (All dimensions and bounded deletion budgets) · `cor:profile`
+
+> In the time form [eq:time], one can compute a given graph's complete generic global-rigidity profile for $`d=1,\ldots,n-2`$, with a certificate in every YES dimension. For each fixed integer $`b\ge0`$, one can also decide whether generic global rigidity in a specified dimension survives every deletion of at most $`b`$ edges, or every deletion of at most $`b`$ vertices.
+
+<sub>Also in `deterministic_global_rigidity.tex`, not listed: 1 definition, 3 lemmas.</sub>
+
 ## diophantine_geometry
 
 **Diophantine undecidability on smooth, everywhere locally soluble hypersurfaces — Point-preserving degree-eight and degree-five normal forms** — [`paper.tex`](diophantine_geometry/paper.tex)
@@ -198,7 +295,7 @@ Packet notes: [`README.md`](diophantine_geometry/README.md).
 > **(iv)** Projection to the original $`n`$ coordinates gives a bijection
 >
 > ```math
-> V(\mathbb Q)\ \longrightarrow\ \{\mathbf x\in\mathbb Q^n:f(\mathbf x)=0\}.
+> V(\mathbb Q)\ \longrightarrow\ \lbrace \mathbf x\in\mathbb Q^n:f(\mathbf x)=0\rbrace .
 > ```
 >
 > The map and its inverse on these point sets are computable by rational arithmetic. The bijection also restricts to integral and nonnegative integral points.
@@ -282,13 +379,13 @@ Packet notes: [`README.md`](diophantine_universality_smooth_quartics/README.md).
 > **3\.** There is a computable bijection
 >
 > ```math
-> \mathcal X_{+,a}(\mathbb N)\simeq\{\mathbf w\in\mathbb N^m:P(a,\mathbf w)=0\}.
+> \mathcal X_{+,a}(\mathbb N)\simeq\lbrace \mathbf w\in\mathbb N^m:P(a,\mathbf w)=0\rbrace .
 > ```
 >
 > There is a computable surjection
 >
 > ```math
-> \mathcal X_{\mathbb Z,a}(\mathbb Z)\twoheadrightarrow\{\mathbf w\in\mathbb N^m:P(a,\mathbf w)=0\}
+> \mathcal X_{\mathbb Z,a}(\mathbb Z)\twoheadrightarrow\lbrace \mathbf w\in\mathbb N^m:P(a,\mathbf w)=0\rbrace
 > ```
 >
 > with every fiber finite and nonempty. Its fiber cardinality over $`\mathbf w`$ is $`\prod_{j=1}^m r_4(w_j)`$, where $`r_4(n)`$ is the number of ordered signed four-square representations of $`n`$ (in particular $`r_4(0)=1`$).
@@ -303,7 +400,7 @@ Packet notes: [`README.md`](diophantine_universality_smooth_quartics/README.md).
 
 **Theorem** (Universality) · `thm:universality`
 
-> For every computably enumerable relation $`E\subseteq\mathbb N^2`$, there are fixed quartics and computable families of specializations satisfying Theorem [thm:compiler](1)–(2), such that nonnegative integral points of the first family are in computable bijection with $`E_a=\{n:(a,n)\in E\}`$, while integer points of the second map onto $`E_a`$ with finite nonempty fibers. In particular:
+> For every computably enumerable relation $`E\subseteq\mathbb N^2`$, there are fixed quartics and computable families of specializations satisfying Theorem [thm:compiler](1)–(2), such that nonnegative integral points of the first family are in computable bijection with $`E_a=\lbrace n:(a,n)\in E\rbrace`$, while integer points of the second map onto $`E_a`$ with finite nonempty fibers. In particular:
 >
 > **1\.** Existence, exact nonnegative counting, and computation of a height bound for a point are not computable even on the respective finite/unique-point promise classes.
 >
@@ -382,7 +479,7 @@ Packet notes: [`README.md`](distinguishing_primes_and_binary_automata/README.md)
 
 **Theorem** · `thm:main`
 
-> If an $`s`$\-state two-way deterministic automaton recognizes $`L_h`$ and a $`t`$\-state two-way nondeterministic automaton recognizes $`\{0,1\}^*\setminus L_h`$, then
+> If an $`s`$\-state two-way deterministic automaton recognizes $`L_h`$ and a $`t`$\-state two-way nondeterministic automaton recognizes $`\lbrace 0,1\rbrace ^*\setminus L_h`$, then
 >
 > ```math
 > 4(2s+3)^2\ \ge\ 2^{\lfloor(h-2)/31\rfloor},
@@ -404,7 +501,7 @@ Packet notes: [`README.md`](divisor_phase_transition/README.md).
 
 **Theorem** (Arithmetic and geometric transition) · `thm:main`
 
-> Assume the mixed-decorrelation input stated in Section [sec:input]. Let $`N_X`$ be uniformly distributed on $`\{2,\ldots,\lfloor X\rfloor\}`$. As $`X\to\infty`$, jointly,
+> Assume the mixed-decorrelation input stated in Section [sec:input]. Let $`N_X`$ be uniformly distributed on $`\lbrace 2,\ldots,\lfloor X\rfloor\rbrace`$. As $`X\to\infty`$, jointly,
 >
 > ```math
 > \begin{aligned}
@@ -542,7 +639,7 @@ Packet notes: [`README.md`](divisor_ratio_phase_transition/README.md).
 > converges in distribution as a random measure to the stick-breaking law with digit probabilities
 >
 > ```math
-> w_a=2^{-k}\#\{b\in\{0,1\}^k:\ \sum_i c_i b_i=a\}.
+> w_a=2^{-k}\#\lbrace b\in\lbrace 0,1\rbrace ^k:\ \sum_i c_i b_i=a\rbrace .
 > ```
 >
 > For this finite distribution the full conclusions of Theorem [thm:random] apply. In particular it has an $`L^2`$ density almost surely if and only if $`\sum_a w_a^2<e^{-1}`$.
@@ -585,7 +682,7 @@ Packet notes: [`README.md`](divisor_relation_laws/README.md).
 > Fix $`r\ge1`$ and a nonzero real $`m\times r`$ matrix $`A`$. Conditional on $`p`$, choose $`d_1,\dots,d_r`$ independently and uniformly among divisors of $`p-1`$. Write $`x_j=\log d_j/\log(p-1)`$. Set
 >
 > ```math
-> a=a_A=2^{-r}\#\{b\in\{0,1\}^r:Ab=0\},\qquad q=1-a.
+> a=a_A=2^{-r}\#\lbrace b\in\lbrace 0,1\rbrace ^r:Ab=0\rbrace ,\qquad q=1-a.
 > ```
 >
 > In particular $`0<a<1`$. Then for each $`\epsilon>0`$ the limit
@@ -728,7 +825,7 @@ Packet notes: [`README.md`](elliptic_lifting/README.md).
 
 **Theorem** (Universal locally surjective lifting) · `thm:lift`
 
-> Let $`f_1,\ldots,f_m\in\mathbb Z[u_1,\ldots,u_n]`$ be any finite system, and write $`V(B)=\{u\in B^n:f_i(u)=0\ \forall i\}`$ for a commutative ring $`B`$. There is a terminating algorithm producing an integer polynomial $`H`$ of degree exactly $`8`$ in $`D+1`$ variables, a hypersurface $`X=\{H=0\}\subset\mathbb A^{D+1}_{\mathbb Q}`$, and a coordinate projection $`\pi:X\to\mathbb A^n_{\mathbb Q}`$ with the following properties.
+> Let $`f_1,\ldots,f_m\in\mathbb Z[u_1,\ldots,u_n]`$ be any finite system, and write $`V(B)=\lbrace u\in B^n:f_i(u)=0\ \forall i\rbrace`$ for a commutative ring $`B`$. There is a terminating algorithm producing an integer polynomial $`H`$ of degree exactly $`8`$ in $`D+1`$ variables, a hypersurface $`X=\lbrace H=0\rbrace \subset\mathbb A^{D+1}_{\mathbb Q}`$, and a coordinate projection $`\pi:X\to\mathbb A^n_{\mathbb Q}`$ with the following properties.
 >
 > **1\.** $`X`$ is smooth and geometrically integral; it is finite flat of degree $`3`$ over $`\mathbb A^D`$ by a second coordinate projection.
 >
@@ -756,7 +853,7 @@ Packet notes: [`README.md`](elliptic_lifting/README.md).
 > I_c=\left\langle \partial_{b_j}F\ (1\le j\le D),\quad 27c^4F^4+4\right\rangle.
 > ```
 >
-> Then $`X_c`$ is smooth over $`\mathbb Q`$ if and only if $`I_c=(1)`$. All but finitely many positive integers $`c`$ satisfy this. Testing $`c=1,2,\ldots`$ with a rational Gröbner basis and stopping when the basis is $`\{1\}`$ is a terminating algorithm.
+> Then $`X_c`$ is smooth over $`\mathbb Q`$ if and only if $`I_c=(1)`$. All but finitely many positive integers $`c`$ satisfy this. Testing $`c=1,2,\ldots`$ with a rational Gröbner basis and stopping when the basis is $`\lbrace 1\rbrace`$ is a terminating algorithm.
 
 **Proposition** (Surjective local projections) · `prop:local`
 
@@ -788,7 +885,7 @@ Packet notes: [`README.txt`](elliptic_ramsey_and_related_results/README.txt).
 
 **Theorem** · `t:main`
 
-> For all $`N\ge3`$ there is an explicit $`u_N\in\{0,1\}^N`$ with the following property. Over any characteristic-zero field $`F`$, set
+> For all $`N\ge3`$ there is an explicit $`u_N\in\lbrace 0,1\rbrace ^N`$ with the following property. Over any characteristic-zero field $`F`$, set
 >
 > ```math
 > P_N(y)=\mathop{\mathrm{per}}(C_N(y)+u_Nu_N^{\mathsf T}),\qquad
@@ -874,7 +971,7 @@ Packet notes: [`README.txt`](elliptic_ramsey_and_related_results/README.txt).
 >
 > ```math
 > p\ \ll\ \log^2(2Q)\,
->   2^{\,\{2H_2(1/2-\sqrt{\rho(1-\rho)})+o(1)\}r}.
+>   2^{\,\lbrace 2H_2(1/2-\sqrt{\rho(1-\rho)})+o(1)\rbrace r}.
 > ```
 >
 > The $`o(1)`$ is uniform in $`Q`$, the characters and the target for fixed $`\rho`$.
@@ -890,7 +987,7 @@ Packet notes: [`README.txt`](elliptic_ramsey_and_related_results/README.txt).
 >  \qquad(1)
 > ```
 >
-> then $`\#\{p\le x:p\nmid Q,\ s(p)\in D\}\ge x/(4T\log x)`$. In particular with full independence one may use $`T=\varphi_G(D)`$, and the least such prime is $`\ll T^2\log^2(2Q)`$.
+> then $`\#\lbrace p\le x:p\nmid Q,\ s(p)\in D\rbrace \ge x/(4T\log x)`$. In particular with full independence one may use $`T=\varphi_G(D)`$, and the least such prime is $`\ll T^2\log^2(2Q)`$.
 
 **Theorem** · `t:exact`
 
@@ -929,7 +1026,7 @@ Packet notes: [`README.txt`](elliptic_ramsey_and_related_results/README.txt).
 > If the characters are independent of order $`q`$, each $`B_{\lfloor\rho r\rfloor}(a)`$ contains the signature of some prime $`p\nmid Q`$ with
 >
 > ```math
-> p\ll\log^2(2Q)\ q^{\{2H_q(a_q(\rho))+o(1)\}r}.
+> p\ll\log^2(2Q)\ q^{\lbrace 2H_q(a_q(\rho))+o(1)\rbrace r}.
 > ```
 >
 > A more general version applies when every nonzero relation among the characters has weight greater than $`2k+1`$. Here one may take $`k=\lceil (a_q(\rho)+\eta)r\rceil`$ for any fixed sufficiently small $`\eta>0`$, and use the exponent $`2H_q(a_q(\rho)+\eta)+o(1)`$.
@@ -1003,13 +1100,10 @@ Packet notes: [`README.txt`](fabius-derivatives/README.txt).
 >
 > ```math
 > \begin{array}{ccl}
-> \hline
 > \text{Order ratio}&\text{Cluster set}&\text{Dimension}\\
-> \hline
-> 1<c<2 & \{0\}\times\mathbb R & 1/(2c)\\
+> 1<c<2 & \lbrace 0\rbrace \times\mathbb R & 1/(2c)\\
 > c=2   & \mathbb R^2 & 1/4\\
 > c>2   & \mathbb R^2 & (c-1)/(2c)\\
-> \hline
 > \end{array}
 > ```
 >
@@ -1021,7 +1115,7 @@ Packet notes: [`README.txt`](fabius-derivatives/README.txt).
 >
 > ```math
 > \frac{a_{j+2}a_j^2}{a_{j+1}^3}\in
->        \bigl\{\sqrt{2}\,\exp(4e\ell):\ell\in\mathbb Z\bigr\}
+>        \bigl\lbrace \sqrt{2}\,\exp(4e\ell):\ell\in\mathbb Z\bigr\rbrace
 >        \qquad(0\le j\le r-4).
 > ```
 >
@@ -1088,15 +1182,15 @@ Imported inputs, stated below but not proved in the packet: Theorem (Single-fold
 > \#X_n(\mathbb Z)=r_4(h_n)\prod_{i=2}^{r}r_4(x_{i,n}),
 > ```
 >
-> where $`r_4(b)=\#\{u\in\mathbb Z^4:\sum_{j=1}^4u_j^2=b\}`$ (so $`r_4(0)=1`$).
+> where $`r_4(b)=\#\lbrace u\in\mathbb Z^4:\sum_{j=1}^4u_j^2=b\rbrace`$ (so $`r_4(0)=1`$).
 
 **Theorem** (One fixed family with noncomputable finite point counts) · `thm:busy`
 
-> There is a family as in Theorem [thm:universal] for which $`\{n:X_n(\mathbb Z)\ne\varnothing\}`$ is many-one complete among recursively enumerable subsets of $`\mathbb N`$. Moreover neither of the functions
+> There is a family as in Theorem [thm:universal] for which $`\lbrace n:X_n(\mathbb Z)\ne\varnothing\rbrace`$ is many-one complete among recursively enumerable subsets of $`\mathbb N`$. Moreover neither of the functions
 >
 > ```math
 > C(n)=\#X_n(\mathbb Z),\qquad
-> H(n)=\max\bigl(\{0\}\cup\{\|P\|_\infty:P\in X_n(\mathbb Z)\}\bigr)
+> H(n)=\max\bigl(\lbrace 0\rbrace \cup\lbrace \|P\|_\infty:P\in X_n(\mathbb Z)\rbrace \bigr)
 > ```
 >
 > has a total computable majorant. In particular, there is no algorithm deciding the integral local-to-global implication on these promised inputs, no computable bound on the heights of solutions, and no computable bound on the finite cardinalities of the integral point sets, even for this one fixed family.
@@ -1123,7 +1217,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Single-fold
 >
 > ```math
 > \coprod_{\substack{x\in\mathbb N^r\\P(n,x)=0}}
-> \prod_{i=1}^{r}\left\{(u_{i1},\ldots,u_{i4})\in\mathbb Z^4:\sum_{j=1}^4u_{ij}^2=x_i\right\}.
+> \prod_{i=1}^{r}\left\lbrace (u_{i1},\ldots,u_{i4})\in\mathbb Z^4:\sum_{j=1}^4u_{ij}^2=x_i\right\rbrace .
 > ```
 >
 > The bijection preserves the projected tuple $`x`$.
@@ -1148,7 +1242,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Single-fold
 
 **Corollary** (A fixed uniform family of local–global counterexamples)
 
-> The set $`\{n:X_n(\mathbb Z)=\varnothing\}`$ is co-recursively-enumerable complete. In each such case $`X_n`$ has points in $`\mathbb Z_p`$ for every prime and in $`\mathbb R`$, and its rational variety has weak approximation. In particular no effective criterion with recursively enumerable certificates for all and only these failures can exist.
+> The set $`\lbrace n:X_n(\mathbb Z)=\varnothing\rbrace`$ is co-recursively-enumerable complete. In each such case $`X_n`$ has points in $`\mathbb Z_p`$ for every prime and in $`\mathbb R`$, and its rational variety has weak approximation. In particular no effective criterion with recursively enumerable certificates for all and only these failures can exist.
 
 Stated in the paper but not proved there:
 
@@ -1181,7 +1275,7 @@ Packet notes: [`README.md`](fluid_averages_research/README.md).
 >
 > exists. The observable and field are independent of $`e`$.
 >
-> **3\.** There is a fixed rational strip $`H=\{1/32<Y<1/8\}`$ such that $`\Phi_t(a_e)`$ enters $`H`$ if and only if $`e\in K`$. For negative instances it never has $`Y<3/16`$ in the chosen coordinate chart; for positive instances there is a visit with distance at least $`1/32`$ from the strip boundary.
+> **3\.** There is a fixed rational strip $`H=\lbrace 1/32<Y<1/8\rbrace`$ such that $`\Phi_t(a_e)`$ enters $`H`$ if and only if $`e\in K`$. For negative instances it never has $`Y<3/16`$ in the chosen coordinate chart; for positive instances there is a visit with distance at least $`1/32`$ from the strip boundary.
 >
 > In particular no algorithm, even on the promise that the limit is $`0`$ or $`1`$, approximates it with error at most $`1/3`$ on every encoded input.
 
@@ -1202,146 +1296,42 @@ Packet notes: [`README.md`](fluid_averages_research/README.md).
 
 <sub>Also in `fluid_averages.tex`, not listed: 1 lemma.</sub>
 
-## four_state_critical_scaling_2026-11-30
+## four_cycle_research
 
-**Finite-size Gaussian laws and sharp repetition costs for four-state tree broadcasting** — [`main.tex`](four_state_critical_scaling_2026-11-30/main.tex)
+**Sparse Four-Cycle Counting and All-Edge Sensitivity — A deterministic exponent of $`(13-\sqrt{19})/6`$** — [`paper.tex`](four_cycle_research/paper.tex)
 
-Packet notes: [`README.md`](four_state_critical_scaling_2026-11-30/README.md).
+Packet notes: [`README.md`](four_cycle_research/README.md).
 
-Imported inputs, stated below but not proved in the packet: Proposition (Accepted repository input) `prop:input`.
+**Theorem** (Main algorithm) · `thm:main`
 
-**Theorem** (Two-parameter finite-depth Gaussian law) · `thm:main`
-
-> Accept the input in [prop:input]. Fix $`d\ge2`$, $`\alpha\in\mathbb R`$, and, for sufficiently large $`N`$, use
+> Assume the rectangular upper bound [eq:mm] below. For every fixed $`\varepsilon>0`$ there is a uniform deterministic algorithm which, given $`G`$, integer vectors $`w,h\in\mathbb Z^E`$ with $`|w_e|,|h_e|<2^B`$, computes
 >
 > ```math
-> d\lambda_N^2=1+\frac{\alpha}{N},\qquad
->  3\sqrt N\,\eta_N^2\longrightarrow b\in(0,\infty].
+> F_G(w),\qquad \nabla F_G(w),\qquad \nabla^2 F_G(w)h
 > ```
 >
-> Then
+> exactly, using $`O_\varepsilon(M^{\gamma_\star+\varepsilon})`$ word operations when $`B=O(\log M)`$, where words have $`O(\log M)`$ bits. More generally, its random-access bit-cost is at most
 >
 > ```math
-> \sqrt N\,m_N\longrightarrow\rho_d(\alpha,b).
+> O_\varepsilon\big(M^{\gamma_\star+\varepsilon}(B+\log M)^2\big),\qquad
+>  \gamma_\star=\frac{13-\sqrt{19}}6.
 > ```
 >
-> For independent standard normal $`Z_1,\ldots,Z_4`$, with $`\bar Z=(Z_1+\cdots+Z_4)/4`$,
->
-> ```math
-> N^{1/4}(p_N-\mathsf u)
->  \ \Longrightarrow\
->  \sqrt{\frac{\rho_d(\alpha,b)}{12}}\,
->  (Z_1-\bar Z,\ldots,Z_4-\bar Z).
-> ```
->
-> This distributional limit also holds conditional on any fixed root spin. Moreover,
->
-> ```math
-> \begin{aligned}
-> N^{1/4}V_N&\longrightarrow
->        \sqrt{\frac{\rho_d(\alpha,b)}{2\pi}},\\
->  N^{1/4}\bigl(B_N(1)-1/4\bigr)&\longrightarrow
->        \frac{\mu_4}{\sqrt{12}}\sqrt{\rho_d(\alpha,b)},\\
->  \sqrt N\,I_N&\longrightarrow \frac12\rho_d(\alpha,b),
-> \end{aligned}
-> ```
->
-> where
->
-> ```math
-> \mu_4=\mathbb E\max_i Z_i
->  =\frac{3}{2\sqrt\pi}+\frac{3}{\pi^{3/2}}\arcsin(1/3)
->  \simeq1.029375373 .
-> ```
+> The same bound, with $`O(|V|)`$ additional words for explicit isolated vertices, gives all weighted edge and vertex participation totals. All computation paths satisfy the time bound; no randomized hashing is needed.
 
-*Proof uses an imported input. Accept the input in prop:input (OpenAI Potts moment-saving proposition); remaining proof in sections 02-04.*
+**Theorem** (Marked-edge distributions) · `thm:marked`
 
-**Theorem** (Sharp repetition complexity) · `thm:repetition-main`
+> Under the same assumption, for any designated subset $`S\subseteq E`$, the exact integers
+>
+> ```math
+> D_{e,j}=\#\lbrace C\in\mathcal C_4(G):e\in E(C),\ |E(C)\cap S|=j\rbrace
+> \quad (e\in E,\ 0\le j\le4)
+> ```
+>
+> can all be computed within $`O_\varepsilon(M^{\gamma_\star+\varepsilon})`$ word time, as can the unconditional histogram $`D_j`$ and the analogous vertex-conditioned histograms. Integer-weighted versions have the cost [eq:bit]. More generally a fixed number of marked edge sets can be handled simultaneously, with a constant depending on that number.
 
-> Under [thm:main], write $`\rho=\rho_d(\alpha,b)`$. If $`k_N/\sqrt N\to a\in[0,\infty)`$, then
->
-> ```math
-> B_N(k_N)\longrightarrow\mathcal A(a\rho).
-> ```
->
-> If $`k_N/\sqrt N\to\infty`$, then
->
-> ```math
-> \frac{-\log(1-B_N(k_N))}{k_N/\sqrt N}
->  \longrightarrow\frac{\rho}{3}.
-> ```
->
-> For fixed target success $`s\in(1/4,1)`$, the minimum number $`K_N(s)`$ satisfies
->
-> ```math
-> \frac{K_N(s)}{\sqrt N}\longrightarrow
->        \frac{\mathcal A^{-1}(s)}{\rho}.
-> ```
->
-> For any target errors $`\varepsilon_N\downarrow0`$, the minimum number giving error at most $`\varepsilon_N`$ satisfies
->
-> ```math
-> K_N^{\rm err}(\varepsilon_N)
->  =\left(\frac3{\rho}+o(1)\right)
->      \sqrt N\log\frac1{\varepsilon_N}.
-> ```
+**Corollary** (Permutation profiles)
 
-**Theorem** (Repeated weak symmetric experiments) · `thm:repeated-weak`
+> Under the same rectangular premise, for a permutation of length $`n`$, all 24 exact counts of order-isomorphic subsequences of length four can be computed deterministically in time $`O_\varepsilon(n^{\gamma_\star+\varepsilon})`$ in the word model.
 
-> For each $`n`$, let $`Q_{n,1},\ldots,Q_{n,4}`$ be the conditional observation laws of an experiment with a uniform four-valued input. Suppose the experiment is invariant under relabeling the four input states. Write
->
-> ```math
-> Q_n=\frac14\sum_{a=1}^4Q_{n,a},\qquad
->  p_{n,i}=\frac14\frac{dQ_{n,i}}{dQ_n},\qquad
->  S_{n,i}=4p_{n,i}-1,
->  \qquad m_n=\frac14\mathbb E_{Q_n}|S_n|^2.
-> ```
->
-> Precisely, the symmetry hypothesis means that the law of the posterior vector $`p_n`$ under $`Q_n`$ is invariant under every permutation of its four coordinates. Assume $`m_n>0`$, $`m_n\to0`$, and, for fixed constants $`c>0`$ and $`C<\infty`$,
->
-> ```math
-> 4p_{n,i}\ge c\quad Q_n\text{-almost surely for all }i,
->  \qquad \mathbb E_{Q_n}|S_n|^4\le C m_n^2.
-> ```
->
-> Let $`B_n(k)`$ be the optimal probability of recovering the input from $`k`$ observations which are independent conditional on that same input. Define
->
-> ```math
-> \mathcal A(t)=\int_{-\infty}^{\infty}
->        \phi(z)\Phi\!\left(z+\sqrt{4t/3}\right)^3\,dz,
->  \qquad t\ge0,
-> ```
->
-> where $`\phi`$ and $`\Phi`$ are the standard normal density and distribution function. For any sequence of positive integers $`k_n`$:
->
-> **1\.** If $`k_nm_n\to t\in[0,\infty)`$, then $`B_n(k_n)\to\mathcal A(t)`$.
->
-> **2\.** If $`k_nm_n\to\infty`$, then $`B_n(k_n)\to1`$ and, more precisely,
->
-> ```math
-> \frac{-\log\bigl(1-B_n(k_n)\bigr)}{k_nm_n}\longrightarrow\frac13.
-> ```
->
-> For $`t>0`$, the limiting posterior experiment, conditional on input $`a`$, has scores equivalent up to a common additive constant to
->
-> ```math
-> \sqrt{4t/3}\,(Z_1,Z_2,Z_3,Z_4)+\frac{4t}{3}e_a,
->  \qquad Z_1,\ldots,Z_4\ \text{independent }N(0,1).
-> ```
->
-> The limiting posterior is the softmax of these scores.
-
-Stated in the paper but not proved there:
-
-**Proposition** (Accepted repository input) · `prop:input`
-
-> There is a class $`\mathcal C`$ of symmetric posterior laws containing the fully revealing and uninformative experiments, closed under channel steps with parameters in $`[0,1]`$ and under products of observations independent conditional on the input. For $`\mu,\nu\in\mathcal C`$,
->
-> ```math
-> m(\mu\star\nu)\le m(\mu)+m(\nu)
->  -\frac{F_4(\mu)m(\nu)+m(\mu)F_4(\nu)}{1000}.
-> ```
-
-*Imported input: the packet assumes it and does not prove it.*
-
-<sub>Also in `main.tex`, not listed: 7 lemmas, 1 remark.</sub>
+<sub>Also in `paper.tex`, not listed: 1 lemma, 1 remark.</sub>

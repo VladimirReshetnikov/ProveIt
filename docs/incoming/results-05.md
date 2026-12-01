@@ -1,6 +1,132 @@
 # Incoming results, part 5 of 7
 
-Theorem, proposition and corollary statements from the packets `proveit_flat_square_and_companion_theorems` to `signed_multicover_research`. [`README.md`](README.md) explains how they were extracted and what the proof notes mean.
+Theorem, proposition and corollary statements from the packets `projection_dimension_research` to `sextic-prime-densities`. [`README.md`](README.md) explains how they were extracted and what the proof notes mean.
+
+## projection_dimension_research
+
+**Countable projection-dimension spectra and arithmetic singularity of Cantor convolutions** — [`projection_spectrum.tex`](projection_dimension_research/projection_spectrum.tex)
+
+Packet notes: [`README.md`](projection_dimension_research/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported one-dimensional theorem, family 148) `thm:import`.
+
+**Theorem** (Countable spectrum and exact incidence strata) · `thm:spectrum`
+
+> With the above notation:
+>
+> **(i)** For every $`v\in S^{d-1}`$,
+>
+> ```math
+> \mathop{\mathrm{dim}}_{\mathrm H}\nu_v=\min\left(1,\frac{1}{\chi}\inf_{n\ge1}\frac{H(R_n,v\cdot A_n)}n\right).
+> ```
+>
+> **(ii)** The sets $`\mathscr S_W`$ partition $`S^{d-1}`$, are countably many, and each is residual and of full surface measure in its own sphere $`S^{d-1}\cap W^\perp`$. The value of $`\mathop{\mathrm{dim}}_{\mathrm H}\nu_v`$ is constant on each stratum. Consequently *the spectrum of all one-dimensional projection dimensions is countable*, even if exceptional directions themselves are uncountable.
+>
+> **(iii)** If $`W_1\subseteq W_2`$, the value on $`\mathscr S_{W_2}`$ is no greater than that on $`\mathscr S_{W_1}`$. The generic value on $`\mathscr S_{\lbrace 0\rbrace }`$ is
+>
+> ```math
+> D_*=\min(1,\mathop{\mathrm{dim}}_{\mathrm H}\mu).
+> ```
+>
+> **(iv)** For every real $`0<t\le D_*`$, the strict sublevel set
+>
+> ```math
+> \lbrace v\in S^{d-1}:\mathop{\mathrm{dim}}_{\mathrm H}\nu_v<t\rbrace
+> ```
+>
+> is *exactly* a countable union of intersections of the sphere with proper real linear subspaces. Each subspace has a finite certificate consisting of equal-contraction affine-map collisions and an entropy inequality at a single word length. In particular the strict dimension-drop locus ($`t=D_*`$) has this form. In the plane it is at most countable; in arbitrary dimension $`d\ge2`$ it has Hausdorff dimension at most $`d-2`$ (if nonempty).
+
+*Proof uses an imported input. Proofs of (i)-(iv) given but rest on imported entropy-rate dimension theorem (OpenAI family 148).*
+
+**Corollary** (Simultaneous and analytic-curve projection theorem) · `cor:simultaneous`
+
+> For any countable family of finite scalar-homothetic self-similar measures in a fixed $`\mathbb R^d`$, there is a single residual full-surface-measure set of directions on which every measure has its maximal possible projection dimension. For $`d=2`$ the complement is countable. If $`\gamma:J\to S^{d-1}`$ is a real-analytic direction curve on an open interval $`J`$ whose image is not contained in any linear hyperplane through zero, then, for all but countably many $`s\in J`$, every member of the family has maximal projection dimension at $`\gamma(s)`$.
+
+**Proposition** (Transcendental exceptional slopes) · `prop:trans`
+
+> **(i)** $`\mathop{\mathrm{dim}}_{\mathrm H}\eta_t=1`$ for every $`t\notin\mathbb Q(r)`$, including every algebraic irrational $`t`$.
+>
+> **(ii)** $`\mathop{\mathrm{dim}}_{\mathrm H}\eta_t=1`$ for every rational $`t\notin\lbrace -1,0,1\rbrace`$.
+>
+> **(iii)** For every integer $`k\ge0`$,
+>
+> ```math
+> \mathop{\mathrm{dim}}_{\mathrm H}\eta_{r^k}=\frac{3\log2}{2\log(1/r)}<1.
+> ```
+>
+> In particular the exceptional slope set contains infinitely many transcendental numbers ($`k\ge1`$). The dimension at zero is $`\log2/\log(1/r)`$.
+
+**Theorem** (Arithmetic dimension, Fourier, and category dichotomy) · `thm:arith`
+
+> Assume [eq:bm]. For every direction $`v`$ the following are equivalent:
+>
+> **(a)** $`v`$ is rational-projective;
+>
+> **(b)** $`\mathop{\mathrm{dim}}_{\mathrm H}\nu_v<1`$;
+>
+> **(c)** $`\nu_v`$ is not Rajchman.
+>
+> In these cases $`\nu_v`$ is singular. All other directions have dimension exactly one and are Rajchman. For surface-almost every direction, $`\nu_v`$ has an $`L^2`$ density. Nevertheless a residual subset of directions has all of the following properties simultaneously: $`\nu_v`$ is singular, exact-dimensional of dimension one, and Rajchman. Moreover, for any prescribed countable family of positive functions $`\rho_j(T)\to0`$ as $`T\to\infty`$, this residual subset can be chosen so that
+>
+> ```math
+> \limsup_{T\to\infty}\frac{|\widehat\nu_v(T)|}{\rho_j(T)}=\infty\qquad\text{for every }j.
+> ```
+>
+> The countable family may include every inverse power $`T^{-1/k}`$, so the residual singular measures can have no positive power-law Fourier decay.
+
+*Proof uses an imported input. Dimension half uses imported family 148 entropy formula; Fourier and category parts proved here.*
+
+**Proposition** (Explicit Fourier-to-dimension gap) · `prop:gap`
+
+> For any nonzero integer vector $`a`$, and any positive integer $`N`$ with $`2\pi b^{-N}\le\delta_a/2`$,
+>
+> ```math
+> \mathop{\mathrm{dim}}_{\mathrm H}\nu_a\le 1-\frac{\delta_a^2}{8N\log b}<1.
+> ```
+
+**Proposition** (Computable rational projection dimensions) · `prop:compute`
+
+> For a nonzero integer vector $`a`$, put
+>
+> ```math
+> R=(m-1)\sum_i|a_i|,\qquad K=2+\left\lfloor\frac{R}{b-1}\right\rfloor,
+>  \qquad H_n(a)=H(S_n(a)).
+> ```
+>
+> For every $`n\ge1`$ one has
+>
+> ```math
+> \max\left(0,\frac{H_n(a)-\log K}{n\log b}\right)
+>  \le\mathop{\mathrm{dim}}_{\mathrm H}\nu_a\le \min\left(1,\frac{H_n(a)}{n\log b}\right).
+> ```
+>
+> The interval has width at most $`\log K/(n\log b)`$. Every term is computable to arbitrary precision from exact integer convolution counts. This is an effective approximation, not a claim of polynomial time in $`n`$ or in the binary length of $`a`$.
+
+**Theorem** (Effective singular, full-dimensional slopes) · `thm:effective`
+
+> Under [eq:bm], in the planar chart $`\nu_t=\mathop{\mathrm{Law}}(X_1+tX_2)`$, let $`J`$ be any nonempty open interval with rational endpoints and let $`\rho:[1,\infty)\to(0,\infty)`$ be a positive gauge tending to zero, whose values at positive integers are uniformly computable reals. There exists a computable Liouville number $`t\in J`$ such that $`\nu_t`$ is singular, exact-dimensional of dimension one, Rajchman, and
+>
+> ```math
+> \limsup_{T\to\infty}|\widehat\nu_t(T)|/\rho(T)=\infty.
+> ```
+>
+> The construction is a terminating algorithm for each finite precision, with no useful complexity bound asserted.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported one-dimensional theorem, family 148) · `thm:import`
+
+> Let $`f_i(x)=r_i x+t_i`$, where $`0<|r_i|<1`$, with probabilities $`p_i>0`$ summing to one. Let $`G_n=f_{I_1}\circ\cdots\circ f_{I_n}`$, where the $`I_j`$ are independent with distribution $`(p_i)`$. Entropy is computed on the actual composed affine maps (coincident maps are merged). If $`\nu`$ is the self-similar law, then
+>
+> ```math
+> \mathop{\mathrm{dim}}_{\mathrm H}\nu=\min\left(1,\frac{h}{\chi}\right),\quad
+>  h=\inf_{n\ge1}\frac{H(G_n)}n,\quad
+>  \chi=-\sum_i p_i\log |r_i|.
+> ```
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `projection_spectrum.tex`, not listed: 2 lemmas, 2 remarks.</sub>
 
 ## proveit_flat_square_and_companion_theorems
 
@@ -25,7 +151,7 @@ Packet notes: [`READ_ME.txt`](proveit_flat_square_and_companion_theorems/READ_ME
 > Consequently a single translation and proper rotation put it inside
 >
 > ```math
-> E_d(L)=\biggl\{x:\sum_{j=1}^d (2j x_j)^2\le L^2\biggr\}.
+> E_d(L)=\biggl\lbrace x:\sum_{j=1}^d (2j x_j)^2\le L^2\biggr\rbrace .
 > ```
 
 **Corollary** · `cor:width`
@@ -124,7 +250,7 @@ Packet notes: [`README.txt`](quadratic_preimage_trees/README.txt).
 > Assume the totally real zeta input specified below. Put $`f(x)=x^2-3`$ and fix $`a\in\mathbb Z`$. Let $`\mathcal P_a`$ consist of primes dividing at least one nonzero $`f^{\circ j}(a)`$, $`j\ge0`$. Then, for $`X,Y\ge3`$,
 >
 > ```math
-> \#\{p\le X:p\in\mathcal P_a\}\ll_a \frac{X}{(\log X)^{3/2}},
+> \#\lbrace p\le X:p\in\mathcal P_a\rbrace \ll_a \frac{X}{(\log X)^{3/2}},
 >  \qquad
 >  \sum_{\substack{p>Y\\p\in\mathcal P_a}}\frac1p\ll_a\frac1{\sqrt{\log Y}} .
 > ```
@@ -283,7 +409,7 @@ Packet notes: [`README.txt`](quantum_decorrelation_2026-11-28/README.txt).
 >  =\frac{(n-m)_+}{n-1}.}
 > ```
 >
-> Here $`(x)_+=\max\{x,0\}`$. The infimum is achieved by an explicit routing channel. For $`m<n`$, its sharpness is already witnessed in the limit by classically correlated states supported on two basis vectors of $`n`$ qubits.
+> Here $`(x)_+=\max\lbrace x,0\rbrace`$. The infimum is achieved by an explicit routing channel. For $`m<n`$, its sharpness is already witnessed in the limit by classically correlated states supported on two basis vectors of $`n`$ qubits.
 
 **Proposition** (Optimal construction) · `prop:construction`
 
@@ -500,7 +626,7 @@ Packet notes: [`README.txt`](quantum_energy_density_2026-12-01/README.txt).
 >  \bigl(1+\log(1/\varepsilon)+\log^+(1/\beta)\bigr),
 > ```
 >
-> and with $`\mathop{\mathrm{bits}}(\beta)`$ included in the polynomial factor. Here $`\log^+(x)=\max\{0,\log x\}`$. Consequently, for each fixed rational $`\beta>0`$ and each fixed $`a>0`$, free-energy density error $`(\log(2+n))^{-a}`$ is attainable in $`\mathop{\mathrm{poly}}(B)2^{o(n)}`$ time. One can take any fixed order parameter $`p>a`$.
+> and with $`\mathop{\mathrm{bits}}(\beta)`$ included in the polynomial factor. Here $`\log^+(x)=\max\lbrace 0,\log x\rbrace`$. Consequently, for each fixed rational $`\beta>0`$ and each fixed $`a>0`$, free-energy density error $`(\log(2+n))^{-a}`$ is attainable in $`\mathop{\mathrm{poly}}(B)2^{o(n)}`$ time. One can take any fixed order parameter $`p>a`$.
 
 *Proof uses an imported input. Proof relative to accepted clause-sensitive #3SAT bound (Anthropic formal-math); proved in section "Free energy and lower temperatures".*
 
@@ -551,7 +677,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Single-fold
 > **(iv)** the projection $`\pi`$ to the first $`k`$ coordinates satisfies
 >
 > ```math
-> \pi(\mathcal X_a(\mathbb Z))=S_a:=\{b\in\mathbb N^k:(a,b)\in S\},
+> \pi(\mathcal X_a(\mathbb Z))=S_a:=\lbrace b\in\mathbb N^k:(a,b)\in S\rbrace ,
 > ```
 >
 > and each fiber over $`S_a`$ is nonempty and finite. In particular the integral set is finite if and only if $`S_a`$ is finite.
@@ -585,7 +711,7 @@ Stated in the paper but not proved there:
 > For every r.e. set $`T\subseteq\mathbb N^r`$ with $`r\ge1`$, there exist $`m\ge1`$ and $`P\in\mathbb Z[A_1,\ldots,A_r,W_1,\ldots,W_m]`$ such that, for every $`c\in\mathbb N^r`$,
 >
 > ```math
-> \#\{w\in\mathbb N^m:P(c,w)=0\}=\begin{cases}1&c\in T,\\0&c\notin T.\end{cases}
+> \#\lbrace w\in\mathbb N^m:P(c,w)=0\rbrace =\begin{cases}1&c\in T,\\0&c\notin T.\end{cases}
 > ```
 
 *Imported input: the packet assumes it and does not prove it.*
@@ -603,7 +729,7 @@ Packet notes: [`README.md`](ramsey-circle/README.md).
 > Fix a finite nonempty $`A\subset\mathbb Q`$ and a transcendental $`t\in\mathbb R`$. The set
 >
 > ```math
-> \{\mathop{\mathrm{c}}((t+a)^2):a\in A\}
+> \lbrace \mathop{\mathrm{c}}((t+a)^2):a\in A\rbrace
 > ```
 >
 > is Ramsey. If $`|A|=n`$, its minimum number of Möbius images of algebraic sets in a cover is $`\lceil n/3\rceil`$. Every four labels have transcendental cross-ratio. If $`n\ge5`$, the field generated by all cross-ratios is exactly $`\mathbb Q(t)`$.
@@ -738,7 +864,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (OpenAI tens
 > Let $`S\subset\mathbb Z`$ be finite and nonempty. If $`z`$ is transcendental and $`|z|=1`$, the points [eq:points] indexed by $`S`$ are distinct and
 >
 > ```math
-> \{p(n;z):n\in S\}\text{ is Ramsey}\quad\Longleftrightarrow\quad |S|\le L(D).
+> \lbrace p(n;z):n\in S\rbrace \text{ is Ramsey}\quad\Longleftrightarrow\quad |S|\le L(D).
 > ```
 >
 > If $`z`$ is algebraic and $`|z|=1`$, the set is Ramsey without any cardinality restriction (coincident points, if any, are counted only once).
@@ -771,7 +897,7 @@ Stated in the paper but not proved there:
 
 **Theorem** (OpenAI tensor criterion [openai]) · `thm:criterion`
 
-> Suppose $`A=\{u_1,\dots,u_s\}\subset\mathbb R^d`$ consists of distinct points, $`s\ge2`$, $`d\ge1`$, with full affine span. Set $`F=\mathbb Q((u_i)_j:i,j)`$, $`B=F\otimes_\mathbb Q F`$, and let $`\mu:B\to F`$ be multiplication. Write $`v_i=(1,u_i)^T`$, and use superscripts $`L,R`$ for the first and second tensor copies. Then $`A`$ is Ramsey if and only if there is a matrix $`P\in M_{d+1}(B)`$ such that
+> Suppose $`A=\lbrace u_1,\dots,u_s\rbrace \subset\mathbb R^d`$ consists of distinct points, $`s\ge2`$, $`d\ge1`$, with full affine span. Set $`F=\mathbb Q((u_i)_j:i,j)`$, $`B=F\otimes_\mathbb Q F`$, and let $`\mu:B\to F`$ be multiplication. Write $`v_i=(1,u_i)^T`$, and use superscripts $`L,R`$ for the first and second tensor copies. Then $`A`$ is Ramsey if and only if there is a matrix $`P\in M_{d+1}(B)`$ such that
 >
 > ```math
 > (v_i^L)^T P v_i^R=0\quad(1\le i\le s),\qquad
@@ -784,6 +910,96 @@ Stated in the paper but not proved there:
 
 <sub>Also in `ramsey_frequency_threshold.tex`, not listed: 3 lemmas.</sub>
 
+## rank_interaction_counting
+
+**Subexponential exact partition functions for low-rank interaction systems** — [`main.tex`](rank_interaction_counting/main.tex)
+
+Packet notes: [`README.md`](rank_interaction_counting/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Anthropic clique contraction, assumed) `thm:clique`; Theorem (OpenAI Boolean contraction, assumed) `thm:bool`.
+
+**Theorem** (Rank-sensitive exact counting) · `thm:main`
+
+> Assume the uniform clique-contraction theorem in Section [sec:upstream]. One deterministic algorithm computes [eq:Z], for every instance as above, in bit time
+>
+> ```math
+> \boxed{L^{O(1)}2^{O(\Phi(s)+B)}.}
+> ```
+>
+> The hidden constants are absolute once the upstream algorithm is fixed. No rank decomposition is supplied by the user; ranks and factorizations are computed in polynomial time. No restriction on signs, domain sizes, or weight bit lengths is needed. In particular $`B=0`$ if every weighted degree is at most $`\lceil s^{9/10}\rceil`$. In general, writing $`q_{\max}=\max_v q_v`$ for the surviving domains,
+>
+> ```math
+> B\le 2s^{1/10}\log q_{\max}\quad(s\ge2).
+> ```
+
+**Corollary** (Unbounded alphabets) · `cor:sparse`
+
+> For a fixed degree bound $`\Delta`$ and fixed rank bound $`R`$, an $`n`$\-vertex instance satisfies the deterministic exact bit bound
+>
+> ```math
+> L^{O(1)}2^{O_{\Delta,R}(\Phi(n))}.
+> ```
+>
+> The $`q_v`$ can be arbitrarily large. Moreover, if $`R`$ is fixed, the same result holds without a degree bound whenever $`|E(G)|=O(n)`$ and $`\log q_{\max}=O(n^{4/5})`$ (where this maximum can be taken over the original vertices).
+
+**Corollary** (Cycle-rank improvement) · `cor:cycle`
+
+> Delete all original rank-one edges and call the resulting graph $`G_0`$. Let $`\beta=|E(G_0)|-|V(G_0)|+c(G_0)`$ be its cycle rank, counting all components, and suppose every original interaction has rank at most $`R\ge2`$. Put $`t=3\beta\lceil\log R\rceil`$. Then the time is at most
+>
+> ```math
+> L^{O(1)}2^{O(\Phi(t)+t^{1/10}\log q_{\max})},
+> ```
+>
+> with polynomial time if $`\beta=0`$. If the maximum degree of $`G_0`$ and $`R`$ are bounded constants, the second term is unnecessary, even for unbounded domains, and the bound becomes $`L^{O(1)}2^{O_{\Delta,R}(\Phi(\beta))}`$. If $`q_{\max}`$ is polynomial in $`2+\beta`$ and $`R`$ is fixed, the same bound holds without a degree restriction.
+
+**Theorem** (Polynomial-space residues) · `thm:mod`
+
+> Assume OpenAI's Boolean contraction theorem (Section [sec:upstream]). For integer weights, the residue $`Z(G)\bmod 2^P`$ can be computed with polynomial working space and bit time
+>
+> ```math
+> (L+P)^{O(1)}2^{O(\Phi(\max\lbrace s,P,2\rbrace )+B)}.
+> ```
+>
+> Here $`P\ge1`$ is the number of output bits, and $`s,B`$ have the meaning above. In particular, if $`P=O(1+s)`$, the exponential part is as in [eq:time]. For integer instances with a certified magnitude bound $`|Z|<2^{P-1}`$ and $`P=O(1+s)`$, this is also an exact, polynomial-space algorithm. For rational instances the same applies to the integer numerator after clearing the input denominators. We do not assert polynomial space for the general exact bound in Theorem [thm:main].
+
+**Proposition** (Exact sampling and marginals) · `prop:pin`
+
+> For a nonnegative rational instance with positive partition function, an exact sample from the associated distribution and all core single-site marginal probabilities can be obtained with exponential factor $`2^{O(\Phi(s)+B)}`$ and polynomial dependence on $`L`$. Sampling has the stated expected bit-time guarantee, with independent fair random bits; core marginals are deterministic. All original single-site marginals can be computed deterministically within the structural bound [eq:cycle], or within [eq:sparse] under that corollary's hypotheses.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Anthropic clique contraction, assumed) · `thm:clique`
+
+> There is an increasing, effectively selectable sequence of integers $`K_j\ge2`$ with $`\log K_j=\Theta(2^j)`$, and one uniform algorithm for the following problem at every level $`K=K_j`$. Each unordered pair of distinct sites has a $`\lambda`$\-bit label $`z_{ij}=z_{ji}`$. Given query access to integer-valued functions $`W_i`$ of their incident labels with $`|W_i|<2^h`$, the algorithm computes
+>
+> ```math
+> \mathcal C_K(W)=\sum_{(z_{ij})}\prod_{i=1}^K W_i((z_{ij})_{j\ne i})
+> ```
+>
+> with both counted operations and state size bounded by
+>
+> ```math
+> T=2^{O(K^2\lambda/\sqrt{\log K})}\bigl(K(\lambda+h+1)\bigr)^{O(K^2)}.
+> ```
+>
+> Each operation is a query or a fixed polynomial-time operation on its state. The largest level with $`K_j\le M`$ can be selected in time polynomial in $`M`$ (unary $`M`$ suffices).
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (OpenAI Boolean contraction, assumed) · `thm:bool`
+
+> Fix constants $`C,A,b>0`$. A bipartite Boolean-edge tensor network with at most $`Cu`$ edges, maximum degree at most $`\lceil u^{9/10}\rceil`$, polynomially many vertices in $`u\ge2`$, and entries in $`\mathbb Z/2^P\mathbb Z`$, $`1\le P\le Cu`$, admits uniform deterministic contraction in
+>
+> ```math
+> (u+\mathcal L)^{O(1)}2^{O(u/\sqrt{\log u})}
+> ```
+>
+> bit time and $`(u+\mathcal L)^{O(1)}`$ bits of space. Here $`\mathcal L`$ is the description length, and the entries must be uniformly computable in time $`(u+\mathcal L)^b2^{Au^{9/10}}`$ and polynomial space.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `main.tex`, not listed: 3 lemmas.</sub>
+
 ## rational_lines_undecidability
 
 **Locally ubiquitous lines, globally undecidable lines — Quartic graphs isomorphic to affine space and a rigid octic refinement** — [`paper.tex`](rational_lines_undecidability/paper.tex)
@@ -795,7 +1011,7 @@ Packet notes: [`README.md`](rational_lines_undecidability/README.md).
 > There is an effectively presented class of integer polynomials $`F(v)`$, homogeneous of degree four and sums of squares of homogeneous integral quadrics, with the following properties. The integer hypersurface
 >
 > ```math
-> X_F=\{(x,v):x=F(v)\}\subset\mathbb A^{N+1}_{\mathbb Z}
+> X_F=\lbrace (x,v):x=F(v)\rbrace \subset\mathbb A^{N+1}_{\mathbb Z}
 > ```
 >
 > is explicitly isomorphic to $`\mathbb A^N_{\mathbb Z}`$. Its origin is given in advance, and through that origin there is a real line and a primitive integral $`p`$\-adic line for every prime $`p`$. Nevertheless each of the following decision problems on the promised class has Turing degree $`0'`$:
@@ -817,7 +1033,7 @@ Packet notes: [`README.md`](rational_lines_undecidability/README.md).
 > There is an effective class of smooth geometrically integral affine hypersurfaces of degree eight over $`\mathbb Q`$, all of the form
 >
 > ```math
-> Y_F=\{(x,v):x^3+x=F(v)^2\},
+> Y_F=\lbrace (x,v):x^3+x=F(v)^2\rbrace ,
 > ```
 >
 > where $`F`$ is from Theorem [thm:graph]. Each has the following properties:
@@ -828,7 +1044,7 @@ Packet notes: [`README.md`](rational_lines_undecidability/README.md).
 >
 > **3\.** every odd-characteristic geometric fiber of the displayed integral model is smooth and geometrically integral, and every geometric fiber (including characteristic two) is integral;
 >
-> **4\.** either $`Y_F(\mathbb Q)=\{0\}`$, or every rational point belongs to a nonconstant rational affine line through the origin (in the latter case $`Y_F(\mathbb Q)`$ is infinite and has no isolated point).
+> **4\.** either $`Y_F(\mathbb Q)=\lbrace 0\rbrace`$, or every rational point belongs to a nonconstant rational affine line through the origin (in the latter case $`Y_F(\mathbb Q)`$ is infinite and has no isolated point).
 >
 > Distinguishing these two cases has Turing degree $`0'`$. Equivalently, deciding existence of a second rational point, a rational line, a nonconstant polynomial map $`\mathbb A^1_{\mathbb Q}\to Y_F`$ through the origin, or non-isolation of the origin in $`Y_F(\mathbb Q)`$ for the real topology is undecidable. The same decision is equivalent to whether the Zariski closure of $`Y_F(\mathbb Q)`$ has positive dimension.
 
@@ -875,11 +1091,11 @@ Packet notes: [`README.md`](rational_point_universality/README.md).
 
 **Proposition** · `scale`
 
-> There is an effectively computable positive integer $`\lambda`$ for which $`V(H)`$ is smooth over $`\overline\mathbb Q`$.
+> There is an effectively computable positive integer $`\lambda`$ for which $`V(H)`$ is smooth over $`\overline{\mathbb Q}`$.
 
 **Theorem** · `quadthm`
 
-> The conclusion of Theorem [main], with “hypersurface” replaced by “smooth geometrically integral affine complete intersection”, holds with all defining equations of degree at most two. Moreover the equations can be chosen to have coefficients in $`\{-1,0,1\}`$ and each to involve at most three variables. The finite flat projection and real-analytic diffeomorphism in the theorem are inherited via an integral polynomial-coordinate isomorphism with the hypersurface.
+> The conclusion of Theorem [main], with “hypersurface” replaced by “smooth geometrically integral affine complete intersection”, holds with all defining equations of degree at most two. Moreover the equations can be chosen to have coefficients in $`\lbrace -1,0,1\rbrace`$ and each to involve at most three variables. The finite flat projection and real-analytic diffeomorphism in the theorem are inherited via an integral polynomial-coordinate isomorphism with the hypersurface.
 
 **Proposition** (Elimination-free variant) · `explicit`
 
@@ -907,7 +1123,7 @@ Packet notes: [`README.md`](rational_point_universality_2/README.md).
 
 **Theorem** (Everywhere smooth realization) · `thm:all`
 
-> There is a total effective procedure constructing from $`V`$ a smooth affine scheme $`\mathcal X`$ of finite type over $`\mathbb Z`$, with geometrically integral fibers over *every* point of $`\mathop{\mathrm{Spec}}\mathbb Z`$, including the generic point. It has a presentation as a complete intersection of integer polynomials of degree at most two, all coefficients in $`\{-1,0,1\}`$. Projection gives a bijection $`\mathcal X(R)\simeq V(R)`$ for each subring $`R\subseteq\mathbb Q`$ containing $`\mathbb Z`$, with an explicitly specified inverse. Projection is surjective on $`\mathbb Z_p`$\-points, $`\mathbb Q_p`$\-points, $`\mathbb R`$\-points and points modulo every positive integer, for every prime $`p`$.
+> There is a total effective procedure constructing from $`V`$ a smooth affine scheme $`\mathcal X`$ of finite type over $`\mathbb Z`$, with geometrically integral fibers over *every* point of $`\mathop{\mathrm{Spec}}\mathbb Z`$, including the generic point. It has a presentation as a complete intersection of integer polynomials of degree at most two, all coefficients in $`\lbrace -1,0,1\rbrace`$. Projection gives a bijection $`\mathcal X(R)\simeq V(R)`$ for each subring $`R\subseteq\mathbb Q`$ containing $`\mathbb Z`$, with an explicitly specified inverse. Projection is surjective on $`\mathbb Z_p`$\-points, $`\mathbb Q_p`$\-points, $`\mathbb R`$\-points and points modulo every positive integer, for every prime $`p`$.
 >
 > The construction is relative: if the original equations also depend polynomially on parameters $`\mathbf e`$, the output is smooth over $`\mathbb A^d_\mathbb Z`$ with geometrically integral fibers over all its points, where $`d`$ is the number of parameters. All point-set and local-lifting statements apply to a fixed parameter value in the relevant ring. The defining equations and morphism are fixed for a fixed input family.
 
@@ -923,7 +1139,7 @@ Packet notes: [`README.md`](rational_point_universality_2/README.md).
 > \pi:\mathcal U\longrightarrow\mathbb A^1_\mathbb Z
 > ```
 >
-> with geometrically integral fibers, presented by equations of degree at most two with coefficients in $`\{-1,0,1\}`$ (including the parameter as a coordinate), such that for every $`e\in\mathbb N`$:
+> with geometrically integral fibers, presented by equations of degree at most two with coefficients in $`\lbrace -1,0,1\rbrace`$ (including the parameter as a coordinate), such that for every $`e\in\mathbb N`$:
 >
 > **(i)** $`\mathcal U_e(\mathbb Z)`$ is finite, and $`\mathcal U_e(\mathbb R)`$ and every $`\mathcal U_e(\mathbb Z_p)`$ are nonempty;
 >
@@ -1099,7 +1315,7 @@ Packet notes: [`README.md`](reconstruction_and_bath_research_2026-12-01/README.m
 > ```math
 > \sup_{\omega\in\mathcal\Omega_n(\nu,\Delta_n)} e(\omega)
 >  \ge
->  \min\!\left\{m_\nu,\frac{\Delta_n}{nK_\nu}\right\}
+>  \min\!\left\lbrace m_\nu,\frac{\Delta_n}{nK_\nu}\right\rbrace
 >  \left[1-\frac{nC_*(\gamma)+1}{\log_2M}\right]_+.
 > ```
 >
@@ -1212,7 +1428,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported si
 >
 > The reductions are uniform in $`e`$ and in a computable name of $`\beta>0`$, with the fixed polynomial hard-coded.
 >
-> **(vi)** The free energy, the joint vacuum probability, and the Gibbs expectation of the one-mode projection $`J=\mathbf 1_{\{N_s=0\}}`$ have the same degree as $`W_e`$.
+> **(vi)** The free energy, the joint vacuum probability, and the Gibbs expectation of the one-mode projection $`J=\mathbf 1_{\lbrace N_s=0\rbrace }`$ have the same degree as $`W_e`$.
 
 *Proof uses an imported input. Assumes imported single-fold theorem (thm:sf, accepted); proved in Hamiltonian, degree sections.*
 
@@ -1223,7 +1439,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported si
 > ```math
 > m_e(k)=b_e(k)+
 >  \begin{cases}
->  \mathbf 1_{\{k/4-1\in W_e\}},&k\geq4\text{ and }4\mid k,\\
+>  \mathbf 1_{\lbrace k/4-1\in W_e\rbrace },&k\geq4\text{ and }4\mid k,\\
 >  0,&\text{otherwise}.
 >  \end{cases}
 > ```
@@ -1240,7 +1456,7 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported si
 > \mathop{\mathrm{deg}}_{\mathrm T}\mathop{\mathrm{Tr}}(e^{-\beta(H_e+V)})=\mathop{\mathrm{deg}}_{\mathrm T} W_e.
 > ```
 >
-> The heat trace is finite at every positive real inverse temperature, and $`H_e+V`$ has compact resolvent. If $`M<1/2`$, its unique ground state is the same vacuum and its gap is at least $`1-2M`$. The expectation of $`J=\mathbf 1_{\{N_s=0\}}`$ still has degree $`\mathop{\mathrm{deg}}_{\mathrm T} W_e`$.
+> The heat trace is finite at every positive real inverse temperature, and $`H_e+V`$ has compact resolvent. If $`M<1/2`$, its unique ground state is the same vacuum and its gap is at least $`1-2M`$. The expectation of $`J=\mathbf 1_{\lbrace N_s=0\rbrace }`$ still has degree $`\mathop{\mathrm{deg}}_{\mathrm T} W_e`$.
 
 **Theorem** (No computable coercive occupation moment) · `thm:occupation`
 
@@ -1285,7 +1501,7 @@ Stated in the paper but not proved there:
 > For every computably enumerable set $`S\subseteq\mathbb N_0^n`$, $`n\geq1`$, there are $`m\geq1`$ and an integer polynomial $`P(\mathbf a,\mathbf w)`$ such that
 >
 > ```math
-> \#\{\mathbf w\in\mathbb N_0^m:P(\mathbf a,\mathbf w)=0\}
+> \#\lbrace \mathbf w\in\mathbb N_0^m:P(\mathbf a,\mathbf w)=0\rbrace
 >  =\begin{cases}1,&\mathbf a\in S,\\0,&\mathbf a\notin S.\end{cases}
 > ```
 >
@@ -1376,7 +1592,7 @@ Packet notes: [`README.md`](schur_photon_complexity/README.md).
 
 **Corollary** (Which faces meet a separability class?) · `cor:sector-faces`
 
-> Let $`A`$ be a nonempty set of permissible Schur labels. The face $`\mathop{\mathrm{conv}}\{\omega_\lambda:\lambda\in A\}`$ contains an $`m`$\-separable state if and only if some $`\lambda\in A`$ satisfies the column criterion for $`m`$. Equivalently, this condition decides whether *any* $`m`$\-separable state has its entire support in $`\bigoplus_{\lambda\in A}P_\lambda H^{\otimes n}`$.
+> Let $`A`$ be a nonempty set of permissible Schur labels. The face $`\mathop{\mathrm{conv}}\lbrace \omega_\lambda:\lambda\in A\rbrace`$ contains an $`m`$\-separable state if and only if some $`\lambda\in A`$ satisfies the column criterion for $`m`$. Equivalently, this condition decides whether *any* $`m`$\-separable state has its entire support in $`\bigoplus_{\lambda\in A}P_\lambda H^{\otimes n}`$.
 
 **Corollary** (Complexity of deciding a specified partition) · `cor:vertex-npc`
 
@@ -1438,7 +1654,7 @@ Packet notes: [`README.md`](sextic-prime-densities/README.md).
 > \delta_1\ge\tfrac19,\qquad \delta_{\rm type}\ge\tfrac18.
 > ```
 >
-> If $`\delta_1<1/8`$, then $`\delta_1=1/9`$ and $`\delta_{\rm type}\in\{2/9,4/9\}`$. Under coordinatewise comparison the set of all such pairs of densities has exactly two minimal elements,
+> If $`\delta_1<1/8`$, then $`\delta_1=1/9`$ and $`\delta_{\rm type}\in\lbrace 2/9,4/9\rbrace`$. Under coordinatewise comparison the set of all such pairs of densities has exactly two minimal elements,
 >
 > ```math
 > (1/9,2/9)\qquad\text{and}\qquad(1/8,1/8).
@@ -1453,290 +1669,3 @@ Packet notes: [`README.md`](sextic-prime-densities/README.md).
 **Theorem**
 
 > Fix $`r\ge2`$, a finite set of rational primes $`S`$, and either of the two minimal pairs of Theorem [thm:main]. There are $`r`$ pairwise nonisomorphic totally real sextic fields with that same pair of densities for every two of them. Every prime in $`S`$ splits completely in every field of the family.
-
-## sharp_common_core_research_2026-11-28
-
-**Sharp common-core stability — Optimal repair of near-extremal subspace arrangements** — [`sharp_common_core.tex`](sharp_common_core_research_2026-11-28/sharp_common_core.tex)
-
-Packet notes: [`README.md`](sharp_common_core_research_2026-11-28/README.md).
-
-**Theorem** (Exact repair and sharp incidence bound) · `thm:main`
-
-> For every family above,
->
-> ```math
-> \boxed{D=R-(m-1)c.}
-> ```
->
-> An optimal repair can preserve both $`C`$ and $`U`$: one can choose
->
-> ```math
-> C\subseteq H'_e\subseteq H_e,\qquad
->  H'_e=C\oplus P_e,\qquad U=C\oplus\bigoplus_eP_e.
-> ```
->
-> Without any balance assumption,
->
-> ```math
-> \boxed{D\le\mu_*\bigl(\Delta-(v-a)c\bigr),}
-> ```
->
-> or equivalently,
->
-> ```math
-> \boxed{R\le\mu_*\Delta+\bigl(m-1-\mu_*(v-a)\bigr)c.}
-> ```
->
-> The coefficient $`\mu_*`$ in [eq:unbalanced] is the smallest possible uniform coefficient, over every field.
->
-> If the hypergraph is strictly $`a`$\-balanced, define the extremal slack $`S=\mu\Delta-R`$. Then $`S\ge0`$ and
->
-> ```math
-> \boxed{D\le \frac{\mu_*}{\mu-\mu_*}\,S.}
-> ```
->
-> The coefficient in [eq:stability] is optimal. It remains optimal when all $`H_e`$ are required to have the same positive dimension, with a common intersection of any prescribed finite dimension.
-
-**Corollary** (A complete flag with only genuine full-support steps) · `cor:flag`
-
-> For $`H_1,\ldots,H_m`$ spanning $`U`$, there is a sequence of one-dimensional quotients reducing $`U`$ to zero such that every quotient line lies in at least one current $`H_i`$, and exactly $`c=\dim\bigcap_i H_i`$ of the lines lie in every current $`H_i`$. These are the first $`c`$ steps.
-
-**Corollary** (Equality and an integer threshold)
-
-> Under strict balance, $`S=0`$ if and only if the original family already has the common-core-plus-private form. More generally,
->
-> ```math
-> S<\frac{\mu-\mu_*}{\mu_*}\quad\Longrightarrow\quad D=0.
-> ```
-
-**Theorem** (Sharp weighted repair) · `thm:fractional`
-
-> The exact deletion distance remains $`D=R-(m-1)c`$, and
->
-> ```math
-> \boxed{D\le A_*\bigl(G-b(E)c\bigr).}
-> ```
->
-> The coefficient is optimal. If $`A>A_*`$, then $`S_\gamma=AG-R\ge0`$ and
->
-> ```math
-> \boxed{D\le\frac{A_*}{A-A_*}S_\gamma.}
-> ```
->
-> This coefficient is also optimal, including for equal-dimensional nonzero spaces with an arbitrarily prescribed common core.
-
-**Corollary** (Optimal compression to shared and private information) · `cor:information`
-
-> There are linear summaries $`X'_e`$ of the records $`X_e`$ with the following properties:
->
-> **1\.** Each summary retains all the common information $`Y`$.
->
-> **2\.** The summaries are mutually independent conditioned on $`Y`$.
->
-> **3\.** Taken together, the summaries determine all the original records.
->
-> **4\.** The total local conditional entropy removed is exactly
->
-> ```math
-> \sum_e\mathop{\mathrm{H}}(X_e\mid X'_e)=D\log q.
-> ```
->
-> For a strictly balanced hypergraph this is at most $`\dfrac{\mu_*}{\mu-\mu_*}S\log q`$, with the best possible coefficient. The exact loss $`D\log q`$ is minimal among linear summaries retaining $`Y`$ and conditionally independent given $`Y`$, even if collective information preservation is not demanded of competitors.
-
-<sub>Also in `sharp_common_core.tex`, not listed: 1 definition, 1 example, 2 lemmas.</sub>
-
-## sharp_reverse_entropy_research_2026-12-01
-
-**Sharp Finite-Sum Reverse Entropy Power — Exact asymptotics and the structure of extremizing arrays** — [`sharp_reverse_entropy.tex`](sharp_reverse_entropy_research_2026-12-01/sharp_reverse_entropy.tex)
-
-Packet notes: [`README.txt`](sharp_reverse_entropy_research_2026-12-01/README.txt).
-
-**Theorem** (Exact finite-sum correction) · `thm:main`
-
-> Under Accepted input [input:entropy], for every fixed $`n\ge1`$,
->
-> ```math
-> \boxed{\displaystyle
->  \lim_{m\to\infty}m^2\Delta_{n,m}=\frac9{2(n+2)}.}
-> ```
->
-> Equivalently,
->
-> ```math
-> C_{n,m}=\frac{2\pi}{e}
->  \exp\!\left[-\frac9{2(n+2)m^2}+o_n(m^{-2})\right].
-> ```
->
-> For every finite $`m`$, the supremum in [eq:constant] is attained and $`1\le C_{n,m}<2\pi/e`$. Moreover, there exists $`b_n>0`$ such that every admissible family satisfies
->
-> ```math
-> \log\frac{C_*}{R(\lambda,X)}
->  \ge b_n\left(\sum_i\lambda_i^2\right)^2
->  \ge\frac{b_n}{m^2}.
-> ```
-
-*Proof uses an imported input. Stated "Under Accepted input" (repository sharp log-concave entropy bound, family 101); proof given from it.*
-
-**Corollary** (Explicit affine placements) · `cor:affine`
-
-> Let $`Z_i`$ be independent full-dimensional log-concave vectors with covariance $`\Sigma_i`$, and let $`u_i`$ be real coefficients, not all zero. Define
->
-> ```math
-> s_i=(\det\Sigma_i)^{1/n},\quad
->  A_i=\sqrt{s_i}\,\Sigma_i^{-1/2},\quad
->  V=\sum_i u_i^2s_i.
-> ```
->
-> Then $`\det A_i=1`$. If there are at most $`m`$ nonzero coefficients, then
->
-> ```math
-> \mathsf N\!\left(\sum_i u_iA_iZ_i\right)
->  \le C_{n,m}\sum_i u_i^2\mathsf N(Z_i)
->  \le\frac{2\pi}{e}\sum_i u_i^2\mathsf N(Z_i).
-> ```
-
-**Proposition** (A uniform fourth-moment obstruction) · `prop:coarse`
-
-> There is $`b_n>0`$ for which [eq:coarse-main] holds.
-
-**Proposition** (Existence of an optimizer) · `prop:attainment`
-
-> For fixed $`n,m`$, $`C_{n,m}`$ is attained.
-
-**Proposition** (Lower coefficient) · `prop:liminf`
-
-> For fixed $`n`$,
->
-> ```math
-> \liminf_{m\to\infty}m^2\Delta_{n,m}\ge\frac9{2(n+2)}.
-> ```
-
-**Corollary** (Necessary structure at the sharp rate) · `cor:sharp-shape`
-
-> If $`m^2L_m\to9/[2(n+2)]`$, then
->
-> ```math
-> m\rho_m\to1,\qquad m^2a_m\to0.
-> ```
->
-> In particular, the number $`r_m`$ of active summands satisfies $`r_m/m\to1`$. After padding with zero weights to length $`m`$, $`m\sum_{i=1}^m(\lambda_{m,i}-1/m)^2\to0`$.
-
-**Theorem** (Complete saturation criterion) · `thm:arrays`
-
-> Fix $`n`$. Let row $`k`$ consist of finitely many independent $`X_{k,i}\in\mathcal L_n`$ and positive weights summing to one. Let $`R_k`$ be its entropy-power ratio. Then
->
-> ```math
-> R_k\longrightarrow\frac{2\pi}{e}
->  \quad\Longleftrightarrow\quad
->  \max_i\lambda_{k,i}\longrightarrow0
->  \quad\hbox{and}\quad
->  \sum_i\lambda_{k,i}g(X_{k,i})\longrightarrow0.
-> ```
-
-**Proposition** (Exact capacity deficit) · `prop:capacity-deficit`
-
-> For $`S=\Sigma+K`$,
->
-> ```math
-> C_Z(K)=C_G(K)+d_Z-
->  \inf_{\substack{X\perp Z\\\mathop{\mathrm{Cov}}X=K}}
->  D(X+Z\Vert G_S).
-> ```
->
-> In particular,
->
-> ```math
-> C_G(K)\le I(G_K;G_K+Z)\le C_Z(K)
->  \le C_G(K)+d_Z\le C_G(K)+nc.
-> ```
-
-**Proposition** (Uniform high-signal asymptotics) · `prop:capacity-asymptotic`
-
-> If $`K\succ0`$, then, for every $`t>0`$,
->
-> ```math
-> \begin{aligned}
-> 0\le C_Z(tK)-I(G_{tK};G_{tK}+Z)
->  &\le \frac12\log\det\!\left(I+
->        \frac{K^{-1/2}\Sigma K^{-1/2}}{t}\right)
->  \\
->  &\le \frac{\mathop{\mathrm{tr}}(K^{-1}\Sigma)}{2t},\\
->  \lim_{t\to\infty}\bigl(C_Z(tK)-C_G(tK)\bigr)&=d_Z.
-> \end{aligned}
-> ```
->
-> Consequently the constant $`nc`$ in [eq:capacity-chain] is asymptotically sharp along every fixed positive-definite budget direction $`tK`$.
-
-<sub>Also in `sharp_reverse_entropy.tex`, not listed: 1 accepted input, 1 definition, 7 lemmas.</sub>
-
-## signed_multicover_research
-
-**Subexponential Exact Counting of Minimal Dominating Sets and Minimal Multicovers — A signed, variable-linear transfer from bounded-width model counting** — [`paper.tex`](signed_multicover_research/paper.tex)
-
-Packet notes: [`README.md`](signed_multicover_research/README.md).
-
-Imported inputs, stated below but not proved in the packet: Theorem (Imported counting theorem, Anthropic [anthropic]).
-
-**Theorem** (Main transfer to domination) · `thm:dom`
-
-> For an arbitrary explicitly given simple undirected graph $`G`$ on $`n`$ labeled vertices, its number of inclusion-minimal dominating sets can be computed exactly in deterministic time $`2^{O(h(n))}`$. The same holds for the entire vector of counts by cardinality, for counting sets consistent with any partial specification of vertex membership, and for computing a largest inclusion-minimal dominating set. An exact uniform sampler has expected running time $`2^{O(h(n))}`$. No bound on the number of edges is imposed beyond simplicity.
-
-*Proof uses an imported input. Section "Applications to graphs and hypergraphs": closed neighborhoods with r\_j=1 reduce it to Theorem thm:multi, which uses the imported Anthropic counting theorem.*
-
-**Theorem** (Binary multicover) · `thm:multi`
-
-> Let $`U=[n]`$, let $`A_1,\dots,A_m\subseteq U`$ be explicitly given rows (repeated rows allowed), and let $`r_j`$ be positive integer demands. Set $`N=n+m`$ and $`R=\max(1,r_1,\dots,r_m)`$. A set $`S\subseteq U`$ is feasible if $`|S\cap A_j|\ge r_j`$ for all $`j`$. There is a uniform deterministic algorithm to count its inclusion-minimal feasible sets, including with fixed membership bits, in
->
-> ```math
-> 2^{O((R+2)^2 h(N))}.
-> ```
->
-> For the count without size restrictions, two ordinary CNFs suffice, each of width at most $`R+2`$ and at most $`3n+5m`$ variables, apart from constant-size padding in the imported encoding. For any fixed $`R`$ this is $`2^{o(N)}`$, even with $`\Theta(nm)`$ incidences. It remains $`2^{o(N)}`$ when
->
-> ```math
-> R=o\!\left(\frac{(\log N)^{1/4}}{\sqrt{\log\log N}}\right).
-> ```
->
-> The same time bound holds for the size distribution, rank/unrank and optimization by size; exact uniform sampling has the same expected bound. With a fixed $`R`$, the documented fixed-width OpenAI formalization gives a polynomial-space alternative of time $`2^{O_R(N(\log\log N)^2/\sqrt{\log N})}`$.
-
-*Proof uses an imported input. Sections 2-5, ending "This completes Theorem thm:multi"; the running time uses the imported Anthropic counting theorem.*
-
-**Proposition** (General compiler) · `prop:compiler`
-
-> Consider a finite system on $`q`$ Boolean variables with:
->
-> **•** $`g`$ equations of the form $`y=P(x)`$, where $`y`$ is a literal and $`P`$ a width-$`w`$ CNF;
->
-> **•** $`a`$ negative assertions $`P(x)=0`$ of width-$`w`$ CNFs;
->
-> **•** arbitrary hard clauses of width at most $`w+1`$.
->
-> The number of satisfying visible assignments is the difference of the ordinary model counts of two CNFs of width at most $`\max(3,w+1)`$, with at most $`q+2(g+a)`$ variables each and construction size linear in the total description length plus $`g+a`$ (counting literals, before encoding their indices). This holds even for cyclic systems of equations, where the target is the number of fixed-point assignments, and for acyclic circuits where it counts accepting inputs provided all gate outputs are uniquely determined.
-
-**Corollary** (Additional problems)
-
-> The following tasks admit exact deterministic $`2^{O(h(n))}`$ time for arbitrary $`n`$\-vertex graphs:
->
-> **1\.** count maximal independent sets, including by cardinality;
->
-> **2\.** count maximal cliques, including by cardinality;
->
-> **3\.** count inclusion-minimal vertex covers, including by cardinality.
->
-> For a hypergraph with $`n`$ vertices and $`m`$ hyperedges, minimal transversals (or, dually, inclusion-minimal set covers) admit exact counting in $`2^{O(h(n+m))}`$. The multicover theorem also covers inclusion-minimal $`r`$\-tuple dominating sets, requiring each closed neighborhood to contain at least $`r`$ selected vertices. This is not a claim about the different convention of $`r`$\-domination that only constrains unselected vertices.
-
-Stated in the paper but not proved there:
-
-**Theorem** (Imported counting theorem, Anthropic [anthropic])
-
-> There is one deterministic finite-alphabet counting machine and an absolute constant $`C`$ such that, for every $`k\ge1`$ and every $`k`$\-CNF with $`v\ge4`$ occurring variables and $`c\ge2`$ distinct clauses, its exact number of satisfying assignments is computable within
->
-> ```math
-> 2^{C\min\{kc/\sqrt{\log c},\ k^2h(v)\}}
-> ```
->
-> steps, in the encoding of the source statement. In particular we can use the second term alone.
-
-*Imported input: the packet assumes it and does not prove it.*
-
-<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>

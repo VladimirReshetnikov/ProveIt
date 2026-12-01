@@ -1,6 +1,199 @@
 # Incoming results, part 4 of 7
 
-Theorem, proposition and corollary statements from the packets `multiquadratic_rank_patterns` to `projection_dimension_research`. [`README.md`](README.md) explains how they were extracted and what the proof notes mean.
+Theorem, proposition and corollary statements from the packets `minimax_bosonic_networks_2026-12-01` to `prime_splitting_gumbel_research`. [`README.md`](README.md) explains how they were extracted and what the proof notes mean.
+
+## minimax_bosonic_networks_2026-12-01
+
+**Exact Minimax Entropy and Correlation in Passive Bosonic Networks — Thermal saddle points, majorization design, and a quantitative advantage of phase control** — [`minimax_bosonic_networks.tex`](minimax_bosonic_networks_2026-12-01/minimax_bosonic_networks.tex)
+
+Packet notes: [`README.txt`](minimax_bosonic_networks_2026-12-01/README.txt).
+
+**Theorem** (Exact correlation game) · `thm:main`
+
+> Assume the finite-energy two-input entropy photon-number inequality stated in Section [sec:input]. Then, for every $`U`$,
+>
+> ```math
+> \min_{\rho\in\mathcal A_{\mathbf n}}\mathcal T(U,\rho)
+>  =C_U(\mathbf n)
+>  :=k\left[\sum_i g((B\mathbf n)_i)-\sum_jg(n_j)\right].
+> ```
+>
+> The product thermal state $`\sigma_{\mathbf n}=\bigotimes_j\tau_{n_j}^{\otimes k}`$ attains this minimum simultaneously for all $`U`$. Moreover,
+>
+> ```math
+> \begin{aligned}
+> \max_{U\in U(m)}\min_{\rho\in\mathcal A_{\mathbf n}}\mathcal T(U,\rho)
+>  &=\min_{\rho\in\mathcal A_{\mathbf n}}\max_{U\in U(m)}\mathcal T(U,\rho)\\
+>  &=V(\mathbf n):=k\left[m g(\bar n)-\sum_jg(n_j)\right].
+> \end{aligned}
+> ```
+>
+> Every normalized complex Hadamard matrix $`H`$ forms a saddle point with $`\sigma_{\mathbf n}`$. One example, valid in every dimension, is the Fourier matrix
+>
+> ```math
+> H_{ij}=m^{-1/2}e^{2\pi \mathrm i(i-1)(j-1)/m}.
+> ```
+>
+> The saddle inequalities are
+>
+> ```math
+> \mathcal T(U,\sigma_{\mathbf n})\le
+>  \mathcal T(H,\sigma_{\mathbf n})=V(\mathbf n)\le
+>  \mathcal T(H,\rho)
+> ```
+>
+> for all $`U`$ and all admissible $`\rho`$.
+
+**Theorem** (Jointly attained marginal minima) · `thm:envelope`
+
+> For every fixed $`U`$ and every $`\rho\in\mathcal A_{\mathbf n}`$,
+>
+> ```math
+> S(\omega_i(U,\rho))\ge k g((B\mathbf n)_i),\qquad 1\le i\le m.
+> ```
+>
+> The input $`\sigma_{\mathbf n}`$ attains all these inequalities simultaneously. Consequently it minimizes every coordinatewise nondecreasing function of the entire output entropy vector.
+
+**Proposition** (Exact network characterization) · `prop:rigidity`
+
+> For a fixed $`\mathbf n`$, $`U`$ is optimal in [eq:value] if and only if
+>
+> ```math
+> B\mathbf n=\bar n\mathbf 1.
+> ```
+>
+> A single $`U`$ is optimal for every nonnegative entropy-photon profile if and only if $`B=J/m`$.
+
+**Proposition** (When a positive guarantee is possible) · `prop:positive`
+
+> Join input indices $`j,\ell`$ whenever some output row has $`B_{ij}B_{i\ell}>0`$. Then $`C_U(\mathbf n)=0`$ exactly when $`\mathbf n`$ is constant on every connected component of this graph. In particular, a connected graph forces positive output total correlation for every nonconstant entropy profile.
+
+**Theorem** (All increasing entropy objectives) · `thm:monotone`
+
+> Let $`\Phi:[0,\infty)^m\to\mathbb R`$ be continuous and coordinatewise nondecreasing, and define $`F_\Phi(U,\rho)=\Phi(S(\omega_1),\ldots,S(\omega_m))`$. Then
+>
+> ```math
+> \begin{aligned}
+> \max_U\min_{\rho\in\mathcal A_{\mathbf n}}F_\Phi(U,\rho)
+>  &=\min_{\rho\in\mathcal A_{\mathbf n}}\max_U F_\Phi(U,\rho)\\
+>  &=\max_{\mathbf y\prec\mathbf n}\Phi(k g(y_1),\ldots,k g(y_m)).
+> \end{aligned}
+> ```
+>
+> The thermal product $`\sigma_{\mathbf n}`$ is an optimal adversarial input. A maximizing vector on the right can be implemented by a real orthogonal network, which forms a saddle point with that input.
+
+**Corollary** (Weighted receivers) · `cor:weighted`
+
+> For weights $`w_i\ge0`$, exact minimax weighted output entropy is
+>
+> ```math
+> k\max_{\mathbf y\prec\mathbf n}\sum_i w_i g(y_i).
+> ```
+>
+> If all weights are positive, the maximizing vector is unique by strict concavity; an implementing network and an attaining input need not be unique. Maximizing this concave function over the majorization polytope is a finite convex optimization problem.
+
+*Proof uses an imported input. Follows from thm:main, which assumes finite-energy entropy photon-number inequality (imported).*
+
+**Theorem** (Correlation forced by mixing) · `thm:forcing`
+
+> For $`0\le n_j\le M`$, $`M>0`$, every admissible input obeys
+>
+> ```math
+> \begin{aligned}
+> \mathcal T(U,\rho)\ge C_U(\mathbf n)
+>  &\ge \frac{k}{2M(M+1)}
+>        \bigl(\left\lVert \mathbf n\right\rVert_2^2-\left\lVert B\mathbf n\right\rVert_2^2\bigr)\\
+>  &\ge \frac{k(1-\sigma^2)}{2M(M+1)}
+>              \left\lVert \mathbf n-\bar n\mathbf 1\right\rVert_2^2,
+> \end{aligned}
+> ```
+>
+> where $`\sigma=\|B-J/m\|_{2\to2}\le1`$. Equivalently, with $`W=B^{\mathsf T}B`$,
+>
+> ```math
+> C_U(\mathbf n)\ge\frac{k}{4M(M+1)}
+>               \sum_{j,\ell}W_{j\ell}(n_j-n_\ell)^2.
+> ```
+
+**Theorem** (Loss of guaranteed optimality) · `thm:deficit`
+
+> Define the deficit of the *guarantee*
+>
+> ```math
+> D_U(\mathbf n)=V(\mathbf n)-C_U(\mathbf n)
+>  =k\left[m g(\bar n)-\sum_i g((B\mathbf n)_i)\right].
+> ```
+>
+> If $`0\le n_j\le M`$, $`M>0`$, then
+>
+> ```math
+> D_U(\mathbf n)\ge
+>  \frac{k}{2M(M+1)}\left\lVert B\mathbf n-\bar n\mathbf 1\right\rVert_2^2.
+> ```
+>
+> If $`n_j\ge a>0`$, then also
+>
+> ```math
+> D_U(\mathbf n)\le
+>  \frac{k}{2a(a+1)}\left\lVert B\mathbf n-\bar n\mathbf 1\right\rVert_2^2.
+> ```
+>
+> For a fixed $`n_0>0`$ and $`v\perp\mathbf 1`$, as $`\epsilon\to0`$,
+>
+> ```math
+> \begin{aligned}
+> D_U(n_0\mathbf 1+\epsilon v)
+>  &=\frac{k\epsilon^2}{2n_0(n_0+1)}\left\lVert Bv\right\rVert_2^2+O(\epsilon^3),\\
+>  C_U(n_0\mathbf 1+\epsilon v)
+>  &=\frac{k\epsilon^2}{2n_0(n_0+1)}
+>         \bigl(\left\lVert v\right\rVert_2^2-\left\lVert Bv\right\rVert_2^2\bigr)+O(\epsilon^3).
+> \end{aligned}
+> ```
+
+**Theorem** (Calibration with $`m`$ thermal probes) · `thm:calibration`
+
+> Fix $`a>0,t>0`$. In experiment $`j`$, use product thermal inputs with profile $`\mathbf n^{(j)}=a\mathbf 1+t e_j`$. Let $`D_j=V(\mathbf n^{(j)})-\mathcal T(U,\sigma_{\mathbf n^{(j)}})`$. Then
+>
+> ```math
+> \frac{k t^2}{2(a+t)(a+t+1)}
+>  \left\lVert B-J/m\right\rVert_{\mathrm F}^2
+>  \le\sum_{j=1}^m D_j
+>  \le\frac{k t^2}{2a(a+1)}
+>  \left\lVert B-J/m\right\rVert_{\mathrm F}^2.
+> ```
+>
+> The sum is zero exactly when the device is universally optimal.
+
+**Theorem** (Universal real design and Hadamard matrices) · `thm:hadamard`
+
+> A real orthogonal $`O\in O(m)`$ is optimal for every entropy profile if and only if $`\sqrt m\,O`$ is a real Hadamard matrix: a sign matrix $`A\in\lbrace -1,1\rbrace ^{m\times m}`$ satisfying $`AA^{\mathsf T}=mI`$. Such a matrix can exist only when $`m=1,2`$, or $`4\mid m`$. Complex Fourier mixers are universally optimal for every $`m`$.
+
+**Corollary** (Explicit phase-control advantage) · `cor:phase`
+
+> For odd $`m\ge3`$, every real mixer has, on the thermal probes of Theorem [thm:calibration],
+>
+> ```math
+> \sum_{j=1}^m D_j\ge
+>  \frac{k t^2}{8m^2(a+t)(a+t+1)}.
+> ```
+>
+> At least one probe has deficit at least the right side divided by $`m`$. A complex Fourier mixer has zero deficit on every probe.
+
+**Theorem** (Prescribed energy does not alter the game) · `thm:energy`
+
+> Additionally prescribe finite total mean photon numbers $`E_j`$ for the input ports. The admissible set is nonempty exactly when
+>
+> ```math
+> E_j\ge k n_j\quad\text{for all }j.
+> ```
+>
+> Under this condition, the marginal envelope, the correlation saddle value, and the increasing-objective formula [eq:general-design] are unchanged, provided coherent displacements are allowed.
+
+**Corollary** (No entanglement guarantee from these data alone)
+
+> The correlation minima above can always be attained by outputs separable across all output ports, including with the exact energies of Theorem [thm:energy]. Thus a positive value $`V(\mathbf n)`$ does not imply a positive universally guaranteed entanglement measure.
+
+<sub>Also in `minimax_bosonic_networks.tex`, not listed: 1 definition, 5 lemmas.</sub>
 
 ## multiquadratic_rank_patterns
 
@@ -10,7 +203,7 @@ Packet notes: [`README.md`](multiquadratic_rank_patterns/README.md).
 
 **Theorem** (Classification and universality) · `thm:main`
 
-> Assume the two repository inputs in Section [sec:inputs]. For every $`r\ge1`$ and every $`c\in\{0,1\}`$ there exists an elliptic curve $`E_{r,c}/\mathbb Q`$ of analytic and algebraic rank $`c`$ such that the following are equivalent for a Boolean function $`q:V\to\mathbb F_2`$ with $`q(0)=c`$:
+> Assume the two repository inputs in Section [sec:inputs]. For every $`r\ge1`$ and every $`c\in\lbrace 0,1\rbrace`$ there exists an elliptic curve $`E_{r,c}/\mathbb Q`$ of analytic and algebraic rank $`c`$ such that the following are equivalent for a Boolean function $`q:V\to\mathbb F_2`$ with $`q(0)=c`$:
 >
 > **1\.** There exist a curve $`E/\mathbb Q`$ and a totally real multiquadratic extension $`K/\mathbb Q`$ as above for which
 >
@@ -38,7 +231,7 @@ Packet notes: [`README.md`](multiquadratic_rank_patterns/README.md).
 
 **Corollary** (Universal eighth-degree rank gap) · `cor:gap`
 
-> Let $`r\ge3`$, let $`E/\mathbb Q`$ and $`K/\mathbb Q`$ be as in Theorem [thm:main], and suppose every constituent has analytic and algebraic rank equal in $`\{0,1\}`$. Put $`D=[K:\mathbb Q]=2^r`$. Then either $`\mathop{\mathrm{rank}} E(K)\in\{0,D\}`$ or
+> Let $`r\ge3`$, let $`E/\mathbb Q`$ and $`K/\mathbb Q`$ be as in Theorem [thm:main], and suppose every constituent has analytic and algebraic rank equal in $`\lbrace 0,1\rbrace`$. Put $`D=[K:\mathbb Q]=2^r`$. Then either $`\mathop{\mathrm{rank}} E(K)\in\lbrace 0,D\rbrace`$ or
 >
 > ```math
 > D/8\le\mathop{\mathrm{rank}} E(K)\le 7D/8.
@@ -218,7 +411,7 @@ Packet notes: [`README.md`](noncomputable_thermal_equilibrium/README.md).
 > For $`0<\varepsilon\le1`$, it suffices to take
 >
 > ```math
-> \beta\ge\log\max\{2R,8/\varepsilon\}
+> \beta\ge\log\max\lbrace 2R,8/\varepsilon\rbrace
 > ```
 >
 > to make the trace-norm distance at most $`\varepsilon`$.
@@ -299,7 +492,7 @@ Packet notes: [`README.txt`](normalization_query_phase_diagram_2026-12-01/README
 > More precisely, let
 >
 > ```math
-> m=\max\left\{1,\left\lceil64\beta^2d/\varepsilon^2\right\rceil\right\}.
+> m=\max\left\lbrace 1,\left\lceil64\beta^2d/\varepsilon^2\right\rceil\right\rbrace .
 > ```
 >
 > If $`S(D)`$ caps a $`1/10`$\-TV sampler for $`\mathcal V_{D,1}`$, one run of the algorithm uses at most $`m[S(dm)+1]`$ original queries and succeeds with probability at least $`139/160`$. Success $`1-\delta`$, for $`0<\delta<1/2`$, costs an additional factor $`O(\log(1/\delta))`$.
@@ -324,7 +517,7 @@ Packet notes: [`README.txt`](normalization_query_phase_diagram_2026-12-01/README
 > \boxed{\displaystyle
 >  \lim_{d\to\infty}
 >  \frac{\log\!\left(1+Q_{\mathrm{norm}}(d,\beta_d,\varepsilon_d)\right)}{\log d}
->  =\max\{0,1+2a-2b\}.}
+>  =\max\lbrace 0,1+2a-2b\rbrace .}
 > ```
 >
 > If $`b\ge a+1/2`$, a bounded number of queries suffices. In the open range $`a+1/2<b<a+1`$, exactly one query is optimal for all sufficiently large $`d`$. If $`b>a+1`$, zero queries are optimal for all sufficiently large $`d`$. These bounded-, one-, and zero-query upper bounds are unconditional.
@@ -335,7 +528,7 @@ Packet notes: [`README.txt`](normalization_query_phase_diagram_2026-12-01/README
 >
 > ```math
 > Q_{\mathrm{norm}}(d,\beta,\varepsilon)
->  \le \max\{1,\lceil64\beta^2d/\varepsilon^2\rceil\}.
+>  \le \max\lbrace 1,\lceil64\beta^2d/\varepsilon^2\rceil\rbrace .
 > ```
 >
 > More specifically, one Gaussian sample gives a relative-$`\varepsilon`$ estimate with failure probability at most $`(e^{\beta^2d}-1)/\varepsilon^2`$.
@@ -481,10 +674,10 @@ Stated in the paper but not proved there:
 > There is a finite $`C_n>0`$, depending on $`n`$ but on no algorithm, such that every randomized real arithmetic decision program $`\mathcal A`$ of depth at most $`S_n`$ obeys
 >
 > ```math
-> \mathbb P\left\{
+> \mathbb P\left\lbrace
 >   \left|\mathcal A(A)-\mathop{\mathrm{perm}}(A)\right|\leq\varepsilon\mathop{\mathrm{perm}}(A)
->  \right\}
->  \leq \min\{1,C_n\varepsilon^{\alpha_n}\}
+>  \right\rbrace
+>  \leq \min\lbrace 1,C_n\varepsilon^{\alpha_n}\rbrace
 >  \qquad(\varepsilon>0),
 > ```
 >
@@ -537,25 +730,25 @@ Stated in the paper but not proved there:
 > Every randomized arithmetic decision program $`\mathcal A`$ of depth at most $`s`$ satisfies
 >
 > ```math
-> \mathbb P_{X,R}\{
+> \mathbb P_{X,R}\lbrace
 >   \mathcal A(X;R)\text{ is defined and }
 >   \left|\mathcal A(X;R)-F(X)\right|\leq\varepsilon
->  \}
->  \leq\min\{1,C_{F,s,K}\varepsilon^{1/L}\}
+>  \rbrace
+>  \leq\min\lbrace 1,C_{F,s,K}\varepsilon^{1/L}\rbrace
 > ```
 >
 > for all $`\varepsilon>0`$, where $`X`$ is uniform on $`K`$ and $`R`$ is independent of $`X`$.
 
 **Corollary** (Other continuous input laws) · `cor:density`
 
-> If the input law $`\nu`$ has density at most $`M`$ relative to $`\mu_K`$, the right side of [eq:main] may be replaced by $`\min\{1,M C_{F,s,K}\varepsilon^{1/L}\}`$. For every absolutely continuous law on $`K`$, even without a bounded density, the supremum success probability over all depth-$`s`$ programs tends to zero as $`\varepsilon\downarrow0`$.
+> If the input law $`\nu`$ has density at most $`M`$ relative to $`\mu_K`$, the right side of [eq:main] may be replaced by $`\min\lbrace 1,M C_{F,s,K}\varepsilon^{1/L}\rbrace`$. For every absolutely continuous law on $`K`$, even without a bounded density, the supremum success probability over all depth-$`s`$ programs tends to zero as $`\varepsilon\downarrow0`$.
 
 **Corollary** (Expected-operation tradeoff) · `cor:expected`
 
 > Under the hypotheses of Theorem [thm:main], any randomized arithmetic program, of arbitrary running time, satisfies
 >
 > ```math
-> \mathbb P\{\text{valid output with error at most }\varepsilon\}
+> \mathbb P\lbrace \text{valid output with error at most }\varepsilon\rbrace
 >  \leq \frac{\mathbb E T}{s+1}
 >        +C_{F,s,K}\varepsilon^{1/(2^s+d)}.
 > ```
@@ -747,7 +940,7 @@ Packet notes: [`README.md`](partial_transpose_rank/README.md).
 >
 > ```math
 > R=\sum_t\mathop{\mathrm{rank}} A_t,\quad
->  \eta=\sum_t\sum_{i,j}\max\{-(A_t)_{ij},0\},\quad
+>  \eta=\sum_t\sum_{i,j}\max\lbrace -(A_t)_{ij},0\rbrace ,\quad
 >  \delta=d_{\mathrm{TV}}(F,P)=\frac12\sum_{i,j}|F_{ij}-P_{ij}|.
 > ```
 >
@@ -815,7 +1008,7 @@ Packet notes: [`README.md`](pit-from-permanent-hardness/README.md).
 > \underline{L}_F(\mathrm{PERM}_m) > (m+1)^4 N^9 .
 > ```
 >
-> Then for all $`n,s,d\le N`$ the set $`G_{m,n}\bigl(\{0,1,\dots,d\}^{U}\bigr)\subseteq\mathbb{Z}^n`$, where $`|U|<2m^4`$, is a hitting set for $`\mathcal{C}_F(n,s,d)`$. It has at most $`(d+1)^{2m^4}`$ points, and their coordinates are nonnegative integers below $`m!\,d^m+1`$.
+> Then for all $`n,s,d\le N`$ the set $`G_{m,n}\bigl(\lbrace 0,1,\dots,d\rbrace ^{U}\bigr)\subseteq\mathbb{Z}^n`$, where $`|U|<2m^4`$, is a hitting set for $`\mathcal{C}_F(n,s,d)`$. It has at most $`(d+1)^{2m^4}`$ points, and their coordinates are nonnegative integers below $`m!\,d^m+1`$.
 
 **Theorem** (conditional; uses Input [in:C]) · `t:ports`
 
@@ -848,7 +1041,7 @@ Packet notes: [`README.md`](pit-from-permanent-hardness/README.md).
 > Let $`F`$ be a field of characteristic zero, $`m\ge2`$ and $`n,s,d\ge1`$, and suppose that $`\underline{L}_F(\mathrm{PERM}_m)>B(m,n,s,d)`$. Then
 >
 > ```math
-> \mathcal{H}=G_{m,n}\bigl(\{0,1,\dots,d\}^U\bigr)\subseteq\mathbb{Z}^n
+> \mathcal{H}=G_{m,n}\bigl(\lbrace 0,1,\dots,d\rbrace ^U\bigr)\subseteq\mathbb{Z}^n
 > ```
 >
 > is a hitting set for $`\mathcal{C}_F(n,s,d)`$. It has at most $`(d+1)^{\ell}\le(d+1)^{2m^4}`$ points, whose coordinates are integers between $`0`$ and $`m!\,d^m`$, and it can be listed with $`O\bigl((d+1)^{\ell}\,n\,2^mm^2\bigr)`$ arithmetic operations on integers of at most $`m\log(md+1)+1`$ bits, after computing the design in time polynomial in $`m`$ and $`n`$.
@@ -927,7 +1120,7 @@ Packet notes: [`README.md`](polynomial_gibbs_trace_2026-11-30/README.md).
 
 **Proposition** (Properness on the lattice) · `prop:proper`
 
-> Every sublevel set $`\{\mathbf n:h_a(\mathbf n)\le L\}`$ is finite. The sole state of energy zero is $`\boldsymbol 0`$, and the sole state of energy one is $`(1,0,\ldots,0)`$.
+> Every sublevel set $`\lbrace \mathbf n:h_a(\mathbf n)\le L\rbrace`$ is finite. The sole state of energy zero is $`\boldsymbol 0`$, and the sole state of energy one is $`(1,0,\ldots,0)`$.
 
 **Corollary** (All unnormalized energy moments) · `cor:derivatives`
 
@@ -1052,7 +1245,7 @@ Packet notes: [`README.md`](prime_constellation_packing/README.md).
 
 **Corollary** (Many independent quadratic restrictions) · `cor:quad`
 
-> Fix $`M>0`$ and $`0<\tau<\gamma`$. Let $`s=s(X)`$ be an integer with $`s\log2\le(\log X)^\tau`$. Let $`d_1,\ldots,d_s`$ be positive squarefree integers at most $`X^M`$, independent modulo $`(\mathbb Q^\times)^2`$. For each sign vector $`\boldsymbol\sigma\in\{-1,1\}^s`$, simultaneously, almost all primes $`p\in(X,2X]`$ satisfying
+> Fix $`M>0`$ and $`0<\tau<\gamma`$. Let $`s=s(X)`$ be an integer with $`s\log2\le(\log X)^\tau`$. Let $`d_1,\ldots,d_s`$ be positive squarefree integers at most $`X^M`$, independent modulo $`(\mathbb Q^\times)^2`$. For each sign vector $`\boldsymbol\sigma\in\lbrace -1,1\rbrace ^s`$, simultaneously, almost all primes $`p\in(X,2X]`$ satisfying
 >
 > ```math
 > p\nmid 2\prod_i d_i,\qquad \left(\frac{d_i}{p}\right)=\sigma_i\quad(1\le i\le s)
@@ -1119,7 +1312,7 @@ Packet notes: [`README.md`](prime_fingerprints/README.md).
 > Assume (E). For each reduced class $`a`$, the integer $`m_a`$ of ([eq:m]), with $`v(g)=\sum_i c_i|\mathop{\mathrm{Fix}}_{X_i}(g)|`$, is zero exactly when $`v(p)=0`$ for every $`p\nmid Bq`$ in that class. If $`m_a>0`$, then for every $`x\ge X`$,
 >
 > ```math
-> \#\{x/2<p<x:p\nmid Bq,\ p\equiv a\pmod q,\ v(p)\ne0\}
+> \#\lbrace x/2<p<x:p\nmid Bq,\ p\equiv a\pmod q,\ v(p)\ne0\rbrace
 >  \ \ge\ \frac{m_a x}{8\varphi(q)M_0^2\log x},
 > ```
 >
@@ -1210,7 +1403,7 @@ Packet notes: [`README.md`](prime_polynomial_cubes/README.md).
 > Assume Input P. For a prime-intersective polynomial $`h`$ as above, the set
 >
 > ```math
-> D_h=\{h(p):p\in\mathbb P,\ h(p)>0\}
+> D_h=\lbrace h(p):p\in\mathbb P,\ h(p)>0\rbrace
 > ```
 >
 > satisfies [eq:assumptions] with $`a=1/k`$ and some $`0<c\leq1/k`$. In particular, Theorem [thm:transfer] and Corollary [cor:sparse] apply with $`\lambda_h=1+1/(kc)\geq2`$.
@@ -1248,8 +1441,8 @@ Packet notes: [`README.md`](prime_progressions_research/README.md).
 > ```math
 > \left(\frac{\mathop{\mathrm{ord}}_{p_i}(p_j)}{p_i-1},
 >        \frac{\mathop{\mathrm{ord}}_{p_j}(p_i)}{p_j-1}\right)
->  \in\left\{\left(1,\frac12\right),
->              \left(\frac12,1\right)\right\}.
+>  \in\left\lbrace \left(1,\frac12\right),
+>              \left(\frac12,1\right)\right\rbrace .
 > ```
 >
 > The constants depend on $`k`$, which is fixed before $`x`$ tends to infinity.
@@ -1284,7 +1477,7 @@ Packet notes: [`README.md`](prime_progressions_research/README.md).
 
 **Corollary** (Exact classification of all power-map collisions) · `cor:powers`
 
-> For $`p\in\mathcal G_x`$, $`m=(p-1)/2`$, and every integer exponent $`j`$, the map $`F_j:\{1,\ldots,H\}\to\mathbb F_p^\times`$, $`F_j(a)=a^j`$, satisfies
+> For $`p\in\mathcal G_x`$, $`m=(p-1)/2`$, and every integer exponent $`j`$, the map $`F_j:\lbrace 1,\ldots,H\rbrace \to\mathbb F_p^\times`$, $`F_j(a)=a^j`$, satisfies
 >
 > | Condition on $`j`$ | Complete description of $`F_j`$ |
 > | --- | --- |
@@ -1296,7 +1489,7 @@ Packet notes: [`README.md`](prime_progressions_research/README.md).
 
 **Corollary** (Every pair gives a generator of the square subgroup) · `cor:squares`
 
-> For $`p\in\mathcal G_x`$, every ratio of two distinct members of $`\{1^2,2^2,\ldots,H^2\}`$ generates the full group $`(\mathbb F_p^\times)^2`$ of quadratic residues.
+> For $`p\in\mathcal G_x`$, every ratio of two distinct members of $`\lbrace 1^2,2^2,\ldots,H^2\rbrace`$ generates the full group $`(\mathbb F_p^\times)^2`$ of quadratic residues.
 
 **Corollary** (A directed cycle in every three consecutive terms) · `cor:cycle`
 
@@ -1328,8 +1521,8 @@ Packet notes: [`README.md`](prime_splitting_gumbel_research/README.md).
 >
 > ```math
 > \begin{aligned}
-> \rho_p&=\#\{a\bmod p^2:F(a)\equiv0\pmod{p^2}\},\\
-> B_{p,C}&=\#\{a\bmod p:F(a)\not\equiv0\pmod p,\ f_a\bmod p\text{ has type }C\},\\
+> \rho_p&=\#\lbrace a\bmod p^2:F(a)\equiv0\pmod{p^2}\rbrace ,\\
+> B_{p,C}&=\#\lbrace a\bmod p:F(a)\not\equiv0\pmod p,\ f_a\bmod p\text{ has type }C\rbrace ,\\
 > q_{p,C}&=\frac{p B_{p,C}}{p^2-\rho_p},\qquad
 > q_{p,*}=1-\sum_{C\in\mathcal C}q_{p,C}.
 > \end{aligned}
@@ -1383,129 +1576,3 @@ Packet notes: [`README.md`](prime_splitting_gumbel_research/README.md).
 > For every $`n`$ of squarefree $`F(n)`$, the real quadratic field $`\mathbb Q(\sqrt{F(n)})`$ admits an everywhere unramified Galois extension of group $`A_4`$. There are $`\gg X^{1/4}`$ distinct such real quadratic discriminants at most $`X`$ in the displayed family. For every fixed $`r`$ and every prescribed finite collection of admissible prime/coordinate labels, tuples satisfying those labels and having group $`S_4^r`$ occur with the positive product density whenever each individual required label has positive local probability.
 
 <sub>Also in `prime_splitting.tex`, not listed: 6 lemmas.</sub>
-
-## projection_dimension_research
-
-**Countable projection-dimension spectra and arithmetic singularity of Cantor convolutions** — [`projection_spectrum.tex`](projection_dimension_research/projection_spectrum.tex)
-
-Packet notes: [`README.md`](projection_dimension_research/README.md).
-
-Imported inputs, stated below but not proved in the packet: Theorem (Imported one-dimensional theorem, family 148) `thm:import`.
-
-**Theorem** (Countable spectrum and exact incidence strata) · `thm:spectrum`
-
-> With the above notation:
->
-> **(i)** For every $`v\in S^{d-1}`$,
->
-> ```math
-> \mathop{\mathrm{dim}}_{\mathrm H}\nu_v=\min\left(1,\frac{1}{\chi}\inf_{n\ge1}\frac{H(R_n,v\cdot A_n)}n\right).
-> ```
->
-> **(ii)** The sets $`\mathscr S_W`$ partition $`S^{d-1}`$, are countably many, and each is residual and of full surface measure in its own sphere $`S^{d-1}\cap W^\perp`$. The value of $`\mathop{\mathrm{dim}}_{\mathrm H}\nu_v`$ is constant on each stratum. Consequently *the spectrum of all one-dimensional projection dimensions is countable*, even if exceptional directions themselves are uncountable.
->
-> **(iii)** If $`W_1\subseteq W_2`$, the value on $`\mathscr S_{W_2}`$ is no greater than that on $`\mathscr S_{W_1}`$. The generic value on $`\mathscr S_{\{0\}}`$ is
->
-> ```math
-> D_*=\min(1,\mathop{\mathrm{dim}}_{\mathrm H}\mu).
-> ```
->
-> **(iv)** For every real $`0<t\le D_*`$, the strict sublevel set
->
-> ```math
-> \{v\in S^{d-1}:\mathop{\mathrm{dim}}_{\mathrm H}\nu_v<t\}
-> ```
->
-> is *exactly* a countable union of intersections of the sphere with proper real linear subspaces. Each subspace has a finite certificate consisting of equal-contraction affine-map collisions and an entropy inequality at a single word length. In particular the strict dimension-drop locus ($`t=D_*`$) has this form. In the plane it is at most countable; in arbitrary dimension $`d\ge2`$ it has Hausdorff dimension at most $`d-2`$ (if nonempty).
-
-*Proof uses an imported input. Proofs of (i)-(iv) given but rest on imported entropy-rate dimension theorem (OpenAI family 148).*
-
-**Corollary** (Simultaneous and analytic-curve projection theorem) · `cor:simultaneous`
-
-> For any countable family of finite scalar-homothetic self-similar measures in a fixed $`\mathbb R^d`$, there is a single residual full-surface-measure set of directions on which every measure has its maximal possible projection dimension. For $`d=2`$ the complement is countable. If $`\gamma:J\to S^{d-1}`$ is a real-analytic direction curve on an open interval $`J`$ whose image is not contained in any linear hyperplane through zero, then, for all but countably many $`s\in J`$, every member of the family has maximal projection dimension at $`\gamma(s)`$.
-
-**Proposition** (Transcendental exceptional slopes) · `prop:trans`
-
-> **(i)** $`\mathop{\mathrm{dim}}_{\mathrm H}\eta_t=1`$ for every $`t\notin\mathbb Q(r)`$, including every algebraic irrational $`t`$.
->
-> **(ii)** $`\mathop{\mathrm{dim}}_{\mathrm H}\eta_t=1`$ for every rational $`t\notin\{-1,0,1\}`$.
->
-> **(iii)** For every integer $`k\ge0`$,
->
-> ```math
-> \mathop{\mathrm{dim}}_{\mathrm H}\eta_{r^k}=\frac{3\log2}{2\log(1/r)}<1.
-> ```
->
-> In particular the exceptional slope set contains infinitely many transcendental numbers ($`k\ge1`$). The dimension at zero is $`\log2/\log(1/r)`$.
-
-**Theorem** (Arithmetic dimension, Fourier, and category dichotomy) · `thm:arith`
-
-> Assume [eq:bm]. For every direction $`v`$ the following are equivalent:
->
-> **(a)** $`v`$ is rational-projective;
->
-> **(b)** $`\mathop{\mathrm{dim}}_{\mathrm H}\nu_v<1`$;
->
-> **(c)** $`\nu_v`$ is not Rajchman.
->
-> In these cases $`\nu_v`$ is singular. All other directions have dimension exactly one and are Rajchman. For surface-almost every direction, $`\nu_v`$ has an $`L^2`$ density. Nevertheless a residual subset of directions has all of the following properties simultaneously: $`\nu_v`$ is singular, exact-dimensional of dimension one, and Rajchman. Moreover, for any prescribed countable family of positive functions $`\rho_j(T)\to0`$ as $`T\to\infty`$, this residual subset can be chosen so that
->
-> ```math
-> \limsup_{T\to\infty}\frac{|\widehat\nu_v(T)|}{\rho_j(T)}=\infty\qquad\text{for every }j.
-> ```
->
-> The countable family may include every inverse power $`T^{-1/k}`$, so the residual singular measures can have no positive power-law Fourier decay.
-
-*Proof uses an imported input. Dimension half uses imported family 148 entropy formula; Fourier and category parts proved here.*
-
-**Proposition** (Explicit Fourier-to-dimension gap) · `prop:gap`
-
-> For any nonzero integer vector $`a`$, and any positive integer $`N`$ with $`2\pi b^{-N}\le\delta_a/2`$,
->
-> ```math
-> \mathop{\mathrm{dim}}_{\mathrm H}\nu_a\le 1-\frac{\delta_a^2}{8N\log b}<1.
-> ```
-
-**Proposition** (Computable rational projection dimensions) · `prop:compute`
-
-> For a nonzero integer vector $`a`$, put
->
-> ```math
-> R=(m-1)\sum_i|a_i|,\qquad K=2+\left\lfloor\frac{R}{b-1}\right\rfloor,
->  \qquad H_n(a)=H(S_n(a)).
-> ```
->
-> For every $`n\ge1`$ one has
->
-> ```math
-> \max\left(0,\frac{H_n(a)-\log K}{n\log b}\right)
->  \le\mathop{\mathrm{dim}}_{\mathrm H}\nu_a\le \min\left(1,\frac{H_n(a)}{n\log b}\right).
-> ```
->
-> The interval has width at most $`\log K/(n\log b)`$. Every term is computable to arbitrary precision from exact integer convolution counts. This is an effective approximation, not a claim of polynomial time in $`n`$ or in the binary length of $`a`$.
-
-**Theorem** (Effective singular, full-dimensional slopes) · `thm:effective`
-
-> Under [eq:bm], in the planar chart $`\nu_t=\mathop{\mathrm{Law}}(X_1+tX_2)`$, let $`J`$ be any nonempty open interval with rational endpoints and let $`\rho:[1,\infty)\to(0,\infty)`$ be a positive gauge tending to zero, whose values at positive integers are uniformly computable reals. There exists a computable Liouville number $`t\in J`$ such that $`\nu_t`$ is singular, exact-dimensional of dimension one, Rajchman, and
->
-> ```math
-> \limsup_{T\to\infty}|\widehat\nu_t(T)|/\rho(T)=\infty.
-> ```
->
-> The construction is a terminating algorithm for each finite precision, with no useful complexity bound asserted.
-
-Stated in the paper but not proved there:
-
-**Theorem** (Imported one-dimensional theorem, family 148) · `thm:import`
-
-> Let $`f_i(x)=r_i x+t_i`$, where $`0<|r_i|<1`$, with probabilities $`p_i>0`$ summing to one. Let $`G_n=f_{I_1}\circ\cdots\circ f_{I_n}`$, where the $`I_j`$ are independent with distribution $`(p_i)`$. Entropy is computed on the actual composed affine maps (coincident maps are merged). If $`\nu`$ is the self-similar law, then
->
-> ```math
-> \mathop{\mathrm{dim}}_{\mathrm H}\nu=\min\left(1,\frac{h}{\chi}\right),\quad
->  h=\inf_{n\ge1}\frac{H(G_n)}n,\quad
->  \chi=-\sum_i p_i\log |r_i|.
-> ```
-
-*Imported input: the packet assumes it and does not prove it.*
-
-<sub>Also in `projection_spectrum.tex`, not listed: 2 lemmas, 2 remarks.</sub>

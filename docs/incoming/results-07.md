@@ -1,6 +1,372 @@
 # Incoming results, part 7 of 7
 
-Theorem, proposition and corollary statements from the packets `turing_complete_bosonic_thermodynamics_2026-11-30` to `weighted_range_quantile_research`. [`README.md`](README.md) explains how they were extracted and what the proof notes mean.
+Theorem, proposition and corollary statements from the packets `torus_nesting_research` to `weighted_range_quantile_research`. [`README.md`](README.md) explains how they were extracted and what the proof notes mean.
+
+## torus_nesting_research
+
+**Nested optimal shapes on the cubic three-torus** — [`torus_nesting.tex`](torus_nesting_research/torus_nesting.tex)
+
+Packet notes: [`README.txt`](torus_nesting_research/README.txt).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Accepted repository input) `thm:input`.
+
+**Theorem** (Exact defect below half volume) · `thm:defect`
+
+> For $`0<a<b\le1/2`$, and for each permitted choice of minimizing types at $`a,b`$, the defect is given by the following formulas. Same-type pairs have defect zero. For the mixed pairs,
+>
+> ```math
+> \begin{aligned}
+> D_{BT}(a,b)&=\frac{4\pi}{3}
+> \left(r(a)^2-R(b)^2\right)_+^{3/2},\\
+> D_{BS}(a,b)&=
+> \begin{cases}
+> 0,&b\ge2r(a),\\
+> a-\pi r(a)^2b+\pi b^3/12,&b<2r(a),
+> \end{cases}\\
+> D_{TS}(a,b)&=
+> \begin{cases}
+> 0,&b\ge2R(a),\\
+> 2R(a)^2\arccos\!\dfrac{b}{2R(a)}
+> -b\sqrt{R(a)^2-b^2/4},&b<2R(a).
+> \end{cases}
+> \end{aligned}
+> ```
+>
+> The all-minimizer defect $`D(a,b)`$ is the minimum over every allowed type choice, including both choices at a transition.
+
+**Proposition** (Fixed-volume quadratic stability) · `prop:stability`
+
+> For each fixed $`0<v<1`$ there is a constant $`c_v>0`$ such that
+>
+> ```math
+> P(E)-I(v)\ge c_v d_v(E)^2
+> ```
+>
+> for every finite-perimeter set of volume $`v`$. Both minimizing classes are included at a transition.
+
+**Theorem** (Quadratic cost of incompatible nesting) · `thm:penalty`
+
+> For $`E\subset F`$, $`|E|=a`$, $`|F|=b`$, and $`\lambda,\mu>0`$,
+>
+> ```math
+> \begin{aligned}
+> &\lambda P(E)+\mu P(F)-\lambda I(a)-\mu I(b)\\
+> &\hspace{8mm}\ge
+> \frac{4\lambda\mu c_ac_b}{\lambda c_a+\mu c_b}\,D(a,b)^2.
+> \end{aligned}
+> ```
+>
+> The constrained minimum is attained and equals the separate-profile bound if and only if $`D(a,b)=0`$.
+
+**Theorem** (Exact collective phase selection) · `thm:phase-selection`
+
+> Fix $`v_*\in\lbrace \alpha,\beta\rbrace`$. Let $`(f_-,f_+)=(f_B,f_T)`$ when $`v_*=\alpha`$, and $`(f_-,f_+)=(f_T,f_S)`$ when $`v_*=\beta`$. There exists $`\eta>0`$ such that, for every $`m\geq1`$, every positive weight vector $`\mathbf w`$, and every nondecreasing volume list satisfying $`|v_i-v_*|<\eta`$,
+>
+> ```math
+> \boxed{\quad
+>  \mathcal N_{\mathbf w}(\mathbf v)
+>  =\min\left\lbrace \sum_iw_if_-(v_i),\ \sum_iw_if_+(v_i)\right\rbrace .
+>  \quad}
+> ```
+>
+> The neighborhood radius can be chosen independently of $`m`$ and $`\mathbf w`$. Every minimizing stack consists of translates of shapes from one common branch. Common centers always give an attaining stack, although other nested placements may also attain the minimum.
+
+**Corollary** (First-order coupling penalty) · `cor:sharp-phase-slope`
+
+> Fix a finite nondecreasing real list $`(a_i)`$ and positive weights $`(w_i)`$, and put $`v_i=v_*+t a_i`$ for $`t>0`$. As $`t\downarrow0`$,
+>
+> ```math
+> \begin{aligned}
+> \mathcal N_{\mathbf w}(\mathbf v)-\sum_iw_iI(v_i)
+>  ={}&t\,\kappa_*\min\left\lbrace
+>        \sum_{a_i>0}w_i a_i,
+>        \sum_{a_i<0}w_i(-a_i)\right\rbrace +O(t^2),\\
+>  &\kappa_*=\begin{cases}
+>   3/2,&v_*=4\pi/81,\\
+>   \pi,&v_*=1/\pi.
+>  \end{cases}
+> \end{aligned}
+> ```
+>
+> The constants in the remainder may depend on the fixed list and weights.
+
+**Corollary** (Explicit transition coefficients) · `cor:slopes`
+
+> As $`\varepsilon\downarrow0`$,
+>
+> ```math
+> \mathcal N_{\mathbf w}(\mathbf v)-\sum_iw_iI(v_i)
+> =\begin{cases}
+> \dfrac32\min(A,B)\,\varepsilon+O(\varepsilon^2),&v_*=\alpha,\\[2mm]
+> \pi\min(A,B)\,\varepsilon+O(\varepsilon^2),&v_*=\beta.
+> \end{cases}
+> ```
+>
+> The implicit constants may depend on the fixed weights and offsets.
+
+**Corollary** (Symmetric pairs select tubes at both transitions)
+
+> For all sufficiently small $`\varepsilon>0`$, two levels with weights $`w_1=w_2=1`$ at $`v_*\pm\varepsilon`$ both select the tube branch, for either $`v_*\in\lbrace \alpha,\beta\rbrace`$. Their exact total minimum is
+>
+> ```math
+> 2\sqrt\pi\bigl(\sqrt{v_*-\varepsilon}
+>                   +\sqrt{v_*+\varepsilon}\bigr).
+> ```
+>
+> At the tube–slab transition the exact excess over separate optimization is $`2(\sqrt{1+\pi\varepsilon}-1)`$.
+
+**Theorem** (Sharp volume cutoff) · `thm:spectral`
+
+> For every $`1<p<\infty`$ and $`0<V<1`$, both minima are attained and
+>
+> ```math
+> \Lambda_p(V)=\lambda_{I,p}(V)
+> \quad\Longleftrightarrow\quad 0<V\le\alpha=\frac{4\pi}{81}.
+> ```
+>
+> In the equality range their common value is
+>
+> ```math
+> \lambda_{1,p}(B_1)\left(\frac{4\pi}{3V}\right)^{p/3},
+> ```
+>
+> where $`\lambda_{1,p}(B_1)`$ is the first Dirichlet $`p`$\-eigenvalue of the unit Euclidean three-ball. In particular,
+>
+> ```math
+> \Lambda_2(V)=\pi^2\left(\frac{4\pi}{3V}\right)^{2/3}
+> \qquad(0<V\le\alpha).
+> ```
+>
+> For each fixed $`\alpha<V<1`$, the gap $`\Lambda_p(V)-\lambda_{I,p}(V)`$ is strictly positive.
+
+*Proof uses an imported input. Proved using accepted OpenAI isoperimetric classification of the cubic torus (thm:input); ends "completes the proof".*
+
+**Proposition** (Exact BV endpoint at every volume) · `prop:BV`
+
+> With total variation in place of the Sobolev energy,
+>
+> ```math
+> \inf_{\substack{u\in BV(\mathbb T^3)\setminus\lbrace 0\rbrace \\|\lbrace u\ne0\rbrace |\le V}}
+> \frac{|Du|(\mathbb T^3)}{\int_\mathbb T^3|u|}
+> =\frac{I(V)}V\qquad(0<V<1).
+> ```
+
+Stated in the paper but not proved there:
+
+**Theorem** (Accepted repository input) · `thm:input`
+
+> For $`0<v<1`$, set $`z=\min(v,1-v)`$. The isoperimetric profile of $`\mathbb T^3`$ is
+>
+> ```math
+> I(v)=\min\lbrace f_B(z),f_T(z),2\rbrace .
+> ```
+>
+> For $`0<v\le1/2`$, all minimizers, up to isometry and null sets, are the following regions:
+>
+> | Volume | Shape | Parameter |
+> | --- | --- | --- |
+> | $`0<v<\alpha`$ | Ball | radius $`r(v)`$ |
+> | $`v=\alpha`$ | Ball or tube | both classes, no others |
+> | $`\alpha<v<\beta`$ | Coordinate tube | radius $`R(v)`$ |
+> | $`v=\beta`$ | Tube or slab | both classes, no others |
+> | $`\beta<v\le1/2`$ | Coordinate slab | width $`v`$ |
+>
+> For $`v>1/2`$, the minimizers are complements of the minimizers of volume $`1-v`$. Minimizers exist at every volume.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `torus_nesting.tex`, not listed: 1 definition, 3 lemmas, 1 remark.</sub>
+
+## totally_real_cubic_splitting
+
+**Undecidable Totally Real Cubic Splitting — Smooth sparse quadratic complete intersections with everywhere integral local splitting** — [`paper.tex`](totally_real_cubic_splitting/paper.tex)
+
+Packet notes: [`README.md`](totally_real_cubic_splitting/README.md).
+
+**Theorem** (Totally real cubic splitting) · `thm:main`
+
+> Assume Input H. No algorithm can decide whether $`\pi_F`$ has a split fiber over a rational base point, even on the promised class of covers with all of the following properties:
+>
+> **(i)** The base is smooth and geometrically integral, and the total space is a smooth geometrically integral affine variety of dimension $`n+3`$. The generic cubic has Galois group $`S_3`$ even over the algebraic closure of the constant field.
+>
+> **(ii)** For every real base point the cubic splits with three distinct real roots. In fact, its discriminant is at least $`37/16`$.
+>
+> **(iii)** Every rational fiber is either completely split or irreducible over $`\mathbb Q`$. Its splitting field is totally real and is either $`\mathbb Q`$ or an extension with Galois group $`C_3`$ or $`S_3`$.
+>
+> **(iv)** For each prime $`p`$ there is a base point with integral $`p`$\-adic coordinates, including both inverse coordinates $`t^{-1},d^{-1}`$, at which the cubic has three distinct roots in $`\mathbb Z_p`$.
+>
+> **(v)** There are explicitly constructible points over each of the two fixed totally real fields
+>
+> ```math
+> K_2=\mathbb Q(\sqrt{15}),\qquad K_3=\mathbb Q(\alpha),\quad 4\alpha^3-4\alpha-1=0.
+> ```
+>
+> These points have degrees exactly two and three over $`\mathbb Q`$. Thus $`X_F`$ has index one and an explicitly constructible zero-cycle of degree one.
+>
+> **(vi)** $`X_F`$ admits an effective presentation as a smooth affine complete intersection of polynomials of degree at most two, each with coefficients in $`\lbrace 0,\pm1\rbrace`$, at most three monomials and at most three distinct variables. Any one coordinate occurs in at most three equations. Property (iv) holds in this presentation as well.
+>
+> In each fixed input dimension the varieties $`X_F`$ have the same birational type, namely $`C\times\mathbb A^{n+2}`$ for a fixed geometrically integral curve $`C`$ of genus four, which has a rational point on its smooth projective completion. If Input E is also assumed, every specialized splitting field in (iii) satisfies its Dedekind-zeta and norm-twist zero-free assertions.
+
+**Corollary** (Undecidable affine Hasse principle under strong promises)
+
+> Assuming Input H, no algorithm decides whether a smooth geometrically integral affine complete intersection satisfies the Hasse principle, even given the promises in Theorem [thm:main], including integral points at every finite prime and explicit closed points of degrees two and three.
+
+**Corollary** (No computable height bound)
+
+> Assuming Input H, no total computable function of the length of a compiled presentation bounds the height of a smallest rational point in every soluble instance. The same holds for the height of the smallest split rational base point in the cover presentation.
+
+**Corollary** (Failure of local approximation)
+
+> Every $`X_F`$ with rational points fails weak approximation: its rational points are confined to the proper Zariski-closed locus $`P=0`$, while at the real place there exist points with $`P>0`$.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
+## transport_regularity_research
+
+**A sharp temporal regularity threshold** — [`transport_regularity.tex`](transport_regularity_research/transport_regularity.tex)
+
+Packet notes: [`README.txt`](transport_regularity_research/README.txt).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Accepted uniform stability input) `thm:input`.
+
+**Theorem** (Smooth input, cubic roughness, and a sharp accuracy threshold) · `thm:main`
+
+> For every $`d\ge2`$ there are $`X\in C^1([0,1];\mathcal H)`$ and a nonnegative $`\eta\in C^1([0,1])`$ with the following properties. Write $`\mu_t=(X_t)_\#\rho`$ and $`T_t=T_{\mu_t}`$.
+>
+> **(i)** $`X_0=X_1=0`$, every $`\mu_t`$ has barycenter zero and at most two atoms in $`K`$, and
+>
+> ```math
+> \sup_t\left\lVert \dot X_t\right\rVert_\mathcal H\le\frac34,
+>  \qquad
+>  \int_0^1\left\lVert \dot X_t\right\rVert_\mathcal H^2\,\mathrm d t<\frac16.
+> ```
+>
+> Consequently $`t\mapsto\mu_t`$ is $`3/4`$\-Lipschitz in $`W_2`$ and has finite quadratic metric action.
+>
+> **(ii)** $`T`$ is $`1/3`$\-Hölder continuous, $`V_3(T)<\infty`$, and
+>
+> ```math
+> V_p(T)=\infty\qquad\text{for every }0<p<3.
+> ```
+>
+> No increasing homeomorphism of $`[0,1]`$ makes $`T`$ Hölder continuous with exponent greater than $`1/3`$.
+>
+> **(iii)** For every $`1\le r<\infty`$,
+>
+> ```math
+> T\in W^{s,r}([0,1];\mathcal H)\quad(0<s<1/3),
+>  \qquad
+>  T\notin W^{s,r}([0,1];\mathcal H)\quad(1/3<s<1).
+> ```
+>
+> No assertion is made here at $`s=1/3`$.
+>
+> **(iv)** Fix $`0\le\kappa<1/24`$. If $`Z_t\in\mathcal H`$ is any family with
+>
+> ```math
+> (Z_t)_\#\rho=\mu_t,
+>  \qquad
+>  \mathcal E_{\mu_t}(Z_t)\le\kappa\eta(t)\quad\text{for all }t,
+> ```
+>
+> then $`V_p(Z)=\infty`$ for every $`0<p<3`$. If $`Z`$ is strongly measurable, it also lies in none of the spaces $`W^{s,r}`$ with $`1/3<s<1`$ and $`1\le r<\infty`$. At the critical value $`\kappa=1/24`$, the constructed $`C^1`$ family $`X`$ itself satisfies the accuracy bound for every $`t`$.
+>
+> The same construction can be started at an arbitrarily late level, making $`\sup_t\eta(t)`$ arbitrarily small while retaining all the roughness conclusions.
+
+*Proof uses an imported input. Holder and Sobolev parts rest on accepted OpenAI 1/3-stability (thm:input); only V\_3 finiteness has a direct check.*
+
+**Proposition** (Exact distances) · `prop:distances`
+
+> For $`0\le b,c\le a`$,
+>
+> ```math
+> \begin{aligned}
+> \rho(H_b\mathbin{\triangle} H_c)&=\frac{|b-c|}{4},\\
+>  W_2(\mu_a^b,\mu_a^c)^2&=a(1-a)(b-c)^2,\\
+>  \left\lVert T_a^b-T_a^c\right\rVert_\mathcal H^2
+>  &=(1+bc)\frac{|b-c|}{4}+a(1-a)(b-c)^2.
+> \end{aligned}
+> ```
+>
+> In particular,
+>
+> ```math
+> D_a^2:=\left\lVert T_a^a-T_a^0\right\rVert_\mathcal H^2
+>  =\frac a4+a^3(1-a),\qquad
+>  W_2(\mu_a^a,\mu_a^0)=a^{3/2}\sqrt{1-a}.
+> ```
+
+**Theorem** (Exact frontier) · `thm:frontier`
+
+> For $`0\le m\le a/4`$, define
+>
+> ```math
+> F_a(m)=\frac{a^2}{24}-\frac{am}{2}
+>                 +\frac23\sqrt a\,m^{3/2}.
+> ```
+>
+> Then
+>
+> ```math
+> \min_{\substack{\rho(A)=\rho(B)=a\\\rho(A\mathbin{\triangle} B)\le m}}
+>        \max\lbrace E_0(A),E_a(B)\rbrace =F_a(m).
+> ```
+>
+> The minimum is attained. For $`m\ge a/4`$, the corresponding minimum is zero.
+
+**Corollary** (Exact budget and distance) · `cor:budget`
+
+> For $`0\le\kappa\le1/24`$, let $`\tau_\kappa\in[0,1]`$ be the unique solution of
+>
+> ```math
+> \tau_\kappa^2(3-2\tau_\kappa)=24\kappa.
+> ```
+>
+> If $`E_0(A),E_a(B)\le\kappa a^2`$, then
+>
+> ```math
+> \begin{aligned}
+> \rho(A\mathbin{\triangle} B)&\ge\frac a4(1-\tau_\kappa)^2,\\
+>  \left\lVert S_A^0-S_B^a\right\rVert_\mathcal H^2
+>  &\ge\frac a4(1-\tau_\kappa)^2+a^3(1-a).
+> \end{aligned}
+> ```
+>
+> Both bounds are sharp. In particular, the budget $`a^2/48`$ forces disagreement at least $`a/16`$ and map distance at least $`\sqrt a/4`$.
+
+**Theorem** (Exact factor three) · `thm:allq`
+
+> Fix $`q\ge1`$ and $`d\ge2`$. There is a continuous path of centered probability measures with at most two atoms in $`[-1,1]^d`$ such that
+>
+> ```math
+> V_q(\mu)<\infty,\qquad V_r(\mu)=\infty\quad(0<r<q),
+> ```
+>
+> and
+>
+> ```math
+> V_{3q}(T_{\mu_\bullet})<\infty,\qquad
+>  V_p(T_{\mu_\bullet})=\infty\quad(0<p<3q).
+> ```
+>
+> For $`q=1`$ the stronger $`C^1`$\-realization theorem above applies.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Accepted uniform stability input) · `thm:input`
+
+> If $`\rho`$ is uniform on a compact convex body with nonempty interior in $`\mathbb R^d`$, $`d\ge2`$, and all targets are supported in a fixed compact set $`Y`$, then there is a constant $`C=C(\rho,Y)<\infty`$ such that
+>
+> ```math
+> \left\lVert T_\mu-T_\nu\right\rVert_{L^2(\rho)}\le C W_2(\mu,\nu)^{1/3}
+>  \qquad(\mu,\nu\in\mathcal P(Y)).
+> ```
+>
+> The estimate includes atomic targets and has a constant independent of their masses.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `transport_regularity.tex`, not listed: 1 lemma, 1 remark.</sub>
 
 ## turing_complete_bosonic_thermodynamics_2026-11-30
 
@@ -23,7 +389,7 @@ Packet notes: [`README.md`](turing_complete_bosonic_thermodynamics_2026-11-30/RE
 > **(ii)** Its spectrum consists of nonnegative integers with finite multiplicities, its resolvent is compact, and, counting multiplicities,
 >
 > ```math
-> \#\{\lambda(H_a)\le L\}
+> \#\lbrace \lambda(H_a)\le L\rbrace
 >  \le 1+\lfloor L\rfloor+
 >  \binom{\lfloor L/(2R)\rfloor+R}{R}\qquad(L\ge0).
 > ```
@@ -66,7 +432,7 @@ Packet notes: [`README.md`](turing_complete_bosonic_thermodynamics_2026-11-30/RE
 > There is a fixed finite $`R`$ and a computable family $`h_a\in\mathbb Z[X_1,\ldots,X_R]`$ of degree at most five such that $`h_a\ge0`$ on $`\mathbb N^R`$, its only zero is the known origin, every sublevel set is finite, and the function
 >
 > ```math
-> L\longmapsto\#\{\mathbf n\in\mathbb N^R:h_a(\mathbf n)\le L\},
+> L\longmapsto\#\lbrace \mathbf n\in\mathbb N^R:h_a(\mathbf n)\le L\rbrace ,
 >                                 \qquad L\in\mathbb N,
 > ```
 >
@@ -119,7 +485,7 @@ Packet notes: [`README.md`](twist-ranks-and-split-forests/README.md).
 >
 > ```math
 > \mathbb E_{\nu_{X,h}}\!\left[
->  e^{-sS/r^2}\mathbf1_{\{H/r<y\}}\right]
+>  e^{-sS/r^2}\mathbf1_{\lbrace H/r<y\rbrace }\right]
 >        \longrightarrow
 >   \exp\!\left[-\sqrt{2s}\,\coth\!\left(y\sqrt{s/2}\right)\right].
 > ```
@@ -140,7 +506,7 @@ Packet notes: [`README.md`](twist-ranks-and-split-forests/README.md).
 >
 > On $`\mathcal D_M(X)`$ the vector $`(\mathop{\mathrm{rank}} E_i^{(d)}(\mathbb Q))_{1\le i\le m}`$ converges in law to the uniform distribution on $`a+\mathop{\mathrm{im}} B`$. Its entries agree with their analytic ranks on a common set of relative density one.
 >
-> Conversely, for every nonempty affine code $`A\subseteq\mathbb F_2^m`$ there are pairwise nonisogenous elliptic curves over $`\overline\mathbb Q`$, defined over $`\mathbb Q`$, with good reduction at $`2`$ and $`3`$, for which this law is uniform on $`A`$. In this construction $`M`$ is odd and the condition $`(D(d),M)=1`$ reduces to $`(d,M)=1`$.
+> Conversely, for every nonempty affine code $`A\subseteq\mathbb F_2^m`$ there are pairwise nonisogenous elliptic curves over $`\overline{\mathbb Q}`$, defined over $`\mathbb Q`$, with good reduction at $`2`$ and $`3`$, for which this law is uniform on $`A`$. In this construction $`M`$ is odd and the condition $`(D(d),M)=1`$ reduces to $`(d,M)=1`$.
 
 *Proof uses an imported input. Forward direction takes Goldfeld density theorem (OpenAI) as input; reverse construction proved here.*
 
@@ -162,7 +528,7 @@ Packet notes: [`README.md`](twist-ranks-and-split-forests/README.md).
 > Assume also the low-Selmer-corank leading-coefficient theorem in [bsd]. For $`A=a+\mathop{\mathrm{im}} B`$ as in Theorem [thm:main], and $`P=\prod_{i=1}^{m} E_i`$, the limiting probability that $`P^{(d)}(\mathbb Q)`$ has rank $`r`$ is
 >
 > ```math
-> |A|^{-1}\#\{v\in A:\mathop{\mathrm{wt}}(v)=r\}.
+> |A|^{-1}\#\lbrace v\in A:\mathop{\mathrm{wt}}(v)=r\rbrace .
 > ```
 >
 > The full Birch–Swinnerton-Dyer leading-coefficient formula and finiteness of the Tate–Shafarevich group hold for the product and every subproduct on a common relative-density-one set.
@@ -227,7 +593,7 @@ Packet notes: [`README.md`](undecidable_polynomial_inversion/README.md).
 > Assume (SF). For every c.e. $`S\subseteq\mathbb N`$ there is a single integer polynomial $`H:\mathbb N^{m+1}\to\mathbb N`$, injective on its entire domain, such that
 >
 > ```math
-> H(\mathbb N^{m+1})\cap\{a^2:a\in\mathbb N\}=\{a^2:a\in S\}.
+> H(\mathbb N^{m+1})\cap\lbrace a^2:a\in\mathbb N\rbrace =\lbrace a^2:a\in S\rbrace .
 > ```
 >
 > On nonsquares, its image is polynomial-time decidable and inversion when possible is polynomial-time computable. For nontrivial $`S`$, the image and $`S`$ are polynomial-time many-one equivalent. The polynomial can also be chosen to take nonnegative values on the whole real space.
@@ -240,15 +606,15 @@ Packet notes: [`README.md`](undecidable_polynomial_inversion/README.md).
 >
 > **(b)** An integer polynomial injection on a fixed natural lattice into a signed integer lattice has intersection with the coordinate ray exactly $`\iota(U)`$.
 >
-> **(c)** An integer scalar polynomial injection on a fixed natural lattice has intersection with the squares exactly $`\{a^2:a\in U\}`$.
+> **(c)** An integer scalar polynomial injection on a fixed natural lattice has intersection with the squares exactly $`\lbrace a^2:a\in U\rbrace`$.
 
 **Theorem** (Busy-Beaver-type inverse height) · `thm:growth`
 
 > Under (SF), the fixed maps $`F,G,H`$ for the halting set $`U`$ can be chosen so that, for each map $`T`$, the function
 >
 > ```math
-> B_T(N)=\max\bigl(\{\|x\|_\infty:x\in\mathbb N^{\dim(\mathrm{source})},
->                         \ \|T(x)\|_\infty\leq N\}\cup\{0\}\bigr)
+> B_T(N)=\max\bigl(\lbrace \|x\|_\infty:x\in\mathbb N^{\dim(\mathrm{source})},
+>                         \ \|T(x)\|_\infty\leq N\rbrace \cup\lbrace 0\rbrace \bigr)
 > ```
 >
 > is finite for every $`N`$, has the Turing degree of the halting problem, and eventually strictly exceeds every total computable function $`f:\mathbb N\to\mathbb N`$. For scalar outputs the norm is absolute value.
@@ -331,7 +697,7 @@ Packet notes: [`README.md`](universal_multiquadratic_tower/README.md).
 > **(a)** $`K`$ has the Northcott property. For every prime $`p`$, its completion at any place over $`p`$ is the compositum of all quadratic extensions of $`\mathbb Q_p`$ (degree $`4`$ for odd $`p`$, $`8`$ for $`p=2`$). More strongly, for each finite set $`S`$ of primes, the map
 >
 > ```math
-> V_\infty\longrightarrow \{\pm1\}\times\prod_{p\in S}\mathbb Q_p^\times/\mathbb Q_p^{\times2}
+> V_\infty\longrightarrow \lbrace \pm1\rbrace \times\prod_{p\in S}\mathbb Q_p^\times/\mathbb Q_p^{\times2}
 > ```
 >
 > is onto.
@@ -456,7 +822,7 @@ Imported inputs, stated below but not proved in the packet: Imported theorem (Co
 >
 > ```math
 > e_\varepsilon(v_0+\varepsilon\tau)
->  =I(v_0)+\varepsilon\min_j\{H_j\tau+q_j\}+o(\varepsilon).
+>  =I(v_0)+\varepsilon\min_j\lbrace H_j\tau+q_j\rbrace +o(\varepsilon).
 > ```
 >
 > For $`\varepsilon_n\to0^+`$ and $`\tau_n\to\tau`$, every limit of exact minimizers, or of competitors with excess energy $`o(\varepsilon_n)`$, belongs to an orbit minimizing the affine score $`H_j\tau+q_j`$. If that orbit is unique, the distance of the entire sequence to that orbit tends to zero.
@@ -485,7 +851,7 @@ Stated in the paper but not proved there:
 >
 > ```math
 > I(v):=\min_{|E|=v}P(E)
->  =\min\{P_B(v),P_C(v),P_S(v)\},
+>  =\min\lbrace P_B(v),P_C(v),P_S(v)\rbrace ,
 >  \quad
 >  \begin{cases}
 >  P_B(v)=(36\pi)^{1/3}v^{2/3},\\
