@@ -1,0 +1,1067 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=21mm,headheight=15pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.83]
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{xcolor,enumitem,needspace,fancyhdr}
+\usepackage{hyperref,bookmark}
+\definecolor{Navy}{HTML}{163449}
+\definecolor{Teal}{HTML}{006D77}
+\definecolor{Muted}{HTML}{526571}
+\definecolor{Light}{HTML}{EDF4F5}
+\hypersetup{colorlinks=true,linkcolor=Teal,urlcolor=Teal,
+ pdftitle={Most consequential results in the ProveIt theorem catalog},
+ pdfauthor={Research synthesis prepared for Vladimir Reshetnikov},
+ pdfsubject={Prioritized source-based guide, 1 December 2026}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\lefthyphenmin=3
+\righthyphenmin=3
+\hyphenpenalty=300
+\setcounter{tocdepth}{1}
+\setlist[itemize]{leftmargin=*,itemsep=3pt,topsep=4pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{Muted}PROVEIT / CONSEQUENTIAL RESULTS}
+\fancyhead[R]{\sffamily\footnotesize\color{Muted}1 DECEMBER 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{Muted}Source-based assessment; scope labels are not verification certificates}
+\fancyfoot[R]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\profilehead}[3]{%
+ \Needspace{10\baselineskip}%
+ \subsection*{\raggedright\sffamily\color{Navy}#1\quad #2}%
+ \phantomsection\label{result:#1}%
+ \pdfbookmark[2]{#1 #2}{bookmark-#1}%
+ {\sffamily\small\color{Muted}#3}\par\smallskip}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+{\sffamily\large\color{Teal}RESEARCH CATALOG / PRIORITIZED GUIDE}\par
+\vspace{15mm}
+{\sffamily\bfseries\fontsize{31}{36}\selectfont\color{Navy}
+Most consequential\\[3pt] results in the\\[3pt] ProveIt theorem catalog}\par
+\vspace{9mm}
+{\sffamily\Large A guide to 60 selected result groups}\par
+\vspace{8mm}
+{\large Including the research packages and the full \texttt{web} catalog}\par
+\vspace{11mm}
+\colorbox{Light}{\parbox{0.94\linewidth}{\vspace{5mm}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\sffamily\bfseries\LARGE 15 & \sffamily\bfseries\LARGE 35 & \sffamily\bfseries\LARGE 10\\[3pt]
+First-priority results & Major subject advances & Research-package contributions
+\end{tabularx}\vspace{5mm}}}\par
+\vspace{12mm}
+This report selects the statements with the greatest mathematical reach,
+strongest consequences, and clearest capacity to enable further work.
+Each entry gives the result, its significance, its essential limits, and
+links to the recorded statements and formalization scope.
+
+\textbf{Reading convention.} The results are reported by the cited repositories.
+The priority tier rates the importance of the stated mathematics. It does not
+rate the probability that a proof is correct, and it does not replace an
+independent proof audit.
+\vfill
+{\sffamily\large Prepared for Vladimir Reshetnikov}\par
+{\sffamily 1 December 2026}\par\medskip
+{\small ProveIt snapshot: \texttt{6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523}}\par
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\clearpage
+\section{Executive assessment}
+The most consequential material is concentrated in a few connected programs:
+arithmetic and algebraic geometry; algorithms and complexity; geometric and
+topological classification; and the mathematical foundations of phase
+transitions and quantum systems. The \texttt{web} subdirectory supplies many
+of the broadest inputs. The delivered research packages often show what can
+be built from those inputs.
+
+\textbf{My first reading priority is the fifteen entries in Part A.}
+They include the reported Riemann/Dirichlet and real/CM extended-RH results,
+subexponential exact satisfiability counting, algebraic circuit separations,
+the exact matrix-multiplication exponent, strongly polynomial linear
+programming, rational Diophantine undecidability, CM Hodge and finite-field
+Tate consequences, exact low-Selmer-corank BSD, logarithmic abundance,
+function-field Langlands advances, Unique Games, logspace derandomization,
+single-fold Diophantine representations, Hilbert--Smith, and asymptotic
+quantum lattice algorithms. Their precise meanings and restrictions are
+recorded in the individual profiles.
+
+Part B contains thirty-five further results of major importance within their
+subjects. Several could reasonably appear in another expert's first tier:
+the Mahler inequalities, the sharp slicing bound, Falconer, Cannon,
+critical percolation, four-dimensional disk-embedding counterexamples,
+eventual categoricity, free-group-factor isomorphism, and global
+Vlasov--Maxwell smoothness are particularly strong examples.
+The division into tiers is an editorial reading recommendation, not a
+numerical measure of mathematical value.
+
+Part C selects ten research-package contributions. The most far-reaching are
+the derandomization consequences of permanent hardness, the
+Beilinson--Parshin consequences for abelian-type varieties, effective CM
+class-number bounds, and subexponential quantum energy-density approximation.
+The integer-coefficient Gaussian causal-identification theorem is especially
+notable for its self-contained positive algorithmic statement.
+
+\subsection*{What makes this selection useful}
+\begin{itemize}
+\item \textbf{Precise strength.} An exact exponent is distinguished from an
+upper bound; a full conjecture from a special case; a genuine positive
+temperature from a ground-state limit; and an arithmetic-operation bound
+from bit or oracle-query complexity.
+\item \textbf{Dependencies.} The original input and its downstream
+applications are linked. A family of consequences does not become a family
+of independent foundational discoveries merely because it occupies several
+directories.
+\item \textbf{Formal scope.} The presence of a Lean link is interpreted using
+the source's actual scope note. Supporting lemmas, restricted cases,
+conditional statements, and main theorem targets receive different labels.
+\item \textbf{Reproducibility.} Repository and upstream commits are fixed;
+the accompanying JSON and bibliography retain the source URLs. The source
+manifest records hashes of the 297 files retrieved for this review.
+\end{itemize}
+
+\subsection*{The key status qualification}
+The \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/README.md}{top-level catalog} expressly says the delivered research packages have not yet been checked or formalized by ProveIt. Its count of proved results means that a paper contains a proof, not that the proof has been reviewed. The \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/README.md}{web catalog} likewise describes a source inventory, with varying formalization scopes, rather than an independent verification. This report reviews statements and scope records; it does not run a new Lean build, audit complete proofs, or establish external acceptance or historical priority.
+\clearpage
+\section{Selection method, coverage, and scope labels}
+The review screened the complete OpenAI family index and all package
+summaries, then inspected the theorem statements and formalization notes for
+the selected candidates. The Anthropic and AxiomMath project catalogs were
+included explicitly. A second reading checked the assembled summaries for
+scope, quantifiers, exponents, hypotheses, and accidental strengthening.
+This was a selective detailed review of the candidates, not a line-by-line
+reading of every statement in the full corpus.
+
+\begin{table}[h!]
+\centering\small
+\begin{tabularx}{\linewidth}{L{31mm}X L{35mm}}
+\toprule
+\textbf{Catalog component}&\textbf{Recorded coverage}&\textbf{Count convention}\\\midrule
+Research packages&122 packages; 833 theorem/proposition/corollary entries&790 paper proofs; 3 citations; 40 imported inputs\\
+OpenAI web catalog&375 result families; 730 manuscripts; 2,899 selected result environments&Includes restatements and companion results\\
+Anthropic web catalog&5 projects; 56 main groups outside the lattice papers and 132 lattice statements&188 cataloged main entries/groups\\
+AxiomMath web catalog&7 public main results&One real/CM ERH project\\\bottomrule
+\end{tabularx}
+\end{table}
+The counts describe the catalog at the pinned snapshot. They are not counts
+of logically independent discoveries. The 60 entries in this report group
+related statements: 50 draw principally from \texttt{web}, and 10 are
+research-package contributions. Some numbered OpenAI families contribute
+more than one distinct result; related families sometimes share one entry.
+
+\subsection*{How importance was judged}
+Three questions guided selection: Does the statement resolve or sharply
+reshape a central mathematical question? How many other arguments or
+algorithms can use it? How strong and uniform is the conclusion within its
+stated hypotheses? A sharp general theorem usually takes precedence over
+one more application of the same input. A famous title alone is insufficient:
+the exact statement, computation model, dimension, coefficient field, and
+parameter range determine what the result accomplishes.
+
+There is no numerical importance score. Part A gives a first reading order;
+Part B is arranged mainly by subject; Part C follows the reach of the
+package contribution. A lower placement does not imply a weakness in a
+source proof, and a higher placement does not certify one.
+
+\subsection*{Formalization labels used throughout}
+\begin{tabularx}{\linewidth}{L{33mm}X}
+\toprule
+\textbf{Label}&\textbf{Meaning in this report}\\\midrule
+Main target&A listed Lean theorem substantially matches the selected central claim. Companion consequences can still be outside its scope.\\
+Partial scope&The linked formalization proves a restricted case or a subset of the grouped claims.\\
+Supporting only&The linked Lean development proves supporting material or a different companion conclusion, not the headline theorem.\\
+No Lean listed&No family-specific proof is listed in the inspected catalog. This is a statement about that catalog.\\
+External axioms&The stated Lean conclusions explicitly rely on named external mathematical axioms.\\
+Package paper&A human-readable proof is supplied in an unreviewed research package; no new Lean proof is recorded for this contribution.\\\bottomrule
+\end{tabularx}
+\medskip
+All labels describe source-reported scope, not a fresh proof verification.
+
+\clearpage
+\section{The complete shortlist at a glance}
+Each identifier links to its detailed profile. The scope column uses the
+definitions above. The page number leads to the same profile in print.
+\subsection*{First-priority reading: broadest consequences}
+\small\begin{longtable}{@{}L{9mm}L{108mm}L{28mm}r@{}}\toprule ID & Selected result & Lean scope & Page\\\midrule\endfirsthead\toprule ID & Selected result & Lean scope & Page\\\midrule\endhead\bottomrule\endfoot
+\hyperref[result:A01]{A01} & Riemann and Dirichlet hypotheses, and totally-real/CM extended RH & External axioms & \pageref{result:A01}\\
+\hyperref[result:A02]{A02} & Uniform subexponential exact \#k-SAT and failure of ETH & Main target & \pageref{result:A02}\\
+\hyperref[result:A03]{A03} & Strict arithmetic complexity hierarchy and permanent border lower bounds & Partial scope & \pageref{result:A03}\\
+\hyperref[result:A04]{A04} & Exact matrix multiplication exponent 9/4 and full rectangular exponents & Main target & \pageref{result:A04}\\
+\hyperref[result:A05]{A05} & Strongly polynomial linear programming, with a polynomial-Hirsch counterexample & Partial scope & \pageref{result:A05}\\
+\hyperref[result:A06]{A06} & Hilbert’s tenth problem over the rationals & No Lean listed & \pageref{result:A06}\\
+\hyperref[result:A07]{A07} & Hodge for CM abelian varieties, with Tate and standard-conjecture consequences & Partial scope & \pageref{result:A07}\\
+\hyperref[result:A08]{A08} & Exact BSD formula from low full Selmer corank & No Lean listed & \pageref{result:A08}\\
+\hyperref[result:A09]{A09} & Iitaka subadditivity and all-dimensional log abundance & Supporting only & \pageref{result:A09}\\
+\hyperref[result:A10]{A10} & Restricted geometric Langlands, Arthur enhancement, and generic Ramanujan over function fields & No Lean listed & \pageref{result:A10}\\
+\hyperref[result:A11]{A11} & Unique Games and sharp approximation barriers & Main target & \pageref{result:A11}\\
+\hyperref[result:A12]{A12} & Exact derandomization of logarithmic space & Main target & \pageref{result:A12}\\
+\hyperref[result:A13]{A13} & Single-fold Diophantine representation of every enumerable relation & Main target & \pageref{result:A13}\\
+\hyperref[result:A14]{A14} & Hilbert--Smith in every finite dimension & No Lean listed & \pageref{result:A14}\\
+\hyperref[result:A15]{A15} & Quasipolynomial quantum algorithms for integral and module lattices & Main target & \pageref{result:A15}\\
+\end{longtable}\normalsize
+\subsection*{Major advances across individual subjects}
+\small\begin{longtable}{@{}L{9mm}L{108mm}L{28mm}r@{}}\toprule ID & Selected result & Lean scope & Page\\\midrule\endfirsthead\toprule ID & Selected result & Lean scope & Page\\\midrule\endhead\bottomrule\endfoot
+\hyperref[result:B01]{B01} & Goldfeld densities and mean analytic rank for every quadratic-twist family & No Lean listed & \pageref{result:B01}\\
+\hyperref[result:B02]{B02} & Serre’s intersection-multiplicity positivity in full generality & No Lean listed & \pageref{result:B02}\\
+\hyperref[result:B03]{B03} & Square-root logarithmic exponent for Fourier transforms and integer multiplication & Main target & \pageref{result:B03}\\
+\hyperref[result:B04]{B04} & Truly subquadratic 3SUM and truly subcubic APSP & Partial scope & \pageref{result:B04}\\
+\hyperref[result:B05]{B05} & Unconditional deterministic polynomial-time factorization over prime fields & No Lean listed & \pageref{result:B05}\\
+\hyperref[result:B06]{B06} & FPRAS for counting perfect matchings in general graphs & Main target & \pageref{result:B06}\\
+\hyperref[result:B07]{B07} & The fixed-base sunflower conjecture & Main target & \pageref{result:B07}\\
+\hyperref[result:B08]{B08} & Erdős reciprocal-sum conjecture and quasipolynomial Szemerédi bounds & Partial scope & \pageref{result:B08}\\
+\hyperref[result:B09]{B09} & Both Mahler conjectures and their equality cases & Main target & \pageref{result:B09}\\
+\hyperref[result:B10]{B10} & Sharp slicing/simplex bound and entropy minimum for log-concave measures & No Lean listed & \pageref{result:B10}\\
+\hyperref[result:B11]{B11} & Falconer distance conjecture in every dimension & Main target & \pageref{result:B11}\\
+\hyperref[result:B12]{B12} & Three-dimensional Kakeya maximal theorem and four-dimensional full dimension & No Lean listed & \pageref{result:B12}\\
+\hyperref[result:B13]{B13} & Uniform limit-cycle bounds in Hilbert’s sixteenth problem & Partial scope & \pageref{result:B13}\\
+\hyperref[result:B14]{B14} & Cannon’s conjecture & Main target & \pageref{result:B14}\\
+\hyperref[result:B15]{B15} & Infinite finitely presented torsion groups, including a residually finite 2-group & Partial scope & \pageref{result:B15}\\
+\hyperref[result:B16]{B16} & Group-ring counterexamples: zero divisors, direct finiteness, and nonsoficity & Partial scope & \pageref{result:B16}\\
+\hyperref[result:B17]{B17} & Failure of the little finitistic-dimension conjecture & Main target & \pageref{result:B17}\\
+\hyperref[result:B18]{B18} & Failure of unrestricted four-dimensional disk embedding and Wall manifold realization & No Lean listed & \pageref{result:B18}\\
+\hyperref[result:B19]{B19} & Shelah's eventual categoricity for abstract elementary classes & Supporting only & \pageref{result:B19}\\
+\hyperref[result:B20]{B20} & Coefficient-free reduced Baum--Connes and Kadison--Kaplansky counterexamples & No Lean listed & \pageref{result:B20}\\
+\hyperref[result:B21]{B21} & All interpolated free group factors are isomorphic & Main target & \pageref{result:B21}\\
+\hyperref[result:B22]{B22} & No infinite cluster at criticality on all quasi-transitive graphs & Main target & \pageref{result:B22}\\
+\hyperref[result:B23]{B23} & The three-quarter spatial exponent for fixed-length honeycomb self-avoiding walks & Supporting only & \pageref{result:B23}\\
+\hyperref[result:B24]{B24} & Precise Berezinskii-Kosterlitz-Thouless critical laws for the XY model & No Lean listed & \pageref{result:B24}\\
+\hyperref[result:B25]{B25} & A canonical interacting massive continuum limit of the two-dimensional O(3) model & Supporting only & \pageref{result:B25}\\
+\hyperref[result:B26]{B26} & Anderson localization in two dimensions and delocalization in three or more & Supporting only & \pageref{result:B26}\\
+\hyperref[result:B27]{B27} & Two-dimensional gapped area laws and polynomial PEPS representation & No Lean listed & \pageref{result:B27}\\
+\hyperref[result:B28]{B28} & Uniform Laughlin V1 spectral gap & Partial scope & \pageref{result:B28}\\
+\hyperref[result:B29]{B29} & Positive-temperature Bose--Einstein condensation for an interacting hard-sphere gas & Supporting only & \pageref{result:B29}\\
+\hyperref[result:B30]{B30} & QMA-hardness of continuum Coulomb energy with unit-charge nuclei & Main target & \pageref{result:B30}\\
+\hyperref[result:B31]{B31} & Sharp spacetime Penrose inequalities with enclosing area & Supporting only & \pageref{result:B31}\\
+\hyperref[result:B32]{B32} & Large-data global smoothness for relativistic Vlasov--Maxwell & Main target & \pageref{result:B32}\\
+\hyperref[result:B33]{B33} & Sharp Cartan-Hadamard isoperimetry in every dimension & Partial scope & \pageref{result:B33}\\
+\hyperref[result:B34]{B34} & Yau uniformization under positive holomorphic bisectional curvature & No Lean listed & \pageref{result:B34}\\
+\hyperref[result:B35]{B35} & A counterexample to the unrestricted nearby Lagrangian conjecture & No Lean listed & \pageref{result:B35}\\
+\end{longtable}\normalsize
+\subsection*{Ten substantial research-package contributions}
+\small\begin{longtable}{@{}L{9mm}L{108mm}L{28mm}r@{}}\toprule ID & Selected result & Lean scope & Page\\\midrule\endfirsthead\toprule ID & Selected result & Lean scope & Page\\\midrule\endhead\bottomrule\endfoot
+\hyperref[result:C01]{C01} & Deterministic identity testing, symbolic rank, and Exact Matching in subexponential time & Package paper & \pageref{result:C01}\\
+\hyperref[result:C02]{C02} & Beilinson and Parshin consequences for every variety of abelian type over finite fields & Package paper & \pageref{result:C02}\\
+\hyperref[result:C03]{C03} & Effective Stark finiteness for CM class numbers from any uniform zero-free half-plane & Package paper & \pageref{result:C03}\\
+\hyperref[result:C04]{C04} & Subexponential classical approximation of quantum ground-energy density & Package paper & \pageref{result:C04}\\
+\hyperref[result:C05]{C05} & Diophantine universality survives smoothness, local solubility, and everywhere good affine reduction & Package paper & \pageref{result:C05}\\
+\hyperref[result:C06]{C06} & Integer coefficients make Gaussian causal structure uniquely identifiable & Package paper & \pageref{result:C06}\\
+\hyperref[result:C07]{C07} & Approximate counting and sampling of optimal integral submodular flows & Package paper & \pageref{result:C07}\\
+\hyperref[result:C08]{C08} & One effective multiquadratic tower with exact elliptic rank laws and stable BSD defects & Package paper & \pageref{result:C08}\\
+\hyperref[result:C09]{C09} & Erdos's equal-gcd conjecture and the sunflower growth constant & Package paper & \pageref{result:C09}\\
+\hyperref[result:C10]{C10} & Exact oracle-exponent classification for strongly log-concave normalization & Package paper & \pageref{result:C10}\\
+\end{longtable}\normalsize
+\clearpage\section{First-priority reading: broadest consequences}
+These fifteen entries have especially broad enabling consequences. The order is a recommended reading sequence, with mathematical scope and proof status treated separately.
+\profilehead{A01}{Riemann and Dirichlet hypotheses, and totally-real/CM extended RH}{Arithmetic and number theory | External axioms}
+\textbf{Result.} For every totally real or CM number field $K$, the pole-removed Dedekind zeta function $Z_K(s)=(s-1)\zeta_K(s)$, continued holomorphically at $s=1$, is nonzero in $\Re s>1/2$. The same holds for norm-composed Dirichlet twists; over totally real fields it also holds for finite-order narrow ray-class characters that are totally even or totally odd. Taking $K=\mathbb Q$ and using functional-equation reflection gives RH and Dirichlet RH.
+
+\[
+Z_K(s)=(s-1)\zeta_K(s),\qquad \Re s>\tfrac12\Longrightarrow Z_K(s)\ne0.
+\]
+\textbf{Why it matters.} One of the broadest arithmetic inputs in the corpus: sharp prime-counting and least-prime estimates, arithmetic-equivalence tests, and numerous downstream packages. The Q specializations are of exceptional mathematical consequence.
+
+\textbf{Scope.} This is not a cataloged proof of GRH for all number fields or every Hecke/Artin L-function. Mixed archimedean sign patterns are excluded from the uniform-sign theorem. The function is pole-removed finite L, not gamma-completed L.
+
+\textbf{Formalization.} Seven named Lean proof terms are supplied, all conditional on three external literature axioms: averaged Colmez, Brumer--Stark, and dyadic Brumer--Stark units. No fresh build or axiom audit performed in this review.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/axiommath/number-theory/erh-totally-real/statements.md}{S001 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/axiommath/number-theory/erh-totally-real/lean.md}{S002 Formalization scope} \textbullet{} \href{https://github.com/AxiomMath/erh-totally-real/blob/c578e9b1b80b7d649bde82eb8f0ff02d176ae301/main.lean\#L34-L40}{S003 Recorded Lean source}}
+\medskip
+\profilehead{A02}{Uniform subexponential exact \#k-SAT and failure of ETH}{Algorithms and complexity | Main target}
+\textbf{Result.} One deterministic finite-alphabet Turing machine counts the satisfying assignments of a $k$-CNF with $n\ge4$ occurring variables and $m\ge2$ unrepeated clauses within the bound below, rounded down to an integer. The constant $C$ and the machine are independent of $k,m,n$. The output is the exact count. For every fixed $k$ the time is subexponential in $n$; ordinary 3-SAT ETH is therefore false in the stated model.
+
+\[
+T(n,m,k)\le 2^{C\min\{km/\sqrt{\log_2 m},\; k^2 n\log_2\log_2n/\sqrt{\log_2n}\}}.
+\]
+\textbf{Why it matters.} Changes a major organizing assumption in exact exponential algorithms and fine-grained lower bounds; the output is an exact count, not merely a satisfiability decision.
+
+\textbf{Scope.} Fixed-k subexponential time is not polynomial time, so this is not P=NP. Removing duplicate clauses and handling degenerate cases must be part of any general-input use. This bound does not itself give 2\textasciicircum{}\{O(n\textasciicircum{}\{1-\ensuremath{\eta}\})\}, so it need not contradict OpenAI 379's separately defined Weak ETH condition.
+
+\textbf{Formalization.} Catalog links MainResults.mainTheorem and ethIsFalse as complete theorem declarations in an explicit deterministic finite-alphabet Turing-machine model.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{S004 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/lean.md}{S005 Formalization scope} \textbullet{} \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/Solution.lean\#L44}{S006 Recorded Lean source}}
+\medskip
+\profilehead{A03}{Strict arithmetic complexity hierarchy and permanent border lower bounds}{Algorithms and complexity | Partial scope}
+\textbf{Result.} OpenAI 379 states the strict arithmetic hierarchy below over every field $F$. Anthropic gives an absolute $c>0$ such that Hamiltonian-cycle circuits, including Laurent-series approximating circuits, require more than $m^{c(\log_2m)^{1/3}}$ gates for all sufficiently large $m$ in every characteristic. The permanent has the same bound outside characteristic two. In particular, $\mathsf{VNP}_F$ is not contained in the border closure of $\mathsf{VP}_F$.
+
+\[
+\mathsf{VF}_{F}\subsetneq\mathsf{VBP}_{F}\subsetneq\mathsf{VP}_{F}\subsetneq\mathsf{VNP}_{F}.
+\]
+\textbf{Why it matters.} Settles central algebraic circuit lower-bound questions and supplies a reusable source of lower bounds for counting polynomials, numerical approximations in the stated algebraic model, and derandomization consequences.
+
+\textbf{Scope.} Arithmetic gates compute formal polynomials, even over finite fields. These results do not by themselves prove Boolean P\ensuremath{\ne}NP or numerical hardness in arbitrary computation models. Permanent exception at characteristic 2 must be retained.
+
+\textbf{Formalization.} Anthropic links full theorem declarations including border lower bounds. OpenAI 379 Lean scope proves all three strict exact-class inclusions and superpolynomial exact Hamiltonian-cycle/permanent bounds; its stronger $\exp(c(\log N)^2/(\log\log N)^2)$ degree-component border rate is manuscript-only.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.3-circuit-lower-bounds-for-hamiltonian.md}{S007 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.2-paths-trees-and-grids-separate-valiants.md}{S008 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md}{S009 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{S010 Formalization scope} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/lean.md}{S011 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Hierarchy/Strict.lean}{S012 Recorded Lean source}}
+\medskip
+\profilehead{A04}{Exact matrix multiplication exponent 9/4 and full rectangular exponents}{Algorithms and complexity | Main target}
+\textbf{Result.} For every field $F$, the square exponent is exactly $\omega(F)=9/4$ and the dual exponent is $\alpha(F)=1/2$. For positive rectangular weights ordered $x\ge y\ge z>0$, the exponent is $x+y+\max\{0,(x+y)z-xy\}^{2}/(4xyz)$.
+
+\[
+\omega(F)=\frac94,\qquad\alpha(F)=\frac12.
+\]
+\textbf{Why it matters.} Determines an exact fundamental algorithmic exponent rather than only improving an upper bound; propagates to linear algebra, graph algorithms, quantile queries, and many matrix-product reductions.
+
+\textbf{Scope.} An exponent identity is an asymptotic infimum, not a claim of an attained $O(n^{9/4})$ bound with small constants or of equivalent bit complexity for arbitrary coefficients.
+
+\textbf{Formalization.} OpenAI 379 scope explicitly links Lean proofs of exact square, dual, and rectangular exponents. Counts additions, subtractions, and multiplications in division-free programs as formal polynomial identities; allowing division preserves the square exponent.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{S013 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/107.1-an-upper-bound-of-9-4-for-the-matrix.md}{S014 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/107.2-complex-matrix-multiplication-below-2.md}{S015 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{S010 Formalization scope} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{S016 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{S017 Recorded Lean source}}
+\medskip
+\profilehead{A05}{Strongly polynomial linear programming, with a polynomial-Hirsch counterexample}{Algorithms and complexity | Partial scope}
+\textbf{Result.} A fixed deterministic algorithm solves arbitrary real linear programs in polynomially many exact scalar/control steps in numbers of variables and constraints; for rational inputs all intermediate bit lengths are polynomial in full input length. It outputs a primal--dual optimality certificate, an improving ray, or a Farkas infeasibility certificate. A companion construction gives simple rational polytopes whose graph diameter exceeds every polynomial in facet count.
+
+\textbf{Why it matters.} Answers the strongly polynomial LP question and separates general optimization efficiency from edge-walking polytope geometry. Companion game theorems give polynomial-bit exact solution of binary-rational discounted and priority mean-payoff stochastic games.
+
+\textbf{Scope.} Strong polynomiality bounds arithmetic instructions independently of coefficient bit lengths; total bit time still depends polynomially on input length. Superpolynomial graph diameter does not contradict efficient non-edge-walking optimization.
+
+\textbf{Formalization.} Lean scope proves rational strongly polynomial LP, including instruction and bit-length bounds, and the superpolynomial Hirsch counterexamples. Arbitrary-real LP and the polynomial-time game theorem are broader manuscript statements, not listed Comparator conclusions.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/380-strongly-polynomial-time-linear/380.1-strongly-polynomial-linear-programming.md}{S018 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/380-strongly-polynomial-time-linear/380.2-superpolynomial-graph-diameter.md}{S019 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/380-strongly-polynomial-time-linear/lean.md}{S020 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Optimization/LinearProgramming/Feasibility.lean}{S021 Recorded Lean source}}
+\medskip
+\profilehead{A06}{Hilbert’s tenth problem over the rationals}{Number theory | No Lean listed}
+\textbf{Result.} No algorithm decides whether an arbitrary integer polynomial, with its number of variables part of the input, has a rational zero. Rational solvability has the Turing degree of the halting problem, even for polynomials of total degree at most four and for sums of squares of quadratic polynomials.
+
+\textbf{Why it matters.} Sets a definitive limit on general rational-point computation. The quartic normal form makes the obstruction robust under a severe degree bound and supplies a common input to many of the derived Diophantine packages.
+
+\textbf{Scope.} The variable count and coefficient heights are unbounded. This says nothing by itself about deciding rational points in a fixed dimension or in a special geometric class. Turing-degree completeness should not be silently strengthened to a different reduction notion.
+
+\textbf{Formalization.} No family-specific Lean proof is listed in the inspected catalog.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q/004.1-hilberts-tenth-problem-over.md}{S022 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q/lean.md}{S023 Formalization scope}}
+\medskip
+\profilehead{A07}{Hodge for CM abelian varieties, with Tate and standard-conjecture consequences}{Algebraic and complex geometry | Partial scope}
+\textbf{Result.} For every complex CM abelian variety and every codimension, every rational Hodge class is algebraic. The manuscript derives the generalized Hodge conjecture for CM abelian varieties, the Tate conjecture for all abelian varieties over finite fields, and the Hodge standard conjecture for abelian varieties in arbitrary characteristic.
+
+\[
+\operatorname{cl}_B:\mathrm{CH}^p(A)_{\mathbb Q}\twoheadrightarrow H^{2p}(A,\mathbb Q)\cap H^{p,p}(A).
+\]
+\textbf{Why it matters.} A broad algebraic-cycle result with consequences across characteristic zero and finite fields. The passage from CM Hodge classes to all finite-field abelian varieties reaches beyond the original CM class, and feeds the repository’s motives/Chow-group packages.
+
+\textbf{Scope.} The Hodge theorem is for CM abelian varieties, not all smooth projective complex varieties or all abelian varieties. The finite-field Tate and arbitrary-characteristic standard-conjecture consequences use stated theorems of Milne and are outside the selected Lean statement. K3 companion results have additional quadratic-locus hypotheses.
+
+\textbf{Formalization.} The catalog lists a Lean proof of algebraicity of every rational Hodge class on every complex CM abelian variety, all dimensions and codimensions. The major arithmetic consequences are not included in that selected formalization.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/algebraic-and-complex-geometry/032-the-rational-hodge-conjecture-for-cm/032.1-the-rational-hodge-conjecture-for-cm.md}{S024 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/algebraic-and-complex-geometry/032-the-rational-hodge-conjecture-for-cm/lean.md}{S025 Formalization scope}}
+\medskip
+\profilehead{A08}{Exact BSD formula from low full Selmer corank}{Number theory | No Lean listed}
+\textbf{Result.} For every elliptic curve E/Q, if the full q-power Selmer group has Z\_q-corank zero or one for any prime q, then algebraic rank, analytic rank, and that corank agree; the entire Tate--Shafarevich group is finite; and the exact Birch--Swinnerton-Dyer leading-coefficient formula holds at all primes, including 2.
+
+\textbf{Why it matters.} Connects Selmer-group data with the analytic order and exact leading coefficient. It removes reduction, torsion, isogeny, CM, and residual-representation restrictions within the low-corank scope, and underlies several subsequent rank-pattern and BSD packages.
+
+\textbf{Scope.} This is not full BSD for all rational elliptic curves, nor merely a theorem assuming Mordell--Weil rank at most one. The full Selmer-corank condition includes a possible divisible contribution from Sha. Period/regulator normalizations must follow the source.
+
+\textbf{Formalization.} No family-specific Lean proof is listed. The family separates the all-prime Selmer converse, the two-primary comparison, and the exact odd-prime valuations.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/002-the-full-bsd-formula-from-low-selmer/002.1-exact-birch-swinnerton-dyer-formula.md}{S026 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/002-the-full-bsd-formula-from-low-selmer/002.2-the-selmer-converse-for-elliptic-curves.md}{S027 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/002-the-full-bsd-formula-from-low-selmer/002.3-the-two-primary-birch-swinnerton-dyer.md}{S028 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/002-the-full-bsd-formula-from-low-selmer/lean.md}{S029 Formalization scope}}
+\medskip
+\profilehead{A09}{Iitaka subadditivity and all-dimensional log abundance}{Algebraic and complex geometry | Supporting only}
+\textbf{Result.} Logarithmic Iitaka subadditivity holds for connected-fiber morphisms of smooth projective complex varieties with compatible reduced SNC boundaries, and in the stated Fujiki-class-C setting. Family 034 assumes precisely this logarithmic subadditivity statement and concludes: for every normal irreducible compact Kähler lc pair (X,Delta), with effective rational boundary and Q-Cartier K\_X+Delta, analytic nefness of K\_X+Delta implies semiampleness, in every finite dimension.
+
+\textbf{Why it matters.} Provides two structural pillars of birational classification: control of Kodaira dimension under fibrations, and conversion of numerical positivity into an actual morphism. The source-to-source dependency is especially consequential because the precise assumption of the abundance paper is supplied by the companion subadditivity theorem.
+
+\textbf{Scope.} Keep the dependency visible: 034.1 is written conditionally on logarithmic subadditivity; combining 033 and 034 removes that displayed assumption within the supplied corpus. Retain normality, log canonicity, effective rational boundary, Q-Cartierness, and analytic nefness. No full minimal-model-program termination theorem follows automatically.
+
+\textbf{Formalization.} Family 033 lists only a negative-fiber branch of a companion logarithmic-additivity theorem in Lean, not the full subadditivity theorem. Family 034 lists no family-specific Lean proof.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/algebraic-and-complex-geometry/033-iitaka-subadditivity-variation/033.1-orbifold-and-logarithmic-iitaka.md}{S030 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/algebraic-and-complex-geometry/034-log-abundance-for-compact-kahler-spaces/034.1-log-abundance-for-compact-kahler-spaces.md}{S031 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/algebraic-and-complex-geometry/033-iitaka-subadditivity-variation/lean.md}{S032 Formalization scope} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/algebraic-and-complex-geometry/034-log-abundance-for-compact-kahler-spaces/lean.md}{S033 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/AlgebraicGeometry/LogKodaira/FiberNegative.lean}{S034 Recorded Lean source}}
+\medskip
+\profilehead{A10}{Restricted geometric Langlands, Arthur enhancement, and generic Ramanujan over function fields}{Number theory | No Lean listed}
+\textbf{Result.} The restricted positive-characteristic geometric Langlands equivalence has full spectral support in two explicitly specified characteristic regimes. For split connected semisimple groups over a finite field, finite-level cuspidal excursion parameters admit global Arthur enhancements. In the split adjoint absolutely simple setting, genericity at one unramified place forces temperedness at all unramified places; for exceptional types G2,F4,E6,E7,E8, globally generic cuspidal representations are tempered at every place.
+
+\textbf{Why it matters.} Connects geometric descriptions of local systems with the spectral behavior of automorphic functions, including the predicted bounds on their Hecke eigenvalues. The global Arthur enhancement and ramified exceptional-group temperedness extend this bridge beyond unramified local parameters.
+
+\textbf{Scope.} This is a function-field result, not full Langlands or Ramanujan over number fields. The restricted-equivalence theorem retains common Lie-theoretic characteristic hypotheses and either finite-field descent or the additional very-good-characteristic/p not dividing Weyl-group-order regime. The all-place statement is specifically for globally generic exceptional adjoint split groups.
+
+\textbf{Formalization.} No family-specific Lean proof is listed. The Arthur-enhancement paper assumes the finite-level Ramanujan--Arthur input supplied by companion 014.3.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/014-restricted-geometric-langlands-global/014.1-global-arthur-enhancements-of-cuspidal.md}{S035 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/014-restricted-geometric-langlands-global/014.3-ramanujan-arthur-decompositions.md}{S036 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/014-restricted-geometric-langlands-global/014.4-temperedness-at-ramified-places.md}{S037 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/014-restricted-geometric-langlands-global/lean.md}{S038 Formalization scope}}
+\medskip
+\profilehead{A11}{Unique Games and sharp approximation barriers}{Algorithms and complexity | Main target}
+\textbf{Result.} For every fixed 0<\ensuremath{\varepsilon},\ensuremath{\delta}<1/2, a deterministic polynomial reduction from binary 3-SAT gives nonempty unweighted simple bipartite unique games with value \ensuremath{\ge}1-\ensuremath{\varepsilon} on satisfiable inputs and \ensuremath{\le}\ensuremath{\delta} otherwise; labels are a fixed F\textsubscript{2}\textasciicircum{}s and constraints are translations. Companion direct reductions give Max-Cut hardness beyond \ensuremath{\alpha}\_GW, Vertex Cover below factor 2, and arbitrary fixed-factor Min-UnCut and directed feedback vertex-set hardness.
+
+\textbf{Why it matters.} Resolves a central conjectural basis for approximation complexity and turns a large family of conditional approximation thresholds into source-claimed NP-hardness results.
+
+\textbf{Scope.} NP-hardness reductions are unconditional statements; impossibility of polynomial algorithms still requires P\ensuremath{\ne}NP. Group the companion thresholds with UGC rather than counting each as a separate flagship.
+
+\textbf{Formalization.} Lean scope lists the Unique Games gap reduction and the four companion approximation-hardness statements.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/102-the-unique-games-conjecture-and-optimal/102.4-constant-factor-hardness-of-min-uncut.md}{S039 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/102-the-unique-games-conjecture-and-optimal/102.2-a-direct-proof-of-optimal-max-cut.md}{S040 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/102-the-unique-games-conjecture-and-optimal/102.5-constant-factor-hardness-of-directed.md}{S041 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/102-the-unique-games-conjecture-and-optimal/lean.md}{S042 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/UniqueGames/Theorem.lean}{S043 Recorded Lean source}}
+\medskip
+\profilehead{A12}{Exact derandomization of logarithmic space}{Algorithms and complexity | Main target}
+\textbf{Result.} L=RL=BPL for binary languages in an explicit logarithmic-workspace Turing-machine model, with polynomial time in the randomized classes.
+
+\[
+\mathsf L=\mathsf{RL}=\mathsf{BPL}.
+\]
+\textbf{Why it matters.} Says bounded-error randomness adds no language-recognition power to logarithmic space, an exceptionally broad derandomization conclusion.
+
+\textbf{Scope.} This is logspace derandomization; it does not state P=BPP or general polynomial-time derandomization.
+
+\textbf{Formalization.} Lean scope establishes equality of the language classes. The manuscript's effective compiler and explicit numerical runtime bounds are not separately part of that Comparator target.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/103-exact-derandomization-of-logarithmic/103.1-exact-derandomization-of-logarithmic.md}{S044 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/103-exact-derandomization-of-logarithmic/lean.md}{S045 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/Logspace/Equality.lean}{S046 Recorded Lean source}}
+\medskip
+\profilehead{A13}{Single-fold Diophantine representation of every enumerable relation}{Mathematical logic | Main target}
+\textbf{Result.} Every recursively enumerable subset S of N\textasciicircum{}n has an integer-polynomial representation P(a,w)=0 with exactly one complete natural-number witness tuple w for a in S and none otherwise. Consequently, for some fixed variable count and degree, polynomial solvability remains undecidable even under an at-most-one-natural-solution promise.
+
+\textbf{Why it matters.} Strengthens Diophantine universality by controlling multiplicity exactly. This is a reusable source of counting, finite-solution, inverse-growth, and thermodynamic-computability consequences; many ProveIt packages depend on it rather than constitute independent foundational discoveries.
+
+\textbf{Scope.} Witnesses are natural-number tuples; do not silently replace their domain by Q, Z, or polynomial rings. The paper proves existence with fixed arithmetic constants whose numerical values are not supplied; it does not display coefficients or a numerical selection procedure for those constants.
+
+\textbf{Formalization.} The catalog lists a Lean proof of the complete-witness single-fold theorem. The at-most-one-solution undecidability corollary is not separately formalized.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-logic/242-single-fold-diophantine-representations/242.1-single-fold-diophantine-representations.md}{S047 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-logic/242-single-fold-diophantine-representations/lean.md}{S048 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/SingleFold/Main.lean}{S049 Recorded Lean source}}
+\medskip
+\profilehead{A14}{Hilbert--Smith in every finite dimension}{Topology | No Lean listed}
+\textbf{Result.} A locally compact second-countable Hausdorff group acting faithfully and jointly continuously on a connected Hausdorff second-countable topological manifold without boundary must be a Lie group, in every finite dimension. Equivalently for the key obstruction, every jointly continuous Z\_p-action has nonzero kernel and factors through a finite quotient.
+
+\[
+G\curvearrowright M^n\ \text{faithfully and continuously}\Longrightarrow G\ \text{is a Lie group}.
+\]
+\textbf{Why it matters.} Characterizes the continuous symmetry groups possible on topological manifolds without assuming differentiability. Excluding p-adic actions closes the central gap between general locally compact groups and classical Lie symmetry.
+
+\textbf{Scope.} Faithful does not mean free: stabilizers and fixed points are permitted. Preserve second countability, local compactness, Hausdorffness, connectedness, and the no-boundary setting as stated. No finite-dimensionality assertion about arbitrary homeomorphism groups follows.
+
+\textbf{Formalization.} No family-specific Lean proof is listed.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/topology/304-the-hilbert-smith-conjecture-in-every/304.1-the-hilbert-smith-conjecture-in-every.md}{S050 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/topology/304-the-hilbert-smith-conjecture-in-every/lean.md}{S051 Formalization scope}}
+\medskip
+\profilehead{A15}{Quasipolynomial quantum algorithms for integral and module lattices}{Algorithms and complexity | Main target}
+\textbf{Result.} The project gives quantum algorithms quasipolynomial in rank or ring degree and polynomial in input length for the stated integral-lattice and power-of-two cyclotomic module-lattice tasks. Examples include finding an orthonormal basis of a lattice isometric to $\mathbb Z^m$ in $m^{4\log m+4\log\log(4m)}\beta^C$ steps, and bounded-rank Module-LWE/Module-SIS algorithms in $2^{O(\mathrm{rank}^8\log^2 n)}$ steps under explicit modulus, noise and sample regimes.
+
+\textbf{Why it matters.} Changes asymptotic lattice-algorithm and post-quantum-security assumptions, with consequences for lattice isometry, decoding, canonical filtrations, and module cryptographic families.
+
+\textbf{Scope.} The ring, rank, approximation, noise, sample, and modulus hypotheses are essential. The ML-KEM-like recovery statements require degrees at least 2\textasciicircum{}29 or 2\textasciicircum{}30, and ML-DSA-like at least 2\textasciicircum{}30: no practical break of current degree-256 parameters follows. Some general-lattice variants use sampling or filtration oracles; do not erase these.
+
+\textbf{Formalization.} Catalog gives complete formal propositions and actual Lean proof links for 81 paper-1 main statements; the full four-paper lattice project inventories 132 main statements and reports no extra mathematical axioms.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/anthropic/theoretical-computer-science/lattice-cryptography/paper-1-galactic-quasi-polynomial-quantum/statements.md}{S052 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/anthropic/theoretical-computer-science/lattice-cryptography/paper-1-galactic-quasi-polynomial-quantum/lean.md}{S053 Formalization scope} \textbullet{} \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/lattices/PaperDefs/P01/PartOne.lean\#L44}{S054 Recorded Lean source}}
+\medskip
+\clearpage\section{Major advances across individual subjects}
+These thirty-five entries are organized by subject. They include major conjecture resolutions and counterexamples, sharp laws, and new computational boundaries; their position within this part is not a fine-grained importance ranking.
+\profilehead{B01}{Goldfeld densities and mean analytic rank for every quadratic-twist family}{Number theory | No Lean listed}
+\textbf{Result.} For every elliptic curve E/Q, among nonzero signed squarefree d with |d| at most X, twists of analytic rank zero and one each have limiting density 1/2, and the mean analytic rank tends to 1/2. On a density-one set of parameters, analytic and Mordell--Weil ranks agree and the whole Sha is finite.
+
+\[
+\lim_{X\to\infty}\frac{\#\{d\in\mathcal D(X):a(E^{(d)})=j\}}{\#\mathcal D(X)}=\frac12\quad(j=0,1),\qquad \lim_{X\to\infty}\frac{1}{\#\mathcal D(X)}\sum_{d\in\mathcal D(X)}a(E^{(d)})=\frac12.
+\]
+\textbf{Why it matters.} Determines both the frequency and average size of elliptic-curve ranks in every fixed quadratic-twist family. The mean assertion requires real tail control and is stronger than merely proving the two densities; it gives a natural statistical companion to the pointwise low-Selmer BSD result.
+
+\textbf{Scope.} The counting convention includes both signs and orders squarefree d by absolute value; do not transfer the same 1/2 density to arbitrary residue classes, sign-restricted subfamilies, or thin polynomial families. Higher analytic-rank moments are not asserted.
+
+\textbf{Formalization.} No family-specific Lean proof is listed. The catalog’s second statement file omits its headline introduction; the exact mean theorem was separately read in the pinned upstream introduction.tex.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/006-goldfelds-conjecture-densities-and-mean/006.1-goldfelds-analytic-density-conjecture.md}{S055 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/006-goldfelds-conjecture-densities-and-mean/006.2-the-mean-analytic-rank-of-quadratic.md}{S056 Statement/source} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-mean-analytic-rank-of-quadratic-twists-of-elliptic-curves-October-6-2026/build/sections/introduction.tex}{S057 Upstream main mean-rank theorem, checked directly} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/006-goldfelds-conjecture-densities-and-mean/lean.md}{S058 Formalization scope}}
+\medskip
+\profilehead{B02}{Serre’s intersection-multiplicity positivity in full generality}{Algebra | No Lean listed}
+\textbf{Result.} If R is a commutative Noetherian regular local ring of dimension d and M,N are nonzero finitely generated R-modules with finite-length tensor product and dim M+dim N=d, their Serre intersection multiplicity chi\textasciicircum{}R(M,N) is positive.
+
+\[
+\chi^R(M,N)=\sum_i(-1)^i\operatorname{length}_R\operatorname{Tor}_i^R(M,N)>0.
+\]
+\textbf{Why it matters.} Establishes a foundational positivity principle for proper intersection, including ramified mixed characteristic. It removes a structural obstacle in local algebra and arithmetic intersection theory.
+
+\textbf{Scope.} Retain regularity, the proper-dimension sum, nonzero finitely generated modules, and finite tensor-product length. This is a positivity assertion in the proper-intersection situation, not every desired intersection-theoretic inequality.
+
+\textbf{Formalization.} No family-specific Lean proof is listed.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/algebra/193-serres-intersection-multiplicity/193.1-positivity-of-serres-intersection.md}{S059 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/algebra/193-serres-intersection-multiplicity/lean.md}{S060 Formalization scope}}
+\medskip
+\profilehead{B03}{Square-root logarithmic exponent for Fourier transforms and integer multiplication}{Algorithms and complexity | Main target}
+\textbf{Result.} Every admissible finite-abelian Fourier transform of size $n$ has binary linear circuit complexity $\Omega(n\sqrt{\log n})$ and $O_\varepsilon(n(\log n)^{1/2+\varepsilon})$ for each $\varepsilon>0$. One fixed deterministic multitape machine multiplies $n$-bit integers in $n(\log n)^{1/2+o(1)}$ worst-case time using $O(n)$ visited cells. Under the paper's variable-count Weak ETH, multiplication requires $\Omega(n\sqrt{\log n})$ time.
+
+\textbf{Why it matters.} Revises two foundational near-linear computational primitives, with broad arithmetic and signal-processing consequences at the complexity-theoretic level.
+
+\textbf{Scope.} For a transform of size $n\ge2$, the field must contain a primitive root of unity of order equal to the group exponent and n must be invertible in the field. Fourier bounds use exact binary linear gates over a field containing the required roots of unity; they are not automatically numerical floating-point guarantees. Integer lower bound is conditional, and attainment of exactly $O(n\sqrt{\log n})$ remains open. Earlier 109/130 are subsumed.
+
+\textbf{Formalization.} OpenAI 379 Lean scope includes Fourier upper/lower bounds, batching, one uniform integer multiplier, and the conditional integer lower bound.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.4-the-logarithmic-exponent-of-finite.md}{S061 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.5-the-logarithmic-exponent-of-integer.md}{S062 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/109-integer-multiplication-below/109.1-integer-multiplication-below-n-log-n.md}{S063 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{S010 Formalization scope} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/109-integer-multiplication-below/lean.md}{S064 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/FourierCircuit/Main.lean}{S065 Recorded Lean source}}
+\medskip
+\profilehead{B04}{Truly subquadratic 3SUM and truly subcubic APSP}{Algorithms and complexity | Partial scope}
+\textbf{Result.} For each fixed polynomial input-magnitude bound, deterministic word-RAM algorithms solve integer 3SUM in $O(n^{1.9992})$, Exact Triangle in $O(n^{2.9983})$, and integer APSP/min-plus product in $O(n^{2.99942})$ via the detailed improved bounds. The paper also gives Las Vegas real-RAM 3SUM in expected $O(n^{1.998})$ and real APSP/min-plus product in expected $O(n^{2.998})$ time.
+
+\textbf{Why it matters.} Breaks standard exponent barriers for basic problems underpinning fine-grained reductions, through a reusable sparse-output thin-matrix-product data structure.
+
+\textbf{Scope.} Integer inputs are polynomially bounded with O(log n)-bit words; directed graphs have no negative cycles. Real algorithms are randomized and use comparison/addition/subtraction real-RAM primitives. Small exponent improvements do not establish a practical speedup.
+
+\textbf{Formalization.} Item-by-item Lean declarations cover integer algorithms, with precise model restrictions. For real-input Theorem 35, the listed Lean files cover cost arithmetic, success/restart statements, and a conditional running-time implication; the catalog explicitly says no real-RAM program running-time proof is supplied.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{S066 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/lean.md}{S067 Formalization scope} \textbullet{} \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/3sum-apsp/ThreeSumApsp/RunningTimes/Sec1/Theorems1_4.lean}{S068 Recorded Lean source}}
+\medskip
+\profilehead{B05}{Unconditional deterministic polynomial-time factorization over prime fields}{Algorithms and complexity | No Lean listed}
+\textbf{Result.} Given a binary prime $p$ and a nonzero dense degree-$n$ polynomial over $\mathbb F_p$, a uniform deterministic algorithm outputs the irreducible factors with multiplicities in $O(((n+1)\lceil\log_2p\rceil)^{10^{12}})$ bit operations, without randomness, factoring or primitive-root oracles, or GRH.
+
+\textbf{Why it matters.} Removes a central derandomization obstacle in computational algebra and supplies an unconditional deterministic primitive for downstream symbolic algorithms.
+
+\textbf{Scope.} The fixed exponent is deliberately enormous; the result establishes polynomial complexity, not competitiveness. The statement is for prime fields and dense input; extension-field handling is not silently included.
+
+\textbf{Formalization.} No family-specific Lean proof is listed.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/142-deterministic-polynomial-factorization/142.1-deterministic-polynomial-factorization.md}{S069 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/142-deterministic-polynomial-factorization/lean.md}{S070 Formalization scope}}
+\medskip
+\profilehead{B06}{FPRAS for counting perfect matchings in general graphs}{Algorithms and complexity | Main target}
+\textbf{Result.} For every finite simple undirected graph and rational $0<\varepsilon<1$, $0<\delta<1/2$, a fixed randomized finite-alphabet machine estimates the number of perfect matchings to relative error $\varepsilon$ with probability at least $1-\delta$. Worst-case time is polynomial in input length, $\varepsilon^{-1}$ and $\log\delta^{-1}$. If there is no perfect matching, every run returns zero.
+
+\textbf{Why it matters.} Extends efficient relative approximate counting to general nonbipartite matching, a broadly reusable counting and sampling primitive.
+
+\textbf{Scope.} Randomized approximation is different from exact counting; the result does not contradict arithmetic permanent lower bounds. Entropy and face-geometry companions have more specific formal scopes.
+
+\textbf{Formalization.} Lean scope includes the FPRAS, exact zero behavior, explicit machine/runtime model, and a matching entropy inequality.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/113-approximate-counting-and-entropy/113.1-a-fully-polynomial-randomized.md}{S071 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/113-approximate-counting-and-entropy/113.2-entropy-and-face-dimension.md}{S072 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/113-approximate-counting-and-entropy/lean.md}{S073 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/MatchingCount/Main.lean}{S074 Recorded Lean source}}
+\medskip
+\profilehead{B07}{The fixed-base sunflower conjecture}{Combinatorics | Main target}
+\textbf{Result.} For each fixed integer $r\ge3$, a constant $B_r$ bounds every $r$-sunflower-free family of distinct sets of size at most $k$ by $B_r^k$. A sunflower consists of $r$ distinct sets with identical pairwise intersections; the ground set has no size bound.
+
+\textbf{Why it matters.} Replaces the classical factorial dependence on set size by a genuinely exponential threshold with fixed base. The result supplies a structural tool for extremal set theory and enables the equal-gcd consequence in this report.
+
+\textbf{Scope.} The base may depend on the number of petals. The optimal dependence on r, including a possible linear bound on the optimal base, is not determined. This is a separate application of the tensor framework from its matrix and circuit results.
+
+\textbf{Formalization.} The fixed-base sunflower statement is listed as formalized in Lean.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.7-an-exponential-bound-for-sunflowers.md}{S075 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{S010 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Sunflower/FixedBase.lean}{S076 Recorded Lean source}}
+\medskip
+\profilehead{B08}{Erdős reciprocal-sum conjecture and quasipolynomial Szemerédi bounds}{Combinatorics | Partial scope}
+\textbf{Result.} Every set of positive integers with divergent reciprocal sum contains nonconstant arithmetic progressions of every finite length. Quantitatively, for each fixed k>=3, the largest k-term-progression-free subset of [N] has size at most C\_k N exp(-c\_k (log N)\textasciicircum{}epsilon\_k).
+
+\[
+r_k(N)\le C_kN\exp(-c_k(\log N)^{\varepsilon_k}).
+\]
+\textbf{Why it matters.} Extends arithmetic-progression forcing far below positive density and gives a much stronger density threshold than a purely qualitative Szemerédi theorem. It has broad consequences for sparse additive structure; the reciprocal-sum conclusion is a particularly accessible landmark.
+
+\textbf{Scope.} All constants and the positive exponent may depend on fixed progression length k; the theorem does not supply a uniform bound when k grows with N or an optimized exponent.
+
+\textbf{Formalization.} The catalog lists Lean for the reciprocal-sum progression consequence. The quantitative progression-free bound is explicitly outside the selected Lean statement.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/combinatorics/159-erdoss-reciprocal-sum-conjecture/159.1-quasipolynomial-bounds-for-arithmetic.md}{S077 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/combinatorics/159-erdoss-reciprocal-sum-conjecture/lean.md}{S078 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Progressions/Main.lean}{S079 Recorded Lean source}}
+\medskip
+\profilehead{B09}{Both Mahler conjectures and their equality cases}{Convex and metric geometry | Main target}
+\textbf{Result.} Every origin-symmetric convex body K in R\textasciicircum{}n has volume product at least 4\textasciicircum{}n/n!, with equality exactly for invertible linear images of Hanner bodies. Every general convex body has minimum translated-polar volume product at least (n+1)\textasciicircum{}(n+1)/(n!)\textasciicircum{}2, with equality exactly for simplices. Companion results include sharp functional inequalities and Gromov width 4 for symmetric polar products.
+
+\[
+|K|\,|K^\circ|\ge\frac{4^n}{n!};\qquad \inf_{z\in\operatorname{int}K}|K|\,|(K-z)^\circ|\ge\frac{(n+1)^{n+1}}{(n!)^2}.
+\]
+\textbf{Why it matters.} Determines fundamental affine geometric extremizers in every dimension and supplies exact constants useful across convex, functional, and symplectic geometry. Equality classifications identify the geometry behind extremality rather than only giving inequalities.
+
+\textbf{Scope.} The symmetric constant is stronger on the symmetric class and is not merely the nonsymmetric theorem specialized. The symplectic statement gives embeddings at every capacity less than 4 and width exactly 4; it does not assert an embedding at capacity 4.
+
+\textbf{Formalization.} The catalog lists Lean proofs of symmetric Mahler and its Hanner equality cases, general Mahler and simplex equality cases, and symmetric polar-product Gromov width. Functional inequalities lie outside the selected statements.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/convex-and-metric-geometry/087-the-mahler-conjectures-functional/087.1-the-symmetric-mahler-conjecture-and-its.md}{S080 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/convex-and-metric-geometry/087-the-mahler-conjectures-functional/087.2-the-mahler-conjecture-for-general.md}{S081 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/convex-and-metric-geometry/087-the-mahler-conjectures-functional/087.3-symplectic-balls-in-symmetric-polar.md}{S082 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/convex-and-metric-geometry/087-the-mahler-conjectures-functional/lean.md}{S083 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/Mahler/MainTheorem.lean}{S084 Recorded Lean source}}
+\medskip
+\profilehead{B10}{Sharp slicing/simplex bound and entropy minimum for log-concave measures}{Convex and metric geometry | No Lean listed}
+\textbf{Result.} Among n-dimensional convex bodies, the simplex maximizes the isotropic constant, with the exact dimensional bound and equality only for simplices. Equivalently in the family’s argument, every full-dimensional log-concave probability density f on R\textasciicircum{}m satisfies h(f) >= m + (1/2) log det Cov(f), with equality exactly for invertible affine images of a product of independent mean-one exponentials.
+
+\[
+L_K\le\frac{(n!)^{1/n}}{(n+1)^{(n+1)/(2n)}\sqrt{n+2}},\qquad h(f)\ge m+\tfrac12\log\det\operatorname{Cov}(f).
+\]
+\textbf{Why it matters.} Resolves the slicing problem at the sharp extremal level, not merely with some dimension-independent bound. It supplies an exact entropy floor for isotropic log-concave distributions and, via the cited cone implication, another route to the nonsymmetric Mahler inequality.
+
+\textbf{Scope.} Use the paper’s isotropic-constant normalization. The entropy theorem applies to densities on R\textasciicircum{}m with full-dimensional covariance, not arbitrary singular log-concave measures. Its Mahler consequence overlaps family 087 and should not be counted as an independent additional resolution.
+
+\textbf{Formalization.} No family-specific Lean proof is listed.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/convex-and-metric-geometry/101-the-sharp-simplex-conjecture/101.1-a-sharp-entropy-bound-and-the-simplex.md}{S085 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/convex-and-metric-geometry/101-the-sharp-simplex-conjecture/lean.md}{S086 Formalization scope}}
+\medskip
+\profilehead{B11}{Falconer distance conjecture in every dimension}{Real and complex analysis | Main target}
+\textbf{Result.} For every d>=2 and compact E subset R\textasciicircum{}d with Hausdorff dimension strictly greater than d/2, the distance set \{||x-y||:x,y in E\} has positive one-dimensional Lebesgue measure.
+
+\[
+\dim_H E>d/2\Longrightarrow\mathcal L^1(\Delta(E))>0.
+\]
+\textbf{Why it matters.} Turns a sharp geometric size threshold into a robust conclusion about realized distances in all dimensions. The result connects fractal geometry and harmonic analysis and requires no Ahlfors regularity, product structure, packing-dimension equality, or Fourier decay.
+
+\textbf{Scope.} The threshold is strict; no endpoint assertion at dimension d/2 is claimed. Positive distance-set measure is stronger than merely proving its Hausdorff dimension equals one.
+
+\textbf{Formalization.} The catalog lists Lean proofs of both the planar theorem and the all-dimensional theorem with the same strict threshold.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/real-and-complex-analysis/073-the-falconer-distance-conjecture/073.1-the-falconer-distance-conjecture-in-all.md}{S087 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/real-and-complex-analysis/073-the-falconer-distance-conjecture/lean.md}{S088 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/MeasureTheory/Falconer/Main.lean}{S089 Recorded Lean source}}
+\medskip
+\profilehead{B12}{Three-dimensional Kakeya maximal theorem and four-dimensional full dimension}{Real and complex analysis | No Lean listed}
+\textbf{Result.} The three-dimensional Kakeya maximal operator satisfies its conjectured L\textasciicircum{}3 estimate with an arbitrarily small delta power loss. Every subset of R\textasciicircum{}4 containing a unit segment in every direction has Hausdorff dimension 4, without a measurability assumption on the set or segment choices.
+
+\[
+\|K_\delta f\|_{L^3(S^2)}\le C_\varepsilon\delta^{-\varepsilon}\|f\|_{L^3(\mathbb R^3)};\qquad \dim_H K=4.
+\]
+\textbf{Why it matters.} Resolves central quantitative and geometric versions of a problem that drives restriction theory and oscillatory estimates. The maximal estimate in dimension three is a stronger statement than merely full Kakeya dimension there.
+
+\textbf{Scope.} Keep the two dimensions and conclusions separate: dimension 4 is a Hausdorff-dimension theorem, not the all-dimensional Kakeya maximal conjecture. The three-dimensional estimate retains epsilon loss.
+
+\textbf{Formalization.} No family-specific Lean proof is listed.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/real-and-complex-analysis/074-kakeya-in-three-and-four-dimensions/074.1-the-kakeya-maximal-conjecture-in-three.md}{S090 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/real-and-complex-analysis/074-kakeya-in-three-and-four-dimensions/074.2-every-four-dimensional-kakeya-set-has.md}{S091 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/real-and-complex-analysis/074-kakeya-in-three-and-four-dimensions/lean.md}{S092 Formalization scope}}
+\medskip
+\profilehead{B13}{Uniform limit-cycle bounds in Hilbert’s sixteenth problem}{Dynamical systems and ergodic theory | Partial scope}
+\textbf{Result.} For each degree d>=1, some finite B(d) bounds the total number of limit cycles of every real planar polynomial vector field of degree at most d, with no restrictions on coefficients, position, or stability. A companion proves that quintic Lienard systems x′=y-F(x), y′=-x have at most two limit cycles, and this is attained.
+
+\textbf{Why it matters.} Gives the uniform boundedness assertion in the second part of Hilbert’s sixteenth problem. It rules out arbitrarily complicated isolated periodic behavior within a fixed polynomial degree and adds an exact answer for a substantial low-degree oscillator class.
+
+\textbf{Scope.} No effective formula or computable numerical bound B(d) is furnished. This is the limit-cycle part, not all aspects of Hilbert’s sixteenth problem. The Lienard degree is that of F, and the restoring force remains exactly x.
+
+\textbf{Formalization.} Only the exact two-cycle theorem for quintic Lienard systems is linked as formalized. The general degree-wise uniform bound is not covered by that Lean result.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/dynamical-systems-and-ergodic-theory/143-hilberts-sixteenth-problem-uniform/143.1-uniform-bounds-for-planar-polynomial.md}{S093 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/dynamical-systems-and-ergodic-theory/143-hilberts-sixteenth-problem-uniform/143.2-two-limit-cycles-for-quintic-lienard.md}{S094 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/dynamical-systems-and-ergodic-theory/143-hilberts-sixteenth-problem-uniform/lean.md}{S095 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/LienardCycles/Main.lean}{S096 Recorded Lean source}}
+\medskip
+\profilehead{B14}{Cannon’s conjecture}{Group theory | Main target}
+\textbf{Result.} Every hyperbolic group with boundary homeomorphic to S\textasciicircum{}2 acts properly and cocompactly by isometries on H\textasciicircum{}3, with finite kernel. If the group is torsion-free, the quotient is a closed hyperbolic three-manifold, possibly nonorientable.
+
+\[
+\partial G\cong S^2\Longrightarrow G\curvearrowright\mathbb H^3\ \text{properly and cocompactly}.
+\]
+\textbf{Why it matters.} Reconstructs genuine three-dimensional hyperbolic geometry from large-scale group geometry and a topological boundary. It creates a strong bridge between geometric group theory, boundary analysis, and three-manifold classification.
+
+\textbf{Scope.} A finite kernel is allowed; do not state the action is automatically faithful for groups with torsion. Orientation preservation is not required. The hypothesis is a sphere boundary, not merely a boundary of dimension two.
+
+\textbf{Formalization.} The catalog lists Lean for the full geometric-action conclusion, including properness, cocompactness, and finite kernel.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/group-theory/246-cannons-conjecture/246.1-a-modulus-proof-of-cannons-conjecture.md}{S097 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/group-theory/246-cannons-conjecture/lean.md}{S098 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Geometry/Cannon/Main.lean}{S099 Recorded Lean source}}
+\medskip
+\profilehead{B15}{Infinite finitely presented torsion groups, including a residually finite 2-group}{Group theory and algebra | Partial scope}
+\textbf{Result.} An infinite residually finite group can have an ordinary finite presentation while every element has finite power-of-two order. Companion results construct an infinite finitely presented periodic Steinberg group with property (T), and an infinite-dimensional finitely presented nil algebra over the field with two elements.
+
+\textbf{Why it matters.} Negatively resolves the finitely presented Burnside question, even with residual finiteness in the stronger manuscript, and crosses related finite-presentation barriers in nil and algebraic associative algebras.
+
+\textbf{Scope.} Ordinary finite presentation is in abstract groups, not in a variety or pro-2 category. Each element has finite order but no common bounded exponent is claimed; orders in the residually finite 2-group are necessarily unbounded. The property-(T) Steinberg construction and residually finite 2-group result should not be silently identified as the same witness.
+
+\textbf{Formalization.} Listed Lean declaration OAI.SourceBurnside.thm\_main covers existence of an infinite finitely presented periodic group, including a Steinberg witness over characteristic two. The scope note does not claim residual finiteness or the stronger 2-group property for this selected declaration. Separate nil-algebra and radical-algebra conclusions are outside the selected statements.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/group-theory/247-an-infinite-finitely-presented/247.1-an-infinite-finitely-presented.md}{S100 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/group-theory/247-an-infinite-finitely-presented/247.2-an-infinite-finitely-presented-periodic.md}{S101 Statement/source} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-infinite-finitely-presented-residually-finite-2-group-October-5-2026/build/sections/introduction.tex}{S102 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/group-theory/247-an-infinite-finitely-presented/lean.md}{S103 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/GroupTheory/PeriodicGroups/Main.lean}{S104 Recorded Lean source}}
+\medskip
+\profilehead{B16}{Group-ring counterexamples: zero divisors, direct finiteness, and nonsoficity}{Algebra and group theory | Partial scope}
+\textbf{Result.} The manuscripts construct a finitely presented torsion-free group $G$ and $a,b,c\in\mathbb F_2[G]$ with $ab=1$, $ac=0$, and $c\ne0$; hence $ba\ne1$. The group has a finite two-dimensional classifying complex. A companion gives nonzero zero divisors in a torsion-free group algebra.
+
+\textbf{Why it matters.} These negate basic expectations about algebraic cancellation in group rings. The family also reports nonsofic groups and injective nonsurjective cellular automata, linking ring theory to finite approximations of groups and symbolic dynamics.
+
+\textbf{Scope.} The torsion-free direct-finiteness statement is the manuscript's claim. The linked direct-finiteness formalizations concern characteristic-two finite fields and finitely generated or presented groups; the detailed formalized construction has torsion, and nonsoficity is outside those declarations. The zero-divisor theorem itself has a matching reported Lean result.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/algebra/197-a-torsion-free-group-algebra-that-is/197.1-a-torsion-free-group-algebra-that-is.md}{S105 Statement 197.1} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/algebra/196-a-counterexample-to-kaplanskys-zero/196.1-a-torsion-free-group-algebra-with-zero.md}{S106 Statement 196.1} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/algebra/197-a-torsion-free-group-algebra-that-is/lean.md}{S107 Formalization scope} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/algebra/196-a-counterexample-to-kaplanskys-zero/lean.md}{S108 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/RingTheory/DirectFiniteness/FinitelyPresented.lean}{S109 Recorded Lean source}}
+\medskip
+\profilehead{B17}{Failure of the little finitistic-dimension conjecture}{Algebra and representation theory | Main target}
+\textbf{Result.} A single finite-dimensional complex algebra $A$ has, for every $m\ge1$, a finite-dimensional left module $N_m$ satisfying $2m-2\le\operatorname{pd}_A N_m<\infty$. Thus $\operatorname{fin.dim}A=\infty$.
+
+\textbf{Why it matters.} A fixed algebra can have finite projective resolutions of arbitrarily large length. This overturns a central boundedness principle in homological algebra and obstructs broad strategies for controlling derived categories by injective modules.
+
+\textbf{Scope.} The algebra is fixed as m varies; a family of different algebras would be much weaker. The scope page reports Lean declarations for the complex counterexample and for an additional extreme left/right asymmetry theorem.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/algebra/198-a-counterexample-to-finitistic/198.1-an-algebra-of-infinite-little.md}{S110 Statement 198.1} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/algebra/198-a-counterexample-to-finitistic/lean.md}{S111 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Algebra/Finitistic/Main.lean}{S112 Recorded Lean source}}
+\medskip
+\profilehead{B18}{Failure of unrestricted four-dimensional disk embedding and Wall manifold realization}{Topology | No Lean listed}
+\textbf{Result.} Unrestricted four-dimensional disk embedding fails: a compact smooth four-manifold can have immersed disks with disjoint embedded boundaries and algebraically dual framed spheres with vanishing mutual and reduced self-intersections, yet those boundaries do not bound disjoint proper locally flat disks. The source deduces that the free group on two generators is not Freedman-Quinn good. Separately, a finitely presented integral Poincare-duality group of dimension four has a finite classifying space but no closed aspherical topological four-manifold model.
+
+\textbf{Why it matters.} Places a genuine obstruction at the algebra-to-geometry step underpinning four-dimensional surgery, and disproves the finitely presented integral version of Wall's manifold-realization conjecture even with a finite classifying space.
+
+\textbf{Scope.} Counterexamples in dimension four, not in every dimension. The disk result does not identify the constructed manifold's fundamental group with F\_2; nongoodness of F\_2 is a separate group-theoretic corollary. Does not itself license a blanket assertion that every independently formulated four-dimensional surgery statement is false. The positive theory for good groups is preserved.
+
+\textbf{Formalization.} No family-specific Lean proof is listed at the inspected snapshot.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/topology/305-four-dimensional-disk-embedding/305.1-a-boundary-only-obstruction-to-four.md}{S113 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/topology/305-four-dimensional-disk-embedding/305.3-a-pd4-group-without-an-aspherical.md}{S114 Statement/source} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-boundary-only-obstruction-to-four-dimensional-disk-embedding-September-24-2026/build/sections/introduction.tex}{S115 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/topology/305-four-dimensional-disk-embedding/lean.md}{S116 Formalization scope}}
+\medskip
+\profilehead{B19}{Shelah's eventual categoricity for abstract elementary classes}{Mathematical logic | Supporting only}
+\textbf{Result.} In ZFC, for every infinite cardinal lambda there exists mu(lambda)>=lambda such that every abstract elementary class K with LS(K)<=lambda satisfies: if K is categorical in some kappa>=mu(lambda), then K is categorical in every kappa'>=mu(lambda). Categoricity includes existence and uniqueness up to isomorphism. The same threshold occurs in the premise and conclusion. No amalgamation, joint embedding, tameness, no-maximal-models, or arbitrarily-large-models assumption is imposed.
+
+\textbf{Why it matters.} A general classification principle for non-elementary classes: uniqueness at one sufficiently large size forces uniqueness throughout a uniform tail. It fills a major model-theoretic gap in a list otherwise dominated by arithmetic, complexity and geometry.
+
+\textbf{Scope.} The threshold is existential, without an explicit cardinal bound. A separate CH example refutes a particular proposed threshold; the general eventual-categoricity theorem is stated in ZFC and does not assume CH.
+
+\textbf{Formalization.} Partial and different scope: listed Lean declaration OAI.CHObstruction.main proves the CH prescribed-threshold obstruction only. The separate eventual-categoricity theorem and later canonical-point obstruction are explicitly not included.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-logic/240-shelahs-eventual-categoricity/240.2-eventual-categoricity-for-abstract.md}{S117 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-logic/240-shelahs-eventual-categoricity/240.1-a-ch-obstruction-to-a-prescribed.md}{S118 Statement/source} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Eventual-Categoricity-for-Abstract-Elementary-Classes-September-24-2026/build/sections/01-introduction.tex}{S119 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-logic/240-shelahs-eventual-categoricity/lean.md}{S120 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/ModelTheory/Categoricity/Main.lean}{S121 Recorded Lean source}}
+\medskip
+\profilehead{B20}{Coefficient-free reduced Baum--Connes and Kadison--Kaplansky counterexamples}{Operator algebras | No Lean listed}
+\textbf{Result.} One finitely generated torsion-free group has an infinite-order K-homology class killed by reduced assembly, disproving rational injectivity. Another finitely generated torsion-free group has a nontrivial projection in its reduced group C*-algebra. A third finitely generated group has a projection of irrational trace outside the reduced assembly image, disproving surjectivity.
+
+\[
+\ker(\mu_0\otimes\mathbb Q)\ne0;\qquad\exists e\in C_r^*(G),\quad0<\tau_G(e)<1/2.
+\]
+\textbf{Why it matters.} Would force a major reappraisal of the general scope of assembly methods and projection conjectures. The injectivity and surjectivity statements concern coefficient-free reduced assembly, a considerably stronger negative conclusion than simply reproducing known coefficient counterexamples.
+
+\textbf{Scope.} These are different groups and different mechanisms; do not merge them into one group. Finite presentation is not asserted. Torsion-freeness is stated for the injectivity and projection examples, but not for the irrational-trace surjectivity example. Do not automatically label this a disproof of every formulation of Novikov.
+
+\textbf{Formalization.} No family-specific Lean proof is listed.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/operator-algebras/285-counterexamples-to-baum-connes/285.1-a-torsion-free-counterexample.md}{S122 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/operator-algebras/285-counterexamples-to-baum-connes/285.2-a-torsion-free-counterexample.md}{S123 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/operator-algebras/285-counterexamples-to-baum-connes/285.3-an-irrational-trace-counterexample.md}{S124 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/operator-algebras/285-counterexamples-to-baum-connes/lean.md}{S125 Formalization scope}}
+\medskip
+\profilehead{B21}{All interpolated free group factors are isomorphic}{Operator algebras | Main target}
+\textbf{Result.} There is a unital normal trace-preserving *-isomorphism L(F2) \ensuremath{\cong} L(F3). The paper and selected formalization conclude that all interpolated free group factors with parameters r,s>1, including infinity, are normally trace-preservingly isomorphic. Their fundamental groups are R\_\{>0\}.
+
+\[
+L(\mathbb F_r)\cong L(\mathbb F_s)\quad(1<r,s\le\infty).
+\]
+\textbf{Why it matters.} Settles a central von Neumann algebra classification problem. It also shows that several free-entropy dimensions depend on the chosen generating tuple rather than only on the generated factor, changing what those invariants can distinguish.
+
+\textbf{Scope.} This concerns the specified free group/interpolated free group factors, not arbitrary II1 factors. The fundamental-group conclusion and free-entropy consequences are deductions beyond the selected formalized isomorphism statement.
+
+\textbf{Formalization.} The catalog lists Lean for normal trace-preserving isomorphism of all interpolated free group factors, including the infinite parameter.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/operator-algebras/287-isomorphism-of-the-free-group-factors/287.1-an-isomorphism-of-the-free-group-factors.md}{S126 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/operator-algebras/287-isomorphism-of-the-free-group-factors/lean.md}{S127 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/InterpolatedFactors/Interpolation.lean}{S128 Recorded Lean source}}
+\medskip
+\profilehead{B22}{No infinite cluster at criticality on all quasi-transitive graphs}{Probability | Main target}
+\textbf{Result.} For every infinite connected locally finite quasi-transitive undirected graph $G$ with $p_c(G)<1$, Bernoulli bond percolation satisfies $\mathbb P_{p_c(G)}(\text{an infinite cluster exists})=0$. Separate statements cover both bond and site percolation on $\mathbb Z^3$.
+
+\textbf{Why it matters.} Settles the criticality problem across a large common class of spatial networks, rather than just one lattice or a high-dimensional regime. It provides a general description of the onset of percolation.
+
+\textbf{Scope.} The hypothesis p\_c<1 is essential. The all-graph theorem is for bond percolation; the site result explicitly highlighted is for the cubic lattice. Matching principal Lean declarations are reported.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/probability-and-statistical-mechanics/213-critical-percolation-on-every-quasi/213.2-no-percolation-at-criticality-on-quasi.md}{S129 Statement 213.2} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/probability-and-statistical-mechanics/213-critical-percolation-on-every-quasi/213.1-critical-bond-and-site-percolation.md}{S130 Statement 213.1} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/probability-and-statistical-mechanics/213-critical-percolation-on-every-quasi/lean.md}{S131 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/CriticalZ3/Main.lean}{S132 Recorded Lean source}}
+\medskip
+\profilehead{B23}{The three-quarter spatial exponent for fixed-length honeycomb self-avoiding walks}{Probability and combinatorics | Supporting only}
+\textbf{Result.} For a uniform $n$-step self-avoiding honeycomb walk, every $\delta,k>0$ gives $\mathbb P(n^{3/4-\delta}\le\operatorname{diam}\gamma\le n^{3/4+\delta})\ge1-C_{\delta,k}n^{-k}$ for all sufficiently large $n$. Simultaneous local-mass and covering estimates have exponent $4/3$, and diameter and gyration moments have exponent $3p/4$.
+
+\textbf{Why it matters.} Turns a central scaling prediction for planar polymers into fixed-length, high-probability geometric estimates, rather than a single generating-function identity.
+
+\textbf{Scope.} The statistic is diameter, not a lower bound for endpoint separation. A continuum curve limit, continuum Hausdorff dimension, and universality across lattices are not asserted here. Lean covers selected bridge, strip-mass, displacement and free-energy inputs rather than the main fixed-length law.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/probability-and-statistical-mechanics/237-the-three-quarter-exponent/237.4-mass-and-covering-exponents-for-fixed.md}{S133 Statement 237.4} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/probability-and-statistical-mechanics/237-the-three-quarter-exponent/lean.md}{S134 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/HoneycombCorridor/BridgeFiniteness.lean}{S135 Recorded Lean source}}
+\medskip
+\profilehead{B24}{Precise Berezinskii-Kosterlitz-Thouless critical laws for the XY model}{Probability and statistical mechanics | No Lean listed}
+\textbf{Result.} For the nearest-neighbor cosine XY model on the square lattice, $C_{\beta_c}(r)\sim A r^{-1/4}(\log r)^{1/8}$ with $A>0$, and $\sqrt{\beta_c-\beta}\log\xi(\beta)\to B>0$ as $\beta\uparrow\beta_c$. The free-box thermodynamic limit precedes the distance limit.
+
+\textbf{Why it matters.} Supplies the characteristic logarithmic correction and essential singularity of a major universality class directly for the microscopic cosine interaction.
+
+\textbf{Scope.} These two selected claims fix the model and normalization; they do not establish every possible XY-type model's universality. Other field-limit results in the family retain additional hypotheses. No family-specific Lean proof is listed.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/probability-and-statistical-mechanics/216-critical-and-near-critical-xy-scaling/216.1-the-critical-logarithmic-correction.md}{S136 Statement 216.1} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/probability-and-statistical-mechanics/216-critical-and-near-critical-xy-scaling/216.4-essential-singularity.md}{S137 Statement 216.4} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/probability-and-statistical-mechanics/216-critical-and-near-critical-xy-scaling/lean.md}{S138 Formalization scope}}
+\medskip
+\profilehead{B25}{A canonical interacting massive continuum limit of the two-dimensional O(3) model}{Probability and mathematical physics | Supporting only}
+\textbf{Result.} After normalization by susceptibility and second-moment correlation length, the nearest-neighbor square-lattice $O(3)$ model has one continuum limit as the inverse temperature tends to infinity. Its Schwinger functions reconstruct a local unitary $1+1$-dimensional relativistic theory with a unique vacuum, a positive gap on the vacuum complement, and a nonzero connected four-point function.
+
+\textbf{Why it matters.} Connects an elementary spin model to a rigorously constructed interacting continuum field theory and mass gap, with canonical normalization and convergence through all large couplings.
+
+\textbf{Scope.} The statement fixes the lattice action and periodic thermodynamic state, with no topological term or external field. It is a two-dimensional sigma-model result. The reported Lean theorem covers finite-volume exponential decay for classical O(n) models, n>=3, not the full continuum construction or separate exact O(4) gap asymptotics.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/probability-and-statistical-mechanics/215-canonical-continuum-limit-and-exact/215.1-the-canonical-massive-continuum-limit.md}{S139 Statement 215.1} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/probability-and-statistical-mechanics/215-canonical-continuum-limit-and-exact/215.5-exponential-decay-in-two-dimensional.md}{S140 Statement 215.5} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/probability-and-statistical-mechanics/215-canonical-continuum-limit-and-exact/lean.md}{S141 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ClassicalON/Main.lean}{S142 Recorded Lean source}}
+\medskip
+\profilehead{B26}{Anderson localization in two dimensions and delocalization in three or more}{Mathematical physics | Supporting only}
+\textbf{Result.} For each h>0 the nearest-neighbor Anderson model on Z\textsuperscript{2} with independent uniform [-h,h] potentials has almost surely pure-point spectral type and a complete eigenbasis. In each fixed d\ensuremath{\ge}3, sufficiently weak uniform disorder has a nonempty fixed interval of purely absolutely continuous spectrum, coexisting with localized edge spectrum.
+
+\textbf{Why it matters.} Resolves central spectral-type questions for disordered quantum systems and distinguishes the transport behavior of two versus higher dimensions.
+
+\textbf{Scope.} Uniform single-site distribution and fixed coupling/dimension; no simultaneous probability-one statement for all disorders or general dynamical-localization conclusion. d\ensuremath{\ge}3 energy windows are restricted, not the full spectrum.
+
+\textbf{Formalization.} The listed Lean theorem constructs the 2D bounded self-adjoint operator and identifies its spectral set [-4-h,4+h]; it does NOT prove the localization or delocalization headline.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/261-localization-and-delocalization/261.2-pure-point-spectrum-for-the-two.md}{S143 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/261-localization-and-delocalization/261.1-absolutely-continuous-spectrum-for-weak.md}{S144 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/261-localization-and-delocalization/lean.md}{S145 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/MathematicalPhysics/PlanarAnderson/Spectrum.lean}{S146 Recorded Lean source}}
+\medskip
+\profilehead{B27}{Two-dimensional gapped area laws and polynomial PEPS representation}{Mathematical physics | No Lean listed}
+\textbf{Result.} For fixed on-site dimension q, finite range R, interaction norm bound J and global gap \ensuremath{\Delta}>0, every unique ground state on any finite induced square-lattice domain satisfies S(A)\ensuremath{\le}C(q,R,J,\ensuremath{\Delta})|\ensuremath{\partial}A| for every subset A. A companion nearest-neighbor open L×L-grid theorem gives global-vector approximation error L\textasciicircum{}\{-1\} by a PEPS with bond dimension at most CL\textasciicircum{}c.
+
+\textbf{Why it matters.} Connects spectral gaps to boundary-scale entanglement and compact tensor-network descriptions in two dimensions, without assuming frustration freeness or gaps on subregions.
+
+\textbf{Scope.} Unique ground state and uniform global gap are essential. The PEPS theorem proves existence, not an efficient algorithm to find or contract the tensors.
+
+\textbf{Formalization.} No family-specific Lean proof is listed in the inspected catalog; both are manuscript results.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/265-area-laws-and-tensor-networks-for-two/265.1-a-two-dimensional-area-law.md}{S147 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/265-area-laws-and-tensor-networks-for-two/265.2-polynomial-peps-approximation-of-gapped.md}{S148 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/265-area-laws-and-tensor-networks-for-two/lean.md}{S149 Formalization scope}}
+\medskip
+\profilehead{B28}{Uniform Laughlin V1 spectral gap}{Mathematical physics | Partial scope}
+\textbf{Result.} The fermionic Laughlin V\textsubscript{1} parent Hamiltonian at filling 1/3 on the sphere, flux 3(N-1), has a positive uniform gap above its ground-state line for all sufficiently large N; the formalized energy-distance inequality uses 1/25. Stronger Fock-space and planar-sector inequalities are also supplied.
+
+\textbf{Why it matters.} Establishes a microscopic gap supporting the stability of a paradigmatic fractional quantum Hall phase.
+
+\textbf{Scope.} This is the V\textsubscript{1} pseudopotential parent model and specified normalization, not a general proof of a Coulomb-interaction quantum Hall gap.
+
+\textbf{Formalization.} Lean scope includes unperturbed finite-sphere, Fock-space, and planar-sector gap statements. Stability under projected one-body potentials and perturbed-ground-state uniqueness are outside the selected formalization.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/269-uniform-laughlin-gap-and-stability/269.2-a-fock-space-inequality.md}{S150 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/269-uniform-laughlin-gap-and-stability/269.1-uniform-stability-of-the-spherical.md}{S151 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/269-uniform-laughlin-gap-and-stability/lean.md}{S152 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/LaughlinGap/Main.lean}{S153 Recorded Lean source}}
+\medskip
+\profilehead{B29}{Positive-temperature Bose--Einstein condensation for an interacting hard-sphere gas}{Mathematical physics | Supporting only}
+\textbf{Result.} For every exclusion distance a>0 and sufficiently small fixed density \ensuremath{\rho}>0, there exists a fixed T(a,\ensuremath{\rho})>0 such that the exact three-dimensional canonical hard-sphere Gibbs state on periodic cubic boxes has a strictly positive constant-orbital condensate occupation fraction in the thermodynamic limit N/L\textsuperscript{3}\ensuremath{\to}\ensuremath{\rho}.
+
+\textbf{Why it matters.} Establishes macroscopic coherence at a genuine positive temperature for an interacting continuum gas, not merely a model without interactions or a limit where temperature vanishes with volume.
+
+\textbf{Scope.} Existential sufficiently small fixed temperature; no critical-temperature value or full phase diagram. Density, exclusion distance, and positive temperature are fixed before the thermodynamic limit.
+
+\textbf{Formalization.} The listed Lean result proves ground-state condensation uniformly at small gas parameter, for pure and mixed ground states. It does not prove the positive-temperature headline. Companion quantum-depletion laws are manuscript results with their own limit order.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/267-positive-temperature-bose-einstein/267.1-bose-einstein-condensation-at-positive.md}{S154 Statement/source} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Bose-Einstein-condensation-at-positive-temperature-in-the-dilute-hard-sphere-gas-October-5-2026/build/sections/introduction.tex\#L41-L50}{S155 Upstream statement} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/267-positive-temperature-bose-einstein/lean.md}{S156 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/HardSphere/Main.lean}{S157 Recorded Lean source}}
+\medskip
+\profilehead{B30}{QMA-hardness of continuum Coulomb energy with unit-charge nuclei}{Mathematical physics | Main target}
+\textbf{Result.} Approximating the electronic Coulomb spectral infimum in full spinful antisymmetric continuum space is QMA-hard under deterministic classical polynomial-time many-one reductions, even when every fixed nucleus has charge one. Inputs are distinct rational nuclear positions, unary electron count, and rational energy thresholds; the reduction gives polynomial-sized instances with threshold separation at least one.
+
+\textbf{Why it matters.} Places computational hardness directly in a physically recognizable continuum electronic model, without restricting the minimization to a chosen finite orbital basis.
+
+\textbf{Scope.} QMA-hardness, not claimed QMA-completeness; no neutrality, binding, ground-state eigenvector, spectral gap, or lower nuclear-separation promise. Threshold separation is a decision promise, not a molecular excitation gap.
+
+\textbf{Formalization.} Catalog lists Lean proofs of both unit-charge and binary-positive-charge variants, including continuum optimization and polynomial output-size bounds.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/275-qma-hardness-of-continuum-coulomb-energy/275.2-qma-hardness-of-continuum-coulomb.md}{S158 Statement/source} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/QMA-hardness-of-continuum-Coulomb-energy-with-unit-nuclear-charges-September-24-2026/build/introduction.tex\#L91-L100}{S159 Upstream statement} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/275-qma-hardness-of-continuum-coulomb-energy/lean.md}{S160 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/MathematicalPhysics/ContinuumCoulomb/Reduction/Hardness.lean}{S161 Recorded Lean source}}
+\medskip
+\profilehead{B31}{Sharp spacetime Penrose inequalities with enclosing area}{Mathematical physics | Supporting only}
+\textbf{Result.} For the stated smooth, connected, orientable, one-ended asymptotically flat initial-data class, complete with nonempty compact smooth boundary, in spatial dimension $n\ge3$, the dominant energy condition and weak future trapping imply the sharp invariant-mass bound $m\ge\frac12(A_{\min}/\omega_{n-1})^{(n-2)/(n-1)}$. Here $A_{\min}$ is the infimum of the areas of full enclosing cuts, and $\omega_{n-1}$ is the area of the unit $(n-1)$-sphere. The all-dimensional theorem uses the specified $O_6/O_5$ decay with $(n-2)/2<q<n-2$, finite ADM limits, integrable constraint densities and positive enclosing area; lower-dimensional variants weaken the decay.
+
+\textbf{Why it matters.} A sharp mass--trapped-area relation for general non-time-symmetric initial data, with higher-dimensional, charged, rotational and anti-de Sitter extensions. Supplies a fundamental quantitative constraint on gravitational initial data associated with black-hole formation.
+
+\textbf{Scope.} The area is minimum enclosing-cut area, not automatically the apparent horizon area. Original-data equality rigidity and charged, rotating or anti-de Sitter refinements have additional hypotheses. In particular, the charged area branch must be retained. The primary statement links provide the complete geometric conventions.
+
+\textbf{Formalization.} Supporting scope only: listed Lean formalization covers area-controlled replacement of 3D Cha--Khuri--Sakovich hyperboloidal ends by asymptotically flat ends and canonical Schwarzschild equality examples. General Bondi--Penrose remains unformalized. A connected marginal-boundary inequality in implementation assumes the asymptotically flat exterior Penrose inequality. The listed Lean material does not certify the full general inequality advertised by the family.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/260-spacetime-penrose-inequalities/260.9-the-spacetime-penrose-inequality.md}{S162 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/260-spacetime-penrose-inequalities/260.1-the-spacetime-penrose-inequality.md}{S163 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/260-spacetime-penrose-inequalities/260.4-the-kerr-newman-penrose-inequality.md}{S164 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/mathematical-physics/260-spacetime-penrose-inequalities/lean.md}{S165 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Geometry/Relativity/CKS/ComparatorMain.lean}{S166 Recorded Lean source}}
+\medskip
+\profilehead{B32}{Large-data global smoothness for relativistic Vlasov--Maxwell}{Partial differential equations | Main target}
+\textbf{Result.} Every smooth admissible datum for the three-dimensional one-species relativistic Vlasov--Maxwell system yields a unique global classical solution. The initial particle density is nonnegative, smooth, compactly supported in phase space; fields are smooth with all derivatives bounded, have finite L2 energy, and satisfy the two divergence constraints. No smallness, symmetry, or neutrality assumption is imposed.
+
+\textbf{Why it matters.} Resolves the large-data classical regularity problem for a central collisionless plasma model. It ensures that self-consistent electromagnetic interaction cannot create a finite-time singularity from the admissible data class, while retaining nonzero charge and Coulomb tails.
+
+\textbf{Scope.} The model is the stated one-species relativistic Vlasov--Maxwell system, not Navier--Stokes, Boltzmann, or an unrestricted multispecies system. Compact support of the particle phase distribution is controlled on every finite time interval and may grow with time; no uniform-in-time momentum bound is claimed.
+
+\textbf{Formalization.} The catalog lists Lean for global existence and uniqueness under this full admissible-data class.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/partial-differential-equations/362-global-smoothness-for-relativistic/362.1-global-classical-solutions-of-the-three.md}{S167 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/partial-differential-equations/362-global-smoothness-for-relativistic/lean.md}{S168 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/VlasovMaxwell/Main.lean}{S169 Recorded Lean source}}
+\medskip
+\profilehead{B33}{Sharp Cartan-Hadamard isoperimetry in every dimension}{Differential and metric geometry | Partial scope}
+\textbf{Result.} If $(M^n,g)$ is complete and simply connected with $\operatorname{sec}_g\le\kappa\le0$, every finite-volume finite-perimeter set has perimeter at least that of the equal-volume ball in curvature $\kappa$. For $\kappa=0$, $P(E)\ge n\omega_n^{1/n}|E|^{(n-1)/n}$. A companion proves optimal Euclidean-mass fillings of compact integral cycles of dimension at least two in every proper CAT(0) space.
+
+\textbf{Why it matters.} Extends the sharp Euclidean relation between boundary and volume to broad curved and singular spaces. The source derives sharp model-ball eigenvalue and torsional-rigidity comparisons.
+
+\textbf{Scope.} Euclidean equality rigidity requires a bounded positive-volume region. Reported Lean coverage establishes the CAT(0) integral-filling theorem and sharp coefficient; it is not the full negative-curvature finite-perimeter manuscript.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/differential-geometry/337-sharp-cartan-hadamard-isoperimetry/337.1-generalized-cartan-hadamard.md}{S170 Statement 337.1} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/differential-geometry/337-sharp-cartan-hadamard-isoperimetry/337.2-sharp-integral-fillings-in-cat-0-spaces.md}{S171 Statement 337.2} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/differential-geometry/337-sharp-cartan-hadamard-isoperimetry/lean.md}{S172 Formalization scope} \textbullet{} \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Geometry/IntegralFillings/Main.lean}{S173 Recorded Lean source}}
+\medskip
+\profilehead{B34}{Yau uniformization under positive holomorphic bisectional curvature}{Complex differential geometry | No Lean listed}
+\textbf{Result.} A connected noncompact complex $n$-manifold carrying a smooth complete Kähler metric with strictly positive holomorphic bisectional curvature is biholomorphic to $\mathbb C^n$. No upper curvature bound or volume-growth assumption is imposed.
+
+\textbf{Why it matters.} A local curvature sign determines the global complex-analytic type in every dimension, supplying a strong classification principle for complete Kähler manifolds.
+
+\textbf{Scope.} Positivity is strict and pointwise. The conclusion is biholomorphism, not that the given metric is Euclidean. No family-specific Lean proof is listed.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/differential-geometry/338-yaus-uniformization-conjecture/338.1-uniformization-of-complete-kahler.md}{S174 Statement 338.1} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/differential-geometry/338-yaus-uniformization-conjecture/lean.md}{S175 Formalization scope}}
+\medskip
+\profilehead{B35}{A counterexample to the unrestricted nearby Lagrangian conjecture}{Symplectic geometry | No Lean listed}
+\textbf{Result.} For some sufficiently large even $N$, $T^*(S^9\times S^{N-1})$ contains a closed exact smoothly embedded Lagrangian $L$ diffeomorphic to the base but not Hamiltonian isotopic to the zero section.
+
+\textbf{Why it matters.} Separates abstract smooth type from symplectic placement in a fundamental cotangent-bundle problem; it changes the possible classification of exact Lagrangian embeddings.
+
+\textbf{Scope.} This is an existence counterexample in sufficiently high dimension, not a low-dimensional classification. The Hamiltonian isotopies may be taken compactly supported. No family-specific Lean proof is listed.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/differential-geometry/340-a-counterexample-to-the-nearby/340.1-a-counterexample-to-the-nearby.md}{S176 Statement 340.1} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/differential-geometry/340-a-counterexample-to-the-nearby/lean.md}{S177 Formalization scope}}
+\medskip
+\clearpage\section{Ten substantial research-package contributions}
+These ten entries show substantial uses or extensions of the catalog inputs. Explicit dependency notes separate the imported theorem from the new package argument. The causal-identification theorem is a self-contained result motivated by the source corpus.
+\profilehead{C01}{Deterministic identity testing, symbolic rank, and Exact Matching in subexponential time}{Research-package consequences | Package paper}
+\textbf{Result.} For every sufficiently large $N$, an explicitly constructible integer hitting set of the size and construction time below hits every nonzero characteristic-zero polynomial with at most $N$ variables, degree at most $N$, and arithmetic border circuit complexity at most $N$. This yields deterministic polynomial identity testing, Edmonds symbolic rank and Exact Matching with analogous bounds and the stated polynomial constant-bit-length overhead.
+
+\[
+\exp\!\left(\exp\!\left(O(\sqrt{\log N}\,\log\log N)\right)\right)=2^{N^{o(1)}}.
+\]
+\textbf{Why it matters.} Turns permanent lower bounds into broad derandomization tools for symbolic algebra and combinatorial algorithms; guarantees every sufficiently large input length and covers border complexity.
+
+\textbf{Scope.} Quasipolynomial PIT is only conditional on characteristic zero 'admitting ports', which the source says is unknown. No polynomial-time PIT claim. Asymptotic construction has enormous constants and is not a practical implementation. New derivation itself is not Lean-formalized.
+
+\textbf{Formalization.} Paper proof; no new Lean formalization is recorded for this package contribution.
+
+\textbf{Inputs.} Strongest exponent: OpenAI permanent border lower bound (not fully formalized at the cited revision). Weaker $\exp(\exp(O((\log N)^{3/4})))$ exponent: the reported Anthropic Lean permanent lower bound. Classical hardness-to-randomness architecture.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/RESULTS.md\#pit-from-permanent-hardness}{S178 Catalog statement} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/pit-from-permanent-hardness/paper/paper.tex}{S179 Statement/source}}
+\medskip
+\profilehead{C02}{Beilinson and Parshin consequences for every variety of abelian type over finite fields}{Research-package consequences | Package paper}
+\textbf{Result.} For a smooth projective variety over a finite field whose Chow motive is of abelian type, the package derives rational=numerical equivalence over the rationals, the predicted ranks of Chow groups and an isomorphism of the cycle map onto Galois invariants, and torsion in positive higher K-groups. It also derives semisimplicity of the abelian-type Chow-motive category; two such varieties have isomorphic Chow motives exactly when their zeta functions agree, using the stated upstream Tate inputs.
+
+\textbf{Why it matters.} Connects algebraic cycles, zeta functions, motives, and higher K-theory; extends upstream Tate/Hodge assertions into a large structural package rather than a single numerical consequence.
+
+\textbf{Scope.} Only varieties whose Chow motives are of abelian type, not all smooth projective varieties. Hodge--Riemann statement is specifically for abelian varieties in the note. README explicitly says nothing in the note is unconditional. A/B are Kahn's existing conditional theorems; claimed new contribution extends the input to the whole abelian-type class and derives C/D/E.
+
+\textbf{Formalization.} Paper proof; no new Lean formalization is recorded for this package contribution.
+
+\textbf{Inputs.} OpenAI rational Hodge conjecture for CM abelian varieties, Corollary 8.3 (Tate for abelian varieties over finite fields) and Corollary 8.4 (Hodge standard conjecture for abelian varieties). Kahn's conditional theorems, Kimura/Andre--Kahn nilpotence, Jannsen semisimplicity, and other classical inputs.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/RESULTS.md\#abelian_type_chow_finite_fields}{S180 Catalog statement} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/abelian_type_chow_finite_fields/SOURCES.md}{S181 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/abelian_type_chow_finite_fields/paper.tex}{S182 Statement/source}}
+\medskip
+\profilehead{C03}{Effective Stark finiteness for CM class numbers from any uniform zero-free half-plane}{Research-package consequences | Package paper}
+\textbf{Result.} A uniform zero-free half-plane $\Re s>\theta$, $\theta<1$, for every CM field and its maximal real subfield yields effective finiteness of CM fields with bounded relative class number $h_K^-$. The quantitative bounds give $[K:\mathbb Q]\le182$ when $h_K^-=1$ at $\theta=31/32$, and degree at most $84$ at $\theta=1/2$. Under the latter input, for $[K:\mathbb Q]=2n$ the asymptotic lower base is $\liminf (h_K^-)^{1/n}\ge\sqrt{2/\pi}\exp(\pi/4+\gamma/2)=2.3355\ldots$, where $\gamma$ is Euler's constant.
+
+\textbf{Why it matters.} Converts analytic zero-free information into effective arithmetic classification bounds, uniformly including nonnormal CM fields. The arbitrary-half-plane transfer is stronger than merely restating a GRH implication.
+
+\textbf{Scope.} Do not describe the analytic hypotheses as independently checked here. GRH => Stark finiteness itself is credited to Odlyzko; the claimed new aspects are the arbitrary half-plane transfer, uniform constants and explicit bounds. Degree bounds concern relative class number one; ordinary class number one implies this special case. No fresh Lean build or formal verification of the note.
+
+\textbf{Formalization.} Paper proof; no new Lean formalization is recorded for this package contribution.
+
+\textbf{Inputs.} QRH input: AxiomMath/DedekindZetaZeroFree, cited with a Lean 31/32 statement; the note reports a version difference from the accompanying preprint. RH input: AxiomMath/erh-totally-real, resting on three literature axioms. Constants certified by the package's ball-arithmetic computations.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/RESULTS.md\#stark-cm-class-numbers}{S183 Catalog statement} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/stark-cm-class-numbers/main.tex}{S184 Statement/source}}
+\medskip
+\profilehead{C04}{Subexponential classical approximation of quantum ground-energy density}{Research-package consequences | Package paper}
+\textbf{Result.} For arbitrary bounded-degree fixed-locality qubit Hamiltonians with rational Hermitian terms of norm at most one, every fixed $0<a<1/2$ admits a deterministic classical algorithm producing an interval for the ground energy of width $n/(\log(2+n))^a$ in $2^{o(n)}\operatorname{poly}(L)$ time, where $L$ is input bit length. It also supplies a compact positive normalized rational tensor-state description attaining the upper endpoint in energy. At fixed positive rational inverse temperature, free-energy density can be approximated to $(\log n)^{-a}$ for every fixed $a>0$ in subexponential time.
+
+\[
+\text{total energy error}\le\frac{n}{(\log(2+n))^a},\qquad0<a<\tfrac12,\qquad T(n)=2^{o(n)}\operatorname{poly}(L).
+\]
+\textbf{Why it matters.} Transfers a classical exact-counting breakthrough to noncommuting quantum systems on arbitrary bounded-degree interaction graphs, with a rigorous interval and variational state.
+
+\textbf{Scope.} The vanishing error is per-site: total error still grows with n. Does not solve Local Hamiltonian at standard fine precision, establish QMA=P, or settle quantum PCP. Compact tensor description is not an efficient physical preparation procedure. Polynomial space and practical performance are not claimed.
+
+\textbf{Formalization.} Paper proof; no new Lean formalization is recorded for this package contribution.
+
+\textbf{Inputs.} Anthropic clause-sensitive exact \#3SAT bound. High-order imaginary-time product formulas and exact four-count representation of complex tensor contractions.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/RESULTS.md\#quantum_energy_density_2026-12-01}{S185 Catalog statement} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/quantum_energy_density_2026-12-01/README.txt}{S186 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/quantum_energy_density_2026-12-01/quantum_energy_density.tex}{S187 Statement/source}}
+\medskip
+\profilehead{C05}{Diophantine universality survives smoothness, local solubility, and everywhere good affine reduction}{Research-package consequences | Package paper}
+\textbf{Result.} There are effective point-preserving transformations from arbitrary integer polynomial systems to smooth geometrically integral affine hypersurfaces of degree at most eight, with contractible real loci and surjective local projections, and to smooth affine integral models defined by quadratic equations with coefficients in \{-1,0,1\}. The latter have geometrically integral fibers at every prime. Thus strong geometric and local regularity coexists with the full difficulty of rational or integral point computation. Related smooth-quartic constructions retain unique projected witnesses and finite but noncomputably bounded integral-point sets.
+
+\textbf{Why it matters.} Shows that geometric regularity and all local tests can coexist with full arithmetic computational universality. Strong separation between local geometry and global point computation.
+
+\textbf{Scope.} Affine good reduction, not a smooth proper model. Point-set bijection, not an isomorphism of schemes. Quartic ordinary integer fibers are finite with a unique projected witness, not necessarily one complete integer point. No numerical universal dimension bound or extracted universal polynomial is supplied.
+
+\textbf{Formalization.} Paper proof; no new Lean formalization is recorded for this package contribution.
+
+\textbf{Inputs.} OpenAI H10(Q) for rational undecidability corollaries. OpenAI family 242 single-fold representation for unique witnesses and noncomputably bounded finite counts. The geometric point-preserving transformation itself is proved from classical inputs.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/RESULTS.md\#rational_point_universality_2}{S188 Catalog statement} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/rational_point_universality_2/paper.tex}{S189 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/smooth_quartic_universality/paper.tex}{S190 Statement/source}}
+\medskip
+\profilehead{C06}{Integer coefficients make Gaussian causal structure uniquely identifiable}{Research-package consequences | Package paper}
+\textbf{Result.} For $X=BX+\epsilon$ with acyclic integer $B$ and positive diagonal noise covariance $D$, the covariance $\Sigma$ determines at most one pair $(B,D)$. A deterministic classical algorithm recognizes rational positive-definite inputs in the class and recovers the pair in $O(n^3)$ rational operations and polynomial bit complexity. Its root criterion is $\Sigma_{ir}/\Sigma_{rr}\in\mathbb Z$ for every $i$. A companion unimodular-mixture theorem gives uniqueness up to signed column permutation and a sharp stability gap.
+
+\textbf{Why it matters.} Provides a clean positive identifiability theorem for Gaussian linear causal models by a discrete arithmetic assumption, together with an efficient exact recognition/reconstruction algorithm and quantitative stability.
+
+\textbf{Scope.} All variables observed; for causal interpretation the exogenous errors are independent. Integer coefficients must be in fixed known measurement units; arbitrary scaling cannot enforce the hypothesis. No uniqueness among unrestricted real-coefficient Gaussian models. Exact covariance result is not automatically finite-sample polynomial-time recovery; finite-sample algorithm additionally uses known denominator and variance bounds.
+
+\textbf{Formalization.} Paper proof; no new Lean formalization is recorded for this package contribution.
+
+\textbf{Inputs.} Classical causal theorem is self-contained. Anthropic lattice-decomposition theorem is used only for a separate quantum unmixing algorithm, not the main O(n\textasciicircum{}3) theorem.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/RESULTS.md\#research_theorems_2026-11-30}{S191 Catalog statement} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/research_theorems_2026-11-30/causal_lattice/causal_lattice.tex}{S192 Statement/source}}
+\medskip
+\profilehead{C07}{Approximate counting and sampling of optimal integral submodular flows}{Research-package consequences | Package paper}
+\textbf{Result.} Given binary-encoded integer edge capacities and one integral fully submodular constraint on the imbalance vector, the feasible flows admit an FPRAS and almost-uniform sampling; the same holds for exact minimizers of a separable discrete-convex cost and for distinct realizable imbalance vectors. Complexity is polynomial in binary input size, inverse accuracy, and log inverse failure probability, in the stated oracle-bit model. With two separate imbalance submodular constraints, feasibility is NP-complete even for 0/1 capacities.
+
+\textbf{Why it matters.} Broadens a counting breakthrough into network optimization with binary capacities and optimal-solution sampling, and identifies a sharp one-versus-two-constraint tractability boundary.
+
+\textbf{Scope.} Polynomial oracle-call and bit overhead excludes the time to evaluate the supplied exact oracles. The two-constraint NP-completeness is a different input class; it does not contradict the positive theorem. No full implementation of the imported FPRAS or Lean formalization.
+
+\textbf{Formalization.} Paper proof; no new Lean formalization is recorded for this package contribution.
+
+\textbf{Inputs.} OpenAI family 114 FPRAS for common integer polymatroid bases. Classical integral submodular-flow and convex optimization tools.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/RESULTS.md\#submodular_flow_research}{S193 Catalog statement} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/submodular_flow_research/paper.tex}{S194 Statement/source}}
+\medskip
+\profilehead{C08}{One effective multiquadratic tower with exact elliptic rank laws and stable BSD defects}{Research-package consequences | Package paper}
+\textbf{Result.} There is an effective multiquadratic tower with prescribed splitting and effective Northcott properties such that every elliptic curve $E/\mathbb Q$ has a stage $K_j$ after which all finite intermediate fields $L$ satisfy $r(E/L)=[L:\mathbb Q]/2+c_E$, with an analogous analytic-rank law. Full BSD over such $L$ is equivalent to full BSD at $K_j$. For a prescribed finite list of curves of analytic rank at most one, the construction gives full BSD over every finite subfield, with exact real/imaginary rank formulas.
+
+\textbf{Why it matters.} Simultaneously organizes rank growth, BSD, splitting conditions and height control across arbitrarily large field extensions; turns density and low-rank BSD inputs into a single arithmetic construction.
+
+\textbf{Scope.} Does not prove BSD for every elliptic curve; an initial possible BSD defect is preserved rather than removed. No fast algorithm or actual tower generators computed. All new proofs ordinary mathematics, no Lean certificate.
+
+\textbf{Formalization.} Paper proof; no new Lean formalization is recorded for this package contribution.
+
+\textbf{Inputs.} OpenAI Goldfeld-type simultaneous twist input G. OpenAI exact low-corank BSD input B. Optional AxiomMath ERH input for an additional joint ERH/BSD corollary.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/RESULTS.md\#universal_arithmetic_tower}{S195 Catalog statement} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/universal_arithmetic_tower/tower.tex}{S196 Statement/source}}
+\medskip
+\profilehead{C09}{Erdos's equal-gcd conjecture and the sunflower growth constant}{Research-package consequences | Package paper}
+\textbf{Result.} Fix $r\ge3$. Let $f_r(N)$ be the largest size of a subset of $\{1,\ldots,N\}$ with no $r$ elements having all pairwise gcds equal. Let $M_r(k)$ be the extremal size of an $r$-sunflower-free family of sets of size at most $k$, and $b_r=\lim_{k\to\infty}M_r(k)^{1/k}$. The exact limit below holds, allowing $+\infty$. Thus the fixed-$r$ equal-gcd conjecture is equivalent to the fixed-petal sunflower conjecture. The imported exponential sunflower bound gives $f_r(N)=N^{\Theta_r(1/\log\log N)}$.
+
+\[
+\lim_{N\to\infty}\frac{\log f_r(N)\,\log\log N}{\log N}=\log b_r.
+\]
+\textbf{Why it matters.} Connects two named extremal problems with an exact asymptotic invariant, transferring a combinatorial advance into multiplicative number theory.
+
+\textbf{Scope.} The numerical optimal sunflower base is not computed. The limit identity and equivalence are distinguished from the sunflower-dependent finite bound. No formal verification of this new derivation is recorded.
+
+\textbf{Formalization.} Paper proof; no new Lean formalization is recorded for this package contribution.
+
+\textbf{Inputs.} The equivalence and limit identity are claimed unconditional. The finite exponential bound and solution of the equal-gcd conjecture use OpenAI family 379 sunflower theorem.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/RESULTS.md\#ai_theorem_consequences_2026-12-01}{S197 Catalog statement} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/ai_theorem_consequences_2026-12-01/equal_gcd/paper.tex}{S198 Statement/source}}
+\medskip
+\profilehead{C10}{Exact oracle-exponent classification for strongly log-concave normalization}{Research-package consequences | Package paper}
+\textbf{Result.} The target is estimating $Z_V=\int_{\mathbb R^d}e^{-V(x)}\,dx$ to relative error $\varepsilon$ with success probability at least $2/3$. For $C^2$ potentials with $V(0)=0$, $\nabla V(0)=0$ and $I\le\nabla^2V\le(1+\beta)I$, an exact query returns value and full gradient. For $\varepsilon=\varepsilon_0d^{-a}$, $\beta=d^{-b}$, fixed $a,b\ge0$ and $0<\varepsilon_0\le1/4$, the minimax query count has the exponent below. Zero queries suffice exactly when $\varepsilon\ge\tanh((d/4)\log(1+\beta))$.
+
+\[
+\lim_{d\to\infty}\frac{\log(1+Q(d))}{\log d}=\max\{0,1+2a-2b\}.
+\]
+\textbf{Why it matters.} Gives a complete exponent-level tradeoff among dimension, curvature variation and accuracy, clarifying how much normalization costs beyond sampling.
+
+\textbf{Scope.} Query complexity only, with unrestricted real computation between queries; no runtime/bit complexity guarantee. Each query returns an entire gradient vector. The sampler is a specified callback, not implemented in the package. New derivation not Lean-checked.
+
+\textbf{Formalization.} Paper proof; no new Lean formalization is recorded for this package contribution.
+
+\textbf{Inputs.} Upper bound uses OpenAI subpolynomial-query log-concave sampler. Lower bounds adapt Ge--Lee--Lu; direct low-curvature and zero/one-query bounds independent of the imported sampler.
+
+{\footnotesize\sffamily\color{Muted}\textbf{Sources:} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/RESULTS.md\#normalization_query_phase_diagram_2026-12-01}{S199 Catalog statement} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/normalization_query_phase_diagram_2026-12-01/README.txt}{S200 Statement/source} \textbullet{} \href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/normalization_query_phase_diagram_2026-12-01/normalization_complexity.tex}{S201 Statement/source}}
+\medskip
+\clearpage
+\section{How the strongest results connect}
+The most informative way to read the packages is alongside their upstream
+inputs. This table records principal source-to-consequence relationships;
+the detailed profiles retain the other hypotheses and classical tools.
+\begin{longtable}{L{53mm}L{104mm}}
+\toprule\textbf{Input or framework}&\textbf{Selected consequence}\\\midrule\endfirsthead
+\toprule\textbf{Input or framework}&\textbf{Selected consequence}\\\midrule\endhead\bottomrule\endfoot
+Permanent and border lower bounds (\hyperref[result:A03]{A03}) & Deterministic PIT, symbolic rank and Exact Matching (\hyperref[result:C01]{C01}). The strongest exponent uses the stated OpenAI border input; a weaker version uses the Anthropic input.\\
+Subexponential exact counting (\hyperref[result:A02]{A02}) & Subexponential approximation of quantum energy density (\hyperref[result:C04]{C04}). The error is per site; the total error grows with system size.\\
+CM Hodge and finite-field Tate (\hyperref[result:A07]{A07}) & Chow groups, Beilinson--Parshin consequences and motives of abelian-type varieties (\hyperref[result:C02]{C02}).\\
+Real/CM ERH (\hyperref[result:A01]{A01}) & Effective CM relative-class-number bounds (\hyperref[result:C03]{C03}), alongside the package's more general zero-free-half-plane transfer.\\
+H10 over the rationals and single-fold representations (\hyperref[result:A06]{A06}, \hyperref[result:A13]{A13}) & Geometrically regular, locally soluble point-universality constructions (\hyperref[result:C05]{C05}).\\
+Goldfeld and low-Selmer-corank BSD (\hyperref[result:B01]{B01}, \hyperref[result:A08]{A08}) & One multiquadratic tower with exact rank growth and stable BSD defects (\hyperref[result:C08]{C08}).\\
+Fixed-base sunflowers (\hyperref[result:B07]{B07}) & Erdos's equal-gcd conjecture via an exact extremal growth identity (\hyperref[result:C09]{C09}).\\
+Logarithmic Iitaka subadditivity (\hyperref[result:A09]{A09}) & The explicit hypothesis of the companion log-abundance theorem is supplied inside the same corpus; both are grouped in \hyperref[result:A09]{A09}.\\
+OpenAI 114: common integer polymatroid bases & Counting and sampling optimal integral submodular flows (\hyperref[result:C07]{C07}). The package source identifies the imported theorem.\\
+OpenAI 139: strongly log-concave oracle sampling & The exact normalization query exponent (\hyperref[result:C10]{C10}). The resulting statement remains an oracle-query theorem.\\
+\end{longtable}
+
+\subsection*{Overlaps that were consolidated}
+The later tensor-geometry family is used for exact matrix exponents and the
+improved Fourier/integer-multiplication results; earlier weaker versions are
+not ranked as additional breakthroughs. Its sunflower application remains a
+separate mathematical result. The permanent and Hamiltonian-cycle lower
+bounds from Anthropic and OpenAI share one profile, with their different
+quantitative and formalization scopes retained.
+
+The later linear-programming family includes a polynomial-bit stochastic-game
+theorem at manuscript level. It is mentioned with the LP contribution rather
+than ranking the earlier quasipolynomial game result independently. The many
+smooth-quartic, octic, sphere, rational-point, and local-global packages are
+represented by one point-universality profile. Closely related rank-tower
+packages are likewise consolidated. The shortlist is selective: omission
+does not mean a result lacks importance.
+
+\section{Source record and use of the archive}
+\subsection*{Pinned repositories}
+\textbf{ProveIt}: \href{https://github.com/VladimirReshetnikov/ProveIt/commit/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523}{VladimirReshetnikov/ProveIt}\\
+{\small\texttt{6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523}}\par\medskip
+\textbf{OpenAI}: \href{https://github.com/openai/math/commit/3344da59991ed94f9ba711217b29c1d760badfa6}{openai/math}\\
+{\small\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}}\par\medskip
+\textbf{Anthropic}: \href{https://github.com/anthropics/formal-math/commit/487d55985d80f85f6b749248c513ec43eae38336}{anthropics/formal-math}\\
+{\small\texttt{487d55985d80f85f6b749248c513ec43eae38336}}\par\medskip
+\textbf{AxiomMath}: \href{https://github.com/AxiomMath/erh-totally-real/commit/c578e9b1b80b7d649bde82eb8f0ff02d176ae301}{AxiomMath/erh-totally-real}\\
+{\small\texttt{c578e9b1b80b7d649bde82eb8f0ff02d176ae301}}\par\medskip
+\subsection*{What is in the ZIP}
+\begin{tabularx}{\linewidth}{L{45mm}X}
+\toprule\textbf{File}&\textbf{Purpose}\\\midrule
+\texttt{report.pdf}&This complete report, with clickable profile and source links.\\
+\texttt{report.tex}&Complete editable LaTeX source. It compiles independently of the data-generation step.\\
+\texttt{selection.json}&All 60 structured entries, exact source URLs, scope notes, formulas, dependencies and recorded Lean-source links.\\
+\texttt{sources.bib}&BibTeX records for every source URL in the structured selection.\\
+\texttt{source\_manifest.json}&Pinned snapshot, retrieved-source paths, blob identifiers where available and SHA-256 hashes of read copies.\\
+\texttt{build\_report.py}&Standard-library Python generator for the LaTeX and bibliography from the structured selection.\\
+\texttt{build.sh}&Rebuild command using XeLaTeX via latexmk.\\
+\texttt{README.txt}&Reading order, scope convention and build instructions.\\
+\texttt{verification.txt}&Document and data consistency checks; distinct from mathematical proof verification.\\
+\texttt{SHA256SUMS.txt}&Checksums of the delivered files.\\\bottomrule
+\end{tabularx}
+
+\subsection*{Attribution and limits of this synthesis}
+The mathematical claims belong to their cited manuscripts and authors.
+This report contributes selection, grouping, explanations of consequences,
+and scope-aware navigation. It does not claim authorship of the theorems.
+The original repositories remain the authoritative locations for definitions,
+proofs, bibliographies, licenses and revised versions.
+
+The summaries intentionally preserve distinctions that change the meaning of
+an assertion. They are concise descriptions rather than replacements for the
+complete theorem statements. In particular, words such as ``full,''
+``unconditional,'' ``uniform,'' and ``exact'' apply only within the source's
+specified class and computation model. The report makes no claim that every
+statement is new relative to the literature, has undergone external peer
+review, or is accepted by the mathematical community.
+\end{document}
