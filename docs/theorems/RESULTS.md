@@ -6002,6 +6002,136 @@ Stated in the paper but not proved there:
 
 <sub>Also in `robust_arithmetic_lower_bounds.tex`, not listed: 1 definition, 5 lemmas.</sub>
 
+## numerical_range_trace_measures_2026-12-01
+
+**Hilbert–Schmidt perturbation bounds and numerical-range trace measures — One constant at every order, and even-order trace formulas for arbitrary bounded nonnormal operators** — [`paper.tex`](packages/numerical_range_trace_measures_2026-12-01/paper.tex)
+
+Packet notes: [`README.md`](packages/numerical_range_trace_measures_2026-12-01/README.md).
+
+**Theorem** (All-order Hilbert–Schmidt directions) · `thm:headline-derivative`
+
+> Let $`A,E_1,\ldots,E_k\in M_n(\mathbb C)`$, $`k\ge1`$, and let $`f`$ be holomorphic near $`W(A)`$. Put $`p_k=2`$ for odd $`k`$ and $`p_k=\infty`$ for even $`k`$, where $`\|\cdot\|_2=\|\cdot\|_{\mathrm{HS}}`$ and $`\|\cdot\|_\infty=\|\cdot\|`$. Then
+>
+> ```math
+> \|D^k f(A)[E_1,\ldots,E_k]\|_{p_k}
+>  \le\mathsf C\max_{W(A)}|f^{(k)}|\prod_{j=1}^k\|E_j\|_{\mathrm{HS}}.
+> ```
+>
+> In particular the operator-norm estimate holds at every order. If $`f`$ is holomorphic near $`K=\mathop{\mathrm{conv}}(W(A)\cup W(A+E))`$, then
+>
+> ```math
+> \|\mathcal R_k(f;A,E)\|_{p_k}
+>  \le\frac{\mathsf C}{k!}\max_K|f^{(k)}|\,\|E\|_{\mathrm{HS}}^{k}.
+> ```
+
+**Theorem** (Even-order boundary trace measures) · `thm:headline-measure`
+
+> Let $`A\in\mathcal B(\mathcal H)`$ on a nonzero complex Hilbert space, let $`E\in\mathcal S_2`$, and set $`B=A+E`$ and
+>
+> ```math
+> K=\overline{\mathop{\mathrm{conv}}(W(A)\cup W(B))}.
+> ```
+>
+> For every even integer $`k\ge2`$ there is a finite complex Borel measure $`\mu_k`$, depending only on $`A,E,k`$, such that
+>
+> ```math
+> \begin{aligned}
+> \mathop{\mathrm{supp}}\mu_k&\subseteq\partial K,\\
+>  \|\mu_k\|_{\mathrm{TV}}&\le\frac{\mathsf C}{k!}\|E\|_{\mathrm{HS}}^{k},
+>        \\
+>  \mathop{\mathrm{Tr}}\mathcal R_k(f;A,E)&=\int_{\partial K} f^{(k)}(z)\,\mathrm d\mu_k(z)
+> \end{aligned}
+> ```
+>
+> for every $`f`$ holomorphic on a neighborhood of $`K`$. The combined remainder in [eq:remainder] is trace class, even when its individual summands are not. Its measure has total mass
+>
+> ```math
+> \mu_k(\partial K)=\frac{\mathop{\mathrm{Tr}}(E^k)}{k!}.
+> ```
+>
+> In particular,
+>
+> ```math
+> |\mathop{\mathrm{Tr}}\mathcal R_k(f;A,E)|
+>  \le\frac{\mathsf C}{k!}\|E\|_{\mathrm{HS}}^{k}\max_K|f^{(k)}|.
+> ```
+
+**Theorem** (A global relative determinant bound) · `thm:headline-det`
+
+> Let $`A,B=A+E\in M_n(\mathbb C)`$, let $`k\ge2`$ be even, and let $`K=\mathop{\mathrm{conv}}(W(A)\cup W(B))`$. For $`w\notin K`$ put
+>
+> ```math
+> T(w)=E(wI-A)^{-1},\qquad
+>  \Delta_k(w)=\det(I-T(w))
+>      \exp\left(\sum_{j=1}^{k-1}\frac{\mathop{\mathrm{Tr}}(T(w)^j)}{j}\right).
+> ```
+>
+> There is a unique holomorphic logarithm $`L_k`$ of $`\Delta_k`$ on $`\mathbb C\setminus K`$ that tends to zero at infinity. It satisfies
+>
+> ```math
+> \begin{aligned}
+> L_k(w)&=-(k-1)!\int_{\partial K}\frac{\,\mathrm d\mu_k(z)}{(w-z)^k},
+>           \\
+>  |L_k(w)|&\le\frac{\mathsf C}{k}
+>        \left(\frac{\|E\|_{\mathrm{HS}}}{\mathop{\mathrm{dist}}(w,K)}\right)^k.
+> \end{aligned}
+> ```
+>
+> Here $`\mu_k`$ can be any measure from Theorem [thm:headline-measure]. No condition $`\|T(w)\|\lt 1`$ is required in the conclusion.
+
+**Theorem** (Rectangular chain estimate) · `thm:chain`
+
+> For every $`k\ge1`$, every set of matrices $`A_j`$ and compatible rectangular directions $`E_j`$ in [eq:ordered], and every $`f`$ holomorphic near $`K=\mathop{\mathrm{conv}}\bigcup_jW(A_j)`$,
+>
+> ```math
+> \|\mathcal M_k(f;A_0,\ldots,A_k)[E_1,\ldots,E_k]\|_{p_k}
+>  \le\frac{\mathsf C}{k!}\max_K|f^{(k)}|
+>                         \prod_{j=1}^k\|E_j\|_{\mathrm{HS}}.
+> ```
+>
+> Here $`p_k=2`$ when $`k`$ is odd and $`p_k=\infty`$ when $`k`$ is even.
+
+**Corollary** (Upper triangular block systems) · `cor:blocks`
+
+> Let $`\mathbb A`$ be the block upper bidiagonal matrix with diagonal blocks $`A_0,\ldots,A_k`$ and superdiagonal blocks $`E_1,\ldots,E_k`$. Then the $`(0,k)`$ block of $`f(\mathbb A)`$ is the ordered chain in [eq:ordered], and satisfies [eq:chain-bound].
+
+**Theorem** (Mixed even trace derivatives) · `thm:trace-derivative`
+
+> For every even $`k\ge2`$ and $`f`$ holomorphic near $`W(A)`$,
+>
+> ```math
+> |\mathop{\mathrm{Tr}}(D^kf(A)[E_1,\ldots,E_k])|
+>  \le\mathsf C\max_{W(A)}|f^{(k)}|\prod_{j=1}^k\|E_j\|_{\mathrm{HS}}.
+> ```
+
+**Corollary** (Finite trace remainders) · `cor:finite-remainder`
+
+> For even $`k\ge2`$, the bound [eq:trace-bound] holds for all finite matrices $`A,E`$.
+
+**Proposition** (The trace estimate in arbitrary dimension) · `prop:infinite-trace`
+
+> For every even $`k\ge2`$, [eq:trace-bound] holds for bounded $`A`$ on any complex Hilbert space and $`E\in\mathcal S_2`$.
+
+**Proposition** (An explicit lower bound) · `prop:lower`
+
+> Under the normalization
+>
+> ```math
+> |\mathop{\mathrm{Tr}}\mathcal R_2(f;A,E)|\le c\,\|E\|_{\mathrm{HS}}^2\max_K|f''|,
+> ```
+>
+> any constant valid for all finite complex matrices and all admissible $`f`$ must satisfy $`c\ge1/\sqrt2`$. With the accepted input, Theorem [thm:headline-measure] gives $`c\le1`$. Thus the proved interval for the best constant is
+>
+> ```math
+> \frac1{\sqrt2}\le c_{\rm best}\le1.
+> ```
+
+**Proposition** (A nilpotent obstruction) · `prop:spectral-obstruction`
+
+> In Theorem [thm:headline-measure], one cannot in general replace the numerical-range hull by the union, or even the convex hull, of the two endpoint spectra.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 6 lemmas, 1 remark.</sub>
+
 ## octic_hasse_and_fractal_closures
 
 **Undecidable Hasse principles and fractal rational-point closures on nearly round algebraic spheres of degree eight** — [`paper.tex`](packages/octic_hasse_and_fractal_closures/paper.tex)
@@ -6069,6 +6199,40 @@ Packet notes: [`README.md`](packages/octic_hasse_and_fractal_closures/README.md)
 > Assume the Diophantine definition of $`\mathbb Z`$ in $`\mathbb Q`$ in [BB]. There is a fixed $`d_0`$ and a computable sequence of octics in $`d_0`$ variables satisfying Theorem [thm:main] for a fixed prescribed $`\epsilon`$, whose rational-solvability index set is many-one equivalent to the halting set.
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
+
+## octic_spheres_research
+
+**Undecidable Hasse principles on nearly round smooth algebraic spheres of degree eight — Compact rational universality with index one** — [`paper.tex`](packages/octic_spheres_research/paper.tex)
+
+Packet notes: [`README.md`](packages/octic_spheres_research/README.md).
+
+**Theorem** (Compact octic universality) · `main`
+
+> For every $`f\in\mathbb Z[X_1,\dots,X_m]`$, integer $`k\ge2`$ and rational $`0\lt \epsilon\lt 1/2`$, there is a total computable construction of $`d\ge3`$ and $`H\in\mathbb Z[Y_1,\ldots,Y_d]`$ of degree exactly eight. Let $`V=V(H)\subset\mathbb A^d_{\mathbb Q}`$ and $`K=\lbrace Y\in\mathbb R^d:H(Y)\le0\rbrace`$. Then:
+>
+> **1\.** $`V`$ is smooth and geometrically integral. Its real locus is exactly the boundary of the compact strictly convex body $`K`$.
+>
+> **2\.** There is a positive real-analytic $`r`$ on $`\mathbb S^{d-1}`$ with $`V(\mathbb R)=\lbrace 3r(\omega)\omega:\omega\in\mathbb S^{d-1}\rbrace`$. After dividing coordinates by $`3`$, the radial function is within $`\epsilon`$ of $`1`$ in $`C^k`$ and every principal curvature is within $`\epsilon`$ of $`1`$. The original curvatures are consequently within $`\epsilon/3`$ of $`1/3`$.
+>
+> **3\.** The displayed model has a point over $`\mathbb Z_p`$ for every prime $`p`$, hence also modulo every positive integer. In particular it has adelic points. No smoothness of the displayed special fibers is asserted.
+>
+> **4\.** There are effectively constructible points over the fixed fields $`K_2=\mathbb Q(\sqrt{-23})`$ and $`K_3=\mathbb Q(\theta)`$, $`\theta^3-\theta-1=0`$, whose fields of definition are exactly $`K_2`$ and $`K_3`$. Thus $`V`$ has a zero-cycle of degree one.
+>
+> **5\.** Every rational point lies on $`\sum Y_i^2=9`$. An explicit rational decoding map $`V(\mathbb Q)\to Z_f(\mathbb Q)`$ is surjective, and a rational lift of any given input solution is effectively obtainable. In fact every fiber of this map is infinite. In particular
+>
+> ```math
+> V(\mathbb Q)\ne\varnothing\quad\Longleftrightarrow\quad Z_f(\mathbb Q)\ne\varnothing.
+> ```
+
+**Corollary** (Hasse undecidability at degree eight) · `undec`
+
+> Accept the negative solution of $`\mathrm{H10}(\mathbb Q)`$ and its Turing-degree refinement in OpenAI family 004 [h10]. Rational-point existence, and therefore the Hasse principle on the everywhere locally soluble class of Theorem [main], is undecidable. The indexed output problem has Turing degree $`0'`$, and a halting oracle decides the promise problem. No total computable bound in the binary input length bounds the least height of a rational point whenever one exists. Rational-point finiteness is also undecidable on the same class.
+
+**Corollary** (Smooth projective version) · `projective`
+
+> Accept [h10]. There is no decision algorithm for rational-point existence among smooth projective geometrically integral varieties of index one with adelic points, whose entire real locus is a near-round positively curved sphere in a specified affine open chart. The projective family may be obtained by effective resolution of the explicitly constructed octic closures, with the same rational point sets.
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas, 1 remark.</sub>
 
 ## partial_transpose_rank
 
@@ -6854,6 +7018,87 @@ Packet notes: [`README.md`](packages/prime_splitting_gumbel_research/README.md).
 
 <sub>Also in `prime_splitting.tex`, not listed: 6 lemmas.</sub>
 
+## programmable_hagedorn_temperatures
+
+**Programmable Hagedorn temperatures with computable spectra — A sharp computability classification for fixed-mode polynomial Hamiltonians** — [`paper.tex`](packages/programmable_hagedorn_temperatures/paper.tex)
+
+Packet notes: [`README.md`](packages/programmable_hagedorn_temperatures/README.md).
+
+**Theorem** (Universal spectral transfer) · `thm:transfer`
+
+> Assume Input [input:single]. There exists a fixed integer-polynomial family $`h_e`$ on a common finite number of modes, indexed by natural numbers $`e`$, with the following properties whenever $`e`$ is a program computing a total sequence $`a_n\in\mathbb N`$ ($`n\ge1`$):
+>
+> **(i)** $`h_e`$ is a sum of nonnegative commuting terms of degree at most five, each involving at most four modes. The vacuum has energy zero and is the unique ground state. The occupation of a specified single mode by one particle, all other modes empty, is the unique first excited state at energy one. The resolvent is compact.
+>
+> **(ii)** There is a uniformly computable sequence $`b_{e,m}\in\mathbb N`$ ($`m\ge2`$) with $`b_{e,m}\le(m+1)^d`$ such that
+>
+> ```math
+> \mu_0=\mu_1=1,\qquad \mu_m=b_{e,m}+a_{m-1}\quad(m\ge2).
+> ```
+>
+> In particular all spectral data are computable uniformly under the totality promise. If $`a_n\ge1`$, the distinct spectrum is exactly $`\mathbb N`$.
+>
+> **(iii)** For every $`\beta\gt 0`$, as an identity of extended nonnegative reals,
+>
+> ```math
+> Z_{h_e}(\beta)=B_e(\beta)+e^{-\beta}\sum_{n\ge1}a_ne^{-\beta n},
+>       \quad B_e(\beta)=1+e^{-\beta}+\sum_{m\ge2}b_{e,m}e^{-\beta m}.
+> ```
+>
+> The function $`B_e`$ is computable uniformly in $`e,\beta\gt 0`$, and has finite energy moments of all orders. Real-time unitary evolution is computable on computable vectors and exactly $`2\pi`$\-periodic.
+>
+> The coefficients of $`h_e`$ can be generated effectively from $`e`$ once a single fixed representing polynomial for a universal computation relation has been supplied. No numerical universal mode count is asserted.
+
+**Theorem** (Classification of critical inverse temperatures) · `thm:critical`
+
+> Among the systems in Theorem [thm:transfer] with $`a_n\ge1`$:
+>
+> **(i)** The possible finite $`\beta_{\mathrm c}`$ are exactly the nonnegative reals right-c.e. in $`0'`$. The value $`+\infty`$ is also possible. There is a system with finite positive $`\beta_{\mathrm c}\equiv_{\mathrm T}0''`$.
+>
+> **(ii)** For any fixed positive finite right-c.e.-in-$`0'`$ real $`b`$, there is such a system with $`\beta_{\mathrm c}=b`$ and $`Z_h(b)\lt \infty`$ if and only if $`b`$ is left-c.e. In particular every system with computable multiplicities and non-left-c.e. finite positive critical inverse temperature has divergent boundary trace.
+>
+> **(iii)** At each computable $`\beta\gt \beta_{\mathrm c}`$, $`Z_h(\beta)`$ and the Gibbs state are computable, as is the heat operator in trace norm. This is a pointwise assertion; it does not supply a uniform convergence modulus for all systems or all interior temperatures.
+
+**Theorem** (A fixed boundary with arbitrary c.e. degree) · `thm:boundary`
+
+> For every c.e. set $`A\subseteq\mathbb N`$, a member of the common architecture has full distinct spectrum $`\mathbb N`$, computable spectral data, $`\beta_{\mathrm c}=\log 2`$, and finite partition function at $`\beta=\log 2`$ with
+>
+> ```math
+> Z_h(\log 2)\equiv_{\mathrm T} A\equiv_{\mathrm T} \langle 0|\rho_{\log 2}|0\rangle.
+> ```
+>
+> Here $`\rho_\beta=e^{-\beta H}/Z_h(\beta)`$; the same degree holds for its trace-norm name, the heat operator in trace norm, and free energy. For noncomputable $`A`$, every computable nondecreasing unbounded nonnegative energy weight has infinite Gibbs expectation at the boundary. In particular all positive energy moments and the von Neumann entropy are infinite. At every computable $`\beta\gt \log 2`$, all these equilibrium operators are computable and all polynomial energy moments finite. At every $`0\lt \beta\lt \log 2`$ the heat operator is not trace class.
+
+**Theorem** (Uniform boundary decision hardness) · `thm:fin`
+
+> There is a uniformly indexed subfamily of the same architecture in which all spectral data are uniformly computable, the distinct spectrum is $`\mathbb N`$, and $`\beta_{\mathrm c}=\log 2`$ for every member, but the set of indices with $`Z_h(\log 2)\lt \infty`$ is $`\Sigma^0_2`$\-complete under many-one reductions. There is also a uniformly indexed family with $`\beta_{\mathrm c}\in\lbrace \log 2,2\log2\rbrace`$ whose larger critical temperature occurs on a $`\Pi^0_2`$\-complete set. In particular no uniform algorithm with oracle $`0'`$ can even distinguish these two critical inverse temperatures under that promise.
+
+*Proof uses an imported input. Proved in "Second-level completeness at a common phase boundary" ("This proves"), but uses the accepted single-fold theorem (family 242) as unproved input.*
+
+**Proposition** (Boundary finiteness forces lower semicomputability) · `prop:left`
+
+> Let $`\mu_n\ge1`$ be computable positive integer multiplicities and let $`b=\limsup_n (\log\mu_n)/n`$ be positive and finite. If $`\sum_n\mu_n e^{-bn}\lt \infty`$, then $`b`$ is left-c.e.
+
+**Corollary** (All-temperature no-go principle)
+
+> For any fixed integer-spectrum Hamiltonian with computable finite multiplicities and finite partition trace at every positive inverse temperature, every individual trace value at a positive computable inverse temperature is computable. If its finite spectral lists are computable, the same holds for the heat operator and Gibbs state in trace norm.
+
+**Proposition** (Oracle equivalences) · `prop:oracle`
+
+> For a fixed Hamiltonian of Theorem [thm:transfer] and a positive computable inverse temperature $`\beta`$ at which $`Z=Z_h(\beta)\lt \infty`$, the following objects have the same Turing degree: $`Z`$, the trace-norm name of $`e^{-\beta H}`$, the trace-norm name of $`\rho_\beta`$, the vacuum probability, and free energy $`-\beta^{-1}\log Z`$. More precisely the oracles for Cauchy names of any of them can compute names of the others.
+
+**Theorem** (Effective-moment criterion) · `thm:moment`
+
+> Let $`\mu_m`$ be any uniformly computable finite nonnegative integer multiplicities, not necessarily from the compiler, and let $`\beta\gt 0`$ be computable with $`0\lt Z=\sum_m\mu_me^{-\beta m}\lt \infty`$. Then $`Z`$ is computable if and only if there exists a computable nondecreasing unbounded weight $`w:\mathbb N\to\mathbb N`$ with
+>
+> ```math
+> \sum_m w(m)\mu_me^{-\beta m}\lt \infty.
+> ```
+>
+> Equivalently the energy distribution has finite expectation of at least one such weight.
+
+<sub>Also in `paper.tex`, not listed: 1 accepted input, 1 lemma, 2 remarks.</sub>
+
 ## projection_dimension_research
 
 **Countable projection-dimension spectra and arithmetic singularity of Cantor convolutions** — [`projection_spectrum.tex`](packages/projection_dimension_research/projection_spectrum.tex)
@@ -7373,6 +7618,300 @@ Packet notes: [`READ_ME.txt`](packages/proveit_flat_square_and_companion_theorem
 > In particular $`E`$ has upper box dimension zero whenever it is nonempty.
 
 <sub>Also in `squares/universal_square_packings.tex`, not listed: 1 lemma.</sub>
+
+## proveit_memory_and_intermittency_2026-12-01
+
+**Two extensions of the ProveIt theorem collection — Random-density intermittency and a hierarchy of graph memory times** — [`overview.tex`](packages/proveit_memory_and_intermittency_2026-12-01/overview.tex)
+
+**A saturation transition for arithmetic collisions — Exact environment moments, heavy tails of random density norms, and a two-branch large-deviation law** — [`papers/intermittency_collision.tex`](packages/proveit_memory_and_intermittency_2026-12-01/papers/intermittency_collision.tex)
+
+**A hierarchy of noise scales for minimally sensitive graph and hypergraph properties** — [`papers/noise_hierarchy.tex`](packages/proveit_memory_and_intermittency_2026-12-01/papers/noise_hierarchy.tex)
+
+Packet notes: [`README.txt`](packages/proveit_memory_and_intermittency_2026-12-01/README.txt).
+
+### `papers/intermittency_collision.tex`
+
+**Theorem** (Exact moment spectrum and typical exponent) · `thm:moments`
+
+> For every nondegenerate finite digit law as above and every real $`q\gt 0`$,
+>
+> ```math
+> \lim_{t\to\infty}\frac1t\log\mathbb E F_U(t)^q
+>        =-\tau(q),\qquad
+>  \tau(q)=\min\lbrace q,1-a^q\rbrace .
+> ```
+>
+> Almost surely,
+>
+> ```math
+> \lim_{t\to\infty}\frac{-\log F_U(t)}t=\min\lbrace h,1\rbrace .
+> ```
+>
+> For $`0\lt q\le1`$, an upper bound with exponent $`\tau(q)`$ has a constant prefactor unless $`q=1-a^q`$, in which case a prefactor $`C_q(1+t)`$ suffices. For $`q\gt 1`$, the prefactor $`C_q(1+t)^{q-1}`$ suffices.
+
+**Theorem** (Density norms with an exact heavy-tail exponent) · `thm:density`
+
+> Suppose $`h\gt 1`$, equivalently $`a\lt e^{-1}`$, and let $`\kappa`$ be given by [eq:kappa]. Almost surely $`\mu_U`$ has a density $`f_U\in L^2(\mathbb R)`$. With
+>
+> ```math
+> Z_U=\int_{\mathbb R}f_U(x)^2\,\mathrm d x,
+> ```
+>
+> one has
+>
+> ```math
+> \begin{aligned}
+> \lim_{t\to\infty}\frac{e^t}{2}F_U(t)&=Z_U
+>                     &&\text{almost surely},\\
+>  \lim_{t\to\infty}e^{qt}\mathbb E F_U(t)^q&=2^q\mathbb E Z_U^q
+>                     &&(0\lt q\lt \kappa),\\
+>  \mathbb E Z_U^q\lt \infty&\quad\Longleftrightarrow\quad 0\lt q\lt \kappa
+>                     &&(q\gt 0),\\
+>  \mathbb P(Z_U\gt z)&\ge(1-\kappa)z^{-\kappa}
+>                     &&(z\ge1),\\
+>  \lim_{z\to\infty}\frac{\log\mathbb P(Z_U\gt z)}{\log z}&=-\kappa.
+> \end{aligned}
+> ```
+>
+> In particular $`Z_U`$ is finite almost surely and has infinite mean. The density $`f_U`$ is only asserted to belong to $`L^2`$; no differentiability is claimed. Its autocorrelation is continuous. Theorem [thm:Pareto] below strengthens [eq:log-tail] to $`\mathbb P(Z_U\gt z)\sim C_{A,w}z^{-\kappa}`$ and identifies its finite, strictly positive constant.
+
+**Theorem** (Complete large deviations in the saturation regime) · `thm:ldp`
+
+> Suppose $`h\ge1`$, and put $`V_t=-t^{-1}\log F_U(t)`$ for $`t\gt 0`$. If $`h\gt 1`$, let
+>
+> ```math
+> x_*=h(1-\kappa)\in(0,1),\qquad I(r)=r\log r-r+1,
+>  \quad I(0)=1,
+> ```
+>
+> and define
+>
+> ```math
+> J_h(x)=
+>  \begin{cases}
+>   I(x/h),&0\le x\le x_*,\\
+>   \kappa(1-x),&x_*\le x\le1,\\
+>   +\infty,&x\notin[0,1].
+>  \end{cases}
+> ```
+>
+> At $`h=1`$ define $`J_1(x)=I(x)`$ on $`[0,1]`$ and $`+\infty`$ elsewhere. Then $`V_t`$ satisfies a large-deviation principle on $`\mathbb R`$ with speed $`t`$ and good rate function $`J_h`$. In particular, for every fixed $`0\lt x\lt 1`$,
+>
+> ```math
+> \lim_{t\to\infty}\frac1t\log\mathbb P(V_t\le x)=-J_h(x).
+> ```
+>
+> No assertion of [eq:leftldp] at $`x=0`$ is intended: a point event is different from the neighborhoods used in the large-deviation principle.
+
+**Proposition** (The critical moment has a logarithmic factor) · `prop:critical-prefactor`
+
+> If $`h\gt 1`$ and $`\kappa\in(0,1)`$ solves $`a^\kappa=1-\kappa`$, then there are constants $`0\lt c\lt C\lt \infty`$ such that, for all $`t\ge1`$,
+>
+> ```math
+> c\,t e^{-\kappa t}\le\mathbb E F_U(t)^\kappa
+>       \le C\,t e^{-\kappa t}.
+> ```
+>
+> Equivalently, at $`\varepsilon=e^{-t}`$ the critical moment is comparable to $`\varepsilon^\kappa\log(1/\varepsilon)`$.
+
+**Theorem** (Regular variation of the density energy) · `thm:Pareto`
+
+> Suppose $`a\lt e^{-1}`$, let $`h=-\log a`$, and let $`\kappa\in(0,1)`$ solve $`a^\kappa=1-\kappa`$. Write $`Z=\left\lVert f_U\right\rVert_2^2`$, $`Z'=\left\lVert f_{\sigma U}\right\rVert_2^2`$, and $`M=a/U_1`$. Then
+>
+> ```math
+> \mathbb P(Z\gt z)\sim C_{A,w}\,z^{-\kappa}\qquad(z\to\infty),
+> ```
+>
+> where the finite, strictly positive constant is
+>
+> ```math
+> C_{A,w}=\frac{\mathbb E\bigl[Z^\kappa-(MZ')^\kappa\bigr]}
+>  {\kappa\bigl((1-\kappa)^{-1}-h\bigr)}.
+> ```
+>
+> The difference inside the expectation is nonnegative and integrable, even though both individual $`\kappa`$th moments are infinite. In particular, if
+>
+> ```math
+> B_{A,w}=\sum_{b\lt c\,;\,b,c\in A}\frac{w_bw_c}{c-b},
+>  \qquad m_\kappa=(1-\kappa)^{-1}-h,
+> ```
+>
+> then
+>
+> ```math
+> 1-\kappa\le C_{A,w}\le
+>  \frac{B_{A,w}^{\kappa}}{\kappa m_\kappa}\lt \infty.
+> ```
+
+**Theorem** (Arithmetic collision intermittency) · `thm:arithmetic`
+
+> Assume the arithmetic input in Definition [def:input]. For every fixed integer $`k\ge1`$, real $`q\gt 0`$, and fixed $`t\gt 0`$,
+>
+> ```math
+> \lim_{X\to\infty}\mathbb E_{3\le p\le X}F_{k,p}(t)^q
+>           =\mathbb E F_{k,U}(t)^q.
+> ```
+>
+> Consequently
+>
+> ```math
+> \lim_{t\to\infty}\frac1t\log\!\left(
+>     \lim_{X\to\infty}\mathbb E_{3\le p\le X}F_{k,p}(t)^q\right)
+>        =-\min\lbrace q,1-a_k^q\rbrace .
+> ```
+>
+> For $`k=1,2`$, the almost-sure limiting collision exponents are $`\log2`$ and $`\log(8/3)`$, respectively. For every $`k\ge3`$ the exponent is one, the limiting average-logarithm measure has an $`L^2`$ density $`f_{k,U}`$, and
+>
+> ```math
+> F_{k,U}(t)=2Z_{k,U}e^{-t}+o_U(e^{-t}),\qquad
+>  Z_{k,U}=\left\lVert f_{k,U}\right\rVert_2^2.
+> ```
+>
+> For $`k\ge3`$, if $`\kappa_k\in(0,1)`$ solves $`1-\kappa_k=a_k^{\kappa_k}`$, then
+>
+> ```math
+> \mathbb E Z_{k,U}^q\lt \infty\ \Longleftrightarrow\ 0\lt q\lt \kappa_k,
+>  \qquad
+>  \mathbb P(Z_{k,U}\gt z)\sim C_k z^{-\kappa_k},
+> ```
+>
+> where $`C_k\in(0,\infty)`$ is given by [eq:Pareto-constant] for the binomial digit law. Also $`\mathbb P(Z_{k,U}\gt z)\ge(1-\kappa_k)z^{-\kappa_k}`$ for $`z\ge1`$. At $`q=\kappa_k`$, the inner prime average in [eq:arithmoments] is comparable to $`t e^{-\kappa_k t}`$ for $`t\ge1`$. For $`0\lt q\lt \kappa_k`$, it is asymptotic to $`2^q\mathbb E Z_{k,U}^q e^{-qt}`$. The rate in Theorem [thm:ldp], with $`h=-\log a_k`$, describes the corresponding limiting environment collision probabilities. All arithmetic limits here take $`X\to\infty`$ before $`t\to\infty`$.
+
+**Corollary** (An arithmetic form of the deviation rate) · `cor:arithmetic-LDP`
+
+> Assume Definition [def:input], fix $`k\ge3`$, and write $`h_k=-\log a_k`$. For $`0\lt x\lt 1`$, define
+>
+> ```math
+> P_{k,X}(t,x)=\mathbb P_{3\le p\le X}
+>                   \lbrace F_{k,p}(t)\ge e^{-xt}\rbrace .
+> ```
+>
+> Then
+>
+> ```math
+> \begin{aligned}
+> \lim_{t\to\infty}\frac1t\log
+>        \left(\liminf_{X\to\infty}P_{k,X}(t,x)\right)
+>  &=-J_{h_k}(x),\\
+>  \lim_{t\to\infty}\frac1t\log
+>        \left(\limsup_{X\to\infty}P_{k,X}(t,x)\right)
+>  &=-J_{h_k}(x).
+> \end{aligned}
+> ```
+>
+> Using both inner envelopes avoids a continuity assumption on the distribution of the conditional collision mass itself.
+
+<sub>Also in `papers/intermittency_collision.tex`, not listed: 1 definition, 6 lemmas, 1 remark.</sub>
+
+### `papers/noise_hierarchy.tex`
+
+**Theorem** (Universal hierarchy and mixed-noise transition) · `thm:main`
+
+> Fix $`r\ge2`$, $`0\lt \eta\lt 1/2`$, $`v_0\gt 0`$ and $`A_0\lt \infty`$. There are positive constants $`c,C,D`$, depending only on these four parameters, such that the following holds for all sufficiently large $`n`$. Suppose
+>
+> ```math
+> p\in[\eta,1-\eta],\qquad V\ge v_0,\qquad
+>  I(f)\le A_0\ell^\alpha.
+> ```
+>
+> Then, with $`\varepsilon_n=D n^{-1/5}\ell^\alpha`$, every $`\mathbf t\ge0`$ satisfies
+>
+> ```math
+> \begin{aligned}
+> \left(\frac12-\varepsilon_n\right)e^{-C U_n(\mathbf t)}
+>  &\le R_f(\mathbf t)
+>  \le e^{-c U_n(\mathbf t)}
+>        +\varepsilon_n e^{-\sum_jt_j},\\
+>  1-R_f(\mathbf t)
+>  &\le\varepsilon_n+
+>  C\left[\sum_{j=1}^{r-1}
+>           \bigl(t_j\ell^{j\beta}\bigr)^{1/j}
+>              +t_r\ell^\alpha\right].
+> \end{aligned}
+> ```
+>
+> Consequently, for any sequence obeying [eq:assumptions],
+>
+> ```math
+> \begin{aligned}
+> \mathbb P\lbrace f(X)\ne f(X^{\mathbf t_n})\rbrace \longrightarrow0
+>  &\quad\Longleftrightarrow\quad U_n(\mathbf t_n)\longrightarrow0,\\
+>  \bigl\|\mathcal L(f(X),f(X^{\mathbf t_n}))
+>        -\mathcal L(f(X))^{\otimes2}\bigr\|_{\mathrm{TV}}\longrightarrow0
+>  &\quad\Longleftrightarrow\quad U_n(\mathbf t_n)\longrightarrow\infty.
+> \end{aligned}
+> ```
+>
+> If $`U_n`$ is bounded above and bounded away from zero, neither conclusion holds: normalized covariance stays bounded away from both zero and one.
+
+**Corollary** (Two clocks for ordinary graphs) · `cor:graph`
+
+> For $`r=2`$, every property satisfying [eq:assumptions] has independent-edge noise scale $`(\log n)^{-2}`$ and vertex-star noise scale $`(\log n)^{-1}`$. With the above normalization, a single edge has correlation $`e^{-t}`$ under either process. The two observation scales differ by a factor of order $`\log n`$.
+
+**Theorem** (Dense spectral supports) · `thm:geometry`
+
+> Under [eq:assumptions], the event $`d_*(\mathcal S)\gt \kappa\log n`$ has probability $`1-O(n^{-1/5}\ell^\alpha)`$. For every $`K\gt 0`$, with probability at least $`1-\delta-B_0/K`$ one has simultaneously
+>
+> ```math
+> b_0\ell^\alpha\lt s(\mathcal S)\le K\ell^\alpha,
+>  \qquad c_0\ell^\beta\lt v(\mathcal S)\le{rK\over\kappa}\ell^\beta,
+> ```
+>
+> where $`c_0=((r-1)!\kappa)^\beta`$. On the same event the edge density inside the support's own vertex set is at least
+>
+> ```math
+> \frac{s(\mathcal S)}{\binom{v(\mathcal S)}r}
+>  \ge\frac{(r-1)!\,\kappa^r}{(rK)^{r-1}}.
+> ```
+
+**Proposition** (Exact ordering of the resampling models) · `prop:ordering`
+
+> For every nonempty $`r`$\-uniform support $`S`$,
+>
+> ```math
+> 1\le\lambda_1(S)\le\lambda_2(S)\le\cdots\le\lambda_r(S).
+> ```
+>
+> Consequently $`R_{f,1}(t)\ge R_{f,2}(t)\ge\cdots\ge R_{f,r}(t)`$ for every Boolean function of positive variance, without any symmetry or influence assumption.
+
+**Corollary** (All integrated correlation scales) · `cor:integrated`
+
+> Let $`R_{f,j}(t)`$ mean that only the $`j`$\-set process runs. For every fixed real $`q\gt 0`$,
+>
+> ```math
+> \int_0^\infty t^{q-1}R_{f,j}(t)\,\mathrm d t
+>  =\Gamma(q)\mathbb E\lambda_j(\mathcal S)^{-q}
+>  =\Theta\bigl((\log n)^{-qj/(r-1)}\bigr).
+> ```
+>
+> In particular its integrated correlation time is $`\Theta((\log n)^{-j/(r-1)})`$.
+
+**Theorem** (Clique examples and critical profiles) · `thm:profile`
+
+> Along [eq:nk], the two properties
+>
+> ```math
+> f_k^{\rm pres}=\boldsymbol1_{\lbrace Z_k\gt 0\rbrace },\qquad
+>  f_k^{\rm par}=Z_k\pmod2
+> ```
+>
+> satisfy [eq:assumptions] for suitable fixed $`v_0,A_0`$. Run the normalized resampling processes for times $`t_j=\theta_j/k^j`$, where $`\theta_j\ge0`$ are fixed. Put
+>
+> ```math
+> b(\boldsymbol\theta)=
+>  \exp\left[-\sum_{j=1}^{r-1}{\theta_j\over j!\binom rj}
+>                  -{(1-p)\theta_r\over r!}\right].
+> ```
+>
+> Their normalized covariances converge respectively to
+>
+> ```math
+> {e^{\lambda b}-1\over e^\lambda-1},
+>  \qquad
+>  {e^{4\lambda b}-1\over e^{4\lambda}-1}.
+> ```
+
+<sub>Also in `papers/noise_hierarchy.tex`, not listed: 5 lemmas, 2 remarks.</sub>
 
 ## proveit_rank_and_enclosure_2026-12-01
 
@@ -8677,6 +9216,42 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `ramsey_frequency_threshold.tex`, not listed: 3 lemmas.</sub>
+
+## rank_flag_census
+
+**An exact rank census of multiquadratic fields and their twists — All intermediate degrees, rank-constrained flags, and fixed-parameter counting of marked quadratic restrictions** — [`paper.tex`](packages/rank_flag_census/paper.tex)
+
+Packet notes: [`README.md`](packages/rank_flag_census/README.md).
+
+**Theorem** (All-degree arithmetic census) · `thm:arith`
+
+> Assume the rank-pattern theorem above. Given the succinct coefficients of $`q=Q+ABC`$ for a minimal pair of degree $`2^r`$, there is a deterministic algorithm, polynomial in $`r`$, which computes all the following exact quantities.
+>
+> **1\.** For every $`0\le k\le r`$ and every attained integer rank $`h`$, the number
+>
+> ```math
+> N_{k,h}=\#\lbrace U\le V:\dim U=k,\ R(U)=h\rbrace .
+> ```
+>
+> **2\.** For every $`k,h`$, the number of pairs consisting of a degree-$`2^k`$ intermediate field and an inherited quadratic twist class of rank $`h`$:
+>
+> ```math
+> \widetilde N_{k,h}=\#\lbrace a+U:\dim U=k,\ R(a+U)=h\rbrace .
+> ```
+>
+> **3\.** The number of complete nested field flags with prescribed ranks, rank intervals, or any polynomial-time decidable conditions on ranks at individual degrees and consecutive pairs of degrees. The same holds for nested affine flags (compatible twist classes). Counts for flags with only specified degrees and rank constraints at those degrees also take polynomial time.
+>
+> **4\.** If the corresponding count is positive, exactly uniform sampling of a constrained flag, using an expected polynomial number of random bits and bit operations. In linear mode it returns subspace bases and hence defining squareclasses for the fields; in affine mode it also returns the coset representatives.
+>
+> The number of distinct attained ranks over all degrees together is counted with multiplicities of the degrees by $`O((r+1)^2)`$ nonzero histogram entries. Each Boolean instance, and therefore its entire census and flag law, is simultaneously realized by the accepted universality theorem, with the stated full BSD conclusion for the original curve over all subfields. The algorithm is in the succinct-pattern model, not a general algorithm for computing ranks of arbitrary elliptic curves.
+
+*Proof uses an imported input. Algorithm follows from the fixed-parameter theorem; arithmetic realization assumes the accepted rank-pattern theorem (Goldfeld density, full BSD inputs), stated as "Assume".*
+
+**Theorem** (Fixed-parameter restriction and flag census) · `thm:fpt`
+
+> For the function [eq:general] on $`\mathbb F_2^r`$, the linear and affine weight histograms at all dimensions, and the constrained flag counts and conditional sampling of Theorem [thm:arith], are computable in $`2^{O(t^2+t)}(r+1)^{O(1)}`$ bit operations (expected for sampling), with the time to evaluate any specified predicates included. The algorithm constructs at most $`2^{O(t^2+t)}(r+1)^2`$ states with at most $`12\,2^{3t+1}`$ weighted outgoing alternatives per state. Thus there are at most $`2^{O(t^2+t)}(r+1)^2`$ histogram entries across all dimensions. No arithmetic assumptions enter this theorem.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 2 lemmas.</sub>
 
 ## rank_interaction_counting
 

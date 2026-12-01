@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 132 research packages as delivered, one
+- [`packages/`](packages/) holds 137 research packages as delivered, one
   directory per package. Each was a `.zip` archive. The archive's single
   top-level wrapper directory, where it had one, was dropped, and nothing else
   was changed except that checksum lists were removed. A package usually holds
@@ -23,12 +23,12 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (929 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (965 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 884 results have a proof in their paper.
+- 920 results have a proof in their paper.
 - 3 are cited in their paper without a proof there.
 - 42 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
@@ -37,9 +37,9 @@ them.
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (719 results). The other 168 results
+statement or names its label (750 results). The other 173 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 128 of them. A
+uses one of the package's imported inputs, and it did for 130 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -137,7 +137,9 @@ authoritative rendering.
 | [noncomputable_thermal_equilibrium](RESULTS.md#noncomputable_thermal_equilibrium) | Noncomputable thermal equilibrium in a fixed gapped polynomial system — A spectral realization theorem from single-fold Diophantine representations | 13 |
 | [normalization_query_phase_diagram_2026-12-01](RESULTS.md#normalization_query_phase_diagram_2026-12-01) | Optimal query exponents for log-concave normalization — A product sampling reduction and a curvature–accuracy phase diagram | 7 |
 | [numerical_hardness_and_spin_currents_2026-12-01](RESULTS.md#numerical_hardness_and_spin_currents_2026-12-01) | Sharp kinetic energy with matrix currents — Exact current elimination, singular densities, and equality cases in one dimension / Border Hardness Forces Numerical Anti-Concentration — Adaptive, randomized arithmetic approximation of the permanent | 14 |
+| [numerical_range_trace_measures_2026-12-01](RESULTS.md#numerical_range_trace_measures_2026-12-01) | Hilbert–Schmidt perturbation bounds and numerical-range trace measures — One constant at every order, and even-order trace formulas for arbitrary bounded nonnormal operators | 10 |
 | [octic_hasse_and_fractal_closures](RESULTS.md#octic_hasse_and_fractal_closures) | Undecidable Hasse principles and fractal rational-point closures on nearly round algebraic spheres of degree eight | 8 |
+| [octic_spheres_research](RESULTS.md#octic_spheres_research) | Undecidable Hasse principles on nearly round smooth algebraic spheres of degree eight — Compact rational universality with index one | 3 |
 | [partial_transpose_rank](RESULTS.md#partial_transpose_rank) | Sharp partial-transpose rank tradeoffs | 11 |
 | [pit-from-permanent-hardness](RESULTS.md#pit-from-permanent-hardness) | Deterministic identity testing in time $`2^{n^{o(1)}}`$ for arithmetic circuits and for the closure of $`\mathsf{VP}`$ | 10 |
 | [polynomial_gibbs_trace_2026-11-30](RESULTS.md#polynomial_gibbs_trace_2026-11-30) | Quintic Gibbs ensembles with prescribed computability — Known ground states, an exact spectral gap, and halting-complete thermal probabilities | 10 |
@@ -146,9 +148,11 @@ authoritative rendering.
 | [prime_polynomial_cubes](RESULTS.md#prime_polynomial_cubes) | Growing-dimensional polynomial Hilbert cubes of completely split primes in short intervals — A power-saving recurrence transfer from pairs to proper cubes | 5 |
 | [prime_progressions_research](RESULTS.md#prime_progressions_research) | Prime progressions whose common difference generates every residue group — Uniform multiplicative orders for growing families of rational numbers | 5 |
 | [prime_splitting_gumbel_research](RESULTS.md#prime_splitting_gumbel_research) | A Gumbel law for collecting all simultaneous prime-splitting patterns — An explicit squarefree-discriminant family of totally real quartic fields | 3 |
+| [programmable_hagedorn_temperatures](RESULTS.md#programmable_hagedorn_temperatures) | Programmable Hagedorn temperatures with computable spectra — A sharp computability classification for fixed-mode polynomial Hamiltonians | 8 |
 | [projection_dimension_research](RESULTS.md#projection_dimension_research) | Countable projection-dimension spectra and arithmetic singularity of Cantor convolutions | 8 |
 | [proved_extensions_rank_and_recombination](RESULTS.md#proved_extensions_rank_and_recombination) | Three entropy scales in biased quantum recombination — Exact contraction, three Gaussian transition windows, and the crossover from balanced to biased donors / A two-scale law for elliptic ranks across multiquadratic subfields — Exact subfield censuses, a complete total-rank spectrum, and simultaneous arithmetic realization | 14 |
 | [proveit_flat_square_and_companion_theorems](RESULTS.md#proveit_flat_square_and_companion_theorems) | Convex geometry / A flat square that escapes every Hilbert–Schmidt ellipsoid / One list of rational squares with every infinite compact zero-dimensional accumulation space | 11 |
+| [proveit_memory_and_intermittency_2026-12-01](RESULTS.md#proveit_memory_and_intermittency_2026-12-01) | Two extensions of the ProveIt theorem collection — Random-density intermittency and a hierarchy of graph memory times / A saturation transition for arithmetic collisions — Exact environment moments, heavy tails of random density norms, and a two-branch large-deviation law / A hierarchy of noise scales for minimally sensitive graph and hypergraph properties | 13 |
 | [proveit_rank_and_enclosure_2026-12-01](RESULTS.md#proveit_rank_and_enclosure_2026-12-01) | Exact rank spectra and growth slopes in real multiquadratic extensions — Sparse total ranks, five subfield ranks, and a dyadic local test / The sharp regularity threshold for Hilbert–Schmidt ellipsoid enclosure — A weighted Dini criterion, its exact logarithmic boundary, and flat counterexamples in every critical even dimension | 16 |
 | [quadratic_dynamics_research](RESULTS.md#quadratic_dynamics_research) | Diophantine universality in reversible quadratic dynamics — One-translation families, smooth fixed schemes, and symplectic undecidability | 8 |
 | [quadratic_preimage_trees](RESULTS.md#quadratic_preimage_trees) | How often does a prime see a prescribed quadratic preimage tree? | 6 |
@@ -161,6 +165,7 @@ authoritative rendering.
 | [ramsey-circle](RESULTS.md#ramsey-circle) | Quadratic images and sharp thresholds for Ramsey sets on a circle | 10 |
 | [ramsey-multiplicity](RESULTS.md#ramsey-multiplicity) | Ramsey multiplicity from the Sidorenko exponent | 6 |
 | [ramsey_frequency_threshold](RESULTS.md#ramsey_frequency_threshold) | Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves | 6 |
+| [rank_flag_census](RESULTS.md#rank_flag_census) | An exact rank census of multiquadratic fields and their twists — All intermediate degrees, rank-constrained flags, and fixed-parameter counting of marked quadratic restrictions | 2 |
 | [rank_interaction_counting](RESULTS.md#rank_interaction_counting) | Subexponential exact partition functions for low-rank interaction systems | 7 |
 | [rank_spectra_and_operator_bounds_2026-12-01](RESULTS.md#rank_spectra_and_operator_bounds_2026-12-01) | A single numerical-range constant for operator divided differences / Exact rank spectra and optimal rank-query reconstruction — Elliptic curves over real multiquadratic fields, decomposable cubic patterns, and all intermediate fields | 14 |
 | [rational_lines_undecidability](RESULTS.md#rational_lines_undecidability) | Locally ubiquitous lines, globally undecidable lines — Quartic graphs isomorphic to affine space and a rigid octic refinement | 4 |
