@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 117 research packages as delivered, one
+- [`packages/`](packages/) holds 122 research packages as delivered, one
   directory per package. Each was a `.zip` archive. The archive's single
   top-level wrapper directory, where it had one, was dropped, and nothing else
   was changed except that checksum lists were removed. A package usually holds
@@ -23,23 +23,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (787 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (833 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 746 results have a proof in their paper.
+- 790 results have a proof in their paper.
 - 3 are cited in their paper without a proof there.
-- 38 are imported inputs: published or upstream results that a package
+- 40 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (602 results). The other 147 results
+statement or names its label (641 results). The other 152 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 111 of them. A
+uses one of the package's imported inputs, and it did for 115 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -78,6 +78,7 @@ authoritative rendering.
 | [ai_math_research_extensions_2026-12-01](RESULTS.md#ai_math_research_extensions_2026-12-01) | Rational-point universality on nearly round algebraic spheres — An explicit degree-eight construction and its undecidability consequences / Superlinear gate lower bounds for exact and exponentially accurate quantum circuits | 7 |
 | [ai_theorem_consequences_2026-12-01](RESULTS.md#ai_theorem_consequences_2026-12-01) | A superlinear circuit lower bound for $`\mathsf{E}^{\mathsf{NP}}`$ from sub-exponential satisfiability / Erdős's equal-gcd problem and the sunflower base | 15 |
 | [algebraic_spheres_degree12](RESULTS.md#algebraic_spheres_degree12) | Undecidability of the Hasse principle on smooth algebraic spheres of degree twelve | 5 |
+| [anchored_spherical_ramsey](RESULTS.md#anchored_spherical_ramsey) | Three free vertices on algebraic spheres — A sharp anchored Euclidean Ramsey theorem, rigidity, and minimal obstructions | 5 |
 | [arithmetic_equivalence](RESULTS.md#arithmetic_equivalence) | Arithmetic equivalence from small primes — A Galois-closure-free effective second-moment theorem | 5 |
 | [artin-real-cm](RESULTS.md#artin-real-cm) | The Riemann hypothesis for Artin $`L`$-functions cut out by totally real and CM fields | 12 |
 | [binary_convolution_research](RESULTS.md#binary_convolution_research) | Binary convolution under arbitrary nuisance — Sharp noise loss, determinant asymptotics, and boundary estimates from real ultraflat polynomials | 8 |
@@ -102,6 +103,7 @@ authoritative rendering.
 | [effective_fields_undecidable_lattices](RESULTS.md#effective_fields_undecidable_lattices) | Effective Fields with Undecidable Intermediate-Field Lattice Realization — A fixed totally real base, effective Northcott property, and halting-complete witness bounds | 4 |
 | [elliptic_lifting](RESULTS.md#elliptic_lifting) | Universal rational-point lifting through smooth octic hypersurfaces — Undecidability despite trivial real topology and surjective local projections | 7 |
 | [elliptic_ramsey_and_related_results](RESULTS.md#elliptic_ramsey_and_related_results) | Elliptic Ramsey configurations, Fourier extrema, and structured permanents / A fixed rank-one perturbation of symmetric circulants encodes the permanent / Elliptic curves inside the moduli of Euclidean Ramsey sets / Small primes with prescribed character values and Hamming errors | 13 |
+| [equitable_spectral_design](RESULTS.md#equitable_spectral_design) | Equitable spectral designs at every large scale — Sharp binary circulants with prescribed nullspaces, and globally optimal designs from disconnected blocks | 9 |
 | [exact_parametric_stochastic_games](RESULTS.md#exact_parametric_stochastic_games) | Exact Parametric Stochastic Games with Polynomial Delay — An output-sensitive continuation theorem from a polynomial-time game solver | 4 |
 | [expander_cut_research](RESULTS.md#expander_cut_research) | Formal arithmetic hardness on every expander, despite easy evaluation over many finite fields | 4 |
 | [fabius-derivatives](RESULTS.md#fabius-derivatives) | Three universal derivatives and an obstruction at the fourth | 6 |
@@ -152,11 +154,13 @@ authoritative rendering.
 | [ramsey-multiplicity](RESULTS.md#ramsey-multiplicity) | Ramsey multiplicity from the Sidorenko exponent | 6 |
 | [ramsey_frequency_threshold](RESULTS.md#ramsey_frequency_threshold) | Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves | 6 |
 | [rank_interaction_counting](RESULTS.md#rank_interaction_counting) | Subexponential exact partition functions for low-rank interaction systems | 7 |
+| [rank_spectra_and_operator_bounds_2026-12-01](RESULTS.md#rank_spectra_and_operator_bounds_2026-12-01) | A single numerical-range constant for operator divided differences / Exact rank spectra and optimal rank-query reconstruction — Elliptic curves over real multiquadratic fields, decomposable cubic patterns, and all intermediate fields | 14 |
 | [rational_lines_undecidability](RESULTS.md#rational_lines_undecidability) | Locally ubiquitous lines, globally undecidable lines — Quartic graphs isomorphic to affine space and a rigid octic refinement | 4 |
 | [rational_point_universality](RESULTS.md#rational_point_universality) | Rational-point universality on smooth, everywhere locally soluble affine hypersurfaces — Degree eight, contractible real locus, and integral points everywhere locally | 5 |
 | [rational_point_universality_2](RESULTS.md#rational_point_universality_2) | Effective universality of rational and integral points on smooth affine schemes with everywhere good reduction | 9 |
 | [reconstruction_and_bath_research_2026-12-01](RESULTS.md#reconstruction_and_bath_research_2026-12-01) | Gamma universality and infinite mean observation cost in disordered tree reconstruction — A weak-disorder theorem for four-state broadcasting / A sharp correlation threshold for communication through thermal qubit baths | 7 |
 | [reliability_research](RESULTS.md#reliability_research) | Arithmetic Hardness of Highly Reliable Cubic Networks — Characteristic-free border lower bounds, logarithmic girth, and an exact-counting separation | 3 |
+| [renewal_and_convexity_2026-12-01](RESULTS.md#renewal_and_convexity_2026-12-01) | Sharp information stability for the even $`L_p`$ Minkowski problem — Exact nonlinear moduli, entropy contraction, and near-disk extremizers / A Common Renewal Clock for Overlapping Random Series — Logarithmic errors, Gaussian fluctuations, and exact moment exponents with applications to divisors of prime predecessors | 11 |
 | [research_theorems_2026-11-30](RESULTS.md#research_theorems_2026-11-30) | Integer Structure Makes Gaussian Causality Identifiable — Exact polynomial-time discovery, lattice unmixing, and a sharp stability gap / Computably Enumerable Degrees in Finite-Mode Thermal Equilibrium — A degree-seven polynomial realization with a fixed vacuum, fixed energy levels, and unit spectral gap | 14 |
 | [schur_photon_complexity](RESULTS.md#schur_photon_complexity) | Symmetry, entanglement depth, and the cost of a photon coincidence | 14 |
 | [sextic-prime-densities](RESULTS.md#sextic-prime-densities) | How often can two sextic fields look alike? — Sharp prime-density thresholds for fixed points and splitting types | 3 |
@@ -174,6 +178,7 @@ authoritative rendering.
 | [sparse_lowrank_hamiltonian](RESULTS.md#sparse_lowrank_hamiltonian) | Subexponential exact Hamiltonian-cycle sums for sparse-plus-low-rank matrices | 6 |
 | [sparse_rational_points](RESULTS.md#sparse_rational_points) | Parsimonious smoothification of rational Diophantine problems — Undecidability for sparse quadratic complete intersections with surjective local projections | 4 |
 | [sparse_reconstruction_2026-11-30](RESULTS.md#sparse_reconstruction_2026-11-30) | Sparse observations on noisy trees — Sharp budgets, exact capacity selection, and an iterated-logarithm phase boundary | 6 |
+| [sparse_szemeredi_research](RESULTS.md#sparse_szemeredi_research) | Quantitative Sparse Szemerédi Theorems — A two-scale transfer, supersaturation, and weighted random Erdős recurrence | 7 |
 | [spectral_permanent_research](RESULTS.md#spectral_permanent_research) | Permanent Hardness on Fixed Spectral Orbits — A constant-overhead orthogonal filter, local border lower bounds, and almost perfectly conditioned correlation matrices | 3 |
 | [split_prime_cubes](RESULTS.md#split_prime_cubes) | Prime-polynomial Hilbert cubes of completely split primes at quadratic logarithmic discriminant height | 5 |
 | [stark-cm-class-numbers](RESULTS.md#stark-cm-class-numbers) | Stark's class number conjecture for CM fields from a zero-free half-plane, with explicit bounds | 11 |

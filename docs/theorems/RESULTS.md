@@ -610,6 +610,59 @@ Packet notes: [`README.md`](packages/algebraic_spheres_degree12/README.md).
 
 <sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
 
+## anchored_spherical_ramsey
+
+**Three free vertices on algebraic spheres — A sharp anchored Euclidean Ramsey theorem, rigidity, and minimal obstructions** — [`paper.tex`](packages/anchored_spherical_ramsey/paper.tex)
+
+Packet notes: [`README.md`](packages/anchored_spherical_ramsey/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported tensor criterion, [openai]) `thm:criterion`.
+
+**Theorem** (Universal three-point extension) · `thm:positive`
+
+> Let $`A_0\subset\mathbb S^{d-1}`$ be any finite algebraic set, and let $`x_1,\dots,x_m\in\mathbb S^{d-1}`$ be arbitrary, where $`0\le m\le3`$. Then $`A_0\cup\lbrace x_1,\dots,x_m\rbrace`$ is Euclidean Ramsey.
+
+**Theorem** (Sharp generic completion threshold) · `thm:negative`
+
+> Let $`A_0\subset\mathbb S^{d-1}`$ be a quadratically spanning algebraic anchor set, and let $`K=\mathbb Q(a_j:a\in A_0,1\le j\le d)`$. If four additional sphere points have jointly algebraically independent stereographic parameters over $`K`$, their union with $`A_0`$ is not Euclidean Ramsey. In particular, almost every ordered four-tuple on the sphere destroys the Ramsey property of $`A_0`$. The same conclusion holds if further points are added.
+
+**Theorem** (Anchored transcendence-degree rigidity) · `thm:rigidity`
+
+> Let $`A=A_0\cup\lbrace x_1,\dots,x_m\rbrace`$ be Ramsey, with $`A_0`$ a quadratically spanning algebraic set and $`F`$ the field generated over $`\mathbb Q`$ by all coordinates of $`A`$. Then
+>
+> ```math
+> \mathop{\mathrm{trdeg}}_{\mathbb Q}F\le G_d.
+> ```
+>
+> If $`m\ge1`$ and the affine dimension of the additional vertices is $`r`$, then the stronger bound is
+>
+> ```math
+> \mathop{\mathrm{trdeg}}_{\mathbb Q}F\le d+\binom r2+r(d-r).
+> ```
+>
+> No independence of the additional coordinates is assumed. The first bound is sharp for every quadratically spanning algebraic anchor set: equality is attained by Ramsey extensions with arbitrarily many additional vertices.
+
+**Theorem** (Minimal obstruction with four moving vertices) · `thm:minimal`
+
+> For every $`d\ge3`$, there is a fixed set $`A_0`$ of exactly $`D_d-3`$ rational points of $`\mathbb S^{d-1}`$ such that, for every ordered four-tuple with jointly algebraically independent stereographic parameters over $`\mathbb Q`$, the union $`A`$ is non-Ramsey, whereas every proper subset of $`A`$ is Ramsey. Thus $`|A|=D_d+1=\binom{d+2}{2}`$. The same conclusion holds for almost every ordered four-tuple with respect to surface measure.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported tensor criterion, [openai]) · `thm:criterion`
+
+> Suppose $`A=\lbrace x_1,\ldots,x_n\rbrace \subset\mathbb R^d`$ is finite, consists of distinct points, and affinely spans $`\mathbb R^d`$. Let $`F=\mathbb Q((x_i)_j:i,j)`$, $`B=F\otimes_{\mathbb Q}F`$, and let $`\mu:B\to F`$ be multiplication. Write $`a^L=a\otimes1`$, $`a^R=1\otimes a`$. Then $`A`$ is Ramsey if and only if there exists $`P\in M_{d+1}(B)`$ such that
+>
+> ```math
+> (p(x_i)^L)^T Pp(x_i)^R=0\quad(1\le i\le n),
+>  \qquad \mu(P_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+> ```
+>
+> Here indices are $`0,\dots,d`$, and the entries involving index zero have no prescribed multiplication image.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 7 lemmas, 1 remark.</sub>
+
 ## arithmetic_equivalence
 
 **Arithmetic equivalence from small primes — A Galois-closure-free effective second-moment theorem** — [`paper.tex`](packages/arithmetic_equivalence/paper.tex)
@@ -2589,6 +2642,116 @@ Packet notes: [`README.txt`](packages/elliptic_ramsey_and_related_results/README
 > ```
 >
 > A more general version applies when every nonzero relation among the characters has weight greater than $`2k+1`$. Here one may take $`k=\lceil (a_q(\rho)+\eta)r\rceil`$ for any fixed sufficiently small $`\eta\gt 0`$, and use the exponent $`2H_q(a_q(\rho)+\eta)+o(1)`$.
+
+## equitable_spectral_design
+
+**Equitable spectral designs at every large scale — Sharp binary circulants with prescribed nullspaces, and globally optimal designs from disconnected blocks** — [`paper.tex`](packages/equitable_spectral_design/paper.tex)
+
+Packet notes: [`README.md`](packages/equitable_spectral_design/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported: all-length real ultraflatness, family 076) `thm:input`.
+
+**Theorem** (Cyclic equitable designs) · `thm:cyclic`
+
+> Assume Theorem [thm:input]. There is a function $`\eta(M)\to0`$ as $`M\to\infty`$ such that for every $`n=rm`$ with even $`m\ge M`$ and $`r\ge1`$, there exists a circulant sign matrix $`A`$ on $`\mathbb Z/n\mathbb Z`$, block balanced for the residue classes modulo $`r`$, satisfying
+>
+> ```math
+> (1-\eta(M))^2 L^2Q\preceq AA^T\preceq(1+\eta(M))^2 L^2Q
+> ```
+>
+> for all sufficiently large $`M`$ (so $`\eta(M)\lt 1`$). Consequently $`\ker A=\ker A^T=W`$ and every contrast singular value is $`(1+o(1))L`$, uniformly over $`r`$. The graph is a simple bipartite Cayley-type graph: $`B_{xy}`$ depends only on $`y-x\pmod n`$.
+
+*Proof uses an imported input. Section "Proof of the two construction theorems", ending "This establishes Theorem thm:cyclic"; starts from ultraflat words of the imported family 076 theorem.*
+
+**Theorem** (Rank-one blocks and macroscopic nullity) · `thm:had`
+
+> Suppose there exists a real Hadamard matrix of order $`m\ge2`$ (for example $`m=2^a`$, $`a\ge1`$). For every $`r\ge m-1`$ there is a block-circulant block-balanced sign matrix $`A`$ of order $`n=rm`$ with every $`m\times m`$ block of rank one. Under Theorem [thm:input], it can be chosen so that [eq:loewner] holds with an error tending to zero as $`\lfloor r/(m-1)\rfloor\to\infty`$, uniformly over the admissible $`m`$. Each corresponding binary block of $`B`$ is the disjoint union of two $`K_{m/2,m/2}`$ graphs. In particular, for every fixed Hadamard order $`m`$, all sufficiently large $`r`$ are allowed, and exactly $`1/m`$ of the singular values of $`A`$ vanish, while the remainder are uniformly asymptotic to the optimum $`L`$.
+
+*Proof uses an imported input. Section "Proof of the two construction theorems", ending "This proves Theorem thm:had"; uses ultraflat words of the imported family 076 theorem.*
+
+**Corollary** (Balanced discrete ultraflat words) · `cor:balance`
+
+> For every even $`m\to\infty`$ there exists a sign polynomial $`b_m(z)`$ of length $`m`$ with $`b_m(1)=0`$ and
+>
+> ```math
+> \max_{1\le j\lt m}\left|\frac{|b_m(e^{2\pi ij/m})|}{\sqrt m}-1\right|
+>  \le v(m),\qquad v(m)\to0.
+> ```
+>
+> For sufficiently large $`m`$ one can take
+>
+> ```math
+> v(m)=u(m)+\frac{(1+u(m))^2}{\sqrt m}
+>  +8\sqrt{\frac{1+u(m)}2}\,m^{-1/4}\sqrt{\log(8m)}.
+> ```
+
+**Theorem** (Spectral-band multiplexing) · `thm:band`
+
+> Fix even $`m`$. Suppose there are balanced length-$`m`$ sign words $`b_1,\ldots,b_h`$ whose discrete Fourier supports $`F_j`$ are nonempty, partition $`\lbrace 1,\ldots,m-1\rbrace`$, and have constant Fourier modulus on each individual support. Then, under Theorem [thm:input], scalar-circulant block-balanced sign matrices satisfying [eq:loewner] with $`\eta=o(1)`$ exist for every sufficiently large $`r`$ as $`r\to\infty`$. In particular, this holds for $`m=2`$ and $`m=4`$, without replacing ordinary circulancy by block circulancy.
+
+**Corollary** (Exact designs at one ratio, without ultraflatness)
+
+> For every Hadamard order $`m`$, the choice $`r=m-1`$ in the rank-one block construction achieves $`AA^T=m^2Q`$ exactly. Every pair of distinct vertices in the same left class has $`m(m-2)/4`$ common neighbors, and every pair in different left classes has $`m(m-1)/4`$ common neighbors, with the same formulas on the right. All the determinant and spectral upper bounds below are exact in this case.
+
+**Theorem** (Optimal contrast mixing and singular spectrum) · `thm:mix`
+
+> The singular values of $`B=(J_n+A)/2`$ consist of $`n/2`$, $`r-1`$ zeros, and the $`d`$ singular values of $`A_Q/2`$. In particular its centered spectral norm is asymptotic to the smallest possible value $`L/2`$ over all block-balanced designs in the regimes of Theorems [thm:cyclic], [thm:had], and [thm:band]. For subsets $`X,Y`$ of the opposite vertex sets put
+>
+> ```math
+> V(X)=\sum_{a=1}^r |X\cap C_a|\left(1-\frac{|X\cap C_a|}{m}\right)
+> ```
+>
+> (and use the right classes for $`Y`$). Then
+>
+> ```math
+> \left|e_B(X,Y)-\frac{|X||Y|}{2}\right|
+>  \le \frac{(1+\eta)L}{2}\sqrt{V(X)V(Y)}.
+> ```
+>
+> The prefactor $`L/2`$ is an unavoidable lower bound in the stronger inequality for arbitrary real vectors in place of subset indicators, and the constructions attain it asymptotically.
+
+**Theorem** (Sharp determinant and all maximal minors) · `thm:det`
+
+> Every block-balanced sign matrix of order $`n`$ satisfies $`|\det A_Q|\le L^d`$. For the constructed matrices, if $`a=(1-\eta)^2\gt 0`$,
+>
+> ```math
+> 0\le \log\frac{L^d}{|\det A_Q|}
+>  \le \frac{d(2\eta+\eta^2)^2}{4a^2}.
+> ```
+>
+> For any $`d`$ rows $`I`$ and $`d`$ columns $`J`$, the determinant of $`A[I,J]`$ is zero unless $`I`$ and $`J`$ each omit precisely one member of every class. In the latter case
+>
+> ```math
+> |\det A[I,J]|=m^{-r}|\det A_Q|.
+> ```
+>
+> Thus all $`m^{2r}`$ structurally admissible maximal minors simultaneously attain the sharp upper bound $`m^{-r}L^d`$ up to a factor $`\exp(-o(d))`$. In particular each is nonzero for sufficiently small error. These upper bounds also hold for arbitrary (not necessarily circulant) block-balanced sign matrices.
+
+**Corollary** (Sharp second-moment incidence design) · `cor:codegrees`
+
+> Let $`G=BB^T`$, the matrix of common-neighbor counts (including the degree on the diagonal). Then
+>
+> ```math
+> G_*=\frac n4 J_n+\frac{L^2}{4}Q,\qquad
+>  \lVert G-G_*\rVert_F^2\le\frac{d L^4}{16}(2\eta+\eta^2)^2.
+> ```
+>
+> The diagonal of $`G_*`$ is exactly $`n/2`$. For different vertices in the same class its entries are $`n/4-n/[4(m-1)]`$, and for vertices in different classes they are $`n/4`$. In each asymptotic regime the mean squared discrepancy over ordered pairs of vertices is $`o(n)`$, and the maximum absolute discrepancy is $`o(n)`$. The Frobenius error bound follows even when the ideal common-neighbor counts are nonintegers.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported: all-length real ultraflatness, family 076) · `thm:input`
+
+> For each $`0\lt \varepsilon\lt 1`$ and all sufficiently large integers $`N`$, there are signs $`a_0,\dots,a_{N-1}\in\lbrace -1,1\rbrace`$ such that
+>
+> ```math
+> (1-\varepsilon)\sqrt N\le\left|\sum_{j=0}^{N-1}a_jz^j\right|
+>  \le(1+\varepsilon)\sqrt N\qquad (|z|=1).
+> ```
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 1 lemma, 1 remark.</sub>
 
 ## exact_parametric_stochastic_games
 
@@ -7537,6 +7700,249 @@ Stated in the paper but not proved there:
 
 <sub>Also in `main.tex`, not listed: 3 lemmas.</sub>
 
+## rank_spectra_and_operator_bounds_2026-12-01
+
+**A single numerical-range constant for operator divided differences** — [`papers/divided_differences.tex`](packages/rank_spectra_and_operator_bounds_2026-12-01/papers/divided_differences.tex)
+
+**Exact rank spectra and optimal rank-query reconstruction — Elliptic curves over real multiquadratic fields, decomposable cubic patterns, and all intermediate fields** — [`papers/rank_spectra.tex`](packages/rank_spectra_and_operator_bounds_2026-12-01/papers/rank_spectra.tex)
+
+Packet notes: [`README.md`](packages/rank_spectra_and_operator_bounds_2026-12-01/README.md).
+
+### `papers/divided_differences.tex`
+
+**Theorem** (A single constant at every order) · `thm:main`
+
+> Let $`k\ge0`$, let $`T_0,\ldots,T_k\in M_n(\mathbb C)`$ be pairwise commuting, and set
+>
+> ```math
+> K=\mathop{\mathrm{conv}}\left(\bigcup_{j=0}^kW(T_j)\right).
+> ```
+>
+> Let $`F`$ take values in $`M_r(\mathbb C)`$ and be holomorphic on an open neighborhood of $`K`$. Under [eq:cc], its jointly evaluated divided difference satisfies
+>
+> ```math
+> \bigl\|F^{[k]}(T_0,\ldots,T_k)\bigr\|
+>  \le \frac{2}{k!}\max_{z\in K}\|F^{(k)}(z)\|.
+> ```
+>
+> The constant $`2`$ is optimal for each fixed $`k`$, already for scalar-valued polynomials and $`2\times2`$ base matrices.
+
+**Proposition** (Operator Hermite–Genocchi formula) · `prop:genocchi`
+
+> Under the hypotheses of Theorem [thm:main],
+>
+> ```math
+> \mathfrak D_k(F;T_0,\ldots,T_k)
+>  =\int_{\Delta_k}F^{(k)}[S_t]\,\mathrm d t.
+> ```
+
+**Corollary** (Independent tensor factors) · `cor:tensor`
+
+> Let $`A_j`$ act on $`H_j=\mathbb C^{n_j}`$, without any commutation assumption between the different matrices. Define the tensorized divided difference by
+>
+> ```math
+> Q_k(F;A_0,\ldots,A_k)
+>  =\frac{1}{2\pi i}\int_\Gamma
+>  \bigotimes_{j=0}^k(zI-A_j)^{-1}\otimes F(z)\,\mathrm d z.
+> ```
+>
+> For $`K=\mathop{\mathrm{conv}}(\bigcup_jW(A_j))`$ and $`F`$ holomorphic near $`K`$,
+>
+> ```math
+> \|Q_k(F;A_0,\ldots,A_k)\|
+>  \le\frac{2}{k!}\max_K\|F^{(k)}\|.
+> ```
+
+**Theorem** (Quasicommutators and differences) · `thm:quasi`
+
+> Put $`K=\mathop{\mathrm{conv}}(W(A)\cup W(B))`$. If scalar-valued $`f`$ is holomorphic near $`K`$, then for every $`X\in M_{n,m}(\mathbb C)`$,
+>
+> ```math
+> \|f(A)X-Xf(B)\|_{\mathrm F}
+>  \le2\max_K|f'|\,\|AX-XB\|_{\mathrm F}.
+> ```
+>
+> In particular, for square matrices of the same size,
+>
+> ```math
+> \|f(A)-f(B)\|_{\mathrm F}
+>  \le2\max_K|f'|\,\|A-B\|_{\mathrm F}.
+> ```
+>
+> For $`A=B`$, [eq:quasi] bounds the commutator with $`f(A)`$ by the commutator with $`A`$.
+
+**Theorem** (Fréchet derivatives) · `thm:frechet`
+
+> For scalar-valued $`f`$ holomorphic near $`W(A)`$,
+>
+> ```math
+> \|Df(A)\|_{\mathrm F\to\mathrm F}\le2\max_{W(A)}|f'|.
+> ```
+>
+> Moreover,
+>
+> ```math
+> Df(A)=\int_0^1 f'[(1-t)L_A+tR_A]\,\mathrm d t
+> ```
+>
+> as operators on the Frobenius Hilbert space.
+
+**Proposition** (A strict obstruction to constant one) · `prop:sqrt2`
+
+> The best dimension-independent constant in [eq:frechet], and also in [eq:lipschitz], is at least $`\sqrt2`$.
+
+**Theorem** (All-order derivatives in nuclear-norm directions) · `thm:higher`
+
+> Let $`f`$ be scalar-valued and holomorphic near $`W(A)`$. For $`k\ge1`$ and arbitrary square directions $`E_1,\ldots,E_k`$,
+>
+> ```math
+> \|D^kf(A)[E_1,\ldots,E_k]\|
+>  \le2\max_{W(A)}|f^{(k)}|
+>           \prod_{j=1}^k\|E_j\|_{\mathrm{tr}}.
+> ```
+>
+> If every direction has rank at most one, its nuclear norm in this formula equals its operator norm.
+
+**Corollary** (Taylor remainder, including rank one) · `cor:taylor`
+
+> Let $`q\ge0`$ and let $`f`$ be holomorphic near $`K=\mathop{\mathrm{conv}}(W(A)\cup W(A+E))`$. Then
+>
+> ```math
+> \left\|f(A+E)-\sum_{j=0}^q\frac{D^jf(A)[E,\ldots,E]}{j!}\right\|
+>  \le\frac{2}{(q+1)!}\max_K|f^{(q+1)}|
+>                   \|E\|_{\mathrm{tr}}^{q+1}.
+> ```
+>
+> The term $`j=0`$ means $`f(A)`$. If $`\mathop{\mathrm{rank}}(E)\le1`$, replace $`\|E\|_{\mathrm{tr}}`$ by $`\|E\|`$ without any loss. For rank $`r`$, the inequality $`\|E\|_{\mathrm{tr}}\le r\|E\|`$ gives an explicit rank-dependent estimate.
+
+<sub>Also in `papers/divided_differences.tex`, not listed: 1 definition, 3 lemmas.</sub>
+
+### `papers/rank_spectra.tex`
+
+**Theorem** (Complete arithmetic spectrum) · `thm:spectrum`
+
+> Accept P1 and P2 in Section [sec:inputs]. Let $`r\ge3`$, $`h=\lceil r/2\rceil`$, and define
+>
+> ```math
+> \begin{aligned}
+> \mathcal B_r={}&\lbrace 0\rbrace \cup\lbrace \pm2^{-k}:0\le k\le h\rbrace
+>             \cup\lbrace \pm3\cdot2^{-k}:2\le k\le h\rbrace ,\\
+>  \mathcal W_r={}&\lbrace 2^{r-1}(1-b):b\in\mathcal B_r\rbrace .
+> \end{aligned}
+> ```
+>
+> Under [eq:minimal], the possible values of $`\mathop{\mathrm{rank}} E(K)`$ are precisely the integers in $`\mathcal W_r`$. In particular,
+>
+> ```math
+> |\mathcal W_r|=4\lceil r/2\rceil+1.
+> ```
+>
+> Here necessity uses the source's root-number rigidity and the minimal-constituent hypothesis. Sufficiency uses its accepted realization theorem. More specifically, for each $`c\in\lbrace 0,1\rbrace`$ the same curve $`E_{r,c}/\mathbb Q`$ supplied by that theorem realizes every value in
+>
+> ```math
+> \mathcal W_{r,c}=
+>  \begin{cases}\mathcal W_r\setminus\lbrace D\rbrace ,&c=0,\\
+>                \mathcal W_r\setminus\lbrace 0\rbrace ,&c=1,
+>  \end{cases}
+> ```
+>
+> in infinitely many collectively linearly disjoint degree-$`D`$ extensions. Its rank over $`\mathbb Q`$ is $`c`$. Full BSD holds over every intermediate field in each realization. Thus $`|\mathcal W_{r,c}|=4\lceil r/2\rceil`$.
+
+**Theorem** (Optimal leading query count) · `thm:queries`
+
+> Suppose [eq:minimal] holds, $`c=q(0)`$ is known, and a query at a nonzero $`x\in V`$ returns the rank over the quadratic subfield $`\mathbb Q(\sqrt{d_x})`$. For any $`0\lt \delta\lt 1`$, put
+>
+> ```math
+> t=\left\lceil\frac{\log(1/\delta)}{\log(64/43)}\right\rceil,
+>  \qquad N_r=r+\binom r2=\frac{r(r+1)}2.
+> ```
+>
+> There is a randomized algorithm that reconstructs all of $`q`$, and hence all the ranks $`R(U)`$, using at most
+>
+> ```math
+> N_r+21r+7t
+> ```
+>
+> queries and with failure probability at most $`\delta`$. Given the recovered pattern and a basis of $`U`$, the value $`R(U)`$ is evaluated using two quadratic Gauss sums, $`O(r^3)`$ operations over $`\mathbb F_2`$, and a bounded number of operations on integers of $`O(r)`$ bits.
+>
+> Conversely, in the black-box model of evaluations of a promised pattern $`q\in\mathcal C_r`$ with fixed $`q(0)=c`$, any algorithm with worst-case bounded query count and success probability at least $`2/3`$ on every input needs at least $`N_r`$ queries to recover the whole pattern. The same lower bound holds for recovery of all intermediate-field ranks. For fixed $`\delta\lt 1/3`$ the optimal leading term is therefore $`r^2/2`$.
+
+*Proof uses an imported input. Section "Rank queries and polarization" proves the evaluation claim and the lower bound; the lower bound uses the accepted realization premise P2 (OpenAI Goldfeld family 006).*
+
+**Theorem** (Rigidity at the first nonzero rank) · `thm:rigidity`
+
+> Under [eq:minimal], if $`0\lt R(V)\lt D/4`$, then $`R(V)=D/8`$. In that case there are a surjection $`L:V\to\mathbb F_2^3`$ and $`b\in\mathbb F_2^3`$ such that
+>
+> ```math
+> q(x)=\mathbf1_{\lbrace Lx=b\rbrace }.
+> ```
+>
+> Consequently, for every $`U\le V`$,
+>
+> ```math
+> R(U)=
+>  \begin{cases}
+>  0,&b\notin L(U),\\
+>  2^{\dim U-\mathop{\mathrm{rank}}(L|_U)},&b\in L(U).
+>  \end{cases}
+> ```
+>
+> If $`3D/4\lt R(V)\lt D`$, the analogous statement holds for $`1-q`$ and $`D-R(V)=D/8`$; the subfield rank is $`2^{\dim U}`$ minus the quantity in [eq:rigid-subfields]. Every pattern described here is realized under the accepted source theorem, with its stated full-BSD properties.
+
+**Theorem** (Finite spectrum) · `thm:finite`
+
+> For $`r\ge3`$,
+>
+> ```math
+> \lbrace \beta(q):q\in\mathcal C_r\rbrace =\mathcal B_r.
+> ```
+
+**Corollary** (Only one accumulation point) · `cor:accumulation`
+
+> Allow $`r\ge3`$ and all the realizations in Theorem [thm:spectrum]. The set of normalized total ranks is exactly
+>
+> ```math
+> \begin{aligned}
+> \mathcal S={}&\lbrace 1/2\rbrace
+>  \cup\lbrace 1/2\pm2^{-k-1}:k\ge0\rbrace \\
+>  &\cup\lbrace 1/2\pm3\cdot2^{-k-1}:k\ge2\rbrace .
+> \end{aligned}
+> ```
+>
+> Its only accumulation point is $`1/2`$. In particular, any convergent sequence of such normalized ranks with limit different from $`1/2`$ is eventually exactly constant.
+
+**Proposition** (Forced excess above parity) · `prop:excess`
+
+> For any $`E/\mathbb Q`$ and real multiquadratic $`K/\mathbb Q`$ of degree $`D=2^r`$, $`r\ge3`$, let $`a_x`$ be the analytic rank of $`E^{(d_x)}`$ and write
+>
+> ```math
+> w(E^{(d_x)})=(-1)^{q_w(x)},\quad
+>  a_x=q_w(x)+2m_x,\quad M=\sum_{x\in V}m_x.
+> ```
+>
+> Here $`m_x`$ is a nonnegative integer. Put $`R_{\rm an}=\sum_x a_x`$ and
+>
+> ```math
+> p_r(R)=\max\lbrace w\in\mathcal W_r:w\le R\rbrace .
+> ```
+>
+> Then
+>
+> ```math
+> 2M\ge R_{\rm an}-p_r(R_{\rm an}).
+> ```
+>
+> If, in addition, $`a_x\le B`$ for all $`x`$, with an integer $`B\ge2`$, then
+>
+> ```math
+> \#\lbrace x:a_x\ge2\rbrace \ \ge\
+>  \frac{R_{\rm an}-p_r(R_{\rm an})}{2\lfloor B/2\rfloor}.
+> ```
+>
+> The right side may be rounded up to the next integer. The same statements apply to algebraic ranks when the analytic and algebraic ranks of all constituents agree.
+
+<sub>Also in `papers/rank_spectra.tex`, not listed: 3 lemmas.</sub>
+
 ## rational_lines_undecidability
 
 **Locally ubiquitous lines, globally undecidable lines — Quartic graphs isomorphic to affine space and a rigid octic refinement** — [`paper.tex`](packages/rational_lines_undecidability/paper.tex)
@@ -7898,6 +8304,297 @@ Packet notes: [`README.md`](packages/reliability_research/README.md).
 > bit operations, with polynomial working space. Here $`N`$ may include the size of the constructed network or its padded topology, if explicitly supplied. With bounded bit-length probabilities the bound is $`\mathop{\mathrm{poly}}(N+M)2^{O(M/\sqrt{\log(M+2)})}`$. The same asymptotic bound up to polynomial factors gives exact success-conditioned sampling, when success has positive probability, using an expected polynomial number of random bits.
 
 <sub>Also in `paper.tex`, not listed: 7 lemmas, 1 remark.</sub>
+
+## renewal_and_convexity_2026-12-01
+
+**Sharp information stability for the even $`L_p`$ Minkowski problem — Exact nonlinear moduli, entropy contraction, and near-disk extremizers** — [`convexity/convex_inverse_stability.tex`](packages/renewal_and_convexity_2026-12-01/convexity/convex_inverse_stability.tex)
+
+**A Common Renewal Clock for Overlapping Random Series — Logarithmic errors, Gaussian fluctuations, and exact moment exponents with applications to divisors of prime predecessors** — [`probability/renewal_small_balls.tex`](packages/renewal_and_convexity_2026-12-01/probability/renewal_small_balls.tex)
+
+Packet notes: [`README.txt`](packages/renewal_and_convexity_2026-12-01/README.txt).
+
+### `convexity/convex_inverse_stability.tex`
+
+**Theorem** (Sharp information stability) · `thm:main`
+
+> Let $`p\ge0`$. Suppose $`S_pL=fS_pK`$, with
+>
+> ```math
+> 0\lt \mathop{\rm ess\,inf}f\le\mathop{\rm ess\,sup}f\lt \infty,
+>  \qquad
+>  \delta=\mathop{\rm ess\,sup}\log f-
+>           \mathop{\rm ess\,inf}\log f.
+> ```
+>
+> Essential bounds may be taken with respect to either measure. Put $`P=\nu_K`$, $`Q=\nu_L`$, and let
+>
+> ```math
+> \,\mathrm d P_f=\frac{f}{\int f\,\mathrm d P}\,\mathrm d P.
+> ```
+>
+> Then
+>
+> ```math
+> \mathop{\mathrm{KL}}(P\Vert Q)+\mathop{\mathrm{KL}}(Q\Vert P_f)\le\mathop{\mathrm{KL}}(P\Vert P_f).
+> ```
+>
+> In particular,
+>
+> ```math
+> \begin{aligned}
+> \mathop{\mathrm{TV}}(P,Q)&\le T(\delta):=\tanh(\delta/4),\\
+>  J(P,Q)&\le\delta\tanh(\delta/4),\\
+>  \mathop{\mathrm{KL}}(P\Vert Q),\ \mathop{\mathrm{KL}}(Q\Vert P)&\le H(\delta),
+> \end{aligned}
+> ```
+>
+> where
+>
+> ```math
+> H(\delta)=\log\frac{e^\delta-1}{\delta}-1+
+>                  \frac{\delta}{e^\delta-1}\quad(\delta\gt 0),
+>  \qquad H(0)=0.
+> ```
+>
+> For each fixed $`p\ge0`$ and each $`D\gt 0`$, the supremum of each left-hand side in [eq:TV]–[eq:KL] over all admissible pairs with $`\delta\le D`$ equals the corresponding right-hand side at $`D`$. This remains true if $`n=2`$, $`K`$ is the unit disk, and $`L`$ is required to be smooth, strictly convex, centrally symmetric, and within any prescribed positive Hausdorff distance of the unit disk.
+
+*Proof uses an imported input. Sections on exact moduli and geometric sharpness; applies first variation to the imported logarithmic Brunn-Minkowski theorem of OpenAI family 091.*
+
+**Theorem** (Averaged support stability) · `thm:shape`
+
+> In Theorem [thm:main], let $`p\gt 0`$, $`t=\mathop{\mathrm{TV}}(P,Q)`$, and let $`\mu=P\wedge Q`$ be the measure with density $`\min(1,r)`$ relative to $`P`$. Thus $`\mu(\mathbb S^{n-1})=1-t`$. Write
+>
+> ```math
+> g_- =\mathop{\rm ess\,inf}g,\quad
+>  g_+ =\mathop{\rm ess\,sup}g,\quad
+>  m=(g_-+g_+)/2,\quad
+>  b=(\log R-m)/p.
+> ```
+>
+> Then
+>
+> ```math
+> \left(\int|\log(h_L/h_K)-b|^2\,\mathrm d\mu\right)^{1/2}
+>  \le\frac1p\left(\sqrt{\delta t}+\frac\delta2\sqrt{1-t}\right)
+>  \le\frac1p\left(\sqrt{\delta T(\delta)}+\frac\delta2\right).
+> ```
+>
+> The $`1/p`$ order cannot be improved, uniformly over convex bodies, even when $`P=Q`$ and the volumes are equal.
+
+**Proposition** (Volume control and the scale exception) · `prop:volume`
+
+> With the preceding notation, put $`c=(1-p/n)\log R`$. Then
+>
+> ```math
+> \int g\,\mathrm d P+\mathop{\mathrm{KL}}(P\Vert Q)
+>  \le c\le
+>  \int g\,\mathrm d Q-\mathop{\mathrm{KL}}(Q\Vert P),
+> ```
+>
+> and in particular $`g_-\le c\le g_+`$. If $`p\ne n`$, this bounds $`\log(V_L/V_K)`$ by dividing that interval by $`1-p/n`$, reversing the order when this coefficient is negative. For example, if $`|\log f|\le\varepsilon`$, then
+>
+> ```math
+> \left|\log\frac{V_L}{V_K}\right|
+>        \le\frac{n\varepsilon}{|n-p|}\qquad(p\ne n).
+> ```
+>
+> At $`p=n`$, volume cannot be recovered from $`S_pK`$: for every $`a\gt 0`$, $`S_n(aK)=S_nK`$.
+
+**Corollary** (Fisher-type response contraction) · `cor:local`
+
+> Let $`K_s`$ be a family through $`K_0=K`$. Suppose all relevant measures have positive densities with respect to one finite measure and, for bounded functions $`a,v`$, the logarithmic density ratios have the expansions
+>
+> ```math
+> \log\frac{\,\mathrm d\nu_{K_s}}{\,\mathrm d\nu_K}=sa+o(s),\qquad
+>  \log\frac{\,\mathrm d S_pK_s}{\,\mathrm d S_pK}=sv+o(s)
+>  \quad\text{in }L^\infty(\nu_K).
+> ```
+>
+> Equivalently, write the scores as
+>
+> ```math
+> a=\left.\partial_s\log\frac{\,\mathrm d\nu_{K_s}}{\,\mathrm d\nu_K}\right|_{s=0},
+>  \qquad
+>  v=\left.\partial_s\log\frac{\,\mathrm d S_pK_s}{\,\mathrm d S_pK}\right|_{s=0}.
+> ```
+>
+> Then, with expectation under $`P=\nu_K`$,
+>
+> ```math
+> \mathbb E a^2\le\mathbb E(av),\qquad
+>  \mathbb E a^2+\mathbb E\bigl(a-(v-\mathbb E v)\bigr)^2\le\mathop{\mathrm{Var}}_P(v).
+> ```
+>
+> In particular $`\|a\|_{L^2(P)}\le\|v-\mathbb E v\|_{L^2(P)}`$.
+
+<sub>Also in `convexity/convex_inverse_stability.tex`, not listed: 3 lemmas, 2 remarks.</sub>
+
+### `probability/renewal_small_balls.tex`
+
+**Theorem** (Uniform renewal approximation) · `thm:renewal`
+
+> Suppose [eq:concentration] holds and
+>
+> ```math
+> h\lt \beta\mu.
+> ```
+>
+> There is a deterministic constant $`C\lt \infty`$ and, almost surely, a finite random constant $`C_U`$ such that, for all real $`t\ge0`$,
+>
+> ```math
+> -h\ \le\ \log F_U(t)+hN(t)
+>        \ \le\ C_U+C\log(2+t).
+> ```
+>
+> In particular,
+>
+> ```math
+> \sup_{0\le t\le T}|\log F_U(t)+hN(t)|
+>        =O_U(\log(2+T)).
+> ```
+>
+> The theorem holds simultaneously for every member of any prescribed countable collection of finite digit laws satisfying [eq:subcritical], on the same environment. Constants may depend on the digit law; uniformity over all digit laws is not asserted.
+
+**Corollary** (A single fluctuation process) · `cor:fluctuations`
+
+> Let $`F_{1,U},\ldots,F_{m,U}`$ come from a fixed finite collection of digit laws satisfying the theorem, and put $`h_i=-\log a_i`$. In $`D([0,1],\mathbb R^m)`$, with its usual Skorokhod topology,
+>
+> ```math
+> \left(\frac{\log F_{i,U}(Tu)+h_iTu/\mu}{\sqrt T}
+>                           \right)_{i=1}^m
+>  \ \Longrightarrow\
+>  \left(-\frac{h_i\sigma}{\mu^{3/2}}W(u)\right)_{i=1}^m,
+>  \qquad T\longrightarrow\infty,
+> ```
+>
+> where $`W`$ is one standard Brownian motion. Thus the limiting covariance at time $`u`$ is $`u\sigma^2\mu^{-3}(h_ih_j)_{i,j}`$. Almost surely,
+>
+> ```math
+> \begin{aligned}
+> \frac{\log F_{i,U}(t)}t&\longrightarrow-\frac{h_i}{\mu},\\
+>  \limsup_{t\to\infty}
+>  \frac{\log F_{i,U}(t)+h_it/\mu}{\sqrt{2t\log\log t}}
+>      &=\frac{h_i\sigma}{\mu^{3/2}},\\
+>  \liminf_{t\to\infty}
+>  \frac{\log F_{i,U}(t)+h_it/\mu}{\sqrt{2t\log\log t}}
+>      &=-\frac{h_i\sigma}{\mu^{3/2}}.
+> \end{aligned}
+> ```
+>
+> Moreover,
+>
+> ```math
+> \frac{\log F_{i,U}(t)}{h_i}
+>        -\frac{\log F_{j,U}(t)}{h_j}=O_U(\log(2+t)).
+> ```
+
+**Theorem** (All positive moments and large masses) · `thm:moments`
+
+> Assume $`U`$ is uniform on $`(0,1)`$ and $`e^{-1}\lt a\lt 1`$. For every real $`q\gt 0`$, there are constants $`C_q\lt \infty`$ and $`t_q\lt \infty`$ such that, for $`t\ge t_q`$,
+>
+> ```math
+> a^q e^{-(1-a^q)t}
+>  \ \le\ \mathbb E F_U(t)^q
+>  \ \le\ C_q(1+t)^{\max(q-1,0)}e^{-(1-a^q)t}.
+> ```
+>
+> Consequently,
+>
+> ```math
+> \boxed{\displaystyle
+>  \lim_{t\to\infty}\frac1t\log\mathbb E F_U(t)^q=a^q-1
+>  \quad(q\gt 0).}
+> ```
+>
+> For $`Z_t=-t^{-1}\log F_U(t)`$ and every $`0\lt x\lt h=-\log a`$,
+>
+> ```math
+> \boxed{\displaystyle
+>  \lim_{t\to\infty}\frac1t\log\mathbb P\lbrace Z_t\le x\rbrace
+>  =-\left[1-\frac{x}{h}+\frac{x}{h}\log\frac{x}{h}\right].}
+> ```
+>
+> This is a large-deviation law for masses larger than their typical exponential scale. Proposition [prop:small-mass-deviations] gives the matching small-mass tail for $`h\lt x\lt 1`$. No claim is made about a large-deviation principle on the entire half-line.
+
+**Corollary** (Exact quenched negative-moment threshold)
+
+> Under Theorem [thm:renewal], almost surely, for every $`s\gt 0`$,
+>
+> ```math
+> \mathbb E_A[\left\lVert X_U\right\rVert_\infty^{-s}\mid U]\lt \infty
+>  \quad\Longleftrightarrow\quad 0\lt s\lt h/\mu.
+> ```
+>
+> In particular the negative moment diverges at $`s=h/\mu`$.
+
+**Corollary** (Mixed positive moments on a common environment) · `cor:mixed-moments`
+
+> In the uniform model, let $`F_{1,U},\ldots,F_{m,U}`$ be admissible conditional masses on one environment, with $`h_j=-\log a_j\lt 1`$. For any positive real $`p_1,\ldots,p_m`$,
+>
+> ```math
+> \lim_{t\to\infty}\frac1t\log
+>  \mathbb E\prod_{j=1}^mF_{j,U}(t)^{p_j}
+>        =\prod_{j=1}^ma_j^{p_j}-1.
+> ```
+
+**Proposition** (Small-mass deviations below the cancellation threshold) · `prop:small-mass-deviations`
+
+> Let $`(U_i)_{i\ge1}`$ be independent uniform random variables on $`(0,1)`$, let
+>
+> ```math
+> R_n=\prod_{i=1}^nU_i,\qquad B_i=R_{i-1}(1-U_i),\qquad R_0=1,
+> ```
+>
+> and let $`(C_i)_{i\ge1}`$ be independent identically distributed finite-valued marks in a finite-dimensional normed real vector space, independent of the uniforms. Assume that $`\|C_i\|\le1`$,
+>
+> ```math
+> a=\mathbb P(C_i=0)\in(e^{-1},1),\qquad h=-\log a.
+> ```
+>
+> For $`t\gt 0`$, define
+>
+> ```math
+> F_t(U)=\mathbb P_C\!\left(
+>    \left\|\sum_{i\ge1}B_iC_i\right\|\lt e^{-t}\,\mid\,U
+>  \right),\qquad
+>  Z_t=-\frac{\log F_t(U)}{t}.
+> ```
+>
+> Writing $`I(r)=r\log r-r+1`$, one has, for every $`h\lt x\lt 1`$,
+>
+> ```math
+> \lim_{t\to\infty}\frac1t\log\mathbb P_U(Z_t\ge x)
+>  =-I(x/h).
+> ```
+>
+> Thus the same Poisson rate function governs the small-mass tail in this range. This proposition makes no assertion at or above $`x=1`$, and does not assert a large-deviation principle on the whole half-line.
+
+**Corollary** (Synchronized arithmetic fluctuations) · `cor:arithmetic`
+
+> Assume the accepted prime-predecessor theorem. Fix nonzero matrices $`A_1,\ldots,A_m`$ with $`a_{A_i}\gt e^{-1}`$. For every bounded continuous $`\varphi:\mathbb R^m\to\mathbb R`$,
+>
+> ```math
+> \begin{gathered}
+> \lim_{t\to\infty}\lim_{X\to\infty}
+>  \mathbb E_{3\le p\le X}\,
+>  \varphi\left(
+>  \left(\frac{\log F_{A_i,p}(t)+h_{A_i}t}
+>                    {h_{A_i}\sqrt t}\right)_{i=1}^m\right)\\
+>  =\mathbb E\varphi(Z,\ldots,Z),\qquad Z\sim N(0,1).
+> \end{gathered}
+> ```
+>
+> For every $`q\gt 0`$ and every such $`A`$,
+>
+> ```math
+> \lim_{t\to\infty}\frac1t\log
+>        \left(\lim_{X\to\infty}\mathbb E_{3\le p\le X}F_{A,p}(t)^q\right)
+>        =a_A^q-1.
+> ```
+>
+> In the common limiting environment, the iterated-logarithm constants are $`\pm h_A`$, and $`\log F_{A_i,U}/h_{A_i}-\log F_{A_j,U}/h_{A_j}=O_U(\log(2+t))`$.
+
+<sub>Also in `probability/renewal_small_balls.tex`, not listed: 3 lemmas, 1 remark.</sub>
 
 ## research_theorems_2026-11-30
 
@@ -9450,6 +10147,83 @@ Packet notes: [`README.md`](packages/sparse_reconstruction_2026-11-30/README.md)
 > More precisely, the finite-budget theorem of this paper gives $`\mathcal I_n^*(k)\asymp\min\lbrace \mathcal I_n^{\rm full},kA_n\rbrace`$, with the universal constants of Theorem [thm:sensor-law]. Hence a sequence of budgets has a positive limiting lower bound on achievable information exactly when $`\liminf_n k_nA_n\gt 0`$. Any budget $`o(A_n^{-1})`$ gives information tending to zero.
 
 <sub>Also in `paper.tex`, not listed: 1 assumption.</sub>
+
+## sparse_szemeredi_research
+
+**Quantitative Sparse Szemerédi Theorems — A two-scale transfer, supersaturation, and weighted random Erdős recurrence** — [`main.tex`](packages/sparse_szemeredi_research/main.tex)
+
+Packet notes: [`README.md`](packages/sparse_szemeredi_research/README.md).
+
+**Theorem** (Uniform sparse supersaturation) · `thm:upper`
+
+> Assume [eq:dense]. For every fixed $`0\lt \gamma\le1`$ there are constants $`a,c,L_0\gt 0`$ depending only on $`k,\gamma`$ and the constants in [eq:dense] such that, whenever $`L\ge L_0`$, with
+>
+> ```math
+> \delta(L)=\exp[-a(\log(2+L))^\beta],
+> ```
+>
+> we have
+>
+> ```math
+> \mathbb P\left(\exists A\subseteq\mathcal R:\ |A|\ge\delta(L)W,\quad
+>  \mathop{\mathrm{AP}}_k(A)\le L^{-\gamma}p^kN^2\right)
+>  \le\exp[-c\delta(L)W].
+> ```
+>
+> In particular, on the complementary event $`\alpha_k(\mathcal R)\lt \delta(L)W`$.
+
+**Theorem** (Two-scale lower bound) · `thm:lower`
+
+> There are $`B_k,K_k\gt 0`$, depending only on $`k`$, such that, for $`N\ge16`$ and $`0\lt p\le1`$, on an event of probability at least $`1-K_k/(b(L)W)`$,
+>
+> ```math
+> \alpha_k(\mathcal R)\ge b(L)W,
+>  \qquad b(L)=\exp[-B_k\sqrt{\log(2+L)}].
+> ```
+>
+> This lower bound uses no new AI theorem. A more precise lower bound in terms of $`r_k`$ at a scale of order $`\max(1,L^{k-1})`$ is given in the proof.
+
+**Corollary** (A two-sided sparse extremal profile) · `cor:sandwich`
+
+> Under [eq:dense], if $`L\to\infty`$, then with probability tending to one,
+>
+> ```math
+> e^{-B_k\sqrt{\log(2+L)}}\le \frac{\alpha_k(\mathcal R)}{pN}
+>  \lt  e^{-a(\log(2+L))^\beta}.
+> ```
+>
+> For bounded $`L`$ and $`pN\to\infty`$, the relative independence number stays bounded below by a positive constant with high probability. Thus the necessity of diverging $`L`$ for a vanishing independence ratio is quantitative.
+
+**Corollary** (Sparse enumeration) · `cor:enum`
+
+> Assume [eq:dense] and fix $`0\lt \gamma\le1`$. For integers $`1\le m\le N`$ put $`L=m/N^{1-1/(k-1)}`$. For sufficiently large $`L`$,
+>
+> ```math
+> \#\lbrace A\subseteq[N]:\ |A|=m,\ \mathop{\mathrm{AP}}_k(A)\le L^{-\gamma}(m/N)^kN^2\rbrace
+>  \le \binom Nm\exp[-c_1 m(\log(2+L))^\beta]
+> ```
+>
+> for some $`c_1\gt 0`$ depending only on the fixed data. This counts not only independent sets but also sets with few progressions.
+
+**Theorem** (Weighted random Erdős recurrence) · `thm:weighted`
+
+> Suppose $`p_jN_j\ge 2^{\eta j}`$ eventually for some $`\eta\gt 0`$.
+>
+> **1\.** Under [eq:dense], if $`\sum_j \exp[-a(\log(2+L_j))^\beta]\lt \infty`$ for the constant $`a`$ in Theorem [thm:upper], then almost surely every $`A\subseteq R`$ with $`\mathcal M(A)=\infty`$ contains infinitely many $`k`$\-APs.
+>
+> **2\.** Without [eq:dense], if $`\sum_j \exp[-B_k\sqrt{\log(2+L_j)}]=\infty`$, then almost surely there exists a $`k`$\-AP-free $`A\subseteq R`$ with $`\mathcal M(A)=\infty`$.
+>
+> In both cases $`\mathcal M(R)=\infty`$ almost surely. All statements are simultaneous over the (uncountably many) subsets $`A`$ of the sampled set.
+
+**Corollary** (Polylogarithmic oversampling is insufficient) · `cor:polylog`
+
+> Fix $`k\ge3`$. At $`p_j=\min(1,2^{-j/(k-1)}(j+1)^D)`$, for any fixed $`D\ge0`$, almost surely there is a $`k`$\-AP-free set with divergent mass [eq:mass]. At $`p_j=\min(1,2^{-j/(k-1)}\exp[(\log(j+2))^t])`$ with $`t\gt 1/\beta`$, under [eq:dense] every divergent-mass subset almost surely has infinitely many $`k`$\-APs. The negative result also holds with $`0\lt t\lt 2`$ in the latter model. The intermediate range is not settled by these estimates.
+
+**Corollary** (All progression lengths after subpolynomial thinning) · `cor:all`
+
+> Assume [eq:dense] for every fixed $`k\ge3`$. If $`\log(1/p_j)=o(j)`$, then almost surely every $`A\subseteq R`$ with $`\mathcal M(A)=\infty`$ contains infinitely many APs of every finite length $`k\ge2`$.
+
+<sub>Also in `main.tex`, not listed: 3 lemmas, 1 remark.</sub>
 
 ## spectral_permanent_research
 
