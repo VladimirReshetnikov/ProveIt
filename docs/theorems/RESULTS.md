@@ -3987,7 +3987,12 @@ Imported inputs, stated below but not proved in the packet: Theorem (Imported si
 >
 > The possible thermal convergence domains of this *single* family are exactly:
 >
-> \begintabularx\textwidth@lX@ \toprule Critical value $`a`$ & Possible sets of positive $`t`$ for which $`Z_{H_e}(t)\lt \infty`$ \midrule $`a=0`$ & $`(0,\infty)`$ $`0\lt a\lt \infty`$, $`a`$ left-c.e. & $`(a,\infty)`$ or $`[a,\infty)`$ $`0\lt a\lt \infty`$, $`a`$ has $`\Sigma^0_2`$ upper cut but is not left-c.e. & $`(a,\infty)`$ only $`a=+\infty`$ & $`\varnothing`$ \bottomrule \endtabularx
+> | Critical value $`a`$ | Possible sets of positive $`t`$ for which $`Z_{H_e}(t)\lt \infty`$ |
+> | --- | --- |
+> | $`a=0`$ | $`(0,\infty)`$ |
+> | $`0\lt a\lt \infty`$, $`a`$ left-c.e. | $`(a,\infty)`$ or $`[a,\infty)`$ |
+> | $`0\lt a\lt \infty`$, $`a`$ has $`\Sigma^0_2`$ upper cut but is not left-c.e. | $`(a,\infty)`$ only |
+> | $`a=+\infty`$ | $`\varnothing`$ |
 >
 > No other critical value is possible even for an arbitrary computable nonnegative integer-valued lattice energy with compact resolvent and distinct spectrum $`\mathbb N_0`$ (without a degree, locality, or effective compactness restriction).
 
