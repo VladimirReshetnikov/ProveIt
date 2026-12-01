@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 129 research packages as delivered, one
+- [`packages/`](packages/) holds 132 research packages as delivered, one
   directory per package. Each was a `.zip` archive. The archive's single
   top-level wrapper directory, where it had one, was dropped, and nothing else
   was changed except that checksum lists were removed. A package usually holds
@@ -23,23 +23,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (899 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (929 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 855 results have a proof in their paper.
+- 884 results have a proof in their paper.
 - 3 are cited in their paper without a proof there.
-- 41 are imported inputs: published or upstream results that a package
+- 42 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (696 results). The other 162 results
+statement or names its label (719 results). The other 168 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 124 of them. A
+uses one of the package's imported inputs, and it did for 128 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -118,6 +118,7 @@ authoritative rendering.
 | [generic_information_law](RESULTS.md#generic_information_law) | Optimal Generic Information from Discrete Logarithms — A Poisson–Dirichlet law at random primes | 11 |
 | [geometric_sdp_lower_bounds](RESULTS.md#geometric_sdp_lower_bounds) | Exponential SDP lower bounds for matching on a line and a one-unit transition for Euclidean TSP | 5 |
 | [gram_and_transport_research_2026-11-30](RESULTS.md#gram_and_transport_research_2026-11-30) | Recovering every integral Gram realization — Quantum algorithms at small determinant and codimension / Sharp truncation growth for simultaneous Euclidean couplings | 8 |
+| [hagedorn_threshold_research](RESULTS.md#hagedorn_threshold_research) | A second-jump Hagedorn temperature in a fixed polynomial oscillator system — Exact realization, effective compactness, and the arithmetical hierarchy of thermal convergence | 12 |
 | [hidden_common_noise_research](RESULTS.md#hidden_common_noise_research) | Sharp One-Bit Information Bounds for Hidden Common Noise — Convex entropy radii, equality cases, and fractional resampling | 7 |
 | [injective_polynomial_research](RESULTS.md#injective_polynomial_research) | Polynomial injections with undecidable images — Single-fold universality, efficient inversion off powers, and noncomputable inverse growth | 10 |
 | [integral_sums_of_squares_research](RESULTS.md#integral_sums_of_squares_research) | A determinant-parameter quantum algorithm for integral sums of squares | 4 |
@@ -136,6 +137,7 @@ authoritative rendering.
 | [noncomputable_thermal_equilibrium](RESULTS.md#noncomputable_thermal_equilibrium) | Noncomputable thermal equilibrium in a fixed gapped polynomial system — A spectral realization theorem from single-fold Diophantine representations | 13 |
 | [normalization_query_phase_diagram_2026-12-01](RESULTS.md#normalization_query_phase_diagram_2026-12-01) | Optimal query exponents for log-concave normalization — A product sampling reduction and a curvature–accuracy phase diagram | 7 |
 | [numerical_hardness_and_spin_currents_2026-12-01](RESULTS.md#numerical_hardness_and_spin_currents_2026-12-01) | Sharp kinetic energy with matrix currents — Exact current elimination, singular densities, and equality cases in one dimension / Border Hardness Forces Numerical Anti-Concentration — Adaptive, randomized arithmetic approximation of the permanent | 14 |
+| [octic_hasse_and_fractal_closures](RESULTS.md#octic_hasse_and_fractal_closures) | Undecidable Hasse principles and fractal rational-point closures on nearly round algebraic spheres of degree eight | 8 |
 | [partial_transpose_rank](RESULTS.md#partial_transpose_rank) | Sharp partial-transpose rank tradeoffs | 11 |
 | [pit-from-permanent-hardness](RESULTS.md#pit-from-permanent-hardness) | Deterministic identity testing in time $`2^{n^{o(1)}}`$ for arithmetic circuits and for the closure of $`\mathsf{VP}`$ | 10 |
 | [polynomial_gibbs_trace_2026-11-30](RESULTS.md#polynomial_gibbs_trace_2026-11-30) | Quintic Gibbs ensembles with prescribed computability — Known ground states, an exact spectral gap, and halting-complete thermal probabilities | 10 |
@@ -191,6 +193,7 @@ authoritative rendering.
 | [stark-cm-class-numbers](RESULTS.md#stark-cm-class-numbers) | Stark's class number conjecture for CM fields from a zero-free half-plane, with explicit bounds | 11 |
 | [submodular_flow_research](RESULTS.md#submodular_flow_research) | Approximate counting and sampling of optimal integral submodular flows — Binary capacities, convex costs, and a two-constraint hardness boundary | 6 |
 | [subquadratic_determinant_ilp_2026-12-01](RESULTS.md#subquadratic_determinant_ilp_2026-12-01) | Subquadratic determinant dependence in integer programming — An exact convolution transfer through short lattice quotients | 4 |
+| [symplectic_periodic_points_research](RESULTS.md#symplectic_periodic_points_research) | The quadratic threshold for rational periodic points — Undecidability in reversible symplectic dynamics with a spherical nonwandering set | 10 |
 | [three_layers_and_unit_circle](RESULTS.md#three_layers_and_unit_circle) | The support of depth-three linear optics / Simultaneous generators on the rational unit circle | 7 |
 | [torus_nesting_research](RESULTS.md#torus_nesting_research) | Nested optimal shapes on the cubic three-torus | 10 |
 | [totally_real_cubic_splitting](RESULTS.md#totally_real_cubic_splitting) | Undecidable Totally Real Cubic Splitting — Smooth sparse quadratic complete intersections with everywhere integral local splitting | 4 |

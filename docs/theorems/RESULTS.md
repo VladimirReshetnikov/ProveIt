@@ -3967,6 +3967,110 @@ Packet notes: [`README.md`](packages/gram_and_transport_research_2026-11-30/READ
 
 <sub>Also in `sharp_transport/sharp_transport.tex`, not listed: 1 definition, 1 lemma.</sub>
 
+## hagedorn_threshold_research
+
+**A second-jump Hagedorn temperature in a fixed polynomial oscillator system — Exact realization, effective compactness, and the arithmetical hierarchy of thermal convergence** — [`paper.tex`](packages/hagedorn_threshold_research/paper.tex)
+
+Packet notes: [`README.md`](packages/hagedorn_threshold_research/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported single-fold theorem $`\mathsf{SF}`$) `thm:sf`.
+
+**Theorem** (Complete realization and classification) · `thm:main`
+
+> Assume $`\mathsf{SF}`$ (Theorem [thm:sf]). There exist an integer $`D`$ and one polynomial $`h\in\mathbb Z[E,X_1,\ldots,X_D]`$ of total degree at most five with the following properties. For every $`e\in\mathbb N_0`$, the diagonal oscillator Hamiltonian $`H_e=h(e,\widehat N_1,\ldots,\widehat N_D)`$ has:
+>
+> **(i)** a known unique ground state $`|0,\ldots,0\rangle`$ with energy $`0`$, a known unique energy-one state, and distinct spectrum exactly $`\mathbb N_0`$;
+>
+> **(ii)** compact resolvent; a uniform algorithm for listing all occupation states of energy at most any given integer, including their exact energies; in particular uniformly computable finite multiplicities;
+>
+> **(iii)** a decomposition into nonnegative commuting polynomial terms, each supported on at most four modes.
+>
+> The possible thermal convergence domains of this *single* family are exactly:
+>
+> \begintabularx\textwidth@lX@ \toprule Critical value $`a`$ & Possible sets of positive $`t`$ for which $`Z_{H_e}(t)\lt \infty`$ \midrule $`a=0`$ & $`(0,\infty)`$ $`0\lt a\lt \infty`$, $`a`$ left-c.e. & $`(a,\infty)`$ or $`[a,\infty)`$ $`0\lt a\lt \infty`$, $`a`$ has $`\Sigma^0_2`$ upper cut but is not left-c.e. & $`(a,\infty)`$ only $`a=+\infty`$ & $`\varnothing`$ \bottomrule \endtabularx
+>
+> No other critical value is possible even for an arbitrary computable nonnegative integer-valued lattice energy with compact resolvent and distinct spectrum $`\mathbb N_0`$ (without a degree, locality, or effective compactness restriction).
+
+*Proof uses an imported input. Proved via critical value and endpoint synthesis sections; assumes imported single-fold Diophantine theorem (family 242.1), accepted without proof.*
+
+**Theorem** (Second jump and decision complexity) · `thm:summary-complexity`
+
+> The family in Theorem [thm:main] contains a fixed instance with finite $`a\gt 0`$ of exact Turing degree $`\mathbf 0''`$. For that one instance, the set of positive rational $`t`$ at which the Gibbs trace is finite has degree $`\mathbf 0''`$. Moreover, with $`e`$ as input,
+>
+> **(i)** for each fixed positive rational $`t`$, finiteness of $`Z_{H_e}(t)`$ is $`\Sigma^0_2`$\-complete, even under the promise $`\mathop{\mathrm{Crit}}(H_e)\in\lbrace 0,t\rbrace`$;
+>
+> **(ii)** existence of a positive $`t`$ with finite $`Z_{H_e}(t)`$ is $`\Sigma^0_2`$\-complete;
+>
+> **(iii)** finiteness at every positive $`t`$ is $`\Pi^0_3`$\-complete.
+>
+> The completeness notions are computable many-one completeness, and the reductions use only the integer parameter of the common template.
+
+*Proof uses an imported input. Corollary on degree 0'' and section "Sharp decision complexity" prove it; rests on the same assumed single-fold theorem through the main family.*
+
+**Corollary** (Trace reduction) · `cor:trace`
+
+> For each $`t\gt 0`$, $`Z_{H_e}(t)\lt \infty`$ if and only if
+>
+> ```math
+> \sum_{n\ge2}d(e,n)2^{-tn}\lt \infty.
+> ```
+>
+> Moreover, $`\mathop{\mathrm{Crit}}(H_e)=\max\lbrace 0,\limsup_{n\to\infty}n^{-1}\log_2(1+d(e,n))\rbrace`$.
+
+**Theorem** (Realizing the critical value) · `thm:critical`
+
+> For every $`a\in[0,\infty]`$ with $`\Sigma^0_2`$ upper cut, some sparse-mode parameter has $`\mathop{\mathrm{Crit}}(H_e)=a`$.
+
+**Theorem** (Endpoint synthesis) · `thm:endpoint`
+
+> For every positive finite left-c.e. real $`a`$, two parameters in the common family have critical value $`a`$, one with a finite Gibbs trace at $`t=a`$ and one with infinite trace there.
+
+**Corollary** (A single doubly uncomputable threshold) · `cor:jump`
+
+> There is an instance of the common family with critical value
+>
+> ```math
+> a_* = 1+\sum_{k\notin K^{\mathbf0'}}2\,4^{-(k+1)},
+> ```
+>
+> where $`K^{\mathbf0'}`$ is the halting set for machines with a halting oracle. The real $`a_*\in[1,5/3]`$ has Turing degree $`\mathbf 0''`$, and $`Z_{H_e}(a_*)=\infty`$. For this instance the oracle problem $`t\in\mathbb Q_{\gt 0}\mapsto\mathbf1\lbrace Z_{H_e}(t)\lt \infty\rbrace`$ has exact degree $`\mathbf0''`$.
+
+**Theorem** (Fixed-temperature finiteness) · `thm:fixed`
+
+> For each fixed rational $`t\gt 0`$, $`\lbrace e: Z_{H_e}(t)\lt \infty\rbrace`$ is $`\Sigma^0_2`$\-complete; so is $`\lbrace e:\mathop{\mathrm{Crit}}(H_e)\lt t\rbrace`$. The lower bounds hold on instances promised to have critical value either zero or $`t`$.
+
+**Theorem** (Some temperature and every temperature) · `thm:someevery`
+
+> The set $`\lbrace e:\exists t\gt 0,\ Z_{H_e}(t)\lt \infty\rbrace`$ is $`\Sigma^0_2`$\-complete, and the set $`\lbrace e:\forall t\gt 0,\ Z_{H_e}(t)\lt \infty\rbrace`$ is $`\Pi^0_3`$\-complete.
+
+**Theorem** (Bounded perturbation invariance) · `thm:perturb`
+
+> If $`B`$ is any bounded self-adjoint operator on $`\ell^2(\mathbb N_0^D)`$, then $`H_e+B`$ has compact resolvent and exactly the same positive-temperature convergence domain as $`H_e`$. In particular both the critical value and convergence or divergence at the critical value are invariant, without requiring $`B`$ to be diagonal or computable.
+
+**Proposition** (Computability strictly above the threshold) · `prop:cold`
+
+> Fix an instance with finite critical value $`a`$. For every fixed computable $`t\gt a`$, the Gibbs trace, the heat operator in trace norm, and the normalized Gibbs state in trace norm are computable. More precisely, on any specified rational half-line $`t\ge t_0\gt a`$, these computations admit a single algorithm with finite constants depending on the instance and $`t_0`$. No such constants or cold-side certificates are asserted to be computable uniformly from arbitrary instance parameters.
+
+**Proposition** (Positive occupation confinement) · `prop:confine`
+
+> Let $`\widehat N_{\mathrm{tot}}=\sum_{i=1}^D\widehat N_i`$. For every $`\eta\gt 0`$ the Hamiltonian $`H_{e,\eta}=H_e+\eta\widehat N_{\mathrm{tot}}`$ has finite Gibbs trace at every positive $`t`$. If $`t,\eta`$ are positive computable reals, the trace and Gibbs state are computable uniformly from their approximation oracles and $`e`$. At a temperature where $`Z_{H_e}(t)=\infty`$, the normalized Gibbs operators for $`H_{e,\eta}`$ tend to zero in operator norm as $`\eta\downarrow0`$, and have no trace-norm limit.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported single-fold theorem $`\mathsf{SF}`$) · `thm:sf`
+
+> For every c.e. relation $`S\subseteq\mathbb N_0^r`$, $`r\ge1`$, there are $`m\ge1`$ and an integer polynomial $`P`$ in $`r+m`$ variables such that, for every $`u\in\mathbb N_0^r`$,
+>
+> ```math
+> \#\lbrace w\in\mathbb N_0^m:P(u,w)=0\rbrace =\begin{cases}1,&u\in S,\\0,&u\notin S.\end{cases}
+> ```
+>
+> The count concerns the *complete* witness tuple.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 3 lemmas.</sub>
+
 ## hidden_common_noise_research
 
 **Sharp One-Bit Information Bounds for Hidden Common Noise — Convex entropy radii, equality cases, and fractional resampling** — [`paper.tex`](packages/hidden_common_noise_research/paper.tex)
@@ -5892,6 +5996,74 @@ Stated in the paper but not proved there:
 > Suppose $`F`$ has rational coefficients, $`K`$ is an axis-aligned cube with rational endpoints, $`s,N,d`$ are given integers, and $`\underline{\mathop{\mathrm{size}}}_{\mathbb C}(F)\gt G(s,N,d)`$. For every rational $`p\in(0,1)`$, a terminating algorithm produces a rational $`\varepsilon_0\gt 0`$ such that every randomized depth-$`s`$ program has absolute-error success probability at most $`p`$ for every $`0\lt \varepsilon\leq\varepsilon_0`$ on a uniformly distributed input in $`K`$.
 
 <sub>Also in `robust_arithmetic_lower_bounds.tex`, not listed: 1 definition, 5 lemmas.</sub>
+
+## octic_hasse_and_fractal_closures
+
+**Undecidable Hasse principles and fractal rational-point closures on nearly round algebraic spheres of degree eight** — [`paper.tex`](packages/octic_hasse_and_fractal_closures/paper.tex)
+
+Packet notes: [`README.md`](packages/octic_hasse_and_fractal_closures/README.md).
+
+**Theorem** (Octic local–global universality) · `thm:main`
+
+> There is a total computable transformation of a nonempty list of integer polynomials $`q_1,\ldots,q_s`$ of degree at most two in $`n\ge1`$ variables, and a rational $`0\lt \epsilon\le1/2`$, into a degree-eight integer polynomial $`H`$ in $`d=n+14`$ variables. The hypersurface $`V=(H=0)`$ has the following properties.
+>
+> **1\.** $`V`$ is smooth and geometrically integral over $`\mathbb Q`$ (in particular, its entire complex affine hypersurface is nonsingular and irreducible).
+>
+> **2\.** $`V(\mathbb R)`$ is the entire boundary of a compact strictly convex body. It is a real-analytic radial graph $`r(\omega)\omega`$, $`\omega\in\mathbb S^{d-1}`$, with $`\lVert r-1\rVert_{C^2_*}\le\epsilon`$ and all principal curvatures in $`[1-\epsilon,1+\epsilon]`$.
+>
+> **3\.** For every prime $`p`$, $`V(\mathbb Z_p)`$ contains a point computable uniformly to arbitrary $`p`$\-adic precision. The real and finite-place witnesses can be chosen independently of the $`q_i`$ and the scale of the defining equation (for fixed $`n`$).
+>
+> **4\.** Every rational point of $`V`$ lies on the exact round unit sphere. There is an explicit rational decoding map from $`V(\mathbb Q)`$ onto the rational common zero set of the $`q_i`$. Every nonempty decoded fiber is infinite. In particular $`V(\mathbb Q)`$ is empty if and only if the input system is insoluble over $`\mathbb Q`$.
+>
+> For any specified finite integer $`k\ge2`$, the construction can additionally enforce arbitrary prescribed $`C^k`$ radial closeness to the round sphere.
+
+**Corollary** (Undecidability and heights) · `cor:undecidable`
+
+> Assume the OpenAI family 004 theorem and its Turing-degree refinement [h10]. For any fixed $`\epsilon`$ as above, the rational-point problem and the distinction between Hasse-principle failures and soluble members of the family in Theorem [thm:main] are undecidable, of Turing degree $`0'`$ in the promise-oracle sense. There is no total computable upper bound, in terms of the bit length of a displayed integer equation in this family, for the minimum common denominator of its rational points when they exist.
+
+*Proof uses an imported input. Proved in "Computability and projective consequences" by reductions; assumes family 004 theorem that rational Hilbert tenth problem has degree 0'.*
+
+**Theorem** (Marked universality) · `thm:marker`
+
+> Suppose $`S\subset \lbrace y\in\mathbb Q^\ell:\lVert y\rVert\le1/4\rbrace`$ is Diophantine over $`\mathbb Q`$, with a supplied presentation. For every $`\epsilon`$ as in Theorem [thm:main] there is an effective construction of an octic with all the geometric and local properties of that theorem and with $`\ell`$ specified ordinary ambient coordinates $`y`$ such that
+>
+> ```math
+> \mathop{\mathrm{pr}}_y V(\mathbb Q)=S,\qquad
+>   \mathop{\mathrm{pr}}_y \overline{V(\mathbb Q)}=\overline{S}.
+> ```
+>
+> The second equality holds also for $`S=\varnothing`$. All rational points still lie on the exact unit sphere, and every nonempty fiber of the rational projection is infinite.
+
+**Corollary** (Fractal and noncomputable rational-point closures) · `cor:fractal`
+
+> Assume the additional Diophantine definition of $`\mathbb Z`$ in $`\mathbb Q`$ cited in [degree12], namely the theorem of Bhargava–Burungale [BB]. For every prescribed rational near-roundness tolerance there exists a single smooth geometrically integral affine octic with all the properties in Theorem [thm:main], having rational points, such that the closure of its rational points has exactly continuum many connected components and the supremum of one of its ordinary coordinates on its rational points has Turing degree $`0'`$. More precisely a two-coordinate projection of the closure is
+>
+> ```math
+> (C_{\mathrm{Cantor}}/8)\times [0,\alpha],\qquad
+>  \alpha=\sum_{j\in K}4^{-(j+2)},
+> ```
+>
+> where $`C_{\mathrm{Cantor}}`$ is the usual middle-thirds Cantor set and $`K\subset\mathbb N`$ is a fixed halting set. Thus the closure is not a computable compact set in the Hausdorff representation by finite rational nets.
+
+*Proof uses an imported input. Proof ends "This proves Corollary"; uses Lemma on c.e. sets, which assumes the Bhargava-Burungale Diophantine definition of the integers in the rationals.*
+
+**Proposition** (Complex smoothness after effective scaling) · `prop:smooth`
+
+> For all but finitely many positive integers $`M`$, the affine complex hypersurface $`H_M=0`$ is smooth. There is a terminating exact procedure to choose a smooth $`M`$ exceeding any prescribed bound.
+
+**Proposition** (Geometric integrality at every scale) · `prop:irr`
+
+> For every positive integer $`M`$, the polynomial $`H_M`$ is absolutely irreducible.
+
+**Corollary** (Smooth projective models with the same real locus) · `cor:projective`
+
+> Each output admits a smooth geometrically integral projective model over $`\mathbb Q`$ with exactly the same real and rational point sets under the identification with the original affine open. All finite-place points remain available. Using effective resolution in characteristic zero, the model can be constructed computably. Consequently the undecidability and rational-closure conclusions also hold for these smooth projective models, without a bound on their projective equation degrees.
+
+**Corollary** (Fixed dimension and many-one completeness under the additional input) · `cor:fixed`
+
+> Assume the Diophantine definition of $`\mathbb Z`$ in $`\mathbb Q`$ in [BB]. There is a fixed $`d_0`$ and a computable sequence of octics in $`d_0`$ variables satisfying Theorem [thm:main] for a fixed prescribed $`\epsilon`$, whose rational-solvability index set is many-one equivalent to the halting set.
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
 
 ## partial_transpose_rank
 
@@ -11542,6 +11714,90 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `subquadratic_determinant_ilp.tex`, not listed: 1 definition, 9 lemmas.</sub>
+
+## symplectic_periodic_points_research
+
+**The quadratic threshold for rational periodic points — Undecidability in reversible symplectic dynamics with a spherical nonwandering set** — [`paper.tex`](packages/symplectic_periodic_points_research/paper.tex)
+
+Packet notes: [`README.md`](packages/symplectic_periodic_points_research/README.md).
+
+**Theorem** (Compact transfer) · `thm:transfer`
+
+> Suppose $`B(\mathbb R)`$ is nonempty and compact. The map $`F_h`$ has the following properties.
+>
+> **1\.** Both $`F_h`$ and $`F_h^{-1}`$ have degree exactly two, are exact symplectic, and are defined over $`\mathbb Q`$. If the $`q_i`$ have integer coefficients and $`h=1`$, both have integer coefficients. They are reversible by a linear anti-symplectic involution.
+>
+> **2\.** The embedding $`\iota(x)=(x,0,0;0,0,0)`$ identifies $`B(\mathbb R)`$ with $`\mathop{\mathrm{Fix}}(F_h)(\mathbb R)=\mathop{\mathrm{Per}}(F_h)(\mathbb R)=\mathop{\mathrm{NW}}(F_h)(\mathbb R)`$. The rational fixed and periodic points are exactly $`\iota(B(\mathbb Q))`$. Over every commutative $`\mathbb Q`$\-algebra the embedding sends every zero of $`q`$ to a fixed point; in the integral case the same is true over every commutative ring.
+>
+> **3\.** A real orbit is bounded in both time directions if and only if it is fixed. More strongly, every nonfixed point escapes in at least one time direction: along that direction there is an index $`j_0`$ such that its $`t`$\-coordinate obeys
+>
+> ```math
+> t_{j_0\pm k}\ \ge\ h^{-2}2^{2^k}\qquad(k\ge0),
+> ```
+>
+> with one choice of sign for that orbit.
+>
+> **4\.** Every invariant Borel probability measure on the real phase space is supported on $`\iota(B(\mathbb R))`$, and every Borel probability measure supported there is invariant. This set is also the maximal compact invariant set.
+>
+> **5\.** For any prescribed rational $`R\gt 0`$, rational $`\epsilon\gt 0`$ and nonnegative integer $`k`$, $`h\gt 0`$ can effectively be chosen rational so that both $`F_h`$ and its inverse differ from the identity by less than $`\epsilon`$ in $`C^k`$ norm on the radius-$`R`$ real ball. The fixed-point sets are unchanged.
+
+**Proposition** (An obstruction to a reduced compact fixed scheme) · `prop:obstruction`
+
+> Let $`F`$ be a $`C^1`$ symplectic diffeomorphism of a real symplectic vector space, and suppose a nonconstant real linear functional $`\ell`$ satisfies $`\ell(F(z))\ge\ell(z)`$ for every $`z`$. If the nonempty fixed set is a compact smooth submanifold, then at some fixed point its tangent space is strictly smaller than $`\ker(DF-I)`$. In particular a polynomial $`F`$ with this monotonicity cannot have a nonempty compact real fixed manifold that is everywhere scheme-smooth.
+
+**Theorem** (Everywhere locally soluble spherical dynamics) · `thm:main`
+
+> Assume H and S. On input an integral polynomial $`f`$, one can effectively construct an integral polynomial symplectic automorphism $`F`$ with quadratic inverse and degree two, together with its inverse and a description of its spherical real nonwandering set, such that
+>
+> **1\.** $`\mathop{\mathrm{NW}}(F)(\mathbb R)`$ is a nonempty smooth compact manifold diffeomorphic to a sphere, and all the conclusions of Theorem [thm:transfer] hold with $`h=1`$;
+>
+> **2\.** $`F`$ has a fixed point in $`\mathbb Z_p^{2(n+s+1)}`$ for every prime $`p`$;
+>
+> **3\.** $`F`$ has a rational periodic point if and only if $`f`$ has a rational zero.
+>
+> Consequently rational periodic-point existence, rational fixed-point existence, and whether there is a rational point in the nonwandering set are all undecidable on this promised class, with Turing degree $`0'`$ in the promise-oracle sense. The same is true if rational coefficients are allowed and the map and inverse are required to lie within any prescribed positive $`C^k`$ tolerance of the identity on a prescribed compact ball.
+
+**Corollary** (Exact degree threshold) · `cor:threshold`
+
+> Under H, rational periodic-point existence for polynomial symplectic automorphisms of arbitrary finite dimension is decidable in degree at most one and undecidable in degree at most two. This remains a sharp threshold if one imposes quadratic inverse and reversibility in the hard degree-two class.
+
+**Corollary** (A supplied fixed point does not help) · `cor:known`
+
+> Assume H and N. In the same compact, reversible degree-two class, with a supplied rational fixed point $`z_*`$, it is undecidable whether any other rational periodic point exists; indeed the alternatives can be restricted to exactly one rational periodic point or infinitely many. This problem also has promise Turing degree $`0'`$.
+
+**Theorem** (Undecidable exact periods with a known fixed point) · `thm:exactperiod`
+
+> Assume H and N. Fix an integer $`m\ge2`$. There is a computable family of reversible integral quadratic exact symplectic automorphisms $`G`$ with quadratic inverse and a supplied rational fixed point, for which the following hold.
+>
+> **1\.** The real nonwandering set is a compact connected smooth product of $`m`$ spheres. The map acts there by cyclic permutation of the factors, and all real periodic points belong to that set. The set of real exact periods is exactly the positive divisors of $`m`$.
+>
+> **2\.** Every finite prime has an integral $`p`$\-adic point of exact period $`m`$. The rational exact-period spectrum is either $`\lbrace 1\rbrace`$ or the full set of positive divisors of $`m`$.
+>
+> **3\.** Deciding which alternative holds, equivalently whether there is a rational point of exact period $`m`$, has promise Turing degree $`0'`$. This holds for every prescribed $`m\ge2`$ and uniformly with $`m`$ given as input.
+
+**Corollary** (No computable rational denominator bound) · `cor:height`
+
+> There is no total computable bound in the bit length of a promised input map in Theorem [thm:main] on the largest reduced denominator of the coordinates of *some* rational periodic point when one exists. The same holds for the least such bound among periodic points other than the supplied $`z_*`$ in Corollary [cor:known], with bit length including $`z_*`$. In particular, no computable height bound exists in either case.
+
+**Corollary** (Optional fixed-dimension refinement) · `cor:fixed`
+
+> Assume also the fixed-dimensional many-one completeness assertion `thm:fixed` of the spherical package [spheres], which there uses the additional Bhargava–Burungale Diophantine definition of $`\mathbb Z`$ in $`\mathbb Q`$ [bb]. Then there is a fixed even dimension in which the family of integral quadratic symplectic automorphisms of Theorem [thm:main] is already many-one hard for the halting problem, with all the stated real and local promises. On the computably indexed family of valid outputs, rational periodic-point existence is many-one complete among computably enumerable sets.
+
+**Theorem** (Quadratic algebraic Hamiltonian flow) · `thm:shear`
+
+> Let $`q=(q_1,\ldots,q_s)`$ be integral quadratic equations in $`x\in\mathbb A^n`$, with zero scheme $`Y`$ smooth geometrically integral and $`Dq`$ of row rank $`s`$ at all geometric zeros. On the phase space with positions $`(x,b)`$ and momenta $`(a,c)`$, where $`a`$ has dimension $`n`$ and $`b,c`$ have dimension $`s`$, define
+>
+> ```math
+> T_\tau(x,b,a,c)=(x,b+\tau q(x),a-\tau Dq(x)^\mathsf T c,c).
+> ```
+>
+> Then $`T_\tau`$ is a polynomial one-parameter Hamiltonian action, and $`T=T_1`$ is an integral exact symplectic automorphism with inverse $`T_{-1}`$. Every iterate $`T^j`$ has degree at most two. Over every characteristic-zero field, all periodic points are fixed; in fact the fixed scheme of $`T^m`$ equals that of $`T`$ for every $`m\ne0`$. This scheme is isomorphic to $`Y\times\mathbb A^{s+n}`$, and is smooth geometrically integral. Every nonfixed real orbit is an unbounded affine arithmetic progression in both directions, and the real nonwandering set equals the real fixed set.
+
+**Corollary** (Undecidability at zero algebraic entropy) · `cor:shear`
+
+> Assume H and P. There is a computable family of integral quadratic (degree at most two) symplectic automorphisms whose fixed schemes are smooth geometrically integral, locally soluble at every completion of $`\mathbb Q`$, and whose degrees of all forward and backward iterates are at most two. Rational periodic-point existence in this family has Turing degree $`0'`$. The maps are time-one maps of complete cubic polynomial Hamiltonians and have zero algebraic entropy (defined by $`\limsup_{m\to\infty}m^{-1}\log\deg(T^m)`$).
+
+<sub>Also in `paper.tex`, not listed: 1 lemma, 1 remark.</sub>
 
 ## three_layers_and_unit_circle
 
