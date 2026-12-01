@@ -1,0 +1,50 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[letterpaper,left=1.02in,right=1.02in,top=.87in,bottom=.86in,headheight=14pt,headsep=15pt]{geometry}
+\usepackage{lmodern,mathpazo,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,longtable,microtype,enumitem,xcolor,fancyhdr,titlesec,needspace,xurl}
+\usepackage[pdfencoding=auto,psdextra,bookmarksnumbered=true]{hyperref}
+\definecolor{naval}{HTML}{19394A}
+\definecolor{pine}{HTML}{16625C}
+\definecolor{muted}{HTML}{475C66}
+\hypersetup{colorlinks=true,linkcolor=pine,urlcolor=pine,citecolor=pine,pdftitle={Corrections to the Dirichlet GRH guide — Ninth addendum},pdfsubject={Theta lifts, the Poisson sieve, Selmer bounds and conditional zeta windows}}
+\input{ix-links}
+\setlength{\parindent}{1.14em}
+\setlength{\parskip}{2pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{2.8em}
+\raggedbottom\allowdisplaybreaks[1]
+\setlist{topsep=3pt,itemsep=3pt}
+\titleformat{\section}{\Large\bfseries\color{naval}}{\thesection}{.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{naval}}{\thesubsection}{.55em}{}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries\color{naval}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{1.6ex}{.5em}
+\AddToHook{cmd/section/before}{\Needspace{7\baselineskip}}
+\fancyhf{}\pagestyle{fancy}\lhead{\small\sffamily\color{muted}The Dirichlet GRH guide}\rhead{\small\sffamily\color{muted}Corrections and proofs\quad\textbar\quad IX}\rfoot{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setcounter{tocdepth}{1}
+\begin{document}
+\thispagestyle{empty}
+{\small\sffamily\bfseries\color{pine} PROVEIT\quad / \quad NINTH ADDENDUM\par}
+\vspace{.22in}
+{\noindent\fontsize{29}{34}\selectfont\bfseries\color{naval} Corrections to the\\Dirichlet GRH guide\par}
+\vspace{.12in}
+{\noindent\large The terminal sieve, theta periods and integral lattices\par}
+\vspace{.14in}
+{\noindent\small\sffamily\color{muted}30 November 2026\qquad Source revision \href{https://github.com/VladimirReshetnikov/ProveIt/commit/1df7b197a34ccc6d42e47bfffd3ddd847afa769f}{\texttt{1df7b197}}\par}
+\medskip\noindent{\color{pine}\rule{\linewidth}{.8pt}}\par\medskip
+\noindent The rank argument needs control of a second moment whose two frames share their last entry. An example separates this estimate from the stronger one suggested by the draft. We give the corrected recurrence, derive the uniform frequency and prefix bounds, and trace the separate denominator costs in Theorem C.
+\par We also supply the rowwise factorial calculation, the nonvanishing and normalization of the Bessel period, and the passage from finite tied cocycles to one twist controlling the required Selmer groups. For the independent zeta reconstruction we prove finite tests for the proposed data and a conditional zero-free half-plane at a fixed expenditure exponent. The final criterion identifies the estimates that must hold together on arbitrarily large windows.
+\vspace{.08in}
+\tableofcontents
+\clearpage
+\input{sections/introduction}
+\input{sections/upper}
+\input{sections/spectral}
+\input{sections/analytic}
+\input{sections/arithmetic}
+\input{sections/windows}
+\input{sections/jet}
+\input{sections/projection}
+\input{sections/global}
+\input{sections/coverage}
+\end{document}

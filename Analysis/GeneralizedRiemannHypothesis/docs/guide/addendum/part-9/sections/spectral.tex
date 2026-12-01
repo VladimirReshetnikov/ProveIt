@@ -1,0 +1,102 @@
+\section{The local Bessel function that supplies the identity term in Theorem B}
+\label{sec:bessellocal}
+\paragraph{Insertion in the Dirichlet argument.}
+At the first use of the normalized Bessel function in the chapter on Theorem B, insert the following argument. The identity term uses orthonormality of all coefficient functions. A prescribed total squared norm only fixes the trace of their Gram matrix. Moreover, a decay estimate alone allows the function to vanish. Both points matter because the leading constant in the second moment is carried into the dimension estimate. The later estimate for the sum of the cutoff tails begins after these local facts. See \ixG{rank}{29}{37} and the subsection on absolute convergence behind the second moment.
+
+\subsection{Constructing a position with the required phase}
+Work at one infinite place. Write $G$ for the real unitary group of $Y_0$, $H=\mathrm U(k)$ for its definite Bessel factor, $U$ for the Bessel unipotent subgroup and $R=U\rtimes H$. Use probability Haar measure on $H$ with the compatible quotient and group measures used for the Bessel integral. Write $r$ for the ambient rank, $n=\varrho+1$ for the number of frame vectors, and $b$ for the size parameter. Let $c_\lambda$ be the normalized discrete-series matrix coefficient on $G$, $d_\lambda>0$ its formal degree, and $\rho$ the compact representation prescribed by the column weight. The Schur representation in an orthonormal basis is unitary and has scalar commutant. Its highest vector $v$ is of norm one and gives the required compact coefficient. Extend $\rho$ to $\pi$ on $R$ using the Bessel character on $U$. The datum to normalize is
+\[
+ W_x(y)=\int_R c_\lambda(x^{-1}sy)\pi(s)^{-1}v\,ds.
+\]
+The estimate at a suitable $x$ must allow for cancellation in this integral. The gap of the parameters controls its absolute convergence and decay. The position of the compact and unipotent factors relative to the weight matrices controls its phase. See \ixL{New/Spanning/Bessel/FillingData}{82}{151}{FillingData} and \ixL{New/Spanning/Bessel/LargeFunction}{542}{639}{LargeFunction}.
+
+There is a short explicit construction in the one-exceptional-weight case used here. Remove the common zero-weight positive block $X$. The remaining large-group lowest weights $u_0>\cdots>u_{2\varrho+1}$ are negative integers in $[-3B,-B]$, and their hermitian signs alternate starting with $+$. The compact-group block has one remaining weight $a\ge0$ of positive sign. Set $p(t)=\prod_i(t-u_i)$, $q(t)=t-a$ and define
+\[
+ [F]_i=F(u_i)/\sqrt{|p'(u_i)q(u_i)|}.
+\]
+For real-coefficient polynomials their indefinite scalar product is
+\[
+ ([F],[G])=-\sum_i\frac{F(u_i)G(u_i)}{p'(u_i)q(u_i)} .
+\]
+Indeed $p'(u_i)$ has sign $(-1)^i$ and $q(u_i)<0$. Use $v_j=[t^jq]$ for $0\le j\le\varrho$ and $w=\sqrt{p(a)}[1]$ for the extra compact coordinate. Interpolation gives
+$\sum_i H(u_i)/p'(u_i)=[t^{2\varrho+1}]H(t)$ for $\deg H\le 2\varrho+1$. Thus $(v_j,v_l)=0$ for $j+l<2\varrho$ and $(v_\varrho,v_\varrho)=-1$. Also $(w,v_j)=0$. The partial fractions of $1/p$ at $a$ give
+\[
+  (w,w)=p(a)\sum_i\frac1{p'(u_i)(a-u_i)}=1 .
+\]
+The vectors $v_j$ are independent by evaluation at the distinct $u_i$. For $M=\operatorname{diag}(u_i)$ we have $Mv_j=v_{j+1}$ for $j<\varrho$, and $(M-a)w=\sqrt{p(a)}v_0$. Hence the compact compression of $M$ has eigenvalue $a$ on $w$. Reattach $X$ by the identity. This supplies precisely the frame-shift and compression identities required by the stationary-position theorem. The integer separation of the nodes bounds the denominators in the coordinates, while $|u_i|\le3B$ and $|u_i-a|\le3B+a$ bound their numerators. The source's extension of this frame to a unitary change of coordinates produces $x$ with Bessel length at most $b^{4\varrho+3}\le b^{5n}$ under $3B+a\le b^2$ and $8nr\le b$. See \ixL{New/Appendix/DiscreteSeries/StationaryPosition}{45}{89}{StationaryPosition}, \ixL{New/Appendix/DiscreteSeries/StationaryPosition}{667}{733}{StationaryPosition}, \ixL{New/Spanning/Bessel/LargeFunction}{334}{387}{LargeFunction}.
+
+Let $s$ have compact component $h$. In the resulting sign frame put $g=x^{-1}sx$ and $J(s)=g\oplus h$; the fixed unitary change to diagonal signs is understood here. Let $M'$ be the compact weight matrix, and $\phi$ the imaginary additive phase of the Bessel character. The frame identities imply
+\[
+ \operatorname{tr}(M(g-1))-\operatorname{tr}(M'(h-1))=\phi(s).
+\]
+One also has $\operatorname{tr}(g-I_r)=\operatorname{tr}(h-I_k)$, and the image contains the diagonal $\mathrm U(X)$ on the common zero block. These are the hypotheses used when localizing modulo compact symmetries. For the compact coefficient $c_{\lambda'}(h)=\langle v,\rho(h)v\rangle$, the relevant integrand is
+\[
+   z(s)=c_\lambda(g)\overline{c_{\lambda'}(h)}e^{-\phi(s)}.
+\]
+Its integral is $\langle v,W_x(x)\rangle$. The sign of the Bessel phase is fixed by $\pi(s)^{-1}$ in the definition of $W_x$. See \ixL{New/Appendix/DiscreteSeries/SteepParameters}{68}{125}{SteepParameters} and \ixL{New/Spanning/Bessel/LargeFunction}{452}{476}{LargeFunction}.
+
+\subsection{An inequality preventing cancellation of the period}
+Put $N=(r+k)^2$ and $\beta=b^3$. At the admissible scales $\beta\ge10^{12}$ bounds the rank sum plus the parameter size, and the excess in the opposite-sign gaps is at least $10^{30}(N\log\beta)^3$. The quantitative coefficient estimates at this position are
+\[
+ \begin{split}
+ A(s)&=(2/\|J(s)\|)^{9N},\qquad |z(s)|\le A(s),\\
+ |z(s)|&\le 2\Re z(s)+6\beta^{-50N}A(s).
+ \end{split}
+\]
+For clarity about the second estimate, near the identity the phase identity also holds for the two matrix logarithms. On dividing each coefficient by its linear exponential phase the two ratios approximate numbers in $[0,1]$. Their product satisfies a cone estimate with an additive error of order $\beta^{-100N}$. Localization by the common compact block and the large-gap bound provide the corresponding estimate off this neighborhood. Independently $|z|\le A^2$. If $|z|-2\Re z>0$, it is bounded by both $12\beta^{-100N}$ and $3A^2$, so their geometric mean gives $6\beta^{-50N}A$. This step makes the error integrable on the noncompact group. See \ixL{New/Appendix/DiscreteSeries/Periods}{264}{346}{Periods} and \ixL{New/Appendix/DiscreteSeries/Periods}{353}{439}{Periods}.
+
+Let $V$ be the measure of $\|J\|\le\beta+1$ and $V_s$ that of $\|J-I\|\le(200\beta^5)^{-1}$. Properness and the matrix-ball covering bound give
+$V\le\beta^{16N}V_s$ and $\int_R A\le16^{9N}V$. Indeed the decay integral is first bounded by this constant times the volume of the unit ball about $I$, which lies in the large ball. In the small ball both coefficients have product of absolute values at least $1/4$. Integrating the cone estimate now gives
+\[
+ \frac{\beta^{-16N}V}{4}
+   \le \frac{V_s}{4}
+   \le 2\left|\int_R z\right|+
+                 6\beta^{-50N}16^{9N}V .
+\]
+Since $\beta\ge16$ and $N\ge1$, the last term is at most $\beta^{-16N}V/8$. Consequently $V\le 16\beta^{16N}|\int_R z|\le\beta^{20N}|\int_R z|$. The Bessel ball $D_x=\{s:\|x^{-1}sx-1\|\le1\}$ lies in this large ball and has finite positive Haar measure. This proves a lower bound for the complex period in the specific volume normalization used later. The coefficient and covering estimates, including the small-ball lower bound, are \ixL{New/Appendix/DiscreteSeries/Periods}{230}{258}{Periods} and \ixL{New/Appendix/DiscreteSeries/Periods}{467}{544}{Periods}. Their specialization is \ixL{New/Spanning/Bessel/FillingData}{339}{389}{FillingData}.
+
+\subsection{From the period to the full and cut Gram matrices}
+Let $e_\lambda=d_\lambda c_\lambda$, with $e_\lambda(a^{-1})=\overline{e_\lambda(a)}$. The discrete-series projection identity is
+\[
+              \int_G e_\lambda(a^{-1})c_\lambda(ga)\,da=c_\lambda(g).
+\]
+Insert it under the $R$-integral defining $W_x$. The subgroup integral of the norm is uniformly bounded for fixed $x$ by the covering bound, and $e_\lambda\in L^1(G)$. Fubini gives $(W_x* e_\lambda)(y)=W_x(y)$, with convolution interpreted by the displayed convention. For the mass identity use the integrable function
+\[
+    \Psi(g)=\overline{e_\lambda(x^{-1}g)}\langle v,W_x(g)\rangle .
+\]
+Unitarity and $W_x(sy)=\pi(s)W_x(y)$ give
+$\int_R\Psi(sy)\,ds=d_\lambda\|W_x(y)\|^2$. Integration over $U\backslash G$ unfolds the result to $\int_G\Psi$ because the $H$-average has total mass one. Substitution $g=xa$ and the convolution identity identify the latter integral with $\langle v,W_x(x)\rangle$. Thus
+\[
+ 0<\operatorname{vol}(D_x)\le b^{60N}d_\lambda\|W_x\|_2^2,
+ \qquad
+ d_\lambda\|W_x\|_2^2=\langle v,W_x(x)\rangle .
+\]
+In particular $0<\|W_x\|_2<\infty$. Finiteness also follows from the boundedness and integrability of the average on the unipotent quotient. These are \ixL{New/Spanning/Bessel/LargeFunction}{637}{678}{LargeFunction} and \ixL{New/Spanning/Bessel/LargeFunction}{689}{795}{LargeFunction}.
+
+Let $D$ be the dimension of the compact value representation and set $F=\sqrt{D}W_x/\|W_x\|_2$. The matrix
+\[
+                    C=\int_{U\backslash G}F(y)F(y)^*\,d\dot y
+\]
+is well-defined because the unitary unipotent characters cancel. Compact translations preserve the quotient measure and give $\rho(h)C\rho(h)^*=C$. Schur's lemma and $\operatorname{tr} C=D$ yield $C=I_D$. For the cut function $F^\flat(y)=\eta(\ell(y))F(y)$, the same calculation gives $C^\flat=cI_D$, where $c=\|F^\flat\|_2^2/D\in[0,1]$. Here $\ell$ is left $R$-invariant, $0\le\eta\le1$, and $\eta$ is one up to half of the cutoff radius and zero beyond the radius. There is in general no identity $c=1$. The tail bound $\|F-F^\flat\|_2^2\le b^{-2r^3f}D$ implies
+$(1-b^{-r^3 f})^2\le c\le1$ by the reverse triangle inequality. The full coefficient functions are orthonormal at every infinite place. Tensoring their Gram matrices retains the identity; the cutoff is handled as an error in the unfolded estimate. This supplies the local normalization required before the guide's arithmetic counts begin. See \ixL{New/Spanning/Bessel/Orthonormality}{39}{135}{Orthonormality}, \ixL{New/Spanning/Bessel/Orthonormality}{158}{176}{Orthonormality}, \ixL{New/Spanning/Bessel/CutTailBound}{398}{462}{CutTailBound}.
+
+\subsection{The separate seed-existence issue in J14}\label{ix:seed}
+\paragraph{Insertion before the unfolding lemma.}
+The displayed unfolding in \ixG{J14}{34}{85} is valid for the equivariant measurable seed assumed there. To construct it from a value prescribed at the finite representative requires a compatibility equation. Its content affects which columns can yield nonzero Bessel periods. Write $G_f,S_f$ for the finite adelic groups, $K$ for the compact open level, $t$ for the word's representative, and take the right character convention $F(gk)=\chi_K(k)F(g)$. Let
+$K_t^S=S_f\cap tKt^{-1}$. Fix an infinite argument and suppose the desired restriction along the finite $S_f$-orbit is $A(s)$ at $st$. Then the formula
+\[
+              F(stk)=\chi_K(k)A(s),\qquad F=0\quad\text{off }S_ftK
+\]
+is well-defined if and only if
+\[
+ A(sh)=\chi_K(t^{-1}ht)A(s)\qquad(s\in S_f,\ h\in K_t^S).
+\]
+Necessity follows by writing $sht=st(t^{-1}ht)$. Conversely, equality $stk=s'tk'$ implies $s'=sh$ with $t^{-1}ht=kk'^{-1}$, so the prescribed values agree. For a Bessel column $A$ includes its unipotent character and the value on the definite factor; the equation applies to their product. If a stabilizer element acts by a different scalar on that product, it forces the corresponding value to vanish. In the finite group example $G_f=S_f=K=\{1,-1\}$, $t=1$, $A(s)=1$, and $\chi_K(-1)=-1$, the two presentations of $-1$ prescribe opposite values. Thus support and a separately chosen right character do not suffice to construct a nonzero seed.
+
+The same stabilizer accounts for the finite factor in the unfolding. With quotient measures induced from the stated Haar measures,
+\[
+     c_t=\operatorname{vol}_{S_f\backslash G_f}(S_f\backslash S_f tK)
+        =\frac{\operatorname{vol}_{G_f}(K)}
+                {\operatorname{vol}_{S_f}(K_t^S)}.
+\]
+Indeed apply the quotient integral formula to $\mathbf1_{tK}$. At any $tk$ in its image the inner integral over $S_f$ is $\operatorname{vol}_{S_f}(K_t^S)$, and off that orbit it vanishes. Thus the formula uses the Haar measure of the intersection inside the Bessel group. The archimedean change of representatives and left rational invariance remain the equivariances assumed in J14. In the product of the conjugated row with the seed the right characters cancel, so the integrand descends before the finite-orbit integration. This gives the asserted unfolding, conditional on the actual seed data. The Dirichlet construction above fixes its own archimedean type and position. Applying it to a J14 word would additionally require identifying that word's type, finite stabilizer character, and theta row map, with the required simultaneous estimates on the stated windows.

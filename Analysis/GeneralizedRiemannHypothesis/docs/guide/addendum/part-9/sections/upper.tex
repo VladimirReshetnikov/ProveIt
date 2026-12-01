@@ -1,0 +1,41 @@
+\section{Why the archimedean cost in Theorem A is a sum over rows}
+\label{sec:upperrow}
+\paragraph{Insertion after the definition of the derivative cost.}
+In \ixG{jets-and-seesaw}{277}{289} the quantity $s_\infty(y)=\log(y!)+y\log(M/\Omega)$ is introduced for a derivative of order $y$. The kernel is a matrix of differential operators of total degree equal to the number of boxes in a diagram. Applying a scalar estimate of that total order would give a different factorial. There is also a question about the quantifier over field embeddings. The conjugate of a jet can be estimated by a Gaussian integral after first identifying a new kernel with the conjugated Taylor coefficients. Here is the argument for the untwisted size assertion.
+
+Fix one definite lift of ranks $n<n'$, an embedding of the coefficient field into $\mathbb C$, extended to an automorphism $\sigma$ of $\mathbb C$, and a source vector $\xi$. At each infinite place $\tau$ write $\ell_{\tau i}$ for the length of row $i$ in the retained diagram. Explicitly it is the number of columns of height $h$ with $i<h<n'$, with $i$ starting at zero. The lift-weight condition rules out heights strictly between $n$ and $n'$. In particular a column of height $n$ contributes to every one of the $n$ rows. Put $Z_\tau$ for the rectangular variable matrix and let $\rho_{\tau i}$ be the squared singular values of its conjugated matrix, in decreasing order. Then
+\[
+ \|\operatorname{Schur}(\sigma Z)\sigma\xi\|_{\rm W}^2
+ \ \le\ \|\sigma\xi\|_{\rm W}^2
+       \prod_{\tau,i}\rho_{\tau i}^{\ell_{\tau i}},
+ \qquad
+ \sum_{\tau,i}\rho_{\tau i}=\sum_{\tau,j,i}|\sigma Z_{\tau ji}|^2 .
+\]
+To see the first inequality, diagonalize $(\sigma Z)^*(\sigma Z)$ in a unitary basis. Unitary changes of basis are isometries for the Weyl Gram metric. In the filling coordinates defining that metric, a column of height $h$ has $h$ distinct indices and contributes at most the product of the first $h$ squared singular values. Multiplying over columns and counting occurrences of index $i$ gives precisely $\ell_{\tau i}$. The second assertion is the trace identity for each matrix. This calculation takes adjoints after the entrywise field embedding. See \ixL{Lib/GLn/SchurModule/SchurNorm}{163}{219}{SchurNorm} and \ixL{New/UpperBound/Kernels/JetConjugatesAndBounds}{808}{854}{JetConjugatesAndBounds}.
+
+Set $u=\log(M/\Omega)$ and take any positive integer $L$. Suppose $\sum\rho_{\tau i}\le e^u(2L+2)R$. The nonnegative exponential series gives, also for $l=0$,
+\[
+ \rho^l\le l!\,\exp\left(l(u+1/L)+\rho e^{-u-1/L}\right).
+\]
+The sum of the last terms in these exponents is at most $2LR$ because $e^{1/L}\ge1+1/L$. Every unit dual Weyl functional, paired with the Schur image, therefore gives a scalar polynomial of modulus at most
+\[
+ \|\sigma\xi\|_{\rm W}\exp(w+LR),\qquad
+ w=\tfrac12\sum_{\tau,i}
+       \bigl(\log(\ell_{\tau i}!)+u\ell_{\tau i}+\ell_{\tau i}/L\bigr).
+\]
+This is the step that produces a row factorial without a multinomial or a count of basis elements. A two-by-two determinant raised to the $h$th power already illustrates the difference. Its two row lengths are $h,h$, so the product of row factorials is $(h!)^2$. A total-degree estimate would introduce $(2h)!$, a factor $\binom{2h}{h}$ larger in a squared bound. See \ixL{New/UpperBound/Kernels/JetConjugatesAndBounds}{779}{818}{JetConjugatesAndBounds}.
+
+For the conjugation step first take $\sigma$ fixing the auxiliary imaginary quadratic field. On the finite span of Heisenberg translates there is a $\sigma$-semilinear map $\Lambda$, an archimedean scale $t$ with $|t|^2=1/\Omega$, and a permutation of the infinite places, such that the Taylor coefficients of $\Lambda F$ at scale $t$ are the corresponding conjugates of those of $F$ at the old scale. Applying this identity to the finitely many coefficients selected by a polynomial differential operator gives the conjugated jet. The Gaussian integral representation now applies to that transformed jet. For arbitrary $\sigma$, composing on the left with ordinary complex conjugation if necessary gives an automorphism fixing the quadratic field with the same absolute values. This is the order of operations that gives a uniform estimate for every embedding. Field automorphisms need not preserve analytic limits. See \ixL{New/UpperBound/Kernels/JetConjugatesAndBounds}{70}{88}{JetConjugatesAndBounds}, \ixL{New/UpperBound/Kernels/JetConjugatesAndBounds}{138}{164}{JetConjugatesAndBounds}, and \ixL{New/UpperBound/Kernels/JetConjugatesAndBounds}{579}{660}{JetConjugatesAndBounds}.
+
+More explicitly, for a translated vacuum the transformed finite datum evaluated at the real integration variable is bounded by $e^{C_0}$, where $C_0$ depends on the fixed field parameter and the ranks. The archimedean vacuum has modulus $e^{-|y|^2/2}$. The polynomial is evaluated, up to the permutation and ordinary conjugation, at a scaled vector of squared length $(M/\Omega)|y|^2$: here the finite level scale has squared modulus $M$ at every conjugate. Take $R=|y|^2/(2L+2)$. The integrand is bounded by
+\[
+       \|\sigma\xi\|_{\rm W}
+       \exp(C_0+w)\exp\left(-\frac{|y|^2}{2L+2}\right).
+\]
+For $d=|\Phi|n'n$ complex coordinates the integral of the last Gaussian against Lebesgue measure divided by $\pi^d$ is $(2L+2)^d$. A finite combination of translates costs the sum of the absolute values of its conjugated coefficients. Taking the supremum over unit dual Weyl functionals recovers the output norm, without paying for the dimension of the coefficient space. See \ixL{New/UpperBound/Kernels/JetConjugatesAndBounds}{438}{451}{JetConjugatesAndBounds}, \ixL{New/UpperBound/Kernels/JetConjugatesAndBounds}{692}{709}{JetConjugatesAndBounds}, and \ixL{New/UpperBound/Kernels/JetConjugatesAndBounds}{856}{894}{JetConjugatesAndBounds}.
+
+For one translated vacuum take $L=a+1$. Each row length is at most $2a$ and admissibility gives
+$C_0+d\log(2L+2)+\frac12\sum_{\tau,i}\ell_{\tau i}/L\le x^{50}$.
+The operator norm for one kernel is at most
+$\exp(x^{50}+\frac12\sum_{\tau,i}s_\infty(\ell_{\tau i}))$.
+The squared norm thus charges each row once. To go from the actual rows to the model rows, each extra box costs at most $\log(2a+1)+u\le25\log b$. Summing the model lengths gives the $a$-row at the distinguished places and $k-1$ ordinary rows; their nonnegative cost permits the upper bound using $k$ ordinary rows. The summed row-length error is at most $fa(\log b)^3/2$ at the given scales. This supplies the input to the subsequent restriction, class-count and chain-coefficient estimates in Theorem A. See \ixL{New/UpperBound/Size/ArchimedeanSize}{217}{258}{ArchimedeanSize} and \ixL{New/UpperBound/Size/ArchimedeanSize}{285}{329}{ArchimedeanSize}.

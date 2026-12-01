@@ -1,0 +1,63 @@
+\section{How much of the window construction suffices for a zero-free half-plane?}
+\label{ix:global}
+
+\subsection{The local estimate and its quantifiers}
+
+Fix $0<\varepsilon<1/52$. At one point $x$ of a J18 mesh, let $\mathcal W$ be the nonempty set of words, and write $\langle z\rangle=\sum_{u\in\mathcal W}r_uz_u/\sum_{u\in\mathcal W}r_u$, with the actual source ranks $r_u>0$. In the original lattices the three contributions still visible after the height comparison are
+\[
+ S(x)=e_1+9\langle e_{2,u}\rangle+8\left[
+ \max_u\{\mu_{\max}(\mathfrak M_u)+A\log q_u\}
+ -\langle\mu(\mathfrak M_u)+A\log q_u\rangle\right].
+\]
+The coefficient nine matters. The source-index loss enters the basic accounting once and the bound on the source spread once more. The latter is multiplied by eight in the mean target-slope inequality. In detail, if $D_M,D_N$ are the base and source spreads, then
+\[
+ D_N\le D_M+\bar e_2+2e_5,\qquad e_3\le8D_N+12b.
+\]
+Insert these in $\mathcal X_{t_\circ}\le e_1+\bar e_2+e_3+e_4+e_5+Ae_6+e_7$. The remaining terms are bounded by $C_\varepsilon\mathcal B\log b$ under J18's height and finite-place hypotheses. A substituted lattice or period comparison must re-establish the inequalities where it is used. For instance, an extra $d$ in the bound on $D_N$ costs $8d$, whereas an extra $d$ in the bound on $e_3$ costs $d$. Write $S_*(x)$ for the resulting total expenditure after every additional cost has been charged, so that the proved local comparison reads
+\[
+ \mathcal X_{t_\circ}\le S_*(x)+C_\varepsilon x^\varepsilon\mathcal B,
+ \qquad \log b=x^\varepsilon.
+\]
+See \ixG{J18}{3}{34}, \ixG{J18}{37}{86} and \ixG{J18}{415}{432}.
+
+\paragraph{A quantitative partial conclusion.}
+Let $a\ge0$, and set $\theta=1/2+21\varepsilon/8+\max(a,\varepsilon)$. Assume $\theta<1$. Suppose there are fixed constants $J\ge3/2$, $c_{\rm mesh}>0$, $K_\varepsilon>0$ and uniform constants in all the local comparisons. For every $Y_0$ suppose there is a $Y\ge Y_0$ with the field primes $q,d$ valid on one window $[U,U^J]\supseteq[Y,Y^{3/2}]$. It must admit an endpoint-inclusive mesh with consecutive gaps at most $c_{\rm mesh}x^{3/4}$. At \emph{each} mesh point, assume that one can choose all J18 data together, with
+\[
+ S_*(x)\le K_\varepsilon x^a\mathcal B.
+\]
+The sets $T_2,T$, shift $t_\circ$, nodes, corrections, maps, lattices and words may depend on $x$. A single choice there must give every inequality used in the comparison. Then $\zeta$ has no zero with real part strictly greater than $\theta$. This assertion uses a single fixed $\varepsilon$. It already gives a half-plane exclusion if only one exponent has been realized.
+
+\emph{Proof.} Use $\delta=|T_2|/n\ge x^{-\varepsilon}$ and $\mathcal Q=|T|mb\delta/2$. J6 retains slightly more precision than its rounded exponent $3\varepsilon$. Namely
+\[
+ \frac{\mathcal B}{\mathcal Q}
+ =\frac{2x}{\delta}\left(\frac1m+\frac mk\right)
+       +\frac{4nm x^\varepsilon}{|T|\delta}
+ \le 2x^{1/2+2\varepsilon}+2x^\varepsilon+
+                8x^{1/2+21\varepsilon/8}.
+\]
+The single-shift formula and the field projection give
+$G(x)\le\mathcal X_{t_\circ}/\mathcal Q+3x^{1/2+\varepsilon}+o(1)$ uniformly. The two displayed estimates imply $G(x)\le C'_{\varepsilon}x^\theta$ at every mesh point, with the same constant over the windows. For neighbors $u<v$, convexity of $G(y)+y\log y$ and concavity of $y^\theta$ extend this bound across the interval with an additional $(v-u)^2/(8u)\le c_{\rm mesh}^2\sqrt y/8$. This follows by bounding the second derivative of $y\log y$ by $1/u$. The J2 criterion with window exponent $3/2$ now excludes the claimed zeros. See \ixG{J06}{99}{150} and \ixG{J02}{280}{291}.
+
+\paragraph{Two closure criteria.}
+For J18's \emph{unit-coefficient numerical hypothesis}, take $a=5\varepsilon$ and $K_\varepsilon=1-c$ with $0<c<1$ fixed across the windows. Then $Y^{4\varepsilon}\ge C_\varepsilon/c$ gives $\mathcal X_{t_\circ}\le x^{5\varepsilon}\mathcal B$. For the \emph{zeta conclusion}, any finite $K_\varepsilon$ is enough if the preceding partial result applies along a sequence $\varepsilon\downarrow0$ with $a=a(\varepsilon)\to0$. For a proposed zero of real part $\sigma>1/2$, choose the exponent pair first so that $\theta<\sigma$. The arbitrarily large windows for that pair give the contradiction, and the functional equation gives RH. In particular $a=5\varepsilon$ gives $\theta=1/2+61\varepsilon/8$. Constants can grow with the chosen pair. Pointwise finiteness of costs on each finite mesh gives no common $K_\varepsilon$ along its arbitrarily large windows. See \ixG{J18}{141}{172} and \ixG{J18}{179}{208}.
+
+The antecedent includes rational normalized theta sections with matching endpoint metrics, divisibility of their actual inert coefficients, positive-rank saturated sources with the measured Hecke layers, target integrality, and the height, cutoff and mixed-moment estimates for the period rows on those sources. An isometric integral identification with the self-dual coefficient model gives the base-slope estimate in Part VIII. It leaves the identification of the actual sources and their maps to be supplied. The J17 option likewise requires comparing the projected integral Hecke lattice to the target and estimating the resulting lengths uniformly. No construction in the combined guide realizes all these requirements on the same unbounded family. See \ixG{J18}{221}{247} and \ixG{J18}{420}{434}.
+
+\subsection{The witness used by the Dirichlet argument}
+
+For the numbered chapters the formal source exhibits a different family. For fixed admissible data $D$, put $M=D.\mathrm{mainAmount}$, $H=f a(\log b)^4$, $G_0=D.\mathrm{gainBudget}$, $R=D.\mathrm{totalRemainder}$, and $d_*=D.\mathrm{targetDim}$. Here $a=D.a$ denotes the long derivative order. The short integral forms span the ramified source. For every one of them, every selected-group translate and every field automorphism of $\mathbb C$, the squared norm in Theorem A(a) is at most $\exp(M-mR+H+2G_0)$. Theorem B selects a finite translate set whose ranges span dimension at least $(1-(2x_1^2b+1)^{-1})d_*$. By linearity their short integral images span that same space, so a basis can be chosen from those images. This single basis of size $n$ is independent, short at every embedding and eligible for the finite index estimate. See \ixL{New/Reduction/ShortAndEnough}{175}{189}{ShortAndEnough}, \ixL{New/Reduction/ShortAndEnough}{294}{316}{ShortAndEnough} and \ixL{New/Reduction/MainInequality}{85}{116}{MainInequality}.
+
+Theorem A(b) bounds the index cost for this basis by $3d_*H$. The lower bound for integral forms gives
+\[
+ d_*(M-3H)+2nG_0\le n(M-mR+H+2G_0)+6d_*H.
+\]
+Cancellation, $n\le d_*$, $M+H\ge0$, and $10d_*\le11n$ yield $nmR\le10d_*H\le11nH$. Since $n>0$, $mR\le11H$. The subsequent scale argument gives, for each $Q>0$ divisible by $18480$, each prime $d\equiv Q/2-1\pmod Q$, and each $\eta>0$, the eventual bound $R_{d,Q}(y)\le y^{-1/2+\eta}$ for the centered prime remainder. Selection of a twist for a proposed zero then gives the public nonvanishing theorem for every Dirichlet character, with its principal-character exception at $s=1$. See \ixL{New/Reduction/MainInequality}{117}{146}{MainInequality}, \ixL{New/Reduction/Zeros/PrimeError}{43}{65}{PrimeError}, \ixL{New/Reduction/OneSidedBound}{187}{198}{OneSidedBound} and \ixL{New/Reduction/OneSidedBound}{228}{256}{OneSidedBound}.
+
+These statements specify the boundary of the comparison. The declarations in \ixL{Statements}{3}{16}{Statements} and \ixL{Main}{4}{22}{Main} quantify over moduli, characters and zeros. The spanning theorem produces a basis for the indicated $D$. Transferring that basis to J18 would require maps identifying its finite lattices, archimedean norms, selected rows and losses with those for each of the J-data just quantified. Specializing the public endpoint to zeta supplies its zero statement. It supplies no such maps. The two deductions therefore support different claims about the witness for their conclusion.
+
+\paragraph{Why a one-sided bound excludes a nonreal zero.}
+Given a zero $\rho$ of an original character with $1/2<\Re\rho<1$, inflate to the modulus $Q$ above. Choose $\beta$ strictly between $1/2$ and $\Re\rho$. The twist-selection argument chooses \emph{one} prime $d$ for which every twisted function at level $Q$ is nonzero on the required rectangle of height $|\Im\rho|$ to the right of $\beta$. The threshold for the bound on $R_{d,Q}$ may now depend on this $d$. In the continued transform of $e^tR_{d,Q}(e^t)$ annihilation of its pole at $\rho$ is impossible. The numerator counts the zero of the inflated character with positive multiplicity, while every twisted multiplicity there is zero. On the real interval $(\beta,1)$ the residues of that transform are nonnegative because the denominator there is $\varphi(Q)s(1-s)>0$. The centering constant removes the singularity at $1$.
+
+Choose $C$ large enough that $Ce^{\beta t}-e^t R_{d,Q}(e^t)\ge0$ for all $t\ge0$. Its transform, initially convergent for $\Re s>1$, continues meromorphically as $C/(s-\beta)-\widehat R_{d,Q}(s)$. A real abscissa $\sigma_c>\beta$ would be a singularity by Landau's lemma. For completeness, if the transform extended across $\sigma_c$, take a real point $z>\sigma_c$ sufficiently close that its Taylor disk extends left of $\sigma_c$. The expansion of $e^{(z-s)t}$ has nonnegative terms for real $s<z$. Differentiation to the right of the abscissa of convergence and monotone convergence would make the Laplace integral finite at such an $s<\sigma_c$, which contradicts the definition of $\sigma_c$. The meromorphic expression has at most a simple pole there, and positivity on approach from the right forces its residue to be positive. Its possible real residues throughout $(\beta,1]$ are nonpositive, giving the contradiction. Thus the transform is holomorphic to the right of $\beta$, contrary to the surviving pole at $\rho$. This also covers real $\rho$. See \ixL{New/Reduction/Zeros/Criterion}{28}{89}{Criterion} and \ixG{characters}{59}{78}.
+
+The primitive functional equation reflects a strip zero to $1-s$ for the inverse character. Extra Euler factors $1-\chi^*(p)p^{-s}$ are nonzero for $\Re s>0$, so both original and reflected zeros fall under the half-plane assertion even at imprimitive level. For zeta, symmetry of the completed function and the reciprocal gamma factor give the reflected zero away from the excluded points. For example the extra factor $1+3^{-s}$ for the character modulo $4$ inflated to $12$ has zeros on $\Re s=0$. This accounts for the open-strip qualification in the public Dirichlet statements. See \ixL{New/Main}{24}{65}{Main} and \ixG{characters}{79}{98}.
