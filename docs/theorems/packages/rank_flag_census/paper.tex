@@ -1,0 +1,197 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.06in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F_2}\newcommand{\Q}{\mathbb Q}\newcommand{\wt}{\operatorname{wt}}\newcommand{\rk}{\operatorname{rank}}\newcommand{\Span}{\operatorname{span}}\newcommand{\GL}{\operatorname{GL}}\newcommand{\rad}{\operatorname{rad}}\newcommand{\GF}{\genfrac{[}{]}{0pt}{}}
+\title{\vspace{-1.4em}An exact rank census of multiquadratic fields and their twists\\[5pt]\large All intermediate degrees, rank-constrained flags, and fixed-parameter counting of marked quadratic restrictions}
+\author{Research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The accepted ProveIt rank-pattern theorem represents the minimal quadratic-twist ranks of an elliptic curve over a totally real multiquadratic extension by a Boolean quadratic plus one decomposable cubic. We prove that the entire intermediate-field rank census, at all extension degrees simultaneously, is computable exactly in polynomial time in the logarithm of the degree from the succinct sign-pattern description. The result includes all inherited quadratic twists over every intermediate field, exact counts of rank-constrained nested field chains, and uniform conditional sampling. The key is a fixed-parameter theorem for restrictions of $c+Q(x)+f(Lx+b)$, with $Q$ quadratic, $L$ having $t$ output coordinates, and $f$ arbitrary. Every restriction reduces to a marked core of dimension at most $3t+1$, a standard nondegenerate quadratic space, and an invisible radical. A weighted restriction graph has $2^{O(t^2)}(r+1)^2$ states. Its exact path counts replace enumeration of $2^{\Theta(r^2)}$ subspaces. The Boolean theorem is unconditional; the arithmetic realizations use the repository inputs, taken as correct as requested. No claim of global priority or independently verified breakthrough status is made.
+\end{abstract}
+
+\section{Arithmetic problem and main results}
+Let $K=\Q(\sqrt{d_1},\ldots,\sqrt{d_r})$ be totally real, with independent positive rational squareclasses $d_i$. Its character space is $V=\F^r$; write $d_x=\prod_i d_i^{x_i}$ modulo squares. For a linear subspace $U\le V$, let $K_U=\Q(\sqrt{d_u}:u\in U)$, so $[K_U:\Q]=2^{\dim U}$. Every intermediate field has this form, uniquely. We call $(E,K)$ \emph{minimal} if, for every $x\in V$, the analytic and Mordell--Weil ranks of the rational twist $E^{(d_x)}$ agree and belong to $\{0,1\}$.
+
+We use the following accepted repository theorem \cite{pattern}, which is based on the Goldfeld density/2-converse and full BSD low-Selmer-corank results \cite{goldfeld,bsd}. It asserts both necessity and arithmetic universality:
+\begin{quote}
+For every elliptic curve $E/\Q$ and totally real multiquadratic $K$, the root-number function $w(E^{(d_x)})=(-1)^{q(x)}$ has the form $q=Q+ABC$, where $Q$ has Boolean degree at most two and $A,B,C$ are homogeneous linear forms. For every $r$ and $c\in\{0,1\}$ there exists a single curve $E_{r,c}/\Q$ such that every such pattern with $q(0)=c$ is realized in infinitely many collectively linearly disjoint totally real degree-$2^r$ extensions, with matching analytic and algebraic ranks in $\{0,1\}$ for all constituents, and full BSD for $E_{r,c}$ over all intermediate fields.
+\end{quote}
+All additions inside a Boolean function are in $\F$. Integer sums of Boolean values are explicitly integer-valued. The functional equation implies that, in a minimal pair, the constituent rank is $q(x)$ itself. For $a\in V$ define
+\begin{equation}\label{eq:rank}
+ R(a+U)=\sum_{x\in a+U}q(x)
+ =\rk E^{(d_a)}(K_U)=\operatorname{ord}_{s=1} L(E^{(d_a)}/K_U,s).
+\end{equation}
+Indeed the rationalized Mordell--Weil representation decomposes into character eigenspaces, and twisting by $d_a$ shifts the character indexing; the same decomposition for the $L$-function follows by Artin formalism. In particular $R(U)=\rk E(K_U)$. Over $K_U$, the twist class associated with $a$ depends precisely on $a+U$ among the classes inherited from $V$: a rational squareclass from $V$ becomes a square in $K_U$ exactly when its vector belongs to $U$. We count classes, not distinct isomorphism classes in exceptional cases where different twists happen to be isomorphic.
+
+\begin{theorem}[All-degree arithmetic census]\label{thm:arith}
+Assume the rank-pattern theorem above. Given the succinct coefficients of $q=Q+ABC$ for a minimal pair of degree $2^r$, there is a deterministic algorithm, polynomial in $r$, which computes all the following exact quantities.
+\begin{enumerate}
+\item For every $0\le k\le r$ and every attained integer rank $h$, the number
+\[N_{k,h}=\#\{U\le V:\dim U=k,\ R(U)=h\}.\]
+\item For every $k,h$, the number of pairs consisting of a degree-$2^k$ intermediate field and an inherited quadratic twist class of rank $h$:
+\[\widetilde N_{k,h}=\#\{a+U:\dim U=k,\ R(a+U)=h\}.\]
+\item The number of complete nested field flags with prescribed ranks, rank intervals, or any polynomial-time decidable conditions on ranks at individual degrees and consecutive pairs of degrees. The same holds for nested affine flags (compatible twist classes). Counts for flags with only specified degrees and rank constraints at those degrees also take polynomial time.
+\item If the corresponding count is positive, exactly uniform sampling of a constrained flag, using an expected polynomial number of random bits and bit operations. In linear mode it returns subspace bases and hence defining squareclasses for the fields; in affine mode it also returns the coset representatives.
+\end{enumerate}
+The number of distinct attained ranks over all degrees together is counted with multiplicities of the degrees by $O((r+1)^2)$ nonzero histogram entries. Each Boolean instance, and therefore its entire census and flag law, is simultaneously realized by the accepted universality theorem, with the stated full BSD conclusion for the original curve over all subfields. The algorithm is in the succinct-pattern model, not a general algorithm for computing ranks of arbitrary elliptic curves.
+\end{theorem}
+
+The preceding ProveIt package \cite{hist} computes the complete index-two histogram; \cite{spectrum} classifies total ranks and gives efficient individual rank queries. Our goal is different from merely evaluating each subspace in polynomial time: it is to compute aggregate data without listing the subspaces. For example, $\GF{r}{\lfloor r/2\rfloor}_2\ge 2^{\lfloor r/2\rfloor\lceil r/2\rceil}$, from the graphs of all linear maps between two complementary spaces. Thus a middle-degree enumeration has a quadratic-exponential obstruction even if individual ranks are easy to evaluate.
+
+\section{A general fixed-parameter theorem}
+\begin{definition}
+A marked quadratic datum of dimension $n$ and mark length $t$ is $(Q,L,c,b)$, with $Q: \F^n\to\F$ a quadratic form (a Boolean polynomial of degree at most two with $Q(0)=0$), $L:\F^n\to\F^t$ linear, $c\in\F$, and $b\in\F^t$. Fix any function $f:\F^t\to\F$ by its truth table. The associated Boolean function is
+\begin{equation}\label{eq:general}
+ g(x)=c+Q(x)+f(Lx+b).
+\end{equation}
+For a subset $S$ write $w_g(S)=\sum_{x\in S}g(x)$ in $\mathbb Z$.
+\end{definition}
+\begin{theorem}[Fixed-parameter restriction and flag census]\label{thm:fpt}
+For the function \eqref{eq:general} on $\F^r$, the linear and affine weight histograms at all dimensions, and the constrained flag counts and conditional sampling of Theorem~\ref{thm:arith}, are computable in $2^{O(t^2+t)}(r+1)^{O(1)}$ bit operations (expected for sampling), with the time to evaluate any specified predicates included. The algorithm constructs at most $2^{O(t^2+t)}(r+1)^2$ states with at most $12\,2^{3t+1}$ weighted outgoing alternatives per state. Thus there are at most $2^{O(t^2+t)}(r+1)^2$ histogram entries across all dimensions. No arithmetic assumptions enter this theorem.
+\end{theorem}
+We prove the structural compression, the transitions, the path count, and the sampler separately. The case $t=3$, $f(u)=u_1u_2u_3$, $b=0$ gives Theorem~\ref{thm:arith} by \eqref{eq:rank}; no sign approximation is involved. The broader theorem also applies to any fixed number of decomposable cubic summands, by taking their linear factors as marks. It does not assert a polynomial algorithm for arbitrary cubic Boolean functions with unbounded mark length.
+
+\section{Bounded-core compression}\label{sec:core}
+Let $B(x,y)=Q(x+y)+Q(x)+Q(y)$, the alternating polar form. We first split off a nonsingular complement $N$ to $R=\rad B$ by symplectic elimination. In detail, choose basis vectors $e,f$ with $B(e,f)=1$, replace every other basis vector $v$ by $v+B(v,f)e+B(v,e)f$, and continue on their span. The selected pairs form a symplectic basis for $N$, and the final vectors span $R$. On $R$, $Q$ is linear.
+\begin{lemma}[Core bound]\label{lem:core}
+There is a direct decomposition $V=C\perp W\perp Z$ orthogonal for $B$ such that $\dim C\le 3t+1$, $B|_W$ is nondegenerate, $L|_W=L|_Z=0$, and $Q|_Z=0$. Such a decomposition and bases can be found by polynomial-time binary linear algebra.
+\end{lemma}
+\begin{proof}
+Set $J=\ker(L|_N)$. If $m=\dim N$ and $s=\operatorname{codim}_N J\le t$, nondegeneracy of $B|_N$ gives $\dim J^\perp=s$ (orthogonal complement in $N$). Hence $\dim\rad(B|_J)=\dim(J\cap J^\perp)\le s$. Apply the same pair elimination inside $J$, obtaining a nondegenerate summand $W\le J$ of dimension at least $m-2s$. Let $S=W^\perp\cap N$; then $N=W\perp S$ with $\dim S\le2t$. Projection off each symplectic pair constructs a basis for $S$.
+
+On $R$ take the linear label $v\mapsto (Lv,Q(v))\in\F^{t+1}$. Its kernel is $Z$; choose a complement $R_1$ by Gaussian elimination. Then $\dim R_1\le t+1$ and $Z$ is invisible to both $L$ and $Q$. Put $C=S\oplus R_1$. The three summands are mutually polar-orthogonal and the displayed dimension bound follows. Every step is constructive over $\F$.
+\end{proof}
+
+On a symplectic plane with paired basis $e,f$, the quadratic form is $uv+\alpha u+\beta v$ where $\alpha=Q(e)$, $\beta=Q(f)$. If $(\alpha,\beta)\ne(1,1)$ this plane is isometric to $H(u,v)=uv$ (when one value is one, replacing that vector by its sum with the other makes it zero). The other type is $D(u,v)=uv+u+v$. Their signed sums are $2$ and $-2$ respectively. Two $D$ planes are isometric to two $H$ planes: with the usual paired bases $e_1,f_1,e_2,f_2$, the zero vectors $e_1+e_2$ and $f_1+e_2$ pair to one, giving an $H$ summand; the remaining plane must have signed sum $2$ by multiplicativity and so is also $H$. This supplies an explicit polynomial basis-change algorithm by iterating the cancellation.
+
+Consequently $W$ has a standard representative $H^{\perp(h-\epsilon)}\perp D^{\perp\epsilon}$, with $\dim W=2h$, $\epsilon\in\{0,1\}$ and $\epsilon\le h$. Its signed sum is $(-1)^\epsilon 2^h$. Set $z=\dim Z$ and $d=\dim C$. A state stores
+\begin{equation}\label{eq:state}
+ (c,b,d,\text{coefficients of }Q|_C,\text{matrix of }L|_C,h,\epsilon,z).
+\end{equation}
+Use a deterministic Gaussian pivot rule to select bases. We do \emph{not} require a canonical invariant under every possible isometry: identical stored states imply isometric data, and that one-way property suffices. Equivalent data may be stored under different keys. A representative of a state is its core in stored coordinates, the standard $W$, and the $z$-dimensional zero summand. This is isometric to the original datum by a linear map preserving $Q$ and $L$, and hence preserving $g$. The constant $c$ and offset $b$ are preserved as well.
+
+There are at most
+\[
+ 2^{t+1}\sum_{d=0}^{3t+1}2^{d(d+1)/2+td}\cdot 2(r+1)^2
+ =2^{O(t^2+t)}(r+1)^2
+\]
+possible keys for all dimensions up to $r$ (an absolute constant absorbs the case $t=0$). At a fixed dimension $n$, $d+2h+z=n$ leaves only $O(r+1)$ choices of $(h,z)$. The signed weight of a state can be computed from at most $2^{3t+1}$ core evaluations:
+\begin{align}
+ S_g&=\sum_{x\in V}(-1)^{g(x)}\\
+ &=(-1)^\epsilon 2^{h+z}\sum_{u\in C}(-1)^{c+Q(u)+f(Lu+b)},\label{eq:sum}\\
+ w_g(V)&=(2^n-S_g)/2.\label{eq:weight}
+\end{align}
+Here orthogonality makes $Q$ additive across the summands, and both invisible summands have zero marks. The expression is exact, including dimension zero, where $g(0)=c+f(b)$.
+
+\section{Weighted hyperplane restrictions}\label{sec:transitions}
+We now show that the exponentially many hyperplanes out of a given state can be replaced by a bounded set of weighted representatives.
+\begin{lemma}[Three dual-vector types]\label{lem:orbits}
+In a nondegenerate binary quadratic space $(W,Q)$, the orthogonal group is transitive on each nonempty set of nonzero vectors with a fixed value of $Q$. In the standard $2h$-dimensional form of type $\epsilon$, the cardinalities of the zero vector, nonzero vectors of value zero, and vectors of value one, respectively, are
+\begin{equation}\label{eq:orbitcounts}
+ 1,\quad \frac{2^{2h}+(-1)^\epsilon2^h}{2}-1,\quad
+ \frac{2^{2h}-(-1)^\epsilon2^h}{2}.
+\end{equation}
+For $h=0$ only the first type occurs.
+\end{lemma}
+\begin{proof}
+The counts follow by solving the sum and difference equations for the numbers of values zero and one, using the signed sum above. For transitivity, let $v\ne0$ and choose $u$ with $B(v,u)=1$. If $Q(v)=0$, replacing $u$ by $u+v$ toggles its value; choose $Q(u)=0$. This splits an $H$ plane with $v$ its first vector. If $Q(v)=1$ and $Q(u)=0$, the pair gives a hyperbolic plane with distinguished first vector of value one. If $Q(v)=Q(u)=1$ and $\dim W\ge4$, their plane has a nondegenerate complement of dimension at least two. Some vector $w$ in that complement has value one (otherwise its polar form would be identically zero). Replace $u$ by $u+w$, obtaining $Q(u+w)=0$ and preserving the pairing with $v$. In dimension two the hyperbolic plane has just one vector of value one, and the anisotropic plane has all three nonzero vectors of value one, so transitivity holds directly. In each higher-dimensional case, split the plane and classify its complement by dimension and signed sum, which determine its standard type. Matching the distinguished pairs and matching the complements gives an isometry carrying any prescribed vector of a given type to any other. This proves the claim without requiring a transitivity theorem from the literature.
+\end{proof}
+
+A nonzero functional $\lambda\in V^*$ defines precisely one linear hyperplane $\lambda=0$ and two affine hyperplanes $\lambda=e$, $e\in\F$. Over $\F$, nonzero functionals never have redundant scalar multiples. Write $\lambda=(\lambda_C,\lambda_W,\lambda_Z)$. The core part is retained exactly ($2^d$ choices). By nondegeneracy, $\lambda_W=B(v,\cdot)$ for a unique $v\in W$. Lemma~\ref{lem:orbits} says there are at most three types, with multiplicities \eqref{eq:orbitcounts}. Representatives are $v=0$, a first basis vector in an $H$ plane if the nonzero zero type occurs, and the sum of the paired basis vectors of an $H$ plane or a first basis vector of a $D$ plane for the value-one type. Finally $\GL(Z)$ is transitive on nonzero functionals, giving two choices with multiplicities $1,2^z-1$. Drop choices of multiplicity zero and the all-zero functional.
+
+For each such choice use one representative functional. The product of the $W$ and $Z$ multiplicities is exactly the number of actual functionals in that choice. The group acting on $W$ and $Z$ fixes the core pointwise and preserves the entire datum, so all corresponding restrictions, at the same $e$, are isometric \emph{as marked functions}. There is no requirement that two different choices give nonisometric restrictions; they are disjoint classes of functionals, and weights can be added.
+
+Find a basis matrix $M$ of $\ker\lambda$ by Gaussian elimination, and a vector $x_0$ with $\lambda(x_0)=e$ (take $x_0=0$ in linear mode). Parametrize the hyperplane by $x=x_0+My$. The restricted marked data are
+\begin{equation}\label{eq:restrict}
+\begin{split}
+ Q'(y)&=Q(My)+B(x_0,My),\quad L'=LM,\\
+ c'&=c+Q(x_0),\quad b'=b+Lx_0.
+\end{split}
+\end{equation}
+The quadratic has zero constant term and the same number of marks; the function $f$ does not change. Apply Lemma~\ref{lem:core} to obtain the child state. Thus the outgoing edges carry integer multiplicities, at most $6\,2^d$ choices in linear mode and $12\,2^d$ in affine mode. Their total multiplicity is $2^n-1$ or $2(2^n-1)$, respectively. For affine restrictions, working in the current affine coordinates and allowing both right-hand sides counts every affine hyperplane exactly once.
+
+\section{Counting all ranks and flags}\label{sec:count}
+Let $s_0$ be the initial state at dimension $r$, and let $m(s,s')$ be the sum of the multiplicities of all alternatives from $s$ to $s'$. Its graph is acyclic since each edge lowers dimension by one. Define $P_0(s_0)=1$ and all other initial values zero; descend by
+\begin{equation}\label{eq:dp}
+ P_{j+1}(s')=\sum_{s:\dim s=r-j} P_j(s)m(s,s').
+\end{equation}
+At depth $j$, the weight total $\sum_{s:w(s)=h}P_j(s)$ counts flags descending from the full space to a subspace or flat of dimension $r-j$ and weight $h$. To see this despite the potentially noncanonical keys, a path in representatives can be lifted to the original space by choosing an isometry at each step. Each actual flag has exactly one choice of hyperplane at each stage, and each choice has the prescribed number of possible continuations, independent of the selected isometry. Equivalently one proves the count by induction on the number of remaining steps, using the fact that each transition partitions all hyperplanes into classes with isometric restricted data. We do not claim that the deterministic normalizer of every actual restriction gives exactly the representative's key.
+
+Write
+\[\Phi(d)=\prod_{i=1}^d(2^i-1),\qquad \Phi(0)=1.\]
+Every $k$-dimensional linear subspace occurs as the endpoint of exactly $\Phi(r-k)$ descending flags: the spaces above it are in bijection with subspaces of the quotient of dimension $r-k$, and at each step there are $2^i-1$ choices. This also holds for affine flats, since a flat containing a fixed flat is determined by its direction containing the smaller direction. Hence the exact histogram is
+\begin{equation}\label{eq:hist}
+ H_{k,h}=\frac{1}{\Phi(r-k)}\sum_{s:\dim s=k,\, w(s)=h}P_{r-k}(s).
+\end{equation}
+No rational rounding is needed. In the two modes, summing over $h$ gives the Gaussian binomial $\GF{r}{k}_2$ or $2^{r-k}\GF{r}{k}_2$ respectively, where
+\[\GF{n}{k}_2=\prod_{i=0}^{k-1}\frac{2^{n-i}-1}{2^{k-i}-1}\]
+for $0\le k\le n$, and zero otherwise. Formula \eqref{eq:weight} and the state bound give the stated output-size guarantee. A single degree has at most $2^{O(t^2+t)}(r+1)$ distinct weights, with all degrees having at most $2^{O(t^2+t)}(r+1)^2$ entries.
+
+\subsection*{Rank-constrained flags}
+Fix arbitrary permitted weights $\mathcal A_n$ (or predicates) at every dimension, and optionally permitted ordered weight pairs $\mathcal B_n$ for steps $n\to n-1$. Use the bottom-up recursion
+\begin{equation}\label{eq:backward}
+ T(s)=\mathbf1_{w(s)\in\mathcal A_n}
+ \begin{cases}
+ 1,&n=0,\\
+ \displaystyle\sum_{s'}m(s,s')\mathbf1_{(w(s),w(s'))\in\mathcal B_n}T(s'),&n>0.
+ \end{cases}
+\end{equation}
+Absent constraints mean all weights or pairs are allowed. The exact count is $T(s_0)$. This treats, for instance, bounds on every rank jump simultaneously, or a prescribed rank path of length $r+1$, without exponential dependence on the number of constraints. It does not enumerate all possible rank paths.
+
+For counts of partial flags with degrees $0\le k_1<\cdots<k_j\le r$, impose only the requested constraints at those dimensions. If constraints on pairs are requested between nonconsecutive selected dimensions, one can carry the previous selected weight in the state until the next selected dimension is reached. There are only $2^{O(t^2+t)}(r+1)$ possible remembered weights at any fixed previous degree, so this still takes fixed-parameter polynomial time. Every such partial flag has the same number of complete refinements. Insert the top dimension $r$ if missing. For consecutive prescribed dimensions $a<b$, the number of refinements between their prescribed flats is $\Phi(b-a)$, in either mode. Below the lowest prescribed dimension $k_1$, the number is $\Phi(k_1)$ for linear mode, and $2^{k_1}\Phi(k_1)$ for affine mode (choose a point and then a flag above it). Divide the complete count by the product of these numbers. If there are no prescribed dimensions the empty partial flag has count one. This proves exact partial-flag counting and, as a special case, all pairwise incidence counts between specified degrees and ranks.
+
+\subsection*{Exactly uniform conditional sampling}
+The preceding recursion gives counts of extensions, not just existence. Suppose $T(s)>0$. In the representative coordinates, choose an outgoing alternative $o$ (including the value $e$ in affine mode) with probability
+\[\frac{m_o\,T(s_o)\,\mathbf1_{(w(s),w(s_o))\in\mathcal B_n}}{T(s)}.\]
+Choose one of the $m_o$ actual functionals uniformly: keep the core functional fixed, sample a uniformly random vector of the appropriate type on $W$ and a uniformly random functional of the appropriate type on $Z$. Nonempty nonzero $W$ types have probability at least $1/4$ under uniform sampling of $W$ (by \eqref{eq:orbitcounts}); the nonzero $Z$ type has probability at least $1/2$. Rejection therefore costs an expected constant number of attempts. Zero types are chosen deterministically. Choose the required discrete rational probability by an exact uniform integer below the denominator, also by rejection from binary strings.
+
+The Gaussian basis changes in Section~\ref{sec:core} and the explicit plane classification supply a coordinate map back to the current actual flat. Sample the hyperplane there, compute its restriction in actual coordinates, and repeat. The resulting normalized key need not equal $s_o$, but its extension count is the same by isometry. If necessary compute its continuation counts anew by \eqref{eq:backward}; at most $r$ such computations are needed. Each valid hyperplane is selected with probability exactly its number of valid complete extensions divided by $T(s)$, so induction (or telescoping of the probabilities) proves exact uniformity over all valid complete flags. Removing unspecified degrees gives uniform partial flags because all refinements have equal cardinality. To sample a subspace with a given rank at one degree, impose only that constraint, sample a complete flag, and keep its indicated subspace. These statements concern randomized sampling using unbiased bits, not a polynomial worst-case bound on rejection loops. The included reference implementation implements counting, not this sampler.
+
+\subsection*{Bit complexity}
+For clarity we work with explicit binary matrices and integer multiplicities, not an oracle for exponential-sized numbers. The initial input has $O(r^2+rt+2^t)$ bits. Every state has $O(t^2+t+\log(r+1))$ bits, and can be normalized by Gaussian elimination and polynomially many evaluations of a quadratic form on at most $r$ coordinates. The signed sum \eqref{eq:sum} uses at most $2^{3t+1}$ terms. Each state has $12\,2^{3t+1}$ or fewer alternatives; their multiplicities have $O(r+1)$ bits. Every path count is bounded by the total number of affine complete flags, $2^r\Phi(r)<2^{O((r+1)^2)}$, so the integers have $O((r+1)^2)$ bits. Integer additions, multiplications and exact divisions thus have polynomial cost. The number of states in \eqref{eq:state} gives the bound $2^{O(t^2+t)}(r+1)^{O(1)}$. Memoized recursion and level-by-level counting suffice; no enumeration of all vectors in a large radical or all subspaces is performed. Additional remembered weights for skipped-level constraints contribute another fixed-parameter polynomial factor. This proves Theorem~\ref{thm:fpt} and hence the algorithmic part of Theorem~\ref{thm:arith}.
+
+\section{An independently checkable family}\label{sec:example}
+A useful exact closed form for the pure cubic $q(x)=x_1x_2x_3$ illustrates the scale. Let $L$ project onto the first three coordinates, set $a=r-3$, and put $j=\dim L(U)$ for a $k$-dimensional subspace $U$. Its intersection with $\ker L$ has dimension $k-j$. For each fixed image $J\le\F^3$ of dimension $j$, the number of choices of $U$ with this image is
+\begin{equation}\label{eq:lifts}
+ M_{k,j}=\GF{a}{k-j}_2 2^{j(a-k+j)}
+\end{equation}
+when $0\le k-j\le a$, and zero otherwise. Indeed choose the intersection with the kernel, then choose a graph of a linear map $J\to\ker L/(U\cap\ker L)$; any lift gives the same subspace exactly when the map modulo that intersection agrees.
+
+Let $u_*=(1,1,1)$. A linear subspace has rank $2^{k-j}$ if $u_*\in J$ and zero otherwise. Among the $\GF{3}{j}_2$ possible images, $\GF{2}{j-1}_2$ contain $u_*$, so
+\begin{equation}\label{eq:cubiclin}
+ N_{k,2^{k-j}}=\GF{2}{j-1}_2 M_{k,j},
+\end{equation}
+for feasible $j$; the rest have rank zero. In affine mode, for each fixed $U$ the fiber $L^{-1}(u_*)$ meets exactly $2^{a-k+j}$ of its cosets, since each nonempty intersection has size $2^{k-j}$. Thus
+\begin{equation}\label{eq:cubicaff}
+ \widetilde N_{k,2^{k-j}}=\GF{3}{j}_2 M_{k,j}\,2^{a-k+j}.
+\end{equation}
+All remaining cosets have rank zero. The Gaussian binomial is zero for indices outside range; powers are evaluated only for feasible $j$. Both formulas hold even for $k=0$ and $k=r$. The direct formula agrees with the state algorithm and yields a second, independent route to a huge example: degree $2^{64}$ and intermediate degree $2^{32}$ with $\GF{64}{32}_2\ge 2^{1024}$ fields. No arithmetic field is constructed numerically; by the accepted universality theorem the pure cubic pattern is realized by a fixed curve in that dimension and infinitely many suitable extensions.
+
+\section{Scope, significance and further questions}
+The result gives a compressed exact law for rank growth along random nested multiquadratic field extensions in the promised minimal setting. It is stronger than a computation of total rank or of the largest proper subfields: it handles all dimensions, simultaneous path constraints, and inherited twists. The number of fields in one middle dimension alone is $2^{\Theta(r^2)}$, whereas the state graph is polynomial in $r$ for the arithmetic case $t=3$. This is a complexity statement in the succinct input, and its parameter-dependent constants can be large. It is not an unconditional complexity theorem for rank computations on Weierstrass equations or an explicit height bound for the realizing fields.
+
+The root-number identity also gives a weaker interpretation outside the minimal regime: $w_q(a+U)$ is the count of odd analytic-rank constituents, so it is an exact parity-based lower bound on analytic rank over $K_U$, not the rank itself. Algebraic rank outside the promise is not asserted to match this bound. In the minimal realizations the repository's full BSD conclusion for $E$ over intermediate fields is inherited as stated. The new argument does not prove BSD on its own or replace the full Selmer-corank hypothesis of \cite{bsd} by a rank hypothesis.
+
+The closest prior repository work is the index-two census of \cite{hist}, which uses a Walsh-moment argument, and the rank spectrum and reconstruction of \cite{spectrum}. Classical symplectic elimination, quadratic forms over finite fields, and Gaussian flag counts are the ingredients of the present proof, not claims of new mathematics individually. A focused literature search located related multiquadratic rank growth \cite{costa} and orbit-based recursive Reed--Muller weight computations \cite{reed}; these concern different rank-growth or global weight-enumerator problems. The proposed contribution is the all-dimension marked restriction graph, its flag-law extension, and the arithmetic transfer. The search is not exhaustive; worldwide priority and the label ``breakthrough'' remain unverified.
+
+Further questions: (i) replace the crude bound $2^{O(t^2)}$ on marked-core types by a practical complete invariant and optimize the bit exponent; (ii) derive closed-form asymptotics of typical rank paths as $r\to\infty$ for specified sequences of quadratic types; (iii) extend the finite-state method to simultaneous ranks of several curves whose quadratic forms need not have the same polar form; (iv) investigate an exact joint census of Selmer and BSD factors when more than the ranks are known; (v) formalize the state reduction and counting proof in Lean, separately from the accepted arithmetic input.
+
+\begin{thebibliography}{9}
+\bibitem{pattern} ProveIt, \emph{A sharp classification of minimal elliptic-curve rank patterns in real multiquadratic extensions}, theorem ``Classification and universality'' and Proposition ``Root-number cubic rigidity'', \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/multiquadratic_rank_patterns/rank_patterns.tex}{source}, blob \texttt{ead45ef2f53e34e457b3dc75a87034d59cfbfd51}.
+\bibitem{hist} ProveIt, \emph{Exact rank spectra and growth slopes in real multiquadratic extensions}, Section ``Computing the entire subfield-rank histogram in polynomial time'', \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/proveit_rank_and_enclosure_2026-12-01/papers/rank_spectrum.tex}{source}, blob \texttt{4720cf31db9fd1c7f5fcf081061dc2d5e4171f21}.
+\bibitem{spectrum} ProveIt, \emph{Exact rank spectra and optimal rank-query reconstruction}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/rank_spectra_and_operator_bounds_2026-12-01}{package}.
+\bibitem{goldfeld} OpenAI, \emph{Goldfeld's analytic density conjecture and the 2-converse for elliptic curves}, family 006.1, 7 October 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/006-goldfelds-conjecture-densities-and-mean/006.1-goldfelds-analytic-density-conjecture.md}{ProveIt catalog}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026}{pinned upstream}.
+\bibitem{bsd} OpenAI, \emph{Exact Birch--Swinnerton-Dyer Formula from Low Selmer Corank}, family 002.1, 7 October 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/002-the-full-bsd-formula-from-low-selmer/002.1-exact-birch-swinnerton-dyer-formula.md}{ProveIt catalog}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Exact-Birch-Swinnerton-Dyer-Formula-from-Low-Selmer-Corank-October-7-2026}{pinned upstream}.
+\bibitem{costa} D. T. Costa and A. Lozano-Robledo, \emph{Elliptic curve rank growth in multi-quadratic extensions}, \href{https://arxiv.org/abs/2610.31925}{arXiv:2610.31925}, version 2, November 2026.
+\bibitem{reed} K. Khoruzhii, P. Gel\ss, and S. Pokutta, \emph{The Weight Distribution of the Third-Order Reed-Muller Code of Length 2048}, \href{https://arxiv.org/abs/2607.02365}{arXiv:2607.02365}, July 2026.
+\end{thebibliography}
+\end{document}

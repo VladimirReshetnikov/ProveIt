@@ -1,0 +1,114 @@
+INDEPENDENT CROSS-AUDIT: CRITICAL PREFACTOR AND PARETO TAIL
+Reviewer: combinatorial_candidate
+Date: 1 December 2026
+
+Files reviewed:
+  research/arithmetic/critical_prefactor.tex
+  research/arithmetic/pareto_tail_snippet.tex
+  Necessary definitions, resolvent, L2-density lemma, and random-walk
+  maximum lemma in research/arithmetic/intermittency_collision.tex.
+
+CONCLUSION
+Both snippets pass this mathematical cross-audit. No substantive gap,
+incorrect constant, circular argument, or unjustified independence step
+was found. The proofs establish the stated conclusions given the earlier
+lemmas cited in the main manuscript. This is a mathematical review, not
+a proof-assistant verification.
+
+1. CRITICAL LOGARITHMIC PREFACTOR
+
+- The upper bound is exactly the resonant resolvent case:
+  r=a^kappa=1-kappa, so 1-r=c=kappa. The integral term is
+  r*t*exp(-kappa*t), and the other terms have the same exponential
+  factor with bounded coefficients. Hence the O(t exp(-kappa*t))
+  bound is correct for t>=1.
+
+- The prefix collision lower bound gives
+  F_U(t) >= (1/2) exp(-t) exp(M_t) for the maximum stopped by S_n<=t.
+  This is a pointwise simultaneous bound over all such n, so taking
+  the maximum is justified.
+
+- Under the exponential tilt, Y_i has rate lambda=1-kappa and
+  shifted mean m_kappa=1/lambda-h>0. Choosing 0<d<lambda and
+  0<c_0<d*m_kappa ensures both LLN errors in eta_t tend to zero.
+
+- For every x in [0,c_0*t], S_{n_t}<=t and W_{n_t}>c_0*t imply
+  tau_x<=n_t and S_{tau_x}<=t. Monotonicity of S_n is essential and
+  is present. This yields the required bound UNIFORMLY over x.
+
+- The event {M_t>x} is exactly {tau_x<infinity,S_{tau_x}<=t}.
+  Changing measure on each finite event {tau_x=n} and summing
+  nonnegative terms avoids any optional-stopping integrability issue.
+
+- The overshoot under Q has Exp(lambda) law. Its Laplace transform
+  at kappa equals lambda/(lambda+kappa)=lambda. No independence
+  between overshoot and S_{tau_x}<=t is needed: the proof subtracts
+  at most Q(S_{tau_x}>t), using exp(-kappa*overshoot)<=1.
+
+- Integration over x in [0,c_0*t] cancels the factors exp(+kappa*x)
+  and exp(-kappa*x) and produces the required linear factor t.
+  The adjustment for a bounded initial t-interval is valid from the
+  deterministic F_U(t)>=(1/2)exp(-t) bound.
+
+2. PARETO TAIL AND GOLDIE APPLICATION
+
+- The density recursion gives Z=(a/u)Z'+Q with the stated 1/u
+  factor in BOTH diagonal and overlap terms. M=a/U_1 is independent
+  of the suffix energy Z'; Q need not be independent of Z' or M.
+
+- For a nonnegative probability density in L2, its autocorrelation
+  K is even, nonnegative, continuous, and integrable, with integral
+  over the positive half-line exactly 1/2. No atom at zero enters
+  this Lebesgue integral.
+
+- The substitution v=d(1-u)/u is correct:
+      (1/u)|du| = dv/(d+v).
+  Thus each ordered cross term has conditional expectation at most
+  1/(2d). Summing the two orderings gives exactly
+      B=sum_{b<c} w_b w_c/(c-b),
+  with no missing factor two.
+
+- Since 0<kappa<1, the coupled difference satisfies
+      0 <= Z^kappa-(MZ')^kappa <= Q^kappa.
+  Jensen then gives its integrability and bound by B^kappa.
+  The paper correctly treats the expectation of this difference,
+  never subtracting two infinite expectations.
+
+- The Goldie coefficient calculations are correct:
+      E M^kappa = a^kappa/(1-kappa) = 1,
+      E[M^kappa log M] = 1/(1-kappa)-h > 0.
+  The logarithmic law has a density and is nonarithmetic. Negative
+  logarithms are bounded below because M>=a>0; the positive tilted
+  logarithmic moment is finite because kappa<1.
+
+- The monotone coupling Z>=MZ' makes the tail difference nonnegative.
+  Tonelli gives the exact integral as
+      E[Z^kappa-(MZ')^kappa]/kappa.
+  This checks the absolute tail-difference integrability needed by
+  the implicit renewal theorem. Earlier finite moments below kappa
+  are also available if a chosen formulation requires them.
+
+- The resulting constant has denominator kappa*m_kappa, as stated.
+  Positivity follows because K(0)=Z'>0 and continuity gives positive
+  overlap for u in a suffix-dependent interval near one. Conditional
+  positivity on an interval of positive measure implies a strictly
+  positive unconditional expectation.
+
+- Passing to the limit in the already established lower tail bound
+  yields C>=1-kappa. The upper constant bound follows directly from
+  the coupled-defect integrability bound. Both are justified.
+
+PRIMARY-SOURCE VERIFICATION
+I opened the primary Springer text of Wong (2020), section 2.5,
+Theorem 5 and Lemma 9:
+https://link.springer.com/article/10.1007/s00440-020-00960-3
+It states the independent-M,R tail-difference form and the coupling
+identity used here. The application matches that form.
+
+OPTIONAL CLARIFICATION, NOT A REQUIRED FIX
+Immediately before applying Goldie, one may write:
+  "Apply the theorem with R=Z', which is independent of M and has
+   the same law as Z; use the coupled pair (Z,MZ') to compare tails."
+The existing text already supplies these facts, so this is only a
+readability improvement guarding against accidentally identifying
+R with the correlated original-environment Z.

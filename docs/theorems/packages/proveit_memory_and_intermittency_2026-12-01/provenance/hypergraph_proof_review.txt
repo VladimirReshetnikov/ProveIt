@@ -1,0 +1,55 @@
+Independent mathematical review
+Reviewer: analysis_candidate
+Date: 1 December 2026
+Reviewed: research/combinatorics/noise_hierarchy.tex
+
+Verdict: PASS. I found no substantive mathematical gap in the version using
+m=floor(n^(4/5)) and delta=O(n^(-1/5)(log n)^(r/(r-1))). This is an independent
+human-readable proof audit, not a formal verification or priority certification.
+
+Core checks:
+1. The biased one-coordinate hypercontractivity expansion has the stated
+   coefficients 13 sigma^2/32 and 9 sigma^2/256. Tensorization, duality, and
+   the derivative identity justify the small-influence Fourier estimate.
+2. Conditioning outside F_B preserves every permutation supported on B.
+   The relevant edge orbit has binomial(m,a)>=m elements for 1<=a<=r<m.
+   Averaging Fourier coefficients and influences gives the exact block bound.
+3. Minimum-degree capture is valid even though the chosen low-degree vertex
+   depends on the support. The event isolating that vertex in B has probability
+   at least m/(2n); the remaining supports are controlled by v<=r s and Markov.
+   The two resulting errors balance at m=n^(4/5).
+4. The degree and edge-count inequalities give the stated dense-support bounds.
+   The exchangeable entropy proof of the shadow lower bound is valid.
+5. All product-coordinate averaging projections commute. Their eigenvalues
+   are D_j(S)/binomial(r,j), and the normalized marginal edge rate is one.
+   The lower/upper covariance inequalities, small-time estimate, and both
+   if-and-only-if transition statements follow with the stated variance bound.
+6. The integrated-correlation identities and asymptotic bounds follow by
+   Tonelli; the exceptional polynomial-in-n error is negligible versus each
+   fixed power of log n.
+
+Clique critical-profile checks:
+7. Rounding n_k changes the expected clique count by o(1), and k^2/n_k->0.
+   Both overlap ranges in Lemma overlap are uniformly exponentially small:
+   the near-diagonal coefficient 2(1-2^(-r)) exceeds one for every r>=2.
+8. Vertex-disjoint witness sets have independent two-time marked data for
+   every mixture of the refresh processes: only clocks indexed by subsets
+   of a witness can affect its internal edges. The intersection dependency
+   graph therefore works for the marked Poisson approximation.
+9. Given clock data, all random values belonging to different edges are
+   independent. Shared edges can save at most binomial(l,r) required values,
+   proving the p^(2h_k-binomial(l,r)) pair bound. Distinct marks of one witness
+   are mutually exclusive, so they add no same-witness b2 error.
+10. A j<r clock inside a witness redraws at least k-r+1 internal edges.
+    Their final values remain independent Bernoulli-p variables conditional
+    on the clocks, including subsequent redraws. Thus this case contributes
+    at most p^(k-r+1), while the no-small-clock case has precisely the displayed
+    survival probability. This establishes b(theta).
+11. The independent common/initial-only/final-only Poisson representation
+    gives exactly both normalized profiles, including the factor 4 for parity.
+    Presence and parity have the required nonzero limiting variances and
+    influence upper bounds of order k^r.
+
+No correction is required from this review. Standard dependency-graph
+Poisson approximation is explicitly cited; no hidden independence of
+overlapping witnesses or common-clock refreshes was used.

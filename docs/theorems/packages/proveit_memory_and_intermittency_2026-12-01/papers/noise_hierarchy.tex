@@ -1,0 +1,524 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}\newcommand{\Prb}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\TV}{\mathrm{TV}}\newcommand{\cS}{\mathcal S}
+\newcommand{\dd}{\mathrm d}
+\title{A hierarchy of noise scales for minimally sensitive graph and hypergraph properties}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We obtain a structural and dynamical consequence of the vertex-block Fourier estimate in the ProveIt web catalog, OpenAI family 186. Fix an integer $r\ge2$. A nondegenerate, vertex-invariant Boolean property of a random $r$-uniform hypergraph whose total influence is $O((\log n)^{r/(r-1)})$ has a Fourier spectral sample supported, with arbitrarily high fixed probability, on a dense hypergraph with $\Theta((\log n)^{1/(r-1)})$ vertices. With probability tending to one, every nonisolated vertex of that sample has degree at least $c\log n$.
+
+This forces a hierarchy of exact noise thresholds. For $1\le j\le r$, resample all hyperedges containing a randomly refreshed $j$-set; normalize the clocks so that every individual hyperedge is refreshed at rate one. The property loses its memory precisely on the scale $(\log n)^{-j/(r-1)}$. Thus, for ordinary graphs, independent edge noise has scale $(\log n)^{-2}$, whereas vertex-star noise has scale $(\log n)^{-1}$, despite identical one-edge transition laws. We prove finite-size covariance bounds, a mixed-noise phase diagram, sharp integrated correlation scales, and explicit critical profiles for clique presence and clique parity. The source estimate is identified precisely; the new structural and dynamical implications are proved in full.
+\end{abstract}
+
+\section{Result, scope, and provenance}
+
+The user-requested assumption is that the results claimed in the ProveIt collection are correct. Our input is the vertex-block Fourier estimate underlying OpenAI family 186, cataloged in ProveIt at commit
+\texttt{6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523}.
+The original manuscripts are pinned at OpenAI commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+The exact input is Lemma~\ref{lem:block} below: Proposition \texttt{prop:block} of the graph manuscript, and Lemma \texttt{lem:block} of the hypergraph manuscript. Section~\ref{sec:input} gives a self-contained derivation of this estimate, following its stated argument, before proving our extension.
+
+The collection's published conclusion is a sharp influence lower bound and sharp threshold width. Our contribution is a quantitative description of the \emph{geometry of the Fourier supports} in the near-minimal-influence regime, and the complete hierarchy of block-resampling scales it implies. This statement includes nonmonotone properties. It does not require that $p$ be a median or a threshold location, and does not assert concentration of all supports in a single deterministic shape.
+
+The current manuscript establishes a mathematical consequence of the specified input. The claim of novelty is limited to a result not found in the inspected theorem catalog and the targeted literature search. No exhaustive originality certification or independently checked formal proof is claimed.
+
+\section{Definitions and the main theorem}
+
+Fix $r\ge2$. Put $E_{n,r}=\binom{[n]}r$ and let $X$ have the product Bernoulli-$p$ law on $\{0,1\}^{E_{n,r}}$. A hypergraph property is a function
+$f:\{0,1\}^{E_{n,r}}\to\{0,1\}$ invariant under every permutation of the $n$ vertices. We use pivotal influences
+\[
+ I_e(f)=\Prb\{f(X_{e\leftarrow1})\ne f(X_{e\leftarrow0})\},
+ \qquad I(f)=\sum_{e\in E_{n,r}}I_e(f).
+\]
+The probability in $I_e$ is over all other coordinates. Set
+\[
+ V=\Var(f),\quad \sigma^2=p(1-p),\quad
+ \ell=\log n,\quad \beta=\frac1{r-1},\quad \alpha=\frac r{r-1}.
+\]
+
+For each $j\in\{1,\dots,r\}$ and each $A\in\binom{[n]}j$, attach an independent Poisson clock of rate $\binom rj^{-1}$. When the clock rings, independently redraw every edge $e\supseteq A$ from Bernoulli-$p$. We call this $j$-set resampling. Each individual $r$-edge belongs to exactly $\binom rj$ such sets, so its refresh rate is exactly one for every $j$.
+
+For a vector $\mathbf t=(t_1,\dots,t_r)$ of nonnegative times, apply the $j$-set resampling semigroup for time $t_j$, for all $j$. These semigroups commute, as proved below. Denote the result by $X^{\mathbf t}$ and define
+\[
+ R_f(\mathbf t)=\frac{\Cov(f(X),f(X^{\mathbf t}))}{V},
+ \qquad
+ U_n(\mathbf t)=\sum_{j=1}^r t_j\ell^{j\beta}.
+\]
+
+\begin{theorem}[Universal hierarchy and mixed-noise transition]\label{thm:main}
+Fix $r\ge2$, $0<\eta<1/2$, $v_0>0$ and $A_0<\infty$. There are positive constants $c,C,D$, depending only on these four parameters, such that the following holds for all sufficiently large $n$.
+Suppose
+\begin{equation}\label{eq:assumptions}
+ p\in[\eta,1-\eta],\qquad V\ge v_0,\qquad
+ I(f)\le A_0\ell^\alpha.
+\end{equation}
+Then, with $\varepsilon_n=D n^{-1/5}\ell^\alpha$, every $\mathbf t\ge0$ satisfies
+\begin{align}
+ \left(\frac12-\varepsilon_n\right)e^{-C U_n(\mathbf t)}
+ &\le R_f(\mathbf t)
+ \le e^{-c U_n(\mathbf t)}
+       +\varepsilon_n e^{-\sum_jt_j},\label{eq:cov-bounds}\\
+ 1-R_f(\mathbf t)
+ &\le\varepsilon_n+
+ C\left[\sum_{j=1}^{r-1}
+          \bigl(t_j\ell^{j\beta}\bigr)^{1/j}
+             +t_r\ell^\alpha\right].\label{eq:smalltime}
+\end{align}
+Consequently, for any sequence obeying \eqref{eq:assumptions},
+\begin{align*}
+ \Prb\{f(X)\ne f(X^{\mathbf t_n})\}\longrightarrow0
+ &\quad\Longleftrightarrow\quad U_n(\mathbf t_n)\longrightarrow0,\\
+ \bigl\|\mathcal L(f(X),f(X^{\mathbf t_n}))
+       -\mathcal L(f(X))^{\otimes2}\bigr\|_{\TV}\longrightarrow0
+ &\quad\Longleftrightarrow\quad U_n(\mathbf t_n)\longrightarrow\infty.
+\end{align*}
+If $U_n$ is bounded above and bounded away from zero, neither conclusion holds: normalized covariance stays bounded away from both zero and one.
+\end{theorem}
+
+The assumptions include a fixed variance lower bound. They exclude a property becoming almost always true or false, where ``independence'' could hold for trivial reasons. The upper influence assumption matches the order of the source's universal lower influence bound. It is an order condition, not an asymptotic equality or an extremizer assumption.
+
+\begin{corollary}[Two clocks for ordinary graphs]\label{cor:graph}
+For $r=2$, every property satisfying \eqref{eq:assumptions} has independent-edge noise scale $(\log n)^{-2}$ and vertex-star noise scale $(\log n)^{-1}$. With the above normalization, a single edge has correlation $e^{-t}$ under either process. The two observation scales differ by a factor of order $\log n$.
+\end{corollary}
+
+\section{The Fourier input and its derivation}\label{sec:input}
+
+For each edge $e$, write $\chi_e=(X_e-p)/\sigma$, and for $S\subseteq E_{n,r}$ put $\chi_S=\prod_{e\in S}\chi_e$. These functions form an orthonormal basis. If $\widehat f(S)=\E(f\chi_S)$, Parseval and the Boolean derivative identity give
+\begin{equation}\label{eq:dirichlet}
+ V=\sum_{S\ne\varnothing}\widehat f(S)^2,
+ \qquad \sum_S |S|\widehat f(S)^2=\sigma^2 I(f).
+\end{equation}
+
+For completeness, the second equality follows from
+$\widehat f(T\cup\{e\})=\sigma\widehat{\Delta_e f}(T)$, where
+$\Delta_e f=f(X_{e\leftarrow1})-f(X_{e\leftarrow0})$.
+Since $\Delta_e f\in\{-1,0,1\}$, its squared $L^2$ norm is $I_e(f)$.
+
+\begin{lemma}[Small individual influences; source ingredient]\label{lem:low}
+Let $h$ be Boolean on a finite Bernoulli-$p$ product space. If
+$I_i(h)\le I(h)/m$ for every coordinate, where $m\ge2$, and
+$k=\sigma\log m/64$, then
+\[
+ \sum_{1\le |S|\le k}\widehat h(S)^2\le m^{-1/4}I(h).
+\]
+\end{lemma}
+\begin{proof}
+We supply the analytic estimate rather than assuming a hidden uniformity in the bias. Put $\rho=\sigma/4$ and let $T_\rho$ multiply the Fourier coefficient at $S$ by $\rho^{|S|}$. On one coordinate, $\E\chi^2=1$, $|\E\chi^3|\le1/\sigma$ and $\E\chi^4\le1/\sigma^2$. Expansion, followed by $2|ab^3|\le a^2b^2+b^4$, gives
+\[
+ \E(a+\rho b\chi)^4
+ \le a^4+\frac{13\sigma^2}{32}a^2b^2+
+             \frac{9\sigma^2}{256}b^4
+ \le(a^2+b^2)^2.
+\]
+Tensorization follows by writing a function as $a+b\chi$ in its last coordinate and using the $L^2$ triangle inequality on $(T_\rho a)^2+(T_\rho b)^2$. Thus
+$\|T_\rho g\|_4\le\|g\|_2$.
+By duality, the Fourier projection $P_{\le k}$ obeys
+\[
+ \|P_{\le k}g\|_2\le\rho^{-k}\|g\|_{4/3}.
+\]
+Using the derivative identity and counting each nonempty support at least once,
+\[
+ \sum_{1\le|S|\le k}\widehat h(S)^2
+ \le\sigma^2\rho^{-2k}\sum_i I_i(h)^{3/2}.
+\]
+The inequality $\sigma\log(4/\sigma)\le2$ implies
+$\rho^{-2k}\le m^{1/16}$. If $I(h)\le m^{1/4}$, then
+$\sqrt{I_i(h)}\le m^{-3/8}$, so the displayed expression is at most
+$\sigma^2m^{-5/16}I(h)\le m^{-1/4}I(h)$.
+If $I(h)>m^{1/4}$, the proposed right side exceeds one, whereas the left side is at most $\Var(h)\le1/4$. This also handles empty Fourier sums.
+\end{proof}
+
+For $B\subseteq[n]$, write
+$F_B=\{e\in E_{n,r}:e\cap B\ne\varnothing\}$.
+
+\begin{lemma}[Vertex-block estimate; exact imported input]\label{lem:block}
+Let $r+1\le m\le n$ be integers, $B$ a uniform $m$-subset of $[n]$, and $k=\sigma\log m/64$. Then
+\begin{equation}\label{eq:block}
+ \sum_{S\subseteq E_{n,r}}
+ \Prb_B\{1\le |S\cap F_B|\le k\}\widehat f(S)^2
+ \le \frac{rm}{n}\,m^{-1/4}I(f).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Condition on the coordinates outside $F_B$. Every permutation supported on $B$ preserves the conditioned function $f_y$: the fixed edges lie wholly outside $B$. An edge with $a$ vertices in $B$ has an orbit of size $\binom ma\ge m$, since $1\le a\le r<m$. Therefore each influence of $f_y$ is at most $I(f_y)/m$, and Lemma~\ref{lem:low} applies.
+
+If $A\subseteq F_B$, Fourier expansion in the fixed coordinates yields
+\[
+ \E_y\widehat{f_y}(A)^2
+ =\sum_{D\subseteq E_{n,r}\setminus F_B}
+        \widehat f(A\cup D)^2.
+\]
+Also $\E_yI_e(f_y)=I_e(f)$ for $e\in F_B$. Average the low-degree inequality first over $y$ and then over $B$. The probability that a fixed edge meets $B$ is at most $rm/n$, proving \eqref{eq:block}.
+\end{proof}
+
+\section{Spectral geometry: excluding sparse vertices}
+
+Assume $V>0$. The \emph{nonempty spectral sample} $\cS$ is the random nonempty edge set with distribution
+\[
+ \Prb\{\cS=S\}=\widehat f(S)^2/V\qquad(S\ne\varnothing).
+\]
+Let $s(S)=|S|$, $v(S)=|\bigcup_{e\in S}e|$, and $d_*(S)$ the minimum degree over the nonisolated vertices. From \eqref{eq:dirichlet},
+\begin{equation}\label{eq:mean}
+ \mu:=\E s(\cS)=\frac{\sigma^2I(f)}{V}.
+\end{equation}
+
+\begin{lemma}[Minimum-degree capture; new extension]\label{lem:mindegree}
+With $m,k$ as in Lemma~\ref{lem:block},
+\begin{equation}\label{eq:delta}
+ \Prb\{d_*(\cS)\le k\}
+ \le \delta:={I(f)\over V}
+ \left(2r m^{-1/4}+{2r\sigma^2(m-1)\over n-1}\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Set $Q=(n-1)/(2(m-1))$. Consider a nonempty support $S$ with
+$v(S)-1\le Q$ and a vertex $u$ of degree between one and $k$.
+Conditionally on $u\in B$, every other specified vertex belongs to $B$ with probability $(m-1)/(n-1)$. A union bound gives
+\[
+ \Prb_B\{B\cap V(S)=\{u\}\}
+ \ge{m\over n}\left(1-{(v(S)-1)(m-1)\over n-1}\right)
+ \ge{m\over2n}.
+\]
+On this event, the number of support edges touching $B$ equals $d_S(u)$ and lies in $[1,k]$. Restrict \eqref{eq:block} to these supports and divide by $m/(2n)V$. Their spectral probability is at most $2r m^{-1/4}I(f)/V$.
+
+For the remaining supports, $v(S)-1>Q$. Since $v(S)\le rs(S)$, Markov's inequality bounds their probability by $r\mu/Q$. Substitute \eqref{eq:mean}. The choice of $u$ can depend on $S$; the block estimate sums nonnegative quantities, so no common choice of $u$ or $B$ is required.
+\end{proof}
+
+Unlike a bound only on low Fourier degrees, Lemma~\ref{lem:mindegree} rules out \emph{any} support with a low-degree vertex, except for a quantitatively negligible amount of spectral mass. This is the structural step used below.
+
+For fixed parameters in \eqref{eq:assumptions}, take $m=\lfloor n^{4/5}\rfloor$. For sufficiently large $n$, put
+\[
+ \sigma_0=\sqrt{\eta(1-\eta)},\qquad
+ \kappa=\frac{\sigma_0}{192},\qquad
+ B_0=\frac{A_0}{4v_0}.
+\]
+Then $k\ge\kappa\ell$, $\mu\le B_0\ell^\alpha$, and
+$\delta=O(n^{-1/5}\ell^\alpha)$ uniformly over the class.
+The exponent $4/5$ balances the two elementary errors $m^{-1/4}$ and $m/n$ in \eqref{eq:delta}; no optimality of this finite-size error exponent is asserted.
+Let $\mathcal G$ be the event $d_*(\cS)>k$. On $\mathcal G$,
+\begin{align}
+ v(\cS)&>\bigl((r-1)!\,\kappa\ell\bigr)^\beta,
+       &v(\cS)&\le {r s(\cS)\over\kappa\ell},\label{eq:v-bounds}\\
+ s(\cS)&> b_0\ell^\alpha,
+       &b_0&=\frac{((r-1)!)^\beta\kappa^\alpha}{r}.\label{eq:s-lower}
+\end{align}
+Indeed, the degree of a vertex is at most
+$\binom{v-1}{r-1}\le v^{r-1}/(r-1)!$, and the sum of degrees is $rs$.
+
+\begin{theorem}[Dense spectral supports]\label{thm:geometry}
+Under \eqref{eq:assumptions}, the event $d_*(\cS)>\kappa\log n$ has probability $1-O(n^{-1/5}\ell^\alpha)$. For every $K>0$, with probability at least
+$1-\delta-B_0/K$ one has simultaneously
+\[
+ b_0\ell^\alpha<s(\cS)\le K\ell^\alpha,
+ \qquad c_0\ell^\beta<v(\cS)\le{rK\over\kappa}\ell^\beta,
+\]
+where $c_0=((r-1)!\kappa)^\beta$. On the same event the edge density inside the support's own vertex set is at least
+\[
+ \frac{s(\cS)}{\binom{v(\cS)}r}
+ \ge\frac{(r-1)!\,\kappa^r}{(rK)^{r-1}}.
+\]
+\end{theorem}
+\begin{proof}
+The degree statement is Lemma~\ref{lem:mindegree}. By Markov's inequality,
+$\Prb\{s>K\ell^\alpha\}\le B_0/K$.
+Combine this with \eqref{eq:v-bounds}--\eqref{eq:s-lower}.
+Finally, $rs>\kappa\ell v$ and $\binom vr\le v^r/r!$ imply the density bound.
+\end{proof}
+
+\begin{remark}[Probability quantifiers]
+The upper bounds in Theorem~\ref{thm:geometry} are tightness statements: given any fixed error tolerance, choose $K$ large enough. We do not claim that one fixed $K$ captures probability tending to one. The minimum-degree lower bound does hold with probability tending to one.
+\end{remark}
+
+\section{Shadows and all resampling generators}
+
+For a nonempty $r$-uniform hypergraph $S$, define its $j$-shadow by
+\[
+ \partial_j S=\{A\in\tbinom{[n]}j:A\subseteq e
+                  \text{ for some }e\in S\},
+ \qquad D_j(S)=|\partial_jS|.
+\]
+
+\begin{lemma}[An elementary shadow bound]\label{lem:shadow}
+For $1\le j\le r$,
+\[
+ \frac{(r!s(S))^{j/r}}{j!}\le D_j(S)
+ \le\frac{v(S)^j}{j!}.
+\]
+\end{lemma}
+\begin{proof}
+Only the lower bound needs proof. Choose an edge uniformly from $S$ and order its $r$ vertices uniformly. The resulting exchangeable tuple $(Y_1,\dots,Y_r)$ has entropy $\log(r!s(S))$. For any exchangeable finite tuple, the conditional entropies
+$H(Y_i\mid Y_1,\dots,Y_{i-1})$ are nonincreasing: conditioning reduces entropy, and exchangeability identifies the unconditioned positions. Therefore
+\[
+ H(Y_1,\dots,Y_j)\ge\frac jr H(Y_1,\dots,Y_r).
+\]
+The first $j$ coordinates take at most $j!D_j(S)$ values. Bounding their entropy by the logarithm of this support size gives the result. The upper bound counts all $j$-sets in the vertex union.
+\end{proof}
+
+Let $P_A$ denote conditional expectation over all edge coordinates containing $A$. Then $P_A\chi_S$ is zero if $A\in\partial_jS$, and equals $\chi_S$ otherwise. All such projections commute, because they average subsets of coordinates in a product measure. Hence the generator of $j$-set resampling is
+\[
+ L_j={1\over\binom rj}\sum_{A\in\binom{[n]}j}(P_A-I),
+ \qquad L_j\chi_S=-\lambda_j(S)\chi_S,
+ \quad \lambda_j(S)={D_j(S)\over\binom rj}.
+\]
+In particular $\lambda_r(S)=s(S)$, and $\lambda_j(S)\ge1$ for every nonempty $S$. Thus
+\begin{equation}\label{eq:spectral-cov}
+ R_f(\mathbf t)
+ =\E\exp\left(-\sum_{j=1}^r t_j\lambda_j(\cS)\right).
+\end{equation}
+
+\begin{proposition}[Exact ordering of the resampling models]\label{prop:ordering}
+For every nonempty $r$-uniform support $S$,
+\[
+ 1\le\lambda_1(S)\le\lambda_2(S)\le\cdots\le\lambda_r(S).
+\]
+Consequently $R_{f,1}(t)\ge R_{f,2}(t)\ge\cdots\ge R_{f,r}(t)$ for every Boolean function of positive variance, without any symmetry or influence assumption.
+\end{proposition}
+\begin{proof}
+For $1\le j<k\le r$, count pairs $(A,B)$ with
+$A\in\partial_jS$, $B\in\partial_kS$ and $A\subseteq B$.
+Each $A$ belongs to some edge of $S$, and therefore extends to at least
+$\binom{r-j}{k-j}$ choices of $B$. Each $B$ contains exactly
+$\binom kj$ eligible $A$'s. Thus
+\[
+ D_j(S)\binom{r-j}{k-j}\le D_k(S)\binom kj.
+\]
+Divide by $\binom rj\binom{r-j}{k-j}=\binom rk\binom kj$.
+The covariance comparison follows term by term from
+\eqref{eq:spectral-cov}. The lower bound one follows from any single edge of $S$.
+\end{proof}
+
+On $\mathcal G$, the shadow bound and \eqref{eq:s-lower} give
+\begin{equation}\label{eq:lambda-lower}
+ \lambda_j(\cS)\ge a_j\ell^{j\beta},
+ \qquad
+ a_j={ (r!b_0)^{j/r}\over j!\binom rj}>0.
+\end{equation}
+Also \eqref{eq:v-bounds} gives
+\begin{equation}\label{eq:lambda-upper}
+ \lambda_j(\cS)
+ \le b_j{s(\cS)^j\over\ell^j},
+ \qquad b_j={ (r/\kappa)^j\over j!\binom rj}.
+\end{equation}
+These are simultaneous inequalities for all $j$ on one event of probability at least $1-\delta$.
+
+\section{Proof of the noise hierarchy}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose $\varepsilon_n\ge\delta$ with the asserted uniform form.
+On $\mathcal G$, \eqref{eq:lambda-lower} bounds the exponential in \eqref{eq:spectral-cov} by $e^{-cU_n}$, where $c=\min_j a_j$. Off $\mathcal G$, every $\lambda_j\ge1$, giving the upper bound in \eqref{eq:cov-bounds}.
+
+By \eqref{eq:mean}, the event $s(\cS)\le2B_0\ell^\alpha$ has probability at least $1/2$. Its intersection with $\mathcal G$ has probability at least $1/2-\delta$. On that intersection, \eqref{eq:lambda-upper} implies
+$\lambda_j\le b_j(2B_0)^j\ell^{j\beta}$.
+Taking $C\ge\max_j b_j(2B_0)^j$ proves the lower covariance bound.
+
+For small times use $1-e^{-\sum x_j}\le\sum_j(1-e^{-x_j})$ and $1-e^{-x}\le\min(1,x)$. On $\mathcal G$, for $j<r$,
+\[
+ 1-e^{-t_j\lambda_j}
+ \le\min\left(1,t_jb_j{s^j\over\ell^j}\right)
+ \le (t_jb_j)^{1/j}{s\over\ell}.
+\]
+The last step is $\min(1,z^j)\le z$ for $z\ge0$.
+Taking expectations and using $\E s\le B_0\ell^\alpha$ yields the corresponding term of \eqref{eq:smalltime}. For $j=r$, use directly
+$1-e^{-t_rs}\le t_rs$ and \eqref{eq:mean}; this gives the stronger linear term $B_0t_r\ell^\alpha$. Charge the exceptional event only once, by at most $\delta$.
+
+Let $q=\E f$. For two identically distributed Boolean variables with covariance $VR_f$, direct computation of their four joint probabilities gives
+\[
+ \Prb\{f(X)\ne f(X^{\mathbf t})\}=2V(1-R_f),
+ \qquad
+ \|\mathcal L(f(X),f(X^{\mathbf t}))
+       -\mathcal L(f(X))^{\otimes2}\|_{\TV}=2VR_f.
+\]
+Since $v_0\le V\le1/4$, the two equivalences follow from \eqref{eq:cov-bounds}--\eqref{eq:smalltime}. The same bounds yield the critical-regime assertion.
+\end{proof}
+
+\begin{corollary}[All integrated correlation scales]\label{cor:integrated}
+Let $R_{f,j}(t)$ mean that only the $j$-set process runs. For every fixed real $q>0$,
+\[
+ \int_0^\infty t^{q-1}R_{f,j}(t)\,\dd t
+ =\Gamma(q)\E\lambda_j(\cS)^{-q}
+ =\Theta\bigl((\log n)^{-qj/(r-1)}\bigr).
+\]
+In particular its integrated correlation time is
+$\Theta((\log n)^{-j/(r-1)})$.
+\end{corollary}
+\begin{proof}
+Tonelli's theorem gives the equality. Integrating the covariance bounds yields an upper bound
+$\Gamma(q)[(c\ell^{j\beta})^{-q}+\varepsilon_n]$
+and a lower bound
+$\Gamma(q)(1/2-\varepsilon_n)(C\ell^{j\beta})^{-q}$.
+The exceptional term is smaller than every fixed negative power of $\log n$.
+\end{proof}
+
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/finite_noise_comparison.pdf}
+\caption{Exact finite-state examples at $p=1/2$, with every edge refreshed at rate one. The property is presence of a complete $(r+1)$-vertex hypergraph. All $2^{10}$ configurations are enumerated in each panel. These curves illustrate the general ordering; the asymptotic scale theorem is proved analytically.}
+\label{fig:finite}
+\end{figure}
+
+\section{Sharp examples and different critical profiles}\label{sec:examples}
+
+The class in Theorem~\ref{thm:main} is nonempty for every fixed $r$. We give explicit examples, including nonmonotone ones, and calculate their critical profiles. This section uses the classical dependency-graph Poisson approximation theorem of Arratia--Goldstein--Gordon~\cite{AGG89}; it is separate from the proof of the universal hierarchy.
+
+Fix $p\in(0,1)$ and $\lambda>0$. Write $a=\log(1/p)$ and
+$h_k=\binom kr$. Let $n_k$ be the nearest integer to
+\begin{equation}\label{eq:nk}
+ \bigl(\lambda k!p^{-h_k}\bigr)^{1/k}.
+\end{equation}
+Let $Z_k$ be the number of $k$-vertex complete $r$-uniform hypergraphs in $X$ on $n_k$ vertices. Then
+\[
+ \E Z_k=\binom{n_k}k p^{h_k}\longrightarrow\lambda,
+ \qquad
+ k\sim\left({r!\log n_k\over a}\right)^{1/(r-1)}.
+\]
+Both facts follow from $k^2/n_k\to0$ and
+$\log n_k=(a h_k+\log k!+\log\lambda)/k+o(1)$.
+
+\begin{lemma}[Vanishing clique-overlap sum]\label{lem:overlap}
+For $n=n_k$,
+\[
+ \sum_{l=1}^{k-1}
+ {\binom kl\binom{n-k}{k-l}\over\binom nk}
+       p^{-\binom lr}\longrightarrow0.
+\]
+\end{lemma}
+\begin{proof}
+Write $H=\binom kr$ and $q_k=\log n\sim a k^{r-1}/r!$.
+For $l\le k/2$, the chance that a uniformly chosen $k$-set overlaps a fixed $k$-set in exactly $l$ vertices is at most
+$\binom kl(k/(n-k))^l\le(2k^2/n)^l$ for large $k$. Uniformly for this range,
+\[
+ {\binom lr\over l}\le (2^{-(r-1)}+o(1)){H\over k}.
+\]
+(For $l<r$ the left side is zero.) Since $aH/k=q_k+O(\log k)$, the logarithm of each summand is at most $-c l q_k$ for a fixed $c>0$ and all sufficiently large $k$.
+
+For $l=k-d>k/2$, with $1\le d<k/2$, use
+\[
+ {\binom k{k-d}\binom{n-k}d\over\binom nk}p^{-\binom{k-d}r}
+ \le { (kn)^d\over\E Z_k}
+          p^{H-\binom{k-d}r}.
+\]
+Uniformly in $1\le d\le k/2$, the average of the last $d$ increments of $x\mapsto\binom xr$ is at least its average over the last $\lfloor k/2\rfloor$ increments. Thus
+\[
+ {H-\binom{k-d}r\over d}
+ \ge\bigl(2(1-2^{-r})+o(1)\bigr){H\over k}.
+\]
+This coefficient exceeds one. The logarithm of the preceding upper bound is therefore at most $-c' d q_k$ for a fixed $c'>0$. Both ranges sum to a vanishing geometric series. Integer roundings only change the uniform $o(1)$ terms.
+\end{proof}
+
+\begin{theorem}[Clique examples and critical profiles]\label{thm:profile}
+Along \eqref{eq:nk}, the two properties
+\[
+ f_k^{\rm pres}=\boldsymbol1_{\{Z_k>0\}},\qquad
+ f_k^{\rm par}=Z_k\pmod2
+\]
+satisfy \eqref{eq:assumptions} for suitable fixed $v_0,A_0$.
+Run the normalized resampling processes for times
+$t_j=\theta_j/k^j$, where $\theta_j\ge0$ are fixed. Put
+\begin{equation}\label{eq:survival}
+ b(\boldsymbol\theta)=
+ \exp\left[-\sum_{j=1}^{r-1}{\theta_j\over j!\binom rj}
+                 -{(1-p)\theta_r\over r!}\right].
+\end{equation}
+Their normalized covariances converge respectively to
+\begin{equation}\label{eq:profiles}
+ {e^{\lambda b}-1\over e^\lambda-1},
+ \qquad
+ {e^{4\lambda b}-1\over e^{4\lambda}-1}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+First $Z_k\Rightarrow\mathrm{Poisson}(\lambda)$. For a dependency graph on the $k$-sets, connect sets that intersect. This is more conservative than necessary for a single time, but also works for all resampling types. The usual Poisson $b_1$ term is $O(k^2/n)$ times a bounded squared mean. The $b_2$ term is bounded by a constant times the sum in Lemma~\ref{lem:overlap}. Thus both vanish, while the $b_3$ term is zero by independence outside each dependency neighborhood.
+
+For clique presence, if the property holds, every pivotal present edge belongs to any one selected witness clique. Consequently
+$pI(f_k^{\rm pres})\le h_k\Prb\{Z_k>0\}\le h_k$.
+For parity, a change at edge $e$ requires at least one clique containing $e$ whose other edges are present. A union bound gives
+$I(f_k^{\rm par})\le h_k\E Z_k/p$.
+Both are $O(k^r)=O((\log n)^\alpha)$.
+The Poisson limit gives presence variance tending to
+$e^{-\lambda}(1-e^{-\lambda})>0$ and parity variance tending to
+$(1-e^{-4\lambda})/4>0$.
+
+It remains to prove the stated joint limit. Fix a particular $k$-set $K$ and condition on all its edges being present initially. Its $j$-clocks that can affect an internal edge are exactly the $j$-sets contained in $K$.
+If none of the clocks of sizes $j<r$ rings, the probability that all its edges remain present at the final time is
+\[
+ \exp\left[-\sum_{j<r}{t_j\binom kj\over\binom rj}\right]
+ \left[p+(1-p)e^{-t_r}\right]^{h_k}.
+\]
+If at least one clock of size $j<r$ rings, at least
+$\binom{k-j}{r-j}\ge k-r+1$ internal edges have been redrawn. Their final values, conditional on all clock data, are independent Bernoulli-$p$ variables. Hence the contribution of this case to the conditional probability is at most $p^{k-r+1}=o(1)$. The displayed expression therefore converges to $b(\boldsymbol\theta)$.
+
+For each $K$, mark the event as ``present at both times'', ``present only initially'', or ``present only finally''. Their mean counts converge to
+$\lambda b,\lambda(1-b),\lambda(1-b)$.
+These marked indicators have the same intersection dependency neighborhoods. For two distinct $k$-sets intersecting in $l$ vertices and any choice of initial or final times, the probability that both required cliques occur is at most
+$p^{2h_k-\binom lr}$: condition on the clock data, and count the distinct edge values required; shared edges can reduce that count by at most $\binom lr$.
+Summing over the at most four time pairs only inserts a constant. The same vanishing $b_1,b_2$ bounds apply to the marked process, while distinct marks of one $K$ are mutually exclusive. The process version of the dependency-graph Poisson theorem yields independent limiting Poisson counts for the three marks.
+
+Thus $(Z_k,Z_k^{\mathbf t})$ converges to
+$(N_c+N_0,N_c+N_1)$, where the three variables are independent Poisson with the means just given. In particular
+\[
+ \Prb\{Z_k=Z_k^{\mathbf t}=0\}\longrightarrow e^{-2\lambda+\lambda b}.
+\]
+This gives the first covariance formula after subtracting $e^{-2\lambda}$ and dividing by the presence variance.
+For parity, use
+$\E(-1)^{N_c+N_0+N_c+N_1}=e^{-4\lambda(1-b)}$
+and $\E(-1)^{Z_k}\to e^{-2\lambda}$, giving the second formula.
+\end{proof}
+
+\begin{remark}[What is and is not universal]
+The exponents, and the classification by $U_n$, are universal in the stated class. The full critical covariance profile is not universal: even presence and parity of the same clique count give the different profiles \eqref{eq:profiles}. We also do not assert a limit for the rescaled Fourier support itself.
+\end{remark}
+
+\section{Relation to earlier results and formalization boundary}
+
+Benjamini--Kalai--Schramm established the influence/spectral theory of Boolean noise sensitivity~\cite{BKS99}. Lubetzky--Steif studied stronger witness-based noise sensitivity and, among other examples, growing clique properties~\cite{LS15}. These works establish the background mechanism and show that clique noise sensitivity is not a new discovery. Kelman--Kindler--Lifshitz--Minzer--Safra developed the relevant group-invariant Fourier analysis~\cite{KKLMS20}. OpenAI family 186 supplies the sharp vertex-block estimate used here.
+
+The distinctions in this note are the exclusion of all low-degree vertices in the normalized spectral sample, the simultaneous sharp scales for every $j$-set refresh model under identical marginal edge laws, and the resulting mixed-noise phase diagram for every nondegenerate property at the minimal influence order. These statements apply to nonmonotone properties and are not limited to a prescribed witness family. The clique computations verify attainability and describe critical behavior; they are not used to infer universality.
+
+The proofs above are human-readable mathematical proofs. No Lean proof of this extension is supplied or claimed. A formalization can separate five finite components: biased Fourier identities, the vertex-block restriction average, minimum-degree capture and Markov's inequality, the entropy shadow inequality, and simultaneous diagonalization of product-coordinate averaging operators. The limit classification then uses the explicit finite inequalities. The Poisson-profile section additionally requires the classical multivariate dependency-graph approximation theorem.
+
+\begin{thebibliography}{9}
+\bibitem{SourceGraph}
+OpenAI, \emph{A Sharp Threshold Bound for Monotone Graph Properties}, 25 September 2026.
+Pinned source: \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-Sharp-Threshold-Bound-for-Monotone-Graph-Properties-September-25-2026/build/sections/graph.tex}{\texttt{graph.tex}}, Proposition \texttt{prop:block}; analytic input in \texttt{fourier.tex}.
+\bibitem{SourceHyper}
+OpenAI, \emph{A uniform influence bound for hypergraph properties}, 5 October 2026.
+Pinned source: \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-uniform-influence-bound-for-hypergraph-properties-October-5-2026/build/restriction.tex}{\texttt{restriction.tex}}, Lemma \texttt{lem:block}; analytic input in \texttt{fourier.tex}.
+\bibitem{BKS99}
+I. Benjamini, G. Kalai and O. Schramm,
+\emph{Noise sensitivity of Boolean functions and applications to percolation},
+Publications Math\'ematiques de l'IH\'ES \textbf{90} (1999), 5--43.
+\href{https://arxiv.org/abs/math/9811157}{arXiv:math/9811157}.
+\bibitem{LS15}
+E. Lubetzky and J. E. Steif,
+\emph{Strong noise sensitivity and random graphs},
+Annals of Probability \textbf{43} (2015), 3239--3278.
+\href{https://arxiv.org/abs/1306.6373}{arXiv:1306.6373};
+\href{https://doi.org/10.1214/14-AOP959}{doi:10.1214/14-AOP959}.
+\bibitem{KKLMS20}
+E. Kelman, G. Kindler, N. Lifshitz, D. Minzer and M. Safra,
+\emph{Towards a proof of the Fourier--Entropy conjecture?},
+Geometric and Functional Analysis \textbf{30} (2020), 1097--1138.
+\href{https://arxiv.org/abs/1911.10579}{arXiv:1911.10579}.
+\bibitem{AGG89}
+R. Arratia, L. Goldstein and L. Gordon,
+\emph{Two moments suffice for Poisson approximations: the Chen--Stein method},
+Annals of Probability \textbf{17} (1989), 9--25.
+\href{https://doi.org/10.1214/aop/1176991491}{doi:10.1214/aop/1176991491}.
+\end{thebibliography}
+\end{document}

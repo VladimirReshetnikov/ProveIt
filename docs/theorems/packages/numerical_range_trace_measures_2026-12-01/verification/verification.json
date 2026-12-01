@@ -1,0 +1,271 @@
+{
+  "title": "Alternating Hilbert-Schmidt contractions and trace remainders: reproducible diagnostics",
+  "proof_status": "Exact finite-instance identities and floating-point diagnostics; not formal verification or a proof of universal bounds.",
+  "python": "3.12.14",
+  "sympy": "1.14.0",
+  "numpy": "2.3.5",
+  "exact_checks": [
+    {
+      "name": "ordered_kernel_equals_alternating_tensor",
+      "order": 1,
+      "node_dimensions": [
+        2,
+        3
+      ],
+      "arithmetic": "exact rational complex",
+      "passed": true
+    },
+    {
+      "name": "ordered_kernel_equals_alternating_tensor",
+      "order": 2,
+      "node_dimensions": [
+        2,
+        3,
+        2
+      ],
+      "arithmetic": "exact rational complex",
+      "passed": true
+    },
+    {
+      "name": "ordered_kernel_equals_alternating_tensor",
+      "order": 3,
+      "node_dimensions": [
+        2,
+        3,
+        2,
+        2
+      ],
+      "arithmetic": "exact rational complex",
+      "passed": true
+    },
+    {
+      "name": "ordered_kernel_equals_alternating_tensor",
+      "order": 4,
+      "node_dimensions": [
+        2,
+        3,
+        2,
+        1,
+        2
+      ],
+      "arithmetic": "exact rational complex",
+      "passed": true
+    },
+    {
+      "name": "ordered_kernel_equals_alternating_tensor",
+      "order": 5,
+      "node_dimensions": [
+        2,
+        1,
+        2,
+        1,
+        2,
+        2
+      ],
+      "arithmetic": "exact rational complex",
+      "passed": true
+    },
+    {
+      "name": "mixed_frechet_coefficient_equals_permutation_sum",
+      "order": 1,
+      "permutations": 1,
+      "arithmetic": "exact rational complex",
+      "passed": true
+    },
+    {
+      "name": "mixed_frechet_coefficient_equals_permutation_sum",
+      "order": 2,
+      "permutations": 2,
+      "arithmetic": "exact rational complex",
+      "passed": true
+    },
+    {
+      "name": "mixed_frechet_coefficient_equals_permutation_sum",
+      "order": 3,
+      "permutations": 6,
+      "arithmetic": "exact rational complex",
+      "passed": true
+    },
+    {
+      "name": "mixed_frechet_coefficient_equals_permutation_sum",
+      "order": 4,
+      "permutations": 24,
+      "arithmetic": "exact rational complex",
+      "passed": true
+    },
+    {
+      "name": "trace_derivative_equals_derivative_of_fprime",
+      "order": 2,
+      "arithmetic": "exact rational complex",
+      "passed": true
+    },
+    {
+      "name": "trace_derivative_equals_derivative_of_fprime",
+      "order": 4,
+      "arithmetic": "exact rational complex",
+      "passed": true
+    },
+    {
+      "name": "trace_derivative_equals_derivative_of_fprime",
+      "order": 6,
+      "arithmetic": "exact rational complex",
+      "passed": true
+    },
+    {
+      "name": "trace_taylor_integral_remainder",
+      "order": 2,
+      "arithmetic": "exact rational complex",
+      "passed": true
+    },
+    {
+      "name": "trace_taylor_integral_remainder",
+      "order": 4,
+      "arithmetic": "exact rational complex",
+      "passed": true
+    },
+    {
+      "name": "trace_taylor_integral_remainder",
+      "order": 6,
+      "arithmetic": "exact rational complex",
+      "passed": true
+    }
+  ],
+  "lower_obstruction": {
+    "name": "nonnormal_trace_lower_obstruction",
+    "passed": true,
+    "A": "Matrix([[0, 2], [0, 0]])",
+    "E": "Matrix([[1/2, 0], [sqrt(2)/2, 1/2]])",
+    "f": "z**3/6",
+    "hilbert_schmidt_norm_squared": "1",
+    "second_directional_trace_derivative": "sqrt(2)",
+    "exact_trace_remainder": "epsilon**3/24 + sqrt(2)*epsilon**2/2",
+    "numerical_range_derivative_supremum": "epsilon*(sqrt(2)/4 + 1/2) + 1",
+    "remainder_ratio_limit": "sqrt(2)/2",
+    "ratio_at_epsilon_one_quarter": "-13/322 + 863*sqrt(2)/1932",
+    "ratio_at_epsilon_one_quarter_decimal": 0.5913386668364291,
+    "consequence": "A universal trace-remainder constant 1/2 is impossible; the constant is at least 1/sqrt(2)."
+  },
+  "numerical_checks": {
+    "seed": 20261201,
+    "status": "floating-point diagnostics only",
+    "scalar_supremum_method": "analytic triangle bound on a rigorously enclosing disk; no sampled maxima",
+    "cases": [
+      {
+        "name": "mixed_frechet_bound",
+        "order": 1,
+        "trials": 12,
+        "output_norm": "Hilbert-Schmidt",
+        "largest_lhs_over_bound": 0.6471260132451427,
+        "passed": true,
+        "even_trace_largest_lhs_over_bound": null
+      },
+      {
+        "name": "mixed_frechet_bound",
+        "order": 2,
+        "trials": 12,
+        "output_norm": "operator",
+        "largest_lhs_over_bound": 0.48625351812471584,
+        "passed": true,
+        "even_trace_largest_lhs_over_bound": 0.4509592975665261
+      },
+      {
+        "name": "mixed_frechet_bound",
+        "order": 3,
+        "trials": 12,
+        "output_norm": "Hilbert-Schmidt",
+        "largest_lhs_over_bound": 0.14227512744030377,
+        "passed": true,
+        "even_trace_largest_lhs_over_bound": null
+      },
+      {
+        "name": "mixed_frechet_bound",
+        "order": 4,
+        "trials": 12,
+        "output_norm": "operator",
+        "largest_lhs_over_bound": 0.10597959601405899,
+        "passed": true,
+        "even_trace_largest_lhs_over_bound": 0.2718121736533061
+      },
+      {
+        "name": "mixed_frechet_bound",
+        "order": 5,
+        "trials": 12,
+        "output_norm": "Hilbert-Schmidt",
+        "largest_lhs_over_bound": 0.09466027427016471,
+        "passed": true,
+        "even_trace_largest_lhs_over_bound": null
+      },
+      {
+        "name": "mixed_frechet_bound",
+        "order": 6,
+        "trials": 12,
+        "output_norm": "operator",
+        "largest_lhs_over_bound": 0.019265990252052348,
+        "passed": true,
+        "even_trace_largest_lhs_over_bound": 0.25500462957092035
+      },
+      {
+        "name": "taylor_remainder_bound",
+        "order": 1,
+        "trials": 8,
+        "output_norm": "Hilbert-Schmidt",
+        "enclosing_disk_radius": 1.125,
+        "largest_lhs_over_bound": 0.32749819343169273,
+        "passed": true,
+        "even_trace_largest_lhs_over_bound": null
+      },
+      {
+        "name": "taylor_remainder_bound",
+        "order": 2,
+        "trials": 8,
+        "output_norm": "operator",
+        "enclosing_disk_radius": 1.125,
+        "largest_lhs_over_bound": 0.228225251394162,
+        "passed": true,
+        "even_trace_largest_lhs_over_bound": 0.20072246724138185
+      },
+      {
+        "name": "taylor_remainder_bound",
+        "order": 3,
+        "trials": 8,
+        "output_norm": "Hilbert-Schmidt",
+        "enclosing_disk_radius": 1.125,
+        "largest_lhs_over_bound": 0.1306362935740349,
+        "passed": true,
+        "even_trace_largest_lhs_over_bound": null
+      },
+      {
+        "name": "taylor_remainder_bound",
+        "order": 4,
+        "trials": 8,
+        "output_norm": "operator",
+        "enclosing_disk_radius": 1.125,
+        "largest_lhs_over_bound": 0.2209290072521093,
+        "passed": true,
+        "even_trace_largest_lhs_over_bound": 0.21922100584167648
+      },
+      {
+        "name": "taylor_remainder_bound",
+        "order": 5,
+        "trials": 8,
+        "output_norm": "Hilbert-Schmidt",
+        "enclosing_disk_radius": 1.125,
+        "largest_lhs_over_bound": 0.13726567818054708,
+        "passed": true,
+        "even_trace_largest_lhs_over_bound": null
+      },
+      {
+        "name": "taylor_remainder_bound",
+        "order": 6,
+        "trials": 8,
+        "output_norm": "operator",
+        "enclosing_disk_radius": 1.125,
+        "largest_lhs_over_bound": 0.06953434348570926,
+        "passed": true,
+        "even_trace_largest_lhs_over_bound": 0.06532718844650559
+      }
+    ]
+  },
+  "elapsed_seconds": 47.298,
+  "all_checks_passed": true
+}

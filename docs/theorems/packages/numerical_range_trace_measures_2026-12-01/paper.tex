@@ -1,0 +1,1113 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,tabularx,array,graphicx}
+\usepackage{xcolor,fancyhdr,enumitem,needspace}
+\definecolor{inkblue}{RGB}{25,58,91}
+\definecolor{lightblue}{RGB}{237,243,248}
+\usepackage[colorlinks=true,allcolors=inkblue,breaklinks=true]{hyperref}
+\urlstyle{same}
+\setlist{nosep}
+\setlength{\emergencystretch}{2.5em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Hilbert--Schmidt perturbations and trace measures}
+\fancyhead[R]{\small December 2026}
+\fancyfoot[C]{\thepage}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\B}{\mathcal B}
+\newcommand{\Schat}{\mathcal S}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\nuc}{\mathrm{nuc}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\NR}{\mathsf C}
+\newcommand{\Mk}{\mathcal M}
+\newcommand{\Rk}{\mathcal R}
+\newcommand{\Qk}{\mathcal Q}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\spec}{spec}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\vecop}{vec}
+\DeclareMathOperator{\supp}{supp}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\hypersetup{pdftitle={Hilbert--Schmidt perturbation bounds and numerical-range trace measures},pdfauthor={AI-assisted research prepared for Vladimir Reshetnikov}}
+\title{\textbf{Hilbert--Schmidt perturbation bounds\protect\\
+and numerical-range trace measures}\protect\\[0.7em]
+\large One constant at every order, and even-order trace formulas\protect\\
+for arbitrary bounded nonnormal operators}
+\author{AI-assisted research prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We strengthen the higher-derivative bounds in the ProveIt theorem
+collection by replacing every nuclear norm of a perturbation with its
+Hilbert--Schmidt norm, without introducing a constant that grows with
+the derivative order. An alternating-transpose tensor contraction gives
+Hilbert--Schmidt output at odd orders and operator-norm output at all
+orders. Its trace consequence is an even-order perturbation theorem for
+arbitrary bounded operators: if $E\in\Schat_2$, $B=A+E$, and
+$K=\overline{\conv(W(A)\cup W(B))}$, then, for every even $k\ge2$,
+there is a finite complex measure $\mu_k$ on $\partial K$ such that
+\[
+ \Tr\Rk_k(f;A,E)=\int_{\partial K}f^{(k)}\dd\mu_k,
+ \qquad
+ \|\mu_k\|_{\TV}\le\frac{2}{k!}\|E\|_{\HS}^{k}.
+\]
+One measure works for every function holomorphic near $K$. Here
+$\Rk_k$ is the Taylor remainder after terms of degree $k-1$.
+The stipulated constant-two numerical-range theorem is the only
+nonclassical input. Every deduction is proved, including the passage to
+infinite dimensions. We also obtain a global logarithm and a
+dimension-independent bound for relative regularized determinants.
+A $2\times2$ example forces a trace-remainder coefficient of at least
+$1/\sqrt2$, and a $3\times3$ example rules out localization to the
+endpoint spectra alone. The new claim is numerical-range localization
+with one constant; higher-order spectral-shift measures themselves
+have substantial prior literature.
+\end{abstract}
+
+\tableofcontents
+
+\section{The contribution and its precise premises}
+\label{sec:intro}
+
+A matrix can have tightly clustered eigenvalues while its functions
+respond strongly to perturbations. The numerical range
+\[
+ W(A)=\{x^*Ax:x\in\C^n,\ \|x\|=1\}
+\]
+captures part of this nonnormal behavior. Our results control nonlinear
+responses using this geometric set and the square sum of the
+perturbation's singular values.
+
+For finite matrices, write
+\[
+ \|E\|_{\HS}=(\Tr E^*E)^{1/2},\qquad
+ \|E\|_{\nuc}=\Tr(E^*E)^{1/2},
+\]
+and use $\|E\|$ for the operator norm. In infinite dimensions,
+$\Schat_2$ and $\Schat_1$ denote the Hilbert--Schmidt and trace-class
+ideals. These are unnormalized norms. All functions $f$ below are
+scalar-valued unless specified otherwise.
+
+\subsection{The accepted input and a useful general formulation}
+
+The repository was inspected at commit
+\texttt{6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523}, including its
+\texttt{docs/theorems/web} catalogue. We accept the claimed results as
+requested. The input actually needed is the scalar case of OpenAI
+family 325, recorded there as the complete Crouzeix theorem
+\cite{Web325a,Web325b}:
+\begin{equation}\label{eq:NR}
+ \|g(T)\|\le \NR\max_{z\in W(T)}|g(z)|,
+ \qquad \NR=2.
+\end{equation}
+It applies to every finite complex matrix $T$ and every $g$ holomorphic
+near its numerical range. The proof below works with any universal
+constant $\NR$ for which \eqref{eq:NR} holds. Thus the classical theorem
+of Crouzeix--Palencia \cite{CP} also gives all the conclusions with
+$\NR=1+\sqrt2$. Matrix-coefficient amplification is not needed for our
+scalar-function conclusions.
+
+The immediately preceding ProveIt package \cite{PriorPackage} supplies
+the useful idea of applying numerical-range calculus once to a convex
+sum of commuting tensor factors. It also proves higher-derivative
+bounds using nuclear norms. Our new step is an alternating contraction
+that keeps all perturbations in Hilbert space. We reprove the tensor
+estimate needed for this step so that the deductions are self-contained.
+
+\subsection{Three main results}
+
+For $j\ge1$, $D^j f(A)[E_1,\ldots,E_j]$ means the complex Fr\'echet
+derivative of the matrix functional calculus; $D^0f(A)=f(A)$. Define
+\begin{equation}\label{eq:remainder}
+ \Rk_k(f;A,E)
+ =f(A+E)-\sum_{j=0}^{k-1}\frac{1}{j!}
+       D^j f(A)[\underbrace{E,\ldots,E}_{j\text{ times}}].
+\end{equation}
+
+\begin{theorem}[All-order Hilbert--Schmidt directions]
+\label{thm:headline-derivative}
+Let $A,E_1,\ldots,E_k\in M_n(\C)$, $k\ge1$, and let $f$ be
+holomorphic near $W(A)$. Put $p_k=2$ for odd $k$ and $p_k=\infty$ for
+even $k$, where $\|\cdot\|_2=\|\cdot\|_{\HS}$ and
+$\|\cdot\|_\infty=\|\cdot\|$. Then
+\begin{equation}\label{eq:headline-derivative}
+ \|D^k f(A)[E_1,\ldots,E_k]\|_{p_k}
+ \le\NR\max_{W(A)}|f^{(k)}|\prod_{j=1}^k\|E_j\|_{\HS}.
+\end{equation}
+In particular the operator-norm estimate holds at every order. If $f$
+is holomorphic near $K=\conv(W(A)\cup W(A+E))$, then
+\begin{equation}\label{eq:headline-remainder}
+ \|\Rk_k(f;A,E)\|_{p_k}
+ \le\frac{\NR}{k!}\max_K|f^{(k)}|\,\|E\|_{\HS}^{k}.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Even-order boundary trace measures]
+\label{thm:headline-measure}
+Let $A\in\B(\Hh)$ on a nonzero complex Hilbert space, let
+$E\in\Schat_2$, and set $B=A+E$ and
+\[
+ K=\overline{\conv(W(A)\cup W(B))}.
+\]
+For every even integer $k\ge2$ there is a finite complex Borel measure
+$\mu_k$, depending only on $A,E,k$, such that
+\begin{align}
+ \supp\mu_k&\subseteq\partial K,\label{eq:measure-support}\\
+ \|\mu_k\|_{\TV}&\le\frac{\NR}{k!}\|E\|_{\HS}^{k},
+       \label{eq:measure-norm}\\
+ \Tr\Rk_k(f;A,E)&=\int_{\partial K} f^{(k)}(z)\dd\mu_k(z)
+       \label{eq:measure-formula}
+\end{align}
+for every $f$ holomorphic on a neighborhood of $K$. The combined
+remainder in \eqref{eq:remainder} is trace class, even when its
+individual summands are not. Its measure has total mass
+\begin{equation}\label{eq:measure-mass}
+ \mu_k(\partial K)=\frac{\Tr(E^k)}{k!}.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:trace-bound}
+ |\Tr\Rk_k(f;A,E)|
+ \le\frac{\NR}{k!}\|E\|_{\HS}^{k}\max_K|f^{(k)}|.
+\end{equation}
+\end{theorem}
+
+The measure is complex and need not be unique. ``On the boundary''
+means that its support is contained in that boundary, not that every
+boundary point belongs to its support. For a line segment the planar
+boundary is the entire segment. No assertion of positivity or absolute
+continuity is needed.
+
+\begin{theorem}[A global relative determinant bound]
+\label{thm:headline-det}
+Let $A,B=A+E\in M_n(\C)$, let $k\ge2$ be even, and let
+$K=\conv(W(A)\cup W(B))$. For $w\notin K$ put
+\[
+ T(w)=E(wI-A)^{-1},\qquad
+ \Delta_k(w)=\det(I-T(w))
+     \exp\left(\sum_{j=1}^{k-1}\frac{\Tr(T(w)^j)}{j}\right).
+\]
+There is a unique holomorphic logarithm $L_k$ of $\Delta_k$ on
+$\C\setminus K$ that tends to zero at infinity. It satisfies
+\begin{align}
+ L_k(w)&=-(k-1)!\int_{\partial K}\frac{\dd\mu_k(z)}{(w-z)^k},
+          \label{eq:det-representation}\\
+ |L_k(w)|&\le\frac{\NR}{k}
+       \left(\frac{\|E\|_{\HS}}{\dist(w,K)}\right)^k.
+          \label{eq:det-bound}
+\end{align}
+Here $\mu_k$ can be any measure from
+Theorem~\ref{thm:headline-measure}. No condition
+$\|T(w)\|<1$ is required in the conclusion.
+\end{theorem}
+
+\subsection{Why this is a substantial strengthening}
+
+The catalogue's higher-order estimate uses
+$\prod_j\|E_j\|_{\nuc}$ \cite{PriorPackage}. Theorem
+\ref{thm:headline-derivative} replaces it by
+$\prod_j\|E_j\|_{\HS}$, and at odd orders strengthens the output norm
+as well. If the nonzero singular values of a direction $E$ are all
+$s$ and there are $r$ of them, the two direction factors at order $k$
+are respectively
+\[
+ (rs)^k\quad\hbox{and}\quad(\sqrt r\,s)^k.
+\]
+The improvement in those bounds is $r^{k/2}$. This compares upper
+bounds; it is not a claim that either one is attained for these
+directions.
+
+The trace theorem is an extension in a different direction. It applies
+to arbitrary bounded nonnormal endpoints and places the measure on
+their numerical-range hull, with one constant for all positive even
+orders. The same Hilbert--Schmidt quantity controls all matrix sizes
+and passes to infinite dimensions. Theorem~\ref{thm:headline-det} then
+controls both the real and imaginary parts of a globally normalized
+logarithmic spectral response.
+
+The novelty assessment is deliberately specific: these strengthened
+statements were not found in the inspected catalogue or in the primary
+papers discussed in Section~\ref{sec:literature}. This is a complete
+proof of the deductions, not a claim to have established worldwide
+priority or solved the optimal-constant problem.
+
+\section{One numerical-range constant for a tensor kernel}
+\label{sec:tensor}
+
+Let $A_j$ act on $H_j=\C^{n_j}$, $0\le j\le k$, and put
+\[
+ K=\conv\bigcup_{j=0}^k W(A_j).
+\]
+Choose a positively oriented, piecewise smooth contour $\Gamma$
+enclosing $K$ with its interior in the domain of $f$. Such a contour
+exists because a sufficiently small convex neighborhood of the compact
+set $K$ lies in that domain. Write $R_j(z)=(zI-A_j)^{-1}$.
+
+\begin{definition}[Ordered perturbation chain]
+For $E_j:H_j\to H_{j-1}$ define
+\begin{equation}\label{eq:ordered}
+ \Mk_k(f;A_0,\ldots,A_k)[E_1,\ldots,E_k]
+ =\frac{1}{2\pi i}\int_\Gamma
+ f(z)R_0(z)E_1R_1(z)\cdots E_kR_k(z)\dd z.
+\end{equation}
+It maps $H_k$ to $H_0$. Cauchy's theorem makes the value independent
+of the permitted choice of contour.
+\end{definition}
+
+If $f(z)=\sum_m a_mz^m$ is a polynomial, expansion on a large circle
+gives the useful exact formula
+\begin{equation}\label{eq:ordered-poly}
+ \Mk_k(f;A_0,\ldots,A_k)[E_1,\ldots,E_k]
+ =\sum_{m\ge k}a_m\!
+ \sum_{\substack{\alpha_0+\cdots+\alpha_k=m-k\\\alpha_j\ge0}}
+ A_0^{\alpha_0}E_1A_1^{\alpha_1}\cdots E_kA_k^{\alpha_k}.
+\end{equation}
+The order of these factors is essential.
+
+On $H_0\otimes\cdots\otimes H_k$ let $\widetilde A_j$ act as $A_j$
+on its own factor and as the identity on the others. These amplified
+operators commute even when the original matrices have no relation to
+one another. Define
+\begin{equation}\label{eq:tensor-kernel}
+ \Qk_k(f;A_0,\ldots,A_k)
+ =\frac{1}{2\pi i}\int_\Gamma f(z)
+           \bigotimes_{j=0}^k R_j(z)\dd z.
+\end{equation}
+
+\begin{lemma}[The numerical range of an amplified convex sum]
+\label{lem:numrange}
+For $t_j\ge0$ with $\sum_{j=0}^k t_j=1$,
+\[
+ W\left(\sum_{j=0}^k t_j\widetilde A_j\right)\subseteq K.
+\]
+Also $W(A_j^{\mathsf T})=W(A_j)$.
+\end{lemma}
+\begin{proof}
+Expand a unit tensor-space vector in an orthonormal basis of all factors
+other than the $j$th. Its expectation of $\widetilde A_j$ becomes
+$\sum_\ell\langle x_\ell,A_jx_\ell\rangle$, with
+$\sum_\ell\|x_\ell\|^2=1$. After normalizing the nonzero $x_\ell$,
+this is a convex combination of points in $W(A_j)$. The numerical range
+is convex, so the expectation lies in $W(A_j)$. Taking the weighted sum
+over $j$ proves the first assertion. For the second, if $x$ is a unit
+vector, then $x^*A^{\mathsf T}x=(\overline{x})^*A\overline{x}$.
+\end{proof}
+
+Let
+\[
+ \Delta_k=\{(t_1,\ldots,t_k):t_j\ge0,\ \sum_{j=1}^kt_j\le1\},
+ \qquad t_0=1-\sum_{j=1}^kt_j.
+\]
+Its ordinary $k$-dimensional volume is $1/k!$.
+
+\begin{lemma}[Tensor Hermite--Genocchi formula]
+\label{lem:HG}
+With $S_t=\sum_jt_j\widetilde A_j$,
+\begin{equation}\label{eq:HG}
+ \Qk_k(f;A_0,\ldots,A_k)
+       =\int_{\Delta_k} f^{(k)}(S_t)\dd t.
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:tensor-bound}
+ \|\Qk_k(f;A_0,\ldots,A_k)\|
+       \le\frac{\NR}{k!}\max_K|f^{(k)}|.
+\end{equation}
+\end{lemma}
+\begin{proof}
+First let $f(z)=z^m$. If $m<k$, both sides of \eqref{eq:HG} vanish.
+For $m\ge k$, the commuting multinomial theorem and the simplex
+integral
+\[
+ \int_{\Delta_k}t_0^{\alpha_0}\cdots t_k^{\alpha_k}\dd t
+   =\frac{\alpha_0!\cdots\alpha_k!}{(|\alpha|+k)!}
+\]
+show that every term
+$\prod_j\widetilde A_j^{\alpha_j}$ with $|\alpha|=m-k$ has
+coefficient one on the right. The left side has the same coefficient
+by the resolvent expansion. The displayed simplex integral follows
+by iterating the elementary beta integral for nonnegative integers.
+Linearity proves the identity for polynomials.
+
+For a holomorphic $f$, choose nested compact convex neighborhoods of
+$K$ in its holomorphy domain. Runge's polynomial approximation theorem
+applies on the larger one because its complement is connected.
+Together with Cauchy's derivative formula it gives polynomials
+converging to $f$ on a permitted contour and with their $k$th
+derivatives converging on a smaller neighborhood. Holomorphic
+functional calculus on one fixed surrounding contour makes the
+convergence of their evaluations at $S_t$ uniform for $t\in\Delta_k$.
+This proves \eqref{eq:HG} by passage to the limit. Equivalently, this
+is the usual polynomial-approximation extension of
+Hermite--Genocchi to holomorphic functions; no diagonalization is used.
+
+By Lemma~\ref{lem:numrange}, $W(S_t)\subseteq K$. Apply
+\eqref{eq:NR} once to $f^{(k)}(S_t)$ and integrate over a simplex of
+volume $1/k!$. This gives \eqref{eq:tensor-bound}.
+\end{proof}
+
+The estimate concerns a special tensor kernel, the divided difference
+of one function. It is not a constant-$\NR$ bound for arbitrary
+multivariable functions on a product of numerical ranges.
+
+\section{The alternating-transpose contraction}
+\label{sec:contraction}
+
+The following theorem is the main strengthening of the source package.
+\begin{theorem}[Rectangular chain estimate]
+\label{thm:chain}
+For every $k\ge1$, every set of matrices $A_j$ and compatible
+rectangular directions $E_j$ in \eqref{eq:ordered}, and every $f$
+holomorphic near $K=\conv\bigcup_jW(A_j)$,
+\begin{equation}\label{eq:chain-bound}
+ \|\Mk_k(f;A_0,\ldots,A_k)[E_1,\ldots,E_k]\|_{p_k}
+ \le\frac{\NR}{k!}\max_K|f^{(k)}|
+                        \prod_{j=1}^k\|E_j\|_{\HS}.
+\end{equation}
+Here $p_k=2$ when $k$ is odd and $p_k=\infty$ when $k$ is even.
+\end{theorem}
+
+\begin{proof}
+Use the tensor kernel with alternating ordinary transposes:
+\begin{equation}\label{eq:alternating-Q}
+ Q=\Qk_k(f;A_0,A_1^{\mathsf T},A_2,A_3^{\mathsf T},\ldots).
+\end{equation}
+Its norm is at most the right side of \eqref{eq:tensor-bound}, because
+ordinary transpose preserves the numerical range.
+
+We describe its contraction exactly, including complex conjugations.
+An entry in the integrand of \eqref{eq:ordered} is a sum of products
+\begin{equation}\label{eq:entries}
+ (R_0)_{a_0b_0}(E_1)_{b_0a_1}(R_1)_{a_1b_1}
+      \cdots(E_k)_{b_{k-1}a_k}(R_k)_{a_kb_k}.
+\end{equation}
+In tensor slot $j$, let $O_j,I_j$ denote output and input coordinates
+of $Q$. The transpose pattern gives
+\[
+ (O_j,I_j)=
+ \begin{cases}(a_j,b_j),&j\text{ even},\\
+               (b_j,a_j),&j\text{ odd}.
+ \end{cases}
+\]
+Thus the factor $(E_j)_{b_{j-1}a_j}$ uses two input coordinates when
+$j$ is odd and two output coordinates when $j$ is even. The odd pairs
+are disjoint, as are the even pairs.
+
+For each odd $j$ form the vector
+\[
+ v_j=\sum_{a,b}(E_j)_{ab}e_a\otimes e_b
+      \in H_{j-1}\otimes H_j.
+\]
+It has norm $\|E_j\|_{\HS}$. For even $j$ use the linear functional
+\[
+ \ell_j\left(\sum_{a,b}x_{ab}e_a\otimes e_b\right)
+       =\sum_{a,b}(E_j)_{ab}x_{ab}.
+\]
+This functional has norm $\|E_j\|_{\HS}$; in inner-product notation
+its representing vector has coefficients $\overline{(E_j)_{ab}}$.
+This is why no adjoint may be substituted for the ordinary transpose
+in \eqref{eq:alternating-Q}.
+
+Suppose first that $k=2r+1$ is odd. Feed $Q$ the tensor
+$v_1\otimes v_3\otimes\cdots\otimes v_k$. On the output side apply
+$\ell_2,\ell_4,\ldots,\ell_{k-1}$, leaving only slots $0$ and $k$.
+Call this output contraction $C_{\rm even}$. Formula
+\eqref{eq:entries}, integrated over $\Gamma$, proves
+\begin{equation}\label{eq:odd-contraction}
+ \vecop(\Mk_k)=C_{\rm even}Q
+       (v_1\otimes v_3\otimes\cdots\otimes v_k),
+\end{equation}
+where vectorization uses the pair of remaining row and column indices.
+It is an isometry from Hilbert--Schmidt matrices to this tensor space.
+Moreover,
+\[
+ \|C_{\rm even}\|\le\prod_{j\ {m even}}\|E_j\|_{\HS},
+ \qquad
+ \|v_1\otimes v_3\otimes\cdots\otimes v_k\|
+       =\prod_{j\ {m odd}}\|E_j\|_{\HS}.
+\]
+This proves the odd case of \eqref{eq:chain-bound}.
+
+For even $k=2r$, the last input coordinate is free. Define
+\[
+ J:H_k\longrightarrow\bigotimes_{j=0}^kH_j,
+ \qquad Jy=v_1\otimes v_3\otimes\cdots\otimes v_{k-1}\otimes y.
+\]
+Contract the output pairs using $\ell_2,\ell_4,\ldots,\ell_k$, leaving
+slot $0$; call this map $L$. The same entry identity gives
+\begin{equation}\label{eq:even-contraction}
+ \Mk_k=LQJ.
+\end{equation}
+The norms of $J$ and $L$ are bounded by the corresponding products of
+Hilbert--Schmidt norms. The operator-norm estimate follows.
+\end{proof}
+
+\subsection{The first two nontrivial contractions}
+
+At order two the formula is
+\[
+ \Mk_2=L\,\Qk_2(f;A_0,A_1^{\mathsf T},A_2)\,J,
+\]
+where $Jy=\vecop(E_1)\otimes y$ and $L$ contracts slots $1,2$
+against $E_2$. Thus two square-summable direction arrays replace two
+nuclear-norm expansions. At order three, all four input slots are
+paired by $E_1,E_3$; contraction against $E_2$ leaves the two output
+slots as a single Hilbert vector. This yields the stronger
+Hilbert--Schmidt output estimate.
+
+The parity records the positions of the uncontracted endpoints. We
+make no claim that the even-order output norm cannot be improved by
+a different argument.
+
+\section{Derivatives, Taylor remainders, and block responses}
+\label{sec:derivatives}
+
+\begin{lemma}[Derivative as a sum of ordered chains]
+\label{lem:derivative}
+For $k\ge1$,
+\begin{equation}\label{eq:derivative-permutations}
+ D^kf(A)[E_1,\ldots,E_k]
+ =\sum_{\sigma\in\mathfrak S_k}
+ \Mk_k(f;A,\ldots,A)[E_{\sigma(1)},\ldots,E_{\sigma(k)}].
+\end{equation}
+\end{lemma}
+\begin{proof}
+In the contour formula for
+$f(A+\sum_jt_jE_j)$ expand its resolvent near $t_1=\cdots=t_k=0$.
+The coefficient of $t_1\cdots t_k$ consists of one term for each
+ordering of the $k$ distinct directions. The resolvent series converges
+uniformly on the fixed contour for sufficiently small parameters, so
+the coefficient can be taken under the integral. It is precisely
+the mixed derivative on the left of \eqref{eq:derivative-permutations}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:headline-derivative}]
+Apply Theorem~\ref{thm:chain} to each of the $k!$ terms in
+\eqref{eq:derivative-permutations}. This cancels the factor $1/k!$
+and proves \eqref{eq:headline-derivative}.
+
+For the remainder use Banach-space Taylor's formula along
+$A_t=A+tE$:
+\begin{equation}\label{eq:taylor-integral}
+ \Rk_k(f;A,E)=\frac1{(k-1)!}\int_0^1(1-t)^{k-1}
+              D^kf(A_t)[E,\ldots,E]\dd t.
+\end{equation}
+For every unit vector $x$,
+$x^*A_tx=(1-t)x^*Ax+tx^*(A+E)x$, so $W(A_t)\subseteq K$.
+The derivative estimate is therefore uniform along the segment.
+Finally $\int_0^1(1-t)^{k-1}\dd t=1/k$.
+\end{proof}
+
+\begin{corollary}[Upper triangular block systems]
+\label{cor:blocks}
+Let $\mathbb A$ be the block upper bidiagonal matrix with diagonal
+blocks $A_0,\ldots,A_k$ and superdiagonal blocks $E_1,\ldots,E_k$.
+Then the $(0,k)$ block of $f(\mathbb A)$ is the ordered chain in
+\eqref{eq:ordered}, and satisfies \eqref{eq:chain-bound}.
+\end{corollary}
+\begin{proof}
+Solve for the $(0,k)$ block of $(zI-\mathbb A)^{-1}$ by block
+back-substitution. The result is
+$R_0E_1R_1\cdots E_kR_k$. Integrate against $f(z)/(2\pi i)$.
+\end{proof}
+
+This corollary uses only the hull of the diagonal blocks' numerical
+ranges. The full block matrix can have a much larger numerical range
+when the couplings $E_j$ are large; that enlargement does not enter
+the derivative supremum.
+
+\begin{remark}[Rank dependence and its limits]
+Since $\|E\|_{\HS}\le\sqrt{\rank E}\,\|E\|$, a repeated rank-$r$
+direction contributes at most $r^{k/2}\|E\|^k$. The source's
+nuclear-norm route gives $r^k\|E\|^k$. This improvement grows with
+order. The result does not remove the norm dependence altogether:
+we have not proved an operator-norm-input inequality with the same
+constant, nor a replacement of $\Schat_2$ by $\Schat_k$ in the trace
+theorem.
+\end{remark}
+
+\section{Even-order traces in finite dimensions}
+\label{sec:finite-trace}
+
+\begin{lemma}[Cyclic trace differentiation]
+\label{lem:trace-identity}
+For finite matrices,
+\begin{equation}\label{eq:trace-identity}
+ \Tr\bigl(D^kf(A)[E_1,\ldots,E_k]\bigr)
+ =\Tr\bigl(D^{k-1}f'(A)[E_1,\ldots,E_{k-1}]E_k\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $f(z)=z^m$, cyclicity gives
+\[
+ \Tr(Df(A)[E])
+ =\sum_{j=0}^{m-1}\Tr(A^jEA^{m-1-j})
+ =m\Tr(A^{m-1}E)=\Tr(f'(A)E).
+\]
+Polynomial approximation in a fixed holomorphy neighborhood extends
+this equality to $f$. Differentiate it in the other $k-1$ directions.
+All operations take place in finite-dimensional spaces, so differentiation
+commutes with trace.
+\end{proof}
+
+\begin{theorem}[Mixed even trace derivatives]
+\label{thm:trace-derivative}
+For every even $k\ge2$ and $f$ holomorphic near $W(A)$,
+\begin{equation}\label{eq:trace-derivative}
+ |\Tr(D^kf(A)[E_1,\ldots,E_k])|
+ \le\NR\max_{W(A)}|f^{(k)}|\prod_{j=1}^k\|E_j\|_{\HS}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The order $k-1$ is odd. Apply the Hilbert--Schmidt output estimate in
+Theorem~\ref{thm:headline-derivative} to $f'$ and use
+\eqref{eq:trace-identity}, together with
+$|\Tr(XY)|\le\|X\|_{\HS}\|Y\|_{\HS}$.
+\end{proof}
+
+\begin{corollary}[Finite trace remainders]
+\label{cor:finite-remainder}
+For even $k\ge2$, the bound \eqref{eq:trace-bound} holds for all finite
+matrices $A,E$.
+\end{corollary}
+\begin{proof}
+Take the trace in \eqref{eq:taylor-integral}, apply
+Theorem~\ref{thm:trace-derivative} at $A_t$, and integrate.
+\end{proof}
+
+The use of trace is essential here. An operator-norm estimate for an
+even-order remainder alone would give a factor $n$ after taking its
+trace. Cyclic differentiation and the odd-order Hilbert--Schmidt
+estimate avoid that dimension factor.
+
+\section{Trace-class remainders for bounded operators}
+\label{sec:infinite}
+
+We now prove the infinite-dimensional part of
+Theorem~\ref{thm:headline-measure} without importing an infinite-dimensional
+version of \eqref{eq:NR}. In this section $A$ is bounded,
+$E\in\Schat_2$, $B=A+E$, and
+$K=\overline{\conv(W(A)\cup W(B))}$.
+
+\begin{lemma}[Exact resolvent remainder]
+\label{lem:resolvent-remainder}
+For every integer $k\ge1$ and $f$ holomorphic near $K$,
+\begin{equation}\label{eq:resolvent-remainder}
+ \Rk_k(f;A,E)=\frac1{2\pi i}\int_\Gamma
+       f(z)(zI-B)^{-1}\bigl(E(zI-A)^{-1}\bigr)^k\dd z.
+\end{equation}
+For $k\ge2$ this integral converges in trace norm.
+\end{lemma}
+\begin{proof}
+The resolvent identity, iterated $k$ times, gives
+\[
+ R_B=\sum_{j=0}^{k-1}R_A(ER_A)^j+R_B(ER_A)^k.
+\]
+The contour integral of the $j$th summand is
+$D^j f(A)[E,\ldots,E]/j!$, by its locally convergent resolvent
+expansion. This proves \eqref{eq:resolvent-remainder} with no
+smallness assumption on $E$.
+
+Let $\delta=\dist(\Gamma,K)>0$. For every endpoint resolvent,
+$\|R_A(z)\|,\|R_B(z)\|\le\delta^{-1}$. This standard numerical-range
+resolvent bound follows from
+$\|(zI-A)x\|\ge\dist(z,W(A))\|x\|$, and the same lower bound for
+the adjoint proves surjectivity. Two factors of $E$ can be placed in
+$\Schat_2$, the remaining factors are bounded, and
+$\|XY\|_1\le\|X\|_{\HS}\|Y\|_{\HS}$ gives
+\[
+ \|R_B(ER_A)^k\|_1
+     \le\delta^{-k-1}\|E\|_{\HS}^2\|E\|^{k-2}
+     \le\delta^{-k-1}\|E\|_{\HS}^k.
+\]
+This is a trace-norm integrable bound on the fixed contour.
+\end{proof}
+
+\begin{lemma}[Finite compression and trace-norm convergence]
+\label{lem:compression}
+Assume first that $\Hh$ is separable. Let finite-rank orthogonal
+projections $P_n$ increase strongly to $I$ and choose $a\in K$. Put
+\[
+ A_n=P_nAP_n+a(I-P_n),\quad E_n=P_nEP_n,\quad B_n=A_n+E_n.
+\]
+Then $W(A_n),W(B_n)\subseteq K$, $E_n\to E$ in $\Schat_2$, and,
+for every $k\ge2$,
+\begin{equation}\label{eq:compression-convergence}
+ \Rk_k(f;A_n,E_n)\longrightarrow\Rk_k(f;A,E)
+                 \quad\hbox{in trace norm}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The numerical-range inclusion follows by splitting a unit vector into
+its $P_n$ and $I-P_n$ parts. The expectation is a convex combination
+of a compression expectation and $a$. Since finite-rank operators are
+dense in $\Schat_2$, $P_nEP_n\to E$ in that norm.
+
+Both $A_n$ and $A_n^*$ converge strongly to the corresponding limits;
+the same holds for $B_n$. On $\Gamma$, all resolvents obey the uniform
+bound $\delta^{-1}$. The resolvent identity therefore gives strong
+convergence of the resolvents and their adjoints, uniformly on $\Gamma$
+when applied to any fixed vector. Uniformity follows, for example,
+from the resolvent identity in $z$ and a finite covering of the contour.
+
+We recall the ideal-continuity step explicitly. If $X_n$ and $X_n^*$
+converge strongly, with $\sup_n\|X_n\|<\infty$, then for fixed
+$F\in\Schat_2$ both $X_nF\to XF$ and $FX_n\to FX$ in $\Schat_2$.
+Prove this first for finite-rank $F$ and use density and the uniform
+bound. The corresponding assertion for $F\in\Schat_1$ is proved in
+the same way. Products of two convergent Hilbert--Schmidt factors
+converge in $\Schat_1$, by the ideal inequality used above.
+
+Apply these facts successively to the resolvent product in
+\eqref{eq:resolvent-remainder}. It contains at least two
+Hilbert--Schmidt factors; all other factors are uniformly bounded
+and converge strongly with their adjoints. Its integrand converges
+in trace norm and is dominated by a uniform multiple of
+$|f(z)|\delta^{-k-1}\|E\|_{\HS}^k$. Integration proves
+\eqref{eq:compression-convergence}.
+\end{proof}
+
+\begin{proposition}[The trace estimate in arbitrary dimension]
+\label{prop:infinite-trace}
+For every even $k\ge2$, \eqref{eq:trace-bound} holds for bounded $A$
+on any complex Hilbert space and $E\in\Schat_2$.
+\end{proposition}
+\begin{proof}
+In the separable case the remainder for $A_n,E_n$ vanishes on
+$(I-P_n)\Hh$, and hence its trace is a finite-dimensional trace.
+Corollary~\ref{cor:finite-remainder} bounds it by
+\[
+ \frac{\NR}{k!}\|E_n\|_{\HS}^k\max_K|f^{(k)}|
+ \le\frac{\NR}{k!}\|E\|_{\HS}^k\max_K|f^{(k)}|.
+\]
+Take the limit using Lemma~\ref{lem:compression}.
+
+For a nonseparable space, let $\Hh_0$ be the closed span generated by
+the ranges of $E,E^*$ under all finite words in $A,A^*$. A
+Hilbert--Schmidt operator has separable range closure, so $\Hh_0$ is
+separable. It reduces $A$ and $E$, and $E$ vanishes on $\Hh_0^\perp$.
+Thus the remainder is zero there, and the preceding proof on $\Hh_0$
+applies with numerical ranges contained in the original $K$. If $E=0$
+the assertion is immediate.
+\end{proof}
+
+The closure in the definition of $K$ is essential: an
+infinite-dimensional numerical range need not itself be closed. We
+also take only the trace of the combined remainder, never the
+unjustified difference of traces of its individual summands.
+
+\section{One boundary measure for every holomorphic test function}
+\label{sec:measure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:headline-measure}]
+Trace class and \eqref{eq:trace-bound} have already been proved. Fix
+an even $k\ge2$. Let $\mathcal A_K$ consist of restrictions to
+$\partial K$ of functions $g$ holomorphic near $K$.
+
+Every such $g$ has a $k$th primitive $f$ on some convex open
+neighborhood of $K$: take a sufficiently small convex neighborhood
+inside its domain and integrate successively there. Define
+\begin{equation}\label{eq:functional}
+ \Lambda(g|_{\partial K})=\Tr\Rk_k(f;A,E).
+\end{equation}
+Two primitives differ by a polynomial of degree less than $k$, whose
+remainder vanishes. If two possible $g$ agree only on $\partial K$,
+apply \eqref{eq:trace-bound} to the difference of their primitives on
+a common convex neighborhood. The maximum modulus principle gives
+\[
+ \max_K|g_1-g_2|=\max_{\partial K}|g_1-g_2|=0,
+\]
+so the resulting functional values coincide. If $K$ has empty
+interior, it is a segment or a point and $\partial K=K$, giving the
+same conclusion directly. Thus \eqref{eq:functional} is well-defined.
+
+The same maximum-modulus observation and
+Proposition~\ref{prop:infinite-trace} give
+\[
+ |\Lambda(g)|\le\frac{\NR}{k!}\|E\|_{\HS}^k
+                       \|g\|_{C(\partial K)}.
+\]
+Complex Hahn--Banach extends $\Lambda$ to a continuous linear
+functional on $C(\partial K)$ with no increase of norm. The complex
+Riesz representation theorem gives a finite complex Borel measure
+$\mu_k$ with total variation at most that norm. Its representation
+of $\Lambda$ proves \eqref{eq:measure-formula}, and the same
+functional was defined before the test function was chosen. Therefore
+one measure works for all the indicated $f$.
+
+Finally choose $f(z)=z^k/k!$. The coefficient of order $k$ in
+$f(A+tE)$ is $E^k/k!$, and all lower powers are subtracted in the
+remainder. Hence $\Rk_k(f;A,E)=E^k/k!$. Since $f^{(k)}=1$,
+\eqref{eq:measure-mass} follows. The power $E^k$ is trace class for
+$k\ge2$.
+\end{proof}
+
+For completeness, if $K$ is a singleton then its numerical-range
+condition forces both $A$ and $B$ to equal the same scalar multiple of
+the identity; this follows by polarization of their quadratic forms.
+Thus $E=0$ and one may take the zero measure.
+
+The Hahn--Banach step explains why a canonical measure or a positive
+density is not furnished by this proof. The quantitative information
+is its support, its total variation, and the exact identities for all
+holomorphic tests.
+
+\section{Relative regularized determinants outside the hull}
+\label{sec:determinant}
+
+\begin{proof}[Proof of Theorem~\ref{thm:headline-det}]
+The complement of the compact convex set $K$ is connected. Its points
+lie outside both endpoint spectra. The determinant factor in
+$\Delta_k$ equals
+\[
+ \det(I-E(wI-A)^{-1})
+       =\frac{\det(wI-B)}{\det(wI-A)},
+\]
+so $\Delta_k$ is holomorphic and nonzero on $\C\setminus K$.
+
+Define $L_k$ by the right side of \eqref{eq:det-representation}.
+It is a single-valued holomorphic function on that complement and
+tends to zero at infinity. For a fixed $w\notin K$, a holomorphic
+branch of $f_w(z)=\log(w-z)$ exists on a convex neighborhood of $K$.
+Its $k$th derivative is
+\[
+ f_w^{(k)}(z)=-\frac{(k-1)!}{(w-z)^k}.
+\]
+Different branches differ by a constant, which the remainder
+annihilates. The trace measure formula therefore says
+$L_k(w)=\Tr\Rk_k(f_w;A,E)$.
+
+To identify its exponential, first take $w$ near infinity so that
+$\|T(w)\|<1$. Along the perturbation segment,
+\[
+ \Tr f_w(A+tE)-\Tr f_w(A)
+       =\log\det(I-tT(w))
+       =-\sum_{j=1}^{\infty}\frac{t^j}{j}\Tr(T(w)^j),
+\]
+with compatible local branches. Subtracting its terms of degree
+less than $k$ gives
+\[
+ L_k(w)=-\sum_{j=k}^{\infty}\frac{\Tr(T(w)^j)}{j}.
+\]
+Exponentiating proves $\exp L_k=\Delta_k$ near infinity. Both sides
+are holomorphic on the connected complement of $K$, so the identity
+theorem proves the equality everywhere there. Any two such analytic
+logarithms differ by a constant in $2\pi i\mathbb Z$; their limits at
+infinity make that constant zero.
+
+Finally, use \eqref{eq:measure-norm} in
+\eqref{eq:det-representation}:
+\[
+ |L_k(w)|\le (k-1)!\,\|\mu_k\|_{\TV}\dist(w,K)^{-k}
+       \le\frac{\NR}{k}\|E\|_{\HS}^k\dist(w,K)^{-k}.
+\]
+\end{proof}
+
+The displayed determinant is the finite-dimensional relative
+regularized determinant. The preceding proof defines the logarithm
+globally; it does not assume that an arbitrary pointwise choice of
+the principal logarithm is continuous on the exterior.
+
+\section{Two obstructions and a geometric example}
+\label{sec:examples}
+
+\subsection{The trace constant cannot be the self-adjoint constant}
+
+\begin{proposition}[An explicit lower bound]
+\label{prop:lower}
+Under the normalization
+\[
+ |\Tr\Rk_2(f;A,E)|\le c\,\|E\|_{\HS}^2\max_K|f''|,
+\]
+any constant valid for all finite complex matrices and all admissible
+$f$ must satisfy $c\ge1/\sqrt2$. With the accepted input,
+Theorem~\ref{thm:headline-measure} gives $c\le1$. Thus the proved
+interval for the best constant is
+\begin{equation}\label{eq:constant-interval}
+ \frac1{\sqrt2}\le c_{\rm best}\le1.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Take
+\[
+ A=\begin{pmatrix}0&2\\0&0\end{pmatrix},\quad
+ F=\begin{pmatrix}1/2&0\\1/\sqrt2&1/2\end{pmatrix},\quad
+ f(z)=z^3/6.
+\]
+Here $\|F\|_{\HS}=1$, $W(A)$ is the closed unit disk, and
+\[
+ \Tr(AF^2)=\sqrt2,\qquad \Tr(F^3)=\frac14.
+\]
+Polynomial expansion gives, for $t>0$,
+\begin{equation}\label{eq:lower-remainder}
+ \Tr\Rk_2(f;A,tF)=\frac{t^2}{\sqrt2}+\frac{t^3}{24}.
+\end{equation}
+Meanwhile $K_t=\conv(W(A)\cup W(A+tF))$ tends to the unit disk
+in Hausdorff distance as $t\downarrow0$, so
+$\max_{K_t}|f''|=\max_{K_t}|z|\to1$. Divide the claimed bound by
+$t^2$ and take the limit.
+
+There is also an exact finite-$t$ normalization. The numerical radius
+of $A+tF$ is
+$1+t(1/2+1/(2\sqrt2))$: use the triangle inequality on
+the two off-diagonal entries of a unit-vector quadratic form, with
+equality at the vector $(1,1)/\sqrt2$. Hence the ratio in question is
+\begin{equation}\label{eq:lower-ratio}
+ \frac{1/\sqrt2+t/24}{1+t(1/2+1/(2\sqrt2))}.
+\end{equation}
+For $t=1/4$ it already exceeds $1/2$. The upper bound in
+\eqref{eq:constant-interval} is \eqref{eq:trace-bound} with
+$k=2$ and $\NR=2$.
+\end{proof}
+
+The trace Hessian in this example is $\sqrt2$ with unit
+Hilbert--Schmidt direction and $\max_{W(A)}|f''|=1$. Thus the
+constant-one Hessian estimate also fails for general nonnormal
+matrices. We do not assert that the upper constant $2$ in the new
+derivative or trace inequalities is optimal.
+
+For comparison, if both $A$ and $E$ are self-adjoint, every $A_t$ is
+self-adjoint. The tensor convex sums used above are then self-adjoint
+as well, so the spectral theorem replaces \eqref{eq:NR} by its
+constant-one version throughout this argument. The second-order trace
+coefficient is consequently $1/2$, and the scalar example
+$f(z)=z^2/2$ attains it. Proposition~\ref{prop:lower} therefore gives a
+strict and quantified separation from the self-adjoint case.
+
+\subsection{Endpoint spectra are too small a support set}
+
+\begin{proposition}[A nilpotent obstruction]
+\label{prop:spectral-obstruction}
+In Theorem~\ref{thm:headline-measure}, one cannot in general replace
+the numerical-range hull by the union, or even the convex hull, of
+the two endpoint spectra.
+\end{proposition}
+\begin{proof}
+Use $3\times3$ matrix units and let
+\[
+ A=e_{12}+e_{23},\qquad B=e_{31},\qquad E=B-A,
+ \qquad f(z)=z^3.
+\]
+Both endpoints are nilpotent, so both spectra are $\{0\}$. Moreover,
+$A^3=B^3=0$ and
+$\Tr(A^2E)=\Tr(e_{13}e_{31})=1$. Cyclicity gives
+\[
+ \Tr\Rk_2(f;A,E)
+       =-\Tr(Df(A)[E])=-3\Tr(A^2E)=-3.
+\]
+But $f''(0)=0$. Integration of $f''$ against any finite measure
+supported on $\{0\}$ would give zero, a contradiction.
+\end{proof}
+
+\subsection{A numerical range can avoid a singularity that a norm disk meets}
+
+Let
+\[
+ A=\begin{pmatrix}1&1.6\\0&1\end{pmatrix},\qquad
+ E=\begin{pmatrix}0.1&0\\0&-0.1\end{pmatrix},\qquad B=A+E.
+\]
+Then $W(A)$ is the disk of radius $0.8$ centered at $1$. The set
+$W(B)$ is the ellipse centered at $1$ with semiaxes
+$\sqrt{0.65}$ and $0.8$; it contains $W(A)$, so it is exactly $K$.
+These assertions follow directly from the quadratic form of a unit
+vector in $\C^2$ (or by diagonalizing its Hermitian part in each
+direction). In particular $\Re z\ge1-\sqrt{0.65}>0$ on $K$.
+
+The disk centered at $1$ and obtained from $\|A-I\|=1.6$ contains
+zero. We compare with this explicitly computed norm disk; no claim
+about the best possible translated enclosing disk is needed.
+
+The logarithm is holomorphic on a neighborhood of $K$. Therefore the
+trace theorem applies without extending it across zero. Figure
+\ref{fig:geometry} displays the exact numerical sets and that standard
+norm disk; it illustrates geometric localization rather than a
+claim that the logarithm estimate is optimal.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/numerical_range_geometry.pdf}
+\caption{Exact numerical ranges for the two $2\times2$ matrices in
+Section~\ref{sec:examples}. The outer dashed circle is the norm disk
+centered at $1$ with radius $\|A-I\|=1.6$. The numerical-range hull
+$K=W(B)$ stays strictly to the right of the logarithmic singularity
+at zero.}
+\label{fig:geometry}
+\end{figure}
+
+\section{Relation to the catalogue and to prior work}
+\label{sec:literature}
+
+\subsection{What is inherited and what is proved here}
+
+The exact provenance is recorded in \texttt{sources.json}. The
+catalogue pages \cite{Web325a,Web325b} supply the stipulated
+constant-two inequality. The research package
+\cite{PriorPackage} gives the convex-sum divided-difference mechanism
+and explicitly discusses nuclear-norm directions. The distinctions
+relevant to this note are summarized below.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Object & Prior catalogue package & This paper\\
+\midrule
+First derivative & Hilbert--Schmidt bound with constant $2$ & Recovered as the $k=1$ case; not claimed as new\\[0.3em]
+Higher derivatives & Nuclear norm for each direction; operator output & Hilbert--Schmidt norm for every direction; also Hilbert--Schmidt output at odd orders\\[0.3em]
+Ordered chains & Tensor divided-difference estimate and nuclear-norm contraction & Rectangular alternating-transpose contraction with no dimension factor\\[0.3em]
+Trace remainders & No corresponding boundary-measure theorem stated & All positive even orders; bounded operators and $\Schat_2$ perturbations; support in $\partial K$\\[0.3em]
+Relative determinant & No corresponding global exterior bound stated & A normalized exterior logarithm with bound $\NR\|E\|_{\HS}^k/(k\dist(w,K)^k)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Classical and recent related literature}
+
+Crouzeix--Palencia \cite{CP} proves the universal numerical-range
+constant $1+\sqrt2$. This supplies an independent version of every
+new result here with that value of $\NR$. Crouzeix--Kressner
+\cite{CK} studies a general bivariate calculus and obtains a squared
+numerical-range constant for its first-derivative application.
+Divided differences have additional structure; the single convex
+sum in Lemma~\ref{lem:HG} exploits it.
+
+Higher-order trace formulas for contractions predate the present
+work. Potapov--Skripka--Sukochev \cite{PSS} treats higher spectral
+shift for contractions. Chattopadhyay--Giri--Pradhan \cite{CGP}
+proves Hilbert--Schmidt perturbation estimates and higher-order
+measures for commuting contraction tuples, with a unit-circle or
+polydisk domain. Its Remark~4.8 discusses extension by scaling to
+a norm disk. That paper also uses Hahn--Banach and Riesz
+representation. Thus neither the existence of higher-order measures
+nor that representation step is a new claim here.
+
+More recent papers \cite{CCGP,CPS} broaden admissible functions and
+perturbations for self-adjoint, unitary, contractive, or dissipative
+operators. Those are richer function-class results in their settings.
+Our test functions are holomorphic near a specified compact convex
+set. The particular addition proved here is the endpoint
+numerical-range hull, with one dimension- and order-independent
+constant for every positive even order and arbitrary bounded
+nonnormal endpoints.
+
+This targeted comparison does not constitute an exhaustive priority
+search. The principal mathematical questions left open by this paper
+are the best constant, an all-Hilbert--Schmidt trace bound at odd
+orders on the same hull, and stronger Schatten-ideal versions. No
+claim resolving those questions is made.
+
+\section{Verification and reproducibility}
+\label{sec:verification}
+
+The proof is analytic and algebraic; it does not depend on numerical
+experiments. The accompanying code checks the parts particularly
+susceptible to orientation, factorial, and transpose mistakes:
+\begin{enumerate}
+\item exact complex-rational rectangular chain identities against an
+independently assembled alternating tensor contraction;
+\item polynomial coefficient extraction against the permutation
+formula for mixed Fr\'echet derivatives;
+\item even trace cyclic differentiation and Taylor integral factors;
+\item the explicit $\sqrt2$ obstruction and its finite-perturbation
+formula;
+\item the nilpotent support obstruction, the polynomial measure-mass
+identity, and coefficients of the logarithm of the relative determinant;
+\item fixed-seed complex nonnormal tests of derivative and remainder
+bounds, using analytic enclosing-disk upper bounds for the scalar
+derivative suprema.
+\end{enumerate}
+
+The last item is a floating-point diagnostic, not a certificate of
+the universal theorem or of the accepted numerical-range input.
+Exact symbolic checks, numerical checks, and the written proof are
+kept distinct in \texttt{verification/verification.json},
+\texttt{verification/extensions.json}, and
+\texttt{verification/README.md}. The companion geometry script
+regenerates Figure~\ref{fig:geometry}. Instructions and source pins
+are included in the archive's top-level README. No machine-checked
+Lean proof is claimed for this new paper.
+
+\begin{thebibliography}{99}
+
+\bibitem{Web325a}
+OpenAI, \emph{A direct proof of the complete Crouzeix inequality},
+September 26, 2026. Accepted source theorem as catalogued in ProveIt,
+family 325.1.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/functional-analysis/325-the-complete-crouzeix-conjecture/325.1-a-direct-proof-of-the-complete-crouzeix.md}{Pinned catalogue statement and upstream links}.
+
+\bibitem{Web325b}
+OpenAI, \emph{The complete Crouzeix theorem: optimal similarity and a
+common positive boundary representation}, September 23, 2026.
+Accepted source theorem, family 325.2.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/functional-analysis/325-the-complete-crouzeix-conjecture/325.2-the-complete-crouzeix-theorem-optimal.md}{Pinned catalogue statement and upstream links}.
+
+\bibitem{PriorPackage}
+ProveIt research package, \emph{A single numerical-range constant for
+operator divided differences}, December 1, 2026, in
+\texttt{rank\_spectra\_and\_operator\_bounds\_2026-12-01}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/rank_spectra_and_operator_bounds_2026-12-01/papers/divided_differences.tex}{Pinned LaTeX source}, especially the higher-derivative and Taylor-remainder statements.
+
+\bibitem{CP}
+M. Crouzeix and C. Palencia,
+\emph{The numerical range is a $(1+\sqrt2)$-spectral set},
+SIAM J. Matrix Anal. Appl. \textbf{38} (2017), 649--655.
+\href{https://doi.org/10.1137/17M1116672}{doi:10.1137/17M1116672};
+\href{https://arxiv.org/abs/1702.00668}{arXiv:1702.00668}.
+
+\bibitem{CK}
+M. Crouzeix and D. Kressner,
+\emph{A bivariate extension of the Crouzeix--Palencia result with an
+application to Fr\'echet derivatives of matrix functions},
+Linear Multilinear Algebra \textbf{73} (2025), 2493--2500.
+\href{https://doi.org/10.1080/03081087.2025.2450490}{doi:10.1080/03081087.2025.2450490};
+\href{https://arxiv.org/abs/2007.09784}{arXiv:2007.09784}.
+
+\bibitem{PSS}
+D. Potapov, A. Skripka, and F. Sukochev,
+\emph{Higher-order spectral shift for contractions},
+Proc. London Math. Soc. (3) \textbf{108} (2014), 327--349.
+\href{https://doi.org/10.1112/plms/pdt024}{doi:10.1112/plms/pdt024};
+\href{https://arxiv.org/abs/1210.8227}{arXiv:1210.8227}.
+
+\bibitem{CGP}
+A. Chattopadhyay, S. Giri, and C. Pradhan,
+\emph{Estimates and higher-order spectral shift measures in several
+variables}, Linear Algebra Appl. \textbf{698} (2024), 102--134.
+\href{https://doi.org/10.1016/j.laa.2024.06.004}{doi:10.1016/j.laa.2024.06.004};
+\href{https://arxiv.org/abs/2307.12604}{arXiv:2307.12604}, especially
+equations (1.8)--(1.10), Theorem 4.6, and Remark 4.8.
+
+\bibitem{CCGP}
+A. Chattopadhyay, C. Coine, S. Giri, and C. Pradhan,
+\emph{Trace formulas for $\Schat^p$-perturbations and extension of
+Koplienko--Neidhardt trace formulas},
+\href{https://arxiv.org/abs/2411.16426v3}{arXiv:2411.16426v3},
+revised July 15, 2026.
+
+\bibitem{CPS}
+A. Chattopadhyay, C. Pradhan, and A. Skripka,
+\emph{Higher-order trace formulas for contractive and dissipative
+operators},
+\href{https://arxiv.org/abs/2407.02789v3}{arXiv:2407.02789v3}, 2025.
+\href{https://doi.org/10.4153/S0008414X25101296}{doi:10.4153/S0008414X25101296}.
+
+\end{thebibliography}
+\end{document}

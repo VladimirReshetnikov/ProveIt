@@ -1,0 +1,292 @@
+PROVENANCE AND VALIDATION REPORT
+Archive: proveit_memory_and_intermittency
+Prepared: 1 December 2026
+
+1. WHAT WAS PRODUCED
+
+The archive contains two research notes with full human-readable
+mathematical proofs, a common overview, editable LaTeX, rendered PDFs,
+reproducible verification programs, machine-readable outputs, and figures.
+
+Paper A: papers/noise_hierarchy.tex
+  A hierarchy of noise scales for minimally sensitive graph and hypergraph
+  properties.
+
+Paper B: papers/intermittency_collision.tex
+  A saturation transition for arithmetic collisions.
+
+The proofs were developed and independently reviewed by collaborating AI
+agents. "Independent review" in this report means separate derivation or
+proof-reading within that work, not external peer review. It is not a
+proof-assistant verification. No claim is made that numerical checks
+establish an infinite or asymptotic theorem.
+
+2. PINNED SOURCES AND ACCEPTED ASSUMPTIONS
+
+The user explicitly instructed that all claimed results in the specified
+ProveIt collection be assumed correct. The work followed this instruction;
+it did not attempt to validate the entire collection.
+
+ProveIt commit:
+  6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523
+  https://github.com/VladimirReshetnikov/ProveIt/tree/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems
+
+The snapshot's README lists 122 packages and 833 statements. Its web
+subdirectory was inspected, including the mapping to original OpenAI
+manuscripts. Those manuscripts were pinned at OpenAI commit:
+  3344da59991ed94f9ba711217b29c1d760badfa6
+
+Paper A identifies the graph vertex-block estimate, Proposition prop:block,
+and the hypergraph counterpart, Lemma lem:block, from OpenAI family 186.
+Its Fourier-input section supplies the analytic and restriction arguments
+before deriving the new spectral geometry and noise results. The exact
+source paths and hyperlinks are in the paper's bibliography.
+
+Paper B's relevant ProveIt packages are:
+  divisor_relation_laws
+  divisor_ratio_phase_transition
+  renewal_and_convexity_2026-12-01
+
+The previously proved L2 threshold and subcritical renewal exponent are
+credited. The probability statements in Paper B have direct proofs. Its
+arithmetic conclusions accept the prime-predecessor Poisson--Dirichlet
+theorem, OpenAI family 011, together with the random uniform-divisor-measure
+transfer stated in the ProveIt packets. That input is stated explicitly in
+the paper as the convergence assumption actually used.
+
+The general heavy-tail step uses classical Goldie implicit renewal theory.
+The applicable tail-difference formulation is recorded directly in:
+  Mo Dick Wong, Universal tail profile of Gaussian multiplicative chaos,
+  Probability Theory and Related Fields 177 (2020), 711--746,
+  Theorem 5 and Lemma 9.
+  https://doi.org/10.1007/s00440-020-00960-3
+
+The classical source is:
+  C. M. Goldie, Implicit renewal theory and tails of solutions of random
+  equations, Annals of Applied Probability 1 (1991), 126--166.
+  https://doi.org/10.1214/aoap/1177005985
+
+Paper A's clique profiles additionally use the cited multivariate
+dependency-graph Poisson approximation theorem of Arratia, Goldstein, and
+Gordon. These classical inputs are not presented as new discoveries.
+
+3. MATHEMATICAL REVIEW: PAPER A
+
+Outcome: no substantive mathematical gap identified in the reviewed
+version using m=floor(n^(4/5)) and exceptional mass of order
+n^(-1/5)(log n)^(r/(r-1)). The following points were checked independently:
+
+* The biased one-coordinate hypercontractive expansion, tensorization,
+  Fourier projection estimate, and pivotal derivative identity.
+* Preservation of the required vertex permutations after conditioning
+  outside a vertex block, and the lower bound on every relevant orbit.
+* The capture of a support with any low-degree vertex, including the fact
+  that the chosen vertex may depend on the support. The high-support-size
+  remainder is controlled by the spectral mean and Markov's inequality.
+* The dense-support inequalities and the exchangeable-entropy proof of
+  the lower shadow bound.
+* Commutation of all coordinate-averaging operators, exact shadow
+  eigenvalues, normalized rate one for each hyperedge, and the finite
+  covariance and small-time inequalities.
+* Both directions of the stability and independence equivalences,
+  the mixed-noise classification, and integrated correlation estimates.
+* Both ranges of the clique-overlap sum, the presence/parity influence
+  bounds, and the marked Poisson limit at two observation times.
+* Independence of the relevant clock data for vertex-disjoint witnesses.
+  Conditional on clocks, redraw values on distinct edges are independent;
+  a smaller-set clock inside a witness redraws at least k-r+1 of its edges.
+  These facts justify the joint-event bound and critical survival factor.
+* The different explicit presence and parity covariance profiles.
+
+Scope of the theorem: r is fixed; p stays in a compact subinterval of
+(0,1); variance is bounded below; influence has the stated upper order.
+The theorem applies to nonmonotone properties. Its universal scales do
+not imply a universal critical profile or one limiting spectral shape.
+
+4. MATHEMATICAL REVIEW: PAPER B
+
+Outcome: no substantive mathematical gap identified in the reviewed
+version, including the full Pareto asymptotic and critical prefactor.
+The following points were checked independently:
+
+* The exact first-disagreement expansion and independence between the
+  prefix arrival time and the suffix environment; uniform one-step
+  transversality; and the explicit Poisson renewal resolvent.
+* All positive real moment orders, including the weighted Jensen argument
+  for q>1, the resonance q=kappa, and both matching exponential lower bounds.
+* The almost-sure exponent argument. Its Borel--Cantelli step requires no
+  independence between the suffix negative moments.
+* Almost-sure L2 density from fractional smoothing moments, Fatou, and
+  environmentwise weak compactness; no measurable subsequence selection
+  is required. Autocorrelation continuity gives the collision coefficient.
+* Exact exponential-walk maximum tails using a change of measure summed
+  over stopping times, without an unsupported optional-stopping limit.
+* The full Pareto law. The coupled identity Z=M Z'+Q has M independent of
+  the suffix energy Z', but Q need not be independent. The overlap integral
+  bounds EQ by sum_{b<c} w_b w_c/(c-b), so the coupled difference
+  Z^kappa-(M Z')^kappa is integrable. The logarithmic multiplier is
+  nonarithmetic, E M^kappa=1, and its tilted mean is positive and finite.
+  These are the general implicit-renewal hypotheses actually used.
+* Strict positivity of the tail constant from positivity and continuity
+  of the suffix autocorrelation near zero. The expectation formula is
+  never interpreted as a subtraction of two infinite moments.
+* The exact subcritical moment equivalent by dominated convergence and
+  the critical t exp(-kappa t) bounds by a truncated tilted walk.
+* The complete large-deviation rate: the Poisson branch, the gamma-event
+  construction for the linear branch, matching at the join, and the
+  passage from left-tail estimates to a full large-deviation principle.
+* Fixed-radius continuity for the arithmetic random-measure transfer.
+  The final arithmetic deviation corollary correctly uses Portmanteau
+  liminf/limsup envelopes instead of assuming an atomless distribution
+  for the conditional collision mass.
+
+The arithmetic limit order is essential: prime cutoff first, collision
+scale second. No joint-limit estimate, effective cutoff convergence rate,
+or uniform shrinking radius is claimed. L2 density and continuous
+autocorrelation do not imply differentiability of the density. The tail
+constant is identified analytically but not numerically evaluated.
+
+5. EXECUTED FINITE AND NUMERICAL CHECKS
+
+The counts below were read from the actual verification programs and
+their generated JSON/CSV outputs. The scripts use no Monte Carlo sampling.
+
+5A. code/verify_noise.py
+
+Spaces enumerated:
+  n=5, r=2: 10 possible edges, all 1,024 configurations.
+  n=5, r=3: 10 possible edges, all 1,024 configurations.
+  Total: 2,048 configurations across the two spaces, each reused for
+  four functions (8,192 function/configuration evaluations).
+
+The four functions in each space are:
+  presence of a complete (r+1)-vertex hypergraph;
+  parity of the count of these complete hypergraphs;
+  presence of at least half of all possible edges;
+  parity of the total edge count.
+
+Exact finite checks, all passed:
+  8 Parseval/variance identities;
+  8 total-influence/spectral-first-moment identities;
+  20 block-generator Fourier identities, checked as full vectors;
+  50 per-edge clock-incidence counts proving the normalized refresh rate;
+  3,072 adjacent-shadow ordering comparisons over all Fourier supports.
+
+The Walsh transforms and scaled generator checks use integer arithmetic
+on these finite spaces; no random estimate of a Fourier coefficient is
+used. The configuration-space generator is constructed separately from
+the shadow eigenvalue formula and the two are compared.
+
+Floating-point output checks:
+  20 normalized covariance curves at 8 listed times (160 values);
+  96 adjacent-model covariance-order comparisons, all passed with the
+  program's 1e-14 numerical allowance.
+
+Output: results/noise_checks.json.
+Figure: figures/finite_noise_comparison.pdf and .png.
+
+Purpose and limits: these exhaustive small cases check finite algebraic
+identities, normalization, and implementation. They do not establish the
+asymptotic noise scales, minimum-degree capture for arbitrary n, or the
+clique Poisson limits. Those results are proved in the manuscript.
+
+5B. code/verify_intermittency.py
+
+Exact checks:
+  20 Vandermonde identities for k=1,...,20, computed using integers;
+  a_k=binomial(2k,k)/4^k stored as exact rational numbers in the table.
+
+Floating-point checks, all passed:
+  18 nonzero roots kappa_k for k=3,...,20;
+  164 comparisons of the piecewise deviation rate with Legendre
+  optimization (41 x-values for each of k=3,4,5,10);
+  5 renewal-resolvent formulas compared with direct quadrature;
+  matching values and slopes at the curved/linear join for k=3,4,5,10;
+  exponential-tilt normalization and positive tilted mean in those cases.
+
+Recorded largest discrepancies:
+  root residual:       4.440892098500626e-16
+  Legendre comparison: 2.220446049250313e-16
+  resolvent quadrature:2.220446049250313e-16
+
+The program asserts tolerances of 1e-13 for the root residuals, 1e-10
+for the Legendre comparisons, and 1e-12 for the resolvent comparisons.
+These are ordinary floating-point checks, not certified interval bounds.
+
+Outputs: results/intermittency_checks.json and results/divisor_constants.csv.
+Figure: figures/intermittency_phase_diagram.pdf and .png.
+
+Purpose and limits: these checks verify formulas, joins, and illustrative
+constants. They do not approximate the heavy-tail law by fitting a
+truncated-series simulation. They do not estimate C_{A,w}, verify the
+prime-predecessor theorem, or prove the infinite-scale limits.
+
+6. REPRODUCTION
+
+From the extracted archive root, with Python dependencies installed:
+
+  python build.py --checks-only
+
+This reruns both deterministic programs and regenerates their outputs
+and figures. For a complete document rebuild, with the LaTeX toolchain
+and document packages installed:
+
+  python build.py
+
+The exact commands and failure handling are specified in build.py;
+requirements.txt lists the Python dependencies. The checks require no
+external data download or random seed. Last-bit floating-point results
+and PDF metadata can vary with dependency or toolchain versions.
+
+7. ORIGINALITY AND FORMALIZATION BOUNDARY
+
+The papers distinguish their conclusions from established ingredients:
+Boolean spectral noise theory; vertex-block Fourier bounds; growing
+clique noise sensitivity; absolute continuity of random overlapping
+series; the source collection's L2 threshold and renewal results; and
+classical implicit renewal theory.
+
+A targeted primary-literature search and comparison with the inspected
+catalog did not locate the exact combined new statements. This supports
+a limited claim of candidate novelty, not exhaustive historical priority.
+The general idea of controlling overlaps before applying implicit renewal
+is classical and is not claimed as new. The specific theorems and their
+applications are the proposed contributions.
+
+No proof-assistant files are included. Independent AI-assisted review,
+exact finite tests, numerical checks, compilation, and visual inspection
+serve different purposes; none should be described as a machine-checked
+formal proof of either paper.
+
+8. FINAL DOCUMENT AND ARCHIVE CHECKS
+
+The mathematical and code reviews above do not certify final PDF layout.
+The archive assembler records concrete compilation, page-count, warning,
+visual-inspection, and archive-integrity results below after completing
+those checks.
+
+Assembly completion: PASS, 1 December 2026.
+
+* All three documents compiled successfully with three pdflatex passes.
+  overview.pdf: 5 pages.
+  papers/intermittency_collision.pdf: 14 pages.
+  papers/noise_hierarchy.pdf: 10 pages.
+  Total: 24 manuscript pages plus a 5-page overview.
+* Final compilation has no unresolved citations/references, no overfull
+  horizontal or vertical boxes, and no outstanding label rerun request.
+  Benign remaining notices: epstopdf says shell escape is disabled, and
+  amsmath notes legacy TeX fraction syntax in the graph source. All figures
+  are already PDFs; no shell-based figure conversion is required.
+* All 29 pages were rendered using Poppler. Every page was inspected in
+  an overview contact sheet; selected dense formulas, theorem statements,
+  tables, and figure pages were also inspected at full size. No clipping,
+  overlapping content, missing figures, incorrect captions, or blank pages
+  were observed. Re-rendering the final compilation produced identical
+  page images to the inspected versions.
+* Both verification programs were executed again through the delivered
+  build.py entry point. Every reported algebraic/numerical check passed.
+* Machine-readable compilation and document checks are in
+  results/build_report.json and results/document_checks.json.
+* The archive includes SHA256SUMS.txt for every other included file.
+  ZIP CRC and per-member SHA256 verification are performed at assembly.
+  Temporary LaTeX outputs and local engine cache files are excluded.

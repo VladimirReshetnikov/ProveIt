@@ -1,0 +1,306 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,graphicx,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{4pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\title{Two extensions of the ProveIt theorem collection\\
+\large Random-density intermittency and a hierarchy of graph memory times}
+\author{Research notes prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{What this archive contains.}
+Two manuscripts with complete mathematical proofs, their editable \LaTeX\ sources,
+compiled PDFs, reproducible finite checks, numerical evaluations of the proved
+formulas, and a source and novelty audit. The accepted source results lead to
+two distinct extensions:
+
+\begin{enumerate}
+\item An exact moment spectrum for collisions in random stick-breaking
+measures, including a new saturation branch, a sharp critical logarithmic
+factor, a full Pareto law for the random squared $L^2$ norm, and a two-branch
+large-deviation principle. This transfers to products of divisors of prime
+predecessors.
+\item A universal hierarchy of memory times for minimally sensitive
+graph and hypergraph properties, even when all update rules give each
+individual edge exactly the same transition law. A quantitative theorem
+about the geometry of Fourier supports drives the result.
+\end{enumerate}
+
+\noindent\textbf{Status.}
+These are proposed research contributions with proofs, checked by independent
+reviews and finite consistency checks. The source results are accepted as
+requested. A targeted comparison with the repository and primary literature
+did not find these exact extensions. This is not an exhaustive certification
+of historical priority, a claim to have resolved a named famous conjecture,
+or a machine-checked formal proof. Classical ingredients and previously
+established thresholds are identified in the papers.
+
+\section{Exact collisions and a random density with infinite mean energy}
+
+Let $U_i$ be independent uniform variables on $(0,1)$ and form the
+stick-breaking weights
+\[
+ B_i=(1-U_i)\prod_{j<i}U_j,\qquad \sum_i B_i=1.
+\]
+Given the whole environment $U$, let $\mu_U$ be the distribution of
+$\sum_i B_i\xi_i$, where the digits are independent with a fixed
+nondegenerate law $\Prb(\xi_i=b)=w_b$ on a finite set
+$A\subset[0,1]$ containing $0,1$. Put
+\[
+ a=\sum_b w_b^2,\qquad h=-\log a,\qquad
+ F_U(t)=(\mu_U\otimes\mu_U)\{|x-y|\le e^{-t}\}.
+\]
+The two samples share the environment. Expectations below average over that
+environment. The full moment spectrum, for every real $q>0$, is
+\begin{equation}\label{eq:spectrum}
+ \boxed{\displaystyle
+ \lim_{t\to\infty}\frac1t\log\E F_U(t)^q
+ =-\min\{q,1-a^q\}.}
+\end{equation}
+The almost-sure collision exponent is $\min\{h,1\}$.
+
+When $a<e^{-1}$, let $\kappa\in(0,1)$ be the unique positive root of
+\[
+ 1-\kappa=a^\kappa.
+\]
+Almost surely $\mu_U$ has a density $f_U\in L^2$, and, with
+$Z_U=\int f_U^2$,
+\begin{align}
+ F_U(t)&\sim 2 Z_U e^{-t}\quad\hbox{almost surely},\label{eq:typical}\\
+ \Prb(Z_U>z)&\sim C_{A,w}z^{-\kappa},\qquad 0<C_{A,w}<\infty,\label{eq:tail}\\
+ \E Z_U^q<\infty&\quad\Longleftrightarrow\quad 0<q<\kappa.\label{eq:moments}
+\end{align}
+Thus $Z_U$ is finite almost surely but has infinite mean. More precisely,
+\[
+ \E F_U(t)^q\sim 2^q\E Z_U^q e^{-qt}\quad(0<q<\kappa),
+ \qquad
+ \E F_U(t)^\kappa\asymp t e^{-\kappa t}.
+\]
+The second formula is a sharp logarithmic correction when the radius is
+written as $\varepsilon=e^{-t}$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/intermittency_phase_diagram.pdf}
+\caption{Exact formulas from the theorem. For products of $k$ divisors,
+$a_k=4^{-k}\binom{2k}{k}$. Dots indicate the changes of branch; these
+curves are formula evaluations, not fits to simulations.}
+\end{figure}
+
+\subsection{The large-deviation law}
+
+For $h>1$, define $x_*=h(1-\kappa)$ and
+$I(r)=1-r+r\log r$, with $I(0)=1$. The random exponent
+$V_t=-\log F_U(t)/t$ satisfies a full large-deviation principle of speed
+$t$ with good rate
+\[
+ \boxed{\displaystyle
+ J_h(x)=
+ \begin{cases}
+ I(x/h),&0\le x\le x_*,\\
+ \kappa(1-x),&x_*\le x\le1,\\
+ +\infty,&x\notin[0,1].
+ \end{cases}}
+\]
+In particular, $\Prb(F_U(t)\ge e^{-xt})=
+\exp\{-J_h(x)t+o(t)\}$ for every $0<x<1$.
+At $h=1$ the rate is $I(x)$ on $[0,1]$.
+The corner in the moment spectrum and the linear branch of this rate
+describe the same transition from typical density behavior to rare
+environments with anomalously large collisions.
+
+\subsection{Application to products of divisors of \texorpdfstring{$p-1$}{p-1}}
+
+Accept the prime-predecessor Poisson--Dirichlet theorem from OpenAI
+family 011, cataloged in the repository's \texttt{web} directory, and the
+repository's random-divisor-measure transfer. For each odd prime $p$, choose
+independently, with replacement, uniform divisors
+$d_1,\ldots,d_k,e_1,\ldots,e_k$ of the same $p-1$.
+The conditional probability
+\[
+ F_{k,p}(t)=\Prb\left(
+ \left|\log\frac{d_1\cdots d_k}{e_1\cdots e_k}\right|
+ \le k e^{-t}\log(p-1)\,\middle|\,p\right)
+\]
+has the limiting moment spectrum \eqref{eq:spectrum} with
+$a_k=4^{-k}\binom{2k}{k}$. Here the prime cutoff tends to infinity
+\emph{first}, at fixed $t$, and then $t\to\infty$. No prescribed
+shrinking-window rate $t=t(X)$ is claimed.
+
+\begin{center}
+\begin{tabular}{@{}rccc@{}}
+\toprule
+Divisors per product $k$ & $a_k$ & Typical exponent & Energy threshold $\kappa_k$\\
+\midrule
+1 & $1/2$ & $\log2$ & ---\\
+2 & $3/8$ & $\log(8/3)$ & ---\\
+3 & $5/16$ & $1$ & $0.2667595061$\\
+4 & $35/128$ & $1$ & $0.4197174701$\\
+5 & $63/256$ & $1$ & $0.5126261030$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $k=3$, $x_*\approx0.8528692743$ and
+$\Prb(Z_{3,U}>z)\sim C_3z^{-0.2667595061\ldots}$.
+For almost every fixed limiting environment the collision mass is
+asymptotic to $2Z_{3,U}e^{-t}$, whereas its average has exponential
+rate $11/16$. This difference is explained by the infinite mean of
+$Z_{3,U}$. The density threshold $k=3$ itself is an antecedent;
+the exact energy law and the complete saturation transition are the extension.
+
+\subsection{Why the proof works}
+
+Three concrete ingredients meet. First, every probability measure on
+$[0,1]$ has collision mass at least $\tfrac12e^{-t}$. Second, the
+first differing digit gives a renewal upper bound, while agreement on
+the first $N(t)+1$ digits gives the lower bound $a^{N(t)+1}$, where
+$N(t)$ is Poisson of mean $t$. These estimates yield the two branches
+of \eqref{eq:spectrum}. A finite-prefix large-deviation construction
+attains the linear branch of $J_h$.
+
+Third, the density recursion gives
+\[
+ Z=MZ'+Q,\qquad M=a/U_1,\qquad Q\ge0,
+\]
+where $Z'$ has the law of $Z$ and is independent of $M$.
+The overlap remainder $Q$ can depend on $Z'$. Nevertheless, its
+expectation is finite, because, for the suffix autocorrelation $K$,
+\[
+ \int_0^1\frac1uK\left(\frac{d(1-u)}u\right)\,du
+ =\int_0^\infty\frac{K(v)}{d+v}\,dv\le\frac1{2d}
+ \quad(d>0).
+\]
+This verifies the tail-difference integrability hypothesis of Goldie's
+classical implicit renewal theorem. It proves \eqref{eq:tail} with
+\[
+ C_{A,w}=
+ \frac{\E[Z^\kappa-(MZ')^\kappa]}
+ {\kappa((1-\kappa)^{-1}-h)}.
+\]
+The expectation is of an integrable coupled difference, not a subtraction
+of infinite expectations. An exactly solvable exponential random-walk
+maximum also yields the uniform bound
+$\Prb(Z>z)\ge(1-\kappa)z^{-\kappa}$ and the critical logarithmic factor.
+
+\section{Equal edge refresh rates, different graph memory times}
+
+Fix an integer $r\ge2$. Let $f_n$ be a Boolean property of an
+$r$-uniform hypergraph on $n$ vertices, invariant under all vertex
+permutations. Under independent Bernoulli-$p$ edges, assume uniformly
+in $n$ that
+\[
+ p\in[\eta,1-\eta],\qquad \Var(f_n)\ge v_0>0,
+ \qquad I(f_n)\le A_0(\log n)^{r/(r-1)}.
+\]
+Here $I$ is the sum of pivotal probabilities. This is the order of the
+source's minimal influence bound. Monotonicity is not assumed.
+
+For each $j=1,\ldots,r$, put a clock of rate $1/\binom rj$ on every
+$j$-vertex set $A$. A ring independently redraws all hyperedges containing
+$A$. Each individual hyperedge therefore refreshes at rate exactly one,
+for every choice of $j$.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Update rule & Edges refreshed together & Memory scale\\
+\midrule
+$j=1$ & All edges through one vertex & $(\log n)^{-1/(r-1)}$\\
+$j=2$ & All edges through a pair & $(\log n)^{-2/(r-1)}$\\
+$j=r$ & One edge & $(\log n)^{-r/(r-1)}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For ordinary graphs ($r=2$), vertex-star noise has scale
+$(\log n)^{-1}$ and independent-edge noise has scale $(\log n)^{-2}$.
+The same one-edge Markov law can therefore give a factor of order
+$\log n$ difference in the memory time of a global property.
+
+The theorem also determines the complete mixed-noise transition. Run
+rule $j$ for time $t_j$ and put
+\[
+ U_n=\sum_{j=1}^r t_j(\log n)^{j/(r-1)},\qquad
+ R_n=\frac{\Cov(f_n(X),f_n(X^{\mathbf t}))}{\Var(f_n)}.
+\]
+For constants depending only on the displayed hypotheses and
+$\varepsilon_n=D n^{-1/5}(\log n)^{r/(r-1)}$,
+\[
+ (1/2-\varepsilon_n)e^{-CU_n}\le R_n
+ \le e^{-cU_n}+\varepsilon_n e^{-\sum_j t_j}.
+\]
+A complementary small-time bound proves the precise equivalences:
+the property changes with probability tending to zero if and only if
+$U_n\to0$, and its two observed values approach independent copies
+in total variation if and only if $U_n\to\infty$.
+For bounded positive $U_n$, normalized covariance stays away from
+both zero and one.
+
+\subsection{The structural reason and the sharpness examples}
+
+Draw the nonempty Fourier spectral sample $\mathcal S$ with probability
+$\widehat f(S)^2/\Var(f)$. A new consequence of the source's vertex-block
+estimate is
+\[
+ \Prb\{\min\deg(\mathcal S)\ge c\log n\}
+ \ge1-O\bigl(n^{-1/5}(\log n)^{r/(r-1)}\bigr).
+\]
+The minimum is over nonisolated vertices. Together with
+$\E|\mathcal S|=p(1-p)I(f)/\Var(f)$, this forces a dense spectral
+support on order $(\log n)^{1/(r-1)}$ vertices with arbitrarily high
+fixed probability. This tightness assertion does not assert one
+deterministic shape or fixed-size interval with probability tending to one.
+
+The $j$-set generator has the exact Fourier eigenvalue
+$|\partial_j S|/\binom rj$, where $\partial_j S$ consists of the
+$j$-subsets lying in at least one edge of $S$. An entropy shadow
+inequality and the minimum-degree bound place these eigenvalues at
+order $(\log n)^{j/(r-1)}$. The covariance is their Laplace transform,
+which proves the hierarchy. The paper also proves sharp integrated
+correlation scales for every positive moment order.
+
+Clique presence and clique parity provide nonvacuous families satisfying
+the hypotheses. Their limiting covariance profiles are computed explicitly
+and are different. The exponents are universal within the stated class;
+the entire critical profile is not.
+
+\section{Sources, verification, and reading order}
+
+The exact repository snapshot used is
+\begin{center}\small\texttt{6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523}.\end{center}
+The associated OpenAI source snapshot is
+\begin{center}\small\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\end{center}
+The repository catalog contains 122 packages and 833 result statements at
+this snapshot. The relevant sources were read, including the \texttt{web}
+entries and their original manuscripts; all 833 proofs were not independently
+rechecked. The full manuscripts contain precise bibliographies and source
+locations. The archive's \texttt{provenance} directory records dependencies,
+scope of the novelty comparison, and independent review notes.
+
+The probability part is self-contained apart from the stated classical
+implicit renewal theorem used for the exact tail equivalent. Its arithmetic
+application accepts the specified source theorem and random-measure transfer.
+The graph paper rederives its imported Fourier estimate before proving the
+new consequences. Prior work on random overlapping iterated function systems,
+Kesten--Goldie theory, and clique noise sensitivity is explicitly credited.
+
+The executable checks verify exact finite Fourier identities, block-generator
+eigenvalues, refresh normalization, and ordering on two 1,024-state spaces.
+Separate numerical checks verify binomial constants, root equations,
+renewal-resolvent evaluations, and the Legendre relation behind the deviation
+rate. These checks help catch errors; the asymptotic claims rest on the proofs.
+
+Read \texttt{papers/intermittency\_collision.pdf} for the full probability and
+arithmetic arguments and \texttt{papers/noise\_hierarchy.pdf} for the graph
+and hypergraph arguments. Their adjacent \texttt{.tex} files are editable.
+\texttt{README.txt} describes all artifacts; \texttt{build.py} reproduces
+checks, figures, and PDFs on a standard Python and \LaTeX\ installation.
+
+\end{document}

@@ -1,0 +1,680 @@
+{
+  "schema_version": "1.0",
+  "title": "Source and dependency manifest: spectral memory and arithmetic intermittency",
+  "prepared_date": "2026-12-01",
+  "repositories": [
+    {
+      "name": "VladimirReshetnikov/ProveIt",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt",
+      "pinned_commit": "6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523",
+      "entrypoint": "https://github.com/VladimirReshetnikov/ProveIt/tree/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems",
+      "web_entrypoint": "https://github.com/VladimirReshetnikov/ProveIt/tree/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web"
+    },
+    {
+      "name": "openai/math",
+      "url": "https://github.com/openai/math",
+      "pinned_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+      "role": "Upstream source of family 186 graph/hypergraph inputs and family 011 prime-predecessor input."
+    }
+  ],
+  "catalog_survey": {
+    "package_count": 122,
+    "theorem_proposition_corollary_statement_count": 833,
+    "upstream_proof_status_counts": {
+      "paper_contains_proof": 790,
+      "cited_without_proof_in_paper": 3,
+      "imported_inputs": 40
+    },
+    "counts_source_id": "proveit_catalog_readme",
+    "scope": "These are counts reported by the pinned ProveIt catalog. The catalog and selected result statements were surveyed and searched; the proofs of all 122 packages and 833 statements were not exhaustively read or checked.",
+    "upstream_status_caveat": "ProveIt states that its theorem collection has not yet been checked or formalized, and that a proof being present does not mean it has been reviewed.",
+    "acceptance_basis": "The user explicitly instructed that all claimed repository results be assumed correct.",
+    "selected_detailed_families": [
+      "OpenAI combinatorics family 186",
+      "OpenAI number theory family 011"
+    ],
+    "catalog_excludes_from_833": [
+      "lemmas",
+      "definitions",
+      "remarks",
+      "examples",
+      "assumptions"
+    ]
+  },
+  "dependency_map": [
+    {
+      "deliverable": "papers/noise_hierarchy.tex",
+      "result_group": "Universal minimum-degree capture, dense spectral supports, all normalized j-set noise scales, mixed-noise criteria and inverse moments",
+      "assumed_source_ids": [
+        "upstream_graph_block",
+        "upstream_hypergraph_block"
+      ],
+      "supporting_source_ids": [
+        "upstream_hypergraph_fourier"
+      ],
+      "context_source_ids": [
+        "web_family186_graph",
+        "web_family186_hypergraph",
+        "BKS1999",
+        "LubetzkySteif2015",
+        "KKLMS2020"
+      ],
+      "note": "The new deductions are proved in the paper. Classical Fourier identities, influence identities and elementary combinatorial estimates are derived or stated with attribution."
+    },
+    {
+      "deliverable": "papers/noise_hierarchy.tex",
+      "result_group": "Explicit clique-presence and clique-parity critical profiles",
+      "assumed_source_ids": [
+        "AGG1989"
+      ],
+      "note": "The Chen-Stein input concerns these examples only, not the universal hierarchy."
+    },
+    {
+      "deliverable": "papers/intermittency_collision.tex",
+      "result_group": "Real collision moments, typical exponent, L2 construction, exact moment threshold, lower tails, critical prefactor and saturated large deviations",
+      "assumed_source_ids": [],
+      "context_source_ids": [
+        "package_divisor_ratio",
+        "package_divisor_relation",
+        "package_renewal",
+        "PSS2006",
+        "BKTZ2026",
+        "Kesten1973"
+      ],
+      "note": "Probability statements in this group are proved directly using standard probability and analysis. Earlier L2 existence and the general random-measure framework are not claimed as new."
+    },
+    {
+      "deliverable": "papers/intermittency_collision.tex",
+      "result_group": "Full Pareto asymptotic of the environment L2 energy",
+      "assumed_source_ids": [
+        "Goldie1991",
+        "Wong2020"
+      ],
+      "note": "Uses the general implicit-renewal tail-difference theorem. The overlap defect is coupled to the tail measure; every integrability, nonarithmeticity, independence and positivity hypothesis required by that theorem is checked."
+    },
+    {
+      "deliverable": "papers/intermittency_collision.tex",
+      "result_group": "Prime-predecessor divisor collision applications",
+      "assumed_source_ids": [
+        "upstream_prime_predecessor_statement",
+        "package_divisor_ratio",
+        "package_divisor_relation"
+      ],
+      "context_source_ids": [
+        "web_family011_prime_predecessor",
+        "upstream_prime_predecessor_final_step"
+      ],
+      "note": "Uses the accepted Poisson-Dirichlet law and actual-uniform-divisor random-measure transfer. Repeated prime factors are accounted for. Prime cutoff tends to infinity before the collision scale tends to zero."
+    }
+  ],
+  "sources": [
+    {
+      "id": "proveit_catalog_readme",
+      "repository": "VladimirReshetnikov/ProveIt",
+      "commit": "6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523",
+      "path": "docs/theorems/README.md",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/README.md",
+      "git_blob_sha1": "e2f74f3718bbc61ce80d71d293f40c47fca05de5",
+      "role": "catalog survey and scope record",
+      "examination": "Read catalog organization, counts, and proof-status disclaimer.",
+      "source_byte_count": 29925,
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/e6de189e62d5/sources/README.md",
+        "byte_count": 29926,
+        "sha256": "53b79591add3eeb2e263477e603ecce631c9abae1a0b9a89b1aa48e70c0f0447",
+        "git_blob_sha1": "5d0e41f54cc415277b2b9b677bf6d0de37a19c87",
+        "correspondence": "cache has one additional terminal LF; removing exactly that LF matches the pinned Git blob",
+        "canonical_source_sha256": "ee8c5483f2a824dc53e742804550eac5756ba01c8b5340b2c6b4258c158b4dc0",
+        "canonical_source_byte_count": 29925
+      }
+    },
+    {
+      "id": "proveit_results",
+      "repository": "VladimirReshetnikov/ProveIt",
+      "commit": "6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523",
+      "path": "docs/theorems/RESULTS.md",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/RESULTS.md",
+      "git_blob_sha1": "83e1ae6d24f8b2e73c6e5ef4a67f0ce643cbee19",
+      "role": "catalog survey and overlap search",
+      "examination": "Searched the statement inventory to choose candidate directions and compare proposed statements; not a line-by-line review of every statement or proof.",
+      "source_byte_count": 595854,
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/e6de189e62d5/sources/RESULTS.md",
+        "byte_count": 595855,
+        "sha256": "6c6d8df318f62aaa534212e31c49dc5f9ff002cddcc8ba455987620dc8650542",
+        "git_blob_sha1": "52ac3f622eee528b83984fd80ba3de4e45084d97",
+        "correspondence": "cache has one additional terminal LF; removing exactly that LF matches the pinned Git blob",
+        "canonical_source_sha256": "c4a05bb5977f5f3ad886dac57e1538ee023ebebb79131e0b9c402f3bf26eeb7d",
+        "canonical_source_byte_count": 595854
+      }
+    },
+    {
+      "id": "proveit_web_readme",
+      "repository": "VladimirReshetnikov/ProveIt",
+      "commit": "6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523",
+      "path": "docs/theorems/web/README.md",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/README.md",
+      "git_blob_sha1": "985b403abcdc6749a166aefe6a974b19fb85d911",
+      "role": "web catalog orientation",
+      "examination": "Read web catalog organization and source conventions.",
+      "source_byte_count": 9786,
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/4d82205aa3fa/research/web_README.md",
+        "byte_count": 9786,
+        "sha256": "a466d6d284229d6a12ec6e2e3cacc00f98715e91558507de66273ca4d16232d4",
+        "git_blob_sha1": "985b403abcdc6749a166aefe6a974b19fb85d911",
+        "correspondence": "exact pinned Git blob",
+        "canonical_source_sha256": "a466d6d284229d6a12ec6e2e3cacc00f98715e91558507de66273ca4d16232d4",
+        "canonical_source_byte_count": 9786
+      }
+    },
+    {
+      "id": "proveit_web_openai_readme",
+      "repository": "VladimirReshetnikov/ProveIt",
+      "commit": "6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523",
+      "path": "docs/theorems/web/openai/README.md",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/README.md",
+      "git_blob_sha1": "e84ae7fcba24a0c52f416bd52dd1fcea0909170d",
+      "role": "web catalog survey",
+      "examination": "Surveyed OpenAI family catalog; selected families examined in detail are identified separately.",
+      "source_byte_count": 61500,
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/4d82205aa3fa/research/openai_README.md",
+        "byte_count": 61500,
+        "sha256": "5ff172030b5f1833d33ce60e3eb57ff1a5fcfad00aa49820ec23774dac01440c",
+        "git_blob_sha1": "e84ae7fcba24a0c52f416bd52dd1fcea0909170d",
+        "correspondence": "exact pinned Git blob",
+        "canonical_source_sha256": "5ff172030b5f1833d33ce60e3eb57ff1a5fcfad00aa49820ec23774dac01440c",
+        "canonical_source_byte_count": 61500
+      }
+    },
+    {
+      "id": "web_family186_hypergraph",
+      "repository": "VladimirReshetnikov/ProveIt",
+      "commit": "6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523",
+      "path": "docs/theorems/web/openai/combinatorics/186-uniform-influence-and-sharp-thresholds/186.1-a-uniform-influence-bound.md",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/combinatorics/186-uniform-influence-and-sharp-thresholds/186.1-a-uniform-influence-bound.md",
+      "git_blob_sha1": "b117197a6bc13c8b657348608ad8a1920ede126b",
+      "role": "catalog pointer to assumed hypergraph input",
+      "examination": "Read statement and source references, then examined upstream block and Fourier files.",
+      "source_byte_count": 9323,
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/e6de189e62d5/sources/web_hypergraph.md",
+        "byte_count": 9324,
+        "sha256": "400a72f25abf1a0169f3a7b79db16b4f5fc310242c3a7d6e23035b5221d0fa06",
+        "git_blob_sha1": "80e5bd2971cd0493a9f586c8a8103d9a33985a46",
+        "correspondence": "cache has one additional terminal LF; removing exactly that LF matches the pinned Git blob",
+        "canonical_source_sha256": "bed30bcefb57ff94822ff9fcc7a8f05d53909bb6cffef7b3977541cb0c523561",
+        "canonical_source_byte_count": 9323
+      }
+    },
+    {
+      "id": "web_family186_graph",
+      "repository": "VladimirReshetnikov/ProveIt",
+      "commit": "6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523",
+      "path": "docs/theorems/web/openai/combinatorics/186-uniform-influence-and-sharp-thresholds/186.2-a-sharp-threshold-bound-for-monotone.md",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/combinatorics/186-uniform-influence-and-sharp-thresholds/186.2-a-sharp-threshold-bound-for-monotone.md",
+      "git_blob_sha1": "154083163ee7d9beb69bbe13c1e38326830375ad",
+      "role": "catalog pointer to assumed graph input",
+      "examination": "Read statement and source references, then examined upstream graph block file.",
+      "source_byte_count": 8428,
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/e6de189e62d5/sources/web_graph.md",
+        "byte_count": 8429,
+        "sha256": "8047f10cc014ca6dc9624a0788b2958ac422699f34a8911ac64c1e1bd1ab7400",
+        "git_blob_sha1": "b359ccd575cfd8ee3bb99d5f9f36e3b8737e124d",
+        "correspondence": "cache has one additional terminal LF; removing exactly that LF matches the pinned Git blob",
+        "canonical_source_sha256": "76faa7d3b838c33a4fe8b58f93829873cb59f316f87e53229c24a2bd3a5435aa",
+        "canonical_source_byte_count": 8428
+      }
+    },
+    {
+      "id": "web_family011_prime_predecessor",
+      "repository": "VladimirReshetnikov/ProveIt",
+      "commit": "6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523",
+      "path": "docs/theorems/web/openai/number-theory/011-prime-factor-statistics/011.2-the-poisson-dirichlet-law-for-prime.md",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/011-prime-factor-statistics/011.2-the-poisson-dirichlet-law-for-prime.md",
+      "git_blob_sha1": "a191adb12055a3ec23ea6c29ee5825b6b33fab37",
+      "role": "catalog pointer to assumed arithmetic input",
+      "examination": "Read statement and source references; inspected source normalization and final probabilistic step. The full analytic proof of the prime-predecessor input was not re-audited.",
+      "source_byte_count": 24214,
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/e6de189e62d5/sources/web_prime_predecessor.md",
+        "byte_count": 24215,
+        "sha256": "c18e5c79f021836d91b3fca89556a4eb5cf10efd6448c615d6eadced7173b3ae",
+        "git_blob_sha1": "94d10b06ed3b819eab6564075c784f119a40b575",
+        "correspondence": "cache has one additional terminal LF; removing exactly that LF matches the pinned Git blob",
+        "canonical_source_sha256": "ad01292abb4ef7b71100602f6f21ee70359ad3733b0ec31332e510982dfed432",
+        "canonical_source_byte_count": 24214
+      }
+    },
+    {
+      "id": "web_family011_readme",
+      "repository": "VladimirReshetnikov/ProveIt",
+      "commit": "6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523",
+      "path": "docs/theorems/web/openai/number-theory/011-prime-factor-statistics/README.md",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/web/openai/number-theory/011-prime-factor-statistics/README.md",
+      "git_blob_sha1": "7f5d385fbdc07f70eb36d8c9c6b57b8c91f04ae1",
+      "role": "family catalog orientation",
+      "examination": "Read family outline; other family statements are not dependencies.",
+      "source_byte_count": 904,
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/e6de189e62d5/research/arithmetic/011-prime-factor-statistics_README.md",
+        "byte_count": 905,
+        "sha256": "e5687ddb0d4f2eccfdeed7ddb23529cf6bbf0b32736a7d0feec1a07d8e8c3901",
+        "git_blob_sha1": "4b7a9e40b83f9ee06dab4ff9d23ceed405787308",
+        "correspondence": "cache has one additional terminal LF; removing exactly that LF matches the pinned Git blob",
+        "canonical_source_sha256": "ec55959782caea551613f6df87589c2bdf3330ec95ccea4c94e4124155d407ba",
+        "canonical_source_byte_count": 904
+      }
+    },
+    {
+      "id": "package_divisor_ratio",
+      "repository": "VladimirReshetnikov/ProveIt",
+      "commit": "6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523",
+      "path": "docs/theorems/packages/divisor_ratio_phase_transition/paper.tex",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/divisor_ratio_phase_transition/paper.tex",
+      "git_blob_sha1": "a814f8fe898640ceed7703d854fe2d47efc8800d",
+      "role": "arithmetic transfer dependency, probability predecessor and comparison",
+      "examination": "Examined the stick-breaking model, Lq criterion, and actual-uniform-divisor transfer; the current paper reproves its probability estimates.",
+      "source_byte_count": 28281,
+      "relevant_locators": [
+        "thm:random",
+        "lem:arithmetic",
+        "cor:linear"
+      ],
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/e6de189e62d5/research/arithmetic/divisor_ratio_phase_transition.tex",
+        "byte_count": 28282,
+        "sha256": "92373706505576b5c9b9e24cef61187a9fe04d2b57ec28f9145866eae199fd73",
+        "git_blob_sha1": "27fda0bd298c25dc7d86f7c2f8ff8039f62f9057",
+        "correspondence": "cache has one additional terminal LF; removing exactly that LF matches the pinned Git blob",
+        "canonical_source_sha256": "8bda500c0b492e1d13b33fa49aeab96cb2fcde34b892c97ccb21a53a66b4fe0e",
+        "canonical_source_byte_count": 28281
+      }
+    },
+    {
+      "id": "package_divisor_relation",
+      "repository": "VladimirReshetnikov/ProveIt",
+      "commit": "6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523",
+      "path": "docs/theorems/packages/divisor_relation_laws/paper.tex",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/divisor_relation_laws/paper.tex",
+      "git_blob_sha1": "8f60653e42b964728aa2c24b9423767eefb7ee81",
+      "role": "arithmetic transfer dependency and relation-law predecessor",
+      "examination": "Examined joint random-measure transfer, repeated-prime issue, and existing collision laws.",
+      "source_byte_count": 41841,
+      "relevant_locators": [
+        "thm:limit",
+        "lem:l1",
+        "lem:squares",
+        "thm:annealed",
+        "thm:quenched"
+      ],
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/e6de189e62d5/research/arithmetic/divisor_relation_laws.tex",
+        "byte_count": 41842,
+        "sha256": "00fdbb9e908677049d717075510f695b0a8dd09ff8ebaf9cc4832ab0b10a1686",
+        "git_blob_sha1": "96b6281d7da6c38ff859881af78a53781b54ce2d",
+        "correspondence": "cache has one additional terminal LF; removing exactly that LF matches the pinned Git blob",
+        "canonical_source_sha256": "420eafa315dc6fc936bccd9f643b6444184c0c223db9775f3348b13a1645c191",
+        "canonical_source_byte_count": 41841
+      }
+    },
+    {
+      "id": "package_renewal",
+      "repository": "VladimirReshetnikov/ProveIt",
+      "commit": "6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523",
+      "path": "docs/theorems/packages/renewal_and_convexity_2026-12-01/probability/renewal_small_balls.tex",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/renewal_and_convexity_2026-12-01/probability/renewal_small_balls.tex",
+      "git_blob_sha1": "68e54f35c6ea9738cec17f2a518b2492e4c4f5ce",
+      "role": "technical inspiration and novelty comparison; no independent black-box assumption in the new probability proof",
+      "examination": "Examined first-disagreement renewal representation and its fluctuation regime to delimit the extension.",
+      "source_byte_count": 41079,
+      "relevant_locators": [
+        "thm:renewal",
+        "cor:fluctuations"
+      ],
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/e6de189e62d5/research/arithmetic/renewal_and_convexity_2026-12-01.tex",
+        "byte_count": 41080,
+        "sha256": "dd06a7e1320e0c2206dd7082fbb5760c78c3c4b874bbd63a1a941c4ff3a3d57e",
+        "git_blob_sha1": "dc0033856119d4cd49ed92bebf9df56dbf195ae9",
+        "correspondence": "cache has one additional terminal LF; removing exactly that LF matches the pinned Git blob",
+        "canonical_source_sha256": "8e17b8d92f64c9cb09ec65efddfba76d49760e1da4def62946765ee2742f540a",
+        "canonical_source_byte_count": 41079
+      }
+    },
+    {
+      "id": "upstream_graph_block",
+      "repository": "openai/math",
+      "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+      "path": "preprints/A-Sharp-Threshold-Bound-for-Monotone-Graph-Properties-September-25-2026/build/sections/graph.tex",
+      "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-Sharp-Threshold-Bound-for-Monotone-Graph-Properties-September-25-2026/build/sections/graph.tex",
+      "git_blob_sha1": "0af4ee6eb5cc2a98c36a61f9b6a886bfc9f40ca8",
+      "canonical_source_sha256": "2d44115f1ba1d86248213b4c11ff893723258af8dfda26810f3426e7adbba7c8",
+      "source_byte_count": 8044,
+      "git_blob_verified": true,
+      "role": "assumed graph block input for the universal noise hierarchy",
+      "examination": "Read block inequality and capture argument; the new minimum-degree and shadow deductions are proved in the delivered paper.",
+      "relevant_locators": [
+        "prop:block",
+        "lem:block-capture"
+      ],
+      "cache_note": "Verified bytes retrieved through the GitHub connector; no local cache file is claimed."
+    },
+    {
+      "id": "upstream_hypergraph_block",
+      "repository": "openai/math",
+      "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+      "path": "preprints/A-uniform-influence-bound-for-hypergraph-properties-October-5-2026/build/restriction.tex",
+      "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-uniform-influence-bound-for-hypergraph-properties-October-5-2026/build/restriction.tex",
+      "git_blob_sha1": "cfc6e5d7d2d13974ef1adb4795fd00cec6ac9e0c",
+      "canonical_source_sha256": "fbe09a56ccf1e02c5dcbb1463ea0a81f1d24f2c7138822bb881db1945b74c22a",
+      "source_byte_count": 4670,
+      "git_blob_verified": true,
+      "role": "assumed hypergraph block input for the universal noise hierarchy",
+      "examination": "Read restriction argument and averaged block estimate.",
+      "relevant_locators": [
+        "lem:block"
+      ],
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/0d146d66419d/openai_sources/preprints/A-uniform-influence-bound-for-hypergraph-properties-October-5-2026/build/restriction.tex",
+        "byte_count": 4670,
+        "sha256": "fbe09a56ccf1e02c5dcbb1463ea0a81f1d24f2c7138822bb881db1945b74c22a",
+        "git_blob_sha1": "cfc6e5d7d2d13974ef1adb4795fd00cec6ac9e0c",
+        "correspondence": "exact source bytes"
+      }
+    },
+    {
+      "id": "upstream_hypergraph_fourier",
+      "repository": "openai/math",
+      "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+      "path": "preprints/A-uniform-influence-bound-for-hypergraph-properties-October-5-2026/build/fourier.tex",
+      "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-uniform-influence-bound-for-hypergraph-properties-October-5-2026/build/fourier.tex",
+      "git_blob_sha1": "05dcbde02fc226f3a83d905925e2cdd73fb82dce",
+      "canonical_source_sha256": "701a0ab218c16b9b947005f38196e284397a1cfabc751288efad5f95639d83ab",
+      "source_byte_count": 4575,
+      "git_blob_verified": true,
+      "role": "analytic ingredient underlying the inherited block estimate",
+      "examination": "Read low-degree Fourier estimate; delivered paper gives an attributed derivation with explicit bias dependence.",
+      "relevant_locators": [
+        "lem:low"
+      ],
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/0d146d66419d/openai_sources/preprints/A-uniform-influence-bound-for-hypergraph-properties-October-5-2026/build/fourier.tex",
+        "byte_count": 4575,
+        "sha256": "701a0ab218c16b9b947005f38196e284397a1cfabc751288efad5f95639d83ab",
+        "git_blob_sha1": "05dcbde02fc226f3a83d905925e2cdd73fb82dce",
+        "correspondence": "exact source bytes"
+      }
+    },
+    {
+      "id": "upstream_hypergraph_completion",
+      "repository": "openai/math",
+      "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+      "path": "preprints/A-uniform-influence-bound-for-hypergraph-properties-October-5-2026/build/completion.tex",
+      "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-uniform-influence-bound-for-hypergraph-properties-October-5-2026/build/completion.tex",
+      "git_blob_sha1": "12326ab64ab5db954d8ee03c0261f617c42297f2",
+      "canonical_source_sha256": "19efb6edec1b0c26571ad9abd96bdb654136b138cebbba65eba74e01ff53648a",
+      "source_byte_count": 3758,
+      "git_blob_verified": true,
+      "role": "examined source context; no additional independent assumption",
+      "examination": "Examined how the source closes its influence bound; used to distinguish its conclusion from the new noise hierarchy.",
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/0d146d66419d/openai_sources/preprints/A-uniform-influence-bound-for-hypergraph-properties-October-5-2026/build/completion.tex",
+        "byte_count": 3758,
+        "sha256": "19efb6edec1b0c26571ad9abd96bdb654136b138cebbba65eba74e01ff53648a",
+        "git_blob_sha1": "12326ab64ab5db954d8ee03c0261f617c42297f2",
+        "correspondence": "exact source bytes"
+      }
+    },
+    {
+      "id": "upstream_prime_predecessor_statement",
+      "repository": "openai/math",
+      "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+      "path": "preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/build/sections/01-introduction.tex",
+      "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/build/sections/01-introduction.tex",
+      "git_blob_sha1": "79950676c100e2d2d9252cc5465707a0d8f6c891",
+      "canonical_source_sha256": "ae0c15651b162958c193f0ad32078146e17fb1f566d47c14be9df9cb6accb1ca",
+      "source_byte_count": 10878,
+      "git_blob_verified": true,
+      "role": "assumed Poisson-Dirichlet arithmetic input",
+      "examination": "Read main theorem and normalization of ordered prime factors, including multiplicity; accepted as instructed by the user.",
+      "relevant_locators": [
+        "thm:main",
+        "eq:main-law"
+      ],
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/0d146d66419d/openai_sources/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/build/sections/01-introduction.tex",
+        "byte_count": 10878,
+        "sha256": "ae0c15651b162958c193f0ad32078146e17fb1f566d47c14be9df9cb6accb1ca",
+        "git_blob_sha1": "79950676c100e2d2d9252cc5465707a0d8f6c891",
+        "correspondence": "exact source bytes"
+      }
+    },
+    {
+      "id": "upstream_prime_predecessor_final_step",
+      "repository": "openai/math",
+      "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+      "path": "preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/build/sections/08-poisson-dirichlet.tex",
+      "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/build/sections/08-poisson-dirichlet.tex",
+      "git_blob_sha1": "43e3be6367fec010268d296d81f28be22c303efb",
+      "canonical_source_sha256": "20b7596627d637e3f973c939912ee36b86bc21262bfaaa27681e4936d64fbeb2",
+      "source_byte_count": 11365,
+      "git_blob_verified": true,
+      "role": "examined source context for arithmetic transfer",
+      "examination": "Read final probabilistic step; this is not an independent audit of the middle analytic sections.",
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/0d146d66419d/openai_sources/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/build/sections/08-poisson-dirichlet.tex",
+        "byte_count": 11365,
+        "sha256": "20b7596627d637e3f973c939912ee36b86bc21262bfaaa27681e4936d64fbeb2",
+        "git_blob_sha1": "43e3be6367fec010268d296d81f28be22c303efb",
+        "correspondence": "exact source bytes"
+      }
+    },
+    {
+      "id": "upstream_prime_predecessor_entrypoint",
+      "repository": "openai/math",
+      "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+      "path": "preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/build/paper.tex",
+      "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/build/paper.tex",
+      "git_blob_sha1": "e3142f2d8d08e5f01b61c34f5c5a3c31b3eba766",
+      "canonical_source_sha256": "397d93e0c7d9a60245f9fb1a75041b0ef7ae987c783edaacebbcf23214935c52",
+      "source_byte_count": 1047,
+      "git_blob_verified": true,
+      "role": "source entry point and bibliography context",
+      "examination": "Verified file and section structure; not an additional theorem dependency.",
+      "local_cache": {
+        "absolute_path": "/workspace/scratch/0d146d66419d/openai_sources/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/build/paper.tex",
+        "byte_count": 1047,
+        "sha256": "397d93e0c7d9a60245f9fb1a75041b0ef7ae987c783edaacebbcf23214935c52",
+        "git_blob_sha1": "e3142f2d8d08e5f01b61c34f5c5a3c31b3eba766",
+        "correspondence": "exact source bytes"
+      }
+    }
+  ],
+  "primary_literature": [
+    {
+      "id": "PSS2006",
+      "authors": [
+        "Yuval Peres",
+        "Karoly Simon",
+        "Boris Solomyak"
+      ],
+      "title": "Absolute continuity for random iterated function systems with overlaps",
+      "publication": "Journal of the London Mathematical Society (2) 74 (2006), 739-756",
+      "urls": [
+        "https://arxiv.org/abs/math/0502200",
+        "https://doi.org/10.1112/S0024610706023258"
+      ],
+      "role": "primary prior-work comparison, not a black-box dependency of the new probability proofs",
+      "examination": "Theorem 2.3 and the Poisson-Dirichlet discussion were inspected; the existing L2 regularity mechanism is explicitly credited."
+    },
+    {
+      "id": "BKTZ2026",
+      "authors": [
+        "Simon Baker",
+        "Henna Koivusalo",
+        "Sascha Troscheit",
+        "Xintian Zhang"
+      ],
+      "title": "On the Fourier transform of random Bernoulli convolutions",
+      "publication": "Journal of the London Mathematical Society 113 (2026), e70515",
+      "urls": [
+        "https://doi.org/10.1112/jlms.70515",
+        "https://londmathsoc.onlinelibrary.wiley.com/doi/full/10.1112/jlms.70515"
+      ],
+      "role": "primary prior-work comparison, not a theorem dependency",
+      "examination": "Inspected the related random-convolution model and regularity conclusions."
+    },
+    {
+      "id": "Kesten1973",
+      "authors": [
+        "Harry Kesten"
+      ],
+      "title": "Random difference equations and renewal theory for products of random matrices",
+      "publication": "Acta Mathematica 131 (1973), 207-248",
+      "urls": [
+        "https://doi.org/10.1007/BF02392040"
+      ],
+      "role": "historical mechanism and bibliographic context, not a separately invoked theorem",
+      "examination": "Bibliographic and mechanism comparison; the proof uses the Goldie formulation verified below."
+    },
+    {
+      "id": "Goldie1991",
+      "authors": [
+        "Charles M. Goldie"
+      ],
+      "title": "Implicit renewal theory and tails of solutions of random equations",
+      "publication": "Annals of Applied Probability 1 (1991), 126-166",
+      "urls": [
+        "https://doi.org/10.1214/aoap/1177005985"
+      ],
+      "role": "classical theorem dependency for the full Pareto asymptotic only",
+      "examination": "Bibliographic attribution checked; the precise general tail-difference theorem and hypotheses used in this work were verified in the primary-source restatement Wong2020."
+    },
+    {
+      "id": "Wong2020",
+      "authors": [
+        "Mo Dick Wong"
+      ],
+      "title": "Universal tail profile of Gaussian multiplicative chaos",
+      "publication": "Probability Theory and Related Fields 177 (2020), 711-746",
+      "urls": [
+        "https://doi.org/10.1007/s00440-020-00960-3",
+        "https://link.springer.com/article/10.1007/s00440-020-00960-3"
+      ],
+      "role": "primary-source statement of the Goldie renewal theorem actually used",
+      "examination": "Theorem 5 and Lemma 9 inspected. All required assumptions for the coupled nonnegative overlap defect are checked in the delivered paper; independence of the defect is not assumed."
+    },
+    {
+      "id": "BKS1999",
+      "authors": [
+        "Itai Benjamini",
+        "Gil Kalai",
+        "Oded Schramm"
+      ],
+      "title": "Noise sensitivity of Boolean functions and applications to percolation",
+      "publication": "Publications Mathematiques de l IHES 90 (1999), 5-43",
+      "urls": [
+        "https://arxiv.org/abs/math/9811157"
+      ],
+      "role": "primary background for Fourier/noise framework; elementary identities are reproduced",
+      "examination": "Inspected as prior work; no novelty claimed for the background Fourier covariance identity."
+    },
+    {
+      "id": "LubetzkySteif2015",
+      "authors": [
+        "Eyal Lubetzky",
+        "Jeffrey E. Steif"
+      ],
+      "title": "Strong noise sensitivity and random graphs",
+      "publication": "Annals of Probability 43 (2015), 3239-3278",
+      "urls": [
+        "https://arxiv.org/abs/1306.6373",
+        "https://doi.org/10.1214/14-AOP959"
+      ],
+      "role": "primary prior-work comparison, not a universal-hierarchy dependency",
+      "examination": "Theorem 1.5 and Section 2.5 checked for growing cliques and their influence scale; those phenomena are treated as known."
+    },
+    {
+      "id": "KKLMS2020",
+      "authors": [
+        "Ehud Kelman",
+        "Guy Kindler",
+        "Noam Lifshitz",
+        "Doron Minzer",
+        "Muli Safra"
+      ],
+      "title": "Towards a proof of the Fourier-Entropy conjecture?",
+      "publication": "Geometric and Functional Analysis 30 (2020), 1097-1138",
+      "urls": [
+        "https://arxiv.org/abs/1911.10579"
+      ],
+      "role": "primary antecedent for group-invariant Fourier methods",
+      "examination": "Inspected to delimit the source family 186 methods and the proposed minimum-degree/noise extension."
+    },
+    {
+      "id": "AGG1989",
+      "authors": [
+        "Richard Arratia",
+        "Larry Goldstein",
+        "Louis Gordon"
+      ],
+      "title": "Two moments suffice for Poisson approximations: the Chen-Stein method",
+      "publication": "Annals of Probability 17 (1989), 9-25",
+      "urls": [
+        "https://doi.org/10.1214/aop/1176991491",
+        "https://dornsife.usc.edu/larry-goldstein/wp-content/uploads/sites/221/2023/06/AGG-1.pdf"
+      ],
+      "role": "classical theorem dependency for the explicit clique critical-profile examples only",
+      "examination": "Theorem 2, a process Poisson approximation bound, is the invoked input; the universal noise hierarchy does not depend on it."
+    }
+  ],
+  "additional_novelty_comparisons": [
+    {
+      "title": "Exact critical tail and linear collision energy for the ternary Syracuse law",
+      "attributed_author": "Lyapunov Weaver",
+      "date_displayed": "2026-11-14",
+      "url": "https://rstation.ai/problems/collatz/papers/146",
+      "role": "Recent structural comparison only; not a theorem dependency or an independently validated result",
+      "comparison": "Concerns the spatial tail of a fixed 3-adic density. The delivered probability theorem concerns the environment distribution of a real stick-breaking L2 energy. Generic use of overlap positivity and implicit renewal is not claimed as new."
+    }
+  ],
+  "local_inventory_caches": [
+    {
+      "role": "Recursive web-tree API snapshot",
+      "pinned_tree_sha1": "d58cd15196bd4191ad36061ad88510c581b7a6aa",
+      "truncated": false,
+      "entries": 1942,
+      "absolute_path": "/workspace/scratch/e6de189e62d5/sources/web_tree.json",
+      "byte_count": 590927,
+      "sha256": "c167ece1cf040f4e7ee3956d23221986e15b4470c37e3a082ed4cf15a59eb200",
+      "git_blob_sha1": "930dea24b046e084e85205be69d5ead23a50a228"
+    },
+    {
+      "role": "Recursive packages-tree API snapshot",
+      "pinned_tree_sha1": "b7387b9f6dc09806a6cb49c3cda3dc277f0f915b",
+      "truncated": false,
+      "entries": 1730,
+      "absolute_path": "/workspace/scratch/e6de189e62d5/sources/packages_tree.json",
+      "byte_count": 462328,
+      "sha256": "8160d029502b06dd6a22a71a9173fecd71b4b6486689e19c5102662f43ff0b96",
+      "git_blob_sha1": "012d9d6ab7d4a2311285003e4efb3e57588fdb3a"
+    }
+  ],
+  "hash_policy": {
+    "sha256": "SHA256 hashes are of the actual UTF-8 bytes read, without newline normalization unless explicitly described.",
+    "git_blob_sha1": "Git object identity is SHA1 of the byte sequence: blob, one space, decimal byte count, NUL, then the raw file bytes.",
+    "cache_variants": "Some connector-to-file caches contain one additional terminal LF. Where exactly removing that LF matches the pinned Git blob, both the actual cache SHA256 and the canonical source SHA256 are recorded. The cached files were not modified.",
+    "upstream_verification": "The seven listed openai/math source files were fetched at the pinned commit and their returned bytes checked against the returned Git blob SHA1. Relevant ProveIt paths and Git object IDs were verified against pinned directory/tree data.",
+    "portability": "Absolute cache paths are provenance records of the research workspace, not promises that upstream source copies are included in the delivered archive. Pinned URLs, Git IDs and canonical source hashes support independent retrieval."
+  },
+  "verification_boundary": {
+    "repository_claims": "Accepted under the user instruction; not independently certified in general.",
+    "new_proofs": "Read independently by a separate mathematical reviewer and by the assembling agent, with finite numerical/combinatorial checks where useful. This is internal review, not external peer review.",
+    "formal_verification": "No Lean or other proof-assistant verification of the new extensions is claimed.",
+    "novelty": "A targeted catalog and primary-literature search did not locate the exact new statements. This is evidence of plausible novelty, not exhaustive priority certification or a claim to have solved a named longstanding open problem.",
+    "source_vs_dependency": "Every listed source has a role. Examination, bibliographic comparison, or presence in the catalog does not by itself make a source a theorem assumption."
+  }
+}

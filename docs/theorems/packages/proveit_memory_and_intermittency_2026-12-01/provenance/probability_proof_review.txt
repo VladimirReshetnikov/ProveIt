@@ -1,0 +1,80 @@
+Independent mathematical review
+Reviewer: analysis_candidate
+Date: 1 December 2026
+Reviewed: research/arithmetic/intermittency_collision.tex
+
+Verdict: PASS. The probability statements, including the full Pareto upgrade
+and the critical finite-scale logarithmic factor, have complete arguments.
+The arithmetic transfer correctly retains the order of limits: prime cutoff
+first, collision scale second. This is a mathematical proof audit, not a Lean
+verification or an exhaustive priority certification.
+
+Checks performed:
+* The first-disagreement expansion is exact; its suffix is independent of
+  the prefix arrival time. Uniform one-step transversality follows by
+  conditioning on the current nonzero digit and the future difference.
+* The Poisson renewal resolvent gives the claimed exponents for 0<q<=1.
+  The time-dependent weighted Jensen argument is valid for q>1 and produces
+  only a subexponential prefactor. The two lower bounds give the matching
+  exponent min(q,1-a^q) for all q>0.
+* The almost-sure exponent proof needs no independence among suffix negative
+  moments; Markov plus the first Borel-Cantelli lemma is sufficient.
+* The bounded fractional smoothing moment gives almost-sure L2 density
+  through Fatou and environmentwise weak compactness. No measurable choice
+  of a subsequence is needed. Autocorrelation continuity gives e^t F(t)/2->Z.
+* The maximum of the shifted exponential walk has the stated exact tail.
+  The proof sums change-of-measure identities over stopping times and does
+  not rely on an unjustified optional-stopping limit.
+* The low-branch moment asymptotic follows from e^t F(t)/2<=Z and dominated
+  convergence. The critical prefactor proof uses a tilted truncated walk;
+  a single law-of-large-numbers event controls all levels 0<=x<=c t.
+* The full Pareto theorem uses the general tail-difference form of Goldie's
+  theorem, not an affine perpetuity theorem requiring an independent noise.
+  With M=a/U and the independent suffix energy Z', the exact identity is
+  Z=M Z'+Q>=M Z'. The overlap integral gives EQ<=sum_{b<c}wb wc/(c-b).
+  Hence E[Z^kappa-(MZ')^kappa]<=EQ^kappa<infinity. This is an expectation
+  of a coupled difference, never a subtraction of infinite expectations.
+  All other renewal hypotheses hold: EM^kappa=1, continuous log M, and
+  tilted mean (1-kappa)^(-1)-h>0. Positivity follows from the positive
+  autocorrelation near zero. The tail constant formula is therefore valid.
+* The large-deviation upper bound is the positive-moment Legendre bound.
+  Its curved branch is attained by the Poisson lower tail; its linear branch
+  is attained by a longer-than-typical prefix time. The gamma rate computes
+  to kappa(1-x). Strict decrease and deterministic support turn tail estimates
+  into a full LDP, including neighborhoods of both endpoints.
+* Arithmetic fixed-radius collision functionals are continuous almost surely
+  at the limiting measure: the unconditional difference law has no atom at
+  any fixed nonzero radius. The last arithmetic deviation corollary correctly
+  uses Portmanteau liminf/limsup envelopes and nearby exponents, avoiding an
+  unsupported claim that the random conditional collision mass is atomless.
+
+Primary-source checks and novelty boundary:
+1. Peres--Simon--Solomyak, Absolute continuity for random iterated function
+   systems with overlaps, JLMS 74 (2006), 739--756:
+   https://arxiv.org/abs/math/0502200
+   https://arxiv.org/html/math/0502200v1
+   Their Theorem 2.3 and discussion of Poisson--Dirichlet residual allocations
+   already establish the relevant L2 regularity mechanism. The current paper
+   correctly does not claim L2 existence or the general phase transition as new.
+2. Goldie, Implicit renewal theory and tails of solutions of random equations,
+   Ann. Appl. Probab. 1 (1991), 126--166:
+   https://doi.org/10.1214/aoap/1177005985
+3. The exact general tail-difference formulation used here is directly
+   available in Mo Dick Wong, Universal tail profile of Gaussian
+   multiplicative chaos, PTRF 177 (2020), 711--746, Theorem 5 and Lemma 9:
+   https://link.springer.com/article/10.1007/s00440-020-00960-3
+   Its assumptions concern independent M and R and the integrated difference
+   of their tails; they do not require independent Q in a coupling R=MR'+Q.
+4. A targeted search did not locate the exact stick-breaking environment
+   energy tail, complete real collision spectrum, or corresponding linear
+   deviation branch elsewhere. This is evidence only from a limited search.
+5. A recent non-peer-reviewed structural analogue is Lyapunov Weaver,
+   Exact critical tail and linear collision energy for the ternary Syracuse
+   law, 14 November 2026:
+   https://rstation.ai/problems/collatz/papers/146
+   It concerns the spatial tail of a fixed 3-adic density, not the environment
+   distribution of a real stick-breaking L2 norm. It also applies classical
+   implicit renewal after controlling overlaps. Thus generic use of positive
+   overlap integrals and implicit renewal should not be described as novel.
+
+Review result: no mathematical correction required in the frozen version.

@@ -1,0 +1,90 @@
+{
+  "variables": [
+    "s",
+    "t",
+    "u",
+    "j",
+    "w",
+    "gate_0",
+    "gate_1",
+    "gate_2",
+    "gate_3",
+    "gate_4",
+    "gate_5",
+    "gate_6",
+    "gate_7"
+  ],
+  "gates": [
+    [
+      "gate_0",
+      "constant",
+      1
+    ],
+    [
+      "gate_1",
+      "multiply",
+      "gate_0",
+      "u"
+    ],
+    [
+      "gate_2",
+      "multiply",
+      "gate_1",
+      "u"
+    ],
+    [
+      "gate_3",
+      "constant",
+      1
+    ],
+    [
+      "gate_4",
+      "multiply",
+      "gate_3",
+      "j"
+    ],
+    [
+      "gate_5",
+      "constant",
+      1
+    ],
+    [
+      "gate_6",
+      "multiply",
+      "gate_5",
+      "w"
+    ],
+    [
+      "gate_7",
+      "add",
+      "gate_4",
+      "gate_6"
+    ]
+  ],
+  "output_equality": [
+    "gate_2",
+    "gate_7"
+  ],
+  "selector_residuals": [
+    "s*(s-1)",
+    "t*(t-1)",
+    "s*t"
+  ],
+  "activation_residuals": [
+    "(1-s)*u",
+    "(1-s)*j",
+    "(1-s)*w",
+    "(1-s)*gate_0",
+    "(1-s)*gate_1",
+    "(1-s)*gate_2",
+    "(1-s)*gate_3",
+    "(1-s)*gate_4",
+    "(1-s)*gate_5",
+    "(1-s)*gate_6",
+    "(1-s)*gate_7"
+  ],
+  "gate_residual_convention": "v-c*s, v-x-y, or v-x*y",
+  "energy": "u+2*s+t+2*(1+sum(occupations))*sum(residual^2)",
+  "number_operator_degree_bound": 5,
+  "locality_bound": 4
+}

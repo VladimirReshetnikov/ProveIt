@@ -1,0 +1,664 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,breaklinks=true]{hyperref}
+\hypersetup{pdftitle={Programmable Hagedorn temperatures with computable spectra},pdfauthor={OpenAI ChatGPT}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Programmable Hagedorn temperatures}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}
+\setlength{\parskip}{4pt}\setlength{\emergencystretch}{2em}
+\setlist{itemsep=2pt,topsep=3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Accepted input}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}
+\newcommand{\Tr}{\operatorname{Tr}}\newcommand{\degT}{\equiv_{\mathrm T}}
+\newcommand{\one}{\mathbf 1}\newcommand{\bcrit}{\beta_{\mathrm c}}
+\newcommand{\Hc}{\mathcal H}\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\title{\textbf{Programmable Hagedorn temperatures\\with computable spectra}\\[6pt]\large A sharp computability classification for fixed-mode polynomial Hamiltonians}
+\author{OpenAI ChatGPT\\\small Research note}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the single-fold Diophantine representation theorem in OpenAI's
+family 242, we construct a common finite-mode architecture of degree-five
+integer polynomial Hamiltonians with a known unique vacuum, known unique
+first excited state, exact unit spectral gap, compact resolvent, positive
+commuting interactions on at most four modes, and computable spectral
+multiplicities. Despite these restrictions, the finite critical inverse
+temperatures are exactly the nonnegative reals that are right-c.e. relative
+to the halting oracle; some have Turing degree $0''$. For a positive critical
+inverse temperature, convergence at the boundary is realizable precisely
+when that temperature is left-c.e. At the fixed computable boundary
+$\log 2$, finite partition values realize every c.e. Turing degree,
+while trace-class existence for a uniform family is $\Sigma^0_2$-complete.
+A general effective-moment criterion explains why a finite but
+noncomputable boundary partition function must have infinite mean energy
+and entropy. The results separate computable microscopic spectral data
+from effective control of the high-energy tail. They are proved relative
+to the stated arithmetic input; historical priority is not certified.
+\end{abstract}
+\tableofcontents
+
+\section{Results and relation to the source}
+All occupation variables range over $\N=\{0,1,\ldots\}$. A number-operator
+Hamiltonian is the self-adjoint diagonal multiplication operator by a
+nonnegative integer polynomial $h$ on $\ell^2(\N^d)$, with maximal domain
+$\{\psi:\sum_x h(x)^2|\psi(x)|^2<\infty\}$. This space is the number basis
+of $d$ bosonic modes. The multiplicity of energy $m$ is denoted $\mu_m$.
+The partition function (possibly infinite) and its critical inverse
+temperature are
+\[
+ Z_h(\beta)=\Tr e^{-\beta H}=\sum_{m\ge0}\mu_m e^{-\beta m},\qquad
+ \bcrit=\inf\{\beta>0: Z_h(\beta)<\infty\},
+\]
+where $\inf\varnothing=+\infty$. We use ``Hagedorn temperature'' only
+for this trace-convergence threshold, not for a thermodynamic-limit
+phase transition. An inverse temperature is measured in units with
+Boltzmann's constant equal to one.
+
+A real is left-c.e. if it is a limit of a computable increasing rational
+sequence; right-c.e. has the decreasing convention. Relative c.e.
+means the corresponding computation is allowed the specified oracle.
+We use the usual Cauchy-name representation of reals and the usual
+Turing degrees; $0'$ and $0''$ are the first and second jumps.
+Computable finite-dimensional spectral data means that every multiplicity
+and a complete list of its occupation vectors are computable, uniformly
+in the energy index for a given system. Trace-norm computability means
+approximation in trace norm by rational finite-rank matrices, in the
+specified number basis. For positive diagonal operators this is
+computability of the diagonal as an $\ell^1$ sequence.
+
+\begin{theorem}[Universal spectral transfer]\label{thm:transfer}
+Assume Input~\ref{input:single}. There exists a fixed integer-polynomial
+family $h_e$ on a common finite number of modes, indexed by natural
+numbers $e$, with the following properties whenever $e$ is a program
+computing a total sequence $a_n\in\N$ ($n\ge1$):
+\begin{enumerate}[label=(\roman*)]
+\item $h_e$ is a sum of nonnegative commuting terms of degree at most five,
+      each involving at most four modes. The vacuum has energy zero and is
+      the unique ground state. The occupation of a specified single mode
+      by one particle, all other modes empty, is the unique first excited
+      state at energy one. The resolvent is compact.
+\item There is a uniformly computable sequence $b_{e,m}\in\N$ ($m\ge2$)
+      with $b_{e,m}\le(m+1)^d$ such that
+      \[
+      \mu_0=\mu_1=1,\qquad \mu_m=b_{e,m}+a_{m-1}\quad(m\ge2).
+      \]
+      In particular all spectral data are computable uniformly under the
+      totality promise. If $a_n\ge1$, the distinct spectrum is exactly $\N$.
+\item For every $\beta>0$, as an identity of extended nonnegative reals,
+      \[
+      Z_{h_e}(\beta)=B_e(\beta)+e^{-\beta}\sum_{n\ge1}a_ne^{-\beta n},
+      \quad B_e(\beta)=1+e^{-\beta}+\sum_{m\ge2}b_{e,m}e^{-\beta m}.
+      \]
+      The function $B_e$ is computable uniformly in $e,\beta>0$, and has
+      finite energy moments of all orders. Real-time unitary evolution is
+      computable on computable vectors and exactly $2\pi$-periodic.
+\end{enumerate}
+The coefficients of $h_e$ can be generated effectively from $e$ once a
+single fixed representing polynomial for a universal computation relation
+has been supplied. No numerical universal mode count is asserted.
+\end{theorem}
+
+\begin{theorem}[Classification of critical inverse temperatures]\label{thm:critical}
+Among the systems in Theorem~\ref{thm:transfer} with $a_n\ge1$:
+\begin{enumerate}[label=(\roman*)]
+\item The possible finite $\bcrit$ are exactly the nonnegative reals
+      right-c.e. in $0'$. The value $+\infty$ is also possible. There is a
+      system with finite positive $\bcrit\degT0''$.
+\item For any fixed positive finite right-c.e.-in-$0'$ real $b$,
+      there is such a system with $\bcrit=b$ and $Z_h(b)<\infty$
+      if and only if $b$ is left-c.e. In particular every system with
+      computable multiplicities and non-left-c.e. finite positive critical
+      inverse temperature has divergent boundary trace.
+\item At each computable $\beta>\bcrit$, $Z_h(\beta)$ and the Gibbs state
+      are computable, as is the heat operator in trace norm. This is a
+      pointwise assertion; it does not supply a uniform convergence
+      modulus for all systems or all interior temperatures.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[A fixed boundary with arbitrary c.e. degree]\label{thm:boundary}
+For every c.e. set $A\subseteq\N$, a member of the common architecture
+has full distinct spectrum $\N$, computable spectral data,
+$\bcrit=\log 2$, and finite partition function at $\beta=\log 2$ with
+\[
+ Z_h(\log 2)\degT A\degT \langle 0|\rho_{\log 2}|0\rangle.
+\]
+Here $\rho_\beta=e^{-\beta H}/Z_h(\beta)$; the same degree holds for its
+trace-norm name, the heat operator in trace norm, and free energy.
+For noncomputable $A$, every computable nondecreasing unbounded
+nonnegative energy weight has infinite Gibbs expectation at the boundary.
+In particular all positive energy moments and the von Neumann entropy
+are infinite. At every computable $\beta>\log 2$, all these equilibrium
+operators are computable and all polynomial energy moments finite.
+At every $0<\beta<\log 2$ the heat operator is not trace class.
+\end{theorem}
+
+\begin{theorem}[Uniform boundary decision hardness]\label{thm:fin}
+There is a uniformly indexed subfamily of the same architecture in which
+all spectral data are uniformly computable, the distinct spectrum is
+$\N$, and $\bcrit=\log 2$ for every member, but the set of indices with
+$Z_h(\log 2)<\infty$ is $\Sigma^0_2$-complete under many-one reductions.
+There is also a uniformly indexed family with $\bcrit\in\{\log 2,2\log2\}$
+whose larger critical temperature occurs on a $\Pi^0_2$-complete set.
+In particular no uniform algorithm with oracle $0'$ can even distinguish
+these two critical inverse temperatures under that promise.
+\end{theorem}
+
+The source for the arithmetic part is the web catalog's OpenAI family 242
+\cite{single}. The packages on noncomputable equilibrium and quintic Gibbs
+traces already realize c.e. information in individual spectral
+multiplicities \cite{noncomp,quintic,gapped,turing}. We reuse the
+quadratic gate and violation-penalty idea, but place the c.e. information
+in the convergence of a \emph{computable} multiplicity sequence, not in its
+individual entries. The exact classification of thresholds, the
+boundary restriction and the second-jump decision problem are the
+proposed extensions. Algorithmic thermodynamics has established examples
+of uncomputable partition functions on convergence boundaries
+\cite{baez}; we do not claim priority for that phenomenon in isolation.
+
+\section{Single-fold spectral compiler}
+\begin{assumption}[Single-fold theorem, family 242]\label{input:single}
+For every c.e. relation $R\subseteq\N^k$ there is an integer polynomial
+$P$ in input variables and finitely many auxiliary variables such that
+for each input $u$ the equation $P(u,w)=0$ has exactly one solution
+$w\in\N^r$ if $u\in R$, and no such solution otherwise.
+\end{assumption}
+This is the statement of the web catalog manuscript 242.1,
+Theorem~\texttt{thm:main}; the source explicitly does not specify all
+numerical arithmetic constants. We take the theorem as correct by the
+stipulation of the research task, not by rebuilding its Lean proof.
+
+Fix an effective enumeration of partial computable functions $f_e$.
+Use the universal c.e. relation
+\[
+ R(e,n,j)\ \Longleftrightarrow\ n\ge1,\quad f_e(n)\downarrow,
+ \quad j<f_e(n).
+\]
+There is one polynomial $P(e,n,j,w)$ as in Input~\ref{input:single}.
+For a total $f_e=a$, the fiber over $n$ has exactly $a_n$ pairs $(j,w)$.
+We use a physical occupation $u=n-1$ in place of $n$; in the following,
+replace $n$ in $P$ by $u+1$ algebraically. Split the resulting integer
+polynomial into its positive and negative monomial parts. Both parts can
+be evaluated over $\N$ by straight-line circuits with addition,
+multiplication and nonnegative constant gates. We can either substitute
+$e$ numerically or use a constant gate whose value is $e$; the latter
+keeps the number and layout of wires fixed. Repeated inputs to gates
+cause no difficulty. Their outputs have unique natural-number values.
+
+Introduce two selectors $s,t\in\N$. Let $z$ be the tuple consisting of
+$u,j,w$ and all gate outputs (including constant-gate outputs).
+In addition to the two output polynomials' equality, impose the
+following equations, written as residual polynomials equal to zero:
+\begin{align*}
+ &s(s-1),\quad t(t-1),\quad st,\quad (1-s)z_i\quad\text{for each }i,\\
+ &v-cs \quad(\text{constant gate}),\\
+ &v-x-y\quad(\text{addition gate}),\qquad
+ v-xy\quad(\text{multiplication gate}),\\
+ &v_+-v_- \quad(\text{output equality}).
+\end{align*}
+Let $Q_e(s,t,z)$ be the sum of squares of all these residuals. Each
+residual has degree at most two and involves at most three variables.
+All variables, including $t$ and the wires, are nonnegative integers.
+When $s=0$, all $z_i=0$, and $t$ can be 0 or 1; every residual vanishes.
+When $s=1$, $t=0$ and all gate values are forced, so the remaining
+zeros are precisely the unique witnesses for $R(e,u+1,j)$, one per
+$j<a_{u+1}$. There are no other zeros. These statements use the
+single-fold property of the \emph{whole} auxiliary tuple, not merely
+existence of a witness.
+
+Set $L=s+t+\sum_i z_i$ and define the Hamiltonian polynomial
+\begin{equation}\label{eq:ham}
+ \boxed{\quad h_e=u+2s+t+2(1+L)Q_e(s,t,z).\quad}
+\end{equation}
+Its degree is at most five. The decomposition into terms $u,2s,t$,
+$2r^2$ and $2x_i r^2$, where $r$ is a residual and $x_i$ runs over all
+occupations, gives positive (nonnegative) commuting number-operator
+terms on at most four modes. The degree counts number operators, not
+creation/annihilation operators; the corresponding word degree is at
+most ten. Multiplication by $2(1+L)$ is essential for excluding
+large spurious low-energy states.
+
+\begin{proof}[Proof of Theorem~\ref{thm:transfer}]
+At a zero of $Q_e$ with $s=0$, the energy is $t$; the vacuum and the
+single $t$-particle therefore have energies zero and one. At a zero
+with $s=1$, the energy is $u+2=n+1$. For each $n\ge1$ there are exactly
+$a_n$ such states. At every invalid state, $Q_e\ge1$ (integer squares),
+so $h_e\ge2(1+L)$. Consequently no invalid state has energy zero or one.
+For any $m\ge2$ the number $b_{e,m}$ of invalid states of energy $m$ is
+obtained by enumerating all tuples of total occupation at most
+$\floor{m/2}-1$ and checking the integer energy and $Q_e>0$.
+This computation always terminates, even without the totality promise.
+Each coordinate is at most $m$, proving the asserted polynomial bound.
+Each bounded energy range has finitely many eigenvectors; the diagonal
+resolvent $(H+i)^{-1}$ is compact by approximating it with its restriction
+to finite spectral sublevels.
+
+For total $e$, the $a_n$ are computable by running $e$. To obtain the
+full list of valid occupation vectors at $n+1$, search through natural
+witness tuples for each $0\le j<a_n$ and evaluate the unique circuit
+wires. Each search terminates by Input~\ref{input:single}; no a priori
+height bound is needed. Adding the invalid list gives a computable
+spectral projector in the number basis. Summing the nonnegative diagonal
+entries proves the trace identity, including in divergent cases.
+For $\beta>0$, choose a rational $q$ strictly between $e^{-\beta}$ and 1
+from a Cauchy name of $\beta$. A tail of $\sum(m+1)^d q^m$ has an
+explicit effective bound: successive term ratios
+$q(1+1/(m+1))^d$ are at most some rational $r<1$ for all sufficiently
+large $m$, giving a geometric bound. The same argument works with
+additional fixed integer powers of $m$. This proves uniform
+computability of $B_e$ and its finite moments.
+Finally $U(t_0)|x\rangle=e^{-it_0h_e(x)}|x\rangle$ can be approximated on
+finite-support approximations of any computable vector, preserving the
+norm error by unitarity. All energies are integers, and energy one
+occurs, so the least positive common period is $2\pi$.
+\end{proof}
+
+\begin{remark}
+The polynomial is nonnegative on the natural lattice. Its real-variable
+sublevel geometry need not be coercive. The occupation cutoff in the
+invalid sector is effective; the valid sector can contain very large
+occupation vectors at a small energy. Thus neither real coercivity nor
+polynomial growth of the total spectral count is asserted. Exponential
+multiplicities are compatible with finitely many unbounded modes.
+\end{remark}
+
+\section{Exact classification of convergence thresholds}
+For any computable sequence $a_n\ge1$, the root test gives
+\begin{equation}\label{eq:root}
+ \bcrit=(\log2)\,\limsup_{n\to\infty}\frac{\log_2 a_n}{n}.
+\end{equation}
+Indeed, if the limsup is $\lambda$, then at $\beta>(\log2)\lambda$ the
+terms are eventually dominated by a geometric sequence. If
+$0<\beta<(\log2)\lambda$, infinitely many terms fail even to tend to zero.
+The analytic background $B_e$ and the factor $e^{-\beta}$ do not change
+this criterion. It also applies to $\lambda=0,+\infty$.
+
+\begin{lemma}[Effective limsup classification]\label{lem:limsup}
+A nonnegative finite real $\lambda$ is the limsup of a computable bounded
+sequence of nonnegative rationals if and only if its strict upper cut
+$\{q\in\mathbb Q:\lambda<q\}$ is $\Sigma^0_2$, equivalently if and only if
+it is right-c.e. in $0'$. It is also equivalent to
+$\lambda=\limsup \log_2(a_n)/n$ for a computable integer sequence $a_n\ge1$.
+\end{lemma}
+\begin{proof}
+The strict upper cut of a limsup of a computable rational sequence
+$x_n$ is described by
+\[
+ \lambda<q\ \Longleftrightarrow\ \exists r\in\mathbb Q,\ r<q\ \exists N\
+ \forall n\ge N\ (x_n<r).
+\]
+For the logarithmic version, a comparison $\log_2(a_n)/n<r=p/k$
+($k>0$, $p\ge0$) reduces to the integer comparison $a_n^k<2^{pn}$;
+negative $r$ is trivial. Thus the upper cut is $\Sigma^0_2$ as well.
+The equivalence to right-c.e. in $0'$ follows because $\Sigma^0_2$ sets
+are exactly the sets enumerable with the halting oracle; from an
+enumeration of the upper cut take running minima, and conversely.
+The general limsup characterization is classical (see
+Becher--Bugeaud--Slaman, Lemma 4 \cite{bbs}); a direct construction is
+included for clarity.
+
+Suppose $0\le\lambda\le M$ for a positive integer $M$. Enumerate the
+rationals in $[0,M]$ as $q_1,q_2,\ldots$. Because the complement of the
+strict upper cut is $\Pi^0_2$, there is a decidable predicate $D$ with
+\[
+ q_i\le\lambda\ \Longleftrightarrow\ \forall k\in\N\ \exists t\in\N\ D(i,k,t).
+\]
+Define $p_i(s)$ as the largest $\ell\le s$ such that for every $k<\ell$
+there is $t\le s$ with $D(i,k,t)$. Then $p_i(s)$ is nondecreasing in $s$
+and tends to infinity if and only if $q_i\le\lambda$. Dovetail all pairs
+$(i,k)$, $i,k\ge1$, marking a pair eligible once
+\[
+ p_j(s)\ge\max(i,k)\quad\text{for every }j\le i\text{ with }q_j\le q_i.
+\]
+At stage $s$ consider pairs with $i,k\le s$. If any eligible unused pair
+exists, output the rational $q_i$ for the least such pair in a fixed
+computable ordering with finitely many predecessors per pair, and mark
+it used; otherwise output zero. Eligibility is permanent, so each
+eligible pair eventually fires. If $q_i\le\lambda$, all the finitely
+many conditions involve true predicates, and every $(i,k)$ eventually
+fires. Thus the limsup is at least $\lambda$ (the case $\lambda=0$ follows
+from nonnegativity).
+
+For $q>\lambda$ with $q\le M$, choose $j$ such that
+$\lambda<q_j<q$. The sequence $p_j(s)$ is bounded by some integer $C$.
+For outputs $q_i\ge q$ with $i\ge j$, eligibility forces $i,k\le C$.
+There are only finitely many such pairs. For $i<j$ with $q_i\ge q$,
+$p_i(s)$ is itself bounded, so only finitely many pairs can fire.
+Consequently outputs at least $q$ occur only finitely often. This proves
+that the limsup is exactly $\lambda$; the case $q>M$ is immediate.
+Finally, from the resulting sequence $x_n$, take
+$a_n=2^{\floor{nx_n}}$. The difference between $x_n$ and
+$\log_2(a_n)/n$ is in $[0,1/n)$, so the logarithmic limsup is unchanged.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:critical}(i)]
+Combine Lemma~\ref{lem:limsup}, equation~\eqref{eq:root}, and the universal
+spectral transfer. Multiplication by the positive computable constant
+$\log 2$ preserves right-c.e.-in-$0'$ status and Turing degree. The sequence
+$a_n=2^{n^2}$ yields an infinite threshold. For the second-jump example,
+let $K^{0'}$ be a $0'$-halting set of degree $0''$, and put
+\[
+ \lambda=1-\sum_{k\in K^{0'}}4^{-(k+1)}\in[2/3,1].
+\]
+The sum is left-c.e. in $0'$, so $\lambda$ is right-c.e. in $0'$.
+The base-four digit separation shows $\lambda\degT K^{0'}$:
+after subtracting earlier digits, a zero digit leaves a tail at most
+one third of the next digit weight, while a one digit leaves at least
+that weight. Approximation with error below one sixth of the weight
+and a threshold of two thirds distinguishes the cases. Conversely the
+set oracle computes the sum by the geometric tail bound.
+This proves the claimed sharp second-jump complexity.
+\end{proof}
+
+\begin{proposition}[Boundary finiteness forces lower semicomputability]\label{prop:left}
+Let $\mu_n\ge1$ be computable positive integer multiplicities and let
+$b=\limsup_n (\log\mu_n)/n$ be positive and finite. If
+$\sum_n\mu_n e^{-bn}<\infty$, then $b$ is left-c.e.
+\end{proposition}
+\begin{proof}
+Choose an integer $C\ge1$ bounding the convergent sum. Then for every
+$n\ge1$, $\mu_ne^{-bn}\le C$, so
+\[
+ \frac{\log\mu_n-\log C}{n}\le b.
+\]
+The limsup of the left-hand side is exactly $b$. Hence its supremum is
+$b$. Each entry is a computable real uniformly in $n$; running maxima
+of rational lower approximations give a computable increasing rational
+sequence converging to $b$. The existence of an integer $C$ is enough
+for left-c.e.-ness; the proof does not compute $C$ uniformly from the
+multiplicities.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:critical}(ii)]
+Necessity follows from Proposition~\ref{prop:left}, which applies
+also to the multiplicities of the Hamiltonians since their root-test
+threshold is $\bcrit$. For sufficiency, suppose $b>0$ is left-c.e.
+Then $\lambda=b/\log2$ is positive and left-c.e.; take a computable
+nondecreasing rational sequence $0\le x_n\le\lambda$ tending to
+$\lambda$. Set
+\[
+ a_n=1+\floor{\frac{2^{nx_n}}{(n+1)^2}}.
+\]
+The floor is computable \emph{exactly}: writing $x_n=p/k$, compare
+$[m(n+1)^2]^k$ to $2^{np}$ and use integer binary search. Since
+$x_n\to\lambda>0$, the expression inside the floor grows exponentially;
+its logarithm divided by $n$ tends to $\lambda$ (the $\log(n+1)/n$
+correction vanishes). Hence equation~\eqref{eq:root} gives threshold $b$.
+Moreover
+\[
+ a_n2^{-\lambda n}\le2^{-\lambda n}+\frac1{(n+1)^2},
+\]
+which is summable. The background is finite there, as $b>0$.
+At $b=0$ the full distinct spectrum forces divergence at zero, and
+our definition of critical inverse temperature only concerns
+positive $\beta$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:critical}(iii)]
+For fixed computable $\beta>\bcrit$, take a rational $r$ strictly
+between $\bcrit$ and $\beta$. By the root test there exists an integer
+$C$ such that $\mu_m\le C e^{rm}$ for every $m\ge1$. These two constants
+can be built into a computation for the specified system and
+specified $\beta$; neither is claimed uniformly obtainable. The
+geometric tail $C\sum_{m>N}e^{-(\beta-r)m}$ tends effectively to zero,
+so the trace is computable. The same bound with an extra factor $m^k$
+proves effective finiteness of fixed integer energy moments. Using the
+computable finite spectral lists, approximate the heat operator on
+energies at most $N$ and bound the omitted trace norm by this tail.
+Since $Z\ge1$, normalization is computable too.
+\end{proof}
+
+\begin{corollary}[All-temperature no-go principle]
+For any fixed integer-spectrum Hamiltonian with computable finite
+multiplicities and finite partition trace at every positive inverse
+temperature, every individual trace value at a positive computable inverse
+temperature is computable. If its finite spectral lists are computable,
+the same holds for the heat operator and Gibbs state in trace norm.
+\end{corollary}
+\begin{proof}
+The root-test threshold is zero. Apply the geometric-tail argument of
+Theorem~\ref{thm:critical}(iii), which used only the multiplicity bound
+and the computability of the finite spectral lists for the operator claim.
+\end{proof}
+
+\section{A computable critical temperature with noncomputable equilibrium}
+Here the sharp threshold is fixed once and for all, and the
+noncomputability resides only in the rate of convergence at that threshold.
+Take an arbitrary c.e. set $A$ and a computable increasing sequence of
+finite sets $A_n$ with $A_0=\varnothing$ and union $A$. Define
+\[
+ \alpha=\sum_{k\in A}4^{-(k+1)},\qquad
+ \alpha_n=\sum_{k\in A_n}4^{-(k+1)},\qquad
+ k_n=\floor{2^n\alpha_n}\quad(n\ge0).
+\]
+Thus $\alpha\in[0,1/3]$, $k_0=0$, and $k_n\ge2k_{n-1}$ by monotonicity.
+The dyadic integer differences $c_n=k_n-2k_{n-1}$ are computable and
+nonnegative. Telescoping gives
+\begin{equation}\label{eq:telescoping}
+ \sum_{n=1}^N c_n2^{-n}=k_N2^{-N}\longrightarrow\alpha.
+\end{equation}
+The base-four digit argument above proves $\alpha\degT A$.
+
+Add an effective critical baseline by putting
+\[
+ d_n=1+\floor{\frac{2^n}{(n+1)^2}},\qquad a_n=d_n+c_n.
+\]
+Then $a_n\ge1$ and the baseline alone has logarithmic limsup 1.
+The bounds $c_n\le2^n/3$ and $d_n\le1+2^n/(n+1)^2$ give logarithmic
+limsup at most 1 for $a_n$, hence $\bcrit=\log2$. The baseline sum
+$D=\sum_{n\ge1}d_n2^{-n}$ is computable by the estimate
+\[
+ \sum_{n>N}d_n2^{-n}\le2^{-N}+\frac1{N+1}.
+\]
+Consequently the exact finite identity at the boundary is
+\begin{equation}\label{eq:degree}
+ Z_h(\log2)=B_e(\log2)+\tfrac12(D+\alpha).
+\end{equation}
+This identity is the key difference from previous c.e.-multiplicity
+constructions: computing any specified energy multiplicity only
+requires a finite simulation of the enumeration, while arbitrary
+precision of the total trace can recover the infinite set.
+
+\begin{proposition}[Oracle equivalences]\label{prop:oracle}
+For a fixed Hamiltonian of Theorem~\ref{thm:transfer} and a positive
+computable inverse temperature $\beta$ at which $Z=Z_h(\beta)<\infty$,
+the following objects have the same Turing degree: $Z$, the trace-norm
+name of $e^{-\beta H}$, the trace-norm name of $\rho_\beta$, the vacuum
+probability, and free energy $-\beta^{-1}\log Z$. More precisely the
+oracles for Cauchy names of any of them can compute names of the others.
+\end{proposition}
+\begin{proof}
+The vacuum probability equals $1/Z$ and $Z\ge1$, so inversion (on
+positive reals) is effective. The trace is a continuous functional on
+trace class with norm one, and a single fixed diagonal entry is also
+trace-norm continuous. In the other direction, from an oracle for $Z$
+compute finite partial spectral sums and search for $N$ with a certified
+$Z-\sum_{m\le N}\mu_m e^{-\beta m}<\varepsilon$. The search terminates
+by convergence, since the strict comparison is semidecidable.
+The finite spectral projector lists and computable diagonal weights
+then give finite-rank approximations to the heat operator. Division
+by $Z$ gives the Gibbs state. Exponential and logarithm give the free
+energy equivalence.
+\end{proof}
+
+\begin{theorem}[Effective-moment criterion]\label{thm:moment}
+Let $\mu_m$ be any uniformly computable finite nonnegative integer
+multiplicities, not necessarily from the compiler, and let
+$\beta>0$ be computable with $0<Z=\sum_m\mu_me^{-\beta m}<\infty$.
+Then $Z$ is computable if and only if there exists a computable
+nondecreasing unbounded weight $w:\N\to\N$ with
+\[
+ \sum_m w(m)\mu_me^{-\beta m}<\infty.
+\]
+Equivalently the energy distribution has finite expectation of at
+least one such weight.
+\end{theorem}
+\begin{proof}
+If the weighted sum is finite, choose an integer $M$ bounding it. Given
+$\varepsilon>0$, search for $N$ such that $w(N+1)>M/\varepsilon$.
+Monotonicity and unboundedness ensure termination and yield the tail
+bound $\sum_{m>N}\mu_me^{-\beta m}\le M/w(N+1)<\varepsilon$.
+Finite partial sums are computable, proving computability of $Z$.
+Conversely, if $Z$ is computable, use its name to find a computable
+strictly increasing sequence of integers $N_k$ with
+$\sum_{m\ge N_k}\mu_me^{-\beta m}<2^{-k}$ for $k\ge1$. Define
+$w(m)=\#\{k:N_k\le m\}$. This function is computable, nondecreasing
+and unbounded, and Tonelli's theorem bounds its weighted sum by
+$\sum_{k\ge1}2^{-k}=1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:boundary}]
+Use the transfer theorem with $a_n=d_n+c_n$. Equation~\eqref{eq:degree}
+computes $Z_h(\log2)$ from $A$ and recovers $\alpha$ from the trace,
+because $B_e$ and $D$ are computable. Proposition~\ref{prop:oracle}
+proves the remaining degree assertions. If $A$ is not computable,
+Theorem~\ref{thm:moment} excludes finite expectation of every computable
+nondecreasing unbounded natural-valued weight. In particular for any
+real $p>0$, choose a positive rational $q<p$; a computable weight such
+as $\floor{m^q}$ is eventually at most $m^p$ and unbounded. Thus every
+positive energy moment diverges. With Gibbs probabilities on individual
+microstates $p_x=e^{-\beta h(x)}/Z$, one has
+$-p_x\log p_x=p_x(\beta h(x)+\log Z)$, a nonnegative term since
+$Z\ge1$. Tonelli gives entropy $\beta\mathbb E[H]+\log Z=+\infty$.
+For a computable real-valued nondecreasing unbounded weight, the same
+tail argument applies directly, since the strict test $w(N+1)>M/\varepsilon$
+is semidecidable.
+The assertions for strict interior and exterior temperatures follow
+from the root test and Theorem~\ref{thm:critical}(iii).
+\end{proof}
+
+\begin{remark}
+For this fixed-boundary family a stronger uniform interior estimate is
+available: $a_n\le 1+2^n(1/3+1/(n+1)^2)$, so the interior geometric
+majorant does not require a nonuniformly selected $C$ in the valid
+sector. The nonuniformity in the general classification cannot be
+silently discarded. The moment criterion is nonuniform as an existence
+statement about a single system: a finite but unknown bound $M$ can be
+hardcoded. It is not a way to extract $M$ uniformly from a promise.
+\end{remark}
+
+\section{Second-level completeness at a common phase boundary}
+Let $(W_e)$ be a standard effective enumeration of c.e. sets, with
+finite stage approximations $W_{e,n}$, $W_{e,0}=\varnothing$. Put
+$I_{e,n}=1$ if $W_{e,n}\setminus W_{e,n-1}\ne\varnothing$ and zero
+otherwise. This binary sequence is uniformly computable. It has
+infinitely many ones exactly when $W_e$ is infinite. Use the same
+baseline $d_n$ as before and define
+\[
+ a_{e,n}=d_n+2^n I_{e,n}.
+\]
+Every sequence has limsup exponent 1 because $d_n$ has that exponent
+and $a_{e,n}\le 1+2^{n+1}$. At $\beta=\log 2$ its generating series
+is exactly $D+\sum_n I_{e,n}$. Thus boundary trace finiteness is
+precisely membership in $\mathrm{FIN}=\{e:W_e\text{ is finite}\}$.
+The family is uniform because a program computing $a_{e,n}$ can be
+obtained effectively from $e$ and used as the parameter of the fixed
+universal polynomial.
+
+For completeness, FIN is $\Sigma^0_2$: equivalently
+$\exists N\,\forall n\ge N\ (I_{e,n}=0)$. For any $\Sigma^0_2$ set
+$S=\{x:\exists k\,\forall t\,D(x,k,t)\}$ with decidable $D$, at stage
+$s$ take the least $k\le s$ with $D(x,k,t)$ true for every $t\le s$,
+or $s+1$ if none exists. This choice is nondecreasing: previously
+excluded smaller candidates stay excluded, and newly available
+candidates are larger. If $x\in S$, the least true witness is
+ultimately selected; if $x\notin S$, every bounded candidate is
+ultimately excluded. Enumerate a fresh integer each time the choice
+changes. The resulting c.e. set is finite exactly when $x\in S$,
+uniformly in $x$, proving completeness.
+
+For the two-threshold family use instead
+\[
+ \widetilde a_{e,n}=d_n+2^{2n} I_{e,n}.
+\]
+If $W_e$ is finite, the added sequence has finite support and the
+threshold is $\log2$. If $W_e$ is infinite, infinitely many terms are
+at least $2^{2n}$, while all terms are bounded by $1+2^{n}+2^{2n}$;
+thus the threshold is $2\log2$. Its larger value occurs exactly
+on the complement of FIN, a $\Pi^0_2$-complete set. Both promises
+hold for every index; a $0'$-algorithm approximating the threshold
+within, for example, $1/10$ would decide FIN because the thresholds
+are separated by $\log2>1/2$. This proves Theorem~\ref{thm:fin}.
+
+\section{Interpretation, comparison and research questions}
+\begin{center}
+\begin{tabular}{@{}p{0.42\linewidth}p{0.49\linewidth}@{}}
+\toprule
+Property & Previously cited thermal packages vs. present construction \\
+\midrule
+Fixed finite modes, polynomial degree five, known vacuum and gap & Shared structural mechanism; not claimed new. \\
+Computable spectral multiplicities & Present family has computable lists at every energy; earlier c.e.-degree encoding used noncomputable multiplicities in the nonrecursive cases. \\
+All-temperature convergence & Earlier family converges for every $\beta>0$; present family may have any allowed critical inverse temperature. \\
+Noncomputable equilibrium & Earlier family encodes c.e. degrees throughout the positive-temperature region; present fixed-boundary family encodes them only at its convergence boundary. \\
+Energy moments at noncomputable equilibrium & Earlier all-temperature construction has finite energy moments; here they must all diverge, by an exact criterion. \\
+Second jump & Present critical parameter may have degree $0''$ even though finite spectral lists are computable. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A finite-mode Hamiltonian is not a finite-dimensional one: its occupation
+numbers are unbounded. A compact resolvent does not guarantee trace-class
+heat operators at every positive temperature. The results above show
+that even the simultaneous assumptions of compact resolvent, a full
+integer spectrum with computable multiplicities, a known isolated
+vacuum, and computable periodic dynamics do not imply effective
+thermodynamic convergence. They give a sharp mathematical classification
+for this explicit model, not a finite-resource hypercomputer, a physical
+material with such a transition, or an experimental protocol.
+
+The limsup characterization and ordinary root test are classical;
+algorithmic thermodynamics and uncomputable quantum phase diagrams
+have substantial earlier work \cite{bbs,baez,phase,gap}. The contribution
+claimed here is a deduction from the supplied single-fold theorem:
+realization and classification within the restricted finite-mode
+integer-polynomial model, with computable spectral lists, plus the
+boundary degree and effective-moment results. A focused search of the
+ProveIt theorem index (including the web catalog) and relevant literature
+did not reveal this combined statement; that is not proof of worldwide
+novelty. No independent expert review or proof-assistant formalization
+has been performed. The supplied generic compiler and finite tests do
+not prove Input~\ref{input:single} or any infinite computability claim.
+
+\newpage
+\paragraph{Further research questions.}
+Can the degree-five compiler be improved to degree four while retaining
+computable spurious spectral multiplicities and locality four? Can the
+number of modes be made numerically small by extracting explicit
+single-fold constants from the source? For a positive noncomputable
+left-c.e. critical inverse temperature, which degrees of the finite
+boundary trace are possible relative to a name of that temperature?
+Can every positive right-c.e.-in-$0'$ critical inverse temperature also
+be realized with a divergent boundary, including the noncomputable
+left-c.e. cases? Can a physically more restrictive noncommuting
+Hamiltonian preserve this exact classification? Does a useful effective
+criterion remain under unbounded perturbations that change the
+spectral multiplicity formula? These questions are not claimed solved.
+
+\begin{thebibliography}{9}
+\bibitem{single} OpenAI/math, \emph{Single-fold Diophantine representations},
+family 242, Theorem 1.1, pinned revision
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/mathematical-logic/242-single-fold-diophantine-representations/242.1-single-fold-diophantine-representations.md}{ProveIt web catalog statement};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Single-fold-Diophantine-representations-September-24-2026/build/main.tex\#L56-L64}{original source}.
+\bibitem{noncomp} ProveIt, \emph{Noncomputable thermal equilibrium in a fixed gapped polynomial system}, November 30, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/noncomputable_thermal_equilibrium}{Package}.
+\bibitem{quintic} ProveIt, \emph{Quintic Gibbs ensembles with prescribed computability}, November 30, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/polynomial_gibbs_trace_2026-11-30}{Package}.
+\bibitem{gapped} ProveIt, \emph{A gapped polynomial Hamiltonian with noncomputable thermal equilibrium}, November 30, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/gapped_polynomial_thermodynamics_2026-11-30}{Package}.
+\bibitem{turing} ProveIt, \emph{Turing-complete thermodynamics in fixed-degree bosonic systems}, November 30, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/turing_complete_bosonic_thermodynamics_2026-11-30}{Package}.
+\bibitem{bbs} V. Becher, Y. Bugeaud and T. A. Slaman, The irrationality exponents of computable numbers, \emph{Proc. Amer. Math. Soc.} 144 (2016), 1509--1521, especially Lemma 4. \href{https://doi.org/10.1090/proc/12841}{doi:10.1090/proc/12841}.
+\bibitem{baez} J. C. Baez and M. Stay, Algorithmic thermodynamics, \emph{Math. Structures Comput. Sci.} 22 (2012), 771--787. \href{https://doi.org/10.1017/S0960129511000521}{doi:10.1017/S0960129511000521}.
+\bibitem{phase} J. Bausch, T. S. Cubitt and J. Watson, Uncomputability of phase diagrams, \emph{Nature Communications} 12 (2021), 452. \href{https://www.nature.com/articles/s41467-020-20504-6}{Article}.
+\bibitem{gap} T. S. Cubitt, D. Perez-Garcia and M. M. Wolf, Undecidability of the spectral gap, \emph{Nature} 528 (2015), 207--211. \href{https://www.nature.com/articles/nature16059}{Article}.
+\end{thebibliography}
+\end{document}

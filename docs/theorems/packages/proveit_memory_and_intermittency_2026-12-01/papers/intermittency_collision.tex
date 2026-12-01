@@ -1,0 +1,1061 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{enumitem}
+\setlength{\parskip}{4pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\PD}{\operatorname{PD}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\dd}{\,\mathrm d}
+\title{A saturation transition for arithmetic collisions\\
+\large Exact environment moments, heavy tails of random density norms,\\
+and a two-branch large-deviation law}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let a probability measure be formed by assigning independent finite-valued
+digits to the pieces of a uniform stick-breaking partition, after the
+partition is fixed. We determine all positive moments, over the random
+partition, of the conditional probability that two samples are within
+distance $\varepsilon$. If $a$ is the probability that two digits agree,
+the exact exponent is
+\[
+ \tau(q)=\min\{q,1-a^q\},\qquad q>0.
+\]
+When $a<e^{-1}$, the measure has an $L^2$ density $f$, yet
+$Z=\norm f_2^2$ has a heavy tail: its positive moments are finite exactly
+below the root $\kappa\in(0,1)$ of $1-\kappa=a^\kappa$, including
+divergence at the endpoint. We prove the full Pareto law $\PP(Z>z)\sim C z^{-\kappa}$,
+with an explicit positive expectation formula for $C$, as well as
+the uniform lower bound $\PP(Z>z)\ge(1-\kappa)z^{-\kappa}$.
+At the crossover, the exact extra factor is logarithmic:
+$\EE F_U(t)^\kappa\asymp t e^{-\kappa t}$ when the collision
+radius is $e^{-t}$. The same root produces a linear branch in the complete
+large-deviation rate for conditional collisions. The moment and large-deviation
+theorems are proved directly; the full tail asymptotic uses the
+classical implicit renewal theorem with all its hypotheses verified. The accepted prime-predecessor
+Poisson--Dirichlet theorem transfers them to near coincidences between
+products of divisors of $p-1$. The density regime starts with products
+of three divisors, and its almost surely finite collision coefficient
+has infinite expectation. This extends the repository's subcritical
+renewal results into the saturation regime; the novelty claim is
+limited to this precise extension and remains subject to a fuller
+priority review.
+\end{abstract}
+
+\section{Context and the precise new assertions}
+
+The source collection is the ProveIt theorem directory at commit
+\begin{center}\small\texttt{6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523}.\end{center}
+The relevant predecessors are the divisor-relation packet
+\cite{Relations}, the sharp density-integrability packet \cite{Density},
+and the recent renewal packet \cite{Renewal}. The latter proves the
+environment moment exponent $1-a^q$ under the strict hypothesis
+$a>e^{-1}$. Its first-nonzero-digit decomposition and renewal resolvent
+are useful starting points here. The present note includes proofs of
+those tools in the form needed, so the probability part is independent
+of the validity of those predecessor proofs.
+
+Absolute continuity and dimension transitions for random overlapping
+iterated function systems are classical: Peres, Simon, and Solomyak
+\cite{PSS} explicitly discuss the Poisson--Dirichlet stick-breaking
+adaptation. More recent Fourier regularity results include
+\cite{BKTZ}. Heavy tails created by products of random coefficients
+are part of the classical Kesten--Goldie theory \cite{Kesten,Goldie}.
+Accordingly, neither absolute continuity by itself nor the general
+heavy-tail mechanism is presented as new. The additional conclusions
+proved here are the full real moment spectrum across its transition,
+the sharp moment threshold of the random $L^2$ norm, the full
+Pareto tail with a universal lower bound and critical logarithmic
+correction, and the
+associated two-branch large-deviation rate, together with their
+prime-divisor interpretation. A limited search of these primary
+sources did not locate these exact combined statements. This is a
+candidate research contribution, not a certified claim of historical
+priority or a resolution of an independently identified famous
+conjecture.
+
+\subsection{The model}
+
+Let $A\subset[0,1]$ be a finite set containing $0$ and $1$, and let
+$w_b>0$ for $b\in A$, with $\sum_b w_b=1$. The normalization entails
+no loss for any nondegenerate finite real digit set: translate and
+divide by its diameter. Let $U_1,U_2,\ldots$ be independent uniform
+random variables on $(0,1)$, and put
+\begin{equation}\label{eq:weights}
+ R_0=1,\qquad R_n=\prod_{i=1}^nU_i,\qquad
+ B_i=R_{i-1}(1-U_i),\qquad S_n=-\log R_n.
+\end{equation}
+Almost surely $\sum_iB_i=1$. Independently of the environment
+$U=(U_i)_{i\ge1}$, take digits $\xi_i$ independently with law $w$.
+Define the conditional measure and its collision mass by
+\begin{equation}\label{eq:measure}
+ \mu_U=\Law\!\left(\sum_{i\ge1}B_i\xi_i\,\middle|\,U\right),
+ \qquad
+ F_U(t)=(\mu_U\otimes\mu_U)
+          \{(x,y):|x-y|\le e^{-t}\}\quad(t\ge0).
+\end{equation}
+Thus the two samples in the collision share the environment and have
+independent digit strings. All expectations below without a subscript
+are over the environment. Set
+\begin{equation}\label{eq:a-h}
+ a=\sum_{b\in A}w_b^2\in(0,1),\qquad h=-\log a>0,
+ \qquad N(t)=\max\{n\ge0:S_n\le t\}.
+\end{equation}
+The increments of $S_n$ are exponential with mean one, so $N(t)$ is
+Poisson with mean $t$.
+
+\begin{theorem}[Exact moment spectrum and typical exponent]\label{thm:moments}
+For every nondegenerate finite digit law as above and every real $q>0$,
+\begin{equation}\label{eq:tau}
+ \lim_{t\to\infty}\frac1t\log\EE F_U(t)^q
+       =-\tau(q),\qquad
+ \tau(q)=\min\{q,1-a^q\}.
+\end{equation}
+Almost surely,
+\begin{equation}\label{eq:typical}
+ \lim_{t\to\infty}\frac{-\log F_U(t)}t=\min\{h,1\}.
+\end{equation}
+For $0<q\le1$, an upper bound with exponent $\tau(q)$ has a
+constant prefactor unless $q=1-a^q$, in which case a prefactor
+$C_q(1+t)$ suffices. For $q>1$, the prefactor
+$C_q(1+t)^{q-1}$ suffices.
+\end{theorem}
+
+If $h\le1$, then $1-a^q<q$ for every $q>0$. If $h>1$, there is
+a unique $\kappa\in(0,1)$ such that
+\begin{equation}\label{eq:kappa}
+ 1-\kappa=a^\kappa=e^{-h\kappa}.
+\end{equation}
+In this case $\tau(q)=q$ for $0<q\le\kappa$ and
+$\tau(q)=1-a^q$ for $q\ge\kappa$. At $q=\kappa$ these
+values coincide. The derivative drops from $1$ to
+$h(1-\kappa)<1$.
+
+\begin{theorem}[Density norms with an exact heavy-tail exponent]\label{thm:density}
+Suppose $h>1$, equivalently $a<e^{-1}$, and let $\kappa$ be given
+by \eqref{eq:kappa}. Almost surely $\mu_U$ has a density
+$f_U\in L^2(\RR)$. With
+\[
+ Z_U=\int_{\RR}f_U(x)^2\dd x,
+\]
+one has
+\begin{align}
+ \lim_{t\to\infty}\frac{e^t}{2}F_U(t)&=Z_U
+                    &&\text{almost surely},\label{eq:collisiondensity}\\
+ \lim_{t\to\infty}e^{qt}\EE F_U(t)^q&=2^q\EE Z_U^q
+                    &&(0<q<\kappa),\label{eq:lowbranchconstant}\\
+ \EE Z_U^q<\infty&\quad\Longleftrightarrow\quad 0<q<\kappa
+                    &&(q>0),\label{eq:densitymoments}\\
+ \PP(Z_U>z)&\ge(1-\kappa)z^{-\kappa}
+                    &&(z\ge1),\label{eq:lower-tail}\\
+ \lim_{z\to\infty}\frac{\log\PP(Z_U>z)}{\log z}&=-\kappa.
+                    \label{eq:log-tail}
+\end{align}
+In particular $Z_U$ is finite almost surely and has infinite mean.
+The density $f_U$ is only asserted to belong to $L^2$; no
+differentiability is claimed. Its autocorrelation is continuous.
+Theorem~\ref{thm:Pareto} below strengthens \eqref{eq:log-tail}
+to $\PP(Z_U>z)\sim C_{A,w}z^{-\kappa}$ and identifies its
+finite, strictly positive constant.
+\end{theorem}
+
+\begin{theorem}[Complete large deviations in the saturation regime]\label{thm:ldp}
+Suppose $h\ge1$, and put $V_t=-t^{-1}\log F_U(t)$ for $t>0$.
+If $h>1$, let
+\[
+ x_*=h(1-\kappa)\in(0,1),\qquad I(r)=r\log r-r+1,
+ \quad I(0)=1,
+\]
+and define
+\begin{equation}\label{eq:rate}
+ J_h(x)=
+ \begin{cases}
+  I(x/h),&0\le x\le x_*,\\
+  \kappa(1-x),&x_*\le x\le1,\\
+  +\infty,&x\notin[0,1].
+ \end{cases}
+\end{equation}
+At $h=1$ define $J_1(x)=I(x)$ on $[0,1]$ and $+\infty$
+elsewhere. Then $V_t$ satisfies a large-deviation principle on
+$\RR$ with speed $t$ and good rate function $J_h$. In particular,
+for every fixed $0<x<1$,
+\begin{equation}\label{eq:leftldp}
+ \lim_{t\to\infty}\frac1t\log\PP(V_t\le x)=-J_h(x).
+\end{equation}
+No assertion of \eqref{eq:leftldp} at $x=0$ is intended: a point
+event is different from the neighborhoods used in the large-deviation
+principle.
+\end{theorem}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/intermittency_phase_diagram.pdf}
+\caption{The explicitly proved transitions for products of $k$ divisors.
+Left: the moment spectra $\tau_k(q)=\min\{q,1-a_k^q\}$; the dots mark
+$\kappa_k$ for $k=3,5$. Right: the large-deviation rates, whose dots mark
+the beginnings of the linear branches. For $k=3$,
+$\kappa_3\approx0.2667595$ and $x_*\approx0.8528693$.
+Curves evaluate the formulas in the theorems; they are not statistical fits.}
+\label{fig:phases}
+\end{figure}
+
+\section{Two lower bounds and a renewal upper bound}
+
+\begin{lemma}[Distribution-free collision lower bound]\label{lem:universal}
+For every probability measure $\nu$ on $[0,1]$ and every $t\ge0$,
+\[
+ (\nu\otimes\nu)\{|x-y|\le e^{-t}\}
+        \ge\frac1{\lceil e^t\rceil}\ge\frac12e^{-t}.
+\]
+For the conditional measure \eqref{eq:measure}, for every $n\ge0$,
+\begin{equation}\label{eq:prefixlower}
+ F_U(t)\ge\frac12\exp\{-hn-(t-S_n)_+\}.
+\end{equation}
+One also has
+\begin{equation}\label{eq:poissonlower}
+ F_U(t)\ge a^{N(t)+1}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Partition $[0,1]$ into $m=\lceil e^t\rceil$ half-open intervals,
+with the last endpoint included, each of diameter at most $e^{-t}$.
+If their masses are $p_1,\ldots,p_m$, the collision probability is
+at least $\sum_i p_i^2\ge1/m$ by Cauchy--Schwarz.
+For \eqref{eq:prefixlower}, require the first $n$ pairs of digits
+to agree, an event of conditional probability $a^n$. The remaining
+difference is $R_n$ times the difference of two samples from the
+suffix conditional measure, supported on $[0,1]$. If $S_n\le t$,
+apply the first bound at $t-S_n$; if $S_n>t$, every suffix pair
+is close enough. Finally, when the first $N(t)+1$ pairs agree,
+the remaining difference is at most $R_{N(t)+1}<e^{-t}$.
+\end{proof}
+
+Let $C_i=\xi_i-\xi_i'$ for independent digit strings, so that
+$\PP(C_i=0)=a$. Let $C_i^*$ have the conditional law given
+$C_i\ne0$. All nonzero differences have absolute value at least
+\[
+ \delta=\min\{|b-c|:b,c\in A,\ b\ne c\}>0.
+\]
+Write $X_U^{(j+1)}$ for the normalized difference series from positions
+strictly after $j$. Its absolute value is at most $1$. Define
+\[
+ H_{j,U}(r)=\PP_C\!\left(
+  |(1-U_j)C_j^*+U_jX_U^{(j+1)}|\le r\,\middle|\,U\right).
+\]
+
+\begin{lemma}[One-step anti-concentration]\label{lem:antic}
+There is a constant $C$ depending only on the digit law such that
+\begin{equation}\label{eq:EH}
+ \EE H_{j,U}(r)\le C\min\{1,r\}\qquad(j\ge1,\ r>0).
+\end{equation}
+For every $0<s<1$, the corresponding conditional negative moment
+\[
+ G_{j,s}(U)=\EE_C\bigl[
+ |(1-U_j)C_j^*+U_jX_U^{(j+1)}|^{-s}\mid U\bigr]
+\]
+has a finite expectation bounded independently of $j$.
+\end{lemma}
+\begin{proof}
+Fix $v\ne0$ in the difference support and $z\in[-1,1]$, then
+average over $u\in(0,1)$. Reversing signs if necessary, take
+$v\ge\delta$. If $r<\delta/2$ and $z>v/2$, the affine value
+$(1-u)v+uz$ always exceeds $r$. Otherwise its slope has magnitude
+at least $v/2\ge\delta/2$, so the set of $u$ for which its absolute
+value is at most $r$ has length at most $4r/\delta$. For larger
+$r$ the trivial bound one suffices. Averaging over $v$, the tail
+environment, and the tail digits proves \eqref{eq:EH}. Integrating
+the small-ball bound against $s r^{-s-1}\dd r$ proves the
+negative-moment assertion. The current $U_j$ is independent of
+the future environment and all digits, as required.
+\end{proof}
+
+\begin{lemma}[First disagreement and its resolvent]\label{lem:resolvent}
+For all $t\ge0$,
+\begin{equation}\label{eq:decomp}
+ F_U(t)=(1-a)\sum_{j=0}^{\infty}
+             a^jH_{j+1,U}(e^{S_j-t}).
+\end{equation}
+For $0<r<1$ and $c>0$, set
+\[
+ Q_{r,c}(t)=\sum_{j=0}^{\infty}r^j
+                 \EE\min\{1,e^{-c(t-S_j)}\}.
+\]
+Then, writing $\alpha=1-r$,
+\begin{equation}\label{eq:Q}
+ Q_{r,c}(t)=e^{-ct}
+      +r\int_0^t e^{-\alpha s-c(t-s)}\dd s
+      +\frac r\alpha e^{-\alpha t}.
+\end{equation}
+Consequently $Q_{r,c}(t)\le C_{r,c}e^{-\min(c,\alpha)t}$
+if $c\ne\alpha$, while $C_{r,c}(1+t)e^{-ct}$ suffices if
+$c=\alpha$. In particular
+\begin{equation}\label{eq:Qone}
+ Q_{r,1}(t)=\frac{e^{-(1-r)t}}{1-r}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The first disagreement occurs at position $j+1$ with probability
+$(1-a)a^j$; removing its prefix rescales the difference by
+$R_j=e^{-S_j}$. This proves \eqref{eq:decomp}. The all-equal
+infinite pair of strings has probability zero.
+For $j\ge1$, $S_j$ has gamma density
+$e^{-s}s^{j-1}/(j-1)!$. Hence
+\[
+ \sum_{j\ge1}r^j e^{-s}\frac{s^{j-1}}{(j-1)!}
+       =r e^{-(1-r)s}.
+\]
+Integrate this density separately on $[0,t]$ and $(t,\infty)$,
+and add the $j=0$ term. This is \eqref{eq:Q}; the estimates and
+\eqref{eq:Qone} follow by elementary integration.
+\end{proof}
+
+\section{Proof of the moment spectrum}
+
+\begin{proof}[Proof of Theorem~\ref{thm:moments}]
+The lower bounds in Lemma~\ref{lem:universal} and the Poisson
+generating function give, for every $q>0$,
+\begin{equation}\label{eq:momentlower}
+ \EE F_U(t)^q\ge
+ \max\{2^{-q}e^{-qt},\ a^q e^{-(1-a^q)t}\}.
+\end{equation}
+For $0<q\le1$, subadditivity of the $q$th power, followed by
+concavity applied to the suffix expectation, gives
+\begin{align}
+ \EE F_U(t)^q
+ &\le (1-a)^q\sum_{j\ge0}a^{qj}
+          \EE H_{j+1,U}(e^{S_j-t})^q\notag\\
+ &\le C^q(1-a)^q Q_{a^q,q}(t).\label{eq:momentupper-small}
+\end{align}
+Here the suffix environment determining $H_{j+1,U}$ is independent
+of the prefix $S_j$, so \eqref{eq:EH} can be used after conditioning
+on $S_j$. Formula \eqref{eq:Q} gives the asserted bound, including
+the equality case $q=1-a^q$.
+
+For $q>1$, choose $b\in(0,1)$ and apply Jensen with the
+probability weights $(1-b)b^j$ to \eqref{eq:decomp}. Then
+\[
+ F_U(t)^q\le (1-a)^q(1-b)^{1-q}
+       \sum_{j\ge0}(a^qb^{1-q})^j
+                     H_{j+1,U}(e^{S_j-t})^q.
+\]
+Since $0\le H\le1$, its $q$th power is at most $H$. If
+$r=a^qb^{1-q}<1$, averaging and using \eqref{eq:Qone} yields
+\[
+ \EE F_U(t)^q\le
+ \frac{C(1-a)^q(1-b)^{1-q}}{1-r}e^{-(1-r)t}.
+\]
+For sufficiently large $t$ take $b=t/(t+1)$. Then
+$r=a^q+O_q(t^{-1})<1$, $1-r$ is bounded away from zero,
+and the factor $(1-b)^{1-q}$ is $(1+t)^{q-1}$.
+This proves the claimed upper bound for $q>1$. Since
+$1-a^q<1<q$ in this range, it also has the required exponent.
+Together with \eqref{eq:momentlower}, this proves \eqref{eq:tau}.
+
+For the almost-sure assertion, fix any
+$0<s<\min\{h,1\}$. Lemma~\ref{lem:antic}, Markov's inequality,
+and Borel--Cantelli imply that, almost surely, for a finite
+environment-dependent constant $C_s(U)$,
+\[
+ G_{j,s}(U)\le C_s(U)j^2\qquad(j\ge1).
+\]
+For every $r>0$, $H_{j,U}(r)\le r^sG_{j,s}(U)$.
+Since $S_j/j\to1$ and $s<h$, the series
+\[
+ \sum_{j\ge0}(j+1)^2\exp\{-hj+sS_j\}
+\]
+is finite almost surely. Inserting these estimates into
+\eqref{eq:decomp} gives $F_U(t)\le C_s'(U)e^{-st}$ for all
+$t\ge0$. Intersect the probability-one events for a countable
+sequence of $s$ increasing to $\min\{h,1\}$.
+The universal bound gives an upper exponent at most one, and
+\eqref{eq:poissonlower}, together with $N(t)/t\to1$, gives an
+upper exponent at most $h$. Thus \eqref{eq:typical} follows.
+\end{proof}
+
+\section{Density existence and its norm distribution}
+
+\begin{lemma}[The nonzero root]\label{lem:root}
+If $h>1$, equation \eqref{eq:kappa} has exactly one solution
+$\kappa\in(0,1)$, and $h(1-\kappa)<1$.
+Moreover $q<1-e^{-hq}$ for $0<q<\kappa$, while the reverse
+strict inequality holds for $q>\kappa$.
+\end{lemma}
+\begin{proof}
+The function $g(q)=1-e^{-hq}-q$ is strictly concave, vanishes
+at zero, has derivative $h-1>0$ there, and satisfies $g(1)<0$.
+Its unique positive zero therefore lies in $(0,1)$, and its
+derivative at that zero is negative. That derivative is
+$h e^{-h\kappa}-1=h(1-\kappa)-1$.
+\end{proof}
+
+\begin{lemma}[A bounded fractional moment forces an $L^2$ density]
+\label{lem:Ltwo}
+Suppose $h>1$ and $0<q<\kappa$. Then $\mu_U$ has an $L^2$
+density almost surely, and $\EE\norm{f_U}_2^{2q}<\infty$.
+\end{lemma}
+\begin{proof}
+Let $u_\varepsilon=\varepsilon^{-1}\mathbf1_{[0,\varepsilon]}$.
+For every finite measure $\nu$,
+\begin{align*}
+ \norm{\nu*u_\varepsilon}_2^2
+ &=\varepsilon^{-1}\iint
+      (1-|x-y|/\varepsilon)_+\dd\nu(x)\dd\nu(y)\\
+ &\le\varepsilon^{-1}(\nu\otimes\nu)
+                                  \{|x-y|\le\varepsilon\}.
+\end{align*}
+Since $q<\kappa$, Lemma~\ref{lem:root} gives
+$q<1-a^q$, and \eqref{eq:momentupper-small} yields
+\[
+ \sup_{t\ge0}\EE\norm{\mu_U*u_{e^{-t}}}_2^{2q}<\infty.
+\]
+It is enough to consider integer $t\to\infty$. By Fatou,
+the random lower limit of these $2q$th powers has finite
+expectation and is finite almost surely. For each such environment
+choose a subsequence with bounded $L^2$ norm. Weak compactness of
+$L^2([-1,2])$ supplies a weakly convergent subsubsequence. The
+convolved measures also converge weakly as measures to $\mu_U$,
+so the weak $L^2$ limit is a density $f_U$ of $\mu_U$.
+Weak lower semicontinuity gives
+\[
+ \norm{f_U}_2^{2q}
+ \le\liminf_{n\to\infty}\norm{\mu_U*u_{e^{-n}}}_2^{2q}.
+\]
+Another application of Fatou proves the claimed finite expectation.
+For measurability one may use this lower-limit formula after
+establishing the density, or the usual measurable $L^2$ norm
+of the approximate identities. No measurable choice of a
+subsequence is needed.
+\end{proof}
+
+\begin{lemma}[An exponential random-walk maximum]\label{lem:maximum}
+Let $Y_i$ be independent exponential random variables of mean one,
+let $h>1$, and let
+\[
+ W_n=\sum_{i=1}^n(Y_i-h),\qquad
+ M=\sup_{n\ge0}W_n.
+\]
+Then for every $x\ge0$,
+\begin{equation}\label{eq:exact-maximum}
+ \PP(M>x)=(1-\kappa)e^{-\kappa x},
+\end{equation}
+where $\kappa$ is given by \eqref{eq:kappa}.
+\end{lemma}
+\begin{proof}
+The identity $\EE e^{\kappa(Y_1-h)}
+=e^{-h\kappa}/(1-\kappa)=1$ defines an exponential change of
+measure $\mathbb Q$, with density $e^{\kappa W_n}$ on the first
+$n$ increments. Under $\mathbb Q$, the $Y_i$ are independent
+exponentials of rate $1-\kappa$. Their shifted mean is
+$1/(1-\kappa)-h>0$ by Lemma~\ref{lem:root}.
+Thus $\tau_x=\inf\{n\ge1:W_n>x\}$ is finite
+$\mathbb Q$-almost surely.
+
+At the first crossing, the memoryless property of the current
+exponential increment shows that the overshoot
+$W_{\tau_x}-x$ has the exponential law of rate $1-\kappa$
+under $\mathbb Q$. More explicitly, conditional on
+$\tau_x>n-1$ and the previous increments, crossing at $n$
+requires $Y_n>h+x-W_{n-1}>0$, and its excess over this
+threshold has that same exponential law. Summing over $n$
+preserves the law. Change measure separately on each event
+$\{\tau_x=n\}$, then sum the nonnegative terms:
+\begin{align*}
+ \PP(\tau_x<\infty)
+ &=\EE_{\mathbb Q}e^{-\kappa W_{\tau_x}}\\
+ &=e^{-\kappa x}\frac{1-\kappa}{(1-\kappa)+\kappa}
+ =(1-\kappa)e^{-\kappa x}.
+\end{align*}
+This avoids an unproved optional-stopping interchange at an
+unbounded time.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:density}]
+Lemma~\ref{lem:Ltwo} gives the density and all moments with
+$0<q<\kappa$. Apply the density assertion also to every shifted
+environment; a countable intersection makes all such assertions
+simultaneous. The autocorrelation
+\[
+ K_U(v)=\int f_U(x)f_U(x+v)\dd x
+\]
+is continuous, because translations are continuous in $L^2$,
+and $K_U(0)=Z_U$. Consequently
+$F_U(t)=\int_{-e^{-t}}^{e^{-t}}K_U(v)\dd v$, proving
+\eqref{eq:collisiondensity}. Cauchy--Schwarz gives
+$K_U(v)\le Z_U$, hence $e^tF_U(t)/2\le Z_U$ for all $t$.
+For $0<q<\kappa$, the already proved integrability of $Z_U^q$
+therefore permits dominated convergence and proves
+\eqref{eq:lowbranchconstant}.
+
+Let $\sigma U=(U_2,U_3,\ldots)$ and write $u=U_1$.
+The measure recursion gives, almost everywhere,
+\[
+ f_U(x)=\frac1u\sum_{b\in A}w_b
+             f_{\sigma U}\!\left(\frac{x-(1-u)b}{u}\right).
+\]
+All summands are nonnegative. Keeping only the diagonal terms
+after squaring and integrating therefore yields
+\[
+ Z_U\ge\frac a{U_1}Z_{\sigma U}.
+\]
+Each suffix density is a probability density supported on
+$[0,1]$, so Cauchy--Schwarz gives $Z_{\sigma^nU}\ge1$.
+Iteration gives
+\begin{equation}\label{eq:Zmaximum}
+ Z_U\ge\frac{a^n}{R_n}=e^{S_n-hn}\quad(n\ge0),\qquad
+ Z_U\ge\exp\!\left(\sup_{n\ge0}(S_n-hn)\right).
+\end{equation}
+Lemma~\ref{lem:maximum} applied at $x=\log z$ proves
+\eqref{eq:lower-tail}. For every $q\ge\kappa$, the tail
+integral
+\[
+ \EE Z_U^q=q\int_0^\infty z^{q-1}\PP(Z_U>z)\dd z
+\]
+diverges by this lower bound, including logarithmic divergence
+at $q=\kappa$. This proves the reverse implication of
+\eqref{eq:densitymoments}. Finally, for every $0<q<\kappa$,
+Markov gives $\PP(Z_U>z)\le\EE Z_U^q\,z^{-q}$.
+Combine this with \eqref{eq:lower-tail} and let $q\uparrow\kappa$
+to obtain \eqref{eq:log-tail}.
+\end{proof}
+
+\begin{proposition}[The critical moment has a logarithmic factor]
+\label{prop:critical-prefactor}
+If $h>1$ and $\kappa\in(0,1)$ solves $a^\kappa=1-\kappa$, then
+there are constants $0<c<C<\infty$ such that, for all $t\ge1$,
+\[
+ c\,t e^{-\kappa t}\le\EE F_U(t)^\kappa
+      \le C\,t e^{-\kappa t}.
+\]
+Equivalently, at $\varepsilon=e^{-t}$ the critical moment is
+comparable to $\varepsilon^\kappa\log(1/\varepsilon)$.
+\end{proposition}
+
+\begin{proof}
+The upper bound is the resonant case $r=a^\kappa=1-\kappa$,
+$c=\kappa$ of \eqref{eq:momentupper-small} and \eqref{eq:Q}.
+For the lower bound, put
+\[
+ W_n=S_n-hn,\qquad
+ M_t=\max\{W_n:n\ge0,\ S_n\le t\}.
+\]
+The maximum includes $n=0$, so $M_t\ge0$. The prefix lower bound
+\eqref{eq:prefixlower} gives, simultaneously for all such $n$,
+\begin{equation}\label{eq:critical-path-lower}
+ F_U(t)\ge\tfrac12 e^{-t}e^{M_t}.
+\end{equation}
+Use the tilted measure $\mathbb Q$ of Lemma~\ref{lem:maximum}.
+Write $\lambda=1-\kappa$; under $\mathbb Q$ the increments of
+$S_n$ are independent exponentials of rate $\lambda$. Their
+shifted mean is $m_\kappa=\lambda^{-1}-h>0$.
+Choose $d\in(0,\lambda)$ and $c_0\in(0,d m_\kappa)$, and set
+$n_t=\lfloor dt\rfloor$. The law of large numbers gives
+\[
+ \eta_t:=\mathbb Q\{S_{n_t}>t\}
+       +\mathbb Q\{W_{n_t}\le c_0t\}\longrightarrow0.
+\]
+For each $x\ge0$ let
+$\tau_x=\inf\{n\ge1:W_n>x\}$ and
+$O_x=W_{\tau_x}-x$.
+As in Lemma~\ref{lem:maximum}, $\tau_x$ is finite under
+$\mathbb Q$ and $O_x$ has the exponential law of rate $\lambda$;
+thus $\EE_{\mathbb Q}e^{-\kappa O_x}=\lambda$.
+For $0\le x\le c_0t$, the event
+$\{S_{n_t}\le t,\ W_{n_t}>c_0t\}$ implies
+$\tau_x\le n_t$ and $S_{\tau_x}\le t$. Consequently
+\[
+ \mathbb Q\{S_{\tau_x}>t\}\le\eta_t
+   \qquad(0\le x\le c_0t).
+\]
+Changing measure separately on each event $\{\tau_x=n\}$ and
+summing, exactly as in Lemma~\ref{lem:maximum}, gives
+\begin{align*}
+ \PP(M_t>x)
+ &=e^{-\kappa x}\EE_{\mathbb Q}
+       [e^{-\kappa O_x}\mathbf1_{\{S_{\tau_x}\le t\}}]\\
+ &\ge e^{-\kappa x}(\lambda-\eta_t).
+\end{align*}
+Hence, uniformly for $0\le x\le c_0t$ and all sufficiently
+large $t$, this probability is at least
+$(\lambda/2)e^{-\kappa x}$. The tail-integral formula yields
+\[
+ \EE e^{\kappa M_t}
+ =1+\kappa\int_0^\infty e^{\kappa x}\PP(M_t>x)\dd x
+ \ge1+\frac{\kappa\lambda c_0}{2}t.
+\]
+Raise \eqref{eq:critical-path-lower} to the power $\kappa$ and
+average. This proves the lower bound for sufficiently large $t$.
+The universal bound $F_U(t)\ge\tfrac12e^{-t}$ allows a smaller
+positive constant to cover the remaining bounded interval
+$1\le t\le t_0$.
+\end{proof}
+
+\subsection{A full Pareto law for the density energy}
+
+\begin{theorem}[Regular variation of the density energy]\label{thm:Pareto}
+Suppose $a<e^{-1}$, let $h=-\log a$, and let
+$\kappa\in(0,1)$ solve $a^\kappa=1-\kappa$.
+Write $Z=\norm{f_U}_2^2$, $Z'=\norm{f_{\sigma U}}_2^2$, and
+$M=a/U_1$. Then
+\[
+ \PP(Z>z)\sim C_{A,w}\,z^{-\kappa}\qquad(z\to\infty),
+\]
+where the finite, strictly positive constant is
+\begin{equation}\label{eq:Pareto-constant}
+ C_{A,w}=\frac{\EE\bigl[Z^\kappa-(MZ')^\kappa\bigr]}
+ {\kappa\bigl((1-\kappa)^{-1}-h\bigr)}.
+\end{equation}
+The difference inside the expectation is nonnegative and integrable,
+even though both individual $\kappa$th moments are infinite.
+In particular, if
+\[
+ B_{A,w}=\sum_{b<c\,;\,b,c\in A}\frac{w_bw_c}{c-b},
+ \qquad m_\kappa=(1-\kappa)^{-1}-h,
+\]
+then
+\[
+ 1-\kappa\le C_{A,w}\le
+ \frac{B_{A,w}^{\kappa}}{\kappa m_\kappa}<\infty.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $f=f_{\sigma U}$, and let
+$K_f(v)=\int_{\RR}f(x)f(x+v)\dd x$.
+For every suffix environment with an $L^2$ density, this function is
+even, nonnegative, continuous, and integrable, with
+$K_f(0)=Z'$ and $\int_0^\infty K_f(v)\dd v=1/2$.
+The density recursion and an affine change of variable give the exact
+identity
+\begin{equation}\label{eq:Pareto-recursion}
+ Z=MZ'+Q,\qquad
+ Q=\frac1{U_1}\sum_{b\ne c}w_bw_c
+ K_f\!\left(\frac{(1-U_1)(b-c)}{U_1}\right)\ge0.
+\end{equation}
+The coefficient $M$ and the suffix energy $Z'$ are independent;
+$Z'$ has the same distribution as $Z$.
+No independence of $Q$ from $Z'$ is asserted or needed.
+
+The essential estimate is that the overlap remainder has a finite
+first moment. Conditional on the suffix density and with $d=|b-c|>0$,
+the substitution $v=d(1-u)/u$ yields
+\begin{align*}
+ \int_0^1\frac1u K_f\!\left(\frac{d(1-u)}u\right)\dd u
+ &=\int_0^\infty\frac{K_f(v)}{d+v}\dd v\\
+ &\le\frac1d\int_0^\infty K_f(v)\dd v
+ =\frac1{2d}.
+\end{align*}
+Summing the ordered pairs in \eqref{eq:Pareto-recursion} proves
+$\EE[Q\mid f]\le B_{A,w}$ and hence $\EE Q\le B_{A,w}$.
+Since $0<\kappa<1$, subadditivity and Jensen give
+\begin{equation}\label{eq:Pareto-defect}
+ 0\le \EE\bigl[Z^\kappa-(MZ')^\kappa\bigr]
+ \le\EE Q^\kappa\le(\EE Q)^\kappa\le B_{A,w}^\kappa.
+\end{equation}
+These expressions always mean the expectation of the coupled
+difference, never a difference of infinite expectations.
+
+We apply the nonnegative version of Goldie's implicit renewal
+theorem \cite{Goldie}; the exact tail-difference form is
+also recorded in \cite[Theorem~5 and Lemma~9]{Wong}.
+For clarity, it requires independent nonnegative variables $M,R$
+such that $\EE M^\kappa=1$, the tilted logarithmic mean is positive
+and finite, $\log M$ is nonarithmetic, and
+\[
+ \int_0^\infty
+   |\PP(R>z)-\PP(MR>z)|z^{\kappa-1}\dd z<\infty.
+\]
+It then identifies the limit of $z^\kappa\PP(R>z)$ as the
+signed integral above divided by $\EE[M^\kappa\log M]$.
+We apply this formulation with $R=Z'$, which is independent of
+$M$ and has the same law as $Z$; the coupling $(Z,MZ')$ is
+used only to estimate the difference of their tails. Here
+\[
+ \EE M^\kappa=\frac{a^\kappa}{1-\kappa}=1,
+ \qquad
+ \EE[M^\kappa\log M]=(1-\kappa)^{-1}-h=m_\kappa>0.
+\]
+The law of $\log M=\log a-\log U_1$ has a density, so is
+nonarithmetic. The integrability condition follows directly from
+our coupling. Since $Z\ge MZ'$ almost surely, Tonelli gives
+\begin{align*}
+ &\int_0^\infty
+  |\PP(Z>z)-\PP(MZ'>z)|z^{\kappa-1}\dd z\\
+ &\hspace{1cm}=\frac1\kappa
+      \EE\bigl[Z^\kappa-(MZ')^\kappa\bigr]<\infty.
+\end{align*}
+Thus the theorem gives the asserted limit and
+\eqref{eq:Pareto-constant}. The finite moments below $\kappa$ have also already been
+proved in Lemma~\ref{lem:Ltwo}.
+
+To see strict positivity directly, fix any suffix density $f$.
+Its autocorrelation is positive on a neighborhood of zero, because
+$K_f(0)=\norm f_2^2>0$ and $K_f$ is continuous. For all $u<1$
+sufficiently close to one, the cross shifts in
+\eqref{eq:Pareto-recursion} lie in that neighborhood. At least one
+pair of distinct digits has positive weights, so $Q(u,f)>0$ on an
+interval of positive length. Consequently the expectation in
+\eqref{eq:Pareto-constant} is strictly positive. Finally the upper
+constant bound follows from \eqref{eq:Pareto-defect}; the lower
+constant bound follows on taking $z\to\infty$ in
+$\PP(Z>z)\ge(1-\kappa)z^{-\kappa}$.
+\end{proof}
+
+
+\section{The large-deviation transition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ldp}]
+For $q>0$, Markov and Theorem~\ref{thm:moments} give
+\[
+ \limsup_{t\to\infty}\frac1t\log\PP(V_t\le x)
+      \le-\sup_{q>0}\{\tau(q)-qx\}.
+\]
+For $h>1$, the derivative of $1-e^{-hq}$ is $h e^{-hq}$.
+On $q\le\kappa$ the moment exponent is $q$; on
+$q\ge\kappa$ it is $1-e^{-hq}$. For $0<x<x_*$,
+the maximizing value is $q=h^{-1}\log(h/x)>\kappa$, giving
+$I(x/h)$. For $x_*\le x<1$, the maximizing value is
+$q=\kappa$, giving $\kappa(1-x)$. At $h=1$, the unique
+maximizer for $0<x<1$ is $q=-\log x$, giving $I(x)$.
+This establishes the upper half of \eqref{eq:leftldp}.
+
+For $0<x\le x_*$ when $h>1$, and for all $0<x<1$ when
+$h=1$, use \eqref{eq:poissonlower}:
+\[
+ \PP(V_t\le x)\ge
+   \PP\{h(N(t)+1)\le xt\}.
+\]
+The standard Poisson estimate, immediate from Stirling's formula
+and the Chernoff upper bound, is
+\[
+ \lim_{t\to\infty}t^{-1}\log\PP\{N(t)\le rt+O(1)\}
+       =-I(r)\qquad(0<r<1).
+\]
+Here $r=x/h<1$, giving the required lower bound. At $x=x_*$,
+the two formulas agree, since
+\[
+ I(1-\kappa)
+  =\kappa+(1-\kappa)\log(1-\kappa)
+  =\kappa\{1-h(1-\kappa)\}.
+\]
+
+It remains to prove the linear branch for $h>1$ and $x_*<x<1$.
+Fix any $y$ strictly between $x_*$ and $x$, and put
+\[
+ s=\frac{1-y}{1-x_*}\in(0,1),\qquad
+ r=(1-\kappa)s,\qquad n_t=\lfloor rt\rfloor.
+\]
+Then $r<s$, and $1-s+hr=y$. Choose $\eta>0$ with
+$s+\eta<1$. On the event
+\[
+ E_t=\{st\le S_{n_t}\le(s+\eta)t\},
+\]
+the prefix bound \eqref{eq:prefixlower} gives
+\[
+ F_U(t)\ge\tfrac12e^{-hn_t-t+S_{n_t}}
+          \ge\tfrac12e^{-yt}.
+\]
+For large $t$ this is at least $e^{-xt}$.
+For sums of mean-one exponentials, the gamma density and Stirling
+give, whenever $s>r>0$ and $\eta>0$,
+\begin{equation}\label{eq:gamma-LD}
+ \lim_{t\to\infty}\frac1t
+  \log\PP\{st\le S_{\lfloor rt\rfloor}\le(s+\eta)t\}
+    =-\{s-r-r\log(s/r)\}.
+\end{equation}
+For completeness the log-density at $zt$ divided by $t$
+converges locally uniformly for $z>0$ to
+$-[z-r-r\log(z/r)]$; this rate is strictly increasing
+for $z>r$. Integrating over $[s,s+\eta]$, first using a
+uniform upper bound and then any small interval just to the
+right of $s$, proves \eqref{eq:gamma-LD}.
+Since $s/r=1/(1-\kappa)$ and
+$\log(1-\kappa)=-h\kappa$, its rate is
+\[
+ s-r-r\log(s/r)
+ =\kappa s\{1-h(1-\kappa)\}=\kappa(1-y).
+\]
+Thus the lower limit for $\PP(V_t\le x)$ is at least
+$-\kappa(1-y)$; let $y\uparrow x$. This completes
+\eqref{eq:leftldp}.
+
+Finally $0\le V_t\le1+(\log2)/t$ deterministically by
+Lemma~\ref{lem:universal}. The rate $J_h$ is continuous and
+strictly decreasing on $[0,1]$, with $J_h(1)=0$.
+For $0<u<v<1$, subtracting the probability at $u$ from that
+at $v$ shows that the exponential rate of the interval $(u,v]$
+is $-J_h(v)$: the discarded term has a strictly larger rate.
+Intervals containing an endpoint are handled by approximating
+that endpoint from the interior. The deterministic support
+bound supplies exponential tightness and excludes closed sets
+separated from $[0,1]$. These interval estimates yield the
+upper bound for closed sets and lower bound for open sets,
+which is the asserted full large-deviation principle.
+\end{proof}
+
+\section{Products of divisors of prime predecessors}
+
+This section uses the user's instruction to accept the theorem
+catalog's stated results. Its sole arithmetic input is the
+prime-predecessor Poisson--Dirichlet theorem in OpenAI family 011
+\cite{OpenAIPD}, cataloged in ProveIt's \texttt{web} subdirectory.
+The transfer from the factor partition to the random uniform-divisor
+measure is already proved in \cite{Relations,Density}; we state
+the exact accepted consequence needed here.
+
+\begin{definition}[Arithmetic input]\label{def:input}
+For an odd prime $p$, let
+\[
+ \nu_p=\frac1{\tau(p-1)}\sum_{d\mid p-1}
+                         \delta_{\log d/\log(p-1)}.
+\]
+As $p$ is chosen uniformly among odd primes at most $X$ and
+$X\to\infty$, the random probability measure $\nu_p$ converges
+in distribution, in the weak topology on $[0,1]$, to
+\[
+ \nu_U=\Law\!\left(\sum_{i\ge1}B_i\zeta_i\,\middle|\,U\right),
+ \qquad \PP(\zeta_i=0)=\PP(\zeta_i=1)=\tfrac12.
+\]
+\end{definition}
+
+For an integer $k\ge1$, choose independent uniform divisors
+$d_1,\ldots,d_k,e_1,\ldots,e_k$ of the same $p-1$, with
+replacement and conditional on $p$. Define
+\begin{equation}\label{eq:arithF}
+ F_{k,p}(t)=\PP\!\left(
+   \left|\log\frac{d_1\cdots d_k}{e_1\cdots e_k}\right|
+       \le k e^{-t}\log(p-1)\,\middle|\,p\right).
+\end{equation}
+The harmless factor $k$ normalizes each average logarithm into
+$[0,1]$. Equivalently, the ratio of products lies between
+$(p-1)^{-ke^{-t}}$ and $(p-1)^{ke^{-t}}$.
+
+Conditional on $U$, the limiting measure of
+$k^{-1}\sum_i\log d_i/\log(p-1)$ is the stick-breaking measure
+with digit law
+\begin{equation}\label{eq:binomial}
+ A_k=\{0,1/k,\ldots,1\},\qquad
+ w_{k,j}=2^{-k}\binom{k}{j},\qquad
+ a_k=\sum_{j=0}^k w_{k,j}^2
+           =4^{-k}\binom{2k}{k}.
+\end{equation}
+The last identity is Vandermonde's identity. Write $F_{k,U}(t)$
+for the collision mass of this limiting measure.
+
+\begin{theorem}[Arithmetic collision intermittency]\label{thm:arithmetic}
+Assume the arithmetic input in Definition~\ref{def:input}.
+For every fixed integer $k\ge1$, real $q>0$, and fixed $t>0$,
+\[
+ \lim_{X\to\infty}\EE_{3\le p\le X}F_{k,p}(t)^q
+          =\EE F_{k,U}(t)^q.
+\]
+Consequently
+\begin{equation}\label{eq:arithmoments}
+ \lim_{t\to\infty}\frac1t\log\!\left(
+    \lim_{X\to\infty}\EE_{3\le p\le X}F_{k,p}(t)^q\right)
+       =-\min\{q,1-a_k^q\}.
+\end{equation}
+For $k=1,2$, the almost-sure limiting collision exponents are
+$\log2$ and $\log(8/3)$, respectively. For every $k\ge3$ the
+exponent is one, the limiting average-logarithm measure has an
+$L^2$ density $f_{k,U}$, and
+\[
+ F_{k,U}(t)=2Z_{k,U}e^{-t}+o_U(e^{-t}),\qquad
+ Z_{k,U}=\norm{f_{k,U}}_2^2.
+\]
+For $k\ge3$, if $\kappa_k\in(0,1)$ solves
+$1-\kappa_k=a_k^{\kappa_k}$, then
+\[
+ \EE Z_{k,U}^q<\infty\ \Longleftrightarrow\ 0<q<\kappa_k,
+ \qquad
+ \PP(Z_{k,U}>z)\sim C_k z^{-\kappa_k},
+\]
+where $C_k\in(0,\infty)$ is given by
+\eqref{eq:Pareto-constant} for the binomial digit law. Also
+$\PP(Z_{k,U}>z)\ge(1-\kappa_k)z^{-\kappa_k}$ for $z\ge1$.
+At $q=\kappa_k$, the inner prime average in
+\eqref{eq:arithmoments} is comparable to
+$t e^{-\kappa_k t}$ for $t\ge1$. For $0<q<\kappa_k$, it is
+asymptotic to $2^q\EE Z_{k,U}^q e^{-qt}$. The rate in Theorem~\ref{thm:ldp}, with
+$h=-\log a_k$, describes the corresponding limiting environment
+collision probabilities. All arithmetic limits here take
+$X\to\infty$ before $t\to\infty$.
+\end{theorem}
+
+\begin{proof}
+The map taking a measure on $[0,1]$ to the law of the average of
+$k$ independent samples is weakly continuous. It carries
+$\nu_U$ to the digit law \eqref{eq:binomial}, because at each
+factor index the sum of $k$ independent fair bits is binomial.
+To apply the collision functional at a fixed positive radius,
+we verify that its boundary has zero limiting mass almost surely.
+
+Indeed the unconditional difference $Y$ of two samples from
+the limiting measure satisfies
+\[
+ Y=(1-U_1)C_1+U_1Y',
+\]
+where $Y'$ is an independent copy of $Y$ and $C_1$ is a
+finite difference digit. For any fixed $r\ne0$, condition on
+$C_1=c,Y'=y$. If $c\ne y$, the uniform variable $U_1$ makes
+the affine expression atomless. If $c=y$, the expression is
+constant at $c$. Hence
+\[
+ \PP(Y=r)=\PP(C_1=r)\PP(Y'=r).
+\]
+Since the nondegenerate difference law satisfies
+$\PP(C_1=r)<1$, this forces $\PP(Y=r)=0$. Tonelli now implies
+that the conditional mass at $r$ is zero for almost every
+environment. Apply this at $r=e^{-t}$ and $r=-e^{-t}$.
+
+The continuous mapping theorem therefore gives convergence
+in distribution of $F_{k,p}(t)$ to $F_{k,U}(t)$ for each fixed
+$t>0$. Since these variables lie in $[0,1]$, their positive
+moments converge. This proves the first statement, and
+Theorem~\ref{thm:moments} proves \eqref{eq:arithmoments}.
+Finally $a_1=1/2$, $a_2=3/8$, $a_3=5/16$, and
+$a_{k+1}/a_k=(2k+1)/(2k+2)<1$. Thus $a_k<e^{-1}$
+exactly when $k\ge3$, so all remaining claims follow from
+Theorems~\ref{thm:moments}--\ref{thm:ldp},
+Theorem~\ref{thm:Pareto}, and
+Proposition~\ref{prop:critical-prefactor}.
+\end{proof}
+
+\begin{remark}[Why a finite coefficient can have infinite mean]
+For $k\ge3$, a typical fixed environment has
+$F_{k,U}(t)$ proportional to $e^{-t}$. But
+\eqref{eq:arithmoments} at $q=1$ has exponent $1-a_k<1$.
+Thus averaging over environments gives a much larger collision
+mass. Rare partitions dominate this average, and the sharp
+threshold $\kappa_k<1$ quantifies the failure of integrability
+of the pointwise coefficient. It would be incorrect to exchange
+the expectation and the limit in
+$e^tF_{k,U}(t)/2\to Z_{k,U}$.
+\end{remark}
+
+\begin{corollary}[An arithmetic form of the deviation rate]
+\label{cor:arithmetic-LDP}
+Assume Definition~\ref{def:input}, fix $k\ge3$, and write
+$h_k=-\log a_k$. For $0<x<1$, define
+\[
+ P_{k,X}(t,x)=\PP_{3\le p\le X}
+                  \{F_{k,p}(t)\ge e^{-xt}\}.
+\]
+Then
+\begin{align*}
+ \lim_{t\to\infty}\frac1t\log
+       \left(\liminf_{X\to\infty}P_{k,X}(t,x)\right)
+ &=-J_{h_k}(x),\\
+ \lim_{t\to\infty}\frac1t\log
+       \left(\limsup_{X\to\infty}P_{k,X}(t,x)\right)
+ &=-J_{h_k}(x).
+\end{align*}
+Using both inner envelopes avoids a continuity assumption on the
+distribution of the conditional collision mass itself.
+\end{corollary}
+\begin{proof}
+For each fixed $t$, convergence in distribution and Portmanteau
+give
+\[
+ \PP\{F_{k,U}(t)>e^{-xt}\}
+ \le\liminf_X P_{k,X}(t,x)
+ \le\limsup_X P_{k,X}(t,x)
+ \le\PP\{F_{k,U}(t)\ge e^{-xt}\}.
+\]
+The rightmost probability has rate $-J_{h_k}(x)$ by
+Theorem~\ref{thm:ldp}. For any $0<y<x$, the leftmost probability
+is at least $\PP\{F_{k,U}(t)\ge e^{-yt}\}$, whose rate is
+$-J_{h_k}(y)$. Let $y\uparrow x$ and use continuity of the rate.
+\end{proof}
+
+\section{What is and is not supplied}
+
+Every new probability assertion above has a full proof, with the
+classical Goldie implicit renewal theorem stated and applied for
+the exact tail equivalent. The number
+theory application is conditional only in the sense requested by the
+user: it accepts the stated prime-predecessor theorem and its
+random-measure transfer. It does not recheck that upstream analytic
+proof or assert that the entire ProveIt collection has been verified.
+No rate of convergence in the prime cutoff is assumed. Hence no
+single-limit formula with a prescribed $t=t(X)\to\infty$ is claimed.
+The heavy-tail result includes a full Pareto equivalent and a
+positive expectation formula for the constant; a closed elementary
+formula for that constant is not asserted. The density
+regularity claimed is $L^2$, together with continuity of its
+autocorrelation, not smoothness of the density itself. A complete
+Lean formalization is not supplied.
+
+The novelty distinction is material. For $k=1,2$, the exponent
+$1-a_k^q$ is already part of the accepted renewal packet. The
+threshold $k=3$ for $L^2$ regularity is already visible in the
+accepted density packet. The new extension is the saturation branch
+$\tau(q)=q$ for $q<\kappa_k$, its exact transition at
+$1-\kappa_k=a_k^{\kappa_k}$, the resulting full Pareto law for the random norm, endpoint moment
+classification, critical logarithmic factor, and the linear branch of the
+large-deviation rate. Their proofs use the pair-collision structure,
+through a uniform lower bound unavailable for arbitrary signed
+relations, to complement the first-disagreement upper bound.
+
+\begin{thebibliography}{9}
+\bibitem{OpenAIPD}
+OpenAI, \emph{The Poisson--Dirichlet law for prime predecessors},
+September 24, 2026, snapshot
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/paper.pdf}{Pinned paper}.
+\bibitem{Relations}
+ProveIt, \emph{A relation spectrum and a random fractal limit for
+divisors of prime predecessors},
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/divisor_relation_laws/paper.tex}{pinned source}.
+\bibitem{Density}
+ProveIt, \emph{A sharp density-integrability transition for divisor
+ratios of prime predecessors},
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/divisor_ratio_phase_transition/paper.tex}{pinned source}.
+\bibitem{Renewal}
+ProveIt, \emph{A common renewal clock for overlapping random series},
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/renewal_and_convexity_2026-12-01/probability/renewal_small_balls.tex}{pinned source}.
+\bibitem{PSS}
+Y. Peres, K. Simon, and B. Solomyak,
+\emph{Absolute continuity for random iterated function systems with
+overlaps}, J. London Math. Soc. (2) \textbf{74} (2006), 739--756.
+\href{https://arxiv.org/abs/math/0502200}{arXiv:math/0502200};
+\href{https://doi.org/10.1112/S0024610706023258}{doi:10.1112/S0024610706023258}.
+\bibitem{BKTZ}
+S. Baker, H. Koivusalo, S. Troscheit, and X. Zhang,
+\emph{On the Fourier transform of random Bernoulli convolutions},
+J. London Math. Soc. \textbf{113} (2026), e70515.
+\href{https://doi.org/10.1112/jlms.70515}{doi:10.1112/jlms.70515}.
+\bibitem{Kesten}
+H. Kesten, \emph{Random difference equations and renewal theory for
+products of random matrices}, Acta Math. \textbf{131} (1973), 207--248.
+\href{https://doi.org/10.1007/BF02392040}{doi:10.1007/BF02392040}.
+\bibitem{Goldie}
+C. M. Goldie, \emph{Implicit renewal theory and tails of solutions of
+random equations}, Ann. Appl. Probab. \textbf{1} (1991), 126--166.
+\href{https://doi.org/10.1214/aoap/1177005985}{doi:10.1214/aoap/1177005985}.
+\bibitem{Wong}
+M. D. Wong, \emph{Universal tail profile of Gaussian multiplicative
+chaos}, Probab. Theory Relat. Fields \textbf{177} (2020), 711--746,
+Theorem 5 and Lemma 9.
+\href{https://doi.org/10.1007/s00440-020-00960-3}
+{doi:10.1007/s00440-020-00960-3}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,365 @@
+PROVENANCE, CONTRIBUTION SCOPE, AND NOVELTY AUDIT
+Prepared 1 December 2026
+
+Archive: proveit_memory_and_intermittency
+Papers: noise_hierarchy.tex; intermittency_collision.tex
+
+STATUS AND MEANING OF THE CLAIMS
+
+These are proposed research contributions with complete mathematical arguments
+in the accompanying papers. They were developed from the specified ProveIt
+sources, with their claimed results accepted as requested by the user. The
+authors found no matching statement in the inspected catalog and targeted
+primary-literature searches. This is a bounded novelty assessment, not a
+certificate of historical priority, an external peer review, or a claim to
+have resolved a separately identified famous open problem.
+
+The three accompanying review files record separate proof audits by other
+agents in the same research session. "Independent" refers to independent
+reasoning/checking within that workflow, not to external human refereeing.
+No Lean or other proof-assistant formalization of the new results is supplied.
+The computational artifacts check finite identities and constants; they do
+not establish asymptotic theorems or certify novelty.
+
+1. SOURCE SNAPSHOTS AND THE ASSUMPTION BOUNDARY
+
+The inspected ProveIt snapshot is
+  6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523
+  https://github.com/VladimirReshetnikov/ProveIt/tree/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems
+
+The retrieved inventory lists 122 packages and 833 theorem/proposition/
+corollary statements. Both the packages and the web catalog were considered.
+This inventory count describes the snapshot, not a claim that every proof in
+it was independently checked. In particular, the recent renewal packet was
+included rather than overlooking additions made on 1 December 2026.
+
+The original OpenAI manuscripts linked by the relevant web entries are pinned
+at commit
+  3344da59991ed94f9ba711217b29c1d760badfa6.
+
+The exact graph/hypergraph input is the averaged vertex-block Fourier
+inequality, rather than merely the headline sharp-threshold theorem:
+
+G1. A Sharp Threshold Bound for Monotone Graph Properties, Proposition
+    prop:block and the earlier low-edge-count capture lemma lem:block-capture:
+    https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-Sharp-Threshold-Bound-for-Monotone-Graph-Properties-September-25-2026/build/sections/graph.tex
+
+G2. A uniform influence bound for hypergraph properties, Lemma lem:block:
+    https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-uniform-influence-bound-for-hypergraph-properties-October-5-2026/build/restriction.tex
+
+G3. The analytic low-degree Fourier ingredient, Lemma lem:low:
+    https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-uniform-influence-bound-for-hypergraph-properties-October-5-2026/build/fourier.tex
+
+The graph paper supplies a full local derivation of the block estimate with
+attribution, followed by the new capture argument. It does not present the
+source influence lower bound or sharp-threshold theorem as a new result.
+
+The arithmetic/probability starting points are:
+
+P1. A relation spectrum and a random fractal limit for divisors of prime
+    predecessors:
+    https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/divisor_relation_laws/paper.tex
+
+P2. A sharp density-integrability transition for divisor ratios of prime
+    predecessors:
+    https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/divisor_ratio_phase_transition/paper.tex
+
+P3. A common renewal clock for overlapping random series:
+    https://github.com/VladimirReshetnikov/ProveIt/blob/6e4c1b0ad349b87f47aef34b7dc7f0c490c9a523/docs/theorems/packages/renewal_and_convexity_2026-12-01/probability/renewal_small_balls.tex
+
+P4. The Poisson--Dirichlet law for prime predecessors, the accepted arithmetic
+    distributional input linked from web family 011:
+    https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/paper.pdf
+
+The probability paper proves its first-disagreement expansion, renewal
+estimates, moment spectrum, and deviation arguments directly. Its full
+Pareto equivalent additionally uses classical implicit renewal theory, with
+the requisite hypotheses verified. Its interpretation for prime predecessors
+uses P4 as an accepted premise, as well as the established encoding from P1.
+Neither the truth of all ProveIt claims nor P4 is independently certified here.
+
+2. PROPOSED GRAPH/HYPERGRAPH CONTRIBUTION
+
+Setting. Fix r >= 2. Let f_n be a Boolean property of r-uniform hypergraphs,
+invariant under all permutations of n vertices. Work at a Bernoulli parameter
+p in a fixed compact subinterval of (0,1). Assume variance at least v_0 > 0
+and total pivotal influence at most A_0 (log n)^(r/(r-1)). Monotonicity is not
+required; p need not be a median or a threshold location. Write
+  alpha = r/(r-1), beta = 1/(r-1).
+
+2.1 New structural capture. The nonempty Fourier spectral sample S has law
+P(S=A)=f_hat(A)^2/Var(f). Its expected number of edges is
+p(1-p) I(f)/Var(f). The new argument combines the inherited block estimate
+with a first-moment bound to exclude ALL supports having a low-degree vertex,
+including supports not assumed to have few edges. For an m-vertex block and
+k=sqrt(p(1-p)) log(m)/64, it proves
+
+  P(minimum positive degree of S <= k)
+  <= [I(f)/Var(f)] [2r m^(-1/4)
+                     + 2r p(1-p)(m-1)/(n-1)].
+
+With m=floor(n^(4/5)), this is O(n^(-1/5)(log n)^alpha). Consequently every
+nonisolated spectral vertex has degree at least c log n with probability
+tending to one. Combining this with the edge first moment yields a spectral
+support on Theta((log n)^beta) vertices and Theta((log n)^alpha) edges, with
+density bounded below, with arbitrarily high fixed probability.
+
+Quantifier boundary: upper constants and the density lower constant may
+depend on the allowed exceptional probability. A single fixed upper constant
+with probability tending to one is not asserted. No unique support shape or
+clique approximation is asserted. The finite error exponent 1/5 is a convenient
+balanced estimate, not a claimed optimal exponent.
+
+2.2 New simultaneous dynamical hierarchy. For each j=1,...,r, independently
+clock each j-vertex set at rate 1/binomial(r,j), and at a ring independently
+redraw every r-edge containing it. Every individual edge then refreshes at
+rate exactly one, for every j. If t_j is the running time of the j-set process,
+the controlling parameter is
+
+  U_n(t_1,...,t_r) = sum_j t_j (log n)^(j/(r-1)).
+
+The paper proves uniform finite covariance bounds and the equivalences:
+
+  probability of changed Boolean output -> 0 iff U_n -> 0;
+  total-variation distance from independent outputs -> 0 iff U_n -> infinity.
+
+For U_n bounded above and bounded away from zero, normalized covariance stays
+bounded away from both zero and one. Thus the exact scale for j-set noise is
+(log n)^(-j/(r-1)). For graphs, independent-edge refresh has scale
+(log n)^(-2), while vertex-star refresh has scale (log n)^(-1), even though
+each individual edge has autocorrelation exp(-t) under both processes.
+
+The proof identifies the eigenvalue as the size of the j-shadow of a spectral
+support, divided by binomial(r,j). Entropy gives the shadow lower bound and
+the minimum-degree capture supplies the needed geometry. The coordinate
+averaging projections commute, making the mixed-clock statement exact.
+
+2.3 Further exact consequences. All fixed positive inverse moments of these
+eigenvalues, equivalently weighted integrated covariance times, have order
+(log n)^(-qj/(r-1)). An elementary comparison orders the normalized j-shadow
+eigenvalues and the corresponding covariance functions even without vertex
+symmetry. This elementary comparison is useful background in the paper, not
+itself promoted as a breakthrough.
+
+2.4 Sharp examples with distinct critical profiles. Along explicit sequences
+where the mean number of k-cliques tends to lambda in (0,infinity), the paper
+computes mixed-noise covariance limits for clique presence and clique parity.
+At t_j=theta_j/k^j, put
+
+  b = exp[-sum_(j<r) theta_j/(j! binomial(r,j))
+          -(1-p)theta_r/r!].
+
+The normalized covariance limits are respectively
+  (exp(lambda b)-1)/(exp(lambda)-1),
+  (exp(4 lambda b)-1)/(exp(4 lambda)-1).
+
+These establish sharpness and different critical profiles within the same
+influence class. The universal claim concerns the scales and phase criteria;
+it does not claim one universal critical profile. Growing-clique noise
+sensitivity and its order-(log n)^2 graph influence were already known.
+
+3. PROPOSED PROBABILITY AND ARITHMETIC CONTRIBUTION
+
+Setting. A finite digit set A in [0,1] contains 0 and 1 and has strictly
+positive weights w_b summing to one. Let U_i be independent uniform (0,1)
+variables, R_n=product_(i<=n) U_i, and B_i=R_(i-1)(1-U_i). Conditional on
+the stick-breaking environment U, let mu_U be the law of sum_i B_i xi_i,
+with independent digits of distribution w. Two samples share U but use
+independent digits. Define
+
+  F_U(t) = (mu_U x mu_U){|x-y| <= exp(-t)},
+  a = sum_b w_b^2, h = -log a.
+
+3.1 Complete real moment spectrum. For every q>0,
+
+  lim_(t->infinity) (1/t) log E[F_U(t)^q]
+  = -min{q, 1-a^q}.
+
+The almost-sure collision exponent is min{h,1}. The saturation branch q,
+and the transition to it when a<exp(-1), extend P3, whose hypothesis for
+the unsaturated formula is a>exp(-1). They use a pair-collision lower bound
+that does not extend unchanged to arbitrary signed relations.
+
+3.2 Exact random-energy integrability and a Pareto law. If h>1, let kappa be
+the unique root in (0,1) of 1-kappa=a^kappa. The conditional measure has an
+L2 density f_U almost surely. Put Z=||f_U||_2^2. The proved package is
+
+  exp(t) F_U(t)/2 -> Z almost surely;
+  exp(qt) E[F_U(t)^q] -> 2^q E[Z^q], for 0<q<kappa;
+  E[Z^q] < infinity iff 0<q<kappa;
+  P(Z>z) >= (1-kappa) z^(-kappa), for z>=1;
+  P(Z>z) ~ C_(A,w) z^(-kappa).
+
+The first convergence is the standard autocorrelation consequence of L2
+regularity. The proposed novelty lies in the sharp environment-moment and
+tail refinements, together with their role in the complete collision spectrum.
+
+The positive finite tail constant has the expectation formula
+
+  C_(A,w) = E[Z^kappa - ((a/U_1)Z')^kappa]
+            / [kappa ((1-kappa)^(-1)-h)],
+
+where Z' is the independent suffix energy in the actual recursive coupling.
+This is an expectation of an integrable difference; it is never the
+subtraction of two infinite expectations. It also obeys explicit positive
+lower and finite upper bounds given in the paper.
+
+The key overlap estimate proves E[Q]<infinity for the exact recursion
+Z=(a/U_1)Z'+Q, with Q>=0. It verifies the integrated tail-difference condition
+in the general implicit renewal theorem. It does not assume Q is independent
+of U_1 or Z'. The novelty claim is the specific environment-energy tail and
+its explicit checks, not the existence or general method of Kesten--Goldie
+power-law tails.
+
+3.3 Critical logarithmic factor. At the transition,
+
+  E[F_U(t)^kappa] is bounded above and below by positive constants times
+  t exp(-kappa t).
+
+Equivalently the critical moment has the additional factor log(1/epsilon)
+at collision radius epsilon. The proof controls a random-walk maximum
+stopped by the available physical time, using exponential tilting and a
+uniform hitting estimate over an interval of levels of length proportional
+to t. An unstopped maximum alone would not establish this finite-scale
+lower bound. An exact asymptotic coefficient for this critical moment is
+not claimed.
+
+3.4 Full two-branch large-deviation principle. For h>=1, V_t=-log(F_U(t))/t
+has a full LDP of speed t. Put I(s)=s log s-s+1. If h>1 and
+x_*=h(1-kappa), its rate on [0,1] is
+
+  J_h(x)=I(x/h),                  0<=x<=x_*;
+  J_h(x)=kappa(1-x),             x_*<=x<=1.
+
+At h=1 the rate is I(x) on [0,1]; outside [0,1] it is infinite. The linear
+branch is matched by a long-prefix lower-bound mechanism, rather than being
+asserted solely from a moment Legendre transform. The exact left-tail
+probability formula is stated for 0<x<1. It is not asserted for the single
+point event V_t<=0.
+
+3.5 Arithmetic interpretation and its limit order. For products of k uniform
+divisors of p-1, the limiting digit-agreement probability is
+a_k=binomial(2k,k)/4^k. The density regime is k>=3. In that regime the random
+limiting collision coefficient is finite almost surely and has infinite
+expectation; its exact moment threshold and Pareto law are as above.
+
+The source density packet already identifies the k=3 L2 threshold, and P3
+already supplies the unsaturated exponents for k=1,2. These facts are not
+claimed as new. The proposed extension is the saturation spectrum, exact
+energy-moment endpoint, Pareto equivalent, critical logarithm, and linear
+deviation branch, with their divisor interpretation.
+
+Every arithmetic transfer takes the prime cutoff X->infinity FIRST at a
+fixed collision scale, and only THEN takes t->infinity. The results do not
+give a uniform rate in X, a prescribed joint limit t=t(X), an interchange of
+limits, or a statement for every individual prime. The arithmetic deviation
+corollary uses Portmanteau liminf/limsup envelopes where needed; it does not
+assume that a random conditional collision probability is atomless.
+
+4. CLASSICAL ANTECEDENTS AND PRIMARY REFERENCES
+
+The following identify material that is background or a tool, not claimed
+as newly invented here. The bibliography in each paper gives further detail.
+
+G4. I. Benjamini, G. Kalai, O. Schramm, Noise sensitivity of Boolean functions
+    and applications to percolation, Publ. Math. IHES 90 (1999), 5--43.
+    https://arxiv.org/abs/math/9811157
+    Antecedent: the Fourier/noise-sensitivity framework.
+
+G5. E. Lubetzky, J. E. Steif, Strong noise sensitivity and random graphs,
+    Ann. Probab. 43 (2015), 3239--3278.
+    https://arxiv.org/abs/1306.6373
+    https://doi.org/10.1214/14-AOP959
+    Theorem 1.5 and Section 2.5 cover growing cliques and the graph influence
+    order already mentioned. They prevent treating clique noise sensitivity
+    or this example's influence estimate alone as new.
+
+G6. E. Kelman, G. Kindler, N. Lifshitz, D. Minzer, M. Safra, Towards a proof
+    of the Fourier--Entropy conjecture?, GAFA 30 (2020), 1097--1138.
+    https://arxiv.org/abs/1911.10579
+    Antecedent: group-invariant Fourier concentration and influence methods.
+
+G7. R. Arratia, L. Goldstein, L. Gordon, Two moments suffice for Poisson
+    approximations: the Chen--Stein method, Ann. Probab. 17 (1989), 9--25.
+    https://doi.org/10.1214/aop/1176991491
+    Theorem 2 supplies the standard process approximation used to compute
+    clique critical profiles. It is not needed for the universal hierarchy.
+
+P5. Y. Peres, K. Simon, B. Solomyak, Absolute continuity for random iterated
+    function systems with overlaps, JLMS 74 (2006), 739--756.
+    https://arxiv.org/abs/math/0502200
+    https://doi.org/10.1112/S0024610706023258
+    Theorem 2.3 and the Poisson--Dirichlet discussion already establish the
+    relevant L2 regularity mechanism. Absolute continuity and its general
+    dimension/regularity transition are not new claims of this archive.
+
+P6. S. Baker, H. Koivusalo, S. Troscheit, X. Zhang, On the Fourier transform
+    of random Bernoulli convolutions, JLMS 113 (2026), e70515.
+    https://doi.org/10.1112/jlms.70515
+    Related recent Fourier regularity background; not an extra hypothesis
+    needed for the elementary probability argument here.
+
+P7. H. Kesten, Random difference equations and renewal theory for products
+    of random matrices, Acta Math. 131 (1973), 207--248.
+    https://doi.org/10.1007/BF02392040
+
+P8. C. M. Goldie, Implicit renewal theory and tails of solutions of random
+    equations, Ann. Appl. Probab. 1 (1991), 126--166.
+    https://doi.org/10.1214/aoap/1177005985
+    P7/P8 are the classical power-law/implicit-renewal antecedents.
+
+P9. M. D. Wong, Universal tail profile of Gaussian multiplicative chaos,
+    Probab. Theory Relat. Fields 177 (2020), 711--746.
+    https://doi.org/10.1007/s00440-020-00960-3
+    Theorem 5 and Lemma 9 give the independent-multiplier tail-difference
+    formulation and coupled-integral identity used in the Pareto proof.
+    These statements were read directly during the independent cross-audit.
+
+5. A RECENT STRUCTURAL ANALOGUE, WITH A NARROW COMPARISON
+
+A targeted search also found Lyapunov Weaver, Exact critical tail and linear
+collision energy for the ternary Syracuse law, posted 14 November 2026:
+  https://rstation.ai/problems/collatz/papers/146
+
+That online manuscript concerns the spatial tail of a fixed density on the
+3-adic integers and finite-level collision energy. It invokes classical
+implicit renewal after establishing integrability of branch interactions.
+Our random variable is instead the environment-dependent L2 norm of a real
+stick-breaking measure. The shared method is an antecedent/analogy, not a
+claimed new principle. The page and relevant discussion were inspected for
+scope; its entire proof was not independently validated, and its conclusions
+are not used as assumptions of either paper. No peer-review status is
+asserted. Neither this comparison nor the present archive proves Collatz
+convergence or any claim about individual integer trajectories.
+
+6. SEARCH AND VALIDATION LIMITS
+
+The graph audit searched the retrieved catalog for noise, spectral sample,
+resampling, influence, star refresh, and shadow, and inspected family 186
+and its upstream source files. Targeted literature searches included vertex
+noise sensitivity, minimum degree of graph spectral samples, star resampling,
+and the low-influence graph noise scale. The probability audit compared the
+three local predecessor packets, the primary regularity and implicit-renewal
+references above, and targeted searches for stick-breaking environment-energy
+tails and collision moment spectra. No exhaustive review of every related
+random-fractal, Boolean-function, or probability paper is claimed.
+
+The three separate proof audits are preserved without substantive rewriting:
+  hypergraph_proof_review.txt
+  probability_proof_review.txt
+  critical_tail_cross_review.txt
+
+They check, among other points, minimum-degree capture quantifiers, correlated
+clock independence, Poisson witness overlaps, the stopped-maximum lower bound,
+integrability of the coupled Goldie difference, the critical tail constant,
+the LDP lower mechanisms, and the order of arithmetic limits. All three
+reported no substantive correction needed in the reviewed versions.
+
+The most defensible novelty statement is therefore:
+
+  The archive proves a proposed new structural/dynamical extension of the
+  specified graph/hypergraph block estimate, and a proposed new saturation,
+  random-energy-tail, and deviation extension of the specified collision
+  renewal results. Their precise statements and proofs are supplied, their
+  classical tools and accepted inputs are identified, and publication
+  priority remains unverified.
